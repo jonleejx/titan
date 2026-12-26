@@ -14,7 +14,7 @@ import {
 } from "@hype/db";
 import { testDatabaseUrl } from "../testing/db";
 import { readsOn } from "../testing/plan-checks";
-import { profileOps } from "../testing/profiler";
+import { profileReads } from "../testing/profiler";
 import { leaderboardPlayers } from "./game/players-chat/reads";
 import {
 	dodgeballLeaderboard,
@@ -87,7 +87,7 @@ afterAll(async () => {
 
 /** The queries and commands `fn` runs (no updates). */
 const profiled = async (fn: () => Promise<unknown>) =>
-	(await profileOps(fn, { op: { $in: ["query", "command"] } })).ops;
+	(await profileReads(fn, { op: { $in: ["query", "command"] } })).ops;
 
 describe("leaderboards sort from an index", () => {
 	test("score leaderboards (site and game) have no blocking sort", async () => {

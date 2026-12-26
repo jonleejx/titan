@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mongoose, ProfileModel } from "@hype/db";
 
 import { testDatabaseUrl } from "../../testing/db";
-import { namespaceOf, profileOps } from "../../testing/profiler";
+import { namespaceOf, profileOps, profileReads } from "../../testing/profiler";
 import { clearCache } from "./cache";
 import { casinoLeaderboard } from "./casino-leaderboard";
 import { dodgeballLeaderboard, overallLeaderboard } from "./leaderboards";
@@ -69,7 +69,7 @@ afterAll(async () => {
 }, 60_000);
 
 async function profiled(fn: () => Promise<unknown>): Promise<Op[]> {
-	const { ops } = await profileOps(fn, { op: { $in: ["query", "command"] } });
+	const { ops } = await profileReads(fn, { op: { $in: ["query", "command"] } });
 	return (ops as Op[]).filter(
 		(op) =>
 			String(op.ns).endsWith(".profiles") &&
