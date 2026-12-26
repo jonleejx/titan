@@ -146,6 +146,31 @@ function played(
 const height = (mesh: Mesh<BufferGeometry> | undefined) =>
 	(mesh?.geometry.getAttribute("iPos").getY(0) ?? Number.NaN) / UNIT;
 
+describe("a sprite sheet", () => {
+	test("whose first sequence is empty draws one frame, not the whole sheet", () => {
+		const effect = new Effect(
+			{
+				...ONE_SPRITE,
+				materials: {
+					spark: {
+						additive: false,
+						sheet: [null, { frames: [[0.25, 0.5, 0.5, 0.75]] }],
+					},
+				},
+			},
+			{ spark: new Texture() },
+			new Scene(),
+			new Object3D()
+		);
+		effect.update(1 / 30);
+		const { geometry } = effect.group.children[0] as Mesh<BufferGeometry>;
+		const uv = geometry.getAttribute("iUv");
+		expect([uv.getX(0), uv.getY(0), uv.getZ(0), uv.getW(0)]).toEqual([
+			0.25, 0.5, 0.5, 0.75,
+		]);
+	});
+});
+
 describe("the brightness of an effect", () => {
 	/** What its sprite is multiplied with, for a material of the game. */
 	const gain = (material: Record<string, unknown>) => {

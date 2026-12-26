@@ -93,6 +93,8 @@ class Sprites {
 		const { count, data: d, effect, mat } = this.sys;
 		const size = SCALE * effect.scale;
 		const sheet = mat.sheet;
+		// some sheets start at sequence 1; one it does not have is drawn as the first it has
+		const first = sheet?.find(Boolean);
 		const r = this.renderer;
 		const fit = r.animation_fit_lifetime, rate = r["animation rate"] ?? 0, fps = r["use animation rate as FPS"];
 		for (let i = 0; i < count; i++) {
@@ -107,7 +109,7 @@ class Sprites {
 			this.aPos.setXYZ(i, origin.x + d[o + PY] * size, origin.y + d[o + PZ] * size, origin.z + d[o + PX] * size);
 			this.aColor.setXYZW(i, d[o + C], d[o + C + 1], d[o + C + 2], clamp01(d[o + A]));
 			this.aMisc.setXYZW(i, radius * size, d[o + ROT], d[o + FLIP], d[o + YAW]);
-			const seq = sheet?.[d[o + SEQ]] ?? sheet?.[0];
+			const seq = sheet?.[d[o + SEQ]] ?? first;
 			if (seq?.frames.length) {
 				const n = seq.frames.length;
 				const f = fit ? Math.min(n - 1, Math.floor((d[o + AGE] / d[o + LIFE]) * n)) : Math.floor(d[o + AGE] * rate * (fps ? 1 : n)) % n;
