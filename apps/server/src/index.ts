@@ -5,6 +5,7 @@ import { createApp, flushLogDrain, MAX_REQUEST_BODY_BYTES } from "./app";
 import { ENV } from "./env.server";
 import { overdueJobs, startScheduler, stopJobs } from "./jobs";
 import { listenHost } from "./lib/deploy-config";
+import { lastAnswer } from "./lib/drain";
 import { disposeAppRuntime, startAppRuntime } from "./lib/effect/runtime";
 import {
 	markReady,
@@ -105,7 +106,8 @@ if (ENV.LIVE_STREAM !== false && ENV.NODE_ENV !== "test") {
 }
 
 const server = serve({
-	fetch: app.fetch,
+	fetch: async (request, bunServer) =>
+		lastAnswer(await app.fetch(request, bunServer)),
 	hostname: listenHost(ENV),
 	idleTimeout: IDLE_TIMEOUT_SECONDS,
 	// Backstop for the per-route `bodyLimit` middleware (Bun's default is 128 MB).
