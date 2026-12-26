@@ -36,7 +36,7 @@ import { bestStillTime, bonemerge, findBone } from "./engine-rig";
 import { openSurface } from "./engine-shared";
 import { createTurn } from "./engine-turn";
 import { createFigureView, type FigureView } from "./engine-view";
-import { type AttachedEffect, FEET, type WornModels } from "./look";
+import type { AttachedEffect, WornModels } from "./look";
 
 export interface ViewerOptions {
 	/** Plays the standing loop and the idle turn. Off: one still moment. */
@@ -318,7 +318,8 @@ function startClip(
  * The room of a figure that turns on screen; null for any other view. A still
  * render (turn "none", the render route's pictures) keeps its portrait framing.
  * One of no class's size (`!skins`, a pet, a lone robot head without a pelvis)
- * is always measured, and an effect around the feet needs its room.
+ * is always measured, and so is one that can take effects, which need room
+ * also where it stands still (low performance mode, reduced motion).
  */
 function sweepFor(
 	options: ViewerOptions,
@@ -326,11 +327,10 @@ function sweepFor(
 	moveTo: (time: number) => void,
 	duration: number
 ): Sweep | null {
-	const atFeet = options.effects?.some((e) => e.attachment === FEET) ?? false;
 	const classSized =
 		!(options.motion || options.pet) && findBone(group, "bip_pelvis") !== null;
-	const turns = options.turn !== "none" || atFeet;
-	if (options.view !== "full" || (classSized && !turns)) {
+	const roomy = options.turn !== "none" || Boolean(options.effects);
+	if (options.view !== "full" || (classSized && !roomy)) {
 		return null;
 	}
 	return measureSweep(group, moveTo, duration, Boolean(options.effect));
