@@ -15,6 +15,7 @@ import {
 } from "./lib/health";
 import { assertCriticalIndexes } from "./lib/indexes";
 import { createShutdown } from "./lib/shutdown";
+import { warmStart } from "./lib/warm-start";
 import { startAchievementSync } from "./services/achievements/sync-soon";
 import { startEmailPipeline } from "./services/email";
 import { logGameError } from "./services/game/core/log";
@@ -59,6 +60,11 @@ startEmailPipeline();
 if (ENV.NODE_ENV !== "test") {
 	startMedalSync();
 	startAchievementSync();
+}
+
+// Before the jobs, which would compete with these reads.
+if (ENV.NODE_ENV !== "test") {
+	await warmStart();
 }
 
 if (ENV.JOBS_ENABLED !== false && ENV.NODE_ENV !== "test") {
