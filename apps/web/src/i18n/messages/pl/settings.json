@@ -110,7 +110,7 @@
   "Desktop": "Komputer",
   "Device name saved": "Zapisano nazwę urządzenia",
   "Device nickname": "Nazwa urządzenia",
-  "Devices signed in to your account. Ideally keep fewer than {count}. In-game browser sessions are revoked when you disconnect.": "Urządzenia zalogowane na twoje konto. Najlepiej mniej niż {count}. Sesje przeglądarki w grze kończą się, gdy się rozłączysz.",
+  "Devices signed in to your account. Ideally keep fewer than {count}. In-game browser sessions end after 2 hours.": "Urządzenia zalogowane na twoje konto. Najlepiej mniej niż {count}. Sesje przeglądarki w grze kończą się po 2 godzinach.",
   "Devices that are signed in to your account.": "Urządzenia zalogowane na twoje konto.",
   "Disconnect": "Rozłącz",
   "Disconnect {name}?": "Rozłączyć {name}?",

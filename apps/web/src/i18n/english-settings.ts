@@ -115,7 +115,7 @@ export const SETTINGS_MESSAGES: readonly string[] = [
 	"Desktop",
 	"Device name saved",
 	"Device nickname",
-	"Devices signed in to your account. Ideally keep fewer than {count}. In-game browser sessions are revoked when you disconnect.",
+	"Devices signed in to your account. Ideally keep fewer than {count}. In-game browser sessions end after 2 hours.",
 	"Devices that are signed in to your account.",
 	"Disconnect",
 	"Disconnect {name}?",
