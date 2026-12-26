@@ -377,9 +377,6 @@ API/web/docs images and runs them like the compose example (API read-only as
 uid 10001 with the `sync-indexes` one-shot until `/readyz` is 200, web with
 maintenance on and off, docs). `bun run test:e2e` ends with `smoke:prod`
 against its own build, so the production smoke keeps working.
-`packages/migrate/test/freeze.test.ts` replays the cutover freeze (REVOKE +
-KILL CONNECTION) against MariaDB when `FREEZE_TEST_ROOT_SOCKET` (local root
-socket) or `FREEZE_TEST_ROOT_PASSWORD` (migrate.yml) is set.
 
 
 ## 8. Authorization harness — `bun run test:authz`
@@ -461,8 +458,7 @@ and drops it. CI: the `test` job, step "Query plans".
 
 ## 11. Test databases — `@hype/db/testing`, `bun run test:db:sweep`
 
-Every MongoDB-backed suite (`apps/server`, `packages/db`, `packages/auth`,
-`packages/migrate`) names its database with `testDatabaseUrl("<scope>")` →
+Every MongoDB-backed suite (`apps/server`, `packages/db`, `packages/auth`) names its database with `testDatabaseUrl("<scope>")` →
 `hype_test_<scope>_p<pid>`: per process, so two checkouts on one mongod,
 `bun test --parallel` workers (one process each) and turbo's concurrent
 package tasks never drop each other's data.

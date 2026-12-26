@@ -44,6 +44,10 @@ permissions:
   contents: read
 
 env:
+  # The code is 295 MB, usually here in 13 seconds. One run in 14 had a job whose download crawled for 10 to 19
+  # minutes (#991): below 2 MB/s for 20 seconds git gives up, and the checkout tries again, three times in all.
+  GIT_HTTP_LOW_SPEED_LIMIT: "2000000"
+  GIT_HTTP_LOW_SPEED_TIME: "20"
   # Non-secret values that satisfy the varlock schemas for checks/tests/builds.
   NODE_ENV: test
   BETTER_AUTH_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef

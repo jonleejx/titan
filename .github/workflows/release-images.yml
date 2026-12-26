@@ -33,6 +33,10 @@ concurrency:
   group: release-images-${{ inputs.sha || github.sha }}
   cancel-in-progress: false
 
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: "2000000" # a download that crawls is given up and tried again (ci.yml)
+  GIT_HTTP_LOW_SPEED_TIME: "20"
+
 jobs:
   image:
     name: Image ${{ matrix.app }}
@@ -63,13 +67,19 @@ jobs:
               --build-arg NEXT_PUBLIC_SITE_URL=https://titan.tf
               --build-arg NEXT_SKIP_TYPECHECK=1
     steps:
-      # Full commit history without file trees: the build number (HYPE_BUILD) is the commit count, as on the pool.
+      # The files first, then the commit history without them: the build number (HYPE_BUILD) is the commit count, as
+      # on the pool. With the history first the files came in a second download, which nothing tried again (#991).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.sha || github.sha }}
-          fetch-depth: 0
-          filter: tree:0
           persist-credentials: false
+      - name: Commit history
+        run: |
+          for try in 1 2 3; do
+            git fetch -q --unshallow --filter=tree:0 origin "$(git rev-parse HEAD)" && break
+            sleep 5
+          done
+          [ "$(git rev-parse --is-shallow-repository)" = false ]
       - name: Build hype-${{ matrix.app }}
         env:
           APP: ${{ matrix.app }}
@@ -125,9 +135,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.sha || github.sha }}
-          fetch-depth: 0
-          filter: tree:0
           persist-credentials: false
+      - name: Commit history
+        run: |
+          for try in 1 2 3; do
+            git fetch -q --unshallow --filter=tree:0 origin "$(git rev-parse HEAD)" && break
+            sleep 5
+          done
+          [ "$(git rev-parse --is-shallow-repository)" = false ]
       # discord-bot: the Discord command bot, every deploy moves it to the same commit when its files changed (#991).
       # discord-presence: its presence service (gateway, roles, chat bridge), moved the same way (#194).
       # trade-bot: built here only; no deploy starts it.

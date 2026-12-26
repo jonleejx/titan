@@ -13,6 +13,8 @@ permissions:
   contents: read
 
 env:
+  GIT_HTTP_LOW_SPEED_LIMIT: "2000000" # a download that crawls is given up and tried again (ci.yml)
+  GIT_HTTP_LOW_SPEED_TIME: "20"
   # Non-secret values that satisfy the varlock schemas for checks/tests/builds.
   NODE_ENV: test
   BETTER_AUTH_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef

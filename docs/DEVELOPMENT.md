@@ -21,7 +21,6 @@ read it before changing code.
 | `packages/contracts` | Dependency-free shared types: errors, pagination, idempotency, client versions, per-package DTOs | – |
 | `packages/ui` | Shared shadcn/ui primitives and global styles | – |
 | `packages/game-contract` | Game API v1 contract: event/section schemas, generated docs (`docs/game/api`) and SourcePawn includes | – |
-| `packages/migrate` | One-off import of the legacy MySQL `titan` database (README) | – |
 | `packages/config` | Shared TypeScript config | – |
 | `game/` | TF2 server tree and the SourceMod plugins that call the Game API (`game/plugins.txt`; [README](../game/README.md), [architecture](game/ARCHITECTURE.md), [API](game/API.md)) | – |
 # Development
@@ -54,8 +53,6 @@ sessions in [TESTING.md](TESTING.md).
   Check with `mongosh --eval 'db.hello().isWritablePrimary'` (→ `true`). The
   connection string must name the set:
   `mongodb://127.0.0.1:27017/hype?replicaSet=rs0`.
-- Optional: MariaDB/MySQL with the legacy `titan` dump, only for
-  `bun run db:migrate`.
 
 ## Setup
 
@@ -124,9 +121,6 @@ Native releases.
 
 **`apps/extension`**: `WXT_PUBLIC_SITE_URL` at build time (defaults to
 `http://localhost:3001`).
-
-**`packages/migrate/.env`**: `DATABASE_URL` plus the `LEGACY_MYSQL_*`
-connection (see its README).
 
 **`apps/trade-bot/.env`**: see `apps/trade-bot/.env.example` and its
 [README](../apps/trade-bot/README.md) (the server side is `TRADEBOT_*` above).
@@ -200,19 +194,6 @@ CI:
 | [`launcher-packs.yml`](../.github/workflows/launcher-packs.yml) | Every day and when a list changes: fails when a file of the servers' lists (`game/server/*files*.txt`, `*.sha256`) is not in the live launcher packs, so publish the pack before you push a list (`scripts/game/launcher-pack-files.ts`) |
 | [`mvm-presets.yml`](../.github/workflows/mvm-presets.yml) | When the mission code changes: opens and exports every one of Valve's MvM missions, read from titan.tf, and adds each of their waves, squads and robots to another mission. The files are the game's, so they are never kept |
 | [`slender-upstream.yml`](../.github/workflows/slender-upstream.yml) | Every day: reports new commits and releases of the upstream Slender Fortress in an issue, one report per new state. It merges nothing (`game/server/plugins/slender/README.md`) |
-| `migrate.yml` | Called by `ci.yml`: the `packages/migrate` suite against a MariaDB service with the seeded legacy fixture when the importer, the models or the lockfile change |
-
-## Data import
-
-```bash
-bun run db:migrate:dry      # read + transform + validate, writes nothing
-bun run db:migrate          # import the legacy MySQL database (idempotent)
-bun run db:migrate:verify   # counts, checksums and references; exit 1 on mismatch
-bun run db:sync-indexes     # create/verify every declared index
-```
-
-The production import (freeze, maintenance mode, verify, DNS, rollback) is
-in `docs/ops/cutover.md`.
 
 ## Scripts
 
@@ -249,7 +230,6 @@ in `docs/ops/cutover.md`.
 | `bun run game:test` | titan-api gate: its SQL against the real local schema (bun:sqlite) and pins for the r4 plugin fixes |
 | `bun run game:soak` | Fleet soak of the game pipeline (real API process + Mongo proxy + plugin model, faults, exact verification; `-- --servers 24 --players 32 --minutes 30 --scenario full`); `game:soak:ci` is the short CI mode |
 | `bun run env:generate` | Regenerate `src/env.ts` from each `.env.schema` |
-| `bun run db:migrate[:dry\|:verify]` | Legacy import |
 | `bun run db:sync-indexes` | Sync MongoDB indexes (run on every deploy; prints the target host/db) |
 | `bun run game:deps` | Every required extension/library of the listed plugins is in the pinned runtime (also in `check:hygiene`) |
 | `bun run game:collisions` | One owner per command/convar/native/library name across the Titan plugins, the Hub plugins `setup.sh` builds, the live snapshot (`docs/game/live-commands/third-party.md`), the enabled vendored `.smx` and (`--stock <SM scripting dir>`) the stock plugins a server keeps (`game/vendor/stock-plugins.json`); overlaps only via `game/collisions.allow.json` (also in `game:test`; CI `game` adds `--stock`) |
@@ -390,7 +370,5 @@ Remaining advisories:
 
 - **Trade-bot runtime** (`apps/trade-bot`): `image-size` (via `steamcommunity`, ICNS parser loop) only sizes our own avatar uploads; `domutils` 3 (via `cheerio`, no fixed 3.x release) parses only Steam's own pages.
 - **Build/dev tooling** (not shipped): `braces` via `micromatch`, `postcss-selector-parser` via `shadcn` / `@tailwindcss/typography`, `@expo/cli`'s own `zod@3.25.76`.
-
-`packages/migrate` pins `mysql2` 3.24.5 (≥3.23.1 fixes GHSA-3f6p-5ww8-9rcr, the auth-plugin downgrade to `mysql_clear_password`, and GHSA-rgwj-5xj2-c3m3; `test/deps.test.ts` guards it). Use `LEGACY_MYSQL_SSL=true` for any non-local legacy connection.
 
 Re-check with `bun run audit:deps` when Dependabot proposes updates, and drop allowlist lines once an upgrade fixes them (the gate warns about stale ones).
