@@ -405,6 +405,11 @@ WaveSchedule
 				Target gate_2_capture_relay
 				Action Trigger                         
 			}
+			StartWaveOutput // the path ends at this point unless its other branch is on (titan.tf)
+			{
+				Target tank_path_b1_14
+				Action EnableAlternatePath
+			}
 			
 			Tank
 			{
