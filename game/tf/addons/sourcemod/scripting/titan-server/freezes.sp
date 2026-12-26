@@ -17,10 +17,13 @@ int g_iFreezeWorst;           // ms, this map
 int g_iFreezeMade;            // entities made since the last frame
 char g_sFreezeEvent[32];      // the last event that makes the server work
 float g_flFreezeEvent;        // GetEngineTime() of it
+ConVar g_cvFreezeSpeed;       // host_timescale: some bosses slow the game down
+float g_flFreezeSpeed = 1.0;  // its value in the last frame
 
 void Freezes_Init()
 {
 	g_hFreezeClock = new Profiler();
+	g_cvFreezeSpeed = FindConVar("host_timescale");
 	HookEvent("teamplay_round_start", Event_FreezeRound, EventHookMode_PostNoCopy);
 	HookEvent("teamplay_round_win", Event_FreezeRoundEnd, EventHookMode_PostNoCopy);
 	HookEvent("mvm_begin_wave", Event_FreezeWave, EventHookMode_PostNoCopy);
@@ -113,6 +116,10 @@ void Freezes_OnGameFrame()
 	}
 	g_hFreezeClock.Start();
 	g_bFreezeClock = true;
+	// The frame in which the speed goes back to normal was still a slow one.
+	float speed = g_cvFreezeSpeed == null ? 1.0 : g_cvFreezeSpeed.FloatValue;
+	ms = Freeze_Beyond(ms, GetTickInterval(), speed < g_flFreezeSpeed ? speed : g_flFreezeSpeed);
+	g_flFreezeSpeed = speed;
 	int made = g_iFreezeMade;
 	g_iFreezeMade = 0;
 	if (ms >= FREEZE_MS)

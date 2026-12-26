@@ -58,6 +58,7 @@ public void OnPluginStart()
 		Tests_Run("Only changed rows are written", Test_Changed);
 		Tests_Run("Other rows stay", Test_Others);
 		Tests_Run("One value", Test_One);
+		Tests_Run("Contracts are not stored", Test_Contracts);
 		SQL_FastQuery(g_DB, "DROP TABLE snapshot_values");
 		delete g_DB;
 	}
@@ -142,4 +143,25 @@ void Test_One()
 	delete ins;
 	AssertEq("a changed and a new value", Number("SELECT total_changes()") - before, 2);
 	AssertRows("both are stored", OTHER, "pay.a=10 pay.b=1");
+}
+
+void Test_Contracts()
+{
+	AssertFalse("the section", SnapRows_IsStored("challenges"));
+	AssertFalse("a path in it", SnapRows_IsStored("challenges.items.0.id"));
+	AssertTrue("a longer name is another section", SnapRows_IsStored("challengesdone.a"));
+	AssertTrue("a shorter one too", SnapRows_IsStored("challenge"));
+	SQL_FastQuery(g_DB, "DELETE FROM snapshot_values");
+	AssertEq("nothing written", Replace(PLAYER, "challenges", "challenges.items.0.id=a"), 0);
+	DBStatement ins = SnapRows_PrepareInsert();
+	SnapRows_Insert(ins, PLAYER, "challenges.items.0.progress", "5");
+	delete ins;
+	AssertRows("no single value either", PLAYER, "");
+	// What an older version left behind.
+	SQL_FastQuery(g_DB, "INSERT INTO snapshot_values VALUES ('" ... PLAYER ... "', 'challenges.items.0.id', 'a'), ('" ... PLAYER ... "', 'challenges.items.length', '1'), ('"
+		... PLAYER ... "', 'challengesdone.a', '1'), ('" ... PLAYER ... "', 'cards.a', '1'), ('" ... OTHER ... "', 'challenges.items.0.id', 'b')");
+	AssertEq("the old ones go", Replace(PLAYER, "challenges", "challenges.items.0.id=c"), 2);
+	AssertRows("the other sections stay", PLAYER, "cards.a=1 challengesdone.a=1");
+	AssertRows("another player's rows stay", OTHER, "challenges.items.0.id=b");
+	AssertEq("then nothing is written", Replace(PLAYER, "challenges", "challenges.items.0.id=c"), 0);
 }

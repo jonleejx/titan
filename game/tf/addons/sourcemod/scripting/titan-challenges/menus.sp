@@ -92,6 +92,10 @@ void Menus_Main(int client)
 	char line[64];
 	Menu menu = new Menu(Menus_MainHandler);
 	Format(line, sizeof(line), "%d active · %d on this map", total, local);
+	if (total == 0 && g_bApi && TitanAPI_IsPlayerFromCache(client))
+	{
+		strcopy(line, sizeof(line), "Your contracts are still loading."); // titan-api keeps no copy of them
+	}
 	char head[192], rewards[96];
 	strcopy(head, sizeof(head), line);
 	RewardLimit_Lines(client, rewards, sizeof(rewards));

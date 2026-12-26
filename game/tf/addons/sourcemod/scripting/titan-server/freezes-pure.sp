@@ -14,6 +14,20 @@ bool Freeze_Is(int ms, float mapSeconds, int humans)
 	return ms >= FREEZE_MS && mapSeconds >= FREEZE_MAP_SECONDS && humans > 0;
 }
 
+/**
+ * What a frame took beyond its own length. In slow motion (`speed`, host_timescale below 1) a frame is long on
+ * purpose: Saxton Hale's rage at 0.1 makes each one 150 ms, and 19 of them in one map were logged as freezes.
+ */
+int Freeze_Beyond(int ms, float tick, float speed)
+{
+	if (speed <= 0.0 || speed >= 1.0)
+	{
+		return ms;
+	}
+	int slow = RoundToNearest((tick / speed - tick) * 1000.0);
+	return ms > slow ? ms - slow : 0;
+}
+
 /** What happened just before: "wave start 0.3 s before", or "nothing noted". `ago` is below 0 when nothing has happened yet. */
 void Freeze_Before(const char[] event, float ago, char[] buffer, int maxlen)
 {

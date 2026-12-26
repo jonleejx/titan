@@ -90,6 +90,10 @@ static void Players_CacheSection(int client, const char[] section, JSONObject va
 		revs.GetString(section, rev, sizeof(rev));
 	}
 	g_Revs[client].SetString(section, rev);
+	if (!SnapRows_IsStored(section))
+	{
+		rev[0] = '\0'; // no rows in the file: the next load must not think that it has this version
+	}
 	DBStatement meta = Store_Prepare("INSERT OR REPLACE INTO snapshot_cache (steamid, section, rev, fetched_at) VALUES (?, ?, ?, ?)");
 	if (meta != null)
 	{

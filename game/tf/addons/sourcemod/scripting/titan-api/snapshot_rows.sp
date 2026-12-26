@@ -2,6 +2,11 @@
 // snapshot). Only rows that really changed are written: a section used to be
 // deleted and inserted again on every fetch, which made up most of the pages a
 // WAL checkpoint had to copy, about 1 ms each: a freeze of up to a second (#2587).
+//
+// The contracts (`challenges`) are not stored at all: they are a list by place,
+// so one that is done, or another map, moves all behind it. That was 1000 rows
+// and more in one frame, and 8 of 10 changed pages of a player. Nothing counts
+// on a stored contract anyway, its rule comes only with the live answer.
 // Needs Store_Prepare and Store_Exec (store.sp).
 
 /**
@@ -16,15 +21,42 @@ DBStatement SnapRows_PrepareInsert()
 
 void SnapRows_Insert(DBStatement ins, const char[] steamid, const char[] path, const char[] value)
 {
+	if (!SnapRows_IsStored(path))
+	{
+		return;
+	}
 	SQL_BindParamString(ins, 0, steamid, false);
 	SQL_BindParamString(ins, 1, path, false);
 	SQL_BindParamString(ins, 2, value, false);
 	Store_Exec(ins);
 }
 
+/** Is this section, or the section of this path, kept in the file? */
+bool SnapRows_IsStored(const char[] path)
+{
+	return strncmp(path, "challenges", 10) != 0 || (path[10] != '.' && path[10] != '\0');
+}
+
+/** Deletes the contracts that an older version stored ('/' is the sign after '.'). Writes nothing when there are none. */
+static void SnapRows_ForgetContracts(const char[] steamid)
+{
+	DBStatement del = Store_Prepare("DELETE FROM snapshot_values WHERE path >= 'challenges.' AND path < 'challenges/' AND steamid = ?");
+	if (del != null)
+	{
+		SQL_BindParamString(del, 0, steamid, false);
+		Store_Exec(del);
+		delete del;
+	}
+}
+
 /** Make the rows of `section` equal to `want` (path -> value). Call it inside a transaction. */
 void SnapRows_Replace(const char[] steamid, const char[] section, StringMap want)
 {
+	if (!SnapRows_IsStored(section))
+	{
+		SnapRows_ForgetContracts(steamid);
+		return;
+	}
 	ArrayList gone = SnapRows_Compare(steamid, section, want);
 	char path[PATH_LEN], value[VALUE_LEN];
 	if (gone.Length > 0)
