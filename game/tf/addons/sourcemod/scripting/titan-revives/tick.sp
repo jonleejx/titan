@@ -205,6 +205,7 @@ static void Tick_Fallback(int record, int marker, int owner, const int[] helpers
 	{
 		return;
 	}
+	Tick_FitPlace(owner, helpers[0], origin);
 	TeleportEntity(owner, origin, NULL_VECTOR, NULL_VECTOR);
 	int maxHealth = GetEntProp(owner, Prop_Data, "m_iMaxHealth");
 	if (maxHealth > 0)
@@ -217,6 +218,41 @@ static void Tick_Fallback(int record, int marker, int owner, const int[] helpers
 		Tick_CompleteEvent(helpers[index]);
 	}
 	Tick_Reward(owner, helpers, helperCount);
+}
+
+/** As TF2 does it: no room for a standing player at the marker (they died ducked) puts them where the helper stands. */
+static void Tick_FitPlace(int owner, int helper, float place[3])
+{
+	float mins[3], maxs[3];
+	GetClientMins(owner, mins);
+	GetClientMaxs(owner, maxs);
+	TR_TraceHullFilter(place, place, mins, maxs, MASK_PLAYERSOLID, Tick_IsInTheWay, GetClientTeam(owner));
+	if (TR_DidHit())
+	{
+		GetClientAbsOrigin(helper, place);
+	}
+}
+
+/** Teammates walk through each other, and everybody through what the fallen dropped. */
+public bool Tick_IsInTheWay(int entity, int contentsMask, any team)
+{
+	if (entity > 0 && entity <= MaxClients)
+	{
+		return GetClientTeam(entity) != team;
+	}
+	if (entity < 1)
+	{
+		return true;
+	}
+	switch (GetEntProp(entity, Prop_Data, "m_CollisionGroup"))
+	{
+		// debris such as ammo packs (1-3), weapons (11), projectiles (13, 20, 24, 27) and shields (23)
+		case 1, 2, 3, 11, 13, 20, 23, 24, 27:
+		{
+			return false;
+		}
+	}
+	return true;
 }
 
 /** A dead player who spectates watches the helper reviving them (as for a Medic). */

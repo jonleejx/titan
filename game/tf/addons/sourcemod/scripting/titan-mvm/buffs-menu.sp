@@ -75,6 +75,15 @@ public Action Command_Buffs(int client, int args)
 	}
 	char key[16];
 	GetCmdArg(1, key, sizeof(key));
+#if defined TITAN_BOTS_BUY
+	if (StrEqual(key, "pick")) // a bot has no screen: picks this line of a menu that was open
+	{
+		char info[32];
+		GetCmdArg(2, info, sizeof(info));
+		BuffsMenu_Picked(client, info);
+		return Plugin_Handled;
+	}
+#endif
 	int item = Buffs_Find(key);
 	if (item == -1)
 	{

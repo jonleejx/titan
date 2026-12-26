@@ -91,6 +91,7 @@ ConVar g_cvHoldGrace;
 ConVar g_cvHoldLimit;
 bool g_bActive;
 bool g_bPrompted[MAXPLAYERS + 1];
+float g_fTeamChange[MAXPLAYERS + 1]; // GetGameTime() when the player last changed team
 
 #include "titan-revives/gate.sp"
 #include "titan-revives/native.sp"
@@ -168,6 +169,7 @@ public void OnMapStart()
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		g_bPrompted[client] = false;
+		g_fTeamChange[client] = 0.0;
 		g_bHudOn[client] = false;
 		Box_Reset(client);
 		Hold_Clear(client);
@@ -195,7 +197,9 @@ public void OnClientDisconnect(int client)
 {
 	Hold_Clear(client);
 	Markers_RemoveOwned(client);
+	Beam_StopFrom(client);
 	g_bPrompted[client] = false;
+	g_fTeamChange[client] = 0.0;
 	g_bHudOn[client] = false;
 	Box_Reset(client);
 }
@@ -270,7 +274,7 @@ public void Event_ReviveWaveComplete(Event event, const char[] name, bool dontBr
 }
 
 /**
- * Another team: TF2 removes the marker. A class change needs nothing here: past
+ * Another team: TF2 removes the marker, and the prompt goes with it. A class change needs nothing here: past
  * their respawn time TF2 respawns the player at once (player_spawn), before it
  * the revive brings them back as the new class.
  */
@@ -279,6 +283,8 @@ public void Event_ReviveTeam(Event event, const char[] name, bool dontBroadcast)
 	int client = GetClientOfUserId(event.GetInt("userid"));
 	if (client > 0)
 	{
+		g_fTeamChange[client] = GetGameTime();
+		Prompt_Stop(client);
 		Hold_Cancel(client);
 	}
 }
@@ -286,11 +292,20 @@ public void Event_ReviveTeam(Event event, const char[] name, bool dontBroadcast)
 public Action Timer_EnsureReviveMarker(Handle timer, any userid)
 {
 	int client = GetClientOfUserId(userid);
-	if (g_bActive && Revives_CanOwn(client) && !IsPlayerAlive(client) && Markers_FindForOwner(client) == -1)
+	if (g_bActive && Revives_CanOwn(client) && !IsPlayerAlive(client) && !Revives_ChangedTeam(client) && Markers_FindForOwner(client) == -1)
 	{
 		Markers_Create(client);
 	}
 	return Plugin_Stop;
+}
+
+/**
+ * They changed team a moment ago. TF2 kills who does that alive, after the change, and names whoever hurt them last as
+ * the attacker: a marker would stand among their old team for their new one.
+ */
+static bool Revives_ChangedTeam(int client)
+{
+	return g_fTeamChange[client] > 0.0 && GetGameTime() - g_fTeamChange[client] < 1.0;
 }
 
 /** A player in RED or BLU who may leave a marker: a human, or a bot with titan_revive_bots 1. */
@@ -300,8 +315,12 @@ bool Revives_CanOwn(int client)
 		&& (!IsFakeClient(client) || g_cvBots.BoolValue);
 }
 
-/** A human in game (revives, chat lines and XP are for humans). */
+/** A human in game (revives, chat lines and XP are for humans). The server test builds with TITAN_BOTS_REVIVE: bots too. */
 bool Revives_IsHuman(int client)
 {
+#if defined TITAN_BOTS_REVIVE
+	return client > 0 && client <= MaxClients && IsClientInGame(client);
+#else
 	return client > 0 && client <= MaxClients && IsClientInGame(client) && !IsFakeClient(client);
+#endif
 }
