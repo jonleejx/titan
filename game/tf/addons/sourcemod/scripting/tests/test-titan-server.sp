@@ -61,6 +61,7 @@ public void OnPluginStart()
 	Tests_Run("Process_Uptime from Linux's own numbers", Test_ProcessUptime);
 	Tests_Run("Rules_IsCore core and moderation plugins are never off", Test_RulesCore);
 	Tests_Run("Rules_KeepNeeded a plugin others need stays on with them", Test_RulesNeeded);
+	Tests_Run("Rules_Missing a plugin that every MvM server has", Test_RulesMissing);
 	Tests_End();
 }
 
@@ -126,6 +127,33 @@ void Test_RulesNeeded()
 	AssertTrue("nothing there needs it", Rules_KeepNeeded(off, have) == 0);
 	delete have;
 	delete off;
+}
+
+void Test_RulesMissing()
+{
+	ArrayList files = new ArrayList(ByteCountToCells(PLUGINS_FILE_LEN));
+	ArrayList missing = new ArrayList(ByteCountToCells(PLUGINS_FILE_LEN));
+	files.PushString("titan-api.smx");
+	Rules_Missing(files, missing);
+	AssertTrue("not an MvM server", missing.Length == 0);
+	files.PushString("disabled/mvm_headshots.smx");
+	files.PushString("translationhook.smx");
+	Rules_Missing(files, missing);
+	AssertTrue("one MvM plugin makes no MvM server", missing.Length == 0);
+	for (int i = 0; i < sizeof(s_RulesMvm); i++)
+	{
+		if (!StrEqual(s_RulesMvm[i], "titan-ma-balance.smx") && files.FindString(s_RulesMvm[i]) == -1)
+		{
+			files.PushString(s_RulesMvm[i]);
+		}
+	}
+	Rules_Missing(files, missing);
+	AssertTrue("the one that is not there", missing.Length == 1 && missing.FindString("titan-ma-balance.smx") == 0);
+	files.PushString("titan-ma-balance.smx");
+	Rules_Missing(files, missing);
+	AssertTrue("all there", missing.Length == 0);
+	delete files;
+	delete missing;
 }
 
 void Test_IdleNameCanJoin()
