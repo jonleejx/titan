@@ -11,6 +11,7 @@ import {
 	GameEventModel,
 	InventoryItemModel,
 	LoadoutSlotModel,
+	MapDayModel,
 	MvmWaveModel,
 	NovusWaveModel,
 } from "@hype/db";
@@ -31,6 +32,7 @@ import {
 } from "./datamodel-plans.fixtures";
 import { compactEvents } from "./game/core/audit";
 import { ownedCounts } from "./inventory/queries";
+import { loadOldPlay } from "./maps/play-totals";
 import { dodgeballLeaderboard } from "./stats/leaderboards";
 
 setupPlanDatabase("indexes", [
@@ -71,6 +73,31 @@ describe("partial and userId-prefixed indexes", () => {
 				expect(counts.size).toBe(N / 3);
 			});
 			expectIndexed(ops, "collection", 0);
+		},
+		MEASURE_AGAIN
+	);
+
+	test(
+		"the first servers' play is summed from its index, not from every map day",
+		async () => {
+			await MapDayModel.collection.deleteMany({});
+			await raw(MapDayModel, (i) => ({
+				day: `2024-01-${String((i % 20) + 10)}`,
+				kills: i,
+				mapName: `map_${Math.floor(i / 20)}`,
+				// One map in ten was played on the first servers.
+				sampleSeconds: Math.floor(i / 20) % 10 === 0 ? 60 : 0,
+			}));
+			const ops = await profiledReads(async () => {
+				const old = await loadOldPlay();
+				expect(old.size).toBe(N / 200);
+				expect(old.get("map_10")).toEqual({
+					from: "2024-01-10",
+					seconds: 1200,
+					to: "2024-01-29",
+				});
+			});
+			expectIndexed(ops, "map_days", 0);
 		},
 		MEASURE_AGAIN
 	);

@@ -16,6 +16,7 @@ import {
 } from "./inventory.fixtures";
 import { ownedWearables } from "./loadout-owned";
 import { repairedWeapons } from "./loadout-weapons";
+import { myOwnedItems } from "./owned-items";
 import { livePets } from "./pets/worn";
 
 setupInventoryDatabase();
@@ -92,4 +93,23 @@ test("so do the pets, the weapons, the repaired ones and the medals' styles", as
 	}
 	const docs = await docsRead(() => repairedWeapons(userId));
 	expect(docs).toEqual([1]);
+});
+
+test("\"You own\" reads only the presents of others, which it leaves out", async () => {
+	const { trail, userId } = await fillBackpack();
+	const all = await InventoryItemModel.countDocuments({ userId });
+	const [present] = await InventoryItemModel.find({ userId, wrap: null })
+		.limit(1)
+		.lean();
+	await InventoryItemModel.updateOne(
+		{ _id: present?._id },
+		{ $set: { wrap: { at: new Date(), by: new mongoose.Types.ObjectId() } } }
+	);
+
+	const docs = await docsRead(() => myOwnedItems(String(userId)));
+	expect(docs.length).toBeGreaterThanOrEqual(2);
+	expect(Math.max(...docs)).toBeLessThanOrEqual(2);
+	expect(await myOwnedItems(String(userId))).toEqual({
+		counts: { [String(trail._id)]: all - 1 },
+	});
 });

@@ -9,7 +9,12 @@ import {
 	expect,
 	test,
 } from "bun:test";
-import { mongoose, ProfileModel, UserModel } from "@hype/db";
+import {
+	mongoose,
+	ProfileModel,
+	StatisticsSnapshotModel,
+	UserModel,
+} from "@hype/db";
 
 import {
 	clearTestDatabase,
@@ -25,7 +30,13 @@ import {
 	standingRanks,
 } from "./player-standing";
 import { loadRankTable } from "./rank-table";
-import { countryStandings, describeScope, regionStandings } from "./standings";
+import {
+	countryStandings,
+	describeScope,
+	regionStandings,
+	STANDINGS_TTL_MS,
+} from "./standings";
+import { dropHeldStandings, STANDINGS_SNAPSHOT_KEY } from "./standings-store";
 
 let seq = 0;
 async function makePlayer(name: string, country: string, score: number) {
@@ -126,6 +137,40 @@ describe("country standings", () => {
 		expect(regions.every((r) => r.players === 0 && r.topPlayer === null)).toBe(
 			true
 		);
+	});
+});
+
+describe("the stored count (#2599)", () => {
+	/** The players counted in France, as a server that has just started shows. */
+	const afterRelease = async () => {
+		clearCache();
+		return (await countryStandings()).map((row) => row.players);
+	};
+
+	test("a release starts from it and counts again once it is too old", async () => {
+		await makePlayer("first", "FR", 400);
+		const counted = await countryStandings();
+		await makePlayer("second", "FR", 500);
+
+		clearCache();
+		expect(await countryStandings()).toEqual(counted);
+
+		await StatisticsSnapshotModel.updateOne(
+			{ key: STANDINGS_SNAPSHOT_KEY },
+			{ $set: { generatedAt: new Date(Date.now() - STANDINGS_TTL_MS) } }
+		);
+		expect(await afterRelease()).toEqual([2]);
+		// The new count is the stored one now.
+		await makePlayer("third", "FR", 600);
+		expect(await afterRelease()).toEqual([2]);
+	});
+
+	test("a dropped one is counted again", async () => {
+		await makePlayer("first", "FR", 400);
+		expect(await afterRelease()).toEqual([1]);
+		await makePlayer("second", "FR", 500);
+		await dropHeldStandings();
+		expect(await afterRelease()).toEqual([2]);
 	});
 });
 
