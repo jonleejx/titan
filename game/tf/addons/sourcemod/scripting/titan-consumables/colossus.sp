@@ -34,6 +34,12 @@ int Colossus_OwnMax(int client)
 	return own;
 }
 
+/** The player is a Royal Titan or a Mega Hulk now. */
+bool Colossus_Is(int client)
+{
+	return s_iColossusMax[client] > 0;
+}
+
 void Colossus_On(int client, int health, const float power[COLOSSUS_POWERS], const int color[3], bool glow)
 {
 	s_iColossusOwn[client] = Colossus_OwnMax(client);

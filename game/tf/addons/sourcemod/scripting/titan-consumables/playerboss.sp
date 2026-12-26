@@ -453,7 +453,7 @@ void PlayerBoss_RemoveAll()
 	PlayerBoss_End(true);
 }
 
-/** Disconnect: the boss leaves, and an item that still waits for the server's answer is refunded. */
+/** Disconnect: the boss leaves. */
 void PlayerBoss_ResetClient(int client)
 {
 	if (PlayerBoss_IsOn(client))
@@ -461,24 +461,6 @@ void PlayerBoss_ResetClient(int client)
 		PlayerBoss_End(false);
 		Titan_PrintPlainAll("\x07FF8000%s\x01 left the server.", s_sBossName);
 	}
-	if (!IsClientInGame(client) || IsFakeClient(client) || !g_bApi)
-	{
-		return;
-	}
-	int userid = GetClientUserId(client);
-	StringMapSnapshot keys = g_Pending.Snapshot();
-	char eventId[80];
-	ConsumePending pending;
-	for (int i = 0; i < keys.Length; i++)
-	{
-		keys.GetKey(i, eventId, sizeof(eventId));
-		if (g_Pending.GetArray(eventId, pending, sizeof(pending)) && pending.userid == userid
-			&& pending.state == CONSUME_WAIT && PlayerBoss_Index(pending.func) != -1)
-		{
-			Results_Undelivered(client, eventId, pending.func);
-		}
-	}
-	delete keys;
 }
 
 /** Map end: TIMER_FLAG_NO_MAPCHANGE closes the timers. */

@@ -15,6 +15,7 @@ import {
 	fixCashPackText,
 } from "../services/inventory/cash-packs";
 import { fixAreaConsumableDurations } from "../services/inventory/consumable-durations";
+import { fixConsumableTexts } from "../services/inventory/consumable-texts";
 import { ensureDoubleXpItem } from "../services/inventory/double-xp-item";
 import { ensureEmoteItems } from "../services/inventory/emote-items";
 import { ensureEntranceSprayItems } from "../services/inventory/entrance-spray-items";
@@ -221,6 +222,10 @@ export const ensureReleasedItemsJob = defineJob({
 		const saxtonEggs = await fixSaxtonEggText();
 		if (saxtonEggs > 0) {
 			ctx.log("added MvM to the Saxton Hale Egg text", { saxtonEggs });
+		}
+		const consumableTexts = await fixConsumableTexts();
+		if (consumableTexts > 0) {
+			ctx.log("corrected the shop texts of consumables", { consumableTexts });
 		}
 		const weatherMachines = await fixWeatherMachineText();
 		if (weatherMachines > 0) {

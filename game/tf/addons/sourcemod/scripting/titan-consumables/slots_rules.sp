@@ -68,6 +68,10 @@ bool Slots_CheckBatch(int client, const char[] fn)
 		Cons_Refuse(client, fn, false, "playerboss", "You cannot use other items while you are a boss. The item was not consumed.");
 		return false;
 	}
+	if (!Player_CheckUsable(client, fn))
+	{
+		return false; // dead, in spectator, or already on
+	}
 	if (StrEqual(fn, SHOWDOWN_FUNCTION))
 	{
 		return Showdown_CheckUsable(client);
