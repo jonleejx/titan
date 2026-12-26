@@ -37,9 +37,11 @@ import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo } from "react";
 
-import { PlayerLevel } from "@/components/player/player-level";
-import { PlayerPicture } from "@/components/player/player-picture";
-import { ReadFlairName } from "@/components/player/read-flair-name";
+import {
+	PlayerLevel,
+	PlayerPicture,
+	ReadFlairName,
+} from "@/components/admin/kit/player-parts";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useFlags } from "@/hooks/use-flags";
 import { api } from "@/lib/api-client";

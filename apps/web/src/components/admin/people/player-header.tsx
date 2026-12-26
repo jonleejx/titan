@@ -6,13 +6,15 @@ import { ChartColumnIcon, CrownIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 
+import {
+	PlayerLevel,
+	PlayerPicture,
+	ReadFlairName,
+} from "@/components/admin/kit/player-parts";
 import { RolePill, StatusPill } from "@/components/admin/kit/status-pill";
 import { Panel } from "@/components/admin/kit/surface";
 import { ViewProfileButton } from "@/components/admin/kit/view-profile-button";
 import { CopyButton } from "@/components/core/copy-button";
-import { PlayerLevel } from "@/components/player/player-level";
-import { PlayerPicture } from "@/components/player/player-picture";
-import { ReadFlairName } from "@/components/player/read-flair-name";
 
 import { dayCount, plusState } from "./people-format";
 import type { PlayerAction } from "./player-actions";

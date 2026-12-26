@@ -4,10 +4,8 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { PlayerLevel } from "@/components/player/player-level";
-import { PlayerPicture } from "@/components/player/player-picture";
-import { ReadFlairName } from "@/components/player/read-flair-name";
 import { PlayerLink } from "@/components/social/profile-hover";
+import { PlayerLevel, PlayerPicture, ReadFlairName } from "./player-parts";
 
 /** The staff page of a player. */
 export const staffPlayerHref = (id: string) => `/admin/users/${id}` as Route;

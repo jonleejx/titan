@@ -12,11 +12,13 @@ import { cn } from "@hype/ui/lib/utils";
 import type { Route } from "next";
 import Link from "next/link";
 
+import {
+	PlayerLevel,
+	PlayerPicture,
+	ReadFlairName,
+} from "@/components/admin/kit/player-parts";
 import { Panel, PanelTitle } from "@/components/admin/kit/surface";
 import { useUrlFilters } from "@/components/admin/kit/use-url-filters";
-import { PlayerLevel } from "@/components/player/player-level";
-import { PlayerPicture } from "@/components/player/player-picture";
-import { ReadFlairName } from "@/components/player/read-flair-name";
 import { RelativeTime } from "@/components/site/relative-time";
 import { useStaffActions } from "./queries";
 import { chartTint, chartVar, SOURCE_STYLE } from "./source-style";
