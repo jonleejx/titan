@@ -16,6 +16,7 @@
 // POST /api/servers/party/remove        { steamId } (leader)
 // POST /api/servers/party/lead          { steamId } (leader)
 // POST /api/servers/party/code          a new invite link (leader)
+// GET  /api/servers/party/chat          the party's chat, see ./party-chat.ts
 // GET  /api/servers/party/open          -> OpenParties (public)
 // GET  /api/servers/party/link/:code    -> PartyPreview (public)
 import { z } from "zod";
@@ -98,6 +99,11 @@ export type PartyMember = z.infer<typeof partyMemberSchema>;
 export const partySchema = z.object({
 	/** What "Challenge now" gets the party a server with; null: queue instead. */
 	challenge: challengeTargetSchema.nullable(),
+	/** Its chat (./party-chat.ts): the newest line and what is new to them. */
+	chat: z.object({
+		last: z.string().nullable(),
+		unread: z.number().int().nonnegative(),
+	}),
 	/** The invite link's code. Members alone see it. */
 	code: z.string(),
 	id: z.string(),

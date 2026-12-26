@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { SearchField } from "./search-field";
+import { SearchField } from "@/components/site/search-field";
 
 const COMPONENTS = join(import.meta.dir, "..");
 
@@ -45,13 +45,10 @@ describe("the search box above a list", () => {
 
 /**
  * A box that hides the browser's own × draws one itself. Only the shared ones
- * do that: this one, the staff pages' and the item lists' (#1771).
+ * do that: SearchField (packages/site, which the launcher draws too), the staff
+ * pages' and the item lists' (#1771).
  */
-const OWN_CLEAR = [
-	"admin/kit/controls.tsx",
-	"items/picker/picker-search.tsx",
-	"site/search-field.tsx",
-];
+const OWN_CLEAR = ["admin/kit/controls.tsx", "items/picker/picker-search.tsx"];
 
 test("no page draws a search box with a clear button of its own", () => {
 	const own = readdirSync(COMPONENTS, { recursive: true })

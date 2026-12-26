@@ -163,7 +163,6 @@ const POLLED = [
 	keys.gameRun,
 	keys.currentGame,
 	keys.servers,
-	keys.interested,
 	keys.liveEvents,
 	keys.news,
 	keys.tf2Running,

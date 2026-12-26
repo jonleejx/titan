@@ -126,16 +126,24 @@ export interface PolledQuery<TData> {
  * live layer refetches these queries when the stream drops, so the new
  * interval applies at once (`lib/live/cache-sync.ts`). Low performance mode
  * asks less often ({@link calmer}); with `paced`, `base` does that itself, for
- * a poll that must not be late for the end of a countdown.
+ * a poll that must not be late for the end of a countdown. Titan Desktop
+ * rests its polls while nobody can see it; with `unseen` the query is still
+ * asked that often, for a place the server gives up when the player goes silent.
  */
 export function livePoll<TData>(
 	base: number | false | ((data: TData | undefined) => number | false),
-	{ paced = false }: { paced?: boolean } = {}
+	{
+		paced = false,
+		unseen = false,
+	}: { paced?: boolean; unseen?: number | false } = {}
 ) {
 	return (query: PolledQuery<TData>): number | false => {
 		const interval = typeof base === "function" ? base(query.state.data) : base;
-		if (interval === false || pollsRest()) {
+		if (interval === false) {
 			return false;
+		}
+		if (pollsRest()) {
+			return pollInterval(unseen, query.state);
 		}
 		if (liveCoversKey(getLiveState(), query.queryKey)) {
 			return Math.max(

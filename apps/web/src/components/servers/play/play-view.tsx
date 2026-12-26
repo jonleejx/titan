@@ -49,7 +49,8 @@ const SectionLoading = () => <Skeleton className="h-64 w-full rounded-2xl" />;
 // These are down the page and read their own data, so their code comes
 // after the first load (the page's size limit, titantf/titan#966).
 const WantList = dynamic(
-	() => import("../interested/want-list").then((m) => m.WantList),
+	() =>
+		import("@/components/servers/interested/want-list").then((m) => m.WantList),
 	{ loading: SectionLoading }
 );
 // Only for who came with a Join link: nothing to wait for without one.

@@ -3,9 +3,10 @@
 import dynamic from "next/dynamic";
 import { type ComponentProps, Suspense } from "react";
 
+import type { WantBlock as WantBlockNow } from "@/components/servers/interested/want-block";
+import { WantLoading } from "@/components/servers/interested/want-loading";
+
 import type { ContractWant as ContractWantNow } from "./contract-want";
-import type { WantBlock as WantBlockNow } from "./want-block";
-import { WantLoading } from "./want-loading";
 
 // The button brings the party, queue and challenge code and the players'
 // pictures and badges, so it comes after the first load (the pages' size
@@ -14,7 +15,7 @@ const LaterContract = dynamic(() =>
 	import("./contract-want").then((m) => m.ContractWant)
 );
 const LaterBlock = dynamic(() =>
-	import("./want-block").then((m) => m.WantBlock)
+	import("@/components/servers/interested/want-block").then((m) => m.WantBlock)
 );
 
 /** "I want to play this" on a contract; nothing on one without tasks. */
@@ -33,7 +34,10 @@ export function WantBlock(props: ComponentProps<typeof WantBlockNow>) {
 	return (
 		<Suspense
 			fallback={
-				<WantLoading className={props.className} look={props.look ?? "page"} />
+				<WantLoading
+					className={props.className}
+					look={props.look === "lobby" ? "lobby" : "page"}
+				/>
 			}
 		>
 			<LaterBlock {...props} />

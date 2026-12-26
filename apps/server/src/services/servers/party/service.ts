@@ -17,6 +17,7 @@ import { blockedEitherWay } from "../../social/block-checks";
 import { leaveChallenge } from "../challenge-now/service";
 import { tellAfter } from "../interested/fill";
 import { findPlace } from "../interested/places";
+import { postParty } from "./feed";
 import { tellRequest } from "./notices";
 import {
 	asksFor,
@@ -198,7 +199,7 @@ export async function startParty(
 			)
 		);
 		logParty("start", party, { target: party.target });
-		await tellAfter(party.target, now);
+		await Promise.all([tellAfter(party.target, now), postParty(party, now)]);
 	} catch (error) {
 		// A second press at the same moment: that party is the one.
 		if (!isDuplicateKeyError(error)) {
@@ -237,9 +238,10 @@ export async function changeSettings(
 		},
 		now
 	);
-	if (what) {
-		await tellAfter(changed?.target, now);
-	}
+	await Promise.all([
+		what ? tellAfter(changed?.target, now) : null,
+		postParty(changed, now),
+	]);
 	return await readPartyState(player.userId, now);
 }
 

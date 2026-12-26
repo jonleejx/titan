@@ -40,6 +40,8 @@ const partySchema = new Schema(
 			new Schema(
 				{
 					...person,
+					/** The time of the newest line of the chat they have seen. */
+					chatReadAt: Date,
 					joinedAt: { required: true, type: Date },
 					/** When they pressed Ready; null while they are not. */
 					readyAt: { default: null, type: Date },

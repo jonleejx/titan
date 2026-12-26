@@ -5,9 +5,8 @@ import { seedingTarget } from "@hype/contracts/servers-limits";
 import { cn } from "@hype/ui/lib/utils";
 import { LoaderCircleIcon, PlayIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-
+import { announceJoin } from "@/components/servers/announce-join";
 import { SteamSignInButton } from "@/components/site/steam-sign-in-button";
-import { announceJoin } from "../announce-join";
 import type { Row } from "../browser-model";
 import { SeedingAlertSwitch } from "../favorite-toggle";
 import { serverName } from "../utils";

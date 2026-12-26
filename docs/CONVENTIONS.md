@@ -241,7 +241,7 @@ Each package owns `packages/db/src/models/<pkg>.ts`, `apps/server/src/routes/<pk
 | casino | casino hub, lottery, break the safe, giveaways | `/casino`, `/casino/lottery/**`, `/casino/breakthesafe/**`, `/casino/giveaways/**` | draw-lottery, draw-giveaways |
 | social | activity feed, posts, blog, patches, profiles | `/activity`, `/feed/[tab]`, `/blog/**`, `/patches/**`, `/profiles/**`, `/u/[steamId]` | – |
 | forum | forum + polls | `/forum/**` | calculate-trending |
-| chat | chat, emotes, LFG, weddings | `/chat`, `/emotes`, `/lfg`, `/couples` | – |
+| chat | chat, emotes, weddings | `/chat`, `/emotes`, `/couples` | – |
 | challenges | challenges, community challenges, law modules | `/challenges/**` | – |
 | progression | quests, contracts, dailies, campaigns, battle pass | `/quests`, `/battlepass`, `/dailies` | reset-weekly-rewards |
 | events | events, calendar, raids, event reports | `/events/**`, `/calendar`, `/raids` | event-report, event-report-daily, event-report-hourly |

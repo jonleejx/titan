@@ -35,7 +35,7 @@ import { useQuietPage } from "./lib/activity";
 import { needsAge } from "./lib/age";
 import { banOf } from "./lib/ban";
 import { useBanWatch } from "./lib/ban-watch";
-import { useConnectionWatch } from "./lib/connection";
+import { useConnection, useConnectionWatch } from "./lib/connection";
 import { useFavoritesListener } from "./lib/favorites";
 import { useFolderLists } from "./lib/folder-lists";
 import { useGameRunWatch } from "./lib/game-run";
@@ -47,7 +47,12 @@ import {
 	useNavLayoutSync,
 } from "./lib/nav-layout-store";
 import { useNoticePage } from "./lib/notices";
-import { keys, useContentProgressListener, useEvent } from "./lib/queries";
+import {
+	keys,
+	useAccount,
+	useContentProgressListener,
+	useEvent,
+} from "./lib/queries";
 import { signInErrorText } from "./lib/sign-in-error";
 import { useSearchKey } from "./lib/site-search";
 import { useSiteTheme } from "./lib/site-theme";
@@ -61,6 +66,11 @@ import { HomePage } from "./pages/home";
 // On for minutes a day (#1973): its own chunk, read only then.
 const StormBar = lazy(() =>
 	import("./components/storm-bar").then((m) => ({ default: m.StormBar }))
+);
+
+// The website's bars of a party, the queue and "Challenge now" (#2202).
+const PartyBars = lazy(() =>
+	import("./components/party-bars").then((m) => ({ default: m.PartyBars }))
 );
 
 /**
@@ -138,6 +148,20 @@ function Page({
 			)}
 		</>
 	);
+}
+
+/**
+ * The player's party under every page of the launcher's own, once signed in.
+ * A titan.tf page in the window has the website's own bar.
+ */
+function PartyBarsHere({ page }: { page: PageId }) {
+	const { data: account } = useAccount();
+	const online = useConnection().state === "online";
+	return account && online ? (
+		<Suspense fallback={null}>
+			<PartyBars bars={page !== "site"} unread={account.unreadNotifications} />
+		</Suspense>
+	) : null;
 }
 
 export function App() {
@@ -274,6 +298,7 @@ export function App() {
 									<Page caption={caption} go={go} place={place} />
 								)}
 							</main>
+							{ban || customising ? null : <PartyBarsHere page={page} />}
 							{customising ? (
 								// The page steps back while the sidebar is being arranged;
 								// a click on it is done, like outside a menu.

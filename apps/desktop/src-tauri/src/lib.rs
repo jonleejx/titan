@@ -12,7 +12,6 @@
 //! - `current_game` the server TF2 is on, also when it isn't ours (#1319)
 //! - `favorites` saved favourite servers, repaired from the server list
 //! - `favorite_sync` the same favourites on the signed-in titan.tf account
-//! - `interested` who would play a quiet server, and the "Interested" button (#1922)
 //! - `account_settings` theme, auto-update and launch options on that account
 //! - `live`     live update stream (`GET /api/live`) handed to the webview
 //! - `auth`     Sign in with Steam via deep link, session in the OS keyring
@@ -51,7 +50,6 @@ mod friendly;
 pub mod fsutil;
 pub mod game_settings;
 pub mod idle;
-pub mod interested;
 pub mod join;
 pub mod key_price;
 pub mod launcher;
@@ -312,8 +310,6 @@ pub fn run() {
             play::stop_tf2,
             idle::start_idle,
             launcher::toggle_favorite,
-            interested::server_interest,
-            interested::set_server_interest,
             auth::start_sign_in,
             auth::cancel_sign_in,
             auth::get_account,
@@ -354,6 +350,7 @@ pub fn run() {
             window_chrome::set_window_chrome,
             window_chrome::snap_layouts,
             unload::save_view,
+            unload::keep_window,
             updater::update_status,
             updater::check_for_update,
             updater::install_update,

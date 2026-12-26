@@ -6,6 +6,7 @@
 // sentence that reads a payload value has a wording for the value missing:
 // no "0th" safe, no "$0" pot, no blank game mode and no "#" without a number.
 import { plainText } from "@hype/contracts/colour-codes";
+import { INTERESTED_JOIN_PARAM } from "@hype/contracts/interested-limits";
 import type { PostKind } from "@hype/db";
 
 import { DESCRIBE_MOMENT } from "./moment-describe";
@@ -238,6 +239,22 @@ function plusDonation({ n, p, s }: Reader, ctx: DescribeContext) {
 	};
 }
 
+/** A party that wants players: Join goes to what it plays (#2202). */
+function partyPost({ n, s }: Reader, ctx: DescribeContext): SystemDescription {
+	const target = s("target");
+	const name = s("partyName");
+	const wanted =
+		n("playersNeeded") > 0 ? count(n("playersNeeded"), "player") : "players";
+	return {
+		href: target
+			? `/servers?${new URLSearchParams({ [INTERESTED_JOIN_PARAM]: target })}`
+			: "/servers#parties",
+		icon: "users",
+		subtitle: target ? name : `${name} Party`.trim(),
+		title: `${ctx.actorName ?? "Someone"} is looking for ${wanted} to join their party`,
+	};
+}
+
 function lotteryContribution({ n, p }: Reader, ctx: DescribeContext) {
 	const actor = ctx.actorName ?? "Someone";
 	let value = "";
@@ -341,15 +358,7 @@ const DESCRIBE: Partial<Record<PostKind, Describe>> = {
 		subtitle: s("winnerName") ? `Final blow: ${s("winnerName")}.` : "",
 		title: `${s("legend") || "A Legend"} has fallen`,
 	}),
-	lfg: ({ n, s }, ctx) => ({
-		href: "/servers/parties",
-		icon: "users",
-		subtitle: s("partyName") ? `${s("partyName")} Party` : "Party",
-		title:
-			n("playersNeeded") > 0
-				? `${ctx.actorName ?? "Someone"} is looking for ${fmt(n("playersNeeded"))} players to join their party`
-				: `${ctx.actorName ?? "Someone"} is looking for players to join their party`,
-	}),
+	lfg: partyPost,
 	lottery_contribution: lotteryContribution,
 	lottery_status: ({ lottery, n }) =>
 		casino(

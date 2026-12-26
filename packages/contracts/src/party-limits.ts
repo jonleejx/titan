@@ -21,6 +21,9 @@ export const PARTY_GONE_MS = PARTY_GONE_MINUTES * 60_000;
 /** Most invites and most questions that wait at once. */
 export const PARTY_WAITING_MAX = 20;
 
+/** Longest message to the party. */
+export const PARTY_CHAT_MAX = 300;
+
 /** No 0, O, 1 and I: a code is read out loud. */
 export const PARTY_CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const PARTY_CODE_LENGTH = 8;

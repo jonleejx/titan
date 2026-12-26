@@ -24,6 +24,7 @@ import { tellAfter } from "../interested/fill";
 import { findPlace } from "../interested/places";
 import { askReadyAgain, partyPlays, partyToPlay } from "../party/play";
 import { WAITING, writePlaces } from "../party/queue-rows";
+import { tellReady } from "../party/ready-notice";
 import {
 	alreadyPlaying,
 	matchEnd,
@@ -97,6 +98,29 @@ async function ensureLock(): Promise<void> {
 	}
 }
 
+/** Who plays on another server of ours reads it there. */
+async function tellMatched(
+	servers: Servers,
+	rows: readonly StoredRow[],
+	made: readonly { serverId: string; steamIds: readonly string[] }[],
+	now: Date
+): Promise<void> {
+	const titles = new Map(rows.map(({ steamId, title }) => [steamId, title]));
+	const until = new Date(now.getTime() + QUEUE_RESERVE_MS);
+	await Promise.all(
+		made.map(async ({ serverId, steamIds }) => {
+			const server = servers.get(serverId);
+			if (server) {
+				const going = steamIds.map((steamId) => ({
+					steamId,
+					title: titles.get(steamId) ?? "",
+				}));
+				await tellReady(server, going, until, now);
+			}
+		})
+	);
+}
+
 /** Gives everybody who can go a place on a server. One matching at a time. */
 async function matchWaiting(servers: Servers, now: Date): Promise<void> {
 	// Most checks match nobody: they read once and take no lock.
@@ -142,6 +166,7 @@ async function matchWaiting(servers: Servers, now: Date): Promise<void> {
 				)
 			),
 		]);
+		await tellMatched(servers, before, made, now);
 		logEvent("info", {
 			action: "servers.queue.match",
 			matches: made.map(({ matchId, serverId, steamIds }) => ({

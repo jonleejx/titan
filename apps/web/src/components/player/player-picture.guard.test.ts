@@ -82,8 +82,6 @@ const NO_LEVEL_ALLOWED: Record<string, string> = {
 		"only the face; the rows that use it put the level beside the name",
 	"apps/web/src/components/hunt/hunt-prize.tsx":
 		"the winner's bigger picture, given to PlayerCell, which shows the level",
-	"apps/web/src/components/servers/party/party-bar.tsx":
-		"three tiny faces on the bar, decorative; the window has names and levels",
 	"apps/web/src/components/servers/play/live-now.tsx":
 		"three tiny faces of the goal's top helpers, decorative, no names",
 	"apps/web/src/components/servers/player-faces.tsx":
@@ -94,6 +92,8 @@ const NO_LEVEL_ALLOWED: Record<string, string> = {
 		"stands in for a wanted player's head; the name beside it has the level",
 	"apps/web/src/components/theme-designer/preview-popover.tsx":
 		"the made-up player a signed-out visitor tries a design on has no level",
+	"packages/site/src/components/servers/party/party-bar.tsx":
+		"three tiny faces on the bar, decorative; the window has names and levels",
 	"packages/site/src/components/social/author-marks.tsx":
 		"the tiny face on a like: the author's level is in the same post",
 };

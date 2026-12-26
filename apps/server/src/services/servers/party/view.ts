@@ -18,6 +18,7 @@ import {
 import { loadUserCards, type UserCard } from "../../core/user-cards";
 import { findPlace, type Place } from "../interested/places";
 import { peopleOf, publicOnly } from "../public-people";
+import { chatNews } from "./chat";
 import {
 	asksFor,
 	invitedTo,
@@ -76,13 +77,15 @@ async function ownView(
 ): Promise<Party> {
 	const leading = leads(party, userId);
 	const requests = leading ? party.requests : [];
-	const [cards, place, play] = await Promise.all([
+	const [cards, place, play, chat] = await Promise.all([
 		loadUserCards(idsOf([...party.members, ...party.invites, ...requests])),
 		placeOf(party, now),
 		playOf(party, userId),
+		chatNews(party, userId),
 	]);
 	return {
 		challenge: place.play,
+		chat,
 		code: party.code,
 		id: String(party._id),
 		invited: peopleOf(idsOf(party.invites), cards),

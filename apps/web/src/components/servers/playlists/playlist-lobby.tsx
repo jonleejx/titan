@@ -16,19 +16,18 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type RefObject, useEffect, useRef, useState } from "react";
-
+import { linkedPlaylist } from "@/components/servers/interested/interested-model";
+import { prettyMap } from "@/components/servers/rotation-model";
 import { api } from "@/lib/api-client";
 import { countLabel } from "@/lib/format";
 import { TAP_LINE } from "@/lib/tap-area";
 
 import type { Row } from "../browser-model";
-import { linkedPlaylist } from "../interested/interested-model";
 import { WantBlock } from "../interested/want-later";
 import { PlayButton } from "../lobby/play-panel";
 import { PingMeter } from "../ping-meter";
 import { RandomButton, randomPool } from "../play/play-hero";
 import { QueueButton } from "../queue/queue-button";
-import { prettyMap } from "../rotation-model";
 import { ModeTag, SeatCount } from "../server-card";
 import { regionName, serverHref, serverName } from "../utils";
 import { Art } from "./playlist-art";

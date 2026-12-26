@@ -6,12 +6,12 @@ import { useMemo } from "react";
 import {
 	contractNeeds,
 	type PlacedContract,
-} from "../challenge-now/challenge-model";
-import { useChallengeTargets } from "../challenge-now/use-challenge";
-import { nobodyYet } from "./interested-model";
-import { useInterestedList } from "./use-interested";
-import { WantLine } from "./want-block";
-import { WantLoading } from "./want-loading";
+} from "@/components/servers/challenge-now/challenge-model";
+import { useChallengeTargets } from "@/components/servers/challenge-now/use-challenge";
+import { nobodyYet } from "@/components/servers/interested/interested-model";
+import { useInterestedList } from "@/components/servers/interested/use-interested";
+import { WantLine } from "@/components/servers/interested/want-block";
+import { WantLoading } from "@/components/servers/interested/want-loading";
 
 /**
  * "I want to play this" on a contract (#2202): a daily, group, market, side or

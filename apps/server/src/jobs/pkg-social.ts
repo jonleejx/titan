@@ -55,7 +55,7 @@ export const temperatureOfLoveJob = defineJob({
 });
 
 /**
- * Mirror public activities (casino, LFG, raids, Titan+, community challenges,
+ * Mirror public activities (casino, parties, raids, Titan+, community challenges,
  * mystery boxes) into feed system posts (legacy load_posts.php showed them
  * inline). Exactly-once via a unique index, so overlapping runs are safe.
  * Runs when an activity is inserted (job stream trigger,

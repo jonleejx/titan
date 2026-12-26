@@ -5,7 +5,8 @@
 // `?mock=worn-look` gives players a hat and a play streak;
 // `?mock=storm` has an Overcharge Storm on, `?mock=storm-next` one in 2 hours;
 // `?mock=news` has something new on titan.tf for the sidebar's counters;
-// `?mock=messages` has private chats (mock-messages.ts).
+// `?mock=messages` has private chats (mock-messages.ts); mock-party.ts has the
+// parties and who wants to play.
 import {
 	cleanFeedChoice,
 	type FeedChoice,
@@ -40,6 +41,7 @@ import {
 } from "./mock-base";
 import HUD_DEFAULTS from "./mock-hud-defaults.txt?raw";
 import { mockChats, unreadChats } from "./mock-messages";
+import { mockParty } from "./mock-party";
 
 const LIKE_ROUTE = /^\/api\/social\/posts\/(\w+)\/like$/u;
 const COMMENTS_ROUTE = /^\/api\/social\/posts\/(\w+)\/comments$/u;
@@ -454,6 +456,7 @@ export function mockSiteApi(request: SiteCall): Promise<SiteAnswer> {
 	const url = new URL(request.path, "https://titan.tf");
 	const answer =
 		mockChats(request, url) ??
+		mockParty(request, url) ??
 		(request.method === "GET"
 			? read(url.pathname, url.searchParams)
 			: write(request, url.pathname));

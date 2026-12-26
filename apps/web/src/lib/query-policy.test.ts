@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { LIVE_SAFETY_POLL_MS } from "@hype/contracts/live";
 import { ApiError, RequestTimeoutError } from "@/lib/api-client";
+import { setPollsResting } from "@/lib/calm-poll";
 import {
 	COINFLIP_LOBBY_KEY,
 	coinflipDetailKey,
@@ -181,6 +182,29 @@ describe("livePoll", () => {
 			}
 		}
 		expect(livePoll(15_000)(query)).toBe(15_000);
+	});
+
+	test("polls rest while nobody sees the launcher, a kept place does not (#2202)", () => {
+		setLiveState({ scopes: [], status: "fallback" });
+		const query = {
+			queryKey: ["not", "live"],
+			state: {
+				data: undefined,
+				error: null,
+				fetchFailureCount: 0,
+				status: "success",
+			},
+		};
+		setPollsResting(true);
+		try {
+			expect(livePoll(5000)(query)).toBe(false);
+			expect(livePoll(5000, { unseen: 30_000 })(query)).toBe(30_000);
+			// Nothing to keep: no question, seen or not.
+			expect(livePoll(false, { unseen: 30_000 })(query)).toBe(false);
+		} finally {
+			setPollsResting(false);
+		}
+		expect(livePoll(5000, { unseen: 30_000 })(query)).toBe(5000);
 	});
 
 	test("fast polled queries take the poll as their retry", async () => {

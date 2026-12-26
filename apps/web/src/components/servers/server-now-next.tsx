@@ -8,10 +8,8 @@ import {
 	CardTitle,
 } from "@hype/ui/components/card";
 import Link from "next/link";
-
+import { mapHref, prettyMap } from "@/components/servers/rotation-model";
 import { countLabel } from "@/lib/format";
-
-import { mapHref, prettyMap } from "./rotation-model";
 import { RotationGrid, useRotations, useTimeOnMap } from "./server-rotation";
 import type { ServerView } from "./types";
 

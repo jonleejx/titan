@@ -1,11 +1,12 @@
 "use client";
 
 import type { InterestedTarget } from "@hype/contracts/interested";
-
+import {
+	isFresh,
+	noticeTarget,
+} from "@/components/servers/interested/interested-model";
 import { useNow } from "@/hooks/use-now";
-
 import { InterestedJoin } from "./interested-join";
-import { isFresh, noticeTarget } from "./interested-model";
 
 const CHECK_MS = 60_000;
 

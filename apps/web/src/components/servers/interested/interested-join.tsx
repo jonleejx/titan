@@ -8,12 +8,10 @@ import { Button } from "@hype/ui/components/button";
 import { cn } from "@hype/ui/lib/utils";
 import { LogInIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
-
+import { announceJoin } from "@/components/servers/announce-join";
+import { useInterestedJoin } from "@/components/servers/interested/use-interested";
+import { useStartWanted } from "@/components/servers/interested/use-start-wanted";
 import { useInGame } from "@/hooks/use-in-game";
-
-import { announceJoin } from "../announce-join";
-import { useInterestedJoin } from "./use-interested";
-import { useStartWanted } from "./use-start-wanted";
 
 const WAIT_LINES = {
 	full: "Every server is full. Join comes back here when a place is free.",

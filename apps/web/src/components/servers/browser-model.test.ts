@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { pingPointOf } from "@/components/servers/ping-point";
 import { REGION_PING_POINTS } from "@/lib/ping/regions";
 import {
 	bestRow,
@@ -8,7 +9,6 @@ import {
 	kindsPresent,
 	NO_FILTERS,
 	pingOutage,
-	pingPointOf,
 	pingTargets,
 	readPing,
 	regionIdOf,

@@ -425,10 +425,12 @@ declare module "@hype/site/lib/platform" {
 		failedPicture: "hide" | "retry";
 		fetch: SiteFetch;
 		gifs?: boolean;
+		joinServer: (connectUrl: string) => void;
 		openTab?: (path: string) => void;
 		openVideo: ((url: string) => void) | null;
 		origin: () => string;
 		pushUrl: (href: string) => void;
+		serverPings?: () => Promise<Record<string, number>>;
 		signIn: (url: string) => void;
 		uploadProgress?: boolean;
 	}

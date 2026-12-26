@@ -43,6 +43,7 @@ export * from "./domains/maps";
 export * from "./domains/mvm-missions";
 export * from "./domains/offers";
 export * from "./domains/outpost";
+export * from "./domains/party";
 export * from "./domains/player-menus";
 export * from "./domains/players-chat";
 export * from "./domains/players-chat-couples";

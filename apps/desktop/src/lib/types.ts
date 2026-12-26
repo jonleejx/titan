@@ -23,7 +23,6 @@ import type { GamebananaCommands } from "./gamebanana";
 import type { HudCommands } from "./huds";
 import type { QueueCommands, QueueEvents } from "./install-queue";
 import type { CustomOverview, InstallCommands } from "./installs";
-import type { InterestedCommands } from "./interested";
 import type { KeyPriceCommands } from "./key-price";
 import type { LiveCommands } from "./live-events";
 import type { SpeedCommands } from "./network-speed";
@@ -343,7 +342,6 @@ export interface Commands
 		GamebananaCommands,
 		HudCommands,
 		InstallCommands,
-		InterestedCommands,
 		KeyPriceCommands,
 		LiveCommands,
 		NoticeCommands,

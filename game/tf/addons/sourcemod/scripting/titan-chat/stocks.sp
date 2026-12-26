@@ -292,3 +292,12 @@ stock int Chat_FindTarget(const char[] pattern)
 	}
 	return count == 1 ? found : 0;
 }
+
+/** The party menu of titan-players (#2202). */
+stock void Chat_OpenPartyMenu(int client)
+{
+	if (CommandExists("sm_party"))
+	{
+		FakeClientCommand(client, "sm_party");
+	}
+}

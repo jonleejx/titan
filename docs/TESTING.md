@@ -46,7 +46,7 @@ are relative to the run):
 | casino | coinflips settled/open/cancelled, a drawn Super Jackpot + live pot, a drawn lottery + current week, Break the Safe attempts, giveaways running/ended |
 | servers | 7 game servers (5 live via plugin heartbeats on `POST /api/game/v1/heartbeat`, 2 offline), Game API trust tiers (4 official, 3 community), connects/disconnects/playtime on the legacy alias (official servers only), seed call, version, in-game news, commands, maps, map requests, favourites |
 | game | Game API v1 on two servers (MvM #1 official, Dodgeball US community): `ping` + `bootstrap` with a stable install id, one `events:batch` each (`session.start` per player in the heartbeat list, their `counters.delta` — playtime/stats —, and a player who already left: `session.start` → `session.end`), the corroborating heartbeat and a `players:revs` poll. `/admin/servers/game-api` shows the installs, open sessions and events |
-| chat | emotes (+favourites), global chat, LFG parties, couples + proposals |
+| chat | emotes (+favourites), global chat, couples + proposals |
 | forum | 6 categories, 18 threads (pinned, locked, 3 polls with votes), comments with replies, likes, emote reactions, subscriptions |
 | social | blog posts (+ hidden draft), patch notes, activity posts with comments/likes, profile wall comments |
 | progression | quests (+ progress), contracts with task templates + rewards (restocked, so the Contracts tab has offers), 3 battle pass campaigns (live/ended/upcoming) with rewards + levels, dailies claimed, challenge sets/challenges (public + event code `TANKS2026`), community challenge weeks |
@@ -201,7 +201,7 @@ Layout (`apps/web/e2e`):
   link (site and admin shells), labelled balances (account menu at phone
   width), dailies (Claim only on manual tasks), no raw activity type keys on
   Home, the first profile tab reachable at 390 px, inline form validation
-  (ticket, thread, LFG: `aria-invalid`, focus, enabled submit), coinflip lobby
+  (ticket, thread: `aria-invalid`, focus, enabled submit), coinflip lobby
   counts and the server `<h1>`.
 - `a11y/*.spec.ts` (project `a11y`, `bun run test:e2e:a11y`; CI `e2e`
   job) — accessibility regressions: light-theme focus rings ≥ 3:1 (shared

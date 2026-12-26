@@ -7,17 +7,19 @@ import { cn } from "@hype/ui/lib/utils";
 import { SwordsIcon, XIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
-
-import { useMe } from "@/hooks/use-me";
-import { steamSignInUrl } from "@/lib/steam-sign-in";
-
-import { canChallenge, contractTarget, isAskedFor } from "./challenge-model";
+import {
+	canChallenge,
+	contractTarget,
+	isAskedFor,
+} from "@/components/servers/challenge-now/challenge-model";
 import {
 	useChallenge,
 	useChallengeTargets,
 	useLeaveChallenge,
 	useStartChallenge,
-} from "./use-challenge";
+} from "@/components/servers/challenge-now/use-challenge";
+import { useMe } from "@/hooks/use-me";
+import { steamSignInUrl } from "@/lib/steam-sign-in";
 
 /** For a place that a server can run: ask for it, or end the request. */
 function PlayerButton({

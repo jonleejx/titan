@@ -11,6 +11,7 @@ import {
 	useState,
 	useSyncExternalStore,
 } from "react";
+import { announceJoin } from "@/components/servers/announce-join";
 import {
 	drawMenuBackdrop,
 	isHalloween,
@@ -27,7 +28,6 @@ import { mapHeroSources } from "@/lib/art-src";
 import type { TfClass } from "@/lib/class-avatar";
 import { countLabel } from "@/lib/format";
 import { SEASON_QUERY } from "@/lib/seasonal-theme";
-import { announceJoin } from "../announce-join";
 import type { Row } from "../browser-model";
 import { FavoriteStar } from "../favorite-toggle";
 import type { LobbyLook, LobbyTeam } from "../lobby/lobby-look";

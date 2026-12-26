@@ -17,11 +17,10 @@ import {
 	useFollowingIds,
 } from "@/components/home-widgets/widgets/friends";
 import { PlayerRole } from "@/components/player/player-level";
+import { announceJoin } from "@/components/servers/announce-join";
+import { useGoToParty } from "@/components/servers/party/use-party";
 import { PlayerLink } from "@/components/social/profile-hover";
 import { countLabel } from "@/lib/format";
-
-import { announceJoin } from "../announce-join";
-import { useGoToParty } from "../party/use-party";
 import { PlayerFace } from "../player-faces";
 import type { ServerView } from "../types";
 import { serverName } from "../utils";

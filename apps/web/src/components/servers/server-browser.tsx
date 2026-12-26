@@ -46,13 +46,13 @@ import { useEffect } from "react";
 
 import { Flag } from "@/components/core/flag";
 import { LiveStatus } from "@/components/live/live-status";
+import { mapHref } from "@/components/servers/rotation-model";
 import { RelativeTime } from "@/components/site/relative-time";
 import { api } from "@/lib/api-client";
 import { serverBrowserKey } from "@/lib/live/query-keys";
 import { livePoll } from "@/lib/query-policy";
 import { steamConnectUrl } from "@/lib/steam-connect";
 import { PlayerIcons } from "./player-icons";
-import { mapHref } from "./rotation-model";
 import { ConnectButton, CopyAddressButton } from "./server-actions";
 import { ServerInfoButton } from "./server-info";
 import type {

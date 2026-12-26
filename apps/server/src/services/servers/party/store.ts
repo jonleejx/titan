@@ -3,12 +3,13 @@
 // (./rules.ts) and keeps the party's places in the server queue in step.
 import { randomInt } from "node:crypto";
 import { PARTY_CODE_LENGTH, PARTY_CODE_LETTERS } from "@hype/contracts/party";
-import { type mongoose, PartyModel } from "@hype/db";
+import { type mongoose, PartyMessageModel, PartyModel } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { ownSteamIds } from "../live-state/read";
 import { loadLive } from "../live-state/store";
 import { loadQueueServers } from "../queue/world";
+import { changeLines, writeLines } from "./chat-lines";
 import { syncQueue } from "./queue-rows";
 import { type PartyRow, type Playing, pruned } from "./rules";
 import { keptUntil } from "./seen";
@@ -72,8 +73,10 @@ export async function saveParty(
 			{ $set: { ...fields, expiresAt: keptUntil(now) } },
 			{ session }
 		);
+		await writeLines(_id, changeLines(before, after), now, session);
 	} else {
 		await PartyModel.deleteOne({ _id: before._id }, { session });
+		await PartyMessageModel.deleteMany({ partyId: before._id }, { session });
 	}
 	await syncQueue(before, after, now, session);
 }

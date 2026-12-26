@@ -271,6 +271,17 @@ test("a party readies up, queues and gets one server together (#2202)", async ({
 	await expect(lead).toHaveCount(0);
 	await member.page.reload();
 	await expect(ready).toBeVisible(slow);
+	// Another page, Back and Forward: still in the party, still ready.
+	const partyBar = member.page.getByRole("button", { name: "Open your party" });
+	await member.page.goto("/inventory");
+	await expect(partyBar).toBeVisible(slow);
+	await member.page.goBack();
+	await expect(ready).toBeVisible(slow);
+	await member.page.goForward();
+	await expect(partyBar).toBeVisible(slow);
+	await member.page.goBack();
+	await expect(ready).toBeVisible(slow);
+	await expect(start).toBeEnabled(slow);
 	await second.page.setViewportSize(PHONE);
 	await clearRewards(second.api);
 	await forceTheme(second.page, "dark");

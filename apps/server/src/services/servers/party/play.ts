@@ -6,6 +6,7 @@ import { type mongoose, PartyModel, ProfileModel } from "@hype/db";
 import { HttpError } from "../../../lib/http";
 import { shownName } from "../../core/user-cards";
 import { findPlace } from "../interested/places";
+import { writeLines } from "./chat-lines";
 import { leads, type Member, type PartyPlayer, present } from "./rules";
 import { findParty, findPartyOf, loadPlaying, settleParty } from "./store";
 
@@ -92,10 +93,19 @@ export async function partyPlays(
 ): Promise<void> {
 	const target = party && key ? parseInterested(key) : null;
 	const place = target && (await findPlace(target, now));
-	if (place) {
-		await PartyModel.updateOne(
-			{ _id: party?.id, target: { $ne: key } },
-			{ $set: { size: place.size, target: key, title: place.title } }
+	const leader = party?.members.find((one) => one.steamId === party.leader);
+	if (!(party && place && leader)) {
+		return;
+	}
+	const { modifiedCount } = await PartyModel.updateOne(
+		{ _id: party.id, target: { $ne: key } },
+		{ $set: { size: place.size, target: key, title: place.title } }
+	);
+	if (modifiedCount > 0) {
+		await writeLines(
+			party.id,
+			[{ ...leader, kind: "pick", text: place.title }],
+			now
 		);
 	}
 }

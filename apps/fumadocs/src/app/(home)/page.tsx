@@ -60,7 +60,7 @@ const sections: Section[] = [
 		title: "Progression",
 	},
 	{
-		description: "Events, raids, workshop, votes, LFG, emotes and couples.",
+		description: "Events, raids, workshop, votes, parties, emotes and couples.",
 		href: "/docs/community",
 		icon: Users,
 		title: "Community",

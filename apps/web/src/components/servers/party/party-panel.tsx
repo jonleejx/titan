@@ -2,49 +2,58 @@
 
 import type { Party, PartyInvite, PartyState } from "@hype/contracts/party";
 import { Button } from "@hype/ui/components/button";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { cn } from "@hype/ui/lib/utils";
+import { useEffect, useRef, useState } from "react";
 
 import { MapPicture } from "@/components/servers/map-picture";
+import { JoinPartyButton } from "@/components/servers/party/join-party-button";
+import { PartyChat } from "@/components/servers/party/party-chat";
+import { PartyFoot } from "@/components/servers/party/party-foot";
+import {
+	InviteBox,
+	JoinModeBox,
+} from "@/components/servers/party/party-invite";
+import {
+	PartyMembers,
+	PartyRequests,
+} from "@/components/servers/party/party-members";
+import {
+	PARTY_ID,
+	partyTitle,
+	targetLine,
+} from "@/components/servers/party/party-model";
+import {
+	PartyHeadButtons,
+	type PartySheet,
+	PartySheets,
+} from "@/components/servers/party/party-sheets";
+import { PartyTabs } from "@/components/servers/party/party-tabs";
+import { useDeclineInvite } from "@/components/servers/party/use-party";
 import { useMe } from "@/hooks/use-me";
+import { useOnScreen } from "@/hooks/use-on-screen";
 import { prefersReducedMotion } from "@/lib/a11y";
 import { countLabel } from "@/lib/format";
 
-import { JoinPartyButton } from "./join-party-button";
-import { PartyFoot } from "./party-foot";
-import { InviteBox, JoinModeBox } from "./party-invite";
-import { PartyMembers, PartyRequests } from "./party-members";
-import { PARTY_ID, partyTitle, targetLine } from "./party-model";
-import { PartyHeadButtons, type PartySheet, PartySheets } from "./party-sheets";
-import { useDeclineInvite } from "./use-party";
-
 const ON_PICTURE = "bg-white/18 text-white hover:bg-white/28";
 
-/** Tells the bar whether the panel is on screen (corner.css hides the bar). */
-function useOnScreen(ref: RefObject<HTMLElement | null>): boolean {
-	const [shown, setShown] = useState(false);
-	useEffect(() => {
-		const panel = ref.current;
-		if (!panel || typeof IntersectionObserver === "undefined") {
-			return;
-		}
-		const observer = new IntersectionObserver(([entry]) => {
-			setShown(entry?.isIntersecting ?? false);
-		});
-		observer.observe(panel);
-		return () => observer.disconnect();
-	}, [ref]);
-	return shown;
-}
+type Part = "chat" | "party";
+
+const PART_ID: Record<Part, string> = {
+	chat: "party-panel-chat",
+	party: "party-panel-party",
+};
+const partId = (part: Part) => PART_ID[part];
 
 function Panel({ party, steamId }: { party: Party; steamId: string | null }) {
-	const ref = useRef<HTMLElement>(null);
+	// The bar goes away while the panel is on screen (corner.css).
+	const { onScreen, ref } = useOnScreen<HTMLElement>();
 	const [sheet, setSheet] = useState<PartySheet>(null);
-	const shown = useOnScreen(ref);
+	const [part, setPart] = useState<Part>("party");
 	return (
 		<section
 			aria-labelledby="party-title"
 			className="@container overflow-hidden rounded-[28px] bg-card max-md:hidden"
-			data-party-panel={shown ? "shown" : "away"}
+			data-party-panel={onScreen ? "shown" : "away"}
 			ref={ref}
 		>
 			<div className="relative flex min-h-33 items-end gap-4 p-5 text-white">
@@ -80,24 +89,65 @@ function Panel({ party, steamId }: { party: Party; steamId: string | null }) {
 					/>
 				</div>
 			</div>
-			<div className="space-y-4 p-5">
-				<PartyRequests requests={party.requests} />
-				<PartyMembers
-					className="grid @min-[860px]:grid-cols-3 grid-cols-2 gap-2"
-					look="tiles"
-					onInvite={() => setSheet("invite")}
-					party={party}
-					steamId={steamId}
-				/>
-				<div className="grid grid-cols-2 gap-2">
-					<JoinModeBox party={party} />
-					<InviteBox party={party} />
+			<PartyTabs
+				className="@min-[860px]:hidden px-4 pt-4"
+				controls={partId}
+				onTab={setPart}
+				tab={part}
+				tabs={[
+					{
+						id: "party",
+						label: "Party",
+						note: `${party.members.length}/${party.size}`,
+					},
+					{ id: "chat", label: "Chat", unread: party.chat.unread },
+				]}
+			/>
+			{/* With room for both the chat stands beside the party, as tall as it. */}
+			<div className="grid @min-[860px]:grid-cols-[minmax(0,1fr)_336px]">
+				<div
+					className={cn(
+						"@min-[860px]:block space-y-4 p-5 pb-0",
+						part === "party" ? "" : "hidden"
+					)}
+					id={PART_ID.party}
+					role="tabpanel"
+				>
+					<PartyRequests requests={party.requests} />
+					<PartyMembers
+						className="grid grid-cols-2 gap-2"
+						look="tiles"
+						onInvite={() => setSheet("invite")}
+						party={party}
+						steamId={steamId}
+					/>
+					<div className="grid grid-cols-2 gap-2">
+						<JoinModeBox party={party} />
+						<InviteBox party={party} />
+					</div>
 				</div>
-				<PartyFoot
-					onPick={() => setSheet("pick")}
-					party={party}
-					steamId={steamId}
-				/>
+				<div
+					className={cn(
+						"relative @min-[860px]:col-start-2 @min-[860px]:row-span-2 @min-[860px]:row-start-1 @min-[860px]:block @min-[860px]:h-auto h-96 @min-[860px]:min-h-96 @min-[860px]:bg-tint",
+						part === "chat" ? "" : "hidden"
+					)}
+					id={PART_ID.chat}
+					role="tabpanel"
+				>
+					<div className="absolute inset-0 flex flex-col">
+						<h3 className="@max-[860px]:sr-only px-4 pt-4 font-semibold text-sm">
+							Party chat
+						</h3>
+						<PartyChat className="flex-1" party={party} />
+					</div>
+				</div>
+				<div className="p-5 @max-[860px]:pt-4">
+					<PartyFoot
+						onPick={() => setSheet("pick")}
+						party={party}
+						steamId={steamId}
+					/>
+				</div>
 			</div>
 			<PartySheets onSheet={setSheet} party={party} sheet={sheet} />
 		</section>

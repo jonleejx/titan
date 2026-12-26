@@ -19,6 +19,8 @@ export interface PartyPlayer {
 }
 
 export interface Member extends PartyPlayer {
+	/** Up to where they read the party's chat. */
+	chatReadAt?: Date | null;
 	joinedAt: Date;
 	readyAt?: Date | null;
 	seenAt: Date;

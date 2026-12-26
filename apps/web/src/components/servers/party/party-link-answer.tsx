@@ -5,9 +5,9 @@ import { buttonVariants } from "@hype/ui/components/button";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { JoinPartyButton } from "./join-party-button";
-import { PARTY_HREF } from "./party-model";
-import { useParty } from "./use-party";
+import { JoinPartyButton } from "@/components/servers/party/join-party-button";
+import { PARTY_HREF } from "@/components/servers/party/party-model";
+import { useParty } from "@/components/servers/party/use-party";
 
 const NOTE = "text-muted-foreground text-sm";
 

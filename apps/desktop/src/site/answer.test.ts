@@ -92,7 +92,7 @@ describe("the launcher's view of packages/site", () => {
 			new URL(`../../../../packages/site/src/${path}`, import.meta.url),
 			"utf8"
 		);
-	const declared = ["chat-modules", "site-modules"]
+	const declared = ["chat-modules", "party-modules", "site-modules"]
 		.map((name) =>
 			readFileSync(new URL(`./${name}.d.ts`, import.meta.url), "utf8")
 		)

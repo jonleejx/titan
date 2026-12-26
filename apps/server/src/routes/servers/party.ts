@@ -12,18 +12,9 @@ import {
 	partySettingsInputSchema,
 	partyStateSchema,
 } from "@hype/contracts/party";
-import { mongoose } from "@hype/db";
 import { Hono } from "hono";
 
-import {
-	type AppContext,
-	type AppEnv,
-	currentProfile,
-	currentUser,
-	rateLimit,
-	requireUser,
-	validate,
-} from "../../lib/http";
+import { type AppEnv, rateLimit, requireUser, validate } from "../../lib/http";
 import { describe } from "../../lib/route-meta";
 import {
 	answerRequest,
@@ -32,7 +23,6 @@ import {
 	invitePlayer,
 } from "../../services/servers/party/invites";
 import { openParties, previewParty } from "../../services/servers/party/open";
-import type { PartyPlayer } from "../../services/servers/party/rules";
 import {
 	changeSettings,
 	checkParty,
@@ -46,13 +36,10 @@ import {
 } from "../../services/servers/party/service";
 import { readPartyState } from "../../services/servers/party/view";
 import { assertNotBanned } from "../chat/context";
+import { partyChatRoutes } from "./party-chat";
+import { partyPlayerOf } from "./party-player";
 
 const MINUTE_MS = 60_000;
-
-const playerOf = (c: AppContext): PartyPlayer => ({
-	steamId: currentProfile(c).steamId,
-	userId: new mongoose.Types.ObjectId(currentUser(c).id),
-});
 
 const state = (summary: string) =>
 	describe({ response: partyStateSchema, summary });
@@ -65,9 +52,10 @@ const presses = rateLimit({
 });
 
 export const partyRoutes = new Hono<AppEnv>()
+	.route("/chat", partyChatRoutes)
 	.get("/", state("My party and my invites"), requireUser, async (c) => {
 		c.header("Cache-Control", "no-store");
-		return c.json(await readPartyState(playerOf(c).userId));
+		return c.json(await readPartyState(partyPlayerOf(c).userId));
 	})
 	.post(
 		"/",
@@ -77,7 +65,7 @@ export const partyRoutes = new Hono<AppEnv>()
 		validate("json", partySettingsInputSchema),
 		async (c) => {
 			assertNotBanned(c);
-			return c.json(await startParty(playerOf(c), c.req.valid("json")));
+			return c.json(await startParty(partyPlayerOf(c), c.req.valid("json")));
 		}
 	)
 	.post(
@@ -85,7 +73,7 @@ export const partyRoutes = new Hono<AppEnv>()
 		state("Keep my place in my party"),
 		requireUser,
 		rateLimit({ key: "servers.partyCheck", max: 60, windowMs: MINUTE_MS }),
-		async (c) => c.json(await checkParty(playerOf(c)))
+		async (c) => c.json(await checkParty(partyPlayerOf(c)))
 	)
 	.post(
 		"/settings",
@@ -93,7 +81,8 @@ export const partyRoutes = new Hono<AppEnv>()
 		requireUser,
 		presses,
 		validate("json", partySettingsInputSchema),
-		async (c) => c.json(await changeSettings(playerOf(c), c.req.valid("json")))
+		async (c) =>
+			c.json(await changeSettings(partyPlayerOf(c), c.req.valid("json")))
 	)
 	.post(
 		"/ready",
@@ -101,7 +90,8 @@ export const partyRoutes = new Hono<AppEnv>()
 		requireUser,
 		presses,
 		validate("json", partyReadyInputSchema),
-		async (c) => c.json(await setReady(playerOf(c), c.req.valid("json").ready))
+		async (c) =>
+			c.json(await setReady(partyPlayerOf(c), c.req.valid("json").ready))
 	)
 	.post(
 		"/join",
@@ -112,11 +102,11 @@ export const partyRoutes = new Hono<AppEnv>()
 		validate("json", partyJoinInputSchema),
 		async (c) => {
 			assertNotBanned(c);
-			return c.json(await joinParty(playerOf(c), c.req.valid("json")));
+			return c.json(await joinParty(partyPlayerOf(c), c.req.valid("json")));
 		}
 	)
 	.post("/leave", state("Leave my party"), requireUser, presses, async (c) =>
-		c.json(await leaveParty(playerOf(c)))
+		c.json(await leaveParty(partyPlayerOf(c)))
 	)
 	.post(
 		"/invites",
@@ -131,7 +121,7 @@ export const partyRoutes = new Hono<AppEnv>()
 		async (c) => {
 			assertNotBanned(c);
 			return c.json(
-				await invitePlayer(playerOf(c), c.req.valid("json").steamId)
+				await invitePlayer(partyPlayerOf(c), c.req.valid("json").steamId)
 			);
 		}
 	)
@@ -142,7 +132,7 @@ export const partyRoutes = new Hono<AppEnv>()
 		presses,
 		validate("json", partyIdInputSchema),
 		async (c) =>
-			c.json(await declineInvite(playerOf(c), c.req.valid("json").id))
+			c.json(await declineInvite(partyPlayerOf(c), c.req.valid("json").id))
 	)
 	.post(
 		"/requests",
@@ -150,7 +140,8 @@ export const partyRoutes = new Hono<AppEnv>()
 		requireUser,
 		presses,
 		validate("json", partyAnswerInputSchema),
-		async (c) => c.json(await answerRequest(playerOf(c), c.req.valid("json")))
+		async (c) =>
+			c.json(await answerRequest(partyPlayerOf(c), c.req.valid("json")))
 	)
 	.post(
 		"/requests/cancel",
@@ -159,7 +150,7 @@ export const partyRoutes = new Hono<AppEnv>()
 		presses,
 		validate("json", partyIdInputSchema),
 		async (c) =>
-			c.json(await cancelRequest(playerOf(c), c.req.valid("json").id))
+			c.json(await cancelRequest(partyPlayerOf(c), c.req.valid("json").id))
 	)
 	.post(
 		"/remove",
@@ -168,7 +159,7 @@ export const partyRoutes = new Hono<AppEnv>()
 		presses,
 		validate("json", partyPlayerInputSchema),
 		async (c) =>
-			c.json(await removeMember(playerOf(c), c.req.valid("json").steamId))
+			c.json(await removeMember(partyPlayerOf(c), c.req.valid("json").steamId))
 	)
 	.post(
 		"/lead",
@@ -177,14 +168,14 @@ export const partyRoutes = new Hono<AppEnv>()
 		presses,
 		validate("json", partyPlayerInputSchema),
 		async (c) =>
-			c.json(await handOverLead(playerOf(c), c.req.valid("json").steamId))
+			c.json(await handOverLead(partyPlayerOf(c), c.req.valid("json").steamId))
 	)
 	.post(
 		"/code",
 		state("Get a new invite link"),
 		requireUser,
 		presses,
-		async (c) => c.json(await renewCode(playerOf(c)))
+		async (c) => c.json(await renewCode(partyPlayerOf(c)))
 	)
 	.get(
 		"/open",

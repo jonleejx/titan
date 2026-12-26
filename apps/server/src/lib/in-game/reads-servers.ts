@@ -20,6 +20,7 @@ export const SERVER_READS: readonly string[] = [
 	"GET /api/servers/news",
 	"GET /api/servers/now",
 	"GET /api/servers/party",
+	"GET /api/servers/party/chat",
 	"GET /api/servers/party/link/:code",
 	"GET /api/servers/party/open",
 	"GET /api/servers/playercount",

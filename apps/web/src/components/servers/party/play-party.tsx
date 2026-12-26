@@ -4,20 +4,26 @@ import dynamic from "next/dynamic";
 import { type ReactNode, useState } from "react";
 
 import { useFollowingIds } from "@/components/home-widgets/widgets/friends";
-
+import {
+	myselfIn,
+	squadOf,
+	stageLine,
+} from "@/components/servers/party/party-model";
+import { useParty } from "@/components/servers/party/use-party";
 import type { Row } from "../browser-model";
 import { findSelf, flankSlots } from "../lobby/lobby-model";
 import type { SquadParty } from "../lobby/squad-flanks";
 import type { LivePlayer, ServerView } from "../types";
-import { myselfIn, squadOf, stageLine } from "./party-model";
-import { useParty } from "./use-party";
 
 /* Players without a party never load these. */
 const PartyPanel = dynamic(() =>
 	import("./party-panel").then((m) => m.PartyPanel)
 );
 const PartyInviteDialog = dynamic(
-	() => import("./party-invite").then((m) => m.PartyInviteDialog),
+	() =>
+		import("@/components/servers/party/party-invite").then(
+			(m) => m.PartyInviteDialog
+		),
 	{ ssr: false }
 );
 

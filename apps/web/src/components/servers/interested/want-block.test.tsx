@@ -15,15 +15,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-
+import { nobodyYet } from "@/components/servers/interested/interested-model";
+import { useSetInterested } from "@/components/servers/interested/use-interested";
+import { WantBlock } from "@/components/servers/interested/want-block";
 import { ME_QUERY_KEY } from "@/lib/live/query-keys";
-
 import { ContractWant } from "./contract-want";
 import { InterestedAnswer } from "./interested-answer";
 import { InterestedJoin as Join } from "./interested-join";
-import { nobodyYet } from "./interested-model";
-import { useSetInterested } from "./use-interested";
-import { WantBlock } from "./want-block";
 
 const TARGET: InterestedTarget = { kind: "mode", playlist: "mvm-x1000" };
 const KEY = interestedKey(TARGET);

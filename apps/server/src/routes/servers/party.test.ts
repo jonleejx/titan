@@ -20,6 +20,7 @@ import {
 } from "../market/testing/posts-http";
 
 const {
+	ActivityModel,
 	ChallengeNowModel,
 	GameServerModel,
 	NotificationModel,
@@ -43,6 +44,7 @@ let other: TestUser;
 beforeEach(async () => {
 	clearCache();
 	await Promise.all([
+		ActivityModel.deleteMany({}),
 		ChallengeNowModel.deleteMany({}),
 		GameServerModel.deleteMany({}),
 		NotificationModel.deleteMany({}),
@@ -319,6 +321,20 @@ describe("the leader", () => {
 			409,
 			"PARTY_TARGET"
 		);
+	});
+
+	test("one feed post for a party others can join", async () => {
+		await makeServer([]);
+		await start({ joinMode: "invite", target: "mode:dustbowl" });
+		const posts = () => ActivityModel.find({ type: "lfg.party" }).lean();
+		expect(await posts()).toHaveLength(0);
+		await ok("/settings", leader, { joinMode: "open" });
+		await ok("/settings", leader, { joinMode: "ask" });
+		expect(await posts()).toMatchObject([
+			{
+				payload: { players: 11, target: "mode:dustbowl", title: "Dustbowl" },
+			},
+		]);
 	});
 
 	test("silent for too long: out, and the next one leads", async () => {

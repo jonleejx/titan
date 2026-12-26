@@ -6,16 +6,25 @@ import type { ServerQueueState } from "@hype/contracts/server-queue";
 import { Spinner } from "@hype/ui/components/spinner";
 import { CircleCheckIcon, LogOutIcon, UsersIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
-
+import { leaderOf, readiness } from "@/components/servers/party/party-model";
+import {
+	useParty,
+	usePartySettings,
+} from "@/components/servers/party/use-party";
+import {
+	isQueued,
+	queueServerIds,
+	searchLines,
+} from "@/components/servers/queue/queue-model";
+import {
+	useJoinQueue,
+	useLeaveQueue,
+	useServerQueue,
+} from "@/components/servers/queue/use-queue";
 import { useMe } from "@/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
 import { steamSignInUrl } from "@/lib/steam-sign-in";
-
-import { leaderOf, readiness } from "../party/party-model";
-import { useParty, usePartySettings } from "../party/use-party";
 import type { Playlist } from "../playlists/playlist-model";
-import { isQueued, queueServerIds, searchLines } from "./queue-model";
-import { useJoinQueue, useLeaveQueue, useServerQueue } from "./use-queue";
 
 const LOOK = "lobby-secondary mt-2 w-full justify-center";
 const NOTE = "mt-2 text-center text-sm opacity-85";

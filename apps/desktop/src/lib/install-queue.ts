@@ -45,6 +45,8 @@ export interface QueueCommands {
 		args: undefined;
 		result: QueueView & { missed: QueueOutcome[] };
 	};
+	/** In the tray the window stays while a party or a queue hangs on the page. */
+	keep_window: { args: { keep: boolean }; result: null };
 	/** Where the page is, so a rebuilt window comes back there. */
 	save_view: { args: { hash: string; scroll: number }; result: null };
 }

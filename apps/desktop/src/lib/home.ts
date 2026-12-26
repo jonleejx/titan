@@ -1,7 +1,9 @@
 // What the Home page picks (issue #570), pure and unit tested: the servers it
 // lists, the one "Join best server" dials and the picture it opens on.
+import { seedingTarget } from "@hype/contracts/servers-limits";
+
 import { seasonOn } from "./season";
-import { isFavoriteIn } from "./servers";
+import { isFavoriteIn, playedServer } from "./servers";
 import type { FavoriteServer, Server } from "./types";
 
 const players = (server: Server) => server.state?.players ?? 0;
@@ -12,6 +14,24 @@ export const isJoinable = (server: Server) =>
 	server.state !== null &&
 	!server.state.locked &&
 	server.state.players < server.state.slots;
+
+/**
+ * The servers of `shown` worth waiting for others on (#1922): empty or nearly
+ * empty (fewer players than the map needs to get going), open to everybody,
+ * and not the one being played on.
+ */
+export function quietServers(
+	shown: readonly Server[],
+	playingOn: string | null | undefined
+): Server[] {
+	const mine = playedServer(shown, playingOn ?? "");
+	return shown.filter(
+		(server) =>
+			server !== mine &&
+			isJoinable(server) &&
+			players(server) < seedingTarget(server.state?.map ?? "")
+	);
+}
 
 /** Live servers for the Home list: favourites first, then the busiest. */
 export function topServers(

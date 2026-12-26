@@ -8,10 +8,9 @@ import { ARCADE_PLAY_RULES as arcadePlayRules } from "./arcade-play";
 import { ARCADE_PLAY_RULES } from "./arcade-play-rules";
 import {
 	GLOBAL_CHANNEL as chatGlobal,
-	LFG_TITLE_MAX as chatLfgTitle,
 	CHAT_MESSAGE_MAX as chatMax,
 } from "./chat";
-import { CHAT_MESSAGE_MAX, GLOBAL_CHANNEL, LFG_TITLE_MAX } from "./chat-limits";
+import { CHAT_MESSAGE_MAX, GLOBAL_CHANNEL } from "./chat-limits";
 import { dollarsToCents as commerceDollars } from "./commerce";
 import { formatSerial as historyFormatSerial } from "./item-history";
 import { formatSerial } from "./item-history-limits";
@@ -347,7 +346,6 @@ describe("zod-free contract entry points", () => {
 		expect(arcadePlayRules).toBe(ARCADE_PLAY_RULES);
 		expect(chatMax).toBe(CHAT_MESSAGE_MAX);
 		expect(chatGlobal).toBe(GLOBAL_CHANNEL);
-		expect(chatLfgTitle).toBe(LFG_TITLE_MAX);
 		expect(marketMax).toBe(MYSTERYBOX_MAX_ITEMS);
 		expect(marketTradeMessage).toBe(TRADE_MESSAGE_MAX);
 		expect(socialPost).toBe(POST_MAX_LENGTH);

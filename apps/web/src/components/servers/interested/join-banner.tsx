@@ -10,11 +10,27 @@ import { Button } from "@hype/ui/components/button";
 import { XIcon } from "lucide-react";
 import type { Route } from "next";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-
+import {
+	kindLine,
+	wantAct,
+} from "@/components/servers/interested/interested-model";
+import {
+	useInterested,
+	useInterestedJoin,
+} from "@/components/servers/interested/use-interested";
+import { WantButton } from "@/components/servers/interested/want-button";
+import { WantPicture } from "@/components/servers/interested/want-picture";
 import { InterestedJoin } from "./interested-join";
-import { kindLine } from "./interested-model";
-import { useInterested, useInterestedJoin } from "./use-interested";
-import { WantPicture } from "./want-picture";
+
+/** What the banner says. party: a party for it has a free place (#2202). */
+const WORDS = {
+	enough: { line: null, title: "Enough players for" },
+	none: {
+		line: "You are on the server already, or the others have left.",
+		title: "Nothing to join for",
+	},
+	party: { line: null, title: "Join the party for" },
+} as const;
 
 function Banner({ target }: { target: InterestedTarget }) {
 	const key = interestedKey(target);
@@ -26,7 +42,9 @@ function Banner({ target }: { target: InterestedTarget }) {
 	if (!(state?.available && join)) {
 		return null;
 	}
-	const over = join.state === "none";
+	const has = join.state === "none" ? "none" : "enough";
+	const words = WORDS[wantAct(state) === "party" ? "party" : has];
+	const shape = "h-9 max-sm:order-last max-sm:w-full";
 	const close = () => {
 		const rest = new URLSearchParams(params);
 		rest.delete(INTERESTED_JOIN_PARAM);
@@ -47,20 +65,19 @@ function Banner({ target }: { target: InterestedTarget }) {
 			/>
 			<div className="min-w-0 flex-1">
 				<p className="font-semibold">
-					{over
-						? `Nothing to join for ${state.title}`
-						: `Enough players for ${state.title}`}
+					{words.title} {state.title}
 				</p>
 				<p className="text-[13px] text-muted-foreground">
-					{over
-						? "You are on the server already, or the others have left."
-						: kindLine(state)}
+					{words.line ?? kindLine(state)}
 				</p>
 			</div>
-			<InterestedJoin
-				className="h-9 max-sm:order-last max-sm:w-full"
-				target={target}
-			/>
+			{words === WORDS.party ? (
+				<div className={shape}>
+					<WantButton className="h-9 max-sm:w-full" state={state} />
+				</div>
+			) : (
+				<InterestedJoin className={shape} target={target} />
+			)}
 			<Button
 				aria-label="Close"
 				onClick={close}
