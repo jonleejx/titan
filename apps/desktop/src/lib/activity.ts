@@ -13,6 +13,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
 import { keys } from "./keys";
+import { isTauri } from "./tauri";
 
 /**
  * `active`: in front, or nothing else runs. `quiet`: out of focus while TF2
@@ -58,13 +59,21 @@ const inBrowser = typeof document !== "undefined";
 let tf2Running = false;
 let current: Activity = "active";
 const subscribers = new Set<() => void>();
+/**
+ * The window opened behind the game and never had the focus. WebView2's page
+ * says it has it until somebody clicks into it once (#2734).
+ */
+let openedBehind = false;
+
+/** The player has the launcher in front of everything else. */
+export const inFront = () => document.hasFocus() && !openedBehind;
 
 function look(): Activity {
 	if (!inBrowser) {
 		return "active";
 	}
 	return activityOf({
-		focused: document.hasFocus(),
+		focused: inFront(),
 		hidden: document.visibilityState === "hidden",
 		playing: tf2Running,
 	});
@@ -78,6 +87,43 @@ function update() {
 			notify();
 		}
 	}
+}
+
+function cameToFront() {
+	if (openedBehind) {
+		openedBehind = false;
+		update();
+	}
+}
+
+/** What the launcher's own window (Tauri) tells about its focus. */
+export interface HostWindow {
+	isFocused: () => Promise<boolean>;
+	onFocusChanged: (
+		heard: (event: { payload: boolean }) => void
+	) => Promise<() => void>;
+}
+
+/** Asks the window itself whether it opened behind another one. */
+export async function watchHost(host: HostWindow): Promise<() => void> {
+	let hadFocus = false;
+	const off = await host.onFocusChanged(({ payload }) => {
+		if (payload) {
+			hadFocus = true;
+			cameToFront();
+		}
+	});
+	const focused = await host.isFocused();
+	if (!(focused || hadFocus)) {
+		openedBehind = true;
+		update();
+	}
+	return off;
+}
+
+async function watchWindow(): Promise<() => void> {
+	const { getCurrentWindow } = await import("@tauri-apps/api/window");
+	return watchHost(getCurrentWindow());
 }
 
 /** Steam's note on TF2, from the one game-run poll (game-run.ts). */
@@ -147,6 +193,17 @@ export function useQuietPage() {
 	const activity = useActivity();
 	const client = useQueryClient();
 	const was = useRef(activity);
+	useEffect(() => {
+		if (!isTauri()) {
+			return;
+		}
+		const watching = watchWindow().catch(() => () => undefined);
+		window.addEventListener("pointerdown", cameToFront);
+		return () => {
+			window.removeEventListener("pointerdown", cameToFront);
+			watching.then((off) => off());
+		};
+	}, []);
 	useEffect(() => {
 		document.documentElement.toggleAttribute(
 			"data-quiet",

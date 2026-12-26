@@ -1,7 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 
-import { activityOf, catchUp, pollEvery } from "./activity";
+import { activityOf, catchUp, inFront, pollEvery, watchHost } from "./activity";
 import { keys } from "./keys";
 
 describe("activityOf", () => {
@@ -27,6 +27,64 @@ describe("activityOf", () => {
 		expect(activityOf({ focused: true, hidden: false, playing: true })).toBe(
 			"active"
 		);
+	});
+});
+
+describe("watchHost", () => {
+	const page = globalThis.document;
+
+	beforeEach(() => {
+		// WebView2 says so even when the window never had the focus.
+		globalThis.document = { hasFocus: () => true } as Document;
+	});
+
+	afterEach(() => {
+		globalThis.document = page;
+	});
+
+	/** A window that is in focus or not, and a way to give it the focus. */
+	function host(focused: boolean) {
+		const heard: ((event: { payload: boolean }) => void)[] = [];
+		return {
+			change: (payload: boolean) => {
+				for (const hear of heard) {
+					hear({ payload });
+				}
+			},
+			isFocused: () => Promise.resolve(focused),
+			onFocusChanged: (hear: (event: { payload: boolean }) => void) => {
+				heard.push(hear);
+				return Promise.resolve(() => undefined);
+			},
+		};
+	}
+
+	test("a window that opens in front is in front", async () => {
+		await watchHost(host(true));
+		expect(inFront()).toBe(true);
+	});
+
+	test("a window that opens behind another one is not, until it gets the focus", async () => {
+		const behind = host(false);
+		await watchHost(behind);
+		expect(inFront()).toBe(false);
+		behind.change(false);
+		expect(inFront()).toBe(false);
+		behind.change(true);
+		expect(inFront()).toBe(true);
+	});
+
+	test("the focus that comes while the window is asked counts", async () => {
+		const opening = host(false);
+		const watching = watchHost({
+			...opening,
+			isFocused: () => {
+				opening.change(true);
+				return Promise.resolve(false);
+			},
+		});
+		await watching;
+		expect(inFront()).toBe(true);
 	});
 });
 
