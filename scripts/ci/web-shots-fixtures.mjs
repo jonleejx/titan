@@ -10,6 +10,7 @@ import { avatarCrowd } from "./web-shots-avatar-crowd.mjs";
 import { safeTry, tickets, wallet } from "./web-shots-balances.mjs";
 import { bank } from "./web-shots-bank.mjs";
 import { weaponKits } from "./web-shots-blueprints.mjs";
+import { breedingSets } from "./web-shots-breeding.mjs";
 import { brokenWeapons } from "./web-shots-broken.mjs";
 import { bulkSets } from "./web-shots-bulk-jobs.mjs";
 import { chat } from "./web-shots-chat.mjs";
@@ -382,6 +383,7 @@ export const FIXTURES = {
 	"bank-auto": bank(TEST_VIEWER, { auto: true }),
 	"bank-no-bot": bank(TEST_VIEWER, { mode: "paused" }),
 	"bank-trade": bank(TEST_VIEWER, { trade: true }),
+	...breedingSets(TEST_VIEWER, inventory),
 	broken: brokenWeapons(TEST_VIEWER, inventory),
 	...bulkSets(TEST_VIEWER),
 	"bank-paused": bank(TEST_VIEWER, { mode: "orders-paused" }),
