@@ -140,7 +140,7 @@ export async function onlineWebUsers(limit = 48) {
 		.sort("-lastSeenWebAt")
 		.limit(limit)
 		.select(
-			`userId steamId name avatar nameColor score rebirth plusUntil username legacyId ${FLAIR_PROFILE_FIELD} ${UNUSUAL_PROFILE_FIELD} ${BIRTHDAY_PROFILE_FIELDS} ${NAME_TAG_PROFILE_FIELD}`
+			`userId steamId name avatar nameColor score rebirth plusUntil username legacyId settings.undercover ${FLAIR_PROFILE_FIELD} ${UNUSUAL_PROFILE_FIELD} ${BIRTHDAY_PROFILE_FIELDS} ${NAME_TAG_PROFILE_FIELD}`
 		)
 		.lean();
 	const total = await ProfileModel.countDocuments({
