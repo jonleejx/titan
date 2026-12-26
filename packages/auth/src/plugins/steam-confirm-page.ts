@@ -231,7 +231,8 @@ export type NativeResult =
 	| { kind: "banned"; banURL: string }
 	| { kind: "cancelled" }
 	| { kind: "ended" }
-	| { kind: "failed"; reason: "ours" | "steam" };
+	| { kind: "failed"; reason: "ours" | "steam" }
+	| { kind: "moved" };
 
 const CROSS = `<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>`;
 
@@ -262,6 +263,13 @@ function resultText(result: NativeResult, app: string, appShort: string) {
 				sign: BLOCKED,
 				text: `This Steam account can't sign in to ${app}. See the ban and how to appeal it below.`,
 				title: "Sign-in refused",
+			};
+		case "moved":
+			return {
+				heading: "This account was moved",
+				sign: CROSS,
+				text: `It belongs to another Steam account now, so nothing was shared with ${app}. Press Sign in again in ${appShort} and use that Steam account.`,
+				title: "Account moved",
 			};
 		default:
 			return {

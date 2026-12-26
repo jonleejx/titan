@@ -195,6 +195,23 @@ describe("native sign-in endings (#832)", () => {
 		expect(told.searchParams.get("state")).toBe("0123456789abcdef");
 	});
 
+	test("a moved account names the reason, not a fault of ours", async () => {
+		const auth = createTestAuth({
+			onSignIn: () => {
+				throw APIError.from("FORBIDDEN", {
+					code: "ACCOUNT_MOVED",
+					message: "This account was moved to another Steam account.",
+				});
+			},
+		});
+		const html = await (await signIn(auth, desktop)).text();
+		expect(html).toContain("<h1>This account was moved</h1>");
+		expect(html).toContain("use that Steam account");
+		expect(html).not.toContain("on our side");
+		const told = new URL(refreshTarget(html));
+		expect(told.searchParams.get("error")).toBe("account_moved");
+	});
+
 	test("the website still gets a plain redirect", async () => {
 		const res = await signIn(createTestAuth({ fetch: steamSays(false) }), {
 			callbackURL: "/",
