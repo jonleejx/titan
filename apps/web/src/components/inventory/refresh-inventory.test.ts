@@ -4,7 +4,11 @@
 import { describe, expect, test } from "bun:test";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 
-import { refreshInventory, whileOpening } from "./refresh-inventory";
+import {
+	isHeldCopy,
+	refreshInventory,
+	whileOpening,
+} from "./refresh-inventory";
 
 const LIST = ["inventory", "list"];
 const SOLD = ["inventory", "item", "sold"];
@@ -50,6 +54,44 @@ describe("the inventory after a change", () => {
 		expect(page.client.getQueryState(SOLD)?.isInvalidated).toBe(true);
 		expect(page.client.getQueryState(UPGRADES)?.isInvalidated).toBe(true);
 		page.close();
+	});
+
+	test("a later refresh leaves it alone too, whoever asks", async () => {
+		const page = openPage();
+		await refreshInventory(page.client, "sold");
+		page.read.length = 0;
+		await refreshInventory(page.client);
+		expect(page.read.sort()).toEqual([
+			"inventory/item/other",
+			"inventory/list",
+		]);
+		page.close();
+	});
+
+	test("the window's own reads stop, also for a refresh that names nothing", async () => {
+		const client = new QueryClient();
+		const read: string[] = [];
+		const stops = ["used", "kept"].map((id) => {
+			const queryKey = ["inventory", "item", id];
+			client.setQueryData(queryKey, "shown");
+			// As `useCopyReads` does it.
+			return new QueryObserver(client, {
+				enabled: () => !isHeldCopy(client, id),
+				queryFn: () => {
+					read.push(id);
+					return "shown";
+				},
+				queryKey,
+				staleTime: Number.POSITIVE_INFINITY,
+			}).subscribe(() => undefined);
+		});
+		await refreshInventory(client, "used");
+		await client.invalidateQueries({ queryKey: ["inventory"] });
+		expect(read).toEqual(["kept", "kept"]);
+		for (const stop of stops) {
+			stop();
+		}
+		client.clear();
 	});
 
 	test("several copies can go at once, as with a stack of chests", async () => {
