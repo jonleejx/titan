@@ -12,7 +12,7 @@ import {
 	type HuntNow,
 	type HuntView,
 } from "@hype/contracts/hunt";
-import type { HuntPerson } from "@hype/contracts/hunt-players";
+import type { PlayerRef } from "@hype/contracts/stats";
 import { HuntModel } from "@hype/db";
 
 import { cluesOf } from "./clues";
@@ -34,12 +34,12 @@ import { huntPeople } from "./players";
 import { huntSettings, nextHunt, returnDaysOf } from "./settings";
 import { leavesOf } from "./watch";
 
-type People = Map<string, HuntPerson>;
+type People = Map<string, PlayerRef>;
 
 const personOf = (
 	people: People,
 	userId: Id | null | undefined
-): HuntPerson | null => people.get(String(userId)) ?? null;
+): PlayerRef | null => people.get(String(userId)) ?? null;
 
 function holderView(copy: CardCopy | null, people: People): HuntHolder | null {
 	const player = personOf(people, copy?.userId);

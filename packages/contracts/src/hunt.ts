@@ -20,8 +20,8 @@
 // and `hunt.card.claim` (@hype/game-contract).
 import { z } from "zod";
 
-import { huntPersonSchema } from "./hunt-players";
 import { huntSettingsSchema, objectIdText } from "./hunt-run";
+import { playerRefSchema } from "./player-ref";
 
 /** The page of the hunt. */
 export const HUNT_PATH = "/hunt";
@@ -138,7 +138,7 @@ export const huntHolderSchema = z.object({
 	/** The auction it is in, for its page. */
 	auctionId: z.string().nullable(),
 	place: z.enum(HUNT_CARD_PLACES),
-	player: huntPersonSchema,
+	player: playerRefSchema,
 });
 export type HuntHolder = z.infer<typeof huntHolderSchema>;
 
@@ -147,7 +147,7 @@ export const huntCardViewSchema = z.object({
 	/** ISO time it was found; null while it is still to find. */
 	foundAt: z.string().nullable(),
 	/** Who found it, not who holds it now. */
-	foundBy: huntPersonSchema.nullable(),
+	foundBy: playerRefSchema.nullable(),
 	/** The map it was found on. */
 	foundMap: z.string().nullable(),
 	/** Who holds it now; null while nobody has it. */
@@ -183,7 +183,7 @@ export type HuntNow = z.infer<typeof huntNowSchema>;
 /** A player and the cards that count for them now. */
 export const huntStandingSchema = z.object({
 	cards: z.array(cardNumber),
-	player: huntPersonSchema,
+	player: playerRefSchema,
 });
 export type HuntStanding = z.infer<typeof huntStandingSchema>;
 
@@ -205,7 +205,7 @@ export const huntViewSchema = z.object({
 	theme: z.enum(HUNT_THEMES),
 	/** The title the winner gets. */
 	title: z.string(),
-	winner: huntPersonSchema.nullable(),
+	winner: playerRefSchema.nullable(),
 	/** How many cards the winner held; fewer than nine when the time was up. */
 	winnerCards: z.number().int().nullable(),
 });

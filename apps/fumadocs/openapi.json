@@ -4118,7 +4118,7 @@
 												"properties": {
 													"grant": {"description":"The role's settings; only for owners","type":"object","properties":{"expiresAt":{"description":"End of the role; null = permanent","type":["string","null"]},"flags":{"type":"string","description":"SourceMod flags, \"abc:80\" (80 = immunity)"},"nickname":{"type":"string"},"servers":{"type":"array","items":{"type":"string"},"description":"Where the in-game flags apply: [\"*\"] every server, else server ids and tag:<mode>"},"twoStep":{"description":"Two-step sign-in is set up; missing when not known","type":"boolean"}},"required":["expiresAt","flags","nickname","servers"],"additionalProperties":false},
 													"id": {"type":"string"},
-													"image": {"description":"Steam picture","type":["string","null"]},
+													"image": {"description":"The avatar they chose","type":["string","null"]},
 													"level": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 													"name": {"type":"string"},
 													"nextLevelXp": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -4321,7 +4321,7 @@
 													"followups": {"type":"object","properties":{"review":{"type":"integer","minimum":0,"maximum":9007199254740991,"description":"Written, waiting for an owner"},"waiting":{"type":"integer","minimum":0,"maximum":9007199254740991,"description":"Asked and not written yet, or sent back"}},"required":["review","waiting"],"additionalProperties":false},
 													"hours": {"description":"On the game servers in the period; null without a SteamID","type":["number","null"]},
 													"id": {"type":"string"},
-													"image": {"description":"Steam picture","type":["string","null"]},
+													"image": {"description":"The avatar they chose","type":["string","null"]},
 													"lastActionAt": {"description":"Last action ever; null = never","type":["string","null"]},
 													"name": {"type":"string"},
 													"role": {"type":"string"},
@@ -29774,79 +29774,7 @@
 													"properties": {
 														"cards": {
 															"type": "array",
-															"items": {
-																"type": "object",
-																"properties": {
-																	"card": {"type":"integer","minimum":1,"maximum":9},
-																	"foundAt": {"type":["string","null"]},
-																	"foundBy": {
-																		"anyOf": [
-																			{
-																				"type": "object",
-																				"properties": {
-																					"avatar": {"type":"string"},
-																					"flair": {"anyOf":[{"$ref":"#/components/schemas/FlairLoadout"},{"type":"null"}]},
-																					"name": {"type":"string"},
-																					"nameColor": {"type":"string"},
-																					"steamId": {"type":"string"},
-																					"tags": {
-																						"anyOf": [{"type":"object","properties":{"back":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"runs":{"type":"array","items":{"type":"object","properties":{"color":{"type":"string"},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false}},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false},{"type":"null"}]},"front":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"runs":{"type":"array","items":{"type":"object","properties":{"color":{"type":"string"},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false}},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false},{"type":"null"}]}},"additionalProperties":false},{"type":"null"}]
-																					},
-																					"birthday": {"type":"boolean"},
-																					"contributor": {"anyOf":[{"type":"object","properties":{"repos":{"type":"array","items":{"type":"object","properties":{"commits":{"type":"number"},"repo":{"type":"string"}},"required":["commits","repo"],"additionalProperties":false}}},"required":["repos"],"additionalProperties":false},{"type":"null"}]},
-																					"guild": {"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"name":{"type":"string"},"tag":{"type":"string"}},"required":["color","name","tag"],"additionalProperties":false},{"type":"null"}]},
-																					"title": {"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"id":{"type":"string"},"key":{"type":"string"},"level":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"name":{"type":"string"},"others":{"type":"array","items":{"type":"string"}},"still":{"type":"boolean","const":true},"unusual":{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},"gradient":{"type":"string"}},"required":["id"],"additionalProperties":false},{"type":"null"}]}
-																				},
-																				"required": ["avatar","name","nameColor","steamId"],
-																				"additionalProperties": false
-																			},
-																			{"type":"null"}
-																		]
-																	},
-																	"foundMap": {"type":["string","null"]},
-																	"holder": {
-																		"anyOf": [
-																			{
-																				"type": "object",
-																				"properties": {
-																					"auctionId": {"type":["string","null"]},
-																					"place": {"type":"string","enum":["inventory","wrapped","listing","auction","bundle","collection","elsewhere"]},
-																					"player": {
-																						"type": "object",
-																						"properties": {
-																							"avatar": {"type":"string"},
-																							"flair": {"anyOf":[{"$ref":"#/components/schemas/FlairLoadout"},{"type":"null"}]},
-																							"name": {"type":"string"},
-																							"nameColor": {"type":"string"},
-																							"steamId": {"type":"string"},
-																							"tags": {
-																								"anyOf": [
-																									{"type":"object","properties":{"back":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"runs":{"type":"array","items":{"type":"object","properties":{"color":{"type":"string"},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false}},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false},{"type":"null"}]},"front":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"runs":{"type":"array","items":{"type":"object","properties":{"color":{"type":"string"},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false}},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false},{"type":"null"}]}},"additionalProperties":false},
-																									{"type":"null"}
-																								]
-																							},
-																							"birthday": {"type":"boolean"},
-																							"contributor": {"anyOf":[{"type":"object","properties":{"repos":{"type":"array","items":{"type":"object","properties":{"commits":{"type":"number"},"repo":{"type":"string"}},"required":["commits","repo"],"additionalProperties":false}}},"required":["repos"],"additionalProperties":false},{"type":"null"}]},
-																							"guild": {"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"name":{"type":"string"},"tag":{"type":"string"}},"required":["color","name","tag"],"additionalProperties":false},{"type":"null"}]},
-																							"title": {"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"id":{"type":"string"},"key":{"type":"string"},"level":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"name":{"type":"string"},"others":{"type":"array","items":{"type":"string"}},"still":{"type":"boolean","const":true},"unusual":{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},"gradient":{"type":"string"}},"required":["id"],"additionalProperties":false},{"type":"null"}]}
-																						},
-																						"required": ["avatar","name","nameColor","steamId"],
-																						"additionalProperties": false
-																					}
-																				},
-																				"required": ["auctionId","place","player"],
-																				"additionalProperties": false
-																			},
-																			{"type":"null"}
-																		]
-																	},
-																	"image": {"type":"string"},
-																	"itemId": {"type":"string"},
-																	"name": {"type":"string"}
-																},
-																"required": ["card","foundAt","foundBy","foundMap","holder","image","itemId","name"],
-																"additionalProperties": false
-															}
+															"items": {"type":"object","properties":{"card":{"type":"integer","minimum":1,"maximum":9},"foundAt":{"type":["string","null"]},"foundBy":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]},"foundMap":{"type":["string","null"]},"holder":{"anyOf":[{"type":"object","properties":{"auctionId":{"type":["string","null"]},"place":{"type":"string","enum":["inventory","wrapped","listing","auction","bundle","collection","elsewhere"]},"player":{"$ref":"#/components/schemas/PlayerRef"}},"required":["auctionId","place","player"],"additionalProperties":false},{"type":"null"}]},"image":{"type":"string"},"itemId":{"type":"string"},"name":{"type":"string"}},"required":["card","foundAt","foundBy","foundMap","holder","image","itemId","name"],"additionalProperties":false}
 														},
 														"endedAt": {"type":["string","null"]},
 														"endsAt": {"type":["string","null"]},
@@ -29856,64 +29784,12 @@
 														"now": {"type":"object","properties":{"card":{"anyOf":[{"type":"integer","minimum":1,"maximum":9},{"type":"null"}]},"clues":{"type":"array","items":{"type":"object","properties":{"kind":{"type":"string","enum":["mode","map","area"]},"text":{"type":"string"}},"required":["kind","text"],"additionalProperties":false}},"nextAt":{"type":["string","null"]},"nextClueAt":{"type":["string","null"]},"phase":{"type":"string","enum":["waiting","hidden","race","over"]}},"required":["card","clues","nextAt","nextClueAt","phase"],"additionalProperties":false},
 														"number": {"type":"integer","minimum":1,"maximum":300},
 														"prize": {"anyOf":[{"type":"object","properties":{"image":{"type":"string"},"itemId":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"}},"required":["image","itemId","name","quality"],"additionalProperties":false},{"type":"null"}]},
-														"standings": {
-															"type": "array",
-															"items": {
-																"type": "object",
-																"properties": {
-																	"cards": {"type":"array","items":{"type":"integer","minimum":1,"maximum":9}},
-																	"player": {
-																		"type": "object",
-																		"properties": {
-																			"avatar": {"type":"string"},
-																			"flair": {"anyOf":[{"$ref":"#/components/schemas/FlairLoadout"},{"type":"null"}]},
-																			"name": {"type":"string"},
-																			"nameColor": {"type":"string"},
-																			"steamId": {"type":"string"},
-																			"tags": {
-																				"anyOf": [{"type":"object","properties":{"back":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"runs":{"type":"array","items":{"type":"object","properties":{"color":{"type":"string"},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false}},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false},{"type":"null"}]},"front":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"runs":{"type":"array","items":{"type":"object","properties":{"color":{"type":"string"},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false}},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false},{"type":"null"}]}},"additionalProperties":false},{"type":"null"}]
-																			},
-																			"birthday": {"type":"boolean"},
-																			"contributor": {"anyOf":[{"type":"object","properties":{"repos":{"type":"array","items":{"type":"object","properties":{"commits":{"type":"number"},"repo":{"type":"string"}},"required":["commits","repo"],"additionalProperties":false}}},"required":["repos"],"additionalProperties":false},{"type":"null"}]},
-																			"guild": {"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"name":{"type":"string"},"tag":{"type":"string"}},"required":["color","name","tag"],"additionalProperties":false},{"type":"null"}]},
-																			"title": {"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"id":{"type":"string"},"key":{"type":"string"},"level":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"name":{"type":"string"},"others":{"type":"array","items":{"type":"string"}},"still":{"type":"boolean","const":true},"unusual":{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},"gradient":{"type":"string"}},"required":["id"],"additionalProperties":false},{"type":"null"}]}
-																		},
-																		"required": ["avatar","name","nameColor","steamId"],
-																		"additionalProperties": false
-																	}
-																},
-																"required": ["cards","player"],
-																"additionalProperties": false
-															}
-														},
+														"standings": {"type":"array","items":{"type":"object","properties":{"cards":{"type":"array","items":{"type":"integer","minimum":1,"maximum":9}},"player":{"$ref":"#/components/schemas/PlayerRef"}},"required":["cards","player"],"additionalProperties":false}},
 														"startedAt": {"type":["string","null"]},
 														"state": {"type":"string","enum":["running","won","over"]},
 														"theme": {"type":"string","enum":["cards"]},
 														"title": {"type":"string"},
-														"winner": {
-															"anyOf": [
-																{
-																	"type": "object",
-																	"properties": {
-																		"avatar": {"type":"string"},
-																		"flair": {"anyOf":[{"$ref":"#/components/schemas/FlairLoadout"},{"type":"null"}]},
-																		"name": {"type":"string"},
-																		"nameColor": {"type":"string"},
-																		"steamId": {"type":"string"},
-																		"tags": {
-																			"anyOf": [{"type":"object","properties":{"back":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"runs":{"type":"array","items":{"type":"object","properties":{"color":{"type":"string"},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false}},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false},{"type":"null"}]},"front":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"runs":{"type":"array","items":{"type":"object","properties":{"color":{"type":"string"},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false}},"text":{"type":"string"}},"required":["color","text"],"additionalProperties":false},{"type":"null"}]}},"additionalProperties":false},{"type":"null"}]
-																		},
-																		"birthday": {"type":"boolean"},
-																		"contributor": {"anyOf":[{"type":"object","properties":{"repos":{"type":"array","items":{"type":"object","properties":{"commits":{"type":"number"},"repo":{"type":"string"}},"required":["commits","repo"],"additionalProperties":false}}},"required":["repos"],"additionalProperties":false},{"type":"null"}]},
-																		"guild": {"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"name":{"type":"string"},"tag":{"type":"string"}},"required":["color","name","tag"],"additionalProperties":false},{"type":"null"}]},
-																		"title": {"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"id":{"type":"string"},"key":{"type":"string"},"level":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"name":{"type":"string"},"others":{"type":"array","items":{"type":"string"}},"still":{"type":"boolean","const":true},"unusual":{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},"gradient":{"type":"string"}},"required":["id"],"additionalProperties":false},{"type":"null"}]}
-																	},
-																	"required": ["avatar","name","nameColor","steamId"],
-																	"additionalProperties": false
-																},
-																{"type":"null"}
-															]
-														},
+														"winner": {"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]},
 														"winnerCards": {"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]}
 													},
 													"required": ["cards","endedAt","endsAt","found","gems","name","now","number","prize","standings","startedAt","state","theme","title","winner","winnerCards"],

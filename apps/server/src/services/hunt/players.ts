@@ -1,6 +1,6 @@
 // The players of a hunt as every list of the site draws them (#2407): picture,
 // name, flair, tags and marks, read once for all of them.
-import type { HuntPerson } from "@hype/contracts/hunt-players";
+import type { PlayerRef } from "@hype/contracts/stats";
 
 import { withContributorMarks } from "../core/player-marks";
 import { withGuildTags } from "../guilds/tags";
@@ -17,7 +17,7 @@ interface Known {
 /** The look of each player by user id. Without a profile: the name kept then. */
 export async function huntPeople(
 	known: readonly Known[]
-): Promise<Map<string, HuntPerson>> {
+): Promise<Map<string, PlayerRef>> {
 	const ids = [...new Set(known.map(({ userId }) => String(userId)))];
 	if (ids.length === 0) {
 		return new Map();
@@ -31,7 +31,7 @@ export async function huntPeople(
 		withGuildTags(cards),
 		withContributorMarks(cards),
 	]);
-	const people = new Map<string, HuntPerson>(
+	const people = new Map<string, PlayerRef>(
 		cards.map(({ player, profile }) => [String(profile.userId), player])
 	);
 	for (const { name, steamId, userId } of known) {

@@ -8,7 +8,7 @@ import {
 	type HuntMine,
 	type HuntView,
 } from "@hype/contracts/hunt";
-import type { HuntPerson } from "@hype/contracts/hunt-players";
+import type { PlayerRef } from "@hype/contracts/stats";
 import { useQueryClient } from "@tanstack/react-query";
 import {
 	PathnameContext,
@@ -21,7 +21,7 @@ import { renderWithSwitches } from "@/lib/testing/render-with-switches";
 import { HuntPage } from "./hunt-page";
 import { HuntHand } from "./hunt-prize";
 
-const person = (name: string, steamId: string): HuntPerson => ({
+const person = (name: string, steamId: string): PlayerRef => ({
 	avatar: "",
 	flair: null,
 	name,
