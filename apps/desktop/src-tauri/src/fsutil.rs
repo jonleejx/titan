@@ -93,17 +93,13 @@ pub fn wrap(action: &'static str, path: &Path, source: std::io::Error) -> AppErr
 pub fn rename_retry(from: &Path, to: &Path) -> AppResult<()> {
     let mut delays = LOCK_RETRY_DELAYS_MS.iter();
     loop {
-        match std::fs::rename(from, to) {
-            Ok(()) => return Ok(()),
-            Err(e) if is_lock_error(&e) => match delays.next() {
-                _ if no_access(&e, &[from, to]).is_some() => {
-                    let closed = no_access(&e, &[from]).map_or(to, |_| from);
-                    return Err(wrap("cannot move", closed, e));
-                }
-                Some(ms) => std::thread::sleep(Duration::from_millis(*ms)),
-                None => return Err(wrap("cannot move", from, e)),
-            },
-            Err(e) => return Err(wrap("cannot move", from, e)),
+        let Err(e) = std::fs::rename(from, to) else { return Ok(()) };
+        if let Some(folder) = no_access(&e, &[from, to]) {
+            return Err(AppError::NoAccess { path: folder.display().to_string(), source: e });
+        }
+        match delays.next() {
+            Some(ms) if is_lock_error(&e) => std::thread::sleep(Duration::from_millis(*ms)),
+            _ => return Err(wrap("cannot move", from, e)),
         }
     }
 }
