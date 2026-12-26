@@ -250,7 +250,7 @@ describe("container images", () => {
 	});
 
 	test("CI builds every Dockerfile, keeps SBOMs and scans every image", () => {
-		const job = workflow("ci.yml").jobs["docker-images"];
+		const job = workflow("ci-full.yml").jobs["docker-images"];
 		const text = JSON.stringify(job?.steps);
 		// The web image is built from its Dockerfile without the font lines.
 		const web = "scripts/ci/web-dockerfile.sh";

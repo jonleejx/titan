@@ -114,8 +114,11 @@ jobs:
 
   # The three small bot images in one job, one after the other: half a minute each, and a job of its own for each
   # took three of the 20 shared runners from the tests (#966). The artifact names are the same as above.
+  # They start after the images of the site: a release moves the bots last, and the tests need the machine (#991).
   bots:
     name: Image bots
+    needs: [image]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

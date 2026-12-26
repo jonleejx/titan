@@ -121,7 +121,7 @@ Chromium: `/opt/pw-browsers/chromium` when present (or `E2E_CHROMIUM`),
 otherwise Playwright's own (`bunx playwright install chromium` in CI).
 After a run: `rm -rf apps/web/.next apps/server/dist` to reclaim disk.
 
-CI (`.github/workflows/ci.yml`, job `e2e`) runs the same script in five parallel
+CI (`.github/workflows/ci-full.yml`, job `e2e`) runs the same script in five parallel
 parts: `journeys-1` and `journeys-2` (each half of `flows` and `a11y`, the second also
 `webperf`) and one part per crawl (`crawl-signed-out-light-1440`, `crawl-user-dark-390`,
 `crawl-admin-light-1440`: every page for three role/theme/viewport combinations). Each
@@ -293,7 +293,7 @@ bun run test:e2e:extension     # apps/extension/e2e: wxt build --mode developmen
   and signed in, the badge poll backing off after a 401 and returning to once
   a minute, and that a service-worker restart keeps the alarm schedule.
 
-CI: `desktop-check.yml` job `ui-e2e` (called by `suites.yml` and `desktop.yml`), `ci.yml` job `extension-e2e`. Outputs
+CI: `desktop-check.yml` job `ui-e2e` (called by `suites.yml` and `desktop.yml`), `ci-full.yml` job `extension-e2e`. Outputs
 (`test-results`, `playwright-report`, `.output`) are gitignored.
 
 ## 5. Game API protocol probe — `bun run test:probe:game`
@@ -321,7 +321,7 @@ The server log goes to `$PROBE_LOG_DIR/game-probe-server-<port>.log`
 (default `/tmp`). The same contract rules are pinned in-process by
 `apps/server/src/services/game/core/contract-hardening.test.ts` and
 `apps/server/src/routes/game/docs-routes.test.ts` (part of `bun run test`).
-CI: `ci.yml` job `game-probe` (short mode; uploads the report and server log
+CI: `ci-full.yml` job `game-probe` (short mode; uploads the report and server log
 on failure).
 
 ## 6. Fault injection — `bun run test:chaos`
@@ -353,7 +353,7 @@ set. Every fail point is scoped to the suite's own `appName`. Under plain
 failure. Unknown commits give up after 0.5 s in the suite
 (`setDefaultCommitBudget`) instead of the production 12 s.
 
-CI: `ci.yml` job `chaos` (a mongo container with test commands, ~1 min).
+CI: `ci-full.yml` job `chaos` (a mongo container with test commands, ~1 min).
 
 ## 7. Ops runtime checks — `test:ops:*`, `smoke:prod`
 
