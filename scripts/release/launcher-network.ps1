@@ -238,26 +238,31 @@ Step outage 'sign out' {
 Step slow 'a stopped sound download' {
 	# A pack of kill sounds of 98 MB, the largest on GameBanana.
 	$get = "window.__TAURI_INTERNALS__.invoke('gamebanana_sound_use',{kind:'kill',id:82141}).then(a=>a.kind,e=>'failed: '+(e.message??e))"
-	$find = { Get-ChildItem $game -Recurse -Force -Filter '*.part' -ErrorAction SilentlyContinue | Select-Object -First 1 }
+	$file = "$game\tf\titan_staging\packs\0-titan-killsound\1522375.part"
+	# A folder shows the size of an open file late, the file itself doesn't.
+	$size = {
+		try { $open = [IO.File]::Open($file, 'Open', 'Read', 'ReadWrite, Delete') } catch { return -1 }
+		$open.Length
+		$open.Dispose()
+	}
 	$end = (Get-Date).AddSeconds(60)
 	$run = Start-Page $get (Join-Path (Resolve-Path $Out) 'sound-1.log')
-	while (-not ($part = & $find) -or $part.Length -lt 5MB) {
-		if ($run.HasExited -or (Get-Date) -gt $end) { throw 'the download could not be stopped half way' }
+	while (($now = & $size) -lt 5MB) {
+		if ($run.HasExited -or (Get-Date) -gt $end) { throw "the download could not be stopped half way: $now bytes, $(Get-Content (Join-Path $Out 'sound-1.log'), (Join-Path $Out 'sound-1.log.err') -Raw)" }
 		Start-Sleep -Milliseconds 20
 	}
 	Stop-Launcher
-	$part = Get-Item $part.FullName -Force
-	$kept = $part.Length
-	$id = fsutil file queryFileID $part.FullName
+	$kept = & $size
+	$id = fsutil file queryFileID $file
 	Start-Launcher
 	$log = Join-Path (Resolve-Path $Out) 'sound-2.log'
 	$run = Start-Page $get $log
 	$same = $true; $least = $kept
 	while (-not $run.HasExited -and (Get-Date) -lt $end.AddSeconds(120)) {
-		$now = Get-Item $part.FullName -Force -ErrorAction SilentlyContinue
-		if ($now) {
-			$least = [math]::Min($least, $now.Length)
-			$is = fsutil file queryFileID $part.FullName
+		$now = & $size
+		if ($now -ge 0) {
+			$least = [math]::Min($least, $now)
+			$is = fsutil file queryFileID $file
 			if ($LASTEXITCODE -eq 0 -and $is -ne $id) { $same = $false }
 		}
 		Start-Sleep -Milliseconds 20
@@ -306,7 +311,34 @@ Step lists 'chat' {
 }
 
 Step behind 'behind TF2' {
+	Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class Front {
+	[DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+	[DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+	[DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+	[DllImport("user32.dll")] static extern void mouse_event(uint what, uint x, uint y, uint data, UIntPtr extra);
+	public static uint Process() { uint owner; GetWindowThreadProcessId(GetForegroundWindow(), out owner); return owner; }
+	public static void Click(int x, int y) {
+		SetCursorPos(x, y);
+		mouse_event(2, 0, 0, 0, UIntPtr.Zero);
+		mouse_event(4, 0, 0, 0, UIntPtr.Zero);
+	}
+}
+'@
+	$sees = "[document.hasFocus(),document.visibilityState,document.documentElement.hasAttribute('data-quiet')].join()"
+	$focus = { param($when) Add-Note "${when}: in front is $((Get-Process -Id ([Front]::Process())).Name), the page says $(Invoke-Page $sees)" }
+	# Another window over the launcher while TF2 doesn't run.
 	Set-Tf2 $false
+	& $focus 'launcher open'
+	$other = Start-Process notepad -PassThru
+	Start-Sleep -Seconds 5
+	& $focus 'notepad over it'
+	Stop-Process $other -Force
+	Start-Process $Exe
+	Start-Sleep -Seconds 5
+	& $focus 'launcher again'
 	Open-Row 'Home'
 	$look = {
 		$from = [int](Get-Seen).seen.'/api/live'.hints
@@ -321,9 +353,22 @@ Step behind 'behind TF2' {
 	$tf2 = Start-Process notepad -PassThru
 	Start-Sleep -Seconds 25
 	Start-Launcher 15
+	& $focus 'opened during the match'
 	$again = Start-Process notepad -PassThru
 	Start-Sleep -Seconds 10
-	$is = Invoke-Page "[document.hasFocus(),document.visibilityState,document.documentElement.hasAttribute('data-quiet')].join()"
+	& $focus 'TF2 over it'
+	if ((Invoke-Page $sees) -ne 'false,visible,true') {
+		# A click, as a player does, into the launcher and then into the other window.
+		$area = (Get-CimInstance Win32_VideoController | Select-Object -First 1)
+		$right, $middle = ($area.CurrentHorizontalResolution - 60), [int]($area.CurrentVerticalResolution * 0.42)
+		[Front]::Click($right, $middle)
+		Start-Sleep -Seconds 3
+		& $focus 'after a click into the launcher'
+		$again = Start-Process notepad -PassThru
+		Start-Sleep -Seconds 5
+		& $focus 'TF2 over it again'
+	}
+	$is = Invoke-Page $sees
 	Save-Picture 'behind'
 	if ($is -ne 'false,visible,true') { throw "the launcher is not behind TF2: $is" }
 	Add-Note "behind TF2, 60 s: $(& $look)"
