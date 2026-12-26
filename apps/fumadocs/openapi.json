@@ -1,7 +1,7 @@
 {
 	"components": {
 		"schemas": {
-			"Error": {"properties":{"error":{"properties":{"code":{"type":"string"},"details":{},"message":{"type":"string"}},"required":["code","message"],"type":"object"}},"required":["error"],"type":"object"},
+			"Error": {"properties":{"error":{"properties":{"code":{"type":"string"},"details":{},"message":{"type":"string"},"requestId":{"description":"Quote it to support","type":"string"}},"required":["code","message"],"type":"object"}},"required":["error"],"type":"object"},
 			"FlairLoadout": {"type":"object","properties":{"backdrop":{"type":"string"},"badge":{"type":"string"},"badgeYear":{"type":"integer","minimum":2018,"maximum":9999},"banner":{"type":"string"},"effect":{"type":"string"},"frame":{"type":"string"},"hat":{"type":"string"},"nameStyle":{"type":"string"},"nameplate":{"type":"string"},"own":{"$ref":"#/components/schemas/OwnTheme"},"siteOwn":{"$ref":"#/components/schemas/OwnTheme"},"siteTheme":{"type":"string"},"theme":{"type":"string"},"themeOver":{"type":"array","items":{"type":"string","enum":["hat","frame","backdrop","nameplate","effect","banner","nameStyle","theme","siteTheme","badge"]}},"unusual":{"type":"string"}},"additionalProperties":false},
 			"OwnTheme": {"type":"object","properties":{"id":{"type":"string"},"look":{"$ref":"#/components/schemas/ThemeLook"}},"required":["id","look"],"additionalProperties":false},
 			"PlayerRef": {
