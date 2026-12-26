@@ -95,7 +95,7 @@ test("so do the pets, the weapons, the repaired ones and the medals' styles", as
 	expect(docs).toEqual([1]);
 });
 
-test("\"You own\" reads only the presents of others, which it leaves out", async () => {
+test('"You own" reads only the presents of others, which it leaves out', async () => {
 	const { trail, userId } = await fillBackpack();
 	const all = await InventoryItemModel.countDocuments({ userId });
 	const [present] = await InventoryItemModel.find({ userId, wrap: null })

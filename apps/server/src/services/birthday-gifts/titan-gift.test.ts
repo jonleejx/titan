@@ -161,9 +161,8 @@ describe("the birthday gift from titan.tf", () => {
 	test("a gift that fails in a run is counted and logged with its reason", async () => {
 		const player = await celebrant(6, 15);
 		const now = utc(2026, 6, 15, 8);
-		const create = spyOn(VoucherModel, "create").mockImplementationOnce(
-			(() => Promise.reject(new Error("no primary"))) as never
-		);
+		const create = spyOn(VoucherModel, "create").mockImplementationOnce((() =>
+			Promise.reject(new Error("no primary"))) as never);
 		const { events, result } = await warnedBy(
 			"birthday.titan_gift_failed",
 			() => runTitanGifts(now)
