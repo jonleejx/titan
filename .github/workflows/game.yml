@@ -19,7 +19,10 @@ env:
   JOBS_ENABLED: "false"
   TURBO_TELEMETRY_DISABLED: "1"
 jobs:
+  # At most two machines at a time, main's checks go first (list in ci.yml, #966): the
+  # soak on one (4 minutes), the two short jobs after each other on the other.
   plugins:
+    concurrency: { group: "suites-2-${{ github.workflow }}-${{ github.ref }}", queue: max }
     runs-on: ${{ 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
@@ -117,6 +120,7 @@ jobs:
         continue-on-error: true
         with: { name: titan-plugins, path: build/game/plugins/*.smx, retention-days: 7 }
   backend:
+    concurrency: { group: "suites-2-${{ github.workflow }}-${{ github.ref }}", queue: max }
     runs-on: ${{ 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
@@ -144,6 +148,7 @@ jobs:
     # counter, purchase and turn-in must land exactly once, no request may time
     # out, and seqFloor must never move the outbox sequence. Long runs with
     # faults: `bun run game:soak -- --minutes 30 --scenario full`.
+    concurrency: { group: "suites-1-${{ github.workflow }}-${{ github.ref }}", queue: max }
     runs-on: ${{ 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:

@@ -11,7 +11,7 @@ name: Launcher use
 #
 # With -f network=true it checks something else (launcher-network.ps1): slow
 # answers, a lost connection, and what is downloaded or asked for twice. Its
-# parts run side by side, one Windows runner each.
+# parts run side by side, one Windows runner each, at most three at a time.
 on:
   workflow_dispatch:
     inputs:
@@ -59,6 +59,7 @@ jobs:
     timeout-minutes: 260
     strategy:
       fail-fast: false
+      max-parallel: 3 # the runners are shared with the site's CI (20 in all, #966)
       matrix:
         tag: ${{ fromJson(needs.plan.outputs.tags) }}
         part: ${{ fromJson(needs.plan.outputs.parts) }}
