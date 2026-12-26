@@ -88,6 +88,7 @@ const guildLand = defineJob({
 /** Opens the day's raids on guild land and settles those that are over. */
 const farmRaids = defineJob({
 	name: "farm-raids",
+	onTheMinute: true,
 	async run(ctx) {
 		const counts = await runFarmRaids(new Date());
 		if (counts.opened > 0 || counts.settled > 0) {

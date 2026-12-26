@@ -26,6 +26,7 @@ import { type LiveJobs, startLiveJobs } from "./live";
 import { requeueDead } from "./queue/store";
 import { findJob, jobs } from "./registry";
 import { drainRuns, resumeRuns, runJob } from "./runner";
+import { slotOfTick, spreadSchedule } from "./spread";
 import { jobStatuses } from "./status";
 
 export { scheduleSlot } from "./catch-up";
@@ -46,7 +47,7 @@ export {
 	scheduleIntervalMs,
 } from "./status";
 
-/** Every minute, half a minute away from the ticks of the jobs. */
+/** Every minute, half a minute away from the jobs that start on the minute. */
 const RESUME_SCHEDULE = "30 * * * * *";
 
 let crons: Cron[] = [];
@@ -64,15 +65,20 @@ async function runMissedJobs() {
 	}
 }
 
-/** Start the cron schedules (UTC), the only way the jobs run in tests. */
+/**
+ * Start the cron schedules (UTC), the only way the jobs run in tests. Each job
+ * starts at its own second of the minute (./spread.ts).
+ */
 function startCrons() {
 	crons = jobs.map(
 		(job) =>
 			new Cron(
-				job.schedule,
+				spreadSchedule(job),
 				{ name: job.name, protect: true, timezone: "UTC" },
 				async (self: Cron) => {
-					await runJob(job, "cron", { slot: scheduleSlot(self) });
+					await runJob(job, "cron", {
+						slot: slotOfTick(job, scheduleSlot(self)),
+					});
 				}
 			)
 	);

@@ -23,6 +23,7 @@ const latestEvent = () => currentEvent(new Date());
 /** From 1 Dec: create the year's event, reopen an old-rules one, announce it. */
 const ensure = defineJob({
 	name: "secret-santa-ensure",
+	onTheMinute: true,
 	async run(ctx) {
 		const now = new Date();
 		const revived = await reviveLegacyEvent(now);
@@ -43,6 +44,7 @@ const ensure = defineJob({
  */
 const match = defineJob({
 	name: "secret-santa-match",
+	onTheMinute: true,
 	async run(ctx) {
 		const event = await latestEvent();
 		if (event?.status !== "active") {
@@ -64,6 +66,7 @@ const match = defineJob({
 /** Opening day: tell everyone with a parcel that it can be opened. */
 const open = defineJob({
 	name: "secret-santa-open",
+	onTheMinute: true,
 	async run() {
 		const event = await latestEvent();
 		return { notified: event ? await noticeOpen(event, new Date()) : 0 };

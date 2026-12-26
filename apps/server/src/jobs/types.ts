@@ -40,6 +40,12 @@ export interface Job {
 	/** Unique, kebab-case. Also the URL segment for POST /api/jobs/:name/run. */
 	name: string;
 	/**
+	 * Start at second 0 of the scheduled minute, not at the job's own second
+	 * (./spread.ts): only for jobs that open or close something for players at
+	 * an exact time. All of them ask the database at the same moment.
+	 */
+	onTheMinute?: boolean;
+	/**
 	 * What staff read when a run did a part of its work and `failed` in its
 	 * result is above 0 (./part-failed.ts), at most once a day: plain words, no
 	 * player ids, and whether it tries again. Log the reason where it fails.
@@ -61,7 +67,8 @@ export interface Job {
 	runOnStart?: boolean;
 	/**
 	 * 5/6-field cron expression, evaluated in UTC. For jobs the queue runs at
-	 * exact times this is the slow backstop sweep.
+	 * exact times this is the slow backstop sweep. With 5 fields a run starts up
+	 * to 59 seconds into the minute (./spread.ts), except with `onTheMinute`.
 	 */
 	schedule: string;
 	/**

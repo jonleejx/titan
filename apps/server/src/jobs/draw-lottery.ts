@@ -10,6 +10,7 @@ import { defineJob } from "./types";
 
 export const job = defineJob({
 	name: "draw-lottery",
+	onTheMinute: true,
 	partFailed:
 		"After the weekly lottery draw, some players still have their old Lucky Coins. It tries them again every hour.",
 	async run(ctx) {

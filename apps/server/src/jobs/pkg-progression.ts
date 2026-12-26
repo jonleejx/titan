@@ -30,6 +30,7 @@ import { defineJob, type Job } from "./types";
 export const restockContractsJob = defineJob({
 	catchUp: true,
 	name: "restock-contracts",
+	onTheMinute: true,
 	async run(ctx) {
 		// A late run stocks what the scheduled one would have: the same slots
 		// (a cut-off run left some) with the same end, so tomorrow's run finds
@@ -232,6 +233,7 @@ export const seedHalloweenJobsJob = defineJob({
  */
 export const seasonRolloverJob = defineJob({
 	name: "season-rollover",
+	onTheMinute: true,
 	partFailed:
 		"Some players did not get their title for a finished season. It tries again every 5 minutes.",
 	async run(ctx) {

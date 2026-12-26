@@ -40,6 +40,7 @@ async function liveRaidPool(now: Date): Promise<readonly string[]> {
 /** Legacy dailyraid.php: pick a new 2x gems/XP gamemode every day. */
 const dailyRaid = defineJob({
 	name: "daily-raid",
+	onTheMinute: true,
 	async run(ctx) {
 		// Idempotent: one raid per UTC day (unique DailyRaid.day). Also runs
 		// on start, which catches up a missed day and re-picks a retired mode.

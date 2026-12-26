@@ -10,10 +10,10 @@ import { refreshStatisticsSnapshot } from "../services/stats/statistics";
 import { defineJob, type Job } from "./types";
 
 /**
- * Regenerates the statistics page every night at 00:10 UTC, after the UTC
+ * Regenerates the statistics page every night at 00:14 UTC, after the UTC
  * day its buckets are keyed by has rolled over (legacy api/statistics.php ran at
  * midnight in Singapore). Upserts a single snapshot document, so re-runs
- * are harmless.
+ * are harmless. Heavy, so not in a minute that many other jobs share (#2032).
  */
 const statsSnapshot = defineJob({
 	name: "stats-snapshot",
@@ -23,7 +23,7 @@ const statsSnapshot = defineJob({
 		ctx.log("statistics snapshot refreshed", { durationMs: result.durationMs });
 		return result;
 	},
-	schedule: "10 0 * * *",
+	schedule: "14 0 * * *",
 	timeoutMs: 20 * 60_000,
 });
 
