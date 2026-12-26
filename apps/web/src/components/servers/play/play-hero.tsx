@@ -23,7 +23,7 @@ import {
 	mapBackdrop,
 } from "@/components/servers/map-pictures";
 import { Settled } from "@/components/site/settled";
-import { mapSrc } from "@/lib/art-src";
+import { mapHeroSources } from "@/lib/art-src";
 import type { TfClass } from "@/lib/class-avatar";
 import { countLabel } from "@/lib/format";
 import { SEASON_QUERY } from "@/lib/seasonal-theme";
@@ -47,6 +47,9 @@ import { serverHref, serverName } from "../utils";
 
 /** The backdrop covers the hero's width (a phone: the 16:9 width of its height). */
 const BACKDROP_SIZES = "(max-aspect-ratio: 1/1) 160vh, 100vw";
+
+/** A phone, upright or on its side. */
+const PHONE = "(max-width: 767.98px), (max-height: 480px)";
 
 const never = () => () => undefined;
 
@@ -105,10 +108,22 @@ function MenuImage({ backdrop }: { backdrop: MenuBackdrop }) {
 }
 
 /** One file of a map's picture. */
-function MapFile({ first, src }: { first: boolean; src: string }) {
+function MapFile({
+	first,
+	phone,
+	src,
+	srcSet,
+}: {
+	first: boolean;
+	/** The file a phone draws instead. */
+	phone?: string;
+	src: string;
+	srcSet?: string;
+}) {
 	const { onLoad, ref, up } = useShown();
 	return (
 		<picture>
+			{phone ? <source media={PHONE} srcSet={phone} /> : null}
 			{/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: onLoad only fades the picture in once it has loaded; nothing here takes input */}
 			<img
 				alt=""
@@ -120,6 +135,7 @@ function MapFile({ first, src }: { first: boolean; src: string }) {
 				onLoad={onLoad}
 				ref={ref}
 				src={src}
+				srcSet={srcSet}
 				width={1280}
 			/>
 		</picture>
@@ -129,14 +145,20 @@ function MapFile({ first, src }: { first: boolean; src: string }) {
 /**
  * Another picture of the map (a staff thumbnail, the Harvest render). It is up
  * to 2560px wide and 660 KB, seconds on a slow phone (#1459): a small copy
- * (about 50 KB) comes first, the full picture covers it once it is here.
+ * (about 50 KB) comes first and is all a phone loads. On a larger screen a
+ * wide copy covers it once it is here, on a sharp one the full picture.
  */
 function MapImage({ src }: { src: string }) {
-	const small = mapSrc(src, 1024);
+	const { phone, src: wide, srcSet } = mapHeroSources(src);
+	if (!phone) {
+		return <MapFile first src={wide} />;
+	}
 	return (
 		<>
-			{small === src ? null : <MapFile first src={small} />}
-			<MapFile first={small === src} src={src} />
+			<MapFile first src={phone} />
+			<Settled>
+				<MapFile first={false} phone={phone} src={wide} srcSet={srcSet} />
+			</Settled>
 		</>
 	);
 }

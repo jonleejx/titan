@@ -25,6 +25,7 @@ import type {
 } from "@/components/progression/types";
 import { seasonAt, seasonColor } from "@/components/seasons/season-look";
 import { breadcrumbList, JsonLd } from "@/components/seo/json-ld";
+import { EarlyPicture } from "@/components/site/early-picture";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { NewHere, SectionVisit } from "@/components/site/section-visit";
 import { apiGet, apiGetOrNull } from "@/lib/api";
@@ -86,6 +87,7 @@ export default async function BattlePassPage() {
 								<PassPoster
 									campaign={c}
 									detail={details[i] ?? null}
+									first={i === 0}
 									now={now}
 								/>
 							</li>
@@ -100,15 +102,21 @@ export default async function BattlePassPage() {
 function PassPoster({
 	campaign,
 	detail,
+	first,
 	now,
 }: {
 	campaign: CampaignSummary;
 	detail: BattlepassDetail | null;
+	/** The top poster: its art loads with the page. */
+	first: boolean;
 	now: number;
 }) {
 	const look = { startsAt: campaign.startsAt };
 	const rewards = detail ? topRewards(detail.levels, 3) : [];
 	const progress = detail?.progress ?? null;
+	const art = campaign.banner
+		? (artSrc(campaign.banner, BANNER_WIDTH) ?? campaign.banner)
+		: null;
 	return (
 		<Link
 			className="bpc-poster"
@@ -121,12 +129,13 @@ function PassPoster({
 				} as CSSProperties
 			}
 		>
-			{campaign.banner ? (
+			{first && art ? <EarlyPicture src={art} /> : null}
+			{art ? (
 				<span
 					aria-hidden="true"
 					className="bpc-poster-art"
 					style={{
-						backgroundImage: `url("${artSrc(campaign.banner, BANNER_WIDTH) ?? campaign.banner}")`,
+						backgroundImage: `url("${art}")`,
 					}}
 				/>
 			) : (
