@@ -75,7 +75,10 @@ const sections: Section[] = [
 
 export default function HomePage() {
 	return (
-		<main className="flex w-full min-w-0 flex-col gap-10 px-4 pt-8 pb-16 [grid-area:main] md:px-8 md:pt-12 xl:px-12">
+		<main
+			className="flex w-full min-w-0 flex-col gap-10 px-4 pt-8 pb-16 [grid-area:main] md:px-8 md:pt-12 xl:px-12"
+			id="docs-home"
+		>
 			<header className="flex flex-col gap-3">
 				<h1 className="text-balance font-display font-extrabold text-[clamp(1.75rem,8.6vw,2.5rem)] uppercase leading-[0.95]">
 					Titan Docs
