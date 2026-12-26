@@ -13,6 +13,7 @@ import {
 } from "./item-schema";
 import { TITLE_ITEM_TYPE } from "./player-titles";
 import { SITE_LOOK_TYPES } from "./site-items";
+import { TIME_CAPSULE_FUNCTION } from "./time-capsule";
 
 /** The map entry itself, failing loudly when the key is missing. */
 function entry(key: string): string {
@@ -160,6 +161,15 @@ describe("itemLevelRange", () => {
 			max: 7,
 			min: 7,
 		});
+	});
+});
+
+describe("Time Capsule (#2421)", () => {
+	test("says it gives two items, and another chest still says one", () => {
+		expect(itemTypeExplanation("Chest", TIME_CAPSULE_FUNCTION)).toContain(
+			"two random items"
+		);
+		expect(itemTypeExplanation("Chest", "Chest")).toBe(entry("Chest"));
 	});
 });
 

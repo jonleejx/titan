@@ -1,5 +1,10 @@
 "use client";
 
+import {
+	CHEMISTRY_RARITIES,
+	CHEMISTRY_RULES,
+	oneIn,
+} from "@hype/contracts/chemistry-rules";
 // What a chest can give, before it is opened (#125). The list comes from
 // GET /api/inventory/chests/contents/:id, which builds it from the same pool
 // the opening draws from.
@@ -8,9 +13,10 @@ import type {
 	ChestContentsPool,
 	ChestRandomWeapon,
 } from "@hype/contracts/chest-contents";
-import type { ChestKind } from "@hype/contracts/inventory";
+import type { ChestKind, ItemDef } from "@hype/contracts/inventory";
 import { PAINTABLE_WORDS } from "@hype/contracts/item-paint";
 import { canBeShiny, SHINY_ODDS_TEXT } from "@hype/contracts/shiny";
+import { TIME_CAPSULE_FUNCTION } from "@hype/contracts/time-capsule";
 import { unusualTypeWords } from "@hype/contracts/unusual-effects";
 import { Button } from "@hype/ui/components/button";
 import {
@@ -214,6 +220,43 @@ export function RandomWeaponOdds({ odds }: { odds: ChestRandomWeapon }) {
 	);
 }
 
+/** "Holy 1 in 200, Divine 1 in 1,000, …": the bonus Chemistry Set, most likely first. */
+const BONUS_SET_ODDS = CHEMISTRY_RARITIES.map(
+	(rarity) => `${rarity} ${oneIn(CHEMISTRY_RULES.chestDrop.perMillion[rarity])}`
+).join(", ");
+
+/** How many items this chest gives, what a Golden Key does, and its bonus (#2421, #2423). */
+export function ChestRule({
+	chest,
+}: {
+	chest: Pick<ItemDef, "function" | "quality">;
+}) {
+	const t = useT();
+	const bonusSet =
+		chest.function === "Chest" &&
+		chest.quality === CHEMISTRY_RULES.chestDrop.chestQuality;
+	return (
+		<>
+			<p className="text-muted-foreground text-xs">
+				{chest.function === TIME_CAPSULE_FUNCTION
+					? t(
+							"Two items per capsule, each rolled on its own; every item in a group is equally likely. A capsule uses no Golden Key."
+						)
+					: t(
+							"One item per chest; every item in a group is equally likely. A Golden Key rolls twice and keeps the better item."
+						)}
+			</p>
+			{bonusSet ? (
+				<p className="text-muted-foreground text-xs">
+					{t("It can also give a Chemistry Set on top: {odds}.", {
+						odds: BONUS_SET_ODDS,
+					})}
+				</p>
+			) : null}
+		</>
+	);
+}
+
 /**
  * The possible drops of the chest `itemId`, with rarity and chance. `titled`
  * is off where the page has a heading of its own.
@@ -255,11 +298,7 @@ export function ChestContentsPanel({
 			{contents.data.pools.map((pool) => (
 				<PoolList key={pool.kind} pool={pool} />
 			))}
-			<p className="text-muted-foreground text-xs">
-				{t(
-					"One item per chest; every item in a group is equally likely. A Golden Key rolls twice and keeps the better item."
-				)}
-			</p>
+			<ChestRule chest={contents.data.chest} />
 			{contents.data.unusual ? (
 				<p className="text-muted-foreground text-xs">
 					A {unusualTypeWords()} has a{" "}

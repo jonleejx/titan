@@ -4,6 +4,7 @@
 // versioned shop catalog (`catalog` server section, GET /api/game/v1/catalog).
 import { GIFT_WRAP_FUNCTION } from "./gift-wrap";
 import { isPetType } from "./pets";
+import { TIME_CAPSULE_FUNCTION } from "./time-capsule";
 
 export * from "./item-level";
 
@@ -151,6 +152,9 @@ const FUNCTION_EXPLANATIONS: Readonly<Record<string, string>> = {
 	// A Consumable of the shop, but never equipped or used in game (#1351).
 	[GIFT_WRAP_FUNCTION]:
 		"Used on the website, not in game. Each present spends one copy.",
+	// A Chest, but sealed at first, and it gives both of its rolls (#2421).
+	[TIME_CAPSULE_FUNCTION]:
+		"Sealed for 7 days. Then open it from your inventory to receive two random items.",
 };
 
 /** The same for functions that another type may use too: "<type>/<function>". */
