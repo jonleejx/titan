@@ -180,6 +180,7 @@ async function sendToStaff(
 		);
 		// "queued" is sent by the retry job; "unknown" may have arrived.
 		if (result !== "off" && result !== "failed") {
+			log.info({ action: "job.alert.posted", job, kind, result });
 			return true;
 		}
 		warnAlert("job.alert.failed", alert);

@@ -10,7 +10,7 @@ It also tells staff in the tickets channel when the disk is 92% full, once a day
 (titantf/titan#2422). Below 10% free the server downloads no new maps of its rotation.
 
 One server also looks at the website, which cannot say itself that it is down (titantf/titan#2428). After 3 checks in a
-row without an answer (10 minutes) staff read it in the tickets channel, by the staff webhook, and once more when it
+row without an answer (10 minutes) staff read it in the tickets channel, by the staff webhook (`/srv/titan/secrets/staff-webhook`, root, mode 600, one line), and once more when it
 works again. Choose that server with `sudo touch /srv/titan/site-watch`. Only one, or staff get every message twice.
 
 - What it decided: `journalctl -t titan-health`.

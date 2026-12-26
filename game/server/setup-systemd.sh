@@ -73,13 +73,6 @@ UNIT
 cat > /etc/cron.d/titan-tf2-clean <<'CRON'
 30 4 * * * tf2 find /srv/tf2/server/tf/demos /srv/tf2/server/tf/logs /srv/tf2/server/tf/addons/sourcemod/logs -type f -mtime +7 -delete 2>/dev/null; /usr/bin/python3 /srv/titan/bin/mapfetch.py evict >/dev/null 2>&1
 CRON
-# System log: 2 GB at most. The system's own limit is 10% of the disk, which maps need more (#2441).
-mkdir -p /etc/systemd/journald.conf.d
-J=$(ls /etc/systemd/journald.conf.d/*.conf 2>/dev/null || true)
-if [[ -z $J ]]; then
-  printf '[Journal]\nSystemMaxUse=2000M\n' > /etc/systemd/journald.conf.d/titan.conf
-  systemctl restart systemd-journald
-fi
 # Map guard (#724): every 6 h, at low priority, maps players cannot download (or whose FastDL copy is
 # not the server's map) leave mapcycle.txt and umc_mapcycle.txt. Lines in the journal: titan-map-guard.
 cat > /etc/cron.d/titan-map-guard <<'CRON'
@@ -135,9 +128,11 @@ systemctl start titan-tf2-update.timer titan-tf2-restart.path
 sh "$G/server/console-feed-install.sh" >/dev/null   # live console on titan.tf (#1748)
 sh "$G/server/health-check-install.sh" >/dev/null   # start it when down, restart it when it hangs (#1803)
 # Console log (#1580): the default keeps 15% of the disk free, so on a full disk the log went back only hours.
-# One journal for all users, 2 GB of disk left free. A server that has its own file keeps it.
-if [[ ! -e /etc/systemd/journald.conf.d/titan.conf ]]; then
+# One journal for all users, 2 GB of disk left free, and 2 GB at most: the system's own limit is 10% of the disk,
+# which maps need more (#2441). A server that has its own file keeps it, except the short one an older setup wrote.
+jc=/etc/systemd/journald.conf.d/titan.conf
+if [[ ! -e $jc || $(<"$jc") == $'[Journal]\nSystemMaxUse=2000M' ]]; then
 	install -d -m 755 /etc/systemd/journald.conf.d
-	printf '[Journal]\nSplitMode=none\nSystemKeepFree=2G\n' > /etc/systemd/journald.conf.d/titan.conf
+	printf '[Journal]\nSplitMode=none\nSystemMaxUse=2000M\nSystemKeepFree=2G\n' > "$jc"
 	systemctl restart systemd-journald.service
 fi

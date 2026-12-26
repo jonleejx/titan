@@ -159,7 +159,7 @@ TITAN_PLACE=
 EOF
 }
 if [[ ! -f $ENV ]]; then
-	defaults > "$ENV"; say "wrote $ENV with defaults"
+	{ defaults; printf '%s\n' "# 1 = CBaseNPC: Slender Fortress and pets that walk. Only a new file gets this line (#1289)." TITAN_CBASENPC=1; } > "$ENV"; say "wrote $ENV with defaults"
 else
 	while IFS= read -r line; do
 		[[ $line =~ ^(TITAN_[A-Z0-9_]+)= ]] || continue
@@ -477,6 +477,7 @@ install -m 755 "$G/server/mapfetch.py" "$G/server/mapcheck.py" "$G/server/mapgua
 as_tf2 mkdir -p "$TF/maps"
 say "fetching the rotation's maps, then the map guard: maps without a FastDL copy leave the lists (#724)"
 { sudo -u tf2 python3 "$R/bin/mapfetch.py" rotation; sudo -u tf2 python3 "$R/bin/mapguard.py" --apply --quick 2>&1 >/dev/null; } 2>>"$LOG" | while read -r l; do say "  $l"; done || true
+bash "$G/server/server-archive.sh" check 2>>"$LOG" | while read -r l; do say "$l (game/server/NEW-SERVER.md)"; done || true
 
 # ------------------------------------------------------------------ 7. systemd
 # shellcheck source=game/server/setup-systemd.sh

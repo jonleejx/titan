@@ -62,7 +62,7 @@ Written with defaults on the first run and never overwritten (new keys are appen
 | `TITAN_API_URL` | unset | Game API base URL, used with `secrets/api-token` |
 | `TITAN_LOCK` | `1` | load `titan-lock` (below); `0` only on a production server that wants sprays and map server commands |
 | `TITAN_MODE` | empty | (an idle server keeps it empty and sets `TITAN_IDLE=1`, and `TITAN_IDLE_TARGET` once it has a [farm target](IDLE-SERVER.md#the-farm-target): [IDLE-SERVER.md](IDLE-SERVER.md)) `x1000`: the TF2x1000 game mode (weapon stats x1000, `plugins/tf2x1000.sp`, stats from `configs/x1000.default.txt`) with tf2attributes 1.7.5.1 (built from `plugins/tf2attributes.sp`, upstream with an unload fix, #885; gamedata from the release, sha256 pinned in `setup.sh`). Every server runs the 32-bit `srcds_run`: tf2attributes, the anti-cheat and the crash dumps have no 64-bit build. It also sets up RTD (`!rtd`), as `TITAN_IDLE=1` does: RTD 2.5.5 (Phil25's, built from the commit pinned in `plugins/rtd/fork.env` with our fix, #1813: [plugins/rtd/README.md](plugins/rtd/README.md)) with its perks and phrases into `plugins/disabled/rtd.smx`, and `cfg/sourcemod/plugin.rtd.cfg` from this repo; with `TITAN_GAMEMODES=0` or `mvm` it also goes into `plugins/` (loads on every map), with `1` the game mode config loads it |
-| `TITAN_GAMEMODES` | `0` | `1`: the old Hub's game modes, see [Game modes](#game-modes-old-hub); `mvm`: the MvM server's map configs and cash regen, see [MvM x1000 server](#mvm-x1000-server) |
+| `TITAN_GAMEMODES` | `0` | `1`: the old Hub's game modes, see [Game modes](#game-modes-old-hub); `mvm`: the MvM server's map configs and cash regen, see [MvM x1000 server](#mvm-x1000-server). Slender Fortress (`1`) and walking pets need `TITAN_CBASENPC=1`: a new settings file has it, an older one gets it by hand |
 | `TITAN_HUB_PLUGINS` | empty | the old Hub's and Multi-Mod server's always-on plugins to load, by name from `plugins/disabled/hub/`, `plugins/disabled/` or `plugins/disabled/archive/{multi-mod,aot,freak-fortress,hub-aot,hub-dev}/`, see [Hub plugins](#hub-plugins) |
 | `TITAN_SNOWFALL` | `0` | `1`: TF2's own snowfall at Christmas on normal maps, `2`: on MvM maps too (`titan_weather_snowfall`, at most 500 flakes for each player, only over open ground). A trial on one server until it is shown that nobody drops with it (titantf/titan#1326); it turns itself off when two players drop within a minute, and `titan_snow_reset` in the server console lets it snow again. `TITAN_SNOWFLAKES=1` (default `0`): bigger flakes around each player with it (`titan_weather_snow`, at most 150 for each player); without them the snow is hard to see by day |
 | `TITAN_MVM_DEFENDERS` | `6` | most human defenders (RED) on MvM maps, `6` to `10`; written to `cfg/titan-mvm.cfg` (run from `server.cfg`) as TF2's own `tf_mvm_defenders_team_size`, with `tf_mvm_max_connected_players 10`, through `sm_cvar`; leave room for the robots in `TITAN_MAXPLAYERS` (10 + 22 = 32). titan-mvm scales the robots to the human defenders on `mvm_` maps: 6 play as designed, fewer take robot health and damage down, more add robot health (`titan_mvm_scale*` convars, docs/game/CONVARS.md) |
@@ -224,7 +224,7 @@ TITAN_GAMEMODES=mvm
 TITAN_HUB_PLUGINS="... cash comcycle mvm_killfeed mvm_mobileupgrades ..."
 ```
 
-Keep `titan-mvm` in `TITAN_PLUGINS` (it is in the default set). Then copy the ready rotation, the
+Keep `titan-mvm` in `TITAN_PLUGINS` (it is in the default set) and add `titan-mvm-challenges titan-revives titan-robotweapons titan-legends`. Files only a running server has: [NEW-SERVER.md](NEW-SERVER.md). Then copy the ready rotation, the
 stock MvM maps, the Machine Attacks maps (fetched from FastDL at setup) and the normal maps Attack on
 Teufort runs, and run setup (Machine Attacks only: `rotations/ma.txt`, see [MA-SERVER.md](MA-SERVER.md)):
 
@@ -328,7 +328,7 @@ The old Titan Hub ran every game mode on one server: on each map, a loader ran t
   runs `map-cfg/unload_gamemodes.cfg` first, then every matching config in path order. A match is
   left out when a longer match from another folder starts with `unload_gamemodes.cfg` (#708).
 - `game/custom/hub/map-cfg` is installed as `cfg/sourcemod/map-cfg`, replaced as a whole on each run.
-- The plugins themselves are third-party builds from the server archive and are not in this repo.
+- The plugins themselves are third-party builds from the server archive and are not in this repo: [NEW-SERVER.md](NEW-SERVER.md) copies them from a running server.
   They are installed once into `plugins/disabled/` (setup.sh never moves anything inside it), with
   their extensions, gamedata, translations and plugin configs added only where missing.
 - Exception: WarioWare (`warioware_redux_v6rc`) comes from pinned releases, replaced on every run
