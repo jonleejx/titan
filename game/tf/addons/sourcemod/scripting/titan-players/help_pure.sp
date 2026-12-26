@@ -78,7 +78,7 @@ static const int g_iHelpItemSection[] =
 	HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER,
 	HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER,
 	HELP_SECTION_SERVER, HELP_SECTION_SERVER,
-	HELP_SECTION_MVM, HELP_SECTION_MVM,
+	HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM,
 	HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM,
 	HELP_SECTION_PLUS, HELP_SECTION_PLUS, HELP_SECTION_PLUS, HELP_SECTION_PLUS, HELP_SECTION_PLUS, HELP_SECTION_PLUS, HELP_SECTION_PLUS,
 	HELP_SECTION_PLUS, HELP_SECTION_PLUS, HELP_SECTION_PLUS, HELP_SECTION_PLUS
@@ -103,7 +103,8 @@ static const char g_sHelpItemActions[][] =
 	"cmd:sm_titles", "cmd:sm_store", "cmd:sm_outpost", "cmd:sm_offers", "run:sm_bal", "cmd:sm_exchange", "cmd:sm_profile", "cmd:sm_guild", "cmd:sm_invites",
 	"cmd:sm_pages", "cmd:sm_news", "run:sm_afk", "run:sm_seed", "run:sm_autoseed", "cmd:sm_rate", "run:sm_feedback",
 	// MvM
-	"cmd:sm_missions", "cmd:sm_records", "cmd:sm_upgrades", "cmd:sm_buffs", "cmd:sm_times", "run:sm_perks", "run:sm_mvmc", "run:sm_chaos", "run:sm_hint",
+	"cmd:sm_missions", "cmd:sm_records", "cmd:sm_upgrades", "cmd:sm_buffs", "cmd:sm_times", "cmd:sm_perk", "run:sm_perks",
+	"run:sm_mvmc", "run:sm_chaos", "run:sm_hint", "run:sm_spell", "run:sm_spot", "run:sm_fastmode", "cmd:sm_mvmmod",
 	// Titan+
 	"run:sm_tag", "run:sm_tcolor", "cmd:sm_ctrail", "run:sm_resizeme", "cmd:sm_ragdoll", "cmd:sm_plus", "run:sm_pcolor",
 	"run:sm_chatrainbow", "run:sm_ctc", "run:sm_hudcolor", "run:sm_propgun"
@@ -144,8 +145,9 @@ static const char g_sHelpItemLabels[][] =
 	"!autoseed: Help fill servers", "!rate: Rate this map", "!feedback: Tell us about a map",
 	// MvM
 	"!missions: MvM missions", "!records: MvM records and stars", "!upgrades: Buy upgrades", "!buffs: Spend spare MvM cash", "!times: Wave times and records",
-	"!perks: Your gauntlet perks", "!mvmc: Bonus goals of this map", "!chaos: Vote for Chaos mode",
-	"!hint: What to do next",
+	"!perk: Pick your gauntlet perk", "!perks: Your gauntlet perks", "!mvmc: Bonus goals of this map", "!chaos: Vote for Chaos mode",
+	"!hint: What to do next", "!spell: Cast the spell you hold", "!spot: Mark the nearest robots",
+	"!fastmode: Vote for Fast mode", "!mvmmod: Vote for run modifiers",
 	// Titan+
 	"!tag: Custom chat tag", "!tcolor: Chat tag colour", "!ctrail: Custom trail",
 	"!resizeme: Resize yourself", "!ragdoll: How your kills fall", "!plus: Titan+ and its perks",

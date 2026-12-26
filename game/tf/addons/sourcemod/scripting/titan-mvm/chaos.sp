@@ -145,7 +145,7 @@ static void Chaos_StartVote(int client)
 	}
 	if (delay > 0)
 	{
-		Titan_PrintToChat(client, "Wait %d seconds before the next Chaos vote.", delay);
+		Titan_PrintToChat(client, "Wait %d %s before the next Chaos vote.", delay, delay == 1 ? "second" : "seconds");
 		return;
 	}
 	int voters[MAXPLAYERS + 1];

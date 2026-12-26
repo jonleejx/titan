@@ -1580,6 +1580,18 @@
 	{
 		"alias": "",
 		"category": "Mann vs. Machine",
+		"command": "!missioninfo",
+		"description": "Show what the running MvM mission changes, such as weapons, upgrades and banned items"
+	},
+	{
+		"alias": "",
+		"category": "Mann vs. Machine",
+		"command": "!missionitems",
+		"description": "Show the extra weapons the running MvM mission has for your class"
+	},
+	{
+		"alias": "",
+		"category": "Mann vs. Machine",
 		"command": "!upgrades",
 		"description": "Buy MvM upgrades from a menu while you stand in an upgrade station (custom upgrade lists, such as Machine Attacks)"
 	},

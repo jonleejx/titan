@@ -132,6 +132,7 @@ public Action Command_Smug(int client, int args)
 	}
 	if (g_bDancing[client] || !IsPlayerAlive(client) || TF2_IsPlayerInCondition(client, TFCond_Taunting))
 	{
+		ReplyToCommand(client, "You can only dance when you are alive, on the ground and not taunting.");
 		return Plugin_Handled;
 	}
 	UsedLately_Mark("smug");
@@ -144,6 +145,7 @@ public Action Command_Smug(int client, int args)
 	if (!Dance_PlayTaunt(client, TAUNT_RUSSIAN))
 	{
 		g_bDancing[client] = false;
+		ReplyToCommand(client, "You can only dance when you are alive, on the ground and not taunting.");
 		return Plugin_Handled;
 	}
 	Dance_Wear(client, SMUG_MODEL, true);

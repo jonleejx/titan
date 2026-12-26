@@ -407,11 +407,11 @@
 
 	"SF2 Help Scout Class Info Description"
 	{
-		"en"	"[+] 15%% increase in sprint duration\n[+] Fastest base sprint speed\n[-] Low health, most affected by screen wobbling"
-		"ru"	"[+] На 15%% увеличена продолжительность бега\n[-] Мало здоровья, наиболее подвержен внушению"
-		"fi"	"[+] 15%% lisäys juoksun kestoon\n[-] Heikko terveys, ottaa eniten vaikustusta näytön keikkumisesta"
-		"chi"	"[+] 增加 15%% 冲刺持续时间\n[-] 低生命值，更容易受到屏幕震动效果"
-		"pt"	"[+] Aumento de 15%% na duração da corrida\n[-] Menos vida (afetado principalmente pelo balanço da tela)"
+		"en"	"[+] 8%% increase in sprint duration\n[+] Fastest base sprint speed\n[-] Low health, most affected by screen wobbling"
+		"ru"	"[+] На 8%% увеличена продолжительность бега\n[-] Мало здоровья, наиболее подвержен внушению"
+		"fi"	"[+] 8%% lisäys juoksun kestoon\n[-] Heikko terveys, ottaa eniten vaikustusta näytön keikkumisesta"
+		"chi"	"[+] 增加 8%% 冲刺持续时间\n[-] 低生命值，更容易受到屏幕震动效果"
+		"pt"	"[+] Aumento de 8%% na duração da corrida\n[-] Menos vida (afetado principalmente pelo balanço da tela)"
 	}
 
 	"SF2 Help Soldier Class Info Menu Title"
@@ -425,11 +425,11 @@
 
 	"SF2 Help Soldier Class Info Description"
 	{
-		"en"	"[+] The Disciplinary Action increases both walking\nand sprinting speed\n[+] 5%% higher static resistance and recovery rate\n[+] Market Gardener crits in midair\n[+] Jumping while walking doesn't cost stamina\n[-] The Half-Zatoichi only restores 5 HP on kill\n[-] Slowest sprint speed along with Heavy and Demoman\n[-] The Escape Plan only affects sprinting speed"
-		"ru"	"[+] Дисциплинарное взыскание увеличивает скорость бега и ходьбы\n[-] Полудзатоити восстанавливает только 5 ед. за убийство\n[-] План эвакуации влияет только на скорость бега"
-		"fi"	"[+] Kuritoimenpide lisää kävelyn ja juoksemisen nopeutta\nPuolisokea Samurai antaa vain 5 terveyttä taposta\n[-] Pakosuunnitelma vaikuttaa vain ja ainostaan juoksu nopeuteen"
-		"chi"	"[+] 指挥官的军鞭同时增加走路和冲刺速度\n[-] 座头市之刀击杀后只恢复5HP\n[-] 逃生计划镐只影响冲刺速度"
-    "pt"	"[+] A Ação Disciplinar aumenta a velocidade de andar e de correr\n[-] A Quase-Zatoichi restaura apenas 5 de vida ao matar\n[-] O Plano de Fuga afeta somente a velocidade de correr"
+		"en"	"[+] The Disciplinary Action increases both walking\nand sprinting speed\n[+] 5%% higher static resistance and recovery rate\n[+] Market Gardener crits in midair\n[+] Jumping while walking doesn't cost stamina\n[-] The Half-Zatoichi only restores 5 HP on kill\n[-] Slowest sprint speed along with Heavy and Demoman"
+		"ru"	"[+] Дисциплинарное взыскание увеличивает скорость бега и ходьбы\n[-] Полудзатоити восстанавливает только 5 ед. за убийство"
+		"fi"	"[+] Kuritoimenpide lisää kävelyn ja juoksemisen nopeutta\nPuolisokea Samurai antaa vain 5 terveyttä taposta"
+		"chi"	"[+] 指挥官的军鞭同时增加走路和冲刺速度\n[-] 座头市之刀击杀后只恢复5HP"
+    "pt"	"[+] A Ação Disciplinar aumenta a velocidade de andar e de correr\n[-] A Quase-Zatoichi restaura apenas 5 de vida ao matar"
 	}
 
 	"SF2 Help Sniper Class Info Menu Title"
@@ -443,11 +443,11 @@
 
 	"SF2 Help Sniper Class Info Description"
 	{
-		"en"	"[+] Blink rate increased by 45%%\n[-] Low health, most affected by screen wobbling"
-		"ru"	"[+] Моргает на 45%% реже\n[-] Мало здоровья, наиболее подвержен внушению"
-		"fi"	"[+] Räpäyttelya lisätty 40%%\n[-] Vähemmän terveyttä ja eniten vaikutusta näytön keikkumisesta"
-		"chi"	"[+] 眨眼频率增益 45%%\n[-] 低生命值，更容易受到屏幕震动效果"
-		"pt"	"[+] Aumento da taxa de piscada em 45%%\n[-] Menos vida (afetado principalmente pelo balanço da tela)"
+		"en"	"[+] Blinks half as often\n[-] Low health, most affected by screen wobbling"
+		"ru"	"[+] Моргает в два раза реже\n[-] Мало здоровья, наиболее подвержен внушению"
+		"fi"	"[+] Räpyttelee puolet harvemmin\n[-] Vähemmän terveyttä ja eniten vaikutusta näytön keikkumisesta"
+		"chi"	"[+] 眨眼频率减半\n[-] 低生命值，更容易受到屏幕震动效果"
+		"pt"	"[+] Pisca com metade da frequência\n[-] Menos vida (afetado principalmente pelo balanço da tela)"
 	}
 
 	"SF2 Help Demoman Class Info Menu Title"
@@ -462,10 +462,10 @@
 	"SF2 Help Demoman Class Info Description"
 	{
 		"en"	"[+] 66%% increase in scare sprint duration\n[-] Slowest base sprint speed along with Soldier and Heavy\n[-] The Half-Zatoichi only restores 5 HP on kill"
-		"ru"	"[+] На 66%% увеличена продолжительность бега при испуге\n[-] Полудзатоити восстанавливает только 20 ед. за убийство"
-		"fi"	"[+] 66%% lisäys pelottamisen juoksunopeuteen\n[-] Puolisokea Samurai palauttaa vain 20 terveyttä taposta"
-		"chi"	"[+] 惊吓状态下增加 66%% 冲刺持续时间\n[-] 座头市之刀击杀后只恢复20HP"
-		"pt"	"[+] Aumento de 66%% na duração da corrida quando assustado\n[-] A Quase-Zatoichi restaura apenas 20 de vida ao matar"
+		"ru"	"[+] На 66%% увеличена продолжительность бега при испуге\n[-] Полудзатоити восстанавливает только 5 ед. за убийство"
+		"fi"	"[+] 66%% lisäys pelottamisen juoksunopeuteen\n[-] Puolisokea Samurai palauttaa vain 5 terveyttä taposta"
+		"chi"	"[+] 惊吓状态下增加 66%% 冲刺持续时间\n[-] 座头市之刀击杀后只恢复5HP"
+		"pt"	"[+] Aumento de 66%% na duração da corrida quando assustado\n[-] A Quase-Zatoichi restaura apenas 5 de vida ao matar"
 	}
 
 	"SF2 Help Heavy Class Info Menu Title"
@@ -515,11 +515,11 @@
 
 	"SF2 Help Pyro Class Info Description"
 	{
-		"en"	"[+] Fireproof, duh!\n[-] The Powerjack only restores 20 HP on kill, and\nmelee damage taken increased to 33%%"
-		"ru"	"[+] Огнеупорный, хех!\n[-] Разъединитель восстанавливает только 20 ед. за убийство, и\nполучаемый при ближнем бое урон увеличен на 33%%"
-		"fi"	"[+] Tulenkestävä, duh!\n[-] Tunkki palauttaa vain 20 terveyttä taposta\nlähitaistelu vahingon ottoa lisätty 33%%"
-		"chi"	"[+] 防火！哇！\n[-] 强力千斤顶击杀只恢复20HP，受到的近战伤害增加33%%"
-		"pt"	"[+] Imune a fogo (ah, vá?)\n[-] A Ligação Direta restaura apenas 20 de vida e\no dano sofrido de armas corpo a corpo é 33%% maior"
+		"en"	"[+] Fireproof, duh!\n[-] The Powerjack only restores 12 HP on kill, and\ndamage taken increased by 20%%"
+		"ru"	"[+] Огнеупорный, хех!\n[-] Разъединитель восстанавливает только 12 ед. за убийство, и\nполучаемый урон увеличен на 20%%"
+		"fi"	"[+] Tulenkestävä, duh!\n[-] Tunkki palauttaa vain 12 terveyttä taposta\nvahingon ottoa lisätty 20%%"
+		"chi"	"[+] 防火！哇！\n[-] 强力千斤顶击杀只恢复12HP，受到的伤害增加20%%"
+		"pt"	"[+] Imune a fogo (ah, vá?)\n[-] A Ligação Direta restaura apenas 12 de vida e\no dano sofrido é 20%% maior"
 	}
 
 	"SF2 Help Spy Class Info Menu Title"
@@ -551,11 +551,11 @@
 
 	"SF2 Help Engineer Class Info Description"
 	{
-		"en"	"[+] 75%% increase in Flashlight battery life\n[+] 60%% decrease in Flashlight recharge rate\n[-] Low health, most affected by screen wobbling"
-		"ru"	"[+] Увеличение батареи фонарика на 75%%\n[+] На 60%% снижена скорость перезарядки фонарика\n[-] Низкое здоровье, наиболее подвержен внушению"
-		"fi"	"[+] 75%% lisäys taskulampun patterin elämään\n[-] Vähemmän terveyttä ja eniten vaikutusta näytön keikkumisesta"
-		"chi"	"[+] 增加 75%% 手电筒电池容量\n[+] 增益 60%% 手电筒充能速率\n[-] 低生命值，最容易受到屏幕震动效果"
-		"pt"	"[+] Aumento de 75%% da duração bateria da lanterna\n[+] Aumento de 60%% da taxa de recarga da lanterna\n[-] Menos vida (afetado principalmente pelo balanço da tela)"
+		"en"	"[+] 50%% increase in Flashlight battery life\n[+] 20%% decrease in Flashlight recharge time\n[-] Low health, most affected by screen wobbling"
+		"ru"	"[+] Увеличение батареи фонарика на 50%%\n[+] На 20%% сокращено время перезарядки фонарика\n[-] Низкое здоровье, наиболее подвержен внушению"
+		"fi"	"[+] 50%% lisäys taskulampun patterin elämään\n[-] Vähemmän terveyttä ja eniten vaikutusta näytön keikkumisesta"
+		"chi"	"[+] 增加 50%% 手电筒电池容量\n[+] 减少 20%% 手电筒充能时间\n[-] 低生命值，最容易受到屏幕震动效果"
+		"pt"	"[+] Aumento de 50%% da duração bateria da lanterna\n[+] Redução de 20%% no tempo de recarga da lanterna\n[-] Menos vida (afetado principalmente pelo balanço da tela)"
 	}
 
 	"SF2 Settings Menu Title"
@@ -1054,7 +1054,7 @@
 		"ru"	"Должен ли {1} телепортироваться к Красным?"
 		"fi"	"Pitäisikö {1} pystyä teleporttaamaan RED:in lähelle?"
 		"chi"	"应该让 {1} 能够传送到红队附近吗？"
-		"pt"	"{1] deve poder teletransportar-se próximo à RED?"
+		"pt"	"{1} deve poder teletransportar-se próximo à RED?"
 	}
 
 	"SF2 Admin Menu Override Boss"
@@ -1361,11 +1361,11 @@
 
 	"SF2 Set Group Name Menu Description"
 	{
-		"en"	"You can set a custom name for your group to make\nit uniquely identifiable from others. You can set\nyour current group's name by typing the following\nin chat:\n \n /slgroupname <name>\n \nThe maximum name length is 64 characters."
-		"ru"	"Вы можете задать произвольное имя для вашей группы\nчто-бы отличить её от других групп. Задать название\nвашей текущей группы можно, набрав в чате:\n \n /slgroupname <название>\n \nМаксимальная длинна названия ограничена 64 символами."
-		"fi"	"Voit antaa tekemällesi ryhmälle mukautetun nimen\nselvästi tunnistettavissa muista. Voit antaa\nnykyisen ryhmäsi nimen kirjoittamalla seuraavasti\nchattiin:\n \n /slgroupname <name>\n \nMaksimi nimen pituus on 64 merkkiä."
-		"chi"	"你可以给你的组设置独特的名称。\n你可以把你要设置的组名在聊天区这样键入：\n \n /slgroupname <名字>\n \n名称不能超过64个字符。"
-		"pt"	"Você pode definir um nome personalizado para o\nseu grupo para torná-lo único. Você pode alterar o\nnome do seu grupo atual\nao digitar o seguinte na ja-\nnela de conversa:\n\n/slgroupname <nome>\n\nAté 64 caracteres podem ser usados no nome."
+		"en"	"Only admins can set a custom name for their group,\nby typing the following in chat:\n \n /slgroupname <name>\n \nThe maximum name length is 64 characters."
+		"ru"	"Только администраторы могут задать название\nсвоей группы, набрав в чате:\n \n /slgroupname <название>\n \nМаксимальная длинна названия ограничена 64 символами."
+		"fi"	"Vain ylläpitäjät voivat antaa ryhmälleen nimen\nkirjoittamalla seuraavasti chattiin:\n \n /slgroupname <name>\n \nMaksimi nimen pituus on 64 merkkiä."
+		"chi"	"只有管理员可以给自己的组设置名称，\n在聊天区这样键入：\n \n /slgroupname <名字>\n \n名称不能超过64个字符。"
+		"pt"	"Apenas administradores podem definir um nome para\no seu grupo, ao digitar o seguinte na janela de\nconversa:\n\n/slgroupname <nome>\n\nAté 64 caracteres podem ser usados no nome."
 	}
 
 	"SF2 Invalid Group Name"

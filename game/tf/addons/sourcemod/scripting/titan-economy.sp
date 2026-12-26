@@ -96,6 +96,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 
 public void OnPluginStart()
 {
+	LoadTranslations("common.phrases"); // FindTarget of !bal <player>
 	Progression_Init();
 	Stats_Init();
 	Round_Init();

@@ -65,7 +65,7 @@ public Action Command_Call(int client, int args)
 {
 	if (!Admin_IsHuman(client))
 	{
-		ReplyToCommand(client, "%sCall staff in game.", TITAN_CHAT_TAG);
+		ReplyToCommand(client, "%sCall staff in game.", TITAN_TAG_PLAIN);
 		return Plugin_Handled;
 	}
 	char reason[CALL_REASON_LEN];

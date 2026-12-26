@@ -112,7 +112,7 @@ static void Mods_Reply(int client, const char[] text)
 {
 	if (client == 0)
 	{
-		ReplyToCommand(client, "%s%s", TITAN_CHAT_TAG, text);
+		ReplyToCommand(client, "%s%s", TITAN_TAG_PLAIN, text);
 		return;
 	}
 	Titan_PrintToChat(client, "%s", text);

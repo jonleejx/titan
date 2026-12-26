@@ -28,18 +28,24 @@ public void OnPluginStart()
 
 public Action Command_VoteWave(int iClient, int iArgs)
 {
+	if (iClient == 0)
+	{
+		ReplyToCommand(iClient, "This command is for players in the game.");
+		return Plugin_Handled;
+	}
+
+	// Check if a vote is in progress (first: a running vote is no new vote allowed either)
+	if (NativeVotes_IsVoteInProgress())
+	{
+		PrintCenterText(iClient, "A vote is already in progress.");
+		return Plugin_Handled;
+	}
+
 	// Check cooldown
 	if (!NativeVotes_IsNewVoteAllowed())
 	{
 		int seconds = NativeVotes_CheckVoteDelay();
 		PrintCenterText(iClient, "Vote is not allowed for %d more seconds.", seconds);
-		return Plugin_Handled;
-	}
-
-	// Check if a vote is in progress
-	if (NativeVotes_IsVoteInProgress())
-	{
-		PrintCenterText(iClient, "A vote is already in progress.");
 		return Plugin_Handled;
 	}
 

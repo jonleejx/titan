@@ -420,7 +420,7 @@ win-panel tradechat bot_crash_fix csrd_bot_swap SendFileExploitFixV2 tf2-comp-fi
 voice_amount downloadtable_statistics listcmd nuke addcond
 ```
 
-and `clientprefs adminhelp` in `TITAN_SM_STOCK`. setup.sh looks for a name in `plugins/disabled/hub/`,
+and `clientprefs adminhelp` in `TITAN_SM_STOCK` (players still get the titan-players `!help` and `!settings`). setup.sh looks for a name in `plugins/disabled/hub/`,
 then `plugins/disabled/`, then `plugins/disabled/archive/multi-mod/`, `archive/aot/`,
 `archive/hub-aot/` and `archive/hub-dev/`. `!mm` and `!skin` belong to titan-cosmetics (#1486). `trailgun` needs
 the VPhysics extension: setup-addons.sh installs the pinned build (gaejuck/vphysics v1.0.0-r100) when the

@@ -5,7 +5,7 @@
 // GET /chat/messages stays open at the API, which answers it the moment a line
 // for this server is saved; the answer is printed and the next call starts in
 // the same frame. Nothing here runs on a polling timer. Players with
-// `globalChat` off see neither. A line looks exactly like local chat (Say_FormatStyled)
+// `globalChat` off see neither, only their own `!gc` lines. A line looks exactly like local chat (Say_FormatStyled)
 // after a grey "(server)" tag (titantf/titan#813). "is changing to" and "is now on" of
 // another server's map change are lines without a sender, sent like these (#1513), and
 // so are the joins, leaves and hops of the other servers (titantf/titan#1569). A line
@@ -192,8 +192,8 @@ static bool Global_Seen(const char[] id)
  * "(server) " tag, then the line exactly as the sender's own server draws it
  * (Say_FormatStyled: *DEAD* or *SPEC*, prefix, name paint, title, divider, chat paint). The same
  * filters as local chat: players with `globalChat` off and players with
- * `hideChat` on (other players' lines) do not receive it. `author` is the
- * sender when they are on this server, else 0.
+ * `hideChat` on do not receive the lines of others. `author` is the sender
+ * when they are on this server, else 0: they always see what they sent.
  */
 static void Global_Deliver(int author, const char[] server, const char[] styled)
 {
@@ -201,7 +201,7 @@ static void Global_Deliver(int author, const char[] server, const char[] styled)
 	Format(line, sizeof(line), "\x01%s(%s) \x01%s", C_GREY, server, styled);
 	for (int i = 1; i <= MaxClients; i++)
 	{
-		if (!Chat_IsHuman(i) || !g_Cache[i].globalChat || (i != author && g_Cache[i].hideChat))
+		if (!Chat_IsHuman(i) || (i != author && (!g_Cache[i].globalChat || g_Cache[i].hideChat)))
 		{
 			continue;
 		}

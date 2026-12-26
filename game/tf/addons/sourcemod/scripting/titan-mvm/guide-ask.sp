@@ -121,6 +121,7 @@ public Action Command_GuideHint(int client, int args)
 {
 	if (!Mvm_IsHuman(client))
 	{
+		ReplyToCommand(client, "[titan-mvm] Players ask for a hint in game.");
 		return Plugin_Handled;
 	}
 	char arg[8];

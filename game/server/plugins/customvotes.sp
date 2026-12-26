@@ -111,6 +111,7 @@ public Action Command_VoteMenu(int client, int args)
 {
 	if (client < 1)
 	{
+		ReplyToCommand(client, "%sThis command is for players in the game.", TITAN_TAG_PLAIN);
 		return Plugin_Handled;
 	}
 	Menu menu = new Menu(Menu_Votes);

@@ -233,8 +233,14 @@ static void CustomTaunts_ClassNames(int taunt, char[] names, int maxlen)
 /** Dances it. False when it did not start; the player was told why. */
 bool CustomTaunts_Try(int client, int taunt)
 {
-	if (!IsPlayerAlive(client) || TF2_IsPlayerInCondition(client, TFCond_Taunting))
+	if (!IsPlayerAlive(client))
 	{
+		Cosmetics_Reply(client, "You must be alive to taunt.");
+		return false;
+	}
+	if (TF2_IsPlayerInCondition(client, TFCond_Taunting))
+	{
+		Cosmetics_Reply(client, "You are already taunting.");
 		return false;
 	}
 	TFClassType class = TF2_GetPlayerClass(client);
@@ -284,6 +290,7 @@ bool CustomTaunts_Try(int client, int taunt)
 	TauntDanceResult result = TauntDance_Start(client, model);
 	if (result == TauntDance_No)
 	{
+		Cosmetics_Reply(client, "That taunt can't start right now.");
 		CustomTaunts_LogRefused(client, taunt, "the game said no");
 		return false;
 	}

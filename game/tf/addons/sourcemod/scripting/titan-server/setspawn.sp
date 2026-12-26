@@ -82,7 +82,7 @@ public Action Setspawn_OnSet(int client, const char[] command, int argc)
 	GetClientAbsOrigin(client, pos);
 	if (Setspawn_InEnemySpawn(pos, GetClientTeam(client)))
 	{
-		ReplyToCommand(client, "%sYou cannot set your spawn inside the enemy spawn. Move out of it and try again.", TITAN_CHAT_TAG);
+		ReplyToCommand(client, "%sYou cannot set your spawn inside the enemy spawn. Move out of it and try again.", TITAN_TAG_PLAIN);
 		LogMessage("Refused sm_setspawn of %L inside the enemy spawn at %.0f %.0f %.0f", client, pos[0], pos[1], pos[2]);
 		return Plugin_Handled;
 	}

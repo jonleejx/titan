@@ -5,8 +5,8 @@
 //   titan-economy; the boss pack vote runs 5 min into the map. Law progress
 //   `sf_finditem` / `sf_escape` is titan-law's own SF2 hook;
 // - Freak Fortress 2: a bot boss is renamed after its boss at round start;
-// - Machine Attacks: the premium upgrades HUD tip at every wave and the crash
-//   warning on episodes 13+;
+// - Machine Attacks: the premium upgrades HUD tip and, on episodes 13+, the
+//   crash warning, at the start of a wave, once per visit of a player;
 // - Orange (#344): on an Orange server (server type "Orange") or a cp_orange_
 //   map, capturing every point does not win the round: each round sets the
 //   control point master's and rounds' "restrict team from winning" to Both.
@@ -20,6 +20,8 @@
 #define CAP_WIN_RESTRICT_BOTH 1 // cpm_restrict_team_cap_win / cpr_restrict_team_cap_win: 0 Neither, 1 Both, 2 RED, 3 BLU
 
 ConVar g_cvOrangeNoCapWin;
+static int s_iHudTipTold[MAXPLAYERS + 1];
+static int s_iCrashTold[MAXPLAYERS + 1];
 
 native bool FF2_IsFF2Enabled();
 native int FF2_GetBossUserId(int boss = 0);
@@ -147,10 +149,17 @@ public void Event_MachineAttacksWave(Event event, const char[] name, bool dontBr
 	{
 		return;
 	}
-	PrintToChatAll("%sInstall the premium upgrades hud to get free access to more upgrades. Type \x074BDEFF/pu\x07FFFFFF into chat to download and install it from our website.", SEASONAL_TAG);
-	if (Seasonal_MapContains("mvm_ma_ep13_") || Seasonal_MapContains("mvm_ma_ep14_") || Seasonal_MapContains("mvm_ma_ep15_")
-		|| Seasonal_MapContains("mvm_ma_ep16_") || Seasonal_MapContains("mvm_ma_ep16b_"))
+	bool crashes = Seasonal_MapContains("mvm_ma_ep13_") || Seasonal_MapContains("mvm_ma_ep14_") || Seasonal_MapContains("mvm_ma_ep15_")
+		|| Seasonal_MapContains("mvm_ma_ep16_") || Seasonal_MapContains("mvm_ma_ep16b_");
+	for (int client = 1; client <= MaxClients; client++)
 	{
-		PrintToChatAll("%sWarning: Due to their poor map optimizations, Episodes 13 and up are known to crash the server and/or players.", SEASONAL_TAG);
+		if (Seasonal_TellOnce(client, s_iHudTipTold))
+		{
+			PrintToChat(client, "%sInstall the premium upgrades hud to get free access to more upgrades. Type \x074BDEFF/pu\x07FFFFFF into chat to download and install it from our website.", SEASONAL_TAG);
+		}
+		if (crashes && Seasonal_TellOnce(client, s_iCrashTold))
+		{
+			PrintToChat(client, "%sWarning: Due to their poor map optimizations, Episodes 13 and up are known to crash the server and/or players.", SEASONAL_TAG);
+		}
 	}
 }

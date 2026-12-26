@@ -146,6 +146,7 @@ public Action Command_Perk(int client, int args)
 {
 	if (!Mvm_IsHuman(client))
 	{
+		ReplyToCommand(client, "[titan-mvm] Players pick their perk in game.");
 		return Plugin_Handled;
 	}
 	if (!Perks_Active())
@@ -174,9 +175,10 @@ public Action Command_Perks(int client, int args)
 {
 	if (!Mvm_IsHuman(client))
 	{
+		ReplyToCommand(client, "[titan-mvm] Players see their perks in game.");
 		return Plugin_Handled;
 	}
-	char list[200], title[32];
+	char list[512], title[32];
 	for (int perk = 0; perk < PERKS_COUNT; perk++)
 	{
 		if (Perks_Level(client, perk) == 0)

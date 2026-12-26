@@ -23,6 +23,7 @@ public Action Command_Challenges(int client, int args)
 	float started = GetEngineTime();
 	if (!Challenges_IsHuman(client))
 	{
+		ReplyToCommand(client, TITAN_TAG_PLAIN ... "The campaign contracts are a menu in the game.");
 		return Plugin_Handled;
 	}
 	if (!g_bApi)

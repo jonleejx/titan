@@ -193,6 +193,10 @@ public int Menu_Target(Menu menu, MenuAction action, int client, int item)
 		{
 			CastVote(client, target, StringToInt(parts[0]));
 		}
+		else
+		{
+			PrintToChat(client, "%sThat player has left.", TITAN_TAG);
+		}
 	}
 	return 0;
 }
@@ -201,6 +205,11 @@ void CastVote(int client, int target, int kind)
 {
 	TitanAfk_Touch(client);
 	int userid = GetClientUserId(target);
+	if (g_iVote[kind][client] == userid) // the same vote again is no news for the others
+	{
+		PrintToChat(client, "%sYou already voted for this: %d of %d votes.", TITAN_TAG, CountVotes(kind, userid), VotesNeeded(kind));
+		return;
+	}
 	g_iVote[kind][client] = userid;
 	int votes = CountVotes(kind, userid);
 	int needed = VotesNeeded(kind);

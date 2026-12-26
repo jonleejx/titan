@@ -221,7 +221,7 @@ in `docs/ops/cutover.md`.
 | `bun run dev` / `dev:server` / `dev:web` / `dev:native` | Development servers |
 | `bun run build` | Build all apps |
 | `bun run check` / `fix` | Lint + format check / apply |
-| `bun run check:hygiene` | Repository hygiene gate: no committed credentials or vendored binaries, game vendor pins + plugin provenance, game plugin name collisions and include reachability, SHA-pinned actions, aggregated CI check, Dependabot coverage, supply chain (trusted install scripts, release-age cooldowns, digest-pinned images, the desktop release split) (docs/ops/ci.md) |
+| `bun run check:hygiene` | Repository hygiene gate: no committed credentials or vendored binaries, game vendor pins + plugin provenance, game plugin include reachability, SHA-pinned actions, aggregated CI check, Dependabot coverage, supply chain (trusted install scripts, release-age cooldowns, digest-pinned images, the desktop release split) (docs/ops/ci.md) |
 | `bun run mcp:install` / `bun run mcp:smoke` | Install the stdio MCP servers of `.mcp.json` / `.cursor/mcp.json` from `tools/mcp`'s own lockfile (frozen, no install scripts) / check each answers an MCP `initialize` (CI job `audit`) (docs/ops/ci.md) |
 | `bun run check:notices` | After the desktop UI / extension builds: each bundle ships `THIRD_PARTY_NOTICES.txt` naming its packages (`scripts/supply/notices.ts`; also `notices.ts native` / `cargo` for the Expo app and the Rust crates) (docs/ops/ci.md) |
 | `bun run check:bundle` | First-load JS budget of apps/web (shared chunks, any route, static shell pages) from `.next/diagnostics/route-bundle-stats.json`; CI job `build` runs it after `next build` ([docs/TESTING.md](TESTING.md#9-web-performance--bun-run-teste2ewebperf-check-bundle)) |
@@ -252,7 +252,7 @@ in `docs/ops/cutover.md`.
 | `bun run db:migrate[:dry\|:verify]` | Legacy import |
 | `bun run db:sync-indexes` | Sync MongoDB indexes (run on every deploy; prints the target host/db) |
 | `bun run game:deps` | Every required extension/library of the listed plugins is in the pinned runtime (also in `check:hygiene`) |
-| `bun run game:collisions` | One owner per command/convar/native/library name across the Titan plugins, the enabled vendored `.smx` and (`--stock <SM scripting dir>`) the stock plugins a server keeps (`game/vendor/stock-plugins.json`); overlaps only via `game/collisions.allow.json` (also in `check:hygiene`; CI `game` adds `--stock`) |
+| `bun run game:collisions` | One owner per command/convar/native/library name across the Titan plugins, the Hub plugins `setup.sh` builds, the live snapshot (`docs/game/live-commands/third-party.md`), the enabled vendored `.smx` and (`--stock <SM scripting dir>`) the stock plugins a server keeps (`game/vendor/stock-plugins.json`); overlaps only via `game/collisions.allow.json` (also in `game:test`; CI `game` adds `--stock`) |
 | `bun run game:includes` | Every file under `scripting/include` is reached by a listed plugin in compile.sh's include order (unused ones live in `scripting/legacy/include`; also in `check:hygiene`) |
 | `bun run test:ops:image` / `test:ops:maintenance` | Runtime checks of the API image layout and of maintenance mode on a standalone web build |
 | `bun run smoke:prod -- --base <url>` | Signed-out, read-only smoke of a deployed origin (cutover §4, after deploys) |

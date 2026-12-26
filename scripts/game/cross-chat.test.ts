@@ -81,6 +81,12 @@ describe("cross-server chat in titan-chat", () => {
 		);
 	});
 
+	test("a player with global chat off still sees their own !gc line", () => {
+		expect(body(relay, "static void Global_Deliver(")).toContain(
+			"(i != author && (!g_Cache[i].globalChat || g_Cache[i].hideChat))"
+		);
+	});
+
 	test("the event says it is offered and leaves at the next tick", () => {
 		const log = body(say, "void Say_Log(");
 		expect(log).toContain('payload.SetBool("crossChat", crossChat);');

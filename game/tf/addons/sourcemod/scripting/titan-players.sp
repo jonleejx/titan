@@ -164,6 +164,7 @@ public void OnPluginStart()
 	Offers_Init();
 	Guild_Init();
 	Settings_Init();
+	SettingsSearch_Init();
 	Fov_Init();
 	Bhop_Init();
 	Profile_Init();

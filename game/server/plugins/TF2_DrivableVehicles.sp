@@ -121,6 +121,10 @@ public Action Command_RemoveVehicle(int client, int args)
 			ReplyToCommand(client, "%sNot a Valid Vehicle", TITAN_TAG_PLAIN);
 		}
 	}
+	else
+	{
+		ReplyToCommand(client, "%sThis command can only be used in-game!", TITAN_TAG_PLAIN);
+	}
 	return Plugin_Handled;
 }
 
@@ -145,6 +149,10 @@ public Action Command_VehicleMenu(int client, int args)
 	if (IsValidClient(client))
 	{
 		ShowVehicleMenu(client);
+	}
+	else
+	{
+		ReplyToCommand(client, "%sThis command can only be used in-game!", TITAN_TAG_PLAIN);
 	}
 	return Plugin_Handled;
 }

@@ -185,7 +185,7 @@ static void BuffsMenu_Settle(int item, int cost)
 		return;
 	}
 	int buyer = 0;
-	char names[128], who[MAX_NAME_LENGTH], name[48];
+	char names[512], who[MAX_NAME_LENGTH], name[48];
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		int amount = s_iPotPut[client];

@@ -10,6 +10,11 @@
 static char g_sSettingsTyped[MAXPLAYERS + 1][TITAN_SEARCH_LEN];
 static int g_iSettingsFound[MAXPLAYERS + 1]; // first row of the page of the list
 
+void SettingsSearch_Init()
+{
+	AddCommandListener(Listener_Settings, "sm_settings");
+}
+
 void SettingsSearch_Clear(int client)
 {
 	g_sSettingsTyped[client][0] = '\0';
@@ -32,6 +37,17 @@ public Action Command_Settings(int client, int args)
 		SettingsSearch_Open(client, typed);
 	}
 	return Plugin_Handled;
+}
+
+/** Client Preferences has a sm_settings too (its cookie menu, also !cookies): a player gets this menu only. */
+public Action Listener_Settings(int client, const char[] command, int args)
+{
+	if (!Players_IsHuman(client))
+	{
+		return Plugin_Continue;
+	}
+	Command_Settings(client, args);
+	return Plugin_Stop;
 }
 
 /** `!hud` is the HUD page at once; with a text it finds a setting, like `!settings`. */
