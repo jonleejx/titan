@@ -421,6 +421,16 @@ class GithubTest(TitanZip, unittest.TestCase):
         self.assertEqual(self.run_pull("updates on\ntitan stable\n", "--rollback")[0], 0)
         self.assertEqual((self.read("titan-store.smx"), self.sm(en)), (b"store 2", b"en 2"), "both go back together")
 
+    def test_titan_replaces_the_texts_of_slender_fortress(self):
+        sf2, deep = "translations/sf2.phrases.txt", "translations/de/sf2.phrases.txt"
+        self.write("titan-store.smx", b"old store")
+        self.sm(sf2, b"old texts")
+        self.titan_with_zip("plugins-v3.1.0.2", {"titan-store.smx": b"store 2"}, {sf2: b"new texts", deep: b"not ours"})
+        code, out = self.run_pull("updates on\ntitan stable\n")
+        self.assertEqual((code, self.sm(sf2), self.sm(deep)), (0, b"new texts", None), out)
+        self.assertEqual(self.run_pull("updates on\ntitan stable\n", "--rollback")[0], 0)
+        self.assertEqual((self.read("titan-store.smx"), self.sm(sf2)), (b"old store", b"old texts"), "both go back together")
+
     def test_a_titan_release_without_its_phrase_files_is_not_taken(self):
         self.write("titan-store.smx", b"old store")
         self.release("titan", "plugins-v3.1.0.2", {"titan-store.smx": b"new store"}, change=lambda m: m["files"].append(

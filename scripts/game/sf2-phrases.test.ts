@@ -60,3 +60,49 @@ describe("Slender Fortress class info", () => {
 		}
 	});
 });
+
+/** The most a SourceMod menu sends to a player; what is longer loses its end, with the choices in it. */
+const MENU_BYTES = 511;
+/** "[SF2] ", the empty lines and the numbered choices around the texts of a menu, in the longest language. */
+const AROUND = 45;
+const LANGUAGE = /^\s*"(?<language>[a-z]+)"\s+"(?<text>.*)"$/gmu;
+const DESCRIPTION =
+	/^\t"(?<key>SF2 (?:Help [^"]*|[^"]* Menu) Description(?: 2)?)"$/gmu;
+const ENDING = /(?: Menu)? Description.*/u;
+
+describe("Slender Fortress menus", () => {
+	test("no menu text is so long that its choices are cut off", () => {
+		/** The bytes of a phrase in each language, as the menu sends it. */
+		const bytes = (key: string) =>
+			new Map(
+				phrases.includes(`\t"${key}"\n`)
+					? [...block(phrases, key).matchAll(LANGUAGE)].map(
+							({ groups }) =>
+								[
+									groups?.language,
+									Buffer.byteLength(
+										(groups?.text ?? "")
+											.replaceAll("\\n", "\n")
+											.replaceAll("%%", "%")
+									),
+								] as const
+						)
+					: []
+			);
+		const keys = [...phrases.matchAll(DESCRIPTION)].map(
+			(m) => m.groups?.key ?? ""
+		);
+		expect(keys.length).toBeGreaterThan(20);
+		const long = keys.flatMap((key) => {
+			const title = bytes(key.replace(ENDING, " Menu Title"));
+			return [...bytes(key)]
+				.filter(
+					([language, size]) =>
+						size + (title.get(language) ?? title.get("en") ?? 0) + AROUND >
+						MENU_BYTES
+				)
+				.map(([language]) => `${key} (${language})`);
+		});
+		expect(long).toEqual([]);
+	});
+});

@@ -65,7 +65,8 @@ betherobot, ...) keep the 1.0 or 2.0 they were compiled with.
   in a rollback. A release that has such a file but no zip is not taken. `core.phrases.txt`, `common.phrases.txt` and
   every other phrase file on a server stay its own. An updater installed before this change only adds a
   `titan-*.phrases.txt` the server does not have: run `plugin-pull-install.sh` once on each server before the first
-  release that changes one.
+  release that changes one. `translations/sf2.phrases.txt`, the texts of our Slender Fortress build, goes the same way
+  since #2864: run it once more on the Slender server.
 - One plugin uploaded by hand brings no phrase file. Ship a changed text with a release, or run `setup.sh`.
 - The `titan` line also brings the goal files of the MvM challenges (#1551): `configs/mvm-challenges/*.cfg` of the
   release is replaced and new ones are added, from the same checked zip, with the same backup and rollback, only on a

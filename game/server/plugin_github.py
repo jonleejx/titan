@@ -35,8 +35,10 @@ MAX_ZIP = 64 * 1024 * 1024
 # Gamedata is replaced, as setup.sh does; a translation only added when the server has none (setup.sh: cp -n).
 EXTRA_RE = re.compile(r"^addons/sourcemod/((gamedata|translations)/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.txt)$")
 # The phrase files of titan's own plugins (#2055), also in the language folders: replaced and added, for a plugin stops at
-# each text that its phrase file does not have. Every other phrase file on a server stays its own.
-PHRASES_RE = re.compile(r"^addons/sourcemod/(translations/([a-z]{2,3}(_[a-z])?/)?titan-[a-z0-9-]{1,60}\.phrases\.txt)$")
+# each text that its phrase file does not have. Slender Fortress is our build too, with its texts in one file (#2864).
+# Every other phrase file on a server stays its own.
+PHRASES_RE = re.compile(
+    r"^addons/sourcemod/(translations/(sf2|([a-z]{2,3}(_[a-z])?/)?titan-[a-z0-9-]{1,60})\.phrases\.txt)$")
 # The goal files of titan-mvm-challenges (#1551): replaced and added, only on a server that has the folder (setup.sh with
 # TITAN_GAMEMODES=mvm makes it). A plugin newer than its goal files counts the wrong goals.
 GOALS = "configs/mvm-challenges"
