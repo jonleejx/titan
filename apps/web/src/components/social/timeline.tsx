@@ -82,7 +82,7 @@ async function readFeed(
  * `/activity` share it, both titled Home, and so do the pages of the feed's
  * other tabs (`/feed/<tab>`). Signed-out visitors of `/` get the
  * landing page instead (components/landing); `/activity` is their way to the feed.
- * `Feed` is ActivityFeedChunk (./feed-chunk): on `/`, where signed-out visitors
+ * `Feed` is TimelineFeed (./feed-chunk): on `/`, where signed-out visitors
  * get the landing and should not download the feed, and on `/activity` and
  * `/feed/<tab>`, to keep the page under its size limit.
  */

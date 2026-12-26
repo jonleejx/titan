@@ -14,12 +14,22 @@ function FeedLoading() {
 
 /**
  * ActivityFeed (components/social/feed) as a chunk of its own, for a page
- * where the feed is one of the things it may show: `/` (the landing page when
- * signed out) and a profile (the Activity tab of several). It still renders
- * on the server, and the chunk is preloaded with the page when the feed is on
- * it.
+ * where the feed is one of the things it may show: a profile (the Activity tab
+ * of several). It still renders on the server, and the chunk is preloaded with
+ * the page when the feed is on it.
  */
 export const ActivityFeedChunk = dynamic(
 	() => import("@/components/social/feed").then((m) => m.ActivityFeed),
 	{ loading: FeedLoading }
+);
+
+/**
+ * The same chunk for a page that is the feed (./timeline: `/`, `/activity` and
+ * `/feed/<tab>`), with no loading state on purpose. A loading state puts a
+ * Suspense boundary around the feed, and React sends a finished boundary over
+ * 12.8 KB after the rest of the page, hidden, and shows it a moment later: the
+ * posts came about a second after the title on a slow phone (#1459).
+ */
+export const TimelineFeed = dynamic(() =>
+	import("@/components/social/feed").then((m) => m.ActivityFeed)
 );
