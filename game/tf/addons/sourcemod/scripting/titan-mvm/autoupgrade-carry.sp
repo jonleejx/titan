@@ -53,6 +53,7 @@ static bool s_bCarryOn;
 static GlobalForward s_hCarryRefunded;
 static ArrayList s_hCarryUsed;     // CarryUsed
 static int s_iCarryBefore = -1;    // entries, or cash, before the command that runs now
+static int s_iCarryHad;            // entries before the station's refund that runs now
 
 /** From AutoRefund_CreateNative (AskPluginLoad2). */
 void AutoCarry_CreateNative()
@@ -136,6 +137,14 @@ void AutoCarry_Refunded(int client)
 
 /* ------------------------------ the buy command --------------------------- */
 
+/** How many upgrades TF2 has noted for the player, -1 when the list cannot be read. */
+static int AutoCarry_Count(int client)
+{
+	int populator;
+	Address list = s_bCarryOn ? AutoLost_List(client, populator) : Address_Null;
+	return list == Address_Null ? -1 : LoadFromAddress(list + view_as<Address>(LOST_AT_SIZE), NumberType_Int32);
+}
+
 /** From OnClientCommandKeyValues, before TF2 runs the command. */
 void AutoCarry_BeforeCommand(int client, const char[] command)
 {
@@ -147,13 +156,12 @@ void AutoCarry_BeforeCommand(int client, const char[] command)
 	}
 	if (StrEqual(command, "MVM_Upgrade", false))
 	{
-		int populator;
-		Address list = s_bCarryOn ? AutoLost_List(client, populator) : Address_Null;
-		s_iCarryBefore = list == Address_Null ? -1 : LoadFromAddress(list + view_as<Address>(LOST_AT_SIZE), NumberType_Int32);
+		s_iCarryBefore = AutoCarry_Count(client);
 	}
 	else if (StrEqual(command, "MVM_Respec", false))
 	{
 		s_iCarryBefore = AutoUpgrade_Cash(client);
+		s_iCarryHad = AutoCarry_Count(client);
 	}
 }
 
@@ -170,7 +178,8 @@ void AutoCarry_AfterCommand(int client, const char[] command)
 	if (StrEqual(command, "MVM_Respec", false))
 	{
 		int given = AutoUpgrade_Cash(client);
-		int after = AutoCarry_RespecCash(before, given, Cash_Sum(given, Fast_BonusIn(client)));
+		int after = AutoCarry_RespecCash(before, given, Cash_Sum(given, Fast_BonusIn(client)),
+			s_iCarryHad > 0 && AutoCarry_Count(client) == 0);
 		if (after != given)
 		{
 			SetEntProp(client, Prop_Send, "m_nCurrency", after);
