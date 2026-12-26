@@ -2,15 +2,17 @@
 # files it has already (#1459): the same steps for two releases show what a
 # change is worth. Changes this machine: for a throwaway runner only.
 #
-# Three parts that need nothing from each other, so each gets its own runner:
-# home (pictures, size of answers, changing pages), pack (an install, a lost
-# connection) and outage (GitHub and titan.tf don't answer).
+# Six parts that need nothing from each other, so each gets its own runner:
+# home (pictures, size of answers, changing pages), pack (an install, Play
+# without GitHub, a lost connection), outage (GitHub and titan.tf don't
+# answer), slow (a stopped sound download, then titan.tf doesn't answer),
+# lists (a long filter list, a long chat) and behind (TF2 in front).
 #
 #   pwsh scripts/release/launcher-network.ps1 -Setup <setup.exe> -Version <x.y.z> -Part home -Out <folder>
 param(
 	[Parameter(Mandatory)] [string] $Setup,
 	[Parameter(Mandatory)] [string] $Version,
-	[Parameter(Mandatory)] [ValidateSet('home', 'pack', 'outage')] [string] $Part,
+	[Parameter(Mandatory)] [ValidateSet('home', 'pack', 'outage', 'slow', 'lists', 'behind')] [string] $Part,
 	[string] $Out = 'out'
 )
 $ErrorActionPreference = 'Stop'
@@ -18,6 +20,7 @@ $Port = 9222
 $SitePort = 4600
 $Site = "http://localhost:$SitePort"
 $Exe = "$env:LOCALAPPDATA\Titan Launcher\titan-desktop.exe"
+$Hosts = "$env:SystemRoot\System32\drivers\etc\hosts"
 $Notes = [System.Collections.Generic.List[string]]::new()
 New-Item -ItemType Directory -Force $Out | Out-Null
 
@@ -51,6 +54,45 @@ function Stop-Launcher {
 function Open-Row([string] $Name) {
 	$null = Invoke-Page "[...document.querySelectorAll('nav button')].find(row=>row.textContent.trim()==='$Name').click()"
 	Start-Sleep -Seconds 3
+}
+
+# How often the page asked for these commands since the last Clear-Calls: each
+# one is a request of the page to the launcher itself.
+function Clear-Calls { $null = Invoke-Page '(performance.setResourceTimingBufferSize(20000),performance.clearResourceTimings(),1)' }
+function Get-Calls([string] $Command) {
+	$all, $these = Invoke-Page "(()=>{const names=performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.startsWith('http://ipc.localhost/'));return [names.length,names.filter(n=>n.endsWith('/$Command')).length]})()"
+	if (-not $all) { throw 'the page shows none of its commands' }
+	$these
+}
+
+# Starts an expression in the page and goes on; its answer ends in the log.
+function Start-Page([string] $Expression, [string] $Log) {
+	$run = Start-Process node -ArgumentList "`"$PSScriptRoot/launcher-page.mjs`"", $Port, "`"$Expression`"" -PassThru -NoNewWindow -RedirectStandardOutput $Log -RedirectStandardError "$Log.err"
+	$null = $run.Handle
+	$run
+}
+
+# Steam's note on TF2, which the launcher reads.
+function Set-Tf2([bool] $Running) {
+	New-Item 'HKCU:\Software\Valve\Steam' -Force | Out-Null
+	Set-ItemProperty 'HKCU:\Software\Valve\Steam' RunningAppID ($Running ? 440 : 0) -Type DWord
+}
+
+# JavaScript: `await busy(ms)` is how many of these ms the page had work.
+$Busy = 'const busy=ms=>new Promise(done=>{const line=new MessageChannel();const end=performance.now()+ms;let last=performance.now(),sum=0;line.port1.onmessage=()=>{const now=performance.now();if(now-last>1)sum+=now-last;last=now;now<end?line.port2.postMessage(0):done(sum)};line.port2.postMessage(0)});'
+
+# The made-up player of launcher-site.mjs.
+function Enter-Account {
+	$null = Invoke-Launcher 'start_sign_in'
+	$end = (Get-Date).AddSeconds(60)
+	while (-not ($state = (Get-Seen).signIn)) {
+		if ((Get-Date) -gt $end) { throw 'no browser came' }
+		Start-Sleep -Seconds 1
+	}
+	Start-Process $Exe "titan-desktop://auth?state=$state&code=$('c' * 32)"
+	Start-Sleep -Seconds 10
+	$who = Invoke-Launcher 'get_account' '{}' '(a?.user.name??null)'
+	if ($who.answer -ne 'Check') { throw "not signed in: $($who | ConvertTo-Json -Compress)" }
 }
 
 function Get-Seen([string] $Step = 'look') { Invoke-RestMethod "$Site/check/$Step" }
@@ -122,9 +164,13 @@ Step home 'answers of titan.tf' {
 
 Step home 'changing pages' {
 	Open-Row 'Home'
+	# Once each, then a wait longer than the 15 s that a list used to stay fresh.
+	Open-Row 'Downloads'; Open-Row 'Installations'; Open-Row 'Home'
+	Start-Sleep -Seconds 16
 	$null = Get-Seen 'clear'
+	Clear-Calls
 	foreach ($round in 1..4) { Open-Row 'Downloads'; Open-Row 'Installations'; Open-Row 'Home' }
-	Add-Note "12 changes of page: the pack list was asked for $([int](Get-Seen).seen.'/api/content/packs'.requests) times"
+	Add-Note "12 changes of page: the pack list was asked for $([int](Get-Seen).seen.'/api/content/packs'.requests) times, tf/custom was read $(Get-Calls 'list_custom_entries') times"
 }
 
 Step pack 'pack' {
@@ -135,12 +181,31 @@ Step pack 'pack' {
 	Add-Note "Titan Core on disk: $($files.Count) files, $(@($same).Count) different ones"
 }
 
+Step pack 'Play without GitHub' {
+	Stop-Launcher
+	Set-Tf2 $false
+	$before = Get-Content $Hosts -Raw
+	Add-Content $Hosts "`n10.255.255.1 api.github.com"
+	Clear-DnsClientCache
+	Start-Process $Exe
+	$null = Invoke-Page '1' 90
+	$null = Invoke-Launcher 'update_settings' '{patch:{autoUpdateContent:true}}'
+	$null = Invoke-Launcher 'launch_tf2'
+	$said = Get-ChildItem "$env:LOCALAPPDATA\tf.titan.desktop\logs" -Filter *.log | Get-Content | Select-String 'before TF2: .*' | Select-Object -Last 1
+	if (-not $said) { throw 'the launcher wrote nothing about packs before TF2' }
+	Add-Note "GitHub doesn't answer: $($said.Matches[0].Value)"
+	$null = Invoke-Launcher 'update_settings' '{patch:{autoUpdateContent:false}}'
+	Set-Content $Hosts $before
+	Clear-DnsClientCache
+	Stop-Launcher
+	Start-Launcher
+}
+
 Step pack 'lost connection' {
 	$null = Invoke-Launcher 'uninstall_content_pack' "{key:'core'}"
 	Set-NetFirewallProfile -All -Enabled True
 	$log = Join-Path (Resolve-Path $Out) 'lost.log'
-	$run = Start-Process node -ArgumentList "`"$PSScriptRoot/launcher-page.mjs`"", $Port, "`"window.__TAURI_INTERNALS__.invoke('install_content_pack',{key:'core'}).then(a=>'installed, '+a.downloadedFiles+' files',e=>'failed: '+(e.message??e))`"" -PassThru -NoNewWindow -RedirectStandardOutput $log -RedirectStandardError "$log.err"
-	$null = $run.Handle
+	$run = Start-Page "window.__TAURI_INTERNALS__.invoke('install_content_pack',{key:'core'}).then(a=>'installed, '+a.downloadedFiles+' files',e=>'failed: '+(e.message??e))" $log
 	$clock = [Diagnostics.Stopwatch]::StartNew()
 	Start-Sleep -Seconds 4
 	if ($run.HasExited) { throw "the install ended before the cut: $(Get-Content $log -Raw)" }
@@ -154,7 +219,7 @@ Step pack 'lost connection' {
 Step outage 'GitHub' {
 	Stop-Launcher
 	# An address nobody answers on, for api.github.com only.
-	Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`n10.255.255.1 api.github.com"
+	Add-Content $Hosts "`n10.255.255.1 api.github.com"
 	Clear-DnsClientCache
 	Start-Process $Exe
 	$null = Invoke-Page '1' 90
@@ -163,26 +228,110 @@ Step outage 'GitHub' {
 }
 
 Step outage 'sign out' {
-	$null = Invoke-Launcher 'start_sign_in'
-	$end = (Get-Date).AddSeconds(60)
-	while (-not ($state = (Get-Seen).signIn)) {
-		if ((Get-Date) -gt $end) { throw 'no browser came' }
-		Start-Sleep -Seconds 1
-	}
-	Start-Process $Exe "titan-desktop://auth?state=$state&code=$('c' * 32)"
-	Start-Sleep -Seconds 10
-	$who = Invoke-Launcher 'get_account' '{}' '(a?.user.name??null)'
-	if ($who.answer -ne 'Check') { throw "not signed in: $($who | ConvertTo-Json -Compress)" }
+	Enter-Account
 	$null = Get-Seen 'slow?on=1'
 	$ran = Invoke-Launcher 'sign_out'
 	$who = Invoke-Launcher 'get_account' '{}' '(a?.user.name??null)'
 	Add-Note "titan.tf doesn't answer: signed out after $($ran.seconds) s, still an account here: $($null -ne $who.answer)"
 }
 
-Step outage 'slow titan.tf' {
+Step slow 'a stopped sound download' {
+	# A pack of kill sounds of 98 MB, the largest on GameBanana.
+	$get = "window.__TAURI_INTERNALS__.invoke('gamebanana_sound_use',{kind:'kill',id:82141}).then(a=>a.kind,e=>'failed: '+(e.message??e))"
+	$find = { Get-ChildItem $game -Recurse -Force -Filter '*.part' -ErrorAction SilentlyContinue | Select-Object -First 1 }
+	$end = (Get-Date).AddSeconds(60)
+	$run = Start-Page $get (Join-Path (Resolve-Path $Out) 'sound-1.log')
+	while (-not ($part = & $find) -or $part.Length -lt 5MB) {
+		if ($run.HasExited -or (Get-Date) -gt $end) { throw 'the download could not be stopped half way' }
+		Start-Sleep -Milliseconds 20
+	}
+	Stop-Launcher
+	$part = Get-Item $part.FullName -Force
+	$kept = $part.Length
+	$id = fsutil file queryFileID $part.FullName
+	Start-Launcher
+	$log = Join-Path (Resolve-Path $Out) 'sound-2.log'
+	$run = Start-Page $get $log
+	$same = $true; $least = $kept
+	while (-not $run.HasExited -and (Get-Date) -lt $end.AddSeconds(120)) {
+		$now = Get-Item $part.FullName -Force -ErrorAction SilentlyContinue
+		if ($now) {
+			$least = [math]::Min($least, $now.Length)
+			$is = fsutil file queryFileID $part.FullName
+			if ($LASTEXITCODE -eq 0 -and $is -ne $id) { $same = $false }
+		}
+		Start-Sleep -Milliseconds 20
+	}
+	if (-not $run.HasExited) { throw 'the second download never ended' }
+	Add-Note "a sound download stopped at $([math]::Round($kept / 1MB, 1)) MB: the next try used the same file: $same, smallest size seen $([math]::Round($least / 1MB, 1)) MB, ended with $((Get-Content $log -Raw).Trim())"
+}
+
+Step slow 'slow titan.tf' {
+	# A fresh start: nothing has told the launcher yet that titan.tf is away.
+	Stop-Launcher
+	Start-Launcher
 	$null = Get-Seen 'slow?on=1'
 	$ran = Invoke-Launcher 'list_servers' '{}' 'a.length'
 	Add-Note "titan.tf doesn't answer: the server list after $($ran.seconds) s, $($ran.ok ? "$($ran.answer) saved servers" : $ran.answer)"
+}
+
+Step lists 'filter' {
+	foreach ($number in 1..300) {
+		$folder = New-Item -ItemType Directory -Force "$game\tf\custom\filter check $number"
+		Set-Content "$folder\readme.txt" "$number"
+	}
+	Stop-Launcher
+	Start-Launcher
+	Open-Row 'Installations'
+	# Every row matches each of these letters, so no row has to change.
+	$keys = Invoke-Page "(async()=>{$Busy const box=document.querySelector('main input[placeholder^=Filter]');const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;const own=[],all=[];for(const key of 'filter check'){const t=performance.now();set.call(box,box.value+key);box.dispatchEvent(new Event('input',{bubbles:true}));await null;const first=performance.now()-t;own.push(first);all.push(first+await busy(400))}const mid=l=>Math.round(l.sort((a,b)=>a-b)[l.length>>1]*10)/10;return {rows:document.querySelectorAll('main tbody tr').length,box:mid(own),all:mid(all),text:box.value}})()"
+	if ($keys.text -ne 'filter check' -or $keys.rows -lt 300) { throw "the filter shows $($keys | ConvertTo-Json -Compress)" }
+	Add-Note "a letter in the filter with $($keys.rows) rows: the box after $($keys.box) ms, $($keys.all) ms of work in all"
+}
+
+Step lists 'chat' {
+	Enter-Account
+	Open-Row 'Chat'
+	$null = Invoke-Page "[...document.querySelectorAll('main button')].find(one=>one.textContent.trim()==='Start chatting').click()"
+	Start-Sleep -Seconds 5
+	$count = "document.querySelector('.site-chat').textContent.split('Check line').length-1"
+	$old = Invoke-Page $count
+	$idle = Invoke-Page "(async()=>{$Busy return Math.round(await busy(11000))})()"
+	$null = Get-Seen 'say?lines=20'
+	$work = Invoke-Page "(async()=>{$Busy return Math.round(await busy(11000))})()"
+	$new = Invoke-Page $count
+	if ($new - $old -ne 20) { throw "$old lines, then $new" }
+	Save-Picture 'chat'
+	Add-Note "20 new lines in a chat with $old lines: $([math]::Round(($work - $idle) / 20, 1)) ms of work for each ($idle ms in 11 s without a new line)"
+}
+
+Step behind 'behind TF2' {
+	Set-Tf2 $false
+	Open-Row 'Home'
+	$look = {
+		$from = [int](Get-Seen).seen.'/api/live'.hints
+		Clear-Calls
+		Start-Sleep -Seconds 60
+		"$(Get-Calls 'list_servers') reads of the server list for $((Get-Seen).seen.'/api/live'.hints - $from) hints"
+	}
+	Add-Note "in front, 60 s: $(& $look)"
+	# TF2 takes the screen, which sends the launcher to the tray. The player
+	# opens it again during the match and goes back to the game.
+	Set-Tf2 $true
+	$tf2 = Start-Process notepad -PassThru
+	Start-Sleep -Seconds 25
+	Start-Launcher 15
+	$again = Start-Process notepad -PassThru
+	Start-Sleep -Seconds 10
+	$is = Invoke-Page "[document.hasFocus(),document.visibilityState,document.documentElement.hasAttribute('data-quiet')].join()"
+	Save-Picture 'behind'
+	if ($is -ne 'false,visible,true') { throw "the launcher is not behind TF2: $is" }
+	Add-Note "behind TF2, 60 s: $(& $look)"
+	Clear-Calls
+	Start-Process $Exe
+	Start-Sleep -Seconds 4
+	Add-Note "back in front, 4 s: $(Get-Calls 'list_servers') reads of the server list, in focus: $(Invoke-Page 'document.hasFocus()')"
+	$tf2, $again | Stop-Process -Force -ErrorAction SilentlyContinue
 }
 
 Stop-Launcher

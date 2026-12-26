@@ -22,7 +22,7 @@ on:
         description: How long the launcher stays open at the end (0 to 180)
         default: "60"
       network:
-        description: Check slow answers, a lost connection and downloads instead (three runners per release)
+        description: Check slow answers, a lost connection and downloads instead (six runners per release)
         type: boolean
         default: false
 
@@ -46,7 +46,7 @@ jobs:
           [[ "$TAGS" =~ ^desktop-v[0-9]+\.[0-9]+\.[0-9]+(\ desktop-v[0-9]+\.[0-9]+\.[0-9]+){0,3}$ ]] || { echo "::error::tags must be 1 to 4 desktop-v<x.y.z> tags"; exit 1; }
           [[ "$OPEN_MINUTES" =~ ^[0-9]{1,3}$ ]] && (( 10#$OPEN_MINUTES <= 180 )) || { echo "::error::open_minutes must be 0 to 180"; exit 1; }
           echo "tags=$(jq -cn --arg t "$TAGS" '$t | split(" ")')" >> "$GITHUB_OUTPUT"
-          [[ "$NETWORK" == true ]] && parts='["home","pack","outage"]' || parts='["use"]'
+          [[ "$NETWORK" == true ]] && parts='["home","pack","outage","slow","lists","behind"]' || parts='["use"]'
           echo "parts=$parts" >> "$GITHUB_OUTPUT"
 
   measure:
