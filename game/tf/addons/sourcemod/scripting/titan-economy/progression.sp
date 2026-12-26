@@ -7,6 +7,8 @@
 // counts no career stats, so idle players can not be farmed.
 // A player who was AFK for more than half of an MvM wave gets no XP for it, and
 // none for the mission after more than half of that (#1985); titan-mvm counts.
+// In Slender Fortress only RED wins, also with nobody on BLU: the boss is the
+// other side (#2601). Everybody else gets the XP of a finished round.
 // Log lines (grep "afk xp:"):
 //   afk xp: <reason>: none for <SteamID64>, AFK for <n> of <n> s
 //   afk xp: <reason>: paid to <n> players, none to <n> who were AFK
@@ -231,16 +233,18 @@ public void Event_ProgressionRoundWin(Event event, const char[] name, bool dontB
 	bool emptyLoser = (winner == view_as<int>(TFTeam_Red) || winner == view_as<int>(TFTeam_Blue))
 		&& GetTeamClientCount(loser) == 0;
 	bool arena = FindEntityByClassname(-1, "tf_logic_arena") != -1;
-	int paid, afk;
+	bool slender = TitanSlender_IsRunning();
+	int paid, afk, winners, others;
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		if (!Economy_IsHuman(client))
 		{
 			continue;
 		}
-		if (GetClientTeam(client) == winner)
+		bool won = slender ? TitanSlender_Won(winner, TitanSlender_InRound(client)) : GetClientTeam(client) == winner;
+		if (won)
 		{
-			if (emptyLoser || mvm)
+			if (mvm || (emptyLoser && !slender))
 			{
 				continue;
 			}
@@ -254,6 +258,7 @@ public void Event_ProgressionRoundWin(Event event, const char[] name, bool dontB
 			}
 			// The server grants the round's lucky coin (+1 on Mondays) per round won.
 			Progression_Stat(client, "roundsWon");
+			winners++;
 		}
 		else if (mvm)
 		{
@@ -262,7 +267,13 @@ public void Event_ProgressionRoundWin(Event event, const char[] name, bool dontB
 		else
 		{
 			Economy_AwardXP(client, 0, Awards_Milli(300.0), "roundComplete", "Round Complete");
+			others++;
 		}
+	}
+	if (slender)
+	{
+		LogMessage("Slender round XP: %s, %d players won, %d others finished the round.",
+			winner == view_as<int>(TFTeam_Red) ? "RED got out" : "the boss won", winners, others);
 	}
 	Progression_LogAfk("waveFinished", paid, afk);
 }

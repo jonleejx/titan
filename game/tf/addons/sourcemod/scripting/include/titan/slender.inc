@@ -1,5 +1,5 @@
 // Slender Fortress for our own plugins: the round state by name and who is in
-// the round (#1731, #1732). The natives come from disabled/slender/sf2
+// the round (#1731, #1732, #2601). The natives come from disabled/slender/sf2
 // (game/server/plugins/slender), whose own include pulls in the whole mode, so
 // the few we use are declared here. scripts/game/slender-include.test.ts
 // compares the round states with that include, so an update can't shift them.
@@ -97,6 +97,16 @@ stock bool TitanSlender_InRound(int client)
 	}
 	return TitanSlender_Counts(red, SF2_IsClientEliminated(client), SF2_IsClientInGhostMode(client),
 		SF2_IsClientProxy(client), SF2_DidClientEscape(client));
+}
+
+/**
+ * Did this player win the round? Only RED can: who got out or lived to the end.
+ * When the boss gets everybody the game says BLU won, but BLU are the players
+ * who were caught or wait for the next round.
+ */
+stock bool TitanSlender_Won(int winner, bool inRound)
+{
+	return winner == 2 && inRound;
 }
 
 /** Law codes the players in a Slender round can do: pages, the exit, surviving. */
