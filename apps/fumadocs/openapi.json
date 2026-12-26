@@ -16477,7 +16477,13 @@
 		"/api/core/account/deletion": {
 			"delete": {
 				"operationId": "delete_api_core_account_deletion",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"cancelled":{"type":"boolean","const":true}},"required":["cancelled"],"additionalProperties":false}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NO_DELETION`: No deletion is waiting.","x-error-codes":["NO_DELETION"]},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`DELETION_STARTED`: It already began to erase and goes on.","x-error-codes":["DELETION_STARTED"]},"429":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`RATE_LIMITED`","x-error-codes":["RATE_LIMITED"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"cancelled":{"type":"boolean","const":true}},"required":["cancelled"],"additionalProperties":false}}},"description":"Success"},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NO_DELETION`: No deletion is waiting.","x-error-codes":["NO_DELETION"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`DELETION_STARTED`: It already began to erase and goes on.","x-error-codes":["DELETION_STARTED"]},
+					"429": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`RATE_LIMITED`","x-error-codes":["RATE_LIMITED"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
 				"tags": ["core"],
 				"summary": "Cancel a waiting account deletion",
 				"security": [{"session":[]}],
