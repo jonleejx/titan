@@ -400,7 +400,7 @@ export function PlaylistCard({
 					</div>
 				) : null}
 			</dl>
-			<div className="mt-3 flex items-center justify-between gap-3 text-sm">
+			<div className="mt-3 flex items-center justify-between gap-3 text-sm max-[19rem]:flex-wrap">
 				<Link
 					className={cn("lobby-link wrap-anywhere min-w-0", TAP_LINE)}
 					href={serverHref(target.server) as Route}

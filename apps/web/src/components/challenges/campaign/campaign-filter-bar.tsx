@@ -171,7 +171,7 @@ export function CampaignFilterBar(props: BarProps) {
 					<Controls {...controls} />
 				</div>
 			) : null}
-			<div className="flex items-center gap-2 md:hidden">
+			<div className="flex items-center gap-2 max-[19rem]:flex-wrap md:hidden">
 				{hasControls ? (
 					<PhoneFilters
 						active={activeFilterCount(filters)}

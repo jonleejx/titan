@@ -16,8 +16,12 @@ import { SectionTitle } from "@/components/supply/section-title";
 export const SWIPE_ROW =
 	"page-bleed relative -mt-1 flex snap-x snap-mandatory scroll-px-[calc(1rem+var(--page-side,0rem))] gap-2.5 overflow-x-auto pt-1 pb-2 @2xl:contents";
 
-/** A small tile: one width where the row swipes, a column where it is a grid. */
-export const SHELF_TILE = "@2xl:w-auto w-39 shrink-0 snap-start";
+/**
+ * A small tile: one width where the row swipes, a column where it is a grid.
+ * Wider with very large text, or its price is cut.
+ */
+export const SHELF_TILE =
+	"@2xl:w-auto w-39 shrink-0 snap-start max-[19rem]:w-[70vw]";
 
 /** Four small tiles in one row, six on a wide shelf (`onFourOrSix`). */
 export const FOUR_OR_SIX = "@2xl:grid-cols-4 @4xl:grid-cols-6";

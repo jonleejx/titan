@@ -22,6 +22,7 @@ describe("the phone width", () => {
 	// width in px stays: with large text the phone bar's menu opened nothing.
 	test("is said in px nowhere", () => {
 		const files = [
+			"apps/web/src/item-preview-popup.css",
 			"packages/ui/src/lib/phone.ts",
 			"packages/ui/src/styles/drawer-phone.css",
 			"packages/ui/src/styles/menu-phone.css",

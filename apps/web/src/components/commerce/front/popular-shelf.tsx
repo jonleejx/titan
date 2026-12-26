@@ -31,7 +31,7 @@ export function PopularShelf({
 				{items.map((item, index) => (
 					<li className="snap-start" key={item.id}>
 						<button
-							className="shop-tile flex w-full items-center gap-3 rounded-xl bg-card p-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							className="shop-tile flex w-full items-center gap-3 rounded-xl bg-card p-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring max-[19rem]:flex-wrap"
 							onClick={() => onInspect(item.id)}
 							type="button"
 						>
@@ -47,7 +47,7 @@ export function PopularShelf({
 									size={72}
 								/>
 							</span>
-							<span className="flex min-w-0 flex-1 flex-col gap-0.5">
+							<span className="flex min-w-0 flex-1 flex-col gap-0.5 max-[19rem]:basis-full">
 								<ItemName
 									className="font-medium text-sm"
 									lines={2}

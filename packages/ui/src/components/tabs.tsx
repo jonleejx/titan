@@ -66,13 +66,15 @@ function TabsList({
 /**
  * Horizontal scroller for a `TabsList` that may not fit narrow screens
  * (the list is `w-fit` with nowrap triggers). The bottom padding keeps the
- * `line` variant's active underline visible inside the scroll box.
+ * `line` variant's active underline visible inside the scroll box. On a touch
+ * screen it has the same room on top, so the tabs' touch area (touch-area.css)
+ * can grow both ways without making the box scroll up and down.
  */
 function TabsScroller({ className, ...props }: React.ComponentProps<"div">) {
 	return (
 		<div
 			className={cn(
-				"scroll-fade-x -mb-1.5 max-w-full overflow-x-auto pb-1.5 [&>[data-slot=tabs-list]]:justify-start",
+				"scroll-fade-x -mb-1.5 max-w-full overflow-x-auto pb-1.5 pointer-coarse:-mt-1.5 pointer-coarse:pt-1.5 pointer-coarse:[--tap-y:-9px] [&>[data-slot=tabs-list]]:justify-start",
 				className
 			)}
 			data-slot="tabs-scroller"
