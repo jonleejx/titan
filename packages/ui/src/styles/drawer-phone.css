@@ -89,11 +89,16 @@
 			margin-bottom: 0 !important;
 			background-color: inherit;
 		}
+		/* A form often holds the whole dialog, header and footer too: they are
+		   pinned there as well (#2635). */
+		.drawer-on-phone > form {
+			background-color: inherit;
+		}
 		/* The header stays under the handle while the content scrolls. Two
 		   side shadows fill the drawer's side padding, so nothing shows
 		   beside it as content slides under. A header with its own colour
 		   keeps it. */
-		.drawer-on-phone > [data-slot$="-header"] {
+		:is(.drawer-on-phone, .drawer-on-phone > form) > [data-slot$="-header"] {
 			position: sticky;
 			top: 0;
 			z-index: 11;
@@ -104,7 +109,8 @@
 				1rem 0 0 var(--popover);
 		}
 		/* The handle, where there is one, is the drawer's first part. */
-		.drawer-on-phone > .drawer-grip ~ [data-slot$="-header"] {
+		.drawer-on-phone > .drawer-grip ~ [data-slot$="-header"],
+		.drawer-on-phone > .drawer-grip ~ form > [data-slot$="-header"] {
 			top: 1.5rem;
 		}
 		/* At the top of the content nothing is under the header, so it has no
@@ -112,24 +118,32 @@
 		   out over it whole (#2005). drawer-grip.tsx sets `data-scrolled`. */
 		.drawer-on-phone:not([data-scrolled])
 			> .drawer-grip
-			~ [data-slot$="-header"] {
+			~ [data-slot$="-header"],
+		.drawer-on-phone:not([data-scrolled])
+			> .drawer-grip
+			~ form
+			> [data-slot$="-header"] {
 			background-color: transparent;
 			box-shadow: none;
 		}
 		/* A phone on its side: half the screen is about 195px, so the header
 		   scrolls away with the content instead of keeping most of it. */
 		@media (max-height: 500px) {
-			.drawer-on-phone > [data-slot$="-header"] {
+			:is(.drawer-on-phone, .drawer-on-phone > form) > [data-slot$="-header"] {
 				position: static;
 			}
 		}
 		/* The footer (the action buttons) is pinned to the bottom edge, under
 		   the rounded corners, on a solid colour (the footer's own tint is
 		   see-through, which would show the content passing under it). */
-		.drawer-on-phone:has(> [data-slot$="-footer"], [data-drawer-footer]) {
+		.drawer-on-phone:has(
+			> [data-slot$="-footer"],
+			> form > [data-slot$="-footer"],
+			[data-drawer-footer]
+		) {
 			padding-bottom: 0 !important;
 		}
-		.drawer-on-phone > [data-slot$="-footer"] {
+		:is(.drawer-on-phone, .drawer-on-phone > form) > [data-slot$="-footer"] {
 			position: sticky;
 			bottom: 0;
 			z-index: 11;
@@ -138,8 +152,8 @@
 			margin-bottom: 0 !important;
 			border-radius: 0 0 var(--sheet-radius) var(--sheet-radius);
 		}
-		.drawer-on-phone > [data-slot="dialog-footer"],
-		.drawer-on-phone > [data-slot="alert-dialog-footer"] {
+		:is(.drawer-on-phone, .drawer-on-phone > form)
+			> :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) {
 			background-color: color-mix(
 				in oklab,
 				var(--muted) 50%,
@@ -154,7 +168,11 @@
 		.drawer-on-phone {
 			--sf-on-t: 0 !important;
 		}
-		.drawer-on-phone:has(> [data-slot$="-footer"], [data-drawer-footer]) {
+		.drawer-on-phone:has(
+			> [data-slot$="-footer"],
+			> form > [data-slot$="-footer"],
+			[data-drawer-footer]
+		) {
 			--sf-on-b: 0 !important;
 		}
 	}

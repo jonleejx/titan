@@ -15,10 +15,12 @@ import { cn } from "@hype/ui/lib/utils";
 import type { Route } from "next";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
 	type ComponentProps,
 	type MouseEvent,
 	type ReactNode,
+	useEffect,
 	useId,
 	useRef,
 } from "react";
@@ -51,6 +53,15 @@ const ProfileSheet = dynamic(
 
 /** The one shared card. Mount once, inside the query client. */
 export function ProfileHoverCard() {
+	const pathname = usePathname();
+	// A card that opened while the next page loaded has lost its link, and
+	// would stay in the corner of that page (#2631).
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new page closes the card.
+	useEffect(() => {
+		if (profileHoverHandle.isOpen) {
+			profileHoverHandle.close();
+		}
+	}, [pathname]);
 	return (
 		<>
 			<HoverCard handle={profileHoverHandle}>

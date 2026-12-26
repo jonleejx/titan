@@ -142,7 +142,10 @@ async function bidLowest(player: Screen, root: Screen, id: string) {
 	const had = await creditsOf(api);
 	const dialog = page.getByRole("dialog", { name: "Place a bid" });
 	await pressToOpen(player, page.getByRole("button", { name: BID }), dialog);
-	await press(dialog.getByRole("button", { name: PLACE }));
+	const place = dialog.getByRole("button", { name: PLACE });
+	// On the screen without scrolling the drawer (#2635).
+	await expect(place).toBeInViewport(SLOW);
+	await press(place);
 	await expect(page.getByText("You lead", { exact: true })).toBeVisible(SLOW);
 	const bid = (await auctionOf(root, id)).currentBid ?? 0;
 	expect(bid).toBeGreaterThanOrEqual(START);

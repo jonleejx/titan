@@ -16,7 +16,15 @@ import {
 	threadPath,
 	titleMark,
 } from "./forum-kit";
-import { onlyLocal, pressToOpen, SLOW, WIDTHS, write } from "./kit";
+import {
+	onlyLocal,
+	pressToOpen,
+	pressUntil,
+	SLOW,
+	SOON,
+	WIDTHS,
+	write,
+} from "./kit";
 import {
 	endPoll,
 	expectHighlight,
@@ -398,7 +406,9 @@ test("players react to a reply with an emote until the thread is locked (#1235)"
 			// Taking it back leaves the other player's.
 			await player.page.reload();
 			await expectMark(player, 2, true);
-			await player.press(mark(player));
+			await pressUntil(player, mark(player), () =>
+				expect(mark(player)).toHaveAttribute("aria-pressed", "false", SOON)
+			);
 			await expectMark(player, 1, false);
 			await expect
 				.poll(() => reactionOf(player.api, threadId))

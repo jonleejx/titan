@@ -55,6 +55,17 @@ describe("the phone width", () => {
 	});
 });
 
+// "Ban" and "Place bid" were below the drawer's edge: those dialogs keep the
+// header and the footer in their form (#2635).
+test("a drawer pins the header and the footer of its form too", () => {
+	const css = read("packages/ui/src/styles/drawer-phone.css");
+	for (const part of ["header", "footer"]) {
+		expect(css).toContain(
+			`:is(.drawer-on-phone, .drawer-on-phone > form) > [data-slot$="-${part}"] {\n\t\t\tposition: sticky;`
+		);
+	}
+});
+
 // A shorter drawer over a taller one showed two handles and two close buttons
 // (#1867). Base UI marks a window that has another one open over it.
 describe("a drawer with another one open over it", () => {
