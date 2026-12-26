@@ -256,6 +256,15 @@ export const PLAYER_SETTINGS = [
 		flag("autoConvert", "Auto Convert Gems", false, {
 			description: "Gem drops are automatically converted to credits.",
 		}),
+		// The server opens them (#2281): apps/server services/bulk-jobs/auto.ts.
+		flag("autoOpenChests", "Open Chests Automatically", false, {
+			description:
+				"New chests open by themselves, also while you are offline. Chests you already have stay closed. For players 18 or older.",
+		}),
+		flag("autoHatchEggs", "Hatch Pet Eggs Automatically", false, {
+			description:
+				"New Pet Eggs hatch by themselves, also while you are offline. Eggs you already have stay closed. For players 18 or older.",
+		}),
 		flag("reloadConsumable", "Reload Consumable", false, {
 			description: "Automatically refill your consumable slot.",
 		}),

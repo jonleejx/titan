@@ -11,7 +11,7 @@ import { safeTry, tickets, wallet } from "./web-shots-balances.mjs";
 import { bank } from "./web-shots-bank.mjs";
 import { weaponKits } from "./web-shots-blueprints.mjs";
 import { brokenWeapons } from "./web-shots-broken.mjs";
-import { bulkOpening } from "./web-shots-bulk-jobs.mjs";
+import { bulkSets } from "./web-shots-bulk-jobs.mjs";
 import { chat } from "./web-shots-chat.mjs";
 import { chemistry } from "./web-shots-chemistry.mjs";
 import { CHEST_PULLS, chestOpen } from "./web-shots-chest.mjs";
@@ -383,8 +383,7 @@ export const FIXTURES = {
 	"bank-no-bot": bank(TEST_VIEWER, { mode: "paused" }),
 	"bank-trade": bank(TEST_VIEWER, { trade: true }),
 	broken: brokenWeapons(TEST_VIEWER, inventory),
-	"bulk-done": bulkOpening(TEST_VIEWER, { done: true }),
-	"bulk-running": bulkOpening(TEST_VIEWER),
+	...bulkSets(TEST_VIEWER),
 	"bank-paused": bank(TEST_VIEWER, { mode: "orders-paused" }),
 	chat: chat(TEST_VIEWER),
 	chemistry: chemistry(TEST_VIEWER),

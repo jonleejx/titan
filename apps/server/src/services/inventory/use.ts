@@ -70,6 +70,8 @@ const notUsable = () =>
  * there in the found-items inbox; default the website).
  */
 export interface UseOrigin {
+	/** Opened by the player's own setting (#2281): it never uses a waiting Golden Key. */
+	auto?: boolean;
 	server?: CauseServer | null;
 	surface?: FoundSurface;
 }

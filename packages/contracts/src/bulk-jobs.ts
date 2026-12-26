@@ -11,6 +11,8 @@
  * - `lottery` (auto buy) and `safe` (random tries) are one transaction; the
  *   answer of their own route is kept as the job's `detail`.
  *
+ * - Chests and eggs also start by themselves (`auto`), for a player who turned
+ *   on `autoOpenChests` or `autoHatchEggs` (#2281).
  * - A kind's own route starts it: `POST /api/inventory/chests/jobs` (answer
  *   `ChestJobStart`), `POST /api/inventory/cards/jobs` (`CardsJobRequest`),
  *   `POST /api/inventory/collection/auto-slot/jobs` (`CollectionJobRequest`),
@@ -100,6 +102,8 @@ export interface BulkFailure {
 }
 
 export interface BulkJob {
+	/** Started by the player's own setting (#2281), not by a press. */
+	auto: boolean;
 	/** The best item so far. */
 	best: BulkDrop | null;
 	createdAt: string;

@@ -1,8 +1,9 @@
 "use client";
 
-// Who can send the player trade offers, on Titan or on Steam (#1738): the row
-// of Settings > Privacy > Trading, and the question after a Steam trade URL
-// was saved for the first time.
+// One setting of the shared list outside the settings pages, where the player
+// needs it: who can send trade offers (#1738), in Settings > Privacy > Trading
+// and after a Steam trade URL was saved for the first time; chests and Pet Eggs
+// that open by themselves (#2281), above the chests and the eggs.
 import type { PlayerSettingKey } from "@hype/contracts/player-settings";
 import { Skeleton } from "@hype/ui/components/skeleton";
 
@@ -16,10 +17,13 @@ import {
 	useSavePlayerSettings,
 } from "./use-player-settings";
 
-export function TradeOfferChoice({
+export function SettingChoice({
 	name,
 }: {
-	name: Extract<PlayerSettingKey, "tradeOffersSteam" | "tradeOffersTitan">;
+	name: Extract<
+		PlayerSettingKey,
+		"autoHatchEggs" | "autoOpenChests" | "tradeOffersSteam" | "tradeOffersTitan"
+	>;
 }) {
 	const t = useT();
 	const { data, error } = usePlayerSettings({ onFocus: true });

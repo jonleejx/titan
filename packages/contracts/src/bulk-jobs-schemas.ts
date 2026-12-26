@@ -44,6 +44,9 @@ export const bulkDropSchema = z.object({
 });
 
 export const bulkJobSchema = z.object({
+	auto: z
+		.boolean()
+		.describe("Started by the player's own setting, not by a press"),
 	best: bulkDropSchema.nullable(),
 	createdAt: z.string(),
 	done: z.number().int(),

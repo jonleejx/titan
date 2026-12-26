@@ -35,7 +35,7 @@ import { poolOf } from "./drop-pool";
 import { InventoryError } from "./errors";
 import { itemRefs, recordUnboxed } from "./found";
 import { rollPaint } from "./found-paint";
-import { takeGoldenKey } from "./golden-key";
+import { assertNoGoldenKey, takeGoldenKey } from "./golden-key";
 import { inventoryCopies, withCopy } from "./item-copies";
 import { endCopy } from "./item-gateway";
 import {
@@ -254,6 +254,9 @@ export function openChest(
 		assertNotCollectable(chest, "chest");
 		assertNotWrapped(row, "opened");
 		assertCapsuleReady(chest.function, row);
+		if (origin.auto) {
+			await assertNoGoldenKey(owner, session);
+		}
 		const capsule = chest.function === TIME_CAPSULE_FUNCTION;
 		let roll = await rollChest(chest, session, row);
 		const second = capsule ? await rollChest(chest, session, row) : null;

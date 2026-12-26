@@ -285,6 +285,8 @@ export const NO_PREVIEW: Readonly<Record<string, string>> = {
 	afkServerOffer: PLAY,
 	amplifier: PLAY,
 	autoConvert: PLAY,
+	autoHatchEggs: PLAY,
+	autoOpenChests: PLAY,
 	autoSeed: PLAY,
 	bodySize: IN_GAME,
 	bunnyHop: PLAY,
