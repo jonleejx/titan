@@ -237,8 +237,8 @@ def _pose(read, model_path, data, name):
 
 
 def _add_bones(glb, model, pose, known):
-    """The model's bones as nodes and as a skin. `known`: the node numbers by
-    bone name of the models before it, whose bones this one hangs on."""
+    """The model's bones as nodes and as a skin; the node numbers by bone name.
+    `known`: those of the model whose bones this one hangs on."""
     g = glb.gltf
     joints = []
     for bone in model.bones:
@@ -252,7 +252,6 @@ def _add_bones(glb, model, pose, known):
         if bone.name not in known:
             parent = g["nodes"][0 if bone.parent < 0 else joints[bone.parent]]
             parent.setdefault("children", []).append(node)
-    known.update((bone.name, node) for bone, node in zip(model.bones, joints))
     ibm = [_ibm(bone.pose_to_bone) for bone in model.bones]
     g.setdefault("skins", []).append(
         {
@@ -261,6 +260,7 @@ def _add_bones(glb, model, pose, known):
             "skeleton": 0,
         }
     )
+    return {bone.name: node for bone, node in zip(model.bones, joints)}
 
 
 def _primitive(glb, part, first):
@@ -347,7 +347,10 @@ def convert(read, model_path, size=1024, centre=False, web=False, look=Look()):
         model = mdl_mesh.read(data, vvd, vtx)
         if look.body is not None:
             model.bodygroups = _chosen(model.bodygroups, look.body if path == model_path else 0)
-        _add_bones(glb, model, _pose(read, path, data, sequence) if sequence else {}, known)
+        nodes = _add_bones(glb, model, _pose(read, path, data, sequence) if sequence else {}, known)
+        # As in the game, a part hangs on the model alone: the two tracks of a
+        # tank have links of the same names, each its own.
+        known = known or nodes
         names, folders = mdl.materials(data)
         _leave_out(model.bodygroups, names, look.without)
         skins = _skin_table(data)
