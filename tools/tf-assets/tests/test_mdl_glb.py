@@ -286,8 +286,17 @@ class MdlGlbTest(unittest.TestCase):
         f = files()
         model = mdl_mesh.read(f["models/test.mdl"], f["models/test.vvd"], f["models/test.dx90.vtx"])
         table = [[0], [3], [5]]
-        self.assertEqual(mdl_glb._drawn_materials(model, table, 1), {0})
-        self.assertEqual(mdl_glb._drawn_materials(model, table, 2), {0, 3})
+        self.assertEqual(mdl_glb._drawn_materials(model, table, ()), {0})
+        self.assertEqual(mdl_glb._drawn_materials(model, table, (0, 1)), {0, 3})
+        self.assertEqual(mdl_glb._drawn_materials(model, table, (0, 2)), {0, 5})
+
+    def test_a_skin_can_have_bodygroups_of_its_own(self):
+        look = mdl_glb.Look(skin_groups=((1, ("body", "star")),))
+        glb, warnings = mdl_glb.convert(files().get, "models/test.mdl", look=look)
+        gltf = parse(glb)[0]
+        self.assertEqual(gltf["extras"]["skinGroups"], {"1": {"body": 1}})
+        self.assertIn("no bodygroup star", warnings)
+        self.assertEqual([n["extras"] for n in gltf["nodes"] if "mesh" in n], [{"bodygroup": "body", "choice": 0}])
 
     def test_what_glows_is_seen_as_far_as_it_is_bright(self):
         image = Image.new("RGBA", (2, 1), (51, 0, 0, 9))

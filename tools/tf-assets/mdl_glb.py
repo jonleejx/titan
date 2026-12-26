@@ -17,7 +17,8 @@ on the Play page (generator "titan mdl2glb spike", apps/web worn-look):
   game tints it with $colortint_base; PNG textures, the longest side at most
   --size.
 - Root extras: source, skins (the skin table: material numbers per family),
-  bodygroups, attachments, warnings.
+  bodygroups, attachments, warnings; skinGroups where a skin has bodygroups of
+  its own: {skin number: {bodygroup: choice}}.
 
 --centre puts the middle of the model on the origin, for a loose piece such as
 a robot's head, which turns on the spot in the viewer.
@@ -157,8 +158,10 @@ def _outward(indices):
 class Look:
     """How a model stands in its file, when not as the game stores it."""
 
-    # The textures of this many skins, not only of the first one.
-    skins: int = 1
+    # The numbers of the skins that get textures, besides the first one.
+    skins: tuple = ()
+    # The bodygroups that are on with a skin: (skin number, names).
+    skin_groups: tuple = ()
     # The bodygroup number: only these choices, always shown. None: all of them.
     body: int | None = None
     # The sequence whose first frame the bones stand in. None: at rest.
@@ -177,11 +180,11 @@ class Look:
 
 
 def _drawn_materials(model, table, skins):
-    """The numbers of the materials the model's triangles use in the first skins."""
+    """The numbers of the materials the model's triangles use in the first skin and in `skins`."""
     used = {
         part.material for _, choices in model.bodygroups for choice in choices for part in choice.parts
     }
-    return {row[ref] for row in table[: max(1, skins)] for ref in used}
+    return {row[ref] for number, row in enumerate(table) if number in (0, *skins) for ref in used}
 
 
 def _parts_of(model, table, number):
@@ -306,6 +309,14 @@ def _files(read, model_path):
     return out
 
 
+def _skin_groups(skin_groups, groups, warnings):
+    """{skin number: {name of the bodygroup in the model: 1}}."""
+    known = {group["name"].lower(): group["name"] for group in groups}
+    wanted = {name for _, names in skin_groups for name in names}
+    warnings += [f"no bodygroup {name}" for name in sorted(wanted - known.keys())]
+    return {str(skin): {known[name]: 1 for name in names if name in known} for skin, names in skin_groups}
+
+
 def _join_skins(table, added):
     """The skin table with the material numbers of one more model behind it. Of
     the two, the one with fewer skins shows its first, as the game does."""
@@ -373,6 +384,8 @@ def convert(read, model_path, size=1024, centre=False, web=False, look=Look()):
         "attachments": attachments,
         "warnings": warnings,
     }
+    if look.skin_groups:
+        g["extras"]["skinGroups"] = _skin_groups(look.skin_groups, groups, warnings)
     return glb.write(), warnings
 
 

@@ -148,8 +148,6 @@ void Acts_Start(int client, int pet, int type)
 	int acts = Copy_Acts(client, type);
 	g_Act[client].check = now + (acts & ACT_MINI ? 0.8 : ACT_CHECK); // the owner's cosmetics come just after a spawn
 	g_Act[client].next = now + GetRandomFloat(12.0, 20.0);
-	if (g_Pet[type].body > 0)
-		SetEntProp(pet, Prop_Send, "m_nBody", g_Pet[type].body);
 	if (acts & ACT_MINI)
 	{
 		char model[PLATFORM_MAX_PATH];

@@ -1,5 +1,5 @@
 // pets_tf2: the parts of a pet that does things (acts.sp): other models on its bones, or a toy standing loose.
-// And the wheels of a vehicle that has them in its own model.
+// And the wheels of a vehicle that has them in its own model, and the bodygroups that go with a skin.
 
 #define WHEEL_MOST 0.3   // of a turn in one move
 #define WHEEL_TURN 120.0 // degrees a second that take its front wheels all the way
@@ -25,6 +25,19 @@ void Parts_Add(int client, int pet, int type)
 		if (g_Pet[type].partRate[n - 1] > 0.0)
 			PartRate(client, n - 1, part, 0.0);
 	}
+}
+
+/** A pet's skin, and the bodygroups of its model that are on with it: the laurels and star of a rank (#2673). */
+void Parts_Skin(int pet, int type, int skin)
+{
+	SetEntProp(pet, Prop_Send, "m_nSkin", skin);
+	SetEntProp(pet, Prop_Send, "m_nBody", g_Pet[type].body);
+	char groups[NAME_LEN], code[256];
+	if (!Acts_Text("groups", type, skin, groups, sizeof groups) || groups[0] == '\0')
+		return;
+	FormatEx(code, sizeof code, "foreach(n in split(\"%s\",\" \")){local g=self.FindBodygroupByName(n);if(g>=0)self.SetBodygroup(g,1)}", groups);
+	SetVariantString(code);
+	AcceptEntityInput(pet, "RunScriptCode");
 }
 
 /** The entity in slot `n` of the player's pet, or -1. */

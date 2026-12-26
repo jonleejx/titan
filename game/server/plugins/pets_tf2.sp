@@ -185,7 +185,7 @@ bool g_PetsChecked; // the animation names and sizes of the pets in use are know
 PetInfo g_Pet[MAX_PETS + 1];
 int g_PetCount;
 int g_ActsWrong; // models the server does not have and unknown words of the acts in pets.cfg
-StringMap g_Text; // "sound <pet> <n>" and "skin <pet> <n>", n from 1; the models of the acts
+StringMap g_Text; // "sound <pet> <n>", n from 1; "skin" and "groups <pet> <skin number>"; the models of the acts
 
 int g_PetRef[MAXPLAYERS + 1] = { INVALID_ENT_REFERENCE, ... };
 int g_ParticleRef[MAXPLAYERS + 1] = { INVALID_ENT_REFERENCE, ... };

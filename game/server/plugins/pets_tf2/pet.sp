@@ -210,7 +210,7 @@ static void LowOrigin(int client, int type, int pet)
 /** The player's skin, size and dye on a new pet entity. */
 void PetLook(int client, int type, int pet)
 {
-	SetEntProp(pet, Prop_Send, "m_nSkin", Pet_Skin(client, type));
+	Parts_Skin(pet, type, Pet_Skin(client, type));
 	float scale = Pet_Scale(client, type);
 	if (scale > 0.0)
 		SetEntPropFloat(pet, Prop_Send, "m_flModelScale", scale);
