@@ -68,10 +68,11 @@ export type OwedSignOuts = ReturnType<typeof createOwedSignOuts>;
 
 /**
  * The server is done with an owed sign-out: it answered, and trying again
- * would not change the answer.
+ * would not change the answer. A 403 can come from a filter in front of the
+ * server, with the session still live, so that one stays owed.
  */
 export const signOutSettled = (status: number): boolean =>
-	status < 500 && status !== 408 && status !== 429;
+	status < 500 && ![403, 408, 429].includes(status);
 
 /**
  * End the session. `end` signs out with the server and forgets the session on

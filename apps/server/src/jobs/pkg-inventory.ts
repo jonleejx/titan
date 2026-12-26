@@ -32,6 +32,7 @@ import { backfillItemOrigins } from "../services/inventory/item-origin-backfill"
 import { fixItemSearchNames } from "../services/inventory/item-search-names";
 import { ensureItemTagItems } from "../services/inventory/item-tag-items";
 import { fixLegendEggTexts } from "../services/inventory/legend-egg-text";
+import { moveToLouderSounds } from "../services/inventory/louder-sounds";
 import { fixMegaHulkText } from "../services/inventory/mega-hulk-text";
 import { ensureMemeSoundItems } from "../services/inventory/meme-sounds";
 import { ensureMentionSoundItems } from "../services/inventory/mention-sound-items";
@@ -161,6 +162,7 @@ export const ensureReleasedItemsJob = defineJob({
 		const added =
 			(await ensureReleasedItems()) +
 			(await ensureMemeSoundItems()) +
+			(await moveToLouderSounds()) +
 			(await ensureMusicItems()) +
 			(await ensureRedPacketItem()) +
 			(await ensureDoubleXpItem()) +

@@ -112,6 +112,6 @@ describe("owed sign-outs", () => {
 
 	test("only an answer that can change is tried again", () => {
 		expect([200, 401, 404].every(signOutSettled)).toBe(true);
-		expect([408, 429, 500, 503].some(signOutSettled)).toBe(false);
+		expect([403, 408, 429, 500, 503].some(signOutSettled)).toBe(false);
 	});
 });
