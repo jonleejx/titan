@@ -154,7 +154,8 @@ export function endWords(
 	mine: boolean
 ): { text: string; title: string } {
 	const { cards, winner, winnerCards } = hunt;
-	if (!(winner || mine)) {
+	// Cards without a player: the winner deleted their account.
+	if (!(winner || mine) && winnerCards === null) {
 		return {
 			text: "The time was up and nobody had a card. The prize waits for a later hunt.",
 			title: "Nobody won",

@@ -24,6 +24,7 @@ import { eraseLiveTrades } from "../../market/live-trade-close";
 import { eraseDrafts } from "../../social/draft-pictures";
 import { leaveAllGroups } from "../../social/groups/leave";
 import { eraseAvatarPictures } from "../avatar-choice";
+import { NAME_TRACES } from "./name-traces";
 import {
 	accountPlans,
 	type CollectionPlan,
@@ -166,6 +167,18 @@ async function leaveCoHosted(
 	bump(tally.anonymised, "events", modifiedCount);
 }
 
+/** Take their name and SteamID off what stays with others (./name-traces.ts). */
+async function clearNameTraces(subject: Subject, tally: Tally): Promise<void> {
+	for (const [collection, clear] of NAME_TRACES) {
+		try {
+			// biome-ignore lint/performance/noAwaitInLoops: one collection at a time keeps the load low
+			bump(tally.anonymised, collection, await clear(subject));
+		} catch {
+			tally.failed.push(collection);
+		}
+	}
+}
+
 /** Sign the player out everywhere: site sessions and app/device sessions. */
 async function signOutEverywhere(userId: mongoose.Types.ObjectId) {
 	await Promise.all([
@@ -256,6 +269,7 @@ export async function eraseAccount(
 	} catch {
 		tally.failed.push("events");
 	}
+	await clearNameTraces(subject, tally);
 	const ownedFailed = tally.failed.length > 0;
 	if (subject.steamId) {
 		for (const plan of active) {

@@ -10,7 +10,12 @@ import "./hunt.css";
 /** The way to The Hunt from the seasonal events, while one runs or after the last one. */
 export function HuntLink({ hunt }: { hunt: HuntView }) {
 	const total = hunt.cards.length;
-	const { winner } = hunt;
+	const { winner, winnerCards } = hunt;
+	// Cards without a player: the winner deleted their account.
+	const nameless =
+		winnerCards === null
+			? "Nobody won the last hunt."
+			: "A player won the last hunt.";
 	const last = winner ? (
 		<>
 			{winner.name || "A player"}{" "}
@@ -23,7 +28,7 @@ export function HuntLink({ hunt }: { hunt: HuntView }) {
 			won the last hunt.
 		</>
 	) : (
-		"Nobody won the last hunt."
+		nameless
 	);
 	const text =
 		hunt.state === "running"

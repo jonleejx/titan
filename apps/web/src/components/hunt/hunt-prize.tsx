@@ -228,7 +228,7 @@ export function HuntWon({
 	hunt: HuntView;
 	mine: boolean;
 }) {
-	const { endedAt, winner } = hunt;
+	const { endedAt, winner, winnerCards } = hunt;
 	const { text, title } = endWords(hunt, mine);
 	return (
 		<section
@@ -239,7 +239,7 @@ export function HuntWon({
 			{claimed && !claimed.repeated ? (
 				<ConfettiBurst count={40} spread={220} />
 			) : null}
-			{winner || mine ? (
+			{winner || mine || winnerCards !== null ? (
 				<TrophyIcon aria-hidden="true" className="size-10 text-[#ffd98a]" />
 			) : null}
 			<h2

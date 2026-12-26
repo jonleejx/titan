@@ -109,6 +109,12 @@ describe("how a hunt ended", () => {
 		expect(endWords(hunt, true).text).toContain("You had the most cards");
 	});
 
+	test("a winner who deleted their account", () => {
+		const hunt = { cards: CARDS, winner: null, winnerCards: 9 };
+		expect(endWords(hunt, false).title).toBe("A player won");
+		expect(endWords(hunt, false).text).toContain("The first player with all");
+	});
+
 	test("nobody", () => {
 		const hunt = { cards: CARDS, winner: null, winnerCards: null };
 		expect(endWords(hunt, false).title).toBe("Nobody won");
