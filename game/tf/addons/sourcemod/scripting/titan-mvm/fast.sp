@@ -2,7 +2,8 @@
 // the mission (players who join later are topped up to it too) and the wave
 // readies up on its own a short while after the setup starts (ready.sp). On
 // with titan_mvm_fast, or for the rest of the map by a players' vote (!fastmode).
-// titan-economy pays half the wave and mission XP while it is on.
+// titan-economy pays half the wave and mission XP while it is on, and until the next mission
+// when it was voted off after somebody got the cash (TitanMvm_FastMission, #2729).
 //
 // TF2 puts a defender's cash back to the mission's starting cash plus what the
 // team collected minus what they spent whenever it restores a checkpoint (a
@@ -24,9 +25,22 @@ static ConVar g_cvFastVote;
 static bool g_bFastVoted;                    // the vote changed titan_mvm_fast for this map
 static StringMap g_FastBonus;                // account id: cash added this mission
 static bool g_bFastPaid[MAXPLAYERS + 1];     // the bonus is in the player's cash now
+static bool g_bFastGiven;                    // somebody got extra cash this mission
 static bool g_bFastVoteOn;                   // the running vote turns Fast mode on
 static bool g_bFastFailed;                   // a wave failed: the next round start restores cash
 static bool g_bFastQuiet;                    // the map ends: no chat line for the reset
+
+/** From RatingTimes_CreateNative (AskPluginLoad2). */
+void Fast_CreateNative()
+{
+	CreateNative("TitanMvm_FastMission", Native_FastMission);
+}
+
+/** True for a mission with Fast mode on, or with its extra cash still in play after it was voted off. */
+public any Native_FastMission(Handle plugin, int numParams)
+{
+	return Mvm_Playing() && (g_cvFast.BoolValue || g_bFastGiven);
+}
 
 void Fast_Init()
 {
@@ -83,6 +97,7 @@ void Fast_OnDisconnect(int client)
 static void Fast_Forget()
 {
 	g_FastBonus.Clear();
+	g_bFastGiven = false;
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		g_bFastPaid[client] = false;
@@ -97,7 +112,9 @@ public void Fast_OnChanged(ConVar cv, const char[] oldValue, const char[] newVal
 	}
 	if (!cv.BoolValue)
 	{
-		Titan_PrintToChatAll("Fast mode is off: the next mission starts with its own cash.");
+		Titan_PrintToChatAll(g_bFastGiven
+			? "Fast mode is off from the next mission on. In this one you keep the extra cash, and wave and mission XP stays halved."
+			: "Fast mode is off: the next mission starts with its own cash.");
 		return;
 	}
 	Titan_PrintToChatAll("Fast mode is on: 30,000 cash for every defender, waves ready up on their own, half wave XP.");
@@ -196,6 +213,7 @@ static void Fast_Pay(int client)
 	g_bFastPaid[client] = true;
 	if (bonus > 0)
 	{
+		g_bFastGiven = true;
 		SetEntProp(client, Prop_Send, "m_nCurrency", cash + bonus);
 	}
 }

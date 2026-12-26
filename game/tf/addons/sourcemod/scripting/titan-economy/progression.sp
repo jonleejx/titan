@@ -21,6 +21,9 @@ native int TitanMvm_MissionXpPercent();
 /** titan-mvm: AFK for more than half of the wave that ends, or of the mission (#1985). */
 native bool TitanMvm_NoXpFor(int client, bool mission, int &afk, int &alive);
 
+/** titan-mvm: Fast mode is on, or its extra cash is still in play in this mission (#2729). */
+native bool TitanMvm_FastMission();
+
 bool g_bInSpawn[MAXPLAYERS + 1];
 
 /** From AskPluginLoad2. */
@@ -28,6 +31,7 @@ void Progression_MarkOptional()
 {
 	MarkNativeAsOptional("TitanMvm_MissionXpPercent");
 	MarkNativeAsOptional("TitanMvm_NoXpFor");
+	MarkNativeAsOptional("TitanMvm_FastMission");
 }
 
 void Progression_Init()
@@ -310,10 +314,15 @@ static void Progression_LogAfk(const char[] reason, int paid, int afk)
 
 /**
  * MvM Fast mode (titan-mvm, titan_mvm_fast, #1150): 30,000 starting cash and waves
- * that ready up on their own make missions quick, so wave and mission XP is halved.
+ * that ready up on their own make missions quick, so wave and mission XP is halved. Also
+ * after it was voted off, for the rest of a mission somebody got the extra cash in (#2729).
  */
 static float Progression_FastShare()
 {
+	if (GetFeatureStatus(FeatureType_Native, "TitanMvm_FastMission") == FeatureStatus_Available)
+	{
+		return TitanMvm_FastMission() ? 0.5 : 1.0;
+	}
 	ConVar fast = FindConVar("titan_mvm_fast");
 	return fast != null && fast.BoolValue ? 0.5 : 1.0;
 }
