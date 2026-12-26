@@ -17,7 +17,10 @@ A stale signature alone does not fail the check: SourceMod refuses to load it, s
 How: the sections SourceMod reads for TF2 ("tf", and "#default" when it supports TF2), the "linux" or
 "linux64" value that fits the binary. A key "Class::Method" is looked up in the first vtable of that
 class, the one SDKCall and DHooks use on an entity; ALIAS names the function of other keys. Offsets of
-struct members and code patches (SKIP) are not in a vtable: they are counted, not checked.
+struct members (SKIP) are not in a vtable: they are counted, not checked.
+A patch writes bytes over the game's code at a fixed distance from the start of a function. When an update
+moves that code, the write cuts an instruction in two and the server crashes on it (issue 2618). PATCHES
+says which code belongs at each of those places, so a wrong place is WRONG too, with the right number.
 Tested by scripts/game/gamedata-check.test.ts. Stdlib only.
 """
 import argparse
@@ -61,6 +64,19 @@ KNOWN_STALE = {
         "Patch_Knockback", "Patch_PhysicsSimulate",
     },
     "thriller.plugin.txt": {"ThrillerTaunt"},
+}
+# Patches without a check of their own: the code that must be at the place, and the function that is called
+# just before it (None: the code alone is unique in the function).
+IN_RESPAWN_ROOM = "_Z18PointInRespawnRoomPK11CBaseEntityRK6Vectorb"
+PATCHES = {
+    "randomizer.txt": {"PatchSig_IsPlayerClass": ("39 90", None)},  # cmp class
+    "scp_sf.txt": {"Patch_ProcessMovement": ("c7 40 3c 00 00 02 44", None)},  # maximum speed = 520
+    # test al, al; jnz
+    "tfgo.txt": {
+        "Patch_FlagTouch": ("84 c0 0f 85", IN_RESPAWN_ROOM),
+        "Patch_PickupWeaponFromOther": ("84 c0 0f 85", IN_RESPAWN_ROOM),
+        "Patch_RespawnRoomTouch": ("84 c0 0f 85", "_ZNK9CTFPlayer10HasTheFlagEP11ETFFlagTypei"),
+    },
 }
 TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|"((?:\\.|[^"\\])*)"|([{}])|([^\s{}"]+)', re.S)
 
@@ -123,11 +139,17 @@ class Elf:
         if name:
             return {name}
         if value is None:
-            for s in self.sections:
-                if s[3] and s[1] != 8 and s[3] <= address < s[3] + s[5]:
-                    value, = struct.unpack_from(self.word_format, self.data, address - s[3] + s[4])
-                    break
+            word = self.read(address, self.size)
+            value = struct.unpack(self.word_format, word)[0] if len(word) == self.size else None
         return self.names.get(value, set())
+
+    def read(self, address, size):
+        """The bytes at this address; empty when no section of the file has it."""
+        for s in self.sections:
+            if s[3] and s[1] != 8 and s[3] <= address < s[3] + s[5]:
+                start = address - s[3] + s[4]
+                return self.data[start:min(start + size, s[4] + s[5])]
+        return b""
 
     def vtable(self, cls):
         """The functions of the class's first vtable, or None. Later ones belong to its other bases."""
@@ -173,16 +195,19 @@ def supports_tf2(game):
     )
 
 
-def read_gamedata(path, platform):
-    """({offset key: number}, {signature key: (library, text)}) as SourceMod reads them for TF2."""
+def tf2_sections(path):
+    """The game sections of a gamedata file that SourceMod reads for TF2."""
     with open(path, encoding="utf-8", errors="replace") as f:
         root = parse(f.read())
-    offsets, signatures = {}, {}
     for name, game in (g for top in children(root, "Games") for g in top):
-        if not isinstance(game, list) or name.lower() not in GAMES | {"#default", "*"}:
-            continue
-        if not supports_tf2(game):
-            continue
+        if isinstance(game, list) and name.lower() in GAMES | {"#default", "*"} and supports_tf2(game):
+            yield game
+
+
+def read_gamedata(path, platform):
+    """({offset key: number}, {signature key: (library, text)}) as SourceMod reads them for TF2."""
+    offsets, signatures = {}, {}
+    for game in tf2_sections(path):
         for key, value in (o for s in children(game, "Offsets") for o in s):
             number = value if isinstance(value, str) else dict(value).get(platform)
             if isinstance(number, str):
@@ -191,6 +216,41 @@ def read_gamedata(path, platform):
             if isinstance(value, list) and isinstance(dict(value).get(platform), str):
                 signatures[key] = (dict(value).get("library", "server"), dict(value)[platform])
     return offsets, signatures
+
+
+def read_places(path, platform):
+    """{key: (symbol, offset, verify)}: the places inside a function that a plugin reads or writes.
+
+    From "Addresses", and from "MemPatches", which name the bytes they expect (verify)."""
+    _, signatures = read_gamedata(path, platform)
+    places = {}
+    for game in tf2_sections(path):
+        for section in ("Addresses", "MemPatches"):
+            for key, value in (o for s in children(game, section) for o in s):
+                if not isinstance(value, list):
+                    continue
+                here = [row for part in children(value, platform) for row in part]
+                fields = dict(row for row in value + here if isinstance(row[1], str))
+                text = signatures.get(fields.get("signature"), ("", ""))[1]
+                offset = fields.get("offset")
+                if offset and text.startswith("@"):
+                    number = int(offset[:-1], 16) if offset.endswith("h") else int(offset, 0)
+                    places[key] = (text[1:], number, fields.get("verify"))
+    return places
+
+
+def patch_offsets(elf, symbol, code, called):
+    """Where in this function that code is; with a called function, only right after a call to it."""
+    address, size = elf.symbols.get(symbol, (0, 0))
+    body = elf.read(address, size)
+    target = elf.symbols.get(called, (None, 0))[0]
+    calls = [
+        i + 5 for i in range(len(body) - 4)
+        if body[i] == 0xE8 and (address + i + 5 + struct.unpack_from("<i", body, i + 1)[0]) & 0xFFFFFFFF == target
+    ]
+    found = [m.start() for m in re.finditer(b"(?=" + re.escape(bytes.fromhex(code)) + b")", body, re.S)]
+    # a few bytes between: the caller takes the arguments off the stack first
+    return [i for i in found if called is None or any(0 <= i - end <= 12 for end in calls)]
 
 
 def method(symbol):
@@ -230,15 +290,19 @@ def right_offsets(elf, key):
     ]
 
 
-def has_signature(elf, text):
-    if text.startswith("@"):
-        return text[1:] in elf.symbols
+def pattern(text):
+    """A SourceMod byte pattern as a regular expression: \\x2A is any byte."""
     bytes_ = re.findall(r"\\x([0-9A-Fa-f]{2})|(.)", text, re.S)
-    pattern = b"".join(
+    return b"".join(
         b"." if h.upper() == "2A" else re.escape(bytes([int(h, 16)]) if h else c.encode("latin1", "replace"))
         for h, c in bytes_
     )
-    return re.search(pattern, elf.data, re.S) is not None
+
+
+def has_signature(elf, text):
+    if text.startswith("@"):
+        return text[1:] in elf.symbols
+    return re.search(pattern(text), elf.data, re.S) is not None
 
 
 def gamedata_files(paths, like):
@@ -267,7 +331,8 @@ def main():
     right = wrong = skipped = stale = 0
     for path in files:
         file = os.path.basename(path)
-        offsets, signatures = read_gamedata(path, "linux64" if elf.wide else "linux")
+        platform = "linux64" if elf.wide else "linux"
+        offsets, signatures = read_gamedata(path, platform)
         for key, value in offsets.items():
             if SKIP.search(key):
                 skipped += 1
@@ -279,6 +344,21 @@ def main():
             wrong += 1
             must = "must be " + " or ".join(map(str, slots)) if slots else "but the binary has no such virtual function"
             print(f"WRONG {file}: {key} is {value}, {must}")
+        for key, (symbol, value, verify) in read_places(path, platform).items():
+            code, called = PATCHES.get(file, {}).get(key, (None, None))
+            if code:
+                spots = patch_offsets(elf, symbol, code, called)
+                if value in spots:
+                    right += 1
+                    continue
+                wrong += 1
+                must = "must be " + " or ".join(map(str, spots)) if spots else "but that code is not in the function"
+                print(f"WRONG {file}: patch {key} is at {value}, {must}")
+            elif verify:
+                address, size = elf.symbols.get(symbol, (0, 0))
+                if not re.match(pattern(verify), elf.read(address, size)[value:], re.S):
+                    stale += 1
+                    print(f"STALE {file}: patch {key} does not find its code at {value}")
         for key, (library, text) in signatures.items():
             binary = libraries.get(library)
             if binary is None or key in KNOWN_STALE.get(file, ()) or has_signature(binary, text):
