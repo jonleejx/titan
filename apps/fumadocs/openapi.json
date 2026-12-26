@@ -8486,6 +8486,7 @@
 											"items": {
 												"type": "object",
 												"properties": {
+													"auto": {"type":"boolean","description":"Started by the player's own setting, not by a press"},
 													"best": {
 														"anyOf": [
 															{
@@ -8549,7 +8550,7 @@
 													"stopping": {"type":"boolean"},
 													"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
 												},
-												"required": ["best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
+												"required": ["auto","best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
 												"additionalProperties": false
 											}
 										}
@@ -8741,6 +8742,7 @@
 										"job": {
 											"type": "object",
 											"properties": {
+												"auto": {"type":"boolean","description":"Started by the player's own setting, not by a press"},
 												"best": {
 													"anyOf": [
 														{
@@ -8804,7 +8806,7 @@
 												"stopping": {"type":"boolean"},
 												"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
 											},
-											"required": ["best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
+											"required": ["auto","best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
 											"additionalProperties": false
 										}
 									},
@@ -8914,6 +8916,7 @@
 								"schema": {
 									"type": "object",
 									"properties": {
+										"auto": {"type":"boolean","description":"Started by the player's own setting, not by a press"},
 										"best": {
 											"anyOf": [
 												{
@@ -8977,7 +8980,7 @@
 										"stopping": {"type":"boolean"},
 										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
 									},
-									"required": ["best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
+									"required": ["auto","best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
 									"additionalProperties": false
 								}
 							}
@@ -9005,6 +9008,7 @@
 								"schema": {
 									"type": "object",
 									"properties": {
+										"auto": {"type":"boolean","description":"Started by the player's own setting, not by a press"},
 										"best": {
 											"anyOf": [
 												{
@@ -9068,7 +9072,7 @@
 										"stopping": {"type":"boolean"},
 										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
 									},
-									"required": ["best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
+									"required": ["auto","best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
 									"additionalProperties": false
 								}
 							}
@@ -17091,6 +17095,8 @@
 												"missions": {"type":"boolean","description":"Team Contracts. Used by: game."},
 												"loadoutPreset": {"type":"number","enum":[0,1,2,3,4,5,6,7],"description":"Loadout Preset. Used by: game."},
 												"autoConvert": {"type":"boolean","description":"Auto Convert Gems. Gem drops are automatically converted to credits. Used by: game."},
+												"autoOpenChests": {"type":"boolean","description":"Open Chests Automatically. New chests open by themselves, also while you are offline. Chests you already have stay closed. For players 18 or older. Used by: game."},
+												"autoHatchEggs": {"type":"boolean","description":"Hatch Pet Eggs Automatically. New Pet Eggs hatch by themselves, also while you are offline. Eggs you already have stay closed. For players 18 or older. Used by: game."},
 												"reloadConsumable": {"type":"boolean","description":"Reload Consumable. Automatically refill your consumable slot. Used by: game."},
 												"footprints": {"type":"number","enum":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],"description":"Footprints. The footprints you leave behind. In game: !footprints. Used by: game."},
 												"killstreakAmount": {"type":"integer","minimum":0,"maximum":100,"multipleOf":5,"description":"Killstreak on Spawn. The killstreak you spawn with, 0 for none. In game: !ks <number>. Used by: game."},
@@ -17275,6 +17281,8 @@
 												"missions",
 												"loadoutPreset",
 												"autoConvert",
+												"autoOpenChests",
+												"autoHatchEggs",
 												"reloadConsumable",
 												"footprints",
 												"killstreakAmount",
@@ -17493,6 +17501,8 @@
 												"missions": {"type":"boolean","description":"Team Contracts. Used by: game."},
 												"loadoutPreset": {"type":"number","enum":[0,1,2,3,4,5,6,7],"description":"Loadout Preset. Used by: game."},
 												"autoConvert": {"type":"boolean","description":"Auto Convert Gems. Gem drops are automatically converted to credits. Used by: game."},
+												"autoOpenChests": {"type":"boolean","description":"Open Chests Automatically. New chests open by themselves, also while you are offline. Chests you already have stay closed. For players 18 or older. Used by: game."},
+												"autoHatchEggs": {"type":"boolean","description":"Hatch Pet Eggs Automatically. New Pet Eggs hatch by themselves, also while you are offline. Eggs you already have stay closed. For players 18 or older. Used by: game."},
 												"reloadConsumable": {"type":"boolean","description":"Reload Consumable. Automatically refill your consumable slot. Used by: game."},
 												"footprints": {"type":"number","enum":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],"description":"Footprints. The footprints you leave behind. In game: !footprints. Used by: game."},
 												"killstreakAmount": {"type":"integer","minimum":0,"maximum":100,"multipleOf":5,"description":"Killstreak on Spawn. The killstreak you spawn with, 0 for none. In game: !ks <number>. Used by: game."},
@@ -17677,6 +17687,8 @@
 												"missions",
 												"loadoutPreset",
 												"autoConvert",
+												"autoOpenChests",
+												"autoHatchEggs",
 												"reloadConsumable",
 												"footprints",
 												"killstreakAmount",
@@ -17803,13 +17815,13 @@
 						"description": "Success"
 					},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`INVALID_TEXT`: The join message has no {name}, a blocked word or colour codes; `message` says which","x-error-codes":["INVALID_TEXT"]},
-					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`SETTING_LOCKED`: Needs Titan+, a staff role or what the chat prefix shows; `details.keys`","x-error-codes":["SETTING_LOCKED"]},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ADULT_CONFIRMATION_REQUIRED`: Chests and Pet Eggs that open by themselves need the 18+ answer; `SETTING_LOCKED`: Needs Titan+, a staff role or what the chat prefix shows; `details.keys`","x-error-codes":["ADULT_CONFIRMATION_REQUIRED","SETTING_LOCKED"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PROFILE_NOT_FOUND`","x-error-codes":["PROFILE_NOT_FOUND"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["core"],
 				"summary": "Change your player settings",
-				"description": "Change one or more settings; send only the keys that change. An unknown key or a value outside its limits is 400 VALIDATION_ERROR, a setting or option the player may not use is 403 SETTING_LOCKED with the `keys`, and a join message chat may not show is 400 INVALID_TEXT, and in every case nothing is saved. Answers the full settings after the write.",
+				"description": "Change one or more settings; send only the keys that change. An unknown key or a value outside its limits is 400 VALIDATION_ERROR, a setting or option the player may not use is 403 SETTING_LOCKED with the `keys`, turning on chests or Pet Eggs that open by themselves before the 18+ answer is 403 ADULT_CONFIRMATION_REQUIRED, and a join message chat may not show is 400 INVALID_TEXT, and in every case nothing is saved. Answers the full settings after the write.",
 				"requestBody": {
 					"content": {
 						"application/json": {
@@ -17884,6 +17896,8 @@
 									"missions": {"type":"boolean","description":"Team Contracts. Used by: game."},
 									"loadoutPreset": {"type":"number","enum":[0,1,2,3,4,5,6,7],"description":"Loadout Preset. Used by: game."},
 									"autoConvert": {"type":"boolean","description":"Auto Convert Gems. Gem drops are automatically converted to credits. Used by: game."},
+									"autoOpenChests": {"type":"boolean","description":"Open Chests Automatically. New chests open by themselves, also while you are offline. Chests you already have stay closed. For players 18 or older. Used by: game."},
+									"autoHatchEggs": {"type":"boolean","description":"Hatch Pet Eggs Automatically. New Pet Eggs hatch by themselves, also while you are offline. Eggs you already have stay closed. For players 18 or older. Used by: game."},
 									"reloadConsumable": {"type":"boolean","description":"Reload Consumable. Automatically refill your consumable slot. Used by: game."},
 									"footprints": {"type":"number","enum":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],"description":"Footprints. The footprints you leave behind. In game: !footprints. Used by: game."},
 									"killstreakAmount": {"type":"integer","minimum":0,"maximum":100,"multipleOf":5,"description":"Killstreak on Spawn. The killstreak you spawn with, 0 for none. In game: !ks <number>. Used by: game."},
@@ -18282,6 +18296,8 @@
 									"afkAutoplay": {"type":"boolean"},
 									"afkServerOffer": {"type":"boolean"},
 									"autoSeed": {"type":"boolean"},
+									"autoHatchEggs": {"type":"boolean"},
+									"autoOpenChests": {"type":"boolean"},
 									"voiceChat": {"type":"boolean"},
 									"challengeNotifications": {"type":"boolean"},
 									"connectNotifications": {"type":"boolean"},
@@ -31207,6 +31223,7 @@
 										"job": {
 											"type": "object",
 											"properties": {
+												"auto": {"type":"boolean","description":"Started by the player's own setting, not by a press"},
 												"best": {
 													"anyOf": [
 														{
@@ -31270,7 +31287,7 @@
 												"stopping": {"type":"boolean"},
 												"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
 											},
-											"required": ["best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
+											"required": ["auto","best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
 											"additionalProperties": false
 										},
 										"started": {"type":"boolean"}
@@ -31368,6 +31385,7 @@
 										"job": {
 											"type": "object",
 											"properties": {
+												"auto": {"type":"boolean","description":"Started by the player's own setting, not by a press"},
 												"best": {
 													"anyOf": [
 														{
@@ -31431,7 +31449,7 @@
 												"stopping": {"type":"boolean"},
 												"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
 											},
-											"required": ["best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
+											"required": ["auto","best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
 											"additionalProperties": false
 										},
 										"started": {"type":"boolean"},
@@ -31710,6 +31728,7 @@
 										"job": {
 											"type": "object",
 											"properties": {
+												"auto": {"type":"boolean","description":"Started by the player's own setting, not by a press"},
 												"best": {
 													"anyOf": [
 														{
@@ -31773,7 +31792,7 @@
 												"stopping": {"type":"boolean"},
 												"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
 											},
-											"required": ["best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
+											"required": ["auto","best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
 											"additionalProperties": false
 										},
 										"started": {"type":"boolean"}
@@ -31939,6 +31958,7 @@
 										"job": {
 											"type": "object",
 											"properties": {
+												"auto": {"type":"boolean","description":"Started by the player's own setting, not by a press"},
 												"best": {
 													"anyOf": [
 														{
@@ -32002,7 +32022,7 @@
 												"stopping": {"type":"boolean"},
 												"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
 											},
-											"required": ["best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
+											"required": ["auto","best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
 											"additionalProperties": false
 										},
 										"started": {"type":"boolean"}
@@ -45225,6 +45245,7 @@
 										"job": {
 											"type": "object",
 											"properties": {
+												"auto": {"type":"boolean","description":"Started by the player's own setting, not by a press"},
 												"best": {
 													"anyOf": [
 														{
@@ -45288,7 +45309,7 @@
 												"stopping": {"type":"boolean"},
 												"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
 											},
-											"required": ["best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
+											"required": ["auto","best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
 											"additionalProperties": false
 										},
 										"started": {"type":"boolean"},
@@ -48788,6 +48809,7 @@
 										"job": {
 											"type": "object",
 											"properties": {
+												"auto": {"type":"boolean","description":"Started by the player's own setting, not by a press"},
 												"best": {
 													"anyOf": [
 														{
@@ -48851,7 +48873,7 @@
 												"stopping": {"type":"boolean"},
 												"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
 											},
-											"required": ["best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
+											"required": ["auto","best","createdAt","done","failed","finishedAt","id","kind","label","play","reel","retrying","seen","status","stopping","total"],
 											"additionalProperties": false
 										},
 										"started": {"type":"boolean"}

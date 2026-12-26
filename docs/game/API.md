@@ -397,6 +397,36 @@ Payload:
             }
           ]
         },
+        "autoHatchEggs": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "number",
+              "const": 0
+            },
+            {
+              "type": "number",
+              "const": 1
+            }
+          ]
+        },
+        "autoOpenChests": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "number",
+              "const": 0
+            },
+            {
+              "type": "number",
+              "const": 1
+            }
+          ]
+        },
         "autoSeed": {
           "anyOf": [
             {
@@ -2134,6 +2164,12 @@ Hot paths: none
     "autoConvert": {
       "type": "boolean"
     },
+    "autoHatchEggs": {
+      "type": "boolean"
+    },
+    "autoOpenChests": {
+      "type": "boolean"
+    },
     "autoSeed": {
       "type": "boolean"
     },
@@ -2527,6 +2563,8 @@ Hot paths: none
     "afkServerOffer",
     "amplifier",
     "autoConvert",
+    "autoHatchEggs",
+    "autoOpenChests",
     "autoSeed",
     "bodySize",
     "botChat",
