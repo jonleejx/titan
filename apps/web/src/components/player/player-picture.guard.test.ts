@@ -80,6 +80,8 @@ const NO_LEVEL_ALLOWED: Record<string, string> = {
 		"a preview of flair on your own card, or on a made-up player",
 	"apps/web/src/components/guilds-hq/parts.tsx":
 		"only the face; the rows that use it put the level beside the name",
+	"apps/web/src/components/hunt/hunt-prize.tsx":
+		"the winner's bigger picture, given to PlayerCell, which shows the level",
 	"apps/web/src/components/servers/party/party-bar.tsx":
 		"three tiny faces on the bar, decorative; the window has names and levels",
 	"apps/web/src/components/servers/play/live-now.tsx":
