@@ -2,17 +2,18 @@
 # files it has already (#1459): the same steps for two releases show what a
 # change is worth. Changes this machine: for a throwaway runner only.
 #
-# Six parts that need nothing from each other, so each gets its own runner:
+# Parts that need nothing from each other, so each gets its own runner:
 # home (pictures, size of answers, changing pages), pack (an install, Play
 # without GitHub, a lost connection), outage (GitHub and titan.tf don't
 # answer), slow (a stopped sound download, then titan.tf doesn't answer),
-# lists (a long filter list, a long chat) and behind (TF2 in front).
+# lists (a long filter list, a long chat) and behind (TF2 in front). Those of
+# launcher-packs.ps1: mvm, slender, disk, playing, many and update.
 #
 #   pwsh scripts/release/launcher-network.ps1 -Setup <setup.exe> -Version <x.y.z> -Part home -Out <folder>
 param(
 	[Parameter(Mandatory)] [string] $Setup,
 	[Parameter(Mandatory)] [string] $Version,
-	[Parameter(Mandatory)] [ValidateSet('home', 'pack', 'outage', 'slow', 'lists', 'behind')] [string] $Part,
+	[Parameter(Mandatory)] [ValidateSet('home', 'pack', 'outage', 'slow', 'lists', 'behind', 'mvm', 'slender', 'disk', 'playing', 'many', 'update')] [string] $Part,
 	[string] $Out = 'out'
 )
 $ErrorActionPreference = 'Stop'
@@ -381,8 +382,11 @@ public static class Front {
 	$tf2, $again | Stop-Process -Force -ErrorAction SilentlyContinue
 }
 
+. "$PSScriptRoot/launcher-packs.ps1"
+
 Stop-Launcher
 Stop-Process $proxy -Force
+Copy-Item "$env:LOCALAPPDATA\tf.titan.desktop\logs" "$Out/logs" -Recurse -ErrorAction SilentlyContinue
 $Notes | Set-Content "$Out/notes.txt"
 if ($env:GITHUB_STEP_SUMMARY) {
 	@("### Titan Launcher $Version, network: $Part", '') + ($Notes | ForEach-Object { "- $_" }) + @('') | Add-Content $env:GITHUB_STEP_SUMMARY
