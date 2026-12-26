@@ -477,10 +477,8 @@ pub async fn uninstall_content_pack(state: State<'_, AppState>, key: String) -> 
         return pictures::uninstall(&state, &key).await;
     }
     let tf2 = crate::custom::huds::to_uninstall(&state, &key).await?;
-    let paths = PackPaths::new(&tf2, &key);
-    for dir in [&paths.enabled, &paths.disabled, &paths.staging, &paths.old] {
-        remove_dir_if_exists(dir).await?;
-    }
+    let pack = key.clone();
+    tokio::task::spawn_blocking(move || disk::take_off(&tf2, &pack)).await??;
     moved::set_uninstalled(&state, &key, true).await?;
     log::info!("content {key}: uninstalled");
     Ok(())

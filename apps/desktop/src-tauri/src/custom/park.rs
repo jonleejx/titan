@@ -67,7 +67,7 @@ pub fn move_entry(from: &Path, to: &Path, name: &str) -> AppResult<()> {
             Some((file, target))
         })
         .collect();
-    std::fs::create_dir_all(to)?;
+    std::fs::create_dir_all(to).map_err(|e| fsutil::wrap("cannot create", to, e))?;
     if let Some((_, taken)) = moves.iter().find(|(_, target)| target.exists()) {
         let name = taken.file_name().unwrap_or_default().to_string_lossy();
         return Err(AppError::AlreadyExists(name.into_owned()));

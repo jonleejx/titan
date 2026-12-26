@@ -9,6 +9,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::download;
 use super::manifest::{pack_dir_name, LocalFile, LocalPack, STATE_FILE};
+use crate::custom::park;
 use crate::error::{AppError, AppResult};
 use crate::fsutil;
 use crate::steam::running::{check_closed, Running};
@@ -175,6 +176,29 @@ pub(super) async fn prune(dir: PathBuf, keep: HashSet<String>) -> AppResult<()> 
 pub(super) async fn remove_dir_if_exists(path: &Path) -> AppResult<()> {
     let path = path.to_path_buf();
     tokio::task::spawn_blocking(move || fsutil::remove_dir_if_exists(&path)).await?
+}
+
+/// Takes a pack off: all of it, or nothing while another program has one of its
+/// files open. What is left of an install or update goes first, so nothing puts
+/// an older version back.
+pub(super) fn take_off(tf2: &Tf2Install, key: &str) -> AppResult<()> {
+    let paths = PackPaths::new(tf2, key);
+    for left in [&paths.staging, &paths.old] {
+        fsutil::remove_dir_if_exists(left)?;
+    }
+    let name = pack_dir_name(key);
+    for dir in [tf2.custom_dir.clone(), tf2.disabled_dir()] {
+        let pack = dir.join(&name);
+        if std::fs::symlink_metadata(&pack).is_err() {
+            continue;
+        }
+        match park::delete_entry(tf2, &dir, &name) {
+            // Windows finds it, but it is spelled in another way there.
+            Err(AppError::NotFound(_)) => fsutil::remove_dir_if_exists(&pack)?,
+            done => done?,
+        }
+    }
+    Ok(())
 }
 
 /// Drops what an install that filled the drive has downloaded: it would keep

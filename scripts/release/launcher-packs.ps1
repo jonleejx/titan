@@ -134,8 +134,9 @@ Step disk 'a drive that fills up' {
 	$run = Start-Page "window.__TAURI_INTERNALS__.invoke('install_content_pack',{key:'mode-dodgeball'}).then(a=>'installed',e=>'refused: '+(e.message??e))" $log
 	$staged = "$folder\tf\titan_staging\packs\mode-dodgeball"
 	$size = { (Get-ChildItem $staged -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum }
-	while ((& $size) -lt 20MB -and -not $run.HasExited) { Start-Sleep -Milliseconds 50 }
-	Set-Full $drive 5MB
+	# The whole pack takes about 3 seconds, so the drive fills up at the first file.
+	while (-not (& $size) -and -not $run.HasExited) { Start-Sleep -Milliseconds 10 }
+	Set-Full $drive 20MB
 	$clock = [Diagnostics.Stopwatch]::StartNew()
 	if (-not $run.WaitForExit(300000)) { throw 'the install never ended' }
 	Add-Note "the drive fills up during an install: $((Get-Content $log -Raw).Trim()) after $([math]::Round($clock.Elapsed.TotalSeconds)) s, $(Get-Status 'mode-dodgeball'); left: $(Get-Left $folder)"
