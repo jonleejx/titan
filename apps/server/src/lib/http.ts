@@ -449,6 +449,7 @@ export {
 	CLIENT_IP_FORWARD_HEADER,
 	getClientIp,
 	memoryRateLimits,
+	publicReadLimit,
 	type RateLimitOptions,
 	rateLimit,
 } from "./rate-limit";

@@ -50,6 +50,7 @@ type ObjectId = mongoose.Types.ObjectId;
 /** How long one read of every definition is shared (as the HTTP cache). */
 export const CATALOG_SNAPSHOT_TTL_MS = 60_000;
 const SNAPSHOT_KEY = "items:catalog:snapshot";
+const FACTS_KEY = "items:catalog:facts:";
 /** Related items a detail page shows at most (variants, set members). */
 const RELATED_MAX = 24;
 
@@ -219,7 +220,10 @@ export async function catalogDetail(
 	const series = cardSeriesOf(doc.legacyId);
 	const family = doc.parentId ?? doc._id;
 	const [facts, sales] = await Promise.all([
-		factsOf(doc as unknown as StaffItemDoc),
+		// Counts every copy of the item, over a second for the common ones.
+		cached(`${FACTS_KEY}${String(doc._id)}`, CATALOG_SNAPSHOT_TTL_MS, () =>
+			factsOf(doc as unknown as StaffItemDoc)
+		),
 		itemSales(String(doc._id)),
 	]);
 	const [variants, setItems, ways] = await Promise.all([

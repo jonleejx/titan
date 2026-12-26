@@ -43,6 +43,7 @@ const { MAP_DETAIL_CACHE } = await import("../services/maps/detail");
 const { ROTATIONS_CACHE } = await import("../services/servers/rotations");
 const { dayKey } = await import("../services/maps/keys");
 const { memoryRateLimits } = await import("../lib/http");
+const { PUBLIC_READ_LIMIT } = await import("../lib/rate-limit");
 
 const app = createApp();
 const HOUR_MS = 3_600_000;
@@ -315,11 +316,11 @@ describe("GET /api/maps/:name", () => {
 		expect((await get("/api/maps/mvm_ma_ep7_3_v3")).status).toBe(404);
 	});
 
-	test("one address gets 429 after 240 map reads a minute", async () => {
+	test("one address gets 429 after its map reads of a minute", async () => {
 		const ip = "203.0.113.250";
 		const statuses = await Promise.all(
 			Array.from(
-				{ length: 240 },
+				{ length: PUBLIC_READ_LIMIT },
 				async () => (await get("/api/maps/koth_lakeside_final", ip)).status
 			)
 		);
@@ -328,5 +329,5 @@ describe("GET /api/maps/:name", () => {
 		expect(over.status).toBe(429);
 		expect(await errorCode(over)).toBe("RATE_LIMITED");
 		expect((await get("/api/maps/koth_lakeside_final")).status).toBe(200);
-	});
+	}, 30_000);
 });
