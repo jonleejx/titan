@@ -130,6 +130,13 @@ const callback = (discordId: string, state: string, cookie: string) =>
 		{ headers: cookie ? { cookie } : {}, redirect: "manual" }
 	);
 
+/** The player pressed Cancel at Discord. */
+const cancel = (state: string, cookie: string) =>
+	app.request(`${AUTH}/callback/discord?error=access_denied&state=${state}`, {
+		headers: cookie ? { cookie } : {},
+		redirect: "manual",
+	});
+
 const discordOwner = (discordId: string) =>
 	mongoose.connection
 		.collection("account")
@@ -272,5 +279,35 @@ describe("Discord link callback in another browser (#786)", () => {
 		const res = await callback("1007", state, motd);
 		expect(res.status).toBe(403);
 		expect(await discordOwner("1007")).toBeNull();
+	});
+
+	test("cancelling in another browser says cancelled, signed in or not", async () => {
+		const answers = await Promise.all(
+			["", owner.cookie, stranger.cookie].map(async (cookie) =>
+				cancel((await startLink()).state, cookie)
+			)
+		);
+		for (const res of answers) {
+			expect(res.status).toBe(302);
+			const to = new URL(res.headers.get("location") ?? "", ORIGIN);
+			expect(to.pathname).toBe(PAGE);
+			expect(errorOf(res)).toBe("access_denied");
+		}
+	});
+
+	test("a used or unknown attempt goes to Connections with its reason", async () => {
+		const { state } = await startLink();
+		const first = await callback("1021", state, owner.cookie);
+		expect(errorOf(first)).toBeNull();
+
+		const used = await callback("1021", state, owner.cookie);
+		const unknown = await callback("1022", "x".repeat(32), "");
+		for (const res of [used, unknown]) {
+			expect(res.status).toBe(302);
+			const to = new URL(res.headers.get("location") ?? "", ORIGIN);
+			expect(to.pathname).toBe("/settings/connections");
+			expect(errorOf(res)).toBe("state_mismatch");
+		}
+		expect(await discordOwner("1021")).toBe(owner.id);
 	});
 });
