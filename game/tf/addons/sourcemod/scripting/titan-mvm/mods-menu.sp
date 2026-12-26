@@ -266,7 +266,7 @@ static bool Mods_ShowNative(int client, const char[] question, const int[] voter
 static bool Mods_ShowVoteMenu(const char[] question, const int[] voters, int count)
 {
 	Menu vote = new Menu(Mods_OnVoteMenu, MenuAction_VoteCancel | MenuAction_VoteEnd | MenuAction_End);
-	Titan_MenuTitle(vote, question);
+	Titan_MenuTitle(vote, "%s", question);
 	vote.AddItem("yes", "Yes");
 	vote.AddItem("no", "No");
 	vote.ExitButton = false;

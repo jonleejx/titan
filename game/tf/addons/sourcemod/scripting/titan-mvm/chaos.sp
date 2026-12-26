@@ -435,12 +435,13 @@ static bool Chaos_ShowPick()
 		return false;
 	}
 	Menu vote = new Menu(Chaos_OnPick, MenuAction_VoteCancel | MenuAction_VoteEnd | MenuAction_End);
-	Titan_MenuTitle(vote, "Chaos: pick an effect for the defenders");
+	Titan_MenuTitle(vote, "Chaos: pick an effect");
 	for (int i = 0; i < g_iChaosOffered; i++)
 	{
 		char info[4], text[96];
 		IntToString(i, info, sizeof(info));
-		Format(text, sizeof(text), "%s: %s", g_sChaosRedNames[g_iChaosOffer[i]], g_sChaosRedInfo[g_iChaosOffer[i]]);
+		// Two lines: name and effect on one are wider than TITAN_MENU_WIDTH (#2853).
+		Format(text, sizeof(text), "%s\n%s", g_sChaosRedNames[g_iChaosOffer[i]], g_sChaosRedInfo[g_iChaosOffer[i]]);
 		vote.AddItem(info, text);
 	}
 	vote.ExitButton = false;

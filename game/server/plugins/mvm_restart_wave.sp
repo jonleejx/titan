@@ -59,7 +59,7 @@ public Action Command_VoteWaveRestart(int iClient, int iArgs)
 	if (!NativeVotes_IsNewVoteAllowed())
 	{
 		int seconds = NativeVotes_CheckVoteDelay();
-		PrintCenterText(iClient, "Vote is not allowed for %d more seconds.", seconds);
+		PrintCenterText(iClient, "Next vote in %d s.", seconds);
 		return Plugin_Handled;
 	}
 

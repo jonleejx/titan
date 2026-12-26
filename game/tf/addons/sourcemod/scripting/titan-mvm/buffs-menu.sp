@@ -270,7 +270,7 @@ static void BuffsMenu_Show(int client)
 		Buffs_Name(s_iPotItem, name, sizeof(name));
 		Titan_FormatNumber(BuffsMenu_PotTotal(), total, sizeof(total));
 		Titan_FormatNumber(Buffs_PriceNow(client, s_iPotItem), price, sizeof(price));
-		FormatEx(text, sizeof(text), FIT_FILLER ... FIT_NAME ... " ($%s of $%s)", "Chip in: ", name, total, price);
+		FormatEx(text, sizeof(text), FIT_FILLER ... FIT_NAME ... "\n$%s of $%s", "Chip in: ", name, total, price);
 		menu.AddItem("pot", text);
 	}
 	menu.AddItem("me", "For me, until the wave ends");
@@ -301,7 +301,7 @@ static void BuffsMenu_ShowList(int client, bool team)
 	BuffsMenu_Display(menu, client, true);
 }
 
-/** "Damage +15% ($6,000), 1 of 3 bought". Greyed out when it cannot be bought now. */
+/** "Damage +15% $6,000 (1/3)": within TITAN_MENU_WIDTH (#2853). Greyed out when it cannot be bought now. */
 static void BuffsMenu_AddItem(Menu menu, int client, int item)
 {
 	char why[BUFFS_WHY_LEN], name[48], price[16], text[96], info[24];
@@ -315,7 +315,7 @@ static void BuffsMenu_AddItem(Menu menu, int client, int item)
 	else
 	{
 		Titan_FormatNumber(cost, price, sizeof(price));
-		FormatEx(text, sizeof(text), FIT_NAME ... " ($%s), %d of %d" ... FIT_FILLER, name, price, Buffs_Bought(client, item), Buffs_Limit(item), " bought");
+		FormatEx(text, sizeof(text), FIT_NAME ... " $%s (%d/%d)", name, price, Buffs_Bought(client, item), Buffs_Limit(item));
 	}
 	// A team buff can be paid together: its own page says what the player can do.
 	FormatEx(info, sizeof(info), "%s:%d:%d", Buffs_IsTeam(item) ? "pay" : "buy", item, cost);

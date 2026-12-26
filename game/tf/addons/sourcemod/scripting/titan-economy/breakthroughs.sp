@@ -31,7 +31,6 @@ static bool s_bReached[MAXPLAYERS + 1][Breakthrough_Count];
 static bool s_bWave;
 /** Was in the running Slender round, also when the boss has them by now. */
 static bool s_bSlenderRound[MAXPLAYERS + 1];
-static Handle s_hHud;
 
 void Breakthroughs_Init()
 {
@@ -58,10 +57,6 @@ void Breakthroughs_Init()
 
 void Breakthroughs_OnMapStart()
 {
-	if (s_hHud == null)
-	{
-		s_hHud = CreateHudSynchronizer();
-	}
 	s_bWave = false;
 	Breakthroughs_ForgetSlenderRound();
 	Breakthroughs_ReadMode();
@@ -409,7 +404,7 @@ void Breakthroughs_OnNotice(int client, JSONObject data)
 	if (Display_NotInScore(client) && (mode == 1 || mode == 3))
 	{
 		SetHudTextParamsEx(-1.0, TITAN_HUD_NEWS_Y, 5.0, { 247, 247, 3, 255 }, { 0, 0, 0, 0 }, 2, 0.1, 0.1, 0.1);
-		ShowSyncHudText(client, s_hHud, "BREAKTHROUGH %s\n+%s XP", what, xp);
+		ShowSyncHudText(client, g_hLevelHud, "BREAKTHROUGH %s\n+%s XP", what, xp);
 	}
 	LevelUp_Sound(client, LEVELUP_SOUND_DEFAULT);
 }

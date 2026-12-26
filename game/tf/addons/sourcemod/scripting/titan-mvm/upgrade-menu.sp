@@ -298,8 +298,8 @@ static void UpgradeMenu_ShowUpgrades(int client, int first)
 		AutoName_Of(entry.attr, name, sizeof(name));
 		name[0] = CharToUpper(name[0]);
 		bool refused = UpgradeMenu_IsRefused(client, slot, i);
-		// Seven refused upgrades are longer than one menu page: the names get shorter, the step and the price stay (#1679).
-		FormatEx(text, sizeof(text), FIT_NAME ... " %s ($%d)" ... FIT_FILLER, name, step, entry.cost, refused ? " - not for this item or maxed" : "");
+		// A greyed one says so in place of its price: with both it ran off the screen (#2853).
+		FormatEx(text, sizeof(text), refused ? (FIT_NAME ... " %s - can't buy") : (FIT_NAME ... " %s ($%d)"), name, step, entry.cost);
 		menu.AddItem(info, text, refused ? ITEMDRAW_DISABLED : ITEMDRAW_DEFAULT);
 	}
 	if (menu.ItemCount == 0)

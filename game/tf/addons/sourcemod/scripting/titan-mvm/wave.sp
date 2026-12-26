@@ -56,7 +56,7 @@ public void Event_WaveStart(Event event, const char[] name, bool dontBroadcast)
 		}
 		int fg[4] = { 255, 255, 255, 255 };
 		int fx[4] = { 0, 0, 0, 0 };
-		SetHudTextParamsEx(-1.0, -1.0, 5.0, fg, fx, 2, 0.5, 0.2, 0.3);
+		SetHudTextParamsEx(-1.0, TITAN_HUD_NEWS_Y, 5.0, fg, fx, 2, 0.5, 0.2, 0.3);
 		for (int client = 1; client <= MaxClients; client++)
 		{
 			if (Mvm_IsHuman(client) && g_bWaveNotifications[client])
