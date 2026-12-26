@@ -156,6 +156,7 @@ cat >$TF/scripts/vscripts/navcheck.nut <<'END'
 		::Blocker <- what + " at " + trace.pos
 		if (what != "func_door" && what != "func_door_rotating" && what != "func_respawnroomvisualizer") return false
 		ignore = trace.enthit
+		ignore.AddSolidFlags(4) // not solid: a door and the brush that moves it can fill the same place
 		from = trace.pos
 	}
 	return false
@@ -198,7 +199,8 @@ cat >$TF/scripts/vscripts/navcheck.nut <<'END'
 				// The gap on each axis. Below zero they overlap there, by that much.
 				local gx = b.x0 - a.x1 > a.x0 - b.x1 ? b.x0 - a.x1 : a.x0 - b.x1
 				local gy = b.y0 - a.y1 > a.y0 - b.y1 ? b.y0 - a.y1 : a.y0 - b.y1
-				local alongX = gx > gy, gap = alongX ? gx : gy, overlap = alongX ? -gy : -gx
+				// "gx > gy" alone is never stored when the next thing tests it: a slip in the script language's compiler.
+				local alongX = gx > gy ? true : false, gap = alongX ? gx : gy, overlap = alongX ? -gy : -gx
 				if (gap < -1 || gap > reach || overlap < 20) continue
 				near++
 				local p, q
