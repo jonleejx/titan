@@ -185,7 +185,10 @@ function StatusCard({ text }: { text: string }) {
 	);
 }
 
-/** The links under the featured items. */
+/**
+ * The links under the featured items. Loaded ahead, the inventory and the
+ * collection were each read in full only for their title (#1459).
+ */
 function ItemLinks({ user }: { user: ProfileView["user"] }) {
 	return (
 		<>
@@ -193,7 +196,12 @@ function ItemLinks({ user }: { user: ProfileView["user"] }) {
 				<Button
 					className="flex-1"
 					nativeButton={false}
-					render={<Link href={`/inventory/${user.steamId}` as Route} />}
+					render={
+						<Link
+							href={`/inventory/${user.steamId}` as Route}
+							prefetch={false}
+						/>
+					}
 					size="sm"
 					variant="outline"
 				>
@@ -202,7 +210,12 @@ function ItemLinks({ user }: { user: ProfileView["user"] }) {
 				<Button
 					className="flex-1"
 					nativeButton={false}
-					render={<Link href={`/collection/${user.steamId}` as Route} />}
+					render={
+						<Link
+							href={`/collection/${user.steamId}` as Route}
+							prefetch={false}
+						/>
+					}
 					size="sm"
 					variant="outline"
 				>

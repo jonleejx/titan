@@ -210,7 +210,9 @@ function SubNavBar({
 									}
 								: undefined
 						}
-						prefetch={prefetch}
+						// A tab that switches in place never opens its page: loading that
+						// ahead built the whole profile once per tab (#1459).
+						prefetch={item.onSelect ? false : prefetch}
 						scroll={scroll}
 					>
 						{item.title}
