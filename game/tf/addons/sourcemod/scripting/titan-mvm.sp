@@ -42,8 +42,7 @@
 // versions, -pure: what it was played with (#1845). timer, -pure: clock, best times and stars on screen (#1653).
 // guide, -file, -show, -pure: help when stuck on Machine Attacks, !hint (#1603). rating, -pure: stars, credit grade,
 // bonus XP (#1483); rating-rewards: paid records (#1980); rating-load, -pure, -times: star times in the mission
-// file. records, -pure, -read, -menu, -waves and -run: !records, star times, best runs (#1913). buffs, -pure,
-// -station, -effects, -buy and -menu: !buffs, leftover cash for buffs (#2006).
+// file. records, -*: !records, star times, best runs (#1913). buffs, -*: !buffs, leftover cash for buffs (#2006).
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -311,6 +310,7 @@ public void OnMapStart()
 	Scale_Update();
 	MaIntel_OnMapStart();
 	MaBonus_OnMapStart();
+	Wave_OnMapStart();
 	Chaos_OnMapStart();
 	Ready_OnMapStart();
 	Stall_OnMapStart();
