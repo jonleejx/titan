@@ -16456,7 +16456,7 @@
 										"blockers": {"type":"array","items":{"type":"object","properties":{"code":{"type":"string","enum":["staff-role","market-listings","auctions","mystery-boxes","trade-offers","buy-orders","titan-plus","guild-owner","faction-owner","coinflips","jackpots","roulette","blackjack","poker","bingo","crash","vote-bets","rhythm","giveaways","hire-jobs","sponsored-quests"]},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["code","count"],"additionalProperties":false}},
 										"freshSignIn": {"type":"boolean"},
 										"keepYears": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
-										"pending": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"requestedAt":{"type":"string"},"runAfter":{"type":"string"}},"required":["id","requestedAt","runAfter"],"additionalProperties":false},{"type":"null"}]},
+										"pending": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"requestedAt":{"type":"string"},"runAfter":{"type":"string"},"started":{"type":"boolean"}},"required":["id","requestedAt","runAfter","started"],"additionalProperties":false},{"type":"null"}]},
 										"waitDays": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
 									},
 									"required": ["blockers","freshSignIn","keepYears","pending","waitDays"],
@@ -16477,7 +16477,7 @@
 		"/api/core/account/deletion": {
 			"delete": {
 				"operationId": "delete_api_core_account_deletion",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"cancelled":{"type":"boolean","const":true}},"required":["cancelled"],"additionalProperties":false}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NO_DELETION`: No deletion is waiting (or it is already running).","x-error-codes":["NO_DELETION"]},"429":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`RATE_LIMITED`","x-error-codes":["RATE_LIMITED"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"cancelled":{"type":"boolean","const":true}},"required":["cancelled"],"additionalProperties":false}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NO_DELETION`: No deletion is waiting.","x-error-codes":["NO_DELETION"]},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`DELETION_STARTED`: It already began to erase and goes on.","x-error-codes":["DELETION_STARTED"]},"429":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`RATE_LIMITED`","x-error-codes":["RATE_LIMITED"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["core"],
 				"summary": "Cancel a waiting account deletion",
 				"security": [{"session":[]}],
@@ -16486,7 +16486,7 @@
 			"post": {
 				"operationId": "post_api_core_account_deletion",
 				"responses": {
-					"201": {"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"string"},"requestedAt":{"type":"string"},"runAfter":{"type":"string"}},"required":["id","requestedAt","runAfter"],"additionalProperties":false}}},"description":"Success"},
+					"201": {"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"string"},"requestedAt":{"type":"string"},"runAfter":{"type":"string"},"started":{"type":"boolean"}},"required":["id","requestedAt","runAfter","started"],"additionalProperties":false}}},"description":"Success"},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`REAUTH_REQUIRED`: The sign-in is older than 10 minutes: sign in with Steam again.; `BANNED`: Banned accounts ask staff.","x-error-codes":["REAUTH_REQUIRED","BANNED"]},
 					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ACCOUNT_BLOCKED`: Open items first: `details.blockers`.; `DELETION_PENDING`: A deletion is already waiting.","x-error-codes":["ACCOUNT_BLOCKED","DELETION_PENDING"]},
 					"429": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`RATE_LIMITED`","x-error-codes":["RATE_LIMITED"]},

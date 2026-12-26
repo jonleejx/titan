@@ -418,6 +418,7 @@ export const SETTINGS_MESSAGES: readonly string[] = [
 	"Your GitHub login leaves your profile and the Contributor badge is removed. You can connect again at any time.",
 	"Your Steam picture, or your own 3D character on a backdrop you pick. It shows on your posts, in chat, on the leaderboards and in the launcher.",
 	"Your Workshop submissions",
+	"Your account is being deleted. This can no longer be cancelled. We tell you when it is done.",
 	"Your account will be deleted in {days} days. Until then you can keep using Titan and cancel here at any time.",
 	"Your account will be deleted on {date}",
 	"Your apps",

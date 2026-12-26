@@ -95,6 +95,8 @@ export const pendingDeletionSchema = z.object({
 	requestedAt: z.string(),
 	/** ISO time from which the deletion runs (it can be cancelled until then). */
 	runAfter: z.string(),
+	/** It began to erase: parts may be gone, so it cannot be cancelled. */
+	started: z.boolean(),
 });
 export type PendingDeletion = z.infer<typeof pendingDeletionSchema>;
 
