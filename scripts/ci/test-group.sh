@@ -6,17 +6,20 @@
 #        escaping), each named on its own, then the other packages' tests; beside
 #        and after them the server tests of APART below, so that this job takes
 #        about as long as the others (#991);
-#   1-8  the other server tests: shards 3g-2, 3g-1 and 3g of 24, side by side
+#   1-4  the other server tests: shards 3g-2, 3g-1 and 3g of 12, side by side
 #        (each test process has a database of its own, packages/db/src/testing.ts).
-#        SHARDS (default 24) must stay 3 x the server groups in ci.yml.
+#        SHARDS (default 12) must stay 3 x the server groups in ci.yml. Each shard
+#        loads the app once for all its files, and runs every file that failed again
+#        on its own: only that second run can fail the job (apps/server
+#        src/scripts/test-shared.ts, #966). ALONE=1 runs every file on its own.
 # First waits for the MongoDB replica set ci.yml starts in the background
 # ($RUNNER_TEMP/mongo.rc). Each part's output is one log group; each failed
 # part is an ::error:: line, and the job fails when any part failed. A server
 # part in which only docs and API list tests failed counts as passed: they are
 # a ::warning::, and CI OK (never Ship OK) goes red on them (paperwork.ts, #966).
 set -uo pipefail
-group="${1:?usage: test-group.sh <0-8>}"
-shards="${SHARDS:-24}"
+group="${1:?usage: test-group.sh <0-4>}"
+shards="${SHARDS:-12}"
 tmp="${RUNNER_TEMP:-/tmp}"
 # Every route as every kind of user: 2 minutes in one file.
 ROUTE_ACCESS="src/authz/matrix.test.ts"
@@ -26,6 +29,12 @@ COMMERCE="src/services/commerce/"
 # Group 0 runs these, the shards leave them out: a path here must be started in
 # group 0 below, or nobody runs it.
 APART=("$ROUTE_ACCESS" "$BULK_JOBS" "$COMMERCE")
+script=test:shared
+[ "${ALONE:-}" = 1 ] && script=test
+if ! [[ "$group" =~ ^[0-9]+$ ]] || [ $((group * 3)) -gt "$shards" ]; then
+  echo "::error::There is no test group $group: 0 to $((shards / 3)) hold all tests"
+  exit 1
+fi
 failed=()
 paperwork="$tmp/paperwork.txt"
 : > "$paperwork"
@@ -50,10 +59,10 @@ part() { # <name> <command...>: one part, in order, named in the log
 
 names=()
 pids=()
-start() { # <name> <bun test arguments...>: server tests in the background
+start() { # <name> <package script> <bun test arguments...>: server tests in the background
   names+=("$1")
   shift
-  bun run --cwd apps/server test "$@" > "$tmp/server-${#pids[@]}.log" 2>&1 &
+  bun run --cwd apps/server "$@" > "$tmp/server-${#pids[@]}.log" 2>&1 &
   pids+=("$!")
 }
 
@@ -74,12 +83,12 @@ finish() { # waits for all of them, each one's output in the log
 }
 
 if [ "$group" = 0 ]; then
-  start "Route access (every route as every kind of user)" "$ROUTE_ACCESS"
-  start "Server tests: shop and trades ($COMMERCE)" "$COMMERCE"
+  start "Route access (every route as every kind of user)" test "$ROUTE_ACCESS"
+  start "Server tests: shop and trades ($COMMERCE)" "$script" "$COMMERCE"
   part "Query plans" bun run test:query-plans
   part "Security regressions" bun run test:security
   part "Tests (other packages)" bunx turbo run test --filter=!server
-  start "Server tests: bulk openings ($BULK_JOBS)" "$BULK_JOBS"
+  start "Server tests: bulk openings ($BULK_JOBS)" test "$BULK_JOBS"
 else
   apart=()
   for path in "${APART[@]}"; do
@@ -87,7 +96,7 @@ else
     apart+=("--path-ignore-patterns=$path")
   done
   for s in $((group * 3 - 2)) $((group * 3 - 1)) $((group * 3)); do
-    start "Server shard $s of $shards" "${apart[@]}" --shard="$s/$shards"
+    start "Server shard $s of $shards" "$script" "${apart[@]}" --shard="$s/$shards"
   done
 fi
 finish

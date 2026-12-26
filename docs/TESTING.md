@@ -468,10 +468,12 @@ package tasks never drop each other's data.
   `hype_test_server_p<pid>`. Under `--isolate` every file of the run reuses
   it: importing the app (`src/services.ts`) or calling `resetTestDatabase()`
   deletes the documents and ensures the indexes of every model whose
-  collection changed since the last reset (the first file builds them all, a
-  few seconds) — awaited, so no write races a background index build. Never `dropDatabase()` it (the hygiene check
+  collection changed since the last reset (the first file builds them all, a few seconds), awaited. Never `dropDatabase()` it (the hygiene check
   refuses): only suites that tamper with indexes or the profiler (query
   plans, critical indexes, text search…) use their own scope and drop it.
+- **CI loads the app once per shard** (`bun run --cwd apps/server test:shared`): database, environment, spies and
+  clock are put back between files (`src/testing/shared-process.ts`), state inside a module is not. A file that
+  fails runs again with `--isolate`, and only that run counts. A full CI run keeps every file on its own.
 - **No background index builds in tests.** `createDb` under
   `NODE_ENV=test` and the server preload turn mongoose's autoIndex and
   autoCreate off; a build still running after `afterAll` used to recreate
