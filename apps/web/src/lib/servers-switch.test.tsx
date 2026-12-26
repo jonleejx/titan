@@ -160,7 +160,7 @@ describe("servers switch off", () => {
 			const bar = bottomTabs(switches);
 			expect(bar).toMatch(SERVERS_HREF);
 			expect(bar).toContain('aria-label="Servers"');
-			expect(bar).toContain("w-[4.75rem]");
+			expect(bar).toContain("w-19 shrink-0");
 			expect(bar).toContain('aria-label="Home"');
 		}
 	});
@@ -191,7 +191,7 @@ describe("servers switch on", () => {
 		const bar = bottomTabs(ON);
 		expect(bar).toMatch(SERVERS_HREF);
 		expect(bar).toContain('aria-label="Servers"');
-		expect(bar).toContain("w-[4.75rem]");
+		expect(bar).toContain("w-19 shrink-0");
 		expect(bar).toContain('aria-current="page"');
 	});
 });

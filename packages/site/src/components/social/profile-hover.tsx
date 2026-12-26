@@ -10,6 +10,7 @@ import {
 	HoverCardContent,
 	HoverCardTrigger,
 } from "@hype/ui/components/hover-card";
+import { PHONE_QUERY } from "@hype/ui/lib/phone";
 import { cn } from "@hype/ui/lib/utils";
 import type { Route } from "next";
 import dynamic from "next/dynamic";
@@ -40,9 +41,7 @@ const ProfileHoverBody = dynamic(
 	{ ssr: false }
 );
 
-/** Phones (the site's mobile breakpoint): the card opens as a bottom sheet. */
-const PHONE_QUERY = "(max-width: 767px)";
-
+// On phones (PHONE_QUERY) the card opens as a bottom sheet.
 // The phone sheet (#808) loads after the page, so it stays out of every
 // page's first load; until then a long-press opens the card instead.
 const ProfileSheet = dynamic(

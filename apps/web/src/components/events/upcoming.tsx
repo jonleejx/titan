@@ -15,6 +15,7 @@ import { RememberedList } from "@/components/site/remembered-list";
 import { useMe } from "@/hooks/use-me";
 import { scrollBehavior } from "@/lib/a11y";
 import { api } from "@/lib/api-client";
+import { countLabel } from "@/lib/format";
 import { eventsRangeKey } from "@/lib/live/query-keys";
 import { livePoll } from "@/lib/query-policy";
 
@@ -129,7 +130,7 @@ export function Upcoming() {
 						}
 						value={range}
 					>
-						<TabsList>
+						<TabsList aria-label="Range">
 							<TabsTrigger value="week">This week</TabsTrigger>
 							{QUARTERS.map((q) => (
 								<TabsTrigger key={q.id} title={q.months} value={q.id}>
@@ -149,6 +150,7 @@ export function Upcoming() {
 					<div className="grid grid-cols-7 gap-1">
 						{groups.map((g, i) => (
 							<button
+								aria-current={i === 0 ? "date" : undefined}
 								className={cn(
 									"flex flex-col items-center rounded-xl py-2 text-xs transition-colors",
 									i === 0
@@ -169,6 +171,11 @@ export function Upcoming() {
 										<span className="block size-1.5 rounded-full bg-red-600" />
 									) : null}
 								</span>
+								{data ? (
+									<span className="sr-only">
+										{countLabel(g.events.length, "event")}
+									</span>
+								) : null}
 							</button>
 						))}
 					</div>

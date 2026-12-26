@@ -102,7 +102,7 @@ function OldVersions({ map }: { map: CardMap }) {
 			<span>{old.length === 1 ? "Old version:" : "Old versions:"}</span>
 			{old.slice(0, OLD_SHOWN).map(({ name, version }) => (
 				<Link
-					className="relative z-10 inline-flex min-h-6 min-w-0 max-w-full items-center underline underline-offset-4 hover:text-foreground"
+					className="relative z-10 inline-flex min-h-[24px] min-w-[24px] max-w-full items-center underline underline-offset-4 hover:text-foreground"
 					href={mapHref(name)}
 					key={name}
 					prefetch={false}

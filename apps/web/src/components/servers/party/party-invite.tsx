@@ -16,9 +16,9 @@ import { useEffect, useState } from "react";
 import { RecipientPicker } from "@/components/commerce/recipient-picker";
 import type { Recipient } from "@/components/commerce/types";
 import { ConfirmButton } from "@/components/core/confirm-button";
+import { FilterChip } from "@/components/site/filter-chip";
 import { toast } from "@/lib/toast";
 
-import { Chip } from "../chip";
 import { JOIN_MODES, leaderOf, placesLeft } from "./party-model";
 import { useInviteToParty, useNewCode, usePartySettings } from "./use-party";
 
@@ -48,9 +48,9 @@ export function JoinModeBox({ party }: { party: Party }) {
 			<legend className={`float-left ${HEADING}`}>Who can join</legend>
 			<div className="clear-both flex flex-wrap gap-1.5 pt-2.5">
 				{PARTY_JOIN_MODES.map((joinMode) => (
-					<Chip
+					<FilterChip
 						key={joinMode}
-						onPress={() => {
+						onClick={() => {
 							if (joinMode !== mode) {
 								settings.mutate({ joinMode });
 							}
@@ -58,7 +58,7 @@ export function JoinModeBox({ party }: { party: Party }) {
 						pressed={joinMode === mode}
 					>
 						{JOIN_MODES[joinMode].label}
-					</Chip>
+					</FilterChip>
 				))}
 			</div>
 			<p className={HINT}>{JOIN_MODES[mode].hint}</p>

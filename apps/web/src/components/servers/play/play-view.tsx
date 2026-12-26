@@ -349,7 +349,7 @@ export function PlayView({
 			/>
 			<ServersStorm connectUrl={quick?.server.connectUrl ?? null} />
 			<section aria-labelledby="servers-title" className="space-y-3">
-				<div className="flex items-baseline justify-between gap-4">
+				<div className="flex flex-wrap items-baseline justify-between gap-x-4">
 					<h2
 						className="font-display font-extrabold text-2xl uppercase"
 						id="servers-title"

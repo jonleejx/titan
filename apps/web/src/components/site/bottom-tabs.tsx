@@ -186,7 +186,7 @@ export function BottomTabs() {
 				{renderTab(SEARCH)}
 			</div>
 			{/* The room the raised Servers button takes in the middle. */}
-			<div aria-hidden="true" className="w-[4.75rem] shrink-0" />
+			<div aria-hidden="true" className="w-19 shrink-0" />
 			<div className="flex min-w-0 flex-1 items-center">
 				{me ? (
 					<PhoneBell
@@ -240,7 +240,7 @@ export function BottomTabs() {
 			<IntentLink
 				aria-current={serversActive ? "page" : undefined}
 				aria-label={t("Servers")}
-				className="group absolute top-0 left-1/2 grid size-[3.75rem] -translate-x-1/2 -translate-y-[38%] place-items-center rounded-full bg-foreground text-background shadow-[0_8px_20px_-6px_rgb(0_0_0/0.45)] outline-none transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4 active:scale-90"
+				className="group absolute top-0 left-1/2 grid size-15 -translate-x-1/2 -translate-y-[38%] place-items-center rounded-full bg-foreground text-background shadow-[0_8px_20px_-6px_rgb(0_0_0/0.45)] outline-none transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4 active:scale-90"
 				href={PLAY_HREF}
 			>
 				<ZapIcon

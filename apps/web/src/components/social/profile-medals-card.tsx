@@ -134,7 +134,9 @@ export function ProfileMedalsCard({
 	return (
 		<Card size="sm">
 			<CardHeader>
-				<CardTitle>Medals</CardTitle>
+				<CardTitle>
+					<h2>Medals</h2>
+				</CardTitle>
 				<CardDescription>{formatNumberFull(earned)} earned</CardDescription>
 				{isOwner ? (
 					<CardAction>
@@ -224,11 +226,17 @@ function Shelf({
 function MedalFace({ level, medal }: { level: number | null; medal: Medal }) {
 	return (
 		<span className="flex w-full flex-col items-center gap-1 rounded-md px-0.5 py-1 text-center transition-colors hover:bg-muted/60">
-			<MedalArt3D art={medal.art} calm size={ART} />
+			{/* The words below name it and tell the level drawn on the art. */}
+			<span aria-hidden="true" className="contents">
+				<MedalArt3D art={medal.art} calm size={ART} />
+			</span>
 			<span className="line-clamp-2 text-[11px] text-muted-foreground leading-tight">
 				{medal.name}
 				{levelSuffix(level)}
 			</span>
+			{medal.detail ? (
+				<span className="sr-only">{`, ${medal.detail}`}</span>
+			) : null}
 		</span>
 	);
 }

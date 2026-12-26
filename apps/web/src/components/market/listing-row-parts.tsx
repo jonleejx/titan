@@ -102,7 +102,12 @@ export function RowItem({
 			href={href}
 			prefetch={false}
 		>
-			<ItemTile item={item} size={44} tooltip={false} />
+			<ItemTile
+				beside="name and quality"
+				item={item}
+				size={44}
+				tooltip={false}
+			/>
 			<span className="min-w-0">
 				<span className="block truncate font-medium text-sm">
 					{item ? (
@@ -241,6 +246,7 @@ export function RowPrice({
 						{price.slice(0, at)}
 						<CreditsIcon className="size-4" />
 						{price.slice(at)}
+						<span className="sr-only"> credits</span>
 					</>
 				)}
 			</p>

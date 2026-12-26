@@ -1,8 +1,6 @@
 "use client";
 
-import { Button } from "@hype/ui/components/button";
-import { ArrowLeftIcon } from "lucide-react";
-
+import { BackButton } from "@/components/site/back-link";
 import { QueryError } from "@/components/site/query-state";
 import { SkeletonOf } from "@/components/site/skullet";
 
@@ -27,14 +25,9 @@ export function OneTrade({
 	const trade = useTrade(id);
 	return (
 		<div className="space-y-4">
-			<Button
-				onClick={() => goTo({ show: "open", trade: "" })}
-				size="sm"
-				variant="secondary"
-			>
-				<ArrowLeftIcon aria-hidden data-icon="inline-start" />
+			<BackButton onClick={() => goTo({ show: "open", trade: "" })}>
 				All trades
-			</Button>
+			</BackButton>
 			<SkeletonOf
 				data={trade.data}
 				error={

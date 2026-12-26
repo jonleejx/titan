@@ -9,11 +9,13 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@hype/ui/components/dialog";
-import { Input } from "@hype/ui/components/input";
 import { Skeleton } from "@hype/ui/components/skeleton";
 import { CheckIcon } from "lucide-react";
 import { useState } from "react";
-import { Chip } from "../chip";
+
+import { FilterChip } from "@/components/site/filter-chip";
+import { SearchField } from "@/components/site/search-field";
+
 import { kindLine } from "../interested/interested-model";
 import { WANT_KINDS } from "../interested/want-kinds";
 import { WantPicture } from "../interested/want-picture";
@@ -93,21 +95,24 @@ export function TargetPicker({
 				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
 				</DialogHeader>
-				<Input
-					aria-label={SEARCH}
-					onChange={(event) => setText(event.target.value)}
+				<SearchField
+					label={SEARCH}
+					onChange={setText}
 					placeholder={SEARCH}
-					type="search"
 					value={text}
 				/>
 				<div className="flex flex-wrap gap-1.5">
-					<Chip onPress={() => setKind(null)} pressed={kind === null}>
+					<FilterChip onClick={() => setKind(null)} pressed={kind === null}>
 						All
-					</Chip>
+					</FilterChip>
 					{PICK_KINDS.map((key) => (
-						<Chip key={key} onPress={() => setKind(key)} pressed={kind === key}>
+						<FilterChip
+							key={key}
+							onClick={() => setKind(key)}
+							pressed={kind === key}
+						>
 							{WANT_KINDS[key].many}
-						</Chip>
+						</FilterChip>
 					))}
 				</div>
 				{isPending ? (

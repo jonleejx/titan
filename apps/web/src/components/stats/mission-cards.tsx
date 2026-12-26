@@ -8,8 +8,6 @@ import {
 	openingGroup,
 } from "@hype/contracts/mission-times";
 import { MISSION_TIER_LABELS } from "@hype/contracts/staff-map-pools";
-import { Input } from "@hype/ui/components/input";
-import { SearchIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { type ReactNode, useMemo } from "react";
@@ -17,6 +15,7 @@ import { type ReactNode, useMemo } from "react";
 import { MapPicture } from "@/components/servers/map-picture";
 import { prettyMap } from "@/components/servers/rotation-model";
 import { RevealEnd, useReveal } from "@/components/site/reveal-end";
+import { SearchField } from "@/components/site/search-field";
 import { useKeptText } from "@/components/site/use-kept-text";
 import { countLabel } from "@/lib/format";
 
@@ -168,20 +167,13 @@ export function MissionMaps({ maps }: { maps: MissionTimeMap[] }) {
 	const reveal = useReveal(found.length, MAPS, wanted);
 	return (
 		<div className="space-y-4">
-			<div className="relative sm:max-w-xs">
-				<SearchIcon
-					aria-hidden
-					className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-				/>
-				<Input
-					aria-label="Find a map"
-					className="pl-9"
-					onChange={(event) => setQuery(event.target.value)}
-					placeholder="Find a map"
-					type="search"
-					value={query}
-				/>
-			</div>
+			<SearchField
+				className="sm:max-w-xs"
+				label="Find a map"
+				onChange={setQuery}
+				placeholder="Find a map"
+				value={query}
+			/>
 			<p className="sr-only" role="status">
 				{countLabel(found.length, "map")}
 			</p>

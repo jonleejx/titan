@@ -5,22 +5,37 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { PHONE_QUERY, PHONE_WIDTH } from "./phone";
+import { PHONE_QUERY, PHONE_WIDTH_REM } from "./phone";
 
 const ROOT = join(import.meta.dir, "../../../..");
 const WIDTHS = /@media \((?:min|max)-width: [^)]*\)/g;
+const PX_WIDTH = /\((?:min|max)-width: [\d.]+px\)/;
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
 describe("the phone width", () => {
 	test("is Tailwind's md", () => {
-		expect(PHONE_WIDTH).toBe(768);
-		expect(PHONE_QUERY).toBe("(max-width: 767.98px)");
+		expect(PHONE_WIDTH_REM * 16).toBe(768);
+		expect(PHONE_QUERY).toBe("(max-width: 47.99875rem)");
+	});
+
+	// Tailwind's `md` is in rem, which grows with the browser's text size. A
+	// width in px stays: with large text the phone bar's menu opened nothing.
+	test("is said in px nowhere", () => {
+		const files = [
+			"packages/ui/src/lib/phone.ts",
+			"packages/ui/src/styles/drawer-phone.css",
+			"packages/ui/src/styles/menu-phone.css",
+			"packages/site/src/components/social/profile-hover.tsx",
+		];
+		for (const file of files) {
+			expect(read(file)).not.toMatch(PX_WIDTH);
+		}
 	});
 
 	test("the drawer styles change at it and at no other width", () => {
 		const allowed = [
 			`@media ${PHONE_QUERY}`,
-			`@media (min-width: ${PHONE_WIDTH}px)`,
+			`@media (min-width: ${PHONE_WIDTH_REM}rem)`,
 		];
 		for (const file of ["drawer-phone.css", "menu-phone.css"]) {
 			const widths = read(`packages/ui/src/styles/${file}`).match(WIDTHS) ?? [];
@@ -54,7 +69,7 @@ describe("a drawer with another one open over it", () => {
 	test("is out of sight, on a phone only", () => {
 		const phone = css.slice(
 			css.indexOf(`@media ${PHONE_QUERY}`),
-			css.indexOf(`@media (min-width: ${PHONE_WIDTH}px)`)
+			css.indexOf(`@media (min-width: ${PHONE_WIDTH_REM}rem)`)
 		);
 		for (const name of new Set(Object.values(WINDOWS))) {
 			expect(phone).toContain(`.${name}${COVERED}`);

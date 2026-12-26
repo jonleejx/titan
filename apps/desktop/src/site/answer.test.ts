@@ -218,7 +218,7 @@ describe("the launcher's view of packages/site", () => {
 		const mark = site("components/social/role-mark.tsx");
 		const props = mark.match(MARK_PROPS)?.[1] ?? "";
 		const real = [...props.matchAll(PROP)].map((m) => m[1]).sort();
-		expect(real).toEqual(["className", "kind", "label"]);
+		expect(real).toEqual(["className", "kind", "tip"]);
 		const mine = declared.match(DECLARED_MARK);
 		expect(membersOf(`interface X {${mine?.[1]}}`, "X")).toEqual(real);
 	});

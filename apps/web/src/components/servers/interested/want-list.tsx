@@ -11,11 +11,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useState } from "react";
 
+import { FilterChip } from "@/components/site/filter-chip";
 import { useMe } from "@/hooks/use-me";
 import { useStoredValue } from "@/hooks/use-stored-value";
 import { steamSignInUrl } from "@/lib/steam-sign-in";
 
-import { Chip } from "../chip";
 import { useGoToParty } from "../party/use-party";
 import { kindChips, kindLine, readKind } from "./interested-model";
 import { InterestedPeople } from "./interested-people";
@@ -36,7 +36,7 @@ const FILTER_KEY = "titan.play.want";
 const FILTER_PARAM = "want";
 const SHOWN = 6;
 const CHIP_ROW =
-	"-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0";
+	"-mx-4 -my-1 flex gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:px-1";
 const LOADING = ["a", "b", "c", "d"];
 
 const PICTURE =
@@ -251,14 +251,22 @@ export function WantList() {
 			{chips.length > 0 ? (
 				<fieldset className={CHIP_ROW}>
 					<legend className="sr-only">Show</legend>
-					<Chip onPress={() => pick(null)} pressed={kind === null}>
-						All <span className="tabular-nums opacity-70">{items.length}</span>
-					</Chip>
+					<FilterChip
+						count={items.length}
+						onClick={() => pick(null)}
+						pressed={kind === null}
+					>
+						All
+					</FilterChip>
 					{chips.map(({ count, kind: key }) => (
-						<Chip key={key} onPress={() => pick(key)} pressed={kind === key}>
-							{WANT_KINDS[key].many}{" "}
-							<span className="tabular-nums opacity-70">{count}</span>
-						</Chip>
+						<FilterChip
+							count={count}
+							key={key}
+							onClick={() => pick(key)}
+							pressed={kind === key}
+						>
+							{WANT_KINDS[key].many}
+						</FilterChip>
 					))}
 				</fieldset>
 			) : null}

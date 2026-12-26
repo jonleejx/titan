@@ -91,7 +91,7 @@ export function BannerPodium({
 								<span aria-hidden="true">{index + 1}</span>
 							</span>
 							<Link
-								className="mt-1.5 line-clamp-2 max-w-full shrink-0 font-semibold text-sm leading-tight hover:underline sm:text-base"
+								className="mt-1.5 line-clamp-2 max-w-full shrink-0 font-semibold text-sm leading-tight hover:underline sm:text-base pointer-coarse:mt-0 pointer-coarse:pt-[7px]"
 								href={hrefFor(row.guild.tag) as Route}
 								prefetch={false}
 							>

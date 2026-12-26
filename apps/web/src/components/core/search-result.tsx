@@ -90,6 +90,7 @@ function ThingPicture({
 		// The row says what it is and opens its page, so there is no card.
 		return (
 			<ItemTile
+				beside="name"
 				className={className}
 				item={{
 					...item.item,

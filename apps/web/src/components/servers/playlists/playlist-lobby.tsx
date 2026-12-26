@@ -9,6 +9,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@hype/ui/components/dialog";
+import { cn } from "@hype/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { CheckIcon, LayoutGridIcon, ListIcon, UsersIcon } from "lucide-react";
 import type { Route } from "next";
@@ -18,6 +19,7 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 
 import { api } from "@/lib/api-client";
 import { countLabel } from "@/lib/format";
+import { TAP_LINE } from "@/lib/tap-area";
 
 import type { Row } from "../browser-model";
 import { linkedPlaylist } from "../interested/interested-model";
@@ -400,7 +402,7 @@ export function PlaylistCard({
 			</dl>
 			<div className="mt-3 flex items-center justify-between gap-3 text-sm">
 				<Link
-					className="lobby-link wrap-anywhere min-w-0"
+					className={cn("lobby-link wrap-anywhere min-w-0", TAP_LINE)}
 					href={serverHref(target.server) as Route}
 				>
 					{placeName(target, playlist.name)}

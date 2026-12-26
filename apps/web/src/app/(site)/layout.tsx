@@ -123,7 +123,7 @@ export default async function SiteLayout({
 							: "[--shell-chrome:calc(5rem+env(safe-area-inset-top)+env(safe-area-inset-bottom))] md:[--page-top:2.5rem]",
 						launcher || ingame
 							? "[--page-side:0rem]"
-							: "[--page-side:0.5rem] md:[--page-side:1rem] xl:[--page-side:0rem]"
+							: "[--page-side:calc(var(--spacing)*2)] md:[--page-side:1rem] xl:[--page-side:0rem]"
 					)}
 					keptOpen={railKeptOpen}
 					savedWidth={railWidth.parse(

@@ -132,7 +132,7 @@ declare module "@hype/site/components/social/role-mark" {
 	export const RoleMark: ComponentType<{
 		className?: string;
 		kind: RoleMarkKind;
-		label?: string;
+		tip?: string;
 	}>;
 	export const RoleMarks: ComponentType<{
 		className?: string;

@@ -72,6 +72,7 @@ export function RunMarks({
 	);
 }
 
+/** With very large text (under 19rem) the picture and the time get own lines. */
 function Run({ me, run }: { me: string | null; run: MissionRunItem }) {
 	const { mission, mode, players, seconds, server, stars, status } = run;
 	const why = status === "invalid" ? null : unrankedText(run);
@@ -85,7 +86,7 @@ function Run({ me, run }: { me: string | null; run: MissionRunItem }) {
 	return (
 		<li
 			className={cn(
-				"relative flex gap-3 rounded-xl bg-card p-3 transition-colors hover:bg-tint-strong has-[h2_a:focus-visible]:ring-2 has-[h2_a:focus-visible]:ring-ring sm:gap-4",
+				"relative flex gap-3 rounded-xl bg-card p-3 transition-colors hover:bg-tint-strong has-[h2_a:focus-visible]:ring-2 has-[h2_a:focus-visible]:ring-ring max-[19rem]:flex-col sm:gap-4",
 				status === "invalid" && "text-muted-foreground"
 			)}
 		>
@@ -94,7 +95,7 @@ function Run({ me, run }: { me: string | null; run: MissionRunItem }) {
 				map={mission.map}
 			/>
 			<div className="min-w-0 flex-1 space-y-1.5">
-				<div className="flex items-start justify-between gap-3">
+				<div className="flex items-start justify-between gap-3 max-[19rem]:flex-wrap">
 					<h2 className="min-w-0 break-words font-display font-extrabold text-[15px] uppercase leading-tight sm:text-lg">
 						<Link
 							className="outline-none after:absolute after:inset-0 focus-visible:underline"

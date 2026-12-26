@@ -139,7 +139,9 @@ export function SettingsCard({
 			<CardHeader>
 				<div className="flex items-start justify-between gap-3">
 					<div className="space-y-1">
-						<CardTitle>{title}</CardTitle>
+						<CardTitle>
+							<h2>{title}</h2>
+						</CardTitle>
 						{description ? (
 							<CardDescription>{description}</CardDescription>
 						) : null}

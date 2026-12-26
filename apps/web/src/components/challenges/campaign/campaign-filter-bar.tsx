@@ -4,9 +4,9 @@ import { Button } from "@hype/ui/components/button";
 import { type ReactNode, useId } from "react";
 
 import { SORT_WORDS } from "@/components/contracts-hub/hub-filter-words";
+import { FilterChip } from "@/components/site/filter-chip";
 import {
 	FacetSelect,
-	FilterChip,
 	FilterField,
 	SortSelect,
 } from "@/components/site/filter-controls";

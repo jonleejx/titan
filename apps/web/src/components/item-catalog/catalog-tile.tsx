@@ -47,7 +47,9 @@ export function CatalogTile({
 						</span>
 					) : null
 				}
+				beside="name and quality"
 				item={item}
+				label={item.status === "gone" ? CATALOG_STATUS_LABEL.gone : undefined}
 				priority={priority}
 				size="fill"
 				sizes="(min-width: 1280px) 180px, (min-width: 768px) 25vw, 45vw"

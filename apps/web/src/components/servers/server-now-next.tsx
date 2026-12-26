@@ -46,7 +46,9 @@ export function NowAndNext({ server }: { server: ServerView }) {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle className="text-sm">Now and next</CardTitle>
+				<CardTitle className="text-sm">
+					<h2>Now and next</h2>
+				</CardTitle>
 			</CardHeader>
 			<CardContent className="space-y-5">
 				<dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">

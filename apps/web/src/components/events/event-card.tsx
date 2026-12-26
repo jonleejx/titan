@@ -160,14 +160,14 @@ export function EventCard({
 				<p className="flex flex-wrap items-center gap-x-2 font-medium text-muted-foreground text-xs">
 					<ZoneText>{() => timeLine(event)}</ZoneText>
 					<span
-						className={cn(event.live && "text-red-600 dark:text-red-400")}
+						className={cn(event.live && "text-destructive")}
 						suppressHydrationWarning
 					>
 						{countdown(event)}
 					</span>
 				</p>
 				<Link
-					className="font-semibold text-base leading-snug hover:underline"
+					className="font-semibold text-base leading-snug hover:underline pointer-coarse:-my-[1px] pointer-coarse:py-[1px]"
 					href={href}
 					prefetch={false}
 				>

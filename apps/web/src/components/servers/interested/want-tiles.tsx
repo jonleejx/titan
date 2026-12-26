@@ -25,7 +25,7 @@ const TILES = 5;
 const LOADING = ["a", "b", "c", "d", "e"];
 /** A swipe row on phones, three on a tablet, five on a desktop. */
 const ROW =
-	"-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 xl:grid-cols-5";
+	"-mx-4 -my-1 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:my-0 md:grid md:grid-cols-3 md:overflow-visible md:p-0 xl:grid-cols-5";
 const TILE =
 	"relative isolate flex h-44 w-50 shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[20px] bg-black p-4 text-left text-white outline-none focus-visible:ring-3 focus-visible:ring-ring md:w-auto";
 const LATE = "md:max-xl:hidden";

@@ -8,7 +8,7 @@
  */
 
 @layer components {
-	@media (max-width: 767.98px) {
+	@media (max-width: 47.99875rem) {
 		.menu-on-phone {
 			position: fixed !important;
 			inset: auto var(--sheet-gap) var(--sheet-gap-bottom) !important;

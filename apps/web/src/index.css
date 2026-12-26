@@ -58,6 +58,7 @@
 @import "./seasonal.css";
 @import "./plus-titan.css";
 @import "./legal.css";
+@import "./large-text.css";
 @import "./video-link-card.css";
 @import "./mention.css";
 @import "./components/site/rest-off-screen.css";
@@ -124,11 +125,13 @@
  * A row that runs to both screen edges from inside a page's own side padding
  * (16px, or `--page-gutter`) and the shell's (`--page-side`, set once in
  * app/(site)/layout.tsx), while what it holds still lines up with the page.
- * In a dialog, outside the shell, only the 16px count.
+ * In a dialog, outside the shell, only the 16px count. Both are said in
+ * `--spacing`, as the paddings they take back are.
  */
 @utility page-bleed {
-	padding-inline: calc(var(--page-gutter, 1rem) + var(--page-side, 0rem));
-	margin-inline: calc(-1 * (var(--page-gutter, 1rem) + var(--page-side, 0rem)));
+	--page-bleed: calc(var(--page-gutter, --spacing(4)) + var(--page-side, 0rem));
+	padding-inline: var(--page-bleed);
+	margin-inline: calc(-1 * var(--page-bleed));
 }
 
 /*

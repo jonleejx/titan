@@ -210,9 +210,9 @@ function CoinflipRows({
 			) : null}
 			{recent.length > 0 ? (
 				<>
-					<h3 className="border-y bg-muted/40 px-4 py-1.5 font-medium text-muted-foreground text-xs">
+					<h2 className="border-y bg-muted/40 px-4 py-1.5 font-medium text-muted-foreground text-xs">
 						Recently closed
-					</h3>
+					</h2>
 					<ul aria-label="Recently closed coinflips" className="divide-y">
 						{recent.map((cf) => (
 							<CoinflipRow

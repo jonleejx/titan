@@ -11,9 +11,10 @@ import { SectionTitle } from "@/components/supply/section-title";
  * with the sidebar open (#1632); once four columns fit its tiles join the
  * grid. The shelf's section is the container that is measured. `relative`
  * keeps the hidden price words inside the row: without it they widen the page.
+ * The room on top is for a tile's focus ring, which the row would cut off.
  */
 export const SWIPE_ROW =
-	"page-bleed relative flex snap-x snap-mandatory scroll-px-[calc(1rem+var(--page-side,0rem))] gap-2.5 overflow-x-auto pb-2 @2xl:contents";
+	"page-bleed relative -mt-1 flex snap-x snap-mandatory scroll-px-[calc(1rem+var(--page-side,0rem))] gap-2.5 overflow-x-auto pt-1 pb-2 @2xl:contents";
 
 /** A small tile: one width where the row swipes, a column where it is a grid. */
 export const SHELF_TILE = "@2xl:w-auto w-39 shrink-0 snap-start";

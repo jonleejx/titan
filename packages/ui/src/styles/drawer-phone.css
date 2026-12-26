@@ -20,7 +20,7 @@
 	   can only move inside its own row; a part that scrolls on its own (an
 	   `overflow-y-auto` list) shrinks to fit instead. It has no top or
 	   bottom padding so the pinned parts sit flush with its edges. */
-	@media (max-width: 767.98px) {
+	@media (max-width: 47.99875rem) {
 		.drawer-on-phone {
 			top: auto !important;
 			right: var(--sheet-gap) !important;
@@ -162,7 +162,7 @@
 	   turns it off (`overflow-hidden`, with its own scrolling parts inside)
 	   gets no fade on its box, even while something inside (confetti) runs
 	   past its edge. */
-	@media (min-width: 768px) {
+	@media (min-width: 48rem) {
 		.drawer-on-phone:not([class*="overflow-y-auto"], [class*="overflow-auto"]) {
 			--sf-on-t: 0 !important;
 			--sf-on-b: 0 !important;

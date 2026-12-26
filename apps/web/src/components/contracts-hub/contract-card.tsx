@@ -47,7 +47,7 @@ function TierStamp({ contract }: { contract: HubContract }) {
 	return (
 		<span
 			aria-hidden="true"
-			className="mr-1.5 -rotate-6 rounded-md border-(--kind) border-2 px-1.5 py-0.5 font-display font-extrabold text-(--kind) text-lg uppercase leading-none"
+			className="mr-1.5 -rotate-6 rounded-md border-(--kind-text) border-2 px-1.5 py-0.5 font-display font-extrabold text-(--kind-text) text-lg uppercase leading-none"
 		>
 			{TIERS[contract.tier].stamp}
 		</span>
