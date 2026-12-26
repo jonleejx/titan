@@ -28,12 +28,7 @@ import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Effect } from "@/components/worn-look/fx-player";
 import { borrowClips } from "./engine-clip";
 import { createFigureEffects } from "./engine-effects";
-import {
-	aimSweep,
-	measureSweep,
-	type Sweep,
-	withFeetEffect,
-} from "./engine-fit";
+import { aimSweep, measureSweep, type Sweep, withEffects } from "./engine-fit";
 import { aimHead, VIEW_FOV } from "./engine-head";
 import { figureLoader } from "./engine-loader";
 import { isMesh, type Owned, prepare } from "./engine-materials";
@@ -338,8 +333,7 @@ function sweepFor(
 	if (options.view !== "full" || (classSized && !turns)) {
 		return null;
 	}
-	const sweep = measureSweep(group, moveTo, duration, Boolean(options.effect));
-	return sweep && atFeet ? withFeetEffect(sweep) : sweep;
+	return measureSweep(group, moveTo, duration, Boolean(options.effect));
 }
 
 export async function createViewer(options: ViewerOptions): Promise<Viewer> {
@@ -365,6 +359,13 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
 	// camera distance follows the canvas shape on every resize.
 	let sweep: Sweep | null = null;
 	let framed: Group | null = null;
+	let { effects } = options;
+	const aim = () => {
+		if (sweep && framed) {
+			aimSweep(camera, framed, withEffects(sweep, effects));
+		}
+		turn.redraw();
+	};
 	const fit = () => {
 		const width = canvas.clientWidth;
 		const height = canvas.clientHeight;
@@ -374,10 +375,7 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
 		surface.setSize(width, height);
 		camera.aspect = width / height;
 		camera.updateProjectionMatrix();
-		if (sweep && framed) {
-			aimSweep(camera, framed, sweep);
-		}
-		turn.redraw();
+		aim();
 	};
 	const observer = new ResizeObserver(fit);
 	observer.observe(canvas);
@@ -477,9 +475,11 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
 				attached?.dispose();
 				dispose();
 			},
-			setEffects: (effects) => {
+			setEffects: (wanted) => {
 				if (!disposed) {
-					attached?.set(effects);
+					effects = [...wanted];
+					aim();
+					attached?.set(wanted);
 				}
 			},
 			setRunning: (on) => {

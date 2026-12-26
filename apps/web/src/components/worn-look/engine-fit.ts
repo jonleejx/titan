@@ -11,6 +11,7 @@ import {
 	Vector3,
 } from "three";
 import { isMesh } from "./engine-materials";
+import { type AttachedEffect, FEET, HEAD } from "./look";
 
 /** Room around the turning figure, as a share of the picture (10%). */
 const FIT_MARGIN = 1.1;
@@ -173,6 +174,30 @@ export function withFeetEffect(sweep: Sweep): Sweep {
 		points,
 		reach: Math.max(sweep.reach, FEET_EFFECT.reach),
 	};
+}
+
+/** The sweep with room for an effect on the head, as a worn hat's effect has. */
+function withHeadEffect(sweep: Sweep): Sweep {
+	const heights = sweep.points.map((p) => p.y);
+	const top = Math.max(...heights) + EFFECT_ROOM;
+	return {
+		...sweep,
+		centerY: (Math.min(...heights) + top) / 2,
+		points: [...sweep.points, { r: 0, y: top }],
+	};
+}
+
+/**
+ * The sweep with the room its effects need: they can change while the figure
+ * stays on screen, so this starts from the figure alone each time.
+ */
+export function withEffects(
+	sweep: Sweep,
+	effects: readonly AttachedEffect[] = []
+): Sweep {
+	const at = new Set(effects.map((effect) => effect.attachment));
+	const headed = at.has(HEAD) ? withHeadEffect(sweep) : sweep;
+	return at.has(FEET) ? withFeetEffect(headed) : headed;
 }
 
 /** Stands the camera back on the view axis, level with the figure's middle, or

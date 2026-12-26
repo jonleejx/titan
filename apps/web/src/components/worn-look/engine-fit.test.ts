@@ -14,8 +14,10 @@ import {
 	fitDistance,
 	measureSweep,
 	type Sweep,
+	withEffects,
 	withFeetEffect,
 } from "./engine-fit";
+import { FEET } from "./look";
 
 /** Where a point lands on screen (-1 to 1 each way) at one turn angle. */
 function project(
@@ -146,5 +148,32 @@ describe("withFeetEffect", () => {
 			reach: 1.8,
 		};
 		expect(withFeetEffect(giant)).toMatchObject({ centerY: 2, reach: 1.8 });
+	});
+});
+
+describe("withEffects", () => {
+	const on = (...attachments: string[]) =>
+		attachments.map((attachment) => ({ attachment, base: "/fx/", id: 13 }));
+
+	test("an effect on the head gets room above it", () => {
+		const roomy = withEffects(figure, on("head"));
+		expect(roomy.centerY).toBeCloseTo(1.16);
+		expect(roomy.reach).toBe(figure.reach);
+		const highest = Math.max(...roomy.points.map((p) => p.y));
+		expect(highest).toBeCloseTo(2.32);
+		expect(fitDistance(roomy, 30, 1.6)).toBeGreaterThan(
+			fitDistance(figure, 30, 1.6)
+		);
+	});
+
+	test("effects on a foot, a hand or the back keep the framing", () => {
+		expect(withEffects(figure, on("foot_L", "weapon_bone", "flag"))).toBe(
+			figure
+		);
+		expect(withEffects(figure)).toBe(figure);
+	});
+
+	test("an effect around the player gets the room of a respawn effect", () => {
+		expect(withEffects(figure, on(FEET))).toEqual(withFeetEffect(figure));
 	});
 });
