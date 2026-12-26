@@ -30,6 +30,7 @@ export function Person({
 	id,
 	steamId,
 	sub,
+	fullName = false,
 	size = "md",
 	className,
 }: {
@@ -40,6 +41,8 @@ export function Person({
 	/** Their flair and level; with `id`, their profile card as well. */
 	steamId?: string | null;
 	sub?: ReactNode;
+	/** A long name goes on to a second line; without it, it is cut. For cards. */
+	fullName?: boolean;
 	size?: "sm" | "md";
 	className?: string;
 }) {
@@ -55,7 +58,10 @@ export function Person({
 		<span className="min-w-0">
 			<span className="flex min-w-0 items-center gap-1.5">
 				<ReadFlairName
-					className="min-w-0 truncate font-medium group-hover/person:underline"
+					className={cn(
+						"min-w-0 font-medium group-hover/person:underline",
+						fullName ? "break-words" : "truncate"
+					)}
 					steamId={steamId}
 				>
 					{shown}
