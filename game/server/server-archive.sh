@@ -4,7 +4,8 @@
 # the missions of tf/custom/titan-mvm-archive and three navigation meshes made for Attack on Teufort.
 #   sudo server-archive.sh pack > files.tgz      on a running server of the same kind: reads only, needs no disk
 #   sudo server-archive.sh unpack < files.tgz    on the new one, after its first setup.sh; then run setup.sh again
-#   server-archive.sh check                      what this server's settings ask for and it does not have
+#   server-archive.sh check [mvm]                what this server's settings ask for and it does not have; with
+#                                                mvm: what an MvM server needs, whatever the settings say
 # unpack never replaces a file. Configs are not packed, they can hold keys: pack names them on stderr.
 set -euo pipefail
 export LC_ALL=C
@@ -13,6 +14,7 @@ TF=${TITAN_TF:-/srv/tf2/server/tf}
 ENV=${TITAN_ENV:-/etc/titan/server.env}
 SM=addons/sourcemod
 NAVS="cp_steel cp_degrootkeep cp_yukon_final"   # rotations/mvm.txt: not on the download server
+COPIES=(! -name '*.bak*' ! -name '*.old' ! -name '*.pre-*' ! -path '*backup*' ! -path '*.bak*/*')
 die() { echo "server-archive: $*" >&2; exit 2; }
 # tf2 owns the game folder, so root never writes there itself (setup.sh)
 as_tf2() { if [[ $(id -u) -eq 0 && -z ${TITAN_TF:-} ]]; then sudo -u tf2 "$@"; else "$@"; fi; }
@@ -23,13 +25,14 @@ pack() {
 	{
 		# Titan's own plugins are built by setup.sh: an old build of one must not travel
 		find "$SM/plugins/disabled" -type f -name '*.smx' ! -name 'titan-*' -print0
-		find "$SM/extensions" "$SM/gamedata" "$SM/translations" -type f ! -name '*.autoload' -print0
+		# and no copies somebody kept of a file, nor a plugin that landed in the wrong folder
+		find "$SM/extensions" "$SM/gamedata" "$SM/translations" -type f ! -name '*.autoload' ! -name '*.smx' "${COPIES[@]}" -print0
 		[[ ! -d custom/titan-mvm-archive ]] || find custom/titan-mvm-archive -type f -print0
 		for n in $NAVS; do [[ ! -f maps/$n.nav ]] || printf 'maps/%s.nav\0' "$n"; done
 	} | tar -cz --null --no-recursion --owner=0 --group=0 -T -
 	{
 		echo "Configs this server has and the repo does not. Copy what the new server needs by hand, never keys:"
-		(cd "$SM/configs" && find . -type f ! -path './titan/*' | sort) | while read -r f; do
+		(cd "$SM/configs" && find . -type f ! -path './titan/*' "${COPIES[@]}" | sort) | while read -r f; do
 			[[ -e $G/tf/$SM/configs/$f ]] || echo "  ${f#./}"
 		done
 	} >&2
@@ -61,7 +64,7 @@ report() {
 check() {
 	local hub p d found mode
 	if [[ -r $ENV ]]; then set -a; . "$ENV"; set +a; fi
-	mode=${TITAN_GAMEMODES:-0}
+	mode=${1:-${TITAN_GAMEMODES:-0}}
 	cd "$TF"
 	hub=" ${TITAN_HUB_PLUGINS:-} "
 	[[ $mode != mvm ]] || hub+="nativevotes "
@@ -76,7 +79,8 @@ check() {
 		if [[ $mode != 0 ]]; then
 			d=$G/custom/hub/map-cfg; [[ $mode != mvm ]] || d=$G/custom/mvm/map-cfg
 			{ grep -rhoE '^sm plugins load disabled/[A-Za-z0-9_./-]+' "$d" || true; } | awk '{ print $4 }' | sort -u | while read -r p; do
-				[[ -f $SM/plugins/${p%.smx}.smx ]] || echo "$p"
+				p=${p%.smx} # one that is always loaded needs no copy in disabled/
+				[[ -f $SM/plugins/$p.smx || -f $SM/plugins/${p##*/}.smx ]] || echo "$p"
 			done
 		fi
 	} | report plugins
@@ -89,6 +93,6 @@ check() {
 
 case ${1:-} in
 	pack|unpack) [[ $(id -u) -eq 0 || -n ${TITAN_TF:-} ]] || die "run as root (sudo)"; "$1" ;;
-	check) check ;;
-	*) sed -n '2,9p' "${BASH_SOURCE[0]}"; exit 2 ;;
+	check) check "${2:-}" ;;
+	*) sed -n '2,10p' "${BASH_SOURCE[0]}"; exit 2 ;;
 esac

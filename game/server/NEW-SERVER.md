@@ -11,7 +11,8 @@ To move a server to another machine, use `region-move.sh` instead: it copies the
 2. Edit `/etc/titan/server.env`: the x1000 server ([Game modes](README.md#game-modes-old-hub)), the MvM server
    ([MvM x1000 server](README.md#mvm-x1000-server)) or Machine Attacks only ([MA-SERVER.md](MA-SERVER.md)).
    Copy the rotation it names to `/etc/titan/mapcycle.txt`.
-3. On a running server **of the same kind**, pack its files. This only reads, and players can stay on:
+3. On a running server **of the same kind**, pack its files. This only reads, and players can stay on. For an MvM server
+   take one where `server-archive.sh check mvm` prints nothing: not every server has all old missions.
 
    ```bash
    sudo nice -n 19 bash /srv/titan/src/game/server/server-archive.sh pack > ~/server-files.tgz

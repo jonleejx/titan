@@ -50,6 +50,9 @@ beforeAll(() => {
 	put("old", `${SM}/plugins/disabled/titan-old.smx`);
 	put("old", `${SM}/extensions/a.autoload`);
 	put("old", `${SM}/configs/keys.cfg`, "secret");
+	put("old", `${SM}/configs/keys.cfg.bak-1`, "secret");
+	put("old", `${SM}/gamedata/a.txt.bak-1`);
+	put("old", `${SM}/translations/lost.smx`);
 	put("old", "custom/titan-mvm-archive/scripts/population/mvm_a.pop");
 	put("old", "maps/cp_steel.nav");
 	put("old", "maps/cp_other.nav");
@@ -62,6 +65,7 @@ describe("server-archive.sh", () => {
 		expect(packed.exitCode).toBe(0);
 		expect(packed.stderr.toString()).toContain("  keys.cfg");
 		expect(packed.stderr.toString()).not.toContain("secret");
+		expect(packed.stderr.toString()).not.toContain(".bak");
 		const unpacked = run("new", ["unpack"], {}, packed.stdout);
 		expect(unpacked.stderr.toString()).toBe("");
 		expect(unpacked.exitCode).toBe(0);
@@ -78,6 +82,8 @@ describe("server-archive.sh", () => {
 			`${SM}/plugins/disabled/titan-old.smx`,
 			`${SM}/extensions/a.autoload`,
 			`${SM}/configs/keys.cfg`,
+			`${SM}/gamedata/a.txt.bak-1`,
+			`${SM}/translations/lost.smx`,
 		]) {
 			expect(has("new", p)).toBe(false);
 		}
@@ -109,6 +115,21 @@ describe("server-archive.sh", () => {
 		expect(mvm).toContain(
 			"3 navigation meshes only a running server has: cp_steel cp_degrootkeep cp_yukon_final"
 		);
+		expect(run("empty", ["check", "mvm"]).stdout.toString()).toMatch(MISSIONS);
+	});
+
+	test("check is content with a plugin that is always loaded", () => {
+		// the line starts with how many are missing
+		const missing = () =>
+			Number.parseInt(
+				run("scp", ["check"], { TITAN_GAMEMODES: "1" }).stdout.toString(),
+				10
+			);
+		put("scp", `${SM}/plugins/titan-api.smx`);
+		const before = missing();
+		expect(before).toBeGreaterThan(1);
+		put("scp", `${SM}/plugins/tf2attributes.smx`);
+		expect(missing()).toBe(before - 1);
 	});
 });
 
