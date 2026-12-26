@@ -60,7 +60,12 @@ export function Person({
 				>
 					{shown}
 				</ReadFlairName>
-				<PlayerLevel brief steamId={steamId} />
+				{/* In a table on a phone the name needs their room, and the status column says it. */}
+				<PlayerLevel
+					brief
+					className="max-sm:[td_&_[data-role-mark]]:hidden"
+					steamId={steamId}
+				/>
 			</span>
 			{sub ? (
 				<span className="block truncate text-muted-foreground text-xs tabular-nums">
