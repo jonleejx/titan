@@ -16,6 +16,7 @@ import {
 	mapSrc,
 	originalUrl,
 	parseArtPath,
+	uploadSrc,
 	widestOf,
 } from "@/lib/art-src";
 
@@ -339,6 +340,28 @@ describe("parseArtPath", () => {
 		];
 		for (const parts of no) {
 			expect(parseArtPath(parts)).toBeNull();
+		}
+	});
+
+	test("an uploaded picture has one copy, 1024 wide (#1459)", () => {
+		const file = "ff5ec824cd71dc0e7a57a08d1a334bec.webp";
+		const small = `/img/v1/1024/media/uploads/${file}.webp`;
+		expect(uploadSrc(`https://media.titan.tf/uploads/${file}`)).toBe(small);
+		expect(parseArtPath(small.split("/").slice(2))).toEqual({
+			path: ["media", "uploads", file],
+			width: 1024,
+		});
+		expect(
+			parseArtPath(["v1", "512", "media", "uploads", `${file}.webp`])
+		).toBeNull();
+		for (const url of [
+			`https://media.titan.tf/uploads/${file.replace("webp", "gif")}`,
+			`https://media.titan.tf/uploads/a/${file}`,
+			`https://media.titan.tf/uploads/${file}?v=2`,
+			`https://example.com/uploads/${file}`,
+			null,
+		]) {
+			expect(uploadSrc(url)).toBeNull();
 		}
 	});
 
