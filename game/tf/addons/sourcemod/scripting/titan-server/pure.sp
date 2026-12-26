@@ -275,6 +275,20 @@ int Staged_WarnMark(int waited, int limit, int warned)
 	return warned == 5 && left <= 60 ? 1 : 0;
 }
 
+/** A TF2 update waits for an MvM run this long after its deadline, then for the end of the wave at most until _MAX. */
+#define TF2UPDATE_RUN_WAIT 10800
+#define TF2UPDATE_RUN_MAX 14400
+
+/** Whether the restart for a TF2 update waits for the MvM run on this map (tf2update.sp). `overdue`: seconds since the deadline. */
+bool Tf2Update_RunHolds(bool run, bool wave, int overdue)
+{
+	if (!run || overdue >= TF2UPDATE_RUN_MAX)
+	{
+		return false;
+	}
+	return wave || overdue < TF2UPDATE_RUN_WAIT;
+}
+
 /**
  * Shrink a projectile's velocity until every axis fits (netlimits.sp, #1580).
  * All axes shrink alike: the direction stays. False = it fitted already.

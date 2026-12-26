@@ -50,6 +50,7 @@ void SpawnPet(int client, bool quiet = false)
 	if (pet == -1)
 		return;
 	g_PetRef[client] = EntIndexToEntRef(pet);
+	g_PetTaken[client] = 0;
 	Seal_Used(client, type);
 	g_State[client] = STATE_NONE;
 	PetLook(client, type, pet);

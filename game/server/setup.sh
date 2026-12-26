@@ -489,11 +489,11 @@ if ! systemctl is-active -q titan-tf2.service; then
 elif [[ $RESTART == no ]]; then
 	say "restart skipped (--no-restart): new files load on the next start"
 else
-	h=$(humans); h=${h:-0}
+	h=$(humans)   # empty when the game does not answer: that is not "nobody on"
 	if [[ $RESTART == yes || $h == 0 ]]; then
-		systemctl restart titan-tf2.service; say "restarted titan-tf2 ($h players were on)"
+		systemctl restart titan-tf2.service; say "restarted titan-tf2 (${h:-unknown} players were on)"
 	else
-		say "restart pending: $h players on. Run setup.sh --restart, or it loads on the next start"
+		say "restart pending: ${h:-unknown} players on. Run setup.sh --restart, or it loads on the next start"
 	fi
 fi
 say "done: titan $COMMIT, port $TITAN_PORT, place ${TITAN_PLACE:-none}, plugins: $(cd "$SM/plugins" && ls *.smx | tr '\n' ' ')"

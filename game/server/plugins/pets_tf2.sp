@@ -435,7 +435,7 @@ public Action Timer_Missing(Handle timer)
 		Access_Check(i);
 		Age_Grow(i);
 		if (IsPlayerAlive(i) && GetClientTeam(i) >= 2 && PetType(i) > 0 && PetEntity(i) == -1)
-			SpawnPet(i);
+			SpawnPet(i, Room_WasTaken(i));
 		else
 		{
 			Hats_Keep(i); // it could not have its hats, effect or title before

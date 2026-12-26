@@ -7,7 +7,8 @@
 #            nobody on -> restart now (the restart runs the --boot update). Players on -> write the pending file
 #            with a deadline 15 min out; titan-server warns in game (10, 5, 1 min) and restarts at the next map
 #            change, when the server empties, or at the deadline. If the plugin does not, this script restarts
-#            2 min after the deadline.
+#            2 min after the deadline. During an MvM run the plugin waits for the end of the mission, 4 h at most,
+#            so on an mvm_ map this script waits that long too.
 #            Also: a game process over MEM_MAX restarts when nobody is on (titantf/titan#72).
 set -u
 T=/srv/tf2/server; S=/srv/tf2/steamcmd/steamcmd.sh; R=/srv/titan; L=$R/tf2-update.log
@@ -15,6 +16,7 @@ PORT=$(sed -n 's/^TITAN_PORT=\([0-9]*\).*/\1/p' /etc/titan/server.env 2>/dev/nul
 P=$R/tf2-update.pending   # read by titan-server (tf2update.sp): one line, the deadline in unix seconds. In $R
 F=$R/tf2-update.restarted # (root's) and not $R/state (tf2's): root never writes where the game can plant a link.
 WINDOW=900; GRACE=120; QUIET=2700
+MVM_GRACE=14580   # TF2UPDATE_RUN_MAX (titan-server/pure.sp) + its last 1 min warning + GRACE
 MEM_MAX=2000   # MB
 say(){ echo "$(TZ=Asia/Singapore date '+%F %T') SGT $*" >> "$L"; }
 exec 9>$R/update.lock; flock -w 900 9 || { say "lock busy"; exit 75; }
@@ -81,7 +83,11 @@ if ! [ -s "$P" ]; then
   exit 0
 fi
 dl=$(tr -dc '0-9' < "$P"); dl=${dl:-0}
+run=""
+case "$(python3 $R/bin/players.py map local "$PORT" 2>/dev/null)" in
+  mvm_*) GRACE=$MVM_GRACE; run=" (during an MvM run: after the mission, 4 h later at most)" ;;
+esac
 if [ "$now" -ge $((dl + GRACE)) ]; then
   restart "update deadline passed ($(ver), $why), $who: restarting to update"
 fi
-say "update pending ($(ver)), $who: restart at the next map change or by $(TZ=Asia/Singapore date -d @"$dl" '+%T') SGT"
+say "update pending ($(ver)), $who: restart at the next map change or by $(TZ=Asia/Singapore date -d @"$dl" '+%T') SGT$run"

@@ -44,6 +44,7 @@ public void OnPluginStart()
 	Tests_Run("Names_CleanTags glued, repeated and sandbox tags", Test_NamesTags);
 	Tests_Run("Staged_StepAt wait, round end, now", Test_StagedStep);
 	Tests_Run("Staged_WarnMark 10, 5 and 1 min once each", Test_StagedWarn);
+	Tests_Run("Tf2Update_RunHolds a run is not cut", Test_Tf2UpdateRun);
 	Tests_Run("NetLimits_FitVelocity 3000 per axis, same direction", Test_NetVelocity);
 	Tests_Run("NetLimits_FitRate, FitPitch and AmmoTooHigh", Test_NetRateAmmo);
 	Tests_Run("JoinHelp_Why each kind of drop", Test_JoinHelpWhy);
@@ -312,6 +313,17 @@ void Test_StagedWarn()
 	AssertTrue("1 min left", Staged_WarnMark(21540, 10800, 5) == 1);
 	AssertTrue("last mark only once", Staged_WarnMark(21570, 10800, 1) == 0);
 	AssertTrue("first check is late: still starts at 10", Staged_WarnMark(30000, 10800, 0) == 10);
+}
+
+void Test_Tf2UpdateRun()
+{
+	AssertFalse("no run: the deadline stands", Tf2Update_RunHolds(false, false, 0));
+	AssertTrue("before the deadline", Tf2Update_RunHolds(true, false, -600));
+	AssertTrue("a wave at the deadline", Tf2Update_RunHolds(true, true, 0));
+	AssertTrue("between two waves at the deadline", Tf2Update_RunHolds(true, false, 0));
+	AssertFalse("between two waves, 3 h late", Tf2Update_RunHolds(true, false, TF2UPDATE_RUN_WAIT));
+	AssertTrue("a wave, 3 h late", Tf2Update_RunHolds(true, true, TF2UPDATE_RUN_WAIT));
+	AssertFalse("4 h late", Tf2Update_RunHolds(true, true, TF2UPDATE_RUN_MAX));
 }
 
 void Test_OrphanWeapon()

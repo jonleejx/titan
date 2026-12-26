@@ -1758,7 +1758,7 @@ is in brackets where it is not obvious.
     **and grants the consumable's rewards through the kernel**, e.g. stack of chests = 5
     chests, basket of eggs = 3 eggs; `result` lists the grants; Halloween spells → `PlayerSpell`: `SPELL_ACTIVE`, `SPELL_REPLACE`, section `spells`),
     `store.consume.undelivered {consumeEventId}` (refunds the unit once if the effect could
-    not be delivered: same player, within 120 s of the consume's `appliedAt`, idempotent per consume), `store.showdown.win {consumeEventId, loserSteamId, seconds}` (#274: 5,000 XP for the winner of a Showdown, once per consumed item, inside the daily limits), `store.buddy {consumeEventId, buddySteamId, near}` (#935: whether the two players of a Buddy Bond are within 1000 units of each other; while they are, both get +25% XP on that server) — all [value]
+    not be delivered: same player, within 24 h of the consume's `appliedAt`, idempotent per consume), `store.showdown.win {consumeEventId, loserSteamId, seconds}` (#274: 5,000 XP for the winner of a Showdown, once per consumed item, inside the daily limits), `store.buddy {consumeEventId, buddySteamId, near}` (#935: whether the two players of a Buddy Bond are within 1000 units of each other; while they are, both get +25% XP on that server) — all [value]
   - endpoints: `GET /catalog?since=` (ETag), `GET /catalog/items/:itemRef` (one item with its
     description, inspect panel), `GET /catalog/chests/:itemRef/contents` (chest odds)
 - **quests-law**

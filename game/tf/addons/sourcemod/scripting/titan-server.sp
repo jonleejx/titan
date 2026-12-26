@@ -207,6 +207,7 @@ public void OnPluginStart()
 	Freezes_Init();
 	AfkVotes_Init();
 	Staged_Init();
+	Tf2Update_Init();
 	Reserved_Init();
 	Door_Init();
 	NetLimits_Init();

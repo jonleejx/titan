@@ -436,7 +436,7 @@ Result:
 
 ### `store.consume.undelivered`
 
-The plugin could not deliver an applied `store.consume` (player left, died, round ended, entity limit): refund the unit once. Same player, same install, within 120 s of the consume's `appliedAt`, never for server-side consumables or a use that failed (`fizzled`) (NOT_REFUNDABLE); a second refund of the same consume is ALREADY_REFUNDED.
+The plugin could not deliver an applied `store.consume` (player left, died, round ended, entity limit): refund the unit once. Same player, same install, within 24 h of the consume's `appliedAt`, never for server-side consumables or a use that failed (`fizzled`) (NOT_REFUNDABLE); a second refund of the same consume is ALREADY_REFUNDED.
 
 | class | immediate | deadline | scope | v | limits | retention | emitters |
 |---|---|---|---|---|---|---|---|

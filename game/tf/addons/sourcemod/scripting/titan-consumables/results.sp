@@ -4,7 +4,7 @@
 // Server-side consumables still run from TitanAPI_OnEventResult (`applied`, or
 // a `duplicate` this plugin was still waiting for). When an effect cannot be
 // delivered the plugin emits `store.consume.undelivered` after the consume
-// (refunded once by the server, within 120 s).
+// (refunded once by the server, within 24 h).
 
 /** Run the in-game effect of consume `eventId`. False = not delivered (refund). */
 static bool Results_ApplyEffect(int client, const ConsumePending pending, const char[] eventId)

@@ -12,7 +12,7 @@
 //   unit (auto-unequip honours `reloadConsumable`) and grants the consumable's
 //   rewards through the kernel (stack of chests, basket of eggs, quest alter);
 //   the plugin applies the in-game effect from `TitanAPI_OnEventResult`;
-// - `store.consume.undelivered` (refund once within 120 s when the effect could
+// - `store.consume.undelivered` (refund once within 24 h when the effect could
 //   not be delivered);
 // - server section `catalog` (rev) and `GET /catalog?since=` (paged, ETag);
 // - cheat codes (`store.use` kind `cheatCode`): the player section `cheats`
@@ -268,7 +268,7 @@ export const StoreConsumeUndeliveredResult = z.object({
 export const storeConsumeUndelivered = defineEvent({
 	class: "value",
 	description:
-		"The plugin could not deliver an applied `store.consume` (player left, died, round ended, entity limit): refund the unit once. Same player, same install, within 120 s of the consume's `appliedAt`, never for server-side consumables or a use that failed (`fizzled`) (NOT_REFUNDABLE); a second refund of the same consume is ALREADY_REFUNDED.",
+		"The plugin could not deliver an applied `store.consume` (player left, died, round ended, entity limit): refund the unit once. Same player, same install, within 24 h of the consume's `appliedAt`, never for server-side consumables or a use that failed (`fizzled`) (NOT_REFUNDABLE); a second refund of the same consume is ALREADY_REFUNDED.",
 	domain: "store",
 	emitters: ["titan-consumables"],
 	limits: { perPlayerPerMinute: 10, perServerPerMinute: 120 },
