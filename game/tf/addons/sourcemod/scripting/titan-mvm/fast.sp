@@ -7,7 +7,13 @@
 // TF2 puts a defender's cash back to the mission's starting cash plus what the
 // team collected minus what they spent whenever it restores a checkpoint (a
 // failed wave, a reconnect), so the bonus each player got is remembered for
-// the mission and added again after every restore.
+// the mission and added again after every restore. That also goes for a mission in
+// which Fast mode was voted off again (#2713): the cash was given, so it stays until the
+// next mission, and Fast mode on again in the same mission gives nobody a second one.
+//
+// A new mission or a restart also sends mvm_wave_failed before its round start, so only
+// mvm_reset_stats, which comes last, tells it from a lost wave (#2708). A jump to another
+// wave sends that too, and keeps everyone's cash (cash-carry.sp).
 
 #define FAST_CASH 30000
 #define FAST_VOTE_TIME 20
@@ -34,6 +40,7 @@ void Fast_Init()
 	HookEvent("player_spawn", Event_FastSpawn);
 	HookEvent("mvm_wave_failed", Event_FastFailed, EventHookMode_PostNoCopy);
 	HookEvent("teamplay_round_start", Event_FastRestore, EventHookMode_PostNoCopy);
+	HookEventEx("mvm_reset_stats", Event_FastReset, EventHookMode_PostNoCopy);
 }
 
 bool Fast_On()
@@ -44,7 +51,7 @@ bool Fast_On()
 /** The Fast mode bonus that is in the player's cash now (0 none): TF2's own cash count does not have it. */
 int Fast_BonusIn(int client)
 {
-	if (!Fast_On() || !g_bFastPaid[client])
+	if (!Mvm_Playing() || !g_bFastPaid[client])
 	{
 		return 0;
 	}
@@ -72,7 +79,7 @@ void Fast_OnDisconnect(int client)
 	g_bFastPaid[client] = false;
 }
 
-/** A new mission (or Fast mode off): nobody has a bonus yet. */
+/** A new mission: nobody has a bonus yet. */
 static void Fast_Forget()
 {
 	g_FastBonus.Clear();
@@ -84,7 +91,6 @@ static void Fast_Forget()
 
 public void Fast_OnChanged(ConVar cv, const char[] oldValue, const char[] newValue)
 {
-	Fast_Forget();
 	if (g_bFastQuiet)
 	{
 		return;
@@ -121,8 +127,9 @@ public void Event_FastFailed(Event event, const char[] name, bool dontBroadcast)
 
 /**
  * The round start after a failed wave restores the checkpoint's cash: the
- * bonus goes in again. Any other one starts a mission (a new map, a mission
- * switch or restart) at the mission's own cash: everyone is topped up afresh.
+ * bonus goes in again. Any other one starts a mission at the mission's own
+ * cash: everyone is topped up afresh. A mission switch or restart looks like
+ * a failed wave here, Event_FastReset corrects it before the cash is given.
  */
 public void Event_FastRestore(Event event, const char[] name, bool dontBroadcast)
 {
@@ -141,6 +148,16 @@ public void Event_FastRestore(Event event, const char[] name, bool dontBroadcast
 	CreateTimer(1.0, Timer_FastPayAll, _, TIMER_FLAG_NO_MAPCHANGE);
 }
 
+/** The mission restarted or changed: the bonus of the one before is not of this one. */
+public void Event_FastReset(Event event, const char[] name, bool dontBroadcast)
+{
+	if (!CashCarry_Jumping())
+	{
+		g_bFastFailed = false;
+		Fast_Forget();
+	}
+}
+
 public Action Timer_FastPayAll(Handle timer)
 {
 	Fast_PayAll();
@@ -155,10 +172,10 @@ static void Fast_PayAll()
 	}
 }
 
-/** The player's first time this mission sets their cash to 30,000; later ones add that bonus again. */
+/** The player's first time this mission sets their cash to 30,000; later ones add that bonus again, also with Fast mode off by now. */
 static void Fast_Pay(int client)
 {
-	if (!Fast_On() || !Mvm_IsHuman(client) || g_bFastPaid[client]
+	if (!Mvm_Playing() || !Mvm_IsHuman(client) || g_bFastPaid[client]
 		|| GetClientTeam(client) != view_as<int>(TFTeam_Red))
 	{
 		return;
@@ -169,6 +186,10 @@ static void Fast_Pay(int client)
 	int bonus;
 	if (!g_FastBonus.GetValue(key, bonus))
 	{
+		if (!g_cvFast.BoolValue)
+		{
+			return;
+		}
 		bonus = cash < FAST_CASH ? FAST_CASH - cash : 0;
 		g_FastBonus.SetValue(key, bonus);
 	}

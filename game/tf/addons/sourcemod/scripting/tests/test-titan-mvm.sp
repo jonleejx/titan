@@ -39,6 +39,7 @@ public void OnPluginStart()
 	Tests_Run("Scale_TankHealth and Scale_KeepShare (#1464)", Test_TankHealth);
 	Tests_Run("Scale_BigHealth (#1855)", Test_BigHealth);
 	Tests_Run("Scale_TankLimit and Scale_TankRate (#1698)", Test_TankLimit);
+	Tests_Run("Scale_SpentAfter (#2710)", Test_SpentAfter);
 	Tests_Run("Titan_TierOfWord and Titan_TierName (#1464)", Test_TierOfWord);
 	Tests_Run("Titan_MissionTier (#1464)", Test_MissionTier);
 	Tests_Run("Titan_TierFactor without titan-mvm (#1464)", Test_TierFactor);
@@ -325,6 +326,13 @@ void Test_MissionTier()
 	AssertEq("no difficulty in the name", Titan_MissionTier("mvm_mannhattan", "mvm_mannhattan"), TitanTier_Normal);
 	AssertEq("another map's mission", Titan_MissionTier("mvm_coaltown_advanced", "mvm_decoy"), TitanTier_Advanced);
 	AssertEq("empty", Titan_MissionTier("", "mvm_decoy"), TitanTier_Normal);
+}
+
+void Test_SpentAfter()
+{
+	AssertEq("one upgrade sold", Scale_SpentAfter(5000, 400), 4600);
+	AssertEq("all of it back", Scale_SpentAfter(5000, 5000), 0);
+	AssertEq("more back than was seen spent", Scale_SpentAfter(300, 5000), 0);
 }
 
 void Test_TierFactor()

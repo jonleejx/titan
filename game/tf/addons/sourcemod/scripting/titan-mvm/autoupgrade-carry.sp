@@ -53,6 +53,7 @@ static bool s_bCarryOn;
 static GlobalForward s_hCarryRefunded;
 static ArrayList s_hCarryUsed;     // CarryUsed
 static int s_iCarryBefore = -1;    // entries, or cash, before the command that runs now
+static int s_iCarryCash;               // cash before the purchase or sale that runs now
 static int s_iCarryHad;            // entries before the station's refund that runs now
 
 /** From AutoRefund_CreateNative (AskPluginLoad2). */
@@ -150,6 +151,7 @@ void AutoCarry_BeforeCommand(int client, const char[] command)
 {
 	AutoKnown_BeforeCommand(client);
 	s_iCarryBefore = -1;
+	s_iCarryCash = -1;
 	if (!AutoCarry_CanPlay(client))
 	{
 		return;
@@ -157,6 +159,7 @@ void AutoCarry_BeforeCommand(int client, const char[] command)
 	if (StrEqual(command, "MVM_Upgrade", false))
 	{
 		s_iCarryBefore = AutoCarry_Count(client);
+		s_iCarryCash = AutoUpgrade_Cash(client);
 	}
 	else if (StrEqual(command, "MVM_Respec", false))
 	{
@@ -171,6 +174,10 @@ void AutoCarry_AfterCommand(int client, const char[] command)
 	AutoKnown_AfterCommand(client);
 	int before = s_iCarryBefore;
 	s_iCarryBefore = -1;
+	if (s_iCarryCash != -1)
+	{
+		ScaleSpend_OnRefund(client, s_iCarryCash, AutoUpgrade_Cash(client)); // sold more than bought
+	}
 	if (before < 0 || !AutoCarry_CanPlay(client))
 	{
 		return;
@@ -188,6 +195,7 @@ void AutoCarry_AfterCommand(int client, const char[] command)
 		}
 		if (after > before)
 		{
+			ScaleSpend_OnRefund(client, before, after);
 			AutoCarry_Refunded(client);
 		}
 		return;

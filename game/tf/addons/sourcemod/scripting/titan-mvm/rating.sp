@@ -156,6 +156,7 @@ void Rating_OnWaveStart(int wave)
 void Rating_OnWaveEnd(int wave)
 {
 	RatingTimes_OnWaveEnd();
+	MissionShare_OnWaveWon(wave);
 	if (Episode_Ending())
 	{
 		return; // TF2 has not closed this wave: its last closed one is another
