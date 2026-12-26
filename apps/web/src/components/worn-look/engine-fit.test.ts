@@ -94,7 +94,7 @@ describe("a flat figure", () => {
 
 	test("is looked down on, and stays inside the picture all the way round", () => {
 		const plate = box(1, 0.05);
-		const sweep = measureSweep(plate, still, 0, false);
+		const sweep = measureSweep(plate, still, 0, 0);
 		expect(sweep?.tilt).toBeGreaterThan(0.4);
 		if (!sweep) {
 			return;
@@ -119,11 +119,11 @@ describe("a flat figure", () => {
 	});
 
 	test("with an effect over it is still looked down on", () => {
-		expect(measureSweep(box(1, 0.05), still, 0, true)?.tilt).toBeGreaterThan(0);
+		expect(measureSweep(box(1, 0.05), still, 0, 0.32)?.tilt).toBeGreaterThan(0);
 	});
 
 	test("any other figure is seen level", () => {
-		expect(measureSweep(box(1, 0.5), still, 0, false)?.tilt).toBeUndefined();
+		expect(measureSweep(box(1, 0.5), still, 0, 0)?.tilt).toBeUndefined();
 	});
 });
 
@@ -153,7 +153,7 @@ describe("withFeetEffect", () => {
 
 describe("withEffects", () => {
 	const on = (...attachments: string[]) =>
-		attachments.map((attachment) => ({ attachment, base: "/fx/", id: 13 }));
+		attachments.map((attachment) => ({ attachment, base: "/fx/", id: 99 }));
 
 	test("an effect on the head gets room above it", () => {
 		const roomy = withEffects(figure, on("head"));
@@ -164,6 +164,17 @@ describe("withEffects", () => {
 		expect(fitDistance(roomy, 30, 1.6)).toBeGreaterThan(
 			fitDistance(figure, 30, 1.6)
 		);
+	});
+
+	test("a tall one gets the room it stands in", () => {
+		// Stormy Storm: its cloud is 47 game units above the head.
+		const roomy = withEffects(figure, [
+			...on("head"),
+			{ attachment: "head", base: "/fx/", id: 29 },
+		]);
+		const highest = Math.max(...roomy.points.map((p) => p.y));
+		expect(highest).toBeGreaterThan(2 + 47 * 0.0254);
+		expect(roomy.centerY).toBeCloseTo(highest / 2);
 	});
 
 	test("effects on a foot, a hand or the back keep the framing", () => {

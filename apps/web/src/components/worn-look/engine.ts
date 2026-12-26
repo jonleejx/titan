@@ -26,6 +26,7 @@ import {
 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Effect } from "@/components/worn-look/fx-player";
+import { effectRoom } from "./effect-room";
 import { borrowClips } from "./engine-clip";
 import { createFigureEffects } from "./engine-effects";
 import { aimSweep, measureSweep, type Sweep, withEffects } from "./engine-fit";
@@ -167,8 +168,7 @@ function disposeScene(root: Object3D): void {
 /**
  * Points the camera at head and shoulders (or, when the figure could not be
  * measured, at the whole figure). An unusual effect needs room above the
- * head, so the camera steps back. The whole figure is framed by
- * engine-fit.ts.
+ * head, so the camera steps back. engine-fit.ts frames the whole figure.
  */
 function aimCamera(
 	camera: PerspectiveCamera,
@@ -333,7 +333,8 @@ function sweepFor(
 	if (options.view !== "full" || (classSized && !roomy)) {
 		return null;
 	}
-	return measureSweep(group, moveTo, duration, Boolean(options.effect));
+	const room = effectRoom(options.effect?.id, classSized);
+	return measureSweep(group, moveTo, duration, room);
 }
 
 export async function createViewer(options: ViewerOptions): Promise<Viewer> {
