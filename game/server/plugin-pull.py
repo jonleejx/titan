@@ -34,12 +34,14 @@ NAME_RE = re.compile(r"^[A-Za-z0-9._+-]{1,96}\.smx$")
 # Where a plugin may go: plugins/<name>.smx, or the copy in plugins/disabled/ that map configs load by hand (#1144)
 DEST_RE = re.compile(r"^(disabled/(slender/)?)?[A-Za-z0-9._+-]{1,96}\.smx$")
 # next to plugins/ (github): gamedata, translations, the language folders of titan's phrase files (#2055) and the goal
-# files of the MvM challenges (#1551), and the lists titan's plugins read (#2590)
+# files of the MvM challenges (#1551), the boss files of Slender Fortress (#2726), and the lists titan's plugins read (#2590)
 EXTRA_RE = re.compile(r"^((gamedata|translations)/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.txt"
                       r"|translations/[a-z]{2,3}(_[a-z])?/titan-[a-z0-9-]{1,60}\.phrases\.txt"
                       r"|configs/mvm-challenges/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.cfg"
                       r"|configs/pets\.cfg|configs/titan/(precache\.default|content-defaults)\.txt"
                       r"|configs/titan/bootstrap\.default\.json|configs/titan/modes/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.ini)$")
+# Slender Fortress loads every file of these folders, so a rollback takes a new one away again
+BOSS_RE = re.compile(r"^configs/sf2/([A-Za-z0-9][A-Za-z0-9._-]{0,63}/){0,5}[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.cfg$")
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 MAX_FILE = 32 * 1024 * 1024
 MAX_MANIFEST = 1024 * 1024
@@ -111,8 +113,8 @@ def prune(backup_dir, keep):
 
 
 def dest_of(a, name):
-    """plugins/<name>.smx, plugins/disabled/<name>.smx, or a file of EXTRA_RE next to plugins/."""
-    if EXTRA_RE.match(name):
+    """plugins/<name>.smx, plugins/disabled/<name>.smx, or a file of EXTRA_RE or BOSS_RE next to plugins/."""
+    if EXTRA_RE.match(name) or BOSS_RE.match(name):
         return os.path.join(os.path.dirname(a.plugins_dir), name)
     if not DEST_RE.match(name):
         raise ValueError(f"bad file name {name[:100]!r}")
@@ -145,7 +147,7 @@ def download(a, todo, fetch):
             if len(data) != f["size"] or hashlib.sha256(data).hexdigest() != f["sha256"]:
                 raise ValueError(f"{f['name']}: size or sha256 does not match the manifest")
             parts.append((f, part))
-            os.makedirs(os.path.dirname(part), exist_ok=True)  # the folder of a new language
+            os.makedirs(os.path.dirname(part), exist_ok=True)  # the folder of a new language or boss pack
             put(data, part)
             log(f"  fetched {f['name']} {f['size']} bytes in {time.monotonic() - t1:.3f}s, sha256 ok")
     except Exception:
@@ -169,7 +171,7 @@ def swap(a, parts, manifests, installed):
         "manifests": {m["key"]: m["sha"] for m in manifests}, "staged": [f["name"] for f, _ in parts], "replaced": replaced,
         "previous": {m["key"]: installed.get(m["key"]) for m in manifests if "follows" in m}})  # for rollback()
     record(a, installed, {m["key"]: m["version"] for m in manifests if "follows" in m})
-    # gamedata, translations and goal files first: a plugin that loads at the map change finds them in place
+    # gamedata, translations, goal and boss files first: a plugin that loads at the map change finds them in place
     for f, part in sorted(parts, key=lambda p: p[0]["name"].endswith(".smx")):
         os.replace(part, dest_of(a, f["name"]))
         log(f"  staged {f['name']} for the next map change")
@@ -246,7 +248,7 @@ def pull(a):
     for d in (a.plugins_dir, os.path.join(a.plugins_dir, "disabled"),
               os.path.join(a.plugins_dir, "disabled", "slender"), os.path.join(sm, "gamedata"),
               os.path.join(sm, "translations"), *glob.glob(os.path.join(sm, "translations", "*", "")),
-              os.path.join(sm, github.GOALS)):  # left by a killed run
+              os.path.join(sm, github.GOALS), *(d for d, _, _ in os.walk(os.path.join(sm, github.BOSSES)))):  # left by a killed run
         for name in os.listdir(d) if os.path.isdir(d) else []:
             if name.startswith(".plugin-pull.") and name.endswith(".part"):
                 os.unlink(os.path.join(d, name))
@@ -283,7 +285,7 @@ def rollback(a):
     # what was installed before that pull; a pull made before this record existed: forget it, the next release is taken
     record(a, read_installed(a), info.get("previous") or dict.fromkeys(info.get("manifests", {})))
     for name in info.get("staged", []):
-        if not (DEST_RE.match(name) or EXTRA_RE.match(name)):
+        if not (DEST_RE.match(name) or EXTRA_RE.match(name) or BOSS_RE.match(name)):
             continue
         dest, old = dest_of(a, name), os.path.join(run, name)
         if os.path.isfile(old):
@@ -292,6 +294,10 @@ def rollback(a):
             os.chmod(tmp, 0o644)
             os.replace(tmp, dest)
             log(f"  put back {name} (takes effect at the next map change)")
+        elif BOSS_RE.match(name):
+            if os.path.isfile(dest):
+                os.unlink(dest)
+            log(f"  {name} was new in that pull: removed")
         elif EXTRA_RE.match(name):
             log(f"  {name} was new in that pull: left in place (no plugin of the old version reads it)")
         elif os.path.isfile(dest) and NAME_RE.match(name):

@@ -45,6 +45,10 @@ GOALS_RE = re.compile(rf"^addons/sourcemod/({GOALS}/[A-Za-z0-9][A-Za-z0-9._-]{{0
 # the game modes. Replaced only where the server has the file; what a server or the staff portal owns is not in here.
 LISTS_RE = re.compile(r"^addons/sourcemod/(configs/(pets\.cfg|titan/(precache\.default\.txt|content-defaults\.txt"
                       r"|bootstrap\.default\.json|modes/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.ini)))$")
+# The boss files of Slender Fortress with their folders (#2726): replaced and added, only on a server that has the folder
+# (setup-addons.sh makes it). Every name starts with a letter or digit, so no path leaves the folder.
+BOSSES = "configs/sf2"
+BOSSES_RE = re.compile(rf"^addons/sourcemod/({BOSSES}/([A-Za-z0-9][A-Za-z0-9._-]{{0,63}}/){{0,5}}[A-Za-z0-9][A-Za-z0-9._-]{{0,91}}\.cfg)$")
 ZIP_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.zip$")
 GH = "/usr/local/lib/plugin-pull/gh"  # only this one (root's, sha256 checked at install), never a gh from PATH
 SIGNER = f"{OWNER}/.github/.github/workflows/sourcemod-plugin.yml"
@@ -191,6 +195,7 @@ def load(source, sources, plugins_dir, timeout):
                         files.append({"name": rel, "size": size, "sha256": digest, "url": f"{base}/{tag}/{name}"})
         elif ((re.match(r"^addons/sourcemod/(gamedata|translations)/[A-Za-z0-9][A-Za-z0-9._/-]*$", path) and ".." not in path)
                 or (repo == "titan" and GOALS_RE.match(path) and os.path.isdir(os.path.join(plugins_dir, "..", GOALS)))
+                or (repo == "titan" and BOSSES_RE.match(path) and os.path.isdir(os.path.join(plugins_dir, "..", BOSSES)))
                 or (repo == "titan" and LISTS_RE.match(path)
                     and os.path.isfile(os.path.join(plugins_dir, "..", path[len("addons/sourcemod/"):])))):
             rel = path[len("addons/sourcemod/"):]
@@ -199,8 +204,8 @@ def load(source, sources, plugins_dir, timeout):
             if there and hashlib.sha256(open(local, "rb").read()).hexdigest() == digest:
                 continue
             own = PHRASES_RE.match(path)
-            if (repo == "titan" and (own or EXTRA_RE.match(path) or GOALS_RE.match(path) or LISTS_RE.match(path)) and 0 < size <= MAX_FILE
-                    and rel not in seen and (own or not rel.startswith("translations/") or not there)):
+            if (repo == "titan" and (own or any(r.match(path) for r in (EXTRA_RE, GOALS_RE, BOSSES_RE, LISTS_RE)))
+                    and 0 < size <= MAX_FILE and rel not in seen and (own or not rel.startswith("translations/") or not there)):
                 seen.add(rel)
                 files.append({"name": rel, "size": size, "sha256": digest, "member": path})
             else:

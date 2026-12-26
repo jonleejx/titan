@@ -42,7 +42,8 @@ SteamWorks and SteamTools are optional (the game description); the `store` inclu
 ## On the server
 
 A new `sf2.smx` comes with the plugin releases (`plugin-release.sh`, `plugin_github.py`): it replaces the
-one in `plugins/disabled/slender/` and loads with the next Slender map.
+one in `plugins/disabled/slender/` and loads with the next Slender map. The boss files (`configs/sf2`) come with the same
+release (#2726).
 
 `setup-addons.sh` builds it on every run with `TITAN_MODE=x1000` and `TITAN_GAMEMODES=1` (the
 pinned compiler) into `plugins/disabled/slender/sf2.smx`, which `map-cfg/slender/slender_.cfg` loads

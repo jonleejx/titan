@@ -64,7 +64,7 @@ jobs:
       - name: Lint plugins
         run: scripts/game/lint.sh
       - name: Plugin updater (plugin-pull.py --target github)
-        run: python3 game/server/plugin_github_test.py
+        run: python3 game/server/plugin_github_test.py && python3 game/server/plugin_github_files_test.py
       - name: New events wait for the site (plugin_events.py, event_types.py)
         run: python3 game/server/plugin_events_test.py
       - name: Release numbers (release_version.py)

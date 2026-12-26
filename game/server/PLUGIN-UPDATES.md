@@ -52,7 +52,8 @@ betherobot, ...) keep the 1.0 or 2.0 they were compiled with.
   `/etc/plugin-pull/<instance>.sources` (`plugin-sources.example`), set `updates on` there and enable the timer.
 - Off: `updates off` in that file. It is read on every run.
 - Only `.smx` files that are already in `plugins/` are replaced, and each repo only its own plugins (`REPOS`
-  in `plugin_github.py`; add a new server plugin there). No config is touched except the MvM goal files below.
+  in `plugin_github.py`; add a new server plugin there). No config is touched except the MvM goal files, the
+  Slender Fortress boss files and the lists below.
 - The `titan` line also brings Titan's gamedata and translations, as `setup.sh` does (#828: a plugin newer than the
   server's gamedata fails to start): `gamedata/*.txt` of the release is replaced, a `translations/*.txt` only added when
   the server has none. They come out of the release zip (`titan-plugins.zip`, sha256 checked against the attested
@@ -72,6 +73,12 @@ betherobot, ...) keep the 1.0 or 2.0 they were compiled with.
   `game/custom/mvm/challenges/` or `game/custom/mvm/guide/` (the guide files of titan-mvm, #1603, same folder) makes a
   release too. A file that left the repo stays until `setup.sh` runs. A server
   installed before this needs `plugin-pull-install.sh` once more: the service may only write to the folders it names.
+- The `titan` line also brings the boss files of Slender Fortress (#2726): every `.cfg` of `configs/sf2` with its folders is
+  replaced and new ones are added, from the same checked zip, only on a server that has that folder (`setup-addons.sh` makes
+  it). A rollback puts the old ones back and takes the new ones away, for the plugin loads every boss file it finds. A push
+  that changes only these files makes a release too. A boss that left the repo stays until it is deleted by hand, and new
+  models and sounds still come with `setup-slender.sh` and FastDL: put those in place before the boss file. A server
+  installed before this needs `plugin-pull-install.sh` once more.
 - The `titan` line also replaces the lists its plugins read (#2590): `configs/pets.cfg`,
   `configs/titan/precache.default.txt`, `content-defaults.txt`, `bootstrap.default.json` and `configs/titan/modes/*.ini`,
   from the same checked zip, with the same backup and rollback, and only where the server has the file. Do not edit these
@@ -136,7 +143,7 @@ The sha256 shows that a download is whole. The attestation shows that the shared
 branch, so a release made or edited by hand is refused. It does not stop somebody who can push to that branch. An older
 attested release is refused only by a server that recorded a newer one. A plugin can do anything the game server's user can. So
 keep 2FA and branch protection on the repos, keep the delay, and pin the repos that rarely change.
-Tests: `python3 game/server/plugin_github_test.py`, `python3 game/server/plugin_events_test.py` and
+Tests: `python3 game/server/plugin_github_test.py`, `plugin_github_files_test.py`, `plugin_events_test.py` and
 `python3 game/server/plugin_load_test.py`.
 
 ## Plugins admins upload in the portal (#1749)
