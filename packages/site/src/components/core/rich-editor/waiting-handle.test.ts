@@ -8,7 +8,7 @@ test("presses made before the editor loaded reach it in order, with what they ca
 	const calls: EditorCall[] = [];
 	const waiting = waitingHandle((call) => calls.push(call));
 	waiting.toggleMark("bold");
-	waiting.insertImage("https://titan.tf/a.png", "A hat");
+	waiting.insertImage("https://example.com/a.png", "A hat");
 	waiting.insertText(":smile:");
 	waiting.wrapText("[spoiler]", "[/spoiler]", "text");
 
@@ -24,7 +24,7 @@ test("presses made before the editor loaded reach it in order, with what they ca
 	}
 	expect(seen).toEqual([
 		["toggleMark", "bold"],
-		["insertImage", "https://titan.tf/a.png", "A hat"],
+		["insertImage", "https://example.com/a.png", "A hat"],
 		["insertText", ":smile:"],
 		["wrapText", "[spoiler]", "[/spoiler]", "text"],
 	]);
