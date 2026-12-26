@@ -13,12 +13,13 @@ import {
 	titanBirthdayStart,
 } from "@hype/contracts/flair-titan-birthday";
 import type { SeasonalEventValues } from "@hype/contracts/seasonal-events";
-import { mongoose, SeasonalEventModel } from "@hype/db";
+import { ChallengeSetModel, mongoose, SeasonalEventModel } from "@hype/db";
 
 export const SEASONAL_SEED_MIGRATION_ID = "seasonal-events-144";
 export const SMISSMAS_CAMPAIGN_MIGRATION_ID = "seasonal-smissmas-campaign-1892";
 
 export const NEW_YEAR_MIGRATION_ID = "seasonal-new-year-2027";
+export const NEW_YEAR_PICTURE_MIGRATION_ID = "seasonal-new-year-picture";
 export const SMISSMAS_SNOW_MIGRATION_ID = "seasonal-smissmas-snow";
 
 const SMISSMAS_CAMPAIGN = {
@@ -123,7 +124,7 @@ export const SEASONAL_SEED: readonly SeasonalEventValues[] = [
  * after the first events were added, so it has a step of its own.
  */
 export const NEW_YEAR_EVENT: SeasonalEventValues = {
-	banner: "/landing/scenes/winter-trio.webp",
+	banner: "/art/challenges/winter/new-year-2027.webp",
 	endsAt: new Date(Date.UTC(2027, 0, 2, 16)),
 	kind: "other",
 	links: [
@@ -236,6 +237,29 @@ export const addNewYearEventOnce = () =>
 			{ upsert: true }
 		);
 		return upsertedCount;
+	});
+
+/** The general winter picture New Year 2027 was first saved with. */
+export const FIRST_NEW_YEAR_PICTURE = "/landing/scenes/winter-trio.webp";
+
+/**
+ * New Year 2027 was saved with a general winter picture. Its event and its
+ * campaign get their own, once; a picture that staff chose stays.
+ */
+export const drawNewYearOnce = () =>
+	once(NEW_YEAR_PICTURE_MIGRATION_ID, async () => {
+		const { banner, startsAt, title } = NEW_YEAR_EVENT;
+		const [event, campaign] = await Promise.all([
+			SeasonalEventModel.updateOne(
+				{ banner: FIRST_NEW_YEAR_PICTURE, startsAt, title },
+				{ $set: { banner } }
+			),
+			ChallengeSetModel.updateOne(
+				{ image: FIRST_NEW_YEAR_PICTURE, seasonKey: "new-year-2027" },
+				{ $set: { image: banner } }
+			),
+		]);
+		return event.modifiedCount + campaign.modifiedCount;
 	});
 
 const UNDATED_SNOW = /^Snow on the site, /;

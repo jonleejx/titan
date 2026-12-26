@@ -18,7 +18,12 @@ import {
 	type SeasonalEventValues,
 	seasonalEventInputSchema,
 } from "@hype/contracts/seasonal-events";
-import { mongoose, SeasonalEventModel, ServerLogModel } from "@hype/db";
+import {
+	ChallengeSetModel,
+	mongoose,
+	SeasonalEventModel,
+	ServerLogModel,
+} from "@hype/db";
 
 import { NEW_YEAR_2027 } from "../challenges/new-year-pack";
 import { clearGameDb, setupGameTests } from "../game/testing/setup";
@@ -32,9 +37,12 @@ import {
 import {
 	addNewYearEventOnce,
 	dateSmissmasSnowOnce,
+	drawNewYearOnce,
+	FIRST_NEW_YEAR_PICTURE,
 	linkSmissmasCampaignOnce,
 	NEW_YEAR_EVENT,
 	NEW_YEAR_MIGRATION_ID,
+	NEW_YEAR_PICTURE_MIGRATION_ID,
 	SEASONAL_SEED,
 	SEASONAL_SEED_MIGRATION_ID,
 	SMISSMAS_CAMPAIGN_MIGRATION_ID,
@@ -66,6 +74,7 @@ const forgetSeed = () =>
 			_id: {
 				$in: [
 					NEW_YEAR_MIGRATION_ID,
+					NEW_YEAR_PICTURE_MIGRATION_ID,
 					SEASONAL_SEED_MIGRATION_ID,
 					SMISSMAS_CAMPAIGN_MIGRATION_ID,
 					SMISSMAS_SNOW_MIGRATION_ID,
@@ -201,6 +210,37 @@ describe("the seed", () => {
 		await SeasonalEventModel.deleteMany({});
 		expect(await addNewYearEventOnce()).toBeNull();
 		expect(await SeasonalEventModel.countDocuments({})).toBe(0);
+	});
+
+	test("New Year gets its own picture once, on the event and the campaign", async () => {
+		await addNewYearEventOnce();
+		const saved = { title: NEW_YEAR_EVENT.title };
+		await SeasonalEventModel.updateOne(saved, {
+			$set: { banner: FIRST_NEW_YEAR_PICTURE },
+		});
+		const key = { seasonKey: NEW_YEAR_2027.key };
+		await ChallengeSetModel.create({
+			...key,
+			categoryId: new mongoose.Types.ObjectId(),
+			image: FIRST_NEW_YEAR_PICTURE,
+			name: NEW_YEAR_2027.name,
+		});
+		expect(await drawNewYearOnce()).toEqual({ changed: 2 });
+		const event = await SeasonalEventModel.findOne(saved).lean();
+		expect(event?.banner).toBe(NEW_YEAR_EVENT.banner);
+		const campaign = await ChallengeSetModel.findOne(key).lean();
+		expect(campaign?.image).toBe(NEW_YEAR_2027.image);
+		expect(await drawNewYearOnce()).toBeNull();
+	});
+
+	test("a New Year picture that staff chose stays", async () => {
+		await addNewYearEventOnce();
+		const saved = { title: NEW_YEAR_EVENT.title };
+		const banner = "/landing/celebrations.webp";
+		await SeasonalEventModel.updateOne(saved, { $set: { banner } });
+		expect(await drawNewYearOnce()).toEqual({ changed: 0 });
+		const event = await SeasonalEventModel.findOne(saved).lean();
+		expect(event?.banner).toBe(banner);
 	});
 
 	test("Smissmas says when its snow stops and keeps staff's words", async () => {

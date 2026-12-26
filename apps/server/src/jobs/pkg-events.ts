@@ -9,6 +9,7 @@ import { reportStartingSoon, startDailyRaid } from "../services/events/reports";
 import {
 	addNewYearEventOnce,
 	dateSmissmasSnowOnce,
+	drawNewYearOnce,
 	linkSmissmasCampaignOnce,
 	seedSeasonalEventsOnce,
 } from "../services/events/seasonal-seed";
@@ -101,6 +102,7 @@ const seedSeasonalEvents = defineJob({
 		const steps = [
 			await linkSmissmasCampaignOnce(),
 			await addNewYearEventOnce(),
+			await drawNewYearOnce(),
 			await dateSmissmasSnowOnce(),
 		];
 		const changed = steps.reduce((sum, step) => sum + (step?.changed ?? 0), 0);

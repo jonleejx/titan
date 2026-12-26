@@ -52,6 +52,7 @@
 | `tour/destruction.webp` | TF2's menu character art from the game files (`materials/console/characters`: Demoman robot, Tank, Medic robot) in front of titan.tf's own in-game picture of `mvm_mannhattan` | map blurred, darkened and tinted, 1280x720 webp |
 | `winter/christmas-wonderland.webp` | TF2's menu character art from the game files (`materials/console/characters`: Smissmas Scout, Pyro, Medic) in front of `pl_wutville_event`: [the map picture of the Official TF2 Wiki](https://wiki.teamfortress.com/wiki/Wutville) | map blurred, darkened, 1280x720 webp |
 | `winter/smissmas-2026.webp` | TF2's menu character art from the game files (`materials/console/characters`: Smissmas Saxton Hale) in front of TF2's main menu background (`background_xmas2020_widescreen`) | background blurred and darkened, 1280x720 webp |
+| `winter/new-year-2027.webp` | titan.tf's own profile theme Midnight Over Upward (`themes/midnight/night.webp`), drawn from the TF2 map `pl_upward` | cropped, 1280x720 webp |
 | `2021/goodbye-2020.webp` | TF2's menu character art from the game files (`materials/console/characters`: Heavy, Scout, Demoman in their Independence Day hats) in front of TF2's main menu background (`background_xmas2023_widescreen`) | background blurred, darkened, 1280x720 webp |
 | `maps/shoreleave.webp` | `pl_shoreleave`: the picture of its Steam Workshop page | cropped, 1280x720 webp |
 | `maps/intersection.webp` | titan.tf's own in-game picture of `mvm_intersection` | cropped, 1280x720 webp |
