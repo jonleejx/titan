@@ -304,11 +304,17 @@ describe("undercover staff (#1242)", () => {
 			lastSeenWebAt: new Date(),
 			settings: { privateProfile: true, undercover: true },
 		});
+		const open = await staff("Open undercover", {
+			...undercover,
+			lastSeenWebAt: new Date(),
+		});
 		const { user } = await getProfileView(owner.steamId, null);
 		const author = (await loadAuthors([owner.id])).get(owner.id);
-		const listed = (await onlineWebUsers()).users.find(
-			(u) => u.id === owner.id
-		);
+		const online = await onlineWebUsers();
+		const listed = online.users.find((u) => u.id === open.id);
+		// A private profile counts, but the list does not name it.
+		expect(online.users.map((u) => u.id)).not.toContain(owner.id);
+		expect(online.total).toBeGreaterThan(online.users.length);
 		for (const shown of [user, author, listed]) {
 			expect(shown).toMatchObject({ badge: null, role: "user" });
 		}

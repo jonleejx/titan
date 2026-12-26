@@ -133,10 +133,16 @@ async function queryProfiles(
 	};
 }
 
-/** Online web users (load_home.php "Online" section; last 30 min). */
+/**
+ * Online web users (load_home.php "Online" section; last 30 min). A private
+ * profile counts in the total, but the list does not name it.
+ */
 export async function onlineWebUsers(limit = 48) {
 	const since = new Date(Date.now() - 1_800_000);
-	const docs = await ProfileModel.find({ lastSeenWebAt: { $gte: since } })
+	const docs = await ProfileModel.find({
+		lastSeenWebAt: { $gte: since },
+		"settings.privateProfile": { $ne: true },
+	})
 		.sort("-lastSeenWebAt")
 		.limit(limit)
 		.select(
