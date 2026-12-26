@@ -57,6 +57,10 @@ class StaffAlert(unittest.TestCase):
         self.assertNotIn("SECRET", " ".join(self.said))
         self.assertNotIn("gs_abc", " ".join(self.said))
 
+    def test_the_website_is_not_asked_to_say_that_it_is_down(self):
+        self.assertEqual(sa.send("site", "titan.tf does not answer"), "webhook")
+        self.assertEqual([c[0] for c in self.calls], [HOOK])
+
     def test_nothing_set_or_nothing_works(self):
         self.down = {API, HOOK}
         self.assertIsNone(sa.send("gamedata", "x"))

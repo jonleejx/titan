@@ -143,7 +143,7 @@ minute and checks each enabled server with a game API key that is not `dev` or s
   message. The post is noted before it is sent, so a restart never sends it twice.
 - **The host's own alerts.** `game/server/staff-alert.py` sends what only the server's machine can
   see (StAC is off: `stac-watch.py`; the gamedata check failed after a TF2 update:
-  `tf2-update.sh`) to `POST /server/staff-alert` with the server's API key, and the API posts it in
+  `tf2-update.sh`; the disk is 92% full: `health-check.sh`, #2422) to `POST /server/staff-alert` with the server's API key, and the API posts it in
   the same channel as the titan.tf bot (#1339). No game server holds the bot's token.
 - **Player calls** (#1875). `!calladmin` or `!call` in game (`titan-admin/call.sp`) goes to
   `POST /server/staff-call`: the call is kept as a player report (`/admin/reports`) and posted in the

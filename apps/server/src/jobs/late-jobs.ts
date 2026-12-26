@@ -1,0 +1,185 @@
+// Jobs that stopped running (#2420). A run that fails sends its own alert
+// (runner.ts); one that never starts, hangs or is cut off by every release
+// ends without an error, so nobody heard of it. This job looks for jobs that
+// were due and have not finished since, and tells staff in one message, each
+// job once a day until it works again.
+import { JobRunModel } from "@hype/db";
+import { Cron } from "croner";
+
+import {
+	claimJobAlert,
+	forgetAlerts,
+	rearmJobAlerts,
+	STAFF_ALERT_WINDOW_MS,
+	sendJobAlert,
+} from "./alert";
+import { defineJob, type Job } from "./types";
+
+export const LATE_JOBS_JOB = "late-jobs";
+/** Alert kind on the late job's own `JobRun`. */
+export const LATE_ALERT = "late";
+
+const MINUTE_MS = 60_000;
+/** A job is late two intervals after it was due, but never sooner than this... */
+const LATE_MIN_MS = 90 * MINUTE_MS;
+/** ...and never later than this: a daily job does not wait two days. */
+const LATE_MAX_MS = 6 * 60 * MINUTE_MS;
+/** After a start (each release) the jobs get this long to catch up. */
+const SETTLE_MS = 10 * MINUTE_MS;
+/** Names in one message; the rest is a number. */
+const NAMES_MAX = 10;
+
+/**
+ * When a job that last finished at `finished` was due, if that is too long
+ * ago; null when it is on time.
+ */
+export function lateSince(
+	schedule: string,
+	finished: Date,
+	now: Date
+): Date | null {
+	const cron = new Cron(schedule, { paused: true, timezone: "UTC" });
+	try {
+		const [due, next] = cron.nextRuns(2, finished);
+		if (!due) {
+			return null;
+		}
+		const intervalMs = next ? next.getTime() - due.getTime() : LATE_MAX_MS;
+		const graceMs = Math.min(
+			LATE_MAX_MS,
+			Math.max(LATE_MIN_MS, 2 * intervalMs)
+		);
+		return now.getTime() - due.getTime() > graceMs ? due : null;
+	} finally {
+		cron.stop();
+	}
+}
+
+interface LateJob {
+	due: Date;
+	name: string;
+}
+
+/** The late jobs of `jobs`, and the ones that are on time. */
+async function lookAt(jobs: readonly Job[], now: Date) {
+	const runs = await JobRunModel.find({
+		name: { $in: jobs.map((job) => job.name) },
+	})
+		.select("name lastStatus lastSuccessAt createdAt")
+		.lean<
+			{
+				createdAt?: Date;
+				lastStatus?: string | null;
+				lastSuccessAt?: Date | null;
+				name: string;
+			}[]
+		>();
+	const byName = new Map(runs.map((run) => [run.name, run]));
+	const late: LateJob[] = [];
+	const onTime: string[] = [];
+	for (const { name, schedule } of jobs) {
+		const run = byName.get(name);
+		const finished = run?.lastSuccessAt ?? run?.createdAt;
+		if (!(run && finished)) {
+			continue; // never started: the next slot is its first
+		}
+		const due = lateSince(schedule, finished, now);
+		if (!due) {
+			onTime.push(name);
+		} else if (run.lastStatus !== "error") {
+			late.push({ due, name }); // a failed run has its own alert
+		}
+	}
+	late.sort((a, b) => a.due.getTime() - b.due.getTime());
+	return { late, onTime };
+}
+
+const DAY_FORMAT = new Intl.DateTimeFormat("en-GB", {
+	day: "numeric",
+	month: "short",
+	timeZone: "UTC",
+});
+
+/** "26 Dec 06:05 UTC" */
+const dueText = (due: Date) =>
+	`${DAY_FORMAT.format(due)} ${due.toISOString().slice(11, 16)} UTC`;
+
+/** What staff read. */
+export function lateMessage(late: LateJob[]): string {
+	const names = late
+		.slice(0, NAMES_MAX)
+		.map(({ due, name }) => `${name} (due ${dueText(due)})`);
+	if (late.length > NAMES_MAX) {
+		names.push(`${late.length - NAMES_MAX} more`);
+	}
+	return late.length === 1
+		? `This job of the website was due and has not finished since: ${names[0]}. It did not start, it hangs, or it is cut off each time. The site's log shows which.`
+		: `These jobs of the website were due and have not finished since: ${names.join(", ")}. They did not start, they hang, or they are cut off each time. The site's log shows which.`;
+}
+
+export interface LateJobsDeps {
+	now?: Date;
+	/** Sends one alert to staff; whether it was sent. */
+	send?: typeof sendJobAlert;
+	upMs?: number;
+}
+
+/** Tell staff about the jobs that are newly late. */
+export async function watchLateJobs(
+	jobs: readonly Job[],
+	{
+		now = new Date(),
+		send = sendJobAlert,
+		upMs = process.uptime() * 1000,
+	}: LateJobsDeps = {}
+): Promise<{ late: string[]; told: number }> {
+	if (upMs < SETTLE_MS) {
+		return { late: [], told: 0 };
+	}
+	const { late, onTime } = await lookAt(jobs, now);
+	// On time again: the next time it is late is news at once.
+	await JobRunModel.updateMany(
+		{ name: { $in: onTime }, [`staffAlerts.${LATE_ALERT}`]: { $exists: true } },
+		{ $unset: forgetAlerts([LATE_ALERT]) }
+	);
+	const claimed = await Promise.all(
+		late.map(({ name }) =>
+			claimJobAlert(name, LATE_ALERT, now.getTime(), {
+				windowMs: STAFF_ALERT_WINDOW_MS,
+				windows: "staffAlerts",
+			})
+		)
+	);
+	const news = late.filter((_, index) => claimed[index]);
+	const names = late.map(({ name }) => name);
+	if (news.length === 0) {
+		return { late: names, told: 0 };
+	}
+	const message = lateMessage(news);
+	const sent = await send(
+		{
+			job: LATE_JOBS_JOB,
+			kind: LATE_ALERT,
+			lines: [message],
+			staff: message,
+			title: news.length === 1 ? "Job stopped" : "Jobs stopped",
+		},
+		// Each late job claimed its own window above.
+		{ claim: () => Promise.resolve(true), now: now.getTime() }
+	);
+	if (!sent) {
+		await Promise.all(
+			news.map(({ name }) => rearmJobAlerts(name, [LATE_ALERT]))
+		);
+	}
+	return { late: names, told: sent ? news.length : 0 };
+}
+
+/** The job; `jobs` is read when it runs, since the registry holds this job too. */
+export const lateJobsWatch = (jobs: () => readonly Job[]): Job =>
+	defineJob({
+		name: LATE_JOBS_JOB,
+		run: () => watchLateJobs(jobs()),
+		schedule: "7-59/10 * * * *",
+		timeoutMs: 2 * MINUTE_MS,
+	});

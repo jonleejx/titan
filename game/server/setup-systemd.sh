@@ -73,6 +73,13 @@ UNIT
 cat > /etc/cron.d/titan-tf2-clean <<'CRON'
 30 4 * * * tf2 find /srv/tf2/server/tf/demos /srv/tf2/server/tf/logs /srv/tf2/server/tf/addons/sourcemod/logs -type f -mtime +7 -delete 2>/dev/null; /usr/bin/python3 /srv/titan/bin/mapfetch.py evict >/dev/null 2>&1
 CRON
+# System log: 2 GB at most. The system's own limit is 10% of the disk, which maps need more (#2441).
+mkdir -p /etc/systemd/journald.conf.d
+J=$(ls /etc/systemd/journald.conf.d/*.conf 2>/dev/null || true)
+if [[ -z $J ]]; then
+  printf '[Journal]\nSystemMaxUse=2000M\n' > /etc/systemd/journald.conf.d/titan.conf
+  systemctl restart systemd-journald
+fi
 # Map guard (#724): every 6 h, at low priority, maps players cannot download (or whose FastDL copy is
 # not the server's map) leave mapcycle.txt and umc_mapcycle.txt. Lines in the journal: titan-map-guard.
 cat > /etc/cron.d/titan-map-guard <<'CRON'
