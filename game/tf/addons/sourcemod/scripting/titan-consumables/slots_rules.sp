@@ -210,6 +210,10 @@ bool Slots_CheckBatch(int client, const char[] fn)
 	{
 		return Slender_CheckTicket(client, fn); // #1731: who waits may enter, who is in the round may escape
 	}
+	if (!Bridge_CheckNextRound(client, fn))
+	{
+		return false; // #2603: a player already set it for the next Slender round
+	}
 	// Item_DudNuke: the shared nuke cooldown is checked above. Item_PartyPack and
 	// Item_ContractBooster are refused by the server (Results_ShowFailure).
 	return true;
