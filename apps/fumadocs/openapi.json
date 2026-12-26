@@ -56169,10 +56169,64 @@
 			}
 		},
 		"/api/servers/party/chat": {
-			"get": {"operationId":"get_api_servers_party_chat","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"summary":"The chat of my party","security":[{"session":[]}],"x-required-role":"user"},
-			"post": {"operationId":"post_api_servers_party_chat","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"summary":"Write to my party","parameters":[{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"text":{"type":"string","minLength":1,"maxLength":300}},"required":["text"]}}},"required":true},"security":[{"session":[]}],"x-required-role":"user"}
+			"get": {
+				"operationId": "get_api_servers_party_chat",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"emotes": {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}},
+										"items": {"type":"array","items":{"type":"object","properties":{"at":{"type":"string"},"author":{"type":"object","properties":{"avatar":{"type":"string"},"badge":{"anyOf":[{"type":"string","enum":["root","admin","mod","plus"]},{"type":"null"}]},"level":{"type":"number"},"levelBucket":{"type":"number"},"name":{"type":"string"},"nameColor":{"type":"string"},"steamId":{"type":"string"},"userId":{"type":["string","null"]}},"required":["avatar","badge","level","levelBucket","name","nameColor","steamId","userId"],"additionalProperties":{}},"id":{"type":"string"},"kind":{"type":"string","enum":["join","lead","leave","pick","remove","text"]},"mine":{"type":"boolean"},"text":{"type":"string"}},"required":["at","author","id","kind","mine","text"],"additionalProperties":false}},
+										"partyId": {"type":"string"}
+									},
+									"required": ["emotes","items","partyId"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "The chat of my party",
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			},
+			"post": {
+				"operationId": "post_api_servers_party_chat",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"emotes": {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}},
+										"items": {"type":"array","items":{"type":"object","properties":{"at":{"type":"string"},"author":{"type":"object","properties":{"avatar":{"type":"string"},"badge":{"anyOf":[{"type":"string","enum":["root","admin","mod","plus"]},{"type":"null"}]},"level":{"type":"number"},"levelBucket":{"type":"number"},"name":{"type":"string"},"nameColor":{"type":"string"},"steamId":{"type":"string"},"userId":{"type":["string","null"]}},"required":["avatar","badge","level","levelBucket","name","nameColor","steamId","userId"],"additionalProperties":{}},"id":{"type":"string"},"kind":{"type":"string","enum":["join","lead","leave","pick","remove","text"]},"mine":{"type":"boolean"},"text":{"type":"string"}},"required":["at","author","id","kind","mine","text"],"additionalProperties":false}},
+										"partyId": {"type":"string"}
+									},
+									"required": ["emotes","items","partyId"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Write to my party",
+				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"text":{"type":"string","minLength":1,"maxLength":300}},"required":["text"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
 		},
-		"/api/servers/party/chat/read": {"post":{"operationId":"post_api_servers_party_chat_read","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"summary":"I have read my party's chat up to a line","requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"last":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"required":["last"]}}},"required":true},"security":[{"session":[]}],"x-required-role":"user"}},
+		"/api/servers/party/chat/read": {"post":{"operationId":"post_api_servers_party_chat_read","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true}},"required":["ok"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"summary":"I have read my party's chat up to a line","requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"last":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"required":["last"]}}},"required":true},"security":[{"session":[]}],"x-required-role":"user"}},
 		"/api/servers/party/check": {
 			"post": {
 				"operationId": "post_api_servers_party_check",

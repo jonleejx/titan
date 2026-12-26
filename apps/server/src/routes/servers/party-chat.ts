@@ -15,12 +15,13 @@ import {
 	writeToParty,
 } from "../../services/servers/party/chat";
 import { assertNotBanned } from "../chat/context";
+import { partyChatReadResponse, partyChatResponse } from "./party-chat-schemas";
 import { partyPlayerOf } from "./party-player";
 
 export const partyChatRoutes = new Hono<AppEnv>()
 	.get(
 		"/",
-		describe({ summary: "The chat of my party" }),
+		describe({ response: partyChatResponse, summary: "The chat of my party" }),
 		requireUser,
 		async (c) => {
 			c.header("Cache-Control", "no-store");
@@ -29,7 +30,7 @@ export const partyChatRoutes = new Hono<AppEnv>()
 	)
 	.post(
 		"/",
-		describe({ summary: "Write to my party" }),
+		describe({ response: partyChatResponse, summary: "Write to my party" }),
 		requireUser,
 		rateLimit({ key: "servers.partyChat", max: 8, windowMs: 10_000 }),
 		idempotent(),
@@ -43,7 +44,10 @@ export const partyChatRoutes = new Hono<AppEnv>()
 	)
 	.post(
 		"/read",
-		describe({ summary: "I have read my party's chat up to a line" }),
+		describe({
+			response: partyChatReadResponse,
+			summary: "I have read my party's chat up to a line",
+		}),
 		requireUser,
 		rateLimit({ key: "servers.partyChatRead", max: 60, windowMs: 60_000 }),
 		validate("json", partyChatReadInputSchema),
