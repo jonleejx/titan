@@ -116,6 +116,7 @@ char g_sTips[][] =
 	"Every 20 minutes you get a roll for a free item: 1 in 30, or 1 in 20 on weekends.",
 	"{{cmd:sm_moonwalk}}Dance as the Scout with `/moonwalk` or `/ninjarun`, or as the Spy with `/moonwalk` or `/bodyroll`. The dances are in `/shop`.",
 	"{{MVM}}Headshots with any hitscan weapon deal critical damage to robots.",
+	"{{MVM}}Every class picks up money from as far away as a Scout. The Scout also gets health from each pile.",
 	"{{NORM}}{{cmd:sm_mvmmod}}Too easy? Type `/mvmmod` between waves to vote for Glass Cannon, Low Gravity, Bloodlust, Hardcore or No Respawns.",
 	"{{MVM}}{{cmd:sm_wave}}Type `/wave (number)` to vote to skip to a wave.",
 	"{{NORM}}{{cmd:sm_perk}}After every won wave but the last you pick one of three perks for the rest of the mission. Closed the menu? Type `/perk`.",
