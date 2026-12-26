@@ -88,7 +88,8 @@ const ON_PURPOSE = [
 	"apps/web/src/components/thanks/group-world.ts",
 	// The view itself; every file that shows it is checked.
 	"apps/web/src/components/tf2/merc-stage-view.tsx",
-	// Asks for the name of the graphics card.
+	// Ask for the name of the graphics card, and whether there is one.
+	"packages/site/src/lib/renderer-name.ts",
 	"packages/site/src/lib/watch-speed.ts",
 ];
 
