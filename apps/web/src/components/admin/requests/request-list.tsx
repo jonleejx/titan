@@ -142,7 +142,7 @@ export function RequestList({ section }: { section: RequestSection }) {
 	const filtered = Boolean(filters.q) || filters.status !== "open";
 	return (
 		<div className="space-y-3">
-			<div className="flex items-center gap-2">
+			<div className="flex flex-wrap items-center gap-2">
 				<SearchField
 					label={`Search ${noun}`}
 					onChange={setSearch}
@@ -173,7 +173,7 @@ export function RequestList({ section }: { section: RequestSection }) {
 					<span>Player</span>
 					<span>Status</span>
 				</div>
-				<ul className="grid gap-1">
+				<ul className="grid grid-cols-1 gap-1">
 					{items.map((row) => (
 						<li key={row.number}>
 							<Row path={path} row={row} />

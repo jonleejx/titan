@@ -217,7 +217,7 @@ export function SponsorActions({ server }: { server: SponsorTarget }) {
 	return (
 		<>
 			<Button
-				aria-label={label}
+				aria-label={`${label}: ${server.address}`}
 				onClick={() => setOpen(true)}
 				size="icon-xs"
 				title={label}
@@ -231,7 +231,7 @@ export function SponsorActions({ server }: { server: SponsorTarget }) {
 					confirmLabel="Remove"
 					description="The server loses its sponsor perks now. The record is kept."
 					destructive
-					label="Remove sponsor"
+					label={`Remove the sponsor of ${server.address}`}
 					onConfirm={() => remove.mutate()}
 					size="icon-xs"
 					title={`Remove the sponsor of ${server.address}?`}

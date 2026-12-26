@@ -267,7 +267,7 @@ export function BugReportList() {
 	const controls = { filters, reporter, setFilters };
 	return (
 		<div className="space-y-3">
-			<div className="flex items-center gap-2">
+			<div className="flex flex-wrap items-center gap-2">
 				<SearchField
 					label="Search bug reports"
 					onChange={setSearch}
@@ -305,7 +305,7 @@ export function BugReportList() {
 					<span>Issue</span>
 					<span>Status</span>
 				</div>
-				<ul className="grid gap-1">
+				<ul className="grid grid-cols-1 gap-1">
 					{items.map((row) => (
 						<li key={row.number}>
 							<Row row={row} />

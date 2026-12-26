@@ -179,7 +179,7 @@ export function ReportList({ viewerId }: { viewerId: string }) {
 	const controls = { filters, reporter, setFilters };
 	return (
 		<div className="space-y-3">
-			<div className="flex items-center gap-2">
+			<div className="flex flex-wrap items-center gap-2">
 				<SearchField
 					label="Search reports"
 					onChange={setSearch}
@@ -209,7 +209,7 @@ export function ReportList({ viewerId }: { viewerId: string }) {
 				onRetry={query.refetch}
 				skeleton={<SkeletonList className="h-96" count={2} />}
 			>
-				<ul className="grid gap-3">
+				<ul className="grid grid-cols-1 gap-3">
 					{items.map((row) => (
 						<li key={row.number}>
 							{row.status === 0 ? (

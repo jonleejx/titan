@@ -107,7 +107,7 @@ export function BanAppealList({ root }: { root: boolean }) {
 	};
 	return (
 		<div className="min-w-0 space-y-3">
-			<div className="flex items-center gap-2">
+			<div className="flex flex-wrap items-center gap-2">
 				<SearchField
 					label="Search ban appeals"
 					onChange={setQ}
@@ -145,7 +145,7 @@ export function BanAppealList({ root }: { root: boolean }) {
 				onRetry={query.refetch}
 				skeleton={<SkeletonList className="h-96" count={2} />}
 			>
-				<ul className="grid gap-3">
+				<ul className="grid grid-cols-1 gap-3">
 					{items.map((row) => (
 						<li key={row.id}>
 							<AppealCard root={root} row={row} />

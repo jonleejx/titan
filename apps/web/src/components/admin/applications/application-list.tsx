@@ -192,7 +192,7 @@ export function ApplicationList() {
 	const filtered = Boolean(filters.applicant) || activeFilters(filters) > 0;
 	return (
 		<div className="min-w-0 space-y-3">
-			<div className="flex items-center gap-2">
+			<div className="flex flex-wrap items-center gap-2">
 				<SearchField
 					label="Search applicants"
 					onChange={setApplicant}
@@ -232,7 +232,7 @@ export function ApplicationList() {
 					<span>Eligibility</span>
 					<span>Status</span>
 				</div>
-				<ul className="grid gap-1">
+				<ul className="grid grid-cols-1 gap-1">
 					{items.map((row) => (
 						<li key={row.id}>
 							<Row row={row} />
