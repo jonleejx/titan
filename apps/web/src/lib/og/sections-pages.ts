@@ -125,6 +125,13 @@ export const PAGE_CARDS = {
 		picture: `${SCENES}/veterans.webp`,
 		title: "Terms of Service",
 	},
+	"titan-2": {
+		alt: "TITAN 2.0 on titan.tf",
+		kind: "Update",
+		line: "Player profiles, monthly seasons, guilds, birthdays, strikes and Store 2.0.",
+		picture: "/landing/celebrations.webp",
+		title: "TITAN 2.0",
+	},
 	tournament: {
 		alt: "Battle of Titan.TF: a tournament of rounds",
 		kind: "Tournament",

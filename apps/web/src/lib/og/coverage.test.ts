@@ -67,10 +67,16 @@ const detailPages = readdirSync(SITE, { recursive: true })
 const hasCard = (page: string) =>
 	CARD_FILES.every((file) => existsSync(join(SITE, page, file)));
 
-const hasOwnText = (page: string) =>
-	readFileSync(join(SITE, page, "page.tsx"), "utf8").includes(
-		"generateMetadata"
-	);
+const read = (page: string) =>
+	readFileSync(join(SITE, page, "page.tsx"), "utf8");
+
+/** `pageMetadata` sends the section's card unless the page says `image: null`. */
+const sendsSectionCard = (page: string) => {
+	const text = read(page);
+	return text.includes("pageMetadata(") && !text.includes("image: null");
+};
+
+const hasOwnText = (page: string) => read(page).includes("generateMetadata");
 
 describe("share cards of the detail pages", () => {
 	test("every public detail page has a card and text of its own", () => {
@@ -78,6 +84,10 @@ describe("share cards of the detail pages", () => {
 			(page) => !(page in NO_CARD || (hasCard(page) && hasOwnText(page)))
 		);
 		expect(missing).toEqual([]);
+	});
+
+	test("a page with a card of its own does not send its section's", () => {
+		expect(detailPages.filter(hasCard).filter(sendsSectionCard)).toEqual([]);
 	});
 
 	test("the list names real pages that have no card", () => {

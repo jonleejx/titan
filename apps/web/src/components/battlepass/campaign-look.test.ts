@@ -72,6 +72,13 @@ describe("tierState", () => {
 		expect(tierState(4, 2)).toBe("ahead");
 		expect(tierState(1, 0)).toBe("next");
 	});
+
+	test("an ended pass has no next tier: the rest is missed", () => {
+		expect(tierState(2, 2, true)).toBe("earned");
+		expect(tierState(3, 2, true)).toBe("missed");
+		expect(tierState(4, 2, true)).toBe("missed");
+		expect(tierState(3, null, true)).toBe("open");
+	});
 });
 
 describe("openingTier", () => {
@@ -82,6 +89,13 @@ describe("openingTier", () => {
 	test("signed out or finished, opens on the last tier", () => {
 		expect(openingTier(levels, null, 4)).toBe(4);
 		expect(openingTier(levels, 4, 4)).toBe(4);
+	});
+
+	test("an ended pass opens on the tier the player finished on", () => {
+		expect(openingTier(levels, 2, 4, true)).toBe(2);
+		expect(openingTier(levels, 4, 4, true)).toBe(4);
+		expect(openingTier(levels, 0, 4, true)).toBe(4);
+		expect(openingTier(levels, null, 4, true)).toBe(4);
 	});
 
 	test("falls back to the nearest tier shown", () => {
@@ -169,6 +183,9 @@ describe("tierWords", () => {
 		const [, two] = levels;
 		expect(two && tierWords(two, "earned")).toBe(
 			"Tier 2, earned, 3 rewards, led by Epic b"
+		);
+		expect(two && tierWords(two, "missed")).toBe(
+			"Tier 2, not reached, the pass has ended, 3 rewards, led by Epic b"
 		);
 		expect(two && tierWords(two, "open")).toBe(
 			"Tier 2, 3 rewards, led by Epic b"

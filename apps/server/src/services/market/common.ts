@@ -31,6 +31,7 @@ import { fromPromise, trySync } from "../../lib/effect/promise";
 import { loadProfileCards } from "../core/user-cards";
 import { copyDetail } from "../inventory/copy-words";
 import { withCopy } from "../inventory/item-copies";
+import { withoutFiller } from "../inventory/legacy-explanations";
 import { hidesItem } from "../inventory/present-view";
 
 export type ObjectId = mongoose.Types.ObjectId;
@@ -114,7 +115,7 @@ interface StoreItemLean {
 
 export const toItemView = (item: StoreItemLean): ItemView => ({
 	colouredName: colouredName(item),
-	description: displayName(item.description ?? ""),
+	description: displayName(withoutFiller(item.description ?? "")),
 	// A title and a name tag carry their own colour too (#517): market tiles
 	// and preview cards draw them in it instead of the rarity's.
 	effect:

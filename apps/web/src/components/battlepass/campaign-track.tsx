@@ -61,6 +61,7 @@ export function CampaignTrack({
 	levels,
 	maxLevel,
 	reached,
+	ended = false,
 	selected,
 	picked,
 	onSelect,
@@ -70,6 +71,8 @@ export function CampaignTrack({
 	maxLevel: number;
 	/** The player's tier, null when signed out. */
 	reached: number | null;
+	/** The pass is over: tiers not reached can no longer be earned. */
+	ended?: boolean;
 	selected: number | null;
 	/** Key of the reward shown in the showcase. */
 	picked: string | null;
@@ -186,6 +189,7 @@ export function CampaignTrack({
 						<TierStop
 							big={isBigTier(level, maxLevel)}
 							current={current?.level === level.level ? current.key : null}
+							ended={ended}
 							key={level.level}
 							last={level.level === maxLevel}
 							level={level}
@@ -205,6 +209,7 @@ export function CampaignTrack({
 const CARD_STATE: Record<TierState, RewardState | undefined> = {
 	ahead: "upcoming",
 	earned: "claimed",
+	missed: "upcoming",
 	next: "upcoming",
 	open: undefined,
 };
@@ -216,6 +221,7 @@ const CARD_STATE: Record<TierState, RewardState | undefined> = {
 function TierStop({
 	level,
 	reached,
+	ended,
 	big,
 	last,
 	selected,
@@ -225,6 +231,7 @@ function TierStop({
 }: {
 	level: BattlepassLevel;
 	reached: number | null;
+	ended: boolean;
 	big: boolean;
 	/** The pass's last tier. */
 	last: boolean;
@@ -234,7 +241,7 @@ function TierStop({
 	onSelect: (level: number, key: string | null) => void;
 	onKeyDown: (e: KeyboardEvent) => void;
 }) {
-	const state = tierState(level.level, reached);
+	const state = tierState(level.level, reached, ended);
 	const here = reached !== null && level.level === reached;
 	const n = level.items.length;
 	return (

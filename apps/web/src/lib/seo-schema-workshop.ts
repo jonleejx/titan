@@ -100,7 +100,7 @@ export function mapDescription(map: MapDetail, modeLabel: string): string {
 	return sentences(
 		`${map.title} (${map.name}) is ${kind}${creators ? ` by ${creators}` : ""} on the titan.tf TF2 servers.`,
 		played > 0
-			? `${count(played)} hours played by ${plural(map.allTime.uniquePlayers, "player")}.`
+			? `${plural(played, "hour")} played by ${plural(map.allTime.uniquePlayers, "player")}.`
 			: null,
 		map.rating.count > 0
 			? `Rated ${map.rating.average.toFixed(1)} of 5 by ${plural(map.rating.count, "player")}.`

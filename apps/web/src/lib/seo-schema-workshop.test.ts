@@ -33,6 +33,10 @@ describe("maps", () => {
 		expect(schema.mapDescription(map, "Control Points")).toBe(
 			"Badlands (cp_badlands) is a Control Points map by Valve and Heavy on the titan.tf TF2 servers. 2,000 hours played by 1,234 players. Rated 4.3 of 5 by 31 players. Five control points across a dusty canyon."
 		);
+		const allTime = { ...map.allTime, secondsPlayed: 3600 };
+		expect(
+			schema.mapDescription({ ...map, allTime }, "Control Points")
+		).toContain(" 1 hour played by 1,234 players.");
 		expect(
 			schema.mapDescription(
 				{ ...map, creators: [], mode: "other" } as MapDetail,

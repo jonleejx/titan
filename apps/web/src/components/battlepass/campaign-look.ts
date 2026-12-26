@@ -50,34 +50,51 @@ export type TierState =
 	| "next"
 	/** Further on. */
 	| "ahead"
+	/** Not reached, and the pass has ended: it can no longer be earned. */
+	| "missed"
 	/** Signed out: no progress to compare with. */
 	| "open";
 
-/** A tier's state for a player at tier `reached` (null when signed out). */
-export function tierState(level: number, reached: number | null): TierState {
+/**
+ * A tier's state for a player at tier `reached` (null when signed out). Once
+ * the pass has `ended` there is no next tier: what was not reached is missed.
+ */
+export function tierState(
+	level: number,
+	reached: number | null,
+	ended = false
+): TierState {
 	if (reached === null) {
 		return "open";
 	}
 	if (level <= reached) {
 		return "earned";
 	}
+	if (ended) {
+		return "missed";
+	}
 	return level === reached + 1 ? "next" : "ahead";
 }
 
 /**
  * The tier the page opens on: the next one to reach, else (signed out or
- * finished) the last tier, where the pass keeps its best rewards. Falls back
- * to the nearest tier shown when a search hides that one.
+ * finished) the last tier, where the pass keeps its best rewards. A pass that
+ * has `ended` opens on the tier the player finished on, if they reached one.
+ * Falls back to the nearest tier shown when a search hides that one.
  */
 export function openingTier(
 	levels: readonly BattlepassLevel[],
 	reached: number | null,
-	maxLevel: number
+	maxLevel: number,
+	ended = false
 ): number | null {
 	if (levels.length === 0) {
 		return null;
 	}
-	const want = reached !== null && reached < maxLevel ? reached + 1 : maxLevel;
+	let want = maxLevel;
+	if (reached !== null && reached < maxLevel) {
+		want = ended ? reached || maxLevel : reached + 1;
+	}
 	let best = levels[0]?.level ?? null;
 	for (const l of levels) {
 		if (best === null || Math.abs(l.level - want) < Math.abs(best - want)) {
@@ -166,6 +183,7 @@ export function passWhen(
 const STATE_WORDS: Record<TierState, string> = {
 	ahead: "not reached",
 	earned: "earned",
+	missed: "not reached, the pass has ended",
 	next: "your next tier",
 	open: "",
 };

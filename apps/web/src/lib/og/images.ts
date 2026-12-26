@@ -14,6 +14,7 @@ import { ENV } from "@/env";
 import { resolveAssetPath } from "@/lib/asset-path";
 
 import { tooSmall } from "./layout";
+import { siteLookStill } from "./site-look-still";
 
 const FETCH_TIMEOUT_MS = 4000;
 const MAX_SOURCE_BYTES = 8 * 1024 * 1024;
@@ -173,10 +174,11 @@ async function fromUrl(url: string): Promise<Buffer | null> {
 /**
  * The address of a picture. Some reads (the item catalog, the Market) answer
  * an item's stored path, "images/items/dust.png" or "art/items/pass.webp",
- * which has no address of its own yet.
+ * which has no address of its own yet. A site look's picture is a name, not a
+ * file: it gets the picture the look is drawn with, when it has one.
  */
 export const pictureAddress = (src: string): string =>
-	ADDRESS.test(src) ? src : itemImageUrl(src);
+	siteLookStill(src)?.src ?? (ADDRESS.test(src) ? src : itemImageUrl(src));
 
 /** The bytes of `src`: a site path (/assets/..., /art/...) or an https URL. */
 function source(src: string): Promise<Buffer | null> {

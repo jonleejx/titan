@@ -17,6 +17,7 @@ const CONFIG = readFileSync(
 ).replaceAll("\r\n", "\n");
 
 const PET_BLOCK = /\n\t"(\d+)"\s*\n\t\{(.*?)\n\t\}/gs;
+const SKIN_NAME = /"skin_\d+_name"/g;
 const KEY_VALUE = /\n\t\t"(\w+)"\s+"([^"]*)"/g;
 
 const IN_CONFIG = [...CONFIG.matchAll(PET_BLOCK)].map(([, number, block]) => {
@@ -48,6 +49,14 @@ describe("pets.cfg and the species in @hype/contracts", () => {
 		// A difference: change packages/contracts/src/pets/species-rows.ts too.
 		const inContract: unknown[] = [...PET_SPECIES.values()];
 		expect(inContract).toEqual(IN_CONFIG);
+	});
+
+	test("no species names one skin twice", () => {
+		const twice = [...CONFIG.matchAll(PET_BLOCK)].filter(([, , block]) => {
+			const named = (block ?? "").match(SKIN_NAME) ?? [];
+			return new Set(named).size < named.length;
+		});
+		expect(twice.map(([, number]) => number)).toEqual([]);
 	});
 
 	test("every species likes a food that exists", () => {

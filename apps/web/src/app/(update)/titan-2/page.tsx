@@ -33,12 +33,6 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
 	description:
 		"TITAN 2.0: the update the 2017 trailer promised. A new titan.tf, player profiles, monthly seasons, guilds, birthdays, strikes and Store 2.0.",
-	image: {
-		alt: "TITAN 2.0 on titan.tf",
-		height: 720,
-		url: "/landing/celebrations.webp",
-		width: 1280,
-	},
 	path: "/titan-2",
 	title: "TITAN 2.0",
 });
