@@ -160,6 +160,15 @@ describe("Slender Fortress boss profile lists (#43)", () => {
 		expect(bad).toEqual([]);
 	});
 
+	test("the boss of the Dr. Trager Ticket is on every map (#2435)", () => {
+		const file = BOSS_FILES.find(
+			(path) =>
+				packOf(path) === "core" && readCfg(path).match(BOSS)?.[1] === "drtrager"
+		);
+		expect(file).toBeDefined();
+		expect(readCfg(file ?? "")).toMatch(NEVER_PICKED);
+	});
+
 	test("mat_download names materials without extension", () => {
 		const bad = PROFILE_LISTS.filter(
 			(list) => list.name === "mat_download"

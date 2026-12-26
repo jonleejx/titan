@@ -88,7 +88,8 @@ const FINDS: Record<EggSource, string> = {
 	container: "Search a trash bag or a cardboard box",
 	legendDefeat: "Get loot for a defeated Legend",
 	legendRobot: "Get loot from a Legend robot",
-	mission: "Finish an MvM or Machine Attacks mission",
+	mission:
+		"Finish an MvM or Machine Attacks mission that pays a [rating bonus](/docs/getting-started/levels#mvm-mission-ratings)",
 	play: `Play on a team, every ${EGG_PLAY_MINUTES} minutes`,
 	specialRobot: "Pick up the weapon of a giant robot",
 };

@@ -2,8 +2,8 @@
 // SF2 XP of titan/event.sp):
 // - Slender Fortress: every page collected gives every RED human 20 base XP
 //   (`xp:pageCollected`), escaping gives 50 (`xp:escaped`), through
-//   titan-economy; the boss pack vote runs 5 min into the map. Law progress
-//   `sf_finditem` / `sf_escape` is titan-law's own SF2 hook;
+//   titan-economy. SF2 starts its boss pack vote itself, at `rtv` or map end
+//   (#2436). Law `sf_finditem` / `sf_escape` is titan-law's own SF2 hook;
 // - Freak Fortress 2: a bot boss is renamed after its boss at round start;
 // - Machine Attacks: the premium upgrades HUD tip and, on episodes 13+, the
 //   crash warning, at the start of a wave, once per visit of a player;
@@ -85,23 +85,6 @@ public void Event_OrangeRoundStart(Event event, const char[] name, bool dontBroa
 public void OnOrangeNoCapWinChanged(ConVar convar, const char[] oldValue, const char[] newValue)
 {
 	Gamemodes_OrangeRestrictCapWin();
-}
-
-void Gamemodes_OnMapStart()
-{
-	if (Seasonal_IsSF2())
-	{
-		CreateTimer(300.0, Timer_SF2BossPackVote, _, TIMER_FLAG_NO_MAPCHANGE);
-	}
-}
-
-public Action Timer_SF2BossPackVote(Handle timer)
-{
-	if (Seasonal_IsSF2())
-	{
-		ServerCommand("sm_sf2_bosspack_vote");
-	}
-	return Plugin_Stop;
 }
 
 /** SF2 forward (legacy SF2_OnClientCollectPage in titan/event.sp). */
