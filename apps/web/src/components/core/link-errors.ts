@@ -17,6 +17,8 @@ const LINK_ERRORS: Record<string, string> = {
 		"The sign-in code expired before it reached titan.tf. Try again.",
 	link_other_account:
 		"The browser that finished linking is signed in to another titan.tf account. Sign in there with the Steam account you started from, then try again.",
+	link_second_account:
+		"You already have another account linked here. Unlink the current one first (Settings > Connections, Disconnect), then link the new one.",
 	no_code: "The sign-in did not come back complete. Try again.",
 	state_mismatch: SAME_BROWSER,
 	state_not_found: SAME_BROWSER,

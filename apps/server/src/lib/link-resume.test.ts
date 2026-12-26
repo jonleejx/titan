@@ -2,7 +2,14 @@
 // Better Auth and a stubbed Discord. The browser that started the link keeps
 // working; a browser signed in as the same player finishes it; a browser
 // with no session signs in first; someone else's session never does.
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import {
+	afterAll,
+	afterEach,
+	beforeAll,
+	describe,
+	expect,
+	test,
+} from "bun:test";
 import { createHmac } from "node:crypto";
 import {
 	clearTestDatabase,
@@ -139,6 +146,13 @@ beforeAll(async () => {
 	await player("76561198000000787", stranger);
 }, 60_000);
 
+// One Discord account per player: every test starts with none linked.
+afterEach(async () => {
+	await mongoose.connection
+		.collection("account")
+		.deleteMany({ providerId: "discord" });
+});
+
 afterAll(async () => {
 	globalThis.fetch = realFetch;
 	await clearTestDatabase();
@@ -165,6 +179,21 @@ describe("Discord link callback in another browser (#786)", () => {
 		expect(errorOf(res)).toBeNull();
 		expect(res.headers.get("location")).toContain(PAGE);
 		expect(await discordOwner("1002")).toBe(owner.id);
+	});
+
+	test("a second Discord account finished elsewhere is refused", async () => {
+		const first = await startLink();
+		await callback("1011", first.state, owner.cookie);
+		expect(await discordOwner("1011")).toBe(owner.id);
+
+		const { state } = await startLink();
+		const res = await callback("1012", state, owner.cookie);
+		expect(res.status).toBe(302);
+		const to = new URL(res.headers.get("location") ?? "", ORIGIN);
+		expect(to.pathname).toBe(PAGE);
+		expect(errorOf(res)).toBe("link_second_account");
+		expect(await discordOwner("1012")).toBeNull();
+		expect(await discordOwner("1011")).toBe(owner.id);
 	});
 
 	test("a stale state cookie from an earlier try does not block it", async () => {

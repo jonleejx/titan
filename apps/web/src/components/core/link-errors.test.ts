@@ -31,6 +31,12 @@ describe("linkErrorMessage (#786)", () => {
 		expect(linkErrorMessage("toString")).toContain("(toString)");
 		expect(linkErrorMessage("")).toContain("(unknown)");
 	});
+
+	test("a second account of one provider: unlink the first one", () => {
+		const text = linkErrorMessage("link_second_account");
+		expect(text).toContain("Unlink the current one first");
+		expect(text).toContain("then link the new one");
+	});
 });
 
 describe("withoutLinkError (#1525)", () => {
