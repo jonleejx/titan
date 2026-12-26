@@ -1,7 +1,6 @@
 // HTTP-level checks of the chat routes: Idempotency-Key replay / reuse /
 // concurrency on every create path (messages, emotes, LFG parties,
-// favourites), the standard error shape and the pagination shapes.
-// Needs the server env (like app.test.ts).
+// favourites), the standard error and pagination shapes. Needs the server env.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHmac, randomUUID } from "node:crypto";
 import {
@@ -10,14 +9,14 @@ import {
 	SERVER_TEST_DB_URL,
 } from "../../testing/db";
 
-const DB_URL = SERVER_TEST_DB_URL;
-process.env.DATABASE_URL = DB_URL;
+process.env.DATABASE_URL = SERVER_TEST_DB_URL;
 process.env.JOBS_ENABLED = "false";
 
 const db = await import("@hype/db");
 const { createApp } = await import("../../app");
 const { auth } = await import("../../services");
 const { ENV } = await import("../../env.server");
+const { chatHub } = await import("../../services/chat/live/hub");
 const { setBlock } = await import("../../services/social/blocks");
 
 const {
@@ -427,8 +426,11 @@ describe("chat channel previews", () => {
 		const body = (await res.json()) as {
 			channels: Row[];
 			emotes: Record<string, string>;
+			live: string;
 		};
 		expect(typeof body.emotes).toBe("object");
+		// The place the list's live stream goes on from.
+		expect(chatHub().parse(body.live)).not.toBeNull();
 		return body.channels.find((c) => c.id === "global");
 	};
 

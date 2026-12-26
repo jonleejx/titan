@@ -96,6 +96,9 @@ export async function listChannels(
 	search = "",
 	viewer: Pick<ChatActor, "steamId" | "userId"> | null = null
 ): Promise<ChannelList<Date>> {
+	// Taken before the read: the stream replays whatever commits after it.
+	await ensureChatFeed();
+	const live = chatHub().cursor();
 	const q = search.trim().toLowerCase();
 	const servers = await chatServerDirectory().listServers();
 	// Legacy order: region_id DESC, country_id ASC.
@@ -187,6 +190,7 @@ export async function listChannels(
 		})),
 		emotes: previews.emotes,
 		global: { players, slots },
+		live,
 		reads,
 	};
 }

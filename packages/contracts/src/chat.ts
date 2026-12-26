@@ -182,7 +182,6 @@ export interface ChatChannel<D = string> {
 /** Preview of a channel's newest message. */
 export interface ChatChannelLast<D = string> {
 	at: D;
-	/** Author display name. */
 	author: string;
 	/** Message text, cut to {@link CHAT_PREVIEW_MAX} characters. */
 	message: string;
@@ -195,6 +194,8 @@ export interface ChannelList<D = string> extends ChatReadMarks<D> {
 	/** Emote images used in the previews (token name → URL). */
 	emotes: Record<string, string>;
 	global: { players: number; slots: number };
+	/** Stream cursor from before the read: the list's stream starts there. */
+	live: string;
 }
 
 /** A player a line mentions, as the server found them (titantf/titan#1568). */
@@ -282,10 +283,7 @@ export interface ChatMapChange<D = string> {
 	mode: string | null;
 	/** The server is about to load the map ("is changing to"); it did not start yet. */
 	phase?: "changing";
-	/**
-	 * Global channel only: the server, for "<name> changed map to <map>" and
-	 * its Connect link.
-	 */
+	/** Global channel only: the server, for the line's text and its Connect link. */
 	server?: ChatMapChangeServer;
 	/** Map picture from the map database, null when it has none. */
 	thumbnail: { tint: string | null; url: string } | null;
