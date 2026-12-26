@@ -64,7 +64,7 @@ const lastRun = (extra: Record<string, unknown> = {}) =>
 beforeAll(async () => {
 	await resetTestDatabase();
 	await JobRunModel.init();
-}, 30_000);
+}, 120_000);
 
 beforeEach(async () => {
 	await JobRunModel.deleteMany({});

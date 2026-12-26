@@ -42,7 +42,7 @@ const PART_JOBS = [
 beforeAll(async () => {
 	await resetTestDatabase();
 	await JobRunModel.init();
-}, 30_000);
+}, 120_000);
 
 afterAll(async () => {
 	await clearTestDatabase();

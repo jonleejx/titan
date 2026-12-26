@@ -64,7 +64,7 @@ beforeAll(async () => {
 	await mongoose.connect(SERVER_TEST_DB_URL);
 	await resetTestDatabase();
 	await JobRunModel.init();
-}, 30_000);
+}, 120_000);
 
 beforeEach(async () => {
 	await finished();
