@@ -119,7 +119,7 @@ function FoundCard({
 			{holder ? (
 				<div>
 					<p className="text-muted-foreground">Held by</p>
-					<div className="text-sm">
+					<div className="mt-1.5 text-sm">
 						<PlayerCell player={holder.player} showLevel={false} />
 					</div>
 					<Place card={card} holder={holder} running={running} />

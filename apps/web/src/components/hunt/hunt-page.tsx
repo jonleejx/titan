@@ -27,7 +27,7 @@ const NO_CARDS: readonly number[] = [];
 
 /** The main part, and what goes with it: beside it where there is room. */
 const COLUMNS =
-	"grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-y-10";
+	"grid grid-cols-1 gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-y-10";
 
 /** No hunt has run yet: what it will be, and nothing made up. */
 function NoHunt({
