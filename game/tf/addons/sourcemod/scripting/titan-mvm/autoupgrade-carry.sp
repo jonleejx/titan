@@ -157,7 +157,7 @@ void AutoCarry_BeforeCommand(int client, const char[] command)
 	}
 }
 
-/** After it: marks what was bought, and tells about the station's refund when it gave money back. */
+/** After it: marks what was bought. After the station's refund: Fast mode's cash is back, and tells about it when it gave money back. */
 void AutoCarry_AfterCommand(int client, const char[] command)
 {
 	AutoKnown_AfterCommand(client);
@@ -169,7 +169,15 @@ void AutoCarry_AfterCommand(int client, const char[] command)
 	}
 	if (StrEqual(command, "MVM_Respec", false))
 	{
-		if (AutoUpgrade_Cash(client) > before)
+		int given = AutoUpgrade_Cash(client);
+		int after = AutoCarry_RespecCash(before, given, Cash_Sum(given, Fast_BonusIn(client)));
+		if (after != given)
+		{
+			SetEntProp(client, Prop_Send, "m_nCurrency", after);
+			LogMessage("autoupgrade: station refund of %L, Fast mode's cash is back: cash=%d given=%d after=%d (#2602)",
+				client, before, given, after);
+		}
+		if (after > before)
 		{
 			AutoCarry_Refunded(client);
 		}
