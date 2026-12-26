@@ -137,21 +137,20 @@ export function ChannelView({
 				 * scroller and make the whole page as tall as the history.
 				 */}
 				<div
-					className={cn(
-						"scroll-fade-t relative h-full overflow-y-auto overscroll-contain",
-						view.scrollerClass
-					)}
+					className="scroll-fade-t relative h-full overflow-y-auto overscroll-contain"
 					onScroll={view.onScroll}
 					ref={view.scroller}
+					style={view.scrollerStyle}
 				>
 					<div
 						className={cn(
+							"flex min-h-full flex-col",
 							size === "compact"
 								? "space-y-3 px-3 py-3"
-								: "space-y-4 px-4 py-4 md:px-6",
-							view.contentClass
+								: "space-y-4 px-4 py-4 md:px-6"
 						)}
 						ref={view.content}
+						style={view.contentStyle}
 					>
 						{open.isError && !ready ? (
 							<QueryError

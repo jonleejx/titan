@@ -212,16 +212,18 @@ export function useChannelScroll({
 		beforePrepend,
 		content,
 		// Few lines in a tall window start at the bottom, where they are once
-		// the older ones are above them.
-		contentClass:
-			above > 0 && below === 0 ? "flex min-h-full flex-col justify-end" : null,
+		// the older ones are above them. Styles, not classes: a class that
+		// changes here restyles every line, 100 ms on a fast PC (#2814).
+		contentStyle: {
+			justifyContent: above > 0 && below === 0 ? "flex-end" : undefined,
+		},
 		followNewest,
 		offBottom,
 		onScroll,
 		scrolledUp,
 		scroller,
 		// The place is kept here meanwhile, also where browsers do not do it.
-		scrollerClass: filling ? "[overflow-anchor:none]" : null,
+		scrollerStyle: { overflowAnchor: filling ? "none" : undefined } as const,
 		scrollToBottom,
 	};
 }
