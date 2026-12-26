@@ -35,6 +35,16 @@ export function GalleryHero({
 }) {
 	return (
 		<header className="@container space-y-5 pb-6">
+			{/* Only the stylesheet names the montage, so the browser finds it late.
+			    A phone reads the pictures of the wall first. */}
+			{montage ? (
+				<link
+					as="image"
+					href={montage}
+					media="(min-width: 768px)"
+					rel="preload"
+				/>
+			) : null}
 			<nav aria-label="Picture walls" className="flex flex-wrap gap-1.5">
 				{tabs.map((tab) => (
 					<Link
