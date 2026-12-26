@@ -314,7 +314,11 @@ export async function acceptMission(
 	);
 }
 
-/** Saves the mission to the pool of one server; it goes on waiting. */
+/**
+ * Saves the mission to the pool of one server; it goes on waiting. Servers
+ * share one file of a mission, so a new version is refused while others play
+ * an earlier one: they would play what nobody approved.
+ */
 export async function testMission(
 	staff: StaffActor,
 	{
@@ -339,6 +343,16 @@ export async function testMission(
 			{ targets, tier: tier ?? row.tier },
 			session
 		);
+		if (
+			result.newFile &&
+			result.serverIds.some((other) => other !== serverId)
+		) {
+			throw new HttpError(
+				409,
+				CODES.playsElsewhere,
+				"Other servers play an earlier version of this mission, and a test would replace it there too. Test it on your own computer, or let the staff vote decide."
+			);
+		}
 		await logStaffAction(
 			staff,
 			`saved ${inLog(row)} to the mission pool of server ${serverId} for a test`,

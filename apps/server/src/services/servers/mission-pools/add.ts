@@ -58,6 +58,8 @@ export interface AddMissionResult {
 	added: MissionTarget[];
 	/** Targets whose pool had it on before. */
 	alreadyThere: MissionTarget[];
+	/** The mission is new, or its file is another one than before. */
+	newFile: boolean;
 	/** Every server that plays it from its next map change. */
 	serverIds: string[];
 }
@@ -154,7 +156,7 @@ export async function addMissionToPools(
 			session
 		);
 	}
-	return { added, alreadyThere, serverIds };
+	return { added, alreadyThere, newFile, serverIds };
 }
 
 const isOn = (entries: readonly MissionPoolEntry[], name: string) =>

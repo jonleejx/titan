@@ -363,6 +363,7 @@ describe("one mission into pools", () => {
 		expect(await add({ targets: [target, target] })).toEqual({
 			added: [target],
 			alreadyThere: [],
+			newFile: true,
 			serverIds: [server],
 		});
 		const list = alps(await finalOf(server));

@@ -139,6 +139,11 @@ export const SUBMISSION_CHANGED = {
 	description: "The maker sent a newer version than `version`",
 	status: 409,
 };
+export const PLAYS_ELSEWHERE = {
+	code: CODES.playsElsewhere,
+	description: "The test would replace the version other servers play",
+	status: 409,
+};
 export const NOT_ENOUGH_GEMS = {
 	code: "NOT_ENOUGH_GEMS",
 	description: "The Workshop takes submissions from players with 10 gems",

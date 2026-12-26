@@ -404,6 +404,61 @@ describe("the other decisions", () => {
 		await approve(id);
 	});
 
+	test("a test never replaces the version other servers play", async () => {
+		const [serverId, otherId] = await Promise.all([
+			addServer(),
+			addServer("203.0.113.8:27015"),
+		]);
+		const id = await waiting();
+		const storedFile = async () =>
+			(
+				await ServerMissionModel.findOne({ name: NAME })
+					.select("+popfile")
+					.lean()
+			)?.popfile;
+		const sendIn = async (version: number, popfile: string) => {
+			await WorkshopSubmissionModel.updateOne(
+				{ _id: id },
+				{
+					$set: {
+						"mission.popfile": popfile,
+						"mission.version": version,
+						result: "pending",
+					},
+				}
+			);
+		};
+		const tryOn = (server: string, version: number) =>
+			post(id, "test", { serverId: server, version });
+
+		// Only the test server has it: each new version can be tested there.
+		await good(await tryOn(serverId, 1));
+		const second = `${POP}\n// 2`;
+		await sendIn(2, second);
+		await good(await tryOn(serverId, 2));
+		expect(await storedFile()).toBe(second);
+
+		// Another server would get it too.
+		await sendIn(3, `${POP}\n// 3`);
+		expect(await refused(await tryOn(otherId, 3))).toEqual([
+			409,
+			"MISSION_PLAYS_ELSEWHERE",
+		]);
+		await sendIn(2, second);
+		await approve(id, { ...approval, version: 2 });
+		await sendIn(3, `${POP}\n// 3`);
+		expect(await refused(await tryOn(serverId, 3))).toEqual([
+			409,
+			"MISSION_PLAYS_ELSEWHERE",
+		]);
+		expect(await storedFile()).toBe(second);
+		expect((await detail(id)).tests).toHaveLength(2);
+
+		// The approved file itself may go on a test server.
+		await sendIn(4, second);
+		await good(await tryOn(serverId, 4));
+	});
+
 	test("asking for changes ends the vote; both ways tell the maker why", async () => {
 		const id = await waiting();
 		await good(await post(id, "proposal", approval));

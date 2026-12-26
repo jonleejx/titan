@@ -53499,7 +53499,7 @@
 						"description": "Success"
 					},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OWN_SUBMISSION`","x-error-codes":["OWN_SUBMISSION"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ALREADY_DECIDED`: The submission does not wait for a decision; `SUBMISSION_CHANGED`: The maker sent a newer version than `version`; `MISSION_NAME_TAKEN`: A mission that ships with the servers, or somebody else's, has this name","x-error-codes":["ALREADY_DECIDED","SUBMISSION_CHANGED","MISSION_NAME_TAKEN"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ALREADY_DECIDED`: The submission does not wait for a decision; `SUBMISSION_CHANGED`: The maker sent a newer version than `version`; `MISSION_NAME_TAKEN`: A mission that ships with the servers, or somebody else's, has this name; `MISSION_PLAYS_ELSEWHERE`: The test would replace the version other servers play","x-error-codes":["ALREADY_DECIDED","SUBMISSION_CHANGED","MISSION_NAME_TAKEN","MISSION_PLAYS_ELSEWHERE"]},
 					"422": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`MISSION_NEEDS_FIXES`: The checks found errors; `details.checks` lists them","x-error-codes":["MISSION_NEEDS_FIXES"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
