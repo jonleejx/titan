@@ -53,8 +53,8 @@ static const char s_RulesNeeds[][] = {
 	"voiceannounce_ex.smx", "voice_amount.smx"
 };
 
-/** What game/server/setup.sh installs with TITAN_GAMEMODES=mvm; game/server/plugin_load_test.py keeps them equal. */
-static const char s_RulesMvm[][] = {
+/** What game/server/setup.sh installs with TITAN_GAMEMODES=mvm; game/server/plugin_load_test.py keeps them equal. The test reads it too. */
+const char s_RulesMvm[][] = {
 	"map-downloads.smx", "mvm_headshots.smx", "mvm_jumptowave.smx", "mvm_restart_wave.smx",
 	"mvm_speedmode.smx", "titan-episodes.smx", "titan-ma-balance.smx", "titan-matalk.smx",
 	"translationhook.smx"
