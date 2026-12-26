@@ -17,6 +17,7 @@ import {
 	orWhenSlow,
 	SEARCH_MAX_TIME_MS,
 } from "../core/text-search";
+import { socialForbidden } from "../social/errors";
 import { cached } from "./cache";
 import { missionIn } from "./mission-records";
 import {
@@ -64,14 +65,35 @@ export interface RunsWanted {
 	tier?: MissionTier;
 }
 
-/** Players whose name starts with the words, or the one with this SteamID. */
+/** Private profiles (Settings, Privacy). */
+const PRIVATE = { "settings.privateProfile": true } as const;
+
+const isPrivate = async (steamId: string): Promise<boolean> =>
+	(await ProfileModel.exists({ ...PRIVATE, steamId })) !== null;
+
+/**
+ * For the public list, which never knows who asks: the runs of one player are
+ * a part of their profile, so a private one is a 403. In the runs of everybody
+ * they are named, as on every board. Their own page reads
+ * GET /api/social/profiles/:steamId/missions/runs.
+ */
+export async function assertPublicRuns(steamId: string): Promise<void> {
+	if (await isPrivate(steamId)) {
+		throw socialForbidden("This profile is private.");
+	}
+}
+
+/**
+ * Players whose name starts with the words, or the one with this SteamID.
+ * Without private profiles: a search for one would list their runs.
+ */
 async function playersNamed(q: string): Promise<string[]> {
 	if (STEAM_ID.test(q)) {
-		return [q];
+		return (await isPrivate(q)) ? [] : [q];
 	}
 	const found = await orWhenSlow(
 		() =>
-			ProfileModel.find({ name: foldedPrefix(q) })
+			ProfileModel.find({ name: foldedPrefix(q), $nor: [PRIVATE] })
 				.collation(FOLDED)
 				.select("steamId")
 				.sort({ score: -1 })
