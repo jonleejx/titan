@@ -1,13 +1,12 @@
 // Work package: social — extra scheduled jobs owned by this package (append here).
+import { JobRunModel } from "@hype/db";
+
 import { ENV } from "../env.server";
 import { syncActivityPosts } from "../services/social/activity-bridge";
 import { shareAnniversaries } from "../services/social/anniversaries";
 import { reindexSocialCounters } from "../services/social/counters";
 import { sendGlobalLine } from "../services/social/global-line-sender";
-import {
-	isLoveEventActive,
-	rewardTemperatureOfLove,
-} from "../services/social/love";
+import { loveWindow, rewardTemperatureOfLove } from "../services/social/love";
 import { ensureDefaultBots } from "../services/social/news/default-bots";
 import { runDueChecks } from "../services/social/news/run-checks";
 import { followOwnerOfNewPlayers } from "../services/social/owner-follow";
@@ -18,16 +17,37 @@ import { mileageJobs } from "./mileage";
 import { triggerJobs } from "./queue/store";
 import { defineJob, type Job } from "./types";
 
-/** Legacy temperatureoflove_dailylike.php (daily cron during the February event). */
+/**
+ * Legacy temperatureoflove_dailylike.php (daily cron during the February
+ * event). A scheduled run pays the posts since the last one that finished
+ * (`JobRun.position`), so a missed day is paid by the next run, and the first
+ * run of March pays the last day of February. A manual run pays the posts of
+ * the last 24 hours in any month.
+ */
 export const temperatureOfLoveJob = defineJob({
+	catchUp: true,
 	name: "temperature-of-love",
 	resume: true,
 	async run(ctx) {
-		if (ctx.trigger === "cron" && !isLoveEventActive(ctx.startedAt)) {
+		if (ctx.trigger !== "cron") {
+			const result = await rewardTemperatureOfLove(ctx.startedAt);
+			ctx.log("rewarded", { ...result });
+			return result;
+		}
+		const last = await JobRunModel.findOne(
+			{ name: ctx.name },
+			{ position: 1 }
+		).lean();
+		const window = loveWindow(ctx.startedAt, last?.position);
+		if (!window) {
 			ctx.log("event inactive, skipping");
 			return { skipped: true };
 		}
-		const result = await rewardTemperatureOfLove(ctx.startedAt);
+		const result = await rewardTemperatureOfLove(ctx.startedAt, window);
+		await JobRunModel.updateOne(
+			{ name: ctx.name },
+			{ $set: { position: ctx.startedAt } }
+		);
 		ctx.log("rewarded", { ...result });
 		return result;
 	},

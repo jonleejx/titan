@@ -28,14 +28,18 @@ import { defineJob, type Job } from "./types";
  * Manual "new only" restock: POST /api/progression/admin/contracts/restock.
  */
 export const restockContractsJob = defineJob({
+	catchUp: true,
 	name: "restock-contracts",
 	async run(ctx) {
-		const now = ctx.startedAt;
+		// A late run stocks what the scheduled one would have: the same slots
+		// (a cut-off run left some) with the same end, so tomorrow's run finds
+		// them expired and stocks again.
+		const now = ctx.slot ?? ctx.startedAt;
 		const result = await restockContracts({
 			now,
 			runKey: `${ctx.trigger}:${now.toISOString().slice(0, 13)}`,
 		});
-		const broadcast = await broadcastRestock(now);
+		const broadcast = await broadcastRestock(ctx.startedAt);
 		ctx.log("contracts restocked", { ...result, broadcast });
 		return { ...result, broadcast };
 	},

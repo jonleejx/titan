@@ -53,6 +53,8 @@ const cutOff = (now: Date) => ({
 });
 
 interface RunOptions {
+	/** Make up `slot`, also when a run that did not succeed claimed it. */
+	missed?: boolean;
 	/** Only when the last run was cut off (`resumeRuns`). */
 	resume?: boolean;
 	/** The schedule slot of a cron run. */
@@ -64,12 +66,14 @@ interface RunOptions {
  * (`lastSlot < slot`), so a replica whose tick fires after another replica
  * already finished the same slot does not run it a second time. A resumed run
  * claims the cut-off one: its status is "running" from then on, so a second
- * instance finds nothing to resume.
+ * instance finds nothing to resume. A run that makes up a missed slot
+ * (`missed`, ./catch-up.ts) claims it while no run succeeded since: the run
+ * that claimed it first may have been killed or have failed.
  */
 async function acquireLock(
 	name: string,
 	timeoutMs: number,
-	{ resume = false, slot }: RunOptions
+	{ missed = false, resume = false, slot }: RunOptions
 ) {
 	const now = new Date();
 	try {
@@ -79,7 +83,9 @@ async function acquireLock(
 				name,
 				...(slot
 					? {
-							$or: [{ lastSlot: null }, { lastSlot: { $lt: slot } }],
+							$or: missed
+								? [{ lastSuccessAt: null }, { lastSuccessAt: { $lt: slot } }]
+								: [{ lastSlot: null }, { lastSlot: { $lt: slot } }],
 						}
 					: {}),
 				...(resume ? cutOff(now) : {}),
@@ -169,7 +175,8 @@ export function summarizeResult(result: unknown): unknown {
 async function execute(
 	job: Job,
 	trigger: JobTrigger,
-	timeoutMs: number
+	timeoutMs: number,
+	slot?: Date
 ): Promise<JobRunResult> {
 	const startedAt = new Date();
 	const signal = AbortSignal.any([
@@ -195,13 +202,14 @@ async function execute(
 			log.info({ action: "job.log", data, job: job.name, message }),
 		name: job.name,
 		signal,
+		slot,
 		startedAt,
 		trigger,
 	};
 	const stopHeartbeat = startHeartbeat(job.name, timeoutMs);
 	try {
 		const result = await job.run(ctx);
-		if (job.resume) {
+		if (job.resume || job.catchUp) {
 			// Many jobs just return early on their signal: cut off, not done.
 			shutdown.signal.throwIfAborted();
 		}
@@ -267,7 +275,7 @@ export async function runJob(
 	if (!lock) {
 		return { ran: false, reason: "locked" };
 	}
-	const run = execute(job, trigger, timeoutMs);
+	const run = execute(job, trigger, timeoutMs, options.slot);
 	running.add(run);
 	try {
 		return await run;

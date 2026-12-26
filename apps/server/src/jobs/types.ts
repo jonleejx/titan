@@ -21,11 +21,22 @@ export interface JobContext {
 	name: string;
 	/** Aborted when the lock timeout elapses: check it in long loops. */
 	signal: AbortSignal;
+	/**
+	 * The scheduled time a cron run is for: long before `startedAt` when the
+	 * run makes up a missed one (`Job.catchUp`). Not set for other triggers.
+	 */
+	slot?: Date;
 	startedAt: Date;
 	trigger: JobTrigger;
 }
 
 export interface Job {
+	/**
+	 * Daily and weekly jobs that pay or reset: a scheduled run that was missed,
+	 * cut off or failed is made up for within minutes, not at the next slot
+	 * (./catch-up.ts). The job must have its effect once however often it runs.
+	 */
+	catchUp?: boolean;
 	/** Unique, kebab-case. Also the URL segment for POST /api/jobs/:name/run. */
 	name: string;
 	/**

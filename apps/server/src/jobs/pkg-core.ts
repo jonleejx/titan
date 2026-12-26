@@ -41,6 +41,7 @@ import { defineJob, type Job } from "./types";
  * (the last three days and last week are checked each time).
  */
 export const awardTitles = defineJob({
+	catchUp: true,
 	name: "titles-award",
 	resume: true,
 	async run(ctx) {
@@ -65,6 +66,7 @@ export const awardTitles = defineJob({
  * answer, and a missed run is made up for by the next one.
  */
 export const awardManiacTitles = defineJob({
+	catchUp: true,
 	name: "titles-maniac",
 	resume: true,
 	async run(ctx) {
@@ -388,6 +390,7 @@ export const fillItemGapsJob = defineJob({
  * (a new year with Titan, a changed rule, a missed event). Idempotent.
  */
 export const catchUpMedalsJob = defineJob({
+	catchUp: true,
 	name: "medals-catch-up",
 	resume: true,
 	async run(ctx) {
