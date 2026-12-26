@@ -20,6 +20,7 @@ import { withTransaction } from "@hype/db/lib/tx";
 import { formatUtcDateTime } from "@hype/db/lib/utc-week";
 import { applyDeltas } from "@hype/db/lib/wallet";
 
+import { logEvent } from "../../lib/request-log";
 import { returnHeldCoins } from "../coinflip/return-held-coins";
 import {
 	ACTIVITY_TYPES,
@@ -347,9 +348,17 @@ async function emptyWallets(
 		const results = await Promise.allSettled(
 			batch.map((p) => zeroLuckyCoins(p._id, lotteryId, since))
 		);
-		for (const r of results) {
+		for (const [i, r] of results.entries()) {
 			if (r.status === "rejected") {
 				failed += 1;
+				logEvent(
+					"warn",
+					{
+						action: "casino.lucky_coin_reset_failed",
+						profileId: String(batch[i]?._id),
+					},
+					r.reason
+				);
 			} else if (r.value) {
 				reset += 1;
 			}

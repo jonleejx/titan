@@ -15,6 +15,9 @@ import {
 } from "@hype/db";
 import { credit } from "@hype/db/lib/wallet";
 
+import { job as drawLotteryJob } from "../../jobs/draw-lottery";
+import { runJob } from "../../jobs/runner";
+import { warnedBy } from "../../testing/warned";
 import { createCoinflip } from "../coinflip/coinflips";
 import { depositToJackpot, ensureCurrentRound } from "../coinflip/jackpot";
 import { giveTestTradeBan } from "../commerce/testing/trade-standing";
@@ -356,8 +359,13 @@ describe("draw", () => {
 			);
 		await setBroken(1.5);
 		const lotteryId = await drawnLottery();
-		const first = await drawDueLotteries();
+		const { events, result: first } = await warnedBy(
+			"casino.lucky_coin_reset_failed",
+			() => drawDueLotteries()
+		);
 		expect(first.resetFailures).toBe(1);
+		// The reason is in the log.
+		expect(events).toMatchObject([{ error: { message: expect.any(String) } }]);
 		expect(await coinsOf(player)).toBe(0);
 
 		await earn(player, 20);
@@ -366,6 +374,15 @@ describe("draw", () => {
 		expect(second).toMatchObject({ resetFailures: 1, resetProfiles: 0 });
 		expect(await coinsOf(player)).toBe(15);
 		expect(await CoinflipModel.countDocuments({ ended: false })).toBe(1);
+
+		// The job tells staff.
+		const told = await warnedBy("job.alert", () =>
+			runJob(drawLotteryJob, "manual")
+		);
+		expect(told.result).toMatchObject({ result: { failed: 1 }, status: "ok" });
+		expect(told.events).toMatchObject([
+			{ data: { failed: 1 }, job: "draw-lottery", kind: "part-failed" },
+		]);
 
 		await setBroken(3);
 		const third = await drawDueLotteries();

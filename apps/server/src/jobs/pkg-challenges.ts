@@ -266,6 +266,8 @@ const ensureModePacksJob = defineJob({
  */
 const santaHatToPackJob = defineJob({
 	name: "challenges-santa-hat-to-pack",
+	partFailed:
+		"Some players did not get the Santa Hat 2026 they earned. It tries again every 10 minutes.",
 	async run(ctx) {
 		const result = await santaHatToPack(new Date(), ctx.signal);
 		if (result) {

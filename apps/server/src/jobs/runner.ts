@@ -13,6 +13,7 @@ import {
 	forgetAlerts,
 	sendJobAlert,
 } from "./alert";
+import { alertPartFailed } from "./part-failed";
 import type { Job, JobTrigger } from "./types";
 
 /** This process, in locks, claims and alerts (`host:pid:random`). */
@@ -179,10 +180,8 @@ async function execute(
 	slot?: Date
 ): Promise<JobRunResult> {
 	const startedAt = new Date();
-	const signal = AbortSignal.any([
-		AbortSignal.timeout(timeoutMs),
-		shutdown.signal,
-	]);
+	const limit = AbortSignal.timeout(timeoutMs);
+	const signal = AbortSignal.any([limit, shutdown.signal]);
 	const ctx = {
 		alert: async (
 			kind: string,
@@ -213,6 +212,10 @@ async function execute(
 			// Many jobs just return early on their signal: cut off, not done.
 			shutdown.signal.throwIfAborted();
 		}
+		if (!job.untilLimit) {
+			limit.throwIfAborted();
+		}
+		await alertPartFailed(job, result, ctx.alert);
 		const durationMs = Date.now() - startedAt.getTime();
 		await finishRun(job.name, "ok", null, durationMs);
 		incCounter("hype_job_runs_total", { job: job.name, status: "ok" });

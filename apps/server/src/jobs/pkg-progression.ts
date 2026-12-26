@@ -232,6 +232,8 @@ export const seedHalloweenJobsJob = defineJob({
  */
 export const seasonRolloverJob = defineJob({
 	name: "season-rollover",
+	partFailed:
+		"Some players did not get their title for a finished season. It tries again every 5 minutes.",
 	async run(ctx) {
 		const result = await runSeasonRollover(ctx.startedAt, {
 			signal: ctx.signal,
@@ -243,7 +245,8 @@ export const seasonRolloverJob = defineJob({
 			paid: result.paid,
 			titles,
 		});
-		return { ...result, titles };
+		const failed = titles.reduce((sum, season) => sum + season.failed, 0);
+		return { ...result, failed, titles };
 	},
 	schedule: "*/5 * * * *",
 	timeoutMs: 30 * 60_000,

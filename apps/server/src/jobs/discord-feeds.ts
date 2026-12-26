@@ -10,6 +10,8 @@ import { defineJob, type Job } from "./types";
 
 export const discordFeedRetryJob = defineJob({
 	name: "discord-feed-retry",
+	partFailed:
+		"Some posts for our Discord channels were not sent. They are not tried again.",
 	async run(ctx) {
 		const result = await retryPosts({ signal: ctx.signal });
 		if (result.sent + result.queued + result.failed + result.cutOff > 0) {

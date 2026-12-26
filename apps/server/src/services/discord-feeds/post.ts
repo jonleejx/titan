@@ -361,6 +361,10 @@ export async function retryPosts(
 				{ $set: { state: "failed" }, $unset: { body: 1, nextAttemptAt: 1 } }
 			);
 			summary.failed += 1;
+			logEvent("warn", {
+				action: "discord-feed.dropped",
+				feed: { name: row.feed, reason: target ? "too-late" : "off" },
+			});
 			continue;
 		}
 		const result = await deliver(row, target, deps);

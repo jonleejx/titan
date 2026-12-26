@@ -40,6 +40,12 @@ export interface Job {
 	/** Unique, kebab-case. Also the URL segment for POST /api/jobs/:name/run. */
 	name: string;
 	/**
+	 * What staff read when a run did a part of its work and `failed` in its
+	 * result is above 0 (./part-failed.ts), at most once a day: plain words, no
+	 * player ids, and whether it tries again. Log the reason where it fails.
+	 */
+	partFailed?: string;
+	/**
 	 * Run the slot again when a shutdown (each deploy) cut its run off, instead
 	 * of waiting for the next slot (`resumeRuns`, ./runner.ts): for jobs that
 	 * run every few hours or more rarely. Only for a job that may stop at any
@@ -58,8 +64,16 @@ export interface Job {
 	 * exact times this is the slow backstop sweep.
 	 */
 	schedule: string;
-	/** Lock duration / soft timeout. Default 10 minutes. */
+	/**
+	 * Lock duration / soft timeout. Default 10 minutes. A run that is still
+	 * busy then counts as failed, also when it returns early on `ctx.signal`.
+	 */
 	timeoutMs?: number;
+	/**
+	 * Works until `timeoutMs` on purpose, and the next run goes on where this
+	 * one stopped: such a run is a success.
+	 */
+	untilLimit?: boolean;
 }
 
 /** Identity helper for typed job definitions. */

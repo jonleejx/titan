@@ -68,6 +68,8 @@ export const awardTitles = defineJob({
 export const awardManiacTitles = defineJob({
 	catchUp: true,
 	name: "titles-maniac",
+	partFailed:
+		"Some Maniac titles were not given or taken back. It tries again the next day.",
 	resume: true,
 	async run(ctx) {
 		const result = await runManiacTitles({
@@ -392,6 +394,8 @@ export const fillItemGapsJob = defineJob({
 export const catchUpMedalsJob = defineJob({
 	catchUp: true,
 	name: "medals-catch-up",
+	partFailed:
+		"Some players did not get a medal they earned. It tries again the next day.",
 	resume: true,
 	async run(ctx) {
 		const result = await catchUpMedals(ctx.signal);
@@ -410,6 +414,8 @@ export const catchUpMedalsJob = defineJob({
  */
 export const firstLookAtTiersJob = defineJob({
 	name: "achievements-first-look",
+	partFailed:
+		"The achievement coins of some players could not be noted. It tries again the next day.",
 	resume: true,
 	async run(ctx) {
 		const result = await firstLookAtTiers(ctx.signal);
@@ -428,6 +434,8 @@ export const firstLookAtTiersJob = defineJob({
  */
 export const syncAvatarLooksJob = defineJob({
 	name: "avatar-looks-sync",
+	partFailed:
+		"Some Titan 3D avatars still have the wrong picture. It tries again every 5 minutes.",
 	async run(ctx) {
 		const result = await syncAllAvatarLooks(ctx.startedAt, ctx.signal);
 		if (result.changed > 0 || result.failed > 0) {
