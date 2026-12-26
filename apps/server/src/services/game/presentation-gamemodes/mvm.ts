@@ -42,6 +42,7 @@ import { forNobody, judged } from "./mvm-invalid";
 import { paidPlayers, payRating, rateMission } from "./mvm-rating";
 import { payRecords } from "./mvm-record-rewards";
 import { tellRecord } from "./mvm-record-told";
+import { isTooShort } from "./mvm-short-missions";
 import { waveRecords } from "./mvm-standing";
 import { payStars } from "./mvm-star-rewards";
 import { rateWave } from "./mvm-star-times";
@@ -200,9 +201,12 @@ export async function applyMvmWave(ctx: EventCtx, payload: WavePayload) {
 		wave: p.wave,
 	}));
 	await NovusWaveModel.insertMany(rows, { session: ctx.session });
-	// Too many lost waves are a loss in a win run (#213).
+	// Too many lost waves are a loss in a win run (#213), but a mission too short
+	// for full rewards does not count there, either way (#2765).
 	const winRuns =
-		p.success || p.unranked !== ""
+		p.success ||
+		p.unranked !== "" ||
+		(await isTooShort(field, p.load, ctx.session))
 			? []
 			: await settleLostWave(ctx, {
 					map: p.map,
@@ -325,9 +329,8 @@ export async function applyMvmMissionComplete(
 	const blueprints = await dropMissionBlueprints(ctx, lucky);
 	const art = await dropMissionArt(ctx, lucky);
 	await dropEggs(ctx, "mission", lucky);
-	// Also of a short mission: a win run asks for 5 minutes of fighting itself.
 	const winRuns = await settleMissionWon(ctx, {
-		due,
+		due: rewarded,
 		map: p.map,
 		present: present.length,
 		seconds,
