@@ -3,6 +3,7 @@
 // Double XP cheat code (#264).
 // Each handler consumes the row in the caller's transaction; the definition is unequipped when the last
 // copy is used.
+import { plainText } from "@hype/contracts/colour-codes";
 import { expPackMessage } from "@hype/contracts/exp-pack";
 import type { FoundSurface } from "@hype/contracts/found";
 import type { UseResult } from "@hype/contracts/inventory";
@@ -154,10 +155,11 @@ async function applyMysteryBundle({
 	const used = await consume(owner, inventoryId, session, APPLIED);
 	const rewards = await StoreItemModel.find(
 		{ legacyId: { $in: MYSTERY_BUNDLE.map(([id]) => id) } },
-		{ _id: 1, legacyId: 1 },
+		{ _id: 1, legacyId: 1, name: 1 },
 		{ session }
 	).lean();
 	const refs: FoundRef[] = [];
+	const given: string[] = [];
 	for (const [legacyId, qty] of MYSTERY_BUNDLE) {
 		const reward = rewards.find((r) => r.legacyId === legacyId);
 		if (!reward) {
@@ -178,9 +180,13 @@ async function applyMysteryBundle({
 			...madeFrom([used]),
 		});
 		refs.push(...itemRefs(ids, reward._id));
+		given.push(`${qty}× ${plainText(reward.name)}`);
 	}
 	await recordUnboxed(owner, refs, origin.surface ?? "web", session);
-	return { consumed: true, message: "Merry Christmas!" };
+	return {
+		consumed: true,
+		message: `Merry Christmas! You got ${given.join(" and ")}.`,
+	};
 }
 
 /** Item_Gift…Plus: extend Titan Plus by 31 days (from now when expired). */

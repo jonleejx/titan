@@ -7,6 +7,7 @@ import { useToast } from "heroui-native/toast";
 import { useEffect, useRef } from "react";
 import { AccessibilityInfo } from "react-native";
 
+import { announceOnIos } from "@/lib/announce";
 import { apiFetch, newIdempotencyKey } from "@/lib/api";
 import { mutationErrorCopy } from "@/lib/mutation-toast";
 import {
@@ -122,6 +123,7 @@ export function useApiMutation<V = void, D = unknown, C = unknown>(
 			});
 			const message = options.successMessage?.(data, vars);
 			if (message) {
+				announceOnIos(message);
 				toast.show({ label: message, variant: "success" });
 			}
 		},

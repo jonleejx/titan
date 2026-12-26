@@ -6,8 +6,13 @@ import { Pill, Refresh, SectionTitle, StateView } from "@/components/ui";
 import { useApi, usePullToRefresh } from "@/hooks/use-api";
 import { useLiveRefresh } from "@/hooks/use-live";
 import { useNow } from "@/hooks/use-now";
-import { mergeUpcoming, RSVP_LABEL, upcomingWindow } from "@/lib/events";
-import { formatCountdown, formatDateTime } from "@/lib/format";
+import {
+	eventPhase,
+	eventWhen,
+	mergeUpcoming,
+	RSVP_LABEL,
+	upcomingWindow,
+} from "@/lib/events";
 import { paths } from "@/lib/query-keys";
 
 // A crash in this screen keeps the header / tab bar and offers "Go home".
@@ -15,9 +20,7 @@ export { ErrorFallback as ErrorBoundary } from "@/components/error-fallback";
 
 function EventRow({ event }: { event: EventItem }) {
 	const now = useNow();
-	const when = event.live
-		? "Live now"
-		: `${formatDateTime(event.startAt)} · in ${formatCountdown(event.startAt, now)}`;
+	const when = eventWhen(event, now);
 	return (
 		<Pressable
 			accessibilityHint="Opens the event"
@@ -39,7 +42,7 @@ function EventRow({ event }: { event: EventItem }) {
 					{event.counts.yes} going · {event.counts.maybe} maybe
 				</Text>
 			</View>
-			{event.live ? <Pill inverted>Live</Pill> : null}
+			{eventPhase(event, now) === "live" ? <Pill inverted>Live</Pill> : null}
 			{event.myRsvp ? <Pill>{RSVP_LABEL[event.myRsvp]}</Pill> : null}
 		</Pressable>
 	);
@@ -54,13 +57,11 @@ export default function EventsScreen() {
 	const range = useApi<{ items: EventItem[] }>(paths.eventsRange, span);
 	const pull = usePullToRefresh(current.refresh, range.refresh);
 
-	const live = current.data?.live ?? [];
-	const soon = current.data?.soon ?? [];
-	const upcoming = mergeUpcoming(
-		[...live, ...soon],
-		range.data?.items ?? [],
-		now
-	);
+	// By the clock: the lists are as old as the last answer.
+	const near = [...(current.data?.live ?? []), ...(current.data?.soon ?? [])];
+	const live = near.filter((e) => eventPhase(e, now) === "live");
+	const soon = near.filter((e) => eventPhase(e, now) === "upcoming");
+	const upcoming = mergeUpcoming(near, range.data?.items ?? [], now);
 	const sections = [
 		{ data: live, title: "Live now" },
 		{ data: soon, title: "Starting soon" },

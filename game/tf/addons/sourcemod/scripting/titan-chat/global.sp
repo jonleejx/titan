@@ -15,6 +15,9 @@
 #define GLOBAL_CURSOR_LEN 64
 // Seconds one listen call may stay open (the API allows 20 at most).
 #define GLOBAL_LISTEN_WAIT 20
+// A listen call without an answer after this many seconds is lost (it times out
+// after 30): an answer titan-api could not read never comes back.
+#define GLOBAL_LISTEN_LOST 120.0
 // Ids of the lines printed last. The API delivers every line at least once
 // (twice at most, after it restarted), so a known id is skipped.
 #define GLOBAL_SEEN_MAX 64
@@ -24,6 +27,8 @@ static char g_sCursor[GLOBAL_CURSOR_LEN];
 static char g_sSeen[GLOBAL_SEEN_MAX][GLOBAL_ID_LEN];
 static int g_iSeenNext;
 static int g_iListenFailures;
+static int g_iListenCall;
+static float g_fListenAt;
 bool g_bListening;
 
 void Global_Init()
@@ -101,21 +106,32 @@ void Global_DeliverOwn(int client, const char[] styled)
 	Global_Deliver(client, server, styled);
 }
 
-/** Open the listen call unless one is open. */
+/** Open the listen call unless one is open. A lost one is given up. */
 void Global_Listen()
 {
-	if (!g_bApi || g_bListening)
+	if (!g_bApi)
 	{
 		return;
 	}
+	if (g_bListening)
+	{
+		if (GetEngineTime() - g_fListenAt < GLOBAL_LISTEN_LOST)
+		{
+			return;
+		}
+		// The same cursor would bring the same answer: go on from "now".
+		g_sCursor[0] = '\0';
+	}
 	g_bListening = true;
+	g_fListenAt = GetEngineTime();
+	g_iListenCall++;
 	StringMap query = new StringMap();
 	if (g_sCursor[0] != '\0')
 	{
 		query.SetString("after", g_sCursor);
 	}
 	// The first call only fetches the cursor of "now" and returns at once.
-	TitanAPI_Get("/chat/messages", query, OnGlobalListen, 0, 0, g_sCursor[0] != '\0' ? GLOBAL_LISTEN_WAIT : 0);
+	TitanAPI_Get("/chat/messages", query, OnGlobalListen, g_iListenCall, 0, g_sCursor[0] != '\0' ? GLOBAL_LISTEN_WAIT : 0);
 	delete query;
 }
 
@@ -129,6 +145,11 @@ public Action Timer_GlobalListen(Handle timer)
 
 public void OnGlobalListen(int status, JSON body, const char[] error, any data)
 {
+	if (data != g_iListenCall)
+	{
+		// Given up before it came.
+		return;
+	}
 	g_bListening = false;
 	if (status != 200 || body == null)
 	{

@@ -178,9 +178,7 @@ export default function GiveawayScreen() {
 					>
 						<ItemThumb item={item} size={40} />
 						<View className="flex-1">
-							<Text className="text-foreground text-sm" numberOfLines={1}>
-								{item.name}
-							</Text>
+							<Text className="text-foreground text-sm">{item.name}</Text>
 							<Text className="text-muted text-xs">{item.quality}</Text>
 						</View>
 						{item.price > 0 ? (

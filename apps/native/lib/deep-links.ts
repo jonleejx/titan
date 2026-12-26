@@ -14,11 +14,12 @@ const OBJECT_ID = "[a-f0-9]{24}";
 const OBJECT_ID_RE = /^[a-f0-9]{24}$/i;
 const NUMBER = "\\d{1,9}";
 
+/** The app screen, or null when only the website has what the link is about. */
 type To = (
 	match: RegExpMatchArray,
 	query: URLSearchParams,
 	hash: string
-) => string;
+) => string | null;
 type Rule = [RegExp, To];
 
 const rule = (pattern: string, to: To): Rule => [
@@ -54,6 +55,14 @@ const ownInventoryPath: To = (_match, query) => {
 	return id && OBJECT_ID_RE.test(id) ? `/inventory/${id}` : "/inventory";
 };
 
+/**
+ * The server list. A link to a part of the Play page, as an "Enough players"
+ * notice (`/servers?join=<target>`) and a party's (`/servers#party`) have,
+ * stays on the website: the app's list has no Join banner and no parties.
+ */
+const serversPath: To = (_match, query, hash) =>
+	query.toString() || hash ? null : "/servers";
+
 /** Ordered: first match wins. Paths match without query/hash (rules get both). */
 const RULES: Rule[] = [
 	fixed("", "/"),
@@ -81,7 +90,7 @@ const RULES: Rule[] = [
 	fixed("/events", "/events"),
 	rule(`/events/(${OBJECT_ID})`, (m) => `/events/${m[1]}`),
 	// servers
-	fixed("/servers", "/servers"),
+	rule("/servers", serversPath),
 	rule(`/servers/(${OBJECT_ID})`, (m) => `/servers/${m[1]}`),
 	// arcade ("/casino" is its old address)
 	fixed("/(?:arcade|casino)/giveaways", "/giveaways"),
@@ -171,7 +180,11 @@ export function resolveLink(raw: string, siteOrigin?: string): LinkTarget {
 	for (const [pattern, to] of RULES) {
 		const match = split.path.match(pattern);
 		if (match) {
-			return { path: to(match, split.query, split.hash), type: "app" };
+			const path = to(match, split.query, split.hash);
+			if (path === null) {
+				break;
+			}
+			return { path, type: "app" };
 		}
 	}
 	const search = split.query.toString();

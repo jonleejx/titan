@@ -112,7 +112,8 @@ function Stepper({
 			accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
 			accessibilityLabel={label}
 			accessibilityRole="adjustable"
-			accessibilityValue={{ max, min, now: value }}
+			// iOS reads a bare number as a percentage of the range.
+			accessibilityValue={{ text: String(value) }}
 			accessible
 			className="flex-row items-center justify-between rounded-lg border border-border bg-surface"
 			onAccessibilityAction={(event) =>
@@ -310,10 +311,7 @@ export default function LotteryScreen() {
 								key={key}
 							>
 								<ItemThumb item={item} size={36} />
-								<Text
-									className="flex-1 text-foreground text-sm"
-									numberOfLines={1}
-								>
+								<Text className="flex-1 text-foreground text-sm">
 									{item.name}
 								</Text>
 							</View>

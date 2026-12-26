@@ -20,6 +20,7 @@ import { showAlert } from "@/lib/dialog";
 import { onReplayOutcome, replayCopy } from "@/lib/mutations";
 import { openTarget } from "@/lib/navigate";
 import {
+	clearDeviceNotifications,
 	configureNotificationHandler,
 	followEvent,
 	markSoftAsked,
@@ -49,6 +50,12 @@ const useLastNotificationResponse =
 		? (): Notifications.NotificationResponse | null | undefined => null
 		: Notifications.useLastNotificationResponse;
 
+/** Another account takes over this phone: nothing of the last one stays. */
+const clearLastAccount = async () => {
+	await clearDeviceNotifications().catch(() => undefined);
+	await clearQueryCache();
+};
+
 /**
  * Keeps the persisted cache scoped to one account. Once the cache is
  * restored and the session known, the signed-in account claims the cache:
@@ -67,7 +74,7 @@ async function claimSession(input: {
 	const { queryClient, resumed, userId } = input;
 	let cleared: boolean;
 	try {
-		cleared = await claimCacheOwner(userId, AsyncStorage, clearQueryCache);
+		cleared = await claimCacheOwner(userId, AsyncStorage, clearLastAccount);
 	} catch {
 		// Owner unknown: never show another account's data.
 		await clearQueryCache();

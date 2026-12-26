@@ -5,6 +5,7 @@ import { Spinner } from "heroui-native/spinner";
 import { useToast } from "heroui-native/toast";
 import { useState } from "react";
 
+import { announceOnIos } from "@/lib/announce";
 import { signInWithSteam } from "@/lib/auth-client";
 import { signInErrorText } from "@/lib/sign-in-error";
 
@@ -18,16 +19,14 @@ export function SteamSignInButton() {
 		try {
 			const result = await signInWithSteam();
 			if (!result.ok && result.reason !== "cancelled") {
-				toast.show({
-					label: signInErrorText(result.reason),
-					variant: "danger",
-				});
+				const label = signInErrorText(result.reason);
+				announceOnIos(label);
+				toast.show({ label, variant: "danger" });
 			}
 		} catch (error) {
-			toast.show({
-				label: error instanceof Error ? error.message : "Sign-in failed",
-				variant: "danger",
-			});
+			const label = error instanceof Error ? error.message : "Sign-in failed";
+			announceOnIos(label);
+			toast.show({ label, variant: "danger" });
 		} finally {
 			setPending(false);
 		}

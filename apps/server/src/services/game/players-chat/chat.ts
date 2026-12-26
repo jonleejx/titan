@@ -8,10 +8,11 @@
 //   website's global channel and the server's own channel both show them.
 // - `GET /chat/messages` is the server's listen call: global lines of OTHER
 //   servers and website lines posted into THIS server's channel (legacy
-//   filter `(global && ip != me) || (web && ip == me)`), with `{color}`
-//   markup and control bytes stripped (§9.6). A global game line also
-//   carries `styled`, the line as its server's chat drew it (colour codes
-//   only), so other servers print it like local chat (titantf/titan#813).
+//   filter `(global && ip != me) || (web && ip == me)`), on one line and
+//   without `{color}` markup and control bytes (§9.6, `writtenText`). A
+//   global game line also carries `styled`, the line as its server's chat
+//   drew it (colour codes only), so other servers print it like local chat
+//   (titantf/titan#813).
 //   It is answered from the live chat hub (services/chat/live) the moment a
 //   line commits; nothing polls the database while it waits.
 // - A public line offered with `crossChat`, like a `!gc` line, is stored as a
@@ -86,6 +87,7 @@ import { registerEvent } from "../core/registry";
 import type { GameServerCtx } from "../core/types";
 import { relaysEverywhere } from "./cross-chat";
 import { stripGameMarkup } from "./util";
+import { writtenText } from "./written-text";
 
 export function registerChat(): void {
 	registerEvent(chatMessage, async (ctx, payload, session) => {
@@ -295,9 +297,9 @@ async function toLines(rows: Row[]): Promise<GameChatLine[]> {
 	return await Promise.all(
 		rows.map(async (r, i) => {
 			const line = shown[i] ?? r;
-			const message = stripGameMarkup(line.message ?? "");
 			const name =
 				chatName(cards.get(r.steamId)?.name || r.discordName) || "Unknown";
+			const message = writtenText(line.message ?? "", name);
 			const serverName = stripGameMarkup(
 				r.web && !r.global ? "Web" : gameServerTag(globalLineServer(names, r)),
 				64

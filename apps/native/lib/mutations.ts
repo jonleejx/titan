@@ -161,10 +161,14 @@ export interface ReplayOutcome {
 	action: string;
 	/** Server/client message on failure. */
 	error?: string;
+	/** What a used item gave, in the server's words. */
+	message?: string;
 	ok: boolean;
 	/** No answer again: it may have counted. */
 	unconfirmed?: boolean;
 }
+
+const ITEM_USE = /^\/api\/inventory\/items\/[^/]+\/use$/;
 
 /** Path patterns of replayable actions → the words a toast uses for them. */
 const ACTION_NAMES: [RegExp, string][] = [
@@ -177,7 +181,7 @@ const ACTION_NAMES: [RegExp, string][] = [
 	[/^\/api\/casino\/lottery\//, "lottery ticket purchase"],
 	[/^\/api\/casino\/giveaways\//, "giveaway entry"],
 	[/^\/api\/inventory\/items\/[^/]+\/sell$/, "item sale"],
-	[/^\/api\/inventory\/items\/[^/]+\/use$/, "item use"],
+	[ITEM_USE, "item use"],
 	[/^\/api\/progression\/dailies\//, "daily reward claim"],
 	[/^\/api\/forum\/threads$/, "forum thread"],
 	[/^\/api\/forum\/threads\/[^/]+\/comments$/, "forum reply"],
@@ -205,12 +209,25 @@ export function describeReplay(req: ApiRequest | undefined): string {
 /** Toast text for a replay outcome (the user left the screen hours ago). */
 export function replayCopy(outcome: ReplayOutcome): string {
 	if (outcome.ok) {
-		return `Your ${outcome.action} went through.`;
+		const done = `Your ${outcome.action} went through.`;
+		return outcome.message ? `${done} ${outcome.message}` : done;
 	}
 	if (outcome.unconfirmed) {
 		return `Couldn't confirm your ${outcome.action}. Check if it went through before you try again.`;
 	}
 	return `Your ${outcome.action} failed: ${outcome.error ?? "Something went wrong"}`;
+}
+
+/** The server's words on what a used item gave: nothing else in the app says it. */
+function usedItemMessage(
+	req: ApiRequest | undefined,
+	data: unknown
+): string | undefined {
+	if (!(req && ITEM_USE.test(req.path))) {
+		return;
+	}
+	const message = (data as { message?: unknown } | null | undefined)?.message;
+	return typeof message === "string" && message ? message : undefined;
 }
 
 type ReplayListener = (outcome: ReplayOutcome) => void;
@@ -293,10 +310,13 @@ export function registerMutationReplay(
 			});
 		},
 		onSettled: () => client.invalidateQueries(),
-		onSuccess: (_data: unknown, attempt: unknown) => {
+		onSuccess: (data: unknown, attempt: unknown) => {
+			const req = (attempt as ApiAttempt | undefined)?.req;
+			const message = usedItemMessage(req, data);
 			emitReplay({
-				action: describeReplay((attempt as ApiAttempt | undefined)?.req),
+				action: describeReplay(req),
 				ok: true,
+				...(message ? { message } : {}),
 			});
 		},
 	});

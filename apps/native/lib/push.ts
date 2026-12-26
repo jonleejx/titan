@@ -1,5 +1,6 @@
 // Expo push notifications: permission, Android channel, token registration
 // with the API (`/api/core/push-tokens`) and local event reminders.
+import { timeoutSignal } from "@hype/contracts/http-client";
 import type {
 	PUSH_ANDROID_CHANNEL,
 	PushPlatform,
@@ -13,6 +14,7 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
 import { apiFetch } from "@/lib/api";
+import { finishOwedSignOuts } from "@/lib/auth-client";
 import {
 	badgeCount,
 	becameGranted,
@@ -157,6 +159,9 @@ export async function syncPushRegistration({
 		platform: (Platform.OS === "ios" ? "ios" : "android") as PushPlatform,
 		token,
 	};
+	// The server refuses this phone while an account that signed out here
+	// offline still has its session.
+	await finishOwedSignOuts().catch(() => undefined);
 	const result = await apiFetch<RegisterPushTokenResponse>(paths.pushTokens, {
 		body,
 		method: "POST",
@@ -212,10 +217,16 @@ export async function unregisterPushToken(): Promise<"deleted" | "none"> {
 	if (!token) {
 		return "none";
 	}
-	await apiFetch(paths.pushToken(token), {
-		method: "DELETE",
-		signal: AbortSignal.timeout?.(5000),
-	});
+	// Not `AbortSignal.timeout`: React Native lacks it.
+	const deadline = timeoutSignal(5000);
+	try {
+		await apiFetch(paths.pushToken(token), {
+			method: "DELETE",
+			signal: deadline.signal,
+		});
+	} finally {
+		deadline.clear();
+	}
 	await AsyncStorage.removeItem(TOKEN_KEY).catch(() => undefined);
 	return "deleted";
 }

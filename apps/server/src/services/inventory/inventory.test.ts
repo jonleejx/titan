@@ -181,12 +181,16 @@ describe("use item", () => {
 	test("Item_Mystery consumes the bundle and grants 5× 2330 + 5× 2331", async () => {
 		const bundle = await makeItem({ function: "Item_Mystery" });
 		const [a, b] = await Promise.all([
-			makeItem({ legacyId: 2330 }),
-			makeItem({ legacyId: 2331 }),
+			makeItem({ legacyId: 2330, name: "Naughty Chest" }),
+			makeItem({ legacyId: 2331, name: "Nice Chest" }),
 		]);
 		const [id] = await grantItems(owner, bundle._id);
 		const result = await applyItem(owner, String(id));
 		expect(result.consumed).toBe(true);
+		// The answer names what came out of it.
+		expect(result.message).toBe(
+			"Merry Christmas! You got 5× Naughty Chest and 5× Nice Chest."
+		);
 		const rows = await InventoryItemModel.find({
 			deleted: { $ne: true },
 			userId: owner.userId,

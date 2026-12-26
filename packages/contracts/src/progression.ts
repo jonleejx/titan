@@ -80,11 +80,26 @@ export interface AvailableContract {
 	tasks: ContractTask[];
 }
 
+/**
+ * A contract the player still holds: active, or finished and not claimed. The
+ * optional fields are absent on answers from before they were added.
+ */
 export interface MyContract {
 	acceptedAt: string | null;
+	/** Finished: its reward waits for a claim. */
 	completed: boolean;
 	contract: { description: string; id: string; name: string } | null;
+	/** ISO time its time limit runs out. */
+	deadline?: string | null;
+	/** ISO time the late fee is charged; null: finished, or it has no late time. */
+	graceEndsAt?: string | null;
 	id: string;
+	/** Contract points so far, of `scoreGoal`. */
+	score?: number;
+	/** 0: its tasks count, each to its own goal. */
+	scoreGoal?: number;
+	status?: "active" | "complete";
+	/** With a `scoreGoal`, the goal of a task is the points it pays per time. */
 	tasks: ContractTask[];
 }
 

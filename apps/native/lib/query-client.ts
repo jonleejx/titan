@@ -13,6 +13,7 @@ import * as Network from "expo-network";
 import { AppState, Platform } from "react-native";
 
 import { APP_VERSION, apiFetch } from "@/lib/api";
+import { finishOwedSignOuts } from "@/lib/auth-client";
 import { retryDelay, shouldRetryMutation, shouldRetryQuery } from "@/lib/cache";
 import {
 	REPEAT_WINDOW_MS,
@@ -104,6 +105,16 @@ export function wireReactNative(): void {
 			setOnline(state.isConnected !== false);
 		});
 		return () => subscription.remove();
+	});
+	// A sign-out made offline still has to reach the server.
+	const finishSignOuts = () => {
+		finishOwedSignOuts().catch(() => undefined);
+	};
+	finishSignOuts();
+	onlineManager.subscribe((online) => {
+		if (online) {
+			finishSignOuts();
+		}
 	});
 	focusManager.setEventListener((setFocused) => {
 		const subscription = AppState.addEventListener("change", (status) => {

@@ -102,9 +102,7 @@ function NotificationRow({
 					{item.title}
 				</Text>
 				{item.message ? (
-					<Text className="text-muted text-sm" numberOfLines={3}>
-						{item.message}
-					</Text>
+					<Text className="text-muted text-sm">{item.message}</Text>
 				) : null}
 				<Text className="text-muted text-xs">
 					{timeAgo(item.createdAt, now)}

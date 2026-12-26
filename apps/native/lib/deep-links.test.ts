@@ -41,6 +41,8 @@ describe("resolveLink — push urls from the server", () => {
 		["/arcade/lottery/history", "/lottery"],
 		[`/events/${ID}`, `/events/${ID}`],
 		[`/servers/${ID}`, `/servers/${ID}`],
+		// Overcharge Storm notice (services/storms/notices.ts)
+		["/servers", "/servers"],
 		["/notifications", "/notifications"],
 		["/leaderboards", "/leaderboards"],
 		["/leaderboards/career", "/leaderboards"],
@@ -62,6 +64,27 @@ describe("resolveLink — push urls from the server", () => {
 		["/", "/"],
 	])("%s → %s", (url, path) => {
 		expect(resolveLink(url, SITE)).toEqual(app(path));
+	});
+
+	test("a part of the Play page the app does not have opens on the website", () => {
+		// "Enough players" (services/servers/interested/places.ts joinHref)
+		for (const target of [
+			"mode:mvm-x1000",
+			"mission:mvm_decoy/adv_ambush",
+			`server:${ID}`,
+		]) {
+			const path = `/servers?join=${encodeURIComponent(target)}`;
+			expect(resolveLink(path, SITE)).toEqual({ path, type: "web" });
+		}
+		// party notices (services/servers/party/notices.ts PARTY_HREF)
+		expect(resolveLink("/servers#party", SITE)).toEqual({
+			path: "/servers#party",
+			type: "web",
+		});
+		expect(resolveLink("/servers?playlist=mvm-x1000", SITE)).toEqual({
+			path: "/servers?playlist=mvm-x1000",
+			type: "web",
+		});
 	});
 
 	test("pages without an app screen open on the website", () => {

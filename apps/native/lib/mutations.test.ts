@@ -55,12 +55,16 @@ async function restoredClient(made: ApiAttempt) {
 		after,
 		persisted,
 		sent,
-		wire(currentUserId: string | null, fail?: Error) {
+		wire(
+			currentUserId: string | null,
+			fail?: Error,
+			answer: unknown = { ok: true }
+		) {
 			registerMutationReplay(after, {
 				currentUserId: () => Promise.resolve(currentUserId),
 				send: (req, key) => {
 					sent.push({ key, req });
-					return fail ? Promise.reject(fail) : Promise.resolve({ ok: true });
+					return fail ? Promise.reject(fail) : Promise.resolve(answer);
 				},
 			});
 			hydrate(after, persisted);
@@ -210,6 +214,32 @@ describe("a purchase cut off by a closed app (#2469)", () => {
 		onReplayOutcome((outcome) => seen.push(outcome))();
 		expect(seen.map(replayCopy)).toEqual([
 			"Your lottery ticket purchase went through.",
+		]);
+	});
+
+	test("a used item says what it gave, other answers stay short", async () => {
+		const outcomeOf = async (path: string) => {
+			onReplayOutcome(() => undefined)(); // drain the earlier tests' outcomes
+			const restored = await restoredClient({
+				...attempt("user-a"),
+				once: true,
+				req: { method: "POST", path },
+			});
+			restored.wire("user-a", undefined, {
+				consumed: true,
+				message: "Your red packet held $5.00.",
+			});
+			onlineManager.setOnline(true);
+			await restored.after.resumePausedMutations();
+			const seen: ReplayOutcome[] = [];
+			onReplayOutcome((outcome) => seen.push(outcome))();
+			return seen.map(replayCopy);
+		};
+		expect(await outcomeOf("/api/inventory/items/i1/use")).toEqual([
+			"Your item use went through. Your red packet held $5.00.",
+		]);
+		expect(await outcomeOf("/api/inventory/items/i1/sell")).toEqual([
+			"Your item sale went through.",
 		]);
 	});
 
