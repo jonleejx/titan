@@ -38,15 +38,25 @@ export function GalleryHero({
 	return (
 		<header className="@container space-y-5 pb-6">
 			{/* Only the stylesheet names the montage, so the browser finds it late.
-			    A phone reads the pictures of the wall first, and a small copy of
-			    this one (gallery.css, the same 640px). */}
+			    The title shows when it is in, so a phone asks for its small copy
+			    (gallery.css, the same 640px) ahead of the scripts: without that it
+			    came after them, 6.3 s in on a slow one (#2617). */}
 			{montage ? (
-				<link
-					as="image"
-					href={montage}
-					media="(min-width: 640px)"
-					rel="preload"
-				/>
+				<>
+					<link
+						as="image"
+						href={montage}
+						media="(min-width: 640px)"
+						rel="preload"
+					/>
+					<link
+						as="image"
+						fetchPriority="high"
+						href={small}
+						media="(max-width: 639.98px)"
+						rel="preload"
+					/>
+				</>
 			) : null}
 			<nav aria-label="Picture walls" className="flex flex-wrap gap-1.5">
 				{tabs.map((tab) => (
