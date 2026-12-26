@@ -1,4 +1,3 @@
-import { PageHeader } from "@/components/site/page-header";
 import { BoardLoading } from "@/components/stats/board-loading";
 import { LoadingBlock } from "@/components/stats/loading-block";
 import { MissionHeading } from "@/components/stats/mission-heading";
@@ -8,11 +7,11 @@ const CARDS = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
 export default function MissionsLoading() {
 	return (
-		<BoardLoading id="missions">
-			<PageHeader
-				description="The fastest teams on every MvM mission, solo or together, and the best time of each wave. Which runs count"
-				title="MvM records"
-			/>
+		<BoardLoading
+			description="The fastest teams on every MvM mission, solo or together, and the best time of each wave. Which runs count"
+			id="missions"
+			title="MvM records"
+		>
 			<MissionPages shown="missions" />
 			<MissionHeading id="missions-loading">Missions with times</MissionHeading>
 			{/* The grid of mission-cards.tsx. */}
