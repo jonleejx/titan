@@ -85,6 +85,9 @@ gamebanana.com/mods/610584, which says the same. The servers still send these fo
 
 ### Boss packs
 
+Players see which bosses each pack has on the Game modes page of the docs. That table is made from the profiles by
+`bun run docs:gen` (`scripts/game/docs-gen-slender.ts`), and a test fails when it is old.
+
 | Bosses (`configs/sf2/profiles/packs`) | Made by |
 |---|---|
 | Grunt (`amnesia`, `classic`), Simon (`cof`, `pack4`), Hell Knight (`doom`, `hellfire`), Trypophobia | Glubbable |
