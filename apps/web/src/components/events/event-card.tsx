@@ -145,7 +145,7 @@ export function EventCard({
 						at={event.startAt}
 						className="absolute top-3 left-3 bg-background text-foreground shadow-sm"
 					/>
-					<div className="absolute top-3 right-3 flex gap-1">
+					<div className="absolute top-3 right-3 flex gap-1 max-[19rem]:left-18 max-[19rem]:flex-wrap max-[19rem]:justify-end">
 						<NewHere id={event.parentId ?? event.id} />
 						{event.live ? <LiveBadge /> : null}
 						{event.recurring ? (

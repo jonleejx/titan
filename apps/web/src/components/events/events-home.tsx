@@ -24,7 +24,6 @@ const VIEWS: readonly EventsView[] = ["upcoming", "past"];
 function ViewTabs({ view }: { view: EventsView }) {
 	return (
 		<SubNav
-			className="mb-0"
 			items={VIEWS.map((v) => ({
 				active: v === view,
 				href: EVENTS_PAGES[v].path,

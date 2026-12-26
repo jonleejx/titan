@@ -66,7 +66,7 @@ export function Shelf({
 }) {
 	return (
 		<section aria-labelledby={id} className="@container space-y-3">
-			<div className="flex items-end justify-between gap-3">
+			<div className="flex items-end justify-between gap-3 max-[19rem]:flex-wrap">
 				<SectionTitle id={id} lead={lead} title={title} />
 				{link ? (
 					<Link

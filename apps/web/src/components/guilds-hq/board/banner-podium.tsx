@@ -15,19 +15,19 @@ import { ordinal } from "../words";
 const PLACES: { block: string; column: string; flag: string; medal: Medal }[] =
 	[
 		{
-			block: "h-52",
+			block: "h-52 max-[19rem]:h-auto max-[19rem]:min-h-52",
 			column: "col-start-2",
 			flag: "w-20 sm:w-32",
 			medal: "gold",
 		},
 		{
-			block: "h-48",
+			block: "h-48 max-[19rem]:h-auto max-[19rem]:min-h-48",
 			column: "col-start-1",
 			flag: "w-16 sm:w-24",
 			medal: "silver",
 		},
 		{
-			block: "h-44",
+			block: "h-44 max-[19rem]:h-auto max-[19rem]:min-h-44",
 			column: "col-start-3",
 			flag: "w-16 sm:w-24",
 			medal: "bronze",

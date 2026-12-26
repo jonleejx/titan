@@ -11,6 +11,7 @@ import {
 	joinLine,
 	onDay,
 	quarterRange,
+	weekStrip,
 	whenLines,
 } from "./utils";
 
@@ -83,6 +84,32 @@ describe("an event without sign-up", () => {
 		expect(joinLine(allDay, start + 3_600_000)).toBe(
 			"No sign-up needed. Join now."
 		);
+	});
+});
+
+describe("weekStrip", () => {
+	const text = (days: ReturnType<typeof weekStrip>) =>
+		days.map((d) => `${d.weekday} ${d.day}`);
+	const week = [
+		"Sat 26",
+		"Sun 27",
+		"Mon 28",
+		"Tue 29",
+		"Wed 30",
+		"Thu 31",
+		"Fri 1",
+	];
+
+	test("the first render shows the server's UTC days in every time zone", () => {
+		const early = new Date("2026-12-26T00:00:00.000Z");
+		const late = new Date("2026-12-26T23:59:59.000Z");
+		expect(text(weekStrip(early, true))).toEqual(week);
+		expect(text(weekStrip(late, true))).toEqual(week);
+	});
+
+	test("after that it shows the viewer's own days", () => {
+		expect(text(weekStrip(midnight(26)))).toEqual(week);
+		expect(text(weekStrip(new Date(2026, 11, 26, 23, 59)))).toEqual(week);
 	});
 });
 

@@ -113,7 +113,7 @@ export function MapSortSelect({
 	navigate: ListNavigate;
 }) {
 	return (
-		<div className="flex items-center gap-2 max-sm:w-full">
+		<div className="flex items-center gap-2 max-sm:w-full max-[19rem]:flex-wrap">
 			<label
 				className="shrink-0 text-muted-foreground text-sm"
 				htmlFor="map-sort"

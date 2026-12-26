@@ -143,7 +143,7 @@ export function GroupContracts({
 				note="Filled together. Everyone who adds enough is paid."
 				title="Group contracts"
 			/>
-			<div className="grid gap-4 md:grid-cols-2">
+			<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 				{groups.map((group) => (
 					<GroupCard
 						group={group}

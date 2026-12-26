@@ -268,7 +268,7 @@ export function ContractCard({
 			)}
 			style={kindVars(contract.kind)}
 		>
-			<div className="flex items-start justify-between gap-2 pr-2 pl-4">
+			<div className="flex items-start justify-between gap-2 pr-2 pl-4 max-[19rem]:flex-wrap">
 				<div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
 					<KindTab contract={contract} />
 					<Stars level={contract.tier ? 0 : contract.level} />

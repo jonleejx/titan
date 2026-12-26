@@ -258,9 +258,9 @@ export function CampaignList({ flat, groups, ...entry }: ListProps) {
 			) : (
 				groups.map((group) => (
 					<section className="space-y-1" key={group.category.id}>
-						<h3 className="px-2 font-display font-semibold text-[11px] text-muted-foreground uppercase tracking-wider">
+						<h2 className="px-2 font-display font-semibold text-[11px] text-muted-foreground uppercase tracking-wider">
 							<Highlight text={group.category.name} words={entry.words} />
-						</h3>
+						</h2>
 						<ul className="space-y-0.5">{rows(group)}</ul>
 					</section>
 				))
@@ -372,9 +372,9 @@ export function CampaignStrip({ flat, groups, ...entry }: ListProps) {
 						className="flex shrink-0 flex-col gap-1.5"
 						key={group.category.id}
 					>
-						<h3 className="font-display font-semibold text-[11px] text-muted-foreground uppercase tracking-wider">
+						<h2 className="font-display font-semibold text-[11px] text-muted-foreground uppercase tracking-wider">
 							{group.category.name}
-						</h3>
+						</h2>
 						<ul className="flex gap-2">{cards(group)}</ul>
 					</section>
 				))

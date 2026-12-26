@@ -134,8 +134,9 @@ export function ProfileMedalsCard({
 	return (
 		<Card size="sm">
 			<CardHeader>
-				<CardTitle>
-					<h2>Medals</h2>
+				{/* No h2: a member's own theme would give it another look. */}
+				<CardTitle aria-level={2} role="heading">
+					Medals
 				</CardTitle>
 				<CardDescription>{formatNumberFull(earned)} earned</CardDescription>
 				{isOwner ? (
