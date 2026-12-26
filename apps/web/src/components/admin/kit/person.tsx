@@ -7,6 +7,14 @@ import type { ReactNode } from "react";
 import { PlayerLink } from "@/components/social/profile-hover";
 import { PlayerLevel, PlayerPicture, ReadFlairName } from "./player-parts";
 
+/**
+ * The name comes first (#2581): when it has under 5rem beside the role symbols
+ * and the level, they go to a second line, which is cut off whole. The row
+ * keeps its height, and the frame of a name style still shows around it.
+ */
+const ONE_LINE =
+	"max-h-[1lh] flex-wrap content-start gap-y-4 [clip-path:inset(-0.5rem_-100vw)]";
+
 /** The staff page of a player. */
 export const staffPlayerHref = (id: string) => `/admin/users/${id}` as Route;
 
@@ -56,11 +64,16 @@ export function Person({
 	);
 	const text = (
 		<span className="min-w-0">
-			<span className="flex min-w-0 items-center gap-1.5">
+			<span
+				className={cn(
+					"flex min-w-0 items-center gap-x-1.5",
+					!fullName && ONE_LINE
+				)}
+			>
 				<ReadFlairName
 					className={cn(
 						"min-w-0 font-medium group-hover/person:underline",
-						fullName ? "break-words" : "truncate"
+						fullName ? "break-words" : "max-w-max grow basis-20 truncate"
 					)}
 					steamId={steamId}
 				>

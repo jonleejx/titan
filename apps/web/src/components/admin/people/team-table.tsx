@@ -184,9 +184,12 @@ function Cards({
 	viewerId,
 }: RowsProps) {
 	return (
-		<ul aria-label="Team" className="grid gap-2 p-2 @2xl:grid-cols-2">
+		<ul
+			aria-label="Team"
+			className="grid @2xl:grid-cols-2 grid-cols-1 gap-2 p-2"
+		>
 			{members.map((m) => (
-				<li className="space-y-3 rounded-lg bg-tint p-3" key={m.id}>
+				<li className="min-w-0 space-y-3 rounded-lg bg-tint p-3" key={m.id}>
 					<div className="flex items-start justify-between gap-2">
 						<Person
 							avatar={m.image}
