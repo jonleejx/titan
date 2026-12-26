@@ -6,7 +6,6 @@ import {
 	type StaffActionFilter,
 	type StaffActionRow,
 } from "@hype/contracts/staff-profile";
-import { Avatar, AvatarImage } from "@hype/ui/components/avatar";
 import { Button } from "@hype/ui/components/button";
 import { Skeleton } from "@hype/ui/components/skeleton";
 import { cn } from "@hype/ui/lib/utils";
@@ -15,9 +14,10 @@ import Link from "next/link";
 
 import { Panel, PanelTitle } from "@/components/admin/kit/surface";
 import { useUrlFilters } from "@/components/admin/kit/use-url-filters";
-import { ClassAvatarFallback } from "@/components/core/class-avatar";
+import { PlayerLevel } from "@/components/player/player-level";
+import { PlayerPicture } from "@/components/player/player-picture";
+import { ReadFlairName } from "@/components/player/read-flair-name";
 import { RelativeTime } from "@/components/site/relative-time";
-import { smallAvatar } from "@/lib/avatar";
 import { useStaffActions } from "./queries";
 import { chartTint, chartVar, SOURCE_STYLE } from "./source-style";
 
@@ -66,18 +66,22 @@ function FilterChips({
 	);
 }
 
-/** Who the action was on: their face and name. */
+/** Who the action was on: their face, name and level. */
 function Target({ row }: { row: StaffActionRow }) {
 	if (!row.target) {
 		return null;
 	}
+	const { avatar, name, steamId } = row.target;
 	return (
 		<span className="flex min-w-0 items-center gap-1.5">
-			<Avatar className="size-5 shrink-0">
-				<AvatarImage alt="" src={smallAvatar(row.target.avatar)} />
-				<ClassAvatarFallback seed={row.target.name} />
-			</Avatar>
-			<span className="truncate">{row.target.name}</span>
+			<PlayerPicture
+				className="size-5 shrink-0"
+				player={{ avatar, name, steamId }}
+			/>
+			<ReadFlairName className="min-w-0 truncate" steamId={steamId}>
+				{name}
+			</ReadFlairName>
+			<PlayerLevel brief steamId={steamId} />
 		</span>
 	);
 }

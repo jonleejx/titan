@@ -116,7 +116,12 @@ function Row({ path, row }: { path: string; row: SectionListRow }) {
 					{row.category} · <StaffTime date={row.lastReplyAt ?? row.createdAt} />
 				</span>
 			</span>
-			<Person avatar={row.player.avatar} name={row.player.name} size="sm" />
+			<Person
+				avatar={row.player.avatar}
+				name={row.player.name}
+				size="sm"
+				steamId={row.player.steamId}
+			/>
 			<span>
 				<StatusPill tone={statusTone(row.status)}>
 					{statusWords(row.status)}

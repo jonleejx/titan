@@ -1403,7 +1403,7 @@
 										"players": {"type":"number"},
 										"range": {"type":"string","enum":["24h","7d","30d","all"]},
 										"snapshotAt": {"type":"string"},
-										"top": {"type":"array","items":{"type":"object","properties":{"avatar":{"type":"string"},"balance":{"type":"number"},"country":{"type":"string"},"name":{"type":"string"},"userId":{"type":"string"}},"required":["avatar","balance","country","name","userId"],"additionalProperties":false}}
+										"top": {"type":"array","items":{"type":"object","properties":{"avatar":{"type":"string"},"balance":{"type":"number"},"country":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"},"userId":{"type":"string"}},"required":["avatar","balance","country","name","steamId","userId"],"additionalProperties":false}}
 									},
 									"required": ["countries","country","currency","flows","from","holdings","players","range","snapshotAt","top"],
 									"additionalProperties": false
@@ -1690,9 +1690,10 @@
 													"image": {"type":["string","null"]},
 													"name": {"type":"string"},
 													"nickname": {"type":"string"},
-													"role": {"type":"string"}
+													"role": {"type":"string"},
+													"steamId": {"type":["string","null"]}
 												},
-												"required": ["email","id","image","name","nickname","role"],
+												"required": ["email","id","image","name","nickname","role","steamId"],
 												"additionalProperties": false
 											}
 										},
@@ -3636,7 +3637,10 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"groups":{"type":"array","items":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"href":{"type":"string","description":"Staff page it opens, with #anchor where it has one"},"id":{"type":"string"},"image":{"type":"string"},"sub":{"type":"string"},"title":{"type":"string"}},"required":["href","id","title"],"additionalProperties":false}},"kind":{"type":"string","enum":["players","orders","items","servers","tickets","reports","issues","applications","sponsorships","serverOrders","titanium","mapRequests","appeals","reviews","invoices"]},"title":{"type":"string"}},"required":["items","kind","title"],"additionalProperties":false},"description":"Groups with results, only those the viewer's role may open"},"q":{"type":"string"}},
+									"properties": {
+										"groups": {"type":"array","items":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"href":{"type":"string","description":"Staff page it opens, with #anchor where it has one"},"id":{"type":"string"},"image":{"type":"string"},"steamId":{"type":"string"},"sub":{"type":"string"},"title":{"type":"string"}},"required":["href","id","title"],"additionalProperties":false}},"kind":{"type":"string","enum":["players","orders","items","servers","tickets","reports","issues","applications","sponsorships","serverOrders","titanium","mapRequests","appeals","reviews","invoices"]},"title":{"type":"string"}},"required":["items","kind","title"],"additionalProperties":false},"description":"Groups with results, only those the viewer's role may open"},
+										"q": {"type":"string"}
+									},
 									"required": ["groups","q"],
 									"additionalProperties": false
 								}
@@ -60500,7 +60504,12 @@
 										"counts": {"type":"object","properties":{"all":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"draft":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"published":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["all","draft","published"],"additionalProperties":false},
 										"items": {
 											"type": "array",
-											"items": {"type":"object","properties":{"announced":{"type":"boolean"},"author":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},"href":{"type":"string"},"id":{"type":"string"},"number":{"type":"string"},"pinned":{"type":"boolean"},"publishedAt":{"type":["string","null"]},"publishedBefore":{"type":"boolean"},"state":{"type":"string","enum":["published","draft"]},"title":{"type":"string"},"updatedAt":{"type":["string","null"]},"viewCount":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["announced","author","href","id","pinned","publishedAt","publishedBefore","state","title","updatedAt","viewCount"],"additionalProperties":false}
+											"items": {
+												"type": "object",
+												"properties": {"announced":{"type":"boolean"},"author":{"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","id","name","steamId"],"additionalProperties":false},{"type":"null"}]},"href":{"type":"string"},"id":{"type":"string"},"number":{"type":"string"},"pinned":{"type":"boolean"},"publishedAt":{"type":["string","null"]},"publishedBefore":{"type":"boolean"},"state":{"type":"string","enum":["published","draft"]},"title":{"type":"string"},"updatedAt":{"type":["string","null"]},"viewCount":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
+												"required": ["announced","author","href","id","pinned","publishedAt","publishedBefore","state","title","updatedAt","viewCount"],
+												"additionalProperties": false
+											}
 										},
 										"limit": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"page": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -60691,7 +60700,12 @@
 									"type": "object",
 									"properties": {
 										"firstPublish": {"type":"boolean"},
-										"item": {"type":"object","properties":{"announced":{"type":"boolean"},"author":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},"href":{"type":"string"},"id":{"type":"string"},"number":{"type":"string"},"pinned":{"type":"boolean"},"publishedAt":{"type":["string","null"]},"publishedBefore":{"type":"boolean"},"state":{"type":"string","enum":["published","draft"]},"title":{"type":"string"},"updatedAt":{"type":["string","null"]},"viewCount":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["announced","author","href","id","pinned","publishedAt","publishedBefore","state","title","updatedAt","viewCount"],"additionalProperties":false}
+										"item": {
+											"type": "object",
+											"properties": {"announced":{"type":"boolean"},"author":{"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","id","name","steamId"],"additionalProperties":false},{"type":"null"}]},"href":{"type":"string"},"id":{"type":"string"},"number":{"type":"string"},"pinned":{"type":"boolean"},"publishedAt":{"type":["string","null"]},"publishedBefore":{"type":"boolean"},"state":{"type":"string","enum":["published","draft"]},"title":{"type":"string"},"updatedAt":{"type":["string","null"]},"viewCount":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
+											"required": ["announced","author","href","id","pinned","publishedAt","publishedBefore","state","title","updatedAt","viewCount"],
+											"additionalProperties": false
+										}
 									},
 									"required": ["firstPublish","item"],
 									"additionalProperties": false
@@ -60931,7 +60945,12 @@
 										"counts": {"type":"object","properties":{"all":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"draft":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"published":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["all","draft","published"],"additionalProperties":false},
 										"items": {
 											"type": "array",
-											"items": {"type":"object","properties":{"announced":{"type":"boolean"},"author":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},"href":{"type":"string"},"id":{"type":"string"},"number":{"type":"string"},"pinned":{"type":"boolean"},"publishedAt":{"type":["string","null"]},"publishedBefore":{"type":"boolean"},"state":{"type":"string","enum":["published","draft"]},"title":{"type":"string"},"updatedAt":{"type":["string","null"]},"viewCount":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["announced","author","href","id","pinned","publishedAt","publishedBefore","state","title","updatedAt","viewCount"],"additionalProperties":false}
+											"items": {
+												"type": "object",
+												"properties": {"announced":{"type":"boolean"},"author":{"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","id","name","steamId"],"additionalProperties":false},{"type":"null"}]},"href":{"type":"string"},"id":{"type":"string"},"number":{"type":"string"},"pinned":{"type":"boolean"},"publishedAt":{"type":["string","null"]},"publishedBefore":{"type":"boolean"},"state":{"type":"string","enum":["published","draft"]},"title":{"type":"string"},"updatedAt":{"type":["string","null"]},"viewCount":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
+												"required": ["announced","author","href","id","pinned","publishedAt","publishedBefore","state","title","updatedAt","viewCount"],
+												"additionalProperties": false
+											}
 										},
 										"limit": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"page": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -73107,7 +73126,7 @@
 												"properties": {
 													"body": {"type":"string"},
 													"cover": {"type":"string"},
-													"createdBy": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+													"createdBy": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","id","name","steamId"],"additionalProperties":false},{"type":"null"}]},
 													"date": {"type":"string"},
 													"discord": {"type":"boolean"},
 													"discordAt": {"type":["string","null"]},
@@ -73161,7 +73180,7 @@
 									"properties": {
 										"body": {"type":"string"},
 										"cover": {"type":"string"},
-										"createdBy": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+										"createdBy": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","id","name","steamId"],"additionalProperties":false},{"type":"null"}]},
 										"date": {"type":"string"},
 										"discord": {"type":"boolean"},
 										"discordAt": {"type":["string","null"]},
@@ -73247,7 +73266,7 @@
 									"properties": {
 										"body": {"type":"string"},
 										"cover": {"type":"string"},
-										"createdBy": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+										"createdBy": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","id","name","steamId"],"additionalProperties":false},{"type":"null"}]},
 										"date": {"type":"string"},
 										"discord": {"type":"boolean"},
 										"discordAt": {"type":["string","null"]},
@@ -73323,7 +73342,7 @@
 									"properties": {
 										"body": {"type":"string"},
 										"cover": {"type":"string"},
-										"createdBy": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+										"createdBy": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","id","name","steamId"],"additionalProperties":false},{"type":"null"}]},
 										"date": {"type":"string"},
 										"discord": {"type":"boolean"},
 										"discordAt": {"type":["string","null"]},
@@ -73370,7 +73389,7 @@
 									"properties": {
 										"body": {"type":"string"},
 										"cover": {"type":"string"},
-										"createdBy": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+										"createdBy": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","id","name","steamId"],"additionalProperties":false},{"type":"null"}]},
 										"date": {"type":"string"},
 										"discord": {"type":"boolean"},
 										"discordAt": {"type":["string","null"]},

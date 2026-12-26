@@ -159,6 +159,7 @@ function Row({ row }: { row: SponsorshipRow }) {
 			<Person
 				avatar={row.sponsor.avatar}
 				name={row.sponsor.name}
+				steamId={row.sponsor.steamId}
 				sub={row.youtubeHandle ? `@${row.youtubeHandle}` : row.sponsor.steamId}
 			/>
 			<span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:contents">

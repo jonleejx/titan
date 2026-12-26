@@ -46,16 +46,10 @@ const NO_FLAIR_ALLOWED: Record<string, string> = {
 const OWN_PICTURE_ALLOWED: Record<string, string> = {
 	"apps/web/src/app/connect/authorize/consent-form.tsx":
 		"what an app is about to receive: the picture file alone, without flair",
-	"apps/web/src/components/admin/kit/person.tsx": "staff tool",
-	"apps/web/src/components/admin/people/player-header.tsx": "staff tool",
-	"apps/web/src/components/admin/search/admin-search-results.tsx": "staff tool",
-	"apps/web/src/components/admin/shared.tsx": "staff tool",
 	"apps/web/src/components/coinflip/jackpot-draw.tsx":
 		"the spinning strip: square pictures, the winner's burn when it stops",
 	"apps/web/src/components/core/search-result.tsx":
 		"the picture of an item, map or event found; a player found uses PlayerPicture",
-	"apps/web/src/components/staff-profile/staff-actions.tsx":
-		"staff tool: who each action in a staff member's Staff view was on",
 	"apps/web/src/lib/og/detail-art.tsx":
 		"the detail share card image: satori draws a plain <img>, not components",
 	"apps/web/src/lib/og/detail-card.tsx":

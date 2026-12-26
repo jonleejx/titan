@@ -224,7 +224,12 @@ function Row({ row }: { row: BugReportRow }) {
 					{row.category} · <StaffTime date={when} />
 				</span>
 			</span>
-			<Person avatar={row.reporter.avatar} name={row.reporter.name} size="sm" />
+			<Person
+				avatar={row.reporter.avatar}
+				name={row.reporter.name}
+				size="sm"
+				steamId={row.reporter.steamId}
+			/>
 			<span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:contents">
 				<span>
 					{row.severity ? (

@@ -1,7 +1,6 @@
 "use client";
 
 import type { AdminUserDetail } from "@hype/contracts/admin";
-import { Avatar, AvatarImage } from "@hype/ui/components/avatar";
 import { Button } from "@hype/ui/components/button";
 import { ChartColumnIcon, CrownIcon } from "lucide-react";
 import type { Route } from "next";
@@ -10,9 +9,10 @@ import Link from "next/link";
 import { RolePill, StatusPill } from "@/components/admin/kit/status-pill";
 import { Panel } from "@/components/admin/kit/surface";
 import { ViewProfileButton } from "@/components/admin/kit/view-profile-button";
-import { ClassAvatarFallback } from "@/components/core/class-avatar";
 import { CopyButton } from "@/components/core/copy-button";
-import { avatarAt } from "@/lib/avatar";
+import { PlayerLevel } from "@/components/player/player-level";
+import { PlayerPicture } from "@/components/player/player-picture";
+import { ReadFlairName } from "@/components/player/read-flair-name";
 
 import { dayCount, plusState } from "./people-format";
 import type { PlayerAction } from "./player-actions";
@@ -72,14 +72,21 @@ function Identity({ data, name }: { data: Detail; name: string }) {
 	const { user, profile } = data;
 	return (
 		<div className="flex min-w-0 items-center gap-4">
-			<Avatar className="size-16 shrink-0">
-				<AvatarImage alt="" src={avatarAt(profile?.avatar || user.image, 64)} />
-				<ClassAvatarFallback seed={name} />
-			</Avatar>
+			<PlayerPicture
+				className="size-16 shrink-0"
+				player={{
+					avatar: profile?.avatar || user.image,
+					name,
+					steamId: user.steamId,
+				}}
+			/>
 			<div className="min-w-0 space-y-1.5">
-				<h1 className="break-words font-display font-extrabold text-2xl leading-tight md:text-3xl">
-					{name}
-				</h1>
+				<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+					<h1 className="min-w-0 break-words font-display font-extrabold text-2xl leading-tight md:text-3xl">
+						<ReadFlairName steamId={user.steamId}>{name}</ReadFlairName>
+					</h1>
+					<PlayerLevel steamId={user.steamId} />
+				</div>
 				<div className="flex flex-wrap items-center gap-1.5">
 					<OnlinePill profile={profile} />
 					<BanPill data={data} />

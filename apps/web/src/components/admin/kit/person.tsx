@@ -1,13 +1,13 @@
 import { plainPlayerName } from "@hype/contracts/colour-codes";
-import { Avatar, AvatarImage } from "@hype/ui/components/avatar";
 import { cn } from "@hype/ui/lib/utils";
 import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { ClassAvatarFallback } from "@/components/core/class-avatar";
+import { PlayerLevel } from "@/components/player/player-level";
+import { PlayerPicture } from "@/components/player/player-picture";
+import { ReadFlairName } from "@/components/player/read-flair-name";
 import { PlayerLink } from "@/components/social/profile-hover";
-import { smallAvatar } from "@/lib/avatar";
 
 /** The staff page of a player. */
 export const staffPlayerHref = (id: string) => `/admin/users/${id}` as Route;
@@ -15,10 +15,16 @@ export const staffPlayerHref = (id: string) => `/admin/users/${id}` as Route;
 /**
  * A player in a staff list: face, name, one quiet line under it (SteamID,
  * username, or what they did). Links to the player's staff page when `id` is given.
- * With `steamId` as well, the face and the name open the player's profile
- * card like everywhere else on the site (#1071): on hover or keyboard focus,
- * and on a phone a tap on the face opens it as a bottom sheet (a tap on the
- * name still goes to the staff page, a long press opens the sheet).
+ *
+ * With `steamId` the player looks as they do everywhere on the site (#2581):
+ * the avatar they picked, their flair, and the role symbols and level beside
+ * the name, all read once for the whole page (player-levels.ts).
+ *
+ * With both, the face and the name also open the player's profile card like
+ * everywhere else on the site (#1071): on hover or keyboard focus, and on a
+ * phone a tap on the face opens it as a bottom sheet (a tap on the name still
+ * goes to the staff page, a long press opens the sheet). A row that is a link
+ * or a button itself gives `steamId` without `id`: no link inside a link.
  */
 export function Person({
 	name,
@@ -33,7 +39,7 @@ export function Person({
 	avatar?: string | null;
 	/** User id; makes the name a link to /admin/users/:id. */
 	id?: string | null;
-	/** With `id`: the face and the name open the player's profile card. */
+	/** Their flair and level; with `id`, their profile card as well. */
 	steamId?: string | null;
 	sub?: ReactNode;
 	size?: "sm" | "md";
@@ -42,15 +48,21 @@ export function Person({
 	// Some players keep chat colour tags (`<#ef8141>`) in their Steam name.
 	const shown = plainPlayerName(name) || name;
 	const face = (
-		<Avatar className={size === "sm" ? "size-6" : "size-9"}>
-			<AvatarImage alt="" src={smallAvatar(avatar)} />
-			<ClassAvatarFallback seed={shown} />
-		</Avatar>
+		<PlayerPicture
+			className={size === "sm" ? "size-6" : "size-9"}
+			player={{ avatar, name: shown, steamId }}
+		/>
 	);
 	const text = (
 		<span className="min-w-0">
-			<span className="block truncate font-medium group-hover/person:underline">
-				{shown}
+			<span className="flex min-w-0 items-center gap-1.5">
+				<ReadFlairName
+					className="min-w-0 truncate font-medium group-hover/person:underline"
+					steamId={steamId}
+				>
+					{shown}
+				</ReadFlairName>
+				<PlayerLevel brief steamId={steamId} />
 			</span>
 			{sub ? (
 				<span className="block truncate text-muted-foreground text-xs tabular-nums">

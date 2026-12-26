@@ -86,6 +86,7 @@ function Results({ q }: { q: string }) {
 								<Person
 									avatar={u.avatar}
 									name={u.name || "No name"}
+									steamId={u.steamId}
 									sub={u.steamId}
 								/>
 								<ChevronRightIcon

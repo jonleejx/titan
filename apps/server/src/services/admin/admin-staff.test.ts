@@ -126,11 +126,17 @@ describe("staff roles (RoleGrant is the only store)", () => {
 			nickname: "Boss",
 			role: "admin",
 		});
+		// Their Titan 3D avatar, not the Steam picture behind it (#2581).
+		await ProfileModel.updateOne(
+			{ userId: u.id },
+			{ $set: { avatar: "/chosen.webp", steamAvatar: "/steam.jpg" } }
+		);
 		const row = (await listTeam({ manage: true })).find(
 			(s) => s.id === String(u.id)
 		);
 		expect(row).toMatchObject({
 			grant: { flags: "b:50", nickname: "Boss" },
+			image: "/chosen.webp",
 			role: "admin",
 		});
 		const detail = await getUserDetail(u.id, { id: "x", role: "root" });
