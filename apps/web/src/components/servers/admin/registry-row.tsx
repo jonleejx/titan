@@ -147,7 +147,7 @@ function RowActions({
 			</ConfirmButton>
 			{root ? (
 				<>
-					<SponsorActions server={server} />
+					<SponsorActions name={name} server={server} />
 					<ConfirmButton
 						busy={removing}
 						confirmLabel="Delete"

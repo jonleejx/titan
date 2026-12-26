@@ -222,7 +222,7 @@
 	}
 	.rotl-up-top-rank {
 		font-variant-numeric: tabular-nums;
-		color: var(--hunt-titan, var(--tf2-attr));
+		color: color-mix(in oklab, var(--hunt-titan, var(--tf2-attr)) 75%, white);
 	}
 	.rotl-up-top-name {
 		overflow: hidden;

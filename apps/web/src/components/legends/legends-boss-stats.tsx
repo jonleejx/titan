@@ -172,7 +172,7 @@ export function LegendsBossStats({
 			id="boss-stats"
 		>
 			<header className="rotl-board-head">
-				<h4 id="rotl-boss-title">Boss stats</h4>
+				<h3 id="rotl-boss-title">Boss stats</h3>
 				<button
 					aria-controls="rotl-boss-body"
 					aria-expanded={open}

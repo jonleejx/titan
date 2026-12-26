@@ -193,7 +193,7 @@
 		margin-top: 1.25rem;
 	}
 	/* Status reads like an item quality: Genuine green when live, Strange
-	 * orange while it rolls out. */
+	 * orange while it rolls out, both dark enough to read the cream on. */
 	.rotl-status-chip {
 		padding: 0.3rem 0.6rem 0.2rem;
 		font-family: var(--font-display);
@@ -205,10 +205,10 @@
 		rotate: -2deg;
 	}
 	.rotl-status[data-status="live"] .rotl-status-chip {
-		background: var(--tf2-genuine);
+		background: color-mix(in srgb, var(--tf2-genuine) 88%, black);
 	}
 	.rotl-status[data-status="rolling"] .rotl-status-chip {
-		background: var(--tf2-strange);
+		background: color-mix(in srgb, var(--tf2-strange) 70%, black);
 	}
 	.rotl-status-note {
 		font-size: 0.875rem;

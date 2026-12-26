@@ -202,7 +202,14 @@ function SponsorForm({
  * Root only: make a registry server sponsored by a player (no ticket or
  * order), change it, or remove the sponsor. The perks follow the server.
  */
-export function SponsorActions({ server }: { server: SponsorTarget }) {
+export function SponsorActions({
+	name,
+	server,
+}: {
+	/** What the row calls the server, so its buttons say the same. */
+	name: string;
+	server: SponsorTarget;
+}) {
 	const queryClient = useQueryClient();
 	const [open, setOpen] = useState(false);
 	const remove = useMutation({
@@ -217,7 +224,7 @@ export function SponsorActions({ server }: { server: SponsorTarget }) {
 	return (
 		<>
 			<Button
-				aria-label={`${label}: ${server.address}`}
+				aria-label={`${label}: ${name}`}
 				onClick={() => setOpen(true)}
 				size="icon-xs"
 				title={label}
@@ -231,10 +238,10 @@ export function SponsorActions({ server }: { server: SponsorTarget }) {
 					confirmLabel="Remove"
 					description="The server loses its sponsor perks now. The record is kept."
 					destructive
-					label={`Remove the sponsor of ${server.address}`}
+					label={`Remove the sponsor of ${name}`}
 					onConfirm={() => remove.mutate()}
 					size="icon-xs"
-					title={`Remove the sponsor of ${server.address}?`}
+					title={`Remove the sponsor of ${name}?`}
 					variant="ghost"
 				>
 					<UserXIcon />
