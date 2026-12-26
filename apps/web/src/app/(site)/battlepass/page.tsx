@@ -63,6 +63,8 @@ export default async function BattlePassPage() {
 			)
 	);
 	const now = Date.now();
+	// The newest pass can be without a banner: then the next one's is the largest.
+	const firstArt = items.findIndex((c) => c.banner);
 	return (
 		<PageContainer className="max-w-5xl">
 			<JsonLd
@@ -87,7 +89,7 @@ export default async function BattlePassPage() {
 								<PassPoster
 									campaign={c}
 									detail={details[i] ?? null}
-									first={i === 0}
+									first={i === firstArt}
 									now={now}
 								/>
 							</li>
@@ -107,7 +109,7 @@ function PassPoster({
 }: {
 	campaign: CampaignSummary;
 	detail: BattlepassDetail | null;
-	/** The top poster: its art loads with the page. */
+	/** The first poster with a banner: its art loads with the page. */
 	first: boolean;
 	now: number;
 }) {
