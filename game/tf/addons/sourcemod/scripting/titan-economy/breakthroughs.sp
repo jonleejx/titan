@@ -7,6 +7,8 @@
 // time of one visit to the server (a map change does not end it), Phantom Siege
 // rounds or waves won in a row. AFK players, bots and a player the server plays
 // for (titan-autoplay) reach nothing; Idle, zombie and bowling servers have none.
+// On Slender Fortress getting out or living to the end is the win, being caught
+// the loss; who waited for the next round keeps their streak.
 // Kills come from progression.sp and damage from stats.sp, after their filters.
 
 enum
@@ -27,6 +29,8 @@ static int s_iStreak[MAXPLAYERS + 1][Breakthrough_Count];
 static bool s_bReached[MAXPLAYERS + 1][Breakthrough_Count];
 /** A wave runs: the game also sends mvm_wave_failed when it loads a mission. */
 static bool s_bWave;
+/** Was in the running Slender round, also when the boss has them by now. */
+static bool s_bSlenderRound[MAXPLAYERS + 1];
 static Handle s_hHud;
 
 void Breakthroughs_Init()
@@ -59,6 +63,7 @@ void Breakthroughs_OnMapStart()
 		s_hHud = CreateHudSynchronizer();
 	}
 	s_bWave = false;
+	Breakthroughs_ForgetSlenderRound();
 	Breakthroughs_ReadMode();
 	CreateTimer(1.0, Timer_Breakthroughs, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
 }
@@ -75,6 +80,7 @@ void Breakthroughs_OnClientPutInServer(int client)
 			s_iStreak[client][streak] = 0;
 			s_bReached[client][streak] = false;
 		}
+		s_bSlenderRound[client] = false;
 	}
 	Breakthroughs_NewLife(client);
 }
@@ -206,6 +212,7 @@ void Breakthroughs_OnDamage(int attacker, int victim, int dealt)
 public Action Timer_Breakthroughs(Handle timer)
 {
 	Breakthroughs_ReadMode(); // sm_servertype can be set after the map start
+	Breakthroughs_NoteSlenderRound();
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		if (!Breakthroughs_CanEarn(client) || GetClientTeam(client) <= view_as<int>(TFTeam_Spectator))
@@ -258,6 +265,49 @@ static void Breakthroughs_OnResult(int winner, int loser)
 	}
 }
 
+static void Breakthroughs_ForgetSlenderRound()
+{
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		s_bSlenderRound[client] = false;
+	}
+}
+
+static void Breakthroughs_NoteSlenderRound()
+{
+	if (!TitanSlender_RoundRuns(TitanSlender_Round()))
+	{
+		return;
+	}
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (IsClientInGame(client) && TitanSlender_InRound(client))
+		{
+			s_bSlenderRound[client] = true;
+		}
+	}
+}
+
+/** BLU are the caught and the waiting players there, so the teams say nothing. */
+static void Breakthroughs_SlenderResult(int winner)
+{
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (!s_bSlenderRound[client] || !Economy_IsHuman(client))
+		{
+			continue;
+		}
+		if (!TitanSlender_Won(winner, TitanSlender_InRound(client)))
+		{
+			s_iStreak[client][Breakthrough_PhantomSiege] = 0;
+		}
+		else if (Breakthroughs_CanEarn(client))
+		{
+			Breakthroughs_Add(client, Breakthrough_PhantomSiege, 1);
+		}
+	}
+}
+
 public void Event_BreakthroughRoundWin(Event event, const char[] name, bool dontBroadcast)
 {
 	int red = view_as<int>(TFTeam_Red), blue = view_as<int>(TFTeam_Blue);
@@ -271,7 +321,17 @@ public void Event_BreakthroughRoundWin(Event event, const char[] name, bool dont
 		}
 		return;
 	}
-	if ((winner != red && winner != blue) || Round_Seconds() < BREAKTHROUGH_ROUND_MIN_SECONDS)
+	bool counts = (winner == red || winner == blue) && Round_Seconds() >= BREAKTHROUGH_ROUND_MIN_SECONDS;
+	if (TitanSlender_IsRunning())
+	{
+		if (counts)
+		{
+			Breakthroughs_SlenderResult(winner);
+		}
+		Breakthroughs_ForgetSlenderRound();
+		return;
+	}
+	if (!counts)
 	{
 		return;
 	}
