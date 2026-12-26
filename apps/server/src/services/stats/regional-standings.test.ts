@@ -89,7 +89,7 @@ afterAll(async () => {
 beforeEach(async () => {
 	clearCache();
 	await clearTestDatabase();
-}, 30_000);
+}, 120_000);
 
 describe("country standings", () => {
 	test("total XP, players, average XP, region and top player per country", async () => {

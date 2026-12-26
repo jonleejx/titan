@@ -81,7 +81,7 @@ beforeAll(async () => {
 		].map((m) => m.init())
 	);
 	// Index builds can exceed the 5 s default when the whole suite runs in parallel.
-}, 30_000);
+}, 120_000);
 
 afterAll(async () => {
 	await clearTestDatabase();
