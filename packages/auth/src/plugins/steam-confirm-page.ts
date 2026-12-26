@@ -281,7 +281,9 @@ function resultText(result: NativeResult, app: string, appShort: string) {
  * the error to the app at `appURL` (a custom-scheme link with `?error=`), so
  * the app stops waiting: once by itself a moment after the page shows (meta
  * refresh, no script), and again from the button. Without `appURL` (a cancel
- * link opened twice) it only says the sign-in has ended.
+ * link opened twice) it only says the sign-in has ended. A ban goes back by
+ * itself only to the installed launcher: the phone app closes its browser and
+ * the portable launcher replaces the page, so the ban would be gone at once.
  */
 export function nativeResultPage(input: {
 	appURL: string | null;
@@ -292,6 +294,10 @@ export function nativeResultPage(input: {
 		: { app: "the app", appShort: "the app", tile: "" };
 	const words = resultText(input.result, app, appShort);
 	const href = input.appURL ? escapeHtml(input.appURL) : null;
+	const goesBack =
+		input.appURL !== null &&
+		(input.result.kind !== "banned" ||
+			schemeOf(input.appURL) === "titan-desktop:");
 	const links = [
 		input.result.kind === "banned"
 			? `<a class="go" href="${escapeHtml(input.result.banURL)}" rel="noreferrer">See the ban${ARROW}</a>`
@@ -307,8 +313,10 @@ export function nativeResultPage(input: {
 		pageHtml({
 			body: `${pair}
 <h1>${words.heading}</h1>
-<p class="as">${words.text}</p>${links.length > 0 ? `\n<div class="act">\n${links.join("\n")}\n</div>` : ""}${href ? `\n<p class="note">${appShort} should come back by itself. If it doesn't, use the button above.</p>` : ""}`,
-			head: href ? `<meta http-equiv="refresh" content="1;url=${href}">\n` : "",
+<p class="as">${words.text}</p>${links.length > 0 ? `\n<div class="act">\n${links.join("\n")}\n</div>` : ""}${goesBack ? `\n<p class="note">${appShort} should come back by itself. If it doesn't, use the button above.</p>` : ""}`,
+			head: goesBack
+				? `<meta http-equiv="refresh" content="1;url=${href}">\n`
+				: "",
 			title: words.title,
 		})
 	);
