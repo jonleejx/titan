@@ -53,7 +53,9 @@ Rules (pure, `reduce-a2s.ts`, `reduce-plugin.ts`, `players.ts`):
   (`liveCrowd` in `read.ts`; #200). titan-server sends the row again when the player goes AFK or
   comes back. A row without `afk` (an older plugin) is not away. The plugin sends `afk` only to an
   API whose bootstrap says `server.readsAfk`: an older one refuses the whole row.
-- **Nobody there.** When A2S counts no client at all, rows older than one poll are removed: those
+- **Nobody there.** One answer that counts no client at all changes nothing: a full server can say
+  0 for a moment while it changes map, and the join queue would give every seat away (#2202).
+  When the next answer says the same, the counts are 0 and rows older than one poll are removed: those
   players left without a leave event (a crash, a quick restart, a leave during a map change), and
   an empty server hibernates, so its next snapshot may be far away.
 - **Writes** are compare-and-set on `version` (poller and plugin may write at once). Plugin
