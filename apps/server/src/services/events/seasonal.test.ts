@@ -26,6 +26,7 @@ import {
 } from "@hype/db";
 
 import { NEW_YEAR_2027 } from "../challenges/new-year-pack";
+import { PET_WEEK } from "../challenges/pet-week-pack";
 import { clearGameDb, setupGameTests } from "../game/testing/setup";
 import {
 	createSeasonalEvent,
@@ -36,6 +37,7 @@ import {
 } from "./seasonal";
 import {
 	addNewYearEventOnce,
+	addPetWeekEventOnce,
 	dateSmissmasSnowOnce,
 	drawNewYearOnce,
 	FIRST_NEW_YEAR_PICTURE,
@@ -43,6 +45,8 @@ import {
 	NEW_YEAR_EVENT,
 	NEW_YEAR_MIGRATION_ID,
 	NEW_YEAR_PICTURE_MIGRATION_ID,
+	PET_WEEK_EVENT,
+	PET_WEEK_MIGRATION_ID,
 	SEASONAL_SEED,
 	SEASONAL_SEED_MIGRATION_ID,
 	SMISSMAS_CAMPAIGN_MIGRATION_ID,
@@ -75,6 +79,7 @@ const forgetSeed = () =>
 				$in: [
 					NEW_YEAR_MIGRATION_ID,
 					NEW_YEAR_PICTURE_MIGRATION_ID,
+					PET_WEEK_MIGRATION_ID,
 					SEASONAL_SEED_MIGRATION_ID,
 					SMISSMAS_CAMPAIGN_MIGRATION_ID,
 					SMISSMAS_SNOW_MIGRATION_ID,
@@ -146,7 +151,7 @@ describe("seasonal events", () => {
 
 describe("the seed", () => {
 	test("every entry is one staff could have saved", () => {
-		for (const event of [...SEASONAL_SEED, NEW_YEAR_EVENT]) {
+		for (const event of [...SEASONAL_SEED, NEW_YEAR_EVENT, PET_WEEK_EVENT]) {
 			const result = seasonalEventInputSchema.safeParse({
 				...event,
 				endsAt: event.endsAt.toISOString(),
@@ -162,13 +167,14 @@ describe("the seed", () => {
 		expect(event?.endsAt.getTime()).toBe(lunarNewYearEnd(2027) ?? 0);
 	});
 
-	test("New Year has the dates and the name of its campaign", () => {
-		expect(NEW_YEAR_EVENT.startsAt).toEqual(NEW_YEAR_2027.unlockAt);
-		expect(NEW_YEAR_EVENT.endsAt.getTime()).toBe(
-			NEW_YEAR_2027.expiresAt?.getTime() ?? 0
-		);
-		expect(NEW_YEAR_EVENT.title).toBe(NEW_YEAR_2027.name);
-		expect(NEW_YEAR_EVENT.banner).toBe(NEW_YEAR_2027.image ?? "");
+	test.each([
+		[NEW_YEAR_EVENT, NEW_YEAR_2027],
+		[PET_WEEK_EVENT, PET_WEEK],
+	])("has the dates, name and picture of its campaign: %#", (event, pack) => {
+		expect(event.startsAt).toEqual(pack.unlockAt);
+		expect(event.endsAt.getTime()).toBe(pack.expiresAt?.getTime() ?? 0);
+		expect(event.title).toBe(pack.name);
+		expect(event.banner).toBe(pack.image ?? "");
 	});
 
 	test("runs once: what staff delete stays deleted", async () => {
@@ -241,6 +247,18 @@ describe("the seed", () => {
 		expect(await drawNewYearOnce()).toEqual({ changed: 0 });
 		const event = await SeasonalEventModel.findOne(saved).lean();
 		expect(event?.banner).toBe(banner);
+	});
+
+	test("Pet Week comes after New Year, is over after a week, and is added once", async () => {
+		expect(await addPetWeekEventOnce()).toEqual({ changed: 1 });
+		const statusAt = async (time: string) =>
+			(await listSeasonalEvents(new Date(time)))[0]?.status;
+		expect(await statusAt("2027-01-02T15:59:59Z")).toBe("upcoming");
+		expect(await statusAt("2027-01-02T16:00:00Z")).toBe("current");
+		expect(await statusAt("2027-01-09T16:00:01Z")).toBe("past");
+		await SeasonalEventModel.deleteMany({});
+		expect(await addPetWeekEventOnce()).toBeNull();
+		expect(await SeasonalEventModel.countDocuments({})).toBe(0);
 	});
 
 	test("Smissmas says when its snow stops and keeps staff's words", async () => {

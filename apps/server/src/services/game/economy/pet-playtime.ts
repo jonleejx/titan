@@ -9,10 +9,13 @@
 // `accrual.petActiveAt` is the note ./pet-perks.ts reads: last seen playing
 // with a pet, and `accrual.petActiveId` which one. One AFK second in a report
 // takes both away.
+//
+// The same minutes count for contracts that ask for play with a pet (#2592).
 import { petFoodAfter, petHunger } from "@hype/contracts/pets/care";
 import { petLevel } from "@hype/contracts/pets/perks";
 import { GamePlayerStateModel, type mongoose } from "@hype/db";
 
+import { countPetTask } from "../../challenges/pet-tasks";
 import { changePet } from "../../inventory/item-gateway-pet";
 import type { PetRow } from "../../inventory/pets/views";
 import { activeSecondsOf } from "../../welcome-boost/start";
@@ -141,6 +144,7 @@ export async function countPetPlay(
 		return;
 	}
 	const pet = await growPet(ctx, { steamId, userId }, row, minutes);
+	await countPetTask(ctx, "pet_play", minutes);
 	if (afk === 0) {
 		await petPresent(
 			ctx,

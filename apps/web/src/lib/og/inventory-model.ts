@@ -30,7 +30,7 @@ import { cardRead } from "./read";
 import { clampText, countOf, formatCount } from "./text";
 
 /** Seconds a read is reused: short, a player can go private at any time. */
-const PRIVACY_REVALIDATE = 300;
+export const PRIVACY_REVALIDATE = 300;
 /** Stacks of the same item in one read, the most the API sends. */
 const STACKS_READ = 500;
 /** Reads at most to add up a value: 2,500 different items with a price. */
@@ -70,7 +70,9 @@ export function isOpenOwner(
 	return !bans.items.some((ban) => ban.allServers && ban.status === "active");
 }
 
-async function readOwner({ steamId }: InventoryOwner): Promise<OwnerReads> {
+export async function readOwner({
+	steamId,
+}: InventoryOwner): Promise<OwnerReads> {
 	const bans = await cardRead<PlayerBanHistory>(
 		`/api/social/profiles/${encodeURIComponent(steamId)}/bans`,
 		PRIVACY_REVALIDATE
@@ -297,7 +299,7 @@ export function inventoryDescription({
 }
 
 /** The segment as the page reads it; null for "me" and what no key can be. */
-function userKey(segment: string | undefined): string | null {
+export function userKey(segment: string | undefined): string | null {
 	let key = segment ?? "";
 	try {
 		key = decodeURIComponent(key);

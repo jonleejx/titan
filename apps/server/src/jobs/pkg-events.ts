@@ -8,6 +8,7 @@ import { fixLegacyEventsOnce } from "../services/events/legacy-fix";
 import { reportStartingSoon, startDailyRaid } from "../services/events/reports";
 import {
 	addNewYearEventOnce,
+	addPetWeekEventOnce,
 	dateSmissmasSnowOnce,
 	drawNewYearOnce,
 	linkSmissmasCampaignOnce,
@@ -104,6 +105,7 @@ const seedSeasonalEvents = defineJob({
 			await linkSmissmasCampaignOnce(),
 			await addNewYearEventOnce(),
 			await drawNewYearOnce(),
+			await addPetWeekEventOnce(),
 			await dateSmissmasSnowOnce(),
 		];
 		const changed = steps.reduce((sum, step) => sum + (step?.changed ?? 0), 0);

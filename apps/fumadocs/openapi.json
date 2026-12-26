@@ -44887,6 +44887,39 @@
 				"x-required-role": "user"
 			}
 		},
+		"/api/pets/book/{user}": {
+			"get": {
+				"operationId": "get_api_pets_book_user",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"colours": {"type":"array","items":{"type":"object","properties":{"colour":{"type":"string"},"found":{"type":"boolean"}},"required":["colour","found"],"additionalProperties":false}},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"isOwner":{"type":"boolean"},"maxSlots":{"type":"number"},"name":{"type":"string"},"privateInventory":{"type":"boolean"},"privateProfile":{"type":"boolean"},"steamId":{"type":"string"}},"required":["avatar","isOwner","maxSlots","name","privateInventory","privateProfile","steamId"],"additionalProperties":false},
+										"rarities": {"type":"array","items":{"type":"object","properties":{"found":{"type":"boolean"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]}},"required":["found","rarity"],"additionalProperties":false}},
+										"species": {"type":"array","items":{"type":"object","properties":{"found":{"type":"boolean"},"id":{"type":"number"},"name":{"type":"string"},"now":{"type":"number"}},"required":["found","id","name","now"],"additionalProperties":false}},
+										"unusual": {"type":"object","properties":{"found":{"type":"array","items":{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false}},"total":{"type":"number"}},"required":["found","total"],"additionalProperties":false}
+									},
+									"required": ["colours","owner","rarities","species","unusual"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PRIVATE_INVENTORY`","x-error-codes":["PRIVATE_INVENTORY"]},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "A player's pet book",
+				"description": "The pet book of a player (`me` or a SteamID): every species, rarity and colour, and which of them the player has had, with the Unusual effects they have had. A pet that was sold or traded away still counts; one inside a present they never opened does not.",
+				"parameters": [{"in":"path","name":"user","required":true,"schema":{"type":"string","minLength":1,"maxLength":64}}]
+			}
+		},
 		"/api/pets/breeding": {
 			"get": {
 				"operationId": "get_api_pets_breeding",
@@ -62886,6 +62919,39 @@
 				"parameters": [{"in":"query","name":"country","required":false,"schema":{"description":"ISO 3166-1 alpha-2 code: rank only this country's players","type":"string"}},{"in":"query","name":"region","required":false,"schema":{"description":"Player region id: rank only this region's players","type":"string","enum":["sea","eu","na","sa","oce","asia","mea"]}}],
 				"security": [{"session":[]}],
 				"x-required-role": "user"
+			}
+		},
+		"/api/stats/leaderboards/pets": {
+			"get": {
+				"operationId": "get_api_stats_leaderboards_pets",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"computedAt": {"type":"string","description":"ISO time the boards were worked out"},
+										"level": {"type":"array","items":{"type":"object","properties":{"level":{"type":"number"},"pet":{"type":"object","properties":{"name":{"type":"string","description":"Name its owner gave it; \"\" without one"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["name","rarity","speciesName","unusual"],"additionalProperties":false},"player":{"$ref":"#/components/schemas/PlayerRef"},"rank":{"type":"number"},"xp":{"type":"number"}},"required":["level","pet","player","rank","xp"],"additionalProperties":false}},
+										"rarest": {
+											"type": "array",
+											"items": {"type":"object","properties":{"oneIn":{"type":"number","description":"One in this many shop eggs gives this rarity and effect"},"pet":{"type":"object","properties":{"name":{"type":"string","description":"Name its owner gave it; \"\" without one"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["name","rarity","speciesName","unusual"],"additionalProperties":false},"player":{"$ref":"#/components/schemas/PlayerRef"},"rank":{"type":"number"}},"required":["oneIn","pet","player","rank"],"additionalProperties":false}
+										},
+										"species": {"type":"array","items":{"type":"object","properties":{"found":{"type":"number","description":"Species found, sold ones included"},"player":{"$ref":"#/components/schemas/PlayerRef"},"rank":{"type":"number"}},"required":["found","player","rank"],"additionalProperties":false}},
+										"speciesTotal": {"type":"number"}
+									},
+									"required": ["computedAt","level","rarest","species","speciesTotal"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["stats"],
+				"summary": "Pet boards (top 25 each)",
+				"description": "The highest pet, the most species found and the rarest pet, one row a player on each board. Players with a private profile or a private inventory are left out, and so are pets inside a present. Worked out once an hour."
 			}
 		},
 		"/api/stats/leaderboards/playtime": {

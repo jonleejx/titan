@@ -188,6 +188,11 @@ export const PUBLIC_READS: readonly PublicRead[] = [
 		sample: "/api/stats/leaderboards/missions/stars?mission=mvm_coaltown",
 	},
 	{
+		path: "/api/stats/leaderboards/pets",
+		revalidate: 60,
+		sample: "/api/stats/leaderboards/pets",
+	},
+	{
 		path: "/api/stats/leaderboards/playtime",
 		revalidate: 60,
 		sample: "/api/stats/leaderboards/playtime",

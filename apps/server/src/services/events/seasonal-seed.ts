@@ -20,6 +20,7 @@ export const SMISSMAS_CAMPAIGN_MIGRATION_ID = "seasonal-smissmas-campaign-1892";
 
 export const NEW_YEAR_MIGRATION_ID = "seasonal-new-year-2027";
 export const NEW_YEAR_PICTURE_MIGRATION_ID = "seasonal-new-year-picture";
+export const PET_WEEK_MIGRATION_ID = "seasonal-pet-week-2027-01";
 export const SMISSMAS_SNOW_MIGRATION_ID = "seasonal-smissmas-snow";
 
 const SMISSMAS_CAMPAIGN = {
@@ -143,6 +144,30 @@ export const NEW_YEAR_EVENT: SeasonalEventValues = {
 	title: "New Year 2027",
 };
 
+/** Pet Week (#2592), with the dates and rewards of its campaign. */
+export const PET_WEEK_EVENT: SeasonalEventValues = {
+	banner: "/art/pets/pet-week.webp",
+	endsAt: new Date(Date.UTC(2027, 0, 9, 16)),
+	kind: "other",
+	links: [
+		{
+			href: "/contracts/campaign?show=all&q=Pet%20Week",
+			label: "Pet Week campaign",
+		},
+		{ href: "/collection/pets", label: "Pet book" },
+		{ href: "/docs/economy/pets", label: "How pets work" },
+	],
+	published: true,
+	rewards: [
+		"A Common Pet Egg for playing 2 hours on any server.",
+		"10,000 XP, 500 Gems and 2 Robo-Sandvich for your pet for finishing all four goals.",
+	],
+	startsAt: new Date(Date.UTC(2027, 0, 2, 16)),
+	summary:
+		"A week for pets. Play to get an egg, hatch it, take your pet into the game and feed it. Players without a pet can finish everything too.",
+	title: "Pet Week",
+};
+
 interface MigrationMarker {
 	_id: string;
 	at: Date;
@@ -226,10 +251,10 @@ async function once(
 	return { changed };
 }
 
-/** Adds New Year 2027 once: staff may change or delete it after that. */
-export const addNewYearEventOnce = () =>
-	once(NEW_YEAR_MIGRATION_ID, async () => {
-		const { startsAt, title, ...rest } = NEW_YEAR_EVENT;
+/** Adds one event once: staff may change or delete it after that. */
+const addOnce = (id: string, event: SeasonalEventValues) =>
+	once(id, async () => {
+		const { startsAt, title, ...rest } = event;
 		const onInsert: Record<string, unknown> = { ...rest };
 		const { upsertedCount } = await SeasonalEventModel.updateOne(
 			{ startsAt, title },
@@ -261,6 +286,12 @@ export const drawNewYearOnce = () =>
 		]);
 		return event.modifiedCount + campaign.modifiedCount;
 	});
+
+export const addNewYearEventOnce = () =>
+	addOnce(NEW_YEAR_MIGRATION_ID, NEW_YEAR_EVENT);
+
+export const addPetWeekEventOnce = () =>
+	addOnce(PET_WEEK_MIGRATION_ID, PET_WEEK_EVENT);
 
 const UNDATED_SNOW = /^Snow on the site, /;
 
