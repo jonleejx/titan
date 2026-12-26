@@ -116,6 +116,9 @@ export interface DailyTask {
 	title: string;
 }
 
+/** Robots a player destroys in MvM for one kill of the battle streak (#151). */
+export const ROBOTS_PER_KILL = 10;
+
 /**
  * Days in a row with enough play and kills on titan game servers (#151). A
  * missed UTC day resets it. Not the play streak (`play-streak.ts`), which
@@ -129,7 +132,7 @@ export interface BattleStreak {
 	doneToday: boolean;
 	/** What today pays, or paid when it is done. */
 	gems: number;
-	/** Kills today. */
+	/** Kills today, with `ROBOTS_PER_KILL` robots as one. */
 	kills: number;
 	/** The most a day pays, however long the streak. */
 	maxGems: number;
