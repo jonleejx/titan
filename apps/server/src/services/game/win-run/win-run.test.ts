@@ -27,6 +27,7 @@ import {
 	B,
 	complete,
 	mvmServer,
+	oneRobot,
 	playWaves,
 	RUN,
 	run as send,
@@ -395,6 +396,19 @@ describe("MvM missions", () => {
 			complete("session-alone", { players: [A] })
 		);
 		expect(await scoreOf(A)).toBe("0-0");
+	});
+
+	test("a mission too short for rewards wins too, as it can lose", async () => {
+		const sim = await mvmServer(app);
+		await begin(A);
+		const load = oneRobot();
+		await playWaves(sim, "session-tiny");
+		await send(sim, "mvm.mission.complete", complete("session-tiny", { load }));
+		expect(await scoreOf(A)).toBe("1-0");
+		await loseWave(sim, "session-lost");
+		await loseWave(sim, "session-lost");
+		await loseWave(sim, "session-lost");
+		expect(await scoreOf(A)).toBe("1-1");
 	});
 
 	test("three lost waves are one loss, and no win after them", async () => {

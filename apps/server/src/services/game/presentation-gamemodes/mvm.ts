@@ -325,8 +325,9 @@ export async function applyMvmMissionComplete(
 	const blueprints = await dropMissionBlueprints(ctx, lucky);
 	const art = await dropMissionArt(ctx, lucky);
 	await dropEggs(ctx, "mission", lucky);
+	// Also of a short mission: a win run asks for 5 minutes of fighting itself.
 	const winRuns = await settleMissionWon(ctx, {
-		due: rewarded,
+		due,
 		map: p.map,
 		present: present.length,
 		seconds,
