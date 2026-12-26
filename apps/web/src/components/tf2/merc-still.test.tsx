@@ -8,6 +8,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { MercStill } from "./merc-still";
 
+/** React puts a preload link for the picture in front of the markup. */
+const PRELOAD = /<link rel="preload"[^>]*>/g;
+
 describe("merc still", () => {
 	test("shows the effect over the head, after the merc", () => {
 		const html = renderToStaticMarkup(
@@ -23,7 +26,7 @@ describe("merc still", () => {
 		const html = renderToStaticMarkup(
 			<MercStill className="absolute inset-0" cls="spy" />
 		);
-		expect(html.startsWith("<img")).toBe(true);
+		expect(html.replace(PRELOAD, "").startsWith("<img")).toBe(true);
 		expect(html).toContain("absolute inset-0");
 		expect(html).not.toContain("/art/unusual/");
 	});
