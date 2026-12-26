@@ -137,6 +137,7 @@
     "allow-snap-layouts",
     "allow-save-view",
     "allow-keep-window",
+    "allow-window-in-front",
     "allow-update-status",
     "allow-check-for-update",
     "allow-install-update"

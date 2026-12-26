@@ -47,6 +47,7 @@ pub mod error;
 pub mod favorite_sync;
 pub mod favorites;
 mod friendly;
+pub mod front;
 pub mod fsutil;
 pub mod game_settings;
 pub mod idle;
@@ -351,6 +352,7 @@ pub fn run() {
             window_chrome::snap_layouts,
             unload::save_view,
             unload::keep_window,
+            front::window_in_front,
             updater::update_status,
             updater::check_for_update,
             updater::install_update,

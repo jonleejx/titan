@@ -115,6 +115,7 @@ const COMMANDS: &[&str] = &[
     "snap_layouts",
     "save_view",
     "keep_window",
+    "window_in_front",
     "update_status",
     "check_for_update",
     "install_update",

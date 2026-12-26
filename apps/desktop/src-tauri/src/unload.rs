@@ -371,7 +371,7 @@ pub fn spawn_watch(app: &AppHandle) {
             let seen = window.as_ref().map(|w| Seen {
                 visible: w.is_visible().unwrap_or(true),
                 minimized: w.is_minimized().unwrap_or(false),
-                focused: w.is_focused().unwrap_or(true),
+                focused: crate::front::is_in_front(w),
             });
             if let (Some(window), Some(Seen { visible: true, .. })) = (&window, seen) {
                 note_frame(&app.state::<Unload>(), window);

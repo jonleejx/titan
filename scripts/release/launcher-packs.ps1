@@ -198,11 +198,12 @@ Step disk 'a second library' {
 	$found = "{path:a.install?.gameDir??null,error:a.error,libraries:a.libraries.length}"
 	Add-Note "TF2 in a second library: $(Show (Invoke-Launcher 'detect_game' '{}' "($found)"))"
 	Add-Note "installs there: $(Show (Install-Pack 'mode-ff2')), $(Get-Left $folder)"
+	Use-Game "$drive\SteamLibrary\steamapps\common\Team Fortress 2"
 	"select vdisk file=`"$env:RUNNER_TEMP\drive-W.vhdx`"", 'detach vdisk' | Set-Content "$env:RUNNER_TEMP\drive.txt"
 	$null = diskpart /s "$env:RUNNER_TEMP\drive.txt"
-	Add-Note "that drive is gone: $(Show (Invoke-Launcher 'detect_game' '{}' "($found)"))"
-	Use-Game "$drive\SteamLibrary\steamapps\common\Team Fortress 2"
 	Add-Note "chosen by hand and gone: $(Show (Install-Pack 'mode-ff2'))"
+	Use-Game ''
+	Add-Note "that drive is gone: $(Show (Invoke-Launcher 'detect_game' '{}' "($found)"))"
 }
 
 Step playing 'update while TF2 runs' {
@@ -220,8 +221,9 @@ Step playing 'update while TF2 runs' {
 	Start-Sleep -Seconds 3
 	Save-Picture 'playing'
 	Add-Note "TF2 runs, update by hand: $(Show (Install-Pack 'mode-ff2')), the old version is there: $(Test-Path "$custom\titan-mode-ff2\old-check.txt"), $(Get-Status 'mode-ff2')"
-	Add-Note "TF2 runs, off: $(Show (Invoke-Pack 'uninstall' 'mode-ff2'))"
 	Add-Note "TF2 runs, a new pack: $(Show (Install-Pack 'mode-dodgeball')), then $(Show (Test-Pack 'mode-dodgeball'))"
+	Add-Note "TF2 runs, off: $(Show (Invoke-Pack 'uninstall' 'mode-dodgeball'))"
+	$null = Install-Pack 'mode-dodgeball'
 	Set-Tf2 $false
 	$took = Wait-For 120 { -not (Test-Path "$custom\titan-mode-ff2\old-check.txt") }
 	Start-Sleep -Seconds 5
@@ -301,7 +303,7 @@ Step many 'many packs on a slow PC' {
 		$cpu = { (Get-Tree | ForEach-Object { $_.KernelModeTime + $_.UserModeTime } | Measure-Object -Sum).Sum / 1e7 }
 		$from = & $cpu
 		$own = [System.Collections.Generic.List[double]]::new(); $all = [System.Collections.Generic.List[double]]::new()
-		$wait = [System.Collections.Generic.List[double]]::new(); $busy = [System.Collections.Generic.List[double]]::new()
+		$wait = [System.Collections.Generic.List[double]]::new(); $worked = [System.Collections.Generic.List[double]]::new()
 		$null = Invoke-Launcher 'enqueue_installs' "{keys:[$(($packs | ForEach-Object { "'$_'" }) -join ',')]}"
 		do {
 			Start-Sleep -Seconds 3
@@ -311,11 +313,11 @@ Step many 'many packs on a slow PC' {
 			$app = ($tree | Where-Object Name -eq 'titan-desktop.exe').ProcessId
 			$own.Add(($use | Where-Object { $_.IDProcess -in $app } | Measure-Object WorkingSetPrivate -Sum).Sum / 1MB)
 			$look = Invoke-Page "(async()=>{$Busy const t=performance.now();await window.__TAURI_INTERNALS__.invoke('tf2_running');const wait=performance.now()-t;const work=await busy(1000);const q=await window.__TAURI_INTERNALS__.invoke('install_queue');return {wait,work,left:q.queued.length+(q.running?1:0)}})()"
-			$wait.Add($look.wait); $busy.Add($look.work)
+			$wait.Add($look.wait); $worked.Add($look.work)
 		} while ($look.left -and $clock.Elapsed.TotalSeconds -lt 3000)
 		$mid = { param($list) $sorted = @($list | Sort-Object); [math]::Round($sorted[[int][math]::Floor($sorted.Count / 2)]) }
 		$top = { param($list) [math]::Round(($list | Measure-Object -Maximum).Maximum) }
-		Add-Note "${Name}: $([math]::Round($clock.Elapsed.TotalSeconds)) s, $([math]::Round((& $cpu) - $from)) s of processor time; memory at most $(& $top $own) MB for the launcher, $(& $top $all) MB with its page; the page was busy $(& $mid $busy) ms of each second (at most $(& $top $busy)), a small command took $(& $mid $wait) ms (at most $(& $top $wait)); left to install: $($look.left)"
+		Add-Note "${Name}: $([math]::Round($clock.Elapsed.TotalSeconds)) s, $([math]::Round((& $cpu) - $from)) s of processor time; memory at most $(& $top $own) MB for the launcher, $(& $top $all) MB with its page; the page was busy $(& $mid $worked) ms of each second (at most $(& $top $worked)), a small command took $(& $mid $wait) ms (at most $(& $top $wait)); left to install: $($look.left)"
 	}
 	Use-Game $folder
 	Add-Note "one core, start without packs: $(Start-Slow) s"

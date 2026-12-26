@@ -13,7 +13,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
 import { keys } from "./keys";
-import { isTauri } from "./tauri";
+import { call, isTauri } from "./tauri";
 
 /**
  * `active`: in front, or nothing else runs. `quiet`: out of focus while TF2
@@ -60,13 +60,14 @@ let tf2Running = false;
 let current: Activity = "active";
 const subscribers = new Set<() => void>();
 /**
- * The window opened behind the game and never had the focus. WebView2's page
- * says it has it until somebody clicks into it once (#2734).
+ * Another window is in front of the launcher. A window that opened behind the
+ * game says that it has the focus, the page and Tauri's `isFocused` alike,
+ * until somebody clicks into it once (#2734).
  */
-let openedBehind = false;
+let behind = false;
 
 /** The player has the launcher in front of everything else. */
-export const inFront = () => document.hasFocus() && !openedBehind;
+export const inFront = () => document.hasFocus() && !behind;
 
 function look(): Activity {
 	if (!inBrowser) {
@@ -89,41 +90,60 @@ function update() {
 	}
 }
 
-function cameToFront() {
-	if (openedBehind) {
-		openedBehind = false;
-		update();
-	}
-}
-
-/** What the launcher's own window (Tauri) tells about its focus. */
+/** What the launcher's own window tells. */
 export interface HostWindow {
-	isFocused: () => Promise<boolean>;
-	onFocusChanged: (
-		heard: (event: { payload: boolean }) => void
-	) => Promise<() => void>;
+	/** Windows' own answer (src-tauri/src/front.rs). */
+	inFront: () => Promise<boolean>;
+	onFocusChanged: (heard: () => void) => Promise<() => void>;
 }
 
-/** Asks the window itself whether it opened behind another one. */
-export async function watchHost(host: HostWindow): Promise<() => void> {
-	let hadFocus = false;
-	const off = await host.onFocusChanged(({ payload }) => {
-		if (payload) {
-			hadFocus = true;
-			cameToFront();
+/** Behind another window, how often to ask whether that changed. */
+const ASK_EVERY = 1000;
+
+/**
+ * Asks now, on every focus change and on `ask` whether the launcher is in
+ * front, and again and again while it isn't: a window that counts as focused
+ * hears nothing when it really gets the focus.
+ */
+export async function watchHost(
+	host: HostWindow,
+	every = ASK_EVERY
+): Promise<{ ask: () => Promise<void>; stop: () => void }> {
+	let last = 0;
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const ask = async () => {
+		clearTimeout(timer);
+		last += 1;
+		const mine = last;
+		const front = await host.inFront().catch(() => true);
+		if (mine !== last) {
+			return;
 		}
-	});
-	const focused = await host.isFocused();
-	if (!(focused || hadFocus)) {
-		openedBehind = true;
+		behind = !front;
 		update();
-	}
-	return off;
+		// Hidden, nobody looks; the page asks again when it is shown.
+		if (behind && document.visibilityState !== "hidden") {
+			timer = setTimeout(ask, every);
+		}
+	};
+	const off = await host.onFocusChanged(ask);
+	await ask();
+	return {
+		ask,
+		stop: () => {
+			last += 1;
+			clearTimeout(timer);
+			off();
+		},
+	};
 }
 
-async function watchWindow(): Promise<() => void> {
+async function watchWindow() {
 	const { getCurrentWindow } = await import("@tauri-apps/api/window");
-	return watchHost(getCurrentWindow());
+	return watchHost({
+		inFront: () => call("window_in_front"),
+		onFocusChanged: (heard) => getCurrentWindow().onFocusChanged(heard),
+	});
 }
 
 /** Steam's note on TF2, from the one game-run poll (game-run.ts). */
@@ -196,11 +216,23 @@ export function useQuietPage() {
 		if (!isTauri()) {
 			return;
 		}
-		const watching = watchWindow().catch(() => () => undefined);
-		window.addEventListener("pointerdown", cameToFront);
+		const watching = watchWindow().catch(() => null);
+		const ask = () => {
+			watching.then((host) => host?.ask());
+		};
+		const clicked = () => {
+			if (behind) {
+				ask();
+			}
+		};
+		window.addEventListener("focus", ask);
+		window.addEventListener("pointerdown", clicked);
+		document.addEventListener("visibilitychange", ask);
 		return () => {
-			window.removeEventListener("pointerdown", cameToFront);
-			watching.then((off) => off());
+			window.removeEventListener("focus", ask);
+			window.removeEventListener("pointerdown", clicked);
+			document.removeEventListener("visibilitychange", ask);
+			watching.then((host) => host?.stop());
 		};
 	}, []);
 	useEffect(() => {

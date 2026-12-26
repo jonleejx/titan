@@ -32,58 +32,81 @@ describe("activityOf", () => {
 
 describe("watchHost", () => {
 	const page = globalThis.document;
+	const stops: (() => void)[] = [];
 
 	beforeEach(() => {
 		// WebView2 says so even when the window never had the focus.
-		globalThis.document = { hasFocus: () => true } as Document;
+		globalThis.document = {
+			hasFocus: () => true,
+			visibilityState: "visible",
+		} as Document;
 	});
 
 	afterEach(() => {
+		for (const stop of stops.splice(0)) {
+			stop();
+		}
 		globalThis.document = page;
 	});
 
-	/** A window that is in focus or not, and a way to give it the focus. */
-	function host(focused: boolean) {
-		const heard: ((event: { payload: boolean }) => void)[] = [];
-		return {
-			change: (payload: boolean) => {
-				for (const hear of heard) {
-					hear({ payload });
-				}
+	/** A launcher window with `front` as Windows' answer. */
+	async function open(front: boolean, every = 60_000) {
+		const windows = { asked: 0, front };
+		let change = () => undefined as unknown;
+		const host = await watchHost(
+			{
+				inFront: () => {
+					windows.asked += 1;
+					return Promise.resolve(windows.front);
+				},
+				onFocusChanged: (heard) => {
+					change = heard;
+					return Promise.resolve(() => undefined);
+				},
 			},
-			isFocused: () => Promise.resolve(focused),
-			onFocusChanged: (hear: (event: { payload: boolean }) => void) => {
-				heard.push(hear);
-				return Promise.resolve(() => undefined);
-			},
-		};
+			every
+		);
+		stops.push(host.stop);
+		return { ask: host.ask, change: () => change(), windows };
 	}
 
-	test("a window that opens in front is in front", async () => {
-		await watchHost(host(true));
+	test("a window that opens in front is in front, and asks once", async () => {
+		const { windows } = await open(true, 1);
+		await new Promise((done) => setTimeout(done, 20));
+		expect(inFront()).toBe(true);
+		expect(windows.asked).toBe(1);
+	});
+
+	test("a focus event of a window behind the game changes nothing", async () => {
+		const { change, windows } = await open(false);
+		expect(inFront()).toBe(false);
+		await change();
+		expect(inFront()).toBe(false);
+		windows.front = true;
+		await change();
 		expect(inFront()).toBe(true);
 	});
 
-	test("a window that opens behind another one is not, until it gets the focus", async () => {
-		const behind = host(false);
-		await watchHost(behind);
-		expect(inFront()).toBe(false);
-		behind.change(false);
-		expect(inFront()).toBe(false);
-		behind.change(true);
+	test("coming to the front without an event is noticed", async () => {
+		const { windows } = await open(false, 1);
+		windows.front = true;
+		await new Promise((done) => setTimeout(done, 50));
 		expect(inFront()).toBe(true);
 	});
 
-	test("the focus that comes while the window is asked counts", async () => {
-		const opening = host(false);
-		const watching = watchHost({
-			...opening,
-			isFocused: () => {
-				opening.change(true);
-				return Promise.resolve(false);
-			},
+	test("shown again from the tray behind the game, it is asked anew", async () => {
+		const { ask, windows } = await open(true);
+		windows.front = false;
+		await ask();
+		expect(inFront()).toBe(false);
+	});
+
+	test("no answer keeps the page as it was: in front", async () => {
+		const host = await watchHost({
+			inFront: () => Promise.reject(new Error("gone")),
+			onFocusChanged: () => Promise.resolve(() => undefined),
 		});
-		await watching;
+		stops.push(host.stop);
 		expect(inFront()).toBe(true);
 	});
 });

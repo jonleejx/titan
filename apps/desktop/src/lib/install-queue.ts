@@ -49,6 +49,7 @@ export interface QueueCommands {
 	keep_window: { args: { keep: boolean }; result: null };
 	/** Where the page is, so a rebuilt window comes back there. */
 	save_view: { args: { hash: string; scroll: number }; result: null };
+	window_in_front: { args: undefined; result: boolean };
 }
 
 export interface QueueEvents {

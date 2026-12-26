@@ -1,7 +1,8 @@
 //! Filesystem helpers shared by content installs and backup restores.
 
 use std::io::ErrorKind;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
 use crate::error::{AppError, AppResult};
@@ -20,8 +21,64 @@ fn is_lock_error_on(windows: bool, e: &std::io::Error) -> bool {
     windows && (e.kind() == ErrorKind::PermissionDenied || matches!(e.raw_os_error(), Some(5 | 32 | 33)))
 }
 
+/// Whether this account may put files in `dir`: one is made and removed.
+fn may_change(dir: &Path) -> bool {
+    static NEXT: AtomicU32 = AtomicU32::new(0);
+    let number = NEXT.fetch_add(1, Ordering::Relaxed);
+    let probe = dir.join(format!(".titan-probe-{}-{number}", std::process::id()));
+    match std::fs::write(&probe, b"") {
+        Ok(()) => {
+            let _ = std::fs::remove_file(&probe);
+            true
+        }
+        Err(e) => e.kind() != ErrorKind::PermissionDenied,
+    }
+}
+
+/// The folder that keeps `paths` from changing because this account has no
+/// rights to it. Windows says "access denied" for that as well as for a file
+/// that TF2 has open; only the first one also refuses a new file.
+fn closed_folder(paths: &[&Path]) -> Option<PathBuf> {
+    let around = |path: &Path| {
+        if path.is_dir() {
+            vec![path.parent().unwrap_or(path).to_path_buf(), path.to_path_buf()]
+        } else {
+            path.ancestors().find(|dir| dir.is_dir()).map(Path::to_path_buf).into_iter().collect()
+        }
+    };
+    paths.iter().flat_map(|path| around(path)).find(|dir| !may_change(dir))
+}
+
+fn no_access(source: &std::io::Error, paths: &[&Path]) -> Option<PathBuf> {
+    let denied = source.kind() == ErrorKind::PermissionDenied && !matches!(source.raw_os_error(), Some(32 | 33));
+    denied.then(|| closed_folder(paths)).flatten()
+}
+
+/// Fails when this account has no rights to `dir` (or to the folder it would
+/// be made in), so a download isn't refused at its very end.
+pub async fn check_access(dir: &Path) -> AppResult<()> {
+    let dir = dir.to_path_buf();
+    let closed = tokio::task::spawn_blocking(move || {
+        let there = dir.ancestors().find(|dir| dir.is_dir())?;
+        (!may_change(there)).then(|| there.display().to_string())
+    })
+    .await?;
+    match closed {
+        Some(path) => Err(AppError::NoAccess { path, source: ErrorKind::PermissionDenied.into() }),
+        None => Ok(()),
+    }
+}
+
+/// `create_dir_all` that names the path on failure.
+pub async fn create_dir_all(path: &Path) -> AppResult<()> {
+    tokio::fs::create_dir_all(path).await.map_err(|e| wrap("cannot create", path, e))
+}
+
 /// Maps an I/O error to an [`AppError`] that names `path`.
 pub fn wrap(action: &'static str, path: &Path, source: std::io::Error) -> AppError {
+    if let Some(folder) = no_access(&source, &[path]) {
+        return AppError::NoAccess { path: folder.display().to_string(), source };
+    }
     let path = path.display().to_string();
     if is_lock_error(&source) {
         AppError::InUse { path, source }
@@ -32,13 +89,17 @@ pub fn wrap(action: &'static str, path: &Path, source: std::io::Error) -> AppErr
 
 /// `rename` that retries briefly while another program (TF2, antivirus,
 /// Explorer) holds files inside `from`, then fails with a message naming the
-/// path instead of a bare OS error.
+/// path instead of a bare OS error. A folder without rights fails at once.
 pub fn rename_retry(from: &Path, to: &Path) -> AppResult<()> {
     let mut delays = LOCK_RETRY_DELAYS_MS.iter();
     loop {
         match std::fs::rename(from, to) {
             Ok(()) => return Ok(()),
             Err(e) if is_lock_error(&e) => match delays.next() {
+                _ if no_access(&e, &[from, to]).is_some() => {
+                    let closed = no_access(&e, &[from]).map_or(to, |_| from);
+                    return Err(wrap("cannot move", closed, e));
+                }
                 Some(ms) => std::thread::sleep(Duration::from_millis(*ms)),
                 None => return Err(wrap("cannot move", from, e)),
             },
@@ -138,6 +199,68 @@ mod tests {
         assert!(!file.exists());
         let err = remove_file(&file).expect_err("missing");
         assert!(err.to_string().contains("hud.vpk"), "{err}");
+    }
+
+    /// Takes this account's right to change `dir`, or gives it back.
+    fn set_rights(dir: &Path, allowed: bool) {
+        #[cfg(windows)]
+        {
+            let mut icacls = std::process::Command::new("icacls");
+            icacls.arg(dir);
+            match allowed {
+                true => icacls.args(["/remove:d", "*S-1-1-0"]),
+                false => icacls.args(["/deny", "*S-1-1-0:(OI)(CI)(WD,AD,DC,DE)"]),
+            };
+            assert!(icacls.output().expect("icacls").status.success());
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = if allowed { 0o755 } else { 0o555 };
+            std::fs::set_permissions(dir, std::fs::Permissions::from_mode(mode)).expect("chmod");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_folder_without_rights_is_named_and_not_called_in_use() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let custom = dir.path().join("custom");
+        let staged = dir.path().join("staged");
+        std::fs::create_dir_all(custom.join("titan-core")).expect("mkdir");
+        std::fs::create_dir(&staged).expect("mkdir");
+        check_access(&custom).await.expect("allowed");
+        check_access(&custom.join("not/there")).await.expect("allowed");
+        assert_eq!(std::fs::read_dir(&custom).expect("read").count(), 1, "nothing is left behind");
+
+        set_rights(&custom, false);
+        let started = std::time::Instant::now();
+        let refused = [
+            check_access(&custom).await.expect_err("check"),
+            create_dir_all(&custom.join("titan-new")).await.expect_err("create"),
+            rename_retry(&staged, &custom.join("titan-new")).expect_err("move in"),
+            rename_retry(&custom.join("titan-core"), &dir.path().join("out")).expect_err("move out"),
+        ];
+        let took = started.elapsed();
+        set_rights(&custom, true);
+        for error in refused {
+            assert_eq!(error.code(), "NO_ACCESS", "{error}");
+            assert!(error.friendly().contains("the folder custom"), "{}", error.friendly());
+        }
+        assert!(took < Duration::from_secs(5), "waiting doesn't help: {took:?}");
+        rename_retry(&staged, &custom.join("titan-new")).expect("allowed again");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_file_in_use_is_still_called_in_use() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        std::fs::create_dir(dir.path().join("hud")).expect("mkdir");
+        std::fs::write(dir.path().join("hud/a.res"), "x").expect("write");
+        let held = std::fs::File::open(dir.path().join("hud/a.res")).expect("open");
+        let refused = std::fs::rename(dir.path().join("hud"), dir.path().join("gone")).expect_err("in use");
+        let err = wrap("cannot move", &dir.path().join("hud"), refused);
+        assert_eq!(err.code(), "IN_USE", "{err}");
+        drop(held);
     }
 
     #[cfg(windows)]

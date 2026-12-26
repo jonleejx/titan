@@ -336,6 +336,7 @@ const impl: Impl = {
 	...queue.commands,
 	content_progress: () => mockUpdateProgress(scenarios),
 	keep_window: () => null,
+	window_in_front: () => document.hasFocus(),
 	save_view: () => null,
 	test_upload_speed: () => mockUploadTest(mods.commands.tf2_running(undefined)),
 	answer_age: ({ sixteen }) => {

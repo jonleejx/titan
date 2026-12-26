@@ -3,6 +3,7 @@
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use tokio_util::sync::CancellationToken;
 
@@ -124,7 +125,7 @@ pub(super) fn available_space(path: &Path) -> AppResult<u64> {
 
 pub(super) async fn write_state(dir: &Path, local: &LocalPack) -> AppResult<()> {
     let tmp = dir.join(format!("{STATE_FILE}.tmp"));
-    tokio::fs::write(&tmp, serde_json::to_vec_pretty(local)?).await?;
+    tokio::fs::write(&tmp, serde_json::to_vec_pretty(local)?).await.map_err(|e| fsutil::wrap("cannot write", &tmp, e))?;
     fsutil::rename_retry_async(&tmp, &dir.join(STATE_FILE)).await?;
     Ok(())
 }
@@ -176,6 +177,23 @@ pub(super) async fn remove_dir_if_exists(path: &Path) -> AppResult<()> {
     tokio::task::spawn_blocking(move || fsutil::remove_dir_if_exists(&path)).await?
 }
 
+/// Drops what an install that filled the drive has downloaded: it would keep
+/// the drive full, where no player looks. Writes that were still going on may
+/// hold a file for a moment.
+pub(super) async fn drop_staging(staging: &Path) {
+    let mut last = Ok(());
+    for wait in [0, 200, 500, 1000] {
+        tokio::time::sleep(Duration::from_millis(wait)).await;
+        last = remove_dir_if_exists(staging).await;
+        if last.is_ok() {
+            return;
+        }
+    }
+    if let Err(e) = last {
+        log::warn!("could not remove {}: {e}", staging.display());
+    }
+}
+
 /// A pack that is turned on only changes while TF2 is closed: the game has its
 /// files open. New packs and ones that are turned off can go in any time.
 pub(super) fn check_replace(target: &Path, disabled: bool, running: Running) -> AppResult<()> {
@@ -189,11 +207,8 @@ pub(super) fn check_replace(target: &Path, disabled: bool, running: Running) -> 
 /// Atomic swap: target → old, staging → target, delete old. Renames retry
 /// briefly while TF2 / antivirus hold files and fail with the path.
 pub(super) async fn swap_into_place(staging: &Path, target: &Path, old: &Path) -> AppResult<()> {
-    if let Some(parent) = target.parent() {
-        tokio::fs::create_dir_all(parent).await?;
-    }
-    if let Some(parent) = old.parent() {
-        tokio::fs::create_dir_all(parent).await?;
+    for parent in [target.parent(), old.parent()].into_iter().flatten() {
+        fsutil::create_dir_all(parent).await?;
     }
     let had_target = tokio::fs::try_exists(target).await.unwrap_or(false);
     if had_target {
