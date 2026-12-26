@@ -8,15 +8,16 @@ import { autoDeliver } from "../services/secret-santa/delivery";
 import { finalMatch, matchWaiting } from "../services/secret-santa/matching";
 import { announceEvent, noticeOpen } from "../services/secret-santa/notices";
 import { reviveLegacyEvent } from "../services/secret-santa/revive";
-import { currentEvent, ensureEvent } from "../services/secret-santa/schedule";
+import {
+	currentEvent,
+	ensureEvent,
+	unsettledEvents,
+} from "../services/secret-santa/schedule";
 import { defineJob, type Job } from "./types";
 
 const EVERY_MINUTE = "* * * * *";
 
-/**
- * The event the jobs work on (also a cancelled one: its parcels may still
- * need returning), the same one the page shows.
- */
+/** The event the jobs work on, the same one the page shows. */
 const latestEvent = () => currentEvent(new Date());
 
 /** From 1 Dec: create the year's event, reopen an old-rules one, announce it. */
@@ -73,25 +74,30 @@ const open = defineJob({
 /**
  * After the open window: deliver parcels nobody opened. Also finishes a
  * cancel whose parcels were not all returned (a crash between the two steps).
+ * Goes on with an event that left the page until none of its parcels is left.
  */
 const deliver = defineJob({
 	name: "secret-santa-deliver",
 	async run(ctx) {
-		const event = await latestEvent();
-		if (!event) {
-			return { status: "no-event" };
-		}
 		const now = new Date();
-		const returned = await returnWrappedParcels(event._id, now);
-		const result = await autoDeliver(event._id, now, ctx.signal);
-		if (result.failed > 0) {
-			await ctx.alert(
-				"secret-santa-deliver-failed",
-				`${result.failed} Secret Santa parcels could not be delivered and are still wrapped.`,
-				{ failed: result.failed, year: event.year }
-			);
+		const total = { delivered: 0, failed: 0, returned: 0 };
+		for (const event of await unsettledEvents(now)) {
+			// biome-ignore lint/performance/noAwaitInLoops: one event after another, rarely more than one
+			const back = await returnWrappedParcels(event._id, now);
+			const sweep = await autoDeliver(event._id, now, ctx.signal);
+			const failed = back.failed + sweep.failed;
+			if (failed > 0) {
+				await ctx.alert(
+					"secret-santa-deliver-failed",
+					`Secret Santa ${event.year}: ${failed} gift${failed === 1 ? "" : "s"} could not be delivered or sent back and stay${failed === 1 ? "s" : ""} wrapped. The job tries again every minute.`,
+					{ failed, year: event.year }
+				);
+			}
+			total.delivered += sweep.delivered;
+			total.failed += failed;
+			total.returned += back.returned;
 		}
-		return { ...result, returned };
+		return total;
 	},
 	schedule: EVERY_MINUTE,
 	timeoutMs: 5 * 60_000,

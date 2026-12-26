@@ -80,8 +80,8 @@ export const PLAYER_SETTINGS = [
 			description: "Show the Today feed when you connect.",
 		}),
 		flag("snow", "Snow/Fog", true, {
-			description: "Only active during Christmas seasonal events.",
-			seasonal: true,
+			description:
+				"Snow, rain, leaves and fog on the maps that have them, all year. In game: !snow.",
 		}),
 		{
 			default: 0,

@@ -17084,7 +17084,7 @@
 												"hideSprays": {"type":"boolean","description":"Other Players' Sprays. Show sprays and spray items of other players. True is off. Used by: game."},
 												"gravestones": {"type":"boolean","description":"Gravestones. Show the gravestones of other players and their messages. Used by: game."},
 												"helpMenu": {"type":"boolean","description":"Today Feed. Show the Today feed when you connect. Used by: game."},
-												"snow": {"type":"boolean","description":"Snow/Fog. Only active during Christmas seasonal events. Used by: game."},
+												"snow": {"type":"boolean","description":"Snow/Fog. Snow, rain, leaves and fog on the maps that have them, all year. In game: !snow. Used by: game."},
 												"fov": {"type":"integer","minimum":0,"maximum":130,"multipleOf":5,"description":"Field of View. Your field of view on every server. 0 keeps your game's own, 20 to 130 sets it. In game: !fov <number>. Used by: game."},
 												"bunnyHop": {"type":"boolean","description":"Bunny Hop. Keep your speed when you jump again as you land, on servers with bunny hopping such as Deathrun. In game: !bhop. Used by: game."},
 												"respawnEffectUntilDeath": {"type":"boolean","description":"Respawn Effect Until Death. Keep your respawn effect on until you die. Off, it shows for 7 seconds after you spawn. Pick the effect in game with !re. Used by: game."},
@@ -17486,7 +17486,7 @@
 												"hideSprays": {"type":"boolean","description":"Other Players' Sprays. Show sprays and spray items of other players. True is off. Used by: game."},
 												"gravestones": {"type":"boolean","description":"Gravestones. Show the gravestones of other players and their messages. Used by: game."},
 												"helpMenu": {"type":"boolean","description":"Today Feed. Show the Today feed when you connect. Used by: game."},
-												"snow": {"type":"boolean","description":"Snow/Fog. Only active during Christmas seasonal events. Used by: game."},
+												"snow": {"type":"boolean","description":"Snow/Fog. Snow, rain, leaves and fog on the maps that have them, all year. In game: !snow. Used by: game."},
 												"fov": {"type":"integer","minimum":0,"maximum":130,"multipleOf":5,"description":"Field of View. Your field of view on every server. 0 keeps your game's own, 20 to 130 sets it. In game: !fov <number>. Used by: game."},
 												"bunnyHop": {"type":"boolean","description":"Bunny Hop. Keep your speed when you jump again as you land, on servers with bunny hopping such as Deathrun. In game: !bhop. Used by: game."},
 												"respawnEffectUntilDeath": {"type":"boolean","description":"Respawn Effect Until Death. Keep your respawn effect on until you die. Off, it shows for 7 seconds after you spawn. Pick the effect in game with !re. Used by: game."},
@@ -17877,7 +17877,7 @@
 									"hideSprays": {"type":"boolean","description":"Other Players' Sprays. Show sprays and spray items of other players. True is off. Used by: game."},
 									"gravestones": {"type":"boolean","description":"Gravestones. Show the gravestones of other players and their messages. Used by: game."},
 									"helpMenu": {"type":"boolean","description":"Today Feed. Show the Today feed when you connect. Used by: game."},
-									"snow": {"type":"boolean","description":"Snow/Fog. Only active during Christmas seasonal events. Used by: game."},
+									"snow": {"type":"boolean","description":"Snow/Fog. Snow, rain, leaves and fog on the maps that have them, all year. In game: !snow. Used by: game."},
 									"fov": {"type":"integer","minimum":0,"maximum":130,"multipleOf":5,"description":"Field of View. Your field of view on every server. 0 keeps your game's own, 20 to 130 sets it. In game: !fov <number>. Used by: game."},
 									"bunnyHop": {"type":"boolean","description":"Bunny Hop. Keep your speed when you jump again as you land, on servers with bunny hopping such as Deathrun. In game: !bhop. Used by: game."},
 									"respawnEffectUntilDeath": {"type":"boolean","description":"Respawn Effect Until Death. Keep your respawn effect on until you die. Off, it shows for 7 seconds after you spawn. Pick the effect in game with !re. Used by: game."},
@@ -49891,6 +49891,7 @@
 																{
 																	"type": "object",
 																	"properties": {
+																		"autoDelivered": {"type":"boolean"},
 																		"canChange": {"type":"boolean"},
 																		"canUnwrap": {"type":"boolean"},
 																		"card": {"type":"string"},
@@ -50150,6 +50151,7 @@
 																{
 																	"type": "object",
 																	"properties": {
+																		"autoDelivered": {"type":"boolean"},
 																		"canChange": {"type":"boolean"},
 																		"canUnwrap": {"type":"boolean"},
 																		"card": {"type":"string"},
@@ -50526,6 +50528,7 @@
 																{
 																	"type": "object",
 																	"properties": {
+																		"autoDelivered": {"type":"boolean"},
 																		"canChange": {"type":"boolean"},
 																		"canUnwrap": {"type":"boolean"},
 																		"card": {"type":"string"},
@@ -50787,6 +50790,7 @@
 																{
 																	"type": "object",
 																	"properties": {
+																		"autoDelivered": {"type":"boolean"},
 																		"canChange": {"type":"boolean"},
 																		"canUnwrap": {"type":"boolean"},
 																		"card": {"type":"string"},
