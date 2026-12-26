@@ -17,6 +17,7 @@ import {
 	originalUrl,
 	parseArtPath,
 	uploadSrc,
+	wallTitleSrc,
 	widestOf,
 } from "@/lib/art-src";
 
@@ -362,6 +363,27 @@ describe("parseArtPath", () => {
 			null,
 		]) {
 			expect(uploadSrc(url)).toBeNull();
+		}
+	});
+
+	test("the pictures behind a wall's title have one copy, 1024 wide (#2617)", () => {
+		const montage = "https://media.titan.tf/gallery/weare/montage.webp";
+		const small = "/img/v1/1024/media/gallery/weare/montage.webp.webp";
+		expect(wallTitleSrc(montage)).toBe(small);
+		expect(parseArtPath(small.split("/").slice(2))).toEqual({
+			path: ["media", "gallery", "weare", "montage.webp"],
+			width: 1024,
+		});
+		for (const parts of [
+			["512", "media", "gallery", "weare", "montage.webp.webp"],
+			["1024", "media", "gallery", "weare", "960", "e4b4d11b2cb9.webp.webp"],
+			["1024", "media", "gallery", "maps", "montage.webp.webp"],
+			["1024", "images", "gallery", "weare", "montage.webp.webp"],
+		]) {
+			expect(parseArtPath(["v1", ...parts])).toBeNull();
+		}
+		for (const url of [`${montage}?v=2`, "/gallery/weare/montage.webp", null]) {
+			expect(wallTitleSrc(url)).toBeNull();
 		}
 	});
 

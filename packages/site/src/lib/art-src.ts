@@ -76,6 +76,11 @@ const UPLOAD =
 	/^https:\/\/media\.titan\.tf\/(uploads\/[0-9a-f]{32}\.(?:png|jpe?g|webp))$/;
 /** The one copy /img makes of an upload: anybody can add uploads. */
 const UPLOAD_WIDTH = 1024 satisfies ArtWidth;
+/** The pictures behind the title of a picture wall (#2617), 3200px wide. */
+const WALL_TITLE =
+	/^https:\/\/media\.titan\.tf\/(gallery\/(?:history|weare)\/montage\.webp)$/;
+/** The one copy of them, for phones: 62 KB instead of 273. */
+const WALL_TITLE_WIDTH = 1024 satisfies ArtWidth;
 const QUERY_OR_HASH = /[?#]/;
 /** Empty parts, dot parts (`.`, `..`, hidden files) and parts with a slash or NUL. */
 const BAD_PART = /^$|^\.|[/\\\0]/;
@@ -116,6 +121,14 @@ export function uploadSrc(url: string | null | undefined): string | null {
 	const path = url ? UPLOAD.exec(url)?.[1] : undefined;
 	return path
 		? siteArt(`/img/${ART_VERSION}/${UPLOAD_WIDTH}/media/${path}.webp`)
+		: null;
+}
+
+/** A phone's copy of the pictures behind a wall's title, or null for any other. */
+export function wallTitleSrc(url: string | null | undefined): string | null {
+	const path = url ? WALL_TITLE.exec(url)?.[1] : undefined;
+	return path
+		? siteArt(`/img/${ART_VERSION}/${WALL_TITLE_WIDTH}/media/${path}.webp`)
 		: null;
 }
 
@@ -344,6 +357,15 @@ export interface ArtRequest {
 	width: ArtWidth;
 }
 
+/** The width of an upload's or a wall title's one copy, or null for any other. */
+function onlyWidth(source: readonly string[]): ArtWidth | null {
+	const url = originalUrl(source);
+	if (UPLOAD.test(url)) {
+		return UPLOAD_WIDTH;
+	}
+	return WALL_TITLE.test(url) ? WALL_TITLE_WIDTH : null;
+}
+
 /**
  * The art an /img path names (`v1/<width>/images/.../<file>.png.webp`,
  * `v1/<width>/media/legacy/...`, `v1/<width>/media/maps/...`, a player's
@@ -373,10 +395,8 @@ export function parseArtPath(parts: readonly string[]): ArtRequest | null {
 	if (isSiteArt(source)) {
 		return { path: source, width };
 	}
-	if (path[1] === "uploads") {
-		return width === UPLOAD_WIDTH && UPLOAD.test(originalUrl(source))
-			? { path: source, width }
-			: null;
+	if (path[1] === "uploads" || path[1] === "gallery") {
+		return width === onlyWidth(source) ? { path: source, width } : null;
 	}
 	if (!(path[0] === "images" || legacy || maps)) {
 		return null;

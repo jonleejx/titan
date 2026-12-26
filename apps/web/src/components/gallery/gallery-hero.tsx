@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
 import { Num } from "@/components/core/num";
+import { wallTitleSrc } from "@/lib/art-src";
 import "@/gallery.css";
 
 export interface GalleryTab {
@@ -33,15 +34,17 @@ export function GalleryHero({
 	/** The description under the title. */
 	children: ReactNode;
 }) {
+	const small = wallTitleSrc(montage) ?? montage;
 	return (
 		<header className="@container space-y-5 pb-6">
 			{/* Only the stylesheet names the montage, so the browser finds it late.
-			    A phone reads the pictures of the wall first. */}
+			    A phone reads the pictures of the wall first, and a small copy of
+			    this one (gallery.css, the same 640px). */}
 			{montage ? (
 				<link
 					as="image"
 					href={montage}
-					media="(min-width: 768px)"
+					media="(min-width: 640px)"
 					rel="preload"
 				/>
 			) : null}
@@ -71,7 +74,10 @@ export function GalleryHero({
 				data-montage={montage ? "" : undefined}
 				style={
 					montage
-						? ({ "--montage": `url("${montage}")` } as CSSProperties)
+						? ({
+								"--montage": `url("${montage}")`,
+								"--montage-small": `url("${small}")`,
+							} as CSSProperties)
 						: undefined
 				}
 			>
