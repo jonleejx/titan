@@ -9,6 +9,7 @@ import type {
 	PetLooksResponse,
 	PetOddsResponse,
 	PetsResponse,
+	ReleasePetResponse,
 	RenamePetRequest,
 	RenamePetResponse,
 	SetPetLookRequest,
@@ -145,6 +146,21 @@ export function useRenamePet(petId: string, onRenamed: () => void) {
 		({ pet }) => {
 			toast.success(pet.name ? "Your pet has a new name" : "Name taken off");
 			onRenamed();
+			refresh();
+		}
+	);
+}
+
+/** Let a pet go for good (#3610). */
+export function useReleasePet(petId: string, onReleased: () => void) {
+	const refresh = useInvalidateInventory();
+	return usePetWrite<Record<string, never>, ReleasePetResponse>(
+		"release",
+		(body, options) =>
+			api.post<ReleasePetResponse>(`/api/pets/${petId}/release`, body, options),
+		() => {
+			toast.success("Your pet is free");
+			onReleased();
 			refresh();
 		}
 	);

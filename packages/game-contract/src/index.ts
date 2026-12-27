@@ -34,6 +34,7 @@ export * from "./domains/items-heads";
 export * from "./domains/items-paint";
 export * from "./domains/items-pets";
 export * from "./domains/items-slots";
+export * from "./domains/items-strays";
 export * from "./domains/items-style";
 export * from "./domains/items-tf2-loadouts";
 export * from "./domains/items-weapons";

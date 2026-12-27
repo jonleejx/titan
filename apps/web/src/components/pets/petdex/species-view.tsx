@@ -1,4 +1,5 @@
 import { PRIVATE_PLAYER_NAME } from "@hype/contracts/item-history";
+import { playedMapName } from "@hype/contracts/map-names";
 import { PET_FOODS } from "@hype/contracts/pets/care";
 import {
 	type PetDexSale,
@@ -16,6 +17,7 @@ import {
 	type PetSpecies,
 	petSkins,
 } from "@hype/contracts/pets/species";
+import { strayHome } from "@hype/contracts/pets/strays";
 import { Badge } from "@hype/ui/components/badge";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type { Route } from "next";
@@ -188,6 +190,41 @@ function SalePanel({ numbers }: { numbers: PetDexSpeciesResponse | null }) {
 	);
 }
 
+/** Where it turns up without an owner (#3610), and where it did last. */
+function StrayPanel({
+	numbers,
+	species,
+}: {
+	numbers: PetDexSpeciesResponse | null;
+	species: PetSpecies;
+}) {
+	const home = strayHome(species.id);
+	return (
+		<section aria-labelledby="species-stray" className={PANEL}>
+			<h2 className={PANEL_TITLE} id="species-stray">
+				Seen as a stray
+			</h2>
+			<p className="mt-3 text-muted-foreground text-sm">
+				{home ? `Turns up only on ${home}.` : "Turns up on any map."} Feed it to
+				win it over.
+			</p>
+			{numbers && numbers.seen.length > 0 ? (
+				<dl className="mt-2 divide-y divide-border">
+					{numbers.seen.map(({ at, map }) => (
+						<Fact key={at} label={formatDayUtc(at)}>
+							{playedMapName(map)}
+						</Fact>
+					))}
+				</dl>
+			) : null}
+			{numbers?.seen.length === 0 ? (
+				<p className="mt-2 text-sm">Nobody has seen one yet.</p>
+			) : null}
+			{numbers === null ? NOT_LOADED : null}
+		</section>
+	);
+}
+
 /** To the species before and after this one. */
 function Neighbours({ species }: { species: PetSpecies }) {
 	const at = EGG_SPECIES.indexOf(species);
@@ -294,6 +331,7 @@ export function SpeciesView({
 				<div className="space-y-4">
 					<SalePanel numbers={numbers} />
 					<NumbersPanel numbers={numbers} />
+					<StrayPanel numbers={numbers} species={species} />
 				</div>
 			</div>
 			<Neighbours species={species} />

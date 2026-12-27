@@ -164,6 +164,8 @@ export const ANONYMISE_COLLECTIONS = new Set<string>([
 	"patches",
 	// The family of pets that others own now is read from these (#3228).
 	"pet_breedings",
+	// The Petdex shows where each species was seen as a stray (#3610).
+	"pet_strays",
 	"player_contract_payouts",
 	"player_contracts",
 	// The places of the other players in a tournament count from these (#108).

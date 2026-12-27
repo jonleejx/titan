@@ -45,6 +45,7 @@ describe("the Petdex", () => {
 			id: SEAL.id,
 			owners: 0,
 			rarities: [],
+			seen: [],
 		});
 	});
 

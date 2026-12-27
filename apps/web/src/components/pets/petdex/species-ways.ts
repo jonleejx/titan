@@ -39,6 +39,12 @@ export const speciesWays = (species: PetSpecies): CatalogWay[] => [
 		source: "shop",
 	}),
 	way({
+		detail: "Feed one that turns up on a game server",
+		href: "/docs/economy/pets#stray-pets",
+		label: "Stray pet",
+		source: "drop",
+	}),
+	way({
 		detail: "The young of two pets, when one of them is this species",
 		href: "/pets/breeding",
 		label: "Pet breeding",

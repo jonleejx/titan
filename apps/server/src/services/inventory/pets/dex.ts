@@ -8,6 +8,7 @@
 // of routes/pets-dex.ts), not after the next count.
 import {
 	PET_DEX_MINE_MAX,
+	PET_DEX_SEEN_MAX,
 	type PetDexMineResponse,
 	type PetDexNumbers,
 	type PetDexResponse,
@@ -22,6 +23,7 @@ import {
 	InventoryItemModel,
 	MarketListingModel,
 	mongoose,
+	PetStrayModel,
 	ProfileModel,
 	StatisticsSnapshotModel,
 } from "@hype/db";
@@ -249,13 +251,30 @@ async function salesOf(species: PetSpecies): Promise<PetDexSale[]> {
 		);
 }
 
+/** Where a species was last out without an owner (#3610). */
+async function seenAt({
+	id,
+}: PetSpecies): Promise<PetDexSpeciesResponse["seen"]> {
+	const rows = await PetStrayModel.find(
+		{ outAt: { $exists: true }, "pet.species": id },
+		{ map: 1, outAt: 1 }
+	)
+		.sort({ outAt: -1 })
+		.limit(PET_DEX_SEEN_MAX)
+		.lean();
+	return rows.flatMap(({ map, outAt }) =>
+		map && outAt ? [{ at: outAt.toISOString(), map }] : []
+	);
+}
+
 /** The page of one species. */
 export async function readPetDexSpecies(
 	species: PetSpecies
 ): Promise<PetDexSpeciesResponse> {
-	const [{ computedAt, species: all }, forSale] = await Promise.all([
+	const [{ computedAt, species: all }, forSale, seen] = await Promise.all([
 		storedDex(),
 		salesOf(species),
+		seenAt(species),
 	]);
 	const { exist, first, owners, rarities } =
 		all.find(({ id }) => id === species.id) ?? NOTHING;
@@ -270,6 +289,7 @@ export async function readPetDexSpecies(
 		id: species.id,
 		owners,
 		rarities,
+		seen,
 	};
 }
 

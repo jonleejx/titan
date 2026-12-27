@@ -65,6 +65,15 @@ import {
 import { PET_LITTER_LIMIT, PET_REST_DAYS } from "@hype/contracts/pets/rest";
 import { EGG_SPECIES, PET_SIZE_LIMITS } from "@hype/contracts/pets/species";
 import {
+	STRAY_MINUTES,
+	STRAY_PLAY_HOURS,
+	STRAY_RARITY_ODDS,
+	STRAY_RELEASED_ONE_IN,
+	STRAY_RUN_PCT,
+	STRAY_WIN_PCT,
+	STRAYS_PER_DAY,
+} from "@hype/contracts/pets/strays";
+import {
 	LEFT_OUT_PET_EFFECTS,
 	UNUSUAL_PET_CHANCE_PCT,
 } from "@hype/contracts/pets/unusual";
@@ -174,6 +183,22 @@ describe("the pets docs quote the rules", () => {
 		);
 		expect(chests).toContain(`made since **${day}**`);
 		expect(chests).toContain(`**1 in ${CHEST_EGG_ONE_IN}** times`);
+	});
+
+	test.each([...PET_RARITIES])("a meal for a stray: %s", (rarity) => {
+		expect(page).toContain(
+			row(rarity, `${STRAY_WIN_PCT[rarity]}%`, `${STRAY_RUN_PCT[rarity]}%`)
+		);
+		const share = `${STRAY_RARITY_ODDS[rarity] / 10}%`;
+		expect(page).toMatch(new RegExp(`${share} (?:are )?${rarity}`, "u"));
+	});
+
+	test("when strays come", () => {
+		const { max, min } = STRAY_PLAY_HOURS;
+		expect(page).toContain(`stays for **${STRAY_MINUTES} minutes**`);
+		expect(page).toContain(`after **${min} to ${max} hours** of`);
+		expect(page).toContain(`win over **${STRAYS_PER_DAY} pets a day**`);
+		expect(page).toContain(`one stray in **${STRAY_RELEASED_ONE_IN}** is`);
 	});
 
 	test("the rest of an egg", () => {

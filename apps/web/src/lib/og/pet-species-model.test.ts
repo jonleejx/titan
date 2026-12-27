@@ -25,6 +25,7 @@ const NUMBERS = {
 	id: 7,
 	owners: 56,
 	rarities: [],
+	seen: [],
 };
 
 test("the card has the number, how many there are and their owners", () => {

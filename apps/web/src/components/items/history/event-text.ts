@@ -16,11 +16,13 @@ import {
 	BookOpenIcon,
 	CircleHelpIcon,
 	CrosshairIcon,
+	DoorOpenIcon,
 	EggIcon,
 	FlameIcon,
 	GavelIcon,
 	GiftIcon,
 	HammerIcon,
+	HeartIcon,
 	LandmarkIcon,
 	LayersIcon,
 	LockIcon,
@@ -236,6 +238,10 @@ export const EVENT_KINDS: Record<string, EventKind> = {
 		say("Listed on the market", price(e), by(e.from))
 	),
 	locked: quiet(LockIcon, "Held", (e) => say("Held by ", holder(e))),
+	// #3610: a pet its owner let go; it waits until it turns up on a server.
+	"locked:straypet": quiet(DoorOpenIcon, "Set free", (e) =>
+		say("Released into the wild", by(e.from))
+	),
 	// #945: a title the site gave for a role or a result, taken back.
 	revoked: {
 		icon: ShieldIcon,
@@ -310,6 +316,9 @@ export const EVENT_KINDS: Record<string, EventKind> = {
 	"unlocked:titlegrant": quiet(MedalIcon, "Title held", () => [
 		"The site put the title back in its holder's inventory",
 	]),
+	"unlocked:straypet": quiet(HeartIcon, "Came back", () => [
+		"Came back to its owner",
+	]),
 	// #1351: a Gift Wrap made the copy a present; its owner opened it.
 	unwrapped: {
 		icon: GiftIcon,
@@ -340,6 +349,12 @@ export const EVENT_KINDS: Record<string, EventKind> = {
 		label: "Won",
 		text: (e) =>
 			say("Won by ", who(e.to), " from ", who(e.from), " in ", holder(e)),
+		tone: "win",
+	},
+	"won:straypet": {
+		icon: HeartIcon,
+		label: "Adopted",
+		text: (e) => say("Won over by ", who(e.to), " as a stray pet"),
 		tone: "win",
 	},
 	wrapped: quiet(GiftIcon, "Wrapped", (e) =>

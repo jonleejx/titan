@@ -39,6 +39,7 @@ export const petDexSpeciesResponseSchema = numbersSchema.extend({
 			rarity,
 		})
 	),
+	seen: z.array(z.object({ at: z.string(), map: z.string() })),
 });
 
 export const petDexMineResponseSchema = z.object({

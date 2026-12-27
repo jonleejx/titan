@@ -48,6 +48,16 @@ const REFUSALS = {
 			"This pet is no longer in your inventory, or it is wrapped.",
 		NAME_NOT_ALLOWED: "This name is not allowed. Pick another one.",
 	},
+	release: {
+		FAVOURITE: "This pet is one of your favourites. Take the heart off first.",
+		ITEM_NOT_FOUND:
+			"This pet is no longer in your inventory, or it is wrapped.",
+		ITEM_ON_HOLD: "This pet cannot be released yet.",
+		PET_IN_TRADE:
+			"This pet is in an open trade offer or trade post. Close it first.",
+		PET_WORN: "You wear this pet in one of your loadouts. Take it off first.",
+		RESTING: "This pet still rests from its last litter.",
+	},
 	title: {
 		ITEM_NOT_FOUND:
 			"This pet or this title is no longer in your inventory, or it is wrapped.",

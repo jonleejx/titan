@@ -231,6 +231,11 @@ export interface SetPetLookResponse {
 	look: number | null;
 }
 
+/** `POST /api/pets/:id/release` (#3610): the id of the pet that is gone. */
+export interface ReleasePetResponse {
+	released: string;
+}
+
 /** `GET /api/pets/:id`: one pet, for everyone. */
 export interface PublicPetResponse {
 	owner: { avatar: string; name: string; steamId: string };

@@ -85,7 +85,12 @@ export interface PetDexSpeciesResponse extends PetDexNumbers {
 	first: { at: string; player: PlayerRef | null } | null;
 	/** Rarest last. */
 	forSale: PetDexSale[];
+	/** Where one was last seen without an owner (#3610), the latest first. */
+	seen: { at: string; map: string }[];
 }
+
+/** Most places of `seen`. */
+export const PET_DEX_SEEN_MAX = 5;
 
 /** Most of their own pets of one species a player is shown on its page. */
 export const PET_DEX_MINE_MAX = 100;
