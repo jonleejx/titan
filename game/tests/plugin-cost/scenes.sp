@@ -12,6 +12,7 @@
 //   pcs_buy <0 | 1>      the bots on RED buy upgrades all the time, the way a click in the menu does, and each order is timed
 //   pcs_battle <0 | 1>   everybody fires all the time, 16 sentry guns stand among them, and everybody burns and bleeds
 //   pcs_bosses <n>       so many Slender Fortress bosses walk the map at once
+//   pcs_nav <0 | 1>     TF2 works out its navigation data again every 9 seconds, as it does after a door or a won wave
 //   pcs_on <0 | 1>       says every second what is on the map
 
 native bool SF2_IsRunning();
@@ -29,6 +30,8 @@ native void SF2_SpawnBoss(int bossIndex, const float position[3]);
 #define GUNS 16
 
 bool g_bBuy, g_bBattle, g_bSay;
+bool g_bNav;
+int g_iNav;
 int g_iBosses, g_iBuyer, g_iBought, g_iRefused;
 float g_flBought, g_flBoughtWorst, g_flOpenWorst, g_flCloseWorst;
 ArrayList g_hProfiles;
@@ -58,6 +61,7 @@ public void OnPluginStart()
 	RegServerCmd("pcs_buy", Command_Buy);
 	RegServerCmd("pcs_battle", Command_Battle);
 	RegServerCmd("pcs_bosses", Command_Bosses);
+	RegServerCmd("pcs_nav", Command_Nav);
 	RegServerCmd("pcs_on", Command_On);
 	SetCommandFlags("tf_mvm_jump_to_wave", GetCommandFlags("tf_mvm_jump_to_wave") & ~FCVAR_CHEAT);
 	CreateTimer(0.2, Timer_Buy, _, TIMER_REPEAT);
@@ -135,6 +139,13 @@ Action Command_Battle(int args)
 Action Command_Bosses(int args)
 {
 	g_iBosses = Number();
+	return Plugin_Handled;
+}
+
+Action Command_Nav(int args)
+{
+	g_bNav = Number() != 0;
+	g_iNav = 0;
 	return Plugin_Handled;
 }
 
@@ -350,6 +361,15 @@ Action Timer_Second(Handle timer)
 	if (g_bBattle)
 	{
 		Fight();
+	}
+	if (g_bNav && g_iNav++ % 9 == 0) // TF2 waits two seconds after this event of its own
+	{
+		Event event = CreateEvent("teamplay_point_unlocked", true);
+		if (event != null)
+		{
+			event.Fire(true);
+			PrintToServer("PCS nav");
+		}
 	}
 	if (g_iBosses > 0 && SF2_IsRunning() && SF2_GetRoundState() == SF2_ACTIVE)
 	{

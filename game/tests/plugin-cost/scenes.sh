@@ -6,7 +6,7 @@
 # ma-scenes       every wave of the Machine Attacks episode with the most waves, and the last one while the bots buy upgrades
 # slender-scenes  one, two and three bosses on the map at once with 24 bots, the New Year show
 # x1000-scenes    the usual fight, a fight in which everybody fires all the time among sentry guns, that fight with the New Year show
-# and in each     the start of the map: a change to the same map
+# and in each     TF2 works out its navigation data again (titantf/titan#3443); the start of the map: a change to the same map
 #
 # Each session is a new server that goes through all of them. What the scenes need the plugin plugin-cost/scenes.sp does.
 
@@ -57,6 +57,11 @@ scene_show() { # the ten seconds of the countdown, then the fireworks
 	send 'sm_newyear stop'
 }
 
+scene_nav() {
+	scene navigation 5 'pcs_nav 1' || return 1
+	send 'pcs_nav 0'
+}
+
 scenes() {
 	local wave
 	LOADED=0 WAVES=1
@@ -84,6 +89,7 @@ scenes() {
 		scene_show || return 1
 		send 'pcs_battle 0' ;;
 	esac
+	scene_nav || return 1
 	sleep 5
 	mark; scene map-start 0 "changelevel $MAP" || return 1
 	tail -n +$((MARK + 1)) "$LOG" | grep "PC map up $MAP" >/dev/null || { echo "the map did not start again"; return 1; }
