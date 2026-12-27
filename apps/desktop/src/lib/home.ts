@@ -8,12 +8,20 @@ import type { FavoriteServer, Server } from "./types";
 
 const players = (server: Server) => server.state?.players ?? 0;
 
+/** Seats nobody is on or loading into. */
+const freeSeats = ({ state }: Server) =>
+	state ? state.slots - state.players - (state.connecting ?? 0) : 0;
+
 /** Live, not password locked and with a free seat. */
 export const isJoinable = (server: Server) =>
 	server.live &&
 	server.state !== null &&
 	!server.state.locked &&
-	server.state.players < server.state.slots;
+	freeSeats(server) > 0;
+
+/** Only the seats kept for Titan+ and staff are free: others are sent away. */
+const onlyPlusSeats = (server: Server) =>
+	freeSeats(server) <= (server.state?.reserved ?? 0);
 
 /**
  * The servers of `shown` worth waiting for others on (#1922): empty or nearly
@@ -51,17 +59,17 @@ export function topServers(
 
 /**
  * Where "Join best server" goes: the joinable server with the most players,
- * a favourite winning a tie. Null when no server has a free seat.
+ * a favourite winning a tie. One with only Titan+ seats left comes after every
+ * server that is open to everybody. Null when no server has a free seat.
  */
 export function bestServer(
 	servers: readonly Server[],
 	favorites: readonly FavoriteServer[]
 ): Server | null {
+	const joinable = servers.filter(isJoinable);
+	const open = joinable.filter((server) => !onlyPlusSeats(server));
 	let best: Server | null = null;
-	for (const server of servers) {
-		if (!isJoinable(server)) {
-			continue;
-		}
+	for (const server of open.length > 0 ? open : joinable) {
 		if (
 			!best ||
 			players(server) > players(best) ||

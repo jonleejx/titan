@@ -33,7 +33,7 @@ import {
 	type QueueServer,
 	waitingInfo,
 } from "./rules";
-import { loadQueueServers, mostSeats } from "./world";
+import { loadQueueServers, mostSeats, takesPlusSeat } from "./world";
 
 type ObjectId = mongoose.Types.ObjectId;
 type Servers = ReadonlyMap<string, QueueServer>;
@@ -309,9 +309,10 @@ export async function checkQueue(
 		return await finish(player, row, "arrived", joined, now);
 	}
 	if (row.matchId) {
-		const end = matchEnd(row, servers, now);
+		const server = servers.get(row.serverId ?? "");
+		const plus = server?.plusOnly ? await takesPlusSeat(userId, now) : false;
+		const end = matchEnd(row, servers, now, plus);
 		if (end === "arrived" || end === "expired") {
-			const server = servers.get(row.serverId ?? "");
 			return await finish(player, row, end, server, now);
 		}
 		if (end === "lost") {
@@ -370,7 +371,7 @@ export async function joinQueue(
 			throw new HttpError(
 				409,
 				"PARTY_TOO_BIG",
-				`These servers have ${seats} places and your party has ${people.length} players.`
+				`These servers have ${seats} places open to everybody and your party has ${people.length} players.`
 			);
 		}
 	}

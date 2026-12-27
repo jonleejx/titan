@@ -19,7 +19,7 @@ import type { FavoriteServer, Server } from "./types";
 function server(
 	id: string,
 	players: number,
-	{ live = true, locked = false, slots = 24 } = {}
+	{ connecting = 0, live = true, locked = false, reserved = 0, slots = 24 } = {}
 ): Server {
 	return {
 		address: `10.0.0.${id.length}:27015`,
@@ -35,11 +35,13 @@ function server(
 		state: live
 			? {
 					bots: 0,
+					connecting,
 					hostname: `titan.tf ${id}`,
 					locked,
 					map: "mvm_bigrock",
 					mapName: "Big Rock",
 					players,
+					reserved,
 					slots,
 					status: "online",
 				}
@@ -87,6 +89,26 @@ describe("servers", () => {
 		const tie = [server("a", 8), server("b", 8)];
 		expect(bestServer(tie, [])?.id).toBe("a");
 		expect(bestServer(tie, [fav("b")])?.id).toBe("b");
+	});
+
+	test("a server with only Titan+ seats left comes after the open ones", () => {
+		const mvm = { reserved: 1, slots: 10 };
+		const kept = server("kept", 9, mvm);
+		const open = server("open", 3, mvm);
+		expect(bestServer([kept, open], [fav("kept")])?.id).toBe("open");
+		expect(bestServer([server("eight", 8, mvm), open], [])?.id).toBe("eight");
+		// Nothing else is left: Titan+ members still get in there.
+		expect(bestServer([kept], [])?.id).toBe("kept");
+	});
+
+	test("players who are still loading hold their seats", () => {
+		const loading = server("loading", 8, { connecting: 2, slots: 10 });
+		const open = server("open", 3, { slots: 10 });
+		expect(isJoinable(loading)).toBe(false);
+		expect(bestServer([loading, open], [])?.id).toBe("open");
+		// The last seat for everybody is being taken.
+		const last = { connecting: 1, reserved: 1, slots: 10 };
+		expect(bestServer([server("last", 8, last), open], [])?.id).toBe("open");
 	});
 });
 

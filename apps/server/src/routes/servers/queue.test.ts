@@ -1,6 +1,7 @@
 // The server queue over HTTP (#510): real app, real MongoDB, live server state
 // as the plugin sends it.
 import { beforeEach, describe, expect, test } from "bun:test";
+import type { PartyState } from "@hype/contracts/party";
 import type { ServerQueueState } from "@hype/contracts/server-queue";
 
 import {
@@ -14,6 +15,7 @@ import {
 const {
 	GameServerModel,
 	PartyModel,
+	ProfileModel,
 	ServerLiveModel,
 	ServerQueueModel,
 	UserModel,
@@ -48,7 +50,12 @@ const strangers = (count: number, from = 0) =>
 	);
 
 /** What the server says now: who is on it. */
-async function live(id: ObjectId, steamIds: string[], slots = 24) {
+async function live(
+	id: ObjectId,
+	steamIds: string[],
+	slots = 24,
+	more: { connecting?: number; reserved?: number } = {}
+) {
 	await seedLive(id, {
 		hostname: "[SG] Dustbowl #1",
 		map: "cp_dustbowl",
@@ -62,17 +69,22 @@ async function live(id: ObjectId, steamIds: string[], slots = 24) {
 		})),
 		players: steamIds.length,
 		slots,
+		...more,
 	});
 	clearCache();
 }
 
 let port = 27_015;
-async function makeServer(steamIds: string[] = [], slots = 24) {
+async function makeServer(
+	steamIds: string[] = [],
+	slots = 24,
+	more: { reserved?: number } = {}
+) {
 	port += 1;
 	const { _id } = await GameServerModel.create({
 		address: `203.0.113.10:${port}`,
 	});
-	await live(_id, steamIds, slots);
+	await live(_id, steamIds, slots, more);
 	return _id;
 }
 
@@ -154,6 +166,32 @@ describe("joining", () => {
 			state: "waiting",
 		});
 	});
+
+	test("a party that needs a Titan+ seat is told, not kept waiting", async () => {
+		const id = await makeServer([], 3, { reserved: 1 });
+		const [leader, ...others] = users.slice(0, 3) as [TestUser, ...TestUser[]];
+		const party = async (path: string, user: TestUser, body: unknown) => {
+			const res = await call("POST", `/servers/party${path}`, { body, user });
+			expect(res.status).toBe(200);
+			return ((await res.json()) as PartyState).party;
+		};
+		const code = (await party("", leader, {}))?.code;
+		for (const user of others) {
+			// biome-ignore lint/performance/noAwaitInLoops: one after the other
+			await party("/join", user, { code });
+		}
+		for (const user of others) {
+			// biome-ignore lint/performance/noAwaitInLoops: one after the other
+			await party("/ready", user, { ready: true });
+		}
+		const res = await call("POST", "/servers/queue", {
+			body: { serverIds: [String(id)], title: "Dustbowl" },
+			user: leader,
+		});
+		expect(res.status).toBe(409);
+		expect(await codeOf(res)).toBe("PARTY_TOO_BIG");
+		expect(await ServerQueueModel.countDocuments()).toBe(0);
+	});
 });
 
 describe("connecting", () => {
@@ -196,6 +234,13 @@ describe("connecting", () => {
 		const states = await Promise.all(users.map((user) => read(user)));
 		expect(states.filter((one) => one.state === "matched")).toHaveLength(3);
 		expect(states.filter((one) => one.waitingFor === "seat")).toHaveLength(3);
+	});
+
+	test("matched players who load in do not fill the server twice", async () => {
+		const id = await makeServer([], 10, { reserved: 1 });
+		expect((await joinAll(users.slice(0, 5), id)).state).toBe("matched");
+		await live(id, [], 10, { connecting: 5, reserved: 1 });
+		expect((await join(users[5] as TestUser, id)).state).toBe("matched");
 	});
 
 	test("a closed page is not counted", async () => {
@@ -251,6 +296,25 @@ describe("after the match", () => {
 			state: "waiting",
 			waitingFor: "server",
 		});
+	});
+
+	test("only Titan+ seats left: back at the old place, members go on", async () => {
+		const kept = { reserved: 1 };
+		const id = await makeServer(strangers(7), 10, kept);
+		const [one, member] = users as [TestUser, TestUser];
+		await ProfileModel.updateOne(
+			{ userId: member.id },
+			{ $set: { plusUntil: new Date(Date.now() + 86_400_000) } }
+		);
+		const { joinedAt } = await join(one, id);
+		expect((await join(member, id)).state).toBe("matched");
+		await live(id, strangers(9), 10, kept);
+		expect(await check(one)).toMatchObject({
+			joinedAt,
+			state: "waiting",
+			waitingFor: "seat",
+		});
+		expect((await check(member)).state).toBe("matched");
 	});
 
 	test("another server of the playlist takes over", async () => {

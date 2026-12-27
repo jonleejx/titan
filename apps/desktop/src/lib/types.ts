@@ -243,6 +243,8 @@ export interface Server {
 	serverId: string;
 	state: {
 		bots: number;
+		/** Players still loading in; not part of `players`. */
+		connecting?: number;
 		hostname: string;
 		locked: boolean;
 		map: string;
@@ -250,6 +252,8 @@ export interface Server {
 		mapCover?: string;
 		mapName: string;
 		players: number;
+		/** The last free slots, kept for Titan+ and staff. */
+		reserved?: number;
 		slots: number;
 		status: string;
 	} | null;
