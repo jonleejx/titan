@@ -245,6 +245,53 @@ describe("telling staff", () => {
 		expect(await releases(before(10), null)).toEqual([30]);
 	});
 
+	test("a run cut off after a failed one gets its time after a release (#3232)", async () => {
+		// Failed at midnight on 26 Dec; a release cut off the run of the 27th.
+		const cutOff = new Date("2026-12-27T00:02:00Z");
+		await finished();
+		await JobRunModel.updateOne(
+			{ name: "test-late-daily" },
+			{
+				$set: {
+					lastErrorAt: new Date("2026-12-26T00:00:30Z"),
+					lastFinishedAt: cutOff,
+					lastRunAt: cutOff,
+					lastSuccessAt: new Date("2026-12-25T00:01:00Z"),
+				},
+			}
+		);
+		const own = { name: LATE_JOBS_JOB };
+		const look = async (at: string, lastStatus: string) => {
+			const now = new Date(at);
+			const lastLook = new Date(now.getTime() - 40 * 60_000);
+			await JobRunModel.updateOne(
+				{ name: "test-late-daily" },
+				{ $set: { lastStatus } }
+			);
+			await JobRunModel.deleteMany(own);
+			await JobRunModel.create({
+				...own,
+				lastSuccessAt: lastLook,
+				position: lastLook,
+			});
+			const { late } = await watchLateJobs(
+				[job("test-late-daily", "0 0 * * *")],
+				{ now, send: () => Promise.resolve(true), upMs: 3 * 60_000 }
+			);
+			return late;
+		};
+		try {
+			expect(await look("2026-12-27T00:07:00Z", "interrupted")).toEqual([]);
+			expect(await look("2026-12-27T00:07:00Z", "running")).toEqual([]);
+			// Still not done 6 hours after it was due: it has stopped.
+			expect(await look("2026-12-27T06:07:00Z", "interrupted")).toEqual([
+				"test-late-daily",
+			]);
+		} finally {
+			await JobRunModel.deleteMany(own);
+		}
+	});
+
 	/** A daily job last ran at 00:10 on 26 Dec; what staff hear at `now`. */
 	const moved = async (schedule: string, now: string, upMs = UP) => {
 		const messages: string[] = [];

@@ -94,6 +94,20 @@ function failedLast(run: RunState, timeoutMs: number, now: Date): boolean {
 	);
 }
 
+/**
+ * In a look soon after a start: a run that was cut off after a failed one may
+ * be catching up right now. The failed run had its own alert, so the time
+ * counts from there (#3232).
+ */
+function catchingUp(run: RunState, schedule: string, now: Date): boolean {
+	const { lastErrorAt, lastSuccessAt } = run;
+	return (
+		!!lastErrorAt &&
+		lastErrorAt.getTime() > (lastSuccessAt?.getTime() ?? 0) &&
+		!lateSince(schedule, lastErrorAt, now)
+	);
+}
+
 interface LateJob {
 	due: Date;
 	name: string;
@@ -101,9 +115,11 @@ interface LateJob {
 
 /**
  * The late jobs of `jobs`, and the ones that are on time. A schedule that is
- * not the one of the last look came with this process, at `startedAt`.
+ * not the one of the last look came with this process, at `startedAt`. A job
+ * that is still `catchingUp` is neither late nor on time.
  */
 async function lookAt(jobs: readonly Job[], now: Date, startedAt: Date) {
+	const early = now.getTime() - startedAt.getTime() < SETTLE_MS;
 	const runs = await JobRunModel.find({
 		name: { $in: jobs.map((job) => job.name) },
 	})
@@ -131,7 +147,12 @@ async function lookAt(jobs: readonly Job[], now: Date, startedAt: Date) {
 		const due = lateSince(schedule, from, now);
 		if (!due) {
 			onTime.push(name);
-		} else if (!failedLast(run, timeoutMs, now)) {
+		} else if (
+			!(
+				failedLast(run, timeoutMs, now) ||
+				(early && catchingUp(run, schedule, now))
+			)
+		) {
 			late.push({ due, name });
 		}
 	}
