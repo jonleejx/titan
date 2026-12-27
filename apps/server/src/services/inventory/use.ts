@@ -16,7 +16,12 @@ import {
 	SHELF_RULES,
 	shelvesFromSlots,
 } from "@hype/contracts/market-limits";
-import { mongoose, ProfileModel, StoreItemModel } from "@hype/db";
+import {
+	mongoose,
+	PLUS_LIFETIME,
+	ProfileModel,
+	StoreItemModel,
+} from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 import { credit } from "@hype/db/lib/wallet";
 import {
@@ -191,18 +196,28 @@ async function applyMysteryBundle({
 	};
 }
 
-/** Item_Gift…Plus: extend Titan Plus by 31 days (from now when expired). */
+/**
+ * Item_Gift…Plus: extend Titan Plus by 31 days (from now when expired).
+ * Refused, and not consumed, with lifetime Titan+: there is nothing to add.
+ */
 async function applyPlusGift({
 	inventoryId,
 	owner,
 	session,
 }: UseContext): Promise<UseResult> {
-	await consume(owner, inventoryId, session, APPLIED);
 	const profile = await ProfileModel.findOne(
 		{ userId: owner.userId },
 		{ plusUntil: 1 },
 		{ session }
 	).lean();
+	if (profile?.plusUntil && profile.plusUntil >= PLUS_LIFETIME) {
+		throw new InventoryError(
+			409,
+			"PLUS_LIFETIME",
+			"You already have lifetime Titan+. The pass was not used and is still in your inventory."
+		);
+	}
+	await consume(owner, inventoryId, session, APPLIED);
 	const now = Date.now();
 	const current = profile?.plusUntil?.getTime() ?? 0;
 	const base = Math.max(current, now);
