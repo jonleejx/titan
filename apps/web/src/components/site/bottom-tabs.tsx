@@ -21,12 +21,10 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { useMe } from "@/hooks/use-me";
 import { useNavMarks } from "@/hooks/use-nav-marks";
 import { useNavPlaces } from "@/hooks/use-nav-places";
-import { useNewBadges } from "@/hooks/use-new-badge";
 import { useT } from "@/i18n/provider";
 import { FESTIVE_NAV, festiveNavAt } from "@/lib/festive-nav";
-import { badgeOfPage } from "@/lib/new-badges/registry";
 import { IntentLink } from "./intent-link";
-import { NewBadge } from "./new-badge";
+import { NewInMenu } from "./new-badge";
 import {
 	PHONE_BAR_ITEM as ITEM,
 	PhoneBar,
@@ -141,12 +139,6 @@ export function BottomTabs() {
 		...menuRows.map((row) => row.entry),
 	]);
 	const marked = claim || count > 0;
-	const fresh = useNewBadges();
-	const newRow = marked
-		? undefined
-		: menuRows.find(
-				({ entry, head }) => head && fresh.has(badgeOfPage(entry.href) ?? "")
-			);
 	const menuName = me ? t("Menu and account") : t("Menu");
 
 	const renderTab = (tab: Tab) => {
@@ -209,16 +201,15 @@ export function BottomTabs() {
 						/>
 						{/* A row of the menu is new: the dot of the bell, in the same
 						    place. It goes once all of them were opened. */}
-						{newRow ? (
-							<NewBadge
+						{marked ? null : (
+							<NewInMenu
 								className={cn(
 									"absolute -top-1 -right-1.5 ring-2",
 									openMobile ? "ring-background" : "ring-muted"
 								)}
-								href={newRow.entry.href}
-								look="dot"
+								rows={menuRows}
 							/>
-						) : null}
+						)}
 					</PhoneBarFace>
 				</button>
 				{me ? null : <SignedOutSlot pending={isPending} />}

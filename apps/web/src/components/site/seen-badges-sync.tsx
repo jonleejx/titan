@@ -33,9 +33,9 @@ const stillNew = () => new Set(newBadgesAt(0, Date.now()).map(({ id }) => id));
  * Keeps the seen "New" badges: opening a page marks the badges of its
  * sections as seen in this browser, and a signed-in viewer's account list and
  * this browser's list become one, so a badge that was opened anywhere is gone
- * everywhere. Renders nothing.
+ * everywhere. Renders nothing. ./new-badge.tsx loads it after the page.
  */
-export function SeenBadges() {
+export function SeenBadgesSync() {
 	const pathname = usePathname();
 	const { data: me } = useMe();
 	const queryClient = useQueryClient();

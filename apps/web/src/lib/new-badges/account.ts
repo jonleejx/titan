@@ -35,14 +35,18 @@ export function withAccountSeen<T>(me: T, seenBadges: unknown): T {
 
 /**
  * When the viewer's account was made: only what came later is new to them.
- * `null` when signed out or unknown, and then nothing is.
+ * An account from the old site has no date: it is older than anything here,
+ * so it is here since 0. `null` when signed out, and then nothing is new.
  */
 export function hereSince(me: unknown): number | null {
 	const { profile } = (me ?? {}) as {
 		profile?: { createdAt?: string | null } | null;
 	};
-	const made = Date.parse(profile?.createdAt ?? "");
-	return Number.isNaN(made) ? null : made;
+	if (!profile) {
+		return null;
+	}
+	const made = Date.parse(profile.createdAt ?? "");
+	return Number.isNaN(made) ? 0 : made;
 }
 
 /**

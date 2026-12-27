@@ -33,7 +33,7 @@ import { liveCounts } from "./web-shots-live-counts.mjs";
 import { loadoutSets } from "./web-shots-loadout.mjs";
 import { lookDesigner } from "./web-shots-look-pieces.mjs";
 import { marketBuy } from "./web-shots-market-buy.mjs";
-import { marks } from "./web-shots-marks.mjs";
+import { markSets } from "./web-shots-marks.mjs";
 import { miniHats } from "./web-shots-mini-hats.mjs";
 import { nameMarks } from "./web-shots-names.mjs";
 import { notifications } from "./web-shots-notifications.mjs";
@@ -413,7 +413,7 @@ export const FIXTURES = {
 	"look-designer-ended": lookDesigner(TEST_VIEWER, { plus: false }),
 	"look-designer-five": lookDesigner(TEST_VIEWER, { count: 5 }),
 	"market-buy": marketBuy(TEST_VIEWER),
-	marks: marks(TEST_VIEWER),
+	...markSets(TEST_VIEWER),
 	"mini-hats": miniHats(TEST_VIEWER, inventory, chestOpen),
 	names: nameMarks(TEST_VIEWER),
 	notifications: notifications(TEST_VIEWER),

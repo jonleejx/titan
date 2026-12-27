@@ -251,7 +251,8 @@ describe("what is new, and to whom", () => {
 		const createdAt = "2026-12-20T10:00:00.000Z";
 		expect(hereSince({ profile: { createdAt } })).toBe(Date.parse(createdAt));
 		expect(hereSince({ profile: null })).toBeNull();
-		expect(hereSince({ profile: { createdAt: null } })).toBeNull();
+		// An account from the old site has no date: everything here came later.
+		expect(hereSince({ profile: { createdAt: null } })).toBe(0);
 		expect(hereSince(null)).toBeNull();
 	});
 
