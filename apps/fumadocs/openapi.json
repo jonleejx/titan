@@ -73382,7 +73382,7 @@
 													"owed": {"type":"object","properties":{"credits":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"gems":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["credits","gems"],"additionalProperties":false},
 													"reason": {"type":["string","null"]},
 													"refined": {"type":"number"},
-													"state": {"anyOf":[{"type":"string","enum":["approved","sending","sent","done","returned","review"]},{"type":"null"}]},
+													"state": {"anyOf":[{"type":"string","enum":["approved","sending","sent","done","returned","reversed","review"]},{"type":"null"}]},
 													"steamCheck": {"type":"boolean"},
 													"steamCheckedAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},{"type":"null"}]},
 													"steamId": {"type":"string"},
@@ -73805,6 +73805,7 @@
 				"x-required-role": "tradebot"
 			}
 		},
+		"/api/tradebot/bot/payouts/delivered": {"get":{"operationId":"get_api_tradebot_bot_payouts_delivered","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"payouts":{"type":"array","items":{"type":"object","properties":{"orderId":{"type":"string"},"tradeOfferId":{"type":"string"}},"required":["orderId","tradeOfferId"],"additionalProperties":false}}},"required":["payouts"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["tradebot"],"summary":"Delivered withdrawals whose trade is due for another look","security":[{"bearer":[]}],"x-required-role":"tradebot"}},
 		"/api/tradebot/bot/payouts/leftovers": {
 			"get": {
 				"operationId": "get_api_tradebot_bot_payouts_leftovers",
@@ -73882,7 +73883,7 @@
 		"/api/tradebot/bot/payouts/release": {
 			"post": {
 				"operationId": "post_api_tradebot_bot_payouts_release",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"state":{"type":"string","enum":["approved","sending","sent","done","returned","review"]}},"required":["state"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"state":{"type":"string","enum":["approved","sending","sent","done","returned","reversed","review"]}},"required":["state"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["tradebot"],
 				"summary": "Give up a withdrawal: refund it or leave it to staff",
 				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"offerIds":{"maxItems":50,"type":"array","items":{"type":"string","pattern":"^\\d{1,20}$"}},"orderId":{"type":"string","pattern":"^[a-f0-9]{24}$"},"reason":{"type":"string","pattern":"^[A-Z_]{2,40}$"}},"required":["orderId","reason"]}}},"required":true},
@@ -73904,10 +73905,21 @@
 		"/api/tradebot/bot/payouts/settle": {
 			"post": {
 				"operationId": "post_api_tradebot_bot_payouts_settle",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"duplicate":{"type":"boolean"},"state":{"type":"string","enum":["approved","sending","sent","done","returned","review"]}},"required":["duplicate","state"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"duplicate":{"type":"boolean"},"state":{"type":"string","enum":["approved","sending","sent","done","returned","reversed","review"]}},"required":["duplicate","state"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["tradebot"],
 				"summary": "Final state of a withdrawal's offer: delivered or refunded",
 				"requestBody": {"content":{"application/json":{"schema":{"oneOf":[{"type":"object","properties":{"orderId":{"type":"string","pattern":"^[a-f0-9]{24}$"},"result":{"type":"string","const":"delivered"},"tradeId":{"type":"string","pattern":"^\\d{1,20}$"},"tradeOfferId":{"type":"string","pattern":"^\\d{1,20}$"},"tradeStatus":{"type":"number","const":3}},"required":["orderId","result","tradeId","tradeOfferId","tradeStatus"]},{"type":"object","properties":{"orderId":{"type":"string","pattern":"^[a-f0-9]{24}$"},"reason":{"type":"string","pattern":"^[A-Z_]{2,40}$"},"result":{"type":"string","const":"failed"},"tradeOfferId":{"type":"string","pattern":"^\\d{1,20}$"}},"required":["orderId","reason","result","tradeOfferId"]}]}}},"required":true},
+				"security": [{"bearer":[]}],
+				"x-required-role": "tradebot"
+			}
+		},
+		"/api/tradebot/bot/payouts/verify": {
+			"post": {
+				"operationId": "post_api_tradebot_bot_payouts_verify",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"reversed":{"type":"boolean"}},"required":["reversed"],"additionalProperties":false}}},"description":"Success"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PAYOUT_NOT_DELIVERED`: This offer did not deliver the withdrawal","x-error-codes":["PAYOUT_NOT_DELIVERED"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["tradebot"],
+				"summary": "The trade of a delivered withdrawal now: does it still stand",
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"offerState":{"type":"integer","minimum":0,"maximum":64},"orderId":{"type":"string","pattern":"^[a-f0-9]{24}$"},"tradeOfferId":{"type":"string","pattern":"^\\d{1,20}$"},"tradeStatus":{"type":"integer","minimum":0,"maximum":64}},"required":["orderId","tradeOfferId","tradeStatus"]}}},"required":true},
 				"security": [{"bearer":[]}],
 				"x-required-role": "tradebot"
 			}
