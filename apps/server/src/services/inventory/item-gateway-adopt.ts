@@ -208,6 +208,35 @@ export async function giveCopyRobots(
 	return held.modifiedCount + banked.modifiedCount;
 }
 
+/**
+ * Set the weapon slot of the copies of `itemIds` whose weapon entity is
+ * `entityClass` from `from` to `to` (#3230), held and in the bank: how many
+ * changed. The row, its serial and its owner stay, so no history entry.
+ */
+export async function moveWeaponSlot(
+	itemIds: readonly ObjectId[],
+	entityClass: string,
+	{ from, to }: { from: number; to: number }
+): Promise<number> {
+	const move = {
+		updateMany: {
+			filter: {
+				itemId: { $in: [...itemIds] },
+				"weapon.entityClass": entityClass,
+				"weapon.slot": from,
+			},
+			// Not an edit by the player: `updatedAt` stays.
+			timestamps: false,
+			update: { $set: { "weapon.slot": to } },
+		},
+	};
+	const [held, banked] = await Promise.all([
+		InventoryItemModel.bulkWrite([move]),
+		BankItemModel.bulkWrite([move]),
+	]);
+	return held.modifiedCount + banked.modifiedCount;
+}
+
 interface ListingRow {
 	_id: ObjectId;
 	createdAt?: Date;

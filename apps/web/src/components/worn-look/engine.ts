@@ -26,10 +26,9 @@ import {
 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Effect } from "@/components/worn-look/fx-player";
-import { effectRoom } from "./effect-room";
 import { borrowClips } from "./engine-clip";
 import { createFigureEffects } from "./engine-effects";
-import { aimSweep, measureSweep, type Sweep, withEffects } from "./engine-fit";
+import { aimSweep, type Sweep, sweepFor, withEffects } from "./engine-fit";
 import { aimHead, VIEW_FOV } from "./engine-head";
 import { figureLoader } from "./engine-loader";
 import { isMesh, type Owned, prepare } from "./engine-materials";
@@ -40,6 +39,8 @@ import { createFigureView, type FigureView } from "./engine-view";
 import type { AttachedEffect, WornModels } from "./look";
 
 export interface ViewerOptions {
+	/** `player` is a model of its own, not a dressed class (look.ts). */
+	alone?: boolean;
 	/** Plays the standing loop and the idle turn. Off: one still moment. */
 	animate: boolean;
 	bodygroups?: Record<string, number>;
@@ -312,29 +313,6 @@ function startClip(
 		duration: clip.duration,
 		moveTo: (time) => mixer.setTime(time),
 	};
-}
-
-/**
- * The room of a figure that turns on screen; null for any other view. A still
- * render (turn "none", the render route's pictures) keeps its portrait framing.
- * One of no class's size (`!skins`, a pet, a lone robot head without a pelvis)
- * is always measured, and so is one that can take effects, which need room
- * also where it stands still (low performance mode, reduced motion).
- */
-function sweepFor(
-	options: ViewerOptions,
-	group: Group,
-	moveTo: (time: number) => void,
-	duration: number
-): Sweep | null {
-	const classSized =
-		!(options.motion || options.pet) && findBone(group, "bip_pelvis") !== null;
-	const roomy = options.turn !== "none" || Boolean(options.effects);
-	if (options.view !== "full" || (classSized && !roomy)) {
-		return null;
-	}
-	const room = effectRoom(options.effect?.id, classSized);
-	return measureSweep(group, moveTo, duration, room);
 }
 
 export async function createViewer(options: ViewerOptions): Promise<Viewer> {

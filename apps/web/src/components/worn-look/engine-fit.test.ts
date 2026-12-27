@@ -12,6 +12,7 @@ import {
 import {
 	aimSweep,
 	fitDistance,
+	isClassSized,
 	measureSweep,
 	type Sweep,
 	withEffects,
@@ -124,6 +125,22 @@ describe("a flat figure", () => {
 
 	test("any other figure is seen level", () => {
 		expect(measureSweep(box(1, 0.5), still, 0, 0)?.tilt).toBeUndefined();
+	});
+});
+
+describe("isClassSized", () => {
+	test("a dressed class is, and a model without a pelvis is not", () => {
+		expect(isClassSized({}, true)).toBe(true);
+		expect(isClassSized({}, false)).toBe(false);
+	});
+
+	test("a model of its own is not, even with a pelvis: the Sentry Buster", () => {
+		expect(isClassSized({ alone: true }, true)).toBe(false);
+	});
+
+	test("a skin on a class's animations and a pet are not", () => {
+		expect(isClassSized({ motion: "/soldier.glb" }, true)).toBe(false);
+		expect(isClassSized({ pet: { scale: 1, skin: 0 } }, true)).toBe(false);
 	});
 });
 

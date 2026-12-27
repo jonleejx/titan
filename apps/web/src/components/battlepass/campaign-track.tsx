@@ -14,6 +14,7 @@ import { ColouredText } from "@/components/name-tags/coloured-text";
 import type { BattlepassLevel } from "@/components/progression/types";
 import { prefersReducedMotion } from "@/lib/a11y";
 import {
+	cardName,
 	cardState,
 	isBigTier,
 	rewardWords,
@@ -276,7 +277,7 @@ function TierStop({
 												<ItemPicture item={item} size={64} />
 											</span>
 										}
-										name={<ColouredText text={item.name} />}
+										name={<ColouredText text={cardName(item.name)} />}
 										quality={item.quality}
 										size={big ? "lg" : "md"}
 										state={cardState(state)}

@@ -9,6 +9,7 @@ import { SwordsIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OpenSection } from "@/components/core/open-section";
+import { ViewerDate } from "@/components/core/viewer-date";
 import { EventRange } from "@/components/events/event-range";
 import { EventsNav } from "@/components/events/events-nav";
 import type { RaidsResponse } from "@/components/events/types";
@@ -17,6 +18,7 @@ import { breadcrumbList, JsonLd } from "@/components/seo/json-ld";
 import { JoinLink } from "@/components/servers/join-link";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { apiGet } from "@/lib/api";
+import { formatDayUtc } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -25,6 +27,10 @@ export const metadata: Metadata = pageMetadata({
 	path: "/raids",
 	title: "Daily Raid",
 });
+
+/** A raid runs from 00:01 UTC on its day ("2026-12-27") to 00:01 on the next. */
+const RAID_END_MS = 86_400_000 + 60_000;
+const raidEnd = (day: string): number => Date.parse(day) + RAID_END_MS;
 
 export default async function RaidsPage() {
 	// Failures reach (site)/error.tsx (retry) instead of a misleading empty state.
@@ -48,14 +54,15 @@ export default async function RaidsPage() {
 						<section className="rounded-lg bg-foreground p-6 text-background">
 							<p className="flex items-center gap-2 text-background/70 text-xs uppercase tracking-wider">
 								<SwordsIcon className="size-4" /> Today's raid ·{" "}
-								{data.current.day}
+								{formatDayUtc(data.current.day)}
 							</p>
 							<h2 className="mt-2 font-semibold text-4xl tracking-tight">
 								{data.current.gamemode}
 							</h2>
 							<p className="mt-2 text-background/80 text-sm">
 								2X gems and experience points on {data.current.gamemode}{" "}
-								servers.
+								servers, until{" "}
+								<ViewerDate at={raidEnd(data.current.day)} format="time" />.
 							</p>
 							<OpenSection href="/servers">
 								<Link
@@ -127,8 +134,8 @@ export default async function RaidsPage() {
 										key={r.id}
 									>
 										<span>{r.gamemode}</span>
-										<span className="font-mono text-muted-foreground text-xs">
-											{r.day}
+										<span className="text-muted-foreground text-xs tabular-nums">
+											{formatDayUtc(r.day)}
 										</span>
 									</li>
 								))}

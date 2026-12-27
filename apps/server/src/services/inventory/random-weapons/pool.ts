@@ -5,7 +5,8 @@
 // drinks, jars, throwables, sappers, the Wrangler, the Short Circuit).
 //
 // One line per weapon: definition index | name | class (TFClassType) | slot
-// (0 primary, 1 secondary, 2 melee) | entity without "tf_weapon_" | kind
+// (0 primary, 1 secondary, 2 melee; as the game has it, a Spy's revolver is 0
+// and his sapper 1) | entity without "tf_weapon_" | kind
 // (./weapon-kinds) | attributes the TF2 weapon already has that the roller knows |
 // stat groups that do nothing on it. From TF2's own item list.
 // Pure: no database.
@@ -38,11 +39,11 @@ const WEAPONS = `
 209 | Pistol | 9 | 1 | pistol | pistol | - | -
 203 | SMG | 2 | 1 | smg | smg | - | -
 751 | Cleaner's Carbine | 2 | 1 | charged_smg | smg | 3 5 | -
-210 | Revolver | 8 | 1 | revolver | revolver | - | -
-61 | Ambassador | 8 | 1 | revolver | revolver | 1 5 | -
-224 | L'Etranger | 8 | 1 | revolver | revolver | 1 | -
-460 | Enforcer | 8 | 1 | revolver | revolver | 5 | -
-525 | Diamondback | 8 | 1 | revolver | revolver | 1 | -
+210 | Revolver | 8 | 0 | revolver | revolver | - | -
+61 | Ambassador | 8 | 0 | revolver | revolver | 1 5 | -
+224 | L'Etranger | 8 | 0 | revolver | revolver | 1 | -
+460 | Enforcer | 8 | 0 | revolver | revolver | 5 | -
+525 | Diamondback | 8 | 0 | revolver | revolver | 1 | -
 205 | Rocket Launcher | 3 | 0 | rocketlauncher | rocket | - | -
 127 | Direct Hit | 3 | 0 | rocketlauncher_directhit | rocket | 2 100 103 | -
 228 | Black Box | 3 | 0 | rocketlauncher | rocket | 3 741 | -

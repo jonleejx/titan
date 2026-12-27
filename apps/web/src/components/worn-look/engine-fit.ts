@@ -12,7 +12,8 @@ import {
 } from "three";
 import { effectRoom } from "./effect-room";
 import { isMesh } from "./engine-materials";
-import { type AttachedEffect, FEET, HEAD } from "./look";
+import { findBone } from "./engine-rig";
+import { type AttachedEffect, FEET, HEAD, type WornModels } from "./look";
 
 /** Room around the turning figure, as a share of the picture (10%). */
 const FIT_MARGIN = 1.1;
@@ -75,6 +76,18 @@ export function fitDistance(
 		);
 	}
 	return distance;
+}
+
+/**
+ * Whether the figure is as big as a class, so a class's portrait framing fits
+ * it. A model of its own is not, whatever bones it has: the Sentry Buster has
+ * a pelvis, and his feet are lower than a class's.
+ */
+export function isClassSized(
+	figure: Pick<WornModels, "alone" | "motion" | "pet">,
+	hasPelvis: boolean
+): boolean {
+	return hasPelvis && !(figure.alone || figure.motion || figure.pet);
 }
 
 /** Drawn: neither it nor a parent is hidden (bodygroups hide a parent). */
@@ -183,6 +196,39 @@ function withHeadRoom(sweep: Sweep, room: number): Sweep {
 		centerY: (Math.min(...heights) + top) / 2,
 		points: [...sweep.points, { r: 0, y: top }],
 	};
+}
+
+/** The parts of a viewer's options (engine.ts) that choose its framing. */
+interface FramedFigure extends Pick<WornModels, "alone" | "motion" | "pet"> {
+	effect?: { id: number };
+	effects?: readonly AttachedEffect[];
+	turn: "sway" | "spin" | "none";
+	view: "full" | "bust" | "head";
+}
+
+/**
+ * The room of a figure that turns on screen; null for any other view. A still
+ * render (turn "none", the render route's pictures) keeps its portrait framing.
+ * One of no class's size (`!skins`, a pet, a robot head) is always measured,
+ * and so is one that can take effects, which need room also where it stands
+ * still (low performance mode, reduced motion).
+ */
+export function sweepFor(
+	figure: FramedFigure,
+	group: Group,
+	moveTo: (time: number) => void,
+	duration: number
+): Sweep | null {
+	const classSized = isClassSized(
+		figure,
+		findBone(group, "bip_pelvis") !== null
+	);
+	const roomy = figure.turn !== "none" || Boolean(figure.effects);
+	if (figure.view !== "full" || (classSized && !roomy)) {
+		return null;
+	}
+	const room = effectRoom(figure.effect?.id, classSized);
+	return measureSweep(group, moveTo, duration, room);
 }
 
 /**

@@ -2,6 +2,7 @@
 // marker in `data_migrations`, and every run after that is a single read.
 import { givePlaytimeLooksOnce } from "../services/flair/playtime-looks";
 import { moveStarredTagsOnce } from "../services/inventory/name-tag-release";
+import { moveRevolversOnce } from "../services/inventory/random-weapons/revolver-slot";
 import { switchItemRulesOnce } from "../services/inventory/staff-items/switch-item-rules";
 import { switchItemsOnOnce } from "../services/inventory/staff-items/switch-items-on";
 import { defineJob } from "./types";
@@ -61,6 +62,27 @@ export const playtimeLooksJob = defineJob({
 	},
 	runOnStart: true,
 	schedule: "43 * * * *", // hourly until it has run once
+});
+
+/**
+ * Spy revolvers with random stats that were stored in the sapper's slot move
+ * to the gun slot, with their loadout picks (#3230). Runs until a run finds
+ * nothing left (a marker in `data_migrations`); after that every run is a
+ * single read.
+ */
+export const revolverSlotJob = defineJob({
+	name: "revolver-slot",
+	async run(ctx) {
+		const report = await moveRevolversOnce();
+		if (report) {
+			ctx.log("moved revolvers with random stats to the gun slot", {
+				...report,
+			});
+		}
+		return report ?? { done: true };
+	},
+	runOnStart: true,
+	schedule: "47 * * * *", // hourly until nothing is left
 });
 
 /**

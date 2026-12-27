@@ -37,6 +37,7 @@ export function RobotHeadStage({
 				fill
 				label={`${name}, drag to turn`}
 				models={{
+					alone: true,
 					bodygroups: {},
 					items: [],
 					player: `${ROBOT_HEAD_MODEL_DIR}${look.model}`,

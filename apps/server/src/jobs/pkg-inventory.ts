@@ -82,6 +82,7 @@ import { adoptedPetsJob } from "./adopted-pets";
 import { dropRanksJob } from "./drop-ranks";
 import {
 	playtimeLooksJob,
+	revolverSlotJob,
 	starredNameTagsJob,
 	switchItemRulesJob,
 	switchItemsOnJob,
@@ -476,6 +477,7 @@ export const inventoryJobs: Job[] = [
 	starterBlueprintsJob,
 	adoptedPetsJob,
 	petBreedingJob,
+	revolverSlotJob,
 	starredNameTagsJob,
 	themeSetsJob,
 ];

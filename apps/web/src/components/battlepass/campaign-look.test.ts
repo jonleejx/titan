@@ -6,6 +6,7 @@ import type {
 	RewardItem,
 } from "@/components/progression/types";
 import {
+	cardName,
 	cardState,
 	countRewards,
 	hasStarted,
@@ -244,5 +245,21 @@ describe("tierWords", () => {
 		expect(two && tierWords(two, "waiting")).toBe(
 			"Tier 2, the pass has not started, 3 rewards, led by Epic b"
 		);
+	});
+});
+
+describe("cardName", () => {
+	test("leaves out the kind the picture shows", () => {
+		expect(cardName("Name Tag: Vicious")).toBe("Vicious");
+		expect(cardName("Dispenser Music: Kingdom Hearts - Dearly")).toBe(
+			"Kingdom Hearts - Dearly"
+		);
+		expect(cardName("REM: Zedd - Stay")).toBe("Zedd - Stay");
+	});
+
+	test("keeps every other name whole", () => {
+		for (const name of ["Limited Name Tag: Titanite", "Name Tag: ", "Loli"]) {
+			expect(cardName(name)).toBe(name);
+		}
 	});
 });

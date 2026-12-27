@@ -54,6 +54,23 @@ describe("the robots", () => {
 		expect([...names].sort()).toEqual([...ROBOT_NAMES].sort());
 	});
 
+	test("a Spy's revolver is in the gun slot, as in the game, with a robot", () => {
+		const revolvers = WEAPON_POOL.filter(
+			({ entityClass }) => entityClass === "tf_weapon_revolver"
+		);
+		expect(revolvers).toHaveLength(5);
+		for (const weapon of revolvers) {
+			expect([weapon.name, weapon.classType, weapon.slot]).toEqual([
+				weapon.name,
+				8,
+				0,
+			]);
+			expect(robotsFor(weapon, "exotic").map(({ name }) => name)).toContain(
+				"Big Poker Police"
+			);
+		}
+	});
+
 	test("a giant has the giant's model where TF2 has one", () => {
 		const model = (classType: number, slot: number, name: string) =>
 			robotsFor({ classType, slot }, "exotic").find(

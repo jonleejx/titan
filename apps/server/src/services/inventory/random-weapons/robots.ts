@@ -71,13 +71,13 @@ Giant Pyro | 7 | 0 2 | 3000 | 1.75 | 107=0.5 252=0.6 329=0.6 330=6
 Giant Flare Pyro | 7 | 1 | 3000 | 1.75 | 107=0.5 252=0.6 329=0.6 330=6
 Giant Airblast Pyro | 7 | 0 | 3000 | 1.75 | 107=0.5 252=0.6 329=0.6 330=6
 // mvm_akure_rc1a_int_algorithm_adversity
-Giant Crit-on-Kill Spy | 8 | 1 | 3000 | 1.75 | 107=0.5 252=0.6 329=0.6 330=6
+Giant Crit-on-Kill Spy | 8 | 0 | 3000 | 1.75 | 107=0.5 252=0.6 329=0.6 330=6
 // mvm_casino_city_b8_adv_cashgrab_chaos
-Big Poker Police | 8 | 1 | 2000 | 1.75 | 107=0.5 252=0.3 329=0.15 330=2
+Big Poker Police | 8 | 0 | 2000 | 1.75 | 107=0.5 252=0.3 329=0.15 330=2
 // mvm_30wave_of_the_dead_nor_default
 Ninja Spy | 8 | 2 | 125 | 1 | 107=2
 // mvm_sequoia_rc4_int_tf2wood
-inconspicuous secret agent | 8 | 1 2 | 200 | 1.5 | 107=1.1
+inconspicuous secret agent | 8 | 0 2 | 200 | 1.5 | 107=1.1
 Engineer | 9 | 0 1 2 | 500 | 1 | -
 // mvm_akure_rc1a_int_algorithm_adversity
 Giant Battle Engineer | 9 | 0 | 3300 | 1.75 | 107=0.5 252=0.5 329=0.5 330=3

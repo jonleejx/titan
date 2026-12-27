@@ -106,14 +106,25 @@
 	}
 	.bpc-show {
 		--bpc-rim: var(--bp-accent);
+		--bpc-name: clamp(1.6rem, 5vw, 2.6rem);
+		--bpc-name-lines: 3;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		overflow: hidden;
 		background: var(--card);
 		border-radius: 1.5rem;
 	}
+	/* A tablet: half for the words, or a name has no room for a whole word. */
 	@media (min-width: 48rem) {
 		.bpc-show {
+			--bpc-name: 2rem;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		}
+	}
+	@media (min-width: 64rem) {
+		.bpc-show {
+			--bpc-name: 2.6rem;
+			--bpc-name-lines: 2;
 			grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
 		}
 	}
@@ -229,8 +240,14 @@
 		justify-content: center;
 		min-width: 0;
 		padding: 1.4rem 1.25rem 1.5rem;
+		container-type: inline-size;
 	}
 	@media (min-width: 48rem) {
+		.bpc-info {
+			padding: 1.75rem 1.5rem;
+		}
+	}
+	@media (min-width: 64rem) {
 		.bpc-info {
 			padding: 2rem 2.25rem;
 		}
@@ -252,22 +269,35 @@
 		border-radius: 0.2rem;
 		rotate: 45deg;
 	}
-	/* Name and description keep a fixed height (2 and 3 lines, clamped), so
-	   the showcase is one height for every reward and the track under it
-	   never moves when another reward is picked. */
+	/* Name and description keep a fixed height, so the showcase is one height
+	   for every reward and the track under it never moves when another reward
+	   is picked. The name shrinks until its longest word fits the column. */
 	.bpc-name {
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
-		height: 2.04em;
+		height: calc(var(--bpc-name) * 1.02 * var(--bpc-name-lines));
 		overflow: hidden;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
+		-webkit-line-clamp: var(--bpc-name-lines);
+		line-clamp: var(--bpc-name-lines);
 		font-family: var(--font-display);
-		font-size: clamp(1.6rem, 5vw, 2.6rem);
+		font-size: min(
+			var(--bpc-name),
+			calc(100cqi / (var(--bpc-longest, 8) * 0.8))
+		);
 		font-weight: 800;
 		line-height: 1.02;
 		text-transform: uppercase;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
+	}
+	/* A long name, such as a song's: about half the size, on up to four lines. */
+	.bpc-name[data-long] {
+		-webkit-line-clamp: 4;
+		line-clamp: 4;
+		font-size: min(
+			max(1.05rem, calc(var(--bpc-name) * 0.5)),
+			calc(100cqi / (var(--bpc-longest, 8) * 0.8))
+		);
+		line-height: 1.1;
 	}
 	.bpc-desc {
 		display: -webkit-box;

@@ -61,6 +61,12 @@ export const HEAD = "head";
 
 /** What the viewer draws: model URLs, already resolved. */
 export interface WornModels {
+	/**
+	 * `player` is a model of its own (a robot head), not a dressed class. The
+	 * camera then measures it, also where it stands still, and never takes a
+	 * class's portrait framing, even when the model has a class's bones.
+	 */
+	alone?: boolean;
 	bodygroups: Record<string, number>;
 	/** Animation baked into the class model; the standing loop by default. */
 	clip?: string;

@@ -17,10 +17,14 @@ import type {
 	BattlepassLevel,
 	RewardItem,
 } from "@/components/progression/types";
+import { longestWord } from "@/lib/longest-word";
 import type { TierState } from "./campaign-look";
 import "@/battlepass.css";
 
 const NO_DESCRIPTION = "No description.";
+
+/** Names with more letters than this get the smaller size (`.bpc-name[data-long]`). */
+const LONG_NAME = 32;
 
 /**
  * The selected tier, large: the reward's render on a lit stage in its
@@ -48,6 +52,7 @@ export function CampaignShowcase({
 		item.description && item.description !== NO_DESCRIPTION
 			? item.description
 			: null;
+	const name = plainText(item.name);
 	return (
 		<section
 			aria-label={`Tier ${level.level} rewards`}
@@ -75,7 +80,11 @@ export function CampaignShowcase({
 					<span aria-hidden="true" className="bpc-quality-dot" />
 					{item.quality}
 				</p>
-				<h2 className="bpc-name">
+				<h2
+					className="bpc-name"
+					data-long={name.length > LONG_NAME ? "" : undefined}
+					style={{ "--bpc-longest": longestWord(name) } as CSSProperties}
+				>
 					<ColouredText text={item.name} />
 				</h2>
 				{/* Always there, clamped to 3 lines: the showcase keeps one height. */}

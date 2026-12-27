@@ -21,6 +21,17 @@ export function qualityRank(quality: string | null | undefined): number {
 	return known ? ITEM_QUALITIES.indexOf(known) : 0;
 }
 
+/** The kinds of reward whose picture already says what they are. */
+const PICTURED_KIND = /^(?:Battle Cry|Dispenser Music|Name Tag|REM): (?=\S)/;
+
+/**
+ * The name on a tier's small card, which has room for two short lines: "Name
+ * Tag: Vicious" is "Vicious" there. The panel says the whole name.
+ */
+export function cardName(name: string): string {
+	return name.replace(PICTURED_KIND, "");
+}
+
 const LEGENDARY = ITEM_QUALITIES.indexOf("Legendary");
 
 /** The reward a tier leads with: its rarest item, the first one on a tie. */
