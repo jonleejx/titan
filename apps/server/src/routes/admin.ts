@@ -28,6 +28,7 @@
 //   /users/:id/trade-bans, /trade-bans/*  mod     trade bans and their appeals (#1695), see ./admin/trade-bans.ts
 //   /users/:id/shadow-bans, /shadow-bans/*  mod  shadow bans, staff only (#261), see ./admin/shadow-bans.ts
 //   GET    /users/:id/anticheat-detections  mod  what the anti-cheat saw (#2911), see ./admin/anticheat-detections.ts
+//   GET    /cheater-lists, /users/:id/cheater-lists  mod  public lists of known cheaters (#2907), see ./admin/cheater-lists.ts
 //   /trade-ratings/:id/remove  mod     take a trade rating out of the score (#1695), see ./admin/trade-ratings.ts
 //   /mission-runs/:id/valid               mod     mark an MvM run invalid or valid again (#1831), see ./admin/mission-runs.ts
 //   /ip-bans/*                            mod     IP bans on the game servers, see ./admin/ip-bans.ts
@@ -94,6 +95,7 @@ import { banAppealAdminRoutes } from "./admin/ban-appeals";
 import { banReviewRoutes } from "./admin/ban-reviews";
 import { boardRoutes } from "./admin/board";
 import { chatReplaceAdminRoutes } from "./admin/chat-replace";
+import { cheaterListRoutes } from "./admin/cheater-lists";
 import { communityTitleRoutes } from "./admin/community-titles";
 import { communityVoteRoutes } from "./admin/community-votes";
 import { contentRoutes } from "./admin/content";
@@ -196,6 +198,7 @@ export const adminRoutes = new Hono<AppEnv>()
 	.route("/", tradeBanRoutes)
 	.route("/", shadowBanRoutes)
 	.route("/", anticheatDetectionRoutes)
+	.route("/", cheaterListRoutes)
 	.route("/", tradeRatingRoutes)
 	.route("/", missionRunRoutes)
 	.route("/", adminXpRoutes)

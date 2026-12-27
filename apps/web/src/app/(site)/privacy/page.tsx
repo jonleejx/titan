@@ -85,6 +85,11 @@ const SECTIONS: LegalDocSection[] = [
 							"For staff to look into. A detection alone bans nobody.",
 						],
 						[
+							"Whether your SteamID is on a public list of known Team Fortress 2 cheaters. We look it up when staff open the page and don't store it",
+							"Two public lists on GitHub: TF2 Bot Detector and Milenko's list",
+							"A hint for staff. It never bans you or keeps you out by itself",
+						],
+						[
 							"Chat lines, in game and on the website, with your SteamID, server and map; and what you write in our Discord chat channel, with your Discord name, and your username when you don't show there as your player",
 							"Our game servers and the website",
 							"Chat, and moderation",

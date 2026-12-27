@@ -23,6 +23,7 @@ import { usePageTab } from "@/hooks/use-page-tab";
 import { api } from "@/lib/api-client";
 
 import { AnticheatPanel } from "./anticheat/anticheat-panel";
+import { CheaterListsPanel } from "./cheater-lists/cheater-lists-panel";
 import { CommunityTitlesPanel } from "./community-titles-panel";
 import { CreatorTagCard } from "./creator-tag-card";
 import { EmptyState, StatTile } from "./kit/surface";
@@ -152,6 +153,7 @@ function TabBody({ data, name, tab, viewer }: TabProps & { tab: PlayerTab }) {
 					<TradeBanPanel name={name} userId={user.id} />
 					<ShadowBanPanel name={name} userId={user.id} />
 					<AnticheatPanel userId={user.id} />
+					<CheaterListsPanel userId={user.id} />
 					<BanHistoryPanel data={data} />
 				</>
 			);
