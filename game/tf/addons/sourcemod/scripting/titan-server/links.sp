@@ -36,9 +36,9 @@ void Links_Init()
 	}
 
 	RegConsoleCmd("sm_stuck", Command_JoinRed, "Join RED if you are stuck in spectator.");
-	RegConsoleCmd("sm_joinblu", Command_JoinBlu, "How to play on BLU in MvM.");
-	RegConsoleCmd("sm_joinblue", Command_JoinBlu, "How to play on BLU in MvM.");
-	RegConsoleCmd("sm_bwr", Command_JoinBlu, "How to play on BLU in MvM.");
+	RegConsoleCmd("sm_joinblu", Command_JoinBlu, "How to join BLU. In MvM players defend on RED.");
+	RegConsoleCmd("sm_joinblue", Command_JoinBlu, "How to join BLU. In MvM players defend on RED.");
+	RegConsoleCmd("sm_bwr", Command_JoinBlu, "How to join BLU. In MvM players defend on RED.");
 	// sm_mc belongs to the titan-items Medic Cry shortcut (scripts/game/collisions.ts).
 	// sm_hop / sm_servers / sm_serverhop open the server hop menu of titan-hop.
 	RegConsoleCmd("sm_online", Command_Online, "Players online on every Titan server.");
@@ -95,7 +95,12 @@ public Action Command_JoinRed(int client, int args)
 
 public Action Command_JoinBlu(int client, int args)
 {
-	ReplyToCommand(client, "%sThis is not a valid command on this server. To enable joining the blue team, use !votemenu and once successful spectate a robot and call for medic to take control of the robot.", TITAN_TAG_PLAIN);
+	if (GameRules_GetProp("m_bPlayingMannVsMachine") != 0)
+	{
+		ReplyToCommand(client, "%sIn MvM you defend on RED. BLU is the team of the robots, so you can't pick it.", TITAN_TAG_PLAIN);
+		return Plugin_Handled;
+	}
+	ReplyToCommand(client, "%sPress your change team key (. by default) to pick a team, where the mode lets you.", TITAN_TAG_PLAIN);
 	return Plugin_Handled;
 }
 

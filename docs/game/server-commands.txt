@@ -153,7 +153,7 @@ bc [1-8]||Play an equipped battle cry: bc [1-8]|Effects
 !ad|!ads|How to mute ads.|Server, links and fun
 !slpacks||Slender Fortress boss packs.|Server, links and fun
 !stuck||Join RED if you are stuck in spectator.|Server, links and fun
-!joinblu|!joinblue, !bwr|How to play on BLU in MvM.|Server, links and fun
+!joinblu|!joinblue, !bwr|How to join BLU. In MvM players defend on RED.|Server, links and fun
 !online||Players online on every Titan server.|Server, links and fun
 !hug [player]||Hug a player: sm_hug [player]|Server, links and fun
 !kiss [player]||Kiss a player: sm_kiss [player]|Server, links and fun
@@ -169,7 +169,7 @@ bc [1-8]||Play an equipped battle cry: bc [1-8]|Effects
 !scareme <seconds>||Scare yourself: sm_scareme <seconds>|Server, links and fun
 !civilian|!civ|Strip all your weapons.|Server, links and fun
 !changename <name>|!name, !myname|Change your name in the game: sm_name <name>|Server, links and fun
-!fix|!stats|Restore your weapon stats (before the round starts).|Server, links and fun
+!fix|!stats|Restore your weapon stats (before the round starts, or between MvM waves).|Server, links and fun
 !hop [name]|!servers, !server, !serverhop|Join another Titan server, or find one by name, map, mode or region: sm_hop [name]|Server hop
 !autoseed [on/off]||Go to a server that needs players while you are AFK, for extra XP: sm_autoseed [on/off]|Server hop
 !call|!calladmin|Call staff to this server about a player|Administration

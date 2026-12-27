@@ -1113,7 +1113,7 @@
 		"alias": "!joinblue, !bwr",
 		"category": "Server, links and fun",
 		"command": "!joinblu",
-		"description": "How to play on BLU in MvM."
+		"description": "How to join BLU. In MvM players defend on RED."
 	},
 	{
 		"alias": "",
@@ -1209,7 +1209,7 @@
 		"alias": "!stats",
 		"category": "Server, links and fun",
 		"command": "!fix",
-		"description": "Restore your weapon stats (before the round starts)."
+		"description": "Restore your weapon stats (before the round starts, or between MvM waves)."
 	},
 	{
 		"alias": "",
