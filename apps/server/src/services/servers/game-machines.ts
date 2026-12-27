@@ -93,7 +93,7 @@ export const GAME_MACHINES: readonly GameMachine[] = [
 		size: "Standard_D2s_v7",
 	},
 	{
-		disk: { gb: 40, sku: "StandardSSD_LRS" },
+		disk: { gb: 64, sku: "StandardSSD_LRS" },
 		name: "titan-mvm-eu-1",
 		publicIps: ["20.52.168.95"],
 		region: "germanywestcentral",
