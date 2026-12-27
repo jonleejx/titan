@@ -100,9 +100,16 @@ async function claimTier(
 	steamId: string,
 	tier: WeeklyTier
 ): Promise<boolean> {
+	const flag = `weekly.${tier.flag}`;
+	const week = weekStamp(ctx.receivedAt);
+	// A Sunday event saved after the Monday reset leaves last week's stamp: it
+	// is open too. The legacy 1 has no week and waits for the reset.
 	const flipped = await ProfileModel.updateOne(
-		{ [`weekly.${tier.flag}`]: { $in: OPEN }, userId: ctx.userId },
-		{ $set: { [`weekly.${tier.flag}`]: weekStamp(ctx.receivedAt) } },
+		{
+			$or: [{ [flag]: { $in: OPEN } }, { [flag]: { $gt: 1, $lt: week } }],
+			userId: ctx.userId,
+		},
+		{ $set: { [flag]: week } },
 		{ session: ctx.session }
 	);
 	if (flipped.modifiedCount !== 1) {

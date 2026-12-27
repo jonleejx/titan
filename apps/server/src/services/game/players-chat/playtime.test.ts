@@ -286,6 +286,28 @@ describe("weekly rewards on titan.tf (#1206)", () => {
 		expect(await chestCount()).toBe(unitsOf(1));
 	});
 
+	test("last week's stamp does not block this week, and last week cannot claim after it", async () => {
+		await connected();
+		await seedPastWeek(10 * 3600);
+		const now = new Date();
+		const week = weekStamp(now);
+		// Saved after the Monday reset by an event received on Sunday.
+		await ProfileModel.updateOne(
+			{ steamId: A },
+			{ $set: { "weekly.h5": week - 7 } }
+		);
+		const userId = await userIdOf();
+		await claimWeeklyOnSite(userId, "h10", now);
+		expect(await chestCount()).toBe(unitsOf(1));
+		const p = await ProfileModel.findOne({ steamId: A }).lean();
+		expect(p?.weekly?.h5).toBe(week);
+		const lastWeek = new Date(now.getTime() - 7 * DAY_MS);
+		expect(await codeOf(claimWeeklyOnSite(userId, "h10", lastWeek))).toBe(
+			"ALREADY_CLAIMED"
+		);
+		expect(await chestCount()).toBe(unitsOf(1));
+	});
+
 	test("the site refuses a tier the in-game hours do not reach", async () => {
 		await connected();
 		await seedPastWeek(9 * 3600);

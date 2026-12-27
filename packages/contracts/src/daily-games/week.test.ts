@@ -53,6 +53,13 @@ describe("claiming the daily coin", () => {
 		expect(first && claimCoin(first.account, DAY(1))).toBeNull();
 	});
 
+	test("a claim from before midnight, saved after the new day's, gives nothing", () => {
+		const newYear = claimCoin(NEW_ACCOUNT, "2027-01-01")?.account;
+		expect(newYear && claimStatus(newYear, "2026-12-31")).toBe("claimed");
+		expect(newYear && claimCoin(newYear, "2026-12-31")).toBeNull();
+		expect(newYear && claimStatus(newYear, "2027-01-02")).toBe("ready");
+	});
+
 	test("a missed day keeps every stamp; only days in a row starts again", () => {
 		const account = claimOn([1, 2, 3]);
 		expect(account.daysInRow).toBe(3);

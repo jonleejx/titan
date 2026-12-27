@@ -49,7 +49,8 @@ export const NEW_ACCOUNT: CoinAccount = {
 export type ClaimStatus = "claimed" | "pocket-full" | "ready";
 
 export function claimStatus(account: CoinAccount, today: string): ClaimStatus {
-	if (account.lastClaimDay === today) {
+	// The last claim day never moves back. Day keys sort as text.
+	if (account.lastClaimDay !== null && account.lastClaimDay >= today) {
 		return "claimed";
 	}
 	return account.coins >= MAX_COINS ? "pocket-full" : "ready";
