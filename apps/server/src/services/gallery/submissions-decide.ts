@@ -7,9 +7,9 @@
 // wall's files to the public bucket in the gallery layout
 // (galleryObjectKeys: every width as WebP plus the original), add the
 // GalleryImage (idempotent per key), then mark it accepted. A failure on
-// the way puts the row back to pending; a crashed accept is retaken once
-// its lease is stale. Reject: pending → rejected, then the pending file is
-// deleted.
+// the way puts the row back to pending; one whose server stopped goes back
+// once its lease is stale (./submissions-take-back.ts). Reject: pending →
+// rejected, then the pending file is deleted.
 //
 // A video (#1141) is accepted with its still: the bucket copies the mp4 beside
 // it before the wall shows it, and a failed accept takes that copy back.
@@ -41,11 +41,9 @@ import {
 	wordsFor,
 } from "./submissions-place";
 import { pendingKey, submissionStores } from "./submissions-storage";
+import { takeBackVideo } from "./submissions-take-back";
 import { wallDate, wallFileName, yearOfRow } from "./submissions-year";
 import { pendingVideoKey, videoStore } from "./videos-storage";
-
-/** How long an accept may run before another staff member may retake it. */
-export const ACCEPT_LEASE_MS = 5 * 60_000;
 
 export const NOTIFY_TYPES = {
 	accepted: "gallery.submission_accepted",
@@ -126,19 +124,6 @@ async function publishVideo(id: string, galleryKey: string): Promise<void> {
 	await videos.publish(kept, galleryVideoKey(galleryKey));
 }
 
-/** After a failed accept: the public copy goes, unless the wall shows it. */
-async function takeBackVideo(galleryKey: string): Promise<void> {
-	const shown = await GalleryImageModel.exists({
-		key: galleryKey,
-		set: "weare",
-	});
-	if (!shown) {
-		await videoStore()
-			?.removePublic(galleryVideoKey(galleryKey))
-			.catch(() => undefined);
-	}
-}
-
 /** The waiting files of a decided post. The bucket's 7-day rule gets the rest. */
 async function removeWaiting(row: SubmissionRow): Promise<void> {
 	const id = String(row._id);
@@ -165,18 +150,8 @@ export async function acceptSubmission(
 	}
 	const _id = asObjectId(id);
 	const claimed = await GallerySubmissionModel.findOneAndUpdate(
-		{
-			$or: [
-				{ status: "pending" },
-				{
-					claimedAt: { $lt: new Date(now.getTime() - ACCEPT_LEASE_MS) },
-					status: "accepting",
-				},
-			],
-			_id,
-			storedAt: { $ne: null },
-		},
-		{ $set: { claimedAt: now, status: "accepting" } },
+		{ _id, status: "pending", storedAt: { $ne: null } },
+		{ $set: { claimedAt: new Date(), status: "accepting" } },
 		{ returnDocument: "after" }
 	).lean<SubmissionRow & { claimedAt: Date }>();
 	if (!claimed) {
@@ -219,6 +194,11 @@ export async function acceptSubmission(
 		const showName = edits.showName ?? claimed.showName !== false;
 		const year = edits.year ?? yearOfRow(claimed);
 		const words = wordsFor({ map, place, video });
+		// A big video takes its time: only an accept that still holds the post
+		// may show it.
+		if (!(await GallerySubmissionModel.exists(lease))) {
+			throw await notClaimable(id);
+		}
 		const image = await addGalleryImage({
 			caption,
 			color: await averageColor(webp),
@@ -307,7 +287,7 @@ export async function acceptSubmission(
 		if (modifiedCount === 1 && added) {
 			await GalleryImageModel.deleteOne({ _id: added });
 		}
-		if (modifiedCount === 1 && video) {
+		if (video) {
 			await takeBackVideo(claimed.galleryKey);
 		}
 		throw error;
