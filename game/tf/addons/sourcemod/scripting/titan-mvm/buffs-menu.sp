@@ -91,7 +91,15 @@ public Action Command_Buffs(int client, int args)
 	}
 	else if (args >= 2 && Buffs_IsTeam(item))
 	{
-		BuffsMenu_Put(client, item, GetCmdArgInt(2));
+		char typed[16];
+		int amount;
+		GetCmdArg(2, typed, sizeof(typed));
+		if (StringToIntEx(typed, amount) != strlen(typed) || amount <= 0) // "2k" and "2,000" are not 2
+		{
+			Titan_PrintToChat(client, "Type how much to put in as a whole number, such as !buffs crits 2000.");
+			return Plugin_Handled;
+		}
+		BuffsMenu_Put(client, item, amount);
 	}
 	else
 	{

@@ -235,6 +235,10 @@ public Action Command_FastMode(int client, int args)
 		Titan_PrintToChat(client, "Fast mode votes are off on this server.");
 		return Plugin_Handled;
 	}
+	if (!Mods_VoteWord(client, args, "fastmode", "Fast mode", g_cvFast.BoolValue))
+	{
+		return Plugin_Handled;
+	}
 	if (!Mission_BetweenWaves())
 	{
 		Titan_PrintToChat(client, "Fast mode can be voted only between waves.");

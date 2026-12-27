@@ -127,7 +127,10 @@ public Action Command_Chaos(int client, int args)
 		Titan_PrintToChat(client, "Only defenders can vote on Chaos mode.");
 		return Plugin_Handled;
 	}
-	Chaos_StartVote(client);
+	if (Mods_VoteWord(client, args, "chaos", "Chaos mode", g_bChaosOn))
+	{
+		Chaos_StartVote(client);
+	}
 	return Plugin_Handled;
 }
 

@@ -48,6 +48,12 @@ public Action Command_VoteWaveRestart(int iClient, int iArgs)
 		return Plugin_Handled;
 	}
 
+	if (GetClientTeam(iClient) != 2) // RED: the defenders
+	{
+		PrintCenterText(iClient, "Only defenders can call this vote.");
+		return Plugin_Handled;
+	}
+
 	// Check if a vote is in progress (first: a running vote is no new vote allowed either)
 	if (NativeVotes_IsVoteInProgress())
 	{

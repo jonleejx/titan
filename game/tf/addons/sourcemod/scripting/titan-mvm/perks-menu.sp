@@ -159,8 +159,10 @@ public Action Command_Perk(int client, int args)
 		Titan_PrintToChat(client, "You have no perk to pick. Defenders get to pick one after each won wave.");
 		return Plugin_Handled;
 	}
-	int slot = args >= 1 ? GetCmdArgInt(1) : 0;
-	if (slot >= 1 && slot <= g_iPerkOffers[client])
+	char number[8];
+	int slot;
+	GetCmdArg(1, number, sizeof(number));
+	if (StringToIntEx(number, slot) == strlen(number) && slot >= 1 && slot <= g_iPerkOffers[client])
 	{
 		PerksMenu_Pick(client, slot - 1);
 	}

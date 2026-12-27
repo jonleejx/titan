@@ -66,6 +66,27 @@ bool Mods_OnOffArg(int arg, bool &on)
 	return false;
 }
 
+/** A vote command with a word after it: false, with an answer in chat, when that is not on or off or changes nothing. */
+bool Mods_VoteWord(int client, int args, const char[] command, const char[] mode, bool isOn)
+{
+	if (args < 1)
+	{
+		return true;
+	}
+	bool want;
+	if (!Mods_OnOffArg(1, want))
+	{
+		Titan_PrintToChat(client, "Type !%s on or !%s off.", command, command);
+		return false;
+	}
+	if (want == isOn)
+	{
+		Titan_PrintToChat(client, "%s is already %s.", mode, isOn ? "on" : "off");
+		return false;
+	}
+	return true;
+}
+
 public Action Command_MvmMod(int client, int args)
 {
 	if (client != 0 && !Mvm_IsHuman(client))

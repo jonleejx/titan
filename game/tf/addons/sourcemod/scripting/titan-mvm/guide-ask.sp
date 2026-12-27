@@ -133,6 +133,11 @@ public Action Command_GuideHint(int client, int args)
 		Titan_PrintToChat(client, "%s", off ? "Hints are off. !hint still shows the goal, !hint on brings them back." : "Hints are on.");
 		return Plugin_Handled;
 	}
+	if (arg[0] != '\0')
+	{
+		Titan_PrintToChat(client, "Type !hint for a hint, or !hint on or !hint off.");
+		return Plugin_Handled;
+	}
 	float now = GetGameTime();
 	if (now < s_fGuideAskOwn[client] && s_fGuideAskOwn[client] - now <= GUIDE_ASK_OWN)
 	{

@@ -34,6 +34,12 @@ public Action Command_VoteWave(int iClient, int iArgs)
 		return Plugin_Handled;
 	}
 
+	if (GetClientTeam(iClient) != 2) // RED: the defenders
+	{
+		PrintCenterText(iClient, "Only defenders can call this vote.");
+		return Plugin_Handled;
+	}
+
 	// Check if a vote is in progress (first: a running vote is no new vote allowed either)
 	if (NativeVotes_IsVoteInProgress())
 	{
@@ -49,16 +55,15 @@ public Action Command_VoteWave(int iClient, int iArgs)
 		return Plugin_Handled;
 	}
 
-	if (iArgs != 1)
+	char sArg[20];
+	GetCmdArg(1, sArg, sizeof(sArg));
+
+	// "3abc" is no wave number
+	if (iArgs != 1 || StringToIntEx(sArg, g_iJumpWave) != strlen(sArg))
 	{
 		PrintCenterText(iClient, "Usage: /wave <number>");
 		return Plugin_Handled;
 	}
-
-	char sArg[20];
-	GetCmdArg(1, sArg, sizeof(sArg));
-
-	g_iJumpWave = StringToInt(sArg);
 
 	// Check if wave number exists
 	if (g_iJumpWave > MvM_GetTotalWaves() || g_iJumpWave < 1)
