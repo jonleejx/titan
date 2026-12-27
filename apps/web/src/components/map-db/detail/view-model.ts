@@ -70,6 +70,15 @@ export function classRows(byClass: MapDetail["byClass"]): ClassRow[] {
 	});
 }
 
+/**
+ * Whether kills were recorded at all. The game servers send them only for
+ * player against player, so on a map played as MvM every count is 0: leave
+ * the kills out there, 0 is not what happened.
+ */
+export const killsRecorded = (
+	rows: readonly { deaths?: number; kills: number }[]
+): boolean => rows.some((r) => r.kills + (r.deaths ?? 0) > 0);
+
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 const DAY_MINUTES = 1440;

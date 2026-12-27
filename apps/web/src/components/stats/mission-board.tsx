@@ -332,7 +332,11 @@ export function MissionBoard({
 							x1000={x1000}
 						/>
 					</section>
-					<MissionRewards mission={mission} missions={board.missions} />
+					<MissionRewards
+						mission={mission}
+						missions={board.missions}
+						starTimes={stars === null || stars.groups.length > 0}
+					/>
 					{waves.length > 0 ? (
 						<section aria-labelledby="mission-waves">
 							<MissionHeading id="mission-waves">

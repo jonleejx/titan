@@ -59,7 +59,6 @@ const CONVERTED = [
 	"components/servers/admin/logs-panel.tsx",
 	"components/servers/admin/rcon-panel.tsx",
 	"components/servers/admin/rcon/rcon-queries.ts",
-	"components/servers/server-browser.tsx",
 	"components/servers/server-detail.tsx",
 	"components/social/comment-query.ts",
 	"components/social/feed.tsx",

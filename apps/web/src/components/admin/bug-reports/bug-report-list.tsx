@@ -20,6 +20,7 @@ import { useState } from "react";
 import { useSearchText } from "@/components/admin/content/use-search-text";
 import {
 	FilterChips,
+	FilterReset,
 	SearchField,
 	SortSelect,
 } from "@/components/admin/kit/controls";
@@ -27,6 +28,7 @@ import { Person } from "@/components/admin/kit/person";
 import { StaffTime } from "@/components/admin/kit/staff-time";
 import { StatusPill } from "@/components/admin/kit/status-pill";
 import { EmptyState } from "@/components/admin/kit/surface";
+import { useNothingHidden } from "@/components/admin/kit/use-url-filters";
 import { PickerShell } from "@/components/admin/pickers/picker-shell";
 import { PlayerSearch } from "@/components/admin/pickers/player-search";
 import { useOpenedOnce } from "@/components/core/lazy-dialog";
@@ -36,8 +38,10 @@ import { QueryState, SkeletonList } from "@/components/site/query-state";
 
 import {
 	AREA_OPTIONS,
+	activeFilters,
 	type BugFilters,
 	bugReportHref,
+	emptyBugReports,
 	ISSUE_OPTIONS,
 	SEVERITY_OPTIONS,
 	SEVERITY_TONE,
@@ -57,12 +61,6 @@ const FilterSheet = dynamic(
 	() => import("@/components/site/filter-sheet").then((m) => m.FilterSheet),
 	{ ssr: false }
 );
-
-/** Filters that are on, for "Filters (2)" (the search box is apart). */
-const activeFilters = (f: BugFilters): number => {
-	const on = [f.area, f.issue, f.reporter, f.severity, f.status !== "open"];
-	return on.filter(Boolean).length;
-};
 
 const CLEARED = { area: "", issue: "", reporter: "", severity: "", status: "" };
 
@@ -258,13 +256,17 @@ function Row({ row }: { row: BugReportRow }) {
 
 /** Bug reports with the issue's five filters, newest first. */
 export function BugReportList() {
-	const [filters, setFilters] = useBugFilters();
+	const [filters, setFilters, memory] = useBugFilters();
 	const [search, setSearch] = useSearchText(filters.q ?? "", (next) =>
 		setFilters({ q: next })
 	);
 	const { items, query, reporter } = useBugReportList(filters);
-	const filtered = Boolean(filters.q) || activeFilters(filters) > 0;
+	useNothingHidden(
+		memory,
+		query.isSuccess && !query.isPlaceholderData && items.length === 0
+	);
 	const controls = { filters, reporter, setFilters };
+	const { action, hint, title } = emptyBugReports(filters);
 	return (
 		<div className="space-y-3">
 			<div className="flex flex-wrap items-center gap-2">
@@ -275,6 +277,10 @@ export function BugReportList() {
 					value={search}
 				/>
 				<PhoneFilters {...controls} />
+				{/* On a phone the sheet clears them. */}
+				<div className="hidden sm:contents">
+					<FilterReset />
+				</div>
 			</div>
 			<div className="hidden sm:block">
 				<FilterControls {...controls} />
@@ -282,13 +288,24 @@ export function BugReportList() {
 			<QueryState
 				empty={
 					<EmptyState
-						hint={
-							filtered
-								? "Clear a filter to see more."
-								: "Bugs from the Bug Report form, the in-game !report menu and staff show up here."
+						action={
+							action ? (
+								<Button
+									onClick={() => {
+										if (action.patch.q === "") {
+											setSearch("");
+										}
+										setFilters(action.patch);
+									}}
+									variant="outline"
+								>
+									{action.label}
+								</Button>
+							) : undefined
 						}
+						hint={hint}
 						icon={BugIcon}
-						title={filtered ? "No bug report matches" : "No bug reports"}
+						title={title}
 					/>
 				}
 				error={query.error}

@@ -10,10 +10,14 @@ import { Earned } from "./mission-team";
 const mission = (id: string, tier: MissionTimeMission["tier"]) =>
 	({ id, map: "mvm_x", name: id, tier }) as MissionTimeMission;
 
-const page = (one: MissionTimeMission, missions: MissionTimeMission[]) =>
+const page = (
+	one: MissionTimeMission,
+	missions: MissionTimeMission[],
+	starTimes = true
+) =>
 	renderToStaticMarkup(
 		<QueryClientProvider client={new QueryClient()}>
-			<MissionRewards mission={one} missions={missions} />
+			<MissionRewards mission={one} missions={missions} starTimes={starTimes} />
 		</QueryClientProvider>
 	);
 
@@ -40,6 +44,14 @@ describe("the rewards of a mission", () => {
 		}
 		// Signed out: nobody's stars.
 		expect(html).not.toContain("Still to get");
+	});
+
+	test("say so while the mission has no star times", () => {
+		const note = "This mission has no star times yet";
+		expect(page(a, [a, b])).not.toContain(note);
+		const html = page(a, [a, b], false);
+		expect(html).toContain(note);
+		expect(html).toContain("after 10 finished runs");
 	});
 
 	test("are one short line for a mission that is too short", () => {

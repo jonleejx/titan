@@ -133,10 +133,12 @@ export function DecisionButtons({
 		position === CARD_DESIGNER_POSITION && application.ticketNumber !== null;
 	const busy = accept.isPending || decline.isPending;
 	return (
-		<>
+		// On a phone the two share a row of their own, as tall as a thumb needs.
+		<div className="flex gap-2 max-sm:w-full">
 			{ownPanel ? null : (
 				<ConfirmButton
 					busy={accept.isPending}
+					className="max-sm:h-11 max-sm:flex-1"
 					confirmLabel="Accept"
 					description={acceptText(application, give.allowed)}
 					disabled={busy}
@@ -150,6 +152,7 @@ export function DecisionButtons({
 			)}
 			<ConfirmButton
 				busy={decline.isPending}
+				className="max-sm:h-11 max-sm:flex-1"
 				confirmLabel="Decline"
 				description="Records the decision. No message is sent: reply in the conversation below to tell them why. Logged in the staff log."
 				destructive
@@ -161,7 +164,7 @@ export function DecisionButtons({
 			>
 				Decline
 			</ConfirmButton>
-		</>
+		</div>
 	);
 }
 

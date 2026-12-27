@@ -1,13 +1,21 @@
 import type { MissionTimesList } from "@hype/contracts/mission-times";
+import { Button } from "@hype/ui/components/button";
+import {
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@hype/ui/components/empty";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 
 import { docsUrl } from "@/components/core/docs-link";
 import { prettyMap } from "@/components/servers/rotation-model";
-import { BackLink } from "@/components/site/back-link";
 import { PageHeader } from "@/components/site/page-header";
 import { MissionCards, MissionMaps } from "@/components/stats/mission-cards";
 import { MissionHeading } from "@/components/stats/mission-heading";
+import { MissionMapHeader } from "@/components/stats/mission-map-header";
 import { MissionPages } from "@/components/stats/mission-pages";
 import { MissionServers } from "@/components/stats/mission-servers";
 import {
@@ -53,18 +61,29 @@ async function MapMissions({ map }: { map: string }) {
 	const { items } = await loadList(map);
 	return (
 		<>
-			<BackLink href={MISSION_TIMES_PATH}>All maps</BackLink>
-			<PageHeader
-				description="Pick a mission for its fastest teams and the best time of each wave."
-				title={prettyMap(map)}
-			/>
+			<MissionMapHeader empty={items.length === 0} map={map} />
 			<div className="space-y-8">
 				{items.length > 0 ? (
 					<MissionCards missions={items} />
 				) : (
-					<p className="rounded-lg bg-muted/60 px-4 py-8 text-center text-muted-foreground text-sm">
-						No MvM mission on this map.
-					</p>
+					<Empty className="bg-muted/60">
+						<EmptyHeader>
+							<EmptyTitle>No MvM mission on this map</EmptyTitle>
+							<EmptyDescription>
+								Every map with missions is on the MvM records page.
+							</EmptyDescription>
+						</EmptyHeader>
+						<EmptyContent>
+							<Button
+								nativeButton={false}
+								render={<Link href={MISSION_TIMES_PATH} />}
+								size="sm"
+								variant="outline"
+							>
+								Show all maps
+							</Button>
+						</EmptyContent>
+					</Empty>
 				)}
 				<MissionServers map={map} />
 			</div>

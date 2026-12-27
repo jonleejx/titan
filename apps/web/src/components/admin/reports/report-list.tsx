@@ -6,6 +6,7 @@
 // stay in the address bar; on a phone they open in a sheet from the bottom.
 import type { ReportRow } from "@hype/contracts/admin-reports";
 import type { BugReportPerson } from "@hype/contracts/bug-reports";
+import { Button } from "@hype/ui/components/button";
 import { OptionSelect } from "@hype/ui/components/option-select";
 import { FlagIcon } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -22,6 +23,7 @@ import {
 import { useSearchText } from "@/components/admin/content/use-search-text";
 import {
 	FilterChips,
+	FilterReset,
 	SearchField,
 	SortSelect,
 } from "@/components/admin/kit/controls";
@@ -38,7 +40,9 @@ import { QueryState, SkeletonList } from "@/components/site/query-state";
 import { ReportCard } from "./report-card";
 import {
 	aboutWords,
+	activeFilters,
 	CATEGORY_OPTIONS,
+	emptyReports,
 	type ReportFilters,
 	reportHref,
 } from "./report-text";
@@ -53,10 +57,6 @@ const FilterSheet = dynamic(
 	() => import("@/components/site/filter-sheet").then((m) => m.FilterSheet),
 	{ ssr: false }
 );
-
-/** Filters that are on, for "Filters (2)" (the search box is apart). */
-const activeFilters = (f: ReportFilters): number =>
-	[f.category, f.reporter, f.status !== "open"].filter(Boolean).length;
 
 const CLEARED = { category: "", reporter: "", status: "" };
 
@@ -155,6 +155,7 @@ function Row({ row }: { row: ReportRow }) {
 			/>
 			<span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:contents">
 				<span className={about ? "truncate" : `truncate ${quiet}`}>
+					<span className={`sm:hidden ${quiet}`}>About: </span>
 					{about ?? "Not named"}
 				</span>
 				<span>
@@ -174,9 +175,12 @@ export function ReportList({ viewerId }: { viewerId: string }) {
 		setFilters({ q: next })
 	);
 	const { items, query, reporter } = useReportList(filters);
-	useNothingHidden(memory, query.isSuccess && items.length === 0);
-	const filtered = Boolean(filters.q) || activeFilters(filters) > 0;
+	useNothingHidden(
+		memory,
+		query.isSuccess && !query.isPlaceholderData && items.length === 0
+	);
 	const controls = { filters, reporter, setFilters };
+	const { action, hint, title } = emptyReports(filters);
 	return (
 		<div className="space-y-3">
 			<div className="flex flex-wrap items-center gap-2">
@@ -187,6 +191,10 @@ export function ReportList({ viewerId }: { viewerId: string }) {
 					value={search}
 				/>
 				<PhoneFilters {...controls} />
+				{/* On a phone the sheet clears them. */}
+				<div className="hidden sm:contents">
+					<FilterReset />
+				</div>
 			</div>
 			<div className="hidden sm:block">
 				<FilterControls {...controls} />
@@ -194,13 +202,24 @@ export function ReportList({ viewerId }: { viewerId: string }) {
 			<QueryState
 				empty={
 					<EmptyState
-						hint={
-							filtered
-								? "Clear a filter to see more."
-								: "Reports from the website, the in-game !report menu and staff show up here."
+						action={
+							action ? (
+								<Button
+									onClick={() => {
+										if (action.patch.q === "") {
+											setSearch("");
+										}
+										setFilters(action.patch);
+									}}
+									variant="outline"
+								>
+									{action.label}
+								</Button>
+							) : undefined
 						}
+						hint={hint}
 						icon={FlagIcon}
-						title={filtered ? "No report matches" : "No reports"}
+						title={title}
 					/>
 				}
 				error={query.error}

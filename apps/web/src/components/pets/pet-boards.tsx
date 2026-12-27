@@ -33,7 +33,7 @@ function PetCell({ pet }: { pet: PetBoardPet }) {
 		unusual ? unusualLine(unusual) : null,
 	].filter(Boolean);
 	return (
-		<span className="flex min-w-0 items-center gap-2">
+		<span className="flex min-w-0 items-center gap-2 max-sm:flex-col max-sm:items-start max-sm:gap-1">
 			{/* The narrowest phones keep the room for the names and the score. */}
 			<span className="shrink-0 max-[359px]:hidden">
 				<ItemTile
@@ -50,12 +50,12 @@ function PetCell({ pet }: { pet: PetBoardPet }) {
 			</span>
 			<span className="min-w-0">
 				<span
-					className="block truncate font-medium"
+					className="wrap-anywhere block font-medium"
 					style={{ color: qualityTextColor(rarity) }}
 				>
 					{name || speciesName}
 				</span>
-				<span className="block truncate text-muted-foreground text-xs">
+				<span className="wrap-anywhere block text-muted-foreground text-xs">
 					{facts.join(", ")}
 				</span>
 			</span>
@@ -65,7 +65,7 @@ function PetCell({ pet }: { pet: PetBoardPet }) {
 
 const petColumn = <T extends { pet: PetBoardPet }>(): Column<T> => ({
 	cell: (row) => <PetCell pet={row.pet} />,
-	className: "max-w-48 max-sm:max-w-28 max-[359px]:max-w-20",
+	className: "max-w-48 whitespace-normal max-sm:max-w-28 max-[359px]:max-w-20",
 	// The board is about the pet, so a phone shows it too.
 	fit: "always",
 	header: "Pet",

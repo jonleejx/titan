@@ -132,7 +132,10 @@ export function MapPage({
 						<MapClasses byClass={detail.byClass} />
 						<MapTopPlayers players={detail.topPlayers} />
 						<div className="@2xl:col-span-2 @5xl:col-span-1 min-w-0">
-							<MapRecords records={detail.records} />
+							<MapRecords
+								missionsMap={detail.mode === "mvm" ? detail.name : null}
+								records={detail.records}
+							/>
 						</div>
 					</div>
 				</div>

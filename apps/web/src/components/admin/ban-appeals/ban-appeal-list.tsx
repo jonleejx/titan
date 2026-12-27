@@ -115,10 +115,13 @@ export function BanAppealList({ root }: { root: boolean }) {
 					value={q}
 				/>
 				<PhoneFilters filters={filters} setFilters={setFilters} />
+				{/* On a phone the sheet clears them. */}
+				<div className="hidden sm:contents">
+					<FilterReset />
+				</div>
 			</div>
-			<div className="hidden flex-wrap items-end gap-x-3 gap-y-2 sm:flex">
+			<div className="hidden sm:block">
 				<FilterControls filters={filters} setFilters={setFilters} />
-				<FilterReset />
 			</div>
 			<QueryState
 				empty={
