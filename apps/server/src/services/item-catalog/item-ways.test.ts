@@ -139,6 +139,19 @@ describe("looks a player earns (#438)", () => {
 		expect(waysOf("hat-titan-2027", later).ways[0]?.state).toBe("past");
 	});
 
+	test("a birthday hat is given while its year lasts in any time zone (#3296)", () => {
+		const hat = (year: number, at: string) => {
+			const id = `hat-birthday-${year}`;
+			const { planned, ways } = waysOf(id, new Date(at));
+			return planned ? "planned" : ways[0]?.state;
+		};
+		const both = (time: string) => [hat(2026, time), hat(2027, time)];
+		expect(both("2026-12-31T09:59:59Z")).toEqual(["now", "planned"]);
+		expect(both("2026-12-31T10:00:00Z")).toEqual(["now", "now"]);
+		expect(both("2027-01-01T11:59:59Z")).toEqual(["now", "now"]);
+		expect(both("2027-01-01T12:00:00Z")).toEqual(["past", "now"]);
+	});
+
 	test("the cap of Smissmas Sleigh Run comes from its campaign, in December", () => {
 		const cap = (time: string) => waysOf("hat-sleigh-2026", new Date(time));
 		expect(cap("2026-12-20T12:00:00Z").ways[0]).toMatchObject({

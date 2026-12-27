@@ -14,6 +14,7 @@ import {
 	CHEMISTRY_RULES,
 	CHEMISTRY_SET_TYPE,
 } from "@hype/contracts/chemistry-rules";
+import { flairListed } from "@hype/contracts/flair-birthday";
 import { findFlairItem, seasonOpen } from "@hype/contracts/flair-catalog";
 import type { FlairItem } from "@hype/contracts/flair-item";
 import { SLEIGH_HAT_FLAIR, sleighEvent } from "@hype/contracts/flair-sleigh";
@@ -346,14 +347,20 @@ function seasonWays(item: FlairItem, now: Date): ItemWays {
 	);
 }
 
-/** A birthday hat: given on birthdays in its own year. */
+/** A year ends in its last time zone, UTC-12, this long after it does in UTC. */
+const LAST_ZONE_MS = 12 * 3_600_000;
+
+/**
+ * A birthday hat: given on birthdays in its own year, by the player's own date.
+ * Around New Year two hats are given at once: the new one from the first time
+ * zone on (flairListed), the old one until the last (#3296).
+ */
 function birthdayWays(year: number, now: Date): ItemWays {
-	const thisYear = now.getUTCFullYear();
-	if (year > thisYear) {
+	if (!flairListed({ birthday: year }, now.getTime())) {
 		return { planned: true, ways: [] };
 	}
 	return given(
-		year === thisYear
+		year >= new Date(now.getTime() - LAST_ZONE_MS).getUTCFullYear()
 			? makeWay("event", `Given on your birthday in ${year}`)
 			: makeWay("event", `Was a birthday gift in ${year}`, { state: "past" })
 	);
