@@ -815,7 +815,7 @@ population
 			TotalCurrency	60
 			TotalCount	30
 			MaxActive	5
-			SpawnCount	6
+			SpawnCount	5
 			WaitBeforeStarting	11
 			WaitBetweenSpawns	5
 			Where	spawnbot_a
@@ -1009,7 +1009,7 @@ population
 			TotalCurrency	0
 			TotalCount	30
 			MaxActive	5
-			SpawnCount	6
+			SpawnCount	5
 			WaitBeforeStarting	0
 			WaitBetweenSpawns	5
 			Support	1

@@ -240,7 +240,7 @@ WaveSchedule
 			Where spawnbot2
 			TotalCount 50
 			MaxActive 10
-			SpawnCount 45
+			SpawnCount 5
 			WaitBeforeStarting 2
 			WaitBetweenSpawns 35
 			TotalCurrency 100

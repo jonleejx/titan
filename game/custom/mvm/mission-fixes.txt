@@ -159,3 +159,19 @@ mvm_mannhattan_int_mechanic_metropolis	Where spawnbot_mission_sniper	Where spawn
 mvm_coaltown_int_bot_basics	Class Engineer	Class "Engineer" Action FetchFlag
 mvm_coaltown_nor_survival_x10	Class Engineer	Class "Engineer" Action FetchFlag
 mvm_mannworks_nor_survival_x10	Class Engineer	Class "Engineer" Action FetchFlag
+
+// Robots that never came: a group bigger than the place it has, one without a spawn point, one that waits for itself, or
+// one that leaves places taken which the next group needs (titantf/titan#2930, #2931)
+mvm_maelstrom_rc1_int_mechanical_march	WaitForAllDead "W3_B"	WaitForAllDead "W3_A"
+mvm_mannhattan_adv_click_advanced2:964	TotalCount 32	TotalCount 30
+mvm_decoy_adv_dominus:1012	SpawnCount 3	SpawnCount 1
+mvm_decoy_int_wrath_of_brutus:793	SpawnCount 1	SpawnCount "1" Where spawnbot
+mvm_decoy_int_wrath_of_brutus:816	SpawnCount 8	SpawnCount "8" Where spawnbot
+mvm_decoy_int_wrath_of_brutus:1313	SpawnCount 6	SpawnCount "6" Where spawnbot
+mvm_bigrock_invasion:4768	SpawnCount 8	SpawnCount 3
+mvm_bigrock_the_fall_of_mann_co:984	SpawnCount 2	SpawnCount 1
+mvm_bigrock_the_fall_of_mann_co:1333	SpawnCount 3	SpawnCount "3" Where spawnbot
+mvm_mannhattan_exp1_steel_salutation:2094	SpawnCount 18	SpawnCount 6
+mvm_mannhattan_exp1_steel_salutation:2231	SpawnCount 18	SpawnCount 6
+mvm_mannhattan_exp1_steel_salutation:2264	SpawnCount 18	SpawnCount 6
+mvm_bigrock_Big_Battle:422	SpawnCount 30	SpawnCount 10

@@ -1210,6 +1210,12 @@ WaveSchedule
 			TotalCount	1
 			MaxActive	1
 			SpawnCount	1
+			Where	spawnbot_bridge_left // a tank in a squad needs a spawn that is on: the main ones are off in this wave (titan.tf)
+			StartWaveOutput // the path ends at this point unless its other branch is on (titan.tf)
+			{
+				Target tank_path_b1_14
+				Action EnableAlternatePath
+			}
 			WaitBeforeStarting	30
 			WaitBetweenSpawns	10
 			
@@ -1227,7 +1233,7 @@ WaveSchedule
 					Name	Tank
 					Speed	75
 					Skin	1
-					StartingPathTrackNode    tank_path_b1_1
+					StartingPathTrackNode    tank_path_b1 // the map has no tank_path_b1_1 (titan.tf)
 					OnKilledOutput
 					{
 						Target	boss_dead_relay
