@@ -21,6 +21,8 @@ import { logEvent } from "../../../lib/request-log";
 import { notify } from "../../core/notifications";
 import { grantItems, type ItemCause } from "../../inventory";
 import { gemHoldUntil } from "../../market/item-hold";
+import { transferBlocked } from "../../market/transfer-guard";
+import { eitherBlocked } from "../../social/block-checks";
 import { SELL_GEM_CREDIT_CENTS } from "../constants";
 import { dayKey } from "../daily-sales-pick";
 import { CommerceError } from "../errors";
@@ -116,13 +118,39 @@ async function notifyArrival(
 	);
 }
 
+/**
+ * Whether a gift may no longer go from its buyer to its recipient: a ban, a
+ * trade ban or a block that came after the order. The order itself asked the
+ * same rules (../purchase.ts), days before the delivery.
+ */
+async function giftStopped(
+	order: OrderLean,
+	parties: Map<string, PartyRow>,
+	now: Date,
+	session: ClientSession
+): Promise<boolean> {
+	const { buyerId, recipientId } = order;
+	if (String(buyerId) === String(recipientId)) {
+		return false;
+	}
+	const stopped = await transferBlocked(
+		[buyerId, recipientId].map((userId) => ({
+			steamId: parties.get(String(userId))?.steamId,
+			userId,
+		})),
+		now,
+		session
+	);
+	return stopped.some(Boolean) || (await eitherBlocked(buyerId, recipientId));
+}
+
 export interface DeliverOptions {
 	/** Only deliver when the delivery time has come (the job). */
 	dueBy?: Date;
 	/** Statuses the order may be delivered from. */
 	from: SupplyOrderStatus[];
 	now: Date;
-	/** Staff "deliver now": recorded on the order. */
+	/** Staff "deliver now": recorded on the order, and goes past a ban or a block. */
 	staff?: { id: Id; reason: string };
 }
 
@@ -172,6 +200,16 @@ export async function deliverOrder(
 			409,
 			"RECIPIENT_GONE",
 			"The player this order goes to no longer exists"
+		);
+	}
+	if (
+		!options.staff &&
+		(await giftStopped(order, parties, options.now, session))
+	) {
+		throw new CommerceError(
+			409,
+			"GIFT_STOPPED",
+			"A ban or a block came between the two players of this order"
 		);
 	}
 	const itemIds = [...new Set(order.items.map((l) => String(l.itemId)))];
@@ -283,14 +321,38 @@ export async function refundAndRelease(
 	return amount;
 }
 
+/** Why an order can never arrive: for staff, and what its buyer reads. */
+const UNDELIVERABLE = new Map([
+	[
+		"GIFT_STOPPED",
+		{
+			notice: "It can no longer go to the player it was for",
+			reason: "A ban or a block came between the two players",
+		},
+	],
+	[
+		"RECIPIENT_GONE",
+		{
+			notice: "The player it was for is no longer on Titan",
+			reason: "The recipient's account no longer exists",
+		},
+	],
+]);
+type Undeliverable = NonNullable<ReturnType<typeof UNDELIVERABLE.get>>;
+
 /**
- * An order whose recipient deleted their account can never arrive. The buyer
+ * An order whose recipient deleted their account, or may not get this gift any
+ * more (`giftStopped`), can never arrive. The buyer
  * gets the full price back and a notice, once (the status update decides).
  * When the buyer is gone too, which is every order for oneself, nobody can be
  * paid: the order is stopped, so the job does not try it again. Returns true
  * when the buyer was refunded.
  */
-async function settleGoneOrder(orderId: Id, now: Date): Promise<boolean> {
+async function settleUndeliverable(
+	orderId: Id,
+	why: Undeliverable,
+	now: Date
+): Promise<boolean> {
 	return await withTransaction(async (session) => {
 		const queued = await SupplyOrderModel.findOne(
 			{ _id: orderId, status: "queued" },
@@ -308,7 +370,7 @@ async function settleGoneOrder(orderId: Id, now: Date): Promise<boolean> {
 			{
 				$set: {
 					handledAt: now,
-					reason: "The recipient's account no longer exists",
+					reason: why.reason,
 					status: buyer ? "refunded" : "failed",
 					...(buyer ? { refundedAmount: queued.price } : {}),
 				},
@@ -323,7 +385,7 @@ async function settleGoneOrder(orderId: Id, now: Date): Promise<boolean> {
 			{
 				category: "store",
 				href: "/supply/orders",
-				message: `Your supply order could not be delivered: ${order.title ?? "Supply order"}. The player it was for is no longer on Titan, so you got the full price back.`,
+				message: `Your supply order could not be delivered: ${order.title ?? "Supply order"}. ${why.notice}, so you got the full price back.`,
 				payload: { orderId: String(order._id), refunded },
 				recipientId: order.buyerId,
 				title: "Supply order refunded",
@@ -335,7 +397,7 @@ async function settleGoneOrder(orderId: Id, now: Date): Promise<boolean> {
 	});
 }
 
-/** Deliver one due order, or settle it when its recipient is gone. */
+/** Deliver one due order, or settle it when it can never arrive. */
 async function deliverDue(orderId: Id, now: Date): Promise<boolean> {
 	try {
 		const done = await withTransaction((session) =>
@@ -343,9 +405,11 @@ async function deliverDue(orderId: Id, now: Date): Promise<boolean> {
 		);
 		return done !== null;
 	} catch (error) {
-		const gone =
-			error instanceof CommerceError && error.code === "RECIPIENT_GONE";
-		if (gone && (await settleGoneOrder(orderId, now))) {
+		const why =
+			error instanceof CommerceError
+				? UNDELIVERABLE.get(error.code)
+				: undefined;
+		if (why && (await settleUndeliverable(orderId, why, now))) {
 			return false;
 		}
 		throw error;
