@@ -60,6 +60,7 @@ public void OnPluginStart()
 	RegServerCmd("scr_people", Command_People);
 	RegServerCmd("scr_start", Command_Start);
 	RegServerCmd("scr_end", Command_End);
+	RegServerCmd("scr_tank", Command_Tank);
 	RegServerCmd("scr_twice", Command_Twice);
 	RegServerCmd("scr_join", Command_Join);
 	RegServerCmd("scr_flag", Command_Flag);
@@ -241,6 +242,21 @@ public Action Command_End(int args)
 	SetVariantInt(StringToInt(word));
 	AcceptEntityInput(win, "SetTeam");
 	AcceptEntityInput(win, "RoundWin");
+	return Plugin_Handled;
+}
+
+/** The event of a destroyed MvM tank: titan-economy pays for it in every mode (#3186). */
+public Action Command_Tank(int args)
+{
+	Park();
+	int three = Person(3), four = Person(4);
+	LogMessage("SCR tank: Person 3 is on team %d, Person 4 on team %d", three ? GetClientTeam(three) : -1, four ? GetClientTeam(four) : -1);
+	Event event = CreateEvent("mvm_tank_destroyed_by_players", true);
+	if (event != null)
+	{
+		event.Fire(true);
+	}
+	LogMessage("SCR tank: %s", event != null ? "done" : "no such event");
 	return Plugin_Handled;
 }
 

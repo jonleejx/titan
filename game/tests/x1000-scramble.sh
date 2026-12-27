@@ -208,6 +208,13 @@ silent() { check "$1: no Join Team Message for Person 1 and 2, whom the scramble
 say "$PEOPLE players"
 fill; FULL=$HERE
 start
+say "a destroyed tank"
+mark; send scr_tank
+wait_new 10 'SCR tank: done$' || die "the event of a destroyed tank was not sent"
+sleep 1
+for n in 1 2; do check "tank: Person $n on a team gets the XP" $(($(paid $n 'tankDestroyed 50000') == 1)); done
+check "tank: Person 3 watches and Person 4 has no team" $(($(count 'SCR tank: Person 3 is on team 1, Person 4 on team 0$') == 1))
+for n in 3 4; do check "tank: Person $n gets no XP (#3186)" $(($(paid $n 'tankDestroyed [0-9]+') == 0)); done
 say "a round that nobody wins"
 finish 0 "nobody wins"
 for n in 1 2; do check "nobody wins: Person $n gets the XP of a finished round" $(($(paid $n 'roundComplete 300000') == 1 && $(paid $n 'roundWon [0-9]+') == 0)); done

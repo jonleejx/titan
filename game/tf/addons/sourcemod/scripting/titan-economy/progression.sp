@@ -11,7 +11,7 @@
 // other side (#2601). Everybody else gets the XP of a finished round.
 // In all other modes spectators and players without a team get no round XP, also
 // not after a stalemate, whose winner is team 0, and in MvM none for a wave or a
-// mission (#2747).
+// mission (#2747), nor for a tank (#3186).
 // Log lines (grep "afk xp:"):
 //   afk xp: <reason>: none for <SteamID64>, AFK for <n> of <n> s
 //   afk xp: <reason>: paid to <n> players, none to <n> who were AFK
@@ -381,7 +381,7 @@ public void Event_ProgressionTankKilled(Event event, const char[] name, bool don
 {
 	for (int client = 1; client <= MaxClients; client++)
 	{
-		if (Economy_IsHuman(client))
+		if (Economy_IsHuman(client) && GetClientTeam(client) >= view_as<int>(TFTeam_Red))
 		{
 			Economy_AwardXP(client, 0, Awards_Milli(50.0), "tankDestroyed", "Tank Destroyed");
 		}

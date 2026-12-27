@@ -9,13 +9,16 @@
 // AFK starts at the last input, once there was none for WAVE_AFK_AFTER seconds. Input is a key that
 // goes down or up, the view that moves, a Medic who holds the beam, and buying upgrades. The time a
 // bot plays for a player (#1417) and the time after !afk are AFK at once. Breaks, dead time and the
-// first seconds after joining do not count.
+// first seconds after joining do not count. Who leaves and comes back in the same wave keeps the
+// seconds they had in it (wave-afk-back-pure.sp, #3185).
 //
 // Log lines (grep "afk:"):
 //   afk: <SteamID64> was away <n> of <n> s of wave <n>
+//   afk: <SteamID64> is back in the wave, with <n> of <n> s away before
 //   afk: wave <n>|the mission does not count for <SteamID64>, away <n> of <n> s
 
 #include "wave-afk-pure.sp"
+#include "wave-afk-back-pure.sp"
 
 static WaveAway s_WaveAway[MAXPLAYERS + 1];
 static int s_iAwayButtons[MAXPLAYERS + 1];
@@ -23,6 +26,7 @@ static float s_fAwayView[MAXPLAYERS + 1][3];
 static bool s_bAwayAlive[MAXPLAYERS + 1]; // a second ago: a spawn turns the view by itself
 
 static StringMap s_AwayRun;                 // SteamID64 -> { AFK, alive }: the seconds of the run's waves so far
+static StringMap s_AwayLeft;                // SteamID64 -> { AFK, alive }: of this wave, of who left in it
 static bool s_bAwayInRun[MAXPLAYERS + 1];   // the ones of this wave are in it
 static bool s_bAwayLost;                    // the robots won: the fight of this wave is over
 
@@ -35,6 +39,7 @@ void WaveAfk_CreateNative()
 void WaveAfk_Init()
 {
 	s_AwayRun = new StringMap();
+	s_AwayLeft = new StringMap();
 	CreateTimer(1.0, Timer_WaveAfk, _, TIMER_REPEAT);
 	HookEvent("teamplay_round_win", WaveAfk_OnRoundWin);
 }
@@ -48,13 +53,30 @@ public void WaveAfk_OnRoundWin(Event event, const char[] name, bool dontBroadcas
 	}
 }
 
+/** From OnClientDisconnect. The seconds of a wave that still runs wait for them to come back. */
 void WaveAfk_Forget(int client)
 {
+	char steamId[24];
+	if (g_bWaveActive && s_WaveAway[client].alive > 0 && GetClientAuthId(client, AuthId_SteamID64, steamId, sizeof(steamId)))
+	{
+		WaveAway_Leaves(s_AwayLeft, steamId, s_WaveAway[client]);
+	}
 	WaveAway fresh;
 	s_WaveAway[client] = fresh;
 	s_iAwayButtons[client] = 0;
 	s_bAwayAlive[client] = false;
 	s_bAwayInRun[client] = false;
+}
+
+/** They are on RED again in the wave they left. */
+static void WaveAfk_Back(int client)
+{
+	char steamId[24];
+	if (g_bWaveActive && s_AwayLeft.Size > 0 && GetClientAuthId(client, AuthId_SteamID64, steamId, sizeof(steamId))
+		&& WaveAway_ComesBack(s_AwayLeft, steamId, s_WaveAway[client]))
+	{
+		LogMessage("afk: %s is back in the wave, with %d of %d s away before", steamId, s_WaveAway[client].afk, s_WaveAway[client].alive);
+	}
 }
 
 /** `newRun`: the waves before it are of another run. */
@@ -64,6 +86,7 @@ void WaveAfk_OnWaveStart(bool newRun)
 	{
 		s_AwayRun.Clear();
 	}
+	s_AwayLeft.Clear();
 	s_bAwayLost = false;
 	for (int client = 1; client <= MaxClients; client++)
 	{
@@ -89,6 +112,7 @@ public Action Timer_WaveAfk(Handle timer)
 	{
 		if (Mvm_IsHuman(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red))
 		{
+			WaveAfk_Back(client);
 			bool alive = IsPlayerAlive(client);
 			bool input = WaveAfk_Input(client, alive);
 			bool away = WaveAfk_Away(client);
