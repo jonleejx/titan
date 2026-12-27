@@ -1,11 +1,12 @@
 // Join and Play in the released Titan Launcher, up to Steam's hand-over
 // (#1457): from the launcher's own buttons, from a titan.tf page inside it,
 // after TF2 went away under a window that was let go, while TF2 is open, with
-// Steam closed, and after a time without internet. Steam is a stand-in that writes down what it is asked
-// (launcher-steam.cs); each address it gets is then asked for its name, so it
-// is shown to lead to a live server. Last, Steam starts nothing and the player
-// has to be told. Runs after launcher-shots.mjs in the open launcher, on a
-// throwaway machine (.github/workflows/launcher-shots.yml).
+// Steam closed, and after a time without internet. Steam is a stand-in that
+// writes down what it is asked (launcher-steam.cs); each address it gets is
+// then asked for its name, so it is shown to lead to a live server. Last, Steam
+// starts nothing and the player has to be told. Runs after
+// launcher-shots.mjs in the open launcher, on a throwaway machine
+// (.github/workflows/launcher-shots.yml).
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
 import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
@@ -152,11 +153,11 @@ async function pressConnect(page) {
 	await button.click({ timeout: 15_000 });
 }
 
-/** Steam's own process, 0 while Steam is closed. */
-const steamProcess = (pid) =>
+/** Steam's note that it is closed: no process number. */
+const steamGone = () =>
 	execFileSync("reg", [
 		...["add", `${NOTE}\\ActiveProcess`, "/v", "pid", "/t", "REG_DWORD"],
-		...["/d", String(pid), "/f"],
+		...["/d", "0", "/f"],
 	]);
 
 /** Presses, then expects one new request at Steam, and `says` in the log. */
@@ -232,12 +233,12 @@ await reaches(
 	"; TF2 is open"
 );
 
-// Steam is closed: the link opens it, and TF2 comes up on the server.
+// Steam is closed: the link opens it (the stand-in then notes its process
+// number again), and TF2 comes up on the server.
 tf2Gone();
-steamProcess(0);
+steamGone();
 main = await reopen();
 await reaches("Connect with Steam closed", CONNECT, () => pressConnect(main));
-steamProcess(4242);
 
 tf2Gone();
 main = await reopen();
