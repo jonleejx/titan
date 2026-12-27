@@ -60,16 +60,18 @@ export function topServers(
 /**
  * Where "Join best server" goes: the joinable server with the most players,
  * a favourite winning a tie. One with only Titan+ seats left comes after every
- * server that is open to everybody. Null when no server has a free seat.
+ * server that is open to everybody, and only for a member (`plus`): the server
+ * turns others away. Null when no server has a seat for this player.
  */
 export function bestServer(
 	servers: readonly Server[],
-	favorites: readonly FavoriteServer[]
+	favorites: readonly FavoriteServer[],
+	plus: boolean
 ): Server | null {
 	const joinable = servers.filter(isJoinable);
 	const open = joinable.filter((server) => !onlyPlusSeats(server));
 	let best: Server | null = null;
-	for (const server of open.length > 0 ? open : joinable) {
+	for (const server of open.length > 0 || !plus ? open : joinable) {
 		if (
 			!best ||
 			players(server) > players(best) ||

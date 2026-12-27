@@ -81,34 +81,37 @@ describe("servers", () => {
 	});
 
 	test("the best server is the busiest one that can be joined", () => {
-		expect(bestServer(list, [])?.id).toBe("busy");
-		expect(bestServer([server("full", 24)], [])).toBeNull();
+		expect(bestServer(list, [], false)?.id).toBe("busy");
+		expect(bestServer([server("full", 24)], [], true)).toBeNull();
 	});
 
 	test("a favourite wins a tie", () => {
 		const tie = [server("a", 8), server("b", 8)];
-		expect(bestServer(tie, [])?.id).toBe("a");
-		expect(bestServer(tie, [fav("b")])?.id).toBe("b");
+		expect(bestServer(tie, [], false)?.id).toBe("a");
+		expect(bestServer(tie, [fav("b")], false)?.id).toBe("b");
 	});
 
 	test("a server with only Titan+ seats left comes after the open ones", () => {
 		const mvm = { reserved: 1, slots: 10 };
 		const kept = server("kept", 9, mvm);
 		const open = server("open", 3, mvm);
-		expect(bestServer([kept, open], [fav("kept")])?.id).toBe("open");
-		expect(bestServer([server("eight", 8, mvm), open], [])?.id).toBe("eight");
-		// Nothing else is left: Titan+ members still get in there.
-		expect(bestServer([kept], [])?.id).toBe("kept");
+		const eight = server("eight", 8, mvm);
+		expect(bestServer([kept, open], [fav("kept")], true)?.id).toBe("open");
+		expect(bestServer([eight, open], [], false)?.id).toBe("eight");
+		// Nothing else is left: only Titan+ members still get in there.
+		expect(bestServer([kept], [], true)?.id).toBe("kept");
+		expect(bestServer([kept], [], false)).toBeNull();
 	});
 
 	test("players who are still loading hold their seats", () => {
 		const loading = server("loading", 8, { connecting: 2, slots: 10 });
 		const open = server("open", 3, { slots: 10 });
 		expect(isJoinable(loading)).toBe(false);
-		expect(bestServer([loading, open], [])?.id).toBe("open");
+		expect(bestServer([loading, open], [], false)?.id).toBe("open");
 		// The last seat for everybody is being taken.
 		const last = { connecting: 1, reserved: 1, slots: 10 };
-		expect(bestServer([server("last", 8, last), open], [])?.id).toBe("open");
+		const taken = server("last", 8, last);
+		expect(bestServer([taken, open], [], false)?.id).toBe("open");
 	});
 });
 
