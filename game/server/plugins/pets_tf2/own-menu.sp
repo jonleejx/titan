@@ -84,10 +84,14 @@ public void Own_OnList(int httpStatus, JSON body, const char[] error, any data)
 			PrintToChat(client, TITAN_TAG ... "%s", egg);
 		PrintToChat(client, TITAN_TAG ... "You have no pet yet. Pets hatch from Pet Eggs: find one while you play, buy one in the shop, or get one every month with Titan+.");
 		PrintToChat(client, TITAN_TAG ... "All about eggs and pets: titan.tf/docs/economy/pets");
+		if (Stray_Live())
+			PrintToChat(client, TITAN_TAG ... "Or adopt a stray one: now and then one stands on the map. Go to it and press E to feed it.");
 		if (staff)
 			ShowStaff(client, 0);
 		return;
 	}
+	if (Stray_Live())
+		menu.AddItem(STRAY_ROW, "Stray Pets");
 	if (staff)
 		menu.AddItem(STAFF_ROW, "Staff Pets");
 	menu.Display(client, MENU_TIME_FOREVER);
@@ -175,6 +179,8 @@ public int Own_Handler(Menu menu, MenuAction action, int client, int item)
 		menu.GetItem(item, info, sizeof info);
 		if (StrEqual(info, STAFF_ROW))
 			ShowStaff(client, 0);
+		else if (StrEqual(info, STRAY_ROW))
+			StrayMenu_Help(client);
 		else
 			Own_Wear(client, info);
 	}

@@ -116,6 +116,8 @@ void ShowMain(int client)
 	}
 	menu.AddItem("4", "Name Your Pet");
 	menu.AddItem("6", "Change Look");
+	if (Stray_Live())
+		menu.AddItem("7", "Stray Pets");
 	if (Staff_Has(client))
 		menu.AddItem("5", "Staff Pets");
 	menu.Display(client, MENU_TIME_FOREVER);
@@ -138,6 +140,7 @@ public int Main_Handler(Menu menu, MenuAction action, int client, int item)
 			case 4: ShowNote(client, "Name Your Pet", "Type this in chat:\n/petname <name>");
 			case 5: ShowStaff(client, 0);
 			case 6: ShowLooks(client);
+			case 7: StrayMenu_Help(client);
 		}
 	}
 	return 0;

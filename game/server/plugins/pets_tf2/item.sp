@@ -210,7 +210,7 @@ static int WordIndex(const char[] text, const char[][] words, int count)
 }
 
 /** Text from the website: no colour codes, no half characters. */
-static void ItemText(char[] text, int maxlength)
+void ItemText(char[] text, int maxlength)
 {
 	TitanAPI_SanitizeRemoteText(text, maxlength);
 	Titan_Utf8Clean(text);
@@ -218,7 +218,7 @@ static void ItemText(char[] text, int maxlength)
 }
 
 /** "RRGGBB" to its three numbers; false for anything else. */
-static bool ReadColour(const char[] text, int rgb[3])
+bool ReadColour(const char[] text, int rgb[3])
 {
 	int value;
 	if (strlen(text) != 6 || StringToIntEx(text, value, 16) != 6 || value < 0)
@@ -229,7 +229,7 @@ static bool ReadColour(const char[] text, int rgb[3])
 	return true;
 }
 
-static bool IsEffectName(const char[] text)
+bool IsEffectName(const char[] text)
 {
 	for (int i = 0; text[i] != '\0'; i++)
 	{
