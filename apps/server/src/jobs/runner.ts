@@ -40,11 +40,17 @@ export type JobRunResult =
 	  };
 
 /** Aborted by `drainRuns()` (SIGTERM): running jobs see it on `ctx.signal`. */
-const shutdown = new AbortController();
+let shutdown = new AbortController();
 const running = new Set<Promise<JobRunResult>>();
 
 /** Shutdown started: no new runs. */
 export const isDraining = () => shutdown.signal.aborted;
+
+/** For a test file that drained the runner: files after it share this module. */
+export function undoDrainForTests(): void {
+	shutdown = new AbortController();
+	running.clear();
+}
 
 /** Rows of jobs whose last run was cut off by a shutdown, soon after its slot. */
 const cutOff = (now: Date) => ({

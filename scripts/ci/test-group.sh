@@ -34,9 +34,6 @@ COMMERCE="src/services/commerce/"
 # Group 0 runs these, the shards leave them out: a path here must be started in
 # group 0 below, or nobody runs it.
 APART=("$ROUTE_ACCESS" "$BULK_JOBS" "$COMMERCE")
-# The database goes with the machine: dropping its ~640 collections when a shard ends
-# held up the writes of the shards still running for 10 seconds or more (#966).
-export HYPE_TEST_KEEP_DB=1
 script=test:shared
 [ "${ALONE:-}" = 1 ] && script=test
 if ! [[ "$group" =~ ^[0-9]+$ ]] || [ $((group * 3)) -gt "$shards" ]; then

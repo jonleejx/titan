@@ -24,6 +24,7 @@ const { findJob, jobs, runJob, scheduleIntervalMs, stopJobs } = await import(
 	"./index"
 );
 const { catchUpMissed } = await import("./catch-up");
+const { undoDrainForTests } = await import("./runner");
 const { defineJob } = await import("./types");
 const { weekStamp } = await import(
 	"../services/game/players-chat/weekly-claim"
@@ -71,6 +72,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
+	undoDrainForTests();
 	await clearTestDatabase();
 	await mongoose.disconnect();
 });

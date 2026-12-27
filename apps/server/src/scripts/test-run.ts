@@ -3,8 +3,7 @@
 // --isolate every file of a run shares one per-process database
 // (@hype/db/testing), and the last file cannot know it is the last, so
 // without this the run's database stayed until the next run's preload sweep
-// or `bun run test:db:sweep`. HYPE_TEST_KEEP_DB=1 (CI's test groups, whose
-// database goes with the machine) leaves them. Exits with the test command's exit code; an
+// or `bun run test:db:sweep`. Exits with the test command's exit code; an
 // interrupted run (Ctrl+C) is still swept by the next run.
 import { mongoose } from "@hype/db";
 import { sweepTestDatabases } from "@hype/db/testing";
@@ -23,9 +22,6 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
 	process.on(signal, () => child.kill(signal));
 }
 const code = await child.exited;
-if (process.env.HYPE_TEST_KEEP_DB === "1") {
-	process.exit(code ?? 1);
-}
 
 const url =
 	process.env.TEST_MONGO_URL || "mongodb://127.0.0.1:27017/?replicaSet=rs0";
