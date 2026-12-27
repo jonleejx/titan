@@ -6,24 +6,6 @@
 
 #define MISSION_VOTE_TIME 20
 
-// The few parts of nativevotes.inc used here (game/server/plugins/include).
-#define NATIVEVOTES_LIBRARY "nativevotes"
-#define NATIVEVOTES_CUSTOM_YESNO 1
-#define NATIVEVOTES_ACTIONS (MenuAction_VoteStart|MenuAction_VoteCancel|MenuAction_VoteEnd|MenuAction_End)
-#define NATIVEVOTES_FAIL_GENERIC 0
-#define NATIVEVOTES_FAIL_LOSES 3
-#define NATIVEVOTES_FAIL_VOTES 4
-
-typedef NativeVoteHandler = function int (Handle vote, MenuAction action, int param1, int param2);
-native Handle NativeVotes_Create(NativeVoteHandler handler, int voteType, MenuAction actions);
-native void NativeVotes_SetInitiator(Handle vote, int client);
-native void NativeVotes_SetDetails(Handle vote, const char[] fmt, any ...);
-native bool NativeVotes_Display(Handle vote, int[] clients, int numClients, int time, int flags = 0);
-native void NativeVotes_DisplayPass(Handle vote, const char[] fmt = "", any ...);
-native void NativeVotes_DisplayFail(Handle vote, int reason);
-native bool NativeVotes_IsVoteInProgress();
-native int NativeVotes_CheckVoteDelay();
-
 static ConVar g_cvVote;
 static ConVar g_cvVotePercent;
 static ConVar g_cvVoteCooldown;
@@ -31,6 +13,7 @@ static ConVar g_cvVoteCooldown;
 MissionEntry g_Vote;        // the mission voted on; no name: none
 bool g_bVotePending;        // passed, waits for the running wave
 static Handle g_hVotePending;
+static bool g_bVoteWon;             // the mission was won since the vote began
 float g_fVoteAllowedAt;     // engine time: no vote before it, after one that failed or that nobody answered
 
 static int g_iVoteBy;              // user id of who started the vote, 0 none
@@ -42,18 +25,6 @@ Handle g_hSwitch;
 static float g_fSwitchUntil;       // game time
 static bool g_bSwitchAgain;        // this switch is on its second try
 
-void Vote_MarkOptional()
-{
-	MarkNativeAsOptional("NativeVotes_Create");
-	MarkNativeAsOptional("NativeVotes_SetInitiator");
-	MarkNativeAsOptional("NativeVotes_SetDetails");
-	MarkNativeAsOptional("NativeVotes_Display");
-	MarkNativeAsOptional("NativeVotes_DisplayPass");
-	MarkNativeAsOptional("NativeVotes_DisplayFail");
-	MarkNativeAsOptional("NativeVotes_IsVoteInProgress");
-	MarkNativeAsOptional("NativeVotes_CheckVoteDelay");
-}
-
 void Vote_Init()
 {
 	g_cvVote = CreateConVar("titan_mvm_mission_vote", "1",
@@ -63,6 +34,7 @@ void Vote_Init()
 	g_cvVoteCooldown = CreateConVar("titan_mvm_mission_vote_cooldown", "60",
 		"Seconds without a new mission vote after one that failed or that nobody answered", _, true, 0.0);
 	AddCommandListener(Vote_OnCallVote, "callvote");
+	HookEvent("mvm_mission_complete", Vote_OnMissionWon, EventHookMode_PostNoCopy);
 }
 
 /**
@@ -127,6 +99,22 @@ Action Vote_OnCallVote(int client, const char[] command, int argc)
 	return Plugin_Handled;
 }
 
+/** A passed vote waits for the end of the last wave, and mostly the map changes then (#3588). */
+public void Vote_OnMissionWon(Event event, const char[] name, bool dontBroadcast)
+{
+	g_bVoteWon = true;
+	if (g_bVotePending)
+	{
+		Vote_SayWon();
+	}
+}
+
+static void Vote_SayWon()
+{
+	LogMessage("The mission was won before the switch to '%s'.", g_Vote.name);
+	Titan_PrintToChatAll("The mission is won: %s starts only if the server stays on this map.", g_Vote.label);
+}
+
 void Vote_OnMapEnd()
 {
 	Vote_Forget();
@@ -189,6 +177,7 @@ int Vote_Active(int &afk, bool defenders = false)
 bool Vote_Start(int client, MissionEntry entry)
 {
 	TitanAfk_Touch(client);
+	g_bVoteWon = false;
 	bool nativeVote = Vote_Native();
 	int cooldown = RoundToCeil(g_fVoteAllowedAt - GetEngineTime());
 	int delay = nativeVote ? NativeVotes_CheckVoteDelay() : CheckVoteDelay();
@@ -386,6 +375,11 @@ static void Vote_Result(float yes)
 	}
 	g_bVotePending = true;
 	g_hVotePending = CreateTimer(1.0, Timer_VotePending, _, TIMER_REPEAT);
+	if (g_bVoteWon)
+	{
+		Vote_SayWon();
+		return;
+	}
 	Titan_PrintToChatAll("A wave began during the vote: the mission switches when it ends.");
 }
 

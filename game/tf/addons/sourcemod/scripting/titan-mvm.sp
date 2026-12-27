@@ -90,6 +90,7 @@
 #include "titan-mvm/mission-pool-list.sp"
 #include "titan-mvm/mission-pool-files.sp"
 #include "titan-mvm/catalog.sp"
+#include "titan-mvm/native-votes.sp"
 #include "titan-mvm/vote.sp"
 #include "titan-mvm/menu.sp"
 #include "titan-mvm/wave-flag-pure.sp"

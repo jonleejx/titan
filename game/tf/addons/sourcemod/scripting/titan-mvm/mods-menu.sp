@@ -13,6 +13,7 @@ static ConVar g_cvModsVote;
 static ConVar g_cvModsVotePercent;
 static int g_iModsVoteMod = -1;   // the modifier voted on, -1 none
 static bool g_bModsVoteOn;        // the running vote turns it on
+static char g_sModsVoteFor[PLATFORM_MAX_PATH]; // the mission the vote is for
 
 void Mods_MenuInit()
 {
@@ -273,6 +274,7 @@ static bool Mods_StartVote(int client, int mod, bool on)
 	}
 	g_iModsVoteMod = mod;
 	g_bModsVoteOn = on;
+	Mvm_Popfile(g_sModsVoteFor, sizeof(g_sModsVoteFor));
 	char name[32], line[128], question[192];
 	Mods_Name(mod, name, sizeof(name));
 	Mods_VoteLine(mod, line, sizeof(line));
@@ -352,7 +354,11 @@ public int Mods_OnNative(Handle vote, MenuAction action, int param1, int param2)
 	else if (action == MenuAction_VoteEnd)
 	{
 		bool passed = Mods_VotePassed(param1, param2);
-		if (passed)
+		if (passed && !Mods_VoteHolds())
+		{
+			NativeVotes_DisplayFail(vote, NATIVEVOTES_FAIL_GENERIC);
+		}
+		else if (passed)
 		{
 			NativeVotes_DisplayPass(vote, "Run modifier changed");
 		}
@@ -396,6 +402,14 @@ static bool Mods_VotePassed(int winner, int packed)
 	return Mods_VotePasses(Mods_YesVotes(winner, votes, total), voters, g_cvModsVotePercent.FloatValue);
 }
 
+/** The vote is for one mission: another may have loaded meanwhile (#3588). */
+static bool Mods_VoteHolds()
+{
+	char now[PLATFORM_MAX_PATH];
+	Mvm_Popfile(now, sizeof(now));
+	return StrEqual(now, g_sModsVoteFor, false);
+}
+
 static void Mods_VoteResult(bool passed)
 {
 	int mod = g_iModsVoteMod;
@@ -410,6 +424,11 @@ static void Mods_VoteResult(bool passed)
 	if (!passed)
 	{
 		Titan_PrintToChatAll("The %s vote failed.", name);
+		return;
+	}
+	if (!Mods_VoteHolds())
+	{
+		Titan_PrintToChatAll("The %s vote does not count: the mission changed. Vote again for this one.", name);
 		return;
 	}
 	// The vote ran 20 seconds: a wave or a run may have started meanwhile.

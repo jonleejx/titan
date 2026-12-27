@@ -83,6 +83,60 @@ describe("votes", () => {
 	});
 });
 
+describe("a mission that ends or changes during a vote (#3588)", () => {
+	const before = (source: string, first: string, then: string) => {
+		const at = source.indexOf(first);
+		expect(at, first).toBeGreaterThan(0);
+		expect(at, `${first} before ${then}`).toBeLessThan(source.indexOf(then));
+	};
+
+	test("a passed mission vote says what a won mission means for it", () => {
+		expect(body("vote.sp", "public void Vote_OnMissionWon(")).toContain(
+			"if (g_bVotePending)\n\t{\n\t\tVote_SayWon();"
+		);
+		before(
+			body("vote.sp", "static void Vote_Result("),
+			"if (g_bVoteWon)",
+			"the mission switches when it ends"
+		);
+	});
+
+	test("a modifier vote counts for its own mission only", () => {
+		expect(body("mods-menu.sp", "static bool Mods_StartVote(")).toContain(
+			"Mvm_Popfile(g_sModsVoteFor"
+		);
+		before(
+			body("mods-menu.sp", "static void Mods_VoteResult("),
+			"if (!Mods_VoteHolds())",
+			"Mods_Set("
+		);
+	});
+
+	test("a wave vote jumps in its own mission only", () => {
+		const plugin = readFileSync(
+			join(TITAN_MVM, "../../../../../server/plugins/mvm_jumptowave.sp"),
+			"utf8"
+		);
+		before(
+			plugin,
+			"!StrEqual(sMission, g_sJumpMission, false)",
+			"MvM_JumpToWave(g_iJumpWave);"
+		);
+	});
+});
+
+test("who watches a wave is away in it, and who comes back keeps their stats (#3585, #3587)", () => {
+	expect(body("wave-afk.sp", "public Action Timer_WaveAfk(")).toContain(
+		"s_WaveAway[client].Watch();"
+	);
+	expect(body("wave-afk.sp", "void WaveAfk_Forget(")).toContain(
+		"WaveStats_Leaves(s_StatsLeft"
+	);
+	expect(body("wave-afk.sp", "static void WaveAfk_Back(")).toContain(
+		"WaveStats_ComesBack(s_StatsLeft"
+	);
+});
+
 test("a perk that does nothing in this run is not given or picked (#3258)", () => {
 	const close = body("perks-menu.sp", "void PerksMenu_Close()");
 	expect(close.match(/Perks_DefaultSlot\(/gu)).toHaveLength(2);

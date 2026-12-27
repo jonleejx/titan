@@ -9,22 +9,7 @@
 // from its first wave until the mission is won or the map changes. A won Machine
 // Attacks episode gets its mvm_mission_complete from episode.sp (#1789).
 
-enum struct WaveStats
-{
-	int kills;
-	int assists;
-	int deaths;
-	int damage;
-	int giantDamage;
-	int giantKills;
-	int tankDamage;
-	int healing;
-	int cash;
-	int canteens;
-	int scoreStart;
-	/** Classes played in the wave, a bit each: 1 << Novus_Class. */
-	int classes;
-}
+#include "wave-stats-pure.sp"
 
 WaveStats g_Stats[MAXPLAYERS + 1];
 
@@ -56,7 +41,7 @@ void Novus_OnMapStart()
 
 void Novus_OnDisconnect(int client)
 {
-	WaveAfk_Forget(client); // keeps the classes of g_Stats
+	WaveAfk_Forget(client); // keeps g_Stats for a return in the wave
 	WaveStats empty;
 	g_Stats[client] = empty;
 }

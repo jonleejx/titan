@@ -12,6 +12,7 @@
 #include <titan/common/aot-side>
 
 int g_iJumpWave = 1;
+char g_sJumpMission[PLATFORM_MAX_PATH]; // the mission the vote is for
 int g_iOldFlags = -1;
 
 public Plugin myinfo =
@@ -87,6 +88,7 @@ public Action Command_VoteWave(int iClient, int iArgs)
 		return Plugin_Handled;
 	}
 
+	MvM_GetMission(g_sJumpMission, sizeof(g_sJumpMission));
 	Handle hVote = NativeVotes_Create(NativeVotes_JumpWave, NativeVotesType_Custom_YesNo);
 
 	char sFormat[64];
@@ -126,6 +128,16 @@ public int NativeVotes_JumpWave(Handle hVote, MenuAction action, int param1, int
 			GetMenuVoteInfo(param2, votes, total);
 			if (param1 == NATIVEVOTES_VOTE_YES && ReadyVote_Passed(votes, total))
 			{
+				// The vote ran 20 seconds: another mission or that wave may have come meanwhile (#3588).
+				char sMission[PLATFORM_MAX_PATH];
+				MvM_GetMission(sMission, sizeof(sMission));
+				if (!StrEqual(sMission, g_sJumpMission, false) || g_iJumpWave > MvM_GetTotalWaves() || g_iJumpWave == MvM_GetCurrentWave())
+				{
+					NativeVotes_DisplayFail(hVote, NativeVotesFail_Generic);
+					PrintCenterTextAll("The mission or wave changed during the vote. Vote again.");
+					return 0;
+				}
+
 				char sFormat[64];
 				Format(sFormat, sizeof(sFormat), "Jumping to Wave %i..", g_iJumpWave);
 
@@ -145,6 +157,12 @@ int MvM_GetCurrentWave()
 {
 	int iEnt = FindEntityByClassname(-1, "tf_objective_resource");
 	return GetEntProp(iEnt, Prop_Send, "m_nMannVsMachineWaveCount");
+}
+
+void MvM_GetMission(char[] sMission, int iLength)
+{
+	int iEnt = FindEntityByClassname(-1, "tf_objective_resource");
+	GetEntPropString(iEnt, Prop_Send, "m_iszMvMPopfileName", sMission, iLength);
 }
 
 int MvM_GetTotalWaves()
