@@ -81,6 +81,7 @@ describe("chest kinds (#1077)", () => {
 		const owner = currentOwner();
 		const egg = await makeItem({ name: "Zeta Egg", type: PET_EGG_ITEM_TYPE });
 		const eggs = (await grantItems(owner, egg._id, 3)).map(String);
+		const [first = "", second = ""] = eggs;
 		const offered = async () =>
 			(await petStock(owner.userId)).eggs.map(({ count, id }) => [count, id]);
 		const favourite = (ids: string[]) =>
@@ -89,11 +90,11 @@ describe("chest kinds (#1077)", () => {
 				{ $set: { favourite: true } }
 			);
 
-		expect(await offered()).toEqual([[3, eggs[0]]]);
+		expect(await offered()).toEqual([[3, first]]);
 		await favourite(eggs.slice(0, 1));
-		expect(await offered()).toEqual([[3, eggs[1]]]);
+		expect(await offered()).toEqual([[3, second]]);
 		await favourite(eggs);
-		expect(await offered()).toEqual([[3, eggs[0]]]);
+		expect(await offered()).toEqual([[3, first]]);
 	});
 
 	test("every chest comes with its own level (#1621)", async () => {
