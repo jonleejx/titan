@@ -92,8 +92,12 @@ This is what each action pays before your boosts:
 | MvM wave lost after a minute or more | 100 |
 | Tank destroyed | 50 |
 | Giant killed | 15 |
+| MvM robot destroyed, other than a giant | 0.325 |
+| Teammate revived | 15 |
 | Mission completed | 2,000 |
 
+- A round shorter than **60 seconds** pays no XP for the round. Neither does a win against an empty
+  team, except in Slender Fortress.
 - The XP for completed missions stops at **16,000 XP a day** (UTC), which is 8 full missions. Waves, kills
   and tanks keep paying after that.
 - In MvM Fast mode (`!fastmode`) waves and missions pay **half**: 100 XP for a completed wave, 50 XP
@@ -103,7 +107,8 @@ Daily contracts, other contracts and Campaign contracts pay XP on top.
 
 In [Slender Fortress](/docs/servers/game-modes#slender-fortress) you win the round when you get out or
 live to the end. Everyone else gets the XP for a completed round, also when the boss gets the whole
-team.
+team. Each page that is found pays **20 XP** to everyone on RED, for up to 400 pages a day, and
+getting out pays you **50 XP** more, up to 60 times a day.
 
 ## Breakthroughs
 
@@ -231,7 +236,9 @@ the stars you still miss.
 
 - You must have played in at least half of the waves. Your [boosts](#boosts) count for the XP.
 - A PR and a WR pay once a day per mission, and passing the same player pays once.
-- The XP is part of the **8 missions a day** that pay a rating bonus.
+- PRs, WRs, passed players and wave times pay in up to **8 missions a day** (UTC), the same ones that
+  pay a rating bonus. After that a WR gives no chest either. Chests for stars and places of the week
+  have no daily limit.
 - The first time on an empty board is a PR, not a WR.
 - When a mission ends, chat says what you got and why. It stays on the page of the run and in the
   runs on your profile.

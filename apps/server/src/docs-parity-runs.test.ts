@@ -177,6 +177,12 @@ describe("MvM record rewards", () => {
 		}
 	});
 
+	test("the daily limit, which a WR's chest is in and star chests are not", () => {
+		expect(levelsText).toContain(
+			`wave times pay in up to **${MVM_RATING.paidPerDay} missions a day** (UTC), the same ones that pay a rating bonus. After that a WR gives no chest either. Chests for stars`
+		);
+	});
+
 	test("what a good place of the week pays", () => {
 		const names = ["1st", "2nd and 3rd", "4th to 10th"];
 		expect(weekly.places.map(({ to }) => to)).toEqual([1, 3, 10]);

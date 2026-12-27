@@ -1,11 +1,14 @@
 // What the pages say about the rewards of a run (#1980).
 import { describe, expect, test } from "bun:test";
 import type { MissionTimeMission } from "@hype/contracts/mission-times";
+import { MVM_RATING, MVM_RECORD_REWARDS } from "@hype/game-contract";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { MissionRewards } from "./mission-rewards";
 import { Earned } from "./mission-team";
+
+const { weekly } = MVM_RECORD_REWARDS;
 
 const mission = (id: string, tier: MissionTimeMission["tier"]) =>
 	({ id, map: "mvm_x", name: id, tier }) as MissionTimeMission;
@@ -39,6 +42,8 @@ describe("the rewards of a mission", () => {
 			"+1,000 XP and a Rare Chest",
 			"Common Chest",
 			"5 stars on all 2 missions of this map give a Legendary Chest.",
+			`Best times pay in up to ${MVM_RATING.paidPerDay} missions a day (UTC).`,
+			`boards with at least ${weekly.minPlayers} players that week, for your best ${weekly.most} boards.`,
 		]) {
 			expect(html).toContain(text);
 		}

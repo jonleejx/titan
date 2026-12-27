@@ -23,6 +23,9 @@ const VOTE_TEXT_MOST = 61;
 const SHARE = /fast\.BoolValue \? ([\d.]+) : 1\.0/u;
 const CHAT_LINE = /"(Fast mode is on: [^"]*)"/u;
 const VOTES = /"(Turn Fast mode on\?[^"]*)"/gu;
+/** The first thing the end of a round asks (Event_ProgressionRoundWin). */
+const ROUND_LEAST =
+	/void Event_ProgressionRoundWin\([^)]*\)\s*\{\s*if \(Round_Seconds\(\) < ([\d.]+)\)/u;
 const MISSIONS_A_DAY = /\bmissionCompleted: \{[^}]*?\bperDay: (\d+),/u;
 
 function found(pattern: RegExp, source: string): number {
@@ -83,6 +86,13 @@ describe("the guide's Base XP", () => {
 		);
 		expect(progression).toContain("if (Round_Seconds() < 60.0)");
 		expect(baseXp).toContain(`| Mission completed | ${count(mission)} |`);
+	});
+
+	test("which rounds pay nothing", () => {
+		expect(baseXp).toContain(
+			`A round shorter than **${found(ROUND_LEAST, progression)} seconds** pays no XP for the round. Neither does a win against an empty team, except in Slender Fortress.`
+		);
+		expect(progression).toContain("if (mvm || (emptyLoser && !slender))");
 	});
 
 	test("the daily limit of the mission's own XP", () => {

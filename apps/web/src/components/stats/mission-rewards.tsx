@@ -133,6 +133,11 @@ export function MissionRewards({
 					<Offers label="Best times" offers={RECORDS} />
 					<Offers label="Places of the week" offers={WEEKLY} />
 				</div>
+				<p className="max-w-prose text-muted-foreground text-sm">
+					Best times pay in up to {MVM_RATING.paidPerDay} missions a day (UTC).
+					Places of the week pay on boards with at least {weekly.minPlayers}{" "}
+					players that week, for your best {weekly.most} boards.
+				</p>
 			</div>
 		</section>
 	);
