@@ -25,11 +25,13 @@ import type { ReactNode } from "react";
 import { CurrencyAmount } from "@/components/core/currency-amount";
 import { docsUrl } from "@/components/core/docs-link";
 import { Num } from "@/components/core/num";
+import { PlayerName } from "@/components/flair/player-name";
 import { PANEL, PANEL_TITLE } from "@/components/item-catalog/panel";
 import { QualityDot } from "@/components/items/item-image";
 import { HowToGetList } from "@/components/items/ways/how-to-get-list";
+import { PlayerPicture } from "@/components/player/player-picture";
 import { BackLink } from "@/components/site/back-link";
-import { PlayerCell } from "@/components/stats/player-cell";
+import { PlayerLink } from "@/components/social/profile-hover";
 import { formatDayUtc, formatNumber } from "@/lib/format";
 
 import { DEX_RARITIES } from "./dex-list";
@@ -65,8 +67,23 @@ function FirstFound({ first }: Pick<PetDexSpeciesResponse, "first">) {
 		<>
 			<Fact label="First found by">
 				{first.player ? (
+					// Only the name: a title and badges need more room than this line has.
 					<span className="flex justify-end">
-						<PlayerCell player={first.player} showLevel={false} />
+						<PlayerLink
+							className="flex min-w-0 items-center gap-2 hover:underline"
+							steamId={first.player.steamId}
+						>
+							<PlayerPicture className="size-6" player={first.player} />
+							<PlayerName
+								className="min-w-0 truncate"
+								flair={first.player.flair}
+								nameColor={first.player.nameColor}
+								steamId={first.player.steamId}
+								title={null}
+							>
+								{first.player.name}
+							</PlayerName>
+						</PlayerLink>
 					</span>
 				) : (
 					PRIVATE_PLAYER_NAME
