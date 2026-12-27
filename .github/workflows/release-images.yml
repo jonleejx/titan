@@ -88,7 +88,7 @@ jobs:
       # commit: it is well over 1 GB and the repository may keep 10 GB. Without one this build is only slower.
       - name: Which web build cache
         if: matrix.app == 'web'
-        run: echo "CACHE_KEY=web-image-$(date -u +%Y%m%d)-$((10#$(date -u +%H) / 3))" >> "$GITHUB_ENV"
+        run: echo "CACHE_KEY=web-image-first-$(date -u +%Y%m%d)-$((10#$(date -u +%H) / 3))" >> "$GITHUB_ENV"
       - name: Restore the web build cache
         id: web-cache
         if: matrix.app == 'web'
@@ -97,7 +97,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/next-cache
           key: ${{ env.CACHE_KEY }}
-          restore-keys: web-image-
+          restore-keys: web-image-first-
       - name: Build hype-${{ matrix.app }}
         id: build
         env:
@@ -118,13 +118,13 @@ jobs:
             sed -E '/^ADD .*https:\/\/zeus\.titan\.tf\//d; /^RUN chmod 755 \/app\/apps\/web\/public\/update$/d' "$FILE" > "$RUNNER_TEMP/Dockerfile"
             ! grep -qE '^[^#]*zeus\.titan\.tf' "$RUNNER_TEMP/Dockerfile" || { echo "::error::a zeus.titan.tf line is still in the web Dockerfile"; exit 1; }
             FILE=$RUNNER_TEMP/Dockerfile ARGS="$ARGS --label hype.valve-assets=box"
-            # The cache grows a little with every build; past 4 GB one build starts from nothing and saves a small one.
+            # The build that saves a cache starts without one: a cache made on top of an older one is bigger and helps
+            # less. 27 Dec: 1.8 to 2.8 minutes of compiling with a first one, 2.4 to 3.6 with one made on top of it.
             CACHE=$RUNNER_TEMP/next-cache
             mkdir -p "$CACHE"
             MB=$(du -sm "$CACHE" | cut -f1)
             echo "web build cache: $MB MB, to be saved: $SAVE_CACHE"
-            if [ "$MB" -gt 4000 ]; then rm -rf "$CACHE/turbopack"; SAVE_CACHE=true; fi
-            if [ "$SAVE_CACHE" = true ]; then KEEP=save; else KEEP=1; fi
+            if [ "$SAVE_CACHE" = true ]; then rm -rf "$CACHE/turbopack"; KEEP=save; else KEEP=1; fi
             ARGS="$ARGS --build-context next-cache=$CACHE --build-arg NEXT_BUILD_CACHE=$KEEP"
           fi
           read -ra MATRIX_ARGS <<< "$ARGS"
