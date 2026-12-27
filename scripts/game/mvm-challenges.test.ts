@@ -17,10 +17,13 @@ import { PLUGIN_SECTIONS } from "./plugin-sections";
 const STAR_IN_CLASS = /^[^:]*\*[^:]*:/u;
 const NAMED_BREAKABLE = /^func_breakable:[^*#][^#]*#.*\.OnBreak$/u;
 const AREA_BOX = /^-?\d+(?: -?\d+){5}$/u;
+/** A row of s_sEpisodeSecrets: `"<episode> <class> <name> <output>"`. */
+const SECRET_ENDING = /^\t"(\w+) (\w+) (\w+) (On\w+)",?$/gmu;
 const SPOT_WORDS = /^(?:-?\d+ ){3}.{1,63}$/u;
 
 const GAME = join(import.meta.dir, "..", "..", "game");
 const FOLDER = "custom/mvm/challenges";
+const SCRIPTING = "tf/addons/sourcemod/scripting";
 const KEY = /^[a-z0-9_]{1,48}$/u;
 const read = (rel: string) =>
 	readFileSync(join(GAME, rel), "utf8").replaceAll("\r\n", "\n");
@@ -172,6 +175,33 @@ describe("titan-mvm-challenges (#934, #950, #1856)", () => {
 						expect(spot, where).toMatch(SPOT_WORDS);
 					}
 				}
+			}
+		}
+	});
+
+	// titan-mvm holds the list of the maps' secret endings, which are no finished mission.
+	test("a secret ending wins no hard goal for finishing the map (#1789)", () => {
+		const table = read(`${SCRIPTING}/titan-mvm/episode-pure.sp`);
+		const secrets = [...table.matchAll(SECRET_ENDING)];
+		expect(secrets).toHaveLength(12);
+		for (const [, episode, cls, name, output] of secrets) {
+			const config = configs.find((c) =>
+				c.file.startsWith(`mvm_ma_ep${episode}_`)
+			);
+			expect(config, `episode ${episode}`).toBeDefined();
+			for (const [id, block] of config?.challenges ?? []) {
+				if (block.goal !== "finish" || block.normal === "1") {
+					continue;
+				}
+				const fails = String(block.fail ?? "").split("|");
+				expect(
+					fails.some(
+						(signal) =>
+							signal.startsWith(`${cls}:${name}#`) &&
+							signal.endsWith(`.${output}`)
+					),
+					`${config?.file}: ${id}`
+				).toBe(true);
 			}
 		}
 	});

@@ -55,6 +55,9 @@ void Test_IsSecret()
 	AssertFalse("the normal way in episode 1", Episode_IsSecret("1", "trigger_multiple", "trig_secret_door", "OnStartTouch"));
 	AssertFalse("the same name in episode 3", Episode_IsSecret("3", "trigger_multiple", "secret_multiple", "OnStartTouch"));
 	AssertTrue("episode 12b2", Episode_IsSecret("12b2", "math_counter", "secret_count", "OnHitMax"));
+	AssertTrue("episode 14", Episode_IsSecret("14", "trigger_multiple", "secret_skip_trigger", "OnStartTouch"));
+	AssertTrue("episode 16b", Episode_IsSecret("16b", "func_button", "secret_button", "OnDamaged"));
+	AssertFalse("the button in episode 1 ends nothing", Episode_IsSecret("1", "func_button", "secret_button", "OnDamaged"));
 	AssertFalse("another output", Episode_IsSecret("12b2", "math_counter", "secret_count", "OutValue"));
 }
 

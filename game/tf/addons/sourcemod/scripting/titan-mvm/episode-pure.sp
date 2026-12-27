@@ -22,8 +22,10 @@ static const char s_sEpisodeSecrets[][] =
 	"12b2 math_counter secret_count OnHitMax",
 	"12b3 math_counter secret_count OnHitMax",
 	"13 trigger_multiple trig_secret OnStartTouch",
+	"14 trigger_multiple secret_skip_trigger OnStartTouch",
 	"15 trigger_multiple secret_mapchange OnStartTouch",
-	"15 trigger_multiple secret6 OnStartTouch"
+	"15 trigger_multiple secret6 OnStartTouch",
+	"16b func_button secret_button OnDamaged"
 };
 
 /** "12b1" for mvm_ma_ep12b1_3_v3. False on any other map. */
