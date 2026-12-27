@@ -290,6 +290,22 @@ describe("a player's own ranks", () => {
 		).toEqual({ rank: 1, total: players.length });
 	});
 
+	test("XP won since the shared table was read does not skip a place (#2915)", async () => {
+		const { sgLegacy } = await seedPlayers();
+		const table = await loadRankTable();
+		// 500 in the table, 850 now: behind 5000, 4000, 1000 and sg's 900.
+		await ProfileModel.updateOne(
+			{ steamId: sgLegacy.steamId },
+			{ $set: { score: 850 } }
+		);
+		const now = { ...sgLegacy, score: 850 };
+		const ranks = ranksFromTable(table, now);
+		expect(ranks.overall.rank).toBe(5);
+		expect(ranks.region).toMatchObject({ rank: 2, total: 3 });
+		expect(ranks.country).toMatchObject({ rank: 2, total: 2 });
+		expect(ranks).toEqual(await standingRanks(now));
+	});
+
 	test("GET /leaderboards/me body: country, region and plain ranks", async () => {
 		const p = await seedPlayers();
 		expect(await playerStanding(p.my)).toEqual({
