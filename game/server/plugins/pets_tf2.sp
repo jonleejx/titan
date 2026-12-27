@@ -438,8 +438,9 @@ public Action Timer_Missing(Handle timer)
 			SpawnPet(i, Room_WasTaken(i));
 		else
 		{
-			Hats_Keep(i); // it could not have its hats, effect or title before
+			Hats_Keep(i); // it could not have its hats, effect, title or parts before
 			Title_Keep(i);
+			Parts_Keep(i);
 		}
 	}
 	return Plugin_Continue;
@@ -450,12 +451,11 @@ public void Event_Death(Event event, const char[] name, bool dontBroadcast)
 	int client = GetClientOfUserId(event.GetInt("userid"));
 	if (client > 0)
 		KillPet(client, true);
+	if (client > 0 && event.GetInt("death_flags") & TF_DEATHFLAG_DEADRINGER)
+		Room_Away(client); // they live: it comes back unseen and must not greet them in the middle of a fight
 	int attacker = GetClientOfUserId(event.GetInt("attacker"));
-	if (attacker > 0 && attacker != client && IsClientInGame(attacker))
-	{
-		if (Anim_Kill(attacker))
-			Acts_Kill(attacker);
-	}
+	if (attacker > 0 && attacker != client && IsClientInGame(attacker) && Anim_Kill(attacker))
+		Acts_Kill(attacker);
 }
 
 // How Unusual effects are read and where they play is titan-hud's (#1449); from the include folder, as the tests of

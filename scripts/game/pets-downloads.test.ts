@@ -28,6 +28,14 @@ const CUSTOM = (() => {
 	return [...block[1].matchAll(QUOTED)].map((m) => m[1] ?? "");
 })();
 
+describe("pets.cfg", () => {
+	test("comes with setup.sh: a release replaces it only where it is", () => {
+		expect(read("game/server/setup.sh")).toContain(
+			'tf2_install "$G/tf/addons/sourcemod/configs/pets.cfg" "$SM/configs/"'
+		);
+	});
+});
+
 describe("pets_tf2 custom pet files (#48)", () => {
 	test("every seal file FastDL serves is in the plugin's download list", async () => {
 		const served = (await loadManifest())

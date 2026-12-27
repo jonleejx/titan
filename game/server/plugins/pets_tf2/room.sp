@@ -70,12 +70,18 @@ void NoRoom(int room)
 		room, g_MvM ? "MvM" : "this map", g_MvM ? PET_RESERVE_MVM : PET_RESERVE, g_MvM ? PET_REMOVE_MVM : PET_REMOVE);
 }
 
-/** User id of the owner whose pet went for want of edicts: it comes back without its puff, sound and hello. */
+/** User id of the owner whose pet went for want of edicts or with a Dead Ringer: it comes back without its puff, sound and hello. */
 int g_PetTaken[MAXPLAYERS + 1];
 
 bool Room_WasTaken(int client)
 {
 	return g_PetTaken[client] == GetClientUserId(client);
+}
+
+/** The pet of a connected player is only away for a while (Room_WasTaken). */
+void Room_Away(int client)
+{
+	g_PetTaken[client] = GetClientUserId(client);
 }
 
 /** Every few seconds: removes all pets while edicts are low. */

@@ -4,11 +4,14 @@
 #define WHEEL_MOST 0.3   // of a turn in one move
 #define WHEEL_TURN 120.0 // degrees a second that take its front wheels all the way
 
+/** The parts that a pet does not have yet; the rest wait for Parts_Keep while edicts are short. */
 void Parts_Add(int client, int pet, int type)
 {
 	char model[PLATFORM_MAX_PATH], anim[NAME_LEN];
 	for (int n = 1; n <= g_Pet[type].parts; n++)
 	{
+		if (Parts_Get(client, n - 1) != -1)
+			continue;
 		if (!Acts_Text("part", type, n, model, sizeof model) || !Acts_Text("partanim", type, n, anim, sizeof anim))
 			continue;
 		int part = Parts_New(client, pet, type, model, anim, n - 1, true);
@@ -25,6 +28,14 @@ void Parts_Add(int client, int pet, int type)
 		if (g_Pet[type].partRate[n - 1] > 0.0)
 			PartRate(client, n - 1, part, 0.0);
 	}
+}
+
+/** Timer_Missing: the parts it could not have at its spawn, or that went while edicts were short (Acts_DropIfLow). */
+void Parts_Keep(int client)
+{
+	int type = PetType(client), pet = PetEntity(client);
+	if (type != 0 && pet != -1 && g_Pet[type].parts > 0 && !PetIsHidden(client)) // new parts are drawn
+		Parts_Add(client, pet, type);
 }
 
 /** A pet's skin, and the bodygroups of its model that are on with it: the laurels and star of a rank (#2673). */
@@ -48,10 +59,16 @@ int Parts_Get(int client, int n)
 	return part > MaxClients ? part : -1;
 }
 
+/** `count` more parts fit: each leaves ACT_ROOM more free edicts than a pet. */
+bool Parts_Room(int count)
+{
+	return FreeEdicts() - count >= (g_MvM ? PET_RESERVE_MVM : PET_RESERVE) + ACT_ROOM;
+}
+
 /** A new entity in slot `n`, on the pet's bones or loose at its place; -1 while edicts are short. */
 int Parts_New(int client, int pet, int type, const char[] model, const char[] anim, int n, bool merge)
 {
-	if (FreeEdicts() <= (g_MvM ? PET_RESERVE_MVM : PET_RESERVE) + ACT_ROOM)
+	if (!Parts_Room(1))
 		return -1;
 	int part = CreateEntityByName("prop_dynamic_override");
 	if (part <= MaxClients)
@@ -154,7 +171,10 @@ void Acts_DropIfLow()
 	if (room > ACT_ROOM)
 		return;
 	for (int i = 1; i <= MaxClients; i++)
+	{
 		Acts_Remove(i);
+		g_Act[i].outfit = 0; // Mini_Dress puts it on again when there is room
+	}
 }
 
 void Parts_Think(int client, int type, int state, float speed)
