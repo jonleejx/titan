@@ -1,6 +1,7 @@
 "use client";
 
 import { plainText, shownName } from "@hype/contracts/colour-codes";
+import { siteFlairOfImage } from "@hype/contracts/site-items";
 import { Button } from "@hype/ui/components/button";
 import { cn } from "@hype/ui/lib/utils";
 import { PlayIcon, SquareIcon } from "lucide-react";
@@ -13,6 +14,7 @@ import { ItemPicture } from "@/components/items/item-picture";
 import { LazyItemPreview } from "@/components/items/preview/lazy-item-preview";
 import { shownItem } from "@/components/items/preview/preview-from";
 import { useItemPreview } from "@/components/items/preview/use-item-preview";
+import { SiteLookArt } from "@/components/items/site-look-art";
 import { prefersReducedMotion } from "@/lib/a11y";
 import { SaleRuleBadges } from "../sale-rules";
 import type { ShopItem } from "../types";
@@ -22,6 +24,30 @@ import { shopArt } from "./shop-art";
 import { OffBadge, OwnedBadge, TilePrice } from "./tile-parts";
 
 const HOVER_DELAY_MS = 250;
+
+/**
+ * The largest picture of the page. A site look comes with this tile's own code,
+ * not behind a <Suspense> as in ItemImg: React sends what is behind one after
+ * the rest of a large page, and on a slow phone the picture showed 1.3 s later
+ * than the page around it (#3100).
+ */
+export function HeroPicture({ item }: { item: ShopItem }) {
+	const className = cn("max-h-64", artRounding(item.type));
+	const look = siteFlairOfImage(item.image);
+	return look ? (
+		<span className={cn("block size-full select-none", className)}>
+			<SiteLookArt id={look} name={plainText(item.name)} priority />
+		</span>
+	) : (
+		<ItemPicture
+			className={className}
+			item={item}
+			preview={false}
+			priority
+			size={256}
+		/>
+	);
+}
 
 /**
  * The large tile's art: the picture, or the item's preview after a short
@@ -70,13 +96,7 @@ function HeroArt({ item, onOpen }: { item: ShopItem; onOpen: () => void }) {
 					type="button"
 				>
 					<PictureLabel label={`Open ${name}`}>
-						<ItemPicture
-							className={cn("max-h-64", artRounding(item.type))}
-							item={item}
-							preview={false}
-							priority
-							size={256}
-						/>
+						<HeroPicture item={item} />
 					</PictureLabel>
 				</button>
 			)}
