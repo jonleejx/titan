@@ -23,6 +23,7 @@
 // what the player spent once, not once for each upgrade they own (#3476). inspect-cash: the real cash of
 // the player you inspect, in chat (#1327). sentry-refill, -pure: a dispenser slowly refills the shells and rockets of
 // a sentry next to it (#1929). disposable, -pure: at most two disposable sentries per player (#3467).
+// hud-long, -pure: an on-screen text that TF2 refuses is shortened (#3504).
 // upgrade-lists, -*: each player their own upgrade list on Machine Attacks (#1675).
 // upgrade-extended, -*: more upgrades at the station of the other MvM maps, off by default (#1640). autoupgrade-carry:
 // a slot's upgrades work on a robot, Legend or loadout weapon in it too (#1647). Renown's robot features (#883), each
@@ -135,6 +136,8 @@
 #include "titan-mvm/sentry-refill.sp"
 #include "titan-mvm/disposable-pure.sp"
 #include "titan-mvm/disposable.sp"
+#include "titan-mvm/hud-long-pure.sp"
+#include "titan-mvm/hud-long.sp"
 #include "titan-mvm/charge-pure.sp"
 #include "titan-mvm/charge.sp"
 #include "titan-mvm/charge-contract.sp"
@@ -253,6 +256,7 @@ public void OnPluginStart()
 	UpLists_Init();
 	SentryRefill_Init();
 	Disposable_Init();
+	HudLong_Init();
 	Charge_Init();
 	Special_Init();
 	Boss_Init();

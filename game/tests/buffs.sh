@@ -81,6 +81,11 @@ send "bufftest sentries"
 wait_for 60 "UPTEST DONE sentries" 1 || die "the test of the disposable sentries did not end"
 check "the limit is on" "disposable sentries: at most 2 for each player"
 
+say "a long on-screen text" # titantf/titan#3504
+send "bufftest hud"
+wait_for 60 "UPTEST DONE hud" 1 || die "the test of the long text did not end"
+check "the long text is in the log" "long HUD text: [0-9]+ bytes, TF2 takes 255"
+
 if [[ $PARTS != short ]]; then
 	say "a full team"
 	send "bufftest team"
