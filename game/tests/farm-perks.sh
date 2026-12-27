@@ -211,8 +211,8 @@ new | grep 'FP chat' || true; send fp_look
 
 say "what another plugin gave" # titantf/titan#3249
 state; judge "only Teleport works (perks $WORKS)" "$((WORKS == 32))"
-mark; send 'fp_attr give'; check "the player has the attacks and speed of a boss" 'FP attr: fire 0\.50 reload 0\.50 speed 1\.30'
-sleep 4; mark; send fp_attr; check "4 seconds later the perks left them alone" 'FP attr: fire 0\.50 reload 0\.50 speed 1\.30'
+mark; send 'fp_attr give'; check "the player has the attacks and speed of a boss" 'FP attr: fire 0\.50 reload 0\.50 speed 1\.50'
+sleep 4; mark; send fp_attr; check "4 seconds later the perks left them alone" 'FP attr: fire 0\.50 reload 0\.50 speed 1\.50'
 
 say "no target"
 send fp_away; send 'tf_bot_add 1 scout blue noquota "Plain Bot"'; sleep 5

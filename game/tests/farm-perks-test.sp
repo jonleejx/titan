@@ -112,7 +112,7 @@ public Action Command_Attr(int args)
 	{
 		TF2Attrib_SetByName(client, "fire rate bonus", 0.5);
 		TF2Attrib_SetByName(client, "Reload time decreased", 0.5);
-		TF2Attrib_SetByName(client, "move speed bonus", 1.3);
+		TF2Attrib_SetByName(client, "move speed bonus", 1.5); // a value a float holds exactly: 1.3 is logged as 1.29
 	}
 	LogMessage("FP attr: fire %.2f reload %.2f speed %.2f", Attribute(client, "fire rate bonus"),
 		Attribute(client, "Reload time decreased"), Attribute(client, "move speed bonus"));
