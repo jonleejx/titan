@@ -154,6 +154,44 @@ describe("telling staff", () => {
 		expect((await watch()).told).toBe(1);
 	});
 
+	/** A daily job last ran at 00:10 on 26 Dec; what staff hear at `now`. */
+	const moved = async (schedule: string, now: string, upMs = UP) => {
+		const messages: string[] = [];
+		await watchLateJobs([job("test-late-daily", schedule)], {
+			now: new Date(now),
+			send: (alert) => {
+				messages.push(alert.staff);
+				return Promise.resolve(true);
+			},
+			upMs,
+		});
+		return messages;
+	};
+
+	test("nothing when a job moves to a later time (#2877)", async () => {
+		await finished({ "test-late-daily": new Date("2026-12-26T00:10:27Z") });
+		expect(await moved("10 0 * * *", "2026-12-26T12:00:00Z")).toEqual([]);
+		// Released at 21:57 with 00:14: that time was not missed today.
+		expect(await moved("14 0 * * *", "2026-12-26T22:57:00Z")).toEqual([]);
+		expect(await moved("14 0 * * *", "2026-12-27T06:13:00Z")).toEqual([]);
+		// It does not run at its new time either: as fast as any other job.
+		const [message] = await moved("14 0 * * *", "2026-12-27T06:15:00Z");
+		expect(message).toContain("test-late-daily (due 27 Dec 00:14 UTC)");
+	});
+
+	test("nor when its next run is almost two days after the last", async () => {
+		await finished({ "test-late-daily": new Date("2026-12-26T00:10:27Z") });
+		expect(await moved("10 0 * * *", "2026-12-26T12:00:00Z")).toEqual([]);
+		// Released at 23:30 with 23:00.
+		const first = 20 * 60_000;
+		expect(await moved("0 23 * * *", "2026-12-26T23:50:00Z", first)).toEqual(
+			[]
+		);
+		expect(await moved("0 23 * * *", "2026-12-27T22:50:00Z")).toEqual([]);
+		const [message] = await moved("0 23 * * *", "2026-12-28T05:01:00Z");
+		expect(message).toContain("test-late-daily (due 27 Dec 23:00 UTC)");
+	});
+
 	test("a message that was not sent is tried again", async () => {
 		await finished({ "test-late-daily": new Date("2026-12-24T00:01:00Z") });
 		expect((await watch(NOW, false)).told).toBe(0);

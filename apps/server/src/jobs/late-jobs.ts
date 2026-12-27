@@ -2,7 +2,8 @@
 // (runner.ts); one that never starts, hangs or is cut off by every release
 // ends without an error, so nobody heard of it. This job looks for jobs that
 // were due and have not finished since, and tells staff in one message, each
-// job once a day until it works again.
+// job once a day until it works again. It also remembers since when a job has
+// its schedule: a time that was added today was not missed yesterday (#2877).
 import { JobRunModel } from "@hype/db";
 import { Cron } from "croner";
 
@@ -30,8 +31,8 @@ const SETTLE_MS = 10 * MINUTE_MS;
 const NAMES_MAX = 10;
 
 /**
- * When a job that last finished at `finished` was due, if that is too long
- * ago; null when it is on time.
+ * When a job that last finished at `finished` (or got its schedule then) was
+ * due, if that is too long ago; null when it is on time.
  */
 export function lateSince(
 	schedule: string,
@@ -60,35 +61,60 @@ interface LateJob {
 	name: string;
 }
 
-/** The late jobs of `jobs`, and the ones that are on time. */
-async function lookAt(jobs: readonly Job[], now: Date) {
+/**
+ * The late jobs of `jobs`, and the ones that are on time. A schedule that is
+ * not the one of the last look came with this process, at `startedAt`.
+ */
+async function lookAt(jobs: readonly Job[], now: Date, startedAt: Date) {
 	const runs = await JobRunModel.find({
 		name: { $in: jobs.map((job) => job.name) },
 	})
-		.select("name lastStatus lastSuccessAt createdAt")
+		.select("name lastStatus lastSuccessAt createdAt schedule scheduleSince")
 		.lean<
 			{
 				createdAt?: Date;
 				lastStatus?: string | null;
 				lastSuccessAt?: Date | null;
 				name: string;
+				schedule?: string | null;
+				scheduleSince?: Date | null;
 			}[]
 		>();
 	const byName = new Map(runs.map((run) => [run.name, run]));
 	const late: LateJob[] = [];
 	const onTime: string[] = [];
+	const schedules: { schedule: string; name: string; since?: Date }[] = [];
 	for (const { name, schedule } of jobs) {
 		const run = byName.get(name);
 		const finished = run?.lastSuccessAt ?? run?.createdAt;
 		if (!(run && finished)) {
 			continue; // never started: the next slot is its first
 		}
-		const due = lateSince(schedule, finished, now);
+		let since = run.scheduleSince;
+		if (run.schedule !== schedule) {
+			// The first look at a job only notes its schedule.
+			since = run.schedule ? startedAt : undefined;
+			schedules.push({ name, schedule, since });
+		}
+		const from = since && since > finished ? since : finished;
+		const due = lateSince(schedule, from, now);
 		if (!due) {
 			onTime.push(name);
 		} else if (run.lastStatus !== "error") {
 			late.push({ due, name }); // a failed run has its own alert
 		}
+	}
+	if (schedules.length > 0) {
+		await JobRunModel.bulkWrite(
+			schedules.map(({ name, schedule, since }) => ({
+				updateOne: {
+					filter: { name },
+					update: {
+						$set: { schedule, ...(since ? { scheduleSince: since } : {}) },
+					},
+				},
+			}))
+		);
 	}
 	late.sort((a, b) => a.due.getTime() - b.due.getTime());
 	return { late, onTime };
@@ -136,7 +162,11 @@ export async function watchLateJobs(
 	if (upMs < SETTLE_MS) {
 		return { late: [], told: 0 };
 	}
-	const { late, onTime } = await lookAt(jobs, now);
+	const { late, onTime } = await lookAt(
+		jobs,
+		now,
+		new Date(now.getTime() - upMs)
+	);
 	// On time again: the next time it is late is news at once.
 	await JobRunModel.updateMany(
 		{ name: { $in: onTime }, [`staffAlerts.${LATE_ALERT}`]: { $exists: true } },

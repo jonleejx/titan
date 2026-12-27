@@ -33,6 +33,10 @@ const jobRunSchema = new Schema(
 		/** How far the job has read its source; the job moves it on success. */
 		position: { type: Date },
 		runCount: { default: 0, type: Number },
+		/** The job's schedule when jobs/late-jobs.ts last looked. */
+		schedule: { type: String },
+		/** Since when, if it changed: no run was due on it before (#2877). */
+		scheduleSince: { type: Date },
 		/** The same as `alerts` for the posts in the staff tickets channel. */
 		staffAlerts: { of: Date, type: Map },
 	},
