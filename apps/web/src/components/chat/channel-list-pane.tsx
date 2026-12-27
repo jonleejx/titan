@@ -4,6 +4,7 @@ import type { ChatChannel } from "@hype/contracts/chat";
 import { Button } from "@hype/ui/components/button";
 import { useListMemory } from "@hype/ui/hooks/use-list-memory";
 import { defineList, oneOf } from "@hype/ui/lib/list-memory";
+import { cn } from "@hype/ui/lib/utils";
 import {
 	useDeferredValue,
 	useLayoutEffect,
@@ -14,7 +15,9 @@ import {
 import { withLasts } from "@/components/chat/channel-last";
 import { SearchPill } from "@/components/chat/search-pill";
 import { Inbox } from "@/components/social/messages/inbox";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useRendered } from "@/hooks/use-rendered";
+import type { ChatLists } from "@/lib/chat-lists";
 import { ChannelFilterMenu } from "./channel-filter-menu";
 import {
 	CHANNEL_FILTERS,
@@ -65,6 +68,20 @@ function EmptyList({
 	);
 }
 
+/** The browser itself opens the list here, before the page's scripts run. */
+const START_HERE = "[scroll-initial-target:nearest]";
+
+/**
+ * Safari and Firefox do not know START_HERE. Until the page runs there, the
+ * channels above stay out and the players stand where the jump below puts
+ * them, so that nothing moves when it comes.
+ */
+const BEFORE_JUMP = {
+	box: "not-supports-[scroll-initial-target:nearest]:flex not-supports-[scroll-initial-target:nearest]:flex-col",
+	channels: "not-supports-[scroll-initial-target:nearest]:hidden",
+	players: "not-supports-[scroll-initial-target:nearest]:mt-auto",
+} as const;
+
 /**
  * The Messages page opens the list at its players: a phone would otherwise
  * show only servers. Once per visit, and never when the player has scrolled.
@@ -104,6 +121,7 @@ export function ChannelListPane({
 	activeChat,
 	activeId,
 	activePlayer,
+	initial,
 	onSelect,
 	playersFirst,
 }: {
@@ -112,6 +130,8 @@ export function ChannelListPane({
 	activeId: string | null;
 	/** SteamID64 of the open private conversation. */
 	activePlayer: string | null;
+	/** What the server read, for the first paint. */
+	initial?: ChatLists;
 	onSelect: (channel: ChatChannel) => void;
 	/** Scrolls to the players on arrival (the Messages page). */
 	playersFirst: boolean;
@@ -120,7 +140,7 @@ export function ChannelListPane({
 	const { pending, reset, set, values } = useListMemory(CHANNEL_LIST);
 	const filter = values.show;
 	const q = useDeferredValue(search.trim());
-	const channels = useChatChannels(q);
+	const channels = useChatChannels(q, { initial: initial?.channels });
 	// A phone hides the list behind an open conversation: no stream then.
 	const root = useRef<HTMLDivElement>(null);
 	// The stream goes on from where the list was read, so it waits for the first
@@ -139,9 +159,12 @@ export function ChannelListPane({
 		[channels.data, live.emotes]
 	);
 	const shown = filterChannels(all, filter);
+	// The server drew the channels, and the page does not run yet.
+	const hydrated = useHydrated();
+	const early = playersFirst && loaded && !hydrated;
 	const { players, scroller } = useStartAtPlayers(
 		playersFirst,
-		loaded,
+		loaded && !early,
 		activePlayer === null && activeChat === null
 	);
 
@@ -166,25 +189,42 @@ export function ChannelListPane({
 				/>
 			</div>
 			<div
-				className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3"
+				className={cn(
+					"relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3",
+					early && BEFORE_JUMP.box
+				)}
 				ref={scroller}
 			>
-				<ChannelList
-					activeId={activeId}
-					emotes={emotes}
-					empty={
-						<EmptyList filter={filter} onShowAll={reset} searching={q !== ""} />
-					}
-					onSelect={onSelect}
-					query={channels}
-					shown={shown}
-				/>
-				<Inbox
-					activeChat={activeChat}
-					activePlayer={activePlayer}
-					q={q}
-					ref={players}
-				/>
+				<div className={cn(early && BEFORE_JUMP.channels)}>
+					<ChannelList
+						activeId={activeId}
+						emotes={emotes}
+						empty={
+							<EmptyList
+								filter={filter}
+								onShowAll={reset}
+								searching={q !== ""}
+							/>
+						}
+						onSelect={onSelect}
+						query={channels}
+						shown={shown}
+					/>
+				</div>
+				<div
+					className={cn(
+						playersFirst && START_HERE,
+						early && BEFORE_JUMP.players
+					)}
+				>
+					<Inbox
+						activeChat={activeChat}
+						activePlayer={activePlayer}
+						initial={initial}
+						q={q}
+						ref={players}
+					/>
+				</div>
 			</div>
 		</div>
 	);

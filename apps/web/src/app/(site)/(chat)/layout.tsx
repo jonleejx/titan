@@ -1,22 +1,29 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { type ReactNode, Suspense } from "react";
 
 import { ChatShell } from "@/components/chat/chat-shell";
 import { ChatSkeleton } from "@/components/chat/page-skeletons";
 import { CHAT_LIST_COOKIE, parseChatListWidth } from "@/lib/chat-list-width";
+import { readChatLists } from "@/lib/chat-lists";
 import { getMe } from "@/lib/session";
 
 /** Signed out, both pages are only a sign-in prompt. */
 async function Shell({ children }: { children: ReactNode }) {
-	const [me, cookieStore] = await Promise.all([getMe(), cookies()]);
+	const [me, cookieStore, headerStore] = await Promise.all([
+		getMe(),
+		cookies(),
+		headers(),
+	]);
 	if (!me) {
 		return children;
 	}
+	const lists = await readChatLists(headerStore);
 	return (
 		<ChatShell
 			initialListWidth={parseChatListWidth(
 				cookieStore.get(CHAT_LIST_COOKIE)?.value
 			)}
+			lists={lists}
 		>
 			{children}
 		</ChatShell>

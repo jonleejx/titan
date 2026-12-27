@@ -14,11 +14,19 @@ const CHANNELS_REFRESH_MS = 30_000;
  * The channel list (Global, then the servers), the one query behind the chat
  * page's list pane and the mini chat's dropdown. `q` is the server-side
  * search; an empty `q` is the shared, cached full list. Chat reads need an
- * account, so pass `enabled: false` for signed-out visitors.
+ * account, so pass `enabled: false` for signed-out visitors. `initial` is the
+ * full list as the server read it.
  */
-export function useChatChannels(q = "", { enabled = true } = {}) {
+export function useChatChannels(
+	q = "",
+	{ enabled = true, initial }: { enabled?: boolean; initial?: ChannelList } = {}
+) {
 	return useQuery({
 		enabled,
+		initialData: q === "" ? initial : undefined,
+		// Shown at once, asked again at once: only the browser can take the
+		// account's read marks from the answer.
+		initialDataUpdatedAt: 0,
 		placeholderData: (previous) => previous,
 		queryFn: async () => {
 			const list = await api.get<ChannelList>("/api/chat/channels", { q });

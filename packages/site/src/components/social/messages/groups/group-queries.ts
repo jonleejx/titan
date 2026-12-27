@@ -57,8 +57,12 @@ export type ChatPlace = Pick<ChatCard, "id" | "ref">;
 export const messagesKey = (id: string) =>
 	[...groupChatKey(id), "messages"] as const;
 
-export function useGroupChats() {
+/** The list of chats. `initial` is what the page read. */
+export function useGroupChats(initial?: ChatListView) {
 	return useQuery({
+		initialData: initial,
+		// Asked again at once, as the inbox is (useInbox).
+		initialDataUpdatedAt: 0,
 		queryFn: () => api.get<ChatListView>(GROUP_CHATS_PATH),
 		queryKey: GROUP_CHATS_KEY,
 		refetchInterval: livePoll(LIST_POLL_MS),

@@ -11,7 +11,11 @@ import { QueryError } from "@/components/site/query-state";
 import { ChatRow, LastMessage } from "../chat-row";
 import { GroupAvatar } from "./group-avatar";
 import { GroupInvite } from "./group-invite";
-import { type ChatRowView, useGroupChats } from "./group-queries";
+import {
+	type ChatListView,
+	type ChatRowView,
+	useGroupChats,
+} from "./group-queries";
 import { chatAddress } from "./group-text";
 
 function Preview({
@@ -38,15 +42,18 @@ function Preview({
 
 export function GroupChats({
 	active,
+	initial,
 	q,
 }: {
 	/** `guild` or the id of the open chat. */
 	active: string | null;
+	/** What the page read, for the first paint. */
+	initial?: ChatListView;
 	/** Shows only the chats with this in their name. */
 	q: string;
 }) {
 	const router = useRouter();
-	const list = useGroupChats();
+	const list = useGroupChats(initial);
 	const { data } = list;
 	if (!data) {
 		return list.error ? (

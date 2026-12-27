@@ -46,6 +46,9 @@ export function useInbox(initial?: InboxPage) {
 	return useInfiniteQuery({
 		getNextPageParam: (last: InboxPage) => last.nextCursor ?? undefined,
 		initialData: initial && { pageParams: [undefined], pages: [initial] },
+		// Shown at once, asked again at once: a message that comes while the
+		// page still loads has no listener yet.
+		initialDataUpdatedAt: 0,
 		initialPageParam: undefined as string | undefined,
 		queryFn: ({ pageParam }) => api.get<InboxPage>(PATH, { cursor: pageParam }),
 		queryKey: inboxKey,

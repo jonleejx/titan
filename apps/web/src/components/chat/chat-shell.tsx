@@ -14,6 +14,7 @@ import {
 	useChatListWidth,
 } from "@/hooks/use-chat-list-width";
 import { useRefocusOnChange } from "@/hooks/use-refocus";
+import type { ChatLists } from "@/lib/chat-lists";
 import { ChannelListPane } from "./channel-list-pane";
 import { openChannel, useOpenChannel } from "./open-channel";
 import { CHAT_VIEW, CHAT_VIEW_OPEN } from "./page-skeletons";
@@ -98,10 +99,13 @@ function refocusTarget(open: boolean, messages: boolean): string {
 export function ChatShell({
 	children,
 	initialListWidth,
+	lists,
 }: {
 	children: ReactNode;
 	/** The list's saved width, from its cookie. */
 	initialListWidth: number | null;
+	/** What the server read of the lists, for the first paint. */
+	lists?: ChatLists;
 }) {
 	const router = useRouter();
 	const [section, first, second] = useSelectedLayoutSegments();
@@ -143,6 +147,7 @@ export function ChatShell({
 					activeChat={group}
 					activeId={channelId}
 					activePlayer={player}
+					initial={lists}
 					onSelect={onSelect}
 					playersFirst={messages}
 				/>

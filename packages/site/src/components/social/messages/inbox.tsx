@@ -18,8 +18,14 @@ import { RoleMarks } from "@/components/social/role-mark";
 
 import { ChatRow, LastMessage } from "./chat-row";
 import { GroupChats } from "./groups/group-chats";
+import type { ChatListView } from "./groups/group-queries";
 import { NewGroupButton } from "./groups/new-group-button";
-import { emotesOf, type InboxRow, useInbox } from "./message-queries";
+import {
+	emotesOf,
+	type InboxPage,
+	type InboxRow,
+	useInbox,
+} from "./message-queries";
 import { SAMPLE_INBOX } from "./message-samples";
 import { NewMessageButton } from "./new-message-button";
 
@@ -107,6 +113,7 @@ function HeadLink({
 export function Inbox({
 	activeChat,
 	activePlayer,
+	initial,
 	q,
 	ref,
 }: {
@@ -114,11 +121,13 @@ export function Inbox({
 	activeChat: string | null;
 	/** SteamID64 of the open conversation. */
 	activePlayer: string | null;
+	/** What the page read, for the first paint. */
+	initial?: { chats?: ChatListView; inbox?: InboxPage };
 	/** Shows only the chats and players with this in their name. */
 	q: string;
 	ref: Ref<HTMLElement>;
 }) {
-	const list = useInbox();
+	const list = useInbox(initial?.inbox);
 	const rows = list.data?.pages.flatMap((page) => page.items) ?? [];
 	const emotes = emotesOf(list.data?.pages);
 	const word = q.toLowerCase();
@@ -151,7 +160,7 @@ export function Inbox({
 					</HeadLink>
 				</div>
 			</div>
-			<GroupChats active={activeChat} q={q} />
+			<GroupChats active={activeChat} initial={initial?.chats} q={q} />
 			<QueryView
 				data={list.data ? shown : undefined}
 				empty={
