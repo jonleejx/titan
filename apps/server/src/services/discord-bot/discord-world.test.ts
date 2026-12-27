@@ -293,6 +293,24 @@ describe("GET /item", () => {
 		expect(none.body).toEqual({ status: "not_found" });
 	});
 
+	test("the shop price is what the shop charges now", async () => {
+		const base = { price: 1000, quality: "Common", type: "Hat" };
+		const items = await StoreItemModel.create([
+			{ ...base, name: "Deal Cap", sale: 0.25 },
+			{ ...base, name: "Late Cap", saleEndsAt: Date.now() - HOUR },
+			{ ...base, name: "Open Cap", saleEndsAt: Date.now() + HOUR },
+			{ ...base, name: "Retired Cap", retiredAt: new Date() },
+			{ ...base, function: "Item_Gift_1000", name: "Card Cap", sale: 0.25 },
+		]);
+		const prices = await Promise.all(
+			items.map(async (item) => {
+				const { body } = await get<ItemLookup>(`/item?q=${item._id}`);
+				return body.status === "ok" ? body.item.shopPrice : "not found";
+			})
+		);
+		expect(prices).toEqual([750, null, 1000, null, 1000]);
+	});
+
 	test("a multi-line description arrives with real line breaks (#1257)", async () => {
 		const { body } = await get<ItemLookup>("/item?q=fixture%20scroll");
 		expect(body).toMatchObject({

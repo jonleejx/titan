@@ -1,6 +1,14 @@
 // What /item and /market show: a catalogue item found by name or id, its
 // shop price and its market numbers. The same data as the public market page.
-import { cleanItemDescription } from "../commerce/items";
+import { StoreItemModel } from "@hype/db";
+
+import {
+	cleanItemDescription,
+	isGiftCard,
+	type StoreItemLean,
+	shopPriceOf,
+} from "../commerce/items";
+import { isInShopNow, isOnSaleNow } from "../commerce/sale-window";
 import { itemImageUrl } from "../inventory/catalog";
 import { listingOverview, resolveStoreItem } from "../market/listing-views";
 import { itemSummary } from "../market/sales";
@@ -33,15 +41,32 @@ async function find(query: string) {
 	};
 }
 
+/**
+ * What the shop charges for an item now, a sale taken off, in credits (cents);
+ * null when the shop does not sell it now or sells it for gems.
+ */
+async function shopPriceNow(id: string): Promise<number | null> {
+	const item = await StoreItemModel.findById(id).lean<StoreItemLean>();
+	if (item && isGiftCard(item) && isOnSaleNow(item)) {
+		return item.price ?? null; // sold on its own page, never in a sale
+	}
+	if (!(item && isInShopNow(item))) {
+		return null;
+	}
+	const { currency, price } = shopPriceOf(item);
+	return currency === "credits" ? price : null;
+}
+
 /** An item by name or id, with its market: lowest listing, sales, buy orders. */
 export async function itemView(query: string): Promise<ItemLookup> {
 	const { also, item } = await find(query);
 	if (!item) {
 		return { status: "not_found" };
 	}
-	const [market, groups] = await Promise.all([
+	const [market, groups, shopPrice] = await Promise.all([
 		itemSummary(item.id),
 		listingOverview(),
+		shopPriceNow(item.id),
 	]);
 	const listed = groups.find((g) => g.item.id === item.id);
 	return {
@@ -53,7 +78,7 @@ export async function itemView(query: string): Promise<ItemLookup> {
 			image: itemImageUrl(item.image) || null,
 			name: item.name,
 			quality: item.quality,
-			shopPrice: item.price > 0 ? item.price : null,
+			shopPrice,
 			type: item.type,
 		},
 		market: { ...market, listings: listed?.count ?? 0 },

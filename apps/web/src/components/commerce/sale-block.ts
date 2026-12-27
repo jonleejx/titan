@@ -4,6 +4,14 @@ import { hasActivePlus } from "@hype/contracts/plus-support";
 export type SaleBlock = "ended" | "notYet" | "plus" | "soldOut";
 
 /**
+ * The last moment an item can be bought (epoch ms). `endsAt` is the first
+ * moment it cannot: a sale that ends on Jan 1 at 00:00 has Dec 31 as its last
+ * day.
+ */
+export const lastSaleMoment = (endsAt: string): number =>
+	Date.parse(endsAt) - 1;
+
+/**
  * Why a player cannot buy `copies` of an item now (#1811, #312), or null when
  * they can. `plusUntil`: when the player's Titan+ ends.
  */
