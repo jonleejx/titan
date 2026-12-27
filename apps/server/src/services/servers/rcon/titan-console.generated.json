@@ -2954,7 +2954,7 @@
 		},
 		{
 			"default": "1",
-			"description": "On Orange servers / cp_orange_ maps, capturing control points does not win the round (0 = off)",
+			"description": "On Orange servers, capturing control points does not win the round (0 = off)",
 			"max": "1",
 			"min": "0",
 			"name": "titan_orange_no_cap_win",

@@ -7,9 +7,9 @@
 // - Freak Fortress 2: a bot boss is renamed after its boss at round start;
 // - Machine Attacks: the premium upgrades HUD tip and, on episodes 13+, the
 //   crash warning, at the start of a wave, once per visit of a player;
-// - Orange (#344): on an Orange server (server type "Orange") or a cp_orange_
-//   map, capturing every point does not win the round: each round sets the
-//   control point master's and rounds' "restrict team from winning" to Both.
+// - Orange (#344): on a server of type "Orange", capturing every point does not
+//   win the round: each round sets the control point master's and rounds'
+//   "restrict team from winning" to Both. cp_orange_ maps elsewhere can be won (#2937).
 //   `titan_orange_no_cap_win 0` turns it off on a server (from the next round).
 // The FF2 include does not compile on SourceMod 1.12, so its three natives are
 // declared here (optional, library "freak_fortress_2").
@@ -40,14 +40,14 @@ void Gamemodes_Init()
 	HookEvent("mvm_begin_wave", Event_MachineAttacksWave);
 	HookEvent("teamplay_round_start", Event_OrangeRoundStart, EventHookMode_PostNoCopy);
 	g_cvOrangeNoCapWin = CreateConVar("titan_orange_no_cap_win", "1",
-		"On Orange servers / cp_orange_ maps, capturing control points does not win the round (0 = off)", _, true, 0.0, true, 1.0);
+		"On Orange servers, capturing control points does not win the round (0 = off)", _, true, 0.0, true, 1.0);
 	g_cvOrangeNoCapWin.AddChangeHook(OnOrangeNoCapWinChanged);
 	Gamemodes_OrangeRestrictCapWin(); // late load
 }
 
 bool Seasonal_IsOrange()
 {
-	return Seasonal_ServerTypeContains("Orange") || Seasonal_MapContains("cp_orange_");
+	return Seasonal_ServerTypeContains("Orange");
 }
 
 /** Orange: no round win by capping (#344). Map entities respawn every round, so this runs at each round start. */
