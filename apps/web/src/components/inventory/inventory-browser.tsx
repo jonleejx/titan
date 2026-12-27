@@ -64,7 +64,7 @@ import { NewItemsBar, useNewItems } from "./new-items";
 import type { InventoryMode, InventoryPage, InventoryRow } from "./types";
 import { useScrollToShown, useShownItem } from "./use-asked-item";
 import { useFiltersInAddress } from "./use-filters-in-address";
-import { useItemPages } from "./use-item-pages";
+import { rowsOf, useItemPages } from "./use-item-pages";
 
 /* Opening chests loads when it is needed: only the Chests view of your own backpack. */
 const ChestOpener = dynamic(
@@ -280,7 +280,7 @@ function ItemsView({
 }) {
 	const t = useT();
 	const pages = query.data?.pages;
-	const items = pages?.flatMap((page) => page.items) ?? [];
+	const items = rowsOf(pages);
 	useScrollToShown(shownId, items, query);
 	// The page renders on every letter of the search and every window; with its
 	// new `onPick` each time, all the tiles read so far were drawn again (#1459).

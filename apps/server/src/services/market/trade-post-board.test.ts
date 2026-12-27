@@ -9,6 +9,7 @@ import {
 	mongoose,
 	NotificationModel,
 	ServerLogModel,
+	StoreItemModel,
 	TradePostModel,
 } from "@hype/db";
 
@@ -170,6 +171,25 @@ describe("the board", () => {
 		await expect(ids({ fulfil: true })).rejects.toMatchObject({
 			code: "SIGN_IN_REQUIRED",
 		});
+	});
+
+	test("a name that hundreds of items share finds the last of them too", async () => {
+		await StoreItemModel.insertMany(
+			Array.from({ length: 210 }, (_, i) => ({
+				name: `Name Tag: A${i}`,
+				price: 1000,
+				quality: "Rare",
+			}))
+		);
+		const poster = await makeUser("poster");
+		const last = await ownItem(poster, "Name Tag: Zebra");
+		const post = await createPost(poster, input({ hasItems: [last.inv] }));
+		invalidateStoreCatalog();
+		const page = await listBoard(
+			{ limit: 20, q: "name tag", sort: "bumped" },
+			null
+		);
+		expect(page.items.map((p) => p.id)).toEqual([post.id]);
 	});
 
 	test("pages with a cursor and never repeats a post", async () => {

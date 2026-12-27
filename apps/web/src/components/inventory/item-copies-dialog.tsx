@@ -23,7 +23,7 @@ import { copyFacts } from "./copy-facts";
 import { copiesView, type GridView } from "./grid-view";
 import { ItemFullName } from "./item-full-name";
 import type { InventoryRow } from "./types";
-import { useItemPages } from "./use-item-pages";
+import { rowsOf, useItemPages } from "./use-item-pages";
 
 function CopyRow({ copy, onPick }: { copy: InventoryRow; onPick: () => void }) {
 	const t = useT();
@@ -94,7 +94,7 @@ export function ItemCopiesDialog({
 		}),
 		true
 	);
-	const copies = query.data?.pages.flatMap((page) => page.items) ?? [];
+	const copies = rowsOf(query.data?.pages);
 	const total = query.data?.pages[0]?.total;
 	// The last copy was sold, used up or given away: nothing left to list.
 	const gone = total === 0;

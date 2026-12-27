@@ -84,19 +84,59 @@ const bestSelling = (period: "total" | "week"): FacetStage[] => [
 	{ $project: { _sales: 0, _total: 0, _week: 0 } },
 ];
 
-/** Prices in gems (#233) cannot be compared: they come last. */
+/**
+ * By what a copy costs now: `_paid` is `priceOnSale` (@hype/contracts/sale-price)
+ * in the database. Prices in gems (#233) cannot be compared: they come last.
+ */
 const byPrice = (direction: 1 | -1): FacetStage[] => [
-	{ $addFields: { _other: { $cond: [{ $gt: ["$price", 0] }, 0, 1] } } },
+	{
+		$addFields: {
+			_other: { $cond: [{ $gt: ["$price", 0] }, 0, 1] },
+			_paid: {
+				$cond: [
+					{ $gt: ["$sale", 0] },
+					{
+						$floor: {
+							$divide: [
+								{
+									$add: [
+										{
+											$multiply: [
+												"$price",
+												{
+													$subtract: [
+														10_000,
+														{
+															$floor: {
+																$add: [{ $multiply: ["$sale", 10_000] }, 0.5],
+															},
+														},
+													],
+												},
+											],
+										},
+										5000,
+									],
+								},
+								10_000,
+							],
+						},
+					},
+					"$price",
+				],
+			},
+		},
+	},
 	{
 		$sort: sortBy(
 			["_other", 1],
-			["price", direction],
+			["_paid", direction],
 			["currency", 1],
 			["currencyPrice", direction],
 			["_id", 1]
 		),
 	},
-	{ $project: { _other: 0 } },
+	{ $project: { _other: 0, _paid: 0 } },
 ];
 
 function sortStage(order: number): FacetStage[] {
