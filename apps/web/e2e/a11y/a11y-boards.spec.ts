@@ -32,6 +32,35 @@ test('maps: "Clear filters" goes away and the focus stays in the list', async ({
 	await context.close();
 });
 
+test('an endless list: "Load more" goes on at the first new card', async ({
+	browser,
+}) => {
+	const { context, page } = await session(browser, "signed-out");
+	await page.goto("/shop");
+	await settle(page);
+	await page
+		.locator("#browse")
+		.getByText("Any", { exact: true })
+		.first()
+		.click();
+	await settle(page);
+	const more = page.locator("main :is(a, button)", {
+		hasText: /^Load more items$/,
+	});
+	const cards = page.locator("main [data-long-list=cards] > *");
+	const before = await cards.count();
+	await page.keyboard.press("Tab");
+	await more.focus();
+	await expect.poll(() => cards.count()).toBeGreaterThan(before);
+	// The place of the card with the focus in the list; -1 outside the list.
+	const place = () =>
+		cards.evaluateAll((all) =>
+			all.findIndex((card) => card.contains(document.activeElement))
+		);
+	await expect.poll(place, { timeout: 6000 }).toBe(before);
+	await context.close();
+});
+
 test("maps: on a phone the Filters button says whether it is open", async ({
 	browser,
 }) => {

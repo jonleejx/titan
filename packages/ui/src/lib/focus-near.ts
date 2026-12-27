@@ -69,6 +69,9 @@ export function keepFocusNear(event: {
 	requestAnimationFrame(look);
 }
 
+const isNew = (el: HTMLElement) =>
+	canFocus(el) && !el.closest("[data-not-new]");
+
 /** The first stop in the list that came after the ones in `before`. */
 export function firstNew<T>(
 	stops: readonly T[],
@@ -85,6 +88,7 @@ export function firstNew<T>(
  * the button away while the keyboard is on it, after a press or because it
  * loaded on its own: the focus then goes to the first new thing in the list.
  * Leaves it alone where the button stays, or where something else took it.
+ * Something that shows up beside the list ("Back to top") has `data-not-new`.
  */
 export function goToNew(event: { currentTarget: HTMLElement }): void {
 	const button = event.currentTarget;
@@ -106,7 +110,7 @@ export function goToNew(event: { currentTarget: HTMLElement }): void {
 			watch.disconnect();
 			return;
 		}
-		const next = firstNew(stopsNow(), before, known, canFocus);
+		const next = firstNew(stopsNow(), before, known, isNew);
 		if (next) {
 			watch.disconnect();
 			next.focus();
