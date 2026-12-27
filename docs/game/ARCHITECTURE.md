@@ -299,8 +299,8 @@ the server refunds once (§13).
 
 ### 4.3 Sync worker
 
-There is **one lane with one request in flight**. Ordering is guaranteed **per player** by the
-chain (`prev_seq`), not by a global priority order.
+There are **two lanes with one request in flight each**: `press` for a player's own action, `main`
+for the rest (rules: `lanes_pure.sp`). The chain (`prev_seq`) guarantees the order **per player**.
 
 | Parameter | Value |
 |---|---|
@@ -614,7 +614,7 @@ of a listed plugin is a listed plugin or part of the pinned runtime (`game/vendo
                                       "wallet.credits": 125050, "quests.items.2.progress": 140 } },
   "revs":    { "76561198000004321": { "loadout": "1761140003000001" } },   // sections that changed beyond `hot`
   "notices": [ { "steamId": "76561198000004321", "kind": "quests.completed", "data": { "title": "…", "xp": 250 } } ],
-  "config":  { "maxBatch": 100, "flushIntervalMs": 5000, "counterFlushMs": 15000 }   // optional live tuning
+  "config":  { "maxBatch": 100, "flushIntervalMs": 5000, "counterFlushMs": 15000, "pressLane": true }   // optional live tuning
 }
 ```
 
@@ -692,8 +692,8 @@ Server-side limits:
    `timeoutMS` of the remaining budget + 2 s (`tx.ts`); either way the event answers
    `retry BATCH_TIME_BUDGET` (the driver alone would retry for 120 s, long after the plugin
    gave up and re-sent). No event starts once the request's abort signal fired. **One batch
-   per install is in flight** (`GameInstall.batchLeaseUntil`, 30 s lease, released at the
-   end): an overlapping request — a re-send after a client timeout, a duplicated delivery —
+   per install and lane is in flight** (`GameInstall.batchLeaseUntil`, `.pressLeaseUntil`: 30 s
+   or its end): an overlapping request — a re-send after a client timeout, a duplicated delivery —
    applies nothing and answers every event `retry BATCH_IN_PROGRESS` (`retryAfterMs` 1000).
    The request's wide event carries `game.{serverId, trust, tokenGeneration, installId}` and
    the per-batch tally `game.batch.{events, applied, duplicate, rejected, expired, retry}`.

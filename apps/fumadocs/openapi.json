@@ -25243,7 +25243,7 @@
 								"schema": {
 									"type": "object",
 									"properties": {
-										"config": {"type":"object","properties":{"counterFlushMs":{"type":"integer","minimum":10000,"maximum":30000},"flushIntervalMs":{"type":"integer","minimum":1000,"maximum":60000},"maxBatch":{"type":"integer","minimum":1,"maximum":200},"revPollMs":{"type":"integer","minimum":5000,"maximum":120000}},"required":["counterFlushMs","flushIntervalMs","maxBatch","revPollMs"],"additionalProperties":false},
+										"config": {"type":"object","properties":{"counterFlushMs":{"type":"integer","minimum":10000,"maximum":30000},"flushIntervalMs":{"type":"integer","minimum":1000,"maximum":60000},"maxBatch":{"type":"integer","minimum":1,"maximum":200},"pressLane":{"type":"boolean"},"revPollMs":{"type":"integer","minimum":5000,"maximum":120000}},"required":["counterFlushMs","flushIntervalMs","maxBatch","pressLane","revPollMs"],"additionalProperties":false},
 										"hot": {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}},
 										"notices": {"type":"array","items":{"type":"object","properties":{"data":{},"eventId":{"type":"string"},"kind":{"type":"string"},"steamId":{"type":["string","null"]}},"required":["data","kind","steamId"],"additionalProperties":false}},
 										"results": {"type":"array","items":{"type":"object","properties":{"code":{"type":"string"},"id":{"type":"string"},"message":{"type":"string"},"original":{"type":"string","enum":["applied","rejected","expired"]},"result":{},"retryAfterMs":{"type":"integer","minimum":0,"maximum":9007199254740991},"status":{"type":"string","enum":["applied","duplicate","rejected","retry","expired"]}},"required":["id","status"],"additionalProperties":false}},
@@ -25277,6 +25277,7 @@
 											"required": ["id","occurredAt","payload","prevSeq","seq","sessionId","steamId","type","v"]
 										}
 									},
+									"lane": {"default":"main","type":"string","enum":["main","press"]},
 									"server": {"type":"object","properties":{"bootId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},"installId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},"map":{"default":"","type":"string","maxLength":128},"pluginVersion":{"default":"","type":"string","maxLength":64}},"required":["bootId","installId"]}
 								},
 								"required": ["events","server"]
@@ -25299,7 +25300,7 @@
 								"schema": {
 									"type": "object",
 									"properties": {
-										"config": {"type":"object","properties":{"counterFlushMs":{"type":"integer","minimum":10000,"maximum":30000},"flushIntervalMs":{"type":"integer","minimum":1000,"maximum":60000},"maxBatch":{"type":"integer","minimum":1,"maximum":200},"revPollMs":{"type":"integer","minimum":5000,"maximum":120000}},"required":["counterFlushMs","flushIntervalMs","maxBatch","revPollMs"],"additionalProperties":false},
+										"config": {"type":"object","properties":{"counterFlushMs":{"type":"integer","minimum":10000,"maximum":30000},"flushIntervalMs":{"type":"integer","minimum":1000,"maximum":60000},"maxBatch":{"type":"integer","minimum":1,"maximum":200},"pressLane":{"type":"boolean"},"revPollMs":{"type":"integer","minimum":5000,"maximum":120000}},"required":["counterFlushMs","flushIntervalMs","maxBatch","pressLane","revPollMs"],"additionalProperties":false},
 										"hot": {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}},
 										"notices": {"type":"array","items":{"type":"object","properties":{"data":{},"eventId":{"type":"string"},"kind":{"type":"string"},"steamId":{"type":["string","null"]}},"required":["data","kind","steamId"],"additionalProperties":false}},
 										"results": {"type":"array","items":{"type":"object","properties":{"code":{"type":"string"},"id":{"type":"string"},"message":{"type":"string"},"original":{"type":"string","enum":["applied","rejected","expired"]},"result":{},"retryAfterMs":{"type":"integer","minimum":0,"maximum":9007199254740991},"status":{"type":"string","enum":["applied","duplicate","rejected","retry","expired"]}},"required":["id","status"],"additionalProperties":false}},
@@ -25333,6 +25334,7 @@
 											"required": ["id","occurredAt","payload","prevSeq","seq","sessionId","steamId","type","v"]
 										}
 									},
+									"lane": {"default":"main","type":"string","enum":["main","press"]},
 									"server": {"type":"object","properties":{"bootId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},"installId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},"map":{"default":"","type":"string","maxLength":128},"pluginVersion":{"default":"","type":"string","maxLength":64}},"required":["bootId","installId"]}
 								},
 								"required": ["events","server"]

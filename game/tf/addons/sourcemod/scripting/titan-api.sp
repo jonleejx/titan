@@ -36,6 +36,7 @@
 #include "titan-api/pure.sp"
 #include "titan-api/autoplay_pure.sp"
 #include "titan-api/class_picks_pure.sp"
+#include "titan-api/lanes_pure.sp"
 #include "titan-api/globals.sp"
 #include "titan-api/class_picks.sp"
 #include "titan-api/content_off.sp"

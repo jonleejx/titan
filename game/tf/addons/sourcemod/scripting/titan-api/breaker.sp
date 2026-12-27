@@ -59,10 +59,11 @@ void Sync_Failure(const char[] reason, int weight = 1)
 	}
 }
 
-/** A lane request has been waiting long enough that actions should not count on it (FailIfOffline). */
+/** The request a player's action waits for hangs long enough not to count on it (FailIfOffline). */
 bool Sync_LaneStalled()
 {
-	return g_bInFlight && GetTime() - g_iInFlightSince >= LANE_STALL_SECONDS;
+	int lane = g_bPressLane ? LANE_PRESS : LANE_MAIN;
+	return g_bInFlight[lane] && GetTime() - g_iInFlightSince[lane] >= LANE_STALL_SECONDS;
 }
 
 /**
