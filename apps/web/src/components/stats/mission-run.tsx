@@ -19,7 +19,12 @@ import { absoluteUrl } from "@/lib/seo";
 import { MissionHeading } from "./mission-heading";
 import { RunNotes } from "./mission-run-notes";
 import { RunPlayers, RunWaveList } from "./mission-run-waves";
-import { missionRunHref, modeLabel, unrankedText } from "./mission-runs";
+import {
+	missionRunHref,
+	modeLabel,
+	timeLabel,
+	unrankedText,
+} from "./mission-runs";
 import { MissionServers } from "./mission-servers";
 import { Stars } from "./mission-team";
 import { missionTime, missionTimesHref, teamLabel } from "./mission-times";
@@ -41,9 +46,7 @@ function Facts({ run }: { run: MissionRunDetail }) {
 	return (
 		<dl className="grid grid-cols-2 rounded-xl bg-card sm:grid-cols-4">
 			{seconds === null ? null : (
-				<Fact label={run.status === "older" ? "Whole run" : "Time"}>
-					{missionTime(seconds, run.exact)}
-				</Fact>
+				<Fact label={timeLabel(run)}>{missionTime(seconds, run.exact)}</Fact>
 			)}
 			<Fact label="Finished">
 				<RelativeTime date={run.completedAt} withTitle />

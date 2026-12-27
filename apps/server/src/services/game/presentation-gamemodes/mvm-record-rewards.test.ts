@@ -27,6 +27,7 @@ import { missionRecords, missionsOfMap } from "../../stats/mission-records";
 import {
 	A,
 	B,
+	clears,
 	complete,
 	FAST,
 	FIELD,
@@ -219,6 +220,19 @@ describe("a new best time", () => {
 			)
 		);
 		expect(other).toBeDefined();
+	});
+
+	test("a record with the extended upgrades is told as one", async () => {
+		await mvmServer(app);
+		const sim = await mvmServer(app);
+		await chests();
+		// Without them somebody was faster: that record stays.
+		await rivals([1000]);
+		await clears([1300], { extendedUpgrades: true });
+		await finish(sim, "session-one", { extendedUpgrades: true });
+		const told = await RconCommandModel.find({}).lean();
+		expect(told).toHaveLength(1);
+		expect(told[0]?.command).toContain(" with extended upgrades{titanwhite}: ");
 	});
 
 	test("the chest of an answer the game only logs waits for the player (#3316)", async () => {
