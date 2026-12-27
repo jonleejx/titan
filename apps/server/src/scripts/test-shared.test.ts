@@ -1,6 +1,7 @@
 // Which files of a run in one process run again on their own (test-shared.ts, #966).
 import { expect, test } from "bun:test";
 
+import { liveEnv } from "../testing/live-env";
 import { restoreEnv } from "../testing/shared-process";
 import { failedFiles, lostFiles, secondRun, shardFiles } from "./test-shared";
 
@@ -99,4 +100,30 @@ test("the environment is put back between files", () => {
 	};
 	restoreEnv({ GONE: "back", KEPT: "yes" }, env);
 	expect(env).toEqual({ GONE: "back", KEPT: "yes" });
+});
+
+test("the app sees the settings a test file makes, in the type of the default", () => {
+	const env: Record<string, string | undefined> = {
+		KEPT: "a",
+		LIVE_STREAM: "true",
+		MAX: "30",
+	};
+	const loaded = {
+		KEPT: "a",
+		LIVE_STREAM: true,
+		MAX: 30,
+		URL: undefined as string | undefined,
+	};
+	const live = liveEnv(loaded, new Set(["KEPT"]), env);
+	expect({ ...live }).toEqual(loaded);
+	Object.assign(env, { KEPT: "b", LIVE_STREAM: "false", MAX: "5", URL: "x" });
+	expect({ ...live }).toEqual({
+		KEPT: "a",
+		LIVE_STREAM: false,
+		MAX: 5,
+		URL: "x",
+	});
+	// What restoreEnv puts back before the next file.
+	Object.assign(env, { LIVE_STREAM: "true", MAX: undefined, URL: "" });
+	expect({ ...live }).toEqual(loaded);
 });

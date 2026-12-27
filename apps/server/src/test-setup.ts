@@ -105,5 +105,5 @@ if (process.env.HYPE_TEST_DB_SWEPT !== String(process.pid)) {
 
 // Many files in one process (scripts/test-shared.ts): clean up between them.
 if (process.env.HYPE_TEST_SHARED === "1") {
-	shareProcess(process.env.DATABASE_URL, startSettings);
+	await shareProcess(process.env.DATABASE_URL, startSettings);
 }
