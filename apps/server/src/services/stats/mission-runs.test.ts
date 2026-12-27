@@ -136,6 +136,13 @@ describe("the finished runs", () => {
 		expect(await idsOf({ q: "alex 7" })).toEqual([]);
 	});
 
+	test("a name with colour codes is found as the pages write it", async () => {
+		await makeProfile({ name: "<#ef8141>Adabella", steamId: ADA });
+		const id = await saveRun();
+		expect(await idsOf({ q: "adabella" })).toEqual([String(id)]);
+		expect(await idsOf({ q: "ef8141" })).toEqual([]);
+	});
+
 	test("a name is found from two letters, in any case, without its accents", async () => {
 		await Promise.all([
 			makeProfile({ name: "Mr. Élan", steamId: ADA }),

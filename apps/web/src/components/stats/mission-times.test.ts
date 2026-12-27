@@ -12,6 +12,7 @@ import {
 	invalidText,
 	isNamed,
 	joinedMidway,
+	missionChoices,
 	missionTime,
 	missionTimesHref,
 	modsText,
@@ -52,6 +53,32 @@ describe("the most stars of a mission", () => {
 });
 
 describe("addresses", () => {
+	test("the choices of a board, without the ones that cannot be", () => {
+		const good = {
+			extended: "1",
+			invalid: "1",
+			season: "2",
+			team: "4",
+			version: "x1000:2",
+			x1000: "0",
+		};
+		expect(missionChoices({ ...good, page: "3" })).toEqual(good);
+		expect(missionChoices({ version: "unknown" })).toEqual({
+			version: "unknown",
+		});
+		expect(
+			missionChoices({
+				extended: "",
+				invalid: "yes",
+				season: "abc",
+				team: "0",
+				version: "nothing:1",
+				x1000: "true",
+			})
+		).toEqual({});
+		expect(missionChoices({ season: "1001", team: "101" })).toEqual({});
+	});
+
 	test("a map, in any case the game names it", () => {
 		expect(String(missionMapHref("MVM_Coaltown"))).toBe(
 			"/leaderboards/missions?map=mvm_coaltown"

@@ -1,5 +1,6 @@
 // The finished MvM runs, newest first, to search and pick from (#1893). Read
 // only, from the recorder's rows (`novus_mission_completions`: one per player).
+import { plainPlayerName } from "@hype/contracts/colour-codes";
 import { playedMapName } from "@hype/contracts/map-names";
 import { shownTier } from "@hype/contracts/mission-difficulty";
 import {
@@ -79,7 +80,10 @@ export async function assertPublicRuns(steamId: string): Promise<void> {
 	}
 }
 
-/** The names of everybody with a run that has a page, by SteamID64. */
+/**
+ * The names of everybody with a run that has a page, by SteamID64: as the pages
+ * write them, without the colour codes some players keep in theirs.
+ */
 const runnerNames = (): Promise<Map<string, string>> =>
 	cached("mission-runs:names", LIST_CACHE_MS, async () => {
 		const steamIds = await NovusMissionCompletionModel.distinct(
@@ -89,7 +93,9 @@ const runnerNames = (): Promise<Map<string, string>> =>
 		const profiles = await ProfileModel.find({ steamId: { $in: steamIds } })
 			.select("name steamId")
 			.lean<{ name?: string; steamId: string }[]>();
-		return new Map(profiles.map(({ name, steamId }) => [steamId, name ?? ""]));
+		return new Map(
+			profiles.map(({ name, steamId }) => [steamId, plainPlayerName(name)])
+		);
 	});
 
 /** Case and accents ignored, as FOLDED does in the other searches (#770). */
