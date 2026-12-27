@@ -4,7 +4,7 @@
 //   reload, move speed   TF2 attributes on the player (tf2attributes). TF2 takes them off at a refund and a class
 //                        change, so they are looked at once a second and at every new set of weapons
 //   health               once a second, up to the max health
-//   for the team         the conditions of TF2's own canteens, so a canteen and a buff never add up
+//   for the team         the conditions of TF2's own canteens, so a canteen and a buff never add up (buffs-keep.sp)
 //   buildings            health, a sentry's shells and rockets (as many as its upgrades hold), a dispenser's metal
 //
 // A power-up of the same kind (Strength, Resistance, Regeneration, Haste, Agility) counts instead of the buff.
@@ -270,9 +270,9 @@ void BuffsEffects_Team(int client, int item)
 			case BUFFS_TEAM_SPEED:
 				TF2_AddCondition(player, TFCond_SpeedBuffAlly, Buffs_Seconds(item), client);
 			case BUFFS_TEAM_CRITS:
-				TF2_AddCondition(player, TFCond_CritCanteen, Buffs_Seconds(item), client);
+				BuffsKeep_Give(player, TFCond_CritCanteen, Buffs_Seconds(item), client);
 			case BUFFS_TEAM_UBER:
-				TF2_AddCondition(player, TFCond_UberchargedCanteen, Buffs_Seconds(item), client);
+				BuffsKeep_Give(player, TFCond_UberchargedCanteen, Buffs_Seconds(item), client);
 			case BUFFS_TEAM_HEAL:
 				BuffsEffects_Refill(player);
 		}

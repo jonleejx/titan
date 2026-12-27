@@ -200,7 +200,7 @@ static void MaBonus_Give(int taker)
 		{
 			case MaBonus_Self:
 			{
-				TF2_AddCondition(client, TFCond_CritCanteen, seconds, taker);
+				BuffsKeep_Give(client, TFCond_CritCanteen, seconds, taker);
 			}
 			case MaBonus_Aura:
 			{

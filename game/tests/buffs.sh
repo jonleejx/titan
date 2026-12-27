@@ -4,12 +4,13 @@
 #
 #   buffs.sh <out dir>    a Scout and an Engineer (bots) buy on TF2's own Decoy: buffs-test.sp
 #                         then a full team, one of each class: buffs-test-team.sp
+#   buffs.sh <out dir> short   only the Scout and the Engineer
 #
 # titan-mvm is built with TITAN_BOTS_BUY: bots buy as players do. A bot has no screen, so the
 # test picks the lines of the menu without drawing it.
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(id -u) == 0 && ! -e /srv/tf2 ]] || { echo "only as root on a fresh GitHub-hosted runner"; exit 2; }
-OUT=$1 MAP=mvm_decoy
+OUT=$1 PARTS=${2:-all} MAP=mvm_decoy
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 FIFO=/run/buffs-console LOG=/var/log/srcds.log
 say() { echo; echo "=== $*"; }
@@ -80,9 +81,11 @@ send "bufftest sentries"
 wait_for 60 "UPTEST DONE sentries" 1 || die "the test of the disposable sentries did not end"
 check "the limit is on" "disposable sentries: at most 2 for each player"
 
-say "a full team"
-send "bufftest team"
-wait_for 420 "UPTEST DONE team" 1 || die "the test of the full team did not end"
+if [[ $PARTS != short ]]; then
+	say "a full team"
+	send "bufftest team"
+	wait_for 420 "UPTEST DONE team" 1 || die "the test of the full team did not end"
+fi
 
 say "the off switch"
 send "titan_mvm_buffs 0"; sleep 2

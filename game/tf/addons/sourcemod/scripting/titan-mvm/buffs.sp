@@ -7,6 +7,7 @@
 //
 // Prices and limits: buffs-pure.sp. What they do: buffs-effects.sp. Paying: buffs-buy.sp.
 // The menu, !buffs and chipping in: buffs-menu.sp. Maps and missions without upgrades: buffs-station.sp.
+// Crits and uber that a canteen would end too early: buffs-keep.sp.
 //
 // Cash. TF2 has its own count of what each player spent, and sets their cash from it at a refund, a lost wave and
 // a rejoin. A buff is paid with TF2's own CTFPlayer::RemoveCurrency, which takes the cash and adds to that count:
@@ -44,6 +45,7 @@ int g_iBuffsTeam[BUFFS_COUNT];                   // team buffs bought this wave
 float g_fBuffsNext;                              // no team buff before this
 bool g_bBuffsRun;                                // one was bought in this run
 
+#include "buffs-keep.sp"
 #include "buffs-station.sp"
 #include "buffs-effects.sp"
 #include "buffs-buy.sp"
@@ -97,6 +99,7 @@ void Buffs_OnDisconnect(int client)
 {
 	BuffsMenu_Forget(client);
 	Buffs_Forget(client);
+	BuffsKeep_Forget(client);
 	BuffsStation_Forget(client);
 }
 
@@ -205,6 +208,7 @@ static void Buffs_EndAll()
 	{
 		bool had = Buffs_HasAny(client);
 		Buffs_Forget(client);
+		BuffsKeep_Forget(client);
 		if (had && IsClientInGame(client))
 		{
 			BuffsEffects_Apply(client);

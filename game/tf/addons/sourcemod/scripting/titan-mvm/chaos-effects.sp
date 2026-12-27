@@ -121,11 +121,11 @@ static void ChaosFx_TickDefender(int client, bool crits, bool uber)
 	}
 	if (crits)
 	{
-		TF2_AddCondition(client, TFCond_CritCanteen, CHAOS_RED_CRITS_LENGTH);
+		BuffsKeep_Give(client, TFCond_CritCanteen, CHAOS_RED_CRITS_LENGTH);
 	}
 	if (uber)
 	{
-		TF2_AddCondition(client, TFCond_UberchargedCanteen, CHAOS_RED_UBER_LENGTH);
+		BuffsKeep_Give(client, TFCond_UberchargedCanteen, CHAOS_RED_UBER_LENGTH);
 	}
 }
 
