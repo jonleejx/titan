@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -8,8 +8,12 @@ import {
 	HALLOWEEN_BACKDROPS,
 	isHalloween,
 	MENU_BACKDROPS,
+	MENU_COOKIE,
+	type MenuBackdrop,
 	menuSrc,
 	menuSrcSet,
+	sentBackdrop,
+	settleBackdrop,
 } from "@/components/servers/lobby/menu-backdrops";
 
 const PUBLIC = join(import.meta.dir, "../../../../public");
@@ -37,6 +41,58 @@ describe("drawFromBag", () => {
 	test("takes the next key of a kept bag", () => {
 		expect(drawFromBag(["mvm", "upward"]).pick.key).toBe("mvm");
 		expect(drawFromBag(["mvm", "upward"]).bag).toEqual(["upward"]);
+	});
+
+	test("never picks the one on show, from a kept bag or a new one", () => {
+		const kept = drawFromBag(["mvm", "upward"], () => 0, MENU_BACKDROPS, "mvm");
+		expect(kept).toMatchObject({ bag: [], pick: { key: "upward" } });
+		const { pick, bag } = drawFromBag(null, () => 0, MENU_BACKDROPS, "mvm");
+		expect([pick.key, ...bag]).not.toContain("mvm");
+		expect(bag).toHaveLength(MENU_BACKDROPS.length - 2);
+	});
+});
+
+// The picture is in the server's HTML, or it waits for the page's code (#3118).
+describe("the backdrop the server sends", () => {
+	const page = globalThis as { document?: unknown };
+	const before = page.document;
+	afterEach(() => {
+		page.document = before;
+	});
+
+	/** The browser's turn: what shows, and what it leaves for the next visit. */
+	const settle = (sent: MenuBackdrop) => {
+		const cookies = { cookie: "" };
+		page.document = cookies;
+		const shown = settleBackdrop(sent, "halloween");
+		const next = cookies.cookie.split(";")[0]?.split("=") ?? [];
+		return { name: next[0], next: next[1], shown };
+	};
+
+	test("is the one the last visit left, else one of the set", () => {
+		expect(sentBackdrop("mvm", MENU_BACKDROPS).key).toBe("mvm");
+		for (const next of [undefined, "", "gone-from-the-game"]) {
+			expect(sentBackdrop(next, MENU_BACKDROPS, () => 0.999)).toBe(
+				MENU_BACKDROPS.at(-1) as MenuBackdrop
+			);
+		}
+		expect(HALLOWEEN_BACKDROPS).toContain(
+			sentBackdrop("mvm", HALLOWEEN_BACKDROPS)
+		);
+	});
+
+	test("stays, and another one is left for the next visit", () => {
+		const [sent] = HALLOWEEN_BACKDROPS as [MenuBackdrop];
+		const { name, next, shown } = settle(sent);
+		expect(shown).toBe(sent);
+		expect(name).toBe(MENU_COOKIE);
+		expect(next).not.toBe(sent.key);
+		expect(sentBackdrop(next, HALLOWEEN_BACKDROPS).key).toBe(next as string);
+	});
+
+	test("gives way when the visitor is in the other season", () => {
+		const [sent] = MENU_BACKDROPS as [MenuBackdrop];
+		expect(HALLOWEEN_BACKDROPS).toContain(settle(sent).shown);
 	});
 });
 

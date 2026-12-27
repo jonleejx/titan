@@ -6,6 +6,7 @@ import { ArrowUpRightIcon, ChevronDownIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import type { MenuBackdrop } from "@/components/servers/lobby/menu-backdrops";
 import { ServersStorm } from "@/components/storms/storms-lazy";
 import { prefersReducedMotion } from "@/lib/a11y";
 import type { TfClass } from "@/lib/class-avatar";
@@ -195,6 +196,8 @@ export interface PlayViewProps {
 	live3d: boolean;
 	/** The signed-in player, null signed out. */
 	me: LobbyMe | null;
+	/** The menu background of this visit (lobby/menu-backdrops.ts). */
+	menu: MenuBackdrop;
 	/** Legacy region page slug ("asia", "dev"), "" for all. */
 	region: string;
 	/** Every server, as rows with your ping (browser-model `toRows`). */
@@ -229,6 +232,7 @@ export function PlayView({
 	region,
 	favorites,
 	me,
+	menu,
 	live,
 	live3d,
 	statusKnown,
@@ -316,6 +320,7 @@ export function PlayView({
 					me ? <FriendsPlaying servers={servers} steamId={me.steamId} /> : null
 				}
 				heroRef={heroRef}
+				menu={menu}
 				noneLine={none.line}
 				party={squad.party}
 				place={place}

@@ -1,6 +1,12 @@
 import { PLAY_LIVE_PATH, type PlayLive } from "@hype/contracts/play-live";
+import { cookies } from "next/headers";
 import type { ComponentProps, ComponentType } from "react";
 
+import {
+	backdropsFor,
+	MENU_COOKIE,
+	sentBackdrop,
+} from "@/components/servers/lobby/menu-backdrops";
 import { PageContainer } from "@/components/site/page-header";
 import { ENV } from "@/env";
 import { apiGet, apiGetPublic } from "@/lib/api";
@@ -30,11 +36,14 @@ export async function ServersPage({
 	lobby: Lobby,
 	region,
 	connect,
+	season = null,
 }: {
 	/** `ServerLobby`, or `ServerLobbyLater` on a route that has other pages too. */
 	lobby: ComponentType<ComponentProps<typeof ServerLobby>>;
 	region: string;
 	connect?: string;
+	/** `?season=halloween` shows the Halloween dress at any time. */
+	season?: string | null;
 }) {
 	// The live cards on top (legend, raid, goal) paint from this first read
 	// of the shared live feed, then poll on their own (play/live-now.tsx).
@@ -44,6 +53,10 @@ export async function ServersPage({
 		),
 		safe(() => apiGetPublic<PlayLive>(PLAY_LIVE_PATH, {}, { revalidate: 15 })),
 	]);
+	const menu = sentBackdrop(
+		(await cookies()).get(MENU_COOKIE)?.value,
+		backdropsFor(new Date(), season)
+	);
 	return (
 		<PageContainer className="max-w-7xl">
 			<Lobby
@@ -54,6 +67,7 @@ export async function ServersPage({
 				// TF2_ASSETS_DIR points at them; elsewhere the class picture
 				// stands in and three.js is never loaded.
 				live3d={Boolean(ENV.TF2_ASSETS_DIR)}
+				menu={menu}
 				region={region}
 				stockClass={stockClass()}
 			/>

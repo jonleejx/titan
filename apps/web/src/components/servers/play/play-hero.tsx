@@ -13,11 +13,12 @@ import {
 } from "react";
 import { announceJoin } from "@/components/servers/announce-join";
 import {
-	drawMenuBackdrop,
+	HALLOWEEN_BACKDROPS,
 	isHalloween,
 	type MenuBackdrop,
 	menuSrc,
 	menuSrcSet,
+	settleBackdrop,
 } from "@/components/servers/lobby/menu-backdrops";
 import {
 	type MapBackdrop,
@@ -167,31 +168,40 @@ function MapImage({ src }: { src: string }) {
 /**
  * The hero's picture: the map on the card when the site has a picture of it
  * (map-pictures.ts), in the server's HTML when the server list has it, else
- * this visit's TF2 main menu background, drawn after mount from the session's
- * shuffle bag so the server render and the first client render agree. At
- * Halloween the season's scene always wins. A picture that comes later fades
- * in over the hero's dark ground.
+ * this visit's TF2 main menu background, which the server sends too
+ * (menu-backdrops.ts). At Halloween the season's scene always wins. A picture
+ * that comes later fades in over the hero's dark ground.
  */
-function HeroPicture({ map: ofMap }: { map: MapBackdrop | null }) {
-	const [drawn, setDrawn] = useState<MenuBackdrop | null>(null);
-	const [halloween, setHalloween] = useState(false);
+function HeroPicture({
+	map: ofMap,
+	menu,
+}: {
+	map: MapBackdrop | null;
+	menu: MenuBackdrop;
+}) {
+	// The first one stays for the visit, also when the page is read again.
+	const [sent] = useState(menu);
+	const [drawn, setDrawn] = useState(sent);
+	const [halloween, setHalloween] = useState(() =>
+		HALLOWEEN_BACKDROPS.some((b) => b.key === sent.key)
+	);
 	useEffect(() => {
 		const season = new URLSearchParams(window.location.search).get(
 			SEASON_QUERY
 		);
-		setDrawn(drawMenuBackdrop(season));
+		setDrawn(settleBackdrop(sent, season));
 		setHalloween(isHalloween(new Date(), season));
-	}, []);
+	}, [sent]);
 	const map = halloween ? null : ofMap;
 	if (map?.kind === "picture") {
 		return <MapImage key={map.src} src={map.src} />;
 	}
 	const backdrop = map?.backdrop ?? drawn;
-	return backdrop ? (
+	return (
 		<Settled key={backdrop.key}>
 			<MenuImage backdrop={backdrop} />
 		</Settled>
-	) : null;
+	);
 }
 
 /**
@@ -355,6 +365,7 @@ export function PlayHero({
 	party,
 	slots,
 	heroRef,
+	menu,
 	thumbnails,
 	rail,
 	card,
@@ -381,6 +392,8 @@ export function PlayHero({
 	/** The four places beside the figure (null = open). */
 	slots: readonly (LivePlayer | null)[];
 	heroRef: RefObject<HTMLElement | null>;
+	/** The menu background the server sent, for a map without a picture. */
+	menu: MenuBackdrop;
 	/** Staff map thumbnails by map, for the picture. */
 	thumbnails: ReadonlyMap<string, string>;
 	/** The playlist tiles on the stage's foot (playlists/playlist-lobby.tsx, #994). */
@@ -406,6 +419,7 @@ export function PlayHero({
 						thumbnails,
 						row?.server.state?.mapCover
 					)}
+					menu={menu}
 				/>
 			</div>
 			<span aria-hidden="true" className="play-hero-scrim" />

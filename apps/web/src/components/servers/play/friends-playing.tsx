@@ -8,6 +8,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@hype/ui/components/dialog";
+import { cn } from "@hype/ui/lib/utils";
 import { UsersIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
@@ -65,6 +66,8 @@ function FriendRow({ row }: { row: FriendPlaying }) {
  * Your people on the stage (#994): how many of the players you follow are on
  * a server now, with their faces, and the list with Join behind it (a bottom
  * drawer on a phone, dialog.tsx). With nobody on, it starts a party instead.
+ * Until it knows, that button holds the place unseen, or the stage under it
+ * would move down when it comes (#3118).
  */
 export function FriendsPlaying({
 	servers,
@@ -78,15 +81,13 @@ export function FriendsPlaying({
 	const popupRef = useRef<HTMLDivElement>(null);
 	const party = useGoToParty();
 	const following = useFollowingIds(steamId);
-	if (following.isPending) {
-		return null;
-	}
+	const waiting = following.isPending;
 	const friends = friendsPlaying(following.data ?? [], { servers });
 	if (friends.length === 0 && !open) {
 		return (
 			<button
-				className="playlist-all"
-				disabled={party.busy}
+				className={cn("playlist-all", waiting && "invisible")}
+				disabled={waiting || party.busy}
 				onClick={party.press}
 				type="button"
 			>

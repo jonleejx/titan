@@ -31,6 +31,13 @@ export type WantLook = "lobby" | "page" | "row";
 
 const sizeOf = (look: WantLook) => (look === "row" ? "xs" : "lg");
 
+/** "Playing now" is as high as the button it stands in for (WantLoading). */
+const HERE = {
+	lobby: "min-h-11 text-sm",
+	page: "min-h-9 text-sm",
+	row: "min-h-6 text-xs",
+} as const satisfies Record<WantLook, string>;
+
 interface PressProps {
 	busy?: boolean;
 	children: ReactNode;
@@ -246,7 +253,7 @@ export function WantButton({
 			<p
 				className={cn(
 					"flex items-center justify-center text-muted-foreground",
-					look === "row" ? "min-h-6 text-xs" : "min-h-9 text-sm",
+					HERE[look],
 					className
 				)}
 			>

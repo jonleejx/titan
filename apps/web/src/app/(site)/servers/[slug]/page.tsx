@@ -68,13 +68,18 @@ export default async function Page({
 	searchParams,
 }: {
 	params: Promise<{ slug: string }>;
-	searchParams: Promise<{ connect?: string }>;
+	searchParams: Promise<{ connect?: string; season?: string }>;
 }) {
 	const { slug } = await params;
 	if (REGION_SLUGS.has(slug)) {
-		const { connect } = await searchParams;
+		const { connect, season } = await searchParams;
 		return (
-			<ServersPage connect={connect} lobby={ServerLobbyLater} region={slug} />
+			<ServersPage
+				connect={connect}
+				lobby={ServerLobbyLater}
+				region={slug}
+				season={season}
+			/>
 		);
 	}
 	if (!OBJECT_ID.test(slug)) {

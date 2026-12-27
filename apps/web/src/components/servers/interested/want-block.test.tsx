@@ -109,6 +109,14 @@ describe("the button", () => {
 		expect(full).toContain('aria-label="Take me off the list: MvM x1000"');
 	});
 
+	test("Playing now is as high as the button on the Play page's card", () => {
+		const card = html(<WantBlock look="lobby" target={TARGET} />, {
+			state: { count: 1, on: "playing" },
+		});
+		expect(card).toContain("min-h-11");
+		expect(card).toContain("Playing now");
+	});
+
 	test("counts private profiles without a name", () => {
 		const page = block({ state: { count: 3, hidden: 3 } });
 		expect(page).toContain("+3");

@@ -133,10 +133,13 @@ const TWO_COLUMNS = 6;
 
 /** One large mode tile: key art, tags, name, the live count. */
 function Tile({
+	first,
 	playlist,
 	on,
 	onPick,
 }: {
+	/** The rail's first tile: its art does not wait. */
+	first: boolean;
 	playlist: Playlist;
 	on: boolean;
 	onPick: (key: string) => void;
@@ -150,7 +153,7 @@ function Tile({
 			onClick={() => onPick(playlist.key)}
 			type="button"
 		>
-			<Art src={playlist.cover} />
+			<Art first={first} src={playlist.cover} />
 			<span aria-hidden="true" className="playlist-tile-scrim" />
 			<span className="playlist-tile-tags">
 				<Tags tags={playlist.tags.slice(0, TILE_TAGS)} />
@@ -328,8 +331,9 @@ export function PlaylistRail({
 				) : null}
 			</div>
 			<div className="playlist-rail" ref={rail}>
-				{railPlaylists(playlists, picked).map((p) => (
+				{railPlaylists(playlists, picked).map((p, index) => (
 					<Tile
+						first={index === 0}
 						key={p.key}
 						on={p.key === picked}
 						onPick={onPick}

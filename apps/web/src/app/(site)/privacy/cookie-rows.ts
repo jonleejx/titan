@@ -58,4 +58,9 @@ export const COOKIE_ROWS: string[][] = [
 		"Remembers which sponsor lines you closed on the chat page",
 		"1 year",
 	],
+	[
+		"titan-menu",
+		"Remembers which menu picture the Play page shows you next",
+		"Until you close the browser",
+	],
 ];

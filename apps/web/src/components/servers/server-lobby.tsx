@@ -15,6 +15,7 @@ import { useEffect, useMemo } from "react";
 
 import { LiveStatus } from "@/components/live/live-status";
 import { announceJoin } from "@/components/servers/announce-join";
+import type { MenuBackdrop } from "@/components/servers/lobby/menu-backdrops";
 import { useMapThumbnails } from "@/components/servers/use-map-thumbnails";
 import { RelativeTime } from "@/components/site/relative-time";
 import { useMe } from "@/hooks/use-me";
@@ -46,6 +47,7 @@ export function ServerLobby({
 	connect,
 	live,
 	live3d,
+	menu,
 	stockClass,
 }: {
 	initial: BrowserResponse | null;
@@ -55,6 +57,8 @@ export function ServerLobby({
 	live?: PlayLive | null;
 	/** The converted 3D class models are served here. */
 	live3d: boolean;
+	/** The menu background of this visit (lobby/menu-backdrops.ts). */
+	menu: MenuBackdrop;
 	/** The figure's class for a first visit or a signed-out visitor. */
 	stockClass: TfClass;
 }) {
@@ -125,6 +129,7 @@ export function ServerLobby({
 				live={live}
 				live3d={live3d}
 				me={me}
+				menu={menu}
 				region={region}
 				rows={rows}
 				sections={browser.data.sections}

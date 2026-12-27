@@ -5,8 +5,11 @@
  * drawn at 16:9 as the game draws them, in public/servers/menu (credits in
  * CREDITS.txt there). In October the Halloween set takes over: Titan's own
  * scene and the game's Scream Fortress menus. A shuffle bag kept for the
- * browser session shows each once before any repeats. Pure but for the
- * session store (bun-tested in menu-backdrops.test.ts).
+ * browser session shows each once before any repeats. The picture is the
+ * largest thing on the page, so the server sends it in the HTML (#3118): the
+ * browser draws the next visit's from the bag and leaves its name in a cookie.
+ * Pure but for the session store and that cookie (bun-tested in
+ * menu-backdrops.test.ts).
  */
 
 export interface MenuBackdrop {
@@ -70,6 +73,9 @@ export function backdropsFor(
 /** The session store key of the bag (the keys still to show). */
 export const BAG_KEY = "titan.lobby.menu-bag";
 
+/** The session cookie with the key of the next visit's backdrop. */
+export const MENU_COOKIE = "titan-menu";
+
 /** A srcset of one format: `/servers/menu/<key>-<w>.<ext> <w>w, ...`. */
 export function menuSrcSet(b: MenuBackdrop, ext: "avif" | "webp"): string {
 	return b.widths
@@ -85,17 +91,20 @@ export function menuSrc(b: MenuBackdrop): string {
 /**
  * Takes the next backdrop from the bag. The bag is the keys not yet shown
  * this session; an empty, missing or stale bag is refilled with every key
- * in a random order. Gives the pick and the bag left over.
+ * in a random order. The one on show now (`shown`) is never the pick. Gives
+ * the pick and the bag left over.
  */
 export function drawFromBag(
 	bag: readonly string[] | null,
 	random: () => number = Math.random,
-	all: readonly MenuBackdrop[] = MENU_BACKDROPS
+	all: readonly MenuBackdrop[] = MENU_BACKDROPS,
+	shown?: string
 ): { pick: MenuBackdrop; bag: string[] } {
 	const known = new Set(all.map((b) => b.key));
+	known.delete(shown ?? "");
 	let left = (bag ?? []).filter((k) => known.has(k));
 	if (left.length === 0) {
-		left = all.map((b) => b.key);
+		left = [...known];
 		for (let i = left.length - 1; i > 0; i -= 1) {
 			const j = Math.floor(random() * (i + 1));
 			[left[i], left[j]] = [left[j] as string, left[i] as string];
@@ -119,17 +128,48 @@ function readBag(): string[] | null {
 	}
 }
 
-/** Draws this visit's backdrop and keeps the rest of the bag. */
-export function drawMenuBackdrop(season: string | null): MenuBackdrop {
-	const { pick, bag } = drawFromBag(
-		readBag(),
-		Math.random,
-		backdropsFor(new Date(), season)
+/**
+ * The backdrop the server sends: the one the last visit drew for this one
+ * (`next`, from the cookie), else any of the set.
+ */
+export function sentBackdrop(
+	next: string | undefined,
+	all: readonly MenuBackdrop[],
+	random: () => number = Math.random
+): MenuBackdrop {
+	return (
+		all.find((b) => b.key === next) ??
+		(all[Math.floor(random() * all.length)] as MenuBackdrop)
 	);
+}
+
+/** Draws a backdrop from the kept bag, not `shown`, and keeps the rest. */
+function drawMenuBackdrop(
+	all: readonly MenuBackdrop[],
+	shown?: string
+): MenuBackdrop {
+	const { pick, bag } = drawFromBag(readBag(), Math.random, all, shown);
 	try {
 		sessionStorage.setItem(BAG_KEY, JSON.stringify(bag));
 	} catch {
 		// A closed store (private mode, blocked storage): still a random pick.
 	}
 	return pick;
+}
+
+/**
+ * This visit's backdrop in the browser: the one the server sent, or another
+ * when the visitor's own calendar is in the other season. Leaves the next
+ * visit's in the cookie.
+ */
+export function settleBackdrop(
+	sent: MenuBackdrop,
+	season: string | null
+): MenuBackdrop {
+	const all = backdropsFor(new Date(), season);
+	const shown = all.find((b) => b.key === sent.key) ?? drawMenuBackdrop(all);
+	const next = drawMenuBackdrop(all, shown.key);
+	// biome-ignore lint/suspicious/noDocumentCookie: the Cookie Store API is not in every supported browser yet.
+	document.cookie = `${MENU_COOKIE}=${next.key}; path=/servers; samesite=lax`;
+	return shown;
 }
