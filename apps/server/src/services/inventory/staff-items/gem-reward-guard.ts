@@ -8,7 +8,7 @@ import { AGENT_TAGS_TOTAL } from "@hype/contracts/agent-tags";
 import { DomainError } from "@hype/contracts/errors";
 import { isMadePieceId } from "@hype/contracts/flair-piece-id";
 import { RED_PACKET_LEGACY_ID } from "@hype/contracts/lunar-new-year";
-import { PET_EGG_ITEM_TYPE } from "@hype/contracts/pets";
+import { PET_EGG_ITEM_TYPE, PET_ITEM_TYPE } from "@hype/contracts/pets";
 import {
 	siteItemLegacyId,
 	siteItemOfFunction,
@@ -96,6 +96,8 @@ export function isCodeReward(item: GivenItem): boolean {
 	const legacyId = Number(item.legacyId);
 	return (
 		item.type === PET_EGG_ITEM_TYPE ||
+		// Pets hatch from eggs and from breeding.
+		item.type === PET_ITEM_TYPE ||
 		item.function === NUKE_FUNCTION ||
 		// Medals, bounty heads and the looks a player earns.
 		staysWithOwner(item) ||

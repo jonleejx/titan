@@ -13,7 +13,7 @@ import { idOfPiece } from "@hype/contracts/flair-piece";
 import { PIECE_START } from "@hype/contracts/flair-piece-options";
 import { RED_PACKET_LEGACY_ID } from "@hype/contracts/lunar-new-year";
 import { MEDAL_ITEM_TYPE } from "@hype/contracts/medal-items";
-import { PET_EGG_ITEM_TYPE } from "@hype/contracts/pets";
+import { PET_EGG_ITEM_TYPE, PET_ITEM_TYPE } from "@hype/contracts/pets";
 import {
 	SITE_FLAIR_IDS,
 	SITE_ITEM_TYPE,
@@ -436,14 +436,14 @@ describe("the items the code gives", () => {
 		expect([...ids].filter((id) => !isCodeReward(ofLegacy(id)))).toEqual([]);
 	});
 
-	test("are known by their type or function too", () => {
+	test("are known by type, function or a legacy id kept as text too", () => {
 		const given = [
 			{ function: "Item_Nuke", type: "Consumable" },
 			{ function: BOUNTY_HEAD_FUNCTION },
 			{ type: BOUNTY_HEAD_ITEM_TYPE },
 			{ type: MEDAL_ITEM_TYPE },
 			{ type: PET_EGG_ITEM_TYPE },
-			// The catalogue may hold a legacy id as text.
+			{ type: PET_ITEM_TYPE },
 			{ legacyId: String(RED_PACKET_LEGACY_ID) },
 		];
 		expect(
