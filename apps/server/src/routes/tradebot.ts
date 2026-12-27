@@ -7,6 +7,7 @@
 //          POST /orders/:id/{cancel,offer,self}  offer = the bot sends me one, self = I send the items (./tradebot-order-offers.ts)
 //          GET  /donations              what I gave to the bot
 //          GET  /trade-hold             my Steam trade hold (./tradebot-trades.ts)
+//   public GET  /farm-target            may the bot's account stand on the Idle server now (./tradebot-farm-target.ts)
 //   bot    (signed, see services/tradebot/auth.ts; 503 while TRADEBOT_ENABLED is off — the kill switch)
 //          GET  /bot/orders/match?partner=&code=
 //          POST /bot/orders/claim       { orderId, tradeOfferId, partner }
@@ -84,6 +85,7 @@ import {
 import { siteConfig } from "../services/tradebot/site-config";
 import { adminOrdersQuery, adminPaymentsQuery } from "./tradebot-admin-queries";
 import { adminDonationRoutes, botDonationRoutes } from "./tradebot-donations";
+import { farmTargetRoutes } from "./tradebot-farm-target";
 import { botOrderOfferRoutes, orderOfferRoutes } from "./tradebot-order-offers";
 import { adminPayoutRoutes, botPayoutRoutes } from "./tradebot-payouts";
 import { botStockRoutes } from "./tradebot-stock";
@@ -183,6 +185,8 @@ tradebotRoutes.get(
 );
 
 tradebotRoutes.route("/trade-hold", tradeHoldRoutes(config));
+
+tradebotRoutes.route("/farm-target", farmTargetRoutes(config));
 
 /* ----------------------------------- bot ---------------------------------- */
 

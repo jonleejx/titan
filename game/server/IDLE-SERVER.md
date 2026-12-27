@@ -189,6 +189,10 @@ so nobody is the target and `!farmshop` says that there is none.
 - It never moves or shoots, and takes damage as anyone does.
 - When it is the trade bot's account, trading comes first. The server asks `GET /api/tradebot/farm-target` every 5 seconds while it is here:
   `{"wanted": false}`, or no answer for a while, and it leaves.
+- The website says yes only when the trade bot reported within the last 90 seconds that it works and is not paused, and nothing
+  waits for it: no open order, no offer of its own still out, no unfinished withdrawal, no metal order a player still has to
+  send, no gift it is accepting. Everything else is a no, also an error. The answer is up to 2 seconds old and never says why
+  (`apps/server/src/services/tradebot/farm-target.ts`).
 - It leaves before players need the last free slots (titantf/titan#1864), and there are no bots while it is alone.
 - It is not a player: the player count, playtime, XP, votes, leaderboards and rewards leave it out. Plugins ask
   `TitanFarmTarget_Is` (`include/titan/farmtarget.inc`); the heartbeat sends it as `hidden`.

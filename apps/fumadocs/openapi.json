@@ -72845,6 +72845,7 @@
 				"x-required-role": "user"
 			}
 		},
+		"/api/tradebot/farm-target": {"get":{"operationId":"get_api_tradebot_farm_target","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"wanted":{"type":"boolean"}},"required":["wanted"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["tradebot"],"summary":"May the farm target stand on the Idle server now"}},
 		"/api/tradebot/orders": {
 			"post": {
 				"operationId": "post_api_tradebot_orders",
