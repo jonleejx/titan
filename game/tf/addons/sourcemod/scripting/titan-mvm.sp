@@ -19,9 +19,10 @@
 // carries over when the mission changes first (#1539). cash-reach: every class collects money from as far as a Scout
 // (#2903). bullets and bullet-limit: a gun fires at most 3 times its bullets, with the same damage. On Machine Attacks
 // maps: ma-weapon-bans (#1453). upgrade-net: a big upgrade buy no longer overflows the player's connection (#900).
-// upgrade-refund: a full refund gives the kit once, not once for each upgrade step (#1675). inspect-cash: the real cash
-// of the player you inspect, in chat (#1327). sentry-refill, -pure: a dispenser slowly refills the shells and rockets
-// of a sentry next to it (#1929). disposable, -pure: at most two disposable sentries per player (#3467).
+// upgrade-refund: a full refund gives the kit once, not once for each upgrade step (#1675). upgrade-sum: a buy adds up
+// what the player spent once, not once for each upgrade they own (#3476). inspect-cash: the real cash of
+// the player you inspect, in chat (#1327). sentry-refill, -pure: a dispenser slowly refills the shells and rockets of
+// a sentry next to it (#1929). disposable, -pure: at most two disposable sentries per player (#3467).
 // upgrade-lists, -*: each player their own upgrade list on Machine Attacks (#1675).
 // upgrade-extended, -*: more upgrades at the station of the other MvM maps, off by default (#1640). autoupgrade-carry:
 // a slot's upgrades work on a robot, Legend or loadout weapon in it too (#1647). Renown's robot features (#883), each
@@ -127,6 +128,7 @@
 #include "titan-mvm/bullet-limit.sp"
 #include "titan-mvm/upgrade-net.sp"
 #include "titan-mvm/upgrade-refund.sp"
+#include "titan-mvm/upgrade-sum.sp"
 #include "titan-mvm/inspect-cash.sp"
 #include "titan-mvm/sentry-refill-pure.sp"
 #include "titan-mvm/sentry-refill.sp"
