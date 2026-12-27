@@ -326,7 +326,7 @@ addons_install() {
 	# The #708 game modes (M_*, titantf/titan#593). Extensions load only when a mode plugin asks for them:
 	# Source Scramble for mannvsmann (ctf_), BotController for jse_jumpbot (jump_), LoadSoundScript for tfgo
 	# (de_), tank.ext for Stop That Tank (pl_, plr_; its plugin stays the archive's, its gamedata is this repo's).
-	# MannVsMann and Randomizer: plugin, phrases and configs from the release, gamedata from this repo (setup.sh,
+	# MannVsMann and Randomizer: phrases, configs and MannVsMann's plugin from the release, gamedata from this repo (setup.sh,
 	# the same files). Gun Game: tfgungame-redux with its weapon list, the archive's had none. steamtools-noop:
 	# chill/trade_.cfg loads it before portalmod_gun, which calls SteamTools (never installed) when a map starts.
 	if [[ -n ${M_SS:-} ]]; then
@@ -343,7 +343,11 @@ addons_install() {
 		tf2_install "$x/mvm/$a/plugins/mannvsmann.smx" "$SM/plugins/disabled/mannvsmann/"
 		tf2_install "$x/mvm/$a/translations/mannvsmann.phrases.txt" "$x/rnd/$a/translations/randomizer.phrases.txt" "$M_GG_TR" "$SM/translations/"
 		tf2_install "$x/mvm/scripts/items/mvm_upgrades_custom.txt" "$TF/scripts/items/"
-		tf2_install "$x/rnd/$a/plugins/randomizer.smx" "$SM/plugins/disabled/randomizer/"
+		# Randomizer is our build of the release's source: no class gets a weapon it has no pose for (plugins/randomizer, #2904).
+		bash "$G/scripts/compile-randomizer.sh" "$BUILD/sm/addons/sourcemod/scripting/spcomp64" "$x/randomizer.smx" >>"$LOG" 2>&1 \
+			|| { say "Randomizer compile FAILED (see $LOG)"; exit 1; }
+		chmod a+r "$x/randomizer.smx"
+		tf2_install "$x/randomizer.smx" "$SM/plugins/disabled/randomizer/"
 		tf2_install "$x/rnd/$a"/configs/randomizer/*.cfg "$SM/configs/randomizer/"
 		for p in ru pt; do tf2_install "$x/rnd/$a/translations/$p/randomizer.phrases.txt" "$SM/translations/$p/"; done
 		tf2_install "$M_GG" "$SM/plugins/disabled/gungame/"

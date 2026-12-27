@@ -144,6 +144,8 @@ on every server for owners only (titantf/titan#1765). The top of the file lists 
 Roll the Dice is Phil25's RTD 2.5.5 (GPL-3.0), built from upstream's commit with the patches in
 `game/server/plugins/rtd` (titantf/titan#1813): its README says how to change them.
 Attack on Teufort is its own release, unchanged; `game/server/plugins/aot/pin.env` names it (titantf/titan#2938).
+Randomizer is FortyTwoFortyTwo's 1.11.3.282 (GPL-3.0), built from upstream's commit with the patch in
+`game/server/plugins/randomizer` (titantf/titan#2904).
 
 ## Vendored SourcePawn includes (`game/vendor/includes.json`)
 
