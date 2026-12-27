@@ -15,6 +15,7 @@ import {
 	ACCOUNT_MOVES_JOB,
 	resumeAccountMoves,
 } from "../services/admin/account-moves/sweep";
+import { clearEndedBans } from "../services/admin/ended-bans";
 import { fillItemGaps } from "../services/commerce/item-gaps";
 import { runDueDeletions } from "../services/core/account-data/requests";
 import { syncAllAvatarLooks } from "../services/core/avatar-look";
@@ -452,8 +453,16 @@ export const syncAvatarLooksJob = defineJob({
 	schedule: "*/5 * * * *",
 });
 
+/** Timed bans that ended leave the account (services/admin/ended-bans.ts). */
+export const clearEndedBansJob = defineJob({
+	name: "core-clear-ended-bans",
+	run: async (ctx) => ({ cleared: await clearEndedBans(ctx.startedAt) }),
+	schedule: "*/5 * * * *",
+});
+
 export const coreJobs: Job[] = [
 	expireRoleGrants,
+	clearEndedBansJob,
 	pruneDeviceSessions,
 	awardTitles,
 	awardManiacTitles,

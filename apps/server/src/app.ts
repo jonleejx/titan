@@ -215,8 +215,8 @@ const AVATAR_PORTRAIT_PATH = "/api/core/avatar/class/";
 /** Build the Hono app (no side effects besides logger init). */
 /**
  * Why a signed-in session may not use this auth route, or null: a ban locks
- * the account out of linking and every other auth action but sign-out (#835,
- * lib/ban-gate.ts); an in-game MOTD session may not link or change anything.
+ * the account out of linking and every other auth action but signing in or
+ * out (#835, lib/ban-gate.ts); an in-game MOTD session may not link or change anything.
  */
 async function authRefusal(
 	path: string,

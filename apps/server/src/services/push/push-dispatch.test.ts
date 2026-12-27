@@ -16,6 +16,7 @@ const {
 	PushTokenModel,
 	RateLimitModel,
 	SessionModel,
+	UserModel,
 } = await import("@hype/db");
 const { notify } = await import("../core/notifications");
 const { pushTextFor } = await import("./content");
@@ -154,6 +155,24 @@ describe("notification → push dispatcher", () => {
 		expect(expo.messages).toHaveLength(0);
 		expect(stats.skipped.noDevice).toBe(1);
 		expect(stats.expired).toBe(1);
+	});
+
+	test("a banned player gets no pushes until the ban ends (#3647)", async () => {
+		const [banned, ended] = [await makeUser(), await makeUser()];
+		await addDevice(banned);
+		const token = await addDevice(ended);
+		const until = async (id: string, ms: number) => {
+			await UserModel.updateOne(
+				{ _id: id },
+				{ $set: { banExpires: new Date(Date.now() + ms), banned: true } }
+			);
+			await notify({ message: "m", recipientId: id, title: "t", type: "x" });
+		};
+		await until(banned.id, 60_000);
+		await until(ended.id, -1000);
+		const expo = mockExpo();
+		await dispatchPendingPushes({}, expo.client);
+		expect(expo.messages.map((m) => m.to)).toEqual([token]);
 	});
 
 	test("signed-out, revoked and expired sessions get no pushes; their tokens are dropped", async () => {
