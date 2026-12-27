@@ -74,6 +74,21 @@ process.env.SITE_TRADE_URL ||=
 mongoose.set("autoIndex", false);
 mongoose.set("autoCreate", false);
 
+// Mongoose takes a connection for lost when the last sign of life of the
+// database is 20 s old by `Date.now()`. It then holds every query back until the
+// next one, up to 10 s later, or fails it ("buffering timed out"). A suite that
+// moves the clock (`setSystemTime`) stood still there (#966), so tests go by
+// what the driver reports: a real loss still shows.
+Object.defineProperty(mongoose.Connection.prototype, "readyState", {
+	...Object.getOwnPropertyDescriptor(
+		Object.getPrototypeOf(mongoose.Connection.prototype),
+		"readyState"
+	),
+	get(this: { _readyState: number }) {
+		return this._readyState;
+	},
+});
+
 const { dropDatabase } = mongoose.Connection.prototype;
 mongoose.Connection.prototype.dropDatabase = function guardedDropDatabase(
 	this: mongoose.Connection,
