@@ -76,8 +76,8 @@ export const isOnline = (row: Pick<Row, "occupancy">): boolean =>
 
 /** Players a seeding server still needs before it starts properly (at least 1). */
 export function playersToStart(row: Row): number {
-	const map = row.server.state?.map ?? "";
-	return Math.max(1, seedingTarget(map) - row.humans);
+	const { state, tags } = row.server;
+	return Math.max(1, seedingTarget(state?.map ?? "", tags) - row.humans);
 }
 
 export function isAlmostFull(row: Row): boolean {

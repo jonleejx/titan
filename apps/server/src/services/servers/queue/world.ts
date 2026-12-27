@@ -50,7 +50,7 @@ export async function loadQueueServers(
 		buildHopList(views, "").servers.map((s) => [s.id, s.name])
 	);
 	const servers = new Map<string, QueueServer>();
-	for (const { connectUrl, serverId, state } of views) {
+	for (const { connectUrl, serverId, state, tags } of views) {
 		const doc = live.get(serverId);
 		if (!(state && doc) || state.locked) {
 			continue;
@@ -65,7 +65,7 @@ export async function loadQueueServers(
 			id: serverId,
 			map: state.mapName,
 			name: names.get(serverId) ?? state.hostname,
-			need: seedingTarget(state.map),
+			need: seedingTarget(state.map, tags),
 			packed: state.players >= state.slots,
 			people: state.players,
 			playing: new Set(own.steamIds),

@@ -8,6 +8,7 @@
 // total = base × (1 + Σ bonuses).
 import { COMMUNITY_BONUS_LIMITS } from "@hype/contracts/community-bonus";
 import { SERVER_BOOST_XP_PCT } from "@hype/contracts/server-boosts-rules";
+import { playsMvm } from "@hype/contracts/servers-limits";
 import {
 	GamePresenceModel,
 	PartyPackModel,
@@ -146,8 +147,7 @@ export function raidMatches(gamemode: string, hostname: string): boolean {
 }
 
 /** An MvM server: on an `mvm_` map (any case) or tagged `mvm`. */
-export const isMvmServer = (map: string, tags: readonly string[]): boolean =>
-	map.toLowerCase().startsWith("mvm_") || tags.includes("mvm");
+export const isMvmServer = playsMvm;
 
 async function loadServerState(
 	server: GameServerCtx,

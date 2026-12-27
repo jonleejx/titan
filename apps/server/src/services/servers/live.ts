@@ -274,7 +274,7 @@ function toView(
 					players: ping.players,
 					pluginVersion: ping.pluginVersion,
 					reserved: ping.reserved,
-					seeding: isSeeding(ping.map, ping.players),
+					seeding: isSeeding(ping.map, ping.players, node.tags),
 					slots: ping.slots,
 					smVersion: ping.smVersion,
 					status: ping.status,
