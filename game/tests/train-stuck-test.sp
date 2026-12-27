@@ -27,7 +27,7 @@ static const float ASIDE[PLACES] = { 0.0, 40.0, 85.0, -85.0, 108.0, -108.0, 0.0,
 
 char g_Round[32];
 int g_Health, g_Bot[PLACES];
-bool g_Uber, g_Wait, g_Run, g_Placed[PLACES], g_Done[PLACES], g_Touched[PLACES];
+bool g_Uber, g_Wait, g_Run, g_Placed[PLACES], g_Done[PLACES], g_Touched[PLACES], g_HadUber[PLACES];
 float g_Start, g_Died[PLACES], g_Passed[PLACES], g_StuckFrom[PLACES], g_Longest[PLACES];
 char g_By[PLACES][64];
 
@@ -85,7 +85,7 @@ public Action Command_Round(int args)
 	}
 	for (int i = 0; i < PLACES; i++)
 	{
-		g_Placed[i] = false; g_Done[i] = false; g_Touched[i] = false;
+		g_Placed[i] = false; g_Done[i] = false; g_Touched[i] = false; g_HadUber[i] = false;
 		g_Died[i] = 0.0; g_Passed[i] = 0.0; g_StuckFrom[i] = 0.0; g_Longest[i] = 0.0;
 		g_By[i][0] = '\0';
 	}
@@ -118,17 +118,27 @@ void Place(int i, float x, float y, float z, bool drop)
 	float pos[3], down[3], mins[3], maxs[3];
 	int client = g_Bot[i];
 	pos[0] = x; pos[1] = y; pos[2] = z;
+	GetClientMins(client, mins); GetClientMaxs(client, maxs);
 	if (drop)
 	{
-		down = pos; down[2] -= 400.0;
-		TR_TraceRayFilter(pos, down, MASK_PLAYERSOLID, RayType_EndPoint, Trains_OnlyMap);
+		// The whole body comes down, not only its middle: the ground is not flat. A place in a wall of the tunnel moves
+		// to the track until a player fits there, as nobody can stand in the wall.
+		for (int step = 0; step < 30; step++)
+		{
+			down = pos; down[2] -= 400.0;
+			TR_TraceHullFilter(pos, down, mins, maxs, MASK_PLAYERSOLID, InTheWay, KIND[i]);
+			if (!TR_StartSolid() || KIND[i] != P_Ahead) break;
+			pos[1] += pos[1] > TRACK ? -2.0 : 2.0;
+		}
 		TR_GetEndPosition(pos);
 		pos[2] += 1.0;
 	}
+	// bots can still have one from their first spawn or from the round before
+	TF2_RemoveCondition(client, TFCond_UberchargedHidden);
+	TF2_RemoveCondition(client, TFCond_Ubercharged);
 	SetEntityHealth(client, g_Health > 0 ? g_Health : GetClientHealth(client));
 	TeleportEntity(client, pos, NULL_VECTOR, view_as<float>({ 0.0, 0.0, 0.0 }));
 	if (g_Uber) TF2_AddCondition(client, TFCond_UberchargedHidden, TRIP + 10.0);
-	GetClientMins(client, mins); GetClientMaxs(client, maxs);
 	TR_TraceHullFilter(pos, pos, mins, maxs, MASK_PLAYERSOLID, Trains_OnlyMap);
 	LogMessage("TT %s | %s | placed at %.0f %.0f %.0f health %d%s%s", g_Round, NAME[i], pos[0], pos[1], pos[2], GetClientHealth(client), TF2_IsPlayerInCondition(client, TFCond_UberchargedHidden) ? " uber" : "", TR_StartSolid() ? " IN THE MAP" : "");
 	g_Placed[i] = true;
@@ -147,6 +157,12 @@ bool Stuck(int client)
 public bool NoPlayers(int entity, int mask)
 {
 	return entity == 0 || entity > MaxClients;
+}
+
+/** What a place must be clear of: the map, and in front of the train also its doors and props. */
+public bool InTheWay(int entity, int mask, any kind)
+{
+	return entity == 0 || (kind == P_Ahead && entity > MaxClients);
 }
 
 float Nearest(int client)
@@ -191,6 +207,7 @@ public void OnGameFrame()
 		if (g_Done[i] || !g_Placed[i]) continue;
 		int client = g_Bot[i];
 		if (g_Died[i] > 0.0 || !IsPlayerAlive(client)) { Verdict(i, "dead"); continue; }
+		if (TF2_IsPlayerInCondition(client, TFCond_UberchargedHidden) || TF2_IsPlayerInCondition(client, TFCond_Ubercharged)) g_HadUber[i] = true;
 		float d = Nearest(client);
 		bool stuck = Stuck(client);
 		if (d < FAR) { g_Touched[i] = true; g_Passed[i] = 0.0; }
@@ -215,8 +232,8 @@ void Verdict(int i, const char[] what)
 	int client = g_Bot[i];
 	GetClientAbsOrigin(client, pos);
 	g_Done[i] = true;
-	LogMessage("TT %s | %s | %s | after %.1f s, longest inside a wall %.1f s, at %.0f %.0f %.0f, by %s", g_Round, NAME[i], what,
-		(g_Died[i] > 0.0 ? g_Died[i] : GetGameTime()) - g_Start, g_Longest[i], pos[0], pos[1], pos[2], g_By[i][0] ? g_By[i] : "-");
+	LogMessage("TT %s | %s | %s | after %.1f s, longest inside a wall %.1f s, at %.0f %.0f %.0f, by %s%s", g_Round, NAME[i], what,
+		(g_Died[i] > 0.0 ? g_Died[i] : GetGameTime()) - g_Start, g_Longest[i], pos[0], pos[1], pos[2], g_By[i][0] ? g_By[i] : "-", g_HadUber[i] ? ", with an UberCharge" : "");
 }
 
 public void Event_Death(Event event, const char[] name, bool dontBroadcast)

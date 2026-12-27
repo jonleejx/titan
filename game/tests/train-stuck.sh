@@ -88,7 +88,8 @@ check() { if [[ $2 == "$3" ]]; then echo "ok: $1"; else echo "FAIL: $1 ($2, not 
 		check "$r: who rides in the wagon lives" "$(grep -cE "TT $r \| rides in the wagon \| (alive|free)" /tmp/train.log || true)" 1
 	done
 	check "uber: every bot had its UberCharge" "$(grep -cE "TT uber \|.* placed .* uber" /tmp/train.log || true)" 10
-	check "normal: no bot had an UberCharge left" "$(grep -cE "TT normal \|.* placed .* uber" /tmp/train.log || true)" 0
+	check "the other trips: no bot had an UberCharge" "$(grep -cE "TT (map|fix|normal) \|.*(placed .* uber|with an UberCharge)" /tmp/train.log || true)" 0
+	check "no bot was put into a wall or the ground" "$(grep -c " IN THE MAP" /tmp/train.log || true)" 0
 	check "plugin errors" "$(cat $SM/logs/errors_*.log 2>/dev/null | grep -c train-stuck || true)" 0
 } | tee "$OUT/checks.txt"
 BAD=$(grep -c '^FAIL' "$OUT/checks.txt" || true)
