@@ -45,6 +45,7 @@ import {
 	timeLeft,
 } from "./live-now-model";
 import { LiveReward } from "./live-reward";
+import "@/servers-list.css";
 
 /** All three move slowly: a new read every half minute is plenty. */
 const REFRESH_MS = 30_000;

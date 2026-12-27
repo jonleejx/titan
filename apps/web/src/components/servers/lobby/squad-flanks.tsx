@@ -13,6 +13,7 @@ import { titleCase } from "../utils";
 import { ClassPortrait } from "./class-portrait";
 import { lobbyModels } from "./lobby-look";
 import { flankPlace } from "./lobby-model";
+import "@/servers-list.css";
 
 const teamWord = (p: LivePlayer) =>
 	p.team === "spectator" ? "spectating" : p.team.toUpperCase();

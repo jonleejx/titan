@@ -25,6 +25,7 @@ import { useMe } from "@/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
 import { steamSignInUrl } from "@/lib/steam-sign-in";
 import type { Playlist } from "../playlists/playlist-model";
+import "@/servers-list.css";
 
 const LOOK = "lobby-secondary mt-2 w-full justify-center";
 const NOTE = "mt-2 text-center text-sm opacity-85";

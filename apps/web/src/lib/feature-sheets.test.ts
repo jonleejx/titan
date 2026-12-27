@@ -23,6 +23,7 @@ const FEATURE_SHEETS: Record<string, string[]> = {
 	achievements: [],
 	arcade: [],
 	"arcade-box": ["arcade"],
+	"arcade-coin": [],
 	auctions: [],
 	battlepass: [],
 	blueprints: [],
@@ -30,17 +31,25 @@ const FEATURE_SHEETS: Record<string, string[]> = {
 	"blueprints-press": ["blueprints"],
 	"brand-cards": [],
 	community: [],
+	contracts: [],
 	docs: [],
 	gallery: [],
+	"item-sound": [],
 	"live-trade": [],
 	market: [],
 	"member-card": [],
 	"pocket-wallet": [],
+	podium: [],
 	purchase: [],
+	seasons: [],
+	"servers-list": [],
+	"site-own": [],
+	"tf2-scene": [],
 	thanks: [],
 	unbox: ["brand-cards"],
 	updates: [],
 	"updates-entry": ["updates"],
+	"xmas-season": ["seasons"],
 };
 
 function classesOf(css: string): Set<string> {
@@ -92,4 +101,13 @@ describe("feature stylesheets", () => {
 			expect(forgot).toEqual([]);
 		});
 	}
+
+	test("the site themes load only for who wears or tries one", () => {
+		const globals = readFileSync(
+			join(SRC, "../../../packages/ui/src/styles/globals.css"),
+			"utf8"
+		);
+		expect(globals).not.toContain("site-themes.css");
+		expect(index).not.toContain("site-themes.css");
+	});
 });

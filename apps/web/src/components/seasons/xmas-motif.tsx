@@ -9,6 +9,8 @@ import {
 	tf2Tone,
 } from "@/components/holiday/tf2-lights";
 import { useSnowSetting } from "@/hooks/use-seasonal-theme";
+import "@/seasons.css";
+import "@/xmas-season.css";
 
 /*
  * The Christmas Season's dressing: a pine garland with bows and bulbs, a

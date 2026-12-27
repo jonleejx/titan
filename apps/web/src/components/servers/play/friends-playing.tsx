@@ -24,6 +24,7 @@ import { countLabel } from "@/lib/format";
 import { PlayerFace } from "../player-faces";
 import type { ServerView } from "../types";
 import { serverName } from "../utils";
+import "@/servers-list.css";
 
 /** Faces on the stage's button; the list behind it has everyone. */
 const FACES = 3;

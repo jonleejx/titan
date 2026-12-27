@@ -44,6 +44,7 @@ import { plusSeats } from "../server-status";
 import type { LivePlayer } from "../types";
 import type { ListFavorites } from "../use-favorites";
 import { serverHref, serverName } from "../utils";
+import "@/servers-list.css";
 
 /** The backdrop covers the hero's width (a phone: the 16:9 width of its height). */
 const BACKDROP_SIZES = "(max-aspect-ratio: 1/1) 160vh, 100vw";

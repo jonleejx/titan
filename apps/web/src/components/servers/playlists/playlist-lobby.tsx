@@ -41,6 +41,7 @@ import {
 	RAIL_TILES,
 	railPlaylists,
 } from "./playlist-model";
+import "@/servers-list.css";
 
 /** The pick, kept on this device so the stage opens on it next time. */
 const PICK_KEY = "titan.play.playlist";

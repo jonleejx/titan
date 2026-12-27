@@ -10,6 +10,7 @@ import { SteamSignInButton } from "@/components/site/steam-sign-in-button";
 import type { Row } from "../browser-model";
 import { SeedingAlertSwitch } from "../favorite-toggle";
 import { serverName } from "../utils";
+import "@/servers-list.css";
 
 /** Steam takes about this long to bring the game up after a press. */
 const JOINING_MS = 10_000;
