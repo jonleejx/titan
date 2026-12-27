@@ -9,10 +9,11 @@ import { NameTagText } from "@hype/site/components/name-tags/tagged-name";
 import { PlayerMarks } from "@hype/site/components/social/player-marks";
 import { PlayerLink } from "@hype/site/components/social/profile-hover";
 import { RoleMarks } from "@hype/site/components/social/role-mark";
+import { nameColorStyle } from "@hype/site/lib/name-color";
 import { Button } from "@hype/ui/components/button";
 import { cn } from "cn";
 import { Trash2Icon } from "lucide-react";
-import { type CSSProperties, memo, useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 
 import type { BubblePosition, MessageGroup, Part } from "../lib/chat";
 import {
@@ -79,8 +80,9 @@ const CORNERS: Record<"own" | "other", Record<BubblePosition, string>> = {
 
 /**
  * A mentioned player (titantf/titan#1568), as the website's pill: role marks,
- * name tags and the name in its colour. On the player's own bubble all of it
- * takes the colour of the text.
+ * name tags and the name in its colour, on the tint that colour is made
+ * readable for. On the player's own bubble all of it takes the colour of the
+ * text.
  */
 function MentionPill({
 	own,
@@ -90,17 +92,16 @@ function MentionPill({
 	part: Extract<Part, { steamId: string }>;
 }) {
 	const { badge, nameColor, steamId, tags, text } = part;
-	const colored = Boolean(nameColor) && !own;
+	const color = own ? undefined : nameColorStyle(nameColor);
 	const tag = (worn: NonNullable<typeof tags>["front"]) =>
 		worn && (own ? worn.text : <NameTagText tag={worn} />);
 	return (
 		<PlayerLink
 			className={cn(
 				"rounded-sm px-1 text-left font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring",
-				own
-					? "bg-brand-foreground/15 hover:bg-brand-foreground/25"
-					: "bg-brand/15 hover:bg-brand/25",
-				!(own || colored) && "text-brand-text"
+				own && "bg-brand-foreground/15 hover:bg-brand-foreground/25",
+				color && "bg-tint hover:underline",
+				!(own || color) && "bg-brand/15 text-brand-text hover:bg-brand/25"
 			)}
 			steamId={steamId}
 		>
@@ -112,14 +113,7 @@ function MentionPill({
 				</>
 			) : null}
 			{tags?.front ? <>{tag(tags.front)} </> : null}
-			<span
-				className={cn(colored && "ln-name")}
-				style={
-					colored ? ({ "--name": `#${nameColor}` } as CSSProperties) : undefined
-				}
-			>
-				{text}
-			</span>
+			<span style={color}>{text}</span>
 			{tags?.back ? <> {tag(tags.back)}</> : null}
 		</PlayerLink>
 	);

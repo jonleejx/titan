@@ -219,6 +219,21 @@ describe("the launcher's view of packages/site", () => {
 		}
 	});
 
+	test("a name in Chat takes what the launcher gives it", () => {
+		const name = site("components/flair/player-name.tsx");
+		const real = membersOf(name, "PlayerNameProps");
+		expect(real).toContain("nameColor");
+		expect(membersOf(declared, "PlayerNameProps")).toEqual(real);
+		expect(name).toContain("export function PlayerName({");
+		for (const prop of ["birthday?: boolean;", "title?: TitleRef | null;"]) {
+			expect(name).toContain(prop);
+			expect(declared).toContain(prop);
+		}
+		expect(site("lib/name-color.ts")).toContain(
+			"export function nameColorStyle("
+		);
+	});
+
 	test("the role mark's props are the ones declared", () => {
 		const mark = site("components/social/role-mark.tsx");
 		const props = mark.match(MARK_PROPS)?.[1] ?? "";

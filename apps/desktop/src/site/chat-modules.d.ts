@@ -1,5 +1,5 @@
-// The parts of packages/site the launcher's chat list draws the servers with
-// (#2036), declared as in site-modules.d.ts.
+// The parts of packages/site the launcher's chat draws the servers (#2036) and
+// the players' names with, declared as in site-modules.d.ts.
 
 declare module "@hype/site/components/chat/channel-avatar" {
 	import type { ChatChannel } from "@hype/contracts/chat";
@@ -74,6 +74,32 @@ declare module "@hype/site/components/chat/use-lasts" {
 	};
 }
 
+declare module "@hype/site/components/flair/player-name" {
+	import type { FlairLoadout } from "@hype/contracts/flair-catalog";
+	import type { NameTags } from "@hype/contracts/name-tags";
+	import type { TitleRef } from "@hype/contracts/titles-catalog";
+	import type { ComponentType, ReactNode } from "react";
+
+	interface PlayerNameProps {
+		children: ReactNode;
+		className?: string;
+		context?: "list" | "profile";
+		flair?: FlairLoadout | null;
+		nameColor?: string | null;
+		rainbow?: boolean;
+		steamId?: string | null;
+		tags?: NameTags | null;
+	}
+
+	export const PlayerName: ComponentType<
+		PlayerNameProps & {
+			birthday?: boolean;
+			line?: boolean;
+			title?: TitleRef | null;
+		}
+	>;
+}
+
 declare module "@hype/site/components/servers/modes" {
 	export function modeCover(key: string): string;
 
@@ -88,4 +114,12 @@ declare module "@hype/site/hooks/use-rendered" {
 	import type { RefObject } from "react";
 
 	export function useRendered(ref: RefObject<HTMLElement | null>): boolean;
+}
+
+declare module "@hype/site/lib/name-color" {
+	import type { CSSProperties } from "react";
+
+	export function nameColorStyle(
+		raw: string | null | undefined
+	): CSSProperties | undefined;
 }

@@ -186,17 +186,6 @@ textarea,
 	opacity: 0.45;
 }
 
-/* Player name colours (hex from the site), kept readable in both themes. */
-.ln-name {
-	color: color-mix(in oklab, var(--name, var(--foreground)) 70%, black);
-}
-.dark .ln-name {
-	color: color-mix(in oklab, var(--name, var(--foreground)) 62%, white);
-}
-.ln-name:not([style]) {
-	color: var(--foreground);
-}
-
 /* Page header actions are round, like the website's buttons and search. */
 .ln-header [data-slot="button"],
 .ln-header [data-slot="input"] {

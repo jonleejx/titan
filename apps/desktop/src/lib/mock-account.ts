@@ -66,20 +66,19 @@ const author = (
 
 // Shaped like the real feed (titan.tf/api/chat, 12 Dec): game-origin
 // lines from MvM servers, each with its server and map. Dev and e2e only.
-const ME = author("mockplayer", "76561198000000000", 42, {
-	badge: "plus",
-});
+const ME = author("mockplayer", "76561198000000000", 42, { badge: "plus" });
 const KIWI = author("kiwi.mock", "76561198000000001", 17, {
 	badge: "plus",
+	nameColor: "ffff00",
+	title: { gradient: "sweep 7 FF7A7A FFC36B", id: "mock", name: "Baker" },
 });
+const TO_KIWI = { ...KIWI, length: 10, start: 0 };
 const RIVET = author("rivet.mock", "76561198000000002", 63, {
 	badge: "mod",
 	nameColor: "3f9fd8",
 });
 // The owner (root): shown with the Admin mark (#767).
-const BOLT = author("bolt.mock", "76561198000000003", 8, {
-	badge: "root",
-});
+const BOLT = author("bolt.mock", "76561198000000003", 8, { badge: "root" });
 
 const US1 = "74.91.123.229:27015";
 /** Empty server: listed but not joinable. */
@@ -132,7 +131,7 @@ const US = "US - MvM x100";
 
 const LINES: [ChatAuthor, string, string][] = [
 	[KIWI, "anyone want to run grand canyon?", DE],
-	[RIVET, "need two more for wave 6 :happy:", DE],
+	[RIVET, "@kiwi.mock need two more for wave 6 :happy:", DE],
 	[BOLT, "gg", DE],
 	[KIWI, "joining", US],
 	[RIVET, "upgrade crit resist before the tank", US],
@@ -167,6 +166,7 @@ export function createAccountMock(
 			createdAt: ago(at),
 			id: oid(nextId - 1),
 			map: server?.map ?? "",
+			mentions: text.startsWith("@kiwi.mock") ? [TO_KIWI] : undefined,
 			message: text,
 			mine: who.steamId === ME.steamId,
 			serverName: from,

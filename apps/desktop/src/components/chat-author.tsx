@@ -1,10 +1,10 @@
 import type { ChatAuthor } from "@hype/contracts/chat";
 import { isDiscordAuthor } from "@hype/contracts/chat-discord";
+import { PlayerName } from "@hype/site/components/flair/player-name";
 import { PlayerPicture } from "@hype/site/components/player/player-picture";
 import { PlayerLink } from "@hype/site/components/social/profile-hover";
 import { AvatarFallback } from "@hype/ui/components/avatar";
 import { cn } from "cn";
-import type { CSSProperties } from "react";
 
 import { shownImage } from "../lib/images";
 import { openSitePage } from "../lib/site-pages";
@@ -13,8 +13,8 @@ import { classLook } from "../lib/web-assets";
 
 // The author pieces of the website's chat (apps/web/src/components/chat/
 // author.tsx) for the launcher: the website's own player picture (hat, frame,
-// backdrop and streak fire, #1604) and the name in the player's colour linking
-// to their profile on titan.tf.
+// backdrop and streak fire, #1604) and its player name (colour, name style,
+// tags and title), linking to their profile on titan.tf.
 
 /** Whose picture it is. No `flair` (an older server): read by `steamId`. */
 type PictureAuthor = Pick<ChatAuthor, "avatar" | "flair" | "name"> & {
@@ -73,7 +73,7 @@ export function openProfile(steamId: string) {
 }
 
 /**
- * The player's name in their site colour: hover shows their card (#1834), a
+ * The player's name as the website draws it: hover shows their card (#1834), a
  * press opens their profile. Someone writing from Discord who is not shown as a
  * player has a plain name with their username beside it (#2003).
  */
@@ -100,17 +100,22 @@ export function AuthorName({
 	return (
 		<PlayerLink
 			className={cn(
-				"ln-name rounded-sm font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring",
+				"rounded-sm font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring",
 				className
 			)}
 			steamId={author.steamId}
-			style={
-				author.nameColor
-					? ({ "--name": `#${author.nameColor}` } as CSSProperties)
-					: undefined
-			}
 		>
-			{author.name}
+			<PlayerName
+				birthday={author.birthday}
+				flair={author.flair}
+				nameColor={author.nameColor}
+				rainbow={author.rainbowName}
+				steamId={author.steamId}
+				tags={author.tags}
+				title={author.title}
+			>
+				{author.name}
+			</PlayerName>
 		</PlayerLink>
 	);
 }
