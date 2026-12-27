@@ -176,6 +176,48 @@ describe("syncContributorLevels", () => {
 		);
 	});
 
+	test("a closed pull request with the label landed counts as merged, once", async () => {
+		const cases: [Item, number][] = [
+			[{ labels: ["Landed"], merged: false }, 1],
+			[{ labels: ["area:web"], merged: false }, 0],
+			[{ labels: ["landed"], merged: true }, 1],
+			[{ labels: ["landed", "duplicate"], merged: false }, 0],
+			[{ labels: ["landed", "invalid"], merged: true }, 0],
+		];
+		const items: ReturnType<typeof item>[] = [];
+		const kim = await linkedPlayer(112, "kim");
+		const github = fakeGithub({
+			[searchUrl("kim")]: { body: { incomplete_results: false, items } },
+		});
+		let expected = 0;
+		for (const [pull, counted] of cases) {
+			items.push(
+				item({ ...pull, id: items.length + 1, pr: true, userId: 112 })
+			);
+			expected += counted;
+			// biome-ignore lint/performance/noAwaitInLoops: each run counts one pull request more
+			await syncContributorLevels({
+				fetch: github.fetch,
+				token: "t",
+				wait: noWait,
+			});
+			expect(await countsOf(kim)).toEqual({
+				completedIssues: 0,
+				mergedPrs: expected,
+			});
+		}
+		// The label is for pull requests: an issue closed as not planned stays out.
+		items.push(
+			item({ id: 99, labels: ["landed"], reason: "not_planned", userId: 112 })
+		);
+		await syncContributorLevels({
+			fetch: github.fetch,
+			token: "t",
+			wait: noWait,
+		});
+		expect(await countsOf(kim)).toEqual({ completedIssues: 0, mergedPrs: 2 });
+	});
+
 	test("an account past GitHub's 1000 results is counted to the end", async () => {
 		const ivan = await linkedPlayer(110, "ivan");
 		const meet = "2026-12-20T10:00:00Z";

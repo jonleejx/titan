@@ -34,6 +34,20 @@
   issue, the label comes off by itself
   ([stale-in-progress.yml](.github/workflows/stale-in-progress.yml)).
 
+## Contributor points
+
+A merged pull request gives its author 3 contributor points on titan.tf, an
+issue closed as completed gives 1.
+
+- **Maintainers**: merge a contributor's pull request where possible and
+  correct it in a commit after it.
+- When you take its change onto `main` in your own commit instead, name the
+  author with `Co-authored-by`, close the pull request and put the label
+  `landed` on it. It then counts the same as a merged one, once.
+- No label when the change was already on `main` or was not used.
+- `duplicate`, `invalid`, `spam`, `wontfix` and `not planned` always win: an
+  item with one of them never counts.
+
 ## File length
 
 Every tracked text file stays under **500 lines**. Split a long file by

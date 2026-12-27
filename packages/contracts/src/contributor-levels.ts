@@ -5,6 +5,8 @@
  *
  * Points: a merged pull request is 3, an issue they opened that was closed as
  * completed is 1. Five levels, Contributor at 1 point up to Architect at 100.
+ * A closed pull request with the label `landed` counts as merged (#3276): its
+ * change went onto main in a commit of ours.
  * Bots never count, nor do items labelled duplicate, invalid, spam, wontfix or
  * not planned, nor issues closed as not planned or duplicate.
  *
@@ -34,9 +36,17 @@ export const CONTRIBUTOR_EXCLUDED_LABELS: readonly string[] = [
 	"wontfix",
 ];
 
+/**
+ * Lower case. A closed pull request with this label counts as a merged one:
+ * a maintainer took its change onto main in another commit (#3276). Only
+ * people with write access can set labels.
+ */
+export const CONTRIBUTOR_LANDED_LABEL = "landed";
+
 export interface ContributorCounts {
 	/** Issues they opened, closed as completed. */
 	completedIssues: number;
+	/** Merged, or closed with CONTRIBUTOR_LANDED_LABEL. */
 	mergedPrs: number;
 }
 

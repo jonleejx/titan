@@ -1,7 +1,9 @@
 // Contributor levels (#676): each linked GitHub account's merged pull
 // requests and the issues they opened that were closed as completed, in the
 // public repositories of the titantf organisation, all time. The level comes
-// from the two counts (@hype/contracts/contributor-levels).
+// from the two counts (@hype/contracts/contributor-levels). A closed pull
+// request with the label `landed` counts as merged: its change is on main in
+// another commit (#3276).
 //
 // Part of the 6-hour GitHub sync (jobs/pkg-core.ts, after the Contributor
 // badge, which also follows renamed logins) and of the sync right after a
@@ -18,6 +20,7 @@
 // still fails stops the run before anything is written.
 import {
 	CONTRIBUTOR_EXCLUDED_LABELS,
+	CONTRIBUTOR_LANDED_LABEL,
 	type ContributorCounts,
 	contributorLevelFor,
 } from "@hype/contracts/contributor-levels";
@@ -111,7 +114,9 @@ export function countItems(
 			continue;
 		}
 		if (item.pr) {
-			counts.mergedPrs += item.merged ? 1 : 0;
+			const landed =
+				item.merged || item.labels.includes(CONTRIBUTOR_LANDED_LABEL);
+			counts.mergedPrs += landed ? 1 : 0;
 		} else if (item.stateReason === null || item.stateReason === "completed") {
 			// null: closed before GitHub recorded a reason, which was "completed".
 			counts.completedIssues += 1;
