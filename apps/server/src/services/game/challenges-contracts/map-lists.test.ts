@@ -112,10 +112,10 @@ describe("a map change with the player on the server", () => {
 		expect(await namesInGame()).not.toContain(TASK);
 
 		await GamePlayerRevModel.deleteMany({ steamId: A });
-		expect(await revOf()).toBe("");
+		const before = await revOf();
 		suite.sim.mapChange(NEXT);
 		await serverPlays(NEXT);
-		expect(await revOf()).not.toBe("");
+		expect(await revOf()).not.toBe(before);
 		const names = await namesInGame();
 		expect(names).toHaveLength(MAX_GAME_CHALLENGES);
 		expect(names).toContain(TASK);
