@@ -21,7 +21,6 @@ import { formatCredits } from "@/lib/format";
 
 import type { SideMarks } from "./table-view";
 import type { Offer, TradeItem } from "./types";
-import "@/live-trade.css";
 
 const SOURCE_TEXT = {
 	listing: "cheapest listing",

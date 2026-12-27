@@ -33,7 +33,6 @@ import { type PreviewItem, previewNameColor } from "./preview-data";
 import { SoundPreview } from "./sound-preview";
 import { SpritePreview } from "./sprite-preview";
 import { useMissingSound } from "./use-missing-sound";
-import "@/tf2-scene.css";
 
 const SiteLookPreview = dynamic(
 	() => import("./site-look-preview").then((m) => m.SiteLookPreview),
