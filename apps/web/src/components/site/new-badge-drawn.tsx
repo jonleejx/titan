@@ -3,12 +3,16 @@
 // The "New" badges as they are drawn, with the dates of all pages and settings.
 // Only ./new-badge.tsx imports this file, after the page has loaded.
 
+import {
+	badgeOfPage,
+	badgeOfRow,
+	rowsAt,
+} from "@hype/contracts/new-badges/registry";
 import { type Ref, useEffect, useRef, useState } from "react";
 
 import { NewDot, NewInside, NewMark } from "@/components/site/new-mark";
 import { markSeenSoon, useNewBadges } from "@/hooks/use-new-badge";
 import { type MenuRow, useNewIn } from "@/hooks/use-new-in";
-import { badgeOfPage, badgeOfRow, rowsAt } from "@/lib/new-badges/registry";
 import { whenRead } from "@/lib/new-badges/when-read";
 
 type Look = "dot" | "pill" | "plain";
@@ -105,7 +109,7 @@ function RowBadge({
 
 /**
  * A "New" badge, for what went live in the last 30 days and this viewer has
- * not seen (lib/new-badges/registry.ts). It goes by what it is on, and shows
+ * not seen (contracts/src/new-badges/registry.ts). It goes by what it is on, and shows
  * nothing without a date, so any row or tab can carry one:
  * `href`, on what leads to a page: until they opened the page, or saw the new
  * settings on it.

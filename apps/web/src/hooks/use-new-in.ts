@@ -1,11 +1,11 @@
 "use client";
 
+import { type NewIn, newIn } from "@hype/contracts/new-badges/trail";
 import type { NavChild } from "@/config/nav-types";
 import { useFlags } from "@/hooks/use-flags";
 import { useMe } from "@/hooks/use-me";
 import { visiblePages } from "@/hooks/use-nav-marks";
 import { useNewBadges } from "@/hooks/use-new-badge";
-import { type NewIn, newIn } from "@/lib/new-badges/trail";
 import { viewerOf } from "@/lib/staff-role";
 
 /** A row of the menus. */

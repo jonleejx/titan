@@ -1,9 +1,9 @@
-// When something is new, and to whom: the same for the website's marks
-// (apps/web/src/lib/new-badges/registry.ts) and Titan Desktop's
+// When something is new, and to whom: the same for the marks of the website and
+// the phone app (./registry.ts) and of Titan Desktop
 // (apps/desktop/src/lib/setting-dates.ts). Free of dates and of React. The rule
-// is in @hype/contracts/new-marks, for the settings menu in game too.
+// is in ../new-marks.ts, for the settings menu in game too.
 
-import { isNewSince, settingMarkId } from "@hype/contracts/new-marks";
+import { isNewSince, settingMarkId } from "../new-marks";
 
 /**
  * Whether what went live on the day `since` (UTC) is new at `now` for a viewer

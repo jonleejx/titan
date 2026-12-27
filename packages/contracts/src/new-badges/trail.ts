@@ -1,6 +1,6 @@
 // What a menu row says about new things (titan#2914): the word "New" on the row
 // that is new itself, and a dot on the rows that lead there. React-free
-// (dates.test.ts).
+// (dates.test.ts of apps/web).
 
 import {
 	badgeOfPage,

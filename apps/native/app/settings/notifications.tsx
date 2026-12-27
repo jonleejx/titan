@@ -18,6 +18,7 @@ import {
 	View,
 } from "react-native";
 
+import { NewHere } from "@/components/new-mark";
 import { PushDeviceRow } from "@/components/push-device-row";
 import {
 	Refresh,
@@ -355,6 +356,7 @@ export default function NotificationSettingsScreen() {
 					<SectionTitle>Push</SectionTitle>
 					<View className="border-border border-t">
 						<ToggleRow
+							anchor="setting-phone-notifications"
 							description="On every signed-in device. Notifications always stay in your inbox."
 							label="Push notifications"
 							onChange={(value) => update.mutate({ push: value })}
@@ -365,12 +367,14 @@ export default function NotificationSettingsScreen() {
 					<SectionTitle>Reminders</SectionTitle>
 					<View className="border-border border-t">
 						<ToggleRow
+							anchor="setting-event-reminders"
 							description="30 minutes before an event you answered Going or Maybe. Off: no reminder in your inbox either."
 							label="Event reminders"
 							onChange={(value) => update.mutate({ eventReminders: value })}
 							value={data.eventReminders}
 						/>
 						<ToggleRow
+							anchor="setting-storm-reminders"
 							description="10 minutes before each Overcharge Storm. Off: no reminder in your inbox either."
 							label="Storm reminders"
 							onChange={(value) => update.mutate({ stormReminders: value })}
@@ -381,12 +385,14 @@ export default function NotificationSettingsScreen() {
 					<SectionTitle>Votes</SectionTitle>
 					<View className="border-border border-t">
 						<ToggleRow
+							anchor="setting-new-votes"
 							description="In your inbox when a community vote opens, or when someone you follow posts a poll in the forum."
 							label="New votes"
 							onChange={(value) => update.mutate({ newVotes: value })}
 							value={data.newVotes}
 						/>
 						<ToggleRow
+							anchor="setting-vote-results"
 							description="In your inbox when a vote or poll you voted in closes."
 							label="Vote results"
 							onChange={(value) => update.mutate({ voteResults: value })}
@@ -394,7 +400,9 @@ export default function NotificationSettingsScreen() {
 						/>
 					</View>
 
-					<SectionTitle>Categories</SectionTitle>
+					<SectionTitle action={<NewHere anchor="notification-topics" />}>
+						Categories
+					</SectionTitle>
 					<View className="border-border border-t">
 						{PUSH_CATEGORIES.map((category) => (
 							<ToggleRow

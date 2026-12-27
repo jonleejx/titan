@@ -2,8 +2,8 @@
 // titan.tf keeps on the account. The signed-in player has seen every setting;
 // `?mock=new-settings` is one who has seen none. What they see after that is
 // kept until the tab closes: the account still knows it after a reload.
-import { SEEN_BADGES_PATH } from "@hype/site/lib/new-badges/account";
-import { cleanSeen } from "@hype/site/lib/new-badges/store";
+import { SEEN_BADGES_PATH } from "@hype/contracts/new-badges/account";
+import { cleanSeen } from "@hype/contracts/new-badges/store";
 
 import { newMarksAt } from "../lib/setting-dates";
 import type { SiteAnswer, SiteCall } from "./answer";

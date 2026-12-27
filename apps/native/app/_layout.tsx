@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppBridge } from "@/components/app-bridge";
 import { ErrorFallback } from "@/components/error-fallback";
+import { NewMarksSync } from "@/components/new-marks-sync";
 import { OfflineBanner, useOnline } from "@/components/offline-banner";
 import {
 	AppThemeProvider,
@@ -132,6 +133,7 @@ export default function Layout() {
 					<AppThemeProvider>
 						<HeroUINativeProvider>
 							<AppBridge />
+							<NewMarksSync />
 							<View style={{ flex: 1 }}>
 								<StackLayout />
 							</View>

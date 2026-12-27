@@ -1,13 +1,14 @@
 // Every "New" badge of the site (titan#2914). One is made from each date: of a
-// page in config/page-dates.ts, of a setting in setting-rows.ts (packages/site,
-// with the rules that Titan Desktop has too). So a page or setting that is
-// added with its date has its badge, on its own row and on the way there, and
-// loses it by itself: once this viewer saw it, or after 30 days. `<NewBadge>`
-// (components/site/new-badge.tsx) draws them all.
+// page in ../page-dates.ts, of a setting in ./setting-rows.ts, with the rules
+// that Titan Desktop has too (./rules.ts). So a page or setting that is added
+// with its date has its badge, on its own row and on the way there, and loses
+// it by itself: once this viewer saw it, or after 30 days. `<NewBadge>`
+// (apps/web components/site/new-badge.tsx) draws them on the site, and
+// apps/native/lib/new-marks.ts picks those the phone app shows.
 
-import { PAGE_DATES } from "@/config/page-dates";
-import { isNewAt, rowId } from "@/lib/new-badges/rules";
-import { DATED_ROWS } from "@/lib/new-badges/setting-rows";
+import { PAGE_DATES } from "../page-dates";
+import { isNewAt, rowId } from "./rules";
+import { DATED_ROWS } from "./setting-rows";
 
 export interface NewBadgeMark {
 	/** A setting: the id of its row's element, or of its card. */

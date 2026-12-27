@@ -3,7 +3,7 @@
 // section is opened, then stays gone after a reload, in this browser when
 // signed out and on every device when signed in.
 import { describe, expect, test } from "bun:test";
-import { SEEN_BADGES_MAX } from "@hype/contracts/core";
+import { SEEN_BADGES_MAX } from "../core";
 
 import {
 	accountSeen,
@@ -11,7 +11,8 @@ import {
 	SEEN_BADGES_PATH,
 	showsNewBadge,
 	withAccountSeen,
-} from "@/lib/new-badges/account";
+} from "./account";
+import { badgesOpenedBy, NEW_BADGES, newBadgesAt } from "./registry";
 import {
 	cleanSeen,
 	createSeenStore,
@@ -19,9 +20,7 @@ import {
 	isBadgeId,
 	SEEN_BADGES_KEY,
 	type SeenStorage,
-} from "@/lib/new-badges/store";
-
-import { badgesOpenedBy, NEW_BADGES, newBadgesAt } from "./registry";
+} from "./store";
 
 /** A browser's localStorage: it outlives the page, so a "reload" reuses it. */
 function browserStorage(initial?: string) {

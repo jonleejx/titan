@@ -4,7 +4,7 @@
 // the account, the website still marks them, and a row that comes back later
 // has its mark again after the next visit of its page.
 // Storage is passed in, so it is bun-tested (absent-settings.test.ts).
-import { cleanSeen, type SeenStorage } from "@hype/site/lib/new-badges/store";
+import { cleanSeen, type SeenStorage } from "@hype/contracts/new-badges/store";
 
 const ABSENT_KEY = "titan:absent-settings";
 

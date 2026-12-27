@@ -6,8 +6,8 @@
 // The dates are UTC days, of the release that first had the setting. What
 // titan.tf has too is not listed again: it goes by the website's own date and
 // is saved under the website's id, so seen there is seen here.
-import { isNewAt, rowId } from "@hype/site/lib/new-badges/rules";
-import { DATED_ROWS } from "@hype/site/lib/new-badges/setting-rows";
+import { isNewAt, rowId } from "@hype/contracts/new-badges/rules";
+import { DATED_ROWS } from "@hype/contracts/new-badges/setting-rows";
 
 import {
 	SETTINGS,

@@ -1,15 +1,10 @@
 import { describeActivity } from "@hype/contracts/activity-text";
-import { router, useIsFocused } from "expo-router";
+import { useIsFocused } from "expo-router";
 import { FlatList, Text, View } from "react-native";
 
+import { MenuRow } from "@/components/menu-row";
 import { Stat } from "@/components/stat";
-import {
-	Avatar,
-	LinkRow,
-	Refresh,
-	SectionTitle,
-	StateView,
-} from "@/components/ui";
+import { Avatar, Refresh, SectionTitle, StateView } from "@/components/ui";
 import { UpdateNotice } from "@/components/update-notice";
 import { useApi } from "@/hooks/use-api";
 import { useNow } from "@/hooks/use-now";
@@ -97,30 +92,26 @@ export default function HomeScreen() {
 				/>
 			</View>
 			<View className="mt-4 border-border border-t">
-				<LinkRow
+				<MenuRow
 					icon="checkmark-done-outline"
 					label="Daily rewards & quests"
-					onPress={() => router.push("/progress")}
+					to="/progress"
 				/>
-				<LinkRow
-					icon="calendar-outline"
-					label="Events"
-					onPress={() => router.push("/events")}
-				/>
-				<LinkRow
+				<MenuRow icon="calendar-outline" label="Events" to="/events" />
+				<MenuRow
 					icon="gift-outline"
 					label="Giveaways & lottery"
-					onPress={() => router.push("/giveaways")}
+					to="/giveaways"
 				/>
-				<LinkRow
+				<MenuRow
 					icon="swap-horizontal-outline"
 					label="Trade offers"
-					onPress={() => router.push("/trades")}
+					to="/trades"
 				/>
-				<LinkRow
+				<MenuRow
 					icon="trophy-outline"
 					label="Leaderboards"
-					onPress={() => router.push("/leaderboards")}
+					to="/leaderboards"
 				/>
 			</View>
 			<SectionTitle>Activity</SectionTitle>

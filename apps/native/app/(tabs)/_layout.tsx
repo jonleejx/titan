@@ -12,7 +12,10 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 
+import { NewDot } from "@/components/new-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useNewMarks } from "@/hooks/use-new-marks";
+import { tabHasNew, withNews } from "@/lib/new-marks";
 import { tabBarHeight } from "@/lib/tab-bar";
 
 // A crash in the tab layout itself (each tab screen has its own boundary).
@@ -21,10 +24,28 @@ export { ErrorFallback as ErrorBoundary } from "@/components/error-fallback";
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
 const tabIcon =
-	(name: IconName) =>
+	(name: IconName, hasNew: boolean) =>
 	({ color, size }: { color: ColorValue; size: number }) => (
-		<Ionicons color={color} name={name} size={size} />
+		<View>
+			<Ionicons color={color} name={name} size={size} />
+			{hasNew ? <NewDot className="absolute -top-0.5 -right-1" /> : null}
+		</View>
 	);
+
+/** Name and icon of a tab, with a dot while something in it is new. */
+const tabLook = (
+	tab: { icon: IconName; name: string; title: string },
+	fresh: ReadonlySet<string>
+) => {
+	const hasNew = tabHasNew(tab.name, fresh);
+	return {
+		tabBarAccessibilityLabel: hasNew
+			? withNews(tab.title, "inside")
+			: undefined,
+		tabBarIcon: tabIcon(tab.icon, hasNew),
+		title: tab.title,
+	};
+};
 
 const renderThemeToggle = () => <ThemeToggle />;
 
@@ -56,6 +77,7 @@ export default function TabLayout() {
 	const border = useThemeColor("border");
 	const insets = useSafeAreaInsets();
 	const { fontScale } = useWindowDimensions();
+	const fresh = useNewMarks();
 
 	return (
 		<Tabs
@@ -80,30 +102,41 @@ export default function TabLayout() {
 		>
 			<Tabs.Screen
 				name="index"
-				options={{ tabBarIcon: tabIcon("home-outline"), title: "Home" }}
+				options={tabLook(
+					{ icon: "home-outline", name: "index", title: "Home" },
+					fresh
+				)}
 			/>
 			<Tabs.Screen
 				name="servers"
-				options={{ tabBarIcon: tabIcon("server-outline"), title: "Servers" }}
+				options={tabLook(
+					{ icon: "server-outline", name: "servers", title: "Servers" },
+					fresh
+				)}
 			/>
 			<Tabs.Screen
 				name="market"
-				options={{ tabBarIcon: tabIcon("pricetags-outline"), title: "Market" }}
+				options={tabLook(
+					{ icon: "pricetags-outline", name: "market", title: "Market" },
+					fresh
+				)}
 			/>
 			<Tabs.Screen
 				name="forum"
 				options={{
+					...tabLook(
+						{ icon: "chatbubbles-outline", name: "forum", title: "Forum" },
+						fresh
+					),
 					headerRight: renderForumActions,
-					tabBarIcon: tabIcon("chatbubbles-outline"),
-					title: "Forum",
 				}}
 			/>
 			<Tabs.Screen
 				name="me"
-				options={{
-					tabBarIcon: tabIcon("person-circle-outline"),
-					title: "Me",
-				}}
+				options={tabLook(
+					{ icon: "person-circle-outline", name: "me", title: "Me" },
+					fresh
+				)}
 			/>
 		</Tabs>
 	);

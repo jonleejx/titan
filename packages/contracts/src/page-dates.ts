@@ -3,9 +3,9 @@
  * menus and tabs shows "New" for 30 days from it, to players who joined before
  * that day, until they open the page (titan#2914).
  *
- * A page that is added to the menus needs its date here, or
- * lib/new-badges/dates.test.ts fails. Nothing has to be taken out by hand: an
- * old date shows nothing. A page that only moved to another address is not new.
+ * A page that is added to the site's menus needs its date here, or
+ * lib/new-badges/dates.test.ts of apps/web fails. Nothing has to be taken out by
+ * hand: an old date shows nothing. A page that only moved to another address is not new.
  */
 export const PAGE_DATES = {
 	"2026-12-17": [

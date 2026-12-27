@@ -2,7 +2,7 @@
 // live after they joined (setting-dates.ts) and what they have not seen, here
 // or on titan.tf. Signed in the account has the list of what was seen, signed
 // out this window's storage; both work as on the website
-// (packages/site/src/lib/new-badges).
+// (packages/contracts/src/new-badges).
 import { SEEN_BADGE_IDS_PER_CALL } from "@hype/contracts/core";
 import {
 	fetchWithTimeout,
@@ -20,13 +20,13 @@ import {
 	type SeenBadgesAnswer,
 	showsNewBadge,
 	withAccountSeen,
-} from "@hype/site/lib/new-badges/account";
+} from "@hype/contracts/new-badges/account";
 import {
 	createSeenStore,
 	firstVisit,
 	SEEN_BADGES_KEY,
 	type SeenStore,
-} from "@hype/site/lib/new-badges/store";
+} from "@hype/contracts/new-badges/store";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useSyncExternalStore } from "react";
 

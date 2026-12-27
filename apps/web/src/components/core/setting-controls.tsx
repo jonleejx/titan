@@ -22,7 +22,7 @@ const TEXT_SIDE = "sm:grow-999 sm:basis-56";
 /**
  * One settings line: label + description on the left, control on the right.
  * `id` lets the settings search jump to it, and gives a new setting its "New"
- * badge (lib/new-badges/setting-rows.ts); `preview` is the small drawing of
+ * badge (contracts/src/new-badges/setting-rows.ts); `preview` is the small drawing of
  * what the setting does (setting-preview/setting-preview.tsx).
  *
  * The text keeps at least 14rem beside the control. Where both do not fit (a

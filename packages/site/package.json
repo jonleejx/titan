@@ -16,10 +16,6 @@
     "./lib/live/cache-sync": "./src/lib/live/cache-sync.ts",
     "./lib/live/status-store": "./src/lib/live/status-store.ts",
     "./lib/nav-marks": "./src/lib/nav-marks.ts",
-    "./lib/new-badges/account": "./src/lib/new-badges/account.ts",
-    "./lib/new-badges/rules": "./src/lib/new-badges/rules.ts",
-    "./lib/new-badges/setting-rows": "./src/lib/new-badges/setting-rows.ts",
-    "./lib/new-badges/store": "./src/lib/new-badges/store.ts",
     "./lib/new-badges/when-read": "./src/lib/new-badges/when-read.ts",
     "./lib/platform": {
       "bun": "./src/lib/platform.ts"

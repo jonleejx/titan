@@ -5,7 +5,7 @@
 // as "no account list": the browser's list is then the only one, and nothing
 // is sent. React-free (store.test.ts).
 
-import { joinedSince } from "@hype/contracts/new-marks";
+import { joinedSince } from "../new-marks";
 
 import { cleanSeen } from "./store";
 

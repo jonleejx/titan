@@ -22,10 +22,12 @@ import {
 
 import { DrawnItemArt } from "@/components/item-art";
 import { LightImage } from "@/components/light-image";
+import { NewHere, RowMark, RowPill } from "@/components/new-mark";
 import { SteamSignInButton } from "@/components/steam-sign-in";
 import { useSessionStatus } from "@/hooks/use-me";
 import { avatarArt, isNotFound, isUnauthorized, itemArt } from "@/lib/api";
 import { progressRatio } from "@/lib/format";
+import { type NewIn, withNews } from "@/lib/new-marks";
 import {
 	isOfflineError,
 	OFFLINE_DESCRIPTION,
@@ -199,6 +201,7 @@ export function LinkRow({
 	hint,
 	icon,
 	label,
+	mark = null,
 	onPress,
 }: {
 	badge?: string;
@@ -206,6 +209,7 @@ export function LinkRow({
 	hint?: string;
 	icon: IconName;
 	label: string;
+	mark?: NewIn;
 	onPress: () => void;
 }) {
 	const foreground = useThemeColor("foreground");
@@ -215,18 +219,15 @@ export function LinkRow({
 			accessibilityHint={
 				hint ?? (external ? "Opens in the browser" : undefined)
 			}
-			accessibilityLabel={badge ? `${label}, ${badge}` : label}
+			accessibilityLabel={withNews(badge ? `${label}, ${badge}` : label, mark)}
 			accessibilityRole={external ? "link" : "button"}
 			className="flex-row items-center gap-3 border-border border-b px-4 py-3.5 active:opacity-60"
 			onPress={onPress}
 		>
 			<Ionicons color={foreground} name={icon} size={20} />
 			<Text className="flex-1 text-foreground">{label}</Text>
-			{badge ? (
-				<View className="rounded-full bg-foreground px-2 py-0.5">
-					<Text className="font-semibold text-background text-xs">{badge}</Text>
-				</View>
-			) : null}
+			<RowMark counted={Boolean(badge)} mark={mark} />
+			{badge ? <RowPill>{badge}</RowPill> : null}
 			<Ionicons
 				color={muted}
 				name={external ? "open-outline" : "chevron-forward"}
@@ -351,14 +352,16 @@ export function ProgressBar({
 	);
 }
 
-/** Label + description + switch row (settings). */
+/** Label + description + switch row (settings); `anchor`: its id on the website, for "New". */
 export function ToggleRow({
+	anchor,
 	description,
 	disabled,
 	label,
 	onChange,
 	value,
 }: {
+	anchor?: string;
 	description?: string;
 	disabled?: boolean;
 	label: string;
@@ -368,7 +371,10 @@ export function ToggleRow({
 	return (
 		<View className="flex-row items-center gap-3 border-border border-b px-4 py-3">
 			<View className="flex-1">
-				<Text className="text-foreground">{label}</Text>
+				<View className="flex-row items-center gap-2">
+					<Text className="shrink text-foreground">{label}</Text>
+					{anchor ? <NewHere anchor={anchor} /> : null}
+				</View>
 				{description ? (
 					<Text className="text-muted text-xs">{description}</Text>
 				) : null}

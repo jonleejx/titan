@@ -1,14 +1,14 @@
 /// <reference types="bun" />
 import { describe, expect, test } from "bun:test";
 import { SEEN_BADGES_MAX } from "@hype/contracts/core";
-import { hereSince, showsNewBadge } from "@hype/site/lib/new-badges/account";
-import { rowId } from "@hype/site/lib/new-badges/rules";
-import { DATED_ROWS } from "@hype/site/lib/new-badges/setting-rows";
+import { hereSince, showsNewBadge } from "@hype/contracts/new-badges/account";
+import { rowId } from "@hype/contracts/new-badges/rules";
+import { DATED_ROWS } from "@hype/contracts/new-badges/setting-rows";
 import {
 	createSeenStore,
 	firstVisit,
 	isBadgeId,
-} from "@hype/site/lib/new-badges/store";
+} from "@hype/contracts/new-badges/store";
 
 import { WORDS } from "./game-settings";
 import {

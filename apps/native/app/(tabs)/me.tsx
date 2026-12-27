@@ -1,6 +1,6 @@
 import type { OfferCounts } from "@hype/contracts/market";
 import { useQueryClient } from "@tanstack/react-query";
-import { router, useIsFocused } from "expo-router";
+import { useIsFocused } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Button } from "heroui-native/button";
 import { Spinner } from "heroui-native/spinner";
@@ -11,6 +11,7 @@ import { ScrollView, Text, View } from "react-native";
 import { AppearanceSection } from "@/components/appearance";
 import { BanNotice } from "@/components/ban-notice";
 import { CurrencyIcon } from "@/components/currency-amount";
+import { MenuRow } from "@/components/menu-row";
 import { Stat } from "@/components/stat";
 import { SteamSignInButton } from "@/components/steam-sign-in";
 import {
@@ -42,10 +43,10 @@ export { ErrorFallback as ErrorBoundary } from "@/components/error-fallback";
 
 function LicensesRow() {
 	return (
-		<LinkRow
+		<MenuRow
 			icon="document-text-outline"
 			label="Open-source licenses"
-			onPress={() => router.push("/settings/licenses")}
+			to="/settings/licenses"
 		/>
 	);
 }
@@ -197,56 +198,40 @@ export default function MeScreen() {
 
 			<SectionTitle>Trading</SectionTitle>
 			<View className="border-border border-t">
-				<LinkRow
+				<MenuRow
 					badge={incoming > 0 ? formatNumber(incoming) : undefined}
 					icon="swap-horizontal-outline"
 					label="Trade offers"
-					onPress={() => router.push("/trades")}
+					to="/trades"
 				/>
-				<LinkRow
-					icon="cube-outline"
-					label="Inventory"
-					onPress={() => router.push("/inventory")}
-				/>
-				<LinkRow
+				<MenuRow icon="cube-outline" label="Inventory" to="/inventory" />
+				<MenuRow
 					icon="pricetag-outline"
 					label="My market listings"
-					onPress={() => router.push("/market/mine")}
+					to="/market/mine"
 				/>
 			</View>
 
 			<SectionTitle>Play</SectionTitle>
 			<View className="border-border border-t">
-				<LinkRow
+				<MenuRow
 					icon="checkmark-done-outline"
 					label="Dailies, quests & battle pass"
-					onPress={() => router.push("/progress")}
+					to="/progress"
 				/>
-				<LinkRow
-					icon="calendar-outline"
-					label="Events"
-					onPress={() => router.push("/events")}
-				/>
-				<LinkRow
-					icon="gift-outline"
-					label="Giveaways"
-					onPress={() => router.push("/giveaways")}
-				/>
-				<LinkRow
-					icon="ticket-outline"
-					label="Lottery"
-					onPress={() => router.push("/lottery")}
-				/>
-				<LinkRow
+				<MenuRow icon="calendar-outline" label="Events" to="/events" />
+				<MenuRow icon="gift-outline" label="Giveaways" to="/giveaways" />
+				<MenuRow icon="ticket-outline" label="Lottery" to="/lottery" />
+				<MenuRow
 					icon="trophy-outline"
 					label="Leaderboards"
-					onPress={() => router.push("/leaderboards")}
+					to="/leaderboards"
 				/>
 			</View>
 
 			<SectionTitle>Account</SectionTitle>
 			<View className="border-border border-t">
-				<LinkRow
+				<MenuRow
 					badge={
 						data?.unreadNotifications
 							? formatNumber(data.unreadNotifications)
@@ -254,12 +239,12 @@ export default function MeScreen() {
 					}
 					icon="notifications-outline"
 					label="Notifications"
-					onPress={() => router.push("/notifications")}
+					to="/notifications"
 				/>
-				<LinkRow
+				<MenuRow
 					icon="options-outline"
 					label="Push notification settings"
-					onPress={() => router.push("/settings/notifications")}
+					to="/settings/notifications"
 				/>
 				<LinkRow
 					external

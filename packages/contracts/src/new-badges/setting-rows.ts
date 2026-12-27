@@ -1,10 +1,11 @@
 // The day each setting went live, by the page that shows it and the element id
 // of its row (or of its card): the shared list has its dates in
-// `@hype/contracts/setting-dates`, the rows a settings page draws itself have
-// theirs here. A row that is added without a date fails dates.test.ts.
-import type { SettingSectionId } from "@hype/contracts/player-setting-types";
-import type { PlayerSettingKey } from "@hype/contracts/player-settings";
-import { settingDates } from "@hype/contracts/setting-dates";
+// `../setting-dates.ts`, the rows a settings page draws itself have theirs here.
+// A row that is added without a date fails dates.test.ts of apps/web. The rows
+// the phone app shows too are listed in apps/native/lib/new-marks.ts.
+import type { SettingSectionId } from "../player-setting-types";
+import type { PlayerSettingKey } from "../player-settings";
+import { settingDates } from "../setting-dates";
 
 /** The rows the pages draw themselves. */
 const OWN_ROWS = {

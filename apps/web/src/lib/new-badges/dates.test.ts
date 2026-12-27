@@ -3,20 +3,18 @@
 // went live, so it gets its "New" mark by itself and loses it by itself
 // (titan#2914). These fail when one is added without its date.
 import { describe, expect, test } from "bun:test";
+import { badgeOfPage, badgeOfRow } from "@hype/contracts/new-badges/registry";
+import { DATED_ROWS } from "@hype/contracts/new-badges/setting-rows";
+import { newIn } from "@hype/contracts/new-badges/trail";
+import { PAGE_DATES } from "@hype/contracts/page-dates";
 import { PLAYER_SETTINGS } from "@hype/contracts/player-settings";
-
 import { EVENTS_NAV } from "@/components/events/events-nav-items";
 import { LEADERBOARD_NAV } from "@/components/stats/leaderboard-nav";
 import { MAIN_TABS } from "@/config/main-tabs";
 import { navGroups } from "@/config/nav";
 import { NAV_ENTRIES } from "@/config/nav-places";
 import type { NavChild } from "@/config/nav-types";
-import { PAGE_DATES } from "@/config/page-dates";
-import { DATED_ROWS } from "@/lib/new-badges/setting-rows";
 import { settingAnchor, settingsEntries } from "@/lib/settings-index";
-
-import { badgeOfPage, badgeOfRow } from "./registry";
-import { newIn } from "./trail";
 
 const SPACES = /\s+/;
 const words = (text: string) => new Set(text.trim().split(SPACES));
@@ -24,7 +22,7 @@ const words = (text: string) => new Set(text.trim().split(SPACES));
 /**
  * The pages from before 17 December 2026, when dates began, and those that
  * only moved since. Closed: a new page never goes here, it gets its date in
- * config/page-dates.ts.
+ * contracts/src/page-dates.ts.
  */
 const PAGES_FROM_BEFORE = words(`
 	/ /activity /advent /apply /apply/admin /apply/card-designer /apply/hero
@@ -110,7 +108,7 @@ const PAGES = new Set(
 );
 
 describe("the day a page went live", () => {
-	test("every page of the menus has one: add a new page to config/page-dates.ts", () => {
+	test("every page of the menus has one: add a new page to @hype/contracts/page-dates", () => {
 		const missing = [...PAGES].filter(
 			(href) =>
 				!(
@@ -133,7 +131,7 @@ describe("the day a page went live", () => {
 describe("the day a settings row went live", () => {
 	const shared = new Set(PLAYER_SETTINGS.map(({ key }) => settingAnchor(key)));
 
-	test("every row a page draws itself has one: add a new one to setting-rows.ts", () => {
+	test("every row a page draws itself has one: add a new one to @hype/contracts/new-badges/setting-rows", () => {
 		const missing = settingsEntries()
 			.filter(({ anchor, card }) => {
 				const target = anchor ?? card;

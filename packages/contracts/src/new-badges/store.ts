@@ -4,7 +4,7 @@
 // opened once stays gone after a reload and on every device.
 // React-free and storage is passed in, so it is bun-tested (store.test.ts).
 
-import { SEEN_BADGES_MAX } from "@hype/contracts/core";
+import { SEEN_BADGES_MAX } from "../core";
 
 /** localStorage key of the list (a JSON array of badge ids). */
 export const SEEN_BADGES_KEY = "titan:seen-badges";

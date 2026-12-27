@@ -1,5 +1,6 @@
 import type { OverallRow } from "@hype/contracts/stats";
 import { FlatList, Text, View } from "react-native";
+import { NewHere } from "@/components/new-mark";
 import { Avatar, Refresh, StateView } from "@/components/ui";
 import { useApi } from "@/hooks/use-api";
 import { formatNumber, formatNumberFull } from "@/lib/format";
@@ -54,9 +55,12 @@ export default function LeaderboardsScreen() {
 				/>
 			}
 			ListHeaderComponent={
-				<Text className="px-4 pt-4 pb-2 text-muted text-xs">
-					Career: top players by all the XP they earned
-				</Text>
+				<View className="flex-row items-center gap-2 px-4 pt-4 pb-2">
+					<Text className="shrink text-muted text-xs">
+						Career: top players by all the XP they earned
+					</Text>
+					<NewHere page="/leaderboards/career" />
+				</View>
 			}
 			refreshControl={
 				<Refresh onRefresh={board.refresh} refreshing={board.refreshing} />

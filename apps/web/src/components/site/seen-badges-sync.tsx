@@ -1,21 +1,24 @@
 "use client";
 
 import { SEEN_BADGE_IDS_PER_CALL } from "@hype/contracts/core";
-import { useQueryClient } from "@tanstack/react-query";
-import { usePathname } from "next/navigation";
-import { useEffect, useEffectEvent } from "react";
-
-import { useMe } from "@/hooks/use-me";
-import { seenStore, useNewBadges } from "@/hooks/use-new-badge";
-import { api } from "@/lib/api-client";
-import { ME_QUERY_KEY } from "@/lib/live/query-keys";
 import {
 	accountSeen,
 	SEEN_BADGES_PATH,
 	type SeenBadgesAnswer,
 	withAccountSeen,
-} from "@/lib/new-badges/account";
-import { badgesOpenedBy, newBadgesAt, rowsAt } from "@/lib/new-badges/registry";
+} from "@hype/contracts/new-badges/account";
+import {
+	badgesOpenedBy,
+	newBadgesAt,
+	rowsAt,
+} from "@hype/contracts/new-badges/registry";
+import { useQueryClient } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
+import { useEffect, useEffectEvent } from "react";
+import { useMe } from "@/hooks/use-me";
+import { seenStore, useNewBadges } from "@/hooks/use-new-badge";
+import { api } from "@/lib/api-client";
+import { ME_QUERY_KEY } from "@/lib/live/query-keys";
 import type { Me } from "@/lib/types";
 
 /** Ids sent to the account (or on their way), so no run of the sync sends one twice. */

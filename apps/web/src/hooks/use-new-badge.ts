@@ -1,21 +1,20 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-
-import { useHydrated } from "@/hooks/use-hydrated";
-import { useMe } from "@/hooks/use-me";
 import {
 	accountSeen,
 	hereSince,
 	showsNewBadge,
-} from "@/lib/new-badges/account";
-import { newBadgesAt } from "@/lib/new-badges/registry";
+} from "@hype/contracts/new-badges/account";
+import { newBadgesAt } from "@hype/contracts/new-badges/registry";
 import {
 	createSeenStore,
 	firstVisit,
 	SEEN_BADGES_KEY,
 	type SeenStore,
-} from "@/lib/new-badges/store";
+} from "@hype/contracts/new-badges/store";
+import { useSyncExternalStore } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
+import { useMe } from "@/hooks/use-me";
 
 let store: SeenStore | null = null;
 
@@ -91,7 +90,7 @@ function newFor(me: unknown, seen: readonly string[]): ReadonlySet<string> {
 }
 
 /**
- * The "New" badges that show for this viewer (lib/new-badges/registry.ts):
+ * The "New" badges that show for this viewer (contracts/src/new-badges/registry.ts):
  * what went live in the last 30 days, after they joined, and what they have
  * not seen in this browser or, signed in, on any device. None in the server's
  * HTML, which cannot know what this browser has seen.
