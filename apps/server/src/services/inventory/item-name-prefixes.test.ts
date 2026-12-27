@@ -8,9 +8,11 @@ import { makeItem, setupInventoryDatabase } from "./inventory.fixtures";
 import {
 	ITEM_NAME_PREFIX_MIGRATION,
 	renameOldTypePrefixes,
+	renameSongArtists,
 	renameTitanChristmasItems,
 	withNewTypePrefix,
 } from "./item-name-prefixes";
+import { MUSIC_COVERS } from "./music-cover-list";
 
 setupInventoryDatabase();
 
@@ -85,5 +87,31 @@ describe("Titan Christmas item names (#305)", () => {
 		expect(renamed?.searchName).toBe(itemSearchName("Rare", name));
 		expect((await read(other._id))?.name).toBe("Titan Christmas Card");
 		expect(await renameTitanChristmasItems()).toBe(0);
+	});
+});
+
+describe("songs of two artists (#3334)", () => {
+	test('five get their "&" back once, and still have their cover line', async () => {
+		const lost = [
+			"Dispenser Music: Razihel  Fareoh - Forever",
+			"Dispenser Music: Reeck  Mathsen - Feeling You",
+			"REM: 3rd Prototype  Lex Dave - Time (feat. Yohamna Solange)",
+			"REM: Gryffin  ZOHARA - Remember",
+			"REM: Pure 100 - Apollo (ft. Cenji  Juu)",
+		];
+		const rows = await Promise.all(
+			lost.map((name) => makeItem({ name, type: "REM" }))
+		);
+		const other = await makeItem({ name: "REM: Band  Song", type: "REM" });
+		expect(await renameSongArtists()).toBe(5);
+		const songs = new Set(MUSIC_COVERS.map(({ song }) => song));
+		for (const [i, row] of rows.entries()) {
+			// biome-ignore lint/performance/noAwaitInLoops: five rows
+			const name = (await read(row._id))?.name ?? "";
+			expect(name).toBe(lost[i]?.replace("  ", " & ") ?? "missing");
+			expect(songs).toContain(name.slice(name.indexOf(": ") + 2));
+		}
+		expect((await read(other._id))?.name).toBe("REM: Band  Song");
+		expect(await renameSongArtists()).toBe(0);
 	});
 });

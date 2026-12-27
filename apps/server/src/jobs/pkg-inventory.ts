@@ -26,6 +26,7 @@ import { ensureHuntPrizeItems } from "../services/inventory/hunt-prize-items";
 import {
 	renameCashPacks,
 	renameOldTypePrefixes,
+	renameSongArtists,
 	renameTitanChristmasItems,
 } from "../services/inventory/item-name-prefixes";
 import { backfillItemOrigins } from "../services/inventory/item-origin-backfill";
@@ -264,9 +265,13 @@ export const ensureReleasedItemsJob = defineJob({
 		if (kitPictures > 0) {
 			ctx.log("gave the weapon kits their new pictures", { kitPictures });
 		}
+		const artists = await renameSongArtists();
 		const covers = await setMusicCovers();
-		if (covers > 0) {
-			ctx.log("gave the music items their song's cover", { covers });
+		if (artists + covers > 0) {
+			ctx.log("corrected the artists or covers of music items", {
+				artists,
+				covers,
+			});
 		}
 		const stockings = await openableStocking();
 		if (stockings > 0) {

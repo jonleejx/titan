@@ -25,7 +25,16 @@
 			--bpc-big: 7.75rem;
 			--bpc-each: 5.25rem;
 			--bpc-each-big: 6.5rem;
-			--bpc-stub: 8.25rem;
+			--bpc-stub: 8.75rem;
+		}
+		/* A narrow card gives the name a third line ("Naughty Winter Chest
+		   2018"); data-size outranks the plate of the bigger cards. */
+		.bpc-track .bp-stub[data-size] .bp-stub-plate {
+			height: 3.2rem;
+		}
+		.bpc-track .bp-stub-name {
+			-webkit-line-clamp: 3;
+			line-clamp: 3;
 		}
 	}
 	.bpc-track-head {

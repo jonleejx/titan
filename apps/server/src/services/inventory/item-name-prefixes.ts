@@ -12,7 +12,8 @@
 // nothing.
 //
 // The Titan Christmas items (#305) get their year in their name the same way,
-// and the bigger MvM Cash Packs their new names (#1625).
+// and the bigger MvM Cash Packs their new names (#1625). Five songs get back
+// the "&" between their artists (#3334).
 import { itemSearchName, mongoose, StoreItemModel } from "@hype/db";
 
 import { invalidateItemCaches } from "./staff-items/audit";
@@ -144,4 +145,18 @@ export const renameCashPacks = (): Promise<number> =>
 		new RegExp(`^(${[...CASH_PACK_NAMES.keys()].join("|")})$`, "u"),
 		(name) => CASH_PACK_NAMES.get(name) ?? name,
 		CASH_PACK_MIGRATION
+	);
+
+export const SONG_ARTISTS_MIGRATION = "song-artists-3334";
+
+/** Two artists of a song that lost the "&" between them: "Reeck  Mathsen". */
+const LOST_AND =
+	/(3rd Prototype|Cenji|Gryffin|Razihel|Reeck) {2}(Fareoh|Juu|Lex Dave|Mathsen|ZOHARA)/u;
+
+/** Puts the "&" back in the names of five music items. Returns how many changed. */
+export const renameSongArtists = (): Promise<number> =>
+	renameItems(
+		LOST_AND,
+		(name) => name.replace(LOST_AND, "$1 & $2"),
+		SONG_ARTISTS_MIGRATION
 	);

@@ -111,6 +111,10 @@ export function EggStage({
 			)}
 			onPointerCancel={letGo}
 			onPointerDown={(event) => {
+				// With the pointer caught here, "Show in 3D" would get no click.
+				if (!ready) {
+					return;
+				}
 				dragged.current = event.clientX;
 				event.currentTarget.setPointerCapture(event.pointerId);
 			}}

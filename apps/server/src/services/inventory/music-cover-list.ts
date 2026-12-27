@@ -23,7 +23,7 @@ export interface MusicCover {
 
 const LIST = `
 2Pac Feat. James Brown - Unchained|2pac-feat-james-brown-unchained|James Brown & 2Pac – Django Unchained: Original Motion Picture Soundtrack|a42ff415-3f04-4ae9-a953-1a7983d87654
-3rd Prototype  Lex Dave - Time (feat. Yohamna Solange)|3rd-prototype-lex-dave-time|3rd Prototype & Lex Dave feat. Yohamna Solange – Time|4d40028b-15b9-462d-ac6e-33afbfbcbf03
+3rd Prototype & Lex Dave - Time (feat. Yohamna Solange)|3rd-prototype-lex-dave-time|3rd Prototype & Lex Dave feat. Yohamna Solange – Time|4d40028b-15b9-462d-ac6e-33afbfbcbf03
 3rd Prototype - I Know|3rd-prototype-i-know|3rd Prototype – I Know|0cfdad24-af78-4d56-b93c-e35cc19f8ddb
 A Day To Remember - Another Song About The Weekend|a-day-to-remember-another-song-about-the-weekend|A Day To Remember – Homesick|d5eee7a8-a87f-304e-a6bd-1dd756dd686f
 a-ha - Take On Me|a-ha-take-on-me|a-ha – Take On Me|d8aadff5-81d2-3490-b865-ca77e64ad0c1
@@ -92,7 +92,7 @@ Foster The People - Pumped Up Kicks (Bridge And Law Remix)|||
 Galantis - No Money|galantis-no-money|Galantis – No Money|0c4e5989-d8c9-4cfb-ba64-820ee6159bef
 Galaxy Collapse|||
 God Rest Ye Merry, Gentlemen (Titan Christmas 2026)|titan-christmas-2026|Titan Christmas 2026|
-Gryffin  ZOHARA - Remember|gryffin-zohara-remember|Gryffin with Zohara – Gravity|e55628cb-732b-4fda-8dbc-d34de6fafade
+Gryffin & ZOHARA - Remember|gryffin-zohara-remember|Gryffin with Zohara – Gravity|e55628cb-732b-4fda-8dbc-d34de6fafade
 Halcyon - Runaway (feat. Valentina Franco)|halcyon-runaway|Halcyon feat. Valentina Franco – Runaway|a45bdce3-0b1c-43d9-8563-f7619b5e626c
 Hatsune Miku - 10th Anniversary Song ハンドメイドアニバーサリー|||
 Hatsune Miku - Love Words|||
@@ -173,14 +173,12 @@ Pluto|||
 Pokémon - Pokémon Center Theme|||
 Porter Robinson - Sad Machine (Didrick & Ember Island Cover)|porter-robinson-sad-machine|Didrick & Ember Island – Sad Machine|808fd2b8-0f01-4b11-be9e-54c52293a3f3
 ProleteR - April Showers|proleter-april-showers|ProleteR – Curses From Past Times|86ac3ebd-2fee-49f7-a249-ddc6553970dd
-Pure 100 - Apollo (ft. Cenji  Juu)|||
+Pure 100 - Apollo (ft. Cenji & Juu)|||
 Queen - Bohemian Rhapsody|queen-bohemian-rhapsody|Queen – A Night at the Opera|6b47c9a0-b9e1-3df9-a5e8-50a6ce0dbdbd
 Queen - Bohemian Rhapsody Mk.II|||
 Queen - Don't Stop Me Now|queen-dont-stop-me-now|Queen – Don’t Stop Me Now|2ba955d7-084c-40d8-81e5-e4c2a712482b
-Razihel  Fareoh - Forever|||
 Razihel & Fareoh - Forever|||
 Reach for the Moon, Immortal Smoke|||
-Reeck  Mathsen - Feeling You|||
 Reeck & Mathsen - Feeling You|||
 Rent - Rent|||
 Rhythm Heaven Fever - Karate Man 2 (JP)|rhythm-heaven-fever-karate-man-2|つんく♂, 米政美, 後田信二 & 伊藤明日香 – Rhythm Heaven Fever Complete Music Collection|f2a7a60f-0804-4a13-9b98-09fbad51ea53
