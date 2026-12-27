@@ -7,6 +7,7 @@
 import { foldName, rankByName } from "@hype/contracts/search-rank";
 
 import { HELP_ARTICLES } from "../help-articles";
+import { askedFor } from "../search-question";
 import type { DocsSearchHit } from "./shared";
 
 /** Questions shown for one search. */
@@ -22,8 +23,9 @@ const pageOf = (url: string) => url.split("#", 1)[0] ?? url;
 /**
  * The hits of the docs search with the pages that answer a question like the
  * typed one put first: the page, the question, then what else matched on that
- * page. One word finds pages and headings well enough by itself, so questions
- * join from two words on. `titleOf` names a docs page.
+ * page. A question with other small words is found by what it asks about ("why
+ * was i banned", #2320). One word finds pages and headings well enough by
+ * itself, so questions join from two words on. `titleOf` names a docs page.
  */
 export function withHelpQuestions(
 	query: string,
@@ -33,13 +35,11 @@ export function withHelpQuestions(
 	if (!query.trim().includes(" ")) {
 		return [...hits];
 	}
+	const like = (words: string) =>
+		rankByName(QUESTIONS, words, ({ name }) => name, QUESTIONS_MAX);
+	const same = like(query);
 	const answers = new Map<string, DocsSearchHit[]>();
-	for (const { row } of rankByName(
-		QUESTIONS,
-		query,
-		({ name }) => name,
-		QUESTIONS_MAX
-	)) {
+	for (const { row } of same.length > 0 ? same : like(askedFor(query))) {
 		const page = pageOf(row.href);
 		const title = titleOf(page);
 		if (!title) {

@@ -171,6 +171,26 @@ describe("groups", () => {
 		expect(found.map(({ key }) => key)).toContain("players");
 	});
 
+	test("words typed as in the game's chat show the command first (#2322)", () => {
+		const commands = {
+			items: [
+				{
+					href: "/commands?q=!outpost",
+					id: "outpost",
+					score: 96.875,
+					title: "!outpost [item/titan/tf2/mine/here]",
+				},
+			],
+			key: "commands",
+			title: "Chat commands",
+		};
+		const first = (words: string) =>
+			foundGroups(localGroups(words, PLAYER, FLAGS), [commands], [])[0]?.key;
+		expect(first("!outpost")).toBe("commands");
+		expect(first("/outpost")).toBe("commands");
+		expect(first("outpost")).toBe("pages");
+	});
+
 	test("docs come before posts that fit as well (#2320)", () => {
 		const posts = {
 			items: [{ href: "/blog/1", id: "1", score: 20, title: "Post" }],

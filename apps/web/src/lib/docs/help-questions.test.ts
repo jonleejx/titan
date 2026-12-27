@@ -44,6 +44,24 @@ describe("old help questions in the docs search (#841)", () => {
 		expect(new Set(hits.map(({ id }) => id)).size).toBe(hits.length);
 	});
 
+	test("a question asked in other words finds the answer (#2320)", () => {
+		const query = "why was i banned";
+		const pictures: DocsSearchHit[] = [
+			{ content: "Pictures", id: "4", type: "page", url: "/docs/pictures" },
+			{
+				content: "Banned players cannot upload.",
+				id: "5",
+				type: "text",
+				url: "/docs/pictures",
+			},
+		];
+		const [first] = docsResults(
+			query,
+			withHelpQuestions(query, pictures, titleOf)
+		);
+		expect(first?.id).toBe("/docs/help/bans");
+	});
+
 	test("one word is left to the docs' own index", () => {
 		expect(withHelpQuestions("gems", HITS, titleOf)).toEqual(HITS);
 	});

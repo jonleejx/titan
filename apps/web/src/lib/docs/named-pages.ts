@@ -14,6 +14,8 @@ import type { DocsSearchHit } from "./shared";
 
 /** Pages added to one search. */
 const NAMED_MAX = 3;
+/** A word with a slip in a title of a few words: "setings" for "In-game settings". */
+const NAMED_MIN = MATCH.typo - 2;
 
 export interface NamedPage {
 	name: FoldedName;
@@ -36,9 +38,7 @@ export function withNamedPages(
 	const found = new Set(hits.map(({ url }) => url.split("#", 1)[0]));
 	return [
 		...rankByName(pages, query, ({ name }) => name, NAMED_MAX)
-			.filter(
-				({ row, score }) => score >= MATCH.typo - 1 && !found.has(row.url)
-			)
+			.filter(({ row, score }) => score >= NAMED_MIN && !found.has(row.url))
 			.map(
 				({ row }): DocsSearchHit => ({
 					content: row.title,

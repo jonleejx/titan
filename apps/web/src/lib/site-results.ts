@@ -73,6 +73,9 @@ const ownNames = new Map(
 	OWN_PAGES.map((page) => [page, foldName(page.title, page.keywords)])
 );
 
+/** Typed as in the game's chat: the command comes before the page (#2322). */
+const CHAT_COMMAND = /^[!/]\w/;
+const CHAT_COMMAND_COST = 10;
 /** A page of the same name wins from the setting. */
 const SETTING_COST = 5;
 /** Every setting of a card whose name was typed ("theme"), over any item. */
@@ -109,7 +112,9 @@ function pageItems(
 				title: row.title,
 			}))
 		: [];
+	const cost = CHAT_COMMAND.test(query) ? CHAT_COMMAND_COST : 0;
 	return [...own, ...pageResults(query, viewer, flags)]
+		.map((page) => ({ ...page, score: Math.max(1, page.score - cost) }))
 		.sort((a, b) => b.score - a.score)
 		.slice(0, PAGE_RESULTS_MAX);
 }

@@ -28,6 +28,15 @@ describe("docs pages found by their title (#2323)", () => {
 		}
 	});
 
+	test("also in a title of more words", () => {
+		const pages = [namedPage("In-game settings", "/docs/in-game-settings")];
+		const [first] = docsResults(
+			"setings",
+			withNamedPages("setings", [], pages)
+		);
+		expect(first?.title).toBe("In-game settings");
+	});
+
 	test("a page the index found is not listed twice", () => {
 		expect(withNamedPages("settings", [HIT], PAGES)).toEqual([HIT]);
 		expect(withNamedPages("jackpot", [HIT], PAGES)).toEqual([HIT]);
