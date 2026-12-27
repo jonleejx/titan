@@ -27,6 +27,7 @@ import {
 } from "../services/challenges/season-pack";
 import { ensureSleighPack } from "../services/challenges/sleigh-pack";
 import { ensureTitlePacks } from "../services/challenges/title-packs";
+import { repairTourStepsOnce } from "../services/challenges/tour-repair";
 import { unlockPastPacksOnce } from "../services/challenges/unlock-past";
 import { resetSidePanelsOnce } from "../services/game/challenges-contracts/side-panel-backfill";
 import { repairSleighCampaignOnce } from "../services/sleigh/campaign-repair";
@@ -413,6 +414,28 @@ const sleighCampaignJob = defineJob({
 	schedule: "21 * * * *",
 });
 
+/**
+ * What players did on the missions of the Tour of Destruction while its steps
+ * did not count (#727, services/challenges/tour-repair.ts). At the deploy and
+ * every hour until nothing is left to raise, a single marker read after that.
+ */
+const tourStepsJob = defineJob({
+	name: "tour-steps-repair",
+	async run(ctx) {
+		const report = await repairTourStepsOnce({
+			last: process.uptime() > DEPLOY_SECONDS,
+			now: ctx.startedAt,
+			signal: ctx.signal,
+		});
+		if (report && report.players > 0) {
+			ctx.log("tour steps raised", { ...report });
+		}
+		return report;
+	},
+	runOnStart: true,
+	schedule: "26 * * * *",
+});
+
 export const challengesJobs: Job[] = [
 	communityChallengeRefresh,
 	communityChallengeComplete,
@@ -431,5 +454,6 @@ export const challengesJobs: Job[] = [
 	priceBattlePassJob,
 	autoSidePanelsJob,
 	sleighCampaignJob,
+	tourStepsJob,
 	autoStartJob,
 ];
