@@ -8,9 +8,16 @@ import {
 	formatStars,
 	playersNowLabel,
 	ratingLabel,
+	versionLabel,
 } from "./format";
 
 const HOUR = 3600;
+
+test("versionLabel names the file when the version is only a number", () => {
+	expect(versionLabel("mvm_swirl_rc1", "rc1")).toBe("rc1");
+	expect(versionLabel("mvm_machine_1", "1")).toBe("mvm_machine_1");
+	expect(versionLabel("cp_badlands", "")).toBe("cp_badlands");
+});
 
 describe("formatHours", () => {
 	test("zero and bad input read as 0", () => {

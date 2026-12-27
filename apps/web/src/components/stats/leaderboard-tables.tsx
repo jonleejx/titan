@@ -436,7 +436,7 @@ export function DodgeballTable({ rows, where = "" }: BoardProps<DodgeballRow>) {
 		<DataTable
 			caption={`Dodgeball leaderboard${where}`}
 			columns={columns}
-			defaultSort={{ desc: true, id: "sr2" }}
+			defaultSort={{ desc: false, id: "rank" }}
 			empty={`No dodgeball players${where} yet.`}
 			name="dodgeball"
 			pageSize={100}

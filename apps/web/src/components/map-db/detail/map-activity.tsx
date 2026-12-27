@@ -6,10 +6,9 @@ import { BarChart } from "@/components/stats/charts";
 import { useShownZone } from "@/hooks/use-viewer-zone";
 import { zonePlace } from "@/lib/zone";
 
+import { meanPlayers } from "./format";
 import { Panel, PanelEmpty } from "./panel";
 import { busiestHour, dailySeries, hourSeries } from "./view-model";
-
-const fmt1 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
 /** When people play: mean players by hour of day, and the last 90 days. */
 export function MapActivity({
@@ -28,7 +27,7 @@ export function MapActivity({
 						<h3 className="font-medium text-sm">By hour of day</h3>
 						<p className="text-muted-foreground text-xs">
 							{busiest
-								? `Busiest at ${busiest.hour}, ${fmt1.format(busiest.players)} players on average`
+								? `Busiest at ${busiest.hour}, ${meanPlayers(busiest.players)} on average`
 								: "Mean players, last 30 days"}
 						</p>
 					</div>

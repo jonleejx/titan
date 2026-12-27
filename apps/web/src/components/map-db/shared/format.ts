@@ -3,6 +3,7 @@ import type { MapRating } from "@hype/contracts/maps";
 import { countLabel, formatCompact, formatNumber } from "@/lib/format";
 
 const SECONDS_PER_HOUR = 3600;
+const ONLY_DIGITS = /^\d*$/;
 
 /**
  * Player-seconds as hours, never rounded to a misleading 0:
@@ -57,6 +58,13 @@ export function playersNowLabel(players: number): string {
 	}
 	return `${countLabel(players, "player")} playing now`;
 }
+
+/**
+ * An old version on a card: "rc1", or the whole file name when the version is
+ * missing or a bare number, which says nothing by itself (#3177).
+ */
+export const versionLabel = (name: string, version: string): string =>
+	ONLY_DIGITS.test(version) ? name : version;
 
 /** "by Valve", "by A and B", "by A, B and 2 more"; null without creators. */
 export function creatorsLine(names: readonly string[]): string | null {

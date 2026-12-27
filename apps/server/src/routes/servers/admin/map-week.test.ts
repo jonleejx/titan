@@ -133,6 +133,19 @@ describe("the pick", () => {
 		expect((await runMapWeek(NEXT)).map).toBe("pl_third_rc3");
 	});
 
+	test("shows the new version of a map that was updated in its week", async () => {
+		await put("list", { maps: LIBRARY });
+		await runMapWeek(NOW);
+		await NewMapModel.create({
+			addedAt: NOW,
+			map: "koth_first_b2",
+			thumbnailUrl: "",
+		});
+		clearCache(MAP_LIST_CACHE);
+		expect((await getMapWeek(NOW)).map?.name).toBe("koth_first_b2");
+		expect((await runMapWeek(NOW)).map).toBe("koth_first_b1");
+	});
+
 	test("staff's choice wins, for this week and a coming one", async () => {
 		await put("list", { maps: LIBRARY });
 		await runMapWeek(NOW);

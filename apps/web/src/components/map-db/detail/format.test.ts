@@ -6,6 +6,7 @@ import {
 	cameraCaption,
 	formatDuration,
 	kdRatio,
+	meanPlayers,
 	recordText,
 	uploadCredit,
 	winRate,
@@ -27,6 +28,13 @@ describe("formatDuration", () => {
 		expect(formatDuration(-3)).toBe("0s");
 		expect(formatDuration(Number.NaN)).toBe("0s");
 	});
+});
+
+test("meanPlayers never says 0 for a map somebody played", () => {
+	expect(meanPlayers(0.02)).toBe("under 0.1 players");
+	expect(meanPlayers(0.14)).toBe("0.1 players");
+	expect(meanPlayers(1.04)).toBe("1 player");
+	expect(meanPlayers(18.5)).toBe("18.5 players");
 });
 
 describe("ratios", () => {

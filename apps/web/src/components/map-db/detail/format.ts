@@ -1,5 +1,5 @@
 // Formatting for the map page. Pure, no clock, no zod (client islands use it).
-import { formatNumber, percentShares } from "@/lib/format";
+import { countLabel, formatNumber, percentShares } from "@/lib/format";
 
 /**
  * A round or record length: 42 -> "42s", 522 -> "8m 42s", 480 -> "8m",
@@ -17,6 +17,14 @@ export function formatDuration(seconds: number): string {
 		return s > 0 ? `${m}m ${s}s` : `${m}m`;
 	}
 	return `${s}s`;
+}
+
+/** Mean players: "18.5 players", never rounded down to 0 (#3177). */
+export function meanPlayers(players: number): string {
+	if (players > 0 && players < 0.1) {
+		return "under 0.1 players";
+	}
+	return countLabel(Math.round(players * 10) / 10, "player");
 }
 
 /** Kills per death with two decimals; no deaths counts as one death. */

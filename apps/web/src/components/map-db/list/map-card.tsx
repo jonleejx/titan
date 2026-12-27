@@ -16,7 +16,12 @@ import { RelativeTime } from "@/components/site/relative-time";
 import { ShelfRank } from "@/components/site/shelf";
 import { longestWord } from "@/lib/longest-word";
 
-import { creatorsLine, formatHours, playersNowLabel } from "../shared/format";
+import {
+	creatorsLine,
+	formatHours,
+	playersNowLabel,
+	versionLabel,
+} from "../shared/format";
 import { MapCover } from "../shared/map-cover";
 import { MapFileName } from "../shared/map-file-name";
 import { RatingLine } from "../shared/stars";
@@ -109,7 +114,7 @@ function OldVersions({ map }: { map: CardMap }) {
 					prefetch={false}
 					title={name}
 				>
-					<span className="truncate">{version || name}</span>
+					<span className="truncate">{versionLabel(name, version)}</span>
 				</Link>
 			))}
 			{more > 0 ? <span>+{more}</span> : null}
