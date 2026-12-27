@@ -200,7 +200,16 @@ static void Stall_Report(int kind, int humans, float idle)
 	int actor = Stall_Actor();
 	if (actor == 0 || !Stall_CanEmit())
 	{
-		LogMessage("titan-mvm: MvM stalled, %s; staff alert not sent (no API, no admin capability or no player)", reason);
+		char why[64] = "this server may not send staff events (no admin capability)";
+		if (!g_bApi)
+		{
+			strcopy(why, sizeof(why), "titan-api is not loaded");
+		}
+		else if (actor == 0)
+		{
+			strcopy(why, sizeof(why), "no player is on");
+		}
+		LogMessage("titan-mvm: MvM stalled, %s; staff alert not sent: %s", reason, why);
 		return;
 	}
 	LogMessage("titan-mvm: MvM stalled, %s; staff alert sent", reason);

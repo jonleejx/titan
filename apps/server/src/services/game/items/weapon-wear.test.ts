@@ -7,9 +7,11 @@
 import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { weaponSlotId } from "@hype/contracts/weapon-loadout";
 import {
+	BankItemModel,
 	InventoryItemModel,
 	ItemHistoryModel,
 	LoadoutSlotModel,
+	MarketListingModel,
 	mongoose,
 	ProfileModel,
 	UserModel,
@@ -22,9 +24,13 @@ import {
 	endCopies,
 	endCopy,
 	handOver,
+	moveFromMarket,
 	moveToMarket,
 } from "../../inventory/item-gateway";
-import { holdFromInventory } from "../../inventory/item-gateway-hold";
+import {
+	holdFromInventory,
+	returnHeld,
+} from "../../inventory/item-gateway-hold";
 import { wrapInParcel } from "../../inventory/item-gateway-parcel";
 import { wrapCopy } from "../../inventory/item-gateway-wrap";
 import { consume, deleteItem, sellItem } from "../../inventory/items";
@@ -332,6 +338,144 @@ describe("items.weapon.wear", () => {
 			status: "rejected",
 		});
 		expect(await InventoryItemModel.countDocuments({ _id: id })).toBe(1);
+	});
+
+	/** The kept weapon `id` of A, whose new-account hold (#483) is over. */
+	async function sellable(id: string) {
+		const copy = await InventoryItemModel.findById(id).lean();
+		if (!copy) {
+			throw new Error("the kept weapon is gone");
+		}
+		await UserModel.updateOne(
+			{ _id: copy.userId },
+			{ $set: { createdAt: new Date("2020-01-01") } }
+		);
+		return copy;
+	}
+
+	/** A puts the weapon on the market; the listing. */
+	async function listed(id: string) {
+		const copy = await sellable(id);
+		const _id = new mongoose.Types.ObjectId();
+		return withTransaction(async (session) => {
+			const taken = await moveToMarket(
+				{ _id: copy._id, userId: copy.userId },
+				{ id: _id, price: 100 },
+				session
+			);
+			if (!taken) {
+				throw new Error("not listed");
+			}
+			const [listing] = await MarketListingModel.create(
+				[
+					{
+						_id,
+						itemId: copy.itemId,
+						price: 100,
+						sellerId: copy.userId,
+						sellerSteamId: A,
+						snapshot: taken.snapshot,
+						status: "active",
+					},
+				],
+				{ session }
+			);
+			if (!listing) {
+				throw new Error("no listing");
+			}
+			return listing.toObject();
+		});
+	}
+
+	/** The listing ends and the copy goes to `userId`; its new row. */
+	async function unlist(
+		listing: Awaited<ReturnType<typeof listed>>,
+		userId: mongoose.Types.ObjectId,
+		event: "sold" | "unlisted"
+	) {
+		return await withTransaction(async (session) => {
+			const now = await MarketListingModel.findOneAndUpdate(
+				{ _id: listing._id, status: "active" },
+				{ $set: { status: event === "sold" ? "sold" : "removed" } },
+				{ session }
+			).lean();
+			return moveFromMarket(
+				{ ...listing, snapshot: now?.snapshot },
+				{ steamId: null, userId },
+				event,
+				session
+			);
+		});
+	}
+
+	test("wear of a listed weapon lands on the listing and comes back with it (#3130)", async () => {
+		const id = await kept();
+		const listing = await listed(id);
+		const onSale = async () =>
+			(await MarketListingModel.findById(listing._id).lean())?.snapshot?.weapon
+				?.durability;
+		expect((await wear(id, 600))?.result).toEqual({
+			broken: false,
+			durability: 600,
+		});
+		expect(await onSale()).toBe(600);
+		// A late, higher report changes nothing; a break waits on the market.
+		expect((await wear(id, 700))?.result).toMatchObject({ durability: 600 });
+		expect(await onSale()).toBe(600);
+		expect((await wear(id, 0, { broken: true }))?.result).toEqual({
+			broken: false,
+			durability: 1,
+		});
+		expect(await onSale()).toBe(1);
+		expect(await wornOut()).toEqual([]);
+
+		const back = await unlist(listing, listing.sellerId, "unlisted");
+		expect(String(back)).not.toBe(id);
+		expect(await stored(String(back))).toBe(1);
+	});
+
+	test("wear that comes after the weapon was taken back lands on its new row (#3130)", async () => {
+		const id = await kept();
+		const listing = await listed(id);
+		const back = await unlist(listing, listing.sellerId, "unlisted");
+		expect((await wear(id, 420))?.result).toEqual({
+			broken: false,
+			durability: 420,
+		});
+		expect(await stored(String(back))).toBe(420);
+	});
+
+	test("a sold weapon keeps its wear: the seller's late report changes nothing (#3130)", async () => {
+		const id = await kept({ durability: 800, maxDurability: 900 });
+		const listing = await listed(id);
+		const buyer = new mongoose.Types.ObjectId();
+		const sold = await unlist(listing, buyer, "sold");
+		for (const broken of [false, true]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one report after the other
+			expect((await wear(id, 0, { broken }))?.result).toEqual({
+				broken: false,
+				durability: 0,
+			});
+		}
+		expect(await stored(String(sold))).toBe(800);
+	});
+
+	test("wear of a weapon a game holds is saved in the hold and comes back (#3130)", async () => {
+		const id = await kept();
+		const copy = await sellable(id);
+		const ref = { refId: new mongoose.Types.ObjectId(), refType: "Coinflip" };
+		const held = await withTransaction((session) =>
+			holdFromInventory(copy.userId, [id], ref, session)
+		);
+		expect(held).toHaveLength(1);
+		expect((await wear(id, 333))?.result).toEqual({
+			broken: false,
+			durability: 333,
+		});
+		const row = await BankItemModel.findById(held?.[0]?._id).lean();
+		expect(row?.weapon?.durability).toBe(333);
+		await withTransaction((session) => returnHeld(ref, session));
+		expect(await stored(id)).toBe(333);
 	});
 
 	test("a report sent after the player left still counts", async () => {

@@ -159,8 +159,9 @@ const ALLOWED: Record<string, { reason: string; writes: string[] }> = {
 	},
 	"services/inventory/item-gateway-wear.ts": {
 		reason:
-			"the gateway for the wear of a kept weapon: lowers its durability, sets it after a repair and marks it broken, in place (#1599, #1658)",
+			"the gateway for the wear of a kept weapon: lowers its durability (also while a game holds it, #3130), sets it after a repair and marks it broken, in place (#1599, #1658)",
 		writes: [
+			"BankItemModel.updateOne",
 			"InventoryItemModel.findOneAndUpdate",
 			"InventoryItemModel.updateOne",
 		],

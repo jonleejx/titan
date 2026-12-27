@@ -5,7 +5,12 @@
 // Which reports count is decided by the caller
 // (services/game/items/weapon-wear.ts), and what a kit does by
 // ./weapon-kit-use.ts, whose spent kit has the history entry of its use.
-import { InventoryItemModel, type mongoose } from "@hype/db";
+import {
+	BankItemModel,
+	InventoryItemModel,
+	MarketListingModel,
+	mongoose,
+} from "@hype/db";
 
 import { NOT_BROKEN } from "./broken";
 import type { InventoryRowLean } from "./item-gateway-rows";
@@ -54,6 +59,98 @@ export async function wearDownCopy(
 		{ session }
 	);
 	return res.modifiedCount > 0;
+}
+
+/** Where the copy of an old inventory row id went (#3130). */
+export interface MovedCopy {
+	/** Its new row in the owner's own inventory: a listing they took back. */
+	inventoryId?: ObjectId;
+	/** Its durability now, when it is on the market or a game holds it. */
+	waiting?: number;
+}
+
+/**
+ * A copy that left the inventory as row `oldId` and still belongs to `userId`
+ * (#3130). On the market or held by a game its durability goes down to
+ * `durability` where it waits, at least 1: a weapon never breaks there. Taken
+ * back from the market it has a new row, which the caller writes to. Null when
+ * it is another player's by now, or gone: their weapon is never touched.
+ */
+export async function wearDownMoved(
+	oldId: Id,
+	userId: Id,
+	wear: { durability: number; repairs: number },
+	session: ClientSession
+): Promise<MovedCopy | null> {
+	const rowId = new mongoose.Types.ObjectId(String(oldId));
+	const owner = new mongoose.Types.ObjectId(String(userId));
+	const left = Math.max(wear.durability, 1);
+	const lower = (prefix: string) => ({
+		filter: {
+			$or: [
+				{ [`${prefix}weapon.durability`]: { $gt: left } },
+				{ [`${prefix}weapon.durability`]: null },
+			],
+			[`${prefix}weapon.repairs`]:
+				wear.repairs > 0 ? wear.repairs : { $in: [null, 0] },
+		} as Record<string, unknown>,
+		update: { $set: { [`${prefix}weapon.durability`]: left } },
+	});
+
+	const held = await BankItemModel.findOne(
+		{ deleted: false, sourceInventoryItemId: rowId, userId: owner },
+		{ weapon: 1 },
+		{ session }
+	).lean<{ _id: ObjectId; weapon?: { durability?: number } | null }>();
+	if (held?.weapon) {
+		const { filter, update } = lower("");
+		const res = await BankItemModel.updateOne(
+			{ ...filter, _id: held._id, deleted: false },
+			update,
+			{ session }
+		);
+		return {
+			waiting: res.modifiedCount > 0 ? left : held.weapon.durability,
+		};
+	}
+
+	// The seller's listings only; the newest that took this row.
+	const listing = await MarketListingModel.findOne(
+		{ sellerId: owner, "snapshot.inventoryItemId": String(rowId) },
+		{ snapshot: 1, status: 1 },
+		{ session, sort: { createdAt: -1 } }
+	).lean<{
+		_id: ObjectId;
+		snapshot?: {
+			serial?: number;
+			weapon?: { durability?: number } | null;
+		} | null;
+		status: string;
+	}>();
+	const listed = listing?.snapshot;
+	if (!(listing && listed?.weapon)) {
+		return null;
+	}
+	if (listing.status === "active") {
+		const { filter, update } = lower("snapshot.");
+		const res = await MarketListingModel.updateOne(
+			{ ...filter, _id: listing._id, status: "active" },
+			update,
+			{ session }
+		);
+		return {
+			waiting: res.modifiedCount > 0 ? left : listed.weapon.durability,
+		};
+	}
+	if (typeof listed.serial !== "number") {
+		return null;
+	}
+	const back = await InventoryItemModel.findOne(
+		{ serial: listed.serial, userId: owner },
+		{ _id: 1 },
+		{ session }
+	).lean<{ _id: ObjectId }>();
+	return back ? { inventoryId: back._id } : null;
 }
 
 /**

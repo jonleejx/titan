@@ -13,6 +13,11 @@
 // `weapon.repairs`. A report says which count it is about; one from before the
 // last repair is about wear that is gone, so it changes nothing.
 //
+// A copy that left the inventory since the game loaded it (#3130) gets the wear
+// where it waits, on the market or in a game's hold, and never breaks there;
+// one its owner took back gets it on its new row. Once it is another player's,
+// the report changes nothing.
+//
 // Saving wear does not touch the player's sections: neither the inventory nor
 // the loadout section carries it (./index.ts, `ignoreFields`).
 import { mostDurability } from "@hype/contracts/weapon-kits";
@@ -24,6 +29,7 @@ import {
 	breakCopy,
 	repairedTimes,
 	wearDownCopy,
+	wearDownMoved,
 } from "../../inventory/item-gateway-wear";
 import { dropWeaponPicks } from "../../inventory/loadout-weapons";
 import {
@@ -39,8 +45,39 @@ import { ownerOf } from "./common";
 /** Sources whose weapons wear; a Legend's is not one of them. */
 const WEARING_SOURCES = Object.keys(WEAPON_DURABILITY);
 
-/** The answer for a copy that is not there, or is broken already. */
+/** The answer for a copy that is broken already. */
 const NOTHING_LEFT = { broken: false, durability: 0 };
+
+const readCopy = (id: ObjectId | string, session: ClientSession) =>
+	InventoryItemModel.findById(
+		id,
+		{ userId: 1, weapon: 1, wrap: 1 },
+		{ session }
+	).lean();
+
+/**
+ * The inventory row a report is about: the one it names, or the row its owner
+ * got back from the market. No row when the copy is on the market or a game holds
+ * it (#3130): the wear is saved there by then, and `left` is what remains.
+ */
+async function findReported(
+	userId: ObjectId,
+	report: { durability: number; inventoryId: string; repairs?: number },
+	session: ClientSession
+) {
+	const { durability, inventoryId, repairs = 0 } = report;
+	const copy = await readCopy(inventoryId, session);
+	if (copy) {
+		return { copy, left: 0 };
+	}
+	const wear = { durability, repairs };
+	const moved = await wearDownMoved(inventoryId, userId, wear, session);
+	const back = moved?.inventoryId;
+	return {
+		copy: back ? await readCopy(back, session) : null,
+		left: moved?.waiting ?? 0,
+	};
+}
 
 /** The weapon breaks, once: it stays in the inventory and leaves the loadout. */
 async function breakWeapon(
@@ -78,14 +115,10 @@ async function breakWeapon(
 export function registerWeaponWearEvent(): void {
 	registerEvent(itemsWeaponWear, async (ctx, payload, session) => {
 		const owner = ownerOf(ctx);
-		const { broken, durability, inventoryId, repairs = 0 } = payload;
-		const copy = await InventoryItemModel.findById(
-			inventoryId,
-			{ userId: 1, weapon: 1, wrap: 1 },
-			{ session }
-		).lean();
+		const { broken, durability, repairs = 0 } = payload;
+		const { copy, left } = await findReported(owner.userId, payload, session);
 		if (!copy) {
-			return NOTHING_LEFT;
+			return { broken: false, durability: left };
 		}
 		if (String(copy.userId) !== String(owner.userId)) {
 			return ctx.reject("NOT_OWNED", "This weapon belongs to another player");
