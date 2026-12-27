@@ -25,8 +25,9 @@ on:
 permissions:
   contents: read
 
+# A test of a change that is not pushed yet has its own place in line: else the next push throws it out (#2948).
 concurrency:
-  group: slender-bosses
+  group: slender-bosses${{ inputs.patch && github.run_id || '' }}
 
 jobs:
   slender-bosses:
