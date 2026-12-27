@@ -38,6 +38,7 @@
     "levels:pay-missed": "bun src/scripts/pay-missed-levels.ts",
     "maps:renders": "bun src/scripts/map-renders.ts",
     "maps:stills": "bun src/scripts/map-stills.ts",
+    "missions:rename-runs": "bun src/scripts/rename-mission-runs.ts",
     "name-tags:release": "bun run scripts/name-tags-release.ts",
     "openapi:export": "UPDATE_OPENAPI_DOCS=1 bun src/scripts/test-run.ts bun test --isolate --timeout 30000 src/openapi-snapshot.test.ts",
     "pets:move-adopted": "bun src/scripts/move-adopted-pets.ts",
