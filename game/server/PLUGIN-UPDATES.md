@@ -107,8 +107,8 @@ betherobot, ...) keep the 1.0 or 2.0 they were compiled with.
   updates wait until <time> UTC`, and the first run after that catches up. A rollback always works. For an urgent fix:
   `sudo touch /etc/plugin-pull/now` on that server, which counts for one hour. A server installed before this needs
   `plugin-pull-install.sh` once more. Not held, on purpose: `weapon-config-pull` (one line in chat, the stats load at
-  the next map change) and `tf2-update.sh` (it restarts an empty server, or one that players cannot join because Valve
-  released an update).
+  the next map change). `tf2-update.sh` still updates an empty server at once; with players on, the restart for a TF2
+  update waits until the pause is over, 20 minutes at most, and then comes with a warning 1 minute before.
 - `--status` also says `staged, not loaded yet: ...` or `loaded: no pull since the map <map> started at <time>`.
 - Speed: the timer runs every minute and production uses `delay 0`; the release is up about a minute after a push to
   main, so a push is staged on the servers within about 3 minutes and loads at the next map change.
