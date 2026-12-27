@@ -168,13 +168,15 @@ export async function myServerBoosts(
 	const servers = nodes
 		.map((node): BoostServer => {
 			const id = String(node._id);
+			const doc = docs.get(id);
 			return {
 				id,
-				name: nameOf(node, docs.get(id)),
+				name: nameOf(node, doc),
+				online: doc ? isLive(doc, now) : false,
 				region: serverRegion(node),
 			};
 		})
-		.sort(byName);
+		.sort((a, b) => Number(b.online) - Number(a.online) || byName(a, b));
 	const serverById = new Map(servers.map((server) => [server.id, server]));
 	const boosts = Array.from(
 		{ length: SERVER_BOOST_SLOTS },
