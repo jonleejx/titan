@@ -117,7 +117,7 @@ static void Idle_Apply()
 	}
 	else
 	{
-		LogMessage("Idle server: no bots, this map has no navigation mesh (maps/<map>.nav)");
+		LogMessage("Idle server: no bots, this map has no navigation mesh of its own (maps/<map>.nav)");
 	}
 }
 

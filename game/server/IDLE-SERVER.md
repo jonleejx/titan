@@ -28,10 +28,13 @@ changes by itself: there is no time limit, and an empty server, the daily restar
 | `bowl_alley_rc1` | no | ours, by Sretzo and Brad: [titantf/Bowling](https://github.com/titantf/Bowling) |
 | `gmodtech_hotel_v1` | no | [Steam Workshop 1573106923](https://steamcommunity.com/sharedfiles/filedetails/?id=1573106923), from the GmodTech server that closed |
 | `ach_idle_superbox_v1` | with its mesh on FastDL | [GameBanana 72396](https://gamebanana.com/mods/72396) by Flusak1235, CC BY-NC-ND 4.0; the page says to ask before sharing it on other sites |
+| `trade_what_fix` | no | [GameBanana 73857](https://gamebanana.com/mods/73857) by Conne, CC BY-NC-ND 4.0 |
+| `trade_houseofchaos2` | no | [GameBanana 73720](https://gamebanana.com/mods/73720) by Conne, CC BY-NC-ND 4.0 |
 
 - `bowl_alley_rc1` has the bowling game: `setup-addons.sh` installs the [Bowling](https://github.com/titantf/Bowling)
   plugin in `plugins/`, and `server.cfg` sets `bowling_shared 1`. The plugin does nothing on the other maps.
-  - The ten pins of a lane are bots that join when a match starts and leave when it ends. A match needs 14 free slots.
+  - The ten pins of a lane are bots that join when a match starts and leave when it ends. A match needs 14 free slots;
+    the server has 32 (`TITAN_MAXPLAYERS=32`), so 12 people fit next to the pins of both lanes.
     With fewer than 2 left for people the match ends and its pins leave, so nobody loses a place to a pin.
   - A bowler goes to BLU, stands at the lane with one ball in his turn, and nobody can hurt him there. Everybody else
     keeps their team, weapons and farm spot, and cannot hit a pin.
@@ -41,6 +44,8 @@ changes by itself: there is no time limit, and an empty server, the daily restar
   the alley (`titan-server/idle-maps.sp`). The log says `Idle server: 9 RED spawn points moved out of the closed rooms`.
 - `gmodtech_hotel_v1` has spawn rooms that only teleports lead out of. Its round ends after 6 hours and starts again
   on the same map. Buttons that need the old server's plugins do nothing.
+- `trade_what_fix` and `trade_houseofchaos2` come with a `.nav` that was made for an older build of the map, on FastDL and
+  inside `trade_houseofchaos2.bsp`. An idle server does not use such a mesh, and the log says so.
 - No code is tied to one map: farm perks, `!farmspot` and strange farming learn each team's spawn on every map start.
 
 To add a map: put it on FastDL, give it a mesh (see Bots), add it to `rotations/idle.txt`, to the map pool of the site's
@@ -157,7 +162,8 @@ Bots leave AFK players alone: they do not aim at them, and a stray hit does noth
 players (`titan-server/idle-bots.sp`). A bot that gets nowhere for 30 seconds, such as at a locked door, spawns again. Bots
 do not go for the flag, so they keep fighting; players can still take it. The log line `Idle bots: ...` counts players and bots when that changes.
 
-Bots need a navigation mesh, `maps/<map>.nav`; without one the map has no bots, and the log says so. Make one for a map that joins the idle rotation:
+Bots need a navigation mesh, `maps/<map>.nav`; without one, or with one made
+for another build of the map, the map has no bots, and the log says so. Make one for a map that joins the idle rotation:
 
 1. Run the workflow "Navigation mesh": `gh workflow run nav-mesh.yml -R titantf/titan -f map=<map>`. It makes the mesh on a
    throwaway TF2 server, never on a live one, plays on it with bots, and keeps it as the artifact `nav-<map>`. For maps

@@ -11,7 +11,7 @@
 //   - they do not stay stuck: a mesh is made as if every door is open, so a bot can run into the door of a room
 //     that a player locked from the inside. A bot that gets nowhere spawns again.
 // The log says how many players and bots there are each time that changes.
-// Bots need maps/<map>.nav, and a map without it gets no bots: .github/workflows/nav-mesh.yml makes one and tries these rules on it.
+// Bots need maps/<map>.nav made for this build of the map, and a map without it gets no bots: .github/workflows/nav-mesh.yml makes one and tries these rules on it.
 
 #include <dhooks>
 
@@ -42,13 +42,34 @@ void IdleBots_Init()
 	HookEvent("player_spawn", Event_IdleBotSpawn);
 }
 
-/** Without a mesh bots stand still in their spawn room, so idle.sp asks for none. */
+/** Where a mesh file keeps the size of the map file it was made for: after its magic, version and sub-version. */
+#define IDLE_BOTS_NAV_SIZE_AT 12
+
+/**
+ * Without a mesh bots stand still in their spawn room, so idle.sp asks for none. The same with a mesh that was made for
+ * another build of the map (titantf/titan#3236): the game only warns about it. Such a mesh can also be inside the map file.
+ */
 bool IdleBots_HasMesh()
 {
-	char map[PLATFORM_MAX_PATH];
+	char map[PLATFORM_MAX_PATH], path[PLATFORM_MAX_PATH];
 	GetCurrentMap(map, sizeof(map));
-	Format(map, sizeof(map), "maps/%s.nav", map);
-	return FileExists(map, true);
+	Format(path, sizeof(path), "maps/%s.nav", map);
+	File nav = OpenFile(path, "rb", true);
+	if (nav == null)
+	{
+		return false;
+	}
+	int madeFor;
+	bool read = nav.Seek(IDLE_BOTS_NAV_SIZE_AT, SEEK_SET) && nav.ReadInt32(madeFor);
+	delete nav;
+	Format(path, sizeof(path), "maps/%s.bsp", map);
+	int size = FileSize(path, true);
+	if (read && madeFor == size)
+	{
+		return true;
+	}
+	LogMessage("Idle bots: the mesh of %s is for a map file of %d bytes and this one has %d, so it is not used", map, madeFor, size);
+	return false;
 }
 
 /** Called by idle.sp when the idle settings go on (on every map with a mesh) and off. */
