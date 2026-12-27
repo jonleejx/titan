@@ -14,7 +14,7 @@
 // A jump of several levels (#1701) announces the highest tier it passed.
 
 static const char g_sTierNames[6][] = { "Civilian", "Freelance", "Mercenary", "Commando", "Assassin", "Elite" };
-static const char g_sTierColors[6][] = { "5E98D9", "5E98D9", "4B69FF", "8847FF", "D32CE6", "EB4B4B" };
+static const char g_sTierColors[6][] = { "B0C3D9", "5E98D9", "4B69FF", "8847FF", "D32CE6", "EB4B4B" };
 static const char g_sTierNumerals[9][] = { "", "", "II", "III", "IV", "V", "VI", "VII", "VIII" };
 static const char g_sPrestigeNames[5][] = { "Bronze", "Silver", "Gold", "Platinum", "Diamond" };
 static const char g_sPrestigeColors[5][] = { "9f5538", "afbdc3", "FECE20", "cca917", "BBD3FF" };
