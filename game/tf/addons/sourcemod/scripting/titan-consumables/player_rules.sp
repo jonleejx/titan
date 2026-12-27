@@ -19,6 +19,10 @@ bool Player_CheckUsable(int client, const char[] fn)
 	{
 		Cons_Refuse(client, fn, false, "spectator", "Join a team first. The item was not consumed.");
 	}
+	else if (StrEqual(fn, "Item_Reanimate") && Reanimate_IsHeld(client))
+	{
+		Cons_Refuse(client, fn, false, "no_respawns", "This run is played without respawns. The item was not consumed.");
+	}
 	else if (StrEqual(fn, "Item_Saxxy") && g_bSaxxy[client])
 	{
 		Cons_Refuse(client, fn, false, "active", "Your kills already turn to gold. The item was not consumed.");
