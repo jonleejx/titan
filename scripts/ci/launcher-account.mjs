@@ -125,6 +125,18 @@ function answerTest(account) {
 			retryAfter: null,
 			status: 200,
 		});
+	/** titan.tf's own answers are from the same clock as the test's. */
+	const late = async (response) => {
+		if (response.headers.get("Tauri-Response") !== "ok") {
+			return response;
+		}
+		const answer = await response.json();
+		const date = Date.parse(answer.date) + test().ahead;
+		return reply({
+			...answer,
+			date: Number.isNaN(date) ? null : new Date(date).toUTCString(),
+		});
+	};
 	/** Every live server has only two seats left, both kept for members. */
 	const fill = (servers, openAt) =>
 		servers.map((server, index) => {
@@ -141,7 +153,7 @@ function answerTest(account) {
 	window.fetch = (input, init) => {
 		const url = new URL(input?.url ?? input, location.href);
 		const command = url.pathname.slice(1);
-		const { cutOff, full, joinedAt, plus, real, withOpen } = test();
+		const { ahead, cutOff, full, joinedAt, plus, real, withOpen } = test();
 		if (url.hostname !== "ipc.localhost") {
 			return told(input, init);
 		}
@@ -178,6 +190,9 @@ function answerTest(account) {
 			}
 			if (path.startsWith("/api/servers/party")) {
 				return site({ invites: [], party: null });
+			}
+			if (ahead) {
+				return told(input, init).then(late);
 			}
 		}
 		return told(input, init);
