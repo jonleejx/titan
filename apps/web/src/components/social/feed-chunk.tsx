@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { LoadingPart, SKULLET_BLOCK } from "@/components/site/skullet";
+import "@/announce.css";
 
 /** The feed's place while its chunk downloads (a client-side visit). */
 function FeedLoading() {

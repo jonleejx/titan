@@ -26,6 +26,7 @@ const FEATURE_SHEETS: Record<string, string[]> = {
 	"arcade-coin": [],
 	auctions: [],
 	battlepass: [],
+	"birthday-cake": [],
 	blueprints: [],
 	"blueprints-output": ["blueprints"],
 	"blueprints-press": ["blueprints"],
@@ -51,6 +52,10 @@ const FEATURE_SHEETS: Record<string, string[]> = {
 	"updates-entry": ["updates"],
 	"xmas-season": ["seasons"],
 };
+
+/** The post and the feed are in packages/site, which cannot name a sheet. */
+const DRAWS_POSTS = /"@\/components\/social\/(?:feed|post-card)"/;
+const TYPE_IMPORT = /^import type [^;]+;/gm;
 
 function classesOf(css: string): Set<string> {
 	const found = new Set<string>();
@@ -101,6 +106,18 @@ describe("feature stylesheets", () => {
 			expect(forgot).toEqual([]);
 		});
 	}
+
+	test("announce.css is imported by what draws feed posts, and only there", () => {
+		expect(index).not.toContain('"./announce.css"');
+		const users = components.filter(({ text }) =>
+			DRAWS_POSTS.test(text.replace(TYPE_IMPORT, ""))
+		);
+		expect(users.length).toBeGreaterThan(0);
+		const forgot = users
+			.filter(({ text }) => !text.includes('"@/announce.css"'))
+			.map(({ file }) => file);
+		expect(forgot).toEqual([]);
+	});
 
 	test("the site themes load only for who wears or tries one", () => {
 		const globals = readFileSync(
