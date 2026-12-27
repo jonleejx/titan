@@ -5,7 +5,7 @@ import {
 	isFresh,
 	noticeTarget,
 } from "@/components/servers/interested/interested-model";
-import { useNow } from "@/hooks/use-now";
+import { useServerNow } from "@/hooks/use-server-now";
 import { InterestedJoin } from "./interested-join";
 
 const CHECK_MS = 60_000;
@@ -19,7 +19,7 @@ function Answer({
 	onAnswered: () => void;
 	target: InterestedTarget;
 }) {
-	const now = useNow(CHECK_MS);
+	const now = useServerNow(CHECK_MS);
 	return isFresh({ createdAt }, now) ? (
 		// Above the row's own full-size link.
 		<div className="pointer-events-auto relative z-10 mt-2 flex w-fit">

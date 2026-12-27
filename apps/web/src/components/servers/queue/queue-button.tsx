@@ -23,7 +23,7 @@ import {
 } from "@/components/servers/queue/use-queue";
 import { SignInLink } from "@/components/site/sign-in-link";
 import { useMe } from "@/hooks/use-me";
-import { useNow } from "@/hooks/use-now";
+import { useServerNow } from "@/hooks/use-server-now";
 import type { Playlist } from "../playlists/playlist-model";
 import "@/servers-list.css";
 
@@ -32,7 +32,7 @@ const NOTE = "mt-2 text-center text-sm opacity-85";
 
 /** Searching, then Match found. The queue's own bar says it out loud. */
 function SearchState({ state }: { state: ServerQueueState }) {
-	const { found, line, title } = searchLines(state, useNow());
+	const { found, line, title } = searchLines(state, useServerNow());
 	return (
 		<div className="playlist-search" data-found={found ? "" : undefined}>
 			{found ? (

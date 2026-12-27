@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PlayerPicture } from "@/components/player/player-picture";
 import { MapPicture } from "@/components/servers/map-picture";
 import { useMe } from "@/hooks/use-me";
-import { useNow } from "@/hooks/use-now";
+import { useServerNow } from "@/hooks/use-server-now";
 import { countLabel } from "@/lib/format";
 
 import { ReadyButton } from "./party-foot";
@@ -46,7 +46,7 @@ function Bar({ party, steamId }: { party: Party; steamId: string | null }) {
 	const pathname = usePathname();
 	const [open, setOpen] = useState(false);
 	const [opened, setOpened] = useState(false);
-	const line = barLine(party, useWaits(), { now: useNow(), steamId });
+	const line = barLine(party, useWaits(), { now: useServerNow(), steamId });
 	const { unread } = party.chat;
 	const late = party.play === null && myselfIn(party, steamId)?.ready === false;
 

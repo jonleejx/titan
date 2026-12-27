@@ -7,7 +7,7 @@ import type {
 import { Button } from "@hype/ui/components/button";
 import { useEffect, useRef, useState } from "react";
 
-import { useNow } from "@/hooks/use-now";
+import { useServerNow } from "@/hooks/use-server-now";
 import { toast } from "@/lib/toast";
 
 import { useParty } from "../party/use-party";
@@ -30,7 +30,7 @@ import {
 const LABEL = "Challenge now";
 
 function WaitingBar({ state }: { state: ChallengeState }) {
-	const now = useNow();
+	const now = useServerNow();
 	const leave = useLeaveChallenge();
 	const waited = now - new Date(state.joinedAt ?? now).getTime();
 	return (

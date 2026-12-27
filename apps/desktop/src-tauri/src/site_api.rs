@@ -9,7 +9,7 @@
 
 use std::time::Duration;
 
-use reqwest::header::{ACCEPT, CONTENT_TYPE, RETRY_AFTER};
+use reqwest::header::{ACCEPT, CACHE_CONTROL, CONTENT_TYPE, DATE, RETRY_AFTER};
 use reqwest::{Method, Response};
 use serde::Serialize;
 use tauri::State;
@@ -79,7 +79,10 @@ const TIMEOUT: Duration = Duration::from_secs(30);
 pub struct SiteAnswer {
     status: u16,
     body: String,
+    cache_control: Option<String>,
     content_type: Option<String>,
+    /// titan.tf's time, which the page goes by when this PC's clock is wrong.
+    date: Option<String>,
     request_id: Option<String>,
     retry_after: Option<String>,
 }
@@ -181,14 +184,18 @@ pub(crate) async fn answer_of(response: Response) -> AppResult<SiteAnswer> {
             .map(str::to_owned)
     };
     let status = response.status().as_u16();
+    let cache_control = header(CACHE_CONTROL.as_str());
     let content_type = header(CONTENT_TYPE.as_str());
+    let date = header(DATE.as_str());
     let request_id = header(api::REQUEST_ID_HEADER);
     let retry_after = header(RETRY_AFTER.as_str());
     let body = api::read_text_limited(response, api::MAX_JSON_BYTES).await?;
     Ok(SiteAnswer {
         status,
         body,
+        cache_control,
         content_type,
+        date,
         request_id,
         retry_after,
     })

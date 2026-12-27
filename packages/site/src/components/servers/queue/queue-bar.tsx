@@ -3,7 +3,7 @@
 import type { ServerQueueState } from "@hype/contracts/server-queue";
 import { useEffect, useRef, useState } from "react";
 
-import { useNow } from "@/hooks/use-now";
+import { useServerNow } from "@/hooks/use-server-now";
 import { toast } from "@/lib/toast";
 
 import { useParty } from "../party/use-party";
@@ -15,7 +15,7 @@ import { useLeaveQueue, useServerQueue } from "./use-queue";
 const LABEL = "Server queue";
 
 function WaitingBar({ state }: { state: ServerQueueState }) {
-	const now = useNow();
+	const now = useServerNow();
 	const leave = useLeaveQueue();
 	const waited = now - new Date(state.joinedAt ?? now).getTime();
 	const party = state.party > 1 ? ` · party of ${state.party}` : "";

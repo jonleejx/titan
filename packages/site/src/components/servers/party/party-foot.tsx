@@ -8,7 +8,7 @@ import { cn } from "@hype/ui/lib/utils";
 import { CheckIcon, SwordsIcon, UsersIcon, ZapIcon } from "lucide-react";
 
 import { useInGame } from "@/hooks/use-in-game";
-import { useNow } from "@/hooks/use-now";
+import { useServerNow } from "@/hooks/use-server-now";
 import { platform } from "@/lib/platform";
 
 import { announceJoin } from "../announce-join";
@@ -160,7 +160,7 @@ export function PartyFoot({
 	party: Party;
 	steamId: string | null;
 }) {
-	const now = useNow();
+	const now = useServerNow();
 	const waits = useWaits();
 	const playing = playLine(party.play, waits, now);
 	const match = waits.queue?.match ?? waits.challenge?.match ?? null;

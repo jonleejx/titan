@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useInGame } from "@/hooks/use-in-game";
 import { useNow } from "@/hooks/use-now";
+import { useServerNow } from "@/hooks/use-server-now";
 import { platform } from "@/lib/platform";
 
 import { announceJoin } from "../announce-join";
@@ -74,6 +75,7 @@ const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
 /** Under the server's name: what happens next. */
 function matchedLine(
 	match: ServerQueueMatch,
+	/** titan.tf's time, whatever the clock of this PC says. */
 	now: number,
 	{
 		inGame,
@@ -112,6 +114,7 @@ export function ConnectBar({
 }) {
 	const inGame = useInGame();
 	const now = useNow();
+	const serverNow = useServerNow();
 	const [since] = useState(() => Date.now());
 	const [touch] = useState(isTouch);
 	const [opened, setOpened] = useState(() => wasOpened(match.id));
@@ -152,7 +155,7 @@ export function ConnectBar({
 				</>
 			}
 			label={label}
-			line={matchedLine(match, now, { inGame, left, opened, touch })}
+			line={matchedLine(match, serverNow, { inGame, left, opened, touch })}
 			title={`${match.server} is ready`}
 		/>
 	);

@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 
 import { SignInLink } from "@/components/site/sign-in-link";
 import { useMe } from "@/hooks/use-me";
-import { useNow } from "@/hooks/use-now";
+import { useServerNow } from "@/hooks/use-server-now";
 
 import { useLeaveChallenge } from "../challenge-now/use-challenge";
 import { JoinPartyButton } from "../party/join-party-button";
@@ -171,7 +171,7 @@ function InButton({
 /** The first press: signed out it is the Steam sign-in link. */
 function WantIt({ className, look, state }: ActProps) {
 	const pathname = usePathname();
-	const now = useNow(TICK_MS);
+	const now = useServerNow(TICK_MS);
 	const { data: me } = useMe();
 	const { set } = useSetInterested();
 	const words = state.count > 0 ? "Me too" : "I want to play this";

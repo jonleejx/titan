@@ -16,7 +16,7 @@ import { PlayerPicture } from "@/components/player/player-picture";
 import { ReadFlairName } from "@/components/player/read-flair-name";
 import { PlayerBadges } from "@/components/player/row-badges";
 import { PlayerLink } from "@/components/social/profile-hover";
-import { useNow } from "@/hooks/use-now";
+import { useServerNow } from "@/hooks/use-server-now";
 
 import {
 	emptyPlaces,
@@ -107,7 +107,7 @@ function WhoDialog({
 	open: boolean;
 	state: InterestedState;
 }) {
-	const now = useNow(TICK_MS);
+	const now = useServerNow(TICK_MS);
 	const unnamed = unnamedLine(state);
 	return (
 		<Dialog onOpenChange={onOpenChange} open={open}>

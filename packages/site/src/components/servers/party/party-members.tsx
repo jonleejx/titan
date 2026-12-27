@@ -18,7 +18,7 @@ import { LazyMenu } from "@/components/core/lazy-menu";
 import { PlayerPicture } from "@/components/player/player-picture";
 import { PlayerBadges } from "@/components/player/row-badges";
 import { PlayerLink } from "@/components/social/profile-hover";
-import { useNow } from "@/hooks/use-now";
+import { useServerNow } from "@/hooks/use-server-now";
 
 import { type MemberLook, memberLine, openTiles } from "./party-model";
 import { useAnswerRequest } from "./use-party";
@@ -133,7 +133,7 @@ function Member({
 	member: PartyMember;
 	you: boolean;
 }) {
-	const line = memberLine(member, useNow());
+	const line = memberLine(member, useServerNow());
 	const { className, Icon } = STATE[line.look];
 	return (
 		<li className={cn("flex items-center", PLACE[look])}>
