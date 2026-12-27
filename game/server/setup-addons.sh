@@ -234,6 +234,10 @@ addons_install() {
 		tf2_install "$a/addons/sourcemod/configs/aot/missions.cfg" "$SM/configs/aot/"
 		tf2_install "$a"/addons/sourcemod/configs/aot/maps/*.ini "$SM/configs/aot/maps/"
 		tf2_install "$a"/scripts/population/*.pop "$TF/scripts/population/"
+		# What players read, by language, new since 1.5.16. Without these files everybody reads English.
+		for p in "$a"/addons/sourcemod/translations/aot.phrases.txt "$a"/addons/sourcemod/translations/*/aot.phrases.txt; do
+			d=$(dirname "$SM/translations/${p#"$a/addons/sourcemod/translations/"}"); as_tf2 mkdir -p "$d"; tf2_install "$p" "$d/"
+		done
 	fi
 	# Machine Attacks weapon bans (A_MAWB): the Machine Attacks map configs load disabled/ma-weapon-bans and
 	# unload_gamemodes.cfg unloads it. A copy plugin-pull already put there is newer: leave it. The old servers'
