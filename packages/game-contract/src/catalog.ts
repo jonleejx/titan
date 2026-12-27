@@ -68,6 +68,8 @@ export const SNAPSHOT_SECTIONS = {
 	/** Own part of the group contracts of the server, team and party (#196). */
 	groupQuests: { hotPaths: [], owner: "quests-law", visibility: "private" },
 	inventory: { hotPaths: [], owner: "items", visibility: "private" },
+	/** What is left of the daily XP limit for finished missions (#2943). */
+	limits: { hotPaths: ["limits.*"], owner: "economy", visibility: "private" },
 	loadout: { hotPaths: [], owner: "items", visibility: "public" },
 	plus: { hotPaths: [], owner: "presentation-gamemodes", visibility: "public" },
 	profile: {

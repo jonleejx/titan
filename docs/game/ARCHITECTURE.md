@@ -1649,8 +1649,7 @@ Every steamId-bearing handler receives a non-null `userId`/`profile`.
 
 ## 12. Snapshot and server section catalogue
 
-These field names are the **cross-domain contract**. Other plugins read them by path, so a
-rename is a breaking change. Revision 2 fixes the path contradictions of revision 1: weekly hours, unread notifications and creator links live in `social` only.
+These field names are the **cross-domain contract**. Other plugins read them by path, so a rename is a breaking change. Revision 2 fixes the path contradictions of revision 1: weekly hours, unread notifications and creator links live in `social` only.
 
 | Section | Owner | Visibility | Key fields |
 |---|---|---|---|
@@ -1659,6 +1658,7 @@ rename is a breaking change. Revision 2 fixes the path contradictions of revisio
 | `social` | players-chat | public | `unreadNotifications, creator{youtube, twitch}, weeklyHours, discordInvited, guildInvites, contentInstalled, rank{global, national}` (rank cached 10 min server-side) |
 | `wallet` | economy | private | `credits` (cents), `gems, luckycoins` |
 | `stats` | economy | public | `kills, assists, deaths, robotKills, robotAssists, robotDeaths, roundsWon, questsCompleted` |
+| `limits` | economy | private | `missionXpLeft` (base milli-XP of finished missions still paid today, UTC), `resetsAt` (next UTC midnight, unix seconds) (#2943) |
 | `inventory` | items | private | `used, maxSlots, byType{…}, consumables{itemRef: count}, passives{itemRef: count}, perks{spoiler…}, hasSteamTradeUrl` (`passives`: items that work while owned, read with `TitanPassive_Owned`, #308; the URL itself only via `items.tradeLink`) |
 | `loadout` | items | public | `preset, name, slots{<slotKey>: {itemRef, name, quality, function, random}}, classes{<1-9>: {<slotKey>: …}}, moments{class, when}` (`name` only when the player gave one; `classes`: the slots a class fills itself, titan-api answers `loadout.slots.*` reads with them, #2024; `moments`: what the presets wait for, told with `items.loadout.moment`; slot keys = `LOADOUT_SLOTS` in contract; random slots read from `GameLoadoutRoll`) |
 | `quests` | quests-law | private | `items[{id, questId, description, goal, progress, reward, pinned, filter, hard, rarity, expiresAt}], max, nextDropAt, replaceAvailableAt, lastCompletedAt, milestone` (`rarity`: Uncommon to Legendary in place of `hard`, absent when none; `max`: 5 slots, 8 with Titan+; an `expiresAt` in the past is over, hide it) |
@@ -1681,7 +1681,7 @@ rename is a breaking change. Revision 2 fixes the path contradictions of revisio
 Hot paths (§7.2) that handlers may patch without a rev bump: `profile.score`, `profile.level`,
 `profile.levelProgress`, `wallet.*`, `stats.*`, `quests.items.<i>.progress`,
 `challenges.items.<i>.progress`, `contracts.active.score`, `contracts.active.tasks.<i>.progress`,
-`community.contribution`, `community.overtimePoints`, `social.weeklyHours`, `bounty.openCents`.
+`community.contribution`, `community.overtimePoints`, `social.weeklyHours`, `bounty.openCents`, `limits.*`.
 
 Server sections (bootstrap):
 
