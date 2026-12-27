@@ -134,7 +134,8 @@ export function starPost(
 export function createStarboard(deps: StarboardDeps) {
 	const later = deps.setTimeout ?? ((fn, ms) => setTimeout(fn, ms));
 	const tracked = new Map<string, Tracked>();
-	const waiting = new Set<string>();
+	/** The read each message waits for. */
+	const waiting = new Map<string, () => void>();
 	/** The update running per message: the next waits for it, so none posts twice. */
 	const running = new Map<string, Promise<void>>();
 	let foundOwn = false;
@@ -264,9 +265,10 @@ export function createStarboard(deps: StarboardDeps) {
 			) {
 				return;
 			}
-			waiting.add(messageId);
-			later(() => {
-				waiting.delete(messageId);
+			const read = () => {
+				if (!waiting.delete(messageId)) {
+					return;
+				}
 				const job = (running.get(messageId) ?? Promise.resolve())
 					.then(() => refresh(channelId, messageId))
 					.catch(() => {
@@ -278,9 +280,17 @@ export function createStarboard(deps: StarboardDeps) {
 						}
 					});
 				running.set(messageId, job);
-			}, READ_DELAY_MS);
+			};
+			waiting.set(messageId, read);
+			later(read, READ_DELAY_MS);
 		},
-		/** Waits for the posts being updated (for tests). */
+		/** Reads the messages that still wait at once, before a stop. */
+		readNow(): void {
+			for (const read of [...waiting.values()]) {
+				read();
+			}
+		},
+		/** Waits for the posts being updated. */
 		async settled(): Promise<void> {
 			await Promise.all([...running.values()]);
 		},
