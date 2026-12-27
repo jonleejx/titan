@@ -15,6 +15,7 @@ import {
 	type SeasonBoardStat,
 } from "@hype/contracts/progression-season-stats";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import {
 	ScopeSwitch,
@@ -24,6 +25,7 @@ import {
 import { LevelUpWatch } from "@/components/seasons/level-up";
 import { SeasonAround } from "@/components/seasons/season-around";
 import { LevelMetals, SeasonBadges } from "@/components/seasons/season-badges";
+import { SeasonBoardLoading } from "@/components/seasons/season-board-loading";
 import { SeasonHero } from "@/components/seasons/season-hero";
 import { SeasonPodium } from "@/components/seasons/season-podium";
 import { SeasonRewards } from "@/components/seasons/season-rewards";
@@ -34,6 +36,7 @@ import {
 import { SeasonStatPicker } from "@/components/seasons/season-stat-picker";
 import { seasonTheme } from "@/components/seasons/season-theme";
 import { PageHeader } from "@/components/site/page-header";
+import { BoardLoading } from "@/components/stats/board-loading";
 import { apiGetOrNull, apiGetPublic, apiGetPublicOrNull } from "@/lib/api";
 import type { Query } from "@/lib/api-client";
 import { pageMetadata } from "@/lib/seo";
@@ -102,26 +105,19 @@ function earnedIn(
 }
 
 /**
- * The signed-in viewer's reads for one season board: their standing, their
- * badges and paid places (rank badges, from every season), and the players
- * ranked around them on this board (#156).
+ * The signed-in viewer's reads for one season board: their badges and paid
+ * places (rank badges, from every season), and the players ranked around them
+ * on this board (#156).
  */
 function viewerReads(
 	season: number,
 	board: Query,
 	me: Me | null
-): Promise<
-	[
-		MySeasonResponse | null,
-		PlayerSeasonsResponse | null,
-		SeasonAroundResponse | null,
-	]
-> {
+): Promise<[PlayerSeasonsResponse | null, SeasonAroundResponse | null]> {
 	if (!me) {
-		return Promise.resolve([null, null, null]);
+		return Promise.resolve([null, null]);
 	}
 	return Promise.all([
-		apiGetOrNull<MySeasonResponse>("/api/progression/seasons/me", { season }),
 		apiGetOrNull<PlayerSeasonsResponse>(
 			`/api/progression/seasons/players/${me.user.steamId}`
 		),
@@ -132,40 +128,32 @@ function viewerReads(
 	]);
 }
 
-export default async function SeasonsPage({
-	searchParams,
+/**
+ * Everything under the banner. It reads its own data and comes in a Suspense
+ * of its own: these parts are most of the page's HTML, and in one piece
+ * with them the banner showed only when the last of it was here (#3119).
+ */
+async function SeasonBoard({
+	country,
+	me,
+	mine,
+	season,
+	seasons,
+	stat,
 }: {
-	searchParams: Promise<Record<string, string | string[] | undefined>>;
+	country: string | null;
+	me: Me | null;
+	mine: MySeasonResponse | null;
+	season: SeasonDto;
+	/** Every season, for the picker. */
+	seasons: SeasonDto[];
+	stat: SeasonBoardStat;
 }) {
-	const query = await searchParams;
-	const overview = await apiGetPublic<SeasonsResponse>(
-		"/api/progression/seasons"
-	);
-	const { current } = overview;
-	if (!current) {
-		return (
-			<>
-				<PageHeader
-					description="Season XP, season levels and season leaderboards."
-					title="Seasons"
-				/>
-				<p className="rounded-xl bg-tint px-4 py-10 text-center text-muted-foreground text-sm">
-					No season is running right now.
-				</p>
-			</>
-		);
-	}
-	const season = pickSeason(overview.items, current, one(query.season));
-	const country = pickCountry(one(query.country));
-	const stat = pickStat(one(query.stat));
 	const boardQuery: Query = {
 		country,
 		stat: stat === SEASON_XP_BOARD ? null : stat,
 	};
-
-	const me = await getMe();
-	const frozen = season.status === "frozen";
-	const [board, countries, [mine, profile, around]] = await Promise.all([
+	const [board, countries, [profile, around]] = await Promise.all([
 		apiGetPublicOrNull<SeasonLeaderboardResponse>(
 			`/api/progression/seasons/${season.number}/leaderboard`,
 			boardQuery
@@ -184,23 +172,11 @@ export default async function SeasonsPage({
 			: null;
 
 	return (
-		<div className="space-y-10">
-			<SeasonHero
-				season={season}
-				signedIn={me !== null}
-				standing={mine?.standing ?? null}
-			/>
-			{me?.user.steamId && mine?.standing && !frozen ? (
-				<LevelUpWatch
-					level={mine.standing.level}
-					player={me.user.steamId}
-					season={season.number}
-				/>
-			) : null}
+		<>
 			<section aria-labelledby="season-board" className="min-w-0 space-y-4">
 				<div className="flex flex-wrap items-center justify-between gap-3">
 					<h2 className="font-bold text-lg" id="season-board">
-						{frozen ? "Final standings" : "Leaderboard"}
+						{season.status === "frozen" ? "Final standings" : "Leaderboard"}
 					</h2>
 					<div className="flex flex-wrap items-center gap-2">
 						<SeasonStatPicker value={stat} />
@@ -209,8 +185,8 @@ export default async function SeasonsPage({
 							country={country}
 							defaultCountry={defaultCountry}
 						/>
-						{overview.items.length > 1 ? (
-							<SeasonPicker seasons={overview.items} value={season.number} />
+						{seasons.length > 1 ? (
+							<SeasonPicker seasons={seasons} value={season.number} />
 						) : null}
 					</div>
 				</div>
@@ -250,6 +226,74 @@ export default async function SeasonsPage({
 			/>
 			<SeasonBadges earned={earnedIn(profile, season.number)} season={season} />
 			<LevelMetals />
+		</>
+	);
+}
+
+export default async function SeasonsPage({
+	searchParams,
+}: {
+	searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+	const query = await searchParams;
+	const overview = await apiGetPublic<SeasonsResponse>(
+		"/api/progression/seasons"
+	);
+	const { current } = overview;
+	if (!current) {
+		return (
+			<>
+				<PageHeader
+					description="Season XP, season levels and season leaderboards."
+					title="Seasons"
+				/>
+				<p className="rounded-xl bg-tint px-4 py-10 text-center text-muted-foreground text-sm">
+					No season is running right now.
+				</p>
+			</>
+		);
+	}
+	const season = pickSeason(overview.items, current, one(query.season));
+	const country = pickCountry(one(query.country));
+	const stat = pickStat(one(query.stat));
+
+	const me = await getMe();
+	const mine = me
+		? await apiGetOrNull<MySeasonResponse>("/api/progression/seasons/me", {
+				season: season.number,
+			})
+		: null;
+
+	return (
+		<div className="space-y-10">
+			<SeasonHero
+				season={season}
+				signedIn={me !== null}
+				standing={mine?.standing ?? null}
+			/>
+			{me?.user.steamId && mine?.standing && season.status !== "frozen" ? (
+				<LevelUpWatch
+					level={mine.standing.level}
+					player={me.user.steamId}
+					season={season.number}
+				/>
+			) : null}
+			<Suspense
+				fallback={
+					<BoardLoading id="seasons-board">
+						<SeasonBoardLoading />
+					</BoardLoading>
+				}
+			>
+				<SeasonBoard
+					country={country}
+					me={me}
+					mine={mine}
+					season={season}
+					seasons={overview.items}
+					stat={stat}
+				/>
+			</Suspense>
 		</div>
 	);
 }
