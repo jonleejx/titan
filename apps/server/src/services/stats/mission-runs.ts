@@ -1,11 +1,14 @@
 // The finished MvM runs, newest first, to search and pick from (#1893). Read
 // only, from the recorder's rows (`novus_mission_completions`: one per player).
+import { playedMapName } from "@hype/contracts/map-names";
+import { shownTier } from "@hype/contracts/mission-difficulty";
 import {
 	type MissionClass,
 	type MissionRunList,
 	type MissionRunMode,
 	missionClassCode,
 } from "@hype/contracts/mission-runs";
+import { hasAllWords, searchWords } from "@hype/contracts/search-words";
 import { bareMap } from "@hype/contracts/server-rotation";
 import type { MissionTier } from "@hype/contracts/staff-map-pools";
 import type { PlayerRef } from "@hype/contracts/stats";
@@ -106,13 +109,23 @@ async function playersNamed(q: string): Promise<string[]> {
 	return found.map((profile) => profile.steamId);
 }
 
-/** The words of a search; a map's `_` counts as a space. */
-const plain = (text: string) => text.toLowerCase().replaceAll("_", " ");
+/** What nobody types, or types in another way: "Doe's", "Mann-euvers". */
+const MARKS = /['’-]/g;
 
-const names = ({ mission }: RunMission, q: string) =>
-	[mission.name, mission.map, mission.id].some((name) =>
-		plain(name).includes(plain(q))
+/** Text to search in or for; a map's `_` counts as a space. */
+const plain = (text: string) => text.replaceAll("_", " ").replace(MARKS, "");
+
+/**
+ * Whether every word is in what the pages call the mission and its map, or in
+ * the names of their files: "coal town" and "coaltown" are the same map.
+ */
+function isNamed({ mission }: RunMission, words: readonly string[]): boolean {
+	const { id, map, name } = mission;
+	return (
+		words.length > 0 &&
+		hasAllWords(plain([name, playedMapName(map), map, id].join(" ")), words)
 	);
+}
 
 /** What the rows of the wanted runs have; `null` when there can be none. */
 async function matchOf(
@@ -135,13 +148,14 @@ async function matchOf(
 		const picked = missions.filter(
 			({ mission }) =>
 				(!map || mission.map === bareMap(map).toLowerCase()) &&
-				(!tier || mission.tier === tier)
+				(!tier || shownTier(mission) === tier)
 		);
 		either.push({ $or: missionIn(picked.flatMap((m) => m.savedAs)) });
 	}
 	if (q) {
 		const steamIds = await playersNamed(q);
-		const found = missions.filter((mission) => names(mission, q));
+		const words = searchWords(plain(q));
+		const found = missions.filter((mission) => isNamed(mission, words));
 		either.push({
 			$or: [
 				...missionIn(found.flatMap((mission) => mission.savedAs)),
@@ -246,8 +260,9 @@ async function readPage(
 
 /**
  * The newest finished runs that fit. A player and a class together are that
- * player with that class. A page after the last one is the last one. With
- * `player` the maps are the ones of their runs.
+ * player with that class. A page after the last one is the last one. The maps
+ * and servers to pick have a run that the list can show: one that does not count
+ * only with `invalid`. With `player` the maps are the ones of their runs.
  */
 export async function missionRunList(
 	wanted: RunsWanted,
@@ -273,10 +288,14 @@ export async function missionRunList(
 			readPage(wanted, own, decorate)
 		),
 		runMissions(),
-		playedServers(),
+		playedServers(invalid),
 	]);
 	const everyMap = () => [
-		...new Set([...missions.values()].map((m) => m.mission.map)),
+		...new Set(
+			[...missions.values()].flatMap(({ counts, mission }) =>
+				counts || invalid ? [mission.map] : []
+			)
+		),
 	];
 	const ownMaps = invalid ? own?.mapsOfAll : own?.maps;
 	return { ...list, maps: (ownMaps ?? everyMap()).toSorted(), servers };

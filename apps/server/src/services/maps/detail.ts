@@ -10,6 +10,7 @@ import type { Types } from "mongoose";
 
 import { loadRotations } from "../servers/rotations";
 import { BRIEF_STALE_MS, cached, STALE_MS } from "../stats/cache";
+import { missionRecords, missionsOfMap } from "../stats/mission-records";
 import { loadPeople } from "./detail-people";
 import { loadPlayNumbers, type PlayNumbers } from "./detail-play";
 import { loadRecordParts, type RecordParts } from "./detail-record";
@@ -117,6 +118,7 @@ export function toDetail(
 	found: FoundMap,
 	parts: {
 		familyCover: MapDetail["cover"];
+		hasMissions: boolean;
 		heat: MapDetail["heat"];
 		live: LiveCounts | undefined;
 		people: Pick<MapDetail, "records" | "topPlayers">;
@@ -145,6 +147,7 @@ export function toDetail(
 		shots: shots.length === 0 && cover ? [cover] : shots,
 		...parts.play,
 		...parts.people,
+		hasMissions: parts.hasMissions,
 		heat: parts.heat,
 		versions: parts.versions,
 	};
@@ -170,6 +173,10 @@ async function loadFamily(
 		: { cover: null, versions: [] };
 }
 
+/** Whether the MvM records list missions on the map, whatever its mode. */
+const loadHasMissions = async (key: string): Promise<boolean> =>
+	missionsOfMap(await missionRecords(), key).length > 0;
+
 /** The page of the map named `name`, or null for an unknown map. */
 export async function getMapDetail(
 	name: string,
@@ -181,36 +188,44 @@ export async function getMapDetail(
 	}
 	const key = mapKey(found.map.name);
 	const at = (part: string) => `${MAP_DETAIL_CACHE}${part}:${key}`;
-	const [record, play, people, heat, live, family] = await Promise.all([
-		cached(
-			at("record"),
-			RECORD_TTL_MS,
-			() => loadRecordParts(found.map, found.library),
-			BRIEF_STALE_MS
-		),
-		cached(
-			at("play"),
-			PLAY_TTL_MS,
-			() => loadPlayNumbers(found.map.name, now),
-			STALE_MS
-		),
-		cached(
-			at("people"),
-			PLAY_TTL_MS,
-			() => loadPeople(found.map.name, now),
-			BRIEF_STALE_MS
-		),
-		cached(at("heat"), PLAY_TTL_MS, () => readHeat(key, now), STALE_MS),
-		liveMapCounts(now),
-		cached(
-			at("family"),
-			RECORD_TTL_MS,
-			() => loadFamily(key, now),
-			BRIEF_STALE_MS
-		),
-	]);
+	const [record, play, people, heat, live, family, hasMissions] =
+		await Promise.all([
+			cached(
+				at("record"),
+				RECORD_TTL_MS,
+				() => loadRecordParts(found.map, found.library),
+				BRIEF_STALE_MS
+			),
+			cached(
+				at("play"),
+				PLAY_TTL_MS,
+				() => loadPlayNumbers(found.map.name, now),
+				STALE_MS
+			),
+			cached(
+				at("people"),
+				PLAY_TTL_MS,
+				() => loadPeople(found.map.name, now),
+				BRIEF_STALE_MS
+			),
+			cached(at("heat"), PLAY_TTL_MS, () => readHeat(key, now), STALE_MS),
+			liveMapCounts(now),
+			cached(
+				at("family"),
+				RECORD_TTL_MS,
+				() => loadFamily(key, now),
+				BRIEF_STALE_MS
+			),
+			cached(
+				at("missions"),
+				RECORD_TTL_MS,
+				() => loadHasMissions(key),
+				BRIEF_STALE_MS
+			),
+		]);
 	return toDetail(found, {
 		familyCover: family.cover,
+		hasMissions,
 		heat,
 		live: live.get(key),
 		people,

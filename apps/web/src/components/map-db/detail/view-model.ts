@@ -40,6 +40,17 @@ export function pickJoinServer(
 	return best;
 }
 
+/**
+ * The map whose mission records its page links; null without missions. A map
+ * of another mode can have some too: Overclock is played on cp_granary.
+ */
+export const missionsMapOf = ({
+	hasMissions,
+	mode,
+	name,
+}: Pick<MapDetail, "hasMissions" | "mode" | "name">): string | null =>
+	mode === "mvm" || hasMissions ? name : null;
+
 export interface ClassRow {
 	class: TfClass;
 	deaths: number;

@@ -21,7 +21,12 @@ import { MapRatingPanel } from "./map-rating";
 import { MapScreenshots } from "./map-screenshots";
 import { MapRotation, MapServers } from "./map-servers";
 import { MapVersions, OldVersionNotice } from "./map-versions";
-import { hasPlayStats, heroShots, pickJoinServer } from "./view-model";
+import {
+	hasPlayStats,
+	heroShots,
+	missionsMapOf,
+	pickJoinServer,
+} from "./view-model";
 
 /**
  * The map's page. Draws only what it is given: the map record and the
@@ -86,7 +91,7 @@ export function MapPage({
 							}
 						: null
 				}
-				missionsMap={detail.mode === "mvm" ? detail.name : null}
+				missionsMap={missionsMapOf(detail)}
 				playersNow={detail.playersNow}
 				serversNow={detail.serversNow}
 				workshopId={detail.workshopId}
@@ -133,7 +138,7 @@ export function MapPage({
 						<MapTopPlayers players={detail.topPlayers} />
 						<div className="@2xl:col-span-2 @5xl:col-span-1 min-w-0">
 							<MapRecords
-								missionsMap={detail.mode === "mvm" ? detail.name : null}
+								missionsMap={missionsMapOf(detail)}
 								records={detail.records}
 							/>
 						</div>

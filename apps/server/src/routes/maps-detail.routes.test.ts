@@ -33,6 +33,7 @@ const {
 	MapRecordModel,
 	mongoose,
 	NewMapModel,
+	NovusMissionCompletionModel,
 	ServerConnectModel,
 	ServerStatModel,
 } = await import("@hype/db");
@@ -156,6 +157,19 @@ beforeAll(async () => {
 			value: 95,
 		},
 	]);
+	// A ranked MvM run on a map of another mode, as the recorder saves it.
+	await NovusMissionCompletionModel.collection.insertOne({
+		completedAt: new Date(now - DAY_MS),
+		map: "pl_seen_b2",
+		popfile: "pl_seen_b2_adv_overclock",
+		sessionId: new mongoose.Types.ObjectId(),
+		steamId: ANN,
+		teamSize: 1,
+		time: 600,
+		unranked: "",
+		waves: 3,
+		x1000: false,
+	});
 	// A server that plays a pool with maps nobody added to the library.
 	const server = await GameServerModel.create({
 		address: "10.0.0.1:27015",
@@ -180,6 +194,7 @@ beforeEach(() => {
 	clearCache(MAP_LIST_CACHE);
 	clearCache(MAP_DETAIL_CACHE);
 	clearCache(ROTATIONS_CACHE);
+	clearCache("mission-times:");
 	memoryRateLimits.clear();
 });
 
@@ -214,6 +229,7 @@ describe("GET /api/maps/:name", () => {
 		expect(body).toMatchObject({
 			addedAt: "2026-06-01T00:00:00.000Z",
 			description: "King of the hill by the lake.",
+			hasMissions: false,
 			mode: "koth",
 			name: "koth_lakeside_final",
 			overview: null,
@@ -287,6 +303,8 @@ describe("GET /api/maps/:name", () => {
 		expect(body).toMatchObject({
 			addedAt: "2026-11-01T00:00:00.000Z",
 			downloadUrl: null,
+			// Payload by its name, with an MvM mission somebody finished.
+			hasMissions: true,
 			name: "pl_seen_b2",
 			shots: [],
 			title: "Seen",

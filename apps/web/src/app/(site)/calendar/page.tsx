@@ -36,7 +36,7 @@ export default async function CalendarPage({
 			<EventsNav />
 			<PageHeader
 				actions={<NewEventButton />}
-				description="Townhall announcements, newest first. The big events of the year and their dates are under Seasonal events."
+				description="Townhall announcements, newest first."
 				title="Calendar"
 			/>
 			<AdventEntry className="mb-4" />
