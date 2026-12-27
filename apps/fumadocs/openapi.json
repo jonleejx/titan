@@ -26067,6 +26067,17 @@
 				"x-required-role": "game-server"
 			}
 		},
+		"/api/game/v1/pets/stadium": {
+			"get": {
+				"operationId": "get_api_game_v1_pets_stadium",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"holder":{"type":"string"},"lead":{"type":"string"},"name":{"type":"string"},"pets":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"stadium":{"type":"boolean"}},"required":["holder","lead","name","pets","stadium"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["game"],
+				"summary": "Who holds the pet stadium of a map",
+				"parameters": [{"in":"query","name":"map","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_.-]{1,128}$"}}],
+				"security": [{"gameServer":[]}],
+				"x-required-role": "game-server"
+			}
+		},
 		"/api/game/v1/ping": {"get":{"operationId":"get_api_game_v1_ping","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["game"],"summary":"Liveness + server time (+ the install's seqFloor)","parameters":[{"in":"query","name":"installId","required":false,"schema":{"description":"Install id: answers with its seqFloor (ignored over 64 chars)","type":"string"}}],"security":[{"gameServer":[]}],"x-required-role":"game-server"}},
 		"/api/game/v1/player-menu": {
 			"post": {
@@ -45841,6 +45852,385 @@
 				"summary": "Odds of a pet egg",
 				"description": "What a pet egg can give, in percent, from the numbers the roll itself uses. `egg` is the `function` of the egg's item; without it these are the odds of the Pet Egg the shop sells.",
 				"parameters": [{"in":"query","name":"egg","required":false,"schema":{"type":"string","enum":["PetEgg_common","PetEgg_uncommon","PetEgg_rare","PetEgg_epic","PetEgg_legendary","PetEgg_mythic"]}}]
+			}
+		},
+		"/api/pets/stadiums": {
+			"get": {
+				"operationId": "get_api_pets_stadiums",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"guilds": {"type":"array","items":{"type":"object","properties":{"guild":{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},"held":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"hours":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["guild","held","hours"],"additionalProperties":false}},
+										"here": {"type":["string","null"]},
+										"mine": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"heldSince": {"type":["string","null"]},
+													"holder": {"anyOf":[{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},{"type":"null"}]},
+													"file": {"type":"string"},
+													"lead": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false},{"type":"null"}]},
+													"map": {"type":"string"},
+													"name": {"type":"string"},
+													"pets": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+													"playing": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+													"protectedUntil": {"type":["string","null"]}
+												},
+												"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil"],
+												"additionalProperties": false
+											}
+										},
+										"now": {"type":"string"},
+										"page": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+										"pages": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+										"rows": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"heldSince": {"type":["string","null"]},
+													"holder": {"anyOf":[{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},{"type":"null"}]},
+													"file": {"type":"string"},
+													"lead": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false},{"type":"null"}]},
+													"map": {"type":"string"},
+													"name": {"type":"string"},
+													"pets": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+													"playing": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+													"protectedUntil": {"type":["string","null"]}
+												},
+												"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil"],
+												"additionalProperties": false
+											}
+										},
+										"todayCents": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+									},
+									"required": ["guilds","here","mine","now","page","pages","rows","todayCents","total"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "Pet stadiums",
+				"description": "The pet stadium of every map in the rotation, the held ones first. Signed in you also get your own ones, the map you are on now and what your pets earned today.",
+				"parameters": [{"in":"query","name":"page","required":false,"schema":{"default":1,"type":"integer","minimum":1,"maximum":1000}},{"in":"query","name":"q","required":false,"schema":{"default":"","type":"string","maxLength":60}}]
+			}
+		},
+		"/api/pets/stadiums/{map}": {
+			"get": {
+				"operationId": "get_api_pets_stadiums_map",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"heldSince": {"type":["string","null"]},
+										"holder": {"anyOf":[{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},{"type":"null"}]},
+										"file": {"type":"string"},
+										"lead": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false},{"type":"null"}]},
+										"map": {"type":"string"},
+										"name": {"type":"string"},
+										"pets": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+										"playing": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+										"protectedUntil": {"type":["string","null"]},
+										"battles": {"type":"array","items":{"type":"object","properties":{"at":{"type":"string"},"challenger":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]},"rounds":{"type":"array","items":{"type":"object","properties":{"challenger":{"type":"string"},"defender":{"type":"string"},"healthLeft":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"won":{"type":"boolean"}},"required":["challenger","defender","healthLeft","won"],"additionalProperties":false}},"won":{"type":"boolean"}},"required":["at","challenger","rounds","won"],"additionalProperties":false}},
+										"defenders": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"food": {"type":"number"},
+													"homeAt": {"type":"string"},
+													"mine": {"type":"boolean"},
+													"pet": {"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false},
+													"placedAt": {"type":"string"},
+													"player": {"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]},
+													"power": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+												},
+												"required": ["food","homeAt","mine","pet","placedAt","player","power"],
+												"additionalProperties": false
+											}
+										},
+										"history": {"type":"array","items":{"type":"object","properties":{"from":{"type":"string"},"guildName":{"type":"string"},"holder":{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},"to":{"type":["string","null"]}},"required":["from","guildName","holder","to"],"additionalProperties":false}},
+										"now": {"type":"string"},
+										"you": {"anyOf":[{"type":"object","properties":{"barredUntil":{"type":["string","null"]},"here":{"type":"boolean"},"inGuild":{"type":"boolean"},"own":{"type":"boolean"},"todayCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["barredUntil","here","inGuild","own","todayCents"],"additionalProperties":false},{"type":"null"}]}
+									},
+									"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","now","you"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`STADIUM_NOT_FOUND`: No server plays this map","x-error-codes":["STADIUM_NOT_FOUND"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "A pet stadium",
+				"description": "One stadium: the pets in it, its last battles and who held it before. `map` can have a version, such as `pl_upward_final1`.",
+				"parameters": [{"in":"path","name":"map","required":true,"schema":{"type":"string","minLength":1,"maxLength":100}}]
+			}
+		},
+		"/api/pets/stadiums/{map}/call-back": {
+			"post": {
+				"operationId": "post_api_pets_stadiums_map_call_back",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"heldSince": {"type":["string","null"]},
+										"holder": {"anyOf":[{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},{"type":"null"}]},
+										"file": {"type":"string"},
+										"lead": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false},{"type":"null"}]},
+										"map": {"type":"string"},
+										"name": {"type":"string"},
+										"pets": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+										"playing": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+										"protectedUntil": {"type":["string","null"]},
+										"battles": {"type":"array","items":{"type":"object","properties":{"at":{"type":"string"},"challenger":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]},"rounds":{"type":"array","items":{"type":"object","properties":{"challenger":{"type":"string"},"defender":{"type":"string"},"healthLeft":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"won":{"type":"boolean"}},"required":["challenger","defender","healthLeft","won"],"additionalProperties":false}},"won":{"type":"boolean"}},"required":["at","challenger","rounds","won"],"additionalProperties":false}},
+										"defenders": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"food": {"type":"number"},
+													"homeAt": {"type":"string"},
+													"mine": {"type":"boolean"},
+													"pet": {"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false},
+													"placedAt": {"type":"string"},
+													"player": {"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]},
+													"power": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+												},
+												"required": ["food","homeAt","mine","pet","placedAt","player","power"],
+												"additionalProperties": false
+											}
+										},
+										"history": {"type":"array","items":{"type":"object","properties":{"from":{"type":"string"},"guildName":{"type":"string"},"holder":{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},"to":{"type":["string","null"]}},"required":["from","guildName","holder","to"],"additionalProperties":false}},
+										"now": {"type":"string"},
+										"you": {"anyOf":[{"type":"object","properties":{"barredUntil":{"type":["string","null"]},"here":{"type":"boolean"},"inGuild":{"type":"boolean"},"own":{"type":"boolean"},"todayCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["barredUntil","here","inGuild","own","todayCents"],"additionalProperties":false},{"type":"null"}]}
+									},
+									"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","now","you"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`STADIUM_NOT_FOUND`: No server plays this map","x-error-codes":["STADIUM_NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NO_PET_THERE`","x-error-codes":["NO_PET_THERE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "Call your pet back from a stadium",
+				"description": "Bring your pet home. What it earned for its full hours stays yours.",
+				"parameters": [{"in":"path","name":"map","required":true,"schema":{"type":"string","minLength":1,"maxLength":100}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/pets/stadiums/{map}/challenge": {
+			"post": {
+				"operationId": "post_api_pets_stadiums_map_challenge",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"fight": {"type":"object","properties":{"at":{"type":"string"},"challenger":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]},"rounds":{"type":"array","items":{"type":"object","properties":{"challenger":{"type":"string"},"defender":{"type":"string"},"healthLeft":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"won":{"type":"boolean"}},"required":["challenger","defender","healthLeft","won"],"additionalProperties":false}},"won":{"type":"boolean"}},"required":["at","challenger","rounds","won"],"additionalProperties":false},
+										"stadium": {
+											"type": "object",
+											"properties": {
+												"heldSince": {"type":["string","null"]},
+												"holder": {"anyOf":[{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},{"type":"null"}]},
+												"file": {"type":"string"},
+												"lead": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false},{"type":"null"}]},
+												"map": {"type":"string"},
+												"name": {"type":"string"},
+												"pets": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+												"playing": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+												"protectedUntil": {"type":["string","null"]},
+												"battles": {"type":"array","items":{"type":"object","properties":{"at":{"type":"string"},"challenger":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]},"rounds":{"type":"array","items":{"type":"object","properties":{"challenger":{"type":"string"},"defender":{"type":"string"},"healthLeft":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"won":{"type":"boolean"}},"required":["challenger","defender","healthLeft","won"],"additionalProperties":false}},"won":{"type":"boolean"}},"required":["at","challenger","rounds","won"],"additionalProperties":false}},
+												"defenders": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"food": {"type":"number"},
+															"homeAt": {"type":"string"},
+															"mine": {"type":"boolean"},
+															"pet": {"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false},
+															"placedAt": {"type":"string"},
+															"player": {"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]},
+															"power": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+														},
+														"required": ["food","homeAt","mine","pet","placedAt","player","power"],
+														"additionalProperties": false
+													}
+												},
+												"history": {"type":"array","items":{"type":"object","properties":{"from":{"type":"string"},"guildName":{"type":"string"},"holder":{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},"to":{"type":["string","null"]}},"required":["from","guildName","holder","to"],"additionalProperties":false}},
+												"now": {"type":"string"},
+												"you": {"anyOf":[{"type":"object","properties":{"barredUntil":{"type":["string","null"]},"here":{"type":"boolean"},"inGuild":{"type":"boolean"},"own":{"type":"boolean"},"todayCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["barredUntil","here","inGuild","own","todayCents"],"additionalProperties":false},{"type":"null"}]}
+											},
+											"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","now","you"],
+											"additionalProperties": false
+										}
+									},
+									"required": ["fight","stadium"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ITEM_NOT_FOUND`; `STADIUM_NOT_FOUND`: No server plays this map","x-error-codes":["ITEM_NOT_FOUND","STADIUM_NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BABY`; `NOT_ON_MAP`: You have to be on this map on a Titan server; `PET_IN_TRADE`; `STADIUM_BARRED`: You lost this stadium a short time ago; `STADIUM_BUSY`; `STADIUM_LIMIT`: You or your guild hold the most stadiums already; `TOO_HUNGRY`; `STADIUM_EMPTY`; `STADIUM_OWN`; `STADIUM_PROTECTED`: It was taken a moment ago","x-error-codes":["BABY","NOT_ON_MAP","PET_IN_TRADE","STADIUM_BARRED","STADIUM_BUSY","STADIUM_LIMIT","TOO_HUNGRY","STADIUM_EMPTY","STADIUM_OWN","STADIUM_PROTECTED"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "Challenge a stadium",
+				"description": "Fight for a stadium with up to three pets, in this order. Win and your strongest pet that still stands moves in. You have to be on that map on a Titan server.",
+				"parameters": [{"in":"path","name":"map","required":true,"schema":{"type":"string","minLength":1,"maxLength":100}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"petIds":{"minItems":1,"maxItems":3,"type":"array","items":{"type":"string","pattern":"^[0-9a-f]{24}$"}}},"required":["petIds"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/pets/stadiums/{map}/feed": {
+			"post": {
+				"operationId": "post_api_pets_stadiums_map_feed",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"heldSince": {"type":["string","null"]},
+										"holder": {"anyOf":[{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},{"type":"null"}]},
+										"file": {"type":"string"},
+										"lead": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false},{"type":"null"}]},
+										"map": {"type":"string"},
+										"name": {"type":"string"},
+										"pets": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+										"playing": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+										"protectedUntil": {"type":["string","null"]},
+										"battles": {"type":"array","items":{"type":"object","properties":{"at":{"type":"string"},"challenger":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]},"rounds":{"type":"array","items":{"type":"object","properties":{"challenger":{"type":"string"},"defender":{"type":"string"},"healthLeft":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"won":{"type":"boolean"}},"required":["challenger","defender","healthLeft","won"],"additionalProperties":false}},"won":{"type":"boolean"}},"required":["at","challenger","rounds","won"],"additionalProperties":false}},
+										"defenders": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"food": {"type":"number"},
+													"homeAt": {"type":"string"},
+													"mine": {"type":"boolean"},
+													"pet": {"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false},
+													"placedAt": {"type":"string"},
+													"player": {"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]},
+													"power": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+												},
+												"required": ["food","homeAt","mine","pet","placedAt","player","power"],
+												"additionalProperties": false
+											}
+										},
+										"history": {"type":"array","items":{"type":"object","properties":{"from":{"type":"string"},"guildName":{"type":"string"},"holder":{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},"to":{"type":["string","null"]}},"required":["from","guildName","holder","to"],"additionalProperties":false}},
+										"now": {"type":"string"},
+										"you": {"anyOf":[{"type":"object","properties":{"barredUntil":{"type":["string","null"]},"here":{"type":"boolean"},"inGuild":{"type":"boolean"},"own":{"type":"boolean"},"todayCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["barredUntil","here","inGuild","own","todayCents"],"additionalProperties":false},{"type":"null"}]}
+									},
+									"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","now","you"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`STADIUM_NOT_FOUND`: No server plays this map","x-error-codes":["STADIUM_NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NO_PET_THERE`; `PET_FULL`; `NOT_OWNED`","x-error-codes":["NO_PET_THERE","PET_FULL","NOT_OWNED"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "Feed your pet in a stadium",
+				"description": "Give your pet in a stadium one food you own.",
+				"parameters": [{"in":"path","name":"map","required":true,"schema":{"type":"string","minLength":1,"maxLength":100}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"food":{"type":"string","enum":["banana","bread","dalokohs","fishcake","robo_sandvich","sandvich","steak"]}},"required":["food"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/pets/stadiums/{map}/pets": {
+			"post": {
+				"operationId": "post_api_pets_stadiums_map_pets",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"heldSince": {"type":["string","null"]},
+										"holder": {"anyOf":[{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},{"type":"null"}]},
+										"file": {"type":"string"},
+										"lead": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false},{"type":"null"}]},
+										"map": {"type":"string"},
+										"name": {"type":"string"},
+										"pets": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+										"playing": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+										"protectedUntil": {"type":["string","null"]},
+										"battles": {"type":"array","items":{"type":"object","properties":{"at":{"type":"string"},"challenger":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]},"rounds":{"type":"array","items":{"type":"object","properties":{"challenger":{"type":"string"},"defender":{"type":"string"},"healthLeft":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"won":{"type":"boolean"}},"required":["challenger","defender","healthLeft","won"],"additionalProperties":false}},"won":{"type":"boolean"}},"required":["at","challenger","rounds","won"],"additionalProperties":false}},
+										"defenders": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"food": {"type":"number"},
+													"homeAt": {"type":"string"},
+													"mine": {"type":"boolean"},
+													"pet": {"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false},
+													"placedAt": {"type":"string"},
+													"player": {"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]},
+													"power": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+												},
+												"required": ["food","homeAt","mine","pet","placedAt","player","power"],
+												"additionalProperties": false
+											}
+										},
+										"history": {"type":"array","items":{"type":"object","properties":{"from":{"type":"string"},"guildName":{"type":"string"},"holder":{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},"to":{"type":["string","null"]}},"required":["from","guildName","holder","to"],"additionalProperties":false}},
+										"now": {"type":"string"},
+										"you": {"anyOf":[{"type":"object","properties":{"barredUntil":{"type":["string","null"]},"here":{"type":"boolean"},"inGuild":{"type":"boolean"},"own":{"type":"boolean"},"todayCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["barredUntil","here","inGuild","own","todayCents"],"additionalProperties":false},{"type":"null"}]}
+									},
+									"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","now","you"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ITEM_NOT_FOUND`; `STADIUM_NOT_FOUND`: No server plays this map","x-error-codes":["ITEM_NOT_FOUND","STADIUM_NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BABY`; `NOT_ON_MAP`: You have to be on this map on a Titan server; `PET_IN_TRADE`; `STADIUM_BARRED`: You lost this stadium a short time ago; `STADIUM_BUSY`; `STADIUM_LIMIT`: You or your guild hold the most stadiums already; `TOO_HUNGRY`; `PET_THERE`; `STADIUM_FULL`; `STADIUM_HELD`: Others hold it: challenge them","x-error-codes":["BABY","NOT_ON_MAP","PET_IN_TRADE","STADIUM_BARRED","STADIUM_BUSY","STADIUM_LIMIT","TOO_HUNGRY","PET_THERE","STADIUM_FULL","STADIUM_HELD"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "Put a pet into a stadium",
+				"description": "Put a pet into an empty stadium, or into the one of your guild. You have to be on that map on a Titan server. The pet can't be worn, traded or sent out until it is home.",
+				"parameters": [{"in":"path","name":"map","required":true,"schema":{"type":"string","minLength":1,"maxLength":100}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"petId":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"required":["petId"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
 			}
 		},
 		"/api/play/live": {
