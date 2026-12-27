@@ -136,7 +136,7 @@ export function MissionCards({
 									<p className="text-sm">
 										<b className="tabular-nums">{best}</b>{" "}
 										<span className="whitespace-nowrap text-muted-foreground text-xs">
-											best of {countLabel(mission.runs, "run")}
+											best time, {countLabel(mission.runs, "run")}
 										</span>
 									</p>
 								) : (
