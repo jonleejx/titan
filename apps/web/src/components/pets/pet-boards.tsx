@@ -34,17 +34,20 @@ function PetCell({ pet }: { pet: PetBoardPet }) {
 	].filter(Boolean);
 	return (
 		<span className="flex min-w-0 items-center gap-2">
-			<ItemTile
-				item={{
-					image: petPicture({ name: speciesName }),
-					itemId: null,
-					name: speciesName,
-					quality: rarity,
-				}}
-				preview={false}
-				size={32}
-				tooltip={false}
-			/>
+			{/* The narrowest phones keep the room for the names and the score. */}
+			<span className="shrink-0 max-[359px]:hidden">
+				<ItemTile
+					item={{
+						image: petPicture({ name: speciesName }),
+						itemId: null,
+						name: speciesName,
+						quality: rarity,
+					}}
+					preview={false}
+					size={32}
+					tooltip={false}
+				/>
+			</span>
 			<span className="min-w-0">
 				<span
 					className="block truncate font-medium"
@@ -62,7 +65,7 @@ function PetCell({ pet }: { pet: PetBoardPet }) {
 
 const petColumn = <T extends { pet: PetBoardPet }>(): Column<T> => ({
 	cell: (row) => <PetCell pet={row.pet} />,
-	className: "max-w-48 max-sm:max-w-28",
+	className: "max-w-48 max-sm:max-w-28 max-[359px]:max-w-20",
 	// The board is about the pet, so a phone shows it too.
 	fit: "always",
 	header: "Pet",
@@ -77,7 +80,12 @@ function LevelTable({ rows }: { rows: PetLevelRow[] }) {
 		rank(),
 		player(me),
 		petColumn(),
-		{ ...num("level", "Level", (row: PetLevelRow) => row.level), width: 60 },
+		{
+			...num("level", "Level", (row: PetLevelRow) => row.level),
+			// What the board is about: on every screen (#2949).
+			fit: "always",
+			width: 60,
+		},
 		{ ...num("xp", "Pet XP", (row: PetLevelRow) => row.xp), width: 80 },
 	];
 	return (
@@ -144,6 +152,8 @@ function RarestTable({ rows }: { rows: PetRarestRow[] }) {
 				(row: PetRarestRow) => row.oneIn,
 				(oneIn) => `1 in ${formatNumber(oneIn ?? 0)}`
 			),
+			// What the board is about: on every screen (#2949).
+			fit: "always",
 			width: 90,
 		},
 	];
