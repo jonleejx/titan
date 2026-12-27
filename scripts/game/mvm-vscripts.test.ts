@@ -35,7 +35,9 @@ describe("MvM map script guards (#905)", () => {
 			.flatMap((name) => lines(`custom/mvm/map-cfg/${name}`))
 			.map((line) => line.match(SCRIPT_EXECUTE)?.groups?.name)
 			.filter((name): name is string => Boolean(name));
-		expect(run).toEqual(["titan_tsl_counter_guard"]);
+		expect(new Set(run)).toEqual(
+			new Set(["titan_tsl_counter_guard", "titan_bomb_routes"])
+		);
 		for (const name of run) {
 			expect(shipped).toContain(`${name}.nut`);
 		}
@@ -55,5 +57,18 @@ describe("MvM map script guards (#905)", () => {
 		expect(guard).toContain(
 			'"OnGameEvent_scorestats_accumulated_update" in scope'
 		);
+	});
+
+	// titantf/titan#3474: the bomb follows the arrows on these two maps.
+	test("the bomb route maps run the script that knows them", () => {
+		const routes = read("custom/mvm/vscripts/titan_bomb_routes.nut");
+		for (const map of ["mvm_decoyinvasion", "mvm_open_v2"]) {
+			expect(lines(`custom/mvm/map-cfg/${map}.cfg`)).toEqual([
+				"script_execute titan_bomb_routes",
+			]);
+			expect(routes).toContain(`\t\t\t${map} =\n`);
+		}
+		// Attack on Teufort spawns the zones again at every restart.
+		expect(routes).toContain("OnGameEvent_teamplay_round_start");
 	});
 });

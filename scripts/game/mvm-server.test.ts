@@ -164,12 +164,13 @@ describe("TITAN_GAMEMODES=mvm (game/custom/mvm)", () => {
 	const mapCfg = readdirSync(join(GAME, "custom/mvm/map-cfg")).filter((name) =>
 		name.endsWith(".cfg")
 	);
-	// mvm_.cfg only names the mode of the stock MvM maps (#612), the others are
-	// the configs of one map: hamn's (#643) and a script guard (#905).
+	// mvm_.cfg names the mode of Valve's maps (#612), the others are for one map.
 	const NOT_A_MODE = new Set([
 		"mvm_.cfg",
 		"mvm_ma_ep13_3_v3.cfg",
 		"koth_trainsawlaser.cfg",
+		"mvm_decoyinvasion.cfg",
+		"mvm_open_v2.cfg",
 	]);
 	const prefixes = mapCfg
 		.filter((name) => !(name.includes("load_") || NOT_A_MODE.has(name)))
