@@ -66,10 +66,17 @@ void Community_Load()
 	}
 }
 
+/** False while the player's numbers are still those of the week before this one. */
+bool Community_PartIsCurrent(int client)
+{
+	char week[32];
+	return !TitanAPI_GetString(client, "community.weekId", week, sizeof(week)) || week[0] == '\0' || StrEqual(week, g_sCommunityWeek);
+}
+
 void Community_OnPlayerUpdated(int client)
 {
 	g_iCommunityContribution[client] = 0;
-	if (g_bApi)
+	if (g_bApi && Community_PartIsCurrent(client))
 	{
 		TitanAPI_GetInt(client, "community.contribution", g_iCommunityContribution[client]);
 	}

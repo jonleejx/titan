@@ -67,7 +67,7 @@ void Sync_Tick()
 	}
 	if (wall >= g_iNextBootstrap)
 	{
-		g_iNextBootstrap = wall + BOOTSTRAP_SECONDS;
+		g_iNextBootstrap = Sync_NextBootstrap(wall);
 		Sync_FetchBootstrap();
 	}
 }

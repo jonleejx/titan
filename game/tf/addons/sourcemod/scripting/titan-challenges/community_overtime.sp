@@ -75,7 +75,7 @@ void Overtime_Load()
 void Overtime_OnPlayerUpdated(int client)
 {
 	g_iOvertimeOwn[client] = 0;
-	if (g_bApi)
+	if (g_bApi && Community_PartIsCurrent(client))
 	{
 		TitanAPI_GetInt(client, "community.overtimePoints", g_iOvertimeOwn[client]);
 	}

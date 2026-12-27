@@ -3,7 +3,9 @@
 // pass system) that belongs to a season by `seasonNumber`.
 //
 // Run by the `season-pass` job. It opens the running season's pass once, with
-// the season's name and dates and a track of 50 levels, one chest each; the
+// the season's name and dates and a track of 50 levels, one chest each, and
+// the next season's shortly before the change (`PASS_LEAD_MS`), so pass XP
+// earned in the first minutes of a season has a pass to go to; the
 // unique `seasonNumber` and the transaction make a repeated run, or two at
 // once, end with one pass. Afterwards it only keeps the dates equal to the
 // season's (staff can move a season's end, #872), so what staff change on the
@@ -29,6 +31,9 @@ type Id = mongoose.Types.ObjectId;
 
 /** Levels of a season's pass; the flair earned by pass level ends here too. */
 export const SEASON_PASS_LEVELS = 50;
+
+/** How long before a season starts its pass is made: a few runs of the job. */
+const PASS_LEAD_MS = 20 * 60_000;
 
 export const seasonPassSlug = (number: number): string => `season-${number}`;
 
@@ -109,8 +114,11 @@ async function openPass(
 	}
 }
 
-/** Give every season pass the dates of its season. Returns the seasons moved. */
-async function followSeasons(): Promise<number[]> {
+/**
+ * Give every season pass the dates of its season. A pass made early has no
+ * stored season yet: `next` has its dates. Returns the seasons moved.
+ */
+async function followSeasons(next: SeasonWindow | null): Promise<number[]> {
 	const passes = await CampaignModel.find(
 		{ seasonNumber: { $gte: 1 } },
 		{ endsAt: 1, seasonNumber: 1, startsAt: 1 }
@@ -119,7 +127,9 @@ async function followSeasons(): Promise<number[]> {
 		{ number: { $in: passes.map((p) => p.seasonNumber) } },
 		{ endsAt: 1, number: 1, startsAt: 1 }
 	).lean<{ endsAt: Date; number: number; startsAt: Date }[]>();
-	const byNumber = new Map(seasons.map((s) => [s.number, s]));
+	const byNumber = new Map(
+		[...(next ? [next] : []), ...seasons].map((s) => [s.number, s])
+	);
 	const moved: number[] = [];
 	for (const pass of passes) {
 		const season = byNumber.get(pass.seasonNumber);
@@ -149,20 +159,31 @@ export interface SeasonPassSync {
 	moved: number[];
 }
 
-/** Open the pass of the season running at `now`, and move the ones that need it. */
+async function hasPass(season: SeasonWindow): Promise<boolean> {
+	const pass = await CampaignModel.exists({
+		$or: [
+			{ seasonNumber: season.number },
+			// Staff made one by hand for this season: theirs stays the pass.
+			{ slug: seasonPassSlug(season.number) },
+		],
+	});
+	return pass !== null;
+}
+
+/**
+ * Open the pass of the season running at `now`, or the next one's when that
+ * season is about to start, and move the ones that need it.
+ */
 export async function syncSeasonPasses(now: Date): Promise<SeasonPassSync> {
-	const moved = await followSeasons();
-	const season = await seasonAtTime(now);
-	if (
-		!season ||
-		(await CampaignModel.exists({
-			$or: [
-				{ seasonNumber: season.number },
-				// Staff made one by hand for this season: theirs stays the pass.
-				{ slug: seasonPassSlug(season.number) },
-			],
-		}))
-	) {
+	const running = await seasonAtTime(now);
+	const next = running ? await seasonAtTime(running.endsAt) : null;
+	const moved = await followSeasons(next);
+	let season = running;
+	if (running && (await hasPass(running))) {
+		const soon = running.endsAt.getTime() - now.getTime() <= PASS_LEAD_MS;
+		season = soon && next && !(await hasPass(next)) ? next : null;
+	}
+	if (!season) {
 		return { created: null, missing: [], moved };
 	}
 	const { items, missing } = await passChests();

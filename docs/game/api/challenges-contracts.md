@@ -3451,7 +3451,7 @@ Hot paths: `challenges.items.*.progress`, `challenges.items.*.objectives.*.progr
 
 The player's contribution to the current weekly community challenge.
 
-Hot paths: `community.contribution`, `community.overtimePoints`
+Hot paths: `community.contribution`, `community.overtimePoints`, `community.weekId`
 
 ```json
 {

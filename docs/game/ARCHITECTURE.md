@@ -1063,7 +1063,7 @@ sections). Headers: `If-None-Match`.
 
 ### 7.3 Server bootstrap
 
-`GET /api/game/v1/bootstrap` (ETag) runs on plugin start, on every map start, every 5 min, and when a `players:revs` answer reports a new build (§7.2). It returns:
+`GET /api/game/v1/bootstrap` (ETag) runs on plugin start, on every map start, every 5 min, 15 to 45 s after the community week it holds ends, and when a `players:revs` answer reports a new build (§7.2). It returns:
 
 ```jsonc
 { "serverTime": …,
@@ -1681,7 +1681,7 @@ These field names are the **cross-domain contract**. Other plugins read them by 
 Hot paths (§7.2) that handlers may patch without a rev bump: `profile.score`, `profile.level`,
 `profile.levelProgress`, `wallet.*`, `stats.*`, `quests.items.<i>.progress`,
 `challenges.items.<i>.progress`, `contracts.active.score`, `contracts.active.tasks.<i>.progress`,
-`community.contribution`, `community.overtimePoints`, `social.weeklyHours`, `bounty.openCents`, `limits.*`.
+`community.contribution`, `community.overtimePoints`, `community.weekId`, `social.weeklyHours`, `bounty.openCents`, `limits.*`.
 
 Server sections (bootstrap):
 

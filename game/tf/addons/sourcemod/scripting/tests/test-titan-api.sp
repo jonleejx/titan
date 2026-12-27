@@ -36,6 +36,7 @@ public void OnPluginStart()
 	Tests_Run("BackoffCeiling", Test_BackoffCeiling);
 	Tests_Run("BackoffSeconds", Test_BackoffSeconds);
 	Tests_Run("BatchRetryAfter", Test_BatchRetryAfter);
+	Tests_Run("BootstrapWait", Test_BootstrapWait);
 	Tests_Run("Sync_IsBenignRetry", Test_BenignRetry);
 	Tests_Run("SeqFromEventIdOf", Test_SeqFromEventId);
 	Tests_Run("Outbox_ChainKey", Test_ChainKey);
@@ -193,6 +194,16 @@ void Test_BatchRetryAfter()
 	AssertEq("503 asks for 2 s", BatchRetryAfter(503, 2), 2);
 	AssertEq("502 asks for a minute", BatchRetryAfter(502, 60), SERVER_ERROR_WAIT_CAP);
 	AssertEq("429 counts in full", BatchRetryAfter(429, 60), 60);
+}
+
+/** A new community week reaches the server soon after the old one ends. */
+void Test_BootstrapWait()
+{
+	AssertEq("the week ends later", BootstrapWait(86400, 20, 300), 300);
+	AssertEq("the week ends in two minutes", BootstrapWait(120, 20, 300), 140);
+	AssertEq("the week ends now", BootstrapWait(0, 20, 300), 20);
+	AssertEq("the end and the spread are past the usual time", BootstrapWait(290, 20, 300), 300);
+	AssertEq("the week is over, or there is none", BootstrapWait(-1, 20, 300), 300);
 }
 
 void Test_BenignRetry()

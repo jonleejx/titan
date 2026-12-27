@@ -12,7 +12,7 @@ import {
 import { CHEST_ITEM_IDS } from "../../game/economy/levelup";
 import { activeCampaign } from "../../game/quests-law/battlepass";
 import { updateCampaign } from "../admin";
-import { getBattlepass } from "../battlepass";
+import { getBattlepass, listCampaigns } from "../battlepass";
 import { SEASON_PASS_LEVELS, seasonPassChest, syncSeasonPasses } from "./pass";
 import { ensureSeasons } from "./seasons";
 import {
@@ -110,6 +110,45 @@ describe("season battle pass", () => {
 		expect((await syncSeasonPasses(DEC_2026)).created).toBe(2);
 		expect((await activeCampaign(DEC_2026))?.slug).toBe("season-2");
 		expect((await passes()).map((p) => p.seasonNumber)).toEqual([1, 2]);
+	});
+
+	test("the next pass is there when its season starts", async () => {
+		await syncSeasonPasses(NOV_2026);
+		const before = (minutes: number) =>
+			new Date(S1_END.getTime() - minutes * 60_000);
+		expect((await syncSeasonPasses(before(60))).created).toBeNull();
+		const runs = await Promise.all([
+			syncSeasonPasses(before(10)),
+			syncSeasonPasses(before(10)),
+		]);
+		expect(runs.filter((r) => r.created === 2)).toHaveLength(1);
+		// The old pass runs to the last moment, the new one from the first.
+		expect((await activeCampaign(before(1)))?.slug).toBe("season-1");
+		expect((await activeCampaign(S1_END))?.slug).toBe("season-2");
+		// The rollover opens the season later: the pass has its dates already.
+		await ensureSeasons(S1_END);
+		expect(await syncSeasonPasses(S1_END)).toEqual({
+			created: null,
+			missing: [],
+			moved: [],
+		});
+	});
+
+	test("a pass made early moves when staff extend the running season", async () => {
+		await syncSeasonPasses(NOV_2026);
+		const at = new Date(S1_END.getTime() - 10 * 60_000);
+		await syncSeasonPasses(at);
+		const endsAt = new Date("2099-02-28T15:59:00Z");
+		await SeasonModel.updateOne({ number: 1 }, { $set: { endsAt } });
+		expect((await syncSeasonPasses(at)).moved.sort()).toEqual([1, 2]);
+		expect((await passes())[1]).toMatchObject({
+			endsAt: new Date("2099-04-01T00:00:00Z"),
+			seasonNumber: 2,
+			startsAt: endsAt,
+		});
+		expect((await activeCampaign(DEC_2026))?.slug).toBe("season-1");
+		// Its season is far away again: players do not see it in the list.
+		expect((await listCampaigns()).map((c) => c.slug)).toEqual(["season-1"]);
 	});
 
 	test("a missing chest item opens nothing, and the next run does", async () => {

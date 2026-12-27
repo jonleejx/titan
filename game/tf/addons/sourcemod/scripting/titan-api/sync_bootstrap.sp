@@ -7,6 +7,19 @@ void Sync_RequestBootstrap()
 	GetCurrentMap(g_sMap, sizeof(g_sMap));
 }
 
+/** When to ask again, from `wall`: every 5 minutes, and soon after the community week in hand ends. */
+int Sync_NextBootstrap(int wall)
+{
+	char value[16];
+	int left = -1;
+	if (g_ServerFlat.GetString("community.week.expiresAt", value, sizeof(value)))
+	{
+		left = StringToInt(value) - TitanAPI_NowInternal();
+	}
+	// Spread, so the servers do not all ask in the same second.
+	return wall + BootstrapWait(left, GetRandomInt(15, 45), BOOTSTRAP_SECONDS);
+}
+
 void Sync_FetchBootstrap()
 {
 	if (g_bBootstrapInFlight || !Config_IsUsable())

@@ -76,9 +76,16 @@ export const toCampaignSummary = (
 	startsAt: isoOrNull(c.startsAt) ?? "",
 });
 
-/** Enabled campaigns, newest first (legacy: WHERE enabled != 0 ORDER BY start DESC). */
+/**
+ * Enabled campaigns, newest first (legacy: WHERE enabled != 0 ORDER BY start DESC).
+ * The next season's pass is made a little early (./seasons/pass.ts): it is
+ * listed from its start.
+ */
 export async function listCampaigns(): Promise<CampaignSummary[]> {
-	const rows = await CampaignModel.find({ enabled: true })
+	const rows = await CampaignModel.find({
+		$nor: [{ seasonNumber: { $gte: 1 }, startsAt: { $gt: new Date() } }],
+		enabled: true,
+	})
 		.sort({ startsAt: -1 })
 		.limit(200)
 		.lean<CampaignLean[]>();

@@ -41,7 +41,11 @@ export const SNAPSHOT_SECTIONS = {
 	/** Until when staff muted or gagged the player. */
 	comms: { hotPaths: [], owner: "server-admin", visibility: "private" },
 	community: {
-		hotPaths: ["community.contribution", "community.overtimePoints"],
+		hotPaths: [
+			"community.contribution",
+			"community.overtimePoints",
+			"community.weekId",
+		],
 		owner: "challenges-contracts",
 		visibility: "public",
 	},

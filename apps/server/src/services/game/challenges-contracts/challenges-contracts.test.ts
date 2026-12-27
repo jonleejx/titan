@@ -307,9 +307,11 @@ describe("community", () => {
 		const weekId = await seedWeek(100);
 		counters(A, { [`community:${weekId}`]: 60 });
 		const first = await suite.sim.flush({ duplicate: true });
-		expect(first.responses[0]?.body?.hot[A]?.["community.contribution"]).toBe(
-			"60"
-		);
+		// The part comes with its week: the game shows no part of another week.
+		expect(first.responses[0]?.body?.hot[A]).toMatchObject({
+			"community.contribution": "60",
+			"community.weekId": weekId,
+		});
 		counters(B, { [`community:${weekId}`]: 40 });
 		await suite.sim.flush();
 		const week = await CommunityChallengeWeekModel.findById(weekId).lean();

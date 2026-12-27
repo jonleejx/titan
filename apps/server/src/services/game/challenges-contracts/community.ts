@@ -136,7 +136,7 @@ export async function loadCommunitySection(ctx: SectionLoadCtx) {
  */
 function showPart(
 	ctx: EventCtx,
-	week: { expiresAt: Date; overtime?: unknown },
+	week: { _id: Id; expiresAt: Date; overtime?: unknown },
 	part: Parameters<typeof ownOvertimePoints>[0]
 ): void {
 	const steamId = ctx.steamId as string;
@@ -144,6 +144,8 @@ function showPart(
 		ctx.touch(steamId, "community");
 		return;
 	}
+	// The game shows a part only with the week it belongs to.
+	ctx.hot(steamId, "community.weekId", String(week._id));
 	ctx.hot(steamId, "community.contribution", Math.floor(part.points));
 	if (week.overtime) {
 		ctx.hot(steamId, "community.overtimePoints", ownOvertimePoints(part));

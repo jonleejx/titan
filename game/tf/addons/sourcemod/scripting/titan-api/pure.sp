@@ -181,6 +181,17 @@ int BatchRetryAfter(int status, int retryAfter)
 }
 
 /**
+ * Seconds until the next bootstrap: `every`, or sooner when the community week
+ * the server holds ends before that (`left` seconds from now, negative when it
+ * is over). The next week starts at that moment, so points of players count
+ * again `spread` seconds later instead of up to `every`.
+ */
+int BootstrapWait(int left, int spread, int every)
+{
+	return left >= 0 && left + spread < every ? left + spread : every;
+}
+
+/**
  * Retry answers that say nothing about the chain's health: the server ran
  * out of its time budget (BATCH_TIME_BUDGET), an earlier row of the chain is
  * still retrying (BLOCKED_BY_PREVIOUS) or another request of this install is
