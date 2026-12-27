@@ -26,6 +26,7 @@ import {
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { queueInviteDm } from "../discord-bot/guild-invite-dm";
+import { assertNotBlocked } from "../social/block-checks";
 import type { GuildLean } from "./dto";
 import { GuildError } from "./errors";
 import {
@@ -230,6 +231,8 @@ export async function invitePlayer(
 			await acceptThroughInvite(guild, actor, target, session);
 			return { guild, status: "joined" as const };
 		}
+		// A player they blocked, or who blocked them, gets no invite (#216).
+		await assertNotBlocked(actor.id, target.userId);
 		const repeat = pending?.kind === "invite";
 		if (!repeat) {
 			await requireInviteAllowed(guild, actor, target.userId, now, session);

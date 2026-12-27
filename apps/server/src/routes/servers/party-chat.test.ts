@@ -12,6 +12,7 @@ import {
 } from "../market/testing/posts-http";
 
 const {
+	BlockModel,
 	GamePlayerPushModel,
 	GamePresenceModel,
 	PartyMessageModel,
@@ -146,6 +147,32 @@ describe("the chat of a party", () => {
 				notice: { data: { text: "go (red)now" }, kind: "party.chat" },
 				steamId: leader.steamId,
 			},
+		]);
+	});
+
+	test("a line of a player they blocked does not reach a member", async () => {
+		await together();
+		await GamePresenceModel.collection.insertMany(
+			[leader, friend].map(({ steamId }) => ({
+				endedAt: null,
+				installId: "party-chat",
+				serverId: new mongoose.Types.ObjectId(),
+				sessionId: steamId,
+				startedAt: new Date(),
+				steamId,
+				userId: new mongoose.Types.ObjectId(),
+			}))
+		);
+		await BlockModel.create({
+			blockedId: new mongoose.Types.ObjectId(friend.id),
+			blockerId: new mongoose.Types.ObjectId(leader.id),
+		});
+		await say(friend, "hidden");
+		expect(await GamePlayerPushModel.countDocuments()).toBe(0);
+		expect((await news(leader))?.unread).toBe(0);
+		await say(leader, "still here");
+		expect(await GamePlayerPushModel.find().lean()).toMatchObject([
+			{ steamId: friend.steamId },
 		]);
 	});
 

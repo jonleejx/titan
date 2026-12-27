@@ -65,7 +65,7 @@ export async function approveReply(
 		},
 		post,
 		claimed.message,
-		{ createdAt: claimed.createdAt, target }
+		{ approvedBy: viewer.id, createdAt: claimed.createdAt, target }
 	);
 	await notify([
 		{

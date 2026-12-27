@@ -12,6 +12,7 @@ import {
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { guildPostAudience, inAudience } from "../guilds/post-access";
+import { blockersAmong } from "./block-checks";
 import { claimDaily, type DailyReward } from "./daily";
 import { likedPost } from "./like-quotes";
 import { notify } from "./notify";
@@ -111,6 +112,7 @@ export async function setPostLike(
 			post.authorId &&
 			String(post.authorId) !== viewer.id &&
 			inAudience(await guildPostAudience(post), post.authorId) &&
+			(await blockersAmong(userId, [post.authorId])).size === 0 &&
 			!(await recentlyNotified(post.authorId, userId, "social.like", postId))
 		) {
 			await notify([

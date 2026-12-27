@@ -24,7 +24,7 @@ import {
 	inAudience,
 } from "../guilds/post-access";
 import { announceReply } from "./announce";
-import { assertNotBlocked } from "./block-checks";
+import { assertNotBlocked, blockersAmong } from "./block-checks";
 import {
 	type CommentLean,
 	type FeedComment,
@@ -202,7 +202,12 @@ export async function publishComment(
 	writer: Viewer & { steamId: string },
 	post: VisiblePost,
 	content: string,
-	at: { createdAt?: Date; target?: ReplyTarget | null } = {}
+	at: {
+		/** Who let a held reply in: they read it already. */
+		approvedBy?: string;
+		createdAt?: Date;
+		target?: ReplyTarget | null;
+	} = {}
 ): Promise<{ comment: CommentLean; reward: DailyReward | null }> {
 	const postId = String(post._id);
 	const viewer = writer;
@@ -259,6 +264,7 @@ export async function publishComment(
 	// and the player it answers gets "New Reply" alone (#1416).
 	const mentioned = await mentionedUserIds(content);
 	const answered = await notifyAnswered({
+		approvedBy: at.approvedBy,
 		audience,
 		commentId: comment._id,
 		content,
@@ -273,21 +279,32 @@ export async function publishComment(
 		userId: {
 			$ne: authorId,
 			...(audience ? { $in: audience } : {}),
-			$nin: [...mentioned, ...answered],
+			$nin: [
+				...mentioned,
+				...answered,
+				...(at.approvedBy ? [new ObjectId(at.approvedBy)] : []),
+			],
 		},
 	})
 		.select("userId")
 		.limit(MAX_SUBSCRIBER_FANOUT)
 		.lean();
+	// Nor does a player who blocked the writer (#216).
+	const blockers = await blockersAmong(
+		authorId,
+		subscribers.map((s) => s.userId)
+	);
 	const notice = await newCommentNotice(viewer, post, comment);
 	await notify(
-		subscribers.map((s) => ({
-			...notice,
-			recipientId: s.userId,
-			senderId: authorId,
-			title: "New Comment",
-			type: "social.comment",
-		}))
+		subscribers
+			.filter((s) => !blockers.has(String(s.userId)))
+			.map((s) => ({
+				...notice,
+				recipientId: s.userId,
+				senderId: authorId,
+				title: "New Comment",
+				type: "social.comment",
+			}))
 	);
 	// A page's comments are not followed (#1636): its owner hears of all of
 	// them, the others of the answers to their own.
@@ -302,6 +319,7 @@ export async function publishComment(
 		authorName: viewer.name,
 		commentId: comment._id,
 		context: target ? "reply" : "comment",
+		except: at.approvedBy,
 		onPage,
 		postId,
 		text: content,
@@ -445,6 +463,7 @@ export async function setCommentLike(
 		liked &&
 		String(comment.authorId) !== viewer.id &&
 		inAudience(await guildPostAudience(scope), comment.authorId) &&
+		(await blockersAmong(userId, [comment.authorId])).size === 0 &&
 		!(await recentlyNotified(
 			comment.authorId,
 			userId,

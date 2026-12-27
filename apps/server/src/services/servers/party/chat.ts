@@ -25,6 +25,7 @@ import {
 	cutBytes,
 	messageLine,
 } from "../../game/players-chat/private-messages/text";
+import { blockedIdsOf, blockersAmong } from "../../social/block-checks";
 import { writeLines } from "./chat-lines";
 import { memberOf, type PartyPlayer, type PartyRow } from "./rules";
 import { findPartyOf } from "./store";
@@ -96,6 +97,8 @@ export async function chatNews(
 	const member = memberOf(party, userId);
 	const joined = joinedOf(party, userId);
 	const read = member?.chatReadAt ?? joined;
+	// Lines of players they blocked are not shown, so they are not unread.
+	const blocked = await blockedIdsOf(userId);
 	const [last, unread] = await Promise.all([
 		PartyMessageModel.findOne({ at: { $gte: joined }, partyId: party._id })
 			.sort({ at: -1 })
@@ -106,7 +109,7 @@ export async function chatNews(
 				at: { $gt: read > joined ? read : joined },
 				kind: "text",
 				partyId: party._id,
-				userId: { $ne: userId },
+				userId: { $nin: [userId, ...blocked] },
 			},
 			{ limit: UNREAD_MAX }
 		),
@@ -142,7 +145,10 @@ export async function readUpTo(
 	}
 }
 
-/** Writes one message; the other members on our servers get it there too. */
+/**
+ * Writes one message; the other members on our servers get it there too, but
+ * not who blocked the player.
+ */
 export async function writeToParty(
 	player: PartyPlayer,
 	typed: string,
@@ -162,7 +168,17 @@ export async function writeToParty(
 	}
 	await writeLines(party._id, [{ ...player, kind: "text", text }], now);
 	await markRead(party._id, player.userId, now);
-	const from = (await loadAuthors([player.steamId])).get(player.steamId);
+	const others = party.members.filter(
+		(member) => member.steamId !== player.steamId
+	);
+	const [authors, blockers] = await Promise.all([
+		loadAuthors([player.steamId]),
+		blockersAmong(
+			player.userId,
+			others.map((member) => member.userId)
+		),
+	]);
+	const from = authors.get(player.steamId);
 	const notice = {
 		data: {
 			from: inGameName(from?.name ?? "") || player.steamId,
@@ -171,8 +187,8 @@ export async function writeToParty(
 		kind: PARTY_CHAT_NOTICE,
 	};
 	await Promise.all(
-		party.members
-			.filter((member) => member.steamId !== player.steamId)
+		others
+			.filter((member) => !blockers.has(String(member.userId)))
 			.map(({ steamId }) =>
 				queuePlayerPush({ hot: [], notice, steamId }, null, now)
 			)

@@ -14,6 +14,7 @@ import { setupTestDb } from "../commerce/test-helpers";
 import { player } from "../farm/test-helpers";
 import { listComments, readReplyThread } from "./comment-list";
 import { addComment, deleteComment, setCommentLike } from "./comments";
+import { setPostLike, setPostSubscription } from "./post-reactions";
 import { createPost } from "./posts";
 
 setupTestDb("comment-replies");
@@ -186,5 +187,33 @@ describe("who hears about a reply", () => {
 		expect(await titles(fan)).toEqual(["New Reply"]);
 		expect(await titles(author)).toEqual(["New Comment"]);
 		expect(await titles(other)).toEqual([]);
+	});
+
+	test("nobody hears of a comment or a like by a player they blocked", async () => {
+		const author = await viewer("quiet-op");
+		const fan = await viewer("quiet-fan");
+		const other = await viewer("quiet-other");
+		const { postId } = await createPost(author, "quiet");
+		await setPostSubscription(fan, postId, true);
+		const { postId: own } = await createPost(fan, "mine");
+		const { comment } = await addComment(fan, postId, "hello");
+		await BlockModel.create({
+			blockedId: new mongoose.Types.ObjectId(other.id),
+			blockerId: new mongoose.Types.ObjectId(fan.id),
+		});
+		await NotificationModel.deleteMany({});
+		await addComment(other, postId, "me too");
+		await setCommentLike(other, comment.id, true);
+		await setPostLike(other, own, true);
+		await setCommentLike(author, comment.id, true);
+		const told = await NotificationModel.find({}).lean();
+		expect(
+			told.map((n) => [String(n.recipientId), n.title]).toSorted()
+		).toEqual(
+			[
+				[author.id, "New Comment"],
+				[fan.id, "New Like"],
+			].toSorted()
+		);
 	});
 });

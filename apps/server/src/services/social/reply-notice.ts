@@ -10,11 +10,13 @@ type ObjectIdT = mongoose.Types.ObjectId;
 
 /**
  * "New Reply" to the writer of the comment a reply answers: never to
- * themselves, not when the reply mentions them (they get the mention), and
- * only when they may read the post. Returns who was told, so the post's
- * subscribers can leave them out.
+ * themselves or to who just approved the reply, not when it mentions them (they
+ * get the mention), and only when they may read the post. Returns who was told,
+ * so the post's subscribers can leave them out.
  */
 export async function notifyAnswered(reply: {
+	/** Who let a held reply in. */
+	approvedBy?: string;
 	/** The only players who may read the post; null: anyone may. */
 	audience: readonly ObjectIdT[] | null;
 	commentId: ObjectIdT;
@@ -30,6 +32,7 @@ export async function notifyAnswered(reply: {
 	if (
 		!target ||
 		String(target.authorId) === writer.id ||
+		String(target.authorId) === reply.approvedBy ||
 		reply.mentioned.some((id) => String(id) === String(target.authorId)) ||
 		!inAudience(reply.audience, target.authorId) ||
 		(await blockersAmong(writer.id, [target.authorId])).size > 0

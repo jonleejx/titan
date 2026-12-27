@@ -26,6 +26,7 @@ import {
 const { backfillGuildKeys } = await import("../services/guilds/keys-backfill");
 
 const {
+	BlockModel,
 	GuildInviteLogModel,
 	GuildModel,
 	GuildPendingModel,
@@ -174,6 +175,24 @@ describe("transfers to yourself", () => {
 });
 
 describe("invite spam", () => {
+	test("no invite to a player who blocked the sender; another officer may", async () => {
+		const { guild, officer, owner } = await crew();
+		const player = await makeUser();
+		await BlockModel.create({
+			blockedId: oid(officer.id),
+			blockerId: oid(player.id),
+		});
+		const refused = await invite(guild.tag, officer, player);
+		expect([refused.status, await errorCode(refused)]).toEqual([
+			403,
+			"BLOCKED",
+		]);
+		expect(
+			await NotificationModel.countDocuments({ recipientId: player.id })
+		).toBe(0);
+		expect((await invite(guild.tag, owner, player)).status).toBe(200);
+	});
+
 	test("an identical open invite is not sent twice", async () => {
 		const { guild, officer, owner } = await crew();
 		const player = await makeUser();

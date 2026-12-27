@@ -275,5 +275,16 @@ describe("the author hears about a reaction", () => {
 		await answerOf(await react(bob, replyId));
 		await answerOf(await reactToThread(bob, threadId));
 		expect(await told(alice)).toEqual([]);
+		// Nor of their like, which still counts.
+		const like = await call("PUT", `/api/forum/comments/${replyId}/like`, bob, {
+			liked: true,
+		});
+		expect(await like.json()).toMatchObject({ liked: true, likes: 1 });
+		expect(
+			await NotificationModel.countDocuments({
+				recipientId: oid(alice.id),
+				type: "forum.comment.like",
+			})
+		).toBe(0);
 	});
 });

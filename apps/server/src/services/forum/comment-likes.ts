@@ -8,6 +8,7 @@ import {
 	NotificationModel,
 } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
+import { blockersAmong } from "../social/block-checks";
 import { assertThreadNotArchived } from "./archive";
 import { authorOf, loadAuthors } from "./authors";
 import { commentNotFound, isDuplicateKey } from "./errors";
@@ -98,7 +99,8 @@ export async function toggleCommentLike(
 				senderId: userId,
 				type: "forum.comment.like",
 			}).session(session);
-			if (!already) {
+			const blockers = await blockersAmong(userId, [comment.authorId]);
+			if (!already && blockers.size === 0) {
 				const me = authorOf(await loadAuthors([userId]), userId);
 				await notifyForum(
 					[

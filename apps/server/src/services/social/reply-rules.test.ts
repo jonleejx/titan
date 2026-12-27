@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import {
 	FollowModel,
 	mongoose,
+	NotificationModel,
 	PendingReplyModel,
 	PostModel,
 	ReplyModel,
@@ -173,10 +174,16 @@ describe("review and approve replies", () => {
 		const { comment: mid } = await addComment(author, postId, "mid", top.id);
 		const held = await addComment(writer, postId, "deep", mid.id);
 		expect(held.comment.inReplyTo).toBe(mid.id);
+		await NotificationModel.deleteMany({});
 		const approved = await approveReply(author, held.comment.id);
 		expect(approved.inReplyTo).toBe(mid.id);
 		expect(approved.replyTo).toBe(top.id);
 		expect((await ReplyModel.findById(mid.id).lean())?.commentCount).toBe(1);
+		// The author just read it: only its writer hears of the approval.
+		const told = await NotificationModel.find({}).lean();
+		expect(told.map((n) => [String(n.recipientId), n.title])).toEqual([
+			[writer.id, "Reply approved"],
+		]);
 	});
 
 	test("the author's own replies skip the queue; declined and withdrawn ones are gone", async () => {
