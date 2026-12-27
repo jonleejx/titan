@@ -14,9 +14,14 @@
 // a boss who goes to spectator also stops being one here, as FF2's own
 // "spectate" command does it. Else they still were a boss in the next round,
 // next to the new one, and could not join a team (#3268).
+// Who got out of a Slender Fortress round has won it only while they are on the
+// team, so they stay as a ghost until the round is over (#3469).
 
 native int FF2_GetBossIndex(int client);
 native int FF2R_CreateBoss(int client); // without a config it removes the boss
+
+/** After the round's end, when everybody has their XP for it. */
+#define ARENA_AFK_ROUND_OVER 1.0
 
 static bool g_bArenaBenched[MAXPLAYERS + 1];
 static bool g_bArenaAnnounced;
@@ -33,6 +38,7 @@ void ArenaAfk_Init()
 	AddCommandListener(ArenaAfk_OnJoinTeam, "jointeam");
 	AddCommandListener(ArenaAfk_OnJoinTeam, "autoteam");
 	HookEvent("teamplay_round_start", ArenaAfk_OnRoundStart, EventHookMode_PostNoCopy);
+	HookEvent("teamplay_round_win", ArenaAfk_OnRoundWin, EventHookMode_PostNoCopy);
 }
 
 void ArenaAfk_OnMapStart()
@@ -62,6 +68,12 @@ static void ArenaAfk_Mode(char[] mode, int maxlen)
 	cv.GetString(mode, maxlen);
 }
 
+/** Out through the exit of a Slender Fortress round that still runs. The mode forgets it in spectator. */
+static bool ArenaAfk_GotOut(int client)
+{
+	return TitanSlender_RoundRuns(TitanSlender_Round()) && SF2_DidClientEscape(client);
+}
+
 /** Called by Idle_SetAway once the player is AFK. */
 void ArenaAfk_OnAway(int client)
 {
@@ -72,6 +84,11 @@ void ArenaAfk_OnAway(int client)
 	if (TitanAutoplay_Will(client))
 	{
 		LogMessage("titan-players: arena AFK stays %L: autoplay plays for them (#1417)", client);
+		return;
+	}
+	if (ArenaAfk_GotOut(client))
+	{
+		LogMessage("titan-players: arena AFK stays %L: got out, sits out when the round is over (#3469)", client);
 		return;
 	}
 	ArenaAfk_Bench(client, "went AFK");
@@ -145,12 +162,35 @@ public void ArenaAfk_OnRoundStart(Event event, const char[] name, bool dontBroad
 		ArenaAfk_Mode(mode, sizeof(mode));
 		LogMessage("titan-players: arena AFK skip on (mode=%s): AFK players sit out in spectator (#1210)", mode);
 	}
+	ArenaAfk_BenchAll("is AFK at round start");
+}
+
+/** Slender Fortress: who got out and went AFK sits out from now on. */
+public void ArenaAfk_OnRoundWin(Event event, const char[] name, bool dontBroadcast)
+{
+	if (TitanSlender_IsRunning())
+	{
+		CreateTimer(ARENA_AFK_ROUND_OVER, Timer_ArenaAfkRoundOver, _, TIMER_FLAG_NO_MAPCHANGE);
+	}
+}
+
+public Action Timer_ArenaAfkRoundOver(Handle timer)
+{
+	if (TitanSlender_Round() == TitanSlender_Outro)
+	{
+		ArenaAfk_BenchAll("is AFK after the round");
+	}
+	return Plugin_Stop;
+}
+
+static void ArenaAfk_BenchAll(const char[] why)
+{
 	for (int i = 1; i <= MaxClients; i++)
 	{
 		if (Players_IsHuman(i) && Idle_IsIdle(i) && GetClientTeam(i) > view_as<int>(TFTeam_Spectator)
 			&& !TitanAutoplay_Will(i))
 		{
-			ArenaAfk_Bench(i, "is AFK at round start");
+			ArenaAfk_Bench(i, why);
 		}
 	}
 }

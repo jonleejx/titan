@@ -59,6 +59,7 @@
 #include <idlesystem>
 #include <titan/afk>
 #include <titan/autoplay>
+#include <titan/slender>
 #include <titan/arcade>
 #include <tf2attributes>
 #include <titan/items>
@@ -158,6 +159,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 	Motd_CreateNatives();
 	Discord_MarkOptional();
 	ArenaAfk_MarkOptional();
+	TitanSlender_MarkOptional(); // arena_afk.sp
 	Titan_MarkAotOptional(); // help_guide.sp: the side the players are on
 	return APLRes_Success;
 }

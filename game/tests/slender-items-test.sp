@@ -62,7 +62,7 @@ enum struct Use
 	bool saw;       // the probe was on when it should be
 	bool stayed;    // and still on when it should be over
 	char lines[384];
-	char state[96]; // of the person when nothing of the effect was there
+	char state[256]; // of the person when nothing of the effect was there
 	bool done;
 }
 
@@ -239,7 +239,7 @@ void RunStep(const char[] text)
 	if (StrEqual(part[0], "probe") && count == 4)
 	{
 		bool wanted = part[3][0] == '1', is = Probe(number, part[2]);
-		char state[96];
+		char state[256];
 		if (is != wanted)
 		{
 			Look(number, state, sizeof(state));
@@ -472,9 +472,11 @@ void Look(int number, char[] out, int maxlen)
 		strcopy(out, maxlen, " (not here)");
 		return;
 	}
-	FormatEx(out, maxlen, " (alive %d, team %d, gravity %.2f, eliminated %d, ghost %d, proxy %d, escaped %d)", IsPlayerAlive(client),
-		GetClientTeam(client), GetEntityGravity(client), SF2_IsClientEliminated(client), SF2_IsClientInGhostMode(client),
-		SF2_IsClientProxy(client), SF2_DidClientEscape(client));
+	char model[PLATFORM_MAX_PATH]; // another model than the class's own keeps a skin off
+	GetEntPropString(client, Prop_Send, "m_iszCustomModel", model, sizeof(model));
+	FormatEx(out, maxlen, " (alive %d, team %d, gravity %.2f, eliminated %d, ghost %d, proxy %d, escaped %d, class %d, render %d, model '%s')",
+		IsPlayerAlive(client), GetClientTeam(client), GetEntityGravity(client), SF2_IsClientEliminated(client), SF2_IsClientInGhostMode(client),
+		SF2_IsClientProxy(client), SF2_DidClientEscape(client), TF2_GetPlayerClass(client), GetEntProp(client, Prop_Send, "m_nRenderFX"), model);
 }
 
 /** What the stand-in for the website does with the next consumes of an item (the words are in consumables-api.py). */

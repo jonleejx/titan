@@ -56,6 +56,7 @@
 #include <titan/spots>
 #include <titan/items>
 #include <titan/autoplay>
+#include <titan/slender>
 #include <titan/nopay>
 #include <titan/seasonal>
 #include <idlesystem>
@@ -108,6 +109,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 	CreateNative("TitanSupply_DropDuck", Native_DropDuck); // Duck Rain of titan-consumables (#935)
 	CreateNative("TitanSupply_SpillChestLoot", Native_SpillChestLoot); // Piñata of titan-consumables (#935)
 	CreateNative("TitanSupply_SpawnCrumpkins", Native_SpawnCrumpkins); // Crumpkin Patch of titan-consumables (#891)
+	TitanSlender_MarkOptional(); // looting.sp
 	RegPluginLibrary(TITAN_SUPPLY_LIBRARY);
 	return APLRes_Success;
 }
