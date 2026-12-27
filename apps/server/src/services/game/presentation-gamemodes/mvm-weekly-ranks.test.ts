@@ -160,6 +160,29 @@ describe("the places of the week", () => {
 		);
 	});
 
+	test("count a team once, also with somebody who never played (#3179)", async () => {
+		const [a, b, c, d, e, f] = await makePlayers(6);
+		await play([a, b], 100);
+		await play([a, b, f], 105);
+		await NovusMissionCompletionModel.updateMany(
+			{ steamId: f.steamId },
+			{ $set: { afk: true, afkSec: 0 } }
+		);
+		await play([c], 110);
+		await play([d], 120);
+		await play([e], 130);
+		expect(await payWeeklyRanks(monday)).toEqual({ weeklyRanks: 5 });
+		expect(
+			(await paid()).map(({ place, steamId }) => [place, steamId])
+		).toEqual([
+			[1, a.steamId],
+			[1, b.steamId],
+			[2, c.steamId],
+			[3, d.steamId],
+			[4, e.steamId],
+		]);
+	});
+
 	test("are not paid on a mission that is too short (#1993)", async () => {
 		const [a, b, c, d, e] = await makePlayers(5);
 		await NovusStarTimesModel.create({ ...FIELD, load: oneRobot() });

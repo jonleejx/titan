@@ -15,6 +15,7 @@ import {
 	NovusMissionCompletionModel,
 	NovusStarRewardModel,
 	NovusStarTimesModel,
+	ServerMissionModel,
 	StoreItemModel,
 } from "@hype/db";
 import type { MvmLoad, MvmStarTimesResponse } from "@hype/game-contract";
@@ -285,6 +286,43 @@ test("the pages know it, and its map's reward does not need it", async () => {
 			})
 		)
 	);
+	await payOwedStars();
+	expect(
+		await NovusStarRewardModel.findOne({ mission: "" }).lean()
+	).toMatchObject({ chest: "Legendary", map, steamId: A });
+});
+
+test("a map's reward does not need a mission that no server plays", async () => {
+	await mvmServer(app);
+	const map = "mvm_coaltown";
+	const missions = missionsOfMap(await missionRecords(), map).filter(
+		({ tier }) => tier !== "other"
+	);
+	const popfile = "mvm_coaltown_review_test";
+	await ServerMissionModel.create({
+		bytes: 5,
+		label: "Review Test",
+		map,
+		name: popfile,
+		popfile: "pop\n\n",
+		sha256: "a".repeat(64),
+		source: "maker",
+		tier: "normal",
+		waves: 1,
+	});
+	await NovusMissionCompletionModel.insertMany([
+		// Staff tried it out once: it has a page.
+		older({ map, popfile, sessionId: "e".repeat(24), unranked: "cash" }),
+		...missions.map(({ id }, i) =>
+			older({
+				map,
+				popfile: id,
+				sessionId: i.toString(16).padStart(24, "d"),
+			})
+		),
+	]);
+	clearCache();
+	expect((await missionRecords()).has(popfile)).toBe(true);
 	await payOwedStars();
 	expect(
 		await NovusStarRewardModel.findOne({ mission: "" }).lean()

@@ -16,6 +16,7 @@ import { mongoose, NovusMissionCompletionModel, ProfileModel } from "@hype/db";
 
 import { socialForbidden } from "../social/errors";
 import { cached } from "./cache";
+import { PLAYED } from "./mission-played";
 import { missionIn } from "./mission-records";
 import {
 	missionOfRun,
@@ -174,7 +175,9 @@ async function matchOf(
 		either.push({
 			$or: [
 				...missionIn(found.flatMap((mission) => mission.savedAs)),
-				...(steamIds.length > 0 ? [{ steamId: { $in: steamIds } }] : []),
+				...(steamIds.length > 0
+					? [{ ...PLAYED, steamId: { $in: steamIds } }]
+					: []),
 			],
 		});
 	}
@@ -193,7 +196,7 @@ async function matchOf(
 			: {}),
 		...(server ? { serverId: new mongoose.Types.ObjectId(server) } : {}),
 		...(tfClass ? { classes: missionClassCode(tfClass) } : {}),
-		...(player ? { steamId: player } : {}),
+		...(player ? { ...PLAYED, steamId: player } : {}),
 		...(best && own ? { sessionId: { $in: own.best } } : {}),
 	};
 }
@@ -249,7 +252,11 @@ async function readPage(
 				return [];
 			}
 			const run = runItem(rows, mission, servers);
-			const rank = places.get(run.id);
+			// A run that does not count for the player is no place of theirs.
+			const away = rows.some(
+				({ afk, steamId }) => afk === true && steamId === wanted.player
+			);
+			const rank = away ? undefined : places.get(run.id);
 			const rewards =
 				wanted.player && run.status === "ranked"
 					? rewardsOf(rows).get(wanted.player)

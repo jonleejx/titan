@@ -60,6 +60,9 @@ export const OLDER = {
 	unranked: { $exists: false },
 } as const;
 
+/** A row of a run with a reason to have no rank. */
+const UNRANKED = { $expr: RANKED.$expr, unranked: { $gt: "" } } as const;
+
 /** A row of a run that does not count at all; `invalid` says why. */
 export const INVALID = {
 	$expr: RANKED.$expr,
@@ -188,7 +191,7 @@ interface Listed
 }
 
 /** Every mission of the servers' lists by id. */
-const catalogue = (): Promise<Map<string, Listed>> =>
+export const catalogue = (): Promise<Map<string, Listed>> =>
 	cached(
 		"mission-times:catalogue",
 		CATALOGUE_CACHE_MS,
@@ -304,7 +307,7 @@ const readWaveMissions = () =>
 		{ $limit: MAX_PAIRS },
 	]);
 
-/** Missions with an invalid run or one from before the rules: listed too. */
+/** Missions with a run that has no rank are listed too. */
 const readOlderMissions = (): Promise<SavedAs[]> =>
 	cached(
 		"mission-times:older",
@@ -317,7 +320,7 @@ const readOlderMissions = (): Promise<SavedAs[]> =>
 					$match: {
 						$or: [
 							{ ...OLDER, map: { $gt: "" } },
-							{ ...INVALID, map: { $gt: "" } },
+							{ ...UNRANKED, map: { $gt: "" } },
 						],
 					},
 				},

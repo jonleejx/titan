@@ -7,6 +7,7 @@ import { type mongoose, NovusMissionCompletionModel } from "@hype/db";
 
 import { NOT_AFK } from "../game/presentation-gamemodes/mvm-times";
 import { cached, STALE_MS } from "./cache";
+import { PLAYED, whoPlayed } from "./mission-played";
 import { mapKey, missionId, RANKED } from "./mission-records";
 import { runMissions, WITH_PAGE } from "./mission-run-item";
 
@@ -43,7 +44,7 @@ const boardOf = (run: Saved): string =>
 
 interface RankedRun extends Saved, Timed {
 	_id: Id;
-	team: string[];
+	rows: { afk?: unknown; afkSec?: unknown; steamId: string }[];
 }
 
 /** The place of the best ranked run of each team, by run. 1 is the record. */
@@ -62,7 +63,9 @@ export const boardPlaces = (): Promise<ReadonlyMap<string, number>> =>
 						extendedUpgrades: { $first: "$extendedUpgrades" },
 						map: { $first: "$map" },
 						popfile: { $first: "$popfile" },
-						team: { $addToSet: "$steamId" },
+						rows: {
+							$push: { afk: "$afk", afkSec: "$afkSec", steamId: "$steamId" },
+						},
 						time: { $first: "$time" },
 						x1000: { $first: "$x1000" },
 					},
@@ -72,7 +75,12 @@ export const boardPlaces = (): Promise<ReadonlyMap<string, number>> =>
 			for (const board of Map.groupBy(runs, boardOf).values()) {
 				const teams = new Set<string>();
 				for (const run of board.sort(faster)) {
-					const team = run.team.sort().join(",");
+					// The team as the board names it: without who never played.
+					const team = [
+						...new Set(whoPlayed(run.rows).map((row) => row.steamId)),
+					]
+						.sort()
+						.join(",");
 					if (!teams.has(team)) {
 						teams.add(team);
 						places.set(String(run._id), teams.size);
@@ -134,7 +142,7 @@ export const playerRuns = (steamId: string): Promise<PlayerRuns> =>
 		} as const;
 		const [all, ranked, places, missions] = await Promise.all([
 			NovusMissionCompletionModel.find(
-				{ ...WITH_PAGE, steamId },
+				{ ...WITH_PAGE, ...PLAYED, steamId },
 				{ ...fields, afk: 1, invalid: 1 }
 			)
 				.limit(MAX_RUNS)

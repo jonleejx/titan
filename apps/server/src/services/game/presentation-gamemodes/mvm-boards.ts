@@ -5,6 +5,7 @@
 import { NovusMissionCompletionModel } from "@hype/db";
 import { MVM_RATING } from "@hype/game-contract";
 
+import { whoPlayed } from "../../stats/mission-played";
 import { missionId, RANKED, type SavedAs } from "../../stats/mission-records";
 import type { ObjectId } from "../core/types";
 
@@ -13,6 +14,7 @@ export interface RankedRun {
 	/** The players who were in enough of its waves and not AFK (#1985). */
 	played: string[];
 	sessionId: ObjectId;
+	/** Everybody who played, AFK or not. */
 	team: string[];
 	time: number;
 }
@@ -24,7 +26,12 @@ export interface Board extends SavedAs {
 interface RunRow extends SavedAs {
 	_id: ObjectId;
 	extended: boolean;
-	rows: { afk?: boolean; steamId: string; wavesPlayed?: number | null }[];
+	rows: {
+		afk?: boolean;
+		afkSec?: number;
+		steamId: string;
+		wavesPlayed?: number | null;
+	}[];
 	teamSize: number;
 	time: number;
 	waves?: number | null;
@@ -56,6 +63,7 @@ export async function rankedBoards(
 				rows: {
 					$push: {
 						afk: "$afk",
+						afkSec: "$afkSec",
 						steamId: "$steamId",
 						wavesPlayed: "$wavesPlayed",
 					},
@@ -86,7 +94,7 @@ export async function rankedBoards(
 				)
 				.map(({ steamId }) => steamId),
 			sessionId: _id,
-			team: [...new Set(rows.map(({ steamId }) => steamId))].sort(),
+			team: [...new Set(whoPlayed(rows).map(({ steamId }) => steamId))].sort(),
 			time,
 		});
 		boards.set(key, board);

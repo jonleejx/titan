@@ -20,6 +20,7 @@ import {
 
 import { notify } from "../../core/notifications";
 import {
+	catalogue,
 	mapKey,
 	missionNamed,
 	missionRecords,
@@ -42,8 +43,12 @@ const MOST = 5;
 
 /** The missions of a map with rewards that a player can still play: the ones on our lists. */
 async function missionsToDo(map: string): Promise<string[]> {
-	return missionsOfMap(await missionRecords(), map)
-		.filter(({ tier, tooShort }) => tier !== "other" && !tooShort)
+	const [records, listed] = await Promise.all([missionRecords(), catalogue()]);
+	return missionsOfMap(records, map)
+		.filter(
+			({ id, tier, tooShort }) =>
+				tier !== "other" && !tooShort && !listed.get(id)?.unused
+		)
 		.map(({ id }) => id);
 }
 
