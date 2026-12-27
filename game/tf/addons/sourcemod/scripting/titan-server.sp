@@ -34,6 +34,7 @@
 // botred.sp moves bots to RED on maps where every player must join RED (#173).
 // botstuck.sp sends a bot that is wedged on a normal map back to its spawn (#2301).
 // navmarker.sp keeps the route searches of TF2's bots and CBaseNPC apart, else a server can freeze for good (#2465).
+// hookkeep.sp keeps hooks on weapons in place between rounds, else each round start freezes the server (#2632).
 // freezes.sp logs each frame of 100 ms or more while people play (#2505).
 // hitloop.sp stops hits that cause each other without end, which fill the stack and crash the server (#2837).
 // mapslots.sp keeps the "force melee" zones of maps from closing menus (#2585).
@@ -133,6 +134,7 @@
 #include "titan-server/botstuck-pure.sp"
 #include "titan-server/botstuck.sp"
 #include "titan-server/navmarker.sp"
+#include "titan-server/hookkeep.sp"
 #include "titan-server/mapslots-pure.sp"
 #include "titan-server/mapslots.sp"
 #include "titan-server/freezes-pure.sp"
@@ -207,6 +209,7 @@ public void OnPluginStart()
 	BotRed_Init();
 	BotStuck_Init();
 	NavMarker_Separate();
+	HookKeep_Init();
 	Freezes_Init();
 	HitLoop_Init();
 	AfkVotes_Init();
@@ -322,6 +325,7 @@ public void OnEntityCreated(int entity, const char[] classname)
 	Freezes_OnEntityCreated();
 	NetLimits_OnEntityCreated(entity, classname);
 	IdleMaps_OnEntityCreated(entity, classname);
+	HookKeep_OnEntityCreated(entity, classname);
 }
 
 public void OnEntityDestroyed(int entity)
