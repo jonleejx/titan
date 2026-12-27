@@ -14,6 +14,8 @@
 
 static const char HELD[][] = {
 	"mvm_ma_ep7_3_v3 it crashes the server",
+	"workshop_2940990507 it stops some players' games as they enter",
+	"mre_highschool_a8d2 it stops some players' games as they enter",
 	"" // stays last, so the list can be empty
 };
 
