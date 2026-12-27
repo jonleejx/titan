@@ -13,7 +13,7 @@ import type {
 	CampaignSummary,
 	RewardItem,
 } from "@/components/progression/types";
-import { formatCountdown } from "./pass-look";
+import { formatCountdown, REWARD_MARK, type RewardState } from "./pass-look";
 
 /** Rarity rank, Common 0 up to Titanium; unknown counts as Common. */
 export function qualityRank(quality: string | null | undefined): number {
@@ -52,17 +52,21 @@ export type TierState =
 	| "ahead"
 	/** Not reached, and the pass has ended: it can no longer be earned. */
 	| "missed"
+	/** The pass has not started: nothing can be earned yet. */
+	| "waiting"
 	/** Signed out: no progress to compare with. */
 	| "open";
 
 /**
  * A tier's state for a player at tier `reached` (null when signed out). Once
  * the pass has `ended` there is no next tier: what was not reached is missed.
+ * Before it has `started` every tier waits.
  */
 export function tierState(
 	level: number,
 	reached: number | null,
-	ended = false
+	ended = false,
+	started = true
 ): TierState {
 	if (reached === null) {
 		return "open";
@@ -73,7 +77,37 @@ export function tierState(
 	if (ended) {
 		return "missed";
 	}
+	if (!started) {
+		return "waiting";
+	}
 	return level === reached + 1 ? "next" : "ahead";
+}
+
+/** The reward card's state for each tier's; signed out, a card is plain. */
+const CARD_STATE: Record<TierState, RewardState | undefined> = {
+	ahead: "upcoming",
+	earned: "claimed",
+	missed: "missed",
+	next: "next",
+	open: undefined,
+	waiting: "upcoming",
+};
+
+export const cardState = (state: TierState): RewardState | undefined =>
+	CARD_STATE[state];
+
+/**
+ * What a screen reader hears for one reward on the track, with the word its
+ * card shows: "Tier 5: Epic Party Hat, locked".
+ */
+export function rewardWords(
+	level: number,
+	item: Pick<RewardItem, "name" | "quality">,
+	state: TierState
+): string {
+	const card = cardState(state);
+	const mark = card ? `, ${REWARD_MARK[card].toLowerCase()}` : "";
+	return `Tier ${level}: ${item.quality} ${plainText(item.name)}${mark}`;
 }
 
 /**
@@ -168,12 +202,18 @@ export function shortDate(iso: string): string {
 	return Number.isNaN(d.getTime()) ? "" : SHORT_DATE.format(d);
 }
 
+/** False while the pass is still to come. No start date counts as begun. */
+export const hasStarted = (
+	campaign: Pick<CampaignSummary, "startsAt">,
+	now = Date.now()
+): boolean => !(new Date(campaign.startsAt).getTime() > now);
+
 /** "Ends in 12d 4h", "Starts 1 Jan 2027" or "Ended 30 Oct 2018". */
 export function passWhen(
 	campaign: Pick<CampaignSummary, "startsAt" | "endsAt">,
 	now = Date.now()
 ): string {
-	if (new Date(campaign.startsAt).getTime() > now) {
+	if (!hasStarted(campaign, now)) {
 		return `Starts ${shortDate(campaign.startsAt)}`;
 	}
 	const left = formatCountdown(campaign.endsAt, now);
@@ -186,6 +226,7 @@ const STATE_WORDS: Record<TierState, string> = {
 	missed: "not reached, the pass has ended",
 	next: "your next tier",
 	open: "",
+	waiting: "the pass has not started",
 };
 
 /** What a screen reader hears for a tier: "Tier 5, earned, 3 rewards: …". */

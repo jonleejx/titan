@@ -6,13 +6,16 @@ import type {
 	RewardItem,
 } from "@/components/progression/types";
 import {
+	cardState,
 	countRewards,
+	hasStarted,
 	headline,
 	isBigTier,
 	openingTier,
 	passProgress,
 	passWhen,
 	qualityRank,
+	rewardWords,
 	tierState,
 	tiersWithXp,
 	tierWords,
@@ -78,6 +81,48 @@ describe("tierState", () => {
 		expect(tierState(3, 2, true)).toBe("missed");
 		expect(tierState(4, 2, true)).toBe("missed");
 		expect(tierState(3, null, true)).toBe("open");
+	});
+
+	test("before the start every tier waits, none is next", () => {
+		expect(tierState(1, 0, false, false)).toBe("waiting");
+		expect(tierState(4, 0, false, false)).toBe("waiting");
+		expect(tierState(1, null, false, false)).toBe("open");
+	});
+});
+
+describe("cardState", () => {
+	test("earned, next, locked and missed cards never look the same", () => {
+		const states = [
+			cardState(tierState(2, 2)),
+			cardState(tierState(3, 2)),
+			cardState(tierState(4, 2)),
+			cardState(tierState(4, 2, true)),
+		];
+		expect(states).toEqual(["claimed", "next", "upcoming", "missed"]);
+	});
+
+	test("a pass yet to start is locked, a visitor's cards are plain", () => {
+		expect(cardState("waiting")).toBe("upcoming");
+		expect(cardState("open")).toBeUndefined();
+	});
+});
+
+describe("rewardWords", () => {
+	const hat = { name: "Party Hat", quality: "Epic" };
+
+	test("names the reward and the word its card shows", () => {
+		expect(rewardWords(5, hat, "earned")).toBe(
+			"Tier 5: Epic Party Hat, earned"
+		);
+		expect(rewardWords(5, hat, "next")).toBe("Tier 5: Epic Party Hat, next");
+		expect(rewardWords(5, hat, "ahead")).toBe("Tier 5: Epic Party Hat, locked");
+		expect(rewardWords(5, hat, "missed")).toBe(
+			"Tier 5: Epic Party Hat, missed"
+		);
+	});
+
+	test("signed out there is no state to say", () => {
+		expect(rewardWords(5, hat, "open")).toBe("Tier 5: Epic Party Hat");
 	});
 });
 
@@ -176,6 +221,12 @@ describe("passWhen", () => {
 			)
 		).toBe("Starts 1 Jan 2027");
 	});
+
+	test("hasStarted: from the first moment on, or with no date", () => {
+		expect(hasStarted({ startsAt: "2027-01-01T00:00:00Z" }, now)).toBe(false);
+		expect(hasStarted({ startsAt: "2026-12-09T00:00:00Z" }, now)).toBe(true);
+		expect(hasStarted({ startsAt: "" }, now)).toBe(true);
+	});
 });
 
 describe("tierWords", () => {
@@ -189,6 +240,9 @@ describe("tierWords", () => {
 		);
 		expect(two && tierWords(two, "open")).toBe(
 			"Tier 2, 3 rewards, led by Epic b"
+		);
+		expect(two && tierWords(two, "waiting")).toBe(
+			"Tier 2, the pass has not started, 3 rewards, led by Epic b"
 		);
 	});
 });

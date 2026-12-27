@@ -10,7 +10,12 @@ import type {
 } from "@/components/progression/types";
 import { seasonAt, seasonColor } from "@/components/seasons/season-look";
 import { longestWord } from "@/lib/longest-word";
-import { passProgress, passWhen, tiersWithXp } from "./campaign-look";
+import {
+	hasStarted,
+	passProgress,
+	passWhen,
+	tiersWithXp,
+} from "./campaign-look";
 import "@/battlepass.css";
 
 /**
@@ -41,6 +46,7 @@ export function CampaignHero({
 	const look = { startsAt: campaign.startsAt };
 	const reached = progress ? Math.min(progress.level, maxLevel) : null;
 	const complete = reached !== null && reached >= maxLevel;
+	const earning = !(complete || campaign.ended) && hasStarted(campaign, now);
 	return (
 		<header
 			className={cn("bp-hero bpc-hero", className)}
@@ -110,7 +116,7 @@ export function CampaignHero({
 									</>
 								)}
 							</span>
-							{complete || campaign.ended ? null : (
+							{earning ? (
 								<span className="bp-xp-count">
 									<CurrencyAmount
 										amount={progress.xp}
@@ -118,7 +124,7 @@ export function CampaignHero({
 									/>{" "}
 									/ <Num value={progress.xpPerLevel} /> to tier {reached + 1}
 								</span>
-							)}
+							) : null}
 							{progress.swords > 0 ? (
 								<Swords count={progress.swords} max={progress.maxSwords} />
 							) : null}

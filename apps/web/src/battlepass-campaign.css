@@ -298,13 +298,14 @@
 	}
 	.bpc-state[data-state="earned"] {
 		color: #fff;
-		background: oklch(0.56 0.14 152);
+		background: oklch(0.48 0.12 152);
 	}
 	.bpc-state[data-state="next"] {
 		color: var(--bp-on-accent);
 		background: var(--bp-accent);
 	}
-	.bpc-state:is([data-state="ahead"], [data-state="missed"]) {
+	.bpc-state:is([data-state="ahead"], [data-state="missed"]),
+	.bpc-state[data-state="waiting"] {
 		color: var(--muted-foreground);
 		background: var(--muted);
 	}

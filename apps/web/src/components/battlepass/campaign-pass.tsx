@@ -24,12 +24,15 @@ export function CampaignPass({
 	levels,
 	maxLevel,
 	reached,
+	started = true,
 }: {
 	campaign: CampaignSummary;
 	/** The tiers shown (a search can hide some). */
 	levels: BattlepassLevel[];
 	maxLevel: number;
 	reached: number | null;
+	/** False before the pass begins. */
+	started?: boolean;
 }) {
 	const { ended } = campaign;
 	const [selected, setSelected] = useState(() =>
@@ -62,7 +65,7 @@ export function CampaignPass({
 					level={level}
 					onPick={setPicked}
 					reached={reached}
-					state={tierState(level.level, reached, ended)}
+					state={tierState(level.level, reached, ended, started)}
 				/>
 			) : null}
 			<CampaignTrack
@@ -76,6 +79,7 @@ export function CampaignPass({
 				picked={item?.key ?? null}
 				reached={reached}
 				selected={level.level}
+				started={started}
 			/>
 		</div>
 	);

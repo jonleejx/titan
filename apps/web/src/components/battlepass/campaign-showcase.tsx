@@ -148,6 +148,14 @@ function StateLine({
 			</p>
 		);
 	}
+	if (state === "waiting") {
+		return (
+			<p className="bpc-state" data-state="waiting">
+				<LockIcon aria-hidden="true" />
+				Locked until the pass starts.
+			</p>
+		);
+	}
 	if (state === "ahead" && reached !== null) {
 		const left = level - reached;
 		return (
