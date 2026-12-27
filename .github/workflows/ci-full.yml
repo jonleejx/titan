@@ -171,7 +171,7 @@ jobs:
           - { part: journeys-2, line: 3, projects: "--project flows --project a11y --project webperf --shard 2/2" }
           - { part: crawl-signed-out, line: 3, projects: "--project crawl-signed-out-light-1440" }
           - { part: crawl-user, line: 4, projects: "--project crawl-user-dark-390" }
-          - { part: crawl-admin, line: 2, projects: "--project crawl-admin-light-1440" }
+          - { part: crawl-admin, line: 2, projects: "--project crawl-admin-light-1440 --project touch", webkit: webkit }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -193,10 +193,11 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('apps/web/package.json') }}
       - name: Install Chromium for Playwright
         working-directory: apps/web
-        run: bunx playwright install --with-deps chromium
+        run: bunx playwright install --with-deps chromium ${{ matrix.webkit }}
       - name: Build, seed, serve, run Playwright
         env:
           E2E_WEBPERF_RUNS: "1" # short mode: one throttled load per page
+          E2E_TOUCH: ${{ matrix.webkit && '1' || '' }}
         run: bun run test:e2e -- ${{ matrix.projects }}
       - name: Upload report and crawl results
         if: ${{ always() }} # a job stopped by its time limit counts as cancelled

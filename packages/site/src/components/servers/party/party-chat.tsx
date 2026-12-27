@@ -133,8 +133,6 @@ export function PartyChat({
 					"flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain px-3",
 					linesClassName
 				)}
-				// A finger here reads older lines, it does not pull the drawer down.
-				data-sheet-nodrag=""
 				ref={lines}
 				// Keyboards scroll it with the arrow keys, also without a button in it.
 				// biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region
