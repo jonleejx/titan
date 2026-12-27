@@ -906,6 +906,8 @@ public Action Timer_DalokohX10(Handle timer, any userid)
 		if (!dalokohs[client])
 		{
 			dalokohs[client] = maxHealth;
+			// A resupply can clear dalokohs with the hook still on: SDKHook would add a second one.
+			SDKUnhook(client, SDKHook_GetMaxHealth, OnGetMaxHealth);
 			SDKHook(client, SDKHook_GetMaxHealth, OnGetMaxHealth);
 		}
 		dalokohsTimer[client] = GetEngineTime() + 30.0;
@@ -1495,11 +1497,6 @@ public Action OnPlayerDeath(Handle event, const char[] name, bool dontBroadcast)
 		}
 	}
 
-	if (takesHeads[client])
-	{
-		SDKUnhook(client, SDKHook_GetMaxHealth, OnGetMaxHealth);
-	}
-
 	if (aprilFools)
 	{
 	}
@@ -1553,8 +1550,20 @@ void TF2_SpawnMedipack(int client, bool cmd = false)
 			SetEntProp(Medipack, Prop_Send, "m_iTeamNum", 0, 4);
 			TeleportEntity(Medipack, MediPos, NULL_VECTOR, NULL_VECTOR);
 			EmitSoundToAll("items/spawn_item.wav", Medipack, _, _, _, 0.75);
+			// Only a pickup removed it: one nobody takes stayed until the round or map ended.
+			CreateTimer(30.0, Timer_RemoveMedipack, EntIndexToEntRef(Medipack), TIMER_FLAG_NO_MAPCHANGE);
 		}
 	}
+}
+
+public Action Timer_RemoveMedipack(Handle timer, any medipackRef)
+{
+	int medipack = EntRefToEntIndex(medipackRef);
+	if (medipack > MaxClients && IsValidEntity(medipack))
+	{
+		AcceptEntityInput(medipack, "Kill");
+	}
+	return Plugin_Continue;
 }
 
 public bool MedipackTraceFilter(int ent, int contentMask)
@@ -2295,10 +2304,6 @@ void UpdateVariables(int client)
 	{
 		hasCaber[client] = GetEntProp(melee, Prop_Send, "m_iItemDefinitionIndex") == 307;
 		takesHeads[client] = WeaponHasAttribute(client, melee, "decapitate type");
-		if (takesHeads[client])
-		{
-			SDKHook(client, SDKHook_GetMaxHealth, OnGetMaxHealth);
-		}
 	}
 	else
 	{

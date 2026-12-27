@@ -231,6 +231,7 @@ bool PlayerBoss_Apply(int client, const char[] fn)
 	g_iPBossMax = s_iRowHealth[row] + others * PLAYERBOSS_PER_PLAYER;
 	g_iPBossMax += RoundFloat(float(g_iPBossMax) * World_HealthMultiplierBonus());
 	g_iPBossHealth = g_iPBossMax;
+	g_iPBossOwnMax = 0;
 	PlayerBossPower_Reset();
 	if (!TitanLegends_SetNeutralPlayer(client, g_iPBossMax))
 	{
@@ -429,6 +430,10 @@ public void PlayerBoss_OnSpawn(Event event, const char[] name, bool dontBroadcas
 	if (client != 0 && PlayerBoss_IsOn(client))
 	{
 		PlayerBoss_End(false); // a new life: TF2 just gave the class, weapons and health
+		if (g_iPBossOwnMax > 0 && GetClientHealth(client) >= g_iPBossMax)
+		{
+			SetEntityHealth(client, g_iPBossOwnMax); // without a death before it, that health was still the boss's
+		}
 	}
 }
 

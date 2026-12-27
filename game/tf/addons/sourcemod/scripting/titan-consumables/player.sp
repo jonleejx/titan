@@ -220,7 +220,7 @@ void Player_OnEntityDestroyed(int entity)
 	}
 }
 
-/** player_spawn: glowing dust wears off on respawn (legacy pre-hook); Saxxy stays gold. */
+/** player_spawn: glowing dust wears off on respawn, also without a death (class change); Saxxy stays gold. */
 void Player_OnSpawn(int client)
 {
 	if (g_bGlowingDust[client])
@@ -311,6 +311,10 @@ bool Player_IsTeleporting(int client)
 void Player_OnDeath(int client)
 {
 	g_bTeleporting[client] = false;
+	if (g_bGlowingDust[client])
+	{
+		Player_RemoveLight(client); // it would light up the place where they spectate
+	}
 }
 
 /** Charge 3.4 s, vanish, respawn with a zoom-in (legacy spacewarp.sp). */
