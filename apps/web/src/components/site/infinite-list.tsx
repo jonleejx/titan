@@ -2,6 +2,7 @@
 
 import type { CursorPage, PageResult } from "@hype/contracts/pagination";
 import { Button } from "@hype/ui/components/button";
+import { goToNew } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import { type MouseEvent, type ReactNode, useRef } from "react";
 
@@ -143,13 +144,14 @@ export function InfiniteEnd({
 						<Button
 							nativeButton={false}
 							onClick={more}
+							onFocus={goToNew}
 							render={<a href={nextHref} />}
 							variant="outline"
 						>
 							Load more {noun}
 						</Button>
 					) : (
-						<Button onClick={more} variant="outline">
+						<Button onClick={more} onFocus={goToNew} variant="outline">
 							Load more {noun}
 						</Button>
 					)}

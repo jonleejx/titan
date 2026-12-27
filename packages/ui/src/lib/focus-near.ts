@@ -9,7 +9,7 @@ const STOPS =
 	"a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
 
 /** The list behind a filter can take this long (ms) to change. */
-const PATIENCE_MS = 1000;
+const PATIENCE_MS = 5000;
 
 /**
  * The stop to go to from the one at `at`: the nearest usable one before it, or
@@ -67,4 +67,50 @@ export function keepFocusNear(event: {
 		nearestStop(stops, at, canFocus, button.isConnected)?.focus();
 	};
 	requestAnimationFrame(look);
+}
+
+/** The first stop in the list that came after the ones in `before`. */
+export function firstNew<T>(
+	stops: readonly T[],
+	before: ReadonlySet<T>,
+	known: ReadonlySet<T>,
+	usable: (stop: T) => boolean
+): T | undefined {
+	const from = stops.findLastIndex((stop) => before.has(stop));
+	return stops.slice(from + 1).find((stop) => !known.has(stop) && usable(stop));
+}
+
+/**
+ * The onFocus of "Load more", "Show more" and "Show all". The list may take
+ * the button away while the keyboard is on it, after a press or because it
+ * loaded on its own: the focus then goes to the first new thing in the list.
+ * Leaves it alone where the button stays, or where something else took it.
+ */
+export function goToNew(event: { currentTarget: HTMLElement }): void {
+	const button = event.currentTarget;
+	if (!button.matches(":focus-visible")) {
+		return;
+	}
+	const place =
+		button.closest<HTMLElement>("[role='dialog'], main") ?? document.body;
+	const stopsNow = () => [...place.querySelectorAll<HTMLElement>(STOPS)];
+	const stops = stopsNow();
+	const known = new Set(stops);
+	const before = new Set(stops.slice(0, stops.indexOf(button)));
+	const watch = new MutationObserver(() => {
+		const active = document.activeElement;
+		if (active === button) {
+			return;
+		}
+		if (button.isConnected || (active && active !== document.body)) {
+			watch.disconnect();
+			return;
+		}
+		const next = firstNew(stopsNow(), before, known, canFocus);
+		if (next) {
+			watch.disconnect();
+			next.focus();
+		}
+	});
+	watch.observe(place, { childList: true, subtree: true });
 }

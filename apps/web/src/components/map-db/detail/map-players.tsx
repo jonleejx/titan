@@ -19,22 +19,25 @@ type Player = Pick<
 
 function MapPlayer({ player }: { player: Player }) {
 	return (
-		<PlayerLink
-			className="flex min-w-0 items-center gap-2 font-medium hover:underline"
-			steamId={player.steamId}
-		>
-			<UserAvatar
-				user={{
-					avatar: player.avatarUrl ?? "",
-					name: player.name,
-					steamId: player.steamId,
-				}}
-			/>
-			<ReadFlairName className="truncate" steamId={player.steamId}>
-				{player.name || player.steamId}
-			</ReadFlairName>
+		<span className="flex min-w-0 items-center gap-2">
+			<PlayerLink
+				className="flex min-w-0 items-center gap-2 font-medium hover:underline"
+				steamId={player.steamId}
+			>
+				<UserAvatar
+					user={{
+						avatar: player.avatarUrl ?? "",
+						name: player.name,
+						steamId: player.steamId,
+					}}
+				/>
+				<ReadFlairName className="truncate" steamId={player.steamId}>
+					{player.name || player.steamId}
+				</ReadFlairName>
+			</PlayerLink>
+			{/* Beside the link: a badge is a button, and a link cannot hold one. */}
 			<PlayerBadges steamId={player.steamId} />
-		</PlayerLink>
+		</span>
 	);
 }
 
