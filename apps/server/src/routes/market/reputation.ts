@@ -95,7 +95,7 @@ export const marketReputationRoutes = new Hono<AppEnv>()
 			errors: [{ code: "NOT_FOUND", status: 404 }],
 			response: playerReputationSchema,
 			summary:
-				"A player's trade score and latest ratings; the ratings are hidden with a private inventory",
+				"A player's trade score and latest ratings; the ratings are hidden with a private profile or inventory",
 		}),
 		validate("param", z.object({ steamId: steamId64Schema })),
 		validate("query", z.object({ cursor: z.string().max(512).optional() })),

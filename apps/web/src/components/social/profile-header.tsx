@@ -19,7 +19,6 @@ import { ProfileAdminXpChip } from "@/components/admin-xp/profile-xp-sources";
 import { adminBadgeOf } from "@/components/admin-xp/rank-badge";
 import { Flag } from "@/components/core/flag";
 import { PresenceDot, presenceLabel } from "@/components/core/presence-dot";
-import { ViewerDate } from "@/components/core/viewer-date";
 import { ProfilePictureChange } from "@/components/flair/avatar-change";
 import { wornDesign } from "@/components/flair/flair-model";
 import { PlayerName } from "@/components/flair/player-name";
@@ -57,6 +56,7 @@ import type {
 } from "@/components/social/types";
 import { StreakChip, StreakFire } from "@/components/streaks/streak-fire";
 import { TradeScore } from "@/components/trade-reputation/trade-score";
+import { Enlisted } from "./enlisted";
 import { FeaturedStatsHero } from "./featured-stats-hero";
 import { FollowCountsLine } from "./follow-counts";
 import { ProfileEdit } from "./profile-edit";
@@ -70,17 +70,6 @@ import type { ProfileLate } from "./profile-reads";
  * show the ring as a grey band below the banner.
  */
 const PAGE_FILL = "bg-background";
-
-/** One element: the row around it spaces its children apart. */
-function Enlisted({ at }: { at: ProfileView["enlisted"]["at"] }) {
-	return at ? (
-		<span>
-			Enlisted on <ViewerDate at={at} /> (2nd Gen)
-		</span>
-	) : (
-		<span>Enlisted sometime very long ago (1st Gen)</span>
-	);
-}
 
 function Meta({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 	return (
@@ -383,7 +372,7 @@ export function ProfileHeader({
 						) : null}
 						{view ? (
 							<Meta icon={<CalendarDaysIcon />}>
-								<Enlisted at={view.enlisted.at} />
+								<Enlisted enlisted={view.enlisted} />
 							</Meta>
 						) : null}
 						<TradeScore initial={late?.trade} steamId={user.steamId} />

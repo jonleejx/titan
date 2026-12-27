@@ -399,7 +399,7 @@ export interface ProfileView extends ProfileBirthday {
 	/** ISO2 code for the flag, null when unknown. */
 	countryCode: string | null;
 	customUrl: string | null;
-	enlisted: { at: string | null; generation: 1 | 2 };
+	enlisted: { at: string | null; generation: 1 | 2 | 3 };
 	/** The header's badges the player picked, in order; empty: automatic. */
 	featuredBadges?: string[];
 	featuredItems: FeaturedItem[];

@@ -64,6 +64,7 @@ import { updatedResponse } from "../core/schemas";
 import {
 	findProfile,
 	idParam,
+	inventoryHidden,
 	itemActionLimit,
 	me,
 	ownerView,
@@ -200,7 +201,7 @@ export const itemRoutes = new Hono<AppEnv>()
 			throw notFound("This item does not exist.");
 		}
 		const owner = ownerView(profile, c.get("profile"));
-		if (owner.privateInventory && !owner.isOwner) {
+		if (inventoryHidden(c, owner)) {
 			throw notFound("This item does not exist.");
 		}
 		// No item id: a present, and its counts would name what is inside.

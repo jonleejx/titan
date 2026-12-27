@@ -30,6 +30,7 @@ import { autoSlotPreview } from "../../services/inventory/auto-slot";
 import {
 	findProfile,
 	idParam,
+	inventoryHidden,
 	itemActionLimit,
 	me,
 	ownerView,
@@ -145,12 +146,13 @@ export const collectionRoutes = new Hono<AppEnv>()
 			}
 			const owner = ownerView(profile, c.get("profile"));
 			// The checklist exposes inventory contents → respect private inventories.
-			if (view === "checklist" && owner.privateInventory && !owner.isOwner) {
+			if (view === "checklist" && inventoryHidden(c, owner)) {
 				throw privateInventory(profile.name);
 			}
-			// The book is public; how many they own is part of the inventory.
+			// The book is public; how many they own is part of the inventory, which
+			// whoever gets this far with the checklist may see.
 			const book = await collectionBook(profile.userId, view, owner.isOwner, {
-				counts: !owner.privateInventory,
+				counts: view === "checklist" || !owner.privateInventory,
 				viewerId: c.get("user")?.id ?? null,
 			});
 			return c.json({ ...book, owner, view });

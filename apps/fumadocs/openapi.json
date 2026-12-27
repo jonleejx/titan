@@ -41746,7 +41746,7 @@
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["market"],
-				"summary": "A player's trade score and latest ratings; the ratings are hidden with a private inventory",
+				"summary": "A player's trade score and latest ratings; the ratings are hidden with a private profile or inventory",
 				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656119\\d{10}$"}},{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":512}}]
 			}
 		},

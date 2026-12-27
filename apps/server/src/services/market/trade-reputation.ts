@@ -1,6 +1,6 @@
 // Reading trade reputation (#1695): the score and the number of trades of
 // players, and a player's latest ratings. The score is public for everyone;
-// the ratings are hidden with a private inventory, like the trades
+// the ratings are hidden with a private profile or inventory, like the trades
 // (../social/profile-trades.ts).
 import type {
 	PlayerReputation,
@@ -13,6 +13,7 @@ import { ProfileModel, TradeOfferModel, TradeRatingModel } from "@hype/db";
 import { cursorFilter, cursorPage } from "@hype/db/lib/pagination";
 
 import { canViewTrades } from "../social/profile-trades";
+import { canViewProfile } from "../social/profiles";
 import { isModerator, type Viewer } from "../social/viewer";
 import {
 	loadUserSummaries,
@@ -105,7 +106,29 @@ interface RatingRow {
 	value: TradeRatingValue;
 }
 
-/** A rater with a private inventory, to everyone else: their trades are hidden. */
+interface RatingsOwner {
+	settings?: {
+		privateInventory?: boolean | null;
+		privateProfile?: boolean;
+	} | null;
+	userId: ObjectId;
+}
+
+/** What `canViewRatings` reads of a profile. */
+const RATINGS_OWNER = {
+	"settings.privateInventory": 1,
+	"settings.privateProfile": 1,
+	userId: 1,
+} as const;
+
+/**
+ * May `viewer` see with whom this player traded? As on the Trades tab, which
+ * is part of the profile: neither the profile nor the inventory is private.
+ */
+const canViewRatings = (profile: RatingsOwner, viewer: Viewer | null) =>
+	canViewProfile(profile, viewer) && canViewTrades(profile, viewer);
+
+/** A rater with a private profile or inventory, to everyone else. */
 const HIDDEN_RATER = { avatar: "", name: "A player", steamId: "" };
 
 /**
@@ -121,12 +144,18 @@ async function hiddenRaters(
 		return new Set();
 	}
 	const rows = await ProfileModel.find(
-		{ "settings.privateInventory": true, userId: { $in: raterIds } },
-		{ "settings.privateInventory": 1, userId: 1 }
-	).lean<Parameters<typeof canViewTrades>[0][]>();
+		{
+			$or: [
+				{ "settings.privateInventory": true },
+				{ "settings.privateProfile": true },
+			],
+			userId: { $in: raterIds },
+		},
+		RATINGS_OWNER
+	).lean<RatingsOwner[]>();
 	return new Set(
 		rows
-			.filter((row) => !canViewTrades(row, viewer))
+			.filter((row) => !canViewRatings(row, viewer))
 			.map((row) => String(row.userId))
 	);
 }
@@ -184,16 +213,13 @@ export async function playerReputation(
 ): Promise<PlayerReputation> {
 	const profile = await ProfileModel.findOne(
 		{ steamId },
-		{ "settings.privateInventory": 1, userId: 1 }
-	).lean<{
-		settings?: { privateInventory?: boolean | null } | null;
-		userId: ObjectId;
-	}>();
+		RATINGS_OWNER
+	).lean<RatingsOwner>();
 	if (!profile) {
 		throw new MarketError(404, "NOT_FOUND", "Player not found.");
 	}
 	const { userId } = profile;
-	const visible = canViewTrades(profile, viewer);
+	const visible = canViewRatings(profile, viewer);
 	const own = viewer?.id === String(userId);
 	const [byUser, page] = await Promise.all([
 		reputationsOf([userId]),

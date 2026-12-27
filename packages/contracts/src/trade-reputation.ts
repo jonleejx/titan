@@ -61,7 +61,7 @@ export const playerReputationSchema = z.object({
 	canReport: z.boolean(),
 	items: z.array(tradeRatingSchema),
 	nextCursor: z.string().nullable(),
-	/** The ratings are hidden (private inventory); the score stays public. */
+	/** The ratings are hidden (private profile or inventory); the score stays public. */
 	private: z.boolean(),
 	reputation: tradeReputationSchema,
 });

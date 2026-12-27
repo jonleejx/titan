@@ -14,6 +14,8 @@ import {
 	rateLimit,
 } from "../../lib/http";
 import { LOADOUT_SLOTS, type Owner } from "../../services/inventory";
+import { isModerator } from "../../services/social/viewer";
+import { viewerOf } from "../social/context";
 
 export const ownerOf = (profile: ProfileDoc): Owner => ({
 	steamId: profile.steamId,
@@ -77,14 +79,20 @@ export const privateInventory = (name: string) =>
 		`${name}'s inventory is set to private.`
 	);
 
-/** 404 unknown user; 403 PRIVATE_INVENTORY for a private inventory viewed by someone else. */
+/** Is this inventory private to the viewer? Its owner and moderators see it. */
+export const inventoryHidden = (
+	c: AppContext,
+	owner: Pick<ReturnType<typeof ownerView>, "isOwner" | "privateInventory">
+) => owner.privateInventory && !owner.isOwner && !isModerator(viewerOf(c));
+
+/** 404 unknown user; 403 PRIVATE_INVENTORY for an inventory hidden from the viewer. */
 export async function visibleInventoryOwner(c: AppContext, user: string) {
 	const profile = await findProfile(c, user);
 	if (!profile) {
 		throw notFound("This inventory does not exist.");
 	}
 	const owner = ownerView(profile, c.get("profile"));
-	if (owner.privateInventory && !owner.isOwner) {
+	if (inventoryHidden(c, owner)) {
 		throw privateInventory(profile.name);
 	}
 	return { owner, profile };

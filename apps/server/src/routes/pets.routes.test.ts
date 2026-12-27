@@ -50,6 +50,7 @@ type User = Awaited<ReturnType<typeof makeUser>>;
 
 let owner: User;
 let other: User;
+let staff: User;
 
 const asPlayer = (user: User) => ({
 	name: user.name,
@@ -64,6 +65,7 @@ beforeAll(async () => {
 	await resetTestDatabase();
 	owner = await makeUser("Pet Owner");
 	other = await makeUser("Passer By");
+	staff = await makeUser("Pet Doctor", "mod");
 }, 60_000);
 
 afterAll(async () => {
@@ -414,6 +416,7 @@ describe("GET /api/pets/book/:user", () => {
 		expect(theirs.status).toBe(403);
 		expect(theirs.body.error?.code).toBe("PRIVATE_INVENTORY");
 		expect((await get(path, user)).status).toBe(200);
+		expect((await get(path, staff)).status).toBe(200);
 	});
 });
 
@@ -452,5 +455,6 @@ describe("GET /api/pets/:id", () => {
 		expect(theirs.status).toBe(403);
 		expect(theirs.body.error?.code).toBe("PRIVATE_INVENTORY");
 		expect((await get(`/api/pets/${id}`, owner)).status).toBe(200);
+		expect((await get(`/api/pets/${id}`, staff)).status).toBe(200);
 	});
 });

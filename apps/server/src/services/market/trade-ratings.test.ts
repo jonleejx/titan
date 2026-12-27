@@ -30,6 +30,8 @@ const DAY = 86_400_000;
 /** Mid-month, so a few days later is the same month. */
 const NOW = new Date("2026-12-10T12:00:00Z");
 const NEXT_MONTH = new Date("2027-01-05T12:00:00Z");
+/** Either one hides with whom a player traded. */
+const PRIVATE_SETTINGS = ["privateInventory", "privateProfile"] as const;
 const REMOVED = /removed the positive trade rating/;
 const staff = {
 	id: new mongoose.Types.ObjectId(),
@@ -261,26 +263,28 @@ describe("the score", () => {
 		expect(await scoreOf(bob)).toMatchObject({ positive: 1, score: 1 });
 	});
 
-	test("a rater with a private inventory is named to the rated player and staff only", async () => {
-		await rate(alice, await finished(alice, bob));
-		await ProfileModel.updateOne(
-			{ userId: alice.userId },
-			{ $set: { "settings.privateInventory": true } }
-		);
-		const raterFor = async (who: Actor | null, role = "user") => {
-			const viewer = who && { id: String(who.userId), name: who.name, role };
-			const { items } = await playerReputation(bob.steamId ?? "", viewer);
-			return items[0]?.rater;
-		};
-		const carol = await oldTrader("carol");
-		const hidden = { avatar: "", name: "A player", steamId: "" };
-		expect(await raterFor(null)).toEqual(hidden);
-		expect(await raterFor(carol)).toEqual(hidden);
-		const seen = { steamId: alice.steamId ?? "" };
-		expect(await raterFor(bob)).toMatchObject(seen);
-		expect(await raterFor(alice)).toMatchObject(seen);
-		expect(await raterFor(carol, "mod")).toMatchObject(seen);
-	});
+	for (const setting of PRIVATE_SETTINGS) {
+		test(`a rater with ${setting} is named to the rated player and staff only`, async () => {
+			await rate(alice, await finished(alice, bob));
+			await ProfileModel.updateOne(
+				{ userId: alice.userId },
+				{ $set: { [`settings.${setting}`]: true } }
+			);
+			const raterFor = async (who: Actor | null, role = "user") => {
+				const viewer = who && { id: String(who.userId), name: who.name, role };
+				const { items } = await playerReputation(bob.steamId ?? "", viewer);
+				return items[0]?.rater;
+			};
+			const carol = await oldTrader("carol");
+			const hidden = { avatar: "", name: "A player", steamId: "" };
+			expect(await raterFor(null)).toEqual(hidden);
+			expect(await raterFor(carol)).toEqual(hidden);
+			const seen = { steamId: alice.steamId ?? "" };
+			expect(await raterFor(bob)).toMatchObject(seen);
+			expect(await raterFor(alice)).toMatchObject(seen);
+			expect(await raterFor(carol, "mod")).toMatchObject(seen);
+		});
+	}
 
 	test("staff do not remove a rating about themselves", async () => {
 		await rate(alice, await finished(alice, bob), "negative");
@@ -294,25 +298,27 @@ describe("the score", () => {
 		).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
 	});
 
-	test("a private inventory hides the ratings, not the score", async () => {
-		await rate(alice, await finished(alice, bob));
-		await ProfileModel.updateOne(
-			{ userId: bob.userId },
-			{ $set: { "settings.privateInventory": true } }
-		);
-		const steamId = bob.steamId ?? "";
-		const seen = await playerReputation(steamId, null);
-		expect(seen).toMatchObject({
-			items: [],
-			private: true,
-			reputation: { score: 1, trades: 1 },
+	for (const setting of PRIVATE_SETTINGS) {
+		test(`${setting} hides the ratings, not the score`, async () => {
+			await rate(alice, await finished(alice, bob));
+			await ProfileModel.updateOne(
+				{ userId: bob.userId },
+				{ $set: { [`settings.${setting}`]: true } }
+			);
+			const steamId = bob.steamId ?? "";
+			const seen = await playerReputation(steamId, null);
+			expect(seen).toMatchObject({
+				items: [],
+				private: true,
+				reputation: { score: 1, trades: 1 },
+			});
+			const own = await playerReputation(steamId, {
+				id: String(bob.userId),
+				name: bob.name,
+				role: "user",
+			});
+			expect(own.items).toHaveLength(1);
+			expect(own).toMatchObject({ canRemove: false, canReport: true });
 		});
-		const own = await playerReputation(steamId, {
-			id: String(bob.userId),
-			name: bob.name,
-			role: "user",
-		});
-		expect(own.items).toHaveLength(1);
-		expect(own).toMatchObject({ canRemove: false, canReport: true });
-	});
+	}
 });

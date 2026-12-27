@@ -49,13 +49,22 @@ import { TakeOutDialog } from "./take-out-dialog";
 import { TakeOutWindow } from "./take-out-window";
 import type { CollectionItem, CollectionResponse } from "./types";
 
-/** Slotted of all, and why another player's copies are not told (#1666). */
-function BookTotal({ data }: { data: CollectionTop }) {
+/**
+ * Slotted of all, and why another player's copies are not told (#1666). A
+ * private checklist opens for moderators only, and tells them.
+ */
+function BookTotal({
+	data,
+	view,
+}: {
+	data: CollectionTop;
+	view: CollectionView;
+}) {
 	const { name, isOwner, privateInventory } = data.owner;
 	return (
 		<p className="text-muted-foreground text-xs">
 			<Num value={data.count} /> / <Num value={data.total} /> items
-			{privateInventory && !isOwner
+			{privateInventory && !isOwner && view === "book"
 				? `. ${name}'s inventory is private, so how many they have is hidden.`
 				: null}
 		</p>
@@ -233,7 +242,7 @@ function BookTop({
 			) : null}
 			{/* The level counts slotted items only, so the checklist has none. */}
 			{view === "book" ? <CollectorPanel kind="items" sets={top.sets} /> : null}
-			<BookTotal data={top} />
+			<BookTotal data={top} view={view} />
 		</>
 	);
 }

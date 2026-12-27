@@ -12,7 +12,10 @@ import {
 	expect,
 	test,
 } from "bun:test";
-import type { InventoryPage } from "@hype/contracts/inventory";
+import type {
+	CollectionResponse,
+	InventoryPage,
+} from "@hype/contracts/inventory";
 import {
 	type DropsPage,
 	type DropsSummary,
@@ -33,6 +36,9 @@ process.env.JOBS_ENABLED = "false";
 
 const { mongoose, ProfileModel } = await import("@hype/db");
 const { routeHarness } = await import("../testing/route-harness");
+const { invalidateStoreCatalog } = await import(
+	"../services/inventory/catalog-cache"
+);
 const { clearDropsCache } = await import("../services/inventory/drops-views");
 const { makeStoreItem, rowIdOf, sendTrade, serialOfRow } = await import(
 	"../services/inventory/history-test-helpers"
@@ -277,6 +283,45 @@ describe("the owner of an inventory", () => {
 			privateProfile: true,
 		});
 		expect(await ownerOf(pub)).toMatchObject({ privateProfile: false });
+	});
+});
+
+describe("a private inventory", () => {
+	beforeEach(() => setUp("privateInventory"), 60_000);
+
+	test("opens for its owner and moderators only", async () => {
+		const list = `/api/inventory/users/${hidden.steamId}/items`;
+		const paths = [
+			[list, 403],
+			[`/api/inventory/items/${await rowIdOf(keptSerial)}`, 404],
+			[`/api/inventory/collection/${hidden.steamId}?view=checklist`, 403],
+		] as const;
+		for (const [path, refused] of paths) {
+			for (const [viewer, status] of [
+				[undefined, refused],
+				[stranger, refused],
+				[hidden, 200],
+				[staff, 200],
+			] as const) {
+				// biome-ignore lint/performance/noAwaitInLoops: one viewer at a time keeps failures readable
+				expect((await get(path, viewer)).status).toBe(status);
+			}
+		}
+		// A moderator looks; nothing there is theirs to use.
+		const { body } = await get<InventoryPage>(list, staff);
+		expect(body.mode).toBe("inspect");
+		expect(body.owner.isOwner).toBe(false);
+	});
+
+	test("a moderator's checklist ticks what the player has", async () => {
+		const emote = await makeStoreItem({ name: "Emote: Wave", type: "Emote" });
+		invalidateStoreCatalog();
+		await unbox(hidden, emote._id);
+		const { body } = await get<CollectionResponse>(
+			`/api/inventory/collection/${hidden.steamId}?view=checklist`,
+			staff
+		);
+		expect(body.count).toBe(1);
 	});
 });
 

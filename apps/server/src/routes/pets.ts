@@ -50,8 +50,10 @@ import { feedOnSite } from "../services/inventory/pets/site";
 import { setPetTitle } from "../services/inventory/pets/titles";
 import {
 	idParam,
+	inventoryHidden,
 	itemActionLimit,
 	me,
+	ownerView,
 	privateInventory,
 	visibleInventoryOwner,
 } from "./inventory/shared";
@@ -237,9 +239,7 @@ export const petsRoutes = new Hono<AppEnv>()
 			if (!(found && owner)) {
 				throw notFound("This pet does not exist.");
 			}
-			const viewer = c.get("profile");
-			const own = viewer && String(viewer.userId) === String(owner.userId);
-			if (owner.settings?.privateInventory && !own) {
+			if (inventoryHidden(c, ownerView(owner, c.get("profile")))) {
 				throw privateInventory(owner.name);
 			}
 			return c.json({
