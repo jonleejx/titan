@@ -1,4 +1,6 @@
 // Who gets a gift card that was paid for (./polar).
+import { ProfileModel } from "@hype/db";
+
 import { transferBlocked } from "../market/transfer-guard";
 import { eitherBlocked } from "../social/block-checks";
 import type { ClientSession, ObjectId } from "./types";
@@ -6,8 +8,8 @@ import type { CommerceProfile } from "./users";
 
 /**
  * The player picked at the checkout, or null for the buyer. When the card may
- * not reach that player any more (a ban or a block since the checkout) the
- * buyer gets the code instead: it is paid for.
+ * not reach that player any more (a ban, a block or a deleted account since the
+ * checkout) the buyer gets the code instead: it is paid for.
  */
 export async function giftCardRecipient(
 	buyer: CommerceProfile,
@@ -18,6 +20,12 @@ export async function giftCardRecipient(
 		return null;
 	}
 	const recipientId = String(intent.recipientId);
+	const here = await ProfileModel.exists({ userId: recipientId }).session(
+		session
+	);
+	if (!here) {
+		return null;
+	}
 	const stopped = await transferBlocked(
 		[{ steamId: buyer.steamId, userId: buyer.userId }, { userId: recipientId }],
 		new Date(),

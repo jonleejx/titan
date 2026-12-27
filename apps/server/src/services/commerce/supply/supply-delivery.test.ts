@@ -11,6 +11,7 @@ import {
 	LedgerEntryModel,
 	mongoose,
 	NotificationModel,
+	ProfileModel,
 	ServerLogModel,
 	SupplyBuyerCountModel,
 	SupplyOrderModel,
@@ -320,6 +321,44 @@ describe("gifting", () => {
 				key()
 			)
 		).rejects.toMatchObject({ code: "INVALID_RECIPIENT" });
+	});
+});
+
+describe("a recipient who deleted their account", () => {
+	test("the buyer gets the full price back and a notice, once", async () => {
+		const buyer = await makeUser({ credits: 500 });
+		const friend = await makeUser();
+		const { orderId } = await queuedOrder(buyer, {}, friend);
+		expect((await profileOf(buyer))?.credits).toBe(0);
+		await ProfileModel.deleteOne({ userId: friend });
+		const { failed } = await deliverDueOrders(later(25));
+		expect(failed.map((f) => f.orderId)).not.toContain(orderId);
+		await deliverDueOrders(later(26));
+		expect((await profileOf(buyer))?.credits).toBe(500);
+		expect(await inventoryCount(friend)).toBe(0);
+		expect(await SupplyOrderModel.findById(orderId).lean()).toMatchObject({
+			refundedAmount: 500,
+			status: "refunded",
+		});
+		expect(
+			await NotificationModel.countDocuments({
+				recipientId: buyer,
+				type: "supply.refunded",
+			})
+		).toBe(1);
+	});
+
+	test("an order of a buyer who is gone too is reported once and not tried again", async () => {
+		const buyer = await makeUser({ credits: 500 });
+		const { orderId } = await queuedOrder(buyer);
+		await ProfileModel.deleteOne({ userId: buyer });
+		const failedIds = async (hours: number) =>
+			(await deliverDueOrders(later(hours))).failed.map((f) => f.orderId);
+		expect(await failedIds(25)).toContain(orderId);
+		expect(await failedIds(26)).not.toContain(orderId);
+		expect((await SupplyOrderModel.findById(orderId).lean())?.status).toBe(
+			"failed"
+		);
 	});
 });
 

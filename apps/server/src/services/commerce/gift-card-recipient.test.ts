@@ -7,6 +7,7 @@ import {
 	CouponModel,
 	mongoose,
 	NotificationModel,
+	ProfileModel,
 	TradeBanModel,
 } from "@hype/db";
 
@@ -84,5 +85,30 @@ describe("gift card for a friend", () => {
 		expect(await issued(friend)).toBe(0);
 		expect(await issued(u)).toBe(1);
 		expect(await CouponModel.countDocuments({ purchasedById: u })).toBe(1);
+	});
+
+	test("an account deleted between the checkout and the payment leaves the code with the buyer", async () => {
+		const u = await makeUser();
+		const friend = await makeUser();
+		await startCheckout(
+			{ recipientId: String(friend), slug: "giftcard", userId: String(u) },
+			IDS,
+			fakePolar().create
+		);
+		const intent = await CheckoutIntentModel.findOne({ userId: u }).lean();
+		await ProfileModel.deleteOne({ userId: friend });
+		await handleOrderPaid(
+			polarOrder(u, {
+				checkoutId: intent?.polarCheckoutId,
+				product: { metadata: { credits: 1000 }, name: "Gift card" },
+				productId: "prod_gc",
+			}),
+			IDS
+		);
+		const notes = await NotificationModel.find({
+			recipientId: { $in: [u, friend] },
+			type: "giftcard.issued",
+		}).lean();
+		expect(notes.map((note) => String(note.recipientId))).toEqual([String(u)]);
 	});
 });

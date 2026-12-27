@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { PRESENT_NAME } from "@hype/contracts/gift-wrap";
 import {
 	BankItemModel,
+	BanModel,
 	FoundEntryModel,
 	GIVEAWAY_RULES,
 	GiveawayItemModel,
@@ -11,6 +12,7 @@ import {
 	ItemHistoryModel,
 	mongoose,
 	NotificationModel,
+	ProfileModel,
 } from "@hype/db";
 
 import { giveTestTradeBan } from "../commerce/testing/trade-standing";
@@ -166,6 +168,49 @@ describe("giveaways", () => {
 		});
 		expect(await inventoryOf(banned.userId)).toHaveLength(0);
 		expect(await inventoryOf(host.userId)).toHaveLength(1);
+	});
+
+	test("a ban or a deleted account after the entry takes it out of the draw", async () => {
+		const host = await makeUser();
+		const [banned, gone, other] = await Promise.all([
+			makeUser(),
+			makeUser(),
+			makeUser(),
+		]);
+		const draw = async (entrants: (typeof host)[]) => {
+			const itemIds = await makeStakeItems(host, [300]);
+			const g = await createGiveaway(host, input(itemIds));
+			for (const entrant of entrants) {
+				// biome-ignore lint/performance/noAwaitInLoops: one entry after the other
+				await joinGiveaway(entrant, g.id);
+			}
+			return g.id;
+		};
+		const all = await draw([banned, gone, other]);
+		const nobodyLeft = await draw([banned, gone]);
+		await BanModel.create({
+			lengthSeconds: 0,
+			permanent: true,
+			reason: "Cheating",
+			steamId: banned.steamId,
+		});
+		// What a deletion leaves: the entry, and no profile.
+		await ProfileModel.deleteOne({ userId: gone.userId });
+		await GiveawayModel.updateMany(
+			{},
+			{ $set: { endsAt: new Date(Date.now() - 1000) } }
+		);
+		await drawExpiredGiveaways();
+		expect(await GiveawayModel.findById(all).lean()).toMatchObject({
+			entryCount: 1,
+			winnerId: other.userId,
+		});
+		expect(await GiveawayModel.findById(nobodyLeft).lean()).toMatchObject({
+			returnedToHost: true,
+			winnerId: host.userId,
+		});
+		expect(await inventoryOf(banned.userId)).toHaveLength(0);
+		expect(await inventoryOf(gone.userId)).toHaveLength(0);
 	});
 
 	test("after a legacy import new giveaways number past the imported ones", async () => {

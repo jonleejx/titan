@@ -276,6 +276,75 @@ export async function refundAndRelease(
 	return amount;
 }
 
+/**
+ * An order whose recipient deleted their account can never arrive. The buyer
+ * gets the full price back and a notice, once (the status update decides).
+ * When the buyer is gone too, which is every order for oneself, nobody can be
+ * paid: the order is stopped, so the job does not try it again. Returns true
+ * when the buyer was refunded.
+ */
+async function settleGoneOrder(orderId: Id, now: Date): Promise<boolean> {
+	return await withTransaction(async (session) => {
+		const queued = await SupplyOrderModel.findOne(
+			{ _id: orderId, status: "queued" },
+			"buyerId price",
+			{ session }
+		).lean<Pick<OrderLean, "_id" | "buyerId" | "price">>();
+		if (!queued) {
+			return false;
+		}
+		const buyer = await ProfileModel.exists({
+			userId: queued.buyerId,
+		}).session(session);
+		const order = await SupplyOrderModel.findOneAndUpdate(
+			{ _id: queued._id, status: "queued" },
+			{
+				$set: {
+					handledAt: now,
+					reason: "The recipient's account no longer exists",
+					status: buyer ? "refunded" : "failed",
+					...(buyer ? { refundedAmount: queued.price } : {}),
+				},
+			},
+			{ returnDocument: "after", session }
+		).lean<OrderLean>();
+		if (!(order && buyer)) {
+			return false;
+		}
+		const refunded = await refundAndRelease(order, session, "supply.refund");
+		await notify(
+			{
+				category: "store",
+				href: "/supply/orders",
+				message: `Your supply order could not be delivered: ${order.title ?? "Supply order"}. The player it was for is no longer on Titan, so you got the full price back.`,
+				payload: { orderId: String(order._id), refunded },
+				recipientId: order.buyerId,
+				title: "Supply order refunded",
+				type: "supply.refunded",
+			},
+			session
+		);
+		return true;
+	});
+}
+
+/** Deliver one due order, or settle it when its recipient is gone. */
+async function deliverDue(orderId: Id, now: Date): Promise<boolean> {
+	try {
+		const done = await withTransaction((session) =>
+			deliverOrder(orderId, session, { dueBy: now, from: ["queued"], now })
+		);
+		return done !== null;
+	} catch (error) {
+		const gone =
+			error instanceof CommerceError && error.code === "RECIPIENT_GONE";
+		if (gone && (await settleGoneOrder(orderId, now))) {
+			return false;
+		}
+		throw error;
+	}
+}
+
 export interface DeliveryRun {
 	delivered: number;
 	due: number;
@@ -306,10 +375,7 @@ export async function deliverDueOrders(
 		}
 		try {
 			// biome-ignore lint/performance/noAwaitInLoops: one transaction per order, in delivery order
-			const done = await withTransaction((session) =>
-				deliverOrder(_id, session, { dueBy: now, from: ["queued"], now })
-			);
-			if (done) {
+			if (await deliverDue(_id, now)) {
 				run.delivered += 1;
 			}
 		} catch (error) {
