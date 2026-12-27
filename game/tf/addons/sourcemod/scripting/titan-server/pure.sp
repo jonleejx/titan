@@ -425,6 +425,17 @@ bool JoinHelp_TriesMirror(JoinDrop why, bool fromMirror)
 	return why == JoinDrop_MapMissing && !fromMirror;
 }
 
+/** A number made from an address (FNV-1a), so that the kept list of #1690 holds no address. */
+void JoinHelp_AddressKey(const char[] ip, char[] key, int maxlen)
+{
+	int hash = 0x811C9DC5;
+	for (int i = 0; ip[i] != '\0'; i++)
+	{
+		hash = (hash ^ ip[i]) * 0x01000193;
+	}
+	FormatEx(key, maxlen, "%08x", hash);
+}
+
 /** What that player reads instead of the same failure. Fits JOINHELP_MESSAGE for a map name of up to 28 letters (our longest: 27). */
 void JoinHelp_Message(JoinDrop why, const char[] map, char[] buffer, int maxlen)
 {

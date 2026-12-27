@@ -15,8 +15,9 @@
 // never reaches our download host (#1690). Their next tries get the address of a copy
 // outside titan.tf instead of the text. Only that player gets it: the
 // server's setting is changed while the engine writes their first message
-// (CBaseClient::SendServerInfo) and put back right after. It is kept over map
-// changes, until this plugin loads again. The lines of launcherlog.sp then say from=mirror.
+// (CBaseClient::SendServerInfo) and put back right after. It is kept for
+// two weeks after their last join, also over an update of this plugin: data/titan-used-mirror.txt holds a
+// number made from the address, not the address. The lines of launcherlog.sp then say from=mirror.
 // The decisions and texts are in pure.sp.
 
 #undef REQUIRE_EXTENSIONS
@@ -37,8 +38,6 @@ enum struct JoinHelpDrop
 
 /** Address -> JoinHelpDrop. */
 static StringMap s_Drops;
-/** Addresses that get JOINHELP_MIRROR. */
-static StringMap s_Mirror;
 /** This connection gets it. Set before the engine sends the first message, also of the next maps. */
 static bool s_bFromMirror[MAXPLAYERS + 1];
 /** Both hooks are on; without them everyone keeps the normal address. */
@@ -51,7 +50,7 @@ static char s_sNormalUrl[256];
 void JoinHelp_Init()
 {
 	s_Drops = new StringMap();
-	s_Mirror = new StringMap();
+	UsedLately_Load("mirror");
 	JoinHelp_HookServerInfo();
 }
 
@@ -130,14 +129,15 @@ void JoinHelp_OnMapStart()
 /** From launcherlog.sp, for a player who left before entering the game. */
 void JoinHelp_OnDrop(int client, JoinDrop why, int seconds)
 {
-	char ip[64];
+	char ip[64], key[16];
 	if (!GetClientIP(client, ip, sizeof(ip)))
 	{
 		return;
 	}
 	if (s_bMirrorWorks && JoinHelp_TriesMirror(why, s_bFromMirror[client]))
 	{
-		s_Mirror.SetValue(ip, true);
+		JoinHelp_AddressKey(ip, key, sizeof(key));
+		UsedLately_Mark(key);
 		return;
 	}
 	if (!JoinHelp_FailsAgain(why, seconds))
@@ -153,14 +153,19 @@ void JoinHelp_OnDrop(int client, JoinDrop why, int seconds)
 
 bool JoinHelp_OnClientConnect(int client, char[] rejectmsg, int maxlen)
 {
-	char ip[64];
+	char ip[64], key[16];
 	JoinHelpDrop drop;
 	s_bFromMirror[client] = false;
 	if (IsFakeClient(client) || !GetClientIP(client, ip, sizeof(ip)))
 	{
 		return true;
 	}
-	s_bFromMirror[client] = s_bMirrorWorks && s_Mirror.ContainsKey(ip);
+	JoinHelp_AddressKey(ip, key, sizeof(key));
+	s_bFromMirror[client] = s_bMirrorWorks && UsedLately(key, USED_LATELY_KEEP);
+	if (s_bFromMirror[client])
+	{
+		UsedLately_Mark(key);
+	}
 	if (!s_Drops.GetArray(ip, drop, sizeof(drop)))
 	{
 		return true;

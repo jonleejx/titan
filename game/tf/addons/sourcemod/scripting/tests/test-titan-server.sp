@@ -48,6 +48,7 @@ public void OnPluginStart()
 	Tests_Run("JoinHelp_Why each kind of drop", Test_JoinHelpWhy);
 	Tests_Run("JoinHelp_FailsAgain only when a plain retry fails", Test_JoinHelpFailsAgain);
 	Tests_Run("JoinHelp_TriesMirror one time, for a missing map", Test_JoinHelpTriesMirror);
+	Tests_Run("JoinHelp_AddressKey is steady and hides the address", Test_JoinHelpAddressKey);
 	Tests_Run("JoinHelp_Message fits the engine's text", Test_JoinHelpMessage);
 	Tests_Run("Door_IsOn from the start to the end", Test_DoorIsOn);
 	Tests_Run("Door_MinutesLeft rounds up", Test_DoorMinutesLeft);
@@ -289,6 +290,19 @@ void Test_JoinHelpTriesMirror()
 	AssertFalse("downloads off", JoinHelp_TriesMirror(JoinDrop_DownloadOff, false));
 	AssertFalse("another file", JoinHelp_TriesMirror(JoinDrop_MapDiffers, false));
 	AssertFalse("left", JoinHelp_TriesMirror(JoinDrop_Left, false));
+}
+
+void Test_JoinHelpAddressKey()
+{
+	char one[16], again[16], other[16];
+	JoinHelp_AddressKey("a", one, sizeof(one));
+	AssertTrue("known value of FNV-1a", StrEqual(one, "e40c292c"));
+	JoinHelp_AddressKey("192.0.2.1", one, sizeof(one));
+	JoinHelp_AddressKey("192.0.2.1", again, sizeof(again));
+	JoinHelp_AddressKey("192.0.2.2", other, sizeof(other));
+	AssertTrue("same address", StrEqual(one, again));
+	AssertFalse("another address", StrEqual(one, other));
+	AssertTrue("fits", strlen(one) == 8);
 }
 
 void Test_JoinHelpMessage()

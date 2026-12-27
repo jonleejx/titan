@@ -77,6 +77,7 @@
 #include <titan/common/number>
 #include <titan/common/string>
 #include <titan/common/time>
+#include <titan/common/used-lately>
 #include <titan/menu>
 #include <titan/search>
 
