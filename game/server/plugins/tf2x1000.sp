@@ -1309,7 +1309,8 @@ public Action OnObjectBuilt(Event event, const char[] name, bool dontBroadcast)
 
 		int client = GetClientOfUserId(event.GetInt("userid"));
 		TFObjectType building = view_as<TFObjectType>(event.GetInt("object"));
-		if(building == TFObject_Teleporter && GetEntProp(GetPlayerWeaponSlot(client, TFWeaponSlot_Melee), Prop_Send, "m_iItemDefinitionIndex") == 589) // Eureka Effect
+		int melee = client ? GetPlayerWeaponSlot(client, TFWeaponSlot_Melee) : -1; // -1: no melee weapon right now
+		if(building == TFObject_Teleporter && melee != -1 && GetEntProp(melee, Prop_Send, "m_iItemDefinitionIndex") == 589) // Eureka Effect
 		{
 			SetEntProp(client, Prop_Data, "m_iAmmo", 200, 4, 3); // Building teleporters gives you max metal again!
 		}
