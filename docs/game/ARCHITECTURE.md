@@ -1787,7 +1787,7 @@ is in brackets where it is not obvious.
     `casino.towers.start|step|cashout`, `casino.bounty.place`, `casino.bounty.claim`, `casino.age.answer {answer: 18plus|under18}` (the in-game 18+ question, #1447),
     `minigames.target.win {winners[]}` (older plugins only, #1588), and the non-imm server-scoped `casino.mapEnd {map}`
     (emitted at `OnMapEnd`): refunds every open jackpot deposit of the round on this server,
-    **gives back the Lucky Coins** of unfinished tower runs, and cancels open duels with refunds
+    **gives back the Lucky Coins** of unfinished tower runs, and cancels open duels with refunds; `keepJackpot` (plugin start, #2982): not the jackpot
   - towers on disconnect: `session.end` of the runner gives back the coins (same rule as map end)
   - stakes: jackpot, duels and towers take Lucky Coins only (#1770; credits: `STAKES_CLOSED`, a
     duel for 0 is free); towers pay credits by the rows cleared (`TOWERS_PAY`)
