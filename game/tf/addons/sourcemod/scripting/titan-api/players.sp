@@ -84,10 +84,13 @@ void Players_FireLoaded(int client, bool fromCache)
 		return;
 	}
 	g_iLoadedPending[client] = 0;
+	Profiler clock = Slow_Start();
 	Call_StartForward(g_fwdPlayerLoaded);
 	Call_PushCell(client);
 	Call_PushCell(fromCache);
 	Call_Finish();
+	Slow_LogTold(clock, fromCache ? "the load from the cache" : "the live load");
+	delete clock;
 	if (!fromCache)
 	{
 		Wait_ShowLate(client);
@@ -132,6 +135,7 @@ void Players_MarkLive(int client)
 void Players_FireSectionsUpdated(int client, ArrayList sections)
 {
 	char section[64];
+	Profiler clock = Slow_Start();
 	for (int i = 0; i < sections.Length; i++)
 	{
 		sections.GetString(i, section, sizeof(section));
@@ -139,7 +143,9 @@ void Players_FireSectionsUpdated(int client, ArrayList sections)
 		Call_PushCell(client);
 		Call_PushString(section);
 		Call_Finish();
+		Slow_LogTold(clock, section);
 	}
+	delete clock;
 }
 
 /** TitanAPI_OnSnapshotReady with the live sections, when there are any. */

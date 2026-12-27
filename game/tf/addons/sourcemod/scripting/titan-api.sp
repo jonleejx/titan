@@ -53,6 +53,7 @@
 #include "titan-api/outbox_upkeep.sp"
 #include "titan-api/counters.sp"
 #include "titan-api/held.sp"
+#include "titan-api/slow.sp"
 #include "titan-api/players.sp"
 #include "titan-api/join_load.sp"
 #include "titan-api/sessions.sp"

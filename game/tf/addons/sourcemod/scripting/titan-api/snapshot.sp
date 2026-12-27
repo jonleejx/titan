@@ -4,11 +4,6 @@
 // was in flight, and the spread and safety-net refreshes. What a response
 // holds is applied by snapshot_cache.sp.
 
-#include <profiler>
-
-/** Unpacking an answer happens inside one game frame; from this many ms on, the log says so (#2834). */
-#define SNAPSHOT_SLOW_MS 50
-
 /**
  * The live sections in memory (g_Sections) are one complete answer that came
  * with an ETag, so a 304 on it leaves nothing out (#1501).
@@ -120,15 +115,14 @@ public void OnSnapshotResponse(HTTPResponse response, any value, const char[] er
 		LoadState_OnFetchFailed(client);
 		return;
 	}
-	Profiler clock = new Profiler();
-	clock.Start();
+	Slow_AnswerStart();
 	JSONObject data = view_as<JSONObject>(response.Data); // the JSON is read here, on the game's own thread
 	if (data == null)
 	{
-		delete clock;
 		LoadState_OnFetchFailed(client);
 		return;
 	}
+	Slow_AnswerRead();
 	char etag[128];
 	bool tagged = response.GetHeader("ETag", etag, sizeof(etag));
 	if (full || g_Sections[client] == null)
@@ -143,7 +137,7 @@ public void OnSnapshotResponse(HTTPResponse response, any value, const char[] er
 	}
 	LoadState_OnLive(client);
 	Players_ApplySnapshot(client, data, full);
-	Players_LogSlowSnapshot(client, clock, full);
+	Slow_AnswerTold(client, full);
 	g_iSnapshotRetries[client] = 0;
 	Players_FetchQueued(client);
 }
@@ -286,18 +280,5 @@ void Players_RefreshDue(int now)
 				Players_FetchSnapshot(client, "");
 			}
 		}
-	}
-}
-
-/** Takes `clock`, which runs since the answer came. The line has no player in it: it is read next to the freeze lines. */
-static void Players_LogSlowSnapshot(int client, Profiler clock, bool full)
-{
-	clock.Stop();
-	int ms = RoundToNearest(clock.Time * 1000.0);
-	delete clock;
-	if (ms >= SNAPSHOT_SLOW_MS)
-	{
-		LogMessage("%s a player's data took %d ms to unpack (%s, %d values held)", PLUGIN_TAG, ms,
-			full ? "everything" : "some sections", g_Flat[client] == null ? 0 : g_Flat[client].Size);
 	}
 }

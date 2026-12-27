@@ -238,6 +238,7 @@ void Players_ApplySnapshot(int client, JSONObject data, bool full)
 
 	Missing_OnAnswer(client, sections, flat); // before the next line takes `sections`
 	Players_KeepSections(client, sections, flat, full);
+	Slow_AnswerKept();
 
 	bool firstLive = !g_bLoaded[client] || g_bFromCache[client];
 	g_bLoaded[client] = true;
