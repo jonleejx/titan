@@ -208,9 +208,7 @@ export function PlayerField({
 					type="button"
 				>
 					<SearchIcon aria-hidden className="size-4 shrink-0" />
-					<span className="truncate">
-						Choose a player: name, SteamID or profile link
-					</span>
+					<span className="truncate">Name, SteamID or profile link</span>
 				</button>
 			)}
 			<PickerShell
