@@ -14,6 +14,7 @@ import { runOvertime } from "../services/challenges/community-overtime";
 import { settleCommunityWeeks } from "../services/challenges/community-payout";
 import { ensureCommunityPool } from "../services/challenges/community-pool";
 import { ensureFirstStepsPack } from "../services/challenges/first-steps-pack";
+import { repairMapChangeOnce } from "../services/challenges/map-change-repair";
 import { ensureModeModules } from "../services/challenges/mode-modules";
 import { ensureModePacks } from "../services/challenges/mode-packs";
 import { carryOverMvmChallenges } from "../services/challenges/mvm-carry-over";
@@ -436,6 +437,27 @@ const tourStepsJob = defineJob({
 	schedule: "26 * * * *",
 });
 
+/**
+ * Points of map tasks that got lost after a map change, as far as the saved
+ * waves prove them (#3721, services/challenges/map-change-repair.ts). Once, at
+ * the deploy; the hourly schedule is the backstop, a single marker read.
+ */
+const mapChangeJob = defineJob({
+	name: "map-change-repair",
+	async run(ctx) {
+		const report = await repairMapChangeOnce({
+			now: ctx.startedAt,
+			signal: ctx.signal,
+		});
+		if (report) {
+			ctx.log("map change points given back", { ...report });
+		}
+		return report;
+	},
+	runOnStart: true,
+	schedule: "31 * * * *",
+});
+
 export const challengesJobs: Job[] = [
 	communityChallengeRefresh,
 	communityChallengeComplete,
@@ -455,5 +477,6 @@ export const challengesJobs: Job[] = [
 	autoSidePanelsJob,
 	sleighCampaignJob,
 	tourStepsJob,
+	mapChangeJob,
 	autoStartJob,
 ];
