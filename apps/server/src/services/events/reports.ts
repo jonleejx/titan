@@ -345,8 +345,11 @@ export function pickRaidGamemode(
 
 const RAID_COLOR = 0x64_e7_65;
 
-export async function currentRaid() {
-	return await DailyRaidModel.findOne().sort({ startedAt: -1, _id: -1 }).lean();
+/** The newest raid; with `at`, the one that ran at that moment (#3761). */
+export async function currentRaid(at?: Date) {
+	return await DailyRaidModel.findOne(at ? { startedAt: { $lte: at } } : {})
+		.sort({ startedAt: -1, _id: -1 })
+		.lean();
 }
 
 type RaidDoc = NonNullable<Awaited<ReturnType<typeof currentRaid>>>;

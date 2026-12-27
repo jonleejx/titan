@@ -162,7 +162,7 @@ async function loadServerState(
 		endedAt: null,
 		serverId: server._id,
 	});
-	const raid = await currentRaid();
+	const raid = await currentRaid(now);
 	const { gems, xp } = await activeEventBoosts(server.address, now);
 	// By GameServer id (sponsored_servers); the old IP match only while the
 	// server has no row (services/servers/sponsored/lookup.ts).

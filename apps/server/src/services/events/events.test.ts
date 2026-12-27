@@ -30,6 +30,7 @@ import { recordEventView } from "./engagement";
 import { approveEvent, createEvent, deleteEvent, updateEvent } from "./events";
 import {
 	announceNewEvent,
+	currentRaid,
 	pickRaidGamemode,
 	reportLiveNow,
 	reportStartingSoon,
@@ -429,6 +430,13 @@ describe("jobs are idempotent", () => {
 		]);
 		const next = await startDailyRaid(new Date("2026-03-02T00:01:00Z"), post);
 		expect(next.raid?.gamemode).not.toBe(a.raid?.gamemode as string);
+		// An event from before the change that arrives late keeps its raid (#3761).
+		const raidAt = async (at?: string) =>
+			(await currentRaid(at ? new Date(at) : undefined))?.day;
+		expect(await raidAt("2026-03-01T23:55:00Z")).toBe("2026-03-01");
+		expect(await raidAt("2026-03-02T00:00:30Z")).toBe("2026-03-01");
+		expect(await raidAt("2026-03-02T00:01:00Z")).toBe("2026-03-02");
+		expect(await raidAt()).toBe("2026-03-02");
 		for (let i = 0; i < 200; i += 1) {
 			expect(pickRaidGamemode("MvM")).not.toBe("MvM");
 		}
