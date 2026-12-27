@@ -94,6 +94,12 @@ const BOSS_FILES = [
 	.flatMap((m) => cfgFiles(join(PACKS, m[1] ?? "")))
 	.filter((file) => readCfg(file).trim());
 
+/** The folders of the packs in the vote. */
+const VOTED = [...readCfg(join(SF2, "profiles_packs.cfg")).matchAll(PACK)]
+	.map((m) => m[1] ?? "")
+	.filter((pack) => IN_VOTE.test(pack))
+	.map((pack) => ([...pack.matchAll(PACK_FILE)][0]?.[1] ?? "").toLowerCase());
+
 const PROFILE_LISTS = [
 	join(SF2, "profiles.cfg"),
 	...cfgFiles(join(SF2, "profiles")),
@@ -155,15 +161,25 @@ describe("Slender Fortress boss profile lists (#43)", () => {
 		expect(bad).toEqual([]);
 	});
 
+	test("a boss that brings helpers can be picked in every pack of the vote (#2772)", () => {
+		const leaders = BOSS_FILES.filter(
+			(file) =>
+				VOTED.includes(packOf(file)) &&
+				lists(file).some((list) => list.name === "bosses")
+		);
+		expect(leaders.length).toBeGreaterThan(9);
+		const bad = leaders
+			.filter((file) => NEVER_PICKED.test(readCfg(file)))
+			.map((file) => relative(PACKS, file).replaceAll("\\", "/"));
+		// Barry waits until his gun is seen to hit (#2909).
+		expect(bad).toEqual(["pack22/barry.cfg"]);
+	});
+
 	test("every pack in the vote has a boss that can be picked (#2300)", () => {
-		const voted = [...readCfg(join(SF2, "profiles_packs.cfg")).matchAll(PACK)]
-			.map((m) => m[1] ?? "")
-			.filter((pack) => IN_VOTE.test(pack))
-			.map((pack) => [...pack.matchAll(PACK_FILE)][0]?.[1] ?? "");
-		expect(voted.length).toBeGreaterThan(30);
-		const bad = voted.filter((pack) =>
-			BOSS_FILES.filter((file) => packOf(file) === pack.toLowerCase()).every(
-				(file) => NEVER_PICKED.test(readCfg(file))
+		expect(VOTED.length).toBeGreaterThan(30);
+		const bad = VOTED.filter((pack) =>
+			BOSS_FILES.filter((file) => packOf(file) === pack).every((file) =>
+				NEVER_PICKED.test(readCfg(file))
 			)
 		);
 		expect(bad).toEqual([]);
