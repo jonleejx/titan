@@ -231,7 +231,7 @@ describe("servers switch on", () => {
 		expect(hub).toContain('href="/servers"');
 		expect(legends).toContain('href="/servers"');
 		expect(legends).toContain("On the servers page now.");
-		expect(landing).toContain("Use the live server list, or enter");
+		expect(landing).toContain("use the live server list, or enter");
 		expect(landing).toContain("Start playing now");
 		expect(landing).toContain("Join Titan and start playing today.");
 		expect(landing).toContain('id="play"');
