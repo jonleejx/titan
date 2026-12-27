@@ -20,6 +20,7 @@ import { deleteChatLinesQuietly } from "../../chat/live/quiet-delete";
 import { eraseDesigns } from "../../flair/own-theme/pictures";
 import { erasePieces } from "../../flair/pieces/pictures";
 import { eraseWaitingFiles } from "../../gallery/videos-upload";
+import { leaveGuildForDeletion } from "../../guilds/account-deletion";
 import { eraseLiveTrades } from "../../market/live-trade-close";
 import { eraseDrafts } from "../../social/draft-pictures";
 import { leaveAllGroups } from "../../social/groups/leave";
@@ -188,6 +189,23 @@ async function signOutEverywhere(userId: mongoose.Types.ObjectId) {
 }
 
 /**
+ * Leave the guild and every group. The plans only see rows: a guild counts its
+ * members, and a group needs a new owner.
+ */
+async function leaveTogether(userId: mongoose.Types.ObjectId, tally: Tally) {
+	try {
+		await leaveGuildForDeletion(userId);
+	} catch {
+		tally.failed.push("guild_members");
+	}
+	try {
+		await leaveAllGroups(userId);
+	} catch {
+		tally.failed.push("group_chat_members");
+	}
+}
+
+/**
  * Erase the account of `subject`: every planned collection, then the account
  * itself. When a step on the player's own rows fails, the account is left in
  * place (still signed out) and `failed` names the collections, so a retry can
@@ -238,12 +256,7 @@ export async function eraseAccount(
 	} catch {
 		tally.failed.push("profiles");
 	}
-	try {
-		// Before the plans, which only see rows: a group needs a new owner.
-		await leaveAllGroups(subject.userId);
-	} catch {
-		tally.failed.push("group_chat_members");
-	}
+	await leaveTogether(subject.userId, tally);
 	try {
 		// The plans do not walk the lines written at a trade table.
 		const tables = await eraseLiveTrades(subject.userId, now);
@@ -251,7 +264,9 @@ export async function eraseAccount(
 	} catch {
 		tally.failed.push("live_trades");
 	}
-	for (const plan of active) {
+	// A member row whose guild still counts it stays for the retry.
+	const kept = tally.failed.includes("guild_members") ? "guild_members" : null;
+	for (const plan of active.filter((p) => p.collection !== kept)) {
 		try {
 			// biome-ignore lint/performance/noAwaitInLoops: one collection at a time keeps the load low
 			await clearOwned(plan, subject, tally, now);

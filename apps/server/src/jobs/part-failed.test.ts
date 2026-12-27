@@ -31,6 +31,7 @@ const PART_JOBS = [
 	"challenges-santa-hat-to-pack",
 	"discord-feed-retry",
 	"draw-lottery",
+	"guild-contract-weeks",
 	"legends-loot",
 	"medals-catch-up",
 	"player-contracts-lifecycle",
