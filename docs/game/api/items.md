@@ -1803,6 +1803,31 @@ Hot paths: none
                   "minimum": 1,
                   "maximum": 9007199254740991
                 },
+                "stats": {
+                  "type": "object",
+                  "properties": {
+                    "attack": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "defence": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "health": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "attack",
+                    "defence",
+                    "health"
+                  ]
+                },
                 "title": {
                   "type": "string"
                 },
@@ -1829,6 +1854,7 @@ Hot paths: none
                 "size",
                 "skin",
                 "species",
+                "stats",
                 "title",
                 "titleColour",
                 "titleEffect"
@@ -2031,6 +2057,31 @@ Hot paths: none
                 "minimum": 1,
                 "maximum": 9007199254740991
               },
+              "stats": {
+                "type": "object",
+                "properties": {
+                  "attack": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "defence": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "health": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "attack",
+                  "defence",
+                  "health"
+                ]
+              },
               "title": {
                 "type": "string"
               },
@@ -2057,6 +2108,7 @@ Hot paths: none
               "size",
               "skin",
               "species",
+              "stats",
               "title",
               "titleColour",
               "titleEffect"

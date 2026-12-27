@@ -7520,9 +7520,10 @@
 																							"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"speciesName": {"type":"string"},
+																							"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																							"title": {"type":"string"}
 																						},
-																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																						"additionalProperties": false
 																					},
 																					{"type":"null"}
@@ -7663,9 +7664,10 @@
 																							"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"speciesName": {"type":"string"},
+																							"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																							"title": {"type":"string"}
 																						},
-																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																						"additionalProperties": false
 																					},
 																					{"type":"null"}
@@ -7806,9 +7808,10 @@
 																								"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																								"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																								"speciesName": {"type":"string"},
+																								"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																								"title": {"type":"string"}
 																							},
-																							"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																							"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																							"additionalProperties": false
 																						},
 																						{"type":"null"}
@@ -7964,9 +7967,10 @@
 																	"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																	"title": {"type":"string"}
 																},
-																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																"additionalProperties": false
 															},
 															{"type":"null"}
@@ -8089,9 +8093,10 @@
 																								"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																								"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																								"speciesName": {"type":"string"},
+																								"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																								"title": {"type":"string"}
 																							},
-																							"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																							"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																							"additionalProperties": false
 																						},
 																						{"type":"null"}
@@ -8231,9 +8236,10 @@
 																								"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																								"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																								"speciesName": {"type":"string"},
+																								"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																								"title": {"type":"string"}
 																							},
-																							"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																							"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																							"additionalProperties": false
 																						},
 																						{"type":"null"}
@@ -8575,9 +8581,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	"shiny": {"type":"boolean"},
@@ -8712,9 +8719,10 @@
 																									"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"speciesName": {"type":"string"},
+																									"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																									"title": {"type":"string"}
 																								},
-																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																								"additionalProperties": false
 																							},
 																							{"type":"null"}
@@ -8831,9 +8839,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																"shiny": {"type":"boolean"},
@@ -8925,9 +8934,10 @@
 															"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 															"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 															"speciesName": {"type":"string"},
+															"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 															"title": {"type":"string"}
 														},
-														"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+														"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 														"additionalProperties": false
 													},
 													"shiny": {"type":"boolean"},
@@ -9005,9 +9015,10 @@
 																"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																"speciesName": {"type":"string"},
+																"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																"title": {"type":"string"}
 															},
-															"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+															"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 															"additionalProperties": false
 														},
 														"shiny": {"type":"boolean"},
@@ -9097,9 +9108,10 @@
 																"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																"speciesName": {"type":"string"},
+																"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																"title": {"type":"string"}
 															},
-															"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+															"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 															"additionalProperties": false
 														},
 														"shiny": {"type":"boolean"},
@@ -9423,9 +9435,10 @@
 																	"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																	"title": {"type":"string"}
 																},
-																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																"additionalProperties": false
 															},
 															{"type":"null"}
@@ -9543,9 +9556,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -10546,9 +10560,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -10911,9 +10926,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																{"type":"null"}
@@ -28023,9 +28039,10 @@
 																							"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"speciesName": {"type":"string"},
+																							"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																							"title": {"type":"string"}
 																						},
-																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																						"additionalProperties": false
 																					},
 																					{"type":"null"}
@@ -30905,9 +30922,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -31008,9 +31026,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -31102,9 +31121,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																"shiny": {"type":"boolean"},
@@ -31282,9 +31302,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																"shiny": {"type":"boolean"},
@@ -31390,9 +31411,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -31488,9 +31510,10 @@
 																									"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"speciesName": {"type":"string"},
+																									"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																									"title": {"type":"string"}
 																								},
-																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																								"additionalProperties": false
 																							},
 																							{"type":"null"}
@@ -31625,9 +31648,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																"shiny": {"type":"boolean"},
@@ -31756,9 +31780,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -31855,9 +31880,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																"shiny": {"type":"boolean"},
@@ -31971,9 +31997,10 @@
 																	"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																	"title": {"type":"string"}
 																},
-																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																"additionalProperties": false
 															},
 															{"type":"null"}
@@ -33056,9 +33083,10 @@
 																	"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																	"title": {"type":"string"}
 																},
-																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																"additionalProperties": false
 															},
 															{"type":"null"}
@@ -33202,7 +33230,7 @@
 					{"in":"query","name":"limit","required":false,"schema":{"default":200,"type":"integer","minimum":1,"maximum":500}},
 					{"in":"query","name":"map","required":false,"schema":{"type":"string","maxLength":80}},
 					{"in":"query","name":"mode","required":false,"schema":{"default":"inspect","type":"string","enum":["inspect","sell","favourite","group","delete"]}},
-					{"in":"query","name":"order","required":false,"schema":{"default":1,"type":"integer","minimum":1,"maximum":8}},
+					{"in":"query","name":"order","required":false,"schema":{"default":1,"type":"integer","minimum":1,"maximum":9}},
 					{"in":"query","name":"page","required":false,"schema":{"default":1,"type":"integer","minimum":1,"maximum":10000}},
 					{"in":"query","name":"presents","required":false,"schema":{"type":"string","enum":["1"]}},
 					{"in":"query","name":"quality","required":false,"schema":{"type":"string","maxLength":32}},
@@ -33278,9 +33306,10 @@
 																	"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																	"title": {"type":"string"}
 																},
-																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																"additionalProperties": false
 															},
 															{"type":"null"}
@@ -33668,9 +33697,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -33812,9 +33842,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -34042,9 +34073,10 @@
 																"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																"speciesName": {"type":"string"},
+																"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																"title": {"type":"string"}
 															},
-															"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+															"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 															"additionalProperties": false
 														},
 														{"type":"null"}
@@ -35356,9 +35388,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -35505,9 +35538,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -35623,9 +35657,10 @@
 																"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																"speciesName": {"type":"string"},
+																"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																"title": {"type":"string"}
 															},
-															"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+															"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 															"additionalProperties": false
 														},
 														{"type":"null"}
@@ -35754,9 +35789,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -35854,9 +35890,10 @@
 																						"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																						"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																						"speciesName": {"type":"string"},
+																						"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																						"title": {"type":"string"}
 																					},
-																					"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																					"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																					"additionalProperties": false
 																				},
 																				{"type":"null"}
@@ -35989,9 +36026,10 @@
 																						"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																						"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																						"speciesName": {"type":"string"},
+																						"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																						"title": {"type":"string"}
 																					},
-																					"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																					"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																					"additionalProperties": false
 																				},
 																				{"type":"null"}
@@ -36153,9 +36191,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -36269,9 +36308,10 @@
 																"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																"speciesName": {"type":"string"},
+																"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																"title": {"type":"string"}
 															},
-															"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+															"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 															"additionalProperties": false
 														},
 														{"type":"null"}
@@ -36386,9 +36426,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																{"type":"null"}
@@ -36505,9 +36546,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																{"type":"null"}
@@ -36633,9 +36675,10 @@
 																				"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																				"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																				"speciesName": {"type":"string"},
+																				"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																				"title": {"type":"string"}
 																			},
-																			"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																			"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																			"additionalProperties": false
 																		},
 																		{"type":"null"}
@@ -36711,9 +36754,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -36833,9 +36877,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																{"type":"null"}
@@ -36951,9 +36996,10 @@
 																"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																"speciesName": {"type":"string"},
+																"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																"title": {"type":"string"}
 															},
-															"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+															"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 															"additionalProperties": false
 														},
 														{"type":"null"}
@@ -37048,9 +37094,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -37148,9 +37195,10 @@
 																						"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																						"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																						"speciesName": {"type":"string"},
+																						"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																						"title": {"type":"string"}
 																					},
-																					"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																					"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																					"additionalProperties": false
 																				},
 																				{"type":"null"}
@@ -37283,9 +37331,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -37383,9 +37432,10 @@
 																						"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																						"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																						"speciesName": {"type":"string"},
+																						"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																						"title": {"type":"string"}
 																					},
-																					"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																					"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																					"additionalProperties": false
 																				},
 																				{"type":"null"}
@@ -37526,9 +37576,10 @@
 																								"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																								"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																								"speciesName": {"type":"string"},
+																								"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																								"title": {"type":"string"}
 																							},
-																							"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																							"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																							"additionalProperties": false
 																						},
 																						{"type":"null"}
@@ -37688,9 +37739,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -37795,9 +37847,10 @@
 																							"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"speciesName": {"type":"string"},
+																							"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																							"title": {"type":"string"}
 																						},
-																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																						"additionalProperties": false
 																					},
 																					{"type":"null"}
@@ -37928,9 +37981,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -38068,9 +38122,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -38193,9 +38248,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																{"type":"null"}
@@ -38323,9 +38379,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																{"type":"null"}
@@ -38457,9 +38514,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -38586,9 +38644,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																{"type":"null"}
@@ -38734,9 +38793,10 @@
 																										"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																										"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																										"speciesName": {"type":"string"},
+																										"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																										"title": {"type":"string"}
 																									},
-																									"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																									"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																									"additionalProperties": false
 																								},
 																								{"type":"null"}
@@ -38848,9 +38908,10 @@
 																								"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																								"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																								"speciesName": {"type":"string"},
+																								"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																								"title": {"type":"string"}
 																							},
-																							"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																							"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																							"additionalProperties": false
 																						},
 																						{"type":"null"}
@@ -39005,9 +39066,10 @@
 																							"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"speciesName": {"type":"string"},
+																							"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																							"title": {"type":"string"}
 																						},
-																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																						"additionalProperties": false
 																					},
 																					{"type":"null"}
@@ -39119,9 +39181,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -39283,9 +39346,10 @@
 																							"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"speciesName": {"type":"string"},
+																							"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																							"title": {"type":"string"}
 																						},
-																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																						"additionalProperties": false
 																					},
 																					{"type":"null"}
@@ -39397,9 +39461,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -39561,9 +39626,10 @@
 																							"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"speciesName": {"type":"string"},
+																							"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																							"title": {"type":"string"}
 																						},
-																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																						"additionalProperties": false
 																					},
 																					{"type":"null"}
@@ -39675,9 +39741,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -39822,9 +39889,10 @@
 																							"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"speciesName": {"type":"string"},
+																							"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																							"title": {"type":"string"}
 																						},
-																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																						"additionalProperties": false
 																					},
 																					{"type":"null"}
@@ -39936,9 +40004,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -40081,9 +40150,10 @@
 																							"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"speciesName": {"type":"string"},
+																							"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																							"title": {"type":"string"}
 																						},
-																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																						"additionalProperties": false
 																					},
 																					{"type":"null"}
@@ -40195,9 +40265,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -40327,9 +40398,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -40491,9 +40563,10 @@
 																									"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"speciesName": {"type":"string"},
+																									"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																									"title": {"type":"string"}
 																								},
-																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																								"additionalProperties": false
 																							},
 																							{"type":"null"}
@@ -40605,9 +40678,10 @@
 																							"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"speciesName": {"type":"string"},
+																							"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																							"title": {"type":"string"}
 																						},
-																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																						"additionalProperties": false
 																					},
 																					{"type":"null"}
@@ -40752,9 +40826,10 @@
 																							"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"speciesName": {"type":"string"},
+																							"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																							"title": {"type":"string"}
 																						},
-																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																						"additionalProperties": false
 																					},
 																					{"type":"null"}
@@ -40866,9 +40941,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -40991,9 +41067,10 @@
 																	"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																	"title": {"type":"string"}
 																},
-																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																"additionalProperties": false
 															},
 															{"type":"null"}
@@ -41130,9 +41207,10 @@
 																										"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																										"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																										"speciesName": {"type":"string"},
+																										"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																										"title": {"type":"string"}
 																									},
-																									"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																									"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																									"additionalProperties": false
 																								},
 																								{"type":"null"}
@@ -41244,9 +41322,10 @@
 																								"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																								"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																								"speciesName": {"type":"string"},
+																								"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																								"title": {"type":"string"}
 																							},
-																							"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																							"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																							"additionalProperties": false
 																						},
 																						{"type":"null"}
@@ -41391,9 +41470,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -41487,9 +41567,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -41587,9 +41668,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -41684,9 +41766,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -41852,9 +41935,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -41986,9 +42070,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -42131,9 +42216,10 @@
 																										"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																										"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																										"speciesName": {"type":"string"},
+																										"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																										"title": {"type":"string"}
 																									},
-																									"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																									"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																									"additionalProperties": false
 																								},
 																								{"type":"null"}
@@ -42245,9 +42331,10 @@
 																										"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																										"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																										"speciesName": {"type":"string"},
+																										"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																										"title": {"type":"string"}
 																									},
-																									"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																									"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																									"additionalProperties": false
 																								},
 																								{"type":"null"}
@@ -42434,9 +42521,10 @@
 																							"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"speciesName": {"type":"string"},
+																							"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																							"title": {"type":"string"}
 																						},
-																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																						"additionalProperties": false
 																					},
 																					{"type":"null"}
@@ -42548,9 +42636,10 @@
 																							"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																							"speciesName": {"type":"string"},
+																							"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																							"title": {"type":"string"}
 																						},
-																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																						"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																						"additionalProperties": false
 																					},
 																					{"type":"null"}
@@ -42751,9 +42840,10 @@
 																			"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																			"speciesName": {"type":"string"},
+																			"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																			"title": {"type":"string"}
 																		},
-																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																		"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																		"additionalProperties": false
 																	},
 																	{"type":"null"}
@@ -42886,9 +42976,10 @@
 																	"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																	"title": {"type":"string"}
 																},
-																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																"additionalProperties": false
 															},
 															{"type":"null"}
@@ -43014,9 +43105,10 @@
 																	"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																	"title": {"type":"string"}
 																},
-																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																"additionalProperties": false
 															},
 															{"type":"null"}
@@ -43100,9 +43192,10 @@
 																	"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																	"title": {"type":"string"}
 																},
-																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																"additionalProperties": false
 															},
 															{"type":"null"}
@@ -43211,9 +43304,10 @@
 																	"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																	"title": {"type":"string"}
 																},
-																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																"additionalProperties": false
 															},
 															{"type":"null"}
@@ -43297,9 +43391,10 @@
 																	"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																	"title": {"type":"string"}
 																},
-																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																"additionalProperties": false
 															},
 															{"type":"null"}
@@ -44346,6 +44441,7 @@
 													"skin": {"type":"number"},
 													"species": {"type":"number"},
 													"speciesName": {"type":"string"},
+													"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 													"title": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"earned":{"anyOf":[{"type":"string","enum":["level-10","hours-100","first-mythic"]},{"type":"null"}]},"id":{"type":["string","null"]},"text":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","earned","id","text","unusual"],"additionalProperties":false},{"type":"null"}]},
 													"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
 													"xp": {"type":"number"},
@@ -44356,7 +44452,7 @@
 													"hunger": {"type":"string","enum":["fed","hungry","starving"]},
 													"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 												},
-												"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+												"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
 												"additionalProperties": false
 											}
 										},
@@ -44405,6 +44501,7 @@
 														"skin": {"type":"number"},
 														"species": {"type":"number"},
 														"speciesName": {"type":"string"},
+														"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 														"title": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"earned":{"anyOf":[{"type":"string","enum":["level-10","hours-100","first-mythic"]},{"type":"null"}]},"id":{"type":["string","null"]},"text":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","earned","id","text","unusual"],"additionalProperties":false},{"type":"null"}]},
 														"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
 														"xp": {"type":"number"},
@@ -44415,7 +44512,7 @@
 														"hunger": {"type":"string","enum":["fed","hungry","starving"]},
 														"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 													},
-													"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+													"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
 													"additionalProperties": false
 												},
 												{"type":"null"}
@@ -44476,11 +44573,12 @@
 												"skin": {"type":"number"},
 												"species": {"type":"number"},
 												"speciesName": {"type":"string"},
+												"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 												"title": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"earned":{"anyOf":[{"type":"string","enum":["level-10","hours-100","first-mythic"]},{"type":"null"}]},"id":{"type":["string","null"]},"text":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","earned","id","text","unusual"],"additionalProperties":false},{"type":"null"}]},
 												"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
 												"xp": {"type":"number"}
 											},
-											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","title","unusual","xp"],
+											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp"],
 											"additionalProperties": false
 										}
 									},
@@ -44539,6 +44637,7 @@
 												"skin": {"type":"number"},
 												"species": {"type":"number"},
 												"speciesName": {"type":"string"},
+												"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 												"title": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"earned":{"anyOf":[{"type":"string","enum":["level-10","hours-100","first-mythic"]},{"type":"null"}]},"id":{"type":["string","null"]},"text":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","earned","id","text","unusual"],"additionalProperties":false},{"type":"null"}]},
 												"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
 												"xp": {"type":"number"},
@@ -44549,7 +44648,7 @@
 												"hunger": {"type":"string","enum":["fed","hungry","starving"]},
 												"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 											},
-											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
 											"additionalProperties": false
 										}
 									},
@@ -44609,6 +44708,7 @@
 												"skin": {"type":"number"},
 												"species": {"type":"number"},
 												"speciesName": {"type":"string"},
+												"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 												"title": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"earned":{"anyOf":[{"type":"string","enum":["level-10","hours-100","first-mythic"]},{"type":"null"}]},"id":{"type":["string","null"]},"text":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","earned","id","text","unusual"],"additionalProperties":false},{"type":"null"}]},
 												"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
 												"xp": {"type":"number"},
@@ -44619,7 +44719,7 @@
 												"hunger": {"type":"string","enum":["fed","hungry","starving"]},
 												"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 											},
-											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
 											"additionalProperties": false
 										}
 									},
@@ -44684,6 +44784,7 @@
 															"skin": {"type":"number"},
 															"species": {"type":"number"},
 															"speciesName": {"type":"string"},
+															"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 															"title": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"earned":{"anyOf":[{"type":"string","enum":["level-10","hours-100","first-mythic"]},{"type":"null"}]},"id":{"type":["string","null"]},"text":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","earned","id","text","unusual"],"additionalProperties":false},{"type":"null"}]},
 															"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
 															"xp": {"type":"number"},
@@ -44694,7 +44795,7 @@
 															"hunger": {"type":"string","enum":["fed","hungry","starving"]},
 															"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 														},
-														"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+														"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
 														"additionalProperties": false
 													},
 													"reason": {"anyOf":[{"type":"string","enum":["SAME_PET","SAME_GENDER","RELATED","LITTER_LIMIT","BABY","RESTING","NOT_FED"]},{"type":"null"}]}
@@ -44729,6 +44830,7 @@
 												"skin": {"type":"number"},
 												"species": {"type":"number"},
 												"speciesName": {"type":"string"},
+												"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 												"title": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"earned":{"anyOf":[{"type":"string","enum":["level-10","hours-100","first-mythic"]},{"type":"null"}]},"id":{"type":["string","null"]},"text":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","earned","id","text","unusual"],"additionalProperties":false},{"type":"null"}]},
 												"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
 												"xp": {"type":"number"},
@@ -44739,7 +44841,7 @@
 												"hunger": {"type":"string","enum":["fed","hungry","starving"]},
 												"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 											},
-											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
 											"additionalProperties": false
 										},
 										"reason": {"anyOf":[{"type":"string","enum":["LITTER_LIMIT","BABY","RESTING","NOT_FED"]},{"type":"null"}]}
@@ -44798,6 +44900,7 @@
 												"skin": {"type":"number"},
 												"species": {"type":"number"},
 												"speciesName": {"type":"string"},
+												"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 												"title": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"earned":{"anyOf":[{"type":"string","enum":["level-10","hours-100","first-mythic"]},{"type":"null"}]},"id":{"type":["string","null"]},"text":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","earned","id","text","unusual"],"additionalProperties":false},{"type":"null"}]},
 												"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
 												"xp": {"type":"number"},
@@ -44808,7 +44911,7 @@
 												"hunger": {"type":"string","enum":["fed","hungry","starving"]},
 												"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 											},
-											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
 											"additionalProperties": false
 										}
 									},
@@ -44989,6 +45092,7 @@
 												"skin": {"type":"number"},
 												"species": {"type":"number"},
 												"speciesName": {"type":"string"},
+												"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 												"title": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"earned":{"anyOf":[{"type":"string","enum":["level-10","hours-100","first-mythic"]},{"type":"null"}]},"id":{"type":["string","null"]},"text":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","earned","id","text","unusual"],"additionalProperties":false},{"type":"null"}]},
 												"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
 												"xp": {"type":"number"},
@@ -44999,7 +45103,7 @@
 												"hunger": {"type":"string","enum":["fed","hungry","starving"]},
 												"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 											},
-											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
 											"additionalProperties": false
 										}
 									},
@@ -45241,6 +45345,7 @@
 												"skin": {"type":"number"},
 												"species": {"type":"number"},
 												"speciesName": {"type":"string"},
+												"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 												"title": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"earned":{"anyOf":[{"type":"string","enum":["level-10","hours-100","first-mythic"]},{"type":"null"}]},"id":{"type":["string","null"]},"text":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","earned","id","text","unusual"],"additionalProperties":false},{"type":"null"}]},
 												"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
 												"xp": {"type":"number"},
@@ -45251,7 +45356,7 @@
 												"hunger": {"type":"string","enum":["fed","hungry","starving"]},
 												"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 											},
-											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
 											"additionalProperties": false
 										}
 									},
@@ -45324,9 +45429,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																"shiny": {"type":"boolean"},
@@ -45392,6 +45498,7 @@
 																	"skin": {"type":"number"},
 																	"species": {"type":"number"},
 																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																	"title": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"earned":{"anyOf":[{"type":"string","enum":["level-10","hours-100","first-mythic"]},{"type":"null"}]},"id":{"type":["string","null"]},"text":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","earned","id","text","unusual"],"additionalProperties":false},{"type":"null"}]},
 																	"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
 																	"xp": {"type":"number"},
@@ -45402,7 +45509,7 @@
 																	"hunger": {"type":"string","enum":["fed","hungry","starving"]},
 																	"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 																},
-																"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+																"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
 																"additionalProperties": false
 															}
 														},
@@ -48888,9 +48995,10 @@
 																		"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																		"speciesName": {"type":"string"},
+																		"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																		"title": {"type":"string"}
 																	},
-																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																	"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																	"additionalProperties": false
 																},
 																"shiny": {"type":"boolean"},
@@ -50087,9 +50195,10 @@
 																											"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																											"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																											"speciesName": {"type":"string"},
+																											"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																											"title": {"type":"string"}
 																										},
-																										"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																										"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																										"additionalProperties": false
 																									},
 																									{"type":"null"}
@@ -50195,9 +50304,10 @@
 																									"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"speciesName": {"type":"string"},
+																									"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																									"title": {"type":"string"}
 																								},
-																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																								"additionalProperties": false
 																							},
 																							{"type":"null"}
@@ -50347,9 +50457,10 @@
 																											"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																											"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																											"speciesName": {"type":"string"},
+																											"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																											"title": {"type":"string"}
 																										},
-																										"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																										"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																										"additionalProperties": false
 																									},
 																									{"type":"null"}
@@ -50455,9 +50566,10 @@
 																									"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"speciesName": {"type":"string"},
+																									"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																									"title": {"type":"string"}
 																								},
-																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																								"additionalProperties": false
 																							},
 																							{"type":"null"}
@@ -50592,9 +50704,10 @@
 																	"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																	"title": {"type":"string"}
 																},
-																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																"additionalProperties": false
 															},
 															{"type":"null"}
@@ -50724,9 +50837,10 @@
 																											"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																											"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																											"speciesName": {"type":"string"},
+																											"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																											"title": {"type":"string"}
 																										},
-																										"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																										"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																										"additionalProperties": false
 																									},
 																									{"type":"null"}
@@ -50832,9 +50946,10 @@
 																									"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"speciesName": {"type":"string"},
+																									"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																									"title": {"type":"string"}
 																								},
-																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																								"additionalProperties": false
 																							},
 																							{"type":"null"}
@@ -50986,9 +51101,10 @@
 																											"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																											"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																											"speciesName": {"type":"string"},
+																											"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																											"title": {"type":"string"}
 																										},
-																										"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																										"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																										"additionalProperties": false
 																									},
 																									{"type":"null"}
@@ -51094,9 +51210,10 @@
 																									"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																									"speciesName": {"type":"string"},
+																									"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																									"title": {"type":"string"}
 																								},
-																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																								"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																								"additionalProperties": false
 																							},
 																							{"type":"null"}
@@ -59774,9 +59891,10 @@
 																				"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																				"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																				"speciesName": {"type":"string"},
+																				"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																				"title": {"type":"string"}
 																			},
-																			"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																			"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																			"additionalProperties": false
 																		},
 																		{"type":"null"}
@@ -60804,9 +60922,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
@@ -60904,9 +61023,10 @@
 																						"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																						"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																						"speciesName": {"type":"string"},
+																						"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																						"title": {"type":"string"}
 																					},
-																					"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																					"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																					"additionalProperties": false
 																				},
 																				{"type":"null"}
@@ -61011,9 +61131,10 @@
 																					"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 																					"speciesName": {"type":"string"},
+																					"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 																					"title": {"type":"string"}
 																				},
-																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","title"],
+																				"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
 																				"additionalProperties": false
 																			},
 																			{"type":"null"}
