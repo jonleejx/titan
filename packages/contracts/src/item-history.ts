@@ -203,6 +203,7 @@ export type HistoryEvent = z.infer<typeof historyEventSchema>;
  * Where a copy is now. `held`: in a player's inventory. `staked`: a game, a
  * giveaway, the lottery or a mystery box holds it (location `bank`).
  * `collected`: it is in its owner's collection book (`bank` too, #1821).
+ * `away`: a pet that is out on an expedition (`bank` too, #3612).
  * `revoked`: the site took a title back and nobody holds it now (#843).
  */
 export const ITEM_STATES = [
@@ -210,6 +211,7 @@ export const ITEM_STATES = [
 	"listed",
 	"staked",
 	"collected",
+	"away",
 	"used",
 	"destroyed",
 	"revoked",

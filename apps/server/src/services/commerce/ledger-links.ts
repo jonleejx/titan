@@ -84,6 +84,7 @@ const OWN_PAGES: Record<string, string> = {
 	PaymentOrder: "/billing",
 	Poker: "/arcade/poker/history",
 	PetBreeding: "/pets/breeding",
+	PetExpedition: "/pets/expeditions",
 	PolarOrder: "/billing",
 	Rhythm: "/arcade/rhythm/history",
 	Roulette: "/arcade/roulette/history",

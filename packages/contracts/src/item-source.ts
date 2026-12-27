@@ -42,6 +42,7 @@ export const ITEM_SOURCE_KINDS = [
 	"medal",
 	"mission",
 	"pet-breeding",
+	"pet-expedition",
 	"pet-present",
 	"pet-stray",
 	"player-contract",
@@ -262,6 +263,10 @@ const SOURCE_TEXT: Readonly<Record<ItemSourceKind, SourceText>> = {
 		line: named("Finished the mission", "Finished a mission"),
 	},
 	"pet-breeding": { line: always("Hatched from an egg of two pets") },
+	"pet-expedition": {
+		href: always("/pets/expeditions"),
+		line: always("Brought back from a pet expedition"),
+	},
 	"pet-present": { line: always("Got a present from a pet"), where: true },
 	"pet-stray": { line: always("Won over a stray pet"), where: true },
 	"player-contract": {

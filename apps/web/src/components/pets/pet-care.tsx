@@ -18,6 +18,7 @@ import { Skeleton } from "@hype/ui/components/skeleton";
 import {
 	DoorOpenIcon,
 	HeartIcon,
+	MapIcon,
 	PenLineIcon,
 	SparklesIcon,
 	TagIcon,
@@ -130,7 +131,7 @@ const ownOf = (pets: PetsResponse, id: string): OwnPet | null =>
 	pets.pets.find((pet) => pet.id === id) ??
 	(pets.worn?.id === id ? pets.worn : null);
 
-/** What an owner does with a pet (#1608): wear, name, title, feed and breed it, change its look (#366), and let it go (#3610). */
+/** What an owner does with a pet (#1608): wear, name, title, feed and breed it, send it out (#3612), change its look (#366), and let it go (#3610). */
 export function PetCare({
 	item,
 	pet,
@@ -187,6 +188,15 @@ export function PetCare({
 						Breed
 					</Button>
 				)}
+				<Button
+					nativeButton={false}
+					render={<Link href={`/pets/expeditions?pet=${item.id}` as Route} />}
+					size="sm"
+					variant="outline"
+				>
+					<MapIcon />
+					Send out
+				</Button>
 				{worn ? null : (
 					<Button
 						onClick={() => setReleasing(true)}

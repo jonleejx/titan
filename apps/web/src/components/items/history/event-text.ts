@@ -28,6 +28,7 @@ import {
 	LockIcon,
 	LockOpenIcon,
 	type LucideIcon,
+	MapIcon,
 	MedalIcon,
 	PackageOpenIcon,
 	RotateCcwIcon,
@@ -143,6 +144,9 @@ export const EVENT_KINDS: Record<string, EventKind> = {
 	banked: quiet(LandmarkIcon, "Banked", () => ["Moved to the bank"]),
 	"banked:collection": quiet(BookOpenIcon, "Collected", () => [
 		"Placed in the collection book",
+	]),
+	"banked:expedition": quiet(MapIcon, "Sent out", () => [
+		"Went on an expedition",
 	]),
 	// #1599: a kept weapon wore out; it stays in the inventory for good.
 	broken: {
@@ -333,6 +337,9 @@ export const EVENT_KINDS: Record<string, EventKind> = {
 	"used:applied": ended(WandIcon, "Used", "Used"),
 	"unbanked:collection": quiet(BookOpenIcon, "Taken out", () => [
 		"Taken out of the collection book",
+	]),
+	"unbanked:expedition": quiet(MapIcon, "Came home", () => [
+		"Came back from an expedition",
 	]),
 	"used:collection": ended(
 		BookOpenIcon,

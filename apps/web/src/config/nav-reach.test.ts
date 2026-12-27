@@ -137,6 +137,7 @@ describe("site navigation", () => {
 			["/inventory/tickets", "Inventory"],
 			["/pets", "Petdex"],
 			["/pets/breeding", "Petdex"],
+			["/pets/expeditions", "Petdex"],
 			["/pets/leaderboards", "Petdex"],
 			["/items", "Shop"],
 			["/supply/stock", "Shop"],

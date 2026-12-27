@@ -69,6 +69,12 @@ const STATES: Record<
 	ItemState,
 	{ chip: string; gone: boolean; label: string; lead: string }
 > = {
+	away: {
+		chip: "bg-brand/20 text-brand-text",
+		gone: false,
+		label: "On an expedition",
+		lead: "Sent out by",
+	},
 	collected: {
 		chip: "bg-brand/20 text-brand-text",
 		gone: false,

@@ -18,6 +18,7 @@ import {
 	LandmarkIcon,
 	LibraryBigIcon,
 	LibraryIcon,
+	MapIcon,
 	MedalIcon,
 	MilestoneIcon,
 	PackageIcon,
@@ -288,6 +289,14 @@ export const economyNavGroup: NavGroup = {
 					id: "inventory.breeding",
 					keywords: ["breed pets", "pet eggs", "family tree"],
 					title: "Pet breeding",
+				},
+				{
+					auth: true,
+					href: "/pets/expeditions",
+					icon: MapIcon,
+					id: "pets.expeditions",
+					keywords: ["pet trips", "send pets out"],
+					title: "Expeditions",
 				},
 				{
 					href: "/pets/leaderboards",

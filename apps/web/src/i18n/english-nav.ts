@@ -97,6 +97,7 @@ export const NAV_MESSAGES: readonly string[] = [
 	"Emotes",
 	"Events",
 	"Exchange",
+	"Expeditions",
 	"Explore",
 	"Favourites",
 	"Feed",

@@ -176,6 +176,8 @@ export * from "./party";
 export * from "./party-message";
 // The eggs two pets of a player have, and the family of every bred pet (#2017).
 export * from "./pet-breedings";
+// Pets that are out on a map (#3612).
+export * from "./pet-expeditions";
 // Pets without an owner on the game servers, and when the next one comes (#3610).
 export * from "./pet-strays";
 export * from "./platform";

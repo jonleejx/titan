@@ -21,6 +21,19 @@ const REFUSALS = {
 		SAME_GENDER: "Pick one female and one male pet.",
 		SAME_PET: "Pick two pets.",
 	},
+	expedition: {
+		BABY: "One of these pets is still a baby.",
+		EXPEDITION_BACK: "Your pets are back already. Collect what they found.",
+		EXPEDITION_BUSY:
+			"You have two expeditions already. Collect one of them first.",
+		EXPEDITION_COLLECTED: "This expedition is over already.",
+		EXPEDITION_NOT_BACK: "Your pets are not back yet.",
+		ITEM_NOT_FOUND:
+			"One of these pets is no longer in your inventory, or it is wrapped.",
+		PET_IN_TRADE:
+			"One of these pets is in an open trade offer or trade post. Close it first.",
+		TOO_HUNGRY: "One of these pets is too hungry for this trip. Feed it first.",
+	},
 	feed: {
 		ITEM_NOT_FOUND:
 			"This pet is no longer in your inventory, or it is wrapped.",

@@ -11,7 +11,6 @@ import { backAnswers } from "./web-shots-back.mjs";
 import { safeTry, tickets, wallet } from "./web-shots-balances.mjs";
 import { bank } from "./web-shots-bank.mjs";
 import { weaponKits } from "./web-shots-blueprints.mjs";
-import { breedingSets } from "./web-shots-breeding.mjs";
 import { brokenWeapons } from "./web-shots-broken.mjs";
 import { bulkSets } from "./web-shots-bulk-jobs.mjs";
 import { chat } from "./web-shots-chat.mjs";
@@ -23,6 +22,7 @@ import { consumables } from "./web-shots-consumables.mjs";
 import { contractsEmpty } from "./web-shots-contracts.mjs";
 import { equipSets } from "./web-shots-equip.mjs";
 import { eventHost } from "./web-shots-event-host.mjs";
+import { petTripSets } from "./web-shots-expeditions.mjs";
 import { farmDefence } from "./web-shots-farm-defence.mjs";
 import { gameSettings, plusSettings } from "./web-shots-game-settings.mjs";
 import { unusualGravestone } from "./web-shots-gravestone.mjs";
@@ -383,7 +383,7 @@ export const FIXTURES = {
 	"bank-auto": bank(TEST_VIEWER, { auto: true }),
 	"bank-no-bot": bank(TEST_VIEWER, { mode: "paused" }),
 	"bank-trade": bank(TEST_VIEWER, { trade: true }),
-	...breedingSets(TEST_VIEWER, inventory),
+	...petTripSets(TEST_VIEWER, inventory),
 	broken: brokenWeapons(TEST_VIEWER, inventory),
 	...bulkSets(TEST_VIEWER),
 	"bank-paused": bank(TEST_VIEWER, { mode: "orders-paused" }),

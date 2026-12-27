@@ -40,6 +40,7 @@ import { cmpId, compareDefs, idDirection } from "./grid-order";
 import type { HistoryViewer } from "./history-players";
 import { type DetailsCopy, itemDetails, type OwnState } from "./item-details";
 import { BOOK_REF } from "./item-gateway-book";
+import { TRIP_REF } from "./item-gateway-trip";
 import { oid } from "./owned-counts";
 import { type OwnedDef, ownedStacks } from "./owned-defs";
 import { type PageFilters, pageDefs } from "./page-filters";
@@ -337,7 +338,7 @@ export async function inventorySummary(userId: Id) {
 		BankItemModel.countDocuments({
 			deleted: false,
 			locked: true,
-			"lockRef.refType": { $ne: BOOK_REF },
+			"lockRef.refType": { $nin: [BOOK_REF, TRIP_REF] },
 			userId,
 		}),
 	]);
