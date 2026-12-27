@@ -30,6 +30,9 @@
 # made-up signed-in player (scripts/ci/launcher-player.mjs).
 # `cards` opens the player card from the Feed and from a chat line, and checks
 # that its badge pictures load (scripts/ci/launcher-cards.mjs).
+# `account` checks what a signed-in player meets: seats kept for Titan+, a wrong
+# clock, a line that was not sent, an outage in the queue and a session ended on
+# another device (scripts/ci/launcher-account.mjs).
 # `customise` arranges the sidebar with a real mouse: drag, Move menu, Hide,
 # Done and Reset (scripts/ci/launcher-customise.mjs).
 # `offline` shoots the same pages again after Windows' firewall has cut the
@@ -104,6 +107,10 @@ on:
         description: "Also the player card, from the Feed and from the chat"
         type: boolean
         default: false
+      account:
+        description: "Also kept seats, a wrong clock, an outage in the queue and an ended session"
+        type: boolean
+        default: false
       customise:
         description: "Also arrange the sidebar with the mouse, with a picture of every step"
         type: boolean
@@ -137,6 +144,7 @@ jobs:
             scripts/ci/launcher-shots.mjs
             scripts/ci/launcher-player.mjs
             scripts/ci/launcher-cards.mjs
+            scripts/ci/launcher-account.mjs
             scripts/ci/launcher-goal.mjs
             scripts/ci/launcher-customise.mjs
             scripts/ci/launcher-cut-proxy.mjs
@@ -277,6 +285,20 @@ jobs:
         run: |
           Set-Location "$env:RUNNER_TEMP\shots-run"
           & "$env:GITHUB_WORKSPACE\scripts\ci\launcher-desktop-shots.ps1"
+      - name: A signed-in player, the queue and an ended session
+        if: inputs.account
+        shell: pwsh
+        env:
+          SHOT_OUT: ${{ github.workspace }}\shots
+        run: |
+          $env:LAUNCHER = (Get-ChildItem "$env:LOCALAPPDATA\Titan*\titan-desktop.exe" | Select-Object -First 1).FullName
+          Set-Location "$env:RUNNER_TEMP\shots-run"
+          node launcher-account.mjs
+          $code = $LASTEXITCODE
+          Remove-NetFirewallRule -DisplayName titan-account-cut -ErrorAction SilentlyContinue
+          node launcher-account.mjs ended
+          if ($LASTEXITCODE) { $code = $LASTEXITCODE }
+          exit $code
       - name: A collection, one part and then the rest
         if: inputs.collections
         shell: pwsh
