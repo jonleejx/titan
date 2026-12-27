@@ -31,7 +31,9 @@
  * their own (#1430): `--frame-fx` is drawn over the fade, and the rule moves
  * between `--rule-a` and `--rule-b`. An effect that stands still is soft on
  * every side: no stripes and no edge that looks like a stuck reflection
- * (#1612). `--q` is the quality colour (itemFrame()
+ * (#1612). The colours of a rule and the light of an Unusual move in small
+ * steps: the browser draws every tile again for each change, and a page of 48
+ * rare items did that on every frame (#1459). `--q` is the quality colour (itemFrame()
  * in components/items/item-image.tsx). A tile takes the old corner, 15px on
  * its 93px tile; a card that names its own `rounded-*` keeps that.
  */
@@ -71,7 +73,7 @@
 			drop-shadow(0 0 6px rgb(255 255 255 / 0.35));
 	}
 	.item-frame[data-quality="mythic"] {
-		animation: item-frame-mythic 6s infinite;
+		animation: item-frame-mythic 6s steps(8) infinite;
 	}
 	.item-frame:is(
 		[data-quality="holy"],
@@ -85,7 +87,7 @@
 		[data-quality="titanium"]
 	) {
 		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--q) 40%, transparent);
-		animation: item-frame-rule 5s ease-in-out infinite;
+		animation: item-frame-rule 5s steps(10) infinite;
 	}
 	/* A halo of light from above. */
 	.item-frame[data-quality="holy"] {
@@ -326,7 +328,7 @@
 		mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
 		mask-clip: content-box, border-box;
 		mask-composite: exclude;
-		animation: item-frame-unusual 7s linear infinite;
+		animation: item-frame-unusual 7s steps(84) infinite;
 	}
 	.item-tip-art[data-unusual] {
 		border-radius: 16px;
