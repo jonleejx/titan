@@ -13,7 +13,7 @@ Decided 1 Dec 2026 (owner seq 2077). Code: `apps/server/src/services/servers/liv
 | --- | --- | --- |
 | A2S poller (job `server-status-poll`) | Liveness, server name, map, players, bots, max players, password, game version; player names, scores and times (A2S_PLAYER) when the plugin has not listed the players recently | Every 15 s, every enabled server in parallel, 1 s timeout per packet, with the challenge handshake |
 | Plugin events (`server.map`, `server.round`, `server.player`) | Map and MvM mission, round state, waves, SteamIDs, teams, classes, names, scores, who is AFK, plugin and SourceMod versions | The moment something changes, through the titan-api outbox |
-| Plugin snapshot (`server.heartbeat`) | Everything above in one event: the reconcile; also the entity slots in use, the uptime of the server process and how the one before it ended | Every 5 minutes, and 60 s after a map start |
+| Plugin snapshot (`server.heartbeat`) | Everything above in one event: the reconcile; also the entity slots in use, the uptime of the server process and how the one before it ended | Every 5 minutes, and 60 s after a map start; also when another mission is loaded on the same map and 2 s after the API answers again |
 | Legacy `POST /heartbeat` | The same snapshot, from plugins deployed before these events | Every 60 s, until every server runs the new plugin |
 
 Steam's Web API (`IGameServersService/GetServerList`) was rejected: it returns a delayed copy of
@@ -34,7 +34,13 @@ Rules (pure, `reduce-a2s.ts`, `reduce-plugin.ts`, `players.ts`):
 
 - **Online** = A2S answered. **Offline** after 3 missed polls in a row (45 s), `since` = the last
   answer. Back online at the first answer. A plugin event in the last 45 s also proves the server
-  alive (a server whose UDP is blocked does not flap). Going offline clears the player list.
+  alive (a server whose UDP is blocked does not flap). Going offline clears the player list, the
+  mission, the round state and the waves.
+- **Silent plugin.** A server that answers A2S while its plugin sent nothing for 6 minutes shows no
+  mission, round state or wave: the last ones it named can be long over.
+- **A list with gaps.** After an outage (`listPartial`) or a silence of 6 minutes, single player
+  events name only some of the players. Until the next snapshot such a list never lowers the A2S
+  count, and nobody missing from it counts as gone.
 - **Readers** use `isLive`: the poller's verdict while it runs (polled within 60 s); without a
   running poller (jobs off in development) the old rule on plugin data, live if under 180 s old.
 - **Order keys.** Two events of the same plugin install are ordered by their outbox seq, anything

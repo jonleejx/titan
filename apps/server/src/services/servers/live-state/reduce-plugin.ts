@@ -102,6 +102,9 @@ function trackProcess(doc: LiveState, s: SnapshotInput, at: Date) {
 			seenAt: at,
 			startedAt,
 		};
+		if (doc.mapSince && new Date(doc.mapSince) < startedAt) {
+			doc.mapSince = startedAt; // the same map, but from its start again
+		}
 	}
 	doc.plugin.startedAt = startedAt;
 }
@@ -141,7 +144,9 @@ function applySnapshot(
 		doc.stamps.round = mark;
 	}
 	setVersions(doc, s, mark);
-	reconcilePlayers(doc, s.playerList, mark);
+	if (reconcilePlayers(doc, s.playerList, mark) && newestSnapshot) {
+		doc.listPartial = false;
+	}
 }
 
 /** Apply one plugin event (or snapshot) written at `mark`. */
@@ -178,7 +183,7 @@ export function applyPluginChange(
 			}
 			break;
 		case "player":
-			applyPlayerChange(doc, change, mark);
+			applyPlayerChange(doc, change, mark, now);
 			break;
 		case "snapshot":
 			applySnapshot(doc, change, mark, now);

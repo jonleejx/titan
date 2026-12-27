@@ -423,4 +423,8 @@ public void TitanAPI_OnStateChanged(TitanApiState oldState, TitanApiState newSta
 		Content_OnBootstrap();
 		Rcon_OnApiOnline();
 	}
+	if (newState == TitanApi_Online && oldState == TitanApi_Degraded)
+	{
+		Heartbeat_OnApiBack();
+	}
 }
