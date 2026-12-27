@@ -94,13 +94,22 @@ describe("a wave that arrives after a faster one that was played later", () => {
 	});
 });
 
+/** The marks of wave 1 of the run just played (100 s), by player. */
+const recordsOfRun = async () =>
+	Object.fromEntries(
+		(await NovusWaveModel.find({ time: 100, wave: 1 }).lean()).map((row) => [
+			row.steamId,
+			row.record,
+		])
+	);
+
 describe("a wave time that others had first", () => {
 	test("was not the player's record, so beating it is a WR", async () => {
 		const sim = await mvmServer(app);
 		await rivalWave(120, Date.now() - 2 * HOUR_MS, "a");
 		await rivalWave(120, Date.now() - HOUR_MS, "b", A);
 		await playWaves(sim, "session-tied");
-		expect(await recordsOfWave1()).toEqual([undefined, "wr", "wr"]);
+		expect(await recordsOfRun()).toEqual({ [A]: "wr", [B]: "wr" });
 	});
 
 	test("is the player's own record when they were first", async () => {
@@ -108,9 +117,7 @@ describe("a wave time that others had first", () => {
 		await rivalWave(120, Date.now() - HOUR_MS, "a");
 		await rivalWave(120, Date.now() - 2 * HOUR_MS, "b", A);
 		await playWaves(sim, "session-tied");
-		const records = await recordsOfWave1();
-		expect(records[0]).toBeUndefined();
-		expect(records.slice(1).toSorted()).toEqual(["pr", "wr"]);
+		expect(await recordsOfRun()).toEqual({ [A]: "pr", [B]: "wr" });
 	});
 });
 
