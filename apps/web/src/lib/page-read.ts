@@ -1,12 +1,14 @@
 // How a page treats an API answer that says "nothing for you here": a 401,
 // 403 or 404 (FEATURE_OFF included) or a malformed id is a null, or on a page
-// a notFound(), never a 500. The one refusal a page passes on is the in-game
-// sign-in's (403 SCOPE, #1561): the error boundary then offers "Continue with
-// Steam" instead of a page that says it does not exist. The reads themselves
+// a notFound(), never a 500. A page passes two refusals on, so that the error
+// boundary offers the way on instead of a page that says it does not exist: the
+// in-game sign-in's (403 SCOPE, #1561) gets "Continue with Steam", a missing
+// 16+ answer (#3455) gets the question. The reads themselves
 // live in ./api; these take any read, so a page's data loader can be tested
 // with its reads passed in.
 import { notFound } from "next/navigation";
 
+import { needsAgeAnswer } from "@/lib/age-required";
 import { ApiError } from "@/lib/api-client";
 import { needsFullSignIn } from "@/lib/full-sign-in";
 
@@ -42,11 +44,13 @@ export const orNull = <T>(read: Promise<T>): Promise<T | null> =>
 
 /**
  * The read's answer for page data: 401/403/404 and a malformed id →
- * `notFound()`; what needs the normal Steam sign-in is thrown on.
+ * `notFound()`; what needs the normal Steam sign-in or the 16+ answer is
+ * thrown on.
  */
 export async function orNotFound<T>(read: Promise<T>): Promise<T> {
 	const data = await nullWhen(
-		(error) => isMissing(error) && !needsFullSignIn(error),
+		(error) =>
+			isMissing(error) && !(needsFullSignIn(error) || needsAgeAnswer(error)),
 		read
 	);
 	if (data === null) {

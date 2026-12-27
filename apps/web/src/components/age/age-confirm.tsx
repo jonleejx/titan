@@ -13,7 +13,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 
 import { sendAgeAnswer } from "@/lib/age-answer";
 import { ApiError, errorMessage } from "@/lib/api-client";
@@ -99,15 +99,20 @@ function NeedsFullSignIn({ onBack }: { onBack: () => void }) {
  * out everywhere and flags the account for staff.
  */
 export function AgeConfirm({
+	answering,
+	onAnswering,
 	onRestricted,
 	restricted,
 }: {
+	/** An answer is on its way, or the page is being read again with it. */
+	answering: boolean;
+	/** False again only when the page may show: the gate opens on it. */
+	onAnswering: (answering: boolean) => void;
 	onRestricted: () => void;
 	restricted: boolean;
 }) {
 	const queryClient = useQueryClient();
 	const router = useRouter();
-	const [pending, setPending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [needsSignIn, setNeedsSignIn] = useState(false);
 
@@ -119,27 +124,32 @@ export function AgeConfirm({
 	}
 
 	async function answer(value: "16plus" | "under16") {
-		setPending(true);
+		onAnswering(true);
 		setError(null);
 		try {
 			const res = await sendAgeAnswer(value);
 			if (res.signedOut) {
 				onRestricted();
+				onAnswering(false);
 				return;
 			}
 			queryClient.setQueryData<Me | null>(ME_QUERY_KEY, (me) =>
 				me ? { ...me, age: res.age } : me
 			);
-			// Server-rendered parts of the page were read before the answer.
-			router.refresh();
+			// The page was read before the answer, so it holds the API's refusal,
+			// and an error screen that caught that would not leave on a refresh.
+			// In one transition the gate opens on the page read again (#3455).
+			startTransition(() => {
+				router.refresh();
+				onAnswering(false);
+			});
 		} catch (e) {
+			onAnswering(false);
 			if (e instanceof ApiError && e.code === AGE_NEEDS_FULL_SIGN_IN_CODE) {
 				setNeedsSignIn(true);
 				return;
 			}
 			setError(errorMessage(e));
-		} finally {
-			setPending(false);
 		}
 	}
 
@@ -166,11 +176,11 @@ export function AgeConfirm({
 				) : null}
 			</CardContent>
 			<CardFooter className="flex-wrap gap-2">
-				<Button busy={pending} onClick={() => answer("16plus")}>
+				<Button busy={answering} onClick={() => answer("16plus")}>
 					Confirm I'm 16 or older
 				</Button>
 				<Button
-					busy={pending}
+					busy={answering}
 					onClick={() => answer("under16")}
 					variant="outline"
 				>
