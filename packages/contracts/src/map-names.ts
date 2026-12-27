@@ -20,30 +20,36 @@ const PREFIXES =
 	"|trade|vip|vsh|ww|ze|zf|zi|zm|zom|zs";
 const ANY_PREFIX = new RegExp(`^(?:${PREFIXES})_(?=.)`, "i");
 /** A version in the middle of a name: "mvm_yiresa_rc1_adv", "pl_lake_b2_night". */
-const VERSION = /^(?:a|alpha|b|beta|final|rc|v)\d+[a-z]?$/;
+const VERSION = /^(?:a|alpha|b|beta|final|rc|v)\d+(?:[a-z]\d*)?$/;
 const NUMBER = /^\d+$/;
 /** The x3 of "cp_orange_x3" is its name: every Orange map is one of its own. */
 const NAME_NUMBER = /^x\d+$/;
 const EPISODE = /^ep(\d+(?:b\d?)?)$/;
 const LETTER_NUMBER = / ([A-Z]) (\d)/g;
+/** A number typed onto a word: "surf_kitsune2" is Kitsune 2. */
+const WORD_NUMBER = /^([a-z]{3,})(\d{1,2})$/i;
 const NAME_PARTS: Record<string, string> = {
 	"2fort": "2Fort",
+	"2fortdesk": "2Fort Desk",
 	"2points": "2 Points",
 	"2xhighertower": "2X Highertower",
 	"5gorge": "5Gorge",
 	"30wave": "30 Wave",
+	"3d": "3D",
+	"5cp": "5CP",
 	adv: "Advanced",
 	bananabay: "Banana Bay",
+	bigcity: "Big City",
 	bigrock: "Big Rock",
 	bigsnow: "Big Snow",
 	cactuscanyon: "Cactus Canyon",
 	citytower: "City Tower",
-	classic3: "Classic 3",
 	coaltown: "Coal Town",
 	coaltownxma: "Coal Town Xmas",
 	containmentbreach: "Containment Breach",
-	corridors2: "Corridors 2",
+	cp: "CP",
 	darkcells: "Dark Cells",
+	deadfortress: "Dead Fortress",
 	decoyinvasion: "Decoy Invasion",
 	decoyxma: "Decoy Xmas",
 	degrootkeep: "DeGroot Keep",
@@ -52,11 +58,12 @@ const NAME_PARTS: Record<string, string> = {
 	electricavenue: "Electric Avenue",
 	exp: "Expert",
 	fiveroundsatfreddys: "Five Rounds at Freddy's",
-	fortress2: "Fortress 2",
 	freddys: "Freddy's",
 	gateinvaders: "Gate Invaders",
+	goldenrodcity: "Goldenrod City",
 	goldrush: "Gold Rush",
 	gravelpit: "Gravel Pit",
+	hongkong4: "Hong Kong 4",
 	int: "Intermediate",
 	lastresort: "Last Resort",
 	lotofdamage: "Lot of Damage",
@@ -70,6 +77,7 @@ const NAME_PARTS: Record<string, string> = {
 	moneybin: "Money Bin",
 	mountaincomplex: "Mountain Complex",
 	mountainlab: "Mountain Lab",
+	mvm: "MvM",
 	newfnaf3: "New FNaF 3",
 	newnormandy: "New Normandy",
 	noexit: "No Exit",
@@ -78,15 +86,19 @@ const NAME_PARTS: Record<string, string> = {
 	piratesbeach: "Pirates Beach",
 	powerplant: "Power Plant",
 	processingv1: "Processing",
+	rocketfactory: "Rocket Factory",
 	rottenburgrainy: "Rottenburg Rainy",
 	rustvalley: "Rust Valley",
 	scp: "SCP",
 	silentsky: "Silent Sky",
+	sootopoliscity: "Sootopolis City",
 	spacecentre: "Space Centre",
 	superdespacito2turbo: "Super Despacito 2 Turbo",
 	thedust: "The Dust",
+	tf2: "TF2",
 	tf2ware: "TF2Ware",
 	thundermountain: "Thunder Mountain",
+	titantf: "titan.tf",
 	totalwar: "Total War",
 	wip: "WIP",
 };
@@ -114,7 +126,8 @@ function namePart(part: string, first: boolean): string {
 	const episode = EPISODE.exec(small)?.[1];
 	return episode
 		? `Episode ${episode.toUpperCase()}`
-		: (NAME_PARTS[small] ?? nameWord(part, first));
+		: (NAME_PARTS[small] ??
+				nameWord(part.replace(WORD_NUMBER, "$1 $2"), first));
 }
 
 /** A name without the version at its end, spelled as the mapper did. */

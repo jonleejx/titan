@@ -64,6 +64,24 @@ describe("map names", () => {
 		}
 	});
 
+	test("a number typed onto a word stands on its own", () => {
+		const names = [
+			["dr_tf2_hotel_v2", "TF2 Hotel"],
+			["koth_corridors2_b1", "Corridors 2"],
+			["mre_highschool_a8d2", "Highschool"],
+			["mvm_5gorge_cp", "5Gorge CP"],
+			["mvm_turbine_mvm", "Turbine MvM"],
+			["ph_007facility_b1", "007facility"],
+			["surf_kitsune2_fix", "Kitsune 2"],
+			["surf_polygon_tf2", "Polygon TF2"],
+			["vsh_2fortdesk_v8", "2Fort Desk"],
+			["vsh_titantf_park_a1", "titan.tf Park"],
+		] as const;
+		for (const [map, name] of names) {
+			expect(playedMapName(map)).toBe(name);
+		}
+	});
+
 	test("the prefix of a community mode is not part of the name", () => {
 		const names = [
 			["2koth_abbey", "Abbey"],
