@@ -29,6 +29,7 @@ public void OnPluginStart()
 	Tests_Run("The inflatables", Test_Size);
 	Tests_Run("The next round: Dr. Trager", Test_NextTrager);
 	Tests_Run("The next round: a Special Round", Test_NextSpecial);
+	Tests_Run("The Escape Ticket of the last player", Test_EscapeLoses);
 	Tests_End();
 }
 
@@ -110,4 +111,12 @@ public void Test_NextSpecial()
 	AssertFalse("the mode took it", Slender_NextRoundSet(true, "-1"));
 	AssertFalse("no special round", Slender_NextRoundSet(true, "0"));
 	AssertFalse("empty", Slender_NextRoundSet(true, ""));
+}
+
+public void Test_EscapeLoses()
+{
+	AssertTrue("no exit and nobody else: a sure loss", Slender_EscapeLoses(false, 0));
+	AssertFalse("no exit, another one can find the pages", Slender_EscapeLoses(false, 1));
+	AssertFalse("an exit: out is a win", Slender_EscapeLoses(true, 0));
+	AssertFalse("an exit and others", Slender_EscapeLoses(true, 3));
 }

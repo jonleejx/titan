@@ -43,10 +43,20 @@ bool Target_IsInvisible(int target)
 	return TF2_IsPlayerInCondition(target, TFCond_Cloaked) || TF2_IsPlayerInCondition(target, TFCond_Stealthed);
 }
 
+/**
+ * The Slender round "Single Player" (`alone`) hides the players in the round from each
+ * other, but the aim trace still finds them: no text for who `client` cannot see (#3723).
+ */
+static bool Target_Unseen(bool alone, int client, int aimed)
+{
+	return alone && aimed != client && TitanSlender_Unseen(!SF2_IsClientEliminated(aimed), !SF2_IsClientEliminated(client), SF2_DidClientEscape(client));
+}
+
 public Action Timer_TargetHud(Handle timer)
 {
 	bool botMode = Hud_IsBotMode();
 	bool anyTeam = Target_AnyTeam();
+	bool alone = TitanSlender_SinglePlayer();
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		if (!Hud_IsHuman(client) || !g_Cache[client].targetHud || !Hud_NotInScore(client)
@@ -59,7 +69,7 @@ public Action Timer_TargetHud(Handle timer)
 		int target = Target_Find(client, aimed);
 		g_iTarget[client] = target;
 		if (botMode || target <= 0 || target > MaxClients || !Hud_IsHuman(target) || !IsPlayerAlive(target)
-			|| !g_Cache[target].loaded || Target_IsInvisible(target))
+			|| !g_Cache[target].loaded || Target_IsInvisible(target) || Target_Unseen(alone, client, aimed))
 		{
 			continue;
 		}

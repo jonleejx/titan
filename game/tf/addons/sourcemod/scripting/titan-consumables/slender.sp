@@ -5,6 +5,7 @@
 // but is out of it: no field, dust or warp (#2742). What a respawn cannot do here is
 // in slender_pure.sp (#2743, #2744), with the death cam (#3261) and the sizes (#3262).
 
+#include <titan/slender-map>
 #include "slender_pure.sp"
 
 #define SLENDER_ENTRY "Item_EntryTicket"
@@ -140,6 +141,20 @@ void Slender_KeepGravity(int client)
 	}
 }
 
+/** The other players who are still in the round and did not get out. */
+static int Slender_OthersInside(int client)
+{
+	int others;
+	for (int i = 1; i <= MaxClients; i++)
+	{
+		if (i != client && IsClientInGame(i) && IsPlayerAlive(i) && TitanSlender_InRound(i) && !SF2_DidClientEscape(i))
+		{
+			others++;
+		}
+	}
+	return others;
+}
+
 /** The tickets' own rules; the round itself is checked before. */
 bool Slender_CheckTicket(int client, const char[] fn)
 {
@@ -181,6 +196,12 @@ bool Slender_CheckTicket(int client, const char[] fn)
 	if (Slender_InDeathCam(client))
 	{
 		Cons_Refuse(client, fn, false, "slender_deathcam", "The boss has you, so this item cannot help you now. The item was not consumed.");
+		return false;
+	}
+	int pages;
+	if (Slender_EscapeLoses(TitanSlender_MapGoals(pages), Slender_OthersInside(client)))
+	{
+		Cons_Refuse(client, fn, false, "slender_last_no_exit", "This map has no exit and you are the last one in the round: if you leave, the round is lost. The item was not consumed.");
 		return false;
 	}
 	return true;

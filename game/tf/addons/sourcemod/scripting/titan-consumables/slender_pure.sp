@@ -34,6 +34,15 @@ bool Slender_NextRoundSet(bool special, const char[] value)
 	return special ? StringToInt(value) == 1 : StrEqual(value, TRAGER_PROFILE, false);
 }
 
+/**
+ * Would an Escape Ticket only lose the round (#3724)? Without an exit RED wins with the last
+ * page alone, and who left as a ghost takes none. `others`: still in the round, not out.
+ */
+bool Slender_EscapeLoses(bool hasExit, int others)
+{
+	return !hasExit && others == 0;
+}
+
 /** `inRound`: not eliminated, so also who escaped. */
 SlenderStop Slender_Stops(SlenderItem item, bool ghost, bool proxy, bool escaped, bool deathCam, bool inRound)
 {
