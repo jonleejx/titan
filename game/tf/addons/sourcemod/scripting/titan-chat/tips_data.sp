@@ -238,7 +238,6 @@ char g_sTips[][] =
 	"Can't close a menu? Type `bind 0 slot10` in console.",
 	"Sound broken? Type `snd_restart` in console. Seeing ERROR models? Verify your game files in Steam.",
 	"{{cmd:sm_support}}Need help with your account or an order? Type `/support`. To trade keys, open the key exchange with `/keys`.",
-	"Crashing often? Follow the guide at `titan.tf/crash`.",
 	"{{SF2}}Type `/slpacks` to see the Slender Fortress boss packs.",
 	"{{SF2}}{{cmd:sm_bots}}Type `/bots` to vote to turn bots on or off.",
 	"{{cmd:sm_fix}}Weapon stats wrong? Type `/fix` before the round starts to restore them.",

@@ -6,7 +6,7 @@
 #define TF2L_MENU_OWN "-"
 #define TF2L_MENU_MAKE "+"
 #define TF2L_MENU_RANDOM "?"
-#define TF2L_MENU_PAGE "/loadout/builder"
+#define TF2L_MENU_PAGE "/loadout"
 
 /* The class each player's open list is for. */
 static int s_iMenuClass[MAXPLAYERS + 1];

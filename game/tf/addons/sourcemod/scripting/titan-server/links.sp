@@ -16,7 +16,7 @@ static LinkCommand g_Links[] =
 	{ "/docs/getting-started/levels", "sm_tiers sm_ranks sm_levels", "Open the levels table." },
 	{ "https://steamcommunity.com/sharedfiles/filedetails/?id=403586019", "sm_ma sm_mahelp", "Machine Attacks help." },
 	{ "http://i.imgur.com/bNgTtuv.jpg", "sm_ad sm_ads", "How to mute ads." },
-	{ "/docs/servers/game-modes", "sm_slpacks", "Slender Fortress boss packs." }
+	{ "/docs/servers/game-modes#slender-fortress", "sm_slpacks", "Slender Fortress boss packs." }
 };
 
 StringMap g_LinkByCommand;
