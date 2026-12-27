@@ -2,7 +2,6 @@ import type { MapDetail } from "@hype/contracts/maps";
 
 import { WantBlock } from "@/components/servers/interested/want-later";
 import type { ServerView } from "@/components/servers/types";
-import { serverName } from "@/components/servers/utils";
 import { BackLink } from "@/components/site/back-link";
 import { PageContainer } from "@/components/site/page-header";
 import { PageThread } from "@/components/social/page-thread";
@@ -26,7 +25,6 @@ import {
 	heroShots,
 	isSurvival,
 	missionsMapOf,
-	pickJoinServer,
 } from "./view-model";
 
 /**
@@ -45,7 +43,6 @@ export function MapPage({
 	/** Servers with the map in their rotation; null when unknown. */
 	rotating?: ServerView[] | null;
 }) {
-	const join = pickJoinServer(servers ?? []);
 	const { overview } = detail;
 	const heat =
 		overview && detail.heat
@@ -83,16 +80,10 @@ export function MapPage({
 			<MapActions
 				addedAt={detail.addedAt}
 				downloadUrl={detail.downloadUrl}
-				join={
-					join
-						? {
-								href: join.connectUrl,
-								label: serverName(join),
-							}
-						: null
-				}
+				map={detail.name}
 				missionsMap={missionsMapOf(detail)}
 				playersNow={detail.playersNow}
+				servers={servers}
 				serversNow={detail.serversNow}
 				workshopId={detail.workshopId}
 			/>
@@ -147,7 +138,7 @@ export function MapPage({
 					</div>
 				</div>
 			)}
-			<MapServers servers={servers} />
+			<MapServers map={detail.name} servers={servers} />
 			<MapRotation servers={rotating} />
 			<PageThread id={detail.name} type="map" />
 			<MapFeedback name={detail.name} />

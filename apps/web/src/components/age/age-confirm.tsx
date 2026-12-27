@@ -2,19 +2,12 @@
 
 import { AGE_NEEDS_FULL_SIGN_IN_CODE } from "@hype/contracts/age";
 import { Button } from "@hype/ui/components/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "@hype/ui/components/card";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useState } from "react";
 
+import { AuthHeading, AuthShell } from "@/components/site/auth-shell";
 import { sendAgeAnswer } from "@/lib/age-answer";
 import { ApiError, errorMessage } from "@/lib/api-client";
 import { continueWithSteam, FULL_SIGN_IN_LABEL } from "@/lib/full-sign-in";
@@ -33,32 +26,25 @@ async function signOutHere() {
 	}
 }
 
-function Frame({ children }: { children: React.ReactNode }) {
-	return (
-		<div className="flex min-h-svh items-center justify-center p-4">
-			<Card className="w-full max-w-md">{children}</Card>
-		</div>
-	);
-}
-
 /** "You can't use titan": shown after "under 16", and to such an account signing in again. */
 function Restricted() {
 	useEffect(() => {
 		signOutHere().catch(() => undefined);
 	}, []);
 	return (
-		<Frame>
-			<CardHeader>
-				<CardTitle>You can't use Titan</CardTitle>
-				<CardDescription>
-					Titan is for players aged 16 and older, so we signed you out. Your
-					account and everything in it are kept.
-				</CardDescription>
-			</CardHeader>
-			<CardFooter>
-				<Button onClick={() => window.location.assign("/")}>Go to home</Button>
-			</CardFooter>
-		</Frame>
+		<AuthShell>
+			<AuthHeading title="You can't use Titan">
+				Titan is for players aged 16 and older, so we signed you out. Your
+				account and everything in it are kept.
+			</AuthHeading>
+			<Button
+				className="w-full"
+				onClick={() => window.location.assign("/")}
+				size="lg"
+			>
+				Go to home
+			</Button>
+		</AuthShell>
 	);
 }
 
@@ -73,23 +59,20 @@ function NeedsFullSignIn({ onBack }: { onBack: () => void }) {
 		continueWithSteam();
 	}
 	return (
-		<Frame>
-			<CardHeader>
-				<CardTitle>Sign in with Steam first</CardTitle>
-				<CardDescription>
-					You are signed in from the game, which gives limited access. To tell
-					us you are under 16, sign in with Steam here, then answer again.
-				</CardDescription>
-			</CardHeader>
-			<CardFooter className="flex-wrap gap-2">
-				<Button busy={pending} onClick={signIn}>
+		<AuthShell>
+			<AuthHeading title="Sign in with Steam first">
+				You are signed in from the game, which gives limited access. To tell us
+				you are under 16, sign in with Steam here, then answer again.
+			</AuthHeading>
+			<div className="grid gap-2">
+				<Button busy={pending} onClick={signIn} size="lg">
 					{FULL_SIGN_IN_LABEL}
 				</Button>
-				<Button busy={pending} onClick={onBack} variant="outline">
+				<Button busy={pending} onClick={onBack} size="lg" variant="outline">
 					Back
 				</Button>
-			</CardFooter>
-		</Frame>
+			</div>
+		</AuthShell>
 	);
 }
 
@@ -154,39 +137,38 @@ export function AgeConfirm({
 	}
 
 	return (
-		<Frame>
-			<CardHeader>
-				<CardTitle>Confirm your age</CardTitle>
-				<CardDescription>
-					Titan is for players aged 16 and older.
-				</CardDescription>
-			</CardHeader>
-			<CardContent className="space-y-3 text-sm">
-				<p>
-					By continuing you confirm that you are 16 or older and agree to the{" "}
-					<Link className="underline underline-offset-2" href="/terms">
-						Terms of Service
-					</Link>
-					.
+		<AuthShell>
+			<AuthHeading title="Confirm your age">
+				Titan is for players aged 16 and older.
+			</AuthHeading>
+			{error ? (
+				<p
+					className="rounded-md bg-destructive/10 px-3 py-2 text-destructive text-sm"
+					role="alert"
+				>
+					{error}
 				</p>
-				{error ? (
-					<p className="text-destructive" role="alert">
-						{error}
-					</p>
-				) : null}
-			</CardContent>
-			<CardFooter className="flex-wrap gap-2">
-				<Button busy={answering} onClick={() => answer("16plus")}>
+			) : null}
+			<div className="grid gap-2">
+				<Button busy={answering} onClick={() => answer("16plus")} size="lg">
 					Confirm I'm 16 or older
 				</Button>
 				<Button
 					busy={answering}
 					onClick={() => answer("under16")}
+					size="lg"
 					variant="outline"
 				>
 					I'm under 16
 				</Button>
-			</CardFooter>
-		</Frame>
+			</div>
+			<p className="text-muted-foreground text-xs">
+				By continuing you confirm that you are 16 or older and agree to the{" "}
+				<Link className="underline" href="/terms">
+					Terms of Service
+				</Link>
+				.
+			</p>
+		</AuthShell>
 	);
 }

@@ -60,6 +60,7 @@ const CONVERTED = [
 	"components/servers/admin/rcon-panel.tsx",
 	"components/servers/admin/rcon/rcon-queries.ts",
 	"components/servers/server-detail.tsx",
+	"components/servers/use-live-servers.ts",
 	"components/social/comment-query.ts",
 	"components/social/feed.tsx",
 	"components/social/messages/message-queries.ts",

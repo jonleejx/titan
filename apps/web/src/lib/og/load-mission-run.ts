@@ -1,6 +1,9 @@
 /** Reads one finished MvM run (#1893) for its share card. Null when there is no such run. */
 import type { MissionRunDetail } from "@hype/contracts/mission-runs";
 
+import { mapPictureUrl } from "@/components/servers/modes";
+import { loadMapCovers } from "@/lib/map-covers";
+
 import type { DetailCardModel } from "./detail-card";
 import { missionRunCard } from "./mission-run-model";
 import { cardRead } from "./read";
@@ -19,8 +22,9 @@ export async function loadMissionRun(
 	if (!run?.mission) {
 		return null;
 	}
-	const info = await cardRead<{ thumbnailUrl?: string | null }>(
-		`/api/servers/maps/info/${encodeURIComponent(run.mission.map)}`
+	const covers = await loadMapCovers();
+	return missionRunCard(
+		run,
+		mapPictureUrl(covers ?? new Map(), run.mission.map, "mvm")
 	);
-	return missionRunCard(run, info?.thumbnailUrl);
 }

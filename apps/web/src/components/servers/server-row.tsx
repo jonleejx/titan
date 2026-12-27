@@ -16,6 +16,7 @@ import { MapPicture } from "@/components/servers/map-picture";
 import { coverOf } from "@/components/servers/modes";
 import { mapHref } from "@/components/servers/rotation-model";
 import { RelativeTime } from "@/components/site/relative-time";
+import { useMe } from "@/hooks/use-me";
 import { BoostBadge } from "./boosts/boost-badge";
 import type { Row } from "./browser-model";
 import { FavoriteStar } from "./favorite-toggle";
@@ -30,7 +31,7 @@ import {
 	TimeOnMap,
 	useRotations,
 } from "./server-rotation";
-import { plusSeats } from "./server-status";
+import { noWayIn, plusSeats } from "./server-status";
 import { SponsorChip } from "./sponsor-chip";
 import type { ListFavorites } from "./use-favorites";
 import { serverHref, serverName } from "./utils";
@@ -65,7 +66,7 @@ function Seats({ row }: { row: Row }) {
 	const kept = plusSeats(row);
 	let note: string | null = null;
 	if (full) {
-		note = "Full";
+		note = connecting > 0 ? `Full, ${connecting} joining` : "Full";
 	} else if (kept > 0) {
 		note = `Last ${kept} for Titan+`;
 	} else if (connecting > 0) {
@@ -229,17 +230,24 @@ export function ServerRow({
 	thumbnails,
 	favorites,
 	quietPing = false,
+	statusKnown = false,
 }: {
 	row: Row;
 	/** The list explains a missing ping once above the rows (#942). */
 	quietPing?: boolean;
-	/** The lobby: the name puts this server on the stage instead of opening its page. */
+	/**
+	 * The lobby: the name puts this server on the stage instead of opening its
+	 * page. One that is down has no place there: its name opens the page.
+	 */
 	onPick?: (row: Row) => void;
 	/** Staff map thumbnails by map (use-map-thumbnails.ts), for the cover. */
 	thumbnails?: ReadonlyMap<string, string>;
 	/** The player's favourites: a star leads the row (none without). */
 	favorites?: ListFavorites;
+	/** The status check runs: a server without a state is down, and Join says so. */
+	statusKnown?: boolean;
 }) {
+	const { data: viewer } = useMe();
 	const { server } = row;
 	const s = server.state;
 	const dead = !s;
@@ -293,7 +301,7 @@ export function ServerRow({
 								<LockIcon className="size-3.5 text-warning" />
 							</Hint>
 						) : null}
-						{onPick ? (
+						{onPick && s ? (
 							<button
 								className="min-h-6 wrap-anywhere min-w-0 max-w-full rounded-sm text-left font-medium text-[15px] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
 								onClick={() => onPick(row)}
@@ -337,6 +345,10 @@ export function ServerRow({
 				<ConnectButton
 					href={server.connectUrl}
 					label={server.alias || server.address}
+					noWay={noWayIn(server, {
+						statusKnown,
+						steamId: viewer?.profile?.steamId,
+					})}
 					size="sm"
 					text="Join"
 				/>

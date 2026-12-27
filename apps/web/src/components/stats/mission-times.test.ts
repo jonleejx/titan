@@ -1,6 +1,7 @@
 // The MvM records page (#1443): its links, labels and extra columns.
 import { describe, expect, test } from "bun:test";
 import {
+	type MissionTimeMission,
 	type MissionTimeRow,
 	missionTimeGroup,
 } from "@hype/contracts/mission-times";
@@ -13,6 +14,7 @@ import {
 	isNamed,
 	joinedMidway,
 	missionChoices,
+	missionDescription,
 	missionTime,
 	missionTimesHref,
 	modsText,
@@ -206,6 +208,34 @@ describe("labels", () => {
 				x1000BestSeconds: 200,
 			})
 		).toBe("4:12.500");
+	});
+});
+
+describe("the words under a link to a mission", () => {
+	const mission: MissionTimeMission = {
+		bestSeconds: 252,
+		exact: [],
+		extendedBestSeconds: null,
+		extendedX1000BestSeconds: null,
+		id: "mvm_coaltown",
+		map: "mvm_coaltown",
+		name: "Crash Course",
+		runs: 2,
+		tier: "normal",
+		waves: 6,
+		x1000BestSeconds: null,
+	};
+
+	test("have the best time", () => {
+		expect(missionDescription(mission)).toBe(
+			"Best time on Crash Course (Coal Town) on Titan: 4:12. See the fastest teams and the best time of each wave."
+		);
+	});
+
+	test("name no fastest team when there is none", () => {
+		expect(missionDescription({ ...mission, bestSeconds: null, runs: 0 })).toBe(
+			"Crash Course (Coal Town) on Titan: nobody has a ranked time yet. See the rewards and where to play it."
+		);
 	});
 });
 

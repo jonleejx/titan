@@ -7,7 +7,11 @@ mock.module("@/env", () => ({
 	ENV: { NEXT_PUBLIC_APP_URL: "https://titan.tf" },
 }));
 
-const { missionRunCard } = await import("./mission-run-model");
+const { missionRunCard, missionRunDescription } = await import(
+	"./mission-run-model"
+);
+
+const PICTURE = "/maps/coaltown.jpg";
 
 const RUN: MissionRunDetail = {
 	completedAt: "2026-12-01T00:00:00.000Z",
@@ -30,13 +34,13 @@ const RUN: MissionRunDetail = {
 };
 
 const textOf = (run: Partial<MissionRunDetail>) =>
-	missionRunCard({ ...RUN, ...run }).text;
+	missionRunCard({ ...RUN, ...run }, PICTURE).text;
 
 describe("the card of an MvM run", () => {
 	test("has the mission, the time, the team and the waves", () => {
-		const card = missionRunCard(RUN, "/maps/coaltown.jpg");
+		const card = missionRunCard(RUN, PICTURE);
 		expect(card.title).toBe("Crash Course");
-		expect(card.art).toEqual({ kind: "cover", src: "/maps/coaltown.jpg" });
+		expect(card.art).toEqual({ kind: "cover", src: PICTURE });
 		expect(card.facts).toEqual([
 			{ label: "Time", value: "12:34" },
 			{ label: "Team", value: "6 players" },
@@ -64,14 +68,40 @@ describe("the card of an MvM run", () => {
 	});
 
 	test("does not call the whole length of an old run its time", () => {
-		const card = missionRunCard({ ...RUN, status: "older" });
+		const card = missionRunCard({ ...RUN, status: "older" }, PICTURE);
 		expect(card.facts?.[0]).toEqual({ label: "Whole run", value: "12:34" });
 		expect(card.text).toEndWith(". From before the ranked rules");
 	});
 
 	test("leaves out a time nobody saved", () => {
 		expect(
-			missionRunCard({ ...RUN, seconds: null }).facts?.map(({ label }) => label)
+			missionRunCard({ ...RUN, seconds: null }, PICTURE).facts?.map(
+				({ label }) => label
+			)
 		).toEqual(["Team", "Waves"]);
+	});
+});
+
+describe("the words under a link to an MvM run", () => {
+	test("have the time, the team and the waves", () => {
+		expect(missionRunDescription(RUN)).toBe(
+			"A finished run of Crash Course (Coal Town) on Titan: time 12:34, 6 players, 6 waves. See each wave and what every player did."
+		);
+	});
+
+	test("say how it was played and why it has no rank", () => {
+		expect(
+			missionRunDescription({
+				...RUN,
+				mode: "x1000",
+				mods: ["chaos"],
+				seconds: null,
+				status: "unranked",
+				teamSize: 1,
+				unranked: "cheats",
+			})
+		).toBe(
+			"A finished run of Crash Course (Coal Town) on Titan: solo, 6 waves. x1000. Chaos. Not ranked: Cheats were on. See each wave and what every player did."
+		);
 	});
 });

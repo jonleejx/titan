@@ -7,9 +7,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { mapPictureUrl } from "@/components/servers/modes";
 import { MissionBoard } from "@/components/stats/mission-board";
-import { missionTitle, missionWithMap } from "@/components/stats/mission-name";
+import { missionTitle } from "@/components/stats/mission-name";
 import {
 	missionChoices,
+	missionDescription,
 	missionTimesHref,
 } from "@/components/stats/mission-times";
 import { apiGetPublic, apiGetPublicOrNull } from "@/lib/api";
@@ -65,7 +66,7 @@ async function loadStars(props: Props): Promise<MissionStars | null> {
 export async function generateMetadata(props: Props): Promise<Metadata> {
 	const { mission } = await loadBoard(props);
 	return pageMetadata({
-		description: `The fastest teams on ${missionWithMap(mission)} on Titan, and the best time of each wave.`,
+		description: missionDescription(mission),
 		// opengraph-image.tsx next to this page draws the mission's card.
 		image: null,
 		path: missionTimesHref(mission.id),

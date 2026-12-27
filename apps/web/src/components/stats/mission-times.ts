@@ -21,6 +21,7 @@ import { countLabel } from "@/lib/format";
 import { listHref, type PageSearchParams, paramOf } from "@/lib/search-query";
 
 import { formatRaceTime } from "./format";
+import { missionWithMap } from "./mission-name";
 import { MISSIONS_PATH, missionPath } from "./mission-path";
 
 const LEADING_ZERO = /^0/;
@@ -130,6 +131,15 @@ export function bestTimeOf(
 export function bestTime(mission: Timed): string | null {
 	const best = bestTimeOf(mission);
 	return best?.mode ? `${best.time} (${best.mode})` : (best?.time ?? null);
+}
+
+/** The words under a link to a mission's records, and in a search. */
+export function missionDescription(mission: MissionTimeMission): string {
+	const name = missionWithMap(mission);
+	const best = bestTime(mission);
+	return best
+		? `Best time on ${name} on Titan: ${best}. See the fastest teams and the best time of each wave.`
+		: `${name} on Titan: nobody has a ranked time yet. See the rewards and where to play it.`;
 }
 
 /**

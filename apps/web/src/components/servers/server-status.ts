@@ -8,6 +8,7 @@ import { seedingTarget } from "@hype/contracts/servers-limits";
 import { serverPlaceCode } from "@hype/game-contract/server-places";
 
 import type { Row } from "./browser-model";
+import type { ServerState, ServerView } from "./types";
 
 export type StatusKind =
 	| "down"
@@ -32,6 +33,34 @@ export const ALMOST_FULL_SHARE = 0.75;
 /** People on a server and people joining it: the seats taken. */
 export const seated = (row: Pick<Row, "connecting" | "humans">): number =>
 	row.humans + row.connecting;
+
+/** Every seat is taken, by a player or by one who is joining. */
+export const isFull = (
+	state: Pick<ServerState, "connecting" | "players" | "slots">
+): boolean =>
+	state.slots > 0 && state.players + state.connecting >= state.slots;
+
+/** What a server's Join says instead while it cannot let the player in. */
+export type NoWayIn = "Down" | "Full";
+
+/**
+ * Why Join would fail now, or null: Join stays. A player who is on the full
+ * server has a seat there (the way back after a crash). `statusKnown` false:
+ * no state means unknown, not down, and the player may still try.
+ */
+export function noWayIn(
+	server: Pick<ServerView, "players" | "state">,
+	{
+		statusKnown,
+		steamId,
+	}: { statusKnown: boolean; steamId: string | null | undefined }
+): NoWayIn | null {
+	if (!server.state) {
+		return statusKnown ? "Down" : null;
+	}
+	const here = server.players.some((player) => player.steamId === steamId);
+	return isFull(server.state) && !here ? "Full" : null;
+}
 
 /** Free seats when all of them are kept for Titan+ and staff (#1479), else 0. */
 export function plusSeats(

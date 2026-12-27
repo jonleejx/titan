@@ -1,10 +1,11 @@
 import type { MissionRunDetail } from "@hype/contracts/mission-runs";
 import type { Metadata } from "next";
 
-import { missionTitle, missionWithMap } from "@/components/stats/mission-name";
+import { missionTitle } from "@/components/stats/mission-name";
 import { MissionRun } from "@/components/stats/mission-run";
 import { missionRunHref } from "@/components/stats/mission-runs";
 import { apiGetPublicForPage } from "@/lib/api";
+import { missionRunDescription } from "@/lib/og/mission-run-model";
 import { pageMetadata } from "@/lib/seo";
 
 interface Props {
@@ -17,13 +18,13 @@ const loadRun = async ({ params }: Props) =>
 	);
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-	const { id, mission } = await loadRun(props);
+	const run = await loadRun(props);
 	return pageMetadata({
-		description: `A finished run of ${missionWithMap(mission)} on Titan: its waves, its players and what they did.`,
+		description: missionRunDescription(run),
 		// opengraph-image.tsx next to this page draws the run's card.
 		image: null,
-		path: missionRunHref(id),
-		title: missionTitle(mission, "run"),
+		path: missionRunHref(run.id),
+		title: missionTitle(run.mission, "run"),
 	});
 }
 

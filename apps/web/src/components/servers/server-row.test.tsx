@@ -1,0 +1,78 @@
+/// <reference types="bun" />
+
+// What a row says and opens while its server is full, down or unknown.
+import { describe, expect, test } from "bun:test";
+
+import { renderWithSwitches } from "@/lib/testing/render-with-switches";
+
+import { toRows } from "./browser-model";
+import { player, type ServerOptions, server } from "./server-fixtures";
+import { ServerRow } from "./server-row";
+import { noWayIn } from "./server-status";
+
+const FULL: ServerOptions = { people: 24, slots: 24 };
+
+const html = (
+	over: ServerOptions,
+	props: { onPick?: () => void; statusKnown?: boolean } = {}
+) =>
+	toRows([server(1, over)], new Map())
+		.map((row) =>
+			renderWithSwitches(<ServerRow row={row} statusKnown {...props} />, null)
+		)
+		.join("");
+
+describe("Join on a row", () => {
+	test("opens the server while there is a seat", () => {
+		const row = html({ people: 23, slots: 24 });
+		expect(row).toContain('href="steam://');
+		expect(row).toContain('aria-label="Join, ');
+	});
+
+	test("says Full, and opens nothing, with every seat taken", () => {
+		const row = html(FULL);
+		expect(row).toContain('aria-label="Full, ');
+		expect(row).not.toContain("steam://");
+	});
+
+	test("says Down on a server that is down", () => {
+		const row = html({ offline: true });
+		expect(row).toContain('aria-label="Down, ');
+		expect(row).not.toContain("steam://");
+	});
+
+	test("stays while the status is unknown: the server may be up", () => {
+		const row = html({ offline: true }, { statusKnown: false });
+		expect(row).toContain('href="steam://');
+	});
+});
+
+describe("noWayIn", () => {
+	const known = { statusKnown: true, steamId: null };
+
+	test("a player who is joining takes the last seat", () => {
+		const last = server(1, { connecting: 1, people: 23, slots: 24 });
+		expect(noWayIn(last, known)).toBe("Full");
+	});
+
+	test("the way back in stays open for a player of the full server", () => {
+		const mine = server(1, { ...FULL, players: [player("7")] });
+		expect(noWayIn(mine, { statusKnown: true, steamId: "7" })).toBeNull();
+		expect(noWayIn(mine, { statusKnown: true, steamId: "8" })).toBe("Full");
+	});
+});
+
+describe("the name in the Play page's list", () => {
+	const onPick = () => undefined;
+	/** Links to the server's page; the arrow at the end of the row is one. */
+	const links = (row: string) =>
+		row.split(`href="/servers/${server(1).serverId}"`).length - 1;
+
+	test("puts a server that is up on the stage", () => {
+		expect(links(html({}, { onPick }))).toBe(1);
+	});
+
+	test("opens the page of one that is down: the stage has no place for it", () => {
+		expect(links(html({ offline: true }, { onPick }))).toBe(2);
+	});
+});
