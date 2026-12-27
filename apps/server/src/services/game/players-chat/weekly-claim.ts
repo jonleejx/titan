@@ -140,7 +140,7 @@ async function claimTier(
 			{
 				category: "items",
 				href: WEEKLY_HREF,
-				message: `${tier.label} for playing ${tier.hours} hours this week. It is in your inventory.`,
+				message: `${tier.label} for playing ${tier.hours} hours in 7 days. It is in your inventory.`,
 				payload: { tier: tier.key },
 				recipientId: userId,
 				title: "Weekly playtime reward",

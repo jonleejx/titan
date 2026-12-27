@@ -29,7 +29,7 @@ void Weekly_OnReward(int client, JSONObject data)
 		default: strcopy(heading, sizeof(heading), "Well played!");
 	}
 	char text[512];
-	Format(text, sizeof(text), "%s\nYou have unlocked the following rewards\nfor having played here %d hours this week.\n \n - %s\n \n", heading, hours, label);
+	Format(text, sizeof(text), "%s\nYou have unlocked the following rewards\nfor having played here %d hours in 7 days.\n \n - %s\n \n", heading, hours, label);
 	Panel panel = new Panel();
 	panel.DrawText(text);
 	panel.DrawItem("Continue", ITEMDRAW_CONTROL);
@@ -45,7 +45,7 @@ void Weekly_OnReward(int client, JSONObject data)
 }
 
 /**
- * Legacy Item_Create(..., "earned from playing N hours this week", ...) lines:
+ * Legacy Item_Create(..., "earned from playing N hours in 7 days", ...) lines:
  * the rewards the server granted (the notice `items`), announced through
  * titan-items to everyone with item notifications on. "Epic Chest" of quality
  * "Epic" shows as "Chest" in the Epic colour, as the legacy line did.
@@ -62,7 +62,7 @@ static void Weekly_Announce(int client, int hours, JSONObject data)
 		return;
 	}
 	char method[64];
-	Format(method, sizeof(method), "earned from playing %d hours this week", hours);
+	Format(method, sizeof(method), "earned from playing %d hours in 7 days", hours);
 	char name[64], quality[32];
 	for (int i = 0; i < items.Length; i++)
 	{
