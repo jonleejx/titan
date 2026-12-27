@@ -124,9 +124,10 @@ describe("trade verification (offer-1, offer-2)", () => {
 		);
 		const plusUntil = (await profileOf(user.userId))?.plusUntil?.getTime();
 		const report = { tradeOfferId, tradeStatus: 6 };
+		const tomorrow = new Date(Date.now() + 86_400_000 + 60_000);
 		const broken = failNextNotice();
 		try {
-			await expect(recordTradeVerification(report)).rejects.toThrow(
+			await expect(recordTradeVerification(report, tomorrow)).rejects.toThrow(
 				"connection lost"
 			);
 		} finally {
@@ -137,9 +138,9 @@ describe("trade verification (offer-1, offer-2)", () => {
 		expect((await profileOf(user.userId))?.plusUntil?.getTime()).toBe(
 			plusUntil
 		);
-		const later = new Date(Date.now() + 2 * 86_400_000);
+		// Still due at once, not only a day later.
 		expect(
-			(await listPaymentsToVerify(later, 1000)).map((p) => p.tradeOfferId)
+			(await listPaymentsToVerify(tomorrow, 1000)).map((p) => p.tradeOfferId)
 		).toContain(tradeOfferId);
 
 		expect(await recordTradeVerification(report)).toEqual({ reversed: true });

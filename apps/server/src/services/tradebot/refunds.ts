@@ -309,7 +309,7 @@ export async function listPaymentsToVerify(now = new Date(), limit = 50) {
  * flag, what it gave taken back (what was already spent is recorded as owed
  * and staff are told), Donation removed, payer notified and blocked from
  * trading with the bot again. All in one commit: a flagged payment is never
- * checked again, so a notice that was lost would not be sent later.
+ * checked again. The look is noted last, so a failed reversal stays due.
  */
 export async function recordTradeVerification(
 	input: {
@@ -332,12 +332,14 @@ export async function recordTradeVerification(
 		}
 		throw new TradebotError(404, "PAYMENT_NOT_FOUND", "Payment not found");
 	}
-	await KeyPaymentModel.updateOne(
-		{ _id: payment._id },
-		{ $set: { tradeStatus: input.tradeStatus, verifiedAt: now } }
-	);
+	const noteLook = () =>
+		KeyPaymentModel.updateOne(
+			{ _id: payment._id },
+			{ $set: { tradeStatus: input.tradeStatus, verifiedAt: now } }
+		);
 	const reversal = reversalOf(input);
 	if (!reversal) {
+		await noteLook();
 		return { reversed: false };
 	}
 	try {
@@ -357,6 +359,7 @@ export async function recordTradeVerification(
 			throw error;
 		}
 	}
+	await noteLook();
 	return { reversed: true };
 }
 
