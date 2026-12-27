@@ -38,7 +38,9 @@ const inPublic = (path = "/none") =>
 
 test("a theme and its pieces ask for the picture their style names", () => {
 	const src = fileURLToPath(new URL("../..", import.meta.url));
-	const css = [...new Glob("{flair-theme-looks,themes/*}.css").scanSync(src)]
+	// Two patterns: Bun's Glob finds nothing for a slash inside braces.
+	const css = ["flair-theme-looks.css", "themes/*.css"]
+		.flatMap((pattern) => [...new Glob(pattern).scanSync(src)])
 		.map((file) => readFileSync(join(src, file), "utf8"))
 		.join("\n");
 	for (const { id } of DRAWN_THEMES) {
