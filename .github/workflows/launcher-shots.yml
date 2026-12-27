@@ -34,9 +34,10 @@
 # Done and Reset (scripts/ci/launcher-customise.mjs).
 # `offline` shoots the same pages again after Windows' firewall has cut the
 # launcher off, and home once more when it is back.
-# `cut` with `from` breaks off the update's download on purpose, takes the
-# picture of what the player reads and stops there: the launcher's report is
-# then in the server's log (scripts/ci/launcher-cut-proxy.mjs).
+# `cut` with `from` breaks off the update's download once, takes the picture of
+# what the player reads, waits until the launcher has the update after all and
+# stops there: the launcher's report is then in the server's log
+# (scripts/ci/launcher-cut-proxy.mjs).
 #
 #   gh workflow run launcher-shots.yml -f pages="home site/servers downloads"
 #   gh workflow run launcher-shots.yml -f from=0.2.24

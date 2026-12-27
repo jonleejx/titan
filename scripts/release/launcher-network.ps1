@@ -6,14 +6,15 @@
 # home (pictures, size of answers, changing pages), pack (an install, Play
 # without GitHub, a lost connection), outage (GitHub and titan.tf don't
 # answer), slow (a stopped sound download, then titan.tf doesn't answer),
-# lists (a long filter list, a long chat) and behind (TF2 in front). Those of
+# lists (a long filter list, a long chat), behind (TF2 in front) and hidden (what
+# it asks titan.tf while minimized or in the tray, and the slowest answers). Those of
 # launcher-packs.ps1: mvm, slender, disk, playing, many and update.
 #
 #   pwsh scripts/release/launcher-network.ps1 -Setup <setup.exe> -Version <x.y.z> -Part home -Out <folder>
 param(
 	[Parameter(Mandatory)] [string] $Setup,
 	[Parameter(Mandatory)] [string] $Version,
-	[Parameter(Mandatory)] [ValidateSet('home', 'pack', 'outage', 'slow', 'lists', 'behind', 'mvm', 'slender', 'disk', 'playing', 'many', 'update')] [string] $Part,
+	[Parameter(Mandatory)] [ValidateSet('home', 'pack', 'outage', 'slow', 'lists', 'behind', 'hidden', 'mvm', 'slender', 'disk', 'playing', 'many', 'update')] [string] $Part,
 	[string] $Out = 'out'
 )
 $ErrorActionPreference = 'Stop'
@@ -380,6 +381,50 @@ public static class Front {
 	Start-Sleep -Seconds 4
 	Add-Note "back in front, 4 s: $(Get-Calls 'list_servers') reads of the server list, in focus: $(Invoke-Page 'document.hasFocus()')"
 	$tf2, $again | Stop-Process -Force -ErrorAction SilentlyContinue
+}
+
+Step hidden 'slowest answers' {
+	Enter-Account
+	$null = Get-Seen 'clear'
+	$rows = Invoke-Page "document.querySelectorAll('nav button').length"
+	foreach ($row in 0..($rows - 1)) {
+		$null = Invoke-Page "document.querySelectorAll('nav button')[$row]?.click()"
+		Start-Sleep -Seconds 4
+	}
+	$seen = (Get-Seen).seen.PSObject.Properties
+	$slow = $seen | Sort-Object { $_.Value.ms / $_.Value.requests } -Descending | Select-Object -First 10
+	foreach ($one in $slow) {
+		$is = $one.Value
+		Add-Note "$($one.Name): $([math]::Round($is.ms / $is.requests)) ms, $([math]::Round($is.bytes / $is.requests / 1KB, 1)) KB, asked $($is.requests) times on $rows pages"
+	}
+}
+
+Step hidden 'requests while hidden' {
+	Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class Hide {
+	[DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr window, int how);
+	[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr a, IntPtr b);
+}
+'@
+	$window = { (Get-Process titan-desktop | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1).MainWindowHandle }
+	$ask = {
+		param($When)
+		Start-Sleep -Seconds 20
+		$null = Get-Seen 'clear'
+		Start-Sleep -Seconds 120
+		$all = @((Get-Seen).seen.PSObject.Properties | ForEach-Object { "$($_.Name) $($_.Value.requests)" })
+		Add-Note "$When, 120 s: $($all.Count ? ($all -join ', ') : 'nothing asked')"
+	}
+	Open-Row 'Home'
+	& $ask 'in front on Home'
+	if (-not [Hide]::ShowWindowAsync((& $window), 6)) { throw 'no window to minimize' }
+	& $ask 'minimized'
+	Start-Launcher
+	# The close button: to the tray.
+	if (-not [Hide]::PostMessage((& $window), 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)) { throw 'no window to close' }
+	& $ask 'in the tray'
 }
 
 . "$PSScriptRoot/launcher-packs.ps1"

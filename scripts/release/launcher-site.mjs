@@ -27,7 +27,7 @@ let signIn = null;
 let seen = {};
 
 function count(path, encoding) {
-	seen[path] ??= { bytes: 0, encoding, hints: 0, requests: 0 };
+	seen[path] ??= { bytes: 0, encoding, hints: 0, ms: 0, requests: 0 };
 	seen[path].requests += 1;
 	return seen[path];
 }
@@ -147,10 +147,12 @@ function pass(incoming, response, path) {
 		// Plain, so the hints in it can be counted.
 		headers["accept-encoding"] = "identity";
 	}
+	const asked = Date.now();
 	const call = request(
 		{ headers: { ...headers, host: SITE }, host: SITE, path: incoming.url },
 		(answer) => {
 			const entry = count(path, answer.headers["content-encoding"] ?? "none");
+			entry.ms += Date.now() - asked;
 			answer.on("data", (part) => {
 				entry.bytes += part.length;
 				if (live) {
