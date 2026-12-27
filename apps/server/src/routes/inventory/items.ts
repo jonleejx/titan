@@ -135,7 +135,7 @@ export const itemRoutes = new Hono<AppEnv>()
 				// Kept weapons of one map, by its readable name (#1652).
 				map: z.string().max(80).optional(),
 				mode: z.enum(INVENTORY_MODES).default("inspect"),
-				order: z.coerce.number().int().min(1).max(8).default(1),
+				order: z.coerce.number().int().min(1).max(9).default(1),
 				page: z.coerce.number().int().min(1).max(10_000).default(1),
 				// Grouped: presents from others too, each on its own (#1624).
 				presents: z.enum(["1"]).optional(),

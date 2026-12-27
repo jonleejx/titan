@@ -202,7 +202,7 @@ describe("the inventory's search and filters in the address", () => {
 	});
 
 	test("an unknown sort is the default one", () => {
-		for (const sort of ["", "0", "9", "1.5", "name"]) {
+		for (const sort of ["", "0", "99", "1.5", "name"]) {
 			expect(filtersFromParams(new URLSearchParams({ sort })).order).toBe(1);
 		}
 	});

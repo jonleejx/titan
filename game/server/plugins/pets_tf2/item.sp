@@ -31,6 +31,9 @@ enum struct PetItem
 	char effect[NAME_LEN];
 	int mood;       // MOOD_*
 	int level;
+	int attack;     // what it fights other pets with (#3611), 0 = the website did not say
+	int defence;
+	int health;
 	int hunger;     // HUNGER_*
 	char rarity[RARITY_LEN];
 	char perks[PERKS_LEN]; // for the log line and the menu
@@ -170,6 +173,9 @@ static void ReadSlot(int client, PetItem item)
 	if (TitanAPI_GetString(client, ITEM_PET ... "hunger", text, sizeof text))
 		item.hunger = WordIndex(text, g_HungerWord, sizeof g_HungerWord);
 	item.level = TitanAPI_GetInt(client, ITEM_PET ... "level", value) && value > 0 ? value : 1;
+	item.attack = TitanAPI_GetInt(client, ITEM_PET ... "stats.attack", value) && value > 0 ? value : 0;
+	item.defence = TitanAPI_GetInt(client, ITEM_PET ... "stats.defence", value) && value > 0 ? value : 0;
+	item.health = TitanAPI_GetInt(client, ITEM_PET ... "stats.health", value) && value > 0 ? value : 0;
 	ReadPerks(client, item);
 	ReadExtras(client, item);
 }

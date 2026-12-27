@@ -175,6 +175,7 @@ export const INVENTORY_MESSAGES: readonly string[] = [
 	"Special, Exotic only",
 	"Speed favourite",
 	"Speed favourite mode: similar items are grouped together; click to (un)favourite every copy. Unusual and Shiny copies are groups of their own",
+	"Strongest pets first",
 	"Take it out of your book?",
 	"Take items out",
 	"Take out {count} item",

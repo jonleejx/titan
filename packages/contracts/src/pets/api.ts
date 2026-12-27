@@ -6,6 +6,7 @@
 // Pure types and data, no zod: web and native import this file.
 import type { InventoryOwner, ItemDef } from "../inventory";
 import type { UnusualEffectView } from "../unusual-effects";
+import type { PetBattleStats } from "./battle-bases";
 import type { PetFoodKey, PetHunger } from "./care";
 import type { PetEarnedTitleKey } from "./earned-titles";
 import type { PetGender } from "./gender";
@@ -80,6 +81,8 @@ export interface PetView {
 	/** Its number in pets.cfg. */
 	species: number;
 	speciesName: string;
+	/** What it fights other pets with (./battle-stats). */
+	stats: PetBattleStats;
 	/** The title over its head; null for none. */
 	title: PetTitleView | null;
 	/** Its TF2 Unusual effect (#1949); null for most pets. */

@@ -36,6 +36,7 @@ export const INVENTORY_ORDERS = {
 	6: "Lowest Price First",
 	7: "Highest Rarity First",
 	8: "Lowest Rarity First",
+	9: "Strongest Pets First",
 } as const;
 
 /** Inventory click modes (inventory.php quick modes → loader `quickmode`). */

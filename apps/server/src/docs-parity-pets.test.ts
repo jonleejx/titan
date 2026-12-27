@@ -5,6 +5,12 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PET_BABY_DAYS } from "@hype/contracts/pets/age";
+import { PET_BASE_TOTAL } from "@hype/contracts/pets/battle-bases";
+import {
+	PET_BATTLE_LEVEL_PCT,
+	PET_BATTLE_MOODS,
+	PET_BATTLE_RARITY_PCT,
+} from "@hype/contracts/pets/battle-stats";
 import { petOneIn } from "@hype/contracts/pets/boards";
 import {
 	PET_BRED_UNUSUAL_PCT,
@@ -40,6 +46,7 @@ import { PET_EGG_KEYS, PET_EGG_RARITY } from "@hype/contracts/pets/eggs";
 import { PET_FEMALE_PCT } from "@hype/contracts/pets/gender";
 import { PET_COLOURS } from "@hype/contracts/pets/gene-looks";
 import {
+	PET_BATTLE_ROLL_MAX,
 	PET_MOODS,
 	PET_RARITIES,
 	PET_RARITY_ODDS,
@@ -62,7 +69,11 @@ import {
 	UNUSUAL_PET_CHANCE_PCT,
 } from "@hype/contracts/pets/unusual";
 import { UNUSUAL_PET_EFFECTS } from "@hype/contracts/pets/unusual-list";
-import { PET_PERK_NAMES, petPercent } from "@hype/contracts/pets/words";
+import {
+	PET_MOOD_NAMES,
+	PET_PERK_NAMES,
+	petPercent,
+} from "@hype/contracts/pets/words";
 import { RANDOM_WEAPON_CHESTS } from "@hype/contracts/random-weapons";
 import { UNUSUAL_TITLE_CHANCE_PCT } from "@hype/contracts/unusual-effects";
 
@@ -227,6 +238,27 @@ describe("the pets docs quote the rules", () => {
 			expect(page).toContain(`- **${PET_PERK_NAMES[perk]}**`);
 		}
 		expect(page).toContain(`more than **${petPercent(PET_PERK_CAP)}**`);
+	});
+
+	test("battle stats (#3611)", () => {
+		expect(page).toContain(`always add up to **${PET_BASE_TOTAL}**`);
+		expect(page).toContain(`rolled **1 to ${PET_BATTLE_ROLL_MAX}** on top`);
+		expect(page).toContain(`Health**: 1 to ${PET_BATTLE_ROLL_MAX} each`);
+		expect(page).toContain(
+			`after the first gives **${PET_BATTLE_LEVEL_PCT}%** more`
+		);
+		expect(page).toContain(
+			`above Common gives **${PET_BATTLE_RARITY_PCT}%** more`
+		);
+		for (const mood of PET_MOODS) {
+			const { attack, defence, health } = PET_BATTLE_MOODS[mood];
+			const more = [
+				attack ? `${attack}% Attack` : "",
+				defence ? `${defence}% Defence` : "",
+				health ? `${health}% Health` : "",
+			].filter(Boolean);
+			expect(page).toContain(row(PET_MOOD_NAMES[mood], more.join(" and ")));
+		}
 	});
 
 	test("food", () => {

@@ -24,6 +24,7 @@ import type {
 	SetPetTitleResponse,
 } from "./api";
 import { PET_FOOD_KEYS, PET_HUNGER, type PetFoodKey } from "./care";
+import { petStatsSchema } from "./copy-schema";
 import { PET_EARNED_TITLE_KEYS } from "./earned-titles";
 import { PET_EGG_KEYS, petEggFunction } from "./eggs";
 import { PET_GENDERS } from "./gender";
@@ -66,6 +67,7 @@ export const petViewSchema = z.object({
 	skin: z.number(),
 	species: z.number(),
 	speciesName: z.string(),
+	stats: petStatsSchema,
 	title: z
 		.object({
 			colour: z.string(),

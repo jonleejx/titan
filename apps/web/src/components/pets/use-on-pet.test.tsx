@@ -60,6 +60,7 @@ const pet = (over: Partial<OwnPet>): OwnPet => ({
 	skin: 0,
 	species: 1,
 	speciesName: "Seal",
+	stats: { attack: 60, defence: 48, health: 52 },
 	title: null,
 	unusual: null,
 	xp: 0,

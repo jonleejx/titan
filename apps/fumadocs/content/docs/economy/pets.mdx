@@ -46,6 +46,8 @@ Also rolled with each pet:
 - **A gender**: female in 50% of the hatches, male in the others.
 - **One perk** or two.
 - **A personality**: calm, playful, shy, brave, lazy or curious.
+- **Attack, Defence and Health**: 1 to 15 each, on top of the [battle stats](#battle-stats) of its
+  species.
 - **A size**, most often close to 100%. Most species stay between 80% and 125%.
 - **A colour** in 50% of the hatches, if the species can be coloured.
 - **Another skin** in 35% of the hatches, if the species has more than one.
@@ -213,8 +215,8 @@ message when it is ready. You can have **one** such egg at a time.
 What comes out is one pet:
 
 - Its **species** is the one of its mother or its father, half and half.
-- Each **trait**, such as its colour, size, personality, perks or rarity, comes from one of its
-  parents. Each one has a **2%** chance to be a new one instead.
+- Each **trait**, such as its colour, size, personality, perks, rarity or the roll of a battle stat,
+  comes from one of its parents. Each one has a **2%** chance to be a new one instead.
 - It is **Unusual** in **1%** of the hatches, **5%** with one Unusual parent and **10%** with two.
   With an Unusual parent, half of the Unusual young have the effect of a parent.
 - It is a baby at level 1, **female** in 50% of the hatches and male in the others.
@@ -291,6 +293,32 @@ sets how much all perks of the pet give together:
 A pet with two perks shares this: 60% goes to the first and 40% to the second. The page of
 the pet shows what each perk gives. All numbers are rounded down to a tenth of a percent. All
 perks of a pet together never give more than **10%**.
+
+## Battle stats
+
+Every pet has **Attack**, **Defence** and **Health**. They are for battles between pets, which are
+not out yet. They never change your own damage, health or speed.
+
+- Each species has its own numbers, which always add up to **150**. One hits hard, another one takes
+  more hits, so no species wins everything.
+- Each pet rolled **1 to 15** on top of each of them when it hatched. Pets from before battle stats
+  have their rolls too.
+- Every level after the first gives **5%** more of all three.
+- Every step of rarity above Common gives **2%** more of all three.
+- Its personality helps too:
+
+| Personality | More |
+| --- | --- |
+| Calm | 10% Defence |
+| Playful | 5% Attack and 5% Health |
+| Shy | 5% Defence and 5% Health |
+| Brave | 10% Attack |
+| Lazy | 10% Health |
+| Curious | 5% Attack and 5% Defence |
+
+The **Strength** of a pet is the three together. Sort your inventory, or the list where you pick an
+item for a trade or a listing, by **Strongest pets first** to see your best ones on top. In game,
+`!pets` and then **Check Health** shows the stats of the pet you wear.
 
 ## Food and hunger
 
@@ -410,8 +438,8 @@ You get every reward at once, one time each. There is nothing to claim.
 ## Trading pets
 
 You can [trade](/docs/economy/trading), [list](/docs/economy/market), gift, wrap and stake a
-pet. The other side sees the exact pet: species, gender, age, rarity, name, level, hunger, personality,
-colour, skin, size, effect and perks, and its parents if it was bred. The pet keeps all of it when it changes hands, also its
+pet. The other side sees the exact pet: species, gender, age, rarity, name, level, battle stats, hunger,
+personality, colour, skin, size, effect and perks, and its parents if it was bred. The pet keeps all of it when it changes hands, also its
 Unusual effect and the titles it earned. If you were wearing it, your Pet slot is empty
 afterwards. A wrapped pet stays a surprise until it is unwrapped.
 

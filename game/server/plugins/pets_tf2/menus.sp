@@ -199,6 +199,11 @@ public Action Command_Status(int client, int args)
 		panel.DrawText(line);
 		FormatEx(line, sizeof line, "Personality: %s", g_MoodWord[g_Item[client].mood]);
 		panel.DrawText(line);
+		if (g_Item[client].attack > 0)
+		{
+			FormatEx(line, sizeof line, "Attack %d, Defence %d\nHealth %d", g_Item[client].attack, g_Item[client].defence, g_Item[client].health);
+			panel.DrawText(line);
+		}
 		FormatEx(line, sizeof line, "Perks: %s", g_Item[client].perks[0] == '\0' ? "none" : g_Item[client].perks);
 		ReplaceString(line, sizeof line, ", ", "\n"); // a second perk gets a line of its own: both are too long for one
 		panel.DrawText(line);
