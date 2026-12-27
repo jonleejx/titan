@@ -127,7 +127,9 @@ describe("stuck MvM robots (#1543)", () => {
 		expect(boss(600, true, false)).toBe(LEAVE);
 		const check = body(stuck, "static void Stuck_CheckBoss(");
 		expect(check).toContain('"m_bIsMiniBoss"');
-		expect(check).toContain("STUCK_KEEP_HEALTH");
+		// The health a mission gives a robot is not in its own prop (#3442).
+		expect(check).toContain("Extras_MaxHealth(client) >= STUCK_KEEP_HEALTH");
+		expect(check).not.toContain("Prop_Data");
 		expect(body(stuck, "public Action Timer_Stuck(")).toContain(
 			"Guide_BossFight()"
 		);

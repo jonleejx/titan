@@ -141,7 +141,8 @@ static void Stuck_CheckBoss(int client)
 {
 	float at[3], botSeconds;
 	GetClientAbsOrigin(client, at);
-	bool keep = GetEntProp(client, Prop_Send, "m_bIsMiniBoss") != 0 || GetEntProp(client, Prop_Data, "m_iMaxHealth") >= STUCK_KEEP_HEALTH;
+	// Its own m_iMaxHealth prop has only the health of its class, not what the mission gives it (#3442).
+	bool keep = GetEntProp(client, Prop_Send, "m_bIsMiniBoss") != 0 || Extras_MaxHealth(client) >= STUCK_KEEP_HEALTH;
 	if (keep || Stuck_OnPurpose(client, at) || !TitanSpots_BotStuck(client, botSeconds))
 	{
 		return;
