@@ -338,6 +338,15 @@ addons_install() {
 		tar -xzf "$M_SS" -C "$x/ss"; tar -xzf "$M_BC" -C "$x/bc"
 		unzip -qo "$M_MVM" -d "$x/mvm"; unzip -qo "$M_RND" -d "$x/rnd"; unzip -qo "$M_LSS" -d "$x/lss"; unzip -qo "$M_STT" -d "$x/stt"
 		chmod -R a+rX "$x"; a=addons/sourcemod
+		# tank.ext moves the start of the functions it hooks and knows "get my own address" calls (get_pc_thunk) only for
+		# eax to ebx. Three of its TF2 functions keep that address in edi, so it wrote eax and the server crashed in
+		# PassServerEntityFilter as soon as a map script traced a hull (#3579). Two compares go from 4 to all 8 registers,
+		# only in the file of the pinned release; another result gives a warning, a new release may not need it.
+		stt=$x/stt/$a/extensions/tank.ext.2.tf2.so
+		if echo "f8ecd61615f384e1fd9d6063e8942df6794c9579df3b215a5bec6f0ed267b96c  $stt" | sha256sum -c --status; then
+			for at in 0x7cad 0x8331; do printf '\010' | dd of="$stt" bs=1 seek=$((at)) conv=notrunc status=none; done
+		fi
+		echo "d2602066f87d2592442fed3fcc3d44744bae90b34361b862c8869a605c95aff8  $stt" | sha256sum -c --status || say "WARNING: tank.ext is not the file #3579 corrects, Stop That Tank can crash the server"
 		tf2_install "$x/ss/$a/extensions/sourcescramble.ext.so" "$x/bc/$a/extensions/botcontroller.ext.2.tf2.so" \
 			"$x/lss/$a/extensions/loadsoundscript.ext.2.tf2.so" "$x/stt/$a/extensions/tank.ext.2.tf2.so" "$SM/extensions/"
 		# Only where none is installed: the 13 Dec archive copy (socket 3.0.1) is on the x1000 server and loads.
