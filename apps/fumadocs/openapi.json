@@ -35434,6 +35434,7 @@
 										"daily": {"type":"array","items":{"type":"object","properties":{"day":{"type":"string"},"peakPlayers":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"secondsPlayed":{"type":"number"},"uniquePlayers":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["day","peakPlayers","secondsPlayed","uniquePlayers"],"additionalProperties":false}},
 										"description": {"type":["string","null"]},
 										"downloadUrl": {"type":["string","null"]},
+										"hasMissions": {"type":"boolean"},
 										"heat": {
 											"anyOf": [
 												{
@@ -35469,7 +35470,7 @@
 										"versions": {"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"state":{"type":"string","enum":["current","newer","old"]},"version":{"type":"string"},"rating":{"type":"object","properties":{"average":{"type":"number"},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["average","count"],"additionalProperties":false},"rotationServers":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"secondsPlayed":{"type":"number"}},"required":["name","state","version","rating","rotationServers","secondsPlayed"],"additionalProperties":false}},
 										"workshopId": {"type":["string","null"]}
 									},
-									"required": ["addedAt","cover","creators","last30","mode","name","playersNow","rating","rotationServers","serversNow","title","allTime","byClass","byHour","daily","description","downloadUrl","heat","last30Full","overview","records","shots","topPlayers","versions","workshopId"],
+									"required": ["addedAt","cover","creators","last30","mode","name","playersNow","rating","rotationServers","serversNow","title","allTime","byClass","byHour","daily","description","downloadUrl","hasMissions","heat","last30Full","overview","records","shots","topPlayers","versions","workshopId"],
 									"additionalProperties": false
 								}
 							}
@@ -60754,9 +60755,9 @@
 					{"in":"query","name":"map","required":false,"schema":{"description":"Map name","type":"string","minLength":1,"maxLength":200}},
 					{"in":"query","name":"mode","required":false,"schema":{"description":"x1000 or not, with the extended upgrades or not","type":"string","enum":["extended","normal","x1000","x1000-extended"]}},
 					{"in":"query","name":"page","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}},
-					{"in":"query","name":"q","required":false,"schema":{"description":"The start of a player's name, a SteamID64, or a part of a map's or mission's name","type":"string","maxLength":100}},
+					{"in":"query","name":"q","required":false,"schema":{"description":"The start of a player's name, a SteamID64, or words that are all in the names of a mission and its map","type":"string","maxLength":100}},
 					{"in":"query","name":"server","required":false,"schema":{"description":"A server's id, as in `servers`","type":"string","pattern":"^[a-f0-9]{24}$"}},
-					{"in":"query","name":"tier","required":false,"schema":{"description":"Difficulty of the mission; `other`: on none of our lists","type":"string","enum":["666","normal","intermediate","advanced","expert","other"]}}
+					{"in":"query","name":"tier","required":false,"schema":{"description":"Difficulty of the mission, as its file says it when it is on none of our lists; `other`: nobody knows it","type":"string","enum":["666","normal","intermediate","advanced","expert","other"]}}
 				]
 			}
 		},
@@ -62758,6 +62759,7 @@
 												"type": "object",
 												"properties": {
 													"completedAt": {"type":"string"},
+													"id": {"type":"string","description":"The run's own id"},
 													"players": {
 														"type": "array",
 														"items": {
@@ -62776,7 +62778,7 @@
 													"seconds": {"type":"number","description":"The whole run, breaks and lost tries included"},
 													"teamSize": {"type":"number"}
 												},
-												"required": ["completedAt","players","seconds","teamSize"],
+												"required": ["completedAt","id","players","seconds","teamSize"],
 												"additionalProperties": false
 											},
 											"description": "Runs from before the ranked rules, without a rank"
@@ -62944,9 +62946,9 @@
 					{"in":"query","name":"mode","required":false,"schema":{"description":"x1000 or not, with the extended upgrades or not","type":"string","enum":["extended","normal","x1000","x1000-extended"]}},
 					{"in":"query","name":"page","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}},
 					{"in":"query","name":"player","required":false,"schema":{"description":"The SteamID64 of a player: only the runs they finished","type":"string","pattern":"^\\d{17}$"}},
-					{"in":"query","name":"q","required":false,"schema":{"description":"The start of a player's name, a SteamID64, or a part of a map's or mission's name","type":"string","maxLength":100}},
+					{"in":"query","name":"q","required":false,"schema":{"description":"The start of a player's name, a SteamID64, or words that are all in the names of a mission and its map","type":"string","maxLength":100}},
 					{"in":"query","name":"server","required":false,"schema":{"description":"A server's id, as in `servers`","type":"string","pattern":"^[a-f0-9]{24}$"}},
-					{"in":"query","name":"tier","required":false,"schema":{"description":"Difficulty of the mission; `other`: on none of our lists","type":"string","enum":["666","normal","intermediate","advanced","expert","other"]}}
+					{"in":"query","name":"tier","required":false,"schema":{"description":"Difficulty of the mission, as its file says it when it is on none of our lists; `other`: nobody knows it","type":"string","enum":["666","normal","intermediate","advanced","expert","other"]}}
 				]
 			}
 		},
