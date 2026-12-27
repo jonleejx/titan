@@ -12,6 +12,7 @@ titan port (titantf/titan#593, Dec 2026): runs without SteamTools (it only set t
 description) and without the Updater plugin. EquipWearable comes from gamedata/tf2.titan.txt: the randomizer
 gamedata it used had offset 431, today's TF2 has 440. Built by game/server/setup.sh with TITAN_GAMEMODES=1.
 Changes accepted on titan.tf (Balance Workshop, titantf/titan#1706) go over both lists: tf2x1000/balance.sp.
+In Freak Fortress Snipers climb walls with their melee weapon (titantf/titan#3475): tf2x10/climb.sp.
 */
 
 #pragma semicolon 1
@@ -110,6 +111,7 @@ ConVar cvarFeignDeathDuration;
 #define BALANCE_TOP      "ff2"
 #define BALANCE_TOP_FILE "vshff2"
 #include "tf2x1000/balance.sp"
+#include "tf2x10/climb.sp"
 
 /** The default list is under every other one; the Freak Fortress list plays on its maps. */
 bool Balance_Plays(int slot)
@@ -211,6 +213,7 @@ public void OnPluginStart()
 	HookEvent("teamplay_restart_round", OnRoundEnd, EventHookMode_PostNoCopy);
 	HookEvent("teamplay_win_panel", OnRoundEnd, EventHookMode_PostNoCopy);
 	HookEvent("round_end", OnRoundEnd, EventHookMode_PostNoCopy);
+	HookEvent("arena_round_start", OnArenaRoundStart, EventHookMode_PostNoCopy);
 	HookEvent("object_deflected", OnObjectDeflected, EventHookMode_Post);
 	HookEvent("mvm_pickup_currency", OnPickupMVMCurrency, EventHookMode_Pre);
 
@@ -686,6 +689,7 @@ public void OnLibraryRemoved(const char[] name)
 
 public void OnMapStart()
 {
+	Climb_MapStart();
 	if (cvarEnabled.BoolValue)
 	{
 		if (aprilFools)
@@ -739,6 +743,12 @@ public void OnClientDisconnect(int client)
 		SDKUnhook(client, SDKHook_PreThink, OnPreThink);
 		SDKUnhook(client, SDKHook_WeaponSwitch, OnWeaponSwitch);
 	}
+}
+
+// Freak Fortress says now that it is on, and the log gets its line before somebody climbs.
+public void OnArenaRoundStart(Event event, const char[] name, bool dontBroadcast)
+{
+	IsFF2Running();
 }
 
 public Action OnRoundEnd(Handle event, const char[] name, bool dontBroadcast)
@@ -1914,7 +1924,20 @@ bool IsFF2Running()
 		ff2Running = FF2_IsFF2Enabled();
 	}
 	#endif
+	if (ff2Running)
+	{
+		Climb_Running();
+	}
 	return ff2Running;
+}
+
+public Action TF2_CalcIsAttackCritical(int client, int weapon, char[] weaponname, bool &result)
+{
+	if (cvarEnabled.BoolValue && IsFF2Running() && !ShouldDisableWeapons(client))
+	{
+		Climb_OnSwing(client, weapon, weaponname);
+	}
+	return Plugin_Continue;
 }
 
 void CheckHealthCaps(int client)

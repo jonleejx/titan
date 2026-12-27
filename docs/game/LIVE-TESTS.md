@@ -129,3 +129,13 @@ gh workflow run x1000-fan.yml -f knockback="1000 1000 500 500"
 ```
 
 tf2x1000 gives stats to people only, so the test builds it with bots counted as people. Steps: `game/tests/x1000-fan.sh`.
+
+## Snipers climb walls (throwaway server)
+
+`.github/workflows/ff2-climb.yml` puts bots at a wall on a GitHub-hosted runner, first in the real Freak Fortress 2 with the real tf2x10, then on Valve's own `vsh_maul`. In Freak Fortress a Sniper climbs with the melee weapon, for 15 health and about 1.56 seconds apart; the rifle, the floor, 15 health, a Soldier and the boss do not climb. On Valve's map every class climbs for free. It runs when tf2x10 changes, or by hand:
+
+```sh
+gh workflow run ff2-climb.yml
+```
+
+Steps: `game/tests/ff2-climb.sh`.
