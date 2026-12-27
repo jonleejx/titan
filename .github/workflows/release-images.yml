@@ -80,8 +80,25 @@ jobs:
             sleep 5
           done
           [ "$(git rev-parse --is-shallow-repository)" = false ]
+      # The web image's build cache (#991): next build compiles in about 3.3 minutes without one, and the Brotli copies
+      # of its scripts take another minute. Any earlier one will do, so it is saved once every three hours, not for each
+      # commit: it is well over 1 GB and the repository may keep 10 GB. Without one this build is only slower.
+      - name: Which web build cache
+        if: matrix.app == 'web'
+        run: echo "CACHE_KEY=web-image-$(date -u +%Y%m%d)-$((10#$(date -u +%H) / 3))" >> "$GITHUB_ENV"
+      - name: Restore the web build cache
+        id: web-cache
+        if: matrix.app == 'web'
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/next-cache
+          key: ${{ env.CACHE_KEY }}
+          restore-keys: web-image-
       - name: Build hype-${{ matrix.app }}
+        id: build
         env:
+          SAVE_CACHE: ${{ steps.web-cache.outputs.cache-hit != 'true' }}
           APP: ${{ matrix.app }}
           FILE: ${{ matrix.file }}
           ARGS: ${{ matrix.args }}
@@ -97,8 +114,15 @@ jobs:
           if [ "$APP" = web ]; then
             sed -E '/^ADD .*https:\/\/zeus\.titan\.tf\//d; /^RUN chmod 755 \/app\/apps\/web\/public\/update$/d' "$FILE" > "$RUNNER_TEMP/Dockerfile"
             ! grep -qE '^[^#]*zeus\.titan\.tf' "$RUNNER_TEMP/Dockerfile" || { echo "::error::a zeus.titan.tf line is still in the web Dockerfile"; exit 1; }
-            # No Next.js build cache here: moving its 3 GB in and out took longer than it saved (#991).
             FILE=$RUNNER_TEMP/Dockerfile ARGS="$ARGS --label hype.valve-assets=box"
+            # The cache grows a little with every build; past 4 GB one build starts from nothing and saves a small one.
+            CACHE=$RUNNER_TEMP/next-cache
+            mkdir -p "$CACHE"
+            MB=$(du -sm "$CACHE" | cut -f1)
+            echo "web build cache: $MB MB, to be saved: $SAVE_CACHE"
+            if [ "$MB" -gt 4000 ]; then rm -rf "$CACHE/turbopack"; SAVE_CACHE=true; fi
+            if [ "$SAVE_CACHE" = true ]; then KEEP=save; else KEEP=1; fi
+            ARGS="$ARGS --build-context next-cache=$CACHE --build-arg NEXT_BUILD_CACHE=$KEEP"
           fi
           read -ra MATRIX_ARGS <<< "$ARGS"
           COMMON=(-f "$FILE" "${MATRIX_ARGS[@]}"
@@ -107,6 +131,18 @@ jobs:
             --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY")
           if [ "$APP" = web ]; then
             docker build "${COMMON[@]}" --target runtime -t "$IMG" .
+            # What the stage next-cache-out holds is built by now; this only copies it out, and never fails the image.
+            if [ "$KEEP" = save ]; then
+              if timeout 90 docker build "${COMMON[@]}" --target next-cache-out --output "type=local,dest=$CACHE-new" . > "$RUNNER_TEMP/cache.log" 2>&1 &&
+                [ -d "$CACHE-new/turbopack" ]; then
+                rm -rf "$CACHE" && mv "$CACHE-new" "$CACHE"
+                echo "cache=new" >> "$GITHUB_OUTPUT"
+                echo "web build cache for the next builds: $(du -sm "$CACHE" | cut -f1) MB"
+              else
+                tail -20 "$RUNNER_TEMP/cache.log"
+                echo "::warning::The web build cache was not kept; the next web images build slower"
+              fi
+            fi
           else
             docker build "${COMMON[@]}" -t "$IMG" .
           fi
@@ -121,6 +157,13 @@ jobs:
           retention-days: 30
           compression-level: 0
           if-no-files-found: error
+      - name: Save the web build cache
+        if: steps.build.outputs.cache == 'new'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/next-cache
+          key: ${{ env.CACHE_KEY }}
 
   # The three small bot images in one job, one after the other: half a minute each, and a job of its own for each
   # took three of the 20 shared runners from the tests (#966). The artifact names are the same as above.
