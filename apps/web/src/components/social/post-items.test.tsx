@@ -172,7 +172,8 @@ describe("AnnouncementBanner", () => {
 
 	test("a line that names the items gets no second count", () => {
 		const cap = { ...hat, name: "Team Captain" };
-		const seven = { list: [hat, cap, { ...hat, count: 2 }], more: 3 };
+		const old = { ...hat, count: 2, name: "Old Hat" };
+		const seven = { list: [hat, cap, old], more: 3 };
 		const line = "Fancy Hat (Atomic), Team Captain (Sunbeams) and 5 more.";
 		const html = banner("unusual_drop", event(seven, line));
 		expect(html).toContain("Show all 7");
