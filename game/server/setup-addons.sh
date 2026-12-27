@@ -87,7 +87,7 @@ addons_fetch() {
 	A_STAC=$(pinned https://github.com/sapphonie/StAC-tf2/releases/download/v6.4.0/stac.zip 470752bd23d3df010eabd7bc4783ebc3c2dac02969e748ef5cbe65e1f911c7b5) || exit 1
 	# TITAN_GAMEMODES=mvm: Attack on Teufort, Mann vs. Machine on normal maps (titantf/titan#612).
 	if [[ $TITAN_GAMEMODES == mvm ]]; then
-		# The release and why it is held there: plugins/aot/pin.env. aot.smx is built below, with titan's patch (#2204).
+		# The release: plugins/aot/pin.env, the one the servers run (#2938).
 		A_AOT=$(pinned "$(sed -n 's/^AOT_URL=//p' "$G/server/plugins/aot/pin.env")" "$(sed -n 's/^AOT_SHA256=//p' "$G/server/plugins/aot/pin.env")") || exit 1
 		# Machine Attacks weapon bans (titantf/Machine-Attacks, titantf/titan#1201). This is the first install;
 		# plugin-pull (`Machine-Attacks stable`) keeps it on the newest release after that.
@@ -229,10 +229,8 @@ addons_install() {
 	if [[ -n ${A_AOT:-} ]]; then
 		a=$BUILD/aot; rm -rf "$a"; unzip -qo "$A_AOT" -d "$a"; chmod -R a+rX "$a"
 		as_tf2 mkdir -p "$SM/configs/aot/maps" "$TF/scripts/population"
-		bash "$G/scripts/compile-aot.sh" "$BUILD/sm/addons/sourcemod/scripting/spcomp64" "$a/addons/sourcemod/plugins/aot.smx" "$A_AOT" >>"$LOG" 2>&1 \
-			|| { say "Attack on Teufort compile FAILED (see $LOG)"; exit 1; }
-		chmod a+r "$a/addons/sourcemod/plugins/aot.smx"
 		tf2_install "$a/addons/sourcemod/plugins/aot.smx" "$SM/plugins/"; want+="aot.smx "
+		tf2_install "$a/addons/sourcemod/gamedata/aot.games.txt" "$SM/gamedata/" # new since 1.5.7
 		tf2_install "$a/addons/sourcemod/configs/aot/missions.cfg" "$SM/configs/aot/"
 		tf2_install "$a"/addons/sourcemod/configs/aot/maps/*.ini "$SM/configs/aot/maps/"
 		tf2_install "$a"/scripts/population/*.pop "$TF/scripts/population/"

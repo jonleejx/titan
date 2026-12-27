@@ -274,7 +274,7 @@ there once setup writes them.
   void calls (1.12 compiler); a console vote has the server as initiator (titantf/titan#1576). A hub plugin of the same name as one built here
   (these three, `titan-mapconfigs`) is not copied over the build.
 - Attack on Teufort (titantf/titan#612, [AttackonTeufort/AOT](https://github.com/AttackonTeufort/AOT),
-  the release in `plugins/aot/pin.env`, its `aot.smx` built with [titan's patch](plugins/aot/README.md)): Mann vs. Machine on TF2's normal maps. `aot.smx` is always loaded; a `cp_`, `pl_`,
+  the release in [`plugins/aot/pin.env`](plugins/aot/README.md)): Mann vs. Machine on TF2's normal maps. `aot.smx` is always loaded; a `cp_`, `pl_`,
   `koth_`, `ctf_` or `arena_` map of the rotation becomes an MvM map while it loads, and `mvm_` maps are
   left alone. Each map's mission is in `configs/aot/maps/<map>.ini`; its settings are
   `game/custom/mvm/cfg/aot.cfg`. AOT keeps its own robot balance, so titan-mvm scales only `mvm_` maps.
