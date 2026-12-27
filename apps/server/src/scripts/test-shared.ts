@@ -125,7 +125,7 @@ const IGNORE = "--path-ignore-patterns=";
 /** Seconds of a file that is not in SLOW: a clean database and a few short tests. */
 const USUAL = 1;
 /**
- * Seconds of the slow files on CI (six green runs of 27 December 2026). Only the balance depends on
+ * Seconds of the slow files on CI (green runs of 27 December 2026). Only the balance depends on
  * it: an old number or a missing file makes one shard longer, no test is left out.
  */
 const SLOW: Readonly<Record<string, number>> = {
@@ -135,26 +135,21 @@ const SLOW: Readonly<Record<string, number>> = {
 	"src/routes/admin/access.routes.test.ts": 10,
 	"src/routes/admin/account-moves.routes.test.ts": 9,
 	"src/routes/casino.test.ts": 6,
-	"src/routes/flair-season.test.ts": 7,
 	"src/routes/gallery-submissions-admin.routes.test.ts": 6,
 	"src/routes/game/long-poll.routes.test.ts": 16,
-	"src/routes/guilds-rival-cups.test.ts": 31,
-	"src/routes/inventory/red-packet.routes.test.ts": 28,
+	"src/routes/guilds-rival-cups.test.ts": 10,
 	"src/routes/live.routes.test.ts": 6,
-	"src/routes/progression/hub-packs.test.ts": 10,
-	"src/security/security.routes.test.ts": 16,
+	"src/routes/progression/hub-packs.test.ts": 5,
 	"src/server-process.test.ts": 15,
 	"src/services/admin/account-moves/sweep.test.ts": 10,
 	"src/services/casino/giveaway.test.ts": 11,
 	"src/services/challenges/community-payout.test.ts": 6,
 	"src/services/challenges/santa-hat-to-pack.test.ts": 9,
-	"src/services/game/casino/expire-queue.test.ts": 5,
 	"src/services/game/challenges-contracts/challenges-contracts.test.ts": 7,
 	"src/services/game/challenges-contracts/mvm-packs.test.ts": 9,
-	"src/services/game/challenges-contracts/new-year-run.test.ts": 81,
-	"src/services/game/challenges-contracts/pet-week-edges.test.ts": 56,
-	"src/services/game/challenges-contracts/pet-week-run.test.ts": 63,
-	"src/services/game/challenges-contracts/reward-limit.test.ts": 9,
+	"src/services/game/challenges-contracts/new-year-run.test.ts": 8,
+	"src/services/game/challenges-contracts/pet-week-edges.test.ts": 11,
+	"src/services/game/challenges-contracts/pet-week-run.test.ts": 5,
 	"src/services/game/core/motd-revoke.test.ts": 11,
 	"src/services/game/core/motd-signin.test.ts": 9,
 	"src/services/game/player-menus/cards.test.ts": 6,
@@ -170,7 +165,7 @@ const SLOW: Readonly<Record<string, number>> = {
 	"src/services/inventory/list-inventory.test.ts": 8,
 	"src/services/maps/stills/sources.test.ts": 9,
 	"src/services/player-contracts/bonus-credits.test.ts": 8,
-	"src/services/retention/sweep-run.test.ts": 19,
+	"src/services/retention/sweep-run.test.ts": 11,
 	"src/services/secret-santa/secret-santa-gifts.test.ts": 6,
 };
 
