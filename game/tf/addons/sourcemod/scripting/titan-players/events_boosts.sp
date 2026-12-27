@@ -2,7 +2,7 @@
 // (legacy hard-coded texts). DISPLAY ONLY: the server's reward kernel computes
 // every multiplier (economy domain). Inputs read here: cvars
 // `titan_xp_eventname` / `titan_gems_eventname` when they exist, the bootstrap
-// `boosts.dailyRaid.gamemode` (economy) and `sponsor.steamId` (server-admin).
+// `boosts.raid` (economy) and `sponsor.steamId` (server-admin).
 // The timed effects of the website's events (#381, #391, #392, #338) and the
 // weekend's item boxes come from titan-seasonal (natives of titan/seasonal.inc).
 
@@ -51,7 +51,16 @@ static bool Events_IsSponsor(int client)
 static bool Events_DailyRaid(char[] gamemode, int maxlen)
 {
 	gamemode[0] = '\0';
-	return g_bApi && TitanAPI_GetServerString("boosts.dailyRaid.gamemode", gamemode, maxlen) && gamemode[0] != '\0';
+	// The server also names today's raid where it is not on: `active` decides.
+	int active;
+	if (!g_bApi || !TitanAPI_GetServerInt("boosts.raid.active", active) || active == 0
+		|| !TitanAPI_GetServerString("boosts.raid.gamemode", gamemode, maxlen))
+	{
+		gamemode[0] = '\0';
+		return false;
+	}
+	TitanAPI_SanitizeRemoteText(gamemode, maxlen);
+	return gamemode[0] != '\0';
 }
 
 /** Supercharge tier by play time, servers before this one included (titan/supercharge.inc). */
