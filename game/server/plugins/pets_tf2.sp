@@ -13,7 +13,7 @@
 //   - #48: the Seals (pets 1-8) use models/props_selbyen/seal*.mdl, which is not in TF2's own files (it comes
 //     with pd_selbyen) and pets.cfg's Downloads was empty, so players never got it and could not see their seal.
 //     The seal files are put in the download table (FastDL serves them) of each map while a seal was out here in the
-//     last 14 days (#1690: a new player waits for every file of that table). A pet whose model the
+//     last 24 hours (#1690: a new player waits for every file of that table). A pet whose model the
 //     server does not have at all is left out of the menu and not spawned. A pet that could not spawn because
 //     the server was short of edicts is tried again every few seconds instead of waiting for the next life.
 //   - #1378: with the CBaseNPC extension and a nav mesh, ground pets walk to their owner on the nav mesh as
@@ -270,7 +270,7 @@ public void OnMapStart()
 
 	// Without these in the download table players have no seal model and see nothing (#48).
 	int added = 0;
-	g_SealsOffered = UsedLately("seal");
+	g_SealsOffered = UsedLately("seal", 24);
 	for (int i = 0; i < sizeof g_CustomFiles; i++)
 	{
 		if (g_SealsOffered && FileExists(g_CustomFiles[i], true))

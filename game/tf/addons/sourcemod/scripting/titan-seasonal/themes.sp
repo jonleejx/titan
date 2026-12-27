@@ -21,7 +21,7 @@
 //     the colour of the fog in the far scenery. Only for players with `snow` on
 //     (!snow, the settings menu, the website): the others keep the map's;
 //   - the colours: one or two colour files over the whole picture
-//     (themes_color.sp, titantf/titan#1857), a small download from our server;
+//     (themes_color.sp, titantf/titan#1857), sent like the sky when the map starts with it;
 //   - leaves, rain or snow around each player (weather.sp), for those with `snow` on;
 //   - the glow of the sun goes out.
 // The map gives all of it back when the theme ends; the next map starts fresh.
@@ -75,6 +75,7 @@ void Theme_OnMapStart()
 	ThemePresets_OnMapStart(); // a saved choice can be a preset
 	ThemeChoose_OnMapStart(sky);
 	Theme_OfferSky();
+	ThemeColor_Offer(s_eTheme);
 	if (s_eTheme == Theme_None && !StrEqual(sky, s_sMapSky, false) && Theme_IsOurSky(sky))
 	{
 		s_cvSky.SetString(s_sMapSky); // left behind by the plugin before this one, and nobody wants it now

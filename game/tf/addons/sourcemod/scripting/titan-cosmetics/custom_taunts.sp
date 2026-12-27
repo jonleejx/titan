@@ -68,7 +68,7 @@ void CustomTaunts_OnMapStart()
 	for (int i = 0; i < g_iCustomTaunts; i++)
 	{
 		s_iReady[i] = 0;
-		s_bSent[i] = UsedLately(g_sCtSlug[i]);
+		s_bSent[i] = UsedLately(g_sCtSlug[i], 24);
 		for (int class = 1; class < sizeof(g_sClassKeys); class++)
 		{
 			if (CustomTaunts_ForClass(i, view_as<TFClassType>(class)) && CustomTaunts_Load(i, view_as<TFClassType>(class)))

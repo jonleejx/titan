@@ -49,7 +49,7 @@ describe("pets_tf2 custom pet files (#48)", () => {
 	});
 
 	test("the files are added while a seal was out here lately (#1690)", () => {
-		expect(PLUGIN).toContain('g_SealsOffered = UsedLately("seal");');
+		expect(PLUGIN).toContain('g_SealsOffered = UsedLately("seal", 24);');
 		expect(PLUGIN).toContain("if (g_SealsOffered && FileExists(");
 		expect(read("game/server/plugins/pets_tf2/pet.sp")).toContain(
 			'UsedLately_Mark("seal");'

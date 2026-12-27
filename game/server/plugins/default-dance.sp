@@ -10,7 +10,7 @@
 //   - the player's look is saved and put back (dance/look.sp): with an !mm skin the dancer was invisible, and a
 //     custom model (an !mm skin, an MvM robot) was lost when the dance ended;
 //   - bots dance after a kill by calling the dance, not by typing "/defaultdance" in chat;
-//   - a first join downloads only the models of the classes that danced here in the last days (titantf/titan#1690). A
+//   - a first join downloads only the models of the classes that danced here in the last 6 hours (titantf/titan#1690). A
 //     player of another class is told that the dance works from the next map on.
 // Built by setup.sh when TITAN_HUB_PLUGINS names default-dance; setup-addons.sh installs the models and music
 // (game/server/dances.sha256), the same files as the Titan Core pack and the FastDL.
@@ -82,7 +82,7 @@ public void OnMapStart()
 	bool music;
 	for (int c = 1; c < sizeof(g_ClassName); c++)
 	{
-		g_bOffered[c] = UsedLately(g_ClassName[c]);
+		g_bOffered[c] = UsedLately(g_ClassName[c], 6);
 		if (!g_bOffered[c])
 		{
 			continue;

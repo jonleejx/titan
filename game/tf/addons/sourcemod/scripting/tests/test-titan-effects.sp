@@ -225,8 +225,8 @@ void Test_WornKinds()
 // #1690: a first join waits for every file in the table.
 void Test_WornRoom()
 {
-	AssertEq("a short table", WornPure_Room(60), WORN_OFFER_FILES);
-	AssertEq("up to the goal", WornPure_Room(WORN_LIST_GOAL - 30), 30);
+	AssertEq("a short table", WornPure_Room(20), WORN_OFFER_FILES);
+	AssertEq("up to the goal", WornPure_Room(WORN_LIST_GOAL - 15), 15);
 	AssertEq("a map with many files of its own", WornPure_Room(338), WORN_OFFER_LEAST);
 	AssertTrue("a texture", WornPure_IsTexture("materials/Titan2/Content/Items/emote/1_2.vtf"));
 	AssertFalse("a material", WornPure_IsTexture("materials/Titan2/Content/Items/emote/1_2.vmt"));
