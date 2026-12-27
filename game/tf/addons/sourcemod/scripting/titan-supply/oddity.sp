@@ -1,7 +1,7 @@
 // Oddity collectibles (legacy titan/law/oddity.sp). End-game oddities of the
 // map come from GET /supply/oddities?map= (legacy `law_spawn`, cached 1 h in
-// SQLite by titan-api) and spawn every round; random oddities are spawned by
-// admins. Collecting one awards base XP (xp:oddity 25 / xp:endgameItem 250,
+// SQLite by titan-api) and spawn every round; random oddities come on a timer
+// (oddity_timer.sp, #3711) or from staff. Collecting one awards base XP (xp:oddity 25 / xp:endgameItem 250,
 // boosted server-side) and the law codes collect_*.
 
 #define ODDITY_ENDGAME_PARTICLE "burningplayer_flyingbits"
@@ -141,7 +141,7 @@ public Action Hook_OddityTransmit(int entity, int client)
 }
 
 /** Law code of a collected oddity model (legacy model substring table). */
-static void Oddity_LawCode(const char[] model, char[] code, int maxlen)
+void Oddity_LawCode(const char[] model, char[] code, int maxlen)
 {
 	static const char needles[][] =
 	{

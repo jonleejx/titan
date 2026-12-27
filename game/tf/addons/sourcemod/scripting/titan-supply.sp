@@ -19,7 +19,7 @@
 // of a Loot Radar, #281), delivery (the supply drop of a Royal Delivery, #285),
 // physics, rate (how often supplies come, faster during a supply event, #381),
 // supplydrop, supplychest, faucet, vault, containers (trash bags and cardboard
-// boxes to search, #339, #179), oddity, halloween, runes, looting ([RELOAD] looting, loot
+// boxes to search, #339, #179), oddity, oddity_timer (two every few minutes, #3711), halloween, runes, looting ([RELOAD] looting, loot
 // panel) with looting_camera (M2+M3 camera), commands, panel (titan-hud side panel: April Fools bomb, supply
 // faucets).
 #pragma semicolon 1
@@ -81,6 +81,7 @@
 #include "titan-supply/containers.sp"
 #include "titan-supply/rate.sp"
 #include "titan-supply/oddity.sp"
+#include "titan-supply/oddity_timer.sp"
 #include "titan-supply/halloween.sp"
 #include "titan-supply/runes.sp"
 #include "titan-supply/looting_camera.sp"
@@ -210,6 +211,7 @@ public void OnMapStart()
 	Rate_Schedule();
 	Faucet_Schedule();
 	Halloween_Schedule(HALLOWEEN_FIRST);
+	OddityTimer_Schedule(ODDITY_FIRST);
 	CreateTimer(1200.0, Timer_DropItems, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
 	CreateTimer(GetRandomFloat(30.0, 40.0), Timer_SavePositions, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
 	for (int client = 1; client <= MaxClients; client++)

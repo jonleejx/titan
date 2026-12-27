@@ -179,7 +179,7 @@ char g_sTips[][] =
 	"{{cmd:sm_drums}}The Pyro has two dances of its own: air drums with `/drums` and the Disco Reach with `/disco`.",
 	"{{MVM}}{{map:mvm_}}{{cmd:sm_mvmc}}Type `/mvmc` to see this map's bonus goals and how far your team is.",
 	"{{MVM}}{{AOT}}{{cmd:sm_stuck}}Stuck in spectator? Type `/stuck` to join your team.",
-	"{{not:IDLE}}{{REG}}Some maps have oddities at fixed spots every round. Collect one for 250 XP.",
+	"{{not:IDLE}}{{REG}}Two oddities come up on the map every 5 to 7 minutes. Hold [RELOAD] at one to collect it: some contracts ask for them.",
 	"{{map:jump_}}{{cmd:sm_save}}Type `/save` on the ground to keep your position on this Jump map and `/tele` to go back to it, also after you leave.",
 	"{{map:tfdb_}}{{cmd:sm_dtop}}Type `/dtop` to see the top Dodgeball players.",
 	"{{cmd:battlecall}}Equipped an emote, battle cry or spray? Use it with `em`, `battlecall` or `sprays` in console, or bind a key to it.",
