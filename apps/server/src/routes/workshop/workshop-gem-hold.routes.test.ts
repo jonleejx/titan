@@ -235,6 +235,19 @@ describe("a price in gems is held back (#233)", () => {
 		expect(await states(id)).toEqual(ALL_DONE);
 		expect(await itemOf(itemId)).toMatchObject(GEMS);
 	});
+
+	test("one that became a reward meanwhile gets no price in gems", async () => {
+		const sound = await soundSubmission();
+		expect((await setValues(sound, GEMS)).status).toBe(200);
+		const itemId = await accept(sound.id);
+		await db.ChallengeRewardModel.create({
+			challengeId: new db.mongoose.Types.ObjectId(),
+			itemId,
+		});
+		await runJob();
+		expect((await states(sound.id)).shop).toBe("failed");
+		expect(await itemOf(itemId)).toMatchObject(HELD);
+	});
 });
 
 describe("a price it cannot have is refused when it is made", () => {

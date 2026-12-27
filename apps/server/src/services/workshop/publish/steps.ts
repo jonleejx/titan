@@ -24,6 +24,7 @@ import {
 import type { ItemActor } from "../../inventory/staff-items/audit";
 import { setStaffItemRetired } from "../../inventory/staff-items/lifecycle";
 import { updateStaffItem } from "../../inventory/staff-items/mutations";
+import { StaffItemError } from "../../inventory/staff-items/rules";
 import { automaticActor } from "../../inventory/staff-items/workshop-backfill";
 import { madeFilePath, makeGameFiles, needsArtFile } from "./file";
 import type { GameFile } from "./game-file";
@@ -327,6 +328,16 @@ async function setHeldPrice(
 			: { price: heldPrice }),
 		confirmOwned: true,
 		reason: PUBLISH_REASON,
+	}).catch((error: unknown) => {
+		// It became a reward, or a look sold for credits, while its price was held:
+		// staff pick one of the two.
+		if (
+			error instanceof StaffItemError &&
+			(error.code === "ITEM_GEMS_REWARD" || error.code === "ITEM_GEMS_LOOK")
+		) {
+			throw new PublishRefused(error.message);
+		}
+		throw error;
 	});
 }
 

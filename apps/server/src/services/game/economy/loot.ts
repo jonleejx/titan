@@ -108,7 +108,7 @@ const XP_VIAL_TIERS = [
 ] as const;
 
 /** Legacy fragment items and their XP (`Item_Create(..., 3473 | 3474, ...)`). */
-const FRAGMENTS = {
+export const FRAGMENTS = {
 	supplyChest: { itemId: 3474, reason: "loot:supplyChest", xp: 20 },
 	supplyDrop: { itemId: 3473, reason: "loot:fragment", xp: 5 },
 } as const;

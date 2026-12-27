@@ -19,6 +19,7 @@ import { z } from "zod";
 
 import { logStaffAction, type StaffActor } from "../admin/logs";
 import { PAUSED_GAMEMODE } from "../game/challenges-contracts/game-fit";
+import { assertNoGemPrices } from "../inventory/staff-items/gem-reward-guard";
 
 /** Most tasks / reward lines a contract may have (legacy ConTracker shows 4 tasks). */
 export const CONTRACT_MAX_TASKS = 10;
@@ -267,6 +268,7 @@ export async function replaceContractRewards(
 	}
 	const names = new Map(items.map((i) => [String(i._id), i.name || "?"]));
 	await withTransaction(async (session) => {
+		await assertNoGemPrices(itemIds, session);
 		const removed = await GameContractRewardModel.deleteMany(
 			{ contractId },
 			{ session }
