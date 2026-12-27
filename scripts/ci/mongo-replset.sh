@@ -8,6 +8,8 @@
 # Arguments other than --network go to mongod.
 # Without --network the container uses the machine's own network, not a
 # published port: test groups take 14% less time (#991).
+# There it also deletes no expired rows by itself: a test that plays a past week
+# has rows that are old for mongod, and they went once a minute, in mid-test.
 # Every step is retried a bounded number of times, so a slow image pull or a
 # mongod that is late to answer on a GitHub-hosted runner does not fail the
 # job (titantf/titan#966); each failure says which step gave up.
@@ -39,7 +41,7 @@ if [ -n "$network" ]; then
 	host="mongo:27017"
 else
 	docker run -d --name mongo --network host "$image" --replSet rs0 --bind_ip 127.0.0.1 \
-		--setParameter diagnosticDataCollectionEnabled=false "$@"
+		--setParameter diagnosticDataCollectionEnabled=false --setParameter ttlMonitorEnabled=false "$@"
 	host="127.0.0.1:27017"
 fi
 
