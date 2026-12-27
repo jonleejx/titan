@@ -45975,10 +45975,11 @@
 											}
 										},
 										"history": {"type":"array","items":{"type":"object","properties":{"from":{"type":"string"},"guildName":{"type":"string"},"holder":{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},"to":{"type":["string","null"]}},"required":["from","guildName","holder","to"],"additionalProperties":false}},
+										"inRotation": {"type":"boolean"},
 										"now": {"type":"string"},
 										"you": {"anyOf":[{"type":"object","properties":{"barredUntil":{"type":["string","null"]},"here":{"type":"boolean"},"inGuild":{"type":"boolean"},"own":{"type":"boolean"},"todayCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["barredUntil","here","inGuild","own","todayCents"],"additionalProperties":false},{"type":"null"}]}
 									},
-									"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","now","you"],
+									"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","inRotation","now","you"],
 									"additionalProperties": false
 								}
 							}
@@ -46032,10 +46033,11 @@
 											}
 										},
 										"history": {"type":"array","items":{"type":"object","properties":{"from":{"type":"string"},"guildName":{"type":"string"},"holder":{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},"to":{"type":["string","null"]}},"required":["from","guildName","holder","to"],"additionalProperties":false}},
+										"inRotation": {"type":"boolean"},
 										"now": {"type":"string"},
 										"you": {"anyOf":[{"type":"object","properties":{"barredUntil":{"type":["string","null"]},"here":{"type":"boolean"},"inGuild":{"type":"boolean"},"own":{"type":"boolean"},"todayCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["barredUntil","here","inGuild","own","todayCents"],"additionalProperties":false},{"type":"null"}]}
 									},
-									"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","now","you"],
+									"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","inRotation","now","you"],
 									"additionalProperties": false
 								}
 							}
@@ -46096,10 +46098,11 @@
 													}
 												},
 												"history": {"type":"array","items":{"type":"object","properties":{"from":{"type":"string"},"guildName":{"type":"string"},"holder":{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},"to":{"type":["string","null"]}},"required":["from","guildName","holder","to"],"additionalProperties":false}},
+												"inRotation": {"type":"boolean"},
 												"now": {"type":"string"},
 												"you": {"anyOf":[{"type":"object","properties":{"barredUntil":{"type":["string","null"]},"here":{"type":"boolean"},"inGuild":{"type":"boolean"},"own":{"type":"boolean"},"todayCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["barredUntil","here","inGuild","own","todayCents"],"additionalProperties":false},{"type":"null"}]}
 											},
-											"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","now","you"],
+											"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","inRotation","now","you"],
 											"additionalProperties": false
 										}
 									},
@@ -46161,10 +46164,11 @@
 											}
 										},
 										"history": {"type":"array","items":{"type":"object","properties":{"from":{"type":"string"},"guildName":{"type":"string"},"holder":{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},"to":{"type":["string","null"]}},"required":["from","guildName","holder","to"],"additionalProperties":false}},
+										"inRotation": {"type":"boolean"},
 										"now": {"type":"string"},
 										"you": {"anyOf":[{"type":"object","properties":{"barredUntil":{"type":["string","null"]},"here":{"type":"boolean"},"inGuild":{"type":"boolean"},"own":{"type":"boolean"},"todayCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["barredUntil","here","inGuild","own","todayCents"],"additionalProperties":false},{"type":"null"}]}
 									},
-									"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","now","you"],
+									"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","inRotation","now","you"],
 									"additionalProperties": false
 								}
 							}
@@ -46222,10 +46226,11 @@
 											}
 										},
 										"history": {"type":"array","items":{"type":"object","properties":{"from":{"type":"string"},"guildName":{"type":"string"},"holder":{"type":"object","properties":{"guild":{"anyOf":[{"type":"object","properties":{"color":{"type":"string"},"emblem":{"type":"string"},"guildXp":{"type":"number"},"id":{"type":"string"},"name":{"type":"string"},"pattern":{"type":["string","null"]},"tag":{"type":"string"}},"required":["color","emblem","guildXp","id","name","pattern","tag"],"additionalProperties":false},{"type":"null"}]},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["guild","player"],"additionalProperties":false},"to":{"type":["string","null"]}},"required":["from","guildName","holder","to"],"additionalProperties":false}},
+										"inRotation": {"type":"boolean"},
 										"now": {"type":"string"},
 										"you": {"anyOf":[{"type":"object","properties":{"barredUntil":{"type":["string","null"]},"here":{"type":"boolean"},"inGuild":{"type":"boolean"},"own":{"type":"boolean"},"todayCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["barredUntil","here","inGuild","own","todayCents"],"additionalProperties":false},{"type":"null"}]}
 									},
-									"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","now","you"],
+									"required": ["heldSince","holder","file","lead","map","name","pets","playing","protectedUntil","battles","defenders","history","inRotation","now","you"],
 									"additionalProperties": false
 								}
 							}
