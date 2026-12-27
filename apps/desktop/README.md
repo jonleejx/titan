@@ -346,8 +346,9 @@ Stock TF2 files and files of `core`, `mode-mvm` and (for `mode-vsh`) `mode-ff2`
 are left out (`mode-mvm` itself leaves out only `core`); with `--dry-run`, pass those packs' live manifests and the pack's
 own with `--published <file>`. The run lists the files that are named but not
 under the root. `modes.json` lists what to upload for each pack. Maps that the
-root lacks stay as published. `mode-mvm` has no maps (they are `maps-mvm` and
-`maps-ma`), and keeps every published file the root lacks, unless `core` has the
+root lacks stay as published. `maps-mvm` holds the maps of the servers' rotation
+(`game/server/rotations/mvm.txt`) and no other: build and publish it again when
+that list changes. `mode-mvm` has no maps (they are `maps-mvm` and `maps-ma`), and keeps every published file the root lacks, unless `core` has the
 same file. Its file lists are in `game/custom/mvm/`; an MvM server's `tf` folder
 has their files in `custom/`, where the build looks too.
 
