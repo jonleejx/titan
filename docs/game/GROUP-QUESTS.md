@@ -35,7 +35,7 @@ The plugin sends `groupquest:<questId>`, for a team contract `groupquest:<questI
 2. After the commit a fold adds the waiting rows to the run and deletes them, in one
    transaction. The fold that reaches the goal marks the run complete, once.
 3. Every member with at least the minimum part is paid in a transaction of their own: it claims
-   the part, then inserts the `GameGroupQuestPayout`, unique per quest, UTC day and player.
+   the part, then inserts the `GameGroupQuestPayout`, unique per quest, UTC day of the run and player.
 
 The job `game-group-quests` (every 10 minutes) does what an interrupted fold or payout left.
 

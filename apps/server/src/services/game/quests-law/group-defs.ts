@@ -203,8 +203,9 @@ export const partyRun = (
 	{ day, endsAt, id }: GroupParty
 ): RunRef => ({ endsAt, key: `party:${questId}:${id}:${day}` });
 
-/** What a run key says: whose it is, and which quest. */
+/** What a run key says: whose it is, which quest and which UTC day. */
 export function readRunKey(key: string): {
+	day: number;
 	placeId: string;
 	questId: string;
 	scope: GroupScope;
@@ -213,6 +214,7 @@ export function readRunKey(key: string): {
 	const [scope, questId = "", placeId = "", team] = key.split(":");
 	const known = isGroupScope(scope) ? scope : "server";
 	return {
+		day: Number(key.slice(key.lastIndexOf(":") + 1)),
 		placeId,
 		questId,
 		scope: known,

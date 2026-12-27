@@ -29,7 +29,7 @@ import type { App } from "../../../app";
 import { clearGameDb, setupGameTests } from "../testing/setup";
 import { createSimServer, type SimServer } from "../testing/sim";
 import { partyRun, serverRun, teamRun } from "./group-defs";
-import { sweepGroupQuests } from "./group-fold";
+import { foldRun, sweepGroupQuests } from "./group-fold";
 import { payRun } from "./group-pay";
 import { loadGroupQuestsServerSection } from "./group-section";
 import { GROUP_SEED, seedGroupQuestsOnce } from "./group-seed";
@@ -191,6 +191,46 @@ describe("server contracts", () => {
 		expect((await partOf(A, keys.second))?.outcome).toBe("already");
 		expect((await partOf(B, keys.second))?.outcome).toBe("paid");
 		expect((await gemsOf(A)) - before).toBe(GEMS);
+	});
+
+	test("points added up after midnight are paid for the day they were made", async () => {
+		const id = await groupQuest("server", 10);
+		const [first, second] = [await serverWith(A), await serverWith(B)];
+		const now = new Date();
+		const yesterday = new Date(now.getTime() - DAY);
+		const user = await profileOf(A);
+		/** A fills the server's run of yesterday, but it is added up today. */
+		const fillLate = async (sim: SimServer) => {
+			const run = serverRun(id, sim.serverId, yesterday);
+			await GameGroupQuestDeltaModel.create({
+				delta: 10,
+				endsAt: run.endsAt,
+				runKey: run.key,
+			});
+			await GameGroupQuestPartModel.create({
+				endsAt: run.endsAt,
+				outcome: null,
+				points: 10,
+				questId: id,
+				runKey: run.key,
+				settledAt: null,
+				steamId: A,
+				userId: user?.userId,
+			});
+			await foldRun(run.key, now);
+			await payRun(run.key, now);
+			return (await partOf(A, run.key))?.outcome;
+		};
+		const before = await gemsOf(A);
+		expect(await fillLate(first)).toBe("paid");
+		// Another server's run of the same day pays the same player nothing.
+		expect(await fillLate(second)).toBe("already");
+		expect((await gemsOf(A)) - before).toBe(GEMS);
+
+		// Today's contract is still open for them.
+		expect((await sectionOf(first, A)).items[0]?.paid).toBe(false);
+		await add(first, A, String(id), 10);
+		expect((await gemsOf(A)) - before).toBe(2 * GEMS);
 	});
 
 	test("a part under the minimum, or of a banned player, is not paid", async () => {
