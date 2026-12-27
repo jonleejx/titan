@@ -1,6 +1,7 @@
 // Staff alerts of a game server's own scripts (game/server/staff-alert.py):
 // StAC is off, the gamedata check failed after a TF2 update, an update does not
-// install, or the disk is nearly full. Posted in the staff tickets channel as the titan.tf bot (#1339),
+// install, the disk is nearly full, or its files stay behind main. Posted in the
+// staff tickets channel as the titan.tf bot (#1339),
 // once per server, kind and time, so a script may send the same alert again
 // when it got no answer.
 import type { StaffAlertBody, StaffAlertKind } from "@hype/game-contract";
@@ -21,6 +22,7 @@ const BACKTICKS = /`/g;
 
 const CARDS: Record<StaffAlertKind, { color: number; title: string }> = {
 	diskFull: { color: RED, title: "The disk of a game server is nearly full" },
+	files: { color: RED, title: "A game server has old files" },
 	gamedata: { color: RED, title: "TF2 update: gamedata check failed" },
 	stacBack: { color: GREEN, title: "StAC anti-cheat is back" },
 	stacOff: { color: RED, title: "StAC anti-cheat is OFF" },

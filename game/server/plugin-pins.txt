@@ -1,0 +1,4 @@
+# Plugins that are on the servers but not in this repo or in a release that plugin-pull follows: "<sha256> <name>.smx".
+# files-check.py compares every loaded copy with this list (titantf/titan#3160). A newer build that goes on the servers
+# is named here in the same change.
+881885f9939e0443e6d797664e4dfffcf8ae4b376f6ae2679f095d298a41f73f dynamictargeting.smx

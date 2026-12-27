@@ -19,3 +19,19 @@ works again. Choose that server with `sudo touch /srv/titan/site-watch`. Only on
 
 Do not go back to the query alone: a server that bans its own address (failed rcon logins) stops answering it for an
 hour. On 23 Dec 2026 that restarted two servers with players on.
+
+## Files behind main
+
+No updater carries the missions, their upgrade lists, Attack on Teufort and a few plugins: `setup.sh` or a person puts
+them on a server. `files-check.py` runs once a day (`titan-files-check.timer`) and compares them with main. When a file
+is older or missing for 3 days or longer, staff read it in the tickets channel, and again every 7 days while it stays
+(titantf/titan#3160). It changes nothing on the server.
+
+- What differs now: `sudo python3 -I /srv/titan/bin/files-check.py --dry-run`. The last run: `journalctl -u titan-files-check`.
+- Missions and lists (`game/custom/mvm`): copy the named files into the same folders of `tf/` as user `tf2`, with no
+  players on. A mission starts with the new file the next time it loads.
+- Attack on Teufort: install the release that `plugins/aot/pin.env` names, then its missions, then restart the empty server.
+- A plugin of `plugin-pins.txt`: copy the build the list names from a server that has it. When a newer build goes on the
+  servers, change the list in the same change.
+
+A file that left main and is still on a server is not reported.

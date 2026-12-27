@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Tell titan staff on Discord about this game server (titantf/titan#1339).
 
-    staff-alert.py KIND MESSAGE < log lines     KIND: stacOff, stacReloaded, stacBack, gamedata, diskFull, updateFailed, site
+    staff-alert.py KIND MESSAGE < log lines     KIND: stacOff, stacReloaded, stacBack, gamedata, diskFull,
+                                                updateFailed, files, site
     staff-alert.py detections < report           what the anti-cheat saw a player do, JSON (titantf/titan#2911)
 
 The alert goes to our own API (POST /server/staff-alert) with this server's API key, and the API posts it as the
-titan.tf bot, so no Discord secret is needed here. stac-watch.py, tf2-update.sh and
-health-check.sh call this as root.
+titan.tf bot, so no Discord secret is needed here. stac-watch.py, tf2-update.sh,
+health-check.sh and files-check.py call this as root.
 When the API cannot be reached or did not send it, the staff webhook in /srv/titan/secrets/staff-webhook (root,
 600) is used if there is one: an anti-cheat alert must not wait for the website. Exit 1: nobody was told.
 KIND site (the website is down, or works again) goes to the webhook at once.

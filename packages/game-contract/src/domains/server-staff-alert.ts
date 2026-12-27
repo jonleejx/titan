@@ -15,7 +15,8 @@ import { cleanString, UnixSeconds } from "../common";
  * - `stacBack`: it is loaded again after a `stacOff`;
  * - `gamedata`: the gamedata check failed after a TF2 update;
  * - `diskFull`: the disk of the machine is nearly full (health-check.sh, #2422);
- * - `updateFailed`: a TF2 update does not install (tf2-update.sh, #3188).
+ * - `updateFailed`: a TF2 update does not install (tf2-update.sh, #3188);
+ * - `files`: missions or plugins on it stay behind main (files-check.py, #3160).
  */
 export const STAFF_ALERT_KINDS = [
 	"stacOff",
@@ -24,6 +25,7 @@ export const STAFF_ALERT_KINDS = [
 	"gamedata",
 	"diskFull",
 	"updateFailed",
+	"files",
 ] as const;
 export type StaffAlertKind = (typeof STAFF_ALERT_KINDS)[number];
 
