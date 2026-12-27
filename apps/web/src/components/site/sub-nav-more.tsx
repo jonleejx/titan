@@ -1,18 +1,11 @@
 "use client";
 
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@hype/ui/components/dropdown-menu";
 import { cn } from "@hype/ui/lib/utils";
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
-import type { Route } from "next";
-import Link from "next/link";
+import { ChevronDownIcon } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
-
-import { NewBadge } from "./new-badge";
+import { lazy } from "react";
+import { preloadChunk } from "@/components/core/lazy-dialog";
+import { LazyMenu } from "@/components/core/lazy-menu";
 
 export interface MoreTab {
 	active: boolean;
@@ -22,6 +15,13 @@ export interface MoreTab {
 	putAway: boolean;
 	title: ReactNode;
 }
+
+/* The menu loads on the button's first press. */
+const loadPopup = () => import("./sub-nav-more-popup");
+const SubNavMorePopup = lazy(() =>
+	loadPopup().then((m) => ({ default: m.SubNavMorePopup }))
+);
+const preloadPopup = preloadChunk(loadPopup);
 
 /**
  * The "More" button at the end of a tab bar (#3638). On iPad and desktop it
@@ -38,45 +38,31 @@ export function SubNavMore({
 	scroll: boolean;
 	tabs: MoreTab[];
 }) {
+	const trigger = (
+		<button
+			className={cn(
+				"group/button inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-muted-foreground -outline-offset-2 transition-colors hover:text-foreground focus-visible:outline-2 aria-expanded:text-foreground",
+				!tabs.some(({ putAway }) => putAway) && "md:hidden"
+			)}
+			data-more-tabs=""
+			type="button"
+		>
+			More
+			<ChevronDownIcon aria-hidden="true" className="size-4" />
+		</button>
+	);
 	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger
-				className={cn(
-					"group/button inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-muted-foreground -outline-offset-2 transition-colors hover:text-foreground focus-visible:outline-2 data-popup-open:text-foreground",
-					!tabs.some(({ putAway }) => putAway) && "md:hidden"
-				)}
-				data-more-tabs=""
-			>
-				More
-				<ChevronDownIcon aria-hidden="true" className="size-4" />
-			</DropdownMenuTrigger>
-			<DropdownMenuContent
-				align="end"
-				aria-label={`${label}: more tabs`}
-				className="w-48"
-			>
-				{tabs.map(({ active, href, onClick, putAway, title }) => (
-					<DropdownMenuItem
-						className={cn(!putAway && "md:hidden")}
-						key={href}
-						onClick={onClick}
-						render={
-							<Link
-								aria-current={active ? "page" : undefined}
-								href={href as Route}
-								prefetch={false}
-								scroll={scroll}
-							/>
-						}
-					>
-						{title}
-						<NewBadge href={href} />
-						{active ? (
-							<CheckIcon aria-hidden="true" className="ml-auto" />
-						) : null}
-					</DropdownMenuItem>
-				))}
-			</DropdownMenuContent>
-		</DropdownMenu>
+		<LazyMenu
+			popup={
+				<SubNavMorePopup
+					label={label}
+					scroll={scroll}
+					tabs={tabs}
+					trigger={trigger}
+				/>
+			}
+			preload={preloadPopup}
+			trigger={trigger}
+		/>
 	);
 }

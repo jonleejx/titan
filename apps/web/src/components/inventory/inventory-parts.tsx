@@ -81,7 +81,8 @@ export function InventoryFrame({
 	return inProfile ? (
 		<div>
 			<div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-2">
-				<p className="text-muted-foreground text-sm">{count}</p>
+				{/* Until it is read, nothing: it may be another player's. */}
+				<p className="text-muted-foreground text-sm">{head ? count : null}</p>
 				{actions}
 			</div>
 			{children}
