@@ -34,6 +34,18 @@ export function withAccountSeen<T>(me: T, seenBadges: unknown): T {
 }
 
 /**
+ * When the viewer's account was made: only what came later is new to them.
+ * `null` when signed out or unknown, and then nothing is.
+ */
+export function hereSince(me: unknown): number | null {
+	const { profile } = (me ?? {}) as {
+		profile?: { createdAt?: string | null } | null;
+	};
+	const made = Date.parse(profile?.createdAt ?? "");
+	return Number.isNaN(made) ? null : made;
+}
+
+/**
  * Whether badge `id` shows: not opened in this browser and not on this
  * account.
  */

@@ -4,11 +4,13 @@
 // opened once stays gone after a reload and on every device.
 // React-free and storage is passed in, so it is bun-tested (store.test.ts).
 
+import { SEEN_BADGES_MAX } from "@hype/contracts/core";
+
 /** localStorage key of the list (a JSON array of badge ids). */
 export const SEEN_BADGES_KEY = "titan:seen-badges";
 
-/** Longest list kept: far above the number of badges the site ever shows. */
-const MAX_SEEN = 200;
+/** localStorage key of the day a signed-out viewer first came (ms). */
+const FIRST_VISIT_KEY = "titan:first-visit";
 
 /** A badge id: a short lowercase slug such as `arcade` or `titan-farm`. */
 export const BADGE_ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -16,12 +18,12 @@ export const BADGE_ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 export const isBadgeId = (value: unknown): value is string =>
 	typeof value === "string" && BADGE_ID_RE.test(value);
 
-/** A stored or received list, cleaned: valid ids only, each once. */
+/** A stored or received list, cleaned: valid ids, each once, the newest kept. */
 export function cleanSeen(value: unknown): string[] {
 	if (!Array.isArray(value)) {
 		return [];
 	}
-	return [...new Set(value.filter(isBadgeId))].slice(0, MAX_SEEN);
+	return [...new Set(value.filter(isBadgeId))].slice(-SEEN_BADGES_MAX);
 }
 
 /** The part of `Storage` the store uses. */
@@ -46,6 +48,23 @@ export interface SeenStore {
 	/** Reads storage again (another tab wrote it). */
 	reload: () => void;
 	subscribe: (listener: () => void) => () => void;
+}
+
+/**
+ * When a signed-out viewer first came to the site, kept from their first page
+ * on: only what came later is new to them. Without storage that is now.
+ */
+export function firstVisit(storage: SeenStorage | null, now: number): number {
+	try {
+		const kept = Number(storage?.getItem(FIRST_VISIT_KEY));
+		if (kept > 0) {
+			return kept;
+		}
+		storage?.setItem(FIRST_VISIT_KEY, String(now));
+	} catch {
+		// Blocked storage: a first visit every time.
+	}
+	return now;
 }
 
 function readStored(storage: SeenStorage | null): string[] {
@@ -82,7 +101,7 @@ export function createSeenStore(storage: SeenStorage | null): SeenStore {
 	const mark = (ids: readonly string[]) => {
 		const added = cleanSeen(ids).filter((id) => !seen.includes(id));
 		if (added.length > 0) {
-			set([...seen, ...added].slice(-MAX_SEEN), true);
+			set([...seen, ...added].slice(-SEEN_BADGES_MAX), true);
 		}
 		return added;
 	};

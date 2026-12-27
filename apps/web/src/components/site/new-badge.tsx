@@ -1,9 +1,12 @@
 "use client";
 
 import { cn } from "@hype/ui/lib/utils";
+import { type Ref, useEffect, useRef, useState } from "react";
 
-import { useNewBadge } from "@/hooks/use-new-badge";
-import type { NewBadgeId } from "@/lib/new-badges/registry";
+import { markSeenSoon, useNewBadges } from "@/hooks/use-new-badge";
+import { type MenuRow, useNewIn } from "@/hooks/use-new-in";
+import { badgeOfPage, badgeOfRow, rowsAt } from "@/lib/new-badges/registry";
+import { whenRead } from "@/lib/new-badges/when-read";
 
 /** The site's "New" pill: the brand fill of the unread count, in words. */
 const PILL =
@@ -11,26 +14,19 @@ const PILL =
 /** A mark on an icon, where there is no room for the word. */
 const DOT = "block size-2.5 rounded-full bg-brand";
 
-/**
- * A "New" badge. It shows until the viewer opens the badge's section, then
- * never again (useNewBadge). Every "New" badge of the site is drawn by this
- * component, so they all behave the same.
- * `pill` is the word in the site's badge, `dot` a mark for an icon, and
- * `plain` only the word: the caller's class is the whole look (a themed card).
- */
-export function NewBadge({
+type Look = "dot" | "pill" | "plain";
+
+function Badge({
 	className,
 	id,
-	look = "pill",
+	look,
+	ref,
 }: {
 	className?: string;
-	id: NewBadgeId;
-	look?: "dot" | "pill" | "plain";
+	id: string;
+	look: Look;
+	ref?: Ref<HTMLSpanElement>;
 }) {
-	const shows = useNewBadge(id);
-	if (!shows) {
-		return null;
-	}
 	if (look === "dot") {
 		// The row names the badge in words; the dot is for the eye.
 		return (
@@ -45,8 +41,127 @@ export function NewBadge({
 		<span
 			className={cn(look === "pill" && PILL, className)}
 			data-new-badge={id}
+			ref={ref}
 		>
 			New
+		</span>
+	);
+}
+
+/** On what leads to a page, or to the settings on it. */
+function PageBadge({
+	className,
+	ids,
+	look,
+}: {
+	className?: string;
+	ids: readonly string[];
+	look: Look;
+}) {
+	const fresh = useNewBadges();
+	const id = ids.find((one) => fresh.has(one));
+	return id ? <Badge className={className} id={id} look={look} /> : null;
+}
+
+/** On a setting's own row: seen once it was read, and gone the next time. */
+function RowBadge({
+	className,
+	id,
+	still,
+}: {
+	className?: string;
+	id: string;
+	still: boolean;
+}) {
+	const fresh = useNewBadges().has(id);
+	const [read, setRead] = useState(false);
+	const ref = useRef<HTMLSpanElement>(null);
+	const waits = fresh && !(read || still);
+	useEffect(() => {
+		const el = ref.current;
+		if (!(waits && el)) {
+			return;
+		}
+		return whenRead(el, () => {
+			setRead(true);
+			markSeenSoon(id);
+		});
+	}, [id, waits]);
+	return fresh || read ? (
+		<Badge className={className} id={id} look="pill" ref={ref} />
+	) : null;
+}
+
+/**
+ * A "New" badge, for what went live in the last 30 days and this viewer has
+ * not seen (lib/new-badges/registry.ts). It goes by what it is on, and shows
+ * nothing without a date, so any row or tab can carry one:
+ * `href`, on what leads to a page: until they opened the page, or saw the new
+ * settings on it.
+ * `anchor`, on a setting (the id of its row or card): until they saw the row.
+ * `still` is for a list that only names the setting (the settings search).
+ * `pill` is the word in the site's badge, `dot` a mark for an icon, and
+ * `plain` only the word: the caller's class is the whole look (a themed card).
+ */
+export function NewBadge({
+	anchor,
+	className,
+	href,
+	look = "pill",
+	still = false,
+}: {
+	anchor?: string;
+	className?: string;
+	href?: string;
+	look?: Look;
+	still?: boolean;
+}) {
+	const row = anchor === undefined ? undefined : badgeOfRow(anchor);
+	if (row) {
+		return <RowBadge className={className} id={row} still={still} />;
+	}
+	if (href === undefined) {
+		return null;
+	}
+	const page = badgeOfPage(href);
+	const ids = [...(page ? [page] : []), ...rowsAt(href).map(({ id }) => id)];
+	return ids.length > 0 ? (
+		<PageBadge className={className} ids={ids} look={look} />
+	) : null;
+}
+
+/**
+ * The end of a menu row: the word "New" while its page is new, or a small dot
+ * while only a page or setting under it is, so the way there can be followed.
+ * The dot gives way to a counter (`counted`), which says to look inside too.
+ */
+export function NewTrail({
+	className,
+	counted = false,
+	head,
+	row,
+}: {
+	className?: string;
+	counted?: boolean;
+	/** Off for a submenu: it has no page of its own. */
+	head?: boolean;
+	row: MenuRow;
+}) {
+	const found = useNewIn()(row, head);
+	if (found === "itself") {
+		return <Badge className={className} id={row.href} look="pill" />;
+	}
+	if (found === null || counted) {
+		return null;
+	}
+	return (
+		<span className={cn("inline-flex shrink-0 items-center", className)}>
+			<span
+				aria-hidden="true"
+				className="block size-1.5 rounded-full bg-brand"
+				data-new-inside=""
+			/>
+			<span className="sr-only">, New inside</span>
 		</span>
 	);
 }

@@ -13,6 +13,8 @@ import {
 	useRef,
 } from "react";
 
+import { NewBadge } from "./new-badge";
+
 export interface SubNavItem {
 	/**
 	 * The lit tab, when the page knows it better than the URL does (a tab
@@ -218,6 +220,8 @@ function SubNavBar({
 						scroll={scroll}
 					>
 						{item.title}
+						{/* The tab leads to something new (#2914). */}
+						<NewBadge href={item.href} />
 					</Link>
 				);
 			})}

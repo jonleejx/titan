@@ -88,7 +88,6 @@ export const siteNavGroups: NavGroup[] = [
 					"taunt",
 					"tf2",
 				],
-				newBadge: "studio",
 				title: "Studio",
 			},
 		],

@@ -237,7 +237,6 @@ export const navGroups: NavGroup[] = [
 					"hq",
 					"factions",
 				],
-				newBadge: "guilds",
 				title: "Guilds",
 			},
 			{ href: "/emotes", icon: SmileIcon, title: "Emotes" },

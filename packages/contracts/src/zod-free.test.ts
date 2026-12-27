@@ -208,6 +208,16 @@ describe("zod-free contract entry points", () => {
 		]);
 	});
 
+	test("setting-dates.ts imports types only", () => {
+		const source = readFileSync(
+			new URL("setting-dates.ts", import.meta.url),
+			"utf8"
+		);
+		for (const match of source.matchAll(IMPORT_RE)) {
+			expect(match[0]).toStartWith("import type ");
+		}
+	});
+
 	test("role-levels.ts imports only the contributor and donor levels (both import free)", () => {
 		const source = readFileSync(
 			new URL("role-levels.ts", import.meta.url),

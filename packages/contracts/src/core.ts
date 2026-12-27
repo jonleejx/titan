@@ -53,8 +53,8 @@ export interface MeProfile {
 export const SEEN_BADGE_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 /** Ids one `PUT /api/core/seen-badges` call may carry. */
 export const SEEN_BADGE_IDS_PER_CALL = 20;
-/** Ids kept per account; ids sent past it are not stored. */
-export const SEEN_BADGES_MAX = 200;
+/** Ids kept per account: the newest, as a badge shows for 30 days only. */
+export const SEEN_BADGES_MAX = 600;
 
 /** `PUT /api/core/seen-badges` body. */
 export interface SeenBadgesInput {

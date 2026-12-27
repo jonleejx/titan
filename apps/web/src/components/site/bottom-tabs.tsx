@@ -16,18 +16,15 @@ import { usePathname } from "next/navigation";
 
 import { countWords, RowCount } from "@/components/site/nav-row";
 import { SteamSignInButton } from "@/components/site/steam-sign-in-button";
-import { isActivePath, isNavVisible, navGroups, PLAY_HREF } from "@/config/nav";
-import { entryId } from "@/config/nav-places";
-import type { NavEntry, NavItem } from "@/config/nav-types";
-import { useFlags } from "@/hooks/use-flags";
+import { isActivePath, PLAY_HREF } from "@/config/nav";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useMe } from "@/hooks/use-me";
 import { useNavMarks } from "@/hooks/use-nav-marks";
 import { useNavPlaces } from "@/hooks/use-nav-places";
+import { useNewBadges } from "@/hooks/use-new-badge";
 import { useT } from "@/i18n/provider";
 import { FESTIVE_NAV, festiveNavAt } from "@/lib/festive-nav";
-import type { NewBadgeId } from "@/lib/new-badges/registry";
-import { viewerOf } from "@/lib/staff-role";
+import { badgeOfPage } from "@/lib/new-badges/registry";
 import { IntentLink } from "./intent-link";
 import { NewBadge } from "./new-badge";
 import {
@@ -46,19 +43,6 @@ interface Tab {
 
 const HOME: Tab = { href: "/", icon: HouseIcon, title: "Home" };
 const SEARCH: Tab = { href: "/search", icon: SearchIcon, title: "Search" };
-
-/**
- * The menu's rows that carry a "New" badge: the menu button carries a dot
- * while one the viewer can see still shows.
- */
-const NEW_ROWS: (NavItem & { newBadge: NewBadgeId })[] = navGroups.flatMap(
-	(group) =>
-		group.items.flatMap((item) =>
-			!item.external && item.newBadge
-				? [{ ...item, newBadge: item.newBadge }]
-				: []
-		)
-);
 
 // The signed-in player's picture with hat, frame, backdrop and streak (#1604):
 // loaded only when signed in, so signed-out visitors never download flair art.
@@ -144,10 +128,8 @@ export function BottomTabs() {
 	const { openMobile, setOpenMobile } = useSidebar();
 	const unread = me?.unreadNotifications ?? 0;
 	const serversActive = !openMobile && isActivePath(pathname, PLAY_HREF);
-	const flags = useFlags();
-	const { isHidden, rows } = useNavPlaces();
-	const inMenu = (item: NavEntry) =>
-		isNavVisible(item, viewerOf(me), flags) && !isHidden(entryId(item));
+	const { rows } = useNavPlaces();
+	const menuRows = [...rows("main"), ...rows("menu")];
 	// Everything new or to claim in the rows the player kept, as one number
 	// (#1559); the "New" dot of a section only shows while there is none.
 	const hydrated = useHydrated();
@@ -156,10 +138,15 @@ export function BottomTabs() {
 		: [];
 	const { claim, count, why } = useNavMarks()([
 		...festive,
-		...[...rows("main"), ...rows("menu")].map((row) => row.entry),
+		...menuRows.map((row) => row.entry),
 	]);
 	const marked = claim || count > 0;
-	const newRows = marked ? [] : NEW_ROWS.filter(inMenu);
+	const fresh = useNewBadges();
+	const newRow = marked
+		? undefined
+		: menuRows.find(
+				({ entry, head }) => head && fresh.has(badgeOfPage(entry.href) ?? "")
+			);
 	const menuName = me ? t("Menu and account") : t("Menu");
 
 	const renderTab = (tab: Tab) => {
@@ -221,18 +208,17 @@ export function BottomTabs() {
 							why={why}
 						/>
 						{/* A row of the menu is new: the dot of the bell, in the same
-						    place. One per badge, stacked, so it goes once all are opened. */}
-						{newRows.map((item) => (
+						    place. It goes once all of them were opened. */}
+						{newRow ? (
 							<NewBadge
 								className={cn(
 									"absolute -top-1 -right-1.5 ring-2",
 									openMobile ? "ring-background" : "ring-muted"
 								)}
-								id={item.newBadge}
-								key={item.newBadge}
+								href={newRow.entry.href}
 								look="dot"
 							/>
-						))}
+						) : null}
 					</PhoneBarFace>
 				</button>
 				{me ? null : <SignedOutSlot pending={isPending} />}

@@ -99,7 +99,6 @@ export const economyNavGroup: NavGroup = {
 			href: "/arcade",
 			icon: Gamepad2Icon,
 			keywords: ["casino", "games", "minigame", "climb", "daily game"],
-			newBadge: "arcade",
 			title: "Arcade",
 		},
 		{
