@@ -11,7 +11,7 @@ import {
 	makeItem,
 	setupInventoryDatabase,
 } from "./inventory.fixtures";
-import { nextEggIds } from "./pets/stock";
+import { nextEggIds, petStock } from "./pets/stock";
 import { grantItems } from "./testing";
 
 setupInventoryDatabase();
@@ -75,6 +75,25 @@ describe("chest kinds (#1077)", () => {
 		expect(await nextChestIds(owner.userId, 5)).toEqual(last(chests));
 		expect(await nextEggIds(owner.userId, 2)).toEqual(eggs.slice(1));
 		expect(await nextEggIds(owner.userId, 5)).toEqual(last(eggs));
+	});
+
+	test("the egg to hatch alone is a favourite only when no other is left (#3227)", async () => {
+		const owner = currentOwner();
+		const egg = await makeItem({ name: "Zeta Egg", type: PET_EGG_ITEM_TYPE });
+		const eggs = (await grantItems(owner, egg._id, 3)).map(String);
+		const offered = async () =>
+			(await petStock(owner.userId)).eggs.map(({ count, id }) => [count, id]);
+		const favourite = (ids: string[]) =>
+			InventoryItemModel.updateMany(
+				{ _id: { $in: ids } },
+				{ $set: { favourite: true } }
+			);
+
+		expect(await offered()).toEqual([[3, eggs[0]]]);
+		await favourite(eggs.slice(0, 1));
+		expect(await offered()).toEqual([[3, eggs[1]]]);
+		await favourite(eggs);
+		expect(await offered()).toEqual([[3, eggs[0]]]);
 	});
 
 	test("every chest comes with its own level (#1621)", async () => {

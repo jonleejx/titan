@@ -113,7 +113,7 @@ export async function breedPets(
 			throw new InventoryError(
 				409,
 				"PET_IN_TRADE",
-				"One of these pets is in an open trade."
+				"One of these pets is in an open trade offer or trade post. Close it first."
 			);
 		}
 		const cost = petBreedingPrice(pair[0].pet.genes, pair[1].pet.genes);

@@ -162,6 +162,8 @@ export const ANONYMISE_COLLECTIONS = new Set<string>([
 	"mvm_pool",
 	"mysterybox_items",
 	"patches",
+	// The family of pets that others own now is read from these (#3228).
+	"pet_breedings",
 	"player_contract_payouts",
 	"player_contracts",
 	// The places of the other players in a tournament count from these (#108).

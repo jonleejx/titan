@@ -20,7 +20,7 @@ type ObjectId = mongoose.Types.ObjectId;
 interface Held {
 	_id: ObjectId;
 	count: number;
-	first: ObjectId;
+	first: { favourite: boolean; id: ObjectId };
 }
 
 const itemsOfTypes = (types: string[], session?: ClientSession) =>
@@ -28,7 +28,10 @@ const itemsOfTypes = (types: string[], session?: ClientSession) =>
 		.sort({ _id: 1 })
 		.lean<StoreItemDoc[]>();
 
-/** How many copies of each of `itemIds` a player has, and the oldest one. */
+/**
+ * How many copies of each of `itemIds` a player has, and the one to use first:
+ * the oldest, a favourite only when there is nothing else (#3227).
+ */
 async function heldOf(
 	userId: Id,
 	itemIds: ObjectId[]
@@ -44,7 +47,19 @@ async function heldOf(
 				...NOT_WRAPPED,
 			},
 		},
-		{ $group: { _id: "$itemId", count: { $sum: 1 }, first: { $min: "$_id" } } },
+		{
+			$group: {
+				_id: "$itemId",
+				count: { $sum: 1 },
+				// Compared field by field, so `favourite` has to come before `id`.
+				first: {
+					$min: {
+						favourite: { $ifNull: ["$favourite", false] },
+						id: "$_id",
+					},
+				},
+			},
+		},
 	]);
 	return new Map(rows.map((row) => [String(row._id), row]));
 }
@@ -98,7 +113,7 @@ export async function petStock(
 		if (item.type === PET_EGG_ITEM_TYPE) {
 			eggs.push({
 				count: has.count,
-				id: String(has.first),
+				id: String(has.first.id),
 				item: toItemDefView(item),
 			});
 			continue;

@@ -14,7 +14,7 @@ const REFUSALS = {
 		LITTER_LIMIT: "One of these pets has had all of its litters.",
 		NOT_FED: "One of these pets is hungry. Feed it first.",
 		PET_IN_TRADE:
-			"One of these pets is in an open trade offer. Cancel the offer first.",
+			"One of these pets is in an open trade offer or trade post. Close it first.",
 		PRICE_CHANGED: "The price is another one now. Look at it again.",
 		RELATED: "These two are family and cannot have young.",
 		RESTING: "One of these pets still rests.",

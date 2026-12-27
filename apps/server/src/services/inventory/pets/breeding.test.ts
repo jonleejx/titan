@@ -14,6 +14,7 @@ import {
 	NotificationModel,
 	PetBreedingModel,
 	ProfileModel,
+	TradePostModel,
 } from "@hype/db";
 
 import { buyListing, createListing } from "../../market/listings";
@@ -201,6 +202,25 @@ describe("a trade", () => {
 		const offer = await sendTrade(player, partner, [ids[0]]);
 		await refused(ids, "PET_IN_TRADE");
 		await cancelOffer(actor(player), offer);
+		await breed(ids);
+	});
+
+	test("post with a parent has to be closed first, and the answer says so (#3229)", async () => {
+		const { id, itemId } = await givePet(player, { gender: "female" });
+		const mate = await givePet(player, { gender: "male" });
+		const ids = [id, mate.id];
+		const post = await TradePostModel.create({
+			code: "petbreed",
+			expiresAt: new Date(Date.now() + 86_400_000),
+			has: [{ inventoryItemId: id, itemId }],
+			slot: 0,
+			status: "open",
+			steamId: player.steamId,
+			userId: player.userId,
+		});
+		await refused(ids, "PET_IN_TRADE");
+		await expect(breed(ids)).rejects.toThrow("trade offer or trade post");
+		await TradePostModel.deleteOne({ _id: post._id });
 		await breed(ids);
 	});
 

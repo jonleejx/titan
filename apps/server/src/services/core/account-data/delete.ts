@@ -11,6 +11,7 @@ import {
 	EventModel,
 	GalleryImageModel,
 	type mongoose,
+	PetBreedingModel,
 	ProfileModel,
 	SessionModel,
 	UserModel,
@@ -180,6 +181,18 @@ async function clearNameTraces(subject: Subject, tally: Tally): Promise<void> {
 	}
 }
 
+/** An egg that still grows goes with its player; hatched litters stay (#3228). */
+async function eraseGrowingEggs(
+	userId: mongoose.Types.ObjectId,
+	tally: Tally
+): Promise<void> {
+	const { deletedCount } = await PetBreedingModel.collection.deleteMany({
+		state: "growing",
+		userId: idIn(userId),
+	});
+	bump(tally.deleted, "pet_breedings", deletedCount);
+}
+
 /** Sign the player out everywhere: site sessions and app/device sessions. */
 async function signOutEverywhere(userId: mongoose.Types.ObjectId) {
 	await Promise.all([
@@ -257,6 +270,11 @@ export async function eraseAccount(
 		tally.failed.push("profiles");
 	}
 	await leaveTogether(subject.userId, tally);
+	try {
+		await eraseGrowingEggs(subject.userId, tally);
+	} catch {
+		tally.failed.push("pet_breedings");
+	}
 	try {
 		// The plans do not walk the lines written at a trade table.
 		const tables = await eraseLiveTrades(subject.userId, now);
