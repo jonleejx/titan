@@ -98,7 +98,7 @@ export const SECTION_CARDS = {
 	calendar: {
 		alt: "The Titan calendar of events and announcements",
 		kind: "Calendar",
-		line: "Townhall announcements and seasonal events, each with its banner and date.",
+		line: "Townhall announcements, each with its banner and date.",
 		picture: `${STAGES}/calendar.webp`,
 		stage: true,
 		title: "Calendar",
