@@ -20,7 +20,7 @@ import { countLabel, formatNumberFull } from "@/lib/format";
 import { fmt } from "./format";
 import { useMySteamId } from "./leaderboard-tables";
 import { type PlayedWave, playedWaves } from "./mission-runs";
-import { Earned, Stars, TeamMember } from "./mission-team";
+import { Earned, Stars, TeamMember, UNDER_NAME } from "./mission-team";
 import {
 	isNamed,
 	joinedMidway,
@@ -102,7 +102,9 @@ function PlayerLine({
 		>
 			<div className="min-w-0 text-sm lg:w-72 lg:shrink-0">
 				<TeamMember me={me} member={member} note={note} />
-				<Earned rewards={rewards} />
+				<div className={member.player ? UNDER_NAME : undefined}>
+					<Earned rewards={rewards} />
+				</div>
 			</div>
 			{Object.keys(stats).length > 0 ? (
 				<Numbers recorded={recorded} stats={stats} />

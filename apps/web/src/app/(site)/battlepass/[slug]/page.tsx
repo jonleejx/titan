@@ -90,7 +90,7 @@ export default async function BattlepassCampaignPage({
 					<div className="bpc-find">
 						<ListSearch
 							label="Search rewards"
-							placeholder="Search rewards by name, rarity or tier"
+							placeholder="Search by name, rarity or tier"
 						/>
 						<SearchSummary
 							clearHref={path}

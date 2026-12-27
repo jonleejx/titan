@@ -137,7 +137,7 @@ public int AutoOrder_OnMain(Menu menu, MenuAction action, int client, int item)
 static void AutoOrder_ShowGroup(int client, int first)
 {
 	int class = s_iOrderMenuClass[client], group = s_iOrderMenuGroup[client];
-	char title[16], text[96], name[AUTO_NAME_LEN], info[8];
+	char title[16], text[192], name[AUTO_NAME_LEN + 8], info[8], slot[12], rest[32];
 	AutoOrder_ClassTitle(class, title, sizeof(title));
 	AutoOrder order;
 	AutoOrder_Of(client, class, order);
@@ -160,25 +160,26 @@ static void AutoOrder_ShowGroup(int client, int first)
 		}
 		AutoName_Of(step.attr, name, sizeof(name));
 		name[0] = CharToUpper(name[0]);
-		FormatEx(text, sizeof(text), FIT_NAME, name);
+		slot[0] = '\0';
 		if (group == AUTO_GROUP_ITEM)
 		{
-			char slot[12];
 			AutoUpgrade_SlotName(step.slot, slot, sizeof(slot));
 			if (step.slot == 5)
 			{
 				strcopy(slot, sizeof(slot), "buildings");
 			}
-			FormatEx(text, sizeof(text), FIT_NAME ... " (%s)", name, slot);
+		}
+		bool skipped = pick == -1 && (AutoNever_Is(class, step.attr, true) || (step.more && AutoMore_Never(class, step.attr)));
+		rest[0] = '\0';
+		if (slot[0] != '\0' || skipped)
+		{
+			FormatEx(rest, sizeof(rest), "(%s%s%s)", slot, slot[0] != '\0' && skipped ? ", " : "", skipped ? "skipped" : "");
 		}
 		if (pick != -1)
 		{
-			Format(text, sizeof(text), "[%d] %s", pick + 1, text);
+			Format(name, sizeof(name), "[%d] %s", pick + 1, name);
 		}
-		else if (AutoNever_Is(class, step.attr, true) || (step.more && AutoMore_Never(class, step.attr)))
-		{
-			StrCat(text, sizeof(text), ", skipped");
-		}
+		MenuRow_Text(name, rest, text, sizeof(text));
 		IntToString(id, info, sizeof(info));
 		menu.AddItem(info, text);
 	}

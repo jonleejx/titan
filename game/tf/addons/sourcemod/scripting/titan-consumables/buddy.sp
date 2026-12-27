@@ -76,7 +76,7 @@ bool Buddy_CheckUsable(int client)
 void Buddy_Choose(int client, int slot)
 {
 	Menu menu = new Menu(Buddy_PickHandler);
-	Titan_MenuTitle(menu, "Buddy Bond\n \nPick a teammate. Until the map ends you both\nearn 25%% more XP while you are close together.");
+	Titan_MenuTitle(menu, "Buddy Bond\n \nPick a teammate. Until the map ends\nyou both earn 25%% more XP while you\nare close together.");
 	char info[24], name[MAX_NAME_LENGTH];
 	for (int target = 1; target <= MaxClients; target++)
 	{

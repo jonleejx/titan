@@ -238,7 +238,7 @@ static void BuffsMenu_Note(char[] out, int maxlen)
 	}
 	else if (!UpExt_Run())
 	{
-		strcopy(out, maxlen, "After a buy this run leaves the stock records");
+		strcopy(out, maxlen, "After a buy: no stock records this run");
 	}
 	else
 	{

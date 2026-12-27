@@ -40,6 +40,8 @@ const named = (title: string) =>
 		)
 	);
 
+const NUMBERED = /"\[\d\] /u;
+
 describe("Slender Fortress class info", () => {
 	test("the Scout's sprint is the one of class_stats.cfg", () => {
 		const sprint = percent("scout", "sprint_multiplier");
@@ -104,5 +106,45 @@ describe("Slender Fortress menus", () => {
 				.map(([language]) => `${key} (${language})`);
 		});
 		expect(long).toEqual([]);
+	});
+});
+
+/** The most one chat line sends to a player (SayText2, `CSendMessage` of the plugin's morecolors.inc). */
+const CHAT_BYTES = 252;
+/** "[SF2] " and the color in front of a line. */
+const BEFORE = 13;
+/** The longest phrases the plugin puts in the chat. */
+const CHAT = [
+	"SF2 Ghost Mode Enabled",
+	"SF2 Boxing Initiate",
+	"SF2 Welcome Message",
+	"SF2 Group Has Too Many Members",
+	"SF2 Mute Mode Proxy",
+	"SF2 Group Is Full",
+];
+
+describe("Slender Fortress chat", () => {
+	test.each(CHAT)("%s fits in one chat line in every language", (key) => {
+		const texts = [...block(phrases, key).matchAll(LANGUAGE)];
+		expect(texts.length).toBeGreaterThan(0);
+		const long = texts
+			.filter(
+				({ groups }) =>
+					Buffer.byteLength(
+						(groups?.text ?? "")
+							.replaceAll("{default}", "1")
+							.replaceAll(/\{[a-z]+\}/gu, "1234567")
+					) +
+						BEFORE >
+					CHAT_BYTES
+			)
+			.map(({ groups }) => groups?.language);
+		expect(long).toEqual([]);
+	});
+});
+
+describe("Slender Fortress class menu", () => {
+	test("a class has no number of its own next to the number of its key", () => {
+		expect(phrases).not.toMatch(NUMBERED);
 	});
 });

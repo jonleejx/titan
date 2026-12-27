@@ -136,6 +136,30 @@ bool Rating_WaveText(int limit, int own, int best, const char[] holder, char[] o
 	return out[0] != '\0';
 }
 
+/**
+ * The best times of a wave in the !times menu, on a line of their own under it: "   You 2:50.120, best
+ * 2:31.004", at most 32 letters for waves under an hour. Empty when there are none.
+ */
+stock void Rating_BestLine(int own, int best, char[] out, int maxlen)
+{
+	char mine[TIMES_LEN], all[TIMES_LEN];
+	Times_Text(own, mine, sizeof(mine));
+	Times_Text(best, all, sizeof(all));
+	out[0] = '\0';
+	if (own > 0 && best > 0)
+	{
+		FormatEx(out, maxlen, "\n   You %s, best %s", mine, all);
+	}
+	else if (own > 0)
+	{
+		FormatEx(out, maxlen, "\n   Your best %s", mine);
+	}
+	else if (best > 0)
+	{
+		FormatEx(out, maxlen, "\n   Best of all %s", all);
+	}
+}
+
 /** `percent` of the mission XP for `won` of `total` waves, at least 1. */
 int Rating_JumpShare(int percent, int won, int total)
 {

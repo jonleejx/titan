@@ -440,13 +440,14 @@ bool Rating_Next(int ms, char[] out, int maxlen)
 	return s_bLimits;
 }
 
-/** The star times of this mission for the !times menu. False while they are not known. */
+/** The star times of this mission for the !times menu, on two lines. False while they are not known. */
 bool Rating_Times(char[] out, int maxlen)
 {
 	out[0] = '\0';
 	if (s_bLimits)
 	{
 		Rating_TimesText(s_iLimits, out, maxlen);
+		ReplaceStringEx(out, maxlen, ", ★★★ ", "\n★★★ ");
 	}
 	return s_bLimits;
 }
@@ -465,26 +466,23 @@ bool Rating_WaveStars(int wave, int ms, char[] out, int maxlen)
 }
 
 /**
- * A wave in the !times menu: "Wave 3: 2:41.250, ★★★★ (your best 2:41.250, best of all 2:31.004)"; one
+ * A wave in the !times menu: "Wave 3: 2:41.250, ★★★★" and the best times under it (Rating_BestLine); one
  * that is still to win (`ms` 0) has its 5-star time. False when nothing is known of it.
  */
 bool Rating_WaveLine(int client, int wave, int ms, char[] out, int maxlen)
 {
-	char text[128], stars[RATING_STARS_LEN], clock[TIMES_LEN];
-	int limits[RATING_TIMES];
-	Rating_WaveLimits(wave, limits);
-	bool more = Rating_WaveText(ms > 0 ? 0 : limits[0], Times_WaveBest(client, wave), Times_WaveBest(0, wave), "", text, sizeof(text));
+	char text[48], best[64], stars[RATING_STARS_LEN], clock[TIMES_LEN];
+	Rating_BestLine(Times_WaveBest(client, wave), Times_WaveBest(0, wave), best, sizeof(best));
 	if (ms <= 0)
 	{
-		FormatEx(out, maxlen, "Wave %d: %s", wave, text);
-		return more;
+		int limits[RATING_TIMES];
+		Rating_WaveLimits(wave, limits);
+		bool known = Rating_WaveText(limits[0], 0, 0, "", text, sizeof(text));
+		FormatEx(out, maxlen, "Wave %d%s%s%s", wave, known ? ": " : "", text, best);
+		return known || best[0] != '\0';
 	}
 	Times_Text(ms, clock, sizeof(clock));
 	bool rated = Rating_WaveStars(wave, ms, stars, sizeof(stars));
-	FormatEx(out, maxlen, "Wave %d: %s%s%s", wave, clock, rated ? ", " : "", stars);
-	if (more)
-	{
-		Format(out, maxlen, "%s (%s)", out, text);
-	}
+	FormatEx(out, maxlen, "Wave %d: %s%s%s%s", wave, clock, rated ? ", " : "", stars, best);
 	return true;
 }

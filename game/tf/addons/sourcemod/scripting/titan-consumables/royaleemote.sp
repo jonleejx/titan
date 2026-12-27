@@ -63,7 +63,7 @@ void RoyaleEmote_Choose(int client, int slot, const char[] fn)
 {
 	Menu menu = new Menu(RoyaleEmote_MenuHandler);
 	int current = TitanEffects_GetRoyaleEmote(client);
-	Titan_MenuTitle(menu, "Royale Emote: pick the effect around your emotes\nIt stays until you leave or the map changes.%s",
+	Titan_MenuTitle(menu, "Royale Emote\n \nPick the effect around your emotes.\nIt stays until you leave or\nthe map changes.%s",
 		current == ROYALE_NONE ? "" : "\nIt replaces the one you have on now.");
 	char info[16], title[ROYALE_TITLE_LEN];
 	if (StrEqual(fn, ROYALEEMOTE_MYTHIC_FUNCTION))

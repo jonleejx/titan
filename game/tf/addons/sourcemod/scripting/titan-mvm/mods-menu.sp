@@ -212,6 +212,33 @@ static bool Mods_Ask(int client, int mod, bool on)
 	return Mods_StartVote(client, mod, on);
 }
 
+/**
+ * What a modifier does, for the vote question. TF2's vote panel shows four lines of about 28 letters and
+ * cuts the rest: the question takes two, so these stay under 50 letters. Chat has the longer Mods_Describe.
+ */
+static void Mods_VoteLine(int mod, char[] out, int maxlen)
+{
+	switch (mod)
+	{
+		case MODS_BLOODLUST:
+		{
+			FormatEx(out, maxlen, "robot kills heal %d%% of max health", RoundToNearest(g_cvModsBloodlust.FloatValue));
+		}
+		case MODS_HARDCORE:
+		{
+			strcopy(out, maxlen, "no revives, you are back after the wave");
+		}
+		case MODS_NO_RESPAWNS:
+		{
+			strcopy(out, maxlen, "grave revives only, a wipe restarts the wave");
+		}
+		default:
+		{
+			Mods_Describe(mod, out, maxlen);
+		}
+	}
+}
+
 static bool Mods_StartVote(int client, int mod, bool on)
 {
 	bool nativeVote = LibraryExists(NATIVEVOTES_LIBRARY);
@@ -243,10 +270,10 @@ static bool Mods_StartVote(int client, int mod, bool on)
 	g_bModsVoteOn = on;
 	char name[32], line[128], question[192];
 	Mods_Name(mod, name, sizeof(name));
-	Mods_Describe(mod, line, sizeof(line));
+	Mods_VoteLine(mod, line, sizeof(line));
 	if (on)
 	{
-		FormatEx(question, sizeof(question), "Turn %s on for the rest of the mission?\n(%s)", name, line);
+		FormatEx(question, sizeof(question), "Turn %s on for this mission?\n(%s)", name, line);
 	}
 	else
 	{

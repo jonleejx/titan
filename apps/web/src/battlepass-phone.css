@@ -90,7 +90,7 @@
 		.bp-rail::after {
 			height: var(--fill);
 		}
-		/* The reward cards: smaller art, one line of name. */
+		/* The reward cards: smaller art. The name keeps its two lines (#3218). */
 		.bp-stub {
 			--bp-art: 2.6rem;
 		}
@@ -100,14 +100,8 @@
 		:is(.bp-tier, .bpc-tier)[data-final] .bp-stub:not([data-empty]) {
 			--bp-art: 3.75rem;
 		}
-		.bp-stub-plate,
 		.bp-stub[data-size="lg"] .bp-stub-plate {
-			height: 2.25rem;
-		}
-		.bp-stub-name {
-			display: block;
-			text-overflow: ellipsis;
-			white-space: nowrap;
+			height: 2.625rem;
 		}
 		.bp-stub-amount {
 			font-size: 0.8rem;

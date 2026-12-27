@@ -30,6 +30,7 @@ public void OnPluginStart()
 	Tests_Run("Rating_NextText", Test_NextText);
 	Tests_Run("Rating_TimesText", Test_TimesText);
 	Tests_Run("Rating_WaveText", Test_WaveText);
+	Tests_Run("Rating_BestLine", Test_BestLine);
 	Tests_Run("Rating_StarText", Test_StarText);
 	Tests_Run("Rating_JumpShare (#2712)", Test_JumpShare);
 	Tests_End();
@@ -114,6 +115,20 @@ void Test_WaveText()
 	AssertStrEq("only the star time", out, "★★★★★ 2:35");
 	AssertFalse("nothing known", Rating_WaveText(0, 0, 0, "", out, sizeof(out)));
 	AssertStrEq("nothing known", out, "");
+}
+
+void Test_BestLine()
+{
+	char out[64];
+	Rating_BestLine(770120, 751004, out, sizeof(out));
+	AssertStrEq("both", out, "\n   You 12:50.120, best 12:31.004");
+	AssertEq("fits the 32 letters of a menu", strlen(out) - 1, 32);
+	Rating_BestLine(170120, 0, out, sizeof(out));
+	AssertStrEq("only the own one", out, "\n   Your best 2:50.120");
+	Rating_BestLine(0, Times_Whole(151), out, sizeof(out));
+	AssertStrEq("only the best one, in whole seconds", out, "\n   Best of all 2:31");
+	Rating_BestLine(0, 0, out, sizeof(out));
+	AssertStrEq("none", out, "");
 }
 
 void Test_JumpShare()

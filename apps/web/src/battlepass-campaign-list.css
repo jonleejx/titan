@@ -113,12 +113,13 @@
 	.bpc-fan {
 		display: flex;
 		justify-content: center;
-		padding-inline: 1rem;
+		padding-inline: 0.5rem;
 	}
+	/* The cards only touch: a wider overlap covers the names (#3218). */
 	.bpc-fan-stub.bp-stub {
 		width: 7.5rem;
 		height: 9.75rem;
-		margin-inline: -0.9rem;
+		margin-inline: -0.1rem;
 		box-shadow: 0 10px 24px rgb(0 0 0 / 0.4);
 		transition:
 			rotate 260ms var(--micro-out),
@@ -145,6 +146,9 @@
 	.bpc-poster:hover .bpc-fan-stub:nth-child(3) {
 		rotate: 14deg;
 		translate: 10px 4px;
+	}
+	.bpc-fan-stub .bp-stub-plate {
+		padding-inline: 0.55rem;
 	}
 	.bpc-fan-stub .bp-art-img {
 		width: 4.25rem;

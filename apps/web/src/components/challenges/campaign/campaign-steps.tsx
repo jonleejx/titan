@@ -99,11 +99,7 @@ function Status({
 		const at = opensOn(step.challenge);
 		if (at) {
 			return (
-				<span
-					className={
-						step.challenge.locked ? "text-destructive" : "text-muted-foreground"
-					}
-				>
+				<span className="text-muted-foreground">
 					Opens <LocalTime date={at} nowMs={nowMs} />
 				</span>
 			);
@@ -223,14 +219,18 @@ function StepRow({
 }
 
 /** One bonus reward: its picture with its name and amount under it. */
-const BONUS_REWARD = "flex w-20 flex-col items-end gap-1 text-right sm:w-28";
+const BONUS_REWARD =
+	"flex w-20 flex-col items-start gap-1 sm:w-28 sm:items-end sm:text-right";
 
-/** The bonus, always last and set apart: what it needs and what it pays. */
+/**
+ * The bonus, always last and set apart: what it needs and what it pays. On a
+ * phone the rewards stand in rows under the goal, not in one tall column.
+ */
 function BonusRow({ campaign }: { campaign: Campaign }) {
 	const earned = bonusEarned(campaign);
 	const { rewards, plusMonths } = campaign.set;
 	return (
-		<div className="mt-6 flex items-center gap-3 rounded-xl px-1 py-2">
+		<div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl px-1 py-2 sm:flex-nowrap">
 			<TrophyMark earned={earned} quality={rewards[0]?.quality ?? null} />
 			<div className="min-w-0 flex-1">
 				<p className="font-display font-semibold text-[11px] text-muted-foreground uppercase tracking-wider">
@@ -252,7 +252,7 @@ function BonusRow({ campaign }: { campaign: Campaign }) {
 			</div>
 			<ul
 				aria-label="Bonus rewards"
-				className="flex max-w-[60%] flex-col items-end gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-end"
+				className="flex w-full flex-wrap items-start gap-x-1 gap-y-3 pl-10 sm:w-auto sm:max-w-[60%] sm:justify-end sm:gap-2 sm:pl-0"
 			>
 				{rewards.map((r) => (
 					<li className={BONUS_REWARD} key={`${r.itemId}:${r.quantity}`}>

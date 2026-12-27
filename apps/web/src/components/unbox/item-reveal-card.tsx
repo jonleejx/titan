@@ -1,8 +1,9 @@
 "use client";
 
+import { shownName } from "@hype/contracts/colour-codes";
 import { itemLevelLabel } from "@hype/contracts/item-schema";
 import { itemTypeName } from "@hype/contracts/item-type-names";
-import { shownCopyName } from "@hype/contracts/shiny";
+import { shinyName } from "@hype/contracts/shiny";
 import { unusualLine } from "@hype/contracts/unusual-effects";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 
@@ -17,6 +18,8 @@ import { prefersReducedMotion } from "@/lib/a11y";
 import { shineRef } from "@/lib/item-shine";
 import { normalizeQuality, qualityColor } from "@/lib/items";
 import { playSfx, rarityTier, revealSfxFor } from "@/lib/sfx";
+
+import { isLongRevealName, revealName } from "./reveal-name";
 import "@/unbox.css";
 import "@/brand-cards.css";
 
@@ -179,6 +182,8 @@ export function ItemRevealCard({
 	}, [calm, item.quality, sound]);
 
 	const typeName = item.type ? itemTypeName(item.type) : "";
+	// The line under it says the type, so the name leaves it out.
+	const name = shinyName(item.shiny, revealName(shownName(item), typeName));
 	let kind: ReactNode = null;
 	if (level !== null) {
 		kind = (
@@ -222,8 +227,11 @@ export function ItemRevealCard({
 						/>
 						<ShinyMark shiny={item.shiny} />
 					</div>
-					<p className="ir-name">
-						<ColouredText text={shownCopyName(item)} />
+					<p
+						className="ir-name"
+						data-long={isLongRevealName(name) ? "" : undefined}
+					>
+						<ColouredText text={name} />
 					</p>
 					{kind ? <p className="ir-kind">{kind}</p> : null}
 					{item.unusual ? (

@@ -279,7 +279,7 @@ static void UpgradeMenu_ShowUpgrades(int client, int first)
 	}
 	int slot = s_iMenuSlot[client];
 	int group = UpgradeMenu_GroupOf(slot);
-	char name[64], info[UPGRADE_MENU_ATTR_LEN + 24], text[128], step[24];
+	char name[64], info[UPGRADE_MENU_ATTR_LEN + 24], text[192], step[24], rest[48];
 	UpgradeMenu_SlotName(client, slot, name, sizeof(name));
 	Menu menu = new Menu(UpgradeMenu_OnUpgrade);
 	Titan_MenuTitle(menu, "%s ($%d)", name, UpgradeMenu_Cash(client));
@@ -301,7 +301,8 @@ static void UpgradeMenu_ShowUpgrades(int client, int first)
 		name[0] = CharToUpper(name[0]);
 		bool refused = UpgradeMenu_IsRefused(client, slot, i);
 		// A greyed one says so in place of its price: with both it ran off the screen (#2853).
-		FormatEx(text, sizeof(text), refused ? (FIT_NAME ... " %s - can't buy") : (FIT_NAME ... " %s ($%d)"), name, step, entry.cost);
+		FormatEx(rest, sizeof(rest), refused ? "%s - can't buy" : "%s ($%d)", step, entry.cost);
+		MenuRow_Text(name, rest, text, sizeof(text));
 		menu.AddItem(info, text, refused ? ITEMDRAW_DISABLED : ITEMDRAW_DEFAULT);
 	}
 	if (menu.ItemCount == 0)

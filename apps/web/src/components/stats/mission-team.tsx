@@ -1,5 +1,6 @@
 // The players of a run on the MvM records pages, with TF2's own class icons.
 import type { MissionTimePlayer } from "@hype/contracts/mission-times";
+import { cn } from "@hype/ui/lib/utils";
 import { GiftIcon, StarIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -37,7 +38,10 @@ export function ClassIcons({
 	);
 }
 
-/** One player: picture and name, their classes, time away, and a note under it. */
+/** What stands under a name starts below the name, not below the picture. */
+export const UNDER_NAME = "pl-8";
+
+/** One player: picture and name, their classes, and under it time away and a note. */
 export function TeamMember({
 	fewIcons = false,
 	me,
@@ -50,6 +54,7 @@ export function TeamMember({
 	member: Pick<MissionTimePlayer, "afk" | "classes" | "player" | "steamId">;
 	note?: ReactNode;
 }) {
+	const under = player ? UNDER_NAME : undefined;
 	return (
 		<>
 			<div className="flex min-w-0 items-center gap-2">
@@ -69,19 +74,19 @@ export function TeamMember({
 					</span>
 				) : null}
 				<ClassIcons classes={classes} max={fewIcons ? FEW : undefined} />
-				{afk ? (
-					<span className="shrink-0 rounded-full bg-foreground/10 px-1.5 py-0.5 font-bold text-[10px] text-foreground leading-none">
-						AFK
-					</span>
-				) : null}
 			</div>
 			{afk ? (
-				<span className="block text-muted-foreground text-xs">
+				<span className={cn("block text-muted-foreground text-xs", under)}>
+					<span className="mr-1 inline-block rounded-full bg-foreground/10 px-1.5 py-0.5 font-bold text-[10px] text-foreground leading-none">
+						AFK
+					</span>
 					{afkText(afk)}
 				</span>
 			) : null}
 			{note ? (
-				<span className="block text-muted-foreground text-xs">{note}</span>
+				<span className={cn("block text-muted-foreground text-xs", under)}>
+					{note}
+				</span>
 			) : null}
 		</>
 	);
@@ -105,7 +110,7 @@ export function Team({
 	const named = players.filter(isNamed);
 	const nameless = players.length - named.length;
 	return (
-		<ul className="flex flex-wrap gap-x-4 gap-y-1 max-sm:flex-col max-sm:flex-nowrap">
+		<ul className="flex flex-wrap gap-x-4 gap-y-2 max-sm:flex-col max-sm:flex-nowrap">
 			{named.map((member) => (
 				<li className="min-w-0 sm:max-w-72" key={member.steamId}>
 					<TeamMember

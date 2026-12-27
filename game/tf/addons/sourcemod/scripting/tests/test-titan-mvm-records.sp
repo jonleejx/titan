@@ -10,6 +10,7 @@
 #include "../titan-mvm/times-pure.sp"
 #include "../titan-mvm/rating-pure.sp"
 #include "../titan-mvm/records-pure.sp"
+#include "../titan-mvm/menu-row-pure.sp"
 
 public Plugin myinfo =
 {
@@ -32,7 +33,26 @@ public void OnPluginStart()
 	Tests_Run("Records_MissionRow", Test_MissionRow);
 	Tests_Run("Records_Short", Test_Short);
 	Tests_Run("Records_SearchFit", Test_SearchFit);
+	Tests_Run("MenuRow_Text", Test_MenuRow);
 	Tests_End();
+}
+
+static void Row_Is(const char[] name, const char[] rest, const char[] want)
+{
+	char out[192];
+	MenuRow_Text(name, rest, out, sizeof(out));
+	Titan_FitMarked(out, TITAN_LIMIT_MENU, "test menu row");
+	AssertStrEq(name, out, want);
+}
+
+void Test_MenuRow()
+{
+	Row_Is("Damage", "+0.25 ($400)", "Damage +0.25 ($400)");
+	Row_Is("Damage", "", "Damage");
+	Row_Is("Reload speed while a", "($1,000,00)", "Reload speed while a ($1,000,00)"); // 32 letters
+	Row_Is("Reload speed while ab", "($1,000,00)", "Reload speed while ab\n   ($1,000,00)");
+	Row_Is("Galleon Of Machine Engineering", "(1 wave)", "Galleon Of Machine Engineering\n   (1 wave)");
+	Row_Is("A mission name with more than 32 letters", "(7 waves, running)", "A mission name with more than..\n   (7 waves, running)");
 }
 
 static void Group_Is(bool x1000, bool extended, int group, const char[] want)

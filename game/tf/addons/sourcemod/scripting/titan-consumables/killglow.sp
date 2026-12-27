@@ -57,7 +57,7 @@ bool KillGlow_CheckUsable(int client)
 void KillGlow_Choose(int client, int slot)
 {
 	Menu menu = new Menu(KillGlow_PickHandler);
-	Titan_MenuTitle(menu, "Kill Feed Glow\n \nPick a look. Your kills show its icon and these\nwords after your name until the map ends.");
+	Titan_MenuTitle(menu, "Kill Feed Glow\n \nPick a look. Until the map ends, your\nkills show its icon and these words\nafter your name.");
 	char info[16], line[64];
 	for (int i = 0; i < sizeof(s_sGlowWords); i++)
 	{

@@ -151,7 +151,7 @@ bool Weather_CheckUsable(int client)
 void Weather_Choose(int client, int slot)
 {
 	Menu menu = new Menu(Weather_MenuHandler);
-	Titan_MenuTitle(menu, "Weather Machine: pick the weather\nA theme changes the light, the fog and the sky.\nThe sky picture may only show from the next map.");
+	Titan_MenuTitle(menu, "Weather Machine: pick the weather\nA theme changes the light, the fog\nand the sky. The sky picture may only\nshow from the next map.");
 	char info[32], name[16], title[32], line[48];
 	for (int i = 0; i < sizeof(s_sWeatherLooks); i++)
 	{

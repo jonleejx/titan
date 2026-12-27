@@ -405,11 +405,15 @@ public Action Command_Times(int client, int args)
 	return Plugin_Handled;
 }
 
+/** Rows on a page of the !times menu: a wave takes two lines, and a page holds 511 bytes. */
+#define TIMES_MENU_ROWS 5
+
 static void Times_Menu(int client)
 {
 	char run[TIMES_LEN], rank[80], line[128], stars[128], lost[32];
 	Times_Text(Times_RunMs(), run, sizeof(run));
 	Times_Rank(rank, sizeof(rank));
+	Titan_WrapText(rank, rank, sizeof(rank));
 	if (Rating_Times(stars, sizeof(stars)))
 	{
 		Format(stars, sizeof(stars), "\n%s", stars);
@@ -440,6 +444,7 @@ static void Times_Menu(int client)
 	{
 		menu.AddItem("", "No wave won yet", ITEMDRAW_DISABLED);
 	}
+	menu.Pagination = TIMES_MENU_ROWS;
 	Titan_FitMenu(menu, "run times menu");
 	menu.Display(client, MENU_TIME_FOREVER);
 }

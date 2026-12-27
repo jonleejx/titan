@@ -291,7 +291,7 @@ static void AutoSeed_Draw(int client)
 {
 	char line[160];
 	Panel panel = new Panel();
-	Titan_PanelTitle(panel, "Auto seed: you go to a server that needs players");
+	Titan_PanelTitle(panel, "Auto seed\nYou go to a server that needs players:");
 	panel.DrawText(s_sSeedName[client]);
 	Format(line, sizeof(line), "In %d seconds. Move to stay here.", s_iLeft[client]);
 	panel.DrawText(line);

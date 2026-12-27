@@ -194,7 +194,7 @@ static bool Showdown_AnyoneToAsk(int client)
 void Showdown_Choose(int client, int slot)
 {
 	Menu menu = new Menu(Showdown_PickHandler);
-	Titan_MenuTitle(menu, "Showdown\n \nPick your opponent for a 1v1.\n \nYour item is used up only when the fight starts.");
+	Titan_MenuTitle(menu, "Showdown\n \nPick your opponent for a 1v1.\n \nYour item is used up only when\nthe fight starts.");
 	char info[24], name[MAX_NAME_LENGTH];
 	for (int target = 1; target <= MaxClients; target++)
 	{
@@ -278,7 +278,7 @@ void Showdown_ShowQuestion(int target)
 		return;
 	}
 	Menu menu = new Menu(Showdown_AnswerHandler);
-	Titan_MenuTitle(menu, "Showdown\n \n%N challenges you to a 1v1.\n \nBoth start with full health. For up to %d seconds only you two can hurt each other.\n \nYou cannot lose anything, and the winner can get XP.",
+	Titan_MenuTitle(menu, "Showdown\n \n%N challenges you to a 1v1.\n \nBoth start with full health.\nFor up to %d seconds only you two\ncan hurt each other.\n \nYou cannot lose anything,\nand the winner can get XP.",
 		client, SHOWDOWN_SECONDS);
 	char info[24];
 	Format(info, sizeof(info), "%d|y", g_iDownSerial);
@@ -286,7 +286,7 @@ void Showdown_ShowQuestion(int target)
 	Format(info, sizeof(info), "%d|n", g_iDownSerial);
 	menu.AddItem(info, "Decline");
 	Format(info, sizeof(info), "%d|a", g_iDownSerial);
-	menu.AddItem(info, "Decline all until the map changes");
+	menu.AddItem(info, "Decline all on this map");
 	menu.ExitButton = false;
 	g_bDownShowAgain = false;
 	s_fDownKeyFrom[target] = GetGameTime() + SHOWDOWN_KEY_WAIT;

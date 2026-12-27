@@ -10,6 +10,8 @@
 // is in !settings > General now, not here (autoupgrade.sp, #1327). The star
 // times and best runs are !records, with a row here (records.sp, #1913).
 
+#include "menu-row-pure.sp"
+
 void Menu_Init()
 {
 	RegConsoleCmd("sm_mission", Command_Missions, "Vote for this MvM map's next mission between waves, from a menu or by file name: [popfile]");
@@ -136,6 +138,7 @@ void Menu_ShowTiers(int client)
 	GetCurrentMap(map, sizeof(map));
 	Mvm_Popfile(popfile, sizeof(popfile));
 	Catalog_Label(popfile, running, sizeof(running));
+	TitanMenu_Fit(running, sizeof(running), running, TITAN_WRAP_WIDTH - strlen("Running: "));
 
 	Menu menu = new Menu(Menu_OnTier);
 	Titan_MenuTitle(menu, "Missions on " ... FIT_NAME ... "\nRunning: " ... FIT_NAME, map, running);
@@ -152,7 +155,7 @@ void Menu_ShowTiers(int client)
 	}
 	if (list.Length == 0)
 	{
-		menu.AddItem("", "This map has no mission to switch to", ITEMDRAW_DISABLED);
+		menu.AddItem("", "No other mission on this map", ITEMDRAW_DISABLED);
 	}
 	menu.AddItem("records", "Records and stars");
 	if (CommandExists("sm_rtv") || CommandExists("sm_nominate"))
@@ -205,10 +208,10 @@ static void Menu_ShowMissions(int client, int tier, int first = 0)
 	Catalog_TierName(tier, name, sizeof(name));
 
 	Menu menu = new Menu(Menu_OnMissionPick);
-	Titan_MenuTitle(menu, "%s missions on " ... FIT_NAME, name, map);
+	Titan_MenuTitle(menu, "%s missions\n" ... FIT_NAME, name, map);
 	menu.ExitBackButton = true;
 	MissionEntry entry;
-	char title[MISSION_LABEL_LEN], text[MISSION_LABEL_LEN + 48];
+	char title[MISSION_LABEL_LEN], text[MISSION_LABEL_LEN + 96], length[32], rest[48];
 	for (int i = 0; i < list.Length; i++)
 	{
 		list.GetArray(i, entry);
@@ -218,17 +221,13 @@ static void Menu_ShowMissions(int client, int tier, int first = 0)
 		}
 		bool current = StrEqual(entry.name, running, false);
 		Catalog_Title(entry, title, sizeof(title));
-		FormatEx(text, sizeof(text), FIT_NAME, title);
-		char length[32];
 		Catalog_Length(entry, length, sizeof(length));
-		if (length[0] != '\0')
+		rest[0] = '\0';
+		if (length[0] != '\0' || current)
 		{
-			FormatEx(text, sizeof(text), FIT_NAME ... " (%s)", title, length);
+			FormatEx(rest, sizeof(rest), "(%s%s%s)", length, length[0] != '\0' && current ? ", " : "", current ? "running" : "");
 		}
-		if (current)
-		{
-			StrCat(text, sizeof(text), ", running");
-		}
+		MenuRow_Text(title, rest, text, sizeof(text));
 		menu.AddItem(entry.name, text, current ? ITEMDRAW_DISABLED : ITEMDRAW_DEFAULT);
 	}
 	Menu_Send(menu, client, Menu_OnMissionPick, first);

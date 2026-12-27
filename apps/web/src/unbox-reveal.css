@@ -118,11 +118,19 @@
 		text-transform: uppercase;
 		overflow-wrap: anywhere;
 	}
+	/* A long name, or one long word: smaller and narrower, on up to four lines,
+	   so none of the shop's names is cut (reveal-name.ts). */
+	.ir-name[data-long] {
+		-webkit-line-clamp: 4;
+		font-size: max(0.6875rem, calc(var(--ir-w) * 0.07));
+		font-stretch: 100%;
+	}
 	.ir-kind {
 		position: relative;
 		z-index: 1;
+		padding: 0 6%;
 		margin-top: calc(var(--ir-w) * 0.03);
-		font-size: max(0.625rem, calc(var(--ir-w) * 0.058));
+		font-size: max(0.6875rem, calc(var(--ir-w) * 0.058));
 		color: rgb(255 255 255 / 0.66);
 	}
 	.ir-level {
@@ -149,7 +157,7 @@
 		width: 100%;
 		padding: calc(var(--ir-w) * 0.035) 0;
 		margin-top: calc(var(--ir-w) * 0.065);
-		font-size: max(0.5625rem, calc(var(--ir-w) * 0.052));
+		font-size: max(0.625rem, calc(var(--ir-w) * 0.052));
 		font-weight: 800;
 		color: #fff;
 		/* biome-ignore lint/suspicious/noDuplicateProperties: black on light rarities where relative colour works, white otherwise */

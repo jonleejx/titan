@@ -17,7 +17,7 @@ public Plugin myinfo =
 	name = "Prevent NSFW Sprays",
 	author = "Nanochip",
 	description = "Helps prevent NSFW sprays.",
-	version = "1.01",
+	version = "1.02",
 	url = "https://steamcommunity.com/id/xNanochip"
 };
 
@@ -62,11 +62,11 @@ public Action OnClientSpray(const char[] te_name, const int[] players, int numCl
 		return Plugin_Continue;
 	}
 	Panel panel = new Panel();
-	panel.SetTitle("Before you can spray, you must agree to our content rules:");
+	panel.SetTitle("Before you can spray, you must agree\nto our content rules:");
 	panel.DrawText(" ");
-	panel.DrawText("Pornographic, hate speech, and real life gore, death, \nor abuse content (eg. sprays) is prohibited.");
+	panel.DrawText("Pornographic, hate speech, and real\nlife gore, death, or abuse content\n(eg. sprays) is prohibited.");
 	panel.DrawText(" ");
-	panel.DrawText("By selecting 'I agree' below, I understand and agree \nto the spray rules otherwise I will be banned.");
+	panel.DrawText("By selecting 'I agree' below, I\nunderstand and agree to the spray\nrules otherwise I will be banned.");
 	panel.DrawText(" ");
 	panel.DrawItem("I agree", ITEMDRAW_CONTROL);
 	panel.DrawItem("I do not agree", ITEMDRAW_CONTROL);

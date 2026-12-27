@@ -220,17 +220,17 @@
 
 	"SF2 Ghost Mode Menu Title"
 	{
-		"en"	"Toggle Ghost Mode:"
-		"ru"	"Вкл./выкл. режим призрака:"
-		"fi"	"Muuta Haamu Tilaa:"
-		"chi"	"开关幽灵模式："
-		"pt"	"Alternar modo fantasma:"
+		"en"	"Toggle Ghost Mode"
+		"ru"	"Вкл./выкл. режим призрака"
+		"fi"	"Muuta Haamu Tilaa"
+		"chi"	"开关幽灵模式"
+		"pt"	"Alternar modo fantasma"
 	}
 
 	"SF2 Ghost Mode Enabled"
 	{
 		"en"	"You are now in Ghost Mode. Use a voice command to teleport to a RED player. Crouch to snap yourself to the ground while in mid-air."
-		"ru"	"Теперь вы находитесь в режиме призрака. Используйте голосовую команду, чтобы телепортироваться к игроку КРАСНЫХ. Присядьте, чтобы упасть на землю в воздухе."
+		"ru"	"Вы в режиме призрака. Голосовая команда телепортирует вас к игроку КРАСНЫХ. Присядьте в воздухе, чтобы опуститься на землю."
 		"fi"	"Olet nyt Haamu Tilassa. Käytä äänikomentoja teleporttaaksesi RED pelaajaan. Hiivi napauttaaksesi itsesi maahan ilmasta."
 		"chi"	"你现在处于幽灵模式。使用语言命令来传送到一个红队玩家。在空中按蹲来降落。"
 		"pt"	"Você está no modo fantasma. Use um comando de voz para teletransportar-se a um jogador da equipe RED. Pressione \"Agachar\" para jogar-se ao chão."
@@ -398,11 +398,11 @@
 
 	"SF2 Help Scout Class Info Menu Title"
 	{
-		"en"	"[1] The Scout"
-		"ru"	"[1] Разведчик"
-		"fi"	"[1] Scout"
-		"chi"	"[1] 侦察兵"
-		"pt"	"[1] Scout"
+		"en"	"The Scout"
+		"ru"	"Разведчик"
+		"fi"	"Scout"
+		"chi"	"侦察兵"
+		"pt"	"Scout"
 	}
 
 	"SF2 Help Scout Class Info Description"
@@ -416,11 +416,11 @@
 
 	"SF2 Help Soldier Class Info Menu Title"
 	{
-		"en"	"[2] The Soldier"
-		"ru"	"[2] Солдат"
-		"fi"	"[2] Soldier"
-		"chi"	"[2] 士兵"
-		"pt"	"[2] Soldier"
+		"en"	"The Soldier"
+		"ru"	"Солдат"
+		"fi"	"Soldier"
+		"chi"	"士兵"
+		"pt"	"Soldier"
 	}
 
 	"SF2 Help Soldier Class Info Description"
@@ -434,11 +434,11 @@
 
 	"SF2 Help Sniper Class Info Menu Title"
 	{
-		"en"	"[8] The Sniper"
-		"ru"	"[8] Спайпер"
-		"fi"	"[8] Sniper"
-		"chi"	"[8] 狙击手"
-		"pt"	"[8] Sniper"
+		"en"	"The Sniper"
+		"ru"	"Снайпер"
+		"fi"	"Sniper"
+		"chi"	"狙击手"
+		"pt"	"Sniper"
 	}
 
 	"SF2 Help Sniper Class Info Description"
@@ -452,11 +452,11 @@
 
 	"SF2 Help Demoman Class Info Menu Title"
 	{
-		"en"	"[4] The Demoman"
-		"ru"	"[4] Подрывник"
-		"fi"	"[4] Demomies"
-		"chi"	"[4] 爆破手"
-		"pt"	"[4] Demoman"
+		"en"	"The Demoman"
+		"ru"	"Подрывник"
+		"fi"	"Demomies"
+		"chi"	"爆破手"
+		"pt"	"Demoman"
 	}
 
 	"SF2 Help Demoman Class Info Description"
@@ -470,11 +470,11 @@
 
 	"SF2 Help Heavy Class Info Menu Title"
 	{
-		"en"	"[5] The Heavy"
-		"ru"	"[5] Пулемётчик"
-		"fi"	"[5] Heavy"
-		"chi"	"[5] 机枪手"
-		"pt"	"[5] Heavy"
+		"en"	"The Heavy"
+		"ru"	"Пулемётчик"
+		"fi"	"Heavy"
+		"chi"	"机枪手"
+		"pt"	"Heavy"
 	}
 
 	"SF2 Help Heavy Class Info Description"
@@ -488,11 +488,11 @@
 
 	"SF2 Help Medic Class Info Menu Title"
 	{
-		"en"	"[7] The Medic"
-		"ru"	"[7] Медик"
-		"fi"	"[7] Medic"
-		"chi"	"[7] 医生"
-		"pt"	"[7] Medic"
+		"en"	"The Medic"
+		"ru"	"Медик"
+		"fi"	"Medic"
+		"chi"	"医生"
+		"pt"	"Medic"
 	}
 
 	"SF2 Help Medic Class Info Description"
@@ -506,11 +506,11 @@
 
 	"SF2 Help Pyro Class Info Menu Title"
 	{
-		"en"	"[3] The Pyro"
-		"ru"	"[3] Поджигатель"
-		"fi"	"[3] Pyro"
-		"chi"	"[3] 火焰兵"
-		"pt"	"[3] Pyro"
+		"en"	"The Pyro"
+		"ru"	"Поджигатель"
+		"fi"	"Pyro"
+		"chi"	"火焰兵"
+		"pt"	"Pyro"
 	}
 
 	"SF2 Help Pyro Class Info Description"
@@ -524,11 +524,11 @@
 
 	"SF2 Help Spy Class Info Menu Title"
 	{
-		"en"	"[9] The Spy"
-		"ru"	"[9] Шпион"
-		"fi"	"[9] Spy"
-		"chi"	"[9] 间谍"
-		"pt"	"[9] Spy"
+		"en"	"The Spy"
+		"ru"	"Шпион"
+		"fi"	"Spy"
+		"chi"	"间谍"
+		"pt"	"Spy"
 	}
 
 	"SF2 Help Spy Class Info Description"
@@ -542,11 +542,11 @@
 
 	"SF2 Help Engineer Class Info Menu Title"
 	{
-		"en"	"[6] The Engineer"
-		"ru"	"[6] Инженер"
-		"fi"	"[6] Engineer"
-		"chi"	"[6] 工程师"
-		"pt"	"[6] Engineer"
+		"en"	"The Engineer"
+		"ru"	"Инженер"
+		"fi"	"Engineer"
+		"chi"	"工程师"
+		"pt"	"Engineer"
 	}
 
 	"SF2 Help Engineer Class Info Description"
@@ -1945,7 +1945,7 @@
 	
 	"SF2 Settings View Bobbing Toggle Title"
 	{
-		"en" 	"Set view bobbing toggle"
+		"en" 	"Toggle view bobbing"
 		"pt"	"Definir alternação da arma balançando ao andar"
 	}
 
