@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - game/tests/ff2-boss-afk*
+      - game/tests/ff2-server.sh
       - game/tf/addons/sourcemod/scripting/titan-players/arena_afk.sp
       - .github/workflows/ff2-boss-afk.yml
 
