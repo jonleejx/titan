@@ -32,10 +32,16 @@ import { endOrderCopies } from "./refund-copies";
 import type { ClientSession, ObjectId } from "./types";
 import { notify } from "./users";
 
-interface RefundedPayment {
+/** What a staff notice names; `_id` is missing when nothing is recorded yet. */
+interface PaymentRef {
+	_id?: ObjectId;
+	polarOrderId: string;
+	userId?: ObjectId | string;
+}
+
+interface RefundedPayment extends PaymentRef {
 	_id: ObjectId;
 	fulfilment?: Fulfilled;
-	polarOrderId: string;
 	polarSubscriptionId?: string | null;
 	slug: PolarSlug;
 	userId?: ObjectId;
@@ -45,7 +51,7 @@ type Unrecovered = Record<string, unknown>;
 
 /** Tell every admin/root that a payment needs a look. */
 async function notifyStaff(
-	payment: RefundedPayment,
+	payment: PaymentRef,
 	message: string,
 	session: ClientSession
 ): Promise<void> {
@@ -66,7 +72,7 @@ async function notifyStaff(
 					...(payment.userId
 						? { href: `/admin/users/${payment.userId}/economy` }
 						: {}),
-					paymentOrderId: String(payment._id),
+					paymentOrderId: payment._id ? String(payment._id) : null,
 					polarOrderId: payment.polarOrderId,
 					userId: payment.userId ? String(payment.userId) : null,
 				},
@@ -231,6 +237,33 @@ async function revertGrant(
 const refundedTotal = (order: PolarOrder): number =>
 	order.refundedAmount + (order.refundedTaxAmount ?? 0);
 
+const partOf = (order: PolarOrder): string =>
+	`$${(refundedTotal(order) / 100).toFixed(2)} of $${(order.totalAmount / 100).toFixed(2)}`;
+
+/**
+ * A partial refund of an order that was not fulfilled yet (its order.paid
+ * failed or is late): the player still gets all of it when that arrives, and
+ * the amount is not on the payment. Staff read that here (#3661). An order
+ * that is recorded was handled before, or never gave anything.
+ */
+async function reportEarlyPartialRefund(
+	order: PolarOrder,
+	session: ClientSession
+): Promise<void> {
+	const recorded = await PaymentOrderModel.exists({
+		polarOrderId: order.id,
+		status: { $ne: "processing" },
+	}).session(session);
+	if (recorded) {
+		return;
+	}
+	await notifyStaff(
+		{ polarOrderId: order.id, userId: userIdOf(order) ?? undefined },
+		`Polar order ${order.id} was partially refunded (${partOf(order)}) before its payment was handled here. The player still gets everything they ordered, and the payment will not show the refund.`,
+		session
+	);
+}
+
 async function recordPartialRefund(order: PolarOrder): Promise<void> {
 	await withTransaction(async (session) => {
 		const payment = await PaymentOrderModel.findOneAndUpdate(
@@ -252,9 +285,11 @@ async function recordPartialRefund(order: PolarOrder): Promise<void> {
 		if (payment) {
 			await notifyStaff(
 				payment,
-				`Polar order ${order.id} was partially refunded ($${(refundedTotal(order) / 100).toFixed(2)} of $${(order.totalAmount / 100).toFixed(2)}). Nothing was reverted automatically.`,
+				`Polar order ${order.id} was partially refunded (${partOf(order)}). Nothing was reverted automatically.`,
 				session
 			);
+		} else {
+			await reportEarlyPartialRefund(order, session);
 		}
 	});
 }
