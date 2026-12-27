@@ -165,6 +165,8 @@ jobs:
           if ($env:FROM) {
             if ($env:FROM -notmatch '^\d+\.\d+\.\d+$' -or $env:FROM -eq $feed.version) { throw "$env:FROM is not an older release" }
             $url = $url.Replace($feed.version, $env:FROM)
+            # The launcher was called Titan Desktop before 0.2.6.
+            if ([version]$env:FROM -lt [version]'0.2.6') { $url = $url.Replace('Titan.Launcher_', 'Titan.Desktop_') }
             "UPDATE_TO=$($feed.version)" >> $env:GITHUB_ENV
           }
           Invoke-WebRequest $url -OutFile "$env:RUNNER_TEMP\setup.exe"
