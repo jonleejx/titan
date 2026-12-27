@@ -26,6 +26,7 @@ import {
 import { withTransaction } from "@hype/db/lib/tx";
 import { debit, InsufficientFunds } from "@hype/db/lib/wallet";
 import { revertGemPack } from "./gem-pack";
+import { linkCheckout } from "./payment-outcome";
 import { shortenPlus } from "./plus";
 import { type Fulfilled, type PolarSlug, userIdOf } from "./polar";
 import { endOrderCopies } from "./refund-copies";
@@ -298,19 +299,22 @@ async function recordPartialRefund(order: PolarOrder): Promise<void> {
  * A full refund of an order that was never fulfilled (its order.paid failed
  * and Polar is still retrying it, or has not arrived yet): record the order
  * as refunded so a later order.paid — which only fulfils `processing` rows or
- * missing ones — grants nothing for it.
+ * missing ones — grants nothing for it. One whose order.paid was handled but
+ * could not be delivered (`failed`) becomes refunded too, and the checkout
+ * learns of the payment: /success and Billing otherwise keep "Not delivered"
+ * or "Confirming your payment" after the money went back.
  */
 async function tombstoneUnfulfilled(
 	order: PolarOrder,
 	session: ClientSession
 ): Promise<void> {
 	await PaymentOrderModel.updateOne(
-		{ polarOrderId: order.id, status: "processing" },
+		{ polarOrderId: order.id, status: { $in: ["failed", "processing"] } },
 		{ $set: { refundedCents: refundedTotal(order), status: "refunded" } },
 		{ session }
 	);
 	const userId = userIdOf(order);
-	await PaymentOrderModel.updateOne(
+	const payment = await PaymentOrderModel.findOneAndUpdate(
 		{ polarOrderId: order.id },
 		{
 			$setOnInsert: {
@@ -327,8 +331,11 @@ async function tombstoneUnfulfilled(
 				...(userId ? { userId } : {}),
 			},
 		},
-		{ session, upsert: true }
-	);
+		{ returnDocument: "after", session, upsert: true }
+	).lean<{ _id: ObjectId }>();
+	if (payment && userId && order.checkoutId) {
+		await linkCheckout(order.checkoutId, userId, payment._id, session);
+	}
 }
 
 /**
