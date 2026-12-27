@@ -154,9 +154,11 @@ export async function applyGroupQuestCounters(
 		).map((run) => run.key)
 	);
 	const done = new Set<string>();
+	let clamped = false;
 	for (const { def, entry, run } of wanted) {
 		const points = counted(def, entry, window);
 		if (points < entry.delta) {
+			clamped = true;
 			ctx.audit({ clamped: true, groupQuestClamped: true });
 		}
 		if (points > 0 && !full.has(run.key)) {
@@ -165,8 +167,9 @@ export async function applyGroupQuestCounters(
 			done.add(entry.key);
 		}
 	}
-	if (done.size < entries.length) {
-		// Something did not count: the game reads the player's part again.
+	if (clamped || done.size < entries.length) {
+		// Not all of it counted: the game reads the player's part again. Without
+		// that a party contract looks full there and gets no more points.
 		ctx.touch(steamId, "groupQuests");
 	}
 	return {

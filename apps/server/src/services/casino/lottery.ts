@@ -222,7 +222,7 @@ async function drawLottery(
 					category: "casino",
 					message: `You have won $${dollars(lottery.pot, 2)} with ticket number ${winning.ticket}.`,
 					payload: {
-						href: `/casino/lottery?round=${lottery.number}`,
+						href: `/arcade/lottery/history?q=%23${lottery.number}`,
 						lottery: lottery.number,
 						lotteryId: String(lottery._id),
 					},

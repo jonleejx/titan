@@ -255,6 +255,26 @@ describe("notification → push dispatcher", () => {
 		).toContain("Saxton Hale");
 	});
 
+	test("only an item you got is announced as a new item", () => {
+		const titleOf = (category: string, type: string) =>
+			pushTextFor({ category, type }).title;
+		for (const type of [
+			"birthday.alert",
+			"birthday.gift_opened",
+			"hunt.card.leaves",
+			"hunt.card.left",
+			"pets.eggReady",
+			"progression.weeklyReady",
+		]) {
+			expect(titleOf("items", type)).not.toBe("You have a new item");
+		}
+		expect(titleOf("items", "hunt.won")).toBe("You have a new item");
+		// A stake that came back is not a finished game.
+		expect(titleOf("casino", "coinflip.returned")).toContain("returned");
+		expect(titleOf("casino", "jackpot.refunded")).toContain("returned");
+		expect(titleOf("casino", "casino.other")).toBe("Arcade update");
+	});
+
 	test("a burst becomes one summary push; the hourly budget caps the rest", async () => {
 		const user = await makeUser();
 		await addDevice(user);

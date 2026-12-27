@@ -132,7 +132,7 @@ static const char g_sHelpItemLabels[][] =
 	"!trail: Pick a trail", "!lost: Unusual effects on you", "!robot: Become a robot",
 	"!zombie: Zombie skin", "!smug: Smug dance", "!buildinghats: Hats on buildings",
 	"!footprints: Footprint effects", "!glow: Glow outline", "!sheen: Weapon sheen",
-	"!ks: Killstreak effect", "!emote: Your emotes", "!bodycolor 255 0 0: Body colour",
+	"!ks: Killstreak you spawn with", "!emote: Your emotes", "!bodycolor 255 0 0: Body colour",
 	"!bubbles: Chat bubbles", "!couple: Marry a player", "!sounds: Sounds you can say",
 	"!radio: Listen to the radio", "!music: Titan's music on or off", "!volume 50: Titan sound volume",
 	"!effects: Show or hide effects", "!snow: Snow on or off", "!fov 90: Your field of view",

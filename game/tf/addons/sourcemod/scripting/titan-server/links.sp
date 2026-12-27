@@ -61,7 +61,7 @@ public Action Command_Link(int client, int args)
 	Server_OpenWeb(client, g_Links[index].url);
 	if (StrEqual(g_Links[index].url, "https://steamcommunity.com/groups/titantf"))
 	{
-		PrintToChat(client, "\x07CCCCCCPlease reconnect to the server after joining our Steam group to gain access to our exclusive group member perks. Thank you for your support <3");
+		PrintToChat(client, "\x07CCCCCCMembers of our Steam group can claim free gems every day at titan.tf/dailies. Thank you for your support <3");
 	}
 	return Plugin_Handled;
 }

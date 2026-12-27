@@ -636,9 +636,9 @@
 		"description": "Backpack items of one type: Consumable"
 	},
 	{
-		"alias": "!emote, !emotes",
+		"alias": "",
 		"category": "Backpack and loadout",
-		"command": "!em",
+		"command": "!emotes",
 		"description": "Backpack items of one type: Emote"
 	},
 	{

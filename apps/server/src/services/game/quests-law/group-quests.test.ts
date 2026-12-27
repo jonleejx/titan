@@ -362,6 +362,18 @@ describe("party contracts", () => {
 });
 
 describe("what the game reads", () => {
+	test("points above the pace make the game read the player's part again", async () => {
+		const id = await groupQuest("server", 10_000);
+		const sim = await serverWith(A);
+		const all = await add(sim, A, String(id), 5);
+		expect(all.responses[0]?.body?.revs[A]?.groupQuests).toBeUndefined();
+
+		// Kills count at 120 a minute, so only a part of these does.
+		const part = await add(sim, A, String(id), 9000);
+		expect(part.responses[0]?.body?.revs[A]?.groupQuests).toBeDefined();
+		expect((await sectionOf(sim, A)).items[0]?.mine).toBeLessThan(1000);
+	});
+
 	test("the server's counter is empty again on the next day", async () => {
 		const id = await groupQuest("server", 100);
 		const sim = await serverWith(A);

@@ -11,8 +11,8 @@ export const CATEGORY_LABELS: Record<
 > = {
 	activity: { description: "Comments, likes and mentions", label: "Activity" },
 	casino: {
-		description: "Results of your casino games",
-		label: "Casino",
+		description: "Results of your arcade games",
+		label: "Arcade",
 	},
 	forum: { description: "Replies to your threads and posts", label: "Forum" },
 	items: {

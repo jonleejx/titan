@@ -81,7 +81,7 @@
 !misc|!miscellaneous|Backpack items of one type: Miscellaneous|Backpack and loadout
 !passive||Backpack items of one type: Passive|Backpack and loadout
 !consumables||Backpack items of one type: Consumable|Backpack and loadout
-!em|!emote, !emotes|Backpack items of one type: Emote|Backpack and loadout
+!emotes||Backpack items of one type: Emote|Backpack and loadout
 !bad|!badge, !badges|Backpack items of one type: Badge|Backpack and loadout
 !nt||Backpack items of one type: Name Tag|Backpack and loadout
 !nd||Backpack items of one type: Name Paint|Backpack and loadout
