@@ -38,6 +38,9 @@ export default defineConfig({
 	// rarity of their stats (rerunnable, dry run by default);
 	// backfill-mission-runs gives MvM runs saved before #1893 their server and
 	// classes, from their waves (rerunnable, dry run by default);
+	// repair-old-run-ids fills in the missing last digit of the SteamIDs of the
+	// 2018 MvM runs (#2878), where one known player fits (rerunnable, dry run by
+	// default);
 	// backfill-player-return counts the days since 13 Dec 2026 for the admin page
 	// Retention (#2091, rerunnable, dry run by default);
 	// backfill-kept-trade-flags opens trading, gifts and the market for the robot
@@ -109,6 +112,7 @@ export default defineConfig({
 		"pay-missed-levels": "./src/scripts/pay-missed-levels.ts",
 		"pay-refused-contracts": "./src/scripts/pay-refused-contracts.ts",
 		"redraw-painted-avatars": "./src/scripts/redraw-painted-avatars.ts",
+		"repair-old-run-ids": "./src/scripts/repair-old-run-ids.ts",
 		"restore-broken-weapons": "./src/scripts/restore-broken-weapons.ts",
 		"restore-sourcebans-bans": "./src/scripts/restore-sourcebans-bans.ts",
 		"retention-count": "./src/scripts/retention-count.ts",
