@@ -222,7 +222,7 @@ export function SpeciesView({
 	return (
 		<article className="space-y-6">
 			<BackLink href={PETDEX_PATH}>Petdex</BackLink>
-			<div className="grid gap-6 md:grid-cols-2 md:gap-8">
+			<div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
 				<SpeciesStage
 					colourable={colourable}
 					id={id}
@@ -261,7 +261,7 @@ export function SpeciesView({
 				</div>
 			</div>
 			<OwnCopies name={name} />
-			<div className="grid gap-4 md:grid-cols-2">
+			<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 				<section aria-labelledby="species-ways" className={PANEL}>
 					<h2 className={PANEL_TITLE} id="species-ways">
 						How to get it
