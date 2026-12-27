@@ -199,6 +199,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 	CreateNative("TitanMissions_SimonStart", Native_SimonStart);
 	MarkNativeAsOptional("NativeVotes_IsVoteInProgress"); // sidequest-simon.sp
 	TitanSlender_MarkOptional();
+	Titan_MarkAotOptional(); // the side the players are on (QL_SingleTeam)
 	return APLRes_Success;
 }
 

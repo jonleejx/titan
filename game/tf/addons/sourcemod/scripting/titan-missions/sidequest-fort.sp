@@ -194,7 +194,7 @@ static bool SideQuestFort_Hatch(float centre[3], float &half)
 	int found = -1;
 	while ((zone = FindEntityByClassname(zone, "func_capturezone")) != -1)
 	{
-		if (found == -1 || GetEntProp(zone, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Blue))
+		if (found == -1 || GetEntProp(zone, Prop_Send, "m_iTeamNum") == SideQuest_RobotTeam())
 		{
 			found = zone;
 		}
@@ -218,7 +218,7 @@ static bool SideQuestFort_Hatch(float centre[3], float &half)
 	return true;
 }
 
-/** Where the robots come from: their spawn named "spawnbot", else the middle of BLU's spawn points. */
+/** Where the robots come from: their spawn named "spawnbot", else the middle of their team's spawn points. */
 static bool SideQuestFort_RobotSpawn(float out[3])
 {
 	float sum[3];
@@ -235,7 +235,7 @@ static bool SideQuestFort_RobotSpawn(float out[3])
 			out = at;
 			return true;
 		}
-		if (GetEntProp(spawn, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Blue))
+		if (GetEntProp(spawn, Prop_Send, "m_iTeamNum") == SideQuest_RobotTeam())
 		{
 			AddVectors(sum, at, sum);
 			count++;

@@ -118,3 +118,29 @@ describe("the players' side on Attack on Teufort", () => {
 		).toContain("GetClientTeam(client) == Mvm_HumanTeam()");
 	});
 });
+
+// Random team contracts are for the side the players are on, and against the robots of the other one.
+describe("team contracts on Attack on Teufort (#3606)", () => {
+	const kinds = (file: string) => read(`titan-missions/${file}.sp`);
+
+	test("belong to the players' side", () => {
+		expect(
+			body(read("titan-quests-law/shared.sp"), "stock int QL_SingleTeam()")
+		).toContain("if (QL_IsMvM())\n\t{\n\t\treturn Titan_HumanTeam();");
+		expect(read("titan-missions.sp")).toContain("\tTitan_MarkAotOptional();");
+	});
+
+	test("take their robots from the other side", () => {
+		expect(kinds("sidequest-state")).toContain(
+			"return SideQuest_Enemy(Titan_HumanTeam());"
+		);
+		for (const file of [
+			"sidequest-fort",
+			"sidequest-kinds",
+			"sidequest-last-robots",
+			"sidequest-mvm",
+		]) {
+			expect(kinds(file), file).not.toContain("TFTeam_");
+		}
+	});
+});

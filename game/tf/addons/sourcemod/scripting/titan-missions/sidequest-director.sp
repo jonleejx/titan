@@ -149,7 +149,7 @@ static bool SideQuest_CanReact(int kind)
 /** A Sentry Buster spawned on MvM (#1088): stop the Sentry Buster, while a sentry stands. */
 void SideQuest_ReactBuster(int client)
 {
-	int team = view_as<int>(TFTeam_Red);
+	int team = Titan_HumanTeam();
 	if (!Titan_IsMvM() || !SideQuestMvM_WaveRunning() || !SideQuestMvM_SentryUp(team) || !SideQuest_CanReact(SQ_KIND_BUSTER))
 	{
 		return;
@@ -166,7 +166,7 @@ void SideQuest_ReactBuster(int client)
 /** A giant robot spawned on MvM (#1086) and still has most of its health (#1990): the giant hunt that waits for one, else a chance at a new one. */
 void SideQuest_ReactGiant(int client)
 {
-	int team = view_as<int>(TFTeam_Red);
+	int team = Titan_HumanTeam();
 	if (g_flSqGiantWaitUntil > 0.0 && GetGameTime() <= g_flSqGiantWaitUntil)
 	{
 		team = g_iSqGiantWaitTeam;

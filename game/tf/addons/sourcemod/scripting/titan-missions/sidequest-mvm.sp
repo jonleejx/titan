@@ -333,7 +333,7 @@ public void SideQuestMvM_OnSpawn(Event event, const char[] name, bool dontBroadc
 	}
 	int userid = event.GetInt("userid");
 	int client = GetClientOfUserId(userid);
-	if (client > 0 && IsFakeClient(client) && !g_bSqBot[client] && GetClientTeam(client) == view_as<int>(TFTeam_Blue) && Titan_IsMvM())
+	if (client > 0 && IsFakeClient(client) && !g_bSqBot[client] && GetClientTeam(client) == SideQuest_RobotTeam() && Titan_IsMvM())
 	{
 		CreateTimer(0.3, SideQuestMvM_RobotReady, userid, TIMER_FLAG_NO_MAPCHANGE);
 	}
@@ -346,7 +346,7 @@ public Action SideQuestMvM_RobotReady(Handle timer, int userid)
 	{
 		return Plugin_Stop;
 	}
-	int team = view_as<int>(TFTeam_Red);
+	int team = Titan_HumanTeam();
 	if (SideQuestMvM_IsBuster(client, team))
 	{
 		SideQuest_ReactBuster(client);

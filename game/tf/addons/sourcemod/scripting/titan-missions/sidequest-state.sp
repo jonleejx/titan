@@ -139,6 +139,12 @@ int SideQuest_Enemy(int team)
 	return team == view_as<int>(TFTeam_Red) ? view_as<int>(TFTeam_Blue) : view_as<int>(TFTeam_Red);
 }
 
+/** MvM: the robots' team, BLU unless Attack on Teufort has the players there. */
+int SideQuest_RobotTeam()
+{
+	return SideQuest_Enemy(Titan_HumanTeam());
+}
+
 /** Humans on RED or BLU who are not AFK (the random draws' head-count, #1957). */
 int SideQuest_CountPlaying()
 {
