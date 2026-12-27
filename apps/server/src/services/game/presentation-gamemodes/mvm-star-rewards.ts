@@ -3,6 +3,7 @@
 // stars on every mission of a map. The run's end pays them; the hourly job
 // `mvm-star-times` pays what is still owed: runs from before these rewards, runs
 // rated later, and runs that count again. `NovusStarReward` has what was paid.
+import { missionWithMap } from "@hype/contracts/map-names";
 import {
 	type mongoose,
 	NovusMissionCompletionModel,
@@ -111,7 +112,8 @@ export async function payStars(
 	if (stars === null || stars < REWARDED[0] || players.length === 0) {
 		return out;
 	}
-	const mission = await missionNamed(run);
+	const { id, name } = await missionNamed(run);
+	const mission = { id, name: missionWithMap({ map: run.map, name }) };
 	for (const player of players) {
 		out.set(
 			player.steamId,
@@ -209,13 +211,14 @@ async function payOwed(row: OwedRow): Promise<MvmRunReward[]> {
 				{ $push: { rewards: { $each: rewards } } },
 				{ session }
 			);
+			const { name } = await missionNamed(row);
 			await notify(
 				{
 					category: "items",
 					href: `/leaderboards/missions/run/${String(row.sessionId)}`,
 					message: mvmRewardLines(rewards).join(". "),
 					recipientId: profile.userId,
-					title: `Stars on ${(await missionNamed(row)).name}`,
+					title: `Stars on ${missionWithMap({ map: row.map, name })}`,
 					type: "mvm.stars",
 				},
 				session

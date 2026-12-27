@@ -189,13 +189,17 @@ describe("the summary counts finds only", () => {
 		const row = await ItemDropModel.findOne().lean();
 		const { _id: _row, ...find } = row ?? {};
 		const id = new mongoose.Types.ObjectId();
+		const named = new mongoose.Types.ObjectId();
 		await ItemDropModel.insertMany([
 			{ ...find, serverId: new mongoose.Types.ObjectId("0".repeat(24)) },
 			{ ...find, serverId: id, serverName: "203.0.113.10:27015" },
+			{ ...find, serverId: named, serverName: "titan.tf MY | MvM" },
+			{ ...find, serverId: named, serverName: "titan.tf MY | MvM" },
 		]);
 
 		const { servers } = await computeDropsSummary(new Date());
 		expect(servers).toEqual([
+			{ id: String(named), name: "[MY] MvM", notable: 2, total: 2 },
 			{ id: String(id), name: "", notable: 1, total: 1 },
 		]);
 	});

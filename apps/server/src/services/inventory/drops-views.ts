@@ -17,6 +17,7 @@ import {
 } from "@hype/contracts/item-history";
 import { type ItemSource, readSource } from "@hype/contracts/item-source";
 import { ITEM_QUALITIES } from "@hype/contracts/items";
+import { placedServerName } from "@hype/contracts/server-name";
 import {
 	type ItemDrop,
 	ItemDropModel,
@@ -93,7 +94,7 @@ const serverOf = (d: DropDoc, names: ChatServerNames): DropRow["server"] =>
 		? {
 				id: String(d.serverId),
 				map: d.serverMap ?? "",
-				name: savedServerName(names, d.serverName),
+				name: placedServerName(savedServerName(names, d.serverName)),
 			}
 		: null;
 
@@ -319,7 +320,7 @@ export async function computeDropsSummary(now: Date): Promise<DropsSummary> {
 		notableMinQuality: NOTABLE_MIN_QUALITY,
 		servers: servers.map((s) => ({
 			id: String(s._id),
-			name: savedServerName(names, s.name),
+			name: placedServerName(savedServerName(names, s.name)),
 			notable: s.notable,
 			total: s.total,
 		})),

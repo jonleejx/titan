@@ -50,7 +50,7 @@ describe("drops feed wording", () => {
 				how: "drop",
 				server: { id: "s", map: "tfdb_octagon", name: "Dodgeball 1" },
 			})
-		).toBe("dropped on Dodgeball 1 (tfdb_octagon)");
+		).toBe("dropped on Dodgeball 1 (Octagon)");
 		expect(
 			text({ how: "drop", server: { id: "s", map: "", name: "Dodgeball 1" } })
 		).toBe("dropped on Dodgeball 1");

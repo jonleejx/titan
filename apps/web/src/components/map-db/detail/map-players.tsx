@@ -67,10 +67,13 @@ function Results({
 /** Most time on the map in the last 30 days. */
 export function MapTopPlayers({
 	players,
+	survival = false,
 }: {
 	players: MapDetail["topPlayers"];
+	/** Players only run and hide here: no kills. */
+	survival?: boolean;
 }) {
-	const kills = killsRecorded(players);
+	const kills = !survival && killsRecorded(players);
 	return (
 		<Panel aside="Last 30 days" id="map-top" title="Top players">
 			{players.length > 0 ? (

@@ -14,11 +14,18 @@ const NETWORK_RE =
  * (`@hype/game-contract/server-places`, not a dependency of this package):
  * add a new one here too.
  */
-const REGION_RE =
-	/^\[?(?:SEA|SG|HK|EU|US|BR|UK|AU|RU|AZ|CA|CH|DE|ES|FI|FR|GB|IA|IE|IL|IT|JP|KR|MY|NL|NO|OR|PL|SE|TX|VA|WA|WY)\]?\s*(?:\||-\s)\s*/;
+const REGIONS =
+	"SEA|SG|HK|EU|US|BR|UK|AU|RU|AZ|CA|CH|DE|ES|FI|FR|GB|IA|IE|IL|IT|JP|KR|MY|NL|NO|OR|PL|SE|TX|VA|WA|WY";
+const REGION_RE = new RegExp(`^\\[?(?:${REGIONS})\\]?\\s*(?:\\||-\\s)\\s*`);
 /** ◄ ► ✦ and the \x01 colour byte of SourceMod. */
 // biome-ignore lint/suspicious/noControlCharactersInRegex: the colour byte is the point
 const DECORATION_RE = /[◄►✦\u0001]/g;
+
+/** The place code of a hostname: "titan.tf HK | x1000", "Titan.TF [SG-1] | MvM". */
+const PLACE_RE = new RegExp(
+	`^\\s*(?:titan|winner)\\.tf\\s+(?:\\|\\s*)?\\[?(${REGIONS})(?!\\w)`,
+	"i"
+);
 
 /** The display name; a hostname that is nothing but the prefix stays whole. */
 export function cleanServerName(hostname: string): string {
@@ -29,4 +36,17 @@ export function cleanServerName(hostname: string): string {
 	const own = plain.replace(NETWORK_RE, "");
 	const name = own === plain ? own : own.replace(REGION_RE, "");
 	return name.trim() || plain;
+}
+
+/**
+ * The name with the place in front, as the server list and Global write it:
+ * "titan.tf HK | x1000" is "[HK] x1000". For a hostname that was saved with
+ * something else; a name without the network's own in front stays as it is.
+ */
+export function placedServerName(hostname: string): string {
+	const name = cleanServerName(hostname);
+	const place = PLACE_RE.exec(hostname)?.[1] ?? "";
+	return name !== hostname.trim() && place && place === place.toUpperCase()
+		? `[${place}] ${name}`
+		: name;
 }

@@ -147,6 +147,21 @@ export const playedMapName = (map: string): string =>
 	inWords(withoutVersion(bareMap(map)).replace(ANY_PREFIX, "")) || map;
 
 /**
+ * A mission with its map, "Expert (Decoy)": many maps have a mission called
+ * Expert. A mission with the name of its map stays as it is.
+ */
+export function missionWithMap({
+	map,
+	name,
+}: {
+	map: string;
+	name: string;
+}): string {
+	const on = playedMapName(map);
+	return on === "" || on === name ? name : `${name} (${on})`;
+}
+
+/**
  * The names of a list of maps, by file. Two versions of one map say which is
  * which: "Estate (rc1)" and "Estate (rc3)".
  */

@@ -5,6 +5,7 @@
 // prices by the server-cost-sync job (./cost-sync.ts). The goal is the
 // monthly cost. Raised: every supporter payment this month, in US
 // dollars at the stored rate of its day (../commerce/raised.ts).
+import { placedServerName } from "@hype/contracts/server-name";
 import type {
 	ServerCostLine,
 	ServerCostsResponse,
@@ -51,16 +52,16 @@ export function costProgress(
 	};
 }
 
-/** A server's public name: never its address. */
+/** A server's public name, "[HK] x1000": never its address. */
 export function publicServerName(
 	alias: string | null | undefined,
 	hostname: string | null | undefined
 ): string {
 	const named = alias?.trim() ?? "";
 	if (named && !CONNECT_TARGET_RE.test(named)) {
-		return named;
+		return placedServerName(named);
 	}
-	return hostname?.trim() || "Game server";
+	return placedServerName(hostname ?? "") || "Game server";
 }
 
 interface MachineRow {

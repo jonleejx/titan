@@ -23,10 +23,17 @@ const CLASS_NAME: Record<string, string> = {
  * The nine classes: how much of the time on this map each one gets, and its
  * K/D on a map with recorded kills.
  */
-export function MapClasses({ byClass }: { byClass: MapDetail["byClass"] }) {
+export function MapClasses({
+	byClass,
+	survival = false,
+}: {
+	byClass: MapDetail["byClass"];
+	/** Players only run and hide here: no K/D. */
+	survival?: boolean;
+}) {
 	const rows = classRows(byClass);
 	const played = rows.some((r) => r.secondsPlayed > 0);
-	const kills = killsRecorded(rows);
+	const kills = !survival && killsRecorded(rows);
 	return (
 		<Panel aside="All time" id="map-classes" title="Classes">
 			{played ? (

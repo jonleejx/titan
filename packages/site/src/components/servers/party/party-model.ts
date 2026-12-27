@@ -143,9 +143,10 @@ export function stageLine({ awaySince, leader, ready }: PartyMember): string {
 export function targetLine({
 	map,
 	target,
-}: Pick<Party, "map" | "target">): string {
+	title,
+}: Pick<Party, "map" | "target"> & { title?: string }): string {
 	const kind = parseInterested(target ?? "")?.kind;
-	return kind ? kindLine({ kind, map, note: "" }) : "Nothing picked yet";
+	return kind ? kindLine({ kind, map, note: "", title }) : "Nothing picked yet";
 }
 
 /** What the party plays, as its heading. */

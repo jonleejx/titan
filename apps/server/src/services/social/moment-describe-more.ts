@@ -2,7 +2,7 @@
 // events, finished sets and the two days of the year. Part of
 // `DESCRIBE_MOMENT`.
 import { plainText } from "@hype/contracts/colour-codes";
-import { playedMapName } from "@hype/contracts/map-names";
+import { missionWithMap, playedMapName } from "@hype/contracts/map-names";
 import { placeText } from "@hype/contracts/season-rewards";
 
 import { things } from "./moment-describe-site";
@@ -107,7 +107,12 @@ export const DESCRIBE_MORE_MOMENT = {
 		named: true,
 		// A post from before #2093 kept a map's own mission as "Default".
 		nameOf: ({ map, name }) =>
-			map && name === "Default" ? playedMapName(map) : name,
+			map && name
+				? missionWithMap({
+						map,
+						name: name === "Default" ? playedMapName(map) : name,
+					})
+				: name,
 		one: "finished a mission for the first time",
 		oneOf: (name) => `finished ${name} for the first time`,
 	}),

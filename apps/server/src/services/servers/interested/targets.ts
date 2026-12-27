@@ -11,7 +11,7 @@ import {
 	interestedKey,
 	parseInterested,
 } from "@hype/contracts/interested-limits";
-import { mapNames } from "@hype/contracts/map-names";
+import { mapNames, missionWithMap } from "@hype/contracts/map-names";
 import { playlistKey } from "@hype/contracts/playlists";
 
 import { BRIEF_STALE_MS, cached } from "../../stats/cache";
@@ -145,7 +145,8 @@ async function missionTargets(
 							kind: "record",
 							map,
 							note: record,
-							title,
+							// Its note is the time, so the name says the map.
+							title: missionWithMap({ map, name: title }),
 						},
 					]
 				: []

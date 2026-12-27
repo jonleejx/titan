@@ -9,8 +9,8 @@ import { loadParityAdminSuite } from "./parity-admin.fixtures";
 const { call, staff } = await loadParityAdminSuite();
 const PATH = "/api/admin/retention";
 const { ObjectId } = mongoose.Types;
-const TWO_DAYS = /^titan\.tf US \| Machine Attacks \(\d+ \w+ to \d+ \w+\)$/;
-const ONE_DAY = /^titan\.tf US \| Machine Attacks \(\d+ \w+\)$/;
+const TWO_DAYS = /^\[US\] Machine Attacks \(\d+ \w+ to \d+ \w+\)$/;
+const ONE_DAY = /^\[US\] Machine Attacks \(\d+ \w+\)$/;
 
 test("only admins read it", async () => {
 	expect((await call("GET", PATH, { user: staff.mod })).status).toBe(403);

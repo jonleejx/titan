@@ -11,6 +11,7 @@ import {
 } from "@hype/contracts/item-history-limits";
 import type { ItemGiftVia, ItemGiftView } from "@hype/contracts/item-origin";
 import { ITEM_QUALITIES, type ItemQuality } from "@hype/contracts/items";
+import { playedMapName } from "@hype/contracts/map-names";
 import { fullNumber } from "@hype/contracts/number-format";
 import { ProfileModel } from "@hype/db";
 import { decodeCursor, encodeCursor } from "@hype/db/lib/pagination";
@@ -113,12 +114,12 @@ function giftText({ giver, kind, via }: ItemGiftView): string {
 	return `gifted${giver ? ` by ${giver.name}` : ""}${occasion}`;
 }
 
-/** "unboxed from Supply Chest on Dodgeball #1 (tfdb_octagon)". */
+/** "unboxed from Supply Chest on [HK] Dodgeball (Octagon)". */
 function howText({ activity, gift, how, server, source }: DropRow): string {
 	if (gift) {
 		return giftText(gift);
 	}
-	const map = server?.map ? ` (${server.map})` : "";
+	const map = server?.map ? ` (${playedMapName(server.map)})` : "";
 	return [
 		HOW_TEXT[how](activity ?? ""),
 		source ? ` from ${source.name}` : "",

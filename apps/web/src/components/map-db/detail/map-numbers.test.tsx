@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { MapTotals } from "@hype/contracts/maps";
+import type { MapDetail, MapTotals } from "@hype/contracts/maps";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { MapNumbers } from "./map-numbers";
@@ -17,10 +17,10 @@ const totals = (rounds: number): MapTotals => ({
 	wins: { blu: 0, red: rounds, stalemate: 0 },
 });
 
-const page = (rounds: number) =>
+const page = (rounds: number, mode: MapDetail["mode"] = "cp") =>
 	renderToStaticMarkup(
 		<MapNumbers
-			detail={{ allTime: totals(rounds), last30Full: totals(rounds) }}
+			detail={{ allTime: totals(rounds), last30Full: totals(rounds), mode }}
 		/>
 	);
 
@@ -30,6 +30,14 @@ describe("the map in numbers", () => {
 		expect(html).toContain("Rounds");
 		expect(html).toContain("Mean round");
 		expect(html).not.toContain("Most players at once");
+	});
+
+	test("the sides of a Slender map are the survivors and the boss", () => {
+		const html = page(4, "slender");
+		expect(html).toContain("Survivors won 100%, The boss won 0%");
+		expect(html).not.toContain("RED");
+		expect(html).not.toContain("BLU");
+		expect(page(4)).toContain("RED won 100%, BLU won 0%");
 	});
 
 	test("a played map without recorded rounds never says 0 rounds", () => {

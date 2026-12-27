@@ -18,6 +18,7 @@ import {
 	type ItemQuality,
 	normalizeQuality,
 } from "@hype/contracts/items";
+import { playedMapName } from "@hype/contracts/map-names";
 
 import type { Part } from "../history/event-text";
 
@@ -45,7 +46,7 @@ function howText({ activity, earned, how, source }: DropRow): string {
 	return `${line.charAt(0).toLowerCase()}${line.slice(1)}`;
 }
 
-/** "unboxed from Supply Chest on Dodgeball #1 (tfdb_octagon)". */
+/** "unboxed from Supply Chest on [HK] Dodgeball (Octagon)". */
 export function dropParts(row: DropRow): Part[] {
 	const parts: Part[] = [howText(row)];
 	if (row.source) {
@@ -54,7 +55,7 @@ export function dropParts(row: DropRow): Part[] {
 	if (row.server?.name) {
 		parts.push(
 			row.server.map
-				? ` on ${row.server.name} (${row.server.map})`
+				? ` on ${row.server.name} (${playedMapName(row.server.map)})`
 				: ` on ${row.server.name}`
 		);
 	}

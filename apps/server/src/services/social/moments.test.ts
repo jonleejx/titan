@@ -369,6 +369,14 @@ describe("headlines", () => {
 				total: 1,
 			})[0]
 		).toBe("Ana finished Hellburg for the first time");
+		const expert = { id: "mvm_decoy_expert1", map: "mvm_decoy" };
+		expect(
+			read("mission_done", {
+				count: 1,
+				things: [{ ...expert, name: "Expert" }],
+				total: 1,
+			})[0]
+		).toBe("Ana finished Expert (Decoy) for the first time");
 		expect(read("bounty_head", thing("a1", "Bo"))[0]).toBe(
 			"Ana collected the bounty on Bo"
 		);

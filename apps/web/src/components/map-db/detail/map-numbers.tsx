@@ -6,7 +6,7 @@ import { formatHours } from "../shared/format";
 import { formatDuration, winShares } from "./format";
 import { Figure, Panel, PanelEmpty } from "./panel";
 import { TEAM_FILL, TEAM_TEXT } from "./team";
-import { hasPlayStats } from "./view-model";
+import { hasPlayStats, isSurvival } from "./view-model";
 
 const HALF = "sm:col-span-3 lg:col-span-1";
 const THIRD = "sm:col-span-2 lg:col-span-1";
@@ -19,7 +19,7 @@ const THIRD = "sm:col-span-2 lg:col-span-1";
 export function MapNumbers({
 	detail,
 }: {
-	detail: Pick<MapDetail, "allTime" | "last30Full">;
+	detail: Pick<MapDetail, "allTime" | "last30Full" | "mode">;
 }) {
 	const { allTime, last30Full } = detail;
 	const hasRounds = allTime.rounds > 0;
@@ -73,7 +73,7 @@ export function MapNumbers({
 							/>
 						)}
 					</dl>
-					<WinBar wins={allTime.wins} />
+					<WinBar mode={detail.mode} wins={allTime.wins} />
 				</div>
 			) : (
 				<PanelEmpty>No rounds recorded on this map yet.</PanelEmpty>
@@ -83,17 +83,23 @@ export function MapNumbers({
 }
 
 /** RED wins, stalemates and BLU wins as one bar, with the numbers in words. */
-export function WinBar({ wins }: { wins: MapDetail["allTime"]["wins"] }) {
+export function WinBar({
+	mode,
+	wins,
+}: Pick<MapDetail, "mode"> & Pick<MapDetail["allTime"], "wins">) {
+	const [red, blu] = isSurvival(mode)
+		? ["Survivors", "The boss"]
+		: ["RED", "BLU"];
 	const share = winShares(wins);
 	if (share.total === 0) {
 		return null;
 	}
-	const summary = `Of ${countLabel(share.total, "round")}, RED won ${share.red}%, BLU won ${share.blu}%, ${share.stalemate}% ended in a stalemate.`;
+	const summary = `Of ${countLabel(share.total, "round")}, ${red} won ${share.red}%, ${blu} won ${share.blu}%, ${share.stalemate}% ended in a stalemate.`;
 	return (
 		<div>
 			<div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
 				<span className={cn("font-semibold", TEAM_TEXT.red)}>
-					RED {share.red}%
+					{red} {share.red}%
 				</span>
 				{share.stalemate > 0 ? (
 					<span className="text-muted-foreground text-xs">
@@ -101,7 +107,7 @@ export function WinBar({ wins }: { wins: MapDetail["allTime"]["wins"] }) {
 					</span>
 				) : null}
 				<span className={cn("font-semibold", TEAM_TEXT.blu)}>
-					BLU {share.blu}%
+					{blu} {share.blu}%
 				</span>
 			</div>
 			<div

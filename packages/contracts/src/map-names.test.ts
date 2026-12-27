@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { mapNames, playedMapName } from "./map-names";
+import { mapNames, missionWithMap, playedMapName } from "./map-names";
 
 describe("map names", () => {
 	test("read as players say them, without mode, version and folder", () => {
@@ -49,6 +49,13 @@ describe("map names", () => {
 	test("a name without words stays as it is", () => {
 		expect(playedMapName("SlideRaceSunrise_v2")).toBe("SlideRaceSunrise");
 		expect(playedMapName("")).toBe("");
+	});
+
+	test("a mission says its map, unless it has the name of the map", () => {
+		const named = (map: string, name: string) => missionWithMap({ map, name });
+		expect(named("mvm_decoy", "Expert")).toBe("Expert (Decoy)");
+		expect(named("mvm_hellburg_b2", "Hellburg")).toBe("Hellburg");
+		expect(named("", "Expert")).toBe("Expert");
 	});
 
 	test("two versions of one map in a list say which is which", () => {

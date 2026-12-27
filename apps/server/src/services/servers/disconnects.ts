@@ -5,6 +5,19 @@ import { ServerDisconnectModel } from "@hype/db";
 
 import { cached } from "../stats/cache";
 
+/** The game servers ended the session themselves: nobody left. */
+const UPDATED = "reload";
+
+/** Our own reasons (docs/game/ARCHITECTURE.md) in words. */
+const REASONS: Record<string, string> = {
+	"mapchange-timeout": "Left at a map change",
+	[UPDATED]: "Server update",
+};
+
+/** Why a session ended, as a player reads it. */
+export const reasonWords = (reason: string): string =>
+	REASONS[reason] ?? reason;
+
 export const RECENT_DISCONNECTS_LIMIT = 50;
 export const RECENT_DISCONNECTS_TTL_MS = 15_000;
 
@@ -18,7 +31,9 @@ export interface RecentDisconnect {
 }
 
 export async function queryRecentDisconnects(): Promise<RecentDisconnect[]> {
-	const rows = await ServerDisconnectModel.find({})
+	const rows = await ServerDisconnectModel.find({
+		reason: { $ne: UPDATED },
+	})
 		.sort({ createdAt: -1, _id: -1 })
 		.limit(RECENT_DISCONNECTS_LIMIT)
 		.select("legacyId createdAt hostname map name reason")
@@ -29,7 +44,7 @@ export async function queryRecentDisconnects(): Promise<RecentDisconnect[]> {
 		id: r.legacyId ?? String(r._id).slice(-6),
 		map: r.map,
 		name: r.name,
-		reason: r.reason,
+		reason: reasonWords(r.reason),
 	}));
 }
 

@@ -60,6 +60,7 @@ describe("per-server breakdown (#954)", () => {
 
 	test("a public name never shows an address", () => {
 		expect(publicServerName("Titan Payload", "x")).toBe("Titan Payload");
+		expect(publicServerName("titan.tf HK | x1000", "x")).toBe("[HK] x1000");
 		expect(publicServerName("203.0.113.7:27015", "Titan | Payload")).toBe(
 			"Titan | Payload"
 		);

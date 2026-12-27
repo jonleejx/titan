@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { cleanServerName } from "./server-name";
+import { cleanServerName, placedServerName } from "./server-name";
 
 describe("cleanServerName", () => {
 	test("drops the network's name and region, in any case", () => {
@@ -44,5 +44,27 @@ describe("cleanServerName", () => {
 		expect(cleanServerName(cleanServerName("titan.tf HK | x1000"))).toBe(
 			"x1000"
 		);
+	});
+});
+
+describe("placedServerName", () => {
+	test("puts the place in front, as the server list does", () => {
+		for (const [raw, name] of [
+			["titan.tf MY | MvM", "[MY] MvM"],
+			["titan.tf HK | x1000", "[HK] x1000"],
+			["Titan.TF | VA | Hub", "[VA] Hub"],
+			["Titan.TF [SG-1] | Machine Attacks ►", "[SG] Machine Attacks"],
+		] as const) {
+			expect(placedServerName(raw)).toBe(name);
+			expect(placedServerName(name)).toBe(name);
+		}
+	});
+
+	test("a name without a place stays as it is", () => {
+		for (const name of ["Dodgeball 1", "[HK] x1000", "titan.tf", ""]) {
+			expect(placedServerName(name)).toBe(name);
+		}
+		expect(placedServerName("Titan.tf | Hub")).toBe("Hub");
+		expect(placedServerName("titan.tf | TTT")).toBe("TTT");
 	});
 });

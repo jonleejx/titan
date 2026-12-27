@@ -48,6 +48,9 @@ describe("the wording of every kind", () => {
 		expect(sourceLine({ kind: "challenge", name: "Week 3" })).toBe(
 			"Finished the challenge Week 3"
 		);
+		expect(sourceLine({ kind: "loot", server: "titan.tf MY | MvM" })).toBe(
+			"Found while playing on [MY] MvM"
+		);
 		expect(sourceLine({ kind: "loot", server: "Dodgeball 1" })).toBe(
 			"Found while playing on Dodgeball 1"
 		);

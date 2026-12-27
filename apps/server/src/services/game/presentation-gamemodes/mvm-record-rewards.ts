@@ -3,6 +3,7 @@
 // numbers are MVM_RECORD_REWARDS in @hype/game-contract. A PR and a WR pay once
 // per mission and day, passing the same player pays once, and the XP is inside
 // the daily limit of the rating.
+import { missionWithMap } from "@hype/contracts/map-names";
 import {
 	type mongoose,
 	NovusMissionCompletionModel,
@@ -243,7 +244,8 @@ export async function payRecords(
 	});
 	const before = await paidBefore(run, due, session);
 	const waves = await wavesOf(run.sessionId, session);
-	const mission = await missionNamed(run.field);
+	const { name } = await missionNamed(run.field);
+	const mission = missionWithMap({ map: run.field.map, name });
 	for (const player of due) {
 		const { steamId } = player;
 		const { passed, rewards } = earned(
@@ -255,7 +257,7 @@ export async function payRecords(
 		const given: MvmRunReward[] = [];
 		for (const reward of rewards) {
 			// biome-ignore lint/performance/noAwaitInLoops: grants are ordered inside one transaction
-			given.push(await give(player, reward, mission.name));
+			given.push(await give(player, reward, mission));
 		}
 		out.set(steamId, { passed, rewards: given });
 	}

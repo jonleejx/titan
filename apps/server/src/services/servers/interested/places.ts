@@ -15,7 +15,7 @@ import {
 	ruleTarget,
 	type Place as Spot,
 } from "@hype/contracts/law-fit";
-import { mapNames } from "@hype/contracts/map-names";
+import { mapNames, missionWithMap } from "@hype/contracts/map-names";
 import {
 	type MissionTimeMission,
 	openingGroup,
@@ -258,7 +258,7 @@ async function missionPlace(
 		note: record ?? mapNames(mapsOf(world).values()).get(map) ?? "",
 		play,
 		servers: [...world.values()].filter((server) => isOn(server, map, mission)),
-		title: name,
+		title: missionWithMap({ map, name }),
 		wide: false,
 	};
 }

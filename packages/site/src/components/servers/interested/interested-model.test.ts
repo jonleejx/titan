@@ -124,6 +124,7 @@ describe("the lines", () => {
 	test("say what kind of thing it is", () => {
 		expect(kindLine(MISSION)).toBe("Mission on Decoy");
 		expect(kindLine({ ...MISSION, note: "" })).toBe("Mission on Decoy");
+		expect(kindLine({ ...MISSION, title: "Expert (Decoy)" })).toBe("Mission");
 		expect(kindLine(PAYLOAD)).toBe("Playlist");
 		expect(kindLine({ kind: "record", map: "", note: "32:10 to beat" })).toBe(
 			"Record, 32:10 to beat"

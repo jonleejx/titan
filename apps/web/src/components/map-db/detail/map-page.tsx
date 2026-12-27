@@ -24,6 +24,7 @@ import { MapVersions, OldVersionNotice } from "./map-versions";
 import {
 	hasPlayStats,
 	heroShots,
+	isSurvival,
 	missionsMapOf,
 	pickJoinServer,
 } from "./view-model";
@@ -129,8 +130,14 @@ export function MapPage({
 				// Columns by the room beside the sidebar, not by the screen.
 				<div className="@container">
 					<div className="grid @2xl:grid-cols-2 @5xl:grid-cols-3 items-start gap-4">
-						<MapClasses byClass={detail.byClass} />
-						<MapTopPlayers players={detail.topPlayers} />
+						<MapClasses
+							byClass={detail.byClass}
+							survival={isSurvival(detail.mode)}
+						/>
+						<MapTopPlayers
+							players={detail.topPlayers}
+							survival={isSurvival(detail.mode)}
+						/>
 						<div className="@2xl:col-span-2 @5xl:col-span-1 min-w-0">
 							<MapRecords
 								missionsMap={missionsMapOf(detail)}

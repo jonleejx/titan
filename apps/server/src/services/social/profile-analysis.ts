@@ -26,6 +26,7 @@ import {
 } from "../chat/server-names";
 import { chartZone, DAY_MS, dayIn, dayKey, dayStart } from "../core/zone-days";
 import { zoneOffsetMinutes } from "../game/core/zone";
+import { reasonWords } from "../servers/disconnects";
 
 /** Legacy month window (2629746 s). */
 const MONTH_MS = 2_629_746_000;
@@ -249,7 +250,7 @@ export async function listSessions(
 			id: String(d._id),
 			ip: d.ip ?? "",
 			map: d.map ?? "",
-			reason: d.reason ?? "",
+			reason: reasonWords(d.reason ?? ""),
 			seconds: d.sessionTime ?? 0,
 			server: nameOf(names, d.ip, d.server || d.hostname),
 		})),

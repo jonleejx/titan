@@ -2,6 +2,7 @@
 // with enough players get XP and a chest, by the ranked runs of the week that
 // just ended (UTC). The job `mvm-records` pays them; `NovusRankReward` has what
 // was paid, so a place is paid once. The numbers: MVM_RECORD_REWARDS.weekly.
+import { missionWithMap } from "@hype/contracts/map-names";
 import { mongoose, NovusRankRewardModel } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 import {
@@ -74,7 +75,10 @@ async function duePlaces(week: string): Promise<Due[]> {
 /** Pays one place with its row and its notification. */
 async function payPlace(due: Due, userId: ObjectId): Promise<boolean> {
 	const reward = mvmWeeklyReward(due.place);
-	const { name } = await missionNamed(due.mission);
+	const name = missionWithMap({
+		map: due.mission.map,
+		name: (await missionNamed(due.mission)).name,
+	});
 	const { board, place, players, run, steamId, week } = due;
 	const _id = new mongoose.Types.ObjectId();
 	return await withTransaction(async (session) => {

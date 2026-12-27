@@ -27,6 +27,14 @@ describe("a map without recorded kills, as in MvM", () => {
 		).toContain("1.50");
 	});
 
+	test("a Slender map has no K/D and no kills, whatever was counted", () => {
+		const classes = renderToStaticMarkup(
+			<MapClasses byClass={scout(0, 9)} survival />
+		);
+		expect(classes).toContain("Share of time");
+		expect(classes).not.toContain("K/D");
+	});
+
 	test("links the mission records of an MvM map", () => {
 		const mvm = renderToStaticMarkup(
 			<MapRecords missionsMap="mvm_decoy" records={[]} />

@@ -3,6 +3,7 @@
 // and the game's own line all read it from here. The server stores an
 // `ItemSource` when it hands an item out; nothing guesses one later.
 // Zod-free: client components import the wording (schema: ./item-source-schema).
+import { placedServerName } from "./server-name";
 
 /** Everything a player can do that hands them an item. */
 export const ITEM_SOURCE_KINDS = [
@@ -326,7 +327,9 @@ const SOURCE_TEXT: Readonly<Record<ItemSourceKind, SourceText>> = {
 export function sourceLine(source: ItemSource): string {
 	const { line, where } = SOURCE_TEXT[source.kind];
 	const text = line(source);
-	return where && source.server ? `${text} on ${source.server}` : text;
+	return where && source.server
+		? `${text} on ${placedServerName(source.server)}`
+		: text;
 }
 
 /** The heading over the items of one source: "Level 42", "Contract: Rocket Man". */

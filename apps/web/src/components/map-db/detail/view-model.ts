@@ -90,6 +90,9 @@ export const killsRecorded = (
 	rows: readonly { deaths?: number; kills: number }[]
 ): boolean => rows.some((r) => r.kills + (r.deaths ?? 0) > 0);
 
+/** Slender Fortress: RED survives together, BLU is the boss and who it caught. */
+export const isSurvival = (mode: string): boolean => mode === "slender";
+
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 const DAY_MINUTES = 1440;

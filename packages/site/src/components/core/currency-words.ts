@@ -25,9 +25,10 @@ const NAMES: Record<Currency, readonly [string, string]> = {
  */
 export function currencyWords(currency: Currency, amount: number): string {
 	const [one, many] = NAMES[currency];
-	const figure =
-		currency === "credits" ? fullCents(amount) : fullNumber(amount);
-	return `${figure} ${Math.abs(amount) === 1 ? one : many}`;
+	// Sums of XP can end in a small fraction.
+	const whole = Math.round(amount);
+	const figure = currency === "credits" ? fullCents(amount) : fullNumber(whole);
+	return `${figure} ${Math.abs(whole) === 1 ? one : many}`;
 }
 
 const NO_CENTS = /\.00$/;

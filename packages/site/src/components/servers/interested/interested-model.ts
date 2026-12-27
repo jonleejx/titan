@@ -132,14 +132,20 @@ export function kindLine({
 	kind,
 	map,
 	note,
-}: Pick<InterestedState, "kind" | "map" | "note">): string {
+	title = "",
+}: Pick<InterestedState, "kind" | "map" | "note"> & {
+	title?: string;
+}): string {
 	switch (kind) {
 		case "contract":
 			return note || "Contract";
 		case "map":
 			return "Map";
-		case "mission":
-			return `Mission on ${note || prettyMap(map)}`;
+		case "mission": {
+			const on = note || prettyMap(map);
+			// "Expert (Decoy)" says its map already.
+			return title.endsWith(`(${on})`) ? "Mission" : `Mission on ${on}`;
+		}
 		case "mode":
 			return "Playlist";
 		case "record":

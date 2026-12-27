@@ -21,6 +21,10 @@ describe("currencyWords", () => {
 		expect(currencyWords("credits", 450)).toBe("$4.50 credits");
 	});
 
+	test("a sum with a fraction is a whole number", () => {
+		expect(currencyWords("xp", 5_618_811_888.006)).toBe("5,618,811,888 XP");
+	});
+
 	test("splitCurrency finds what currencyWords writes", () => {
 		for (const currency of [
 			"battlepass-xp",

@@ -223,13 +223,14 @@ describe("the lists", () => {
 
 describe("one find", () => {
 	test("who, how and where; its serial opens on the website", async () => {
-		const server = { id: sim.serverId, map: "pl_upward", name: "Payload #1" };
+		const name = "titan.tf HK | Payload";
+		const server = { id: sim.serverId, map: "pl_upward", name };
 		const id = await find("Red Hat", { cause: { origin: "drop", server } });
 		await find("Blue Hat");
 		const { site, text } = await read(`d:${id}`);
 		expect(text).toStartWith("Epic Red Hat");
 		expect(text).toContain("Player: Player 0102");
-		expect(text).toContain("How: dropped on Payload #1 (pl_upward)");
+		expect(text).toContain("How: dropped on [HK] Payload (Upward)");
 		expect(text).toContain(" ago");
 		expect(site).toMatch(ITEM_PAGE);
 	});

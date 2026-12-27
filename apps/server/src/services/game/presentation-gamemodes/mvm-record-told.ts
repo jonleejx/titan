@@ -1,6 +1,7 @@
 // A new best time of a mission is told in the chat of every other game server
 // (#1980). The server it was played on says it itself. Players who keep first
 // finishes out of the feed are not named.
+import { missionWithMap } from "@hype/contracts/map-names";
 import { ProfileModel } from "@hype/db";
 import { fasterText } from "@hype/game-contract";
 
@@ -72,7 +73,8 @@ export async function tellRecord(
 		)
 		.filter(Boolean);
 	const { name } = await missionNamed(field);
-	const mission = `${rconSafe(name)}${field.x1000 ? " x1000" : ""}`;
+	const told = missionWithMap({ map: field.map, name });
+	const mission = `${rconSafe(told)}${field.x1000 ? " x1000" : ""}`;
 	await queueInGameBroadcast(
 		{
 			chat: `{titanblue}${teamText(names, players.length)}{titanwhite} set a new record on {titanblue}${mission}{titanwhite}: ${clockText(seconds)}, ${fasterText(was - seconds)}`,

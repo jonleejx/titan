@@ -106,7 +106,7 @@ export default async function SponsoredServersPage() {
 						<CardDescription>
 							Being part of the network gives your server better discoverability
 							than starting from nothing. We have been around since 2015 and
-							gathered over 360K unique players from over 180 countries. Your
+							gathered over 470K unique players from over 190 countries. Your
 							server also gets our global plugins: your items and experience
 							points carry over.
 						</CardDescription>
