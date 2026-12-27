@@ -113,13 +113,13 @@ WaveSchedule
 		
 		StartWaveOutput
 		{
-			Target bombpath_arrows_clear_relay_ironman
+			Target wave_start_relay
 			Action Trigger
 		}
 		
 		DoneOutput
 		{
-			Target bombpath_wavefinished
+			Target wave_finished_relay
 			Action Trigger
 		}
 		
@@ -315,13 +315,13 @@ WaveSchedule
 		
 		StartWaveOutput
 		{
-			Target bombpath_arrows_clear_relay_ironman
+			Target wave_start_relay
 			Action Trigger
 		}
 		
 		DoneOutput
 		{
-			Target bombpath_wavefinished
+			Target wave_finished_relay
 			Action Trigger
 		}
 		
@@ -561,13 +561,13 @@ WaveSchedule
 		
 		StartWaveOutput
 		{
-			Target bombpath_arrows_clear_relay_ironman
+			Target wave_start_relay
 			Action Trigger
 		}
 		
 		// DoneOutput
 		// {
-			// Target bombpath_wavefinished
+			// Target wave_finished_relay
 			// Action Trigger
 		// }
 		

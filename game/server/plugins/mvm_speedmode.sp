@@ -75,6 +75,20 @@ public void OnMapStart()
 public void OnClientDisconnect(int client)
 {
 	g_bRefused[client] = false;
+	if (g_Mode == ReadyMode_Off)
+	{
+		return;
+	}
+	for (int other = 1; other <= MaxClients; other++)
+	{
+		if (other != client && IsClientConnected(other) && !IsFakeClient(other))
+		{
+			return;
+		}
+	}
+	// Here, not in the timer: an empty server sleeps. The next group votes for itself (titantf/titan#3165).
+	g_Mode = ReadyMode_Off;
+	LogMessage("Auto ready is off: everyone left.");
 }
 
 // ---------------------------------------------------------------- the game

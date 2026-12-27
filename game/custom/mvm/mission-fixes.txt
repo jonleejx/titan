@@ -178,3 +178,62 @@ mvm_bigrock_Big_Battle:422	SpawnCount 30	SpawnCount 10
 
 // The map has wave_start_relay_classic and _ironman only: no bomb came (titantf/titan#3134)
 mvm_rottenburg_nor_survival_x10	wave_start_relay	wave_start_relay_classic
+
+// Robots' weapon settings under a name that their weapon does not have (titantf/titan#3166)
+*	"no death from headshots"	"SET BONUS: no death from headshots"
+*	"set item texture wear"	"set_item_texture_wear"
+robot_d_i_l:350	"TF_WEAPON_PISTOL"	"TF_WEAPON_PISTOL_SCOUT"
+robot_d_i_l:392	"TF_WEAPON_PISTOL"	"TF_WEAPON_PISTOL_SCOUT"
+robot_d_i_l:467	"TF_WEAPON_PISTOL"	"TF_WEAPON_PISTOL_SCOUT"
+robot_d_i_l:1794	"TF_WEAPON_PISTOL"	"TF_WEAPON_PISTOL_SCOUT"
+robot_d_i_l	TF_WEAPON_GRANADELAUNCHER	TF_WEAPON_GRENADELAUNCHER
+robot_d_i_l	TF_WEAPON_SUBMACHINEGUN_SNIPER	TF_WEAPON_SMG
+robot_d_i_l:3119	"Gloves of Running Urgently"	"Gloves of Running Urgently MvM"
+mvm_bigrock_adv_bossbattles:1444	"Gloves of Running Urgently"	"Gloves of Running Urgently MvM"
+mvm_bigrock_nor_true_marathon:994	"Gloves of Running Urgently"	"Gloves of Running Urgently MvM"
+mvm_rottenburg_int_supergiants:633	"Gloves of Running Urgently"	"Gloves of Running Urgently MvM"
+mvm_isolation_rc3_int_turbulence_tumult:1146	"TF_WEAPON_SHOTGUN_HWG"	"Upgradeable TF_WEAPON_SHOTGUN_PRIMARY"
+robot_remilia_addicted_madness:4921	"TF_WEAPON_SHOTGUN_HWG"	"Upgradeable TF_WEAPON_SHOTGUN_PRIMARY"
+robot_remilia_addicted_madness:7430	"TF_WEAPON_SHOTGUN_HWG"	"Upgradeable TF_WEAPON_SHOTGUN_PRIMARY"
+robot_remilia_addicted_madness:7468	"TF_WEAPON_SHOTGUN_HWG"	"Upgradeable TF_WEAPON_SHOTGUN_PRIMARY"
+mvm_mannworks_adv_bottse	ItemName the iron bomber	ItemName "The Iron Bomber"
+mvm_mannworks_exp_bottsn	ItemName the iron bomber	ItemName "The Iron Bomber"
+mvm_mannhattan_int_chaotic	ItemName the iron bomber	ItemName "The Iron Bomber"
+robot_shortcircuit:233	Item "Frying Pan"	ItemName "Frying Pan"
+robot_shortcircuit:473	Item "The Vita-Saw"	ItemName "The Vita-Saw"
+robot_shortcircuit:565	Item "The Enforcer"	ItemName "The Enforcer"
+robot_shortcircuit:570	Item "The Spy-cicle"	ItemName "The Spy-cicle"
+robot_shortcircuit:575	Item "TF_WEAPON_BUILD_SPY"	ItemName "TF_WEAPON_BUILD_SPY"
+robot_shortcircuit:606	Item "The Black Rose"	ItemName "The Black Rose"
+robot_shortcircuit:879	Item "Diamond Botkiller Minigun Mk.I"	ItemName "Diamond Botkiller Minigun Mk.I"
+mvm_kelly_rc1b_adv_awakening	"Holiday Punch"	"The Holiday Punch"
+mvm_kelly_rc1b_adv_awakening	TF_NoiseMaker_TFBirthday	Noise Maker - TF Birthday
+mvm_tensai_rc3_adv_surface_tension	The Senguko Scorcher	The Sengoku Scorcher
+mvm_tensai_rc6a_adv_surface_tension	The Senguko Scorcher	The Sengoku Scorcher
+
+// The relay at the start or the end of a wave has another name on the map, or no action (titantf/titan#3167)
+mvm_mannhattan_adv_mayhem	wave_start_relay_classic	wave_start_relay
+mvm_mannhattan_adv_onslaught	wave_start_relay_classic	wave_start_relay
+mvm_mannhattan_int_gate_invaders	wave_start_relay_classic	wave_start_relay
+mvm_mannhattan_nor_marathon_64	wave_start_relay_classic	wave_start_relay
+mvm_mannhattan_nor_melting_machinery	wave_start_relay_classic	wave_start_relay
+mvm_coaltown_adv_cog_crusher	wave_start_relay_classic	wave_start_relay
+mvm_coaltown_int_controlled_destruction	wave_start_relay_classic	wave_start_relay
+mvm_decoy_adv_charged	wave_start_relay_classic	wave_start_relay
+mvm_decoy_adv_dominus	wave_start_relay_classic	wave_start_relay
+mvm_decoy_adv_metal_to_the_face	wave_start_relay_classic	wave_start_relay
+mvm_ventus_b6_int_terminal_velocity	wave_start_relay_classic	wave_start_relay
+mvm_silentsky_rc4_int_sleet_strikers	wave_start_relay_classic	wave_start_relay
+mvm_decoy_exp_alias_expert_endurance	wave_start_relay_ironman	wave_start_relay
+mvm_coaltown_nor_30wave_v30	bombpath_arrows_clear_relay	wave_start_relay
+mvm_coaltown_nor_30wave_v30	bombpath_wavefinished	wave_finished_relay
+mvm_isolation_rc3_adv_inferno	bombpath_arrows_clear_relay_ironman	wave_start_relay
+mvm_isolation_rc3_adv_inferno	bombpath_wavefinished	wave_finished_relay
+mvm_bigrock_int_data_flow:173	Target wave_finished_relay	Target "wave_finished_relay" Action Trigger
+mvm_winterbridge_rc4c_adv_rusted_retribution:2969	Target botattributes1_setdefault_relay	Target "botattributes1_setdefault_relay" Action Trigger
+mvm_winterbridge_rc4c_adv_rusted_retribution:2995	Target botattributes_revertdefault_back_relay	Target "botattributes_revertdefault_back_relay" Action Trigger
+
+// A group waits for a name that no group has, so it comes at the start of the wave (titantf/titan#3168)
+mvm_coaltown_int_challenge_v6:6668	"spies "	"spies"
+mvm_mannhattan_int_mechanic_metropolis:377	armouredfan	armourefan
+mvm_mannhattan_int_mechanic_metropolis:933	deflector	scoutdeflector

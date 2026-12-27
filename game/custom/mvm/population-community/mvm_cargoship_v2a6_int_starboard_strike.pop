@@ -998,7 +998,7 @@ WaveSchedule {
 		Checkpoint Yes
 		
 		InitWaveOutput {
-			Target wave_ini_right_relay
+			Target wave_init_right_relay
 			Action Trigger
 		} // end InitWaveOutput
 		StartWaveOutput {

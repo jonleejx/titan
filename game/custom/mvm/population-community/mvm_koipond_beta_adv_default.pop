@@ -99,7 +99,7 @@ WaveSchedule
 							"disguise on backstab" 1
 							"cannot disguise" 1
 							"silent killer" 1
-							"cloak blink time penalty" 1
+							"SET BONUS: cloak blink time penalty" 1
 							"add cloak on hit" 1
 						}
 		}
@@ -139,7 +139,7 @@ WaveSchedule
 							"disguise on backstab" 1
 							"cannot disguise" 1
 							"silent killer" 1
-							"cloak blink time penalty" 1
+							"SET BONUS: cloak blink time penalty" 1
 							"add cloak on hit" 1
 						}
 		}
@@ -179,7 +179,7 @@ WaveSchedule
 							"disguise on backstab" 1
 							"cannot disguise" 1
 							"silent killer" 1
-							"cloak blink time penalty" 1
+							"SET BONUS: cloak blink time penalty" 1
 							"add cloak on hit" 1
 						}
 		}

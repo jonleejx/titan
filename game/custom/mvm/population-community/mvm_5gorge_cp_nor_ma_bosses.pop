@@ -803,7 +803,7 @@ Wave
 				"move speed bonus"	1.5
                                 "critboost on kill"      100
                                  "damage bonus"         1.5
-                                "no death from headshots"   1
+                                "SET BONUS: no death from headshots"   1
 			} 
 			}
 

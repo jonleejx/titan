@@ -1554,7 +1554,7 @@ Wave
 
 		StartWaveOutput
 		{
-			Target rl_finish_boss
+			Target rl_start_boss
 			Action Trigger
 		}
 	DoneOutput					

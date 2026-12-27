@@ -5,6 +5,7 @@
 // weapons of its own (CustomWeapon) may give one of these names to its own weapon, so it is left alone.
 //
 // <wrong name, any case><tab><the game's name>
+ the kritzkrieg	The Kritzkrieg
  upgradeable tf_weapon_medigun	Upgradeable TF_WEAPON_MEDIGUN
 abhorrent appendages	The Abhorrent Appendages
 air raider	The Air Raider
@@ -48,9 +49,11 @@ crocodile smile	The Crocodile Smile
 cyborg stunt helmet	The Cyborg Stunt Helmet
 data mining light	The Data Mining Light
 degreaser	The Degreaser
+der metalmeatencasen	Das Metalmeatencasen
 dethkapp	The DethKapp
 direct hit	The Direct Hit
 double dog dare demo pants	EOTL_demopants
+dr. grodbort's crest	Dr. Grordbort's Crest
 dread hiding hood	The Dread Hiding Hood
 elf defense	Elf Defence
 elf-esteem	Elf Esteem
@@ -121,6 +124,7 @@ physician's procedure mask	Medic Mask
 physician's protector	The Physician's Protector
 potassium bonnet	Potassium Bonnett
 pounding father	The Pounding Father
+purity fists	The Purity Fist
 pyromancer's hood	dec2014 2014_pyromancer_hood
 pyromancer's raiments	dec2014 Pyromancer's Raiments
 reserve shooter	The Reserve Shooter
@@ -140,6 +144,7 @@ siberian sophisticate	The Siberian Sophisticate
 smg	TF_WEAPON_SMG
 smock surgeon	The Smock Surgeon
 snow sleeves	EOTL_hiphunter_jacket
+soviet stich-up	Soviet Stitch-Up
 space bracers	The Space Bracers
 special eyes	The Special Eyes
 spellbinder's bonnet	The Spellbinder's Bonnet
@@ -165,6 +170,7 @@ tf_weapon_stickybomb_launcher	TF_WEAPON_PIPEBOMBLAUNCHER
 the armored authority	Armored Authority
 the b.a.s.e jumper	The B.A.S.E. Jumper
 the backscatter	The Back Scatter
+the batallion's backup	The Battalion's Backup
 the batsaber	Batsaber
 the battalions backup	The Battalion's Backup
 the batter's bracers	Batter's Bracers
@@ -184,6 +190,7 @@ the cosa nostra cap	Cosa Nostra Cap
 the cow mangler 9000	The Cow Mangler 5000
 the crit-a-cola	Crit-a-Cola
 the crusaders crossbow	The Crusader's Crossbow
+the dark aged defender	The Dark Age Defender
 the deflector	Deflector
 the desert marauder	Desert Marauder
 the die regime-panzerung	Die Regime-Panzerung
@@ -195,6 +202,7 @@ the eliminator's safeguard	The Eliminators Safeguard
 the essential accessories	MNC Mascot Outfit
 the fan o' war	The Fan O'War
 the fan o\'war	The Fan O'War
+the fancy fedora	Fancy Fedora
 the feathered fiend	Feathered Fiend
 the fed fightin' fedora	The Fed-Fightin' Fedora
 the fed-fightin fedora	The Fed-Fightin' Fedora
@@ -242,6 +250,7 @@ the templar's spirit	Templar's Spirit
 the tf_weapon_shotgun_soldier	TF_WEAPON_SHOTGUN_SOLDIER
 the the concheror	The Concheror
 the tomislav	Tomislav
+the tungsten togue	The Tungsten Toque
 the vaccinator mvm	The Vaccinator
 the vintage tyrolean	Vintage Tyrolean
 the war head	War Head
@@ -254,10 +263,13 @@ titanium towel	The Titanium Towel
 tournament medal - ugchldiv1 winners	TournamentMedal - UGCHLDiv1 Winners
 trail-blazer	The Trail-Blazer
 triclops	The Triclops
+triggermans's tacticals	The Triggerman's Tacticals
 troublemaker's tossle cap	Scout Beanie
 ttf max pistol	TTG Max Pistol
 u-clank-a	The U-clank-a
+upgradeable tf_weapon_pistol_scout	Upgradeable TF_WEAPON_PISTOL
 upgradeable tf_weapon_shotgun_hwg	TF_WEAPON_SHOTGUN_HWG
+upgradeable tfweapon_shotgun_hwg	Upgradeable TF_WEAPON_SHOTGUN_PRIMARY
 war pig	The War Pig
 whirly warrior	The Whirly Warrior
 wrap assassin	The Wrap Assassin

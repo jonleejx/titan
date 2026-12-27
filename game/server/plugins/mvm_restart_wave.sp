@@ -8,6 +8,9 @@
 #include <sdktools>
 #include <nativevotes>
 
+/** Seconds a map's boss_deploy_relay gets to end the round. The slowest one takes 1. */
+#define RELAY_WAIT 3.0
+
 // Attack on Teufort's wave restart (AOT 1.4.1, aot.inc), for normal maps (titantf/titan#612).
 native bool AOT_IsActive();
 native bool AOT_RestartWave();
@@ -17,7 +20,7 @@ public Plugin myinfo =
 	name        = "Vote To Restart Wave",
 	author      = "Benoist3012",
 	description = "Adds a command that allows players to vote to restart the current wave.",
-	version     = "1.1.0",
+	version     = "1.1.1",
 	url         = "http://www.sourcemod.net"
 };
 
@@ -151,12 +154,29 @@ void ForceWaveRestart()
 		if (StrEqual(RelayName, "boss_deploy_relay"))
 		{
 			AcceptEntityInput(iEnt, "Trigger"); // ent_fire boss_deploy_relay Trigger
+			// On some maps the relay does not end the round (mvm_despacito, mvm_stronghold; titantf/titan#3164).
+			CreateTimer(RELAY_WAIT, Timer_StillRunning, _, TIMER_FLAG_NO_MAPCHANGE);
 			return;
 		}
 	}
 
-	// If that didn't work, find the game_round_win entity:
-	iEnt = FindEntityByClassname(-1, "game_round_win");
+	EndRound();
+}
+
+public Action Timer_StillRunning(Handle timer)
+{
+	if (GameRules_GetRoundState() == RoundState_RoundRunning)
+	{
+		LogMessage("boss_deploy_relay did not end the wave: ending it now.");
+		EndRound();
+	}
+	return Plugin_Stop;
+}
+
+/** A BLU victory without the map's help. */
+static void EndRound()
+{
+	int iEnt = FindEntityByClassname(-1, "game_round_win");
 	if (iEnt == -1)
 	{
 		iEnt = CreateEntityByName("game_round_win");

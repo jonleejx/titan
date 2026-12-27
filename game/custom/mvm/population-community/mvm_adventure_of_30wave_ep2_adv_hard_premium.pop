@@ -2151,7 +2151,7 @@ TFBot
 			{
 				"move speed bonus"	0.6
                                 "critboost on kill"      100
-                                "no death from headshots"   1
+                                "SET BONUS: no death from headshots"   1
 			} 
 			}
 
@@ -4013,7 +4013,7 @@ TFBot
 			{
 				"move speed bonus"	0.6
                                 "critboost on kill"      100
-                                "no death from headshots"   1
+                                "SET BONUS: no death from headshots"   1
 			} 
 			}
 
@@ -6056,7 +6056,7 @@ TFBot
 			{
 				"move speed bonus"	0.6
                                 "critboost on kill"      100
-                                "no death from headshots"   1
+                                "SET BONUS: no death from headshots"   1
 			} 
 			}
 
@@ -9014,7 +9014,7 @@ TFBot
 			{
 				"move speed bonus"	0.6
                                 "critboost on kill"      100
-                                "no death from headshots"   1
+                                "SET BONUS: no death from headshots"   1
 			} 
 			}
 

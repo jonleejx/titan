@@ -48,7 +48,7 @@ mvm_bigrock_exp_lavarock mvm_bigrock 5
 mvm_bigrock_exp_reveng_ironman mvm_bigrock 3
 mvm_bigrock_exp_robocalypse_expert1 mvm_bigrock 7
 mvm_bigrock_exp_rusting_metal_endurance mvm_bigrock 3
-mvm_bigrock_exp_scrap_metal mvm_bigrock 6
+mvm_bigrock_exp_scrap_metal mvm_bigrock 7
 mvm_bigrock_int_30waves_survival_v5 mvm_bigrock 1
 mvm_bigrock_int_attackenstaffel_by_nebel mvm_bigrock 5
 mvm_bigrock_int_benign_shaker mvm_bigrock 6

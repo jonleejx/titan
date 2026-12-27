@@ -264,7 +264,7 @@ WaveSchedule
 	{
 		StartWaveOutput
 		{
-			Target wave_start_relay_classic
+			Target wave_start_relay
 			Action Trigger
 		}
 		DoneOutput
@@ -459,7 +459,7 @@ WaveSchedule
 	{
 		StartWaveOutput
 		{
-			Target wave_start_relay_classic
+			Target wave_start_relay
 			Action Trigger
 		}
 		DoneOutput
@@ -642,7 +642,7 @@ WaveSchedule
 	{
 		StartWaveOutput
 		{
-			Target wave_start_relay_classic
+			Target wave_start_relay
 			Action Trigger
 		}
 		DoneOutput
@@ -863,7 +863,7 @@ WaveSchedule
 	{
 		StartWaveOutput
 		{
-			Target wave_start_relay_classic
+			Target wave_start_relay
 			Action Trigger
 		}
 		DoneOutput
@@ -1037,7 +1037,7 @@ WaveSchedule
 	{
 		StartWaveOutput
 		{
-			Target wave_start_relay_classic
+			Target wave_start_relay
 			Action Trigger
 		}
 		DoneOutput
@@ -1230,7 +1230,7 @@ WaveSchedule
 	{
 		StartWaveOutput
 		{
-			Target wave_start_relay_classic
+			Target wave_start_relay
 			Action Trigger
 		}
 		DoneOutput
@@ -1456,7 +1456,7 @@ WaveSchedule
 	{
 		StartWaveOutput
 		{
-			Target wave_start_relay_classic
+			Target wave_start_relay
 			Action Trigger
 		}
 		DoneOutput

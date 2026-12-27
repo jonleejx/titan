@@ -623,7 +623,7 @@ population
 			}
 			ItemAttributes
 			{
-				ItemName "TF_WEAPON_PISTOL"
+				ItemName "TF_WEAPON_PISTOL_SCOUT"
 				"is_passive_weapon" 1
 				"fire rate penalty" 22222		// no console spam
 				"override projectile type"	0	// no fire sounds
@@ -1668,7 +1668,7 @@ population
 					}
 					ItemAttributes
 					{
-						ItemName "TF_WEAPON_SHOTGUN_HWG"
+						ItemName "Upgradeable TF_WEAPON_SHOTGUN_PRIMARY"
 						"faster reload rate" 0.1
 						"fire rate penalty" 2.5
 						"bullets per shot bonus" 3
@@ -1701,7 +1701,7 @@ population
 					}
 					ItemAttributes
 					{
-						ItemName "TF_WEAPON_SHOTGUN_HWG"
+						ItemName "Upgradeable TF_WEAPON_SHOTGUN_PRIMARY"
 						"faster reload rate" 0.1
 						"fire rate penalty" 2.5
 						"bullets per shot bonus" 3
@@ -1748,7 +1748,7 @@ population
 					}
 					ItemAttributes
 					{
-						ItemName "TF_WEAPON_SHOTGUN_HWG"
+						ItemName "Upgradeable TF_WEAPON_SHOTGUN_PRIMARY"
 						"faster reload rate" 0.1
 						"fire rate penalty" 2.5
 						"bullets per shot bonus" 3
@@ -1782,7 +1782,7 @@ population
 					}
 					ItemAttributes
 					{
-						ItemName "TF_WEAPON_SHOTGUN_HWG"
+						ItemName "Upgradeable TF_WEAPON_SHOTGUN_PRIMARY"
 						"faster reload rate" 0.1
 						"fire rate penalty" 2.5
 						"bullets per shot bonus" 3
