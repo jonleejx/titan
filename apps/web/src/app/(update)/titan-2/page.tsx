@@ -279,7 +279,10 @@ export default function Titan2Page() {
 							</li>
 							<li>
 								<b>A package from Titan</b>
-								<span>One every year. This part comes later.</span>
+								<span>
+									A Shop voucher once a year. Save your birthday at least 30
+									days before.
+								</span>
 							</li>
 						</ul>
 						<BirthdayBox className="t2-bday-box" size={72} />
@@ -375,11 +378,7 @@ export default function Titan2Page() {
 			<TitleCard n={6}>Auction house</TitleCard>
 
 			{/* ---------- 8. Auction ---------- */}
-			<Part
-				id="auction"
-				kicker="The last promise on the list, and it's on its way."
-				number={8}
-			>
+			<Part id="auction" kicker="The last promise on the list." number={8}>
 				<div className="t2-ticket">
 					<div className="t2-ticket__body">
 						<p className="t2-ticket__lot">Lot No. 0001</p>
@@ -387,7 +386,7 @@ export default function Titan2Page() {
 						<dl>
 							<div>
 								<dt>Starting bid</dt>
-								<dd>5 tickets</dd>
+								<dd>5 credits</dd>
 							</div>
 							<div>
 								<dt>Highest bid</dt>

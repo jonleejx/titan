@@ -1,7 +1,15 @@
 import { describe, expect, test } from "bun:test";
+import { GUILD_BASE_SEATS } from "@hype/contracts/guilds-rules";
 
 import { secondsToLaunch } from "./launch-countdown";
-import { CHANGES, CHAPTERS, PROMISES, SEASONS, statusNow } from "./titan2-data";
+import {
+	CHANGES,
+	CHAPTERS,
+	NUMBERS,
+	PROMISES,
+	SEASONS,
+	statusNow,
+} from "./titan2-data";
 
 const OFF = { auctions: false };
 const ON = { auctions: true };
@@ -37,6 +45,25 @@ describe("statuses on the TITAN 2.0 page", () => {
 	test("the full list has every line once", () => {
 		const lines = CHANGES.flatMap((g) => g.items.map(([line]) => line));
 		expect(new Set(lines).size).toBe(lines.length);
+	});
+});
+
+describe("what the page says about guilds and birthdays", () => {
+	const lines = CHANGES.flatMap((g) => g.items);
+
+	test("a guild has the seats that every guild has today", () => {
+		const seats = String(GUILD_BASE_SEATS);
+		expect(NUMBERS.find(([, name]) => name === "Mercs")?.[0]).toBe(seats);
+		expect(PROMISES.find((p) => p.id === "factions")?.line).toContain(seats);
+		expect(lines.find(([l]) => l.startsWith("Factions"))?.[0]).toContain(
+			`${seats} members`
+		);
+	});
+
+	test("Titan's yearly birthday package is live", () => {
+		expect(PROMISES.find((p) => p.id === "birthdays")?.status).toBe("live");
+		const gift = lines.find(([l]) => l.startsWith("A birthday package"));
+		expect(gift?.[1]).toBe("live");
 	});
 });
 
