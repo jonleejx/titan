@@ -147,7 +147,6 @@ export const gameSettingsSchema = z
 		// Players' gravestones and their messages (#255)
 		gravestones: z.boolean(),
 		// General
-		helpMenu: z.boolean(),
 		hideChat: z.boolean(),
 		hideEffects: z.boolean(),
 		hideSprays: z.boolean(),
@@ -171,7 +170,6 @@ export const gameSettingsSchema = z
 		levelUpNotifications: zeroTo(3),
 		levelUpSounds: z.boolean(),
 		loadoutPreset: zeroTo(7),
-		logo: z.boolean(),
 		lootSounds: z.boolean(),
 		// Heavy effects hidden on the game servers (#1646)
 		lowPerformance: z.boolean(),

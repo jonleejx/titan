@@ -43,21 +43,33 @@ import {
 import { actorOf, idParam, isRoot } from "./shared";
 
 export const activityRoutes = new Hono<AppEnv>()
-	/** GET /api/admin/activity?view=team|mine — root defaults to team, staff to mine. */
+	/**
+	 * GET /api/admin/activity?view=team|mine&entry=<log id> — root defaults to
+	 * team, staff to mine. `entry` is the one a link names, however old it is.
+	 */
 	.get(
 		"/activity",
 		requireRole("mod"),
-		validate("query", z.object({ view: z.enum(["team", "mine"]).optional() })),
+		validate(
+			"query",
+			z.object({
+				entry: objectId.optional(),
+				view: z.enum(["team", "mine"]).optional(),
+			})
+		),
 		async (c) => {
 			const root = isRoot(c);
-			const view = c.req.valid("query").view ?? (root ? "team" : "mine");
+			const { entry, view = root ? "team" : "mine" } = c.req.valid("query");
 			if (view === "team") {
 				if (!root) {
 					throw forbidden("Root only");
 				}
-				return c.json({ view, ...(await listTeamActivity()) });
+				return c.json({ view, ...(await listTeamActivity(entry)) });
 			}
-			return c.json({ view, ...(await listMyActivity(currentUser(c).id)) });
+			return c.json({
+				view,
+				...(await listMyActivity(currentUser(c).id, entry)),
+			});
 		}
 	)
 	/** POST /api/admin/activity/:id/review { action: "request" | "accept" | "reject" } — root. */

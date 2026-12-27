@@ -221,4 +221,15 @@ describe("a setting changed while the player is on a server (#668)", () => {
 		expect(accepts(EVERY_SLOT + 1)).toBe(false);
 		expect(accepts(-1)).toBe(false);
 	});
+
+	test("a removed setting from an older plugin does not stop the others (#3311)", () => {
+		expect(
+			GameSettingsPatchSchema.parse({ helpMenu: 0, logo: 1, volume: 40 })
+		).toEqual({ volume: 40 });
+		expect(GameSettingsPatchSchema.safeParse({}).success).toBe(false);
+		expect(
+			GameSettingsPatchSchema.safeParse({ noSuchSetting: 1, volume: 40 })
+				.success
+		).toBe(false);
+	});
 });

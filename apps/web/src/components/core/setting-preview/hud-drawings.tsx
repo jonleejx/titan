@@ -184,16 +184,6 @@ function LevelHudTitle({ on }: DrawingProps) {
 	);
 }
 
-function Logo({ on }: DrawingProps) {
-	return (
-		<GameScreen>
-			<Part h={20} on={on} w={20} x={5} y={50}>
-				<path className="fill-brand" d="M9 54h12v4h-4v9h-4v-9H9z" />
-			</Part>
-		</GameScreen>
-	);
-}
-
 /* ------------------------------- center panel ------------------------------- */
 
 const DROP_LINES: readonly (readonly string[])[] = [
@@ -468,7 +458,6 @@ export const HUD_DRAWINGS: Record<HudDrawing, ComponentType<DrawingProps>> = {
 	levelHudPercent: LevelHudPercent,
 	levelHudPlace: LevelHudPlace,
 	levelHudTitle: LevelHudTitle,
-	logo: Logo,
 	mvmTimer: MvmTimer,
 	mvmTimes: MvmTimes,
 	panelInterval: PanelInterval,

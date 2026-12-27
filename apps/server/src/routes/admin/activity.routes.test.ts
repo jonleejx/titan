@@ -12,9 +12,10 @@ import { loadParityAdminSuite } from "./parity-admin.fixtures";
 const { call, staff } = await loadParityAdminSuite();
 
 /** A follow up the mod sent in; returns the log's id. */
-async function submittedLog() {
+async function submittedLog(createdAt = new Date()) {
 	const log = await ServerLogModel.create({
 		actorId: staff.mod.id,
+		createdAt,
 		explanation: "He was spamming.",
 		message: "kicked a player",
 		status: "submitted",
@@ -95,5 +96,43 @@ describe("accepting a follow up", () => {
 			state: "reviewed",
 			status: "accepted",
 		});
+	});
+});
+
+describe("the address of one entry (#3323)", () => {
+	const listed = async (path: string, user: typeof staff.mod) => {
+		const res = await call("GET", path, { user });
+		expect(res.status).toBe(200);
+		const data = (await res.json()) as ActivityResponse;
+		const rows = data.view === "team" ? data.queue : data.actionRequired;
+		return [...rows, ...data.past].map((r) => r.id);
+	};
+
+	test("the notice opens its entry, also when it is old", async () => {
+		const id = await submittedLog(new Date(Date.now() - 30 * 86_400_000));
+		expect((await accept(id, { user: staff.root })).status).toBe(200);
+		const notice = await NotificationModel.findOne({
+			"payload.logId": id,
+		}).lean();
+		expect(notice?.payload).toMatchObject({
+			href: `/admin?activity=mine&entry=${id}`,
+		});
+
+		const path = `/api/admin/activity?view=mine&entry=${id}`;
+		expect(await listed(path, staff.mod)).toContain(id);
+		// Somebody else's entry stays out of their list.
+		expect(await listed(path, staff.admin)).not.toContain(id);
+		expect(
+			await listed(`/api/admin/activity?entry=${id}`, staff.root)
+		).toContain(id);
+	});
+
+	test("it opens no other view, and must be an id", async () => {
+		const id = await submittedLog();
+		const team = `/api/admin/activity?view=team&entry=${id}`;
+		expect((await call("GET", team, { user: staff.mod })).status).toBe(403);
+		expect((await call("GET", team)).status).toBe(401);
+		const wrong = "/api/admin/activity?entry=nope";
+		expect((await call("GET", wrong, { user: staff.mod })).status).toBe(400);
 	});
 });

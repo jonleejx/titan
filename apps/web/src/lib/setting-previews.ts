@@ -32,7 +32,6 @@ export type HudDrawing =
 	| "levelHudPercent"
 	| "levelHudPlace"
 	| "levelHudTitle"
-	| "logo"
 	| "mvmTimer"
 	| "mvmTimes"
 	| "panelInterval"
@@ -52,8 +51,7 @@ export type ChatDrawing =
 	| "notice"
 	| "roleIcons"
 	| "roundSummary"
-	| "shortPrefix"
-	| "today";
+	| "shortPrefix";
 
 /** Drawings of the game world: players, weapons, the map. */
 export type WorldDrawing =
@@ -117,7 +115,6 @@ export const SETTING_PREVIEWS: Readonly<Record<string, PreviewDrawing>> = {
 	buildingHats: "buildingHat",
 	fov: "fov",
 	gravestones: "gravestone",
-	helpMenu: "today",
 	hideEffects: "effects",
 	hideSprays: "spray",
 	lowPerformance: "lowPerformance",
@@ -132,7 +129,6 @@ export const SETTING_PREVIEWS: Readonly<Record<string, PreviewDrawing>> = {
 	levelHudTitle: "levelHudTitle",
 	levelHudX: "levelHudPlace",
 	levelHudY: "levelHudPlace",
-	logo: "logo",
 	strangeHud: "strangeHud",
 	targetHud: "targetHud",
 	targetHudSpawn: "targetHudSpawn",

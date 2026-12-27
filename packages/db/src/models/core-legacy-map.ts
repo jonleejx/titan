@@ -160,7 +160,7 @@ export const coreLegacyTableMap: Record<string, LegacyTableMapping> = {
 			email: "contactEmail",
 			gems: "gems",
 			globalchat: "gameSettings.globalChat",
-			helpmenu: "gameSettings.helpMenu",
+			helpmenu: null, // dropped: no plugin read it (#3311)
 			hidechat: "gameSettings.hideChat",
 			hideeffects: "gameSettings.hideEffects",
 			id: "legacyId", // public profile id used by /profiles/<id> and @mentions
@@ -181,7 +181,7 @@ export const coreLegacyTableMap: Record<string, LegacyTableMapping> = {
 			leveltiers: "gameSettings.levelTiers",
 			levelupnotifications: "gameSettings.levelUpNotifications",
 			loadout_preset: "gameSettings.loadoutPreset",
-			logo: "gameSettings.logo",
+			logo: null, // dropped: no plugin read it (#3311)
 			luckycoins: "luckycoins",
 			maxslots: "maxSlots",
 			missionprogress: "gameSettings.missionProgress",

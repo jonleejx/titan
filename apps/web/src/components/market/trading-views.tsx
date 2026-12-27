@@ -120,7 +120,8 @@ export function OffersList({ box }: { box: OfferBox }) {
 	}, [offers, box, loaded, q, t]);
 	useLinkedOffer(
 		offers.map((offer) => offer.id),
-		{ answered: box === "received" && !query.hasNextPage, loaded }
+		{ answered: box === "received", loaded },
+		query
 	);
 	// Accept / decline / cancel moves the card out of this box: keep focus
 	// in the list instead of dropping it to <body>.

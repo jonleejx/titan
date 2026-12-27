@@ -37,7 +37,6 @@ export const gameSettingsSchema = new Schema(
 		gravestones: { default: true, type: Boolean }, // (new) players' gravestones shown (#255)
 		handSize: { max: 4, min: 0, type: Number }, // (new) Titan+ hand size, 0 normal
 		headSize: { max: 4, min: 0, type: Number }, // (new) Titan+ head size, 0 normal
-		helpMenu: { default: true, type: Boolean }, // helpmenu
 		hideChat: { default: false, type: Boolean }, // hidechat
 		hideEffects: { default: false, type: Boolean }, // hideeffects
 		hideSprays: { default: false, type: Boolean }, // (new) other players' sprays and spray items hidden
@@ -58,7 +57,6 @@ export const gameSettingsSchema = new Schema(
 		levelUpNotifications: { default: 1, type: Number }, // levelupnotifications
 		levelUpSounds: { default: true, type: Boolean }, // (new) level-up sounds and voice lines heard
 		loadoutPreset: { default: 0, type: Number }, // loadout_preset
-		logo: { default: true, type: Boolean }, // logo
 		lootSounds: { default: true, type: Boolean }, // (new) loot sounds heard
 		lowPerformance: { type: Boolean }, // (new) heavy effects hidden on the game servers, off unless turned on (#1646)
 		maHints: { type: Boolean }, // (new) automatic hints on Machine Attacks maps, on unless turned off

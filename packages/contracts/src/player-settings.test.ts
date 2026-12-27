@@ -55,6 +55,12 @@ describe("player settings list", () => {
 		}
 	});
 
+	test("the settings that did nothing in the game are gone (#3311)", () => {
+		const keys = LIST.map((setting) => setting.key);
+		expect(keys).not.toContain("helpMenu");
+		expect(keys).not.toContain("logo");
+	});
+
 	test("Snow/Fog is not a Christmas setting: it hides rain, leaves and fog too", () => {
 		const snow = LIST.find(({ key }) => key === "snow");
 		expect(snow).not.toHaveProperty("seasonal");

@@ -26,6 +26,15 @@ describe("memoryOf", () => {
 		expect(linkedBy).toEqual(["voucher-page", "voucher-q"]);
 	});
 
+	test("a link to one entry of the staff activity is not kept", () => {
+		const { choices, linkedBy } = memoryOf("/admin", {
+			activity: "",
+			entry: "",
+		});
+		expect(choices).toEqual({ activity: "" });
+		expect(linkedBy).toEqual(["entry"]);
+	});
+
 	test("one name for every record's page, one per list on a page", () => {
 		const list = { q: "", sort: "" };
 		const one = memoryOf("/staff/76561198000000001", list).name;

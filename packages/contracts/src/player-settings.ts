@@ -76,9 +76,6 @@ export const PLAYER_SETTINGS = [
 		flag("gravestones", "Gravestones", true, {
 			description: "Show the gravestones of other players and their messages.",
 		}),
-		flag("helpMenu", "Today Feed", true, {
-			description: "Show the Today feed when you connect.",
-		}),
 		flag("snow", "Snow/Fog", true, {
 			description:
 				"Snow, rain, leaves and fog on the maps that have them, all year. In game: !snow.",
@@ -147,9 +144,6 @@ export const PLAYER_SETTINGS = [
 		flag("strangeHud", "Strange Weapon Hud", true, {
 			description:
 				"On the Idle server, shows the rank, the kills and the next rank of the strange weapon you hold. In game: !strangehud.",
-		}),
-		flag("logo", "Logo", true, {
-			description: "Shows the logo bottom-left 5 seconds after respawning.",
 		}),
 	]),
 	...rows("center", GAME, [

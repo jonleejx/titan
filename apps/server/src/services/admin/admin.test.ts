@@ -318,6 +318,35 @@ describe("follow-up workflow", () => {
 		).toBe(true);
 		expect(mine.past.some((r) => r.message === "old")).toBe(false);
 	});
+
+	test("the entry a link names is listed however old, to its owner and root (#3323)", async () => {
+		const mod = await makeUser("mod");
+		const other = await makeUser("mod");
+		const log = await ServerLogModel.create({
+			actorId: mod.id,
+			createdAt: new Date(Date.now() - 30 * 86_400_000),
+			message: "an old kick",
+			status: "rejected",
+		});
+		const id = String(log._id);
+		const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
+
+		expect(ids((await listMyActivity(mod.id)).actionRequired)).toEqual([]);
+		const mine = await listMyActivity(mod.id, id);
+		expect(ids(mine.actionRequired)).toEqual([id]);
+		expect(ids((await listTeamActivity()).past)).not.toContain(id);
+		expect(ids((await listTeamActivity(id)).past)).toContain(id);
+		// Another staff member learns nothing about it.
+		const theirs = await listMyActivity(other.id, id);
+		expect(theirs).toEqual({ actionRequired: [], past: [] });
+
+		// One that the list has already is not there twice.
+		const fresh = await logStaffAction(mod, "kicked a player");
+		const freshId = String(fresh?._id);
+		expect(ids((await listMyActivity(mod.id, freshId)).past)).toEqual([
+			freshId,
+		]);
+	});
 });
 
 describe("alerts", () => {

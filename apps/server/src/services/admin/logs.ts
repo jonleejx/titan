@@ -191,10 +191,30 @@ export function toServerLogDto(r: ServerLogDoc): ServerLogRow {
 }
 
 /**
+ * The entry a link names (#3323), when the list does not reach it: it is older
+ * than the window or past the last row. Only one of `actorId`, when given.
+ */
+function missingEntry(
+	rows: readonly { _id: Id }[],
+	entry: string | undefined,
+	actorId?: Id
+) {
+	if (!entry || rows.some((r) => String(r._id) === entry.toLowerCase())) {
+		return [];
+	}
+	const filter: Record<string, unknown> = {
+		_id: entry,
+		...(actorId ? { actorId } : {}),
+	};
+	return ServerLogModel.find(filter, LIST_FIELDS).lean();
+}
+
+/**
  * Root ("Team Activity") view: every log of the last 7 days split into the
  * follow-up queue (required/submitted, excluding map ratings) and the rest.
+ * `entry` is in it however old it is.
  */
-export async function listTeamActivity(now = new Date()) {
+export async function listTeamActivity(entry?: string, now = new Date()) {
 	const rows = await ServerLogModel.find(
 		{ createdAt: { $gte: since(now) } },
 		LIST_FIELDS
@@ -202,6 +222,7 @@ export async function listTeamActivity(now = new Date()) {
 		.sort({ createdAt: -1 })
 		.limit(MAX_ROWS)
 		.lean();
+	rows.push(...(await missingEntry(rows, entry)));
 	const queue = rows.filter(
 		(r) =>
 			(r.status === "required" || r.status === "submitted") &&
@@ -223,9 +244,14 @@ export const ACTION_REQUIRED: ServerLogStatus[] = [
 /**
  * Staff ("My Activity") view: own logs from the last 7 days plus any older
  * log still marked required / not accepted. Split into "action required"
- * (required, rejected, not accepted) and "past" (everything else).
+ * (required, rejected, not accepted) and "past" (everything else). `entry`, when
+ * it is their own, is in it however old it is.
  */
-export async function listMyActivity(actorId: Id, now = new Date()) {
+export async function listMyActivity(
+	actorId: Id,
+	entry?: string,
+	now = new Date()
+) {
 	const rows = await ServerLogModel.find(
 		{
 			$or: [
@@ -239,6 +265,7 @@ export async function listMyActivity(actorId: Id, now = new Date()) {
 		.sort({ createdAt: -1 })
 		.limit(MAX_ROWS)
 		.lean();
+	rows.push(...(await missingEntry(rows, entry, actorId)));
 	return {
 		actionRequired: rows
 			.filter((r) => ACTION_REQUIRED.includes(r.status as ServerLogStatus))
@@ -286,6 +313,9 @@ const REVIEW: Record<ReviewAction, ReviewStep> = {
 	},
 };
 
+/** The address of one entry in "My activity" on the staff home (#3323). */
+const myEntryPath = (logId: Id) => `/admin?activity=mine&entry=${logId}`;
+
 /**
  * Root reviews a log: `request` (→ required; allowed from any status except
  * required), `accept` (submitted → accepted) or `reject` (submitted →
@@ -326,7 +356,10 @@ export function reviewFollowup(
 					{
 						category: "system",
 						message: step.message,
-						payload: { href: "/admin", logId: String(updated._id) },
+						payload: {
+							href: myEntryPath(updated._id),
+							logId: String(updated._id),
+						},
 						recipientId: updated.actorId,
 						title: step.title,
 						type: `admin.followup.${action}`,

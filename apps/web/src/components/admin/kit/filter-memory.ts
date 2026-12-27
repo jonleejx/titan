@@ -12,6 +12,7 @@ const LOOKUPS = new Set([
 	"applicant",
 	"author",
 	"contest",
+	"entry",
 	"from",
 	"host",
 	"issue",

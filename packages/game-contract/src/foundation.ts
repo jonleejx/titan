@@ -57,7 +57,6 @@ export const GAME_SETTINGS_SHAPE = {
 	gravestones: flag,
 	handSize: z.number().int().min(0).max(4),
 	headSize: z.number().int().min(0).max(4),
-	helpMenu: flag,
 	hideChat: flag,
 	hideEffects: flag,
 	hideSprays: flag,
@@ -78,7 +77,6 @@ export const GAME_SETTINGS_SHAPE = {
 	levelUpNotifications: small,
 	levelUpSounds: flag,
 	loadoutPreset: z.number().int().min(0).max(LOADOUT_PRESET_MAX),
-	logo: flag,
 	lootSounds: flag,
 	lowPerformance: flag,
 	maHints: flag,
@@ -170,10 +168,24 @@ const PATCH_SHAPE = Object.fromEntries(
 	>;
 };
 
-export const GameSettingsPatchSchema = z
-	.object(PATCH_SHAPE)
-	.strict()
-	.refine((p) => Object.keys(p).length > 0, "Empty patch");
+/** Settings that are gone (#3311). */
+const RETIRED_SETTINGS = new Set(["helpMenu", "logo"]);
+
+/** A server with an older plugin may still send one beside others: those count. */
+const dropRetired = (patch: unknown): unknown =>
+	typeof patch === "object" && patch !== null && !Array.isArray(patch)
+		? Object.fromEntries(
+				Object.entries(patch).filter(([key]) => !RETIRED_SETTINGS.has(key))
+			)
+		: patch;
+
+export const GameSettingsPatchSchema = z.preprocess(
+	dropRetired,
+	z
+		.object(PATCH_SHAPE)
+		.strict()
+		.refine((p) => Object.keys(p).length > 0, "Empty patch")
+);
 
 /* --------------------------------- events ---------------------------------- */
 

@@ -8,8 +8,8 @@ import { settingDates } from "./setting-dates";
  * Closed: a new setting never goes here, it gets its date in setting-dates.ts.
  */
 const FROM_BEFORE = new Set(
-	`thirdPerson pyroVision hideEffects helpMenu snow targetHud targetHudSpawn
-	levelHud levelHudAnimation levelHudPercent logo dropXp dropGems dropLucky
+	`thirdPerson pyroVision hideEffects snow targetHud targetHudSpawn
+	levelHud levelHudAnimation levelHudPercent dropXp dropGems dropLucky
 	questNotifications challengeNotifications missionProgress jobProgress
 	spectators supplyFaucets reanimators missionStats jobStats globalChat
 	hideChat botChat chatBubbles tips chatPrefix shortChatPrefix

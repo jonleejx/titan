@@ -195,23 +195,6 @@ function LevelUp({ value }: DrawingProps) {
 	);
 }
 
-/** The Today feed, open over the game when you connect. */
-function Today({ on }: DrawingProps) {
-	return (
-		<GameScreen hud={false} weapon={false}>
-			<Part h={56} on={on} w={48} x={6} y={10}>
-				<Word className="fill-brand-text" x={12} y={22}>
-					Today
-				</Word>
-				<Box className="fill-foreground/50" h={3} w={36} x={12} y={30} />
-				<Box h={3} w={28} x={12} y={38} />
-				<Box className="fill-foreground/50" h={3} w={34} x={12} y={46} />
-				<Box h={3} w={24} x={12} y={54} />
-			</Part>
-		</GameScreen>
-	);
-}
-
 export const CHAT_DRAWINGS: Record<ChatDrawing, ComponentType<DrawingProps>> = {
 	chatLine: ChatLine,
 	chatPrefix: ChatPrefix,
@@ -220,5 +203,4 @@ export const CHAT_DRAWINGS: Record<ChatDrawing, ComponentType<DrawingProps>> = {
 	roleIcons: RoleIcons,
 	roundSummary: RoundSummary,
 	shortPrefix: ShortPrefix,
-	today: Today,
 };

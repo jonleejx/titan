@@ -29,7 +29,7 @@ import {
 	TriangleAlertIcon,
 	XIcon,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { api } from "@/lib/api-client";
 import { ADMIN_ACTIVITY_KEY, adminActivityKey } from "@/lib/live/query-keys";
@@ -57,8 +57,26 @@ export const LOG_ROWS_STEP = 25;
 
 type View = "team" | "mine";
 
-/** Kept in the address; empty is the team for root, else the only view. */
-const DEFAULTS = { activity: "" };
+/**
+ * Kept in the address: `activity` is empty for the team (root) or the only
+ * view, `entry` is the one log that a link names (#3323).
+ */
+const DEFAULTS = { activity: "", entry: "" };
+const ENTRY_ID = /^[a-f0-9]{24}$/;
+
+const rowId = (id: string) => `log-${id}`;
+
+/** The linked entry comes first, so a list of hundreds need not be drawn. */
+function linkedFirst(rows: ServerLogRow[], linked: string): ServerLogRow[] {
+	const row = linked ? rows.find(({ id }) => id === linked) : undefined;
+	return row ? [row, ...rows.filter((other) => other !== row)] : rows;
+}
+
+const LINKED_ROW = {
+	"aria-current": true,
+	className: "outline-2 outline-brand -outline-offset-2",
+	"data-state": "selected",
+} as const;
 
 const REVIEWED: Record<ReviewAction, string> = {
 	accept: "Follow up accepted",
@@ -70,11 +88,14 @@ export function LogTable({
 	rows,
 	empty,
 	actions,
+	linked = "",
 	showExplanation = true,
 }: {
 	rows: ServerLogRow[];
 	empty: string;
 	actions?: (row: ServerLogRow) => React.ReactNode;
+	/** The id of the entry that the address names: first and marked. */
+	linked?: string;
 	showExplanation?: boolean;
 }) {
 	const [limit, setLimit] = useState(LOG_ROWS_STEP);
@@ -82,6 +103,7 @@ export function LogTable({
 	if (rows.length === 0) {
 		return <EmptyState className="py-8" title={empty} />;
 	}
+	const shown = linkedFirst(rows, linked).slice(0, limit);
 	const left = rows.length - limit;
 	const showMore = () => {
 		flushSync(() => setLimit(limit + LOG_ROWS_STEP));
@@ -106,8 +128,12 @@ export function LogTable({
 					</TableRow>
 				</TableHeader>
 				<TableBody ref={body}>
-					{rows.slice(0, limit).map((row) => (
-						<TableRow key={row.id}>
+					{shown.map((row) => (
+						<TableRow
+							{...(row.id === linked ? LINKED_ROW : {})}
+							id={rowId(row.id)}
+							key={row.id}
+						>
 							<StackCell className="pl-4 align-top" label="Follow up">
 								<LogStatusBadge status={row.status} />
 							</StackCell>
@@ -233,12 +259,27 @@ export function ActivityPanel({ isRoot }: { isRoot: boolean }) {
 	const queryClient = useQueryClient();
 	const [address, setAddress] = useUrlFilters(DEFAULTS, IN_PLACE);
 	const view: View = isRoot && address.activity !== "mine" ? "team" : "mine";
+	const linked = ENTRY_ID.test(address.entry) ? address.entry : "";
 	const [followup, setFollowup] = useState<ServerLogRow | null>(null);
 	const { data, isPending, isError, error } = useQuery({
-		queryFn: () => api.get<ActivityResponse>("/api/admin/activity", { view }),
-		queryKey: adminActivityKey(view),
+		queryFn: () =>
+			api.get<ActivityResponse>("/api/admin/activity", {
+				entry: linked || undefined,
+				view,
+			}),
+		queryKey: [...adminActivityKey(view), linked],
 		refetchInterval: livePoll(60_000),
 	});
+	// Once per link: a later refresh of the list does not move the page.
+	const scrolledTo = useRef("");
+	useEffect(() => {
+		if (data && linked && scrolledTo.current !== linked) {
+			scrolledTo.current = linked;
+			document
+				.getElementById(rowId(linked))
+				?.scrollIntoView({ block: "center" });
+		}
+	}, [data, linked]);
 	const review = useMutation({
 		mutationFn: (vars: { id: string; action: ReviewAction }) =>
 			api.post(`/api/admin/activity/${vars.id}/review`, {
@@ -329,7 +370,9 @@ export function ActivityPanel({ isRoot }: { isRoot: boolean }) {
 		<div className="space-y-6">
 			{isRoot ? (
 				<Tabs
-					onValueChange={(v) => setAddress({ activity: v === "mine" ? v : "" })}
+					onValueChange={(v) =>
+						setAddress({ activity: v === "mine" ? v : "", entry: "" })
+					}
 					value={view}
 				>
 					<TabsList>
@@ -351,6 +394,7 @@ export function ActivityPanel({ isRoot }: { isRoot: boolean }) {
 						<LogTable
 							actions={reviewActions}
 							empty="No follow ups pending."
+							linked={linked}
 							rows={data.queue}
 						/>
 					</Section>
@@ -361,6 +405,7 @@ export function ActivityPanel({ isRoot }: { isRoot: boolean }) {
 						<LogTable
 							actions={reviewActions}
 							empty="No staff actions in the last 7 days."
+							linked={linked}
 							rows={data.past}
 						/>
 					</Section>
@@ -375,6 +420,7 @@ export function ActivityPanel({ isRoot }: { isRoot: boolean }) {
 						<LogTable
 							actions={followupActions}
 							empty="You're all caught up."
+							linked={linked}
 							rows={data.actionRequired}
 						/>
 					</Section>
@@ -385,6 +431,7 @@ export function ActivityPanel({ isRoot }: { isRoot: boolean }) {
 						<LogTable
 							actions={followupActions}
 							empty="No actions logged in the last 7 days."
+							linked={linked}
 							rows={data.past}
 						/>
 					</Section>

@@ -37,6 +37,26 @@ test("a short list has no button", () => {
 	expect(text).not.toContain("Show more");
 });
 
+test("the entry of a link comes first and is marked, however far down (#3323)", () => {
+	const text = renderToStaticMarkup(
+		<LogTable empty="Nothing." linked="log-480" rows={rows(500)} />
+	);
+	// No more rows than without a link.
+	expect(text.split("<tr")).toHaveLength(LOG_ROWS_STEP + 2);
+	expect(text.split('aria-current="true"')).toHaveLength(2);
+	expect(text.indexOf("Action 480")).toBeGreaterThan(-1);
+	expect(text.indexOf("Action 480")).toBeLessThan(text.indexOf("Action 0<"));
+	expect(text.split("Action 480")).toHaveLength(2);
+});
+
+test("a link to an entry that is not in the list marks nothing", () => {
+	const text = renderToStaticMarkup(
+		<LogTable empty="Nothing." linked="log-900" rows={rows(3)} />
+	);
+	expect(text).not.toContain("aria-current");
+	expect(text.indexOf("Action 0<")).toBeLessThan(text.indexOf("Action 1<"));
+});
+
 test("no rows: the empty text", () => {
 	expect(html(0)).toContain("Nothing.");
 });
