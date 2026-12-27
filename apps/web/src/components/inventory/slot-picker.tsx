@@ -34,6 +34,7 @@ import { canShuffle, PICKED_SLOTS } from "./shuffle-slots";
 import type { InventoryRow } from "./types";
 import { useLoadout, usePresetName, useSaveSlots } from "./use-loadout";
 import { useEditPreset } from "./use-presets";
+import { wornTiles } from "./worn-tile";
 
 /**
  * Empty slot, Random item (not in PICKED_SLOTS), and the shuffle of this slot
@@ -278,7 +279,7 @@ export function SlotPicker({
 				})
 			}
 			open={Boolean(target)}
-			picked={[]}
+			picked={wornTiles(options.data?.items, target?.slot.item)}
 			remember="loadout-item"
 			single
 			title="Select item to equip"

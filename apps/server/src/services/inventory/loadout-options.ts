@@ -1,9 +1,10 @@
 // What the loadout's pickers and the tool items offer
 // (load_inventory_items_for_loadout.php): the player's own copies of one kind
 // of item. Copies that differ (a level, an effect, a paint, wear) are a tile
-// each, copies that are alike share one with their count (#1621). Mini hats are
-// a tile each: two alike can be worn on each other (#1998).
-import { copyKey } from "@hype/contracts/copy-key";
+// each, copies that are alike share one with their count (#1621). The level of
+// a consumable does not count (#3235). Mini hats are a tile each: two alike can
+// be worn on each other (#1998).
+import { tileKey } from "@hype/contracts/copy-key";
 import type { ItemCopyView } from "@hype/contracts/item-copy";
 import { MEDAL_ITEM_TYPE } from "@hype/contracts/medal-items";
 import { MINI_HAT_ITEM_TYPE } from "@hype/contracts/mini-hats";
@@ -49,13 +50,21 @@ export interface LoadoutOption extends ItemDefView, ItemCopyView {
 
 const addedAt = (row: OwnRow): string => row._id.getTimestamp().toISOString();
 
-/** A stack stands for several copies: no serial and no giver of one of them. */
-const stacked = (tile: LoadoutOption, row: OwnRow): LoadoutOption => ({
+/**
+ * A stack stands for several copies: no serial and no giver of one of them, and
+ * no level when theirs differ.
+ */
+const stacked = (
+	tile: LoadoutOption,
+	row: OwnRow,
+	{ level = null }: ItemCopyView
+): LoadoutOption => ({
 	...tile,
 	addedAt: addedAt(row),
 	count: tile.count + 1,
 	favourite: tile.favourite || Boolean(row.favourite),
 	gift: null,
+	level: (tile.level ?? null) === level ? level : null,
 	serial: null,
 });
 
@@ -116,15 +125,18 @@ export async function loadoutOptions(
 	const tiles = new Map<string, LoadoutOption>();
 	for (const [i, row] of rows.entries()) {
 		const item = itemOf.get(String(row.itemId));
+		if (!item) {
+			continue;
+		}
 		const view = views[i] ?? {};
 		const key =
 			category === MINI_HAT_ITEM_TYPE
 				? String(row._id)
-				: `${String(row.itemId)} ${copyKey(view)}`;
+				: `${item.itemId} ${tileKey({ ...view, type: item.type })}`;
 		const tile = tiles.get(key);
 		if (tile) {
-			tiles.set(key, stacked(tile, row));
-		} else if (item) {
+			tiles.set(key, stacked(tile, row, view));
+		} else {
 			tiles.set(key, {
 				...withCopy(item, view),
 				addedAt: addedAt(row),

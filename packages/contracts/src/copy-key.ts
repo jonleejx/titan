@@ -1,5 +1,6 @@
 // Which copies of one item may share a tile (#1621). No zod here: client
 // bundles import this file.
+import { CONSUMABLE_TYPE } from "./consumable-kinds";
 import type { ItemCopyView } from "./item-copy";
 
 /**
@@ -23,3 +24,13 @@ export const copyKey = (copy: ItemCopyView): string =>
 		copy.pet ?? null,
 		Boolean(copy.shiny),
 	]);
+
+/**
+ * The key of the loadout picker's tiles, for copies of one item. The level of a
+ * consumable is left out (#3235): it does nothing, and with a tile per level
+ * one kind of ticket filled the list.
+ */
+export const tileKey = (copy: ItemCopyView & { type: string }): string =>
+	copyKey(
+		copy.type.includes(CONSUMABLE_TYPE) ? { ...copy, level: null } : copy
+	);
