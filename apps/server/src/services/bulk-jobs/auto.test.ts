@@ -8,6 +8,7 @@ import {
 	describe,
 	expect,
 	setDefaultTimeout,
+	spyOn,
 	test,
 } from "bun:test";
 import {
@@ -53,8 +54,10 @@ const { awardHeld, holdFromInventory } = await import(
 const { unwrapCopy, wrapCopy } = await import("../inventory/item-gateway-wrap");
 const { grantItems } = await import("../inventory/testing");
 const { sweepArrivals } = await import("./auto");
+const { chestsHandler } = await import("./chests");
 const { startChestJob } = await import("./start");
 const { workJob } = await import("./engine");
+const { stopBulkJob } = await import("./views");
 const { runBulkJobs } = await import("./worker");
 
 const ONE_CHEST = /^Your chest opened by itself: \w+ .+\.$/u;
@@ -160,6 +163,37 @@ describe("with the setting on", () => {
 		expect(await jobsOf(owner)).toMatchObject([
 			{ seen: true, total: 3 },
 			{ done: 1, seen: false, total: 1 },
+		]);
+	});
+
+	test("Stop during the last group does not hold back later chests", async () => {
+		const owner = await playerWith("autoOpenChests");
+		const chest = await makeChest();
+		await grantItems(owner, chest._id, 2);
+		const open = chestsHandler.work;
+		let press: Promise<unknown> | null = null;
+		const pressed = spyOn(chestsHandler, "work").mockImplementation(
+			async (job, ...rest) => {
+				// Once: the group runs again after it met the player's write.
+				press ??= stopBulkJob(String(owner.userId), String(job._id));
+				await press;
+				return await open(job, ...rest);
+			}
+		);
+		try {
+			await runBulkJobs();
+		} finally {
+			pressed.mockRestore();
+		}
+		expect(await jobsOf(owner)).toMatchObject([
+			{ done: 2, status: "done", stopping: true },
+		]);
+
+		await grantItems(owner, chest._id);
+		await runBulkJobs();
+		expect(await ownedOf(owner.userId, [chest._id])).toBe(0);
+		expect(await jobsOf(owner)).toMatchObject([
+			{ done: 3, status: "done", stopping: false, total: 3 },
 		]);
 	});
 });

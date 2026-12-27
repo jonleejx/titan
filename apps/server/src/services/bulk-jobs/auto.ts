@@ -163,7 +163,14 @@ async function putOnJob(
 		{
 			$inc: { total: ids.length },
 			$push: { "pick.ids": { $each: ids } },
-			$set: { autoAt, finishedAt: null, nextAt: autoAt, status: "running" },
+			$set: {
+				autoAt,
+				finishedAt: null,
+				nextAt: autoAt,
+				status: "running",
+				// A Stop during its last group was not for the ones that came later.
+				stopping: false,
+			},
 			$unset: { expiresAt: 1 },
 		},
 		{ session, sort: { _id: -1 } }
