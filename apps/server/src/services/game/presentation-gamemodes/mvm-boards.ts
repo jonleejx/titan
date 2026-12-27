@@ -5,6 +5,7 @@
 import { NovusMissionCompletionModel } from "@hype/db";
 import { MVM_RATING } from "@hype/game-contract";
 
+import { missionNow } from "../../servers/map-pools/renames";
 import { whoPlayed } from "../../stats/mission-played";
 import { missionId, RANKED, type SavedAs } from "../../stats/mission-records";
 import type { ObjectId } from "../core/types";
@@ -42,7 +43,16 @@ interface RunRow extends SavedAs {
 const enough = (played: number | null | undefined, waves: number) =>
 	(played ?? waves) >= waves * MVM_RATING.minWaveShare;
 
-/** Every board by its key, or the boards of the runs finished in `span` only. */
+/** The key of a board as it is now: its mission can have a new name since. */
+export function boardNow(key: string): string {
+	const [mission = "", ...rest] = key.split(":");
+	return [missionNow(mission).toLowerCase(), ...rest].join(":");
+}
+
+/**
+ * Every board by its key, as the site has them. With a `span`, the boards that
+ * pay: the runs finished in it only, and none of a dev server.
+ */
 export async function rankedBoards(
 	span: { end: Date; start: Date } | null = null
 ): Promise<Map<string, Board>> {
@@ -50,7 +60,13 @@ export async function rankedBoards(
 		{
 			$match: {
 				...RANKED,
-				...(span ? { completedAt: { $gte: span.start, $lt: span.end } } : {}),
+				...(span
+					? {
+							// `bonusXp` is left out on dev servers.
+							bonusXp: { $exists: true },
+							completedAt: { $gte: span.start, $lt: span.end },
+						}
+					: {}),
 			},
 		},
 		{

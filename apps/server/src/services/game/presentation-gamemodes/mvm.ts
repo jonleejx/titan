@@ -56,6 +56,7 @@ import {
 	NOT_AFK,
 	runShare,
 	runTeamSize,
+	sameMission,
 	sentTeam,
 	toldBest,
 	waveSeconds,
@@ -252,8 +253,7 @@ async function newToMission(
 		// A row from before the rules counts as finished too.
 		...NOT_AFK,
 		$or: [{ unranked: "" }, { unranked: { $exists: false } }],
-		map: p.map,
-		popfile: p.popfile,
+		...sameMission(p),
 		steamId: { $in: players },
 	}).session(ctx.session);
 	const done = new Set(before.map(String));

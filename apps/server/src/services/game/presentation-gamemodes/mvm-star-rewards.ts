@@ -19,6 +19,7 @@ import {
 } from "@hype/game-contract";
 
 import { notify } from "../../core/notifications";
+import { missionNow } from "../../servers/map-pools/renames";
 import {
 	catalogue,
 	mapKey,
@@ -40,6 +41,9 @@ interface StarRun extends SavedAs {
 
 const REWARDED = [2, 3, 4, 5] as const;
 const MOST = 5;
+
+/** A stored mission id as it is now: the mission can have a new name since. */
+const idNow = (id: string) => missionNow(id).toLowerCase();
 
 /** The missions of a map with rewards that a player can still play: the ones on our lists. */
 async function missionsToDo(map: string): Promise<string[]> {
@@ -67,7 +71,7 @@ async function payPlayer(
 		{ session }
 	).lean<{ mission: string; star: number }[]>();
 	const has = (id: string, star: number) =>
-		had.some((one) => one.mission === id && one.star === star);
+		had.some((one) => idNow(one.mission) === id && one.star === star);
 	const row = { map, paidAt: new Date(), sessionId: run.sessionId, steamId };
 	const given: MvmRunReward[] = [];
 	for (const star of REWARDED) {
@@ -248,9 +252,11 @@ export async function payOwedStars(): Promise<{ starRewards: number }> {
 			},
 		},
 	]);
-	const most = new Map(
-		paid.map(({ _id, star }) => [`${_id.steamId}:${_id.mission}`, star])
-	);
+	const most = new Map<string, number>();
+	for (const { _id, star } of paid) {
+		const key = `${_id.steamId}:${idNow(_id.mission)}`;
+		most.set(key, Math.max(star, most.get(key) ?? 0));
+	}
 	const short = await shortMissions();
 	let starRewards = 0;
 	for (const row of rows) {

@@ -5,6 +5,7 @@
 import { NovusMissionCompletionModel, NovusWaveModel } from "@hype/db";
 import { hadNoClass, isMvmAfk } from "@hype/game-contract";
 
+import { missionSavedAs } from "../../servers/map-pools/renames";
 import type { EventCtx } from "../core/registry";
 import type { ObjectId } from "../core/types";
 
@@ -23,9 +24,19 @@ export interface TimeField {
 	x1000: boolean;
 }
 
+/** What a query asks for to find a mission's rows, also under its old names. */
+export const sameMission = ({
+	map,
+	popfile,
+}: Pick<TimeField, "map" | "popfile">) => ({
+	map,
+	popfile: { $in: missionSavedAs({ map, popfile }) },
+});
+
 /** What a query asks for to find the rows a time of `field` compares with. */
 export const sameGroup = (field: TimeField) => ({
 	...field,
+	...sameMission(field),
 	extendedUpgrades: field.extendedUpgrades ? true : { $ne: true },
 });
 

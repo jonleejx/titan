@@ -8,7 +8,7 @@ import { loadProfileCards } from "../../core/user-cards";
 import { shareMissionDone } from "../../social/moment-events-more";
 import { withdrawThing } from "../../social/moment-events-site";
 import { missionNamed } from "../../stats/mission-records";
-import { NOT_AFK } from "./mvm-times";
+import { NOT_AFK, sameMission } from "./mvm-times";
 
 type Id = mongoose.Types.ObjectId;
 
@@ -44,8 +44,7 @@ async function onlyFinish(
 		// A row from before the rules counts as finished too.
 		...NOT_AFK,
 		$or: [{ unranked: "" }, { unranked: { $exists: false } }],
-		map,
-		popfile,
+		...sameMission({ map, popfile }),
 		sessionId: { $ne: sessionId },
 		steamId: { $in: steamIds },
 	}).session(session);
