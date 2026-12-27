@@ -78,6 +78,7 @@
 #include <titan/events/presentation-gamemodes>
 #include <titan/afk> // optional: no perk while the owner is AFK (#1608)
 #include <titan/modes> // optional: the game mode, for the stray pets (#3610)
+#include <titan/site>  // optional: signed in on the page of the expeditions (#3612)
 #define REQUIRE_PLUGIN
 #define REQUIRE_EXTENSIONS
 
