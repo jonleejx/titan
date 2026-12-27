@@ -8,7 +8,7 @@ import { SEASON_PACKS } from "./season-pack";
 export const PREVIEW_MS = 7 * 86_400_000;
 
 /** Pet Week too (#2950): the events page links to it before it opens. */
-const SEASON_KEYS = [...SEASON_PACKS, PET_WEEK].map((pack) => pack.key);
+export const SEASON_KEYS = [...SEASON_PACKS, PET_WEEK].map((pack) => pack.key);
 
 /** Query for the campaigns to show now: open ones and season packs to come. */
 export const shownNow = (now: Date) => ({
