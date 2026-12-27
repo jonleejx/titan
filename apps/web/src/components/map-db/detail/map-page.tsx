@@ -121,7 +121,7 @@ export function MapPage({
 					<div className="min-w-0 space-y-4">{side}</div>
 				</div>
 			) : (
-				<div className="grid items-start gap-4 md:grid-cols-2">{side}</div>
+				side
 			)}
 			<MapScreenshots map={{ name: detail.name, title: detail.title }} />
 			<MapActivity byHour={detail.byHour} daily={detail.daily} />
