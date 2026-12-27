@@ -491,7 +491,7 @@ package tasks never drop each other's data.
   was interrupted, or `bun test` called directly, leaves its database until
   the next run's preload (or `bun run test:db:sweep`) drops databases whose
   process has exited on this host (owner marker `__hype_test_owner`; live
-  runs and other hosts are never touched).
+  runs and other hosts are never touched). CI's test groups keep them (`HYPE_TEST_KEEP_DB=1`): a drop stalls the other shards.
 - `scripts/hygiene/test-suites.test.ts` (`bun run check:hygiene`, CI) pins
   the rules: `--timeout` on every DB-backed `bun test` script, no bunfig
   `timeout`, no fixed `hype_test_*` URL, server suites drop only their own

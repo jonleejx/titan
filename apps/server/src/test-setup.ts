@@ -8,6 +8,7 @@
 //   database (src/testing/db.ts); no background autoIndex / autoCreate.
 // - Once per process: drop `hype_test_*_p<pid>` databases left by test runs
 //   that have exited (the last file of a run cannot clean up after itself).
+//   Not with HYPE_TEST_KEEP_DB=1 (scripts/ci/test-group.sh).
 import { setDefaultTimeout } from "bun:test";
 import { mongoose } from "@hype/db";
 import { sweepTestDatabases } from "@hype/db/testing";
@@ -87,7 +88,10 @@ mongoose.Connection.prototype.dropDatabase = function guardedDropDatabase(
 };
 
 // process.env outlives the per-file module reset of --isolate.
-if (process.env.HYPE_TEST_DB_SWEPT !== String(process.pid)) {
+if (
+	process.env.HYPE_TEST_KEEP_DB !== "1" &&
+	process.env.HYPE_TEST_DB_SWEPT !== String(process.pid)
+) {
 	process.env.HYPE_TEST_DB_SWEPT = String(process.pid);
 	const server = new URL(SERVER_TEST_DB_URL);
 	server.pathname = "/";
