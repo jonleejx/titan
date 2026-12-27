@@ -67,9 +67,14 @@ fn endpoint() -> Option<&'static str> {
     non_empty(option_env!("TITAN_UPDATER_ENDPOINT"))
 }
 
-fn updater<R: Runtime>(app: &AppHandle<R>) -> AppResult<tauri_plugin_updater::Updater> {
+fn updater(app: &AppHandle) -> AppResult<tauri_plugin_updater::Updater> {
     let key = pubkey().ok_or_else(|| AppError::Updater("This launcher can't update itself.".into()))?;
-    let mut builder = app.updater_builder().pubkey(key);
+    let leaving = app.clone();
+    let mut builder = app.updater_builder().pubkey(key).on_before_exit(move || {
+        crate::leave(&leaving);
+        // What the plugin does here when it is not told otherwise.
+        leaving.cleanup_before_exit();
+    });
     let endpoint = if crate::portable::is_portable() {
         Some(portable::endpoint())
     } else {
@@ -154,7 +159,7 @@ fn set_phase<R: Runtime>(app: &AppHandle<R>, phase: Phase) {
 /// Checks and, when a new version exists, downloads it. Returns the phase
 /// it ended in. A finished download is never replaced: the restart
 /// installs it and the next run checks again.
-async fn check_and_download<R: Runtime>(app: &AppHandle<R>) -> Phase {
+async fn check_and_download(app: &AppHandle) -> Phase {
     if pubkey().is_none() {
         return Phase::Idle;
     }
@@ -296,7 +301,7 @@ fn download_step(error: &tauri_plugin_updater::Error) -> &'static str {
 }
 
 /// Checks unless a check is running already (`None`).
-async fn run_check<R: Runtime>(app: &AppHandle<R>) -> Option<Phase> {
+async fn run_check(app: &AppHandle) -> Option<Phase> {
     let slot = app.state::<UpdaterSlot>();
     if slot.busy.swap(true, Ordering::AcqRel) {
         return None;
@@ -331,7 +336,7 @@ fn next_check(failures: usize, was_busy: bool) -> Duration {
 /// The background loop: a first check after start, then one every
 /// `CHECK_INTERVAL`, sooner after a failure (`RETRY_AFTER`) and when titan.tf
 /// is back after an outage. Nothing runs in builds without an update key.
-pub fn spawn_background_checks<R: Runtime>(app: &AppHandle<R>) {
+pub fn spawn_background_checks(app: &AppHandle) {
     if pubkey().is_none() {
         log::info!("updates are not configured for this build");
         return;
@@ -395,6 +400,7 @@ pub fn install_update(app: AppHandle, state: tauri::State<'_, AppState>) -> AppR
         fail_saying(&app, "install", message, shown);
         return Err(AppError::Updater(shown.into()));
     }
+    crate::leave(&app);
     app.restart()
 }
 
