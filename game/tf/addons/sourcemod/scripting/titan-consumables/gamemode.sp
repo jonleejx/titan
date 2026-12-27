@@ -2,6 +2,10 @@
 // (legacy titan/stock/gamemode.sp: `sm_servertype` + mod natives).
 
 #include <titan/common/aot-side>
+#include <titan/modes>
+
+#include "modeclass_pure.sp"
+#include "respawn_pure.sp"
 
 // Optional natives of the game-mode plugins (declared here: their vendored
 // includes are old-style syntax; Slender Fortress: <titan/slender>).
@@ -39,19 +43,33 @@ void Gamemode_Init()
 	s_cvServerType = FindConVar("sm_servertype");
 }
 
-static bool Gamemode_TypeContains(const char[] needle)
+/** `sm_servertype`, "" while no plugin has made it. */
+static void Gamemode_Type(char[] type, int maxlen)
 {
+	type[0] = '\0';
 	if (s_cvServerType == null)
 	{
 		s_cvServerType = FindConVar("sm_servertype");
-		if (s_cvServerType == null)
-		{
-			return false;
-		}
 	}
+	if (s_cvServerType != null)
+	{
+		s_cvServerType.GetString(type, maxlen);
+	}
+}
+
+static bool Gamemode_TypeContains(const char[] needle)
+{
 	char type[64];
-	s_cvServerType.GetString(type, sizeof(type));
+	Gamemode_Type(type, sizeof(type));
 	return StrContains(type, needle) != -1;
+}
+
+/** The item respawns a player, and this mode puts who respawns on the other side (#3734). */
+bool Gamemode_RespawnChangesSide(const char[] fn)
+{
+	char type[64];
+	Gamemode_Type(type, sizeof(type));
+	return Respawn_ChangesSide(type, fn);
 }
 
 static bool Gamemode_Native(const char[] name)
@@ -162,6 +180,19 @@ bool Gamemode_MvMMissionOpen()
 	RoundState state = GameRules_GetRoundState();
 	return state == RoundState_RoundRunning || state == RoundState_BetweenRounds
 		|| state == RoundState_Pregame || state == RoundState_Preround;
+}
+
+/** Gun Game, Randomizer, Class Wars or TF2Ware: the mode gives every player a class (modeclass_pure.sp). */
+bool Gamemode_PicksClass()
+{
+	char id[64], type[64], map[PLATFORM_MAX_PATH];
+	if (!Gamemode_Native("TitanMode_GetId") || !TitanMode_GetId(id, sizeof(id)))
+	{
+		id[0] = '\0';
+	}
+	Gamemode_Type(type, sizeof(type));
+	GetCurrentMap(map, sizeof(map));
+	return ModeClass_Picks(id, type, map);
 }
 
 /** FF2 / VSH / Dodgeball: the reanimator limit and one-per-round rules apply. */

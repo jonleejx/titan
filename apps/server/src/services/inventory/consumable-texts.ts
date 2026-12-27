@@ -1,4 +1,4 @@
-// Shop texts of listed consumables that did not say what the item does (#2455, #2458, #2459).
+// Shop texts of listed consumables that did not say what the item does (#2455, #2458, #2459, #3740).
 import { StoreItemModel } from "@hype/db";
 
 import { cleanDescription } from "./catalog";
@@ -15,6 +15,11 @@ export interface TextFix {
 export const CONSUMABLE_TEXT_FIXES: readonly TextFix[] = [
 	{
 		from: "Switch class on the spot, mid-round or mid-wave, without dying: pick the class from a menu and you respawn right where you stand, facing the same way, with the same share of health. Class limits still apply, and MvM handles your upgrades as with any class change. Refused and not spent while dead. Normal servers and MvM; not usable in Dodgeball, boss modes, Prop Hunt, Deathrun or Slender Fortress. In MvM on RED only.",
+		function: CHANGE_CLASS.function,
+		to: CHANGE_CLASS.description,
+	},
+	{
+		from: "Switch class on the spot, mid-round or mid-wave, without dying: pick the class from a menu and you respawn right where you stand, facing the same way, with the same share of health. MvM handles your upgrades as with any class change. Refused and not spent while dead. Normal servers and MvM; not usable in Dodgeball, boss modes, Prop Hunt, Deathrun or Slender Fortress. In MvM on RED only.",
 		function: CHANGE_CLASS.function,
 		to: CHANGE_CLASS.description,
 	},

@@ -374,6 +374,7 @@ static void PlayerBoss_End(bool restore, bool died = false)
 	TF2_RemoveAllWeapons(client);
 	SetEntityHealth(client, healths[view_as<int>(s_BossOwnClass)]);
 	TF2_RegeneratePlayer(client);
+	Rearm_Soon(client); // Randomizer gives weapons at a spawn only (#3742)
 	Titan_PrintPlain(client, "You are yourself again.");
 }
 

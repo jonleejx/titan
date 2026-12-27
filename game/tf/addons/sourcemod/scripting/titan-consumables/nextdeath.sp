@@ -19,7 +19,7 @@
 // All can be armed at once: each has its own consume, and a place taken by the
 // other (or by anyone else) makes the later one stand beside it.
 // Not in Arena, MvM, boss modes, Prop Hunt, Deathrun, SF2 or Dodgeball; the
-// Grave Surprise also works in Arena and MvM.
+// Grave Surprise also works in Arena and MvM. Rise from the Dead is also not for Super Zombie Fortress (#3734).
 
 #include <titan/autoplay>
 
