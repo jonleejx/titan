@@ -190,7 +190,10 @@ describe("container images", () => {
 				[...text.matchAll(/^FROM\s+\S+\s+AS\s+(\S+)/gim)].map((m) => m[1])
 			);
 			const refs = [
-				...[...text.matchAll(FROM_LINE)].map((m) => m[1] ?? ""),
+				// "scratch" is Docker's empty base, not an image: it has no digest.
+				...[...text.matchAll(FROM_LINE)]
+					.map((m) => m[1] ?? "")
+					.filter((ref) => ref !== "scratch"),
 				...[...text.matchAll(COPY_FROM)]
 					.map((m) => m[1] ?? "")
 					.filter((ref) => !stages.has(ref)),
