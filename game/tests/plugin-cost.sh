@@ -87,8 +87,7 @@ CLASSES=(scout soldier pyro demoman heavyweapons engineer medic sniper spy soldi
 
 say "the timing extension and the test plugin" # first, as TF2 takes minutes to download
 dpkg --add-architecture i386
-timeout -k 15 600 apt-get -o DPkg::Lock::Timeout=300 -o Acquire::Retries=3 update -qq
-DEBIAN_FRONTEND=noninteractive timeout -k 15 600 apt-get -o DPkg::Lock::Timeout=300 -o Acquire::Retries=3 install -y -qq g++-multilib >/dev/null
+tf2_apt g++-multilib
 # perf samples the game thread, for what runs in the longest frames. Without it the rest is measured all the same.
 DEBIAN_FRONTEND=noninteractive timeout -k 15 300 apt-get -o DPkg::Lock::Timeout=300 install -y -qq "linux-tools-$(uname -r)" >/dev/null || true
 PERF=; if perf version; then PERF=1; else echo "no perf for $(uname -r)"; fi

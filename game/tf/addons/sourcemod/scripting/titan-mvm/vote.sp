@@ -40,6 +40,7 @@ static char g_sSwitchBy[TITAN_CHAT_NAME_BYTES];
 static int g_iSwitchFor;           // user id whose menu opens again after the switch, 0 none
 Handle g_hSwitch;
 static float g_fSwitchUntil;       // game time
+static bool g_bSwitchAgain;        // this switch is on its second try
 
 void Vote_MarkOptional()
 {
@@ -415,6 +416,7 @@ void Vote_Switch(int client, MissionEntry entry)
 	delete g_hSwitch;
 	g_iSwitchFor = reopen;
 	g_Switch = entry;
+	g_bSwitchAgain = false;
 	g_sSwitchBy[0] = '\0';
 	if (client != 0)
 	{
@@ -435,6 +437,15 @@ public Action Timer_SwitchDone(Handle timer)
 	{
 		if (GetGameTime() < g_fSwitchUntil)
 		{
+			return Plugin_Continue;
+		}
+		// TF2 sometimes does not find a mission file that is there, and does a moment later (#3597).
+		if (!g_bSwitchAgain && Mission_BetweenWaves())
+		{
+			g_bSwitchAgain = true;
+			LogMessage("Mission '%s' did not load, second try.", g_Switch.name);
+			Mission_Load(g_Switch.name);
+			g_fSwitchUntil = GetGameTime() + 3.0;
 			return Plugin_Continue;
 		}
 		g_hSwitch = null;
