@@ -1,4 +1,4 @@
-# The train of cp_orange_transport_alpha3 leaves no player stuck, on a real TF2 server with bots (titantf/titan#2913). The
+# The train of cp_orange_transport_alpha3b leaves no player stuck, on a real TF2 server with bots (titantf/titan#2913). The
 # runner is the server: no players, gone when the job ends. It downloads the whole game (about 14 GB), so it runs only when
 # the train fix changes, or by hand. Steps: game/tests/train-stuck.sh.
 name: Train on a server

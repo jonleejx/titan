@@ -181,6 +181,8 @@ static void Trains_Kill(int client, int train)
 	SDKHooks_TakeDamage(client, by, by, TRAINS_HURT_ALL, DMG_CRUSH);
 	if (IsPlayerAlive(client))
 	{
-		ForcePlayerSuicide(client); // an UberCharge takes no damage
+		// An UberCharge takes no damage, and the game's own kill may take only a part of an x1000 health (#2912).
+		SetEntityHealth(client, 1);
+		ForcePlayerSuicide(client);
 	}
 }

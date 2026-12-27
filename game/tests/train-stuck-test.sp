@@ -1,6 +1,7 @@
-// Puts players in the way of the train of cp_orange_transport_alpha3 on a real TF2 server, for game/tests/train-stuck.sh
+// Puts players in the way of the train of cp_orange_transport_alpha3b on a real TF2 server, for game/tests/train-stuck.sh
 // (titantf/titan#2913). It runs titan-server/trains.sp itself. Never on a live server.
-//   tt_round <name> <health>   one full trip with everybody at their place; `tt_fix` switches trains.sp on
+//   tt_round <name> <health> [uber]   one full trip with everybody at their place, with "uber" under an UberCharge for
+//   all of it; `tt_fix` switches trains.sp on
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -26,7 +27,7 @@ static const float ASIDE[PLACES] = { 0.0, 40.0, 85.0, -85.0, 108.0, -108.0, 0.0,
 
 char g_Round[32];
 int g_Health, g_Bot[PLACES];
-bool g_Wait, g_Run, g_Placed[PLACES], g_Done[PLACES], g_Touched[PLACES];
+bool g_Uber, g_Wait, g_Run, g_Placed[PLACES], g_Done[PLACES], g_Touched[PLACES];
 float g_Start, g_Died[PLACES], g_Passed[PLACES], g_StuckFrom[PLACES], g_Longest[PLACES];
 char g_By[PLACES][64];
 
@@ -67,6 +68,7 @@ public Action Command_Round(int args)
 	GetCmdArg(1, g_Round, sizeof(g_Round));
 	GetCmdArg(2, health, sizeof(health));
 	g_Health = StringToInt(health);
+	g_Uber = args > 2;
 	int n = 0;
 	for (int client = 1; client <= MaxClients && n < PLACES; client++)
 	{
@@ -125,9 +127,10 @@ void Place(int i, float x, float y, float z, bool drop)
 	}
 	SetEntityHealth(client, g_Health > 0 ? g_Health : GetClientHealth(client));
 	TeleportEntity(client, pos, NULL_VECTOR, view_as<float>({ 0.0, 0.0, 0.0 }));
+	if (g_Uber) TF2_AddCondition(client, TFCond_UberchargedHidden, TRIP + 10.0);
 	GetClientMins(client, mins); GetClientMaxs(client, maxs);
 	TR_TraceHullFilter(pos, pos, mins, maxs, MASK_PLAYERSOLID, Trains_OnlyMap);
-	LogMessage("TT %s | %s | placed at %.0f %.0f %.0f health %d%s", g_Round, NAME[i], pos[0], pos[1], pos[2], GetClientHealth(client), TR_StartSolid() ? " IN THE MAP" : "");
+	LogMessage("TT %s | %s | placed at %.0f %.0f %.0f health %d%s%s", g_Round, NAME[i], pos[0], pos[1], pos[2], GetClientHealth(client), TF2_IsPlayerInCondition(client, TFCond_UberchargedHidden) ? " uber" : "", TR_StartSolid() ? " IN THE MAP" : "");
 	g_Placed[i] = true;
 }
 

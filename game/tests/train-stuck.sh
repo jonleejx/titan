@@ -1,15 +1,15 @@
 #!/bin/bash
-# The train of cp_orange_transport_alpha3 leaves nobody stuck (titantf/titan#2913), on a real TF2 server with ten bots.
+# The train of cp_orange_transport_alpha3b leaves nobody stuck (titantf/titan#2913), on a real TF2 server with ten bots.
 # .github/workflows/train-stuck.yml runs it as root on a throwaway GitHub-hosted runner, never on a live server.
 #
 #   train-stuck.sh <out dir>
 #
 # train-stuck-test.sp puts each bot at its place (in front of the train, at its sides, between two wagons, under one, in one
-# and on a roof) and watches one full trip: first as the map is, with 210,000 health, then twice with titan-server/trains.sp
-# and once with it and normal health. The bots stand still; what a real player does to get out is not tested.
+# and on a roof) and watches one full trip: first as the map is, with 210,000 health, then with titan-server/trains.sp:
+# with that health, with an UberCharge on top, and with normal health. The bots stand still; what a real player does to get out is not tested.
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(id -u) == 0 && ! -e /srv/tf2 ]] || { echo "only as root on a fresh GitHub-hosted runner"; exit 2; }
-OUT=$1 MAP=cp_orange_transport_alpha3
+OUT=$1 MAP=cp_orange_transport_alpha3b
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 SCRIPTING=$ROOT/game/tf/addons/sourcemod/scripting
 FIFO=/run/train-console LOG=/var/log/srcds.log
@@ -56,17 +56,17 @@ send 'nb_player_stop 1'
 send 'tf_bot_add 10 heavyweapons red noquota'
 sleep 15
 
-trip() { # name, health
+trip() { # name, health, "uber"
 	say "$1"
-	send "tt_round $1 $2"
+	send "tt_round $1 $2 ${3:-}"
 	wait_for 220 "TT $1: (done|only)" || die "the trip did not end"
 	smlog | grep -E "TT $1( \||:)|Trains: " | cut -c1-220
 }
 trip map 210000
 send tt_fix
 wait_for 10 'TT fix on, [1-9]' || die "trains.sp found no train"
-trip fix1 210000
-trip fix2 210000
+trip fix 210000
+trip uber 210000 uber
 trip normal 0
 
 say "checks"
@@ -74,19 +74,21 @@ smlog >/tmp/train.log
 row() { grep -E "TT $1 \| $2 \| (dead|free|STUCK|alive)" /tmp/train.log | sed -E 's/.*TT [^|]*\| [^|]*\| //' || true; }
 BAD=0
 {
-	echo "| Place | The map alone, 210,000 health | With the fix | With the fix, again | With the fix, normal health |"
+	echo "| Place | The map alone, 210,000 health | With the fix | With the fix, under an UberCharge | With the fix, normal health |"
 	echo "| --- | --- | --- | --- | --- |"
 	while read -r place; do
-		echo "| $place | $(row map "$place") | $(row fix1 "$place") | $(row fix2 "$place") | $(row normal "$place") |" | sed -E 's/ \| after/, after/g'
+		echo "| $place | $(row map "$place") | $(row fix "$place") | $(row uber "$place") | $(row normal "$place") |" | sed -E 's/ \| after/, after/g'
 	done < <(grep -oE 'TT map \| [^|]+ \| placed' /tmp/train.log | sed -E 's/TT map \| (.*) \| placed/\1/')
 } >"$OUT/table.md"
 check() { if [[ $2 == "$3" ]]; then echo "ok: $1"; else echo "FAIL: $1 ($2, not $3)"; fi; }
 {
-	for r in fix1 fix2 normal; do
+	for r in fix uber normal; do
 		check "$r: eight places in the way of the train, free or dead" "$(grep -E "TT $r \| (front|side|between|under)[^|]*\| (dead|free) " /tmp/train.log | wc -l)" 8
 		check "$r: nobody stuck" "$(grep -cE "TT $r \|.*\| STUCK " /tmp/train.log || true)" 0
 		check "$r: who rides in the wagon lives" "$(grep -cE "TT $r \| rides in the wagon \| (alive|free)" /tmp/train.log || true)" 1
 	done
+	check "uber: every bot had its UberCharge" "$(grep -cE "TT uber \|.* placed .* uber" /tmp/train.log || true)" 10
+	check "normal: no bot had an UberCharge left" "$(grep -cE "TT normal \|.* placed .* uber" /tmp/train.log || true)" 0
 	check "plugin errors" "$(cat $SM/logs/errors_*.log 2>/dev/null | grep -c train-stuck || true)" 0
 } | tee "$OUT/checks.txt"
 BAD=$(grep -c '^FAIL' "$OUT/checks.txt" || true)
