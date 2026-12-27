@@ -67,13 +67,17 @@ const robotName = (head: RobotHead): string =>
 		? "Sentry Buster"
 		: `${SIZE_PREFIX[head.size]}${CLASS_NAMES[head.classType] ?? ""} Robot`;
 
+const headText = (robot: string, article: string): string =>
+	`The head of ${article} ${robot}, taken from its wreck in Mann vs. Machine.`;
+
 interface HeadDef {
 	_id: ObjectId;
+	description?: string | null;
 	name: string;
 	quality: string;
 }
 
-const DEF_FIELDS = { _id: 1, name: 1, quality: 1 };
+const DEF_FIELDS = { _id: 1, description: 1, name: 1, quality: 1 };
 
 /**
  * The definition of a head, made on its first keep, in the event transaction.
@@ -91,14 +95,25 @@ async function ensureHeadDef(
 		DEF_FIELDS,
 		{ session }
 	).lean<HeadDef>();
+	const robot = robotName(head);
+	const article = robot.startsWith("E") ? "an" : "a";
+	const description = headText(robot, article);
 	if (existing) {
+		// The Engineer's was made with "a Engineer Robot" (#3247). Any other text is staff's.
+		if (article === "an" && existing.description === headText(robot, "a")) {
+			await StoreItemModel.updateOne(
+				{ _id: existing._id },
+				{ $set: { description } },
+				{ session }
+			);
+			invalidateItemCaches();
+		}
 		return existing;
 	}
-	const robot = robotName(head);
 	const [doc] = await StoreItemModel.create(
 		[
 			{
-				description: `The head of a ${robot}, taken from its wreck in Mann vs. Machine.`,
+				description,
 				image: robotHeadPicture(head.size, head.classType),
 				isGiftable: true,
 				isMarketable: true,

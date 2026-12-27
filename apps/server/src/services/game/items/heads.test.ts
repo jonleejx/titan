@@ -78,6 +78,29 @@ describe("items.head.keep", () => {
 		).toBe(1);
 	});
 
+	test("an Engineer Robot, also on the item made before (#3247)", async () => {
+		const sim = await createSimServer(app);
+		sim.connect(A);
+		await sim.flush();
+		const def = { weaponKey: "head:robot:9" };
+		const textAfterKeep = async () => {
+			await keep(sim, { classType: 9, size: "robot" });
+			return (await StoreItemModel.findOne(def).lean())?.description;
+		};
+		const text =
+			"The head of an Engineer Robot, taken from its wreck in Mann vs. Machine.";
+		expect(await textAfterKeep()).toBe(text);
+
+		await StoreItemModel.updateOne(def, {
+			$set: { description: text.replace("an Engineer", "a Engineer") },
+		});
+		expect(await textAfterKeep()).toBe(text);
+
+		// A text that staff wrote stays.
+		await StoreItemModel.updateOne(def, { $set: { description: "Mine." } });
+		expect(await textAfterKeep()).toBe("Mine.");
+	});
+
 	test("every Sentry Buster has the same head", async () => {
 		const sim = await createSimServer(app);
 		sim.connect(A);
