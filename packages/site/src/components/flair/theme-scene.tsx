@@ -8,8 +8,8 @@ import type { ThemeLook } from "@hype/contracts/theme-look";
 import { cn } from "@hype/ui/lib/utils";
 import dynamic from "next/dynamic";
 import { type CSSProperties, Suspense } from "react";
-
 import { useOnScreen } from "@/hooks/use-on-screen";
+import { optionalPart } from "@/lib/optional-part";
 import { siteArt } from "@/lib/platform";
 
 import { ART } from "./art";
@@ -21,7 +21,7 @@ import { MOTION_LAYERS, sceneVars } from "./own-theme";
 // has one, so it stays out of every profile's first load
 // (scripts/webperf/bundle-budget.ts). The server still draws it.
 const MadeScene = dynamic(() =>
-	import("./made-scene").then((m) => m.MadeScene)
+	optionalPart(import("./made-scene").then((m) => m.MadeScene))
 );
 
 /** A living scene of which the page and the banner have the same layers. */

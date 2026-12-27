@@ -50,8 +50,9 @@ if (typeof window === "undefined") {
 }
 
 // The parts below that the page works without: when the file of one does not
-// load, the page stays and only that part is missing (#3456). The toasts and
-// "Confirm it's you" are not among them: actions need those.
+// load, the page stays and only that part is missing (#3456). Without the
+// toasts an action says less, and without "Confirm it's you" a staff action
+// shows its refusal: both are better than no page.
 setGoWithout(goWithoutPart);
 
 /*
@@ -60,7 +61,8 @@ setGoWithout(goWithoutPart);
  * are replayed when it subscribes. lib/toast.ts loads Sonner on first use.
  */
 const Toaster = dynamic(
-	() => import("@hype/ui/components/sonner").then((m) => m.Toaster),
+	() =>
+		optionalPart(import("@hype/ui/components/sonner").then((m) => m.Toaster)),
 	{ ssr: false }
 );
 
@@ -160,7 +162,10 @@ const ViewerZoneSync = dynamic(
 );
 /** "Confirm it's you" before critical staff actions (#484). */
 const TwoStepHost = dynamic(
-	() => import("./security/two-step/two-step-host").then((m) => m.TwoStepHost),
+	() =>
+		optionalPart(
+			import("./security/two-step/two-step-host").then((m) => m.TwoStepHost)
+		),
 	{ ssr: false }
 );
 
