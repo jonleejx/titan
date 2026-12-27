@@ -86,8 +86,18 @@ public Action Timer_HalloweenSpells(Handle timer)
 	return Plugin_Continue;
 }
 
+/** Rare spells come on this map today. */
+bool Spells_RareAllowed()
+{
+	return !Seasonal_NoSpawnMode() && Holiday_Active(Holiday_Halloween) && Spells_MapAllowed();
+}
+
 public Action Timer_SaveRareSpellPositions(Handle timer)
 {
+	if (!Spells_RareAllowed())
+	{
+		return Plugin_Continue; // a search costs milliseconds and nothing would use the spots (#2204)
+	}
 	// Spots from the shared spot finder (#948), kept apart from each other.
 	int found = Seasonal_SaveSpots(g_flRareSpellPos, sizeof(g_flRareSpellPos));
 	for (int i = 0; i < found; i++)
@@ -119,8 +129,7 @@ public Action Command_SpawnRareSpells(int client, int args)
 
 public Action Timer_SpawnRareSpells(Handle timer)
 {
-	if (Seasonal_NoSpawnMode() || !Holiday_Active(Holiday_Halloween) || !Spells_MapAllowed()
-		|| Seasonal_HumanCount() < MINPLAYERS_RARESPELL)
+	if (!Spells_RareAllowed() || Seasonal_HumanCount() < MINPLAYERS_RARESPELL)
 	{
 		return Plugin_Continue;
 	}

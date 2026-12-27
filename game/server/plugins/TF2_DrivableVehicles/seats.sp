@@ -86,6 +86,7 @@ int TF2_SpawnVehicle(int client, int type)
 	GetClientEyePosition(client, fOrigin);
 	DispatchKeyValueVector(iVehicle, "origin", fOrigin);
 	DispatchSpawn(iVehicle);
+	g_bAnyVehicle = true;
 	return iVehicle;
 }
 

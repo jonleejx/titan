@@ -53,8 +53,9 @@ void Boss_OnMapStart()
 	if (Seasonal_MapContains("cp_orange_"))
 	{
 		CreateTimer(GetRandomFloat(1800.0, 3600.0), Timer_SpawnBoss, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
+		// Only here: no boss comes on another map (Boss_MaySpawn), and a search costs milliseconds (#2204).
+		CreateTimer(GetRandomFloat(30.0, 40.0), Timer_SaveBossPositions, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
 	}
-	CreateTimer(GetRandomFloat(30.0, 40.0), Timer_SaveBossPositions, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
 }
 
 public Action Timer_SaveBossPositions(Handle timer)

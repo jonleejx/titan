@@ -339,27 +339,23 @@ stock int TitanSpots_Find(float spots[][3], TitanSpotSource[] sources, const Tit
 			}
 		}
 	}
+	// Nobody moves during one search, so who and what to start from is read once, not on every try (#2204).
 	float from[3], pos[3];
-	for (int tried = 0; found < want && tried < opt.maxTries; tried++)
+	int list[TITAN_SPOTS_STARTS];
+	int starts = found < want ? TitanSpots_ListPlayers(list) : 0;
+	for (int tried = 0; starts > 0 && found < want && tried < opt.maxTries; tried++)
 	{
-		int client = TitanSpots_RandomPlayer();
-		if (client == -1)
-		{
-			break;
-		}
-		GetClientAbsOrigin(client, from);
+		GetClientAbsOrigin(list[GetRandomInt(0, starts - 1)], from);
 		if (TitanSpots_Walk(from, pos) && TitanSpots_Check(pos, opt, spots, found, spot) && TitanSpots_Reachable(spot))
 		{
 			spots[found] = spot;
 			sources[found++] = TitanSpotSource_Player;
 		}
 	}
-	for (int tried = 0; found < want && tried < opt.maxTries; tried++)
+	starts = found < want ? TitanSpots_ListPacks(list) : 0;
+	for (int tried = 0; starts > 0 && found < want && tried < opt.maxTries; tried++)
 	{
-		if (!TitanSpots_RandomPack(from))
-		{
-			break;
-		}
+		GetEntPropVector(list[GetRandomInt(0, starts - 1)], Prop_Data, "m_vecAbsOrigin", from);
 		if (TitanSpots_Walk(from, pos) && TitanSpots_Check(pos, opt, spots, found, spot) && TitanSpots_Reachable(spot))
 		{
 			spots[found] = spot;

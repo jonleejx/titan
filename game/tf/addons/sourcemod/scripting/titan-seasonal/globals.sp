@@ -154,8 +154,8 @@ int Seasonal_HumanCount()
 }
 
 /**
- * Fresh spots for the holiday spawns (bosses, the zombie horde, Rick May
- * statues, rare spells) from the shared spot finder (include/titan/spots.inc,
+ * Fresh spots for the holiday spawns (bosses, Rick May statues, rare
+ * spells) from the shared spot finder (include/titan/spots.inc,
  * #948): a nav mesh spot first, then near a player, then near a pack, each
  * checked for ground, room, spawn rooms, hurt triggers, objectives, players,
  * spacing and fairness. Fills slots 0..found-1 and returns found; the other
@@ -183,15 +183,6 @@ int Seasonal_SaveSpots(float slots[][3], int count, float hullRadius = 0.0, floa
 		slots[i] = spots[i];
 	}
 	return found < count ? found : count;
-}
-
-/** Seasonal_SaveSpots for one slot. */
-void Seasonal_SaveSpot(float pos[3])
-{
-	float one[1][3];
-	one[0] = pos;
-	Seasonal_SaveSpots(one, 1);
-	pos = one[0];
 }
 
 /** HUD line to every human (legacy g_hLootingHud announcements). */

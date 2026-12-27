@@ -4,6 +4,7 @@
 // - a player who leaves the server gives the seat free;
 // - a death no longer turns players who were in no vehicle;
 // - no spawn from the server console or with a number under 1, and none when the server has no room for the prop;
+// - players are only checked against vehicles while the map has one (#2204: a trace per player and frame on every map);
 // - without the debug mode, the touch hooks that only served it, and More Colors.
 #pragma semicolon 1
 
@@ -50,6 +51,9 @@ char g_strVehicleSound[][] =
 
 ConVar g_hSeatMode;
 
+/** The map has a vehicle: looked up every second, and set at once by a spawn. */
+bool g_bAnyVehicle;
+
 /** Per vehicle (entity index): the user id in seat 1-4, 0 when the seat is free. Seat 1 drives. [0] is not used. */
 int g_iVehicleData[MAX_HOOK_ENTITIES][SEATS + 1];
 
@@ -74,6 +78,18 @@ public void OnPluginStart()
 	RegAdminCmd("sm_delvehall", Command_RemoveVehicleAll, ADMFLAG_GENERIC, "Remove All Vehicle");
 
 	HookEvent("player_death", Event_PlayerDeath, EventHookMode_Post);
+	CreateTimer(1.0, Timer_AnyVehicle, _, TIMER_REPEAT);
+}
+
+public Action Timer_AnyVehicle(Handle timer)
+{
+	g_bAnyVehicle = false;
+	int index = -1;
+	while (!g_bAnyVehicle && (index = FindEntityByClassname(index, "prop_physics*")) != -1)
+	{
+		g_bAnyVehicle = TF2_IsEntityVehicle(index);
+	}
+	return Plugin_Continue;
 }
 
 public Action Command_SpawnVehicle(int client, int args)
@@ -263,7 +279,10 @@ public Action OnPlayerRunCmd(int client, int &buttons, int &impulse, float vel[3
 	}
 	if (g_iPlayerInVehicle[client][0] == 0)
 	{
-		LookForSeat(client, buttons);
+		if (g_bAnyVehicle)
+		{
+			LookForSeat(client, buttons);
+		}
 		return Plugin_Continue;
 	}
 

@@ -4,6 +4,7 @@
 // pack, each checked for ground, room, spawn rooms, hurt triggers, objectives,
 // players, spacing and team fairness. Positions are picked every 30-40 s and
 // used when the event fires; a slot keeps its last point when no spot passes.
+// The oddities are searched a second after the rest: both in one frame held the server up (#2204).
 // A supply drop picks a fresh spot when it fires instead, away from the last
 // few drops (#1042). Staff see fresh picks with sm_spots. Loot thrown out of a
 // drop, faucet, chest or player lands on a reachable floor point (#1295).
@@ -69,17 +70,26 @@ public Action Timer_SavePositions(Handle timer)
 		Spots_Take(spots, found, next, g_flPosSupplyChest[i]);
 		Spots_Take(spots, found, next, g_flPosItemDrop[i]);
 	}
+	CreateTimer(1.0, Timer_SaveOddityPositions, _, TIMER_FLAG_NO_MAPCHANGE);
+	return Plugin_Continue;
+}
 
+public Action Timer_SaveOddityPositions(Handle timer)
+{
+	TitanSpotOptions opt;
+	opt.Init();
 	opt.count = sizeof(g_flPosOddity);
 	opt.minSpacing = 384.0;
-	found = TitanSpots_Find(spots, sources, opt);
+	float spots[TITAN_SPOTS_MAX][3];
+	TitanSpotSource sources[TITAN_SPOTS_MAX];
+	int found = TitanSpots_Find(spots, sources, opt);
 	Spots_Log(found, opt.count, sources, "oddity");
-	next = 0;
+	int next = 0;
 	for (int i = 0; i < sizeof(g_flPosOddity); i++)
 	{
 		Spots_Take(spots, found, next, g_flPosOddity[i]);
 	}
-	return Plugin_Continue;
+	return Plugin_Stop;
 }
 
 /** A new map or schedule: no last drops to keep away from. */

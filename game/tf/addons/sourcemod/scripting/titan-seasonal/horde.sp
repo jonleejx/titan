@@ -1,7 +1,7 @@
 // titan-seasonal: zombie hordes (legacy titan/event/halloween/zombie/function.sp).
 // `sm_spawnhorde` (root) raises 5–12 skeletons dressed as mercenaries (60 %),
-// ghosts (25 %), bosses (14 %) or robots (1 %) at a remembered player
-// position after a short show; they die after 60 s. (The automatic horde
+// ghosts (25 %), bosses (14 %) or robots (1 %) where the admin stands
+// after a short show; they die after 60 s. (The automatic horde
 // timer was disabled in the legacy core.) Skeleton damage feeds the
 // `npc_hurt` event and a kill progresses law `kill_skeleton`; zombiedeath.sp
 // shows the death and zombieblood.sp the hits (#1512). The horde point
@@ -85,16 +85,6 @@ void Horde_OnMapStart()
 	Titan_PrecacheParticle(HORDE_PORTAL_GROUND);
 	Titan_PrecacheParticle(HORDE_PORTAL_VORTEX);
 	Titan_PrecacheParticle(HORDE_PORTAL_OPEN);
-	if (Seasonal_IsNormalMode() || Seasonal_IsMvM())
-	{
-		CreateTimer(GetRandomFloat(30.0, 40.0), Timer_SaveHordePosition, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
-	}
-}
-
-public Action Timer_SaveHordePosition(Handle timer)
-{
-	Seasonal_SaveSpot(g_flHordePos);
-	return Plugin_Continue;
 }
 
 public Action Command_SpawnHorde(int client, int args)

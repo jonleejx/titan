@@ -9,6 +9,7 @@
 #define TITAN_SPOTS_ROOMS 0   // func_respawnroom
 #define TITAN_SPOTS_HURTS 1   // trigger_hurt that does damage
 #define TITAN_SPOTS_TRIGGERS 128
+#define TITAN_SPOTS_STARTS 101 // players or packs one search can start from (at least MAXPLAYERS)
 
 stock int g_iTitanSpotsTriggers[2][TITAN_SPOTS_TRIGGERS];
 stock int g_iTitanSpotsTriggerCount[2];
@@ -160,29 +161,10 @@ stock bool TitanSpots_Check(const float pos[3], const TitanSpotOptions opt, cons
 		g_iTitanSpotsRejects[TitanSpotReject_Ground]++;
 		return false;
 	}
-	float up[3];
-	up = spot;
-	up[2] += 4.0;
-	TR_TraceHull(up, up, hullMins, hullMaxs, MASK_PLAYERSOLID);
-	if (TR_DidHit() || TR_StartSolid() || TR_PointOutsideWorld(up))
+	// The distances first: they cost next to nothing and turn most candidates down, the traces below are slow (#2204).
+	if (!TitanSpots_SideOk(spot, opt.side))
 	{
-		g_iTitanSpotsRejects[TitanSpotReject_Hull]++;
-		return false;
-	}
-	up[2] += 12.0;
-	if (TR_GetPointContents(up) & MASK_WATER)
-	{
-		g_iTitanSpotsRejects[TitanSpotReject_Water]++;
-		return false;
-	}
-	if (TitanSpots_InTrigger(spot, TITAN_SPOTS_ROOMS, 96.0))
-	{
-		g_iTitanSpotsRejects[TitanSpotReject_SpawnRoom]++;
-		return false;
-	}
-	if (TitanSpots_InTrigger(spot, TITAN_SPOTS_HURTS, 96.0))
-	{
-		g_iTitanSpotsRejects[TitanSpotReject_Hurt]++;
+		g_iTitanSpotsRejects[TitanSpotReject_Side]++;
 		return false;
 	}
 	for (int i = 0; i < g_iTitanSpotsObjectiveCount; i++)
@@ -223,9 +205,29 @@ stock bool TitanSpots_Check(const float pos[3], const TitanSpotOptions opt, cons
 			return false;
 		}
 	}
-	if (!TitanSpots_SideOk(spot, opt.side))
+	float up[3];
+	up = spot;
+	up[2] += 4.0;
+	TR_TraceHull(up, up, hullMins, hullMaxs, MASK_PLAYERSOLID);
+	if (TR_DidHit() || TR_StartSolid() || TR_PointOutsideWorld(up))
 	{
-		g_iTitanSpotsRejects[TitanSpotReject_Side]++;
+		g_iTitanSpotsRejects[TitanSpotReject_Hull]++;
+		return false;
+	}
+	up[2] += 12.0;
+	if (TR_GetPointContents(up) & MASK_WATER)
+	{
+		g_iTitanSpotsRejects[TitanSpotReject_Water]++;
+		return false;
+	}
+	if (TitanSpots_InTrigger(spot, TITAN_SPOTS_ROOMS, 96.0))
+	{
+		g_iTitanSpotsRejects[TitanSpotReject_SpawnRoom]++;
+		return false;
+	}
+	if (TitanSpots_InTrigger(spot, TITAN_SPOTS_HURTS, 96.0))
+	{
+		g_iTitanSpotsRejects[TitanSpotReject_Hurt]++;
 		return false;
 	}
 	if (opt.cover != TitanSpotCover_Any && TitanSpots_IsOutdoor(spot) != (opt.cover == TitanSpotCover_Outdoor))
@@ -323,10 +325,9 @@ stock bool TitanSpots_Walk(const float origin[3], float out[3])
 	return steps > 0;
 }
 
-/** A random alive player on the ground (MvM robots and players in a spawn room do not count). */
-stock int TitanSpots_RandomPlayer()
+/** Every alive player on the ground (MvM robots and players in a spawn room do not count); returns how many. */
+stock int TitanSpots_ListPlayers(int list[TITAN_SPOTS_STARTS])
 {
-	int list[MAXPLAYERS + 1];
 	int n = 0;
 	for (int client = 1; client <= MaxClients; client++)
 	{
@@ -341,30 +342,24 @@ stock int TitanSpots_RandomPlayer()
 			list[n++] = client;
 		}
 	}
-	return n == 0 ? -1 : list[GetRandomInt(0, n - 1)];
+	return n;
 }
 
-/** A random health or ammo pack's origin; false when the map has none. */
-stock bool TitanSpots_RandomPack(float out[3])
+/** The map's health and ammo packs (the first 64); returns how many. */
+stock int TitanSpots_ListPacks(int list[TITAN_SPOTS_STARTS])
 {
 	static const char packs[][] = {
 		"item_healthkit_small", "item_healthkit_medium", "item_healthkit_full",
 		"item_ammopack_small", "item_ammopack_medium", "item_ammopack_full",
 	};
-	int list[64];
 	int n = 0;
 	for (int c = 0; c < sizeof(packs); c++)
 	{
 		int ent = -1;
-		while ((ent = FindEntityByClassname(ent, packs[c])) != -1 && n < sizeof(list))
+		while ((ent = FindEntityByClassname(ent, packs[c])) != -1 && n < 64)
 		{
 			list[n++] = ent;
 		}
 	}
-	if (n == 0)
-	{
-		return false;
-	}
-	GetEntPropVector(list[GetRandomInt(0, n - 1)], Prop_Data, "m_vecAbsOrigin", out);
-	return true;
+	return n;
 }
