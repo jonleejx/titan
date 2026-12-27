@@ -63,6 +63,20 @@ test("everything runs again when an error outside a test has no file", () => {
 	expect(secondRun(1, report, args, error)).toEqual(args);
 });
 
+test("an error outside a test runs its own file again, not the whole shard", () => {
+	const error = [
+		"##[group]src/fine.test.ts:",
+		"# Unhandled error between tests",
+		"##[endgroup]",
+		"##[group]src/other.test.ts:",
+	].join("\n");
+	expect(secondRun(1, report, args, error)).toEqual([
+		"./src/a.routes.test.ts",
+		"./src/b.test.ts",
+		"./src/fine.test.ts",
+	]);
+});
+
 test("every file is in exactly one shard, and the slow files are apart", () => {
 	const files = Array.from({ length: 50 }, (_, i) => `src/${i}.test.ts`);
 	const slow = {

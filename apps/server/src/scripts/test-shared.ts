@@ -19,6 +19,8 @@ const FAILED = /\bfailures="[1-9]/;
 const LOAD_ERROR = "# Unhandled error between tests";
 const TEST_PATH = /^(?:\.\/)?(.+\.test\.tsx?)$/;
 const FAIL_LINE = /^\(fail\)/gm;
+/** On GitHub, bun prints the output of each test file under this line. */
+const FILE_GROUP = /^##\[group\](?:\.\/)?(.+\.test\.tsx?):$/gm;
 const TEST = ["bun", "src/scripts/test-run.ts", "bun", "test"];
 
 /** The test files in a report of `bun test --reporter=junit`, or only those with a failure. */
@@ -45,6 +47,24 @@ export function lostFiles(report: string, args: readonly string[]): string[] {
 	return [...new Set(named)].filter((path) => !ran.has(path)).sort();
 }
 
+/**
+ * The files whose output has an error outside a test, such as a test that goes on
+ * after its time limit; null when an error is not under a file's name.
+ */
+export function filesWithLooseError(output: string): string[] | null {
+	const files = new Set<string>();
+	let from = output.indexOf(LOAD_ERROR);
+	while (from !== -1) {
+		const path = [...output.slice(0, from).matchAll(FILE_GROUP)].at(-1)?.[1];
+		if (!path) {
+			return null;
+		}
+		files.add(path);
+		from = output.indexOf(LOAD_ERROR, from + LOAD_ERROR.length);
+	}
+	return [...files];
+}
+
 /** Arguments of the run that decides, null when the shared run was clean. */
 export function secondRun(
 	code: number | null,
@@ -56,12 +76,11 @@ export function secondRun(
 		return null;
 	}
 	const lost = lostFiles(report, args);
+	const loose = filesWithLooseError(output);
 	// An error outside a test that no named file accounts for: any file may have it.
-	const unnamed = output.includes(LOAD_ERROR) && lost.length === 0;
-	const files =
-		code === 1 && !unnamed
-			? [...new Set([...failedFiles(report), ...lost])].sort()
-			: [];
+	const unnamed = loose === null && lost.length === 0;
+	const named = [...failedFiles(report), ...lost, ...(loose ?? [])];
+	const files = code === 1 && !unnamed ? [...new Set(named)].sort() : [];
 	return files.length > 0 ? files.map((f) => `./${f}`) : [...args];
 }
 

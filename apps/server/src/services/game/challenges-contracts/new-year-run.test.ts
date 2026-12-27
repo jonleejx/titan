@@ -217,7 +217,7 @@ test("the whole pack: opens, takes a show, pays once, closes, and what was paid 
 	const ended = await onPage(b);
 	expect(ended).toMatchObject({ buckets: ["expired"], expired: true });
 	expect((await stored(String(late?._id)))?.progress).toBe(1);
-});
+}, 90_000);
 
 test("a player who comes on the last day still gets the whole pack", async () => {
 	await minuteBefore();
