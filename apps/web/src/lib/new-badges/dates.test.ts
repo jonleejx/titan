@@ -12,10 +12,10 @@ import { navGroups } from "@/config/nav";
 import { NAV_ENTRIES } from "@/config/nav-places";
 import type { NavChild } from "@/config/nav-types";
 import { PAGE_DATES } from "@/config/page-dates";
+import { DATED_ROWS } from "@/lib/new-badges/setting-rows";
 import { settingAnchor, settingsEntries } from "@/lib/settings-index";
 
 import { badgeOfPage, badgeOfRow } from "./registry";
-import { DATED_ROWS } from "./setting-rows";
 import { newIn } from "./trail";
 
 const SPACES = /\s+/;

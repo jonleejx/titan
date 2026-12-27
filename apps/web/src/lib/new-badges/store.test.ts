@@ -11,8 +11,7 @@ import {
 	SEEN_BADGES_PATH,
 	showsNewBadge,
 	withAccountSeen,
-} from "./account";
-import { badgesOpenedBy, NEW_BADGES, newBadgesAt } from "./registry";
+} from "@/lib/new-badges/account";
 import {
 	cleanSeen,
 	createSeenStore,
@@ -20,7 +19,9 @@ import {
 	isBadgeId,
 	SEEN_BADGES_KEY,
 	type SeenStorage,
-} from "./store";
+} from "@/lib/new-badges/store";
+
+import { badgesOpenedBy, NEW_BADGES, newBadgesAt } from "./registry";
 
 /** A browser's localStorage: it outlives the page, so a "reload" reuses it. */
 function browserStorage(initial?: string) {
@@ -231,6 +232,7 @@ describe("what is new, and to whom", () => {
 
 	test("from the day it went live, for 30 days", () => {
 		const live = Date.parse("2026-12-17");
+		expect(ids(0, live - 1)).not.toContain("arcade");
 		expect(ids(0, live)).toContain("arcade");
 		expect(ids(0, live + 30 * DAY_MS - 1)).toContain("arcade");
 		expect(ids(0, live + 30 * DAY_MS)).not.toContain("arcade");

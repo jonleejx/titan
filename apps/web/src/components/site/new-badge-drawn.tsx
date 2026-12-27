@@ -3,19 +3,13 @@
 // The "New" badges as they are drawn, with the dates of all pages and settings.
 // Only ./new-badge.tsx imports this file, after the page has loaded.
 
-import { cn } from "@hype/ui/lib/utils";
 import { type Ref, useEffect, useRef, useState } from "react";
 
+import { NewDot, NewInside, NewMark } from "@/components/site/new-mark";
 import { markSeenSoon, useNewBadges } from "@/hooks/use-new-badge";
 import { type MenuRow, useNewIn } from "@/hooks/use-new-in";
 import { badgeOfPage, badgeOfRow, rowsAt } from "@/lib/new-badges/registry";
 import { whenRead } from "@/lib/new-badges/when-read";
-
-/** The site's "New" pill: the brand fill of the unread count, in words. */
-const PILL =
-	"inline-flex h-4 shrink-0 items-center rounded-full bg-brand px-1.5 font-bold text-[10px] text-brand-foreground uppercase leading-none tracking-[0.06em]";
-/** A mark on an icon, where there is no room for the word. */
-const DOT = "block size-2.5 rounded-full bg-brand";
 
 type Look = "dot" | "pill" | "plain";
 
@@ -53,20 +47,13 @@ function Badge({
 }) {
 	if (look === "dot") {
 		// The row names the badge in words; the dot is for the eye.
-		return (
-			<span
-				aria-hidden="true"
-				className={cn(DOT, className)}
-				data-new-badge={id}
-			/>
-		);
+		return <NewDot className={className} id={id} />;
+	}
+	if (look === "pill") {
+		return <NewMark className={className} id={id} ref={ref} />;
 	}
 	return (
-		<span
-			className={cn(look === "pill" && PILL, className)}
-			data-new-badge={id}
-			ref={ref}
-		>
+		<span className={className} data-new-badge={id} ref={ref}>
 			New
 		</span>
 	);
@@ -166,16 +153,7 @@ export function NewTrail({
 	if (found === null || counted) {
 		return null;
 	}
-	return (
-		<span className={cn("inline-flex shrink-0 items-center", className)}>
-			<span
-				aria-hidden="true"
-				className="block size-1.5 rounded-full bg-brand"
-				data-new-inside=""
-			/>
-			<span className="sr-only">, New inside</span>
-		</span>
-	);
+	return <NewInside className={className} />;
 }
 
 /** The dot of the phone's menu button: a row of the menu is new. */

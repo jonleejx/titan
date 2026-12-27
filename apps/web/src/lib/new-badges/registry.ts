@@ -1,12 +1,13 @@
 // Every "New" badge of the site (titan#2914). One is made from each date: of a
-// page in config/page-dates.ts, of a setting in ./setting-rows.ts. So a page or
-// setting that is added with its date has its badge, on its own row and on the
-// way there, and loses it by itself: once this viewer saw it, or after 30 days.
-// `<NewBadge>` (components/site/new-badge.tsx) draws them all.
+// page in config/page-dates.ts, of a setting in setting-rows.ts (packages/site,
+// with the rules that Titan Desktop has too). So a page or setting that is
+// added with its date has its badge, on its own row and on the way there, and
+// loses it by itself: once this viewer saw it, or after 30 days. `<NewBadge>`
+// (components/site/new-badge.tsx) draws them all.
 
 import { PAGE_DATES } from "@/config/page-dates";
-
-import { DATED_ROWS } from "./setting-rows";
+import { isNewAt, rowId } from "@/lib/new-badges/rules";
+import { DATED_ROWS } from "@/lib/new-badges/setting-rows";
 
 export interface NewBadgeMark {
 	/** A setting: the id of its row's element, or of its card. */
@@ -23,10 +24,6 @@ export interface NewBadgeMark {
 	since: string;
 }
 
-/** How long something is new. */
-export const NEW_FOR_DAYS = 30;
-const NEW_FOR_MS = NEW_FOR_DAYS * 24 * 60 * 60 * 1000;
-
 /** The badges from before the dates: their ids are saved on accounts. */
 const FIRST_IDS: Readonly<Record<string, string>> = {
 	"/arcade": "arcade",
@@ -42,9 +39,6 @@ const SECTION_OF: Readonly<Record<string, string>> = {
 
 const pageId = (href: string) =>
 	FIRST_IDS[href] ?? `p-${href.slice(1).replaceAll("/", "-")}`;
-
-const rowId = (anchor: string) =>
-	`s-${anchor.replace("setting-", "").toLowerCase()}`;
 
 export const NEW_BADGES: readonly NewBadgeMark[] = [
 	...Object.entries(PAGE_DATES as Record<string, readonly string[]>).flatMap(
@@ -98,13 +92,9 @@ export function badgesOpenedBy(pathname: string): string[] {
 }
 
 /**
- * The badges that are new at `now` for a viewer who is here since `start`:
- * at most 30 days old, and from a later day than their first one, so a new
- * account starts without any.
+ * The badges that are new at `now` for a viewer who is here since `start`
+ * (`isNewAt` in rules.ts).
  */
 export function newBadgesAt(start: number, now: number): NewBadgeMark[] {
-	return NEW_BADGES.filter(({ since }) => {
-		const live = Date.parse(since);
-		return live > start && now - live < NEW_FOR_MS;
-	});
+	return NEW_BADGES.filter(({ since }) => isNewAt(since, start, now));
 }

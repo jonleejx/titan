@@ -1,6 +1,6 @@
 //! The site's own API calls for pages the launcher draws with the website's
 //! components (the Feed, #677; the player card, #1834), the sidebar's counters (#1559), the
-//! updates on Home (#1962), the Overcharge Storm with its reminder (#1973), the chat
+//! updates on Home (#1962), the "New" marks a player has seen (#2999), the Overcharge Storm with its reminder (#1973), the chat
 //! prefix in Settings (#814), the maps' pictures in Chat (#2036), the private chats (#2034; what they say is never logged)
 //! and parties with who wants to play what (#2202). The webview can't reach the network (CSP) and
 //! never sees the session cookie, so each call comes here, and only to the
@@ -22,6 +22,7 @@ use crate::state::AppState;
 const ALLOWED: &[&str] = &[
     "/api/social/",
     "/api/core/viewer",
+    SEEN_BADGES,
     "/api/core/search/users",
     "/api/commerce/recipients",
     SETTINGS,
@@ -63,6 +64,9 @@ const GROUP_CHATS: &str = "/api/social/group-chats/";
 
 /// The player's settings: the launcher reads and changes them, nothing else.
 const SETTINGS: &str = "/api/core/player-settings";
+/// The "New" marks the player has seen (#2999): the launcher adds to them, and
+/// reads them with the viewer.
+const SEEN_BADGES: &str = "/api/core/seen-badges";
 
 const MAX_PATH: usize = 2048;
 /// Far above the longest post; the API has its own limits.
@@ -150,11 +154,13 @@ fn checked_method(method: &str) -> AppResult<Method> {
 }
 
 /// The settings only take a read or a change, the emotes, the maps' pictures and
-/// the state of the uploads a read, a sent picture a removal; the other pages use every method.
+/// the state of the uploads a read, the seen marks an addition, a sent picture a removal; the
+/// other pages use every method.
 fn checked_pair(method: &Method, path: &str) -> AppResult<()> {
     let route = path.split('?').next().unwrap_or(path);
     let fits = match route {
         SETTINGS => method == Method::GET || method == Method::PATCH,
+        SEEN_BADGES => method == Method::PUT,
         EMOTES | MAP_COVERS | UPLOAD_STATUS => method == Method::GET,
         _ => !route.starts_with(UPLOADS) || method == Method::DELETE,
     };
@@ -236,7 +242,7 @@ pub async fn site_api(
 
 #[cfg(test)]
 mod tests {
-    use super::{checked_method, checked_pair, checked_path, MAX_PATH, SETTINGS};
+    use super::{checked_method, checked_pair, checked_path, MAX_PATH, SEEN_BADGES, SETTINGS};
     use reqwest::Method;
 
     #[test]
@@ -245,6 +251,7 @@ mod tests {
             "/api/social/feed?limit=25&scope=all",
             "/api/social/posts/65f0a1b2c3d4e5f6a7b8c9d0/comments",
             "/api/core/viewer",
+            "/api/core/seen-badges",
             "/api/core/player-settings",
             "/api/core/format/preview",
             "/api/core/settings/notifications",
@@ -295,6 +302,7 @@ mod tests {
             "/api/auth/sign-out",
             "/api/core/viewer/else",
             "/api/core/viewers",
+            "/api/core/seen-badges/x",
             "/api/core/player-settings/else",
             "/api/core/settings",
             "/api/core/settings/notifications/x",
@@ -352,6 +360,14 @@ mod tests {
             }
         }
         assert!(checked_pair(&Method::DELETE, "/api/social/posts/1").is_ok());
+    }
+
+    #[test]
+    fn seen_marks_are_only_added() {
+        assert!(checked_pair(&Method::PUT, SEEN_BADGES).is_ok());
+        for method in [Method::GET, Method::POST, Method::PATCH, Method::DELETE] {
+            assert!(checked_pair(&method, SEEN_BADGES).is_err(), "{method}");
+        }
     }
 
     #[test]

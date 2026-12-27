@@ -6,7 +6,7 @@
 // `?mock=storm` has an Overcharge Storm on, `?mock=storm-next` one in 2 hours;
 // `?mock=news` has something new on titan.tf for the sidebar's counters;
 // `?mock=messages` has private chats (mock-messages.ts); mock-party.ts has the
-// parties and who wants to play.
+// parties and who wants to play, mock-seen.ts the settings that are new.
 import {
 	cleanFeedChoice,
 	type FeedChoice,
@@ -42,6 +42,7 @@ import {
 import HUD_DEFAULTS from "./mock-hud-defaults.txt?raw";
 import { mockChats, unreadChats } from "./mock-messages";
 import { mockParty } from "./mock-party";
+import { mockSeen, seenBadges } from "./mock-seen";
 
 const LIKE_ROUTE = /^\/api\/social\/posts\/(\w+)\/like$/u;
 const COMMENTS_ROUTE = /^\/api\/social\/posts\/(\w+)\/comments$/u;
@@ -212,7 +213,7 @@ function viewer() {
 			steamId: VIEWER_STEAM_ID,
 			username: null,
 		},
-		seenBadges: [],
+		seenBadges: seenBadges(),
 		unreadNotifications: 0,
 		unviewedNotifications: 0,
 		user: {
@@ -457,6 +458,7 @@ export function mockSiteApi(request: SiteCall): Promise<SiteAnswer> {
 	const answer =
 		mockChats(request, url) ??
 		mockParty(request, url) ??
+		mockSeen(request, url) ??
 		(request.method === "GET"
 			? read(url.pathname, url.searchParams)
 			: write(request, url.pathname));

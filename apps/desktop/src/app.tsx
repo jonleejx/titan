@@ -8,6 +8,7 @@ import { BanScreen } from "./components/ban-screen";
 import { ConnectionBanner } from "./components/connection-banner";
 import { InstallProvider } from "./components/install-provider";
 import { LegacyDlc } from "./components/legacy-dlc";
+import { NewSettingsSync } from "./components/new-setting";
 import { OthersFlairStyle } from "./components/others-flair-style";
 import { PlayerCardLayer } from "./components/player-card-layer";
 import type { PageId } from "./components/sidebar";
@@ -251,6 +252,7 @@ export function App() {
 	return (
 		<InstallProvider>
 			<OthersFlairStyle />
+			<NewSettingsSync />
 			<div
 				className="flex h-full flex-col bg-background text-foreground"
 				data-caption={caption}
