@@ -103,6 +103,25 @@ describe("contract templates (tasks + rewards)", () => {
 		);
 		expect(badParams.status).toBe(400);
 		expect(await codeOf(badParams)).toBe("INVALID_LAW_PARAMETERS");
+		// So is a mode no server runs (#2910).
+		const badMode = await send(
+			"PUT",
+			`/admin/contracts/${contractId}/tasks`,
+			admin,
+			{
+				tasks: [
+					{
+						description: "x",
+						gamemode: "*uberupgrades",
+						goal: 5,
+						lawModuleId: String(module._id),
+					},
+				],
+			},
+			as
+		);
+		expect(badMode.status).toBe(400);
+		expect(await codeOf(badMode)).toBe("UNKNOWN_GAMEMODE");
 		const badModule = await send(
 			"PUT",
 			`/admin/contracts/${contractId}/tasks`,

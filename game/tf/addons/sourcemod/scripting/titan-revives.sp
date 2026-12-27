@@ -123,7 +123,7 @@ public void OnPluginStart()
 {
 	g_Markers = new ArrayList(Rec_Columns);
 	g_cvEnabled = CreateConVar("titan_revive_enabled", "1", "Revive markers (#901): 0 off, 1 on a normal server and the modes of titan_revive_modes (never boss modes or arena), 2 on every mode", _, true, 0.0, true, 2.0);
-	g_cvModes = CreateConVar("titan_revive_modes", "mvm machine-attacks mann-vs-mann stop-that-tank attack-on-teufort x1000 class-wars randomizer halloween winter uberupgrades player-destruction huntsman-hell", "titan-modes ids (space separated) where revive markers run with titan_revive_enabled 1; with no mode they always run");
+	g_cvModes = CreateConVar("titan_revive_modes", "mvm machine-attacks mann-vs-mann stop-that-tank attack-on-teufort x1000 class-wars randomizer halloween winter player-destruction huntsman-hell", "titan-modes ids (space separated) where revive markers run with titan_revive_enabled 1; with no mode they always run");
 	g_cvSeconds = CreateConVar("titan_revive_seconds", "4.0", "Seconds one teammate needs to revive a player at their marker (two teammates take half as long)", _, true, 0.5, true, 60.0);
 	g_cvRadius = CreateConVar("titan_revive_radius", "96.0", "How close (units) a teammate stands to a revive marker to revive", _, true, 32.0, true, 512.0);
 	g_cvLifetime = CreateConVar("titan_revive_marker_lifetime", "30", "Seconds a revive marker of this plugin stays (0 = until the player respawns); TF2's own MvM markers keep TF2's rules", _, true, 0.0);
