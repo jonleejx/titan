@@ -232,6 +232,8 @@ await reaches(
 	() => pressConnect(main),
 	"; TF2 is open"
 );
+// The stand-in notes "TF2 runs" 3 s after each request, also after this one.
+await sleep(4000);
 
 // Steam is closed: the link opens it (the stand-in then notes its process
 // number again), and TF2 comes up on the server.
