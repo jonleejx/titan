@@ -19,11 +19,11 @@ import { siteItemOfFunction } from "@hype/contracts/site-items";
 import { TITLE_SIZE_NORMAL } from "@hype/contracts/title-size";
 import { cn } from "@hype/ui/lib/utils";
 import dynamic from "next/dynamic";
-
 import { plainText } from "@/components/name-tags/coloured-text";
 import { useMe } from "@/hooks/use-me";
 import { itemSound } from "@/lib/item-sounds";
 import { itemImageUrl } from "@/lib/items";
+import { optionalPart } from "@/lib/optional-part";
 
 import { paintFirstColour, shownWords } from "../../paint/paint-look";
 import { EffectPreview } from "../effect-preview";
@@ -54,7 +54,8 @@ const TitleOverBuilding = dynamic(
 );
 
 const UnusualBackdrop = dynamic(
-	() => import("./unusual-backdrop").then((m) => m.UnusualBackdrop),
+	() =>
+		optionalPart(import("./unusual-backdrop").then((m) => m.UnusualBackdrop)),
 	{ loading: () => null }
 );
 

@@ -2,13 +2,13 @@
 
 import dynamic from "next/dynamic";
 import { Suspense, useRef } from "react";
-
 import { useReached } from "@/components/worn-look/use-reached";
+import { optionalPart } from "@/lib/optional-part";
 
 import type { BrandCardSpec } from "./spec";
 
 const BrandCard = dynamic(() =>
-	import("./brand-card").then((m) => m.BrandCard)
+	optionalPart(import("./brand-card").then((m) => m.BrandCard))
 );
 
 /**

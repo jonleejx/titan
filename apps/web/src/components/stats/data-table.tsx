@@ -19,6 +19,7 @@ import { SearchField } from "@/components/site/search-field";
 import { useKeptText } from "@/components/site/use-kept-text";
 import { useListRestore } from "@/components/site/use-list-restore";
 import { formatNumber } from "@/lib/format";
+import { optionalPart } from "@/lib/optional-part";
 
 import { type FitColumn, fitColumns } from "./data-table-fit";
 import { LinkedRow } from "./linked-row";
@@ -27,7 +28,7 @@ import { type SortState, useTableSort } from "./use-table-sort";
 // A list picker of its own chunk: only tables with a column that has no room
 // show it (web bundle budget, #966).
 const TableSortMenu = dynamic(() =>
-	import("./table-sort-menu").then((m) => m.TableSortMenu)
+	optionalPart(import("./table-sort-menu").then((m) => m.TableSortMenu))
 );
 
 export interface Column<T> extends FitColumn {
