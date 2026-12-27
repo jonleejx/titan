@@ -1,5 +1,7 @@
 // titan-hud: shared state, game-mode checks and small helpers.
 
+#include <titan/common/mapname>
+
 #define LEVEL_TICK       0.5     // level HUD redraw (hold time 1.1 s, like the legacy PostThink)
 #define TARGET_TICK      0.2     // target HUD redraw (hold time 3.1 s)
 #define PANEL_TICK       1.0     // legacy Timer_RightPanel
@@ -145,7 +147,7 @@ bool Hud_IsSF2()
 bool Hud_IsBotMode()
 {
 	return GameRules_GetProp("m_bPlayingMannVsMachine") != 0 || Hud_MapContains("mvm_")
-		|| Hud_MapContains("td_") || Hud_MapContains("bowl_");
+		|| Hud_MapContains("td_") || Titan_MapStarts("bowl_");
 }
 
 /** Legacy Client_TargetHud_FormatAFK: AFK by `!afk` counts from the command. */

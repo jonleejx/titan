@@ -4,6 +4,7 @@
 #include <titan/common/number>
 #include <titan/common/format>
 #include <titan/common/chat>
+#include <titan/common/mapname>
 
 enum Season
 {
@@ -72,7 +73,7 @@ stock bool Chat_IsDodgeball()
 stock bool Chat_IsNotBotMode()
 {
 	return GameRules_GetProp("m_bPlayingMannVsMachine") == 0 && !Chat_MapContains("mvm_")
-		&& !Chat_MapContains("td_") && !Chat_MapContains("bowl_");
+		&& !Chat_MapContains("td_") && !Titan_MapStarts("bowl_");
 }
 
 /** Removes SayText colour bytes (\x01-\x08) a client could inject. */

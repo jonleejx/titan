@@ -19,6 +19,7 @@ import { countsOnOtherSide } from "../core/round-codes";
 import { clearGameDb, setupGameTests } from "../testing/setup";
 import { createSimServer } from "../testing/sim";
 import { roundPlace } from "./round-side";
+import { mapAt } from "./session-map";
 
 const RED = 2;
 const BLU = 3;
@@ -48,6 +49,15 @@ describe("which team plays the round", () => {
 		expect(at("pl_upward", ["mvm"])?.other).toBe("blue");
 		expect(at("", ["mvm"])?.other).toBe("blue");
 		expect(at("bowl_alley")?.other).toBe("red");
+	});
+
+	test("a Dustbowl map is no bowling map", () => {
+		expect(at("cp_dustbowl_infinity")).toBeNull();
+		expect(at("szf_dustbowl_b2")).toBeNull();
+		expect(at("slender_dustbowl_b2a")).toEqual({
+			other: "blue",
+			slender: true,
+		});
 	});
 
 	test("both teams elsewhere, also where one hunts the other", () => {
@@ -156,14 +166,24 @@ async function sendOne(
 	filter: LawFilter,
 	team: number,
 	teamSince: Date,
-	/** The team the server tells in the same batch as the points. */
-	movedTo?: number
+	{
+		joined = "slender_claustrophobia",
+		movedTo,
+		played = joined,
+	}: {
+		/** The map the player joined on. */
+		joined?: string;
+		/** The team the server tells in the same batch as the points. */
+		movedTo?: number;
+		/** The map running now, since long ago. */
+		played?: string;
+	} = {}
 ) {
 	const sim = await createSimServer(app);
 	const server = await GameServerModel.findByIdAndUpdate(sim.serverId, {
 		$set: { tags: [] },
 	});
-	sim.map = "slender_claustrophobia";
+	sim.map = joined;
 	sim.connect(PLAYER);
 	await sim.flush();
 	const profile = await ProfileModel.findOne({ steamId: PLAYER }).lean();
@@ -198,6 +218,7 @@ async function sendOne(
 	if (!server) {
 		throw new Error("no server");
 	}
+	sim.mapChange(played);
 	await seedLive(server._id, {
 		map: sim.map,
 		playerList: [
@@ -214,7 +235,12 @@ async function sendOne(
 	});
 	await ServerLiveModel.updateOne(
 		{ "playerList.steamId": PLAYER, serverId: server._id },
-		{ $set: { "playerList.$.teamAt": teamSince } }
+		{
+			$set: {
+				"playerList.$.teamAt": teamSince,
+				...(played !== joined && { mapSince: teamSince }),
+			},
+		}
 	);
 	if (movedTo !== undefined) {
 		sim.emit("server.player", null, {
@@ -250,14 +276,63 @@ describe("a Slender Fortress contract", () => {
 	});
 
 	test("a move to RED in the same batch as the points counts", async () => {
-		expect(await sendOne("outlive", TOP3, BLU, longAgo, RED)).toBe(1);
+		expect(await sendOne("outlive", TOP3, BLU, longAgo, { movedTo: RED })).toBe(
+			1
+		);
 	});
 
 	test("BLU told again in the same batch changes nothing", async () => {
-		expect(await sendOne("outlive", TOP3, BLU, longAgo, BLU)).toBe(0);
+		expect(await sendOne("outlive", TOP3, BLU, longAgo, { movedTo: BLU })).toBe(
+			0
+		);
 	});
 
 	test("playing the round counts for who is caught at its end", async () => {
 		expect(await sendOne("play_round", { v: 1 }, BLU, longAgo)).toBe(1);
+	});
+});
+
+describe("a kill on RED by who joined on a bowling map", () => {
+	const longAgo = new Date(Date.now() - 60 * MINUTE_MS);
+	const joined = "bowl_alley_rc1";
+
+	test("is refused while that map runs", async () => {
+		expect(await sendOne("kill", { v: 1 }, RED, longAgo, { joined })).toBe(0);
+	});
+
+	test("counts on the next map, without a reconnect", async () => {
+		const played = "cp_badlands";
+		expect(
+			await sendOne("kill", { v: 1 }, RED, longAgo, { joined, played })
+		).toBe(1);
+	});
+});
+
+describe("the map progress was earned on", () => {
+	const early = new Date(100_000);
+	const later = new Date(200_000);
+	const mapOf = async (joined: string, earned: Date, since: Date | null) => {
+		const { serverId } = await createSimServer(app);
+		const server = await GameServerModel.findById(serverId);
+		if (!server) {
+			throw new Error("no server");
+		}
+		await seedLive(server._id, { map: "cp_badlands" });
+		await ServerLiveModel.updateOne(
+			{ serverId: server._id },
+			{ $set: { mapSince: since } }
+		);
+		return mapAt(server._id, joined, earned);
+	};
+
+	test("is the running map, once that one had begun", async () => {
+		expect(await mapOf("bowl_alley_rc1", later, early)).toBe("cp_badlands");
+		expect(await mapOf("CP_Badlands", early, later)).toBe("CP_Badlands");
+	});
+
+	test("is not known for a late event or an unknown start", async () => {
+		expect(await mapOf("bowl_alley_rc1", early, later)).toBe("");
+		expect(await mapOf("bowl_alley_rc1", later, null)).toBe("");
+		expect(await mapOf("", later, early)).toBe("");
 	});
 });

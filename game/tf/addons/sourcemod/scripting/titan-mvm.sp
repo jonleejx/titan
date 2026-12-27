@@ -91,6 +91,7 @@
 #include "titan-mvm/catalog.sp"
 #include "titan-mvm/vote.sp"
 #include "titan-mvm/menu.sp"
+#include "titan-mvm/wave-flag-pure.sp"
 #include "titan-mvm/wave.sp"
 #include "titan-mvm/entities.sp"
 #include "titan-mvm/tank-line-pure.sp"

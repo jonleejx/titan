@@ -28,6 +28,9 @@ along with this plugin.  If not, see <http://www.gnu.org/licenses/>.
 #include <titan/afk>
 #define REQUIRE_PLUGIN
 
+//titan (#3124): the vote panel, optional. UMC itself only sees SourceMod's own votes.
+native bool:NativeVotes_IsVoteInProgress();
+
 //Plugin Information
 public Plugin:myinfo =
 {
@@ -103,6 +106,13 @@ new String:vote_start_sound[PLATFORM_MAX_PATH], String:vote_end_sound[PLATFORM_M
 //************************************************************************************************//
 //                                        SOURCEMOD EVENTS                                        //
 //************************************************************************************************//
+
+//titan (#3124)
+public APLRes:AskPluginLoad2(Handle:myself, bool:late, String:error[], err_max)
+{
+	MarkNativeAsOptional("NativeVotes_IsVoteInProgress");
+	return APLRes_Success;
+}
 
 //Called when the plugin is finished loading.
 public OnPluginStart()
@@ -664,10 +674,11 @@ AttemptRTV(client)
 		if (size >= rtv_threshold)
 		{
 			//Start the vote if there isn't one happening already.
-			if (UMC_IsNewVoteAllowed("core"))
+			if (RTVMayStart())
 			{
-				PrintToChatAll("[UMC] %t", "RTV Start");
-				StartRTV();
+				//titan (#3124): one frame later. Slender Fortress hears the same chat line after this plugin and
+				//starts its boss pack vote on it; the map vote then waits for that one.
+				RequestFrame(Frame_StartRTV);
 			}
 			else //Otherwise, display a message.
 			{
@@ -753,6 +764,20 @@ public TitanAfk_OnChanged(client, bool:afk)
 	RecountRTV();
 }
 
+//titan (#3124): no other vote is on the screen. A won RTV changes the map in five seconds, and that throws away
+//the votes of a vote panel that is still open (the next boss pack of Slender Fortress).
+bool:RTVMayStart()
+{
+	return UMC_IsNewVoteAllowed("core")
+		&& !(GetFeatureStatus(FeatureType_Native, "NativeVotes_IsVoteInProgress") == FeatureStatus_Available
+			&& NativeVotes_IsVoteInProgress());
+}
+
+public Frame_StartRTV(any:data)
+{
+	RecountRTV();
+}
+
 RecountRTV()
 {
 	if (!rtv_enabled || !GetConVarBool(cvar_rtv_enable))
@@ -765,7 +790,7 @@ RecountRTV()
 	{
 		return;
 	}
-	if (!UMC_IsNewVoteAllowed("core"))
+	if (!RTVMayStart())
 	{
 		if (!rtv_recheck)
 		{

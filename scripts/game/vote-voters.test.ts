@@ -94,6 +94,16 @@ describe("bots in votes (#1733)", () => {
 		);
 	});
 
+	test("Slender: a player who voted and leaves is counted once (#3125)", () => {
+		const leave = "BossPackVoteOnClientDisconnect";
+		expect(body(`${SLENDER}/sf2.sp`, "OnClientDisconnect")).toContain(
+			`${leave}(client);`
+		);
+		expect(body(`${SLENDER}/sf2/profiles.sp`, leave)).toContain(
+			"NativeVotes_RedrawClientVote(client, true);"
+		);
+	});
+
 	test("Slender: no special round vote without voters, and Nightmare asks people only", () => {
 		const vote = body(`${SLENDER}/sf2/specialround.sp`, "SpecialCreateVote");
 		expect(vote.indexOf("if (total == 0)")).toBeGreaterThan(0);

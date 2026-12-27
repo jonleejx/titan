@@ -41,6 +41,7 @@ public void OnPluginStart()
 	Tests_Run("Charge_PickEffects", Test_PickEffects);
 	Tests_Run("Charge fires", Test_Fires);
 	Tests_Run("Charge_CapXp", Test_CapXp);
+	Tests_Run("Charge_PayCapped", Test_PayCapped);
 	Tests_Run("Charge guests", Test_Guest);
 	Tests_Run("Charge_GuestTag", Test_GuestTag);
 	Tests_End();
@@ -208,6 +209,18 @@ void Test_CapXp()
 	AssertEq("at the cap", Charge_CapXp(150, 1000, 1000), 0);
 	AssertEq("no cap", Charge_CapXp(500, 5000, 0), 500);
 	AssertEq("nothing to pay", Charge_CapXp(0, 0, 1000), 0);
+}
+
+void Test_PayCapped()
+{
+	StringMap paid = new StringMap();
+	AssertEq("first robot", Charge_PayCapped(paid, 1001, 120, 240), 120);
+	AssertEq("up to the cap", Charge_PayCapped(paid, 1001, 200, 240), 120);
+	AssertEq("the same account after a reconnect", Charge_PayCapped(paid, 1001, 120, 240), 0);
+	AssertEq("another player has their own", Charge_PayCapped(paid, 1002, 60, 240), 60);
+	paid.Clear();
+	AssertEq("the next map", Charge_PayCapped(paid, 1001, 60, 240), 60);
+	delete paid;
 }
 
 void Test_Guest()

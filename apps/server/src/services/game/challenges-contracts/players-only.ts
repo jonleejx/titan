@@ -3,10 +3,9 @@
 // the game servers check that per event. This refuses the progress when a server
 // sends it all the same (plugins from before the rule, or a wrong mode there).
 //
-// The mode is what the API knows: the server's tags and the map of the session
-// the counter was sent in, never the event's own words. A late event is judged
-// by the map it was played on, not the one the server runs now: the game sends
-// its counters before a session ends, so they carry that session's id. Nothing
+// The mode is what the API knows: the server's tags and the map the counter was
+// earned on, never the event's own words. A late event is not judged by the map
+// the server runs now (./session-map.ts, `mapAt`). Nothing
 // is taken back: progress and rewards from before stay, a refused key is in the
 // event's audit, and the section is sent again so the game shows the true number.
 import { isPlayersOnly, ROBOT_MODES } from "@hype/contracts/law-bots";
@@ -20,7 +19,7 @@ import { type LawFilter, LawFilterSchema } from "@hype/game-contract";
 
 import type { CounterEntryInput, EventCtx } from "../core/registry";
 import { type GameServerAt, gameFit, mapFit, serverModes } from "./game-fit";
-import { counterMap } from "./session-map";
+import { mapAt, playedMap } from "./session-map";
 
 /** Where a player is: the server, its map, and whether they play bots alone. */
 export interface PlayerPlace extends GameServerAt {
@@ -109,7 +108,7 @@ export async function playerPlace(
 	).lean<{ tags?: string[] }>();
 	return {
 		botsAlone: await botsAlone(at.serverId),
-		map: at.map ?? "",
+		map: await mapAt(at.serverId, at.map ?? "", new Date()),
 		tags: server?.tags ?? [],
 	};
 }
@@ -121,7 +120,7 @@ export async function eventPlace(ctx: EventCtx): Promise<PlayerPlace | null> {
 	}
 	return {
 		botsAlone: await botsAlone(ctx.server._id),
-		map: await counterMap(ctx),
+		map: await playedMap(ctx),
 		tags: ctx.server.tags,
 	};
 }
@@ -144,7 +143,7 @@ export async function refuseRobotPlace(
 	);
 	if (
 		playersOnly.size === 0 ||
-		!isRobotPlace({ map: await counterMap(ctx), tags: ctx.server.tags })
+		!isRobotPlace({ map: await playedMap(ctx), tags: ctx.server.tags })
 	) {
 		return { allowed: entries, refused: [] };
 	}

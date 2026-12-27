@@ -7,7 +7,7 @@
 //   slot <p> <item> <expect> <probe> <on> <off>   as sm_c 1, where the stand-in for the website has the Anomaly
 //   said <p> <item> <word>                        the log lines of the last use have this word
 //   probe <p> <probe> <0|1>                       one look at the game; Person 0 = the map
-//   role <p> <in|pool|ghost|escape|proxy>         by the mode's own commands and natives
+//   role <p> <in|pool|ghost|escape|proxy|away>    by the mode's own commands and natives; away = to spectator, as AFK
 //   to <p> <q>   where Person q stands            stand <p>   alive on their own open spot, 0 = everybody
 //   heavy <p>    gravity 1.0, which the mode sets at each jump
 //   kill <p>     cmd <words>     rule <words>     win         count
@@ -403,6 +403,10 @@ bool Probe(int number, const char[] probe)
 			}
 		}
 		return false;
+	}
+	if (StrEqual(probe, "outro"))
+	{
+		return TitanSlender_Round() == TitanSlender_Outro;
 	}
 	int client = Person(number);
 	if (!client)

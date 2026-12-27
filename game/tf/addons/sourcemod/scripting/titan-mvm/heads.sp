@@ -50,6 +50,7 @@ void Heads_Init()
 	// Before charge.sp's own hook forgets the robot's charge tier.
 	HookEvent("player_death", Event_HeadsDeath, EventHookMode_Pre);
 	HookEventEx("mvm_sentrybuster_killed", Event_HeadsBuster);
+	HookEvent("mvm_begin_wave", Event_HeadsWaveBegin, EventHookMode_PostNoCopy);
 	HookEvent("mvm_wave_complete", Event_HeadsWaveWon, EventHookMode_PostNoCopy);
 	HookEvent("mvm_wave_failed", Event_HeadsWaveLost, EventHookMode_PostNoCopy);
 	HookEvent("mvm_mission_complete", Event_HeadsMissionWon, EventHookMode_PostNoCopy);
@@ -432,6 +433,18 @@ static void Heads_ForgetKept()
 	{
 		g_bHeadsFullTold[client] = false;
 		g_fHeadsNext[client] = 0.0;
+	}
+}
+
+/** Another mission on this map has its own count; the same one keeps it, also when it starts over. */
+public void Event_HeadsWaveBegin(Event event, const char[] name, bool dontBroadcast)
+{
+	static char last[PLATFORM_MAX_PATH];
+	char mission[PLATFORM_MAX_PATH];
+	Mvm_Popfile(mission, sizeof(mission));
+	if (Heads_NewMission(last, sizeof(last), mission))
+	{
+		Heads_ForgetKept();
 	}
 }
 

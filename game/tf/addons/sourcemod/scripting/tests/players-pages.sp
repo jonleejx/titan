@@ -2,10 +2,12 @@
 // (pages_pure.sp, titantf/titan#1852). Part of test-titan-players.sp.
 
 #include "../titan-players/pages_pure.sp"
+#include "players-events.sp"
 
 void Pages_RunTests()
 {
 	Tests_Run("Pages_InSeason", Test_PagesInSeason);
+	Events_RunTests();
 }
 
 void Test_PagesInSeason()

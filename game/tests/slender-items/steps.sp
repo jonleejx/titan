@@ -163,7 +163,21 @@ static void Steps_Next()
 	S("1.2 role 2 in");
 	S("2.5 stand 2");
 	S("4 use 2 Item_Anomaly use gravity:0.1 2 0"); // the one of the last round does not count as active
-	S("14 count");
+	// Somebody of the round is AFK and goes to spectator without a death: with the last one the round is over.
+	S("14 cmd sf2_ignore_round_win_conditions 0");
+	for (int who = 1; who <= PEOPLE; who++)
+	{
+		if (who != 2)
+		{
+			char line[32];
+			FormatEx(line, sizeof(line), "15 role %d away", who);
+			S(line);
+		}
+	}
+	S("16.5 probe 0 outro 0");
+	S("17 role 2 away");
+	S("18.5 probe 0 outro 1");
+	S("19 count");
 }
 
 static void Everybody(int at, const char[] probe)

@@ -43,6 +43,17 @@ stock int Heads_Chance(int size, int tier, int scale)
 	return chance > 1000 ? 1000 : chance;
 }
 
+/** A wave of `mission` begins: true when it is not the `last` one, which it then is. No name: not known, nothing changes. */
+stock bool Heads_NewMission(char[] last, int maxlen, const char[] mission)
+{
+	if (mission[0] == '\0' || StrEqual(last, mission, false))
+	{
+		return false;
+	}
+	strcopy(last, maxlen, mission);
+	return true;
+}
+
 /** The size as `items.head.keep` names it. */
 stock void Heads_SizeId(int size, char[] out, int maxlen)
 {

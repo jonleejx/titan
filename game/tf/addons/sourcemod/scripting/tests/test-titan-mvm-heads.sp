@@ -25,6 +25,7 @@ public void OnPluginStart()
 	Tests_Run("Model", Test_Model);
 	Tests_Run("Reach", Test_Reach);
 	Tests_Run("Fade", Test_Fade);
+	Tests_Run("New mission", Test_NewMission);
 	Tests_End();
 }
 
@@ -102,4 +103,14 @@ void Test_Fade()
 	AssertEq("half gone", Heads_Alpha(2.0), 127);
 	AssertEq("gone", Heads_Alpha(0.0), 0);
 	AssertEq("never below 0", Heads_Alpha(-1.0), 0);
+}
+
+void Test_NewMission()
+{
+	char last[64];
+	AssertTrue("the first mission of the map", Heads_NewMission(last, sizeof(last), "mvm_decoy_advanced"));
+	AssertFalse("its next wave, or a start over", Heads_NewMission(last, sizeof(last), "mvm_decoy_advanced"));
+	AssertFalse("no mission name", Heads_NewMission(last, sizeof(last), ""));
+	AssertTrue("another mission on the same map", Heads_NewMission(last, sizeof(last), "mvm_decoy_expert1"));
+	AssertStrEq("remembered", last, "mvm_decoy_expert1");
 }

@@ -1,10 +1,11 @@
 // Tests of a rule's game modes against the server's names
 // (include/titan/law/gamemode.inc): a rule for x1000 servers counts there and
-// nowhere else (#1773).
+// nowhere else (#1773). And what a map name says (include/titan/common/mapname.inc).
 #pragma semicolon 1
 #pragma newdecls required
 
 #include <sourcemod>
+#include <titan/common/mapname>
 #include <titan/law/filter>
 #include <titan/law/gamemode>
 
@@ -25,6 +26,7 @@ public void OnPluginStart()
 	Tests_Run("x1000 servers", Test_X1000);
 	Tests_Run("Machine Attacks", Test_MachineAttacks);
 	Tests_Run("on hold", Test_OnHold);
+	Tests_Run("Titan_MapNameStarts", Test_MapNameStarts);
 	Tests_End();
 }
 
@@ -46,4 +48,15 @@ void Test_MachineAttacks()
 void Test_OnHold()
 {
 	AssertFalse("counts on no server", Law_GamemodeRuleMatches("paused", "MvM x1000|MvM"));
+}
+
+void Test_MapNameStarts()
+{
+	AssertTrue("a bowling map", Titan_MapNameStarts("bowl_alley_rc1", "bowl_"));
+	AssertTrue("any case", Titan_MapNameStarts("Bowl_alley", "bowl_"));
+	AssertTrue("from the Workshop", Titan_MapNameStarts("workshop/bowl_alley.ugc123", "bowl_"));
+	AssertFalse("Dustbowl", Titan_MapNameStarts("cp_dustbowl_infinity", "bowl_"));
+	AssertFalse("Dustbowl from the Workshop", Titan_MapNameStarts("workshop/cp_dustbowl_infinity.ugc3849877005", "bowl_"));
+	AssertFalse("a zombie Dustbowl", Titan_MapNameStarts("szf_dustbowl_b2", "bowl_"));
+	AssertFalse("no map yet", Titan_MapNameStarts("", "bowl_"));
 }

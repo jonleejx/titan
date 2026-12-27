@@ -6,7 +6,8 @@
 #
 #   slender-vote.sh <out dir>     gets the log lines of both runs
 #
-# Only bots play and they do not vote, so the menu, the votes and the winning pack are not shown here.
+# It also shows that the vote stays open when a player who voted leaves (titantf/titan#3125). Bots stand in for the
+# players, so both builds here get a NativeVotes include that has bots in the vote. The menu and the winner are not shown.
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(id -u) == 0 && ! -e /srv/tf2 ]] || { echo "only as root on a fresh GitHub-hosted runner"; exit 2; }
 OUT=$1
@@ -34,6 +35,9 @@ export VENDOR_CACHE=/var/cache/titan-vendor
 mkdir -p /tmp/sm /tmp/new /tmp/old
 bash "$ROOT/game/scripts/vendor.sh" fetch sourcemod /tmp/sm
 SPCOMP=/tmp/sm/addons/sourcemod/scripting/spcomp64
+VOTES=$ROOT/game/server/plugins/include/nativevotes.inc
+sed -i 's/if (!IsClientInGame(i) || IsFakeClient(i))/if (!IsClientInGame(i))/' "$VOTES"
+sed -n '/^stock bool NativeVotes_DisplayToAll(/,/^}/p' "$VOTES" | grep -q 'if (!IsClientInGame(i))' || die "bots are not in the vote"
 bash "$ROOT/game/scripts/compile-sf2.sh" $SPCOMP /tmp/new/sf2.smx || die "Slender Fortress does not compile"
 cp "$FORK" /tmp/fork.env
 sed -i "s/^SF2_COMMIT=.*/SF2_COMMIT=$BEFORE/" "$FORK"
@@ -77,7 +81,7 @@ wait_for() { # seconds, regex in the plugin log
 	done
 	return 1
 }
-play() { # new or old: a server from its start until ten seconds after the vote
+play() { # new or old: a server from its start until a voter has left
 	say "the vote with the $1 build"
 	rm -f $SM/logs/*.log
 	install -o tf2 -g tf2 -m 644 /tmp/$1/sf2.smx $SM/plugins/sf2.smx
@@ -89,7 +93,7 @@ play() { # new or old: a server from its start until ten seconds after the vote
 	echo 'sm plugins list' >&9
 	# The map time runs only once the bots play: without them no round starts and the vote's timer is never set.
 	wait_for 200 'Slender vote test: vote started' || { printf 'status\ntimeleft\nmp_timelimit\nsf2_boss_profile_pack_endvote\n' >&9; sleep 3; die "no vote"; }
-	sleep 10
+	wait_for 20 'Slender vote test: a voter left' || die "the test did not get to the voter who leaves"
 	pgrep -x srcds_linux >/dev/null || die "the server stopped after the vote"
 	echo quit >&9
 	for _ in {1..30}; do pgrep -x srcds_linux >/dev/null || break; sleep 1; done
@@ -102,10 +106,14 @@ BUG='Invalid timer handle|Timer_StartBossPackVote|Timer_BossPackVoteLoop'
 
 play old
 grep -qE "$BUG" "$OUT/old-errors.txt" || die "the build before the fix shows no error, so this test does not see it"
+grep -q 'open before: 1' "$OUT/old-log.txt" || die "the bots' votes did not leave the vote open"
+grep -q 'open after: 0' "$OUT/old-log.txt" || die "the build before the fix keeps the vote open, so this test does not see #3125"
 play new
 LEFT=$(sed -nE 's/.*vote started with ([0-9]+) seconds left.*/\1/p' "$OUT/new-log.txt" | head -n 1)
 ((LEFT >= 110 && LEFT <= 121)) || die "the vote started with $LEFT seconds left, not at 2 minutes"
 [[ $(grep -c 'vote started' "$OUT/new-log.txt") == 1 ]] || die "the vote started more than once"
+grep -q 'open before: 1' "$OUT/new-log.txt" || die "the bots' votes closed the vote"
+grep -q 'open after: 1' "$OUT/new-log.txt" || die "the vote closed when a player who voted left (#3125)"
 if grep -E "$BUG" "$OUT/new-errors.txt"; then die "the error is still there"; fi
 # Any other error is named and does not fail the test: Slender Fortress runs here on a map that is not its own.
 OTHER=$(grep -c 'Exception reported\|Error' "$OUT/new-errors.txt" || true)
@@ -116,5 +124,6 @@ cat >>"$GITHUB_STEP_SUMMARY" <<END
 
 - Slender Fortress $(sed -n 's/^SF2_COMMIT=//p' "$FORK" | cut -c1-8): the vote started by its timer with $LEFT seconds left, no timer error. Other error lines: $OTHER.
 - The commit before the fix, on the same server: $(grep -cE "$BUG" "$OUT/old-errors.txt") lines of the timer error.
+- A voter who left: the vote stayed open for the last one, and closed at once with the commit before the fix.
 - Not shown: the vote's menu and its result, as only bots play.
 END

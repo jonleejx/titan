@@ -138,7 +138,7 @@ char g_sEventDetailChanges[][] =
 	"Changes\n  - Soldier Statue Spawns",
 	"Changes\n  - Cake Themed Supplies\n  - Mystery Box Drops on Level Up",
 	"Changes\n  - Halloween Themed Supplies\n  - Forced Zombie Skins\n  - Zombie and Skeleton Robots\n  - Wave 666\n  - Weapon/Magic Spells (equip your spellbook)\n  - Crumpkin Spawns\n  - Rare Spell Spawns\n  - Zombie Horde Spawns",
-	"Changes\n  - Winter Themed Supplies\n  - Festive Robots\n  - Snowy Weather (10 Dec - 1 Jan)",
+	"Changes\n  - Winter Themed Supplies\n  - Festive Robots\n  - Winter Fog\n  - Snowy Nights (24 - 31 Dec)",
 	"Changes\nIncreased amount of XP earned.",
 	"Changes\nIncreased amount of XP earned.",
 	"Changes\nIncreased amount of gems earned.",

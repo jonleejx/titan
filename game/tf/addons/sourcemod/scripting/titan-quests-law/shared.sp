@@ -4,6 +4,7 @@
 // Stateless; every plugin keeps its own copy at compile time.
 
 #include <titan/common/chat>
+#include <titan/common/mapname>
 #include <titan/nopay>
 #undef REQUIRE_PLUGIN
 #include <titan/chat>
@@ -91,7 +92,7 @@ stock int QL_SingleTeam()
 	{
 		return view_as<int>(TFTeam_Red);
 	}
-	if (QL_MapContains("bowl_"))
+	if (Titan_MapStarts("bowl_"))
 	{
 		return view_as<int>(TFTeam_Blue);
 	}

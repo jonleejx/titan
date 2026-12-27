@@ -100,7 +100,7 @@ public any Native_ClearPanel(Handle plugin, int numParams)
 bool Panel_Visible()
 {
 	if (!Hud_ServerTypeContains("Idle")
-		&& (Hud_MapContains("bowl_") || Hud_MapContains("gg_") || Hud_MapContains("br_") || Hud_ServerTypeContains("SCP")))
+		&& (Titan_MapStarts("bowl_") || Titan_MapStarts("gg_") || Titan_MapStarts("br_") || Hud_ServerTypeContains("SCP")))
 	{
 		return false;
 	}

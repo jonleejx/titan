@@ -21,11 +21,11 @@ import type {
 import { countsOnOtherSide } from "../core/round-codes";
 import { type GameServerAt, serverModes } from "./game-fit";
 import { readLaw } from "./players-only";
-import { counterMap } from "./session-map";
+import { playedMap } from "./session-map";
 
 const SLENDER = "slender-fortress";
 const MVM_MAP = /^mvm_/iu;
-const BOWLING_MAP = /bowl_/iu;
+const BOWLING_MAP = /^bowl_/iu;
 const TEAM = { blue: 3, red: 2 } as const;
 
 /** A mode where one team plays the round. */
@@ -65,7 +65,7 @@ export function roundPlace({ map, tags }: GameServerAt): RoundPlace | null {
 
 /** Where a counter batch was earned. */
 export const counterRound = async (ctx: EventCtx): Promise<RoundPlace | null> =>
-	roundPlace({ map: await counterMap(ctx), tags: ctx.server.tags });
+	roundPlace({ map: await playedMap(ctx), tags: ctx.server.tags });
 
 /** Was the player on `team` for the whole window, by the server's own list? */
 export async function onTeamSince(

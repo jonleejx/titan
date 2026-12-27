@@ -36,7 +36,7 @@ static ConVar g_cvVisitorStormWait;
 static bool g_bVisitorBurst[MAXPLAYERS + 1];   // it came in a burst or was here in a Storm: half again the XP
 static bool g_bVisitorStaff[MAXPLAYERS + 1];   // staff brought it (sm_specialrobot): no contract progress (#1715)
 static float g_fVisitorEnds[MAXPLAYERS + 1];   // it leaves then
-static int g_iVisitorPaid[MAXPLAYERS + 1];     // base XP paid for guests this map
+static StringMap g_hVisitorPaid;               // account id -> base XP paid for guests on this map, also after a reconnect
 static float g_fVisitorLastSeen;               // the last guest was here then, or the map started
 static float g_fVisitorNextTry;
 static int g_iVisitorPending;                  // robots of a burst still to ask for
@@ -60,13 +60,14 @@ void Visitor_Init()
 	g_cvVisitorBurstRobots = CreateConVar("titan_mvm_guest_burst_robots", "3", "Special robots that sm_specialrobot storm brings to a normal server (at most titan_mvm_guest_most)", _, true, 2.0, true, 8.0);
 	g_cvVisitorStormWait = CreateConVar("titan_mvm_guest_storm_wait", "20", "Seconds between two special robots on a normal server while the network has an Overcharge Storm, up to titan_mvm_guest_most at once", _, true, 5.0, true, 300.0);
 	RegAdminCmd("sm_specialrobot", Command_SpecialRobot, ADMFLAG_GENERIC, "sm_specialrobot <overclocked|australium|cursed|random> [class|@aim|@blue|robot name] [count] [giant]: bring special robots in on MvM maps, or turn living ones, for no XP or drops. off undoes it, menu opens a menu. On a normal server a tier, a class or storm brings guests (owners only).");
+	g_hVisitorPaid = new StringMap();
 }
 
 void Visitor_OnMapStart()
 {
+	g_hVisitorPaid.Clear();
 	for (int client = 1; client <= MaxClients; client++)
 	{
-		g_iVisitorPaid[client] = 0;
 		g_bVisitorBurst[client] = false;
 		g_bVisitorStaff[client] = false;
 	}
@@ -85,7 +86,6 @@ void Visitor_OnPluginEnd()
 
 void Visitor_OnDisconnect(int client)
 {
-	g_iVisitorPaid[client] = 0;
 	g_bVisitorBurst[client] = false;
 	g_bVisitorStaff[client] = false;
 }
@@ -365,10 +365,9 @@ static int Visitor_Pay(int client, int baseXp, const char[] reason)
 	{
 		return 0;
 	}
-	int pay = Charge_CapXp(baseXp, g_iVisitorPaid[client], g_cvVisitorXpCap.IntValue);
+	int pay = Charge_PayCapped(g_hVisitorPaid, GetSteamAccountID(client), baseXp, g_cvVisitorXpCap.IntValue);
 	if (pay > 0)
 	{
-		g_iVisitorPaid[client] += pay;
 		TitanEconomy_AwardXP(client, pay * 1000, reason);
 	}
 	return pay;

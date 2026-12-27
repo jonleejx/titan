@@ -17,7 +17,7 @@ set -euo pipefail
 OUT=$1
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 NATIVEVOTES=6d7b84e3bbe87d9b436f356b5ac52e9b869eb171 # of sapphonie/sourcemod-nativevotes-updated (GPL-3.0)
-CHECKS=124 # of slender-items/steps.sp, each says ok or FAILED
+CHECKS=126 # of slender-items/steps.sp, each says ok or FAILED
 FIFO=/run/slender-items-console LOG=/var/log/srcds.log MAP=koth_viaduct PORT=18987
 say() { echo; echo "=== $*"; }
 smlog() { cat $SM/logs/L*.log 2>/dev/null | tr -d '\r' || true; }

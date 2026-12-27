@@ -53,6 +53,18 @@ describe("votes without AFK players (#1408)", () => {
 		expect(umc).not.toContain("GetArraySize(rtv_clients) >= rtv_threshold");
 	});
 
+	test("rock the vote waits for the vote panel, also one that the same rtv opens (#3124)", () => {
+		expect(umc).toContain(
+			'MarkNativeAsOptional("NativeVotes_IsVoteInProgress");'
+		);
+		// Asked both when the rtv comes in and when the players are counted again.
+		expect(umc.split("if (RTVMayStart())")).toHaveLength(2);
+		expect(umc.split("if (!RTVMayStart())")).toHaveLength(2);
+		expect(umc).toContain("RequestFrame(Frame_StartRTV);");
+		// Only the count after that frame starts the vote.
+		expect(umc.split('"RTV Start");')).toHaveLength(2);
+	});
+
 	test("the server player limit of a vote still counts everybody", () => {
 		expect(umc).toContain("new clients = GetRealClientCount();");
 		expect(gamevoting).toContain("if (players + afk < g_cvPlayers.IntValue)");

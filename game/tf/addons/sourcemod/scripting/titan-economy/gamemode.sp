@@ -1,6 +1,8 @@
 // Game mode detection used by the XP rules (legacy titan/stock/gamemode.sp):
 // map prefixes and the `sm_servertype` cvar.
 
+#include <titan/common/mapname>
+
 bool Gamemode_MapContains(const char[] needle)
 {
 	char map[PLATFORM_MAX_PATH];
@@ -27,7 +29,7 @@ bool Gamemode_PlayingMvM()
 
 bool Gamemode_IsBowling()
 {
-	return Gamemode_MapContains("bowl_");
+	return Titan_MapStarts("bowl_");
 }
 
 bool Gamemode_IsZombie()

@@ -3,7 +3,8 @@
 // `waveNotifications`, the map vote at the final wave (once per mission, not at
 // each retry of it), and holiday bomb
 // models (April Fools / Halloween / Christmas, not on Attack on Teufort) on the
-// robots' bomb only. In Fast mode (fast.sp, #1150) the announcement says so.
+// robots' bomb only; a holiday that ends while the map is running gives the bomb
+// its own model back (wave-flag-pure.sp). In Fast mode (fast.sp, #1150) the announcement says so.
 
 static const char g_sFlagAprilFools[][] = { "models/props_lakeside_event/bomb_temp.mdl" };
 static const char g_sFlagHalloween[][] = { "models/props_halloween/jackolantern_02.mdl" };
@@ -14,16 +15,27 @@ static const char g_sFlagChristmas[][] = { "models/items/tf_gift.mdl" };
 // 2x: about 57 units wide and 42 high, close to the stock bomb (22 x 55 x 30).
 static const float FLAG_SCALE_CHRISTMAS = 2.0;
 
+/** The look a bomb had before a holiday model. */
+enum struct BombOwn
+{
+	int ref;
+	float scale;
+	char model[PLATFORM_MAX_PATH];
+}
+
+static ArrayList s_aBombOwn; // BombOwn, one for each bomb that wears a holiday model
 static bool g_bWaveMapAsked; // the players of this mission have had their map vote
 
 void Wave_Init()
 {
+	s_aBombOwn = new ArrayList(sizeof(BombOwn));
 	HookEvent("mvm_begin_wave", Event_WaveStart);
 	HookEventEx("mvm_reset_stats", Event_WaveReset, EventHookMode_PostNoCopy);
 }
 
 void Wave_OnMapStart()
 {
+	s_aBombOwn.Clear();
 	g_bWaveMapAsked = false;
 }
 
@@ -87,9 +99,28 @@ public void Event_WaveStart(Event event, const char[] name, bool dontBroadcast)
 
 void Wave_FlagModel(int entity)
 {
-	if (Mvm_IsAOT() || !(g_bAprilFools || g_bHalloween || g_bChristmas))
+	int ref = EntIndexToEntRef(entity);
+	int kept = s_aBombOwn.FindValue(ref, BombOwn::ref);
+	bool holiday = !Mvm_IsAOT() && (g_bAprilFools || g_bHalloween || g_bChristmas);
+	BombLook look = Wave_BombLook(holiday, kept != -1);
+	if (look == BombLook_Keep)
 	{
 		return;
+	}
+	BombOwn own;
+	if (look == BombLook_Own)
+	{
+		s_aBombOwn.GetArray(kept, own);
+		s_aBombOwn.Erase(kept);
+		Wave_SetBomb(entity, own.model, own.scale);
+		return;
+	}
+	if (kept == -1)
+	{
+		own.ref = ref;
+		own.scale = GetEntPropFloat(entity, Prop_Send, "m_flModelScale");
+		GetEntPropString(entity, Prop_Data, "m_ModelName", own.model, sizeof(own.model));
+		s_aBombOwn.PushArray(own);
 	}
 	char model[PLATFORM_MAX_PATH];
 	float scale = 3.0;
@@ -105,6 +136,15 @@ void Wave_FlagModel(int entity)
 	{
 		strcopy(model, sizeof(model), g_sFlagChristmas[GetRandomInt(0, sizeof(g_sFlagChristmas) - 1)]);
 		scale = FLAG_SCALE_CHRISTMAS;
+	}
+	Wave_SetBomb(entity, model, scale);
+}
+
+static void Wave_SetBomb(int entity, const char[] model, float scale)
+{
+	if (model[0] == '\0')
+	{
+		return;
 	}
 	PrecacheModel(model, true);
 	SetEntityModel(entity, model);

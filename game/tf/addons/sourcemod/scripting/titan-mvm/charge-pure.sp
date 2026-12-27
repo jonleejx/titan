@@ -421,6 +421,21 @@ stock int Charge_CapXp(int want, int paid, int cap)
 	return want < left ? want : left;
 }
 
+/** Charge_CapXp by Steam account, so leaving and coming back gives no second cap: the base XP to pay, already added to `paid`. */
+stock int Charge_PayCapped(StringMap paid, int account, int want, int cap)
+{
+	char key[16];
+	IntToString(account, key, sizeof(key));
+	int before = 0;
+	paid.GetValue(key, before);
+	int pay = Charge_CapXp(want, before, cap);
+	if (pay > 0)
+	{
+		paid.SetValue(key, before + pay);
+	}
+	return pay;
+}
+
 // ---- special robots on normal servers (charge-guest.sp, #1589) ----
 
 /** The tier for a roll of 1 to 100: `cursed` percent Cursed, `australium` percent Australium, the rest Overclocked. */

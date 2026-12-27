@@ -20,6 +20,13 @@ void Role(int client, const char[] role)
 	{
 		ServerCommand("sm_sf2_force_escape #%d", userid);
 	}
+	else if (StrEqual(role, "away"))
+	{
+		if (!SF2_IsClientEliminated(client))
+		{
+			ChangeClientTeam(client, 1); // as titan-players does with somebody of the round who is AFK
+		}
+	}
 	else if (StrEqual(role, "proxy"))
 	{
 		int boss = SF2_AddBoss(BOSS, BOSS_STAYS_AWAY, false, false);
