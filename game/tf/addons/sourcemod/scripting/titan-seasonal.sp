@@ -141,6 +141,7 @@
 #include "titan-seasonal/fireworks_victory.sp"
 #include "titan-seasonal/fireworks_item.sp"
 #include "titan-seasonal/newyear_show.sp"
+#include "titan-seasonal/newyear_hud.sp"
 #include "titan-seasonal/newyear.sp"
 #include "titan-seasonal/newyear_notice.sp"
 #include "titan-seasonal/christmas.sp"

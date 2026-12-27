@@ -30,6 +30,8 @@ one exception, below.
 - **Strange display** (Idle server only, #1754): the left edge, 0.03 from the side and 0.2 from the top, up to 11
   lines: under the level HUD and above the chat.
 - **Farm time** (Idle server only, #1754): one line above it, at 0.03 and 0.16, while a farm perk works.
+- **New Year countdown** (#3254): at the height of the news for a minute and a half around each midnight. It makes way for
+  any other centred text there, of any plugin or map, for as long as that one shows (`titan-seasonal/newyear_hud.sp`).
 - One line of HUD text is about 3.7% of the height. Count your lines before you pick a place.
 - **First steps** (side panel, #2089): a new player's current step, what it asks for with its count and what it pays,
   drawn by `titan-challenges` with an empty line between the parts. It shows by itself, without tracking, once they
