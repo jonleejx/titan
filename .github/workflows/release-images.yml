@@ -44,6 +44,9 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      # On a push docs starts when server is done (about 1 minute): it still ends before web, and a test
+      # group, which the release waits for, gets the machine at the start (#991).
+      max-parallel: ${{ github.event_name == 'push' && 2 || 3 }}
       matrix:
         include:
           - app: server
