@@ -17,6 +17,7 @@ import { idempotentMutations } from "./suites/mutations";
 import { offlineFeedback } from "./suites/offline";
 import { pagedLists } from "./suites/pagination";
 import { r3Findings } from "./suites/r3-findings";
+import { refusals } from "./suites/refusals";
 import {
 	detailScreens,
 	signedInScreens,
@@ -55,6 +56,12 @@ test.describe("r5 native findings", () => {
 	controlNames();
 	pagedLists();
 	appShellFindings();
+});
+
+// Answers that are not the usual one (each was silent or wrong before its fix).
+test.describe("refusals", () => {
+	signedInAs("u06");
+	refusals();
 });
 
 // Last: its new thread moves to the top of the forum the others read.

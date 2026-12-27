@@ -7,7 +7,6 @@ import { styledName } from "@hype/contracts/item-styles";
 import { quoted, realNameLine } from "@hype/contracts/item-tags";
 import { itemTypeName } from "@hype/contracts/item-type-names";
 import { strangeLine, strangePrefix } from "@hype/contracts/strange";
-import { useQueryClient } from "@tanstack/react-query";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Button } from "heroui-native/button";
 import { ScrollView, Text, View } from "react-native";
@@ -220,7 +219,6 @@ function ItemActions({ data }: { data: InspectResult }) {
 export default function InventoryItemScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const userId = useUserId();
-	const queryClient = useQueryClient();
 	const inspect = useApi<InspectResult>(
 		userId && id ? paths.inventoryItem(id) : null
 	);
@@ -231,8 +229,7 @@ export default function InventoryItemScreen() {
 	const { data } = inspect;
 	// Used, sold or opened elsewhere: `inspect.error` is empty while an old
 	// answer is kept, so the page would still offer to use the copy.
-	const readFailure = queryClient.getQueryState(inspect.queryKey)?.error;
-	const gone = isNotFound(readFailure) ? (readFailure as Error) : null;
+	const gone = isNotFound(inspect.failure) ? inspect.failure : null;
 	if (!data || gone) {
 		return (
 			<View className="flex-1 bg-background">

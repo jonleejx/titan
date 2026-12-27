@@ -63,7 +63,11 @@ export function useApi<T>(
 	path: string | null,
 	query?: Record<string, QueryValue>,
 	options: UseApiOptions = {}
-): ApiState<T> & { queryKey: QueryKey } {
+): ApiState<T> & {
+	/** Why the last read failed, also while an older answer is still shown. */
+	failure: Error | null;
+	queryKey: QueryKey;
+} {
 	const queryKey = apiKey(path ?? "", query);
 	const result = useQuery({
 		enabled: path !== null,
@@ -83,6 +87,7 @@ export function useApi<T>(
 	return {
 		data: path === null ? undefined : result.data,
 		error: readError(result),
+		failure: result.error,
 		loading: path !== null && result.isLoading,
 		offline: isOfflineWithoutData(result),
 		queryKey,
