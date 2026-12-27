@@ -1,7 +1,7 @@
 /// <reference types="bun" />
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 
-import { sharedTimers, type TimerClock } from "./query-timers";
+import { serverTimers, sharedTimers, type TimerClock } from "./query-timers";
 
 /** A clock that only moves when told, and counts the browser timers made. */
 function fakeClock() {
@@ -137,5 +137,21 @@ describe("shared query timers", () => {
 		fake.pass(2100);
 		expect(ran).toEqual(["last", "again"]);
 		expect(fake.timers.size).toBe(0);
+	});
+});
+
+describe("query timers on the server", () => {
+	test("a long wait starts no timer, so a drawn page is let go (#3196)", () => {
+		const started = spyOn(globalThis, "setTimeout");
+		try {
+			serverTimers.clearTimeout(
+				serverTimers.setTimeout(() => undefined, 30 * 60_000)
+			);
+			expect(started).toHaveBeenCalledTimes(0);
+			serverTimers.clearTimeout(serverTimers.setTimeout(() => undefined, 1000));
+			expect(started).toHaveBeenCalledTimes(1);
+		} finally {
+			started.mockRestore();
+		}
 	});
 });

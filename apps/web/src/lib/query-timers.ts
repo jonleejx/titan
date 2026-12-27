@@ -117,3 +117,22 @@ export function sharedTimers(
 		setTimeout: (run, ms) => add(false, run, ms),
 	};
 }
+
+/** A wait on the server from this long on is only for the browser. */
+const SERVER_WAIT_MS = 60_000;
+
+type ServerTimer = ReturnType<typeof setTimeout> | number;
+
+/**
+ * Timers for TanStack Query on the server. A query with its own `gcTime` starts
+ * a timer that throws its answer away, on the server as well, and that timer
+ * holds the whole query cache of the page. Kept for 30 minutes, the pages with a
+ * feed or a vote filled the website's memory within minutes (#3196). A page is
+ * drawn long before such a wait ends, so the server does not start it.
+ */
+export const serverTimers: TimeoutProvider<ServerTimer> = {
+	clearInterval: (id) => clearInterval(id),
+	clearTimeout: (id) => clearTimeout(id),
+	setInterval: (run, ms) => setInterval(run, ms),
+	setTimeout: (run, ms) => (ms < SERVER_WAIT_MS ? setTimeout(run, ms) : 0),
+};

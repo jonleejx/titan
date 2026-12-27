@@ -27,7 +27,7 @@ import {
 	queryRetryDelay,
 	shouldRetryQuery,
 } from "@/lib/query-policy";
-import { sharedTimers } from "@/lib/query-timers";
+import { serverTimers, sharedTimers } from "@/lib/query-timers";
 import { toastSignedOut } from "@/lib/signed-out";
 import { toast } from "@/lib/toast";
 import type { Me } from "@/lib/types";
@@ -40,8 +40,10 @@ import { LiveProvider } from "./live/live-provider";
 import { ThemeProvider } from "./theme-provider";
 
 // The timers of every query on the page, shared (#1459). Set before the first
-// query client is made; the server keeps its own.
-if (typeof window !== "undefined") {
+// query client is made. The server starts none that outlives a page (#3196).
+if (typeof window === "undefined") {
+	timeoutManager.setTimeoutProvider(serverTimers);
+} else {
 	timeoutManager.setTimeoutProvider(sharedTimers());
 }
 
