@@ -37,7 +37,9 @@ The Slender Fortress mode of the x1000 Multi-Mod servers: how it is set up, and 
   plugin 1.8 (`attacks`, `animations` with `name`, sounds with `paths`): of the older 1.6 layout the plugin reads
   no attack, animation or sound, without an error. `scripts/game/sf2-profile-keys.test.ts` checks the names. Two materials that never existed
   have a stand-in made by titan.tf (release `content-20261226-slender-materials`): Slowerno's hammer and a
-  small part of Foxy. Titan Launcher has two packs:
+  small part of Foxy. Nine textures that materials name and nobody ever shipped (release `content-20261227-slender-textures`,
+  #2897): five are copies of the same texture of a sister model (Flandre, Sawrunner, Slowerno, Argonite Magician), four are
+  plain ones made by titan.tf (Freddy Krueger's hat, Death Egg Robo, Cartoon Cat). Titan Launcher has two packs:
   `mode-sf2` holds every file the plugin and the boss profiles name, `maps-slender` the `slender_` maps.
 
 ## Credits

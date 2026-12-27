@@ -361,7 +361,7 @@ public Action Mods_OnTakeDamage(int victim, int &attacker, int &inflictor, float
 
 // ---- Low Gravity ----
 
-/** Each second: Low Gravity on every living player. Once it ends everybody has theirs back, also the dead and the spectators. */
+/** Each second: Low Gravity on every living player who is not lower yet (an Anomaly, 0.0 is normal). At its end all have theirs back, also the dead and spectators. */
 static void Mods_SyncGravity()
 {
 	bool want = Mods_Has(MODS_GRAVITY) && !g_bChaosOn;
@@ -374,7 +374,7 @@ static void Mods_SyncGravity()
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		if (IsClientInGame(client) && (!want || IsPlayerAlive(client)) && !IsClientSourceTV(client) && !IsClientReplay(client)
-			&& GetEntityGravity(client) != scale)
+			&& (want ? (GetEntityGravity(client) <= 0.0 || GetEntityGravity(client) > scale) : GetEntityGravity(client) != scale))
 		{
 			SetEntityGravity(client, scale);
 		}
