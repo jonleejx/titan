@@ -45234,6 +45234,7 @@
 													"skin": {"type":"number"},
 													"species": {"type":"number"},
 													"speciesName": {"type":"string"},
+													"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
 													"title": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"earned":{"anyOf":[{"type":"string","enum":["level-10","hours-100","first-mythic"]},{"type":"null"}]},"id":{"type":["string","null"]},"text":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","earned","id","text","unusual"],"additionalProperties":false},{"type":"null"}]},
 													"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
 													"xp": {"type":"number"},
@@ -45244,7 +45245,7 @@
 													"hunger": {"type":"string","enum":["fed","hungry","starving"]},
 													"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 												},
-												"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+												"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
 												"additionalProperties": false
 											}
 										},
