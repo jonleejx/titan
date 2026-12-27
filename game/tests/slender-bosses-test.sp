@@ -84,10 +84,10 @@ public void SF2_OnClientDamagedByBoss(int client, int boss, int inflictor, float
 
 public void OnClientPutInServer(int client)
 {
-	SDKHook(client, SDKHook_OnTakeDamagePost, Damaged);
+	SDKHook(client, SDKHook_OnTakeDamageAlivePost, Damaged);
 }
 
-// Bullets and projectiles are not told by Slender Fortress.
+// Bullets and projectiles are not told by Slender Fortress, and its bullets skip OnTakeDamage.
 void Damaged(int client, int attacker, int inflictor, float damage, int type)
 {
 	if (client != g_Bot || attacker <= MaxClients || damage <= 0.0) return;

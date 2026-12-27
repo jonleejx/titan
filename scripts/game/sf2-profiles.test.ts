@@ -177,8 +177,7 @@ describe("Slender Fortress boss profile lists (#43)", () => {
 		const bad = leaders
 			.filter((file) => NEVER_PICKED.test(readCfg(file)))
 			.map((file) => relative(PACKS, file).replaceAll("\\", "/"));
-		// Barry waits until his gun is seen to hit (#2909).
-		expect(bad).toEqual(["pack22/barry.cfg"]);
+		expect(bad).toEqual([]);
 	});
 
 	test("every pack in the vote has a boss that can be picked (#2300)", () => {
