@@ -217,6 +217,10 @@ bool Times_OnWaveStart(int wave)
 			char text[64];
 			Times_ReasonText(s_iTimesWhy, text, sizeof(text));
 			LogMessage("time: this run starts not ranked: %s", text);
+			if (s_iTimesWhy == TIMES_SETTINGS) // a Cash Pack said so in the setup
+			{
+				Titan_PrintToChatAll("This run is not ranked: %s. %s", text, TIMES_UNPAID);
+			}
 		}
 		if (wave <= 1 && s_iTimesCheatCarry != CHEAT_NONE)
 		{
