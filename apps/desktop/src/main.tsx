@@ -1,5 +1,5 @@
 import { Toaster } from "@hype/ui/components/sonner";
-import { TooltipProvider } from "@hype/ui/components/tooltip";
+import { TooltipProvider } from "@hype/ui/components/tooltip-provider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

@@ -2,7 +2,7 @@
 
 import type { FeatureSwitches } from "@hype/contracts/feature-switches";
 import { CSPProvider } from "@hype/ui/components/csp-provider";
-import { TooltipProvider } from "@hype/ui/components/tooltip";
+import { TooltipProvider } from "@hype/ui/components/tooltip-provider";
 import {
 	MutationCache,
 	QueryCache,

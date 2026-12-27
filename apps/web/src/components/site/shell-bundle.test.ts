@@ -140,6 +140,17 @@ describe("signed-out shell stays light", () => {
 		expect(offenders).toEqual([]);
 	});
 
+	test("the providers load no popup code for the shared tooltip delay", () => {
+		expect(staticImports("../providers.tsx")).not.toContain(
+			"@hype/ui/components/tooltip"
+		);
+		expect(
+			staticImports(
+				"../../../../../packages/ui/src/components/tooltip-provider.tsx"
+			)
+		).toEqual(["@base-ui/react/tooltip/provider"]);
+	});
+
 	test("the phone drawer (Base UI Dialog) is lazy in the sidebar", () => {
 		// The package entry sidebar.tsx and every module of sidebar/.
 		const components = new URL(

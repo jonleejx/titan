@@ -1,0 +1,25 @@
+diff --git a/package.json b/package.json
+index f8c6ea8aea2efce00c173a5dee27721c0f3e780e..8b80ee9f7ef6e0fbb264fd597a300d457032e37b 100644
+--- a/package.json
++++ b/package.json
+@@ -648,6 +648,20 @@
+         "default": "./tooltip/index.mjs"
+       }
+     },
++    "./tooltip/provider": {
++      "import": {
++        "types": "./tooltip/provider/TooltipProvider.d.mts",
++        "default": "./tooltip/provider/TooltipProvider.mjs"
++      },
++      "require": {
++        "types": "./tooltip/provider/TooltipProvider.d.ts",
++        "default": "./tooltip/provider/TooltipProvider.js"
++      },
++      "default": {
++        "types": "./tooltip/provider/TooltipProvider.d.mts",
++        "default": "./tooltip/provider/TooltipProvider.mjs"
++      }
++    },
+     "./types": {
+       "import": {
+         "types": "./types/index.d.mts",
