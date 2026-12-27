@@ -36,6 +36,7 @@ import { useQuietPage } from "./lib/activity";
 import { needsAge } from "./lib/age";
 import { banOf } from "./lib/ban";
 import { useBanWatch } from "./lib/ban-watch";
+import { failedMessages } from "./lib/chat-store";
 import { useConnection, useConnectionWatch } from "./lib/connection";
 import { useFavoritesListener } from "./lib/favorites";
 import { useFolderLists } from "./lib/folder-lists";
@@ -153,12 +154,20 @@ function Page({
 
 /**
  * The player's party under every page of the launcher's own, once signed in.
- * A titan.tf page in the window has the website's own bar.
+ * A titan.tf page in the window has the website's own bar. A start without
+ * titan.tf has nothing to show, but once they are there they stay through an
+ * outage: their questions keep the place in the queue, which is given away
+ * after 90 seconds without one.
  */
 function PartyBarsHere({ page }: { page: PageId }) {
 	const { data: account } = useAccount();
 	const online = useConnection().state === "online";
-	return account && online ? (
+	const id = account?.user.id ?? null;
+	const [reached, setReached] = useState<string | null>(null);
+	if (online && id && reached !== id) {
+		setReached(id);
+	}
+	return account && reached === id ? (
 		<Suspense fallback={null}>
 			<PartyBars bars={page !== "site"} unread={account.unreadNotifications} />
 		</Suspense>
@@ -219,6 +228,8 @@ export function App() {
 	const client = useQueryClient();
 	const onAuthChanged = useCallback(
 		(signedIn: boolean) => {
+			// A message that was not sent belongs to the account that wrote it.
+			failedMessages.clear();
 			client.resetQueries({ queryKey: keys.notifications });
 			client.resetQueries({ queryKey: keys.sessions });
 			client.resetQueries({ queryKey: ["chat"] });
