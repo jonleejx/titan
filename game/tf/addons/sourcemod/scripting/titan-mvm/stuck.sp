@@ -12,7 +12,7 @@
 // Where the map itself held a robot, the next one is moved after STUCK_KNOWN_AFTER seconds (#2085).
 // A robot that walks back to the place that held it goes further ahead the next time, and that move
 // counts however far it got in between; the next robots held there go that far at once (#3209).
-// Left alone: robots that do not try to walk, taunt, are stunned or frozen or deploy the bomb,
+// Left alone: robots that do not try to walk, that the mission gave no speed (Stuck_Rooted), taunt, are stunned or frozen or deploy the bomb,
 // tanks (not players), and titan-legends' legends (titan-legends/unstick.sp).
 //
 // Machine Attacks maps script their own robots, so nothing is moved there. But they count a boss
@@ -207,11 +207,11 @@ static bool Stuck_IsWorker(int client)
 	return class == TFClass_Sniper || class == TFClass_Engineer || class == TFClass_Spy || class == TFClass_Medic;
 }
 
-/** Held in place by the game, a taunt, a stun or the bomb hatch. */
+/** Held in place by the mission, the game, a taunt, a stun or the bomb hatch. */
 static bool Stuck_OnPurpose(int client, const float at[3])
 {
 	MoveType move = GetEntityMoveType(client);
-	return move == MOVETYPE_NONE || move == MOVETYPE_NOCLIP || (GetEntityFlags(client) & FL_FROZEN) != 0
+	return Stuck_Rooted(GetEntPropFloat(client, Prop_Send, "m_flMaxspeed")) || move == MOVETYPE_NONE || move == MOVETYPE_NOCLIP || (GetEntityFlags(client) & FL_FROZEN) != 0
 		|| TF2_IsPlayerInCondition(client, TFCond_Taunting) || TF2_IsPlayerInCondition(client, TFCond_Dazed)
 		|| TF2_IsPlayerInCondition(client, TFCond_MVMBotRadiowave) || Stuck_AtHatch(client, at);
 }

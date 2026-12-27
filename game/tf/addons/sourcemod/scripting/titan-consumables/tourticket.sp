@@ -5,11 +5,14 @@
 // #3560) has the ticket consumed through `store.consume`,
 // and the server grants the bonus in the same transaction (its grants come
 // back in the result, results.sp). A mission restart or change, a map change,
-// leaving the server or not being on that side at the win drops the ticket: it was
-// never spent, so it simply stays in the inventory. One armed ticket per player.
+// leaving the server, not being on that side at the win or a bot playing for the
+// AFK player at that moment (#1417) drops the ticket: it was never spent, so it
+// simply stays in the inventory. One armed ticket per player.
 //
 // The redeem goes through the durable outbox with no deadline, so a short
 // titan.tf outage at the win delays the bonus instead of losing it.
+
+#include <titan/autoplay>
 
 static ConsumePending s_Armed[MAXPLAYERS + 1]; // userid 0 = nothing armed
 static int s_iWaveWonTick = -1;                // the tick of the last mvm_wave_complete
@@ -107,6 +110,10 @@ static void TourTicket_Drop(int client, const char[] reason, bool tell)
 		{
 			Format(why, sizeof(why), "you were not on %s when the mission was won", Titan_HumansOnBlu() ? "BLU" : "RED");
 		}
+		else if (StrEqual(reason, "autoplay"))
+		{
+			strcopy(why, sizeof(why), "a bot played for you when the mission was won");
+		}
 		Titan_PrintPlain(client, "Your MvM Tour Ticket was not used (%s). It stays in your inventory.", why);
 	}
 }
@@ -159,6 +166,11 @@ public void TourTicket_OnMissionComplete(Event event, const char[] name, bool do
 		if (!Cons_IsHuman(client) || !TourTicket_IsArmed(client) || GetClientTeam(client) != Titan_HumanTeam())
 		{
 			TourTicket_Drop(client, "not_on_team", true);
+			continue;
+		}
+		if (TitanAutoplay_Is(client))
+		{
+			TourTicket_Drop(client, "autoplay", true);
 			continue;
 		}
 		TourTicket_Redeem(client);

@@ -311,7 +311,7 @@ static int Heads_Taker(int head, float now)
 	GetEntPropVector(head, Prop_Data, "m_vecAbsOrigin", at);
 	for (int client = 1; client <= MaxClients; client++)
 	{
-		if (now < g_fHeadsNext[client] || !Heads_MayTake(client))
+		if (now < g_fHeadsNext[client] || !Heads_MayTake(client) || TitanAutoplay_Is(client))
 		{
 			continue;
 		}

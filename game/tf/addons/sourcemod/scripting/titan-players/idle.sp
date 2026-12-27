@@ -122,6 +122,18 @@ void Idle_OnDisconnect(int client)
 	SpecAfk_Reset(client);
 }
 
+/**
+ * titan-autoplay plays for them. A player who was AFK before the map changed is not marked here yet: only the
+ * idle system says so, and it takes the first key of the bot for the player's return. So mark them now.
+ */
+public void Titan_OnAutoplayStart(int client)
+{
+	if (!g_bIdle[client])
+	{
+		Idle_SetAway(client);
+	}
+}
+
 /** titan-autoplay: the keys are the player's own again. */
 public void Titan_OnAutoplayStop(int client)
 {
