@@ -21,7 +21,7 @@ export const LOCKED_PLUGINS = words(`
 	default-dance engipads extendmap ffa gamevoting headshots infection
 	ma-weapon-bans map-downloads mvm_classwars mvm_headshots mvm_jumptowave
 	mvm_restart_wave mvm_speedmode pets_tf2 pose preventnsfwsprays resize-mod
-	resize-projectiles respawn rockthevote sandbox-noupdater server-refresh sf2
+	resize-projectiles respawn rockthevote sandbox-limits sandbox-noupdater server-refresh sf2
 	sm_dev_cmds smugdance steamtools-noop sudden-death teleport-on-kill tf2_drivablevehicles
 	tf2attributes tf2x10 tf2x100 tf2x1000 tf2x10_redonly totalmayhem tradechat
 	translationhook unrestricted_fov votemute vshbots_move
@@ -33,8 +33,8 @@ export const LOCKED_PLUGINS = words(`
 	antiflood basebans basechat basecomm basecommands basetriggers basevotes
 	funcommands funvotes mapchooser nextmap nominations playercommands
 	randomcycle reservedslots sounds sql-admin-manager
-	aot as-microtf2 blockweapons_ma freak_fortress_2 mannvsmann randomizer rtd
-	stac tf2utils tfgungame
+	aot as-microtf2 blockweapons_ma freak_fortress_2 jse_tracker mannvsmann
+	randomizer rtd stac tf2utils tfgungame
 `);
 
 /** Names right under `gamedata/`, without `.txt`. */

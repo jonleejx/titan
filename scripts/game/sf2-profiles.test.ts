@@ -3,7 +3,9 @@
 // repeated number hides the later entry, so a list must be numbered 1..n. mat_download names a material without
 // extension (the plugin adds .vtf and .vmt), and a download names whole files (".dx80" alone is not one).
 // A file of a pack is one boss, by its outer name, and a helper (the "bosses" of "companions") must be in the same pack or in core
-// (titantf/titan#2272, #2273). The names of the settings: sf2-profile-keys.test.ts.
+// (titantf/titan#2272, #2273). An overlay is a path under materials/
+// without extension, and players must get its file (#3488). The names of the
+// settings: sf2-profile-keys.test.ts.
 // `bun run game:test`.
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
@@ -23,6 +25,9 @@ const LISTS = new Set([
 	"paths",
 ]);
 const MATERIAL_EXT = /\.(?:vmt|vtf)$/i;
+const OVERLAYS = new Set(["overlay_player_death", "overlay_jumpscare"]);
+/** The overlay of the core Slender Man and Slendyclaws: a material that comes with TF2. */
+const TF2_OVERLAYS = new Set(["effects/tvscreen_noise001a"]);
 const BARE_VTX = /\.dx[89]0$/i;
 const PACKS = join(SF2, "profiles", "packs");
 /** The boss of a file, and the `type` right below it: the first lines of settings before any inner block. */
@@ -208,6 +213,35 @@ describe("Slender Fortress boss profile lists (#43)", () => {
 				.filter((e) => MATERIAL_EXT.test(e.value))
 				.map((e) => `${list.file}: ${e.value}`)
 		);
+		expect(bad).toEqual([]);
+	});
+
+	test("the death and scare pictures of a boss are offered by its pack (#3488)", () => {
+		const offered = new Set(
+			BOSS_FILES.flatMap((file) =>
+				lists(file)
+					.filter((list) => ["download", "mat_download"].includes(list.name))
+					.flatMap((list) => list.entries)
+					.map(
+						({ value }) =>
+							`${packOf(file)}/${value.replace(MATERIAL_EXT, "").toLowerCase()}`
+					)
+			)
+		);
+		const overlays = BOSS_FILES.flatMap((file) =>
+			lists(file)
+				.filter((list) => OVERLAYS.has(list.name))
+				.flatMap((list) => list.entries.slice(0, 1))
+				.map(({ value }) => ({ file, value }))
+		).filter(({ value }) => value !== "" && !TF2_OVERLAYS.has(value));
+		expect(overlays.length).toBeGreaterThan(40);
+		const bad = overlays
+			.filter(({ file, value }) =>
+				[packOf(file), "core"].every(
+					(pack) => !offered.has(`${pack}/materials/${value.toLowerCase()}`)
+				)
+			)
+			.map(({ file, value }) => `${relative(PACKS, file)}: ${value}`);
 		expect(bad).toEqual([]);
 	});
 

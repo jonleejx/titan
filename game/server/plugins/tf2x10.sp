@@ -84,6 +84,7 @@ bool hasManmelter[MAXPLAYERS + 1];
 bool hasBazooka[MAXPLAYERS + 1];
 bool takesHeads[MAXPLAYERS + 1];
 bool chargingClassic[MAXPLAYERS + 1];
+bool hasDied[MAXPLAYERS + 1]; // since the last time the player got their items
 
 float chargeBegin[MAXPLAYERS + 1];
 
@@ -1445,6 +1446,7 @@ public Action OnPlayerDeath(Handle event, const char[] name, bool dontBroadcast)
 	}
 
 	int client = GetClientOfUserId(GetEventInt(event, "userid"));
+	hasDied[client] = true;
 	int attacker = GetClientOfUserId(GetEventInt(event, "attacker"));
 	int inflictor_entindex = GetEventInt(event, "inflictor_entindex");
 	int activewep = IsValidClient(attacker) ? GetEntPropEnt(attacker, Prop_Send, "m_hActiveWeapon") : -1;
@@ -2001,13 +2003,21 @@ Gameplay: Player & Item Spawn
 
 ******************************************************************/
 
+// A weapon of the player's own backpack has an id; one that a plugin or the server made has none.
+bool IsOwnItem(int entity)
+{
+	int high = GetEntProp(entity, Prop_Send, "m_iItemIDHigh");
+	int low = GetEntProp(entity, Prop_Send, "m_iItemIDLow");
+	return (high != 0 || low != 0) && (high != -1 || low != -1);
+}
+
 public int TF2Items_OnGiveNamedItem_Post(int client, char[] classname, int itemDefinitionIndex, int itemLevel, int itemQuality, int entityIndex)
 {
 	if (!cvarEnabled.BoolValue
 		 || (!cvarIncludeBots.BoolValue && IsFakeClient(client))
 		 || ShouldDisableWeapons(client)
 		 || !isCompatibleItem(classname, itemDefinitionIndex)
-		 || (itemQuality == 5 && itemDefinitionIndex != 266)
+		 || (itemQuality == 5 && itemDefinitionIndex != 266 && !IsOwnItem(entityIndex)) // the player's own Unusual weapon counts
 		 || itemQuality == 8 || itemQuality == 10)
 	{
 		return;
@@ -2139,10 +2149,10 @@ public Action OnPostInventoryApplication(Handle event, const char[] name, bool d
 		delay = 0.1;
 	}
 
-	// Vita-Saw organ collection * 10
+	// Vita-Saw organ collection * 10: only the charge kept over a death, not at a resupply locker
 	int client = GetClientOfUserId(userid);
 	int medigun = GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary);
-	if (IsValidEntity(medigun) && HasEntProp(medigun, Prop_Send, "m_flChargeLevel"))
+	if (hasDied[client] && IsValidEntity(medigun) && HasEntProp(medigun, Prop_Send, "m_flChargeLevel"))
 	{
 		float uber = GetEntPropFloat(medigun, Prop_Send, "m_flChargeLevel");
 		if (uber * 10 < 1.0)
@@ -2154,6 +2164,7 @@ public Action OnPostInventoryApplication(Handle event, const char[] name, bool d
 			SetEntPropFloat(medigun, Prop_Send, "m_flChargeLevel", 1.0);
 		}
 	}
+	hasDied[client] = false;
 
 	UpdateVariables(GetClientOfUserId(userid));
 	CreateTimer(delay, Timer_FixClips, userid, TIMER_FLAG_NO_MAPCHANGE);

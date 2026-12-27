@@ -56,6 +56,10 @@ jobs:
       # game/server/plugins/randomizer/pin.env with titan's patch.
       - name: Compile Randomizer (SM 1.12)
         run: bash game/scripts/compile-randomizer.sh "$PWD/.sm/addons/sourcemod/scripting/spcomp64" build/game/plugins/randomizer.smx
+      # JSE Tracker (titantf/titan#3540): upstream's source at the commit in
+      # game/server/plugins/jse-tracker/pin.env with titan's patch.
+      - name: Compile JSE Tracker (SM 1.12)
+        run: bash game/scripts/compile-jse-tracker.sh "$PWD/.sm/addons/sourcemod/scripting/spcomp64" build/game/plugins/jse_tracker.smx
       # Ultimate Mapchooser (vendored upstream source with UMC_DEBUG 0,
       # titantf/titan#827): the ten plugins the x1000 Hub loads.
       - name: Compile Ultimate Mapchooser (SM 1.12)

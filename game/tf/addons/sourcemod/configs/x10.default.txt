@@ -1465,7 +1465,7 @@
 	}
 	"834" //Neon Annihilator
 	{
-		"dmg penalty vs nonburning" "0" //-100% Damage vs nonwet
+		"dmg penalty vs nonburning" "0.75" //-25% Damage vs nonwet
 	}
 	"851" //Awper Hand
 	{

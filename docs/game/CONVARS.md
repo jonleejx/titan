@@ -301,7 +301,7 @@ Config file: `cfg/sourcemod/titan-server.cfg`.
 | `titan_empty_reload` | `1` | 0 … 1 | 1 = change map 30 s after the last player left (legacy core.sp). |
 | `titan_join_welcome` | `1` | 0 … 1 | 1 = open the welcome page in the MOTD once per connection, after the first class pick. |
 | `titan_custom_broadcasts` | `1` | 0 … 1 | 1 = replace stock connect/team/cvar/disconnect/buyback/canteen/autobalance broadcasts (legacy core.sp). |
-| `titan_edicts_locked` | `0` |  | Edicts freed in the last 1.3 s, still unusable for the engine. Set by titan-server on every free and every 0.1 s; read by Titan_EntityRoom(). |
+| `titan_edicts_locked` | `0` |  | Edicts freed in the last 1.3 s, still unusable for the engine. Set by titan-server on a free, in steps of 16 and never too low, and exactly every 0.1 s; read by Titan_EntityRoom(). |
 | `titan_fix_team_lists` | `1` | 0 … 1 | 1 = before a team change or a leave, put back a team number that a script or plugin wrote without a real team change, so no team keeps a dead player entry (crash fix #1124). |
 | `titan_bots_red` | `1` | 0 … 2 | Bots that spawn on BLU move to RED without a death, next to a random RED teammate (#173): 0 = off, 1 = only while mp_humans_must_join_team is red, 2 = on every map. Never in MvM. |
 | `titan_bots_unstick` | `1` | 0 … 1 | 1 = a bot that the game reports stuck for 20 seconds goes back to where it last spawned (#2301). Never in MvM or Slender Fortress. |

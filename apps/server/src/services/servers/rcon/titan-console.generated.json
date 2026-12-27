@@ -1682,7 +1682,7 @@
 		},
 		{
 			"default": "0",
-			"description": "Edicts freed in the last 1.3 s, still unusable for the engine. Set by titan-server on every free and every 0.1 s; read by Titan_EntityRoom().",
+			"description": "Edicts freed in the last 1.3 s, still unusable for the engine. Set by titan-server on a free, in steps of 16 and never too low, and exactly every 0.1 s; read by Titan_EntityRoom().",
 			"max": null,
 			"min": null,
 			"name": "titan_edicts_locked",

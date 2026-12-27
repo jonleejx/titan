@@ -26,6 +26,7 @@ export const LINE_RE = /\r?\n/u;
 const NOT_ENGINE = [
 	"cv_bumpercar_",
 	"hale_",
+	"jm_",
 	"mgemod_",
 	"mtf2_",
 	"pb_",

@@ -45,6 +45,7 @@
 
 #define EDICTS_TICK 0.1
 #define EDICTS_LOCK_TICKS 13
+#define EDICTS_PUBLISH_STEP 16
 // Room kept for the classes that are never refused.
 #define EDICTS_BLOCK_MARGIN 256
 // Below this many really free, waiting edicts are handed out again at once.
@@ -59,6 +60,7 @@ int g_iEdSlot;
 int g_iEdUsed;
 int g_iEdLocked;
 int g_iEdLockedNow;
+int g_iEdPublished;
 // Off from map end to map start: the teardown frees every edict at once.
 bool g_bEdLive;
 bool g_bEdBlock;
@@ -82,7 +84,7 @@ StringMap g_smEdRefuse;
 
 void Edicts_Init()
 {
-	g_cvEdLocked = CreateConVar("titan_edicts_locked", "0", "Edicts freed in the last 1.3 s, still unusable for the engine. Set by titan-server on every free and every 0.1 s; read by Titan_EntityRoom().", FCVAR_DONTRECORD);
+	g_cvEdLocked = CreateConVar("titan_edicts_locked", "0", "Edicts freed in the last 1.3 s, still unusable for the engine. Set by titan-server on a free, in steps of 16 and never too low, and exactly every 0.1 s; read by Titan_EntityRoom().", FCVAR_DONTRECORD);
 	RegAdminCmd("sm_edicts", Command_Edicts, ADMFLAG_GENERIC, "Edicts in use, recently freed and free, and this map's peak.");
 
 	// Refused near the limit, besides every other tf_projectile_*: short-lived,
@@ -256,13 +258,19 @@ void Edicts_OnEntityDestroyed(int entity)
 	if (g_bEdLive && entity > MaxClients && entity < GetMaxEntities())
 	{
 		g_iEdFreed[g_iEdSlot]++;
-		Edicts_Publish(++g_iEdLockedNow);
+		// Setting a ConVar is slow and a round start frees hundreds in one frame (#2632), so go up in steps:
+		// the number is never too low, and at most EDICTS_PUBLISH_STEP - 1 too high until the next tick.
+		if (++g_iEdLockedNow > g_iEdPublished)
+		{
+			Edicts_Publish(g_iEdLockedNow + EDICTS_PUBLISH_STEP - 1);
+		}
 	}
 }
 
 /** Tell Titan_EntityRoom() how many edicts are locked. */
 static void Edicts_Publish(int locked)
 {
+	g_iEdPublished = locked;
 	if (g_cvEdLocked != null)
 	{
 		g_cvEdLocked.IntValue = locked;

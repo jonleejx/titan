@@ -351,7 +351,7 @@ addons_install() {
 			"$x/lss/$a/extensions/loadsoundscript.ext.2.tf2.so" "$x/stt/$a/extensions/tank.ext.2.tf2.so" "$SM/extensions/"
 		# Only where none is installed: the 13 Dec archive copy (socket 3.0.1) is on the x1000 server and loads.
 		[[ -f $SM/extensions/socket.ext.so ]] || tf2_install "$M_SOCK" "$SM/extensions/"
-		as_tf2 mkdir -p "$SM/plugins/disabled/mannvsmann" "$SM/plugins/disabled/randomizer" "$SM/plugins/disabled/gungame" \
+		as_tf2 mkdir -p "$SM/plugins/disabled/mannvsmann" "$SM/plugins/disabled/randomizer" "$SM/plugins/disabled/gungame" "$SM/plugins/disabled/jump" \
 			"$SM/configs/randomizer" "$SM/translations/ru" "$SM/translations/pt" "$TF/scripts/items"
 		tf2_install "$x/mvm/$a/plugins/mannvsmann.smx" "$SM/plugins/disabled/mannvsmann/"
 		tf2_install "$x/mvm/$a/translations/mannvsmann.phrases.txt" "$x/rnd/$a/translations/randomizer.phrases.txt" "$M_GG_TR" "$SM/translations/"
@@ -363,6 +363,11 @@ addons_install() {
 		tf2_install "$x/randomizer.smx" "$SM/plugins/disabled/randomizer/"
 		tf2_install "$x/rnd/$a"/configs/randomizer/*.cfg "$SM/configs/randomizer/"
 		for p in ru pt; do tf2_install "$x/rnd/$a/translations/$p/randomizer.phrases.txt" "$SM/translations/$p/"; done
+		# JSE Tracker is our build too: the archive's needs a MySQL database that no server has (plugins/jse-tracker, #3540).
+		bash "$G/scripts/compile-jse-tracker.sh" "$BUILD/sm/addons/sourcemod/scripting/spcomp64" "$x/jse_tracker.smx" >>"$LOG" 2>&1 \
+			|| { say "JSE Tracker compile FAILED (see $LOG)"; exit 1; }
+		chmod a+r "$x/jse_tracker.smx"
+		tf2_install "$x/jse_tracker.smx" "$SM/plugins/disabled/jump/"
 		tf2_install "$M_GG" "$SM/plugins/disabled/gungame/"
 		tf2_install "$M_GG_DATA" "$SM/data/"; tf2_install "$M_GG_GD" "$SM/gamedata/"
 		s=$BUILD/sm/addons/sourcemod/scripting

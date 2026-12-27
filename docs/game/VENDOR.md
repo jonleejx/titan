@@ -146,6 +146,7 @@ Roll the Dice is Phil25's RTD 2.5.5 (GPL-3.0), built from upstream's commit with
 Attack on Teufort is its own release, unchanged; `game/server/plugins/aot/pin.env` names it (titantf/titan#2938).
 Randomizer is FortyTwoFortyTwo's 1.11.3.282 (GPL-3.0), built from upstream's commit with the patch in
 `game/server/plugins/randomizer` (titantf/titan#2904).
+JSE Tracker is Jump Academy's 0.3.4 (GPL-3.0), built the same way from `game/server/plugins/jse-tracker` (titantf/titan#3540).
 
 ## Vendored SourcePawn includes (`game/vendor/includes.json`)
 
