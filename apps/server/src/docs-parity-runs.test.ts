@@ -168,7 +168,10 @@ describe("MvM record rewards", () => {
 				"First time with 2, 3, 4 or 5 stars on a mission",
 				`A ${stars[2]}, ${stars[3]}, ${stars[4]} or ${stars[5]} Chest`
 			),
-			row("5 stars on every mission of a map", `A ${map.chest} Chest`),
+			row(
+				`5 stars on every mission of a map with ${map.minMissions} or more missions that count`,
+				`A ${map.chest} Chest`
+			),
 		]) {
 			expect(levels).toContain(line);
 		}
