@@ -8,6 +8,18 @@ native bool NativeVotes_IsVoteInProgress();
 
 public Plugin myinfo = { name = "Slender vote test" };
 
+public void OnPluginStart()
+{
+	// NativeVotes sends this event before it counts a vote. With bots only nobody listens to it: the game then makes no
+	// event, and NativeVotes stops there without counting.
+	HookEvent("vote_cast", Event_VoteCast);
+}
+
+void Event_VoteCast(Event event, const char[] name, bool dontBroadcast)
+{
+	LogMessage("Slender vote test: a vote for option %d", event.GetInt("vote_option") + 1);
+}
+
 public void OnConfigsExecuted()
 {
 	ConVar minutes = FindConVar("sf2_boss_profile_pack_endvote_start");

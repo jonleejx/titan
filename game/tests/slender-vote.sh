@@ -104,11 +104,18 @@ play() { # new or old: a server from its start until a voter has left
 }
 BUG='Invalid timer handle|Timer_StartBossPackVote|Timer_BossPackVoteLoop'
 
+voted() { # new or old: without counted votes nobody can leave after a vote
+	if grep -q 'Invalid game event handle' "$OUT/$1-errors.txt"; then die "NativeVotes did not count the votes of the bots"; fi
+	[[ $(grep -c 'a vote for option' "$OUT/$1-log.txt") == 3 ]] || die "not three bots voted"
+}
+
 play old
+voted old
 grep -qE "$BUG" "$OUT/old-errors.txt" || die "the build before the fix shows no error, so this test does not see it"
 grep -q 'open before: 1' "$OUT/old-log.txt" || die "the bots' votes did not leave the vote open"
 grep -q 'open after: 0' "$OUT/old-log.txt" || die "the build before the fix keeps the vote open, so this test does not see #3125"
 play new
+voted new
 LEFT=$(sed -nE 's/.*vote started with ([0-9]+) seconds left.*/\1/p' "$OUT/new-log.txt" | head -n 1)
 ((LEFT >= 110 && LEFT <= 121)) || die "the vote started with $LEFT seconds left, not at 2 minutes"
 [[ $(grep -c 'vote started' "$OUT/new-log.txt") == 1 ]] || die "the vote started more than once"
