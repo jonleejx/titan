@@ -31,17 +31,18 @@
 }
 
 /*
- * Arial Bold, sized like Mona Sans as titles use it (weight 800, width 120%;
- * `.font-display`), for the moment before Mona Sans is in: it is not preloaded.
- * Measured over 13 titles of the site: Mona Sans is 0.986 of its width, and its
- * own ascent and descent are 1.09 and 0.32.
+ * Arial Bold, sized like Mona Sans as titles use it (weight 800, width 120%,
+ * capitals), for the moment before Mona Sans is in: it is not preloaded. Over 15
+ * titles of the site Mona Sans is 1.105 times as wide; its own ascent and
+ * descent are 1.09 and 0.32. Measure against `local("Arial Bold")`: the family
+ * name gives Arial Black at this weight on Windows.
  */
 @font-face {
 	font-family: "Mona Fallback";
 	src: local("Arial Bold"), local("Arial-BoldMT"), local("Arial");
 	font-weight: 200 900;
-	ascent-override: 110.5%;
-	descent-override: 32.5%;
+	ascent-override: 98.7%;
+	descent-override: 29%;
 	line-gap-override: 0%;
-	size-adjust: 98.6%;
+	size-adjust: 110.5%;
 }
