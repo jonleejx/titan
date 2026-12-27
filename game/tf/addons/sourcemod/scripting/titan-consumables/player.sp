@@ -317,8 +317,10 @@ void Player_OnDeath(int client)
 	}
 }
 
+static char s_sWarpEvent[MAXPLAYERS + 1][80]; // the consume of the warp that is on, for its refund
+
 /** Charge 3.4 s, vanish, respawn with a zoom-in (legacy spacewarp.sp). */
-bool Player_SpaceWarp(int client)
+bool Player_SpaceWarp(int client, const char[] eventId)
 {
 	if (!IsPlayerAlive(client) || GetClientTeam(client) < 2 || g_bTeleporting[client]
 		|| GetEntPropEnt(client, Prop_Send, "m_hGroundEntity") == -1)
@@ -326,6 +328,7 @@ bool Player_SpaceWarp(int client)
 		return false;
 	}
 	g_bTeleporting[client] = true;
+	strcopy(s_sWarpEvent[client], sizeof(s_sWarpEvent[]), eventId);
 	float pos[3];
 	GetClientAbsOrigin(client, pos);
 	pos[2] += 45.0;
@@ -354,10 +357,23 @@ static void Player_Fade(int client, int duration, int hold, int flags, int alpha
 	EndMessage();
 }
 
+/** Slender Fortress (#2744): a proxy would lose the role, who escaped would stay where they are. The item goes back. */
+static bool Player_WarpStopped(int client)
+{
+	if (!Slender_StopsWarp(client))
+	{
+		return false;
+	}
+	g_bTeleporting[client] = false;
+	TF2_RemoveCondition(client, TFCond_Dazed);
+	Results_Undelivered(client, s_sWarpEvent[client], "Item_SpaceWarp");
+	return true;
+}
+
 public Action Timer_WarpVanish(Handle timer, int userid)
 {
 	int client = GetClientOfUserId(userid);
-	if (client == 0 || !g_bTeleporting[client])
+	if (client == 0 || !g_bTeleporting[client] || Player_WarpStopped(client))
 	{
 		return Plugin_Stop;
 	}
@@ -375,7 +391,7 @@ public Action Timer_WarpVanish(Handle timer, int userid)
 public Action Timer_WarpComplete(Handle timer, int userid)
 {
 	int client = GetClientOfUserId(userid);
-	if (client == 0 || !g_bTeleporting[client])
+	if (client == 0 || !g_bTeleporting[client] || Player_WarpStopped(client))
 	{
 		return Plugin_Stop;
 	}

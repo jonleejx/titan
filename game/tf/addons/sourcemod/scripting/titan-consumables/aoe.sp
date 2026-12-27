@@ -343,7 +343,7 @@ public Action Timer_AoeTick(Handle timer, DataPack pack)
 			continue;
 		}
 		GetClientAbsOrigin(target, pos);
-		bool inside = GetVectorDistance(center, pos) <= s_Kinds[i].radius;
+		bool inside = GetVectorDistance(center, pos) <= s_Kinds[i].radius && !Slender_IsGhost(target);
 		switch (s_Kinds[i].effect)
 		{
 			case AoeEffect_HealRadius:
@@ -419,13 +419,13 @@ public Action Timer_AoeEnd(Handle timer, DataPack pack)
 	return Plugin_Stop;
 }
 
-/** Anomaly: low in anyone's field, normal once out of all of them. Other gravity (Moon Boots, RTD) is left alone. */
+/** Anomaly: low in anyone's field, normal once out of all of them. Other gravity (Moon Boots, RTD, a Slender ghost) is left alone. */
 static void Aoe_Gravity(int target, int kind)
 {
 	float pos[3], center[3];
 	GetClientAbsOrigin(target, pos);
-	bool inside;
-	for (int owner = 1; owner <= MaxClients && !inside; owner++)
+	bool inside, ghost = Slender_IsGhost(target);
+	for (int owner = 1; owner <= MaxClients && !inside && !ghost; owner++)
 	{
 		int flag = EntRefToEntIndex(s_iFlag[owner][kind]);
 		if (flag > MaxClients)
@@ -438,11 +438,17 @@ static void Aoe_Gravity(int target, int kind)
 	{
 		SetEntityGravity(target, 0.1);
 	}
-	else if (s_bAoeLow[target] && GetEntityGravity(target) < 0.15)
+	else if (s_bAoeLow[target] && !ghost && GetEntityGravity(target) < 0.15)
 	{
 		SetEntityGravity(target, 1.0);
 	}
 	s_bAoeLow[target] = inside;
+}
+
+/** The gravity an Anomaly holds this player at, 0.0 for none. */
+float Aoe_HeldGravity(int client)
+{
+	return s_bAoeLow[client] ? 0.1 : 0.0;
 }
 
 static void Aoe_Remove(int owner, int i)

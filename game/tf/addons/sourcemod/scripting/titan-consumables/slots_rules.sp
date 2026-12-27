@@ -75,6 +75,10 @@ bool Slots_CheckBatch(int client, const char[] fn)
 		Cons_Refuse(client, fn, false, "playerboss", "You cannot use other items while you are a boss. The item was not consumed.");
 		return false;
 	}
+	if (!Slender_CheckPlayer(client, fn))
+	{
+		return false; // #2742, #2743, #2744: a ghost, a proxy, escaped, or nobody a respawn helps
+	}
 	if (!Player_CheckUsable(client, fn))
 	{
 		return false; // dead, in spectator, or already on

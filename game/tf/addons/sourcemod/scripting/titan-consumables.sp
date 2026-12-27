@@ -13,8 +13,7 @@
 // of eggs, quest alter). Client-side effects run when the consume is queued,
 // from the local count (#41: no backend wait; a refusal gives the unit back);
 // server-side ones run from TitanAPI_OnEventResult. When an effect cannot be
-// delivered (player dead, target respawned, round over, entity limit) the
-// plugin emits `store.consume.undelivered` and the unit is refunded once.
+// delivered (dead, round over, entity limit), `store.consume.undelivered` refunds it once.
 //
 // Modules (titan-consumables/*.sp): globals, gamemode, slots, results, aoe,
 // player, player_rules, designer, world, nuke, bridge, reanimate, events, panel (titan-hud side panel:
@@ -406,6 +405,7 @@ public Action OnClientCommandKeyValues(int client, KeyValues kv)
 public void OnPlayerRunCmdPost(int client, int buttons)
 {
 	PlayerBoss_OnButtons(client, buttons);
+	Slender_KeepGravity(client);
 }
 
 public Action TF2_CalcIsAttackCritical(int client, int weapon, char[] weaponname, bool &result)

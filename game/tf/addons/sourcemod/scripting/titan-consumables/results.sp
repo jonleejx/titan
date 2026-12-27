@@ -54,7 +54,7 @@ static bool Results_ApplyEffect(int client, const ConsumePending pending, const 
 	}
 	if (StrEqual(fn, "Item_SpaceWarp"))
 	{
-		return Player_SpaceWarp(client);
+		return Player_SpaceWarp(client, eventId); // refunded later when a Slender round stops it
 	}
 	if (StrEqual(fn, "Item_Nuke") || StrEqual(fn, ARMAGEDDON_FUNCTION))
 	{

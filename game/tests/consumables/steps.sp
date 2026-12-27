@@ -283,11 +283,11 @@ static void Steps_World()
 	S("452 front 8 1 slope"); // he rises on a slope too (#2728)
 	S("452.5 use 8 Item_HorsemannEgg use ent:headless_hatman 3 0");
 	S("458 fresh 0");
+	S("458 cmd nb_stop 1"); // a bot who walks may jump just then, and nobody warps from the air
 	S("459 use 3 Item_SpaceWarp use cond:stun 1 0");
 	S("460.5 cmd sm plugins unload titan-consumables");
 	S("462 probe 3 cond:stun 0");
 	S("462 probe 0 ent:headless_hatman 0");
-	S("464 cmd nb_stop 1");
 	S("465 cmd sm plugins load titan-consumables");
 
 	// Three wait on the player and one on the website when the map changes: all are given back.
