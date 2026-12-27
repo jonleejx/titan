@@ -60,6 +60,8 @@ pub fn content_progress() -> Vec<ProgressEvent> {
 pub(super) struct Item {
     pub key: String,
     pub auto: Option<String>,
+    /// Auto-update found it damaged, not older (`damage.rs`).
+    pub repair: bool,
 }
 
 /// How a queued pack ended, for the page's toast.
@@ -114,6 +116,8 @@ struct Lane {
     /// Packs whose install the player stopped: auto-update leaves them alone
     /// until TF2 has closed once more or the player installs them.
     declined: BTreeSet<String>,
+    /// Packs auto-update has repaired. A repair that failed doesn't count.
+    repaired: BTreeSet<String>,
 }
 
 impl Lane {
@@ -186,7 +190,8 @@ impl Lane {
 
     /// Whether the result goes to the page now (`true`) or waits for one.
     fn settle(&mut self, outcome: Outcome) -> Option<Outcome> {
-        self.running = None;
+        let repaired = self.running.take().filter(|item| item.repair && outcome.ok);
+        self.repaired.extend(repaired.map(|item| item.key));
         if self.page {
             return Some(outcome);
         }
@@ -224,6 +229,11 @@ impl Queue {
     /// Whether the pack waits or installs.
     pub(super) fn has(&self, key: &str) -> bool {
         self.lane().has(key)
+    }
+
+    /// Whether auto-update repaired this pack since the launcher started.
+    pub(super) fn was_repaired(&self, key: &str) -> bool {
+        self.lane().repaired.contains(key)
     }
 
     /// The player stopped this pack's install.
@@ -307,7 +317,7 @@ pub fn enqueue_installs(app: AppHandle, keys: Vec<String>) -> AppResult<QueueVie
     if keys.iter().any(|key| !is_valid_key(key)) {
         return Err(AppError::invalid("invalid pack key"));
     }
-    Ok(push(&app, keys.into_iter().map(|key| Item { key, auto: None }).collect()))
+    Ok(push(&app, keys.into_iter().map(|key| Item { key, auto: None, repair: false }).collect()))
 }
 
 /// Takes packs that have not started out of the queue (all of them without
@@ -348,7 +358,7 @@ mod tests {
     use super::*;
 
     fn item(key: &str) -> Item {
-        Item { key: key.into(), auto: None }
+        Item { key: key.into(), auto: None, repair: false }
     }
 
     fn done(key: &str) -> Outcome {
@@ -401,7 +411,7 @@ mod tests {
 
     #[test]
     fn auto_update_leaves_stopped_packs_alone() {
-        let auto = |key: &str| Item { key: key.into(), auto: Some(key.into()) };
+        let auto = |key: &str| Item { key: key.into(), auto: Some(key.into()), repair: false };
         let queue = Queue::default();
         queue.lane().push([auto("core"), auto("maps"), auto("hud")]);
         queue.lane().next();
@@ -420,7 +430,7 @@ mod tests {
 
     #[test]
     fn packs_tf2_waits_for_go_first_and_can_be_skipped() {
-        let auto = |key: &str| Item { key: key.into(), auto: Some(key.into()) };
+        let auto = |key: &str| Item { key: key.into(), auto: Some(key.into()), repair: false };
         let mut lane = Lane::default();
         assert!(lane.push([item("maps"), item("hud"), item("core")]));
         lane.next();
@@ -440,7 +450,7 @@ mod tests {
 
     #[test]
     fn an_outcome_names_auto_updates_and_errors() {
-        let auto = Item { key: "core".into(), auto: Some("Titan Core".into()) };
+        let auto = Item { key: "core".into(), auto: Some("Titan Core".into()), repair: false };
         let failed = Outcome::of(&auto, &Err(AppError::GameRunning));
         assert!(!failed.ok);
         assert_eq!(failed.code.as_deref(), Some("GAME_RUNNING"));

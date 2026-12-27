@@ -23,6 +23,7 @@ use super::{
     available_space, download, drop_staging, emit, fetch, job_key, local_info, local_state, not_staged, read_local,
     remove_dir_if_exists, write_state, InstallReport, PackView, Phase, ProgressEvent, DISK_MARGIN, TICK,
 };
+use crate::api;
 use crate::error::{AppError, AppResult};
 use crate::fsutil;
 use crate::state::AppState;
@@ -245,10 +246,12 @@ fn remove_recorded(dir: &Path, files: &[LocalFile]) -> u64 {
 pub async fn install<R: Runtime>(
     app: &AppHandle<R>,
     state: &AppState,
-    manifest: &Manifest,
+    kept: api::Kept<Manifest>,
     mode: InstallMode,
     cancel: &CancellationToken,
 ) -> AppResult<InstallReport> {
+    let api::Kept { value, stale } = kept;
+    let manifest = &value;
     let key = manifest.summary.key.as_str();
     let dir = folder_for(state, key, &manifest.summary.name).await?;
     let staging = dir.join(STAGING);
@@ -269,9 +272,13 @@ pub async fn install<R: Runtime>(
         .filter(|f| !wanted.contains(f.path.as_str()))
         .cloned()
         .collect();
-    let up_to_date = plan.download.is_empty()
-        && leaving.is_empty()
-        && recorded.as_ref().is_some_and(|l| l.tree_hash == manifest.summary.tree_hash);
+    let nothing_to_do = plan.download.is_empty() && leaving.is_empty();
+    // The saved list can't say that there is nothing newer (#3581).
+    if let Some(e) = stale.filter(|_| mode != InstallMode::Repair && nothing_to_do) {
+        return Err(e);
+    }
+    let up_to_date =
+        nothing_to_do && recorded.as_ref().is_some_and(|l| l.tree_hash == manifest.summary.tree_hash);
 
     // Files already fully downloaded by an interrupted run are reused.
     let pending = not_staged(app, key, &plan.download, &staging, cancel).await?;

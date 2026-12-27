@@ -114,6 +114,27 @@ async fn repair_fetches_only_what_is_missing_or_broken() {
 }
 
 #[tokio::test]
+async fn without_titan_tf_an_update_says_so_and_a_repair_works() {
+    let site = Site::start().await;
+    let player = Player::new(&site);
+    publish(&site, "1", &[OLD, KEPT]);
+    player.install(InstallMode::Install).await.expect("install");
+    publish(&site, "2", &[KEPT, NEW]);
+    site.lose("/api/", usize::MAX);
+    let error = player.install(InstallMode::Install).await.expect_err("titan.tf is away");
+    assert!(error.is_unreachable(), "{error}");
+    assert!(player.has(OLD.0) && player.has(KEPT.0) && !player.has(NEW.0));
+
+    std::fs::remove_file(player.folder().join(OLD.0)).expect("delete");
+    player.install(InstallMode::Repair).await.expect("repair");
+    assert!(player.has(OLD.0), "from the saved list");
+
+    site.lose("", 0);
+    player.install(InstallMode::Install).await.expect("update");
+    assert!(!player.has(OLD.0) && player.has(NEW.0));
+}
+
+#[tokio::test]
 async fn uninstall_leaves_the_players_pictures() {
     let site = Site::start().await;
     let player = Player::new(&site);

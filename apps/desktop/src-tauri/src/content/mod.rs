@@ -198,10 +198,11 @@ async fn install_files<R: Runtime>(
     if let Some(m) = mods::find(key) {
         return mods::install(app, state, m, mode, cancel).await;
     }
-    let manifest = until_cancelled(cancel, fetch_manifest(state, key)).await?.value;
-    if manifest.summary.target == PackTarget::Pictures && donor.is_none() {
-        return pictures::install(app, state, &manifest, mode, cancel).await;
+    let kept = fetch::manifest_for(state, key, mode, cancel).await?;
+    if kept.value.summary.target == PackTarget::Pictures && donor.is_none() {
+        return pictures::install(app, state, kept, mode, cancel).await;
     }
+    let api::Kept { value: manifest, stale } = kept;
     let tf2 = state.tf2().await?;
     let paths = PackPaths::new(&tf2, key);
     paths.recover().await?;
@@ -230,6 +231,10 @@ async fn install_files<R: Runtime>(
         }
     };
     let mut plan = manifest::plan(&manifest, &local_files);
+    // The saved list can't say that there is nothing newer (#3581).
+    if let Some(e) = stale.filter(|_| mode != InstallMode::Repair && plan.is_noop() && target.is_dir()) {
+        return Err(e);
+    }
     // Unchanged files come from the current install.
     let source = donor.map_or(&target, |d| &d.dir).clone();
     let own = shared::files_in(key, &source, &local_files);

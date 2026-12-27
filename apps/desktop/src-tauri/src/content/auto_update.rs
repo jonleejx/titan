@@ -6,7 +6,6 @@
 //! Each look first puts back packs whose last update stopped halfway: they
 //! are missing from `tf/custom`, so no update would find them.
 
-use std::collections::HashSet;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -43,17 +42,17 @@ fn due(since: Option<Duration>, reached: bool, closed: bool, running: Option<boo
 }
 
 /// Installed packs titan.tf has a newer version of, or that lost files; `None`
-/// when it can't be reached. A pack that is damaged again after its repair
-/// (`tried`) waits for the player: something keeps taking its files.
-async fn outdated(state: &AppState, tried: &mut HashSet<String>) -> Option<Vec<Item>> {
+/// when it can't be reached. A pack that is damaged again after a repair that
+/// worked waits for the player: something keeps taking its files. One whose
+/// repair failed is tried again (#3582).
+async fn outdated(state: &AppState, queue: &Queue) -> Option<Vec<Item>> {
     let list = list_content_packs_in(state).await.ok()?;
     if list.offline_reason.is_some() {
         return None;
     }
-    let packs = list.packs.into_iter().filter(|pack| {
-        pack.status == PackStatus::Outdated && (!damage::is_repair(pack) || tried.insert(pack.key.clone()))
-    });
-    Some(packs.map(|pack| Item { key: pack.key, auto: Some(pack.name) }).collect())
+    let packs = list.packs.into_iter().filter(|pack| pack.status == PackStatus::Outdated);
+    let items = packs.map(|pack| Item { repair: damage::is_repair(&pack), key: pack.key, auto: Some(pack.name) });
+    Some(items.filter(|item| !item.repair || !queue.was_repaired(&item.key)).collect())
 }
 
 /// Packs with a copy of their last version set aside by a swap. Mods from
@@ -150,7 +149,6 @@ pub fn spawn_auto_update(app: &AppHandle) {
     tauri::async_runtime::spawn(async move {
         let state = app.state::<AppState>();
         let (mut last, mut reached, mut played) = (None::<Instant>, true, false);
-        let mut tried = HashSet::new();
         loop {
             let running = tokio::task::spawn_blocking(tf2_running).await.ok().flatten();
             let closed = played && running == Some(false);
@@ -165,7 +163,7 @@ pub fn spawn_auto_update(app: &AppHandle) {
                     .is_ok_and(|settings| settings.auto_update_content);
                 // Off leaves `last` alone: turning it on is noticed at the next tick.
                 if on {
-                    let items = outdated(&state, &mut tried).await;
+                    let items = outdated(&state, &app.state::<Queue>()).await;
                     reached = items.is_some();
                     last = Some(Instant::now());
                     if let Some(items) = items.filter(|items| !items.is_empty()) {
@@ -186,7 +184,49 @@ pub fn spawn_auto_update(app: &AppHandle) {
 
 #[cfg(test)]
 mod tests {
+    use super::super::moved::tests::{Player, Published, Site};
     use super::*;
+
+    /// One look at the packs and the installs that it queues; returns those.
+    async fn look(app: &tauri::App<tauri::test::MockRuntime>) -> Vec<String> {
+        let (state, queue) = (app.state::<AppState>(), app.state::<Queue>());
+        let items = outdated(&state, &queue).await.expect("titan.tf answers");
+        let keys: Vec<String> = items.iter().map(|item| item.key.clone()).collect();
+        push(app.handle(), items);
+        while keys.iter().any(|key| queue.has(key)) {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        keys
+    }
+
+    #[tokio::test]
+    async fn a_failed_repair_is_tried_again_and_one_that_worked_is_not() {
+        let site = Site::start().await;
+        let player = Player::new(&site);
+        let packs: [Published<'_>; 1] = [("core", "1", &[("sound/a.wav", "a"), ("sound/b.wav", "bb")])];
+        site.publish_as(&packs, "tf");
+        player.install("core").await.expect("install");
+        let app = tauri::test::mock_app();
+        app.manage(Queue::default());
+        app.manage(player.state);
+        assert!(look(&app).await.is_empty(), "nothing is wrong yet");
+
+        let sound = player.dir.path().join("tf/custom/titan-core/sound/a.wav");
+        std::fs::remove_file(&sound).expect("damage");
+        site.withhold("a");
+        assert_eq!(look(&app).await, ["core"]);
+        assert!(!sound.exists(), "that repair failed");
+
+        site.publish_as(&packs, "tf");
+        assert_eq!(look(&app).await, ["core"], "the next look tries again");
+        assert!(sound.is_file());
+
+        std::fs::remove_file(&sound).expect("damage");
+        assert!(look(&app).await.is_empty(), "something keeps taking the file");
+        site.publish_as(&[("core", "2", &[("sound/a.wav", "new")])], "tf");
+        assert_eq!(look(&app).await, ["core"], "a new version is no repair");
+        assert_eq!(std::fs::read_to_string(&sound).expect("updated"), "new");
+    }
 
     #[test]
     fn packs_are_looked_at_again_while_the_launcher_stays_open() {
