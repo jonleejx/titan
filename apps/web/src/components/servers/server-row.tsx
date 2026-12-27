@@ -172,15 +172,11 @@ function SponsorLine({ sponsor }: { sponsor: Row["server"]["sponsor"] }) {
 /**
  * What is on: the map, for how long, the mission, the wave, what is next. On a
  * phone it is a line of its own beside the ping, from the row's left edge:
- * under the name it had room for one or two words a line (#994).
+ * under the name it had room for one or two words a line (#994). An idle
+ * server plays no rounds: its round status ("Setup") would say nothing.
  */
-function MapLine({
-	className,
-	server,
-}: {
-	className: string;
-	server: Row["server"];
-}) {
+function MapLine({ className, row }: { className: string; row: Row }) {
+	const { server } = row;
 	const s = server.state;
 	if (!s) {
 		return (
@@ -200,6 +196,7 @@ function MapLine({
 			? `Wave ${s.currentWave} / ${s.totalWaves}`
 			: "";
 	const mission = s.mission ? s.missionName : "";
+	const status = row.mode.key === "idle" ? "" : s.status;
 	return (
 		<p
 			className={cn(
@@ -214,7 +211,7 @@ function MapLine({
 				{s.mapName}
 			</Link>
 			<TimeOnMap since={s.mapSince} />
-			{[mission, wave, s.status]
+			{[mission, wave, status]
 				.filter(Boolean)
 				.map((part) => ` · ${part}`)
 				.join("")}
@@ -322,10 +319,10 @@ export function ServerRow({
 							<PlaylistButton rotation={rotation} server={server} />
 						) : null}
 					</div>
-					<MapLine className="@md:block hidden" server={server} />
+					<MapLine className="@md:block hidden" row={row} />
 				</div>
 			</div>
-			<MapLine className="@md:hidden" server={server} />
+			<MapLine className="@md:hidden" row={row} />
 
 			<div className="@3xl:order-4">
 				{dead ? null : (

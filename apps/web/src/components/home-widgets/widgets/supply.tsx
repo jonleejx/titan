@@ -29,7 +29,7 @@ const rotationRank = (offer: SupplyOffer): number =>
 
 /**
  * The offers on sale now, at most `limit`: today's daily drop, then the daily
- * deals, then exclusive offers (only sold here, the "rare" ones), then the
+ * deals, then exclusive offers (only sold here), then the
  * soonest ending; offers without an end come last, in the store's own order.
  */
 export function todaysDeals(offers: SupplyOffer[], limit = 3): SupplyOffer[] {
@@ -88,16 +88,16 @@ function DealText({
 	const t = useT();
 	return (
 		<span className="min-w-0 flex-1">
-			<span className="flex items-center gap-1.5">
+			<span className="line-clamp-2 font-semibold text-sm">
 				{offer.exclusive ? (
 					<span
-						className="shrink-0 rounded-full bg-brand px-1.5 py-px font-semibold text-[10px] text-brand-foreground uppercase"
+						className="mr-1.5 rounded-full bg-brand px-1.5 py-px font-semibold text-[10px] text-brand-foreground uppercase"
 						title={t("Only sold here")}
 					>
-						{t("Rare")}
+						{t("Only here")}
 					</span>
 				) : null}
-				<span className="truncate font-semibold text-sm">{offer.title}</span>
+				{offer.title}
 			</span>
 			<span className="block truncate text-muted-foreground text-xs tabular-nums">
 				{offer.compareAtPrice ? (

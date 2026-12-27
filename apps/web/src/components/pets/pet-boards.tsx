@@ -48,7 +48,9 @@ function PetCell({ pet }: { pet: PetBoardPet }) {
 					tooltip={false}
 				/>
 			</span>
-			<span className="min-w-0">
+			{/* A width of its own on a phone: words that may break anywhere ask for
+			    none, so the column shrank to the picture and broke every word. */}
+			<span className="min-w-0 max-sm:w-20 max-[359px]:w-16">
 				<span
 					className="wrap-anywhere block font-medium"
 					style={{ color: qualityTextColor(rarity) }}
@@ -65,13 +67,13 @@ function PetCell({ pet }: { pet: PetBoardPet }) {
 
 const petColumn = <T extends { pet: PetBoardPet }>(): Column<T> => ({
 	cell: (row) => <PetCell pet={row.pet} />,
-	className: "max-w-48 whitespace-normal max-sm:max-w-28 max-[359px]:max-w-20",
+	className: "max-w-48 whitespace-normal max-sm:max-w-24 max-[359px]:max-w-20",
 	// The board is about the pet, so a phone shows it too.
 	fit: "always",
 	header: "Pet",
 	id: "pet",
 	sort: (row) => (row.pet.name || row.pet.speciesName).toLowerCase(),
-	width: 112,
+	width: 96,
 });
 
 function LevelTable({ rows }: { rows: PetLevelRow[] }) {

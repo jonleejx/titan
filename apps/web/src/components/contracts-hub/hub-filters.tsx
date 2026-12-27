@@ -165,7 +165,7 @@ function SearchBox({
 			className="w-full min-w-0 sm:w-auto sm:grow sm:basis-64 xl:max-w-sm"
 			label="Search contracts"
 			maxLength={100}
-			placeholder="Search by name, task, map or mode"
+			placeholder="Search by name, task or map"
 		/>
 	);
 }

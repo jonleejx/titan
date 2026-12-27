@@ -47,6 +47,21 @@ describe("Join on a row", () => {
 	});
 });
 
+describe("the round status", () => {
+	const inSetup = (tags: string[]) => {
+		const { state } = server(1);
+		return html({ state: state && { ...state, status: "Setup" }, tags });
+	};
+
+	test("shows on a server that plays rounds", () => {
+		expect(inSetup([])).toContain(" · Setup");
+	});
+
+	test("does not show on an idle server", () => {
+		expect(inSetup(["idle"])).not.toContain("Setup");
+	});
+});
+
 describe("noWayIn", () => {
 	const known = { statusKnown: true, steamId: null };
 

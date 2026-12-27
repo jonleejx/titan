@@ -34,7 +34,7 @@ export function SponsorChip({
 	return (
 		<Badge
 			className={cn(
-				"max-w-full gap-1 overflow-visible bg-brand/20 pl-1.5 text-foreground",
+				"max-w-full gap-1.5 overflow-visible bg-brand/20 pl-1.5 text-foreground",
 				className
 			)}
 			variant="secondary"
@@ -55,7 +55,7 @@ export function SponsorChip({
 				steamId={sponsor.steamId}
 				tapOpensCard
 			>
-				<AuthorAvatar author={sponsor} className="size-4" size="sm" />
+				<AuthorAvatar author={sponsor} className="size-4" />
 				<PlayerName
 					birthday={sponsor.birthday}
 					className="truncate"

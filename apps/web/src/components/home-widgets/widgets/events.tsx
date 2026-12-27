@@ -131,7 +131,7 @@ function EventRow(props: {
 					src={eventThumb(props.e)}
 				/>
 				<span className="min-w-0 flex-1">
-					<span className="block truncate font-semibold text-sm">
+					<span className="line-clamp-2 font-semibold text-sm">
 						{props.e.title}
 					</span>
 					<span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-muted-foreground text-xs tabular-nums">
@@ -213,7 +213,7 @@ export function EventsWidget() {
 								{t("Join")}
 							</WidgetButton>
 						) : (
-							<WidgetButton href={`/events/${e.id}`}>{t("Watch")}</WidgetButton>
+							<WidgetButton href={`/events/${e.id}`}>{t("Open")}</WidgetButton>
 						)
 					}
 					key={e.id}

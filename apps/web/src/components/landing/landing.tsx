@@ -460,7 +460,7 @@ export async function Landing({
 			/>
 			{legends ? (
 				<LegendsBanner
-					className="@max-2xl:mx-3 @2xl:mt-5 mt-3"
+					className="@2xl:mx-5 mx-3 @2xl:mt-5 mt-3"
 					hunt={legends}
 					nowMs={nowMs}
 				/>

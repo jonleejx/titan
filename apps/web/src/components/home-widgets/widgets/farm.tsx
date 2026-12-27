@@ -144,7 +144,7 @@ function FarmBody({
 					<p className={farm.canHarvest ? "font-semibold" : undefined}>
 						{bedsLine(t, beds, crops)}
 					</p>
-					<p className="truncate text-muted-foreground">
+					<p className="text-muted-foreground">
 						{dripLine(t, farm.drips, nextDrip)}
 						{farm.checkIn.done ? null : `. ${t("Daily check-in is open")}`}
 					</p>

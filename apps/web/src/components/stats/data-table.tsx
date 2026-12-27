@@ -175,7 +175,7 @@ export function DataTable<T>({
 			>
 				{search ? (
 					<SearchField
-						className="min-w-40 max-w-xs flex-1"
+						className="min-w-40 flex-1 @sm:max-w-xs"
 						label={searchPlaceholder}
 						onChange={setQuery}
 						placeholder={searchPlaceholder}

@@ -194,7 +194,7 @@ export function JoinView({
 						) : null}
 					</Gives>
 					<Gives
-						line="Guilds rank by the total XP of their members. The first three stand on the podium."
+						line="Guilds rank by their members' season XP and weekly contract points. The first three stand on the podium."
 						title="A place on the board"
 					>
 						<SmallPodium flags={leaders} />
