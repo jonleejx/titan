@@ -21,7 +21,8 @@
 // maps: ma-weapon-bans (#1453). upgrade-net: a big upgrade buy no longer overflows the player's connection (#900).
 // upgrade-refund: a full refund gives the kit once, not once for each upgrade step (#1675). inspect-cash: the real cash
 // of the player you inspect, in chat (#1327). sentry-refill, -pure: a dispenser slowly refills the shells and rockets
-// of a sentry next to it (#1929). upgrade-lists, -*: each player their own upgrade list on Machine Attacks (#1675).
+// of a sentry next to it (#1929). disposable, -pure: at most two disposable sentries per player (#3467).
+// upgrade-lists, -*: each player their own upgrade list on Machine Attacks (#1675).
 // upgrade-extended, -*: more upgrades at the station of the other MvM maps, off by default (#1640). autoupgrade-carry:
 // a slot's upgrades work on a robot, Legend or loadout weapon in it too (#1647). Renown's robot features (#883), each
 // with its own titan_mvm_* switch: charge, charge-* (Overclocked, gold Australium and purple Cursed robots, the
@@ -38,6 +39,7 @@
 // -pure: clock, best times and stars on screen (#1653). guide, -file, -show, -pure: help when stuck on Machine Attacks,
 // !hint (#1603). rating, -pure: stars, credit grade, bonus XP (#1483); rating-rewards: paid records (#1980);
 // rating-load, -pure, -times: star times in the mission file. records, -*: !records (#1913). buffs, -*: !buffs (#2006). wave-team: team size (#1443).
+// commands: what a player's game sends with values, at the station and for spells.
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -128,6 +130,8 @@
 #include "titan-mvm/inspect-cash.sp"
 #include "titan-mvm/sentry-refill-pure.sp"
 #include "titan-mvm/sentry-refill.sp"
+#include "titan-mvm/disposable-pure.sp"
+#include "titan-mvm/disposable.sp"
 #include "titan-mvm/charge-pure.sp"
 #include "titan-mvm/charge.sp"
 #include "titan-mvm/charge-contract.sp"
@@ -189,6 +193,7 @@
 #include "titan-mvm/episode.sp"
 #include "titan-mvm/records.sp"
 #include "titan-mvm/buffs.sp"
+#include "titan-mvm/commands.sp"
 #if defined TITAN_LIVETEST
 #include <titan/test>
 #include "titan-mvm/livetest.sp"
@@ -243,6 +248,7 @@ public void OnPluginStart()
 	UpRefund_Init();
 	UpLists_Init();
 	SentryRefill_Init();
+	Disposable_Init();
 	Charge_Init();
 	Special_Init();
 	Boss_Init();
@@ -432,34 +438,6 @@ public void OnClientDisconnect(int client)
 	Records_OnDisconnect(client);
 	Bullets_Forget(client);
 	Mvm_ResetClient(client);
-}
-
-/** Buying upgrades is being there: idlesystem sees no keys in that menu (#1154). */
-public Action OnClientCommandKeyValues(int client, KeyValues kv)
-{
-	char section[32];
-	if (!kv.GetSectionName(section, sizeof(section)))
-	{
-		return Plugin_Continue;
-	}
-	if (strncmp(section, "MVM_", 4, false) == 0)
-	{
-		WaveAfk_Touch(client);
-	}
-	InspectCash_OnCommand(client, section);
-	UpLists_BeforeCommand(client, section, kv); // first: the others read the place TF2 gets
-	AutoCarry_BeforeCommand(client, section);
-	return Spells_OnCommand(client, section) ? Plugin_Handled : Plugin_Continue;
-}
-
-public void OnClientCommandKeyValues_Post(int client, KeyValues kv)
-{
-	char section[32];
-	if (kv.GetSectionName(section, sizeof(section)))
-	{
-		AutoCarry_AfterCommand(client, section);
-		UpLists_AfterCommand(client);
-	}
 }
 
 public void TitanAPI_OnBootstrap()

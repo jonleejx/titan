@@ -40,7 +40,9 @@ cp -r "$ROOT"/game/tf/addons/sourcemod/{gamedata,translations} $SM/
 curl -fsSL --retry 3 -o $SM/plugins/tf_econ_data.smx https://github.com/nosoop/SM-TFEconData/releases/download/0.19.1.10/tf_econ_data.smx
 sha256sum -c <<<"80fc257d32165fd14fa71cb8616a66dcf2e233a0ee0155e78bc36be85180ca67  $SM/plugins/tf_econ_data.smx" || die "another tf_econ_data"
 mkdir -p $SM/logs $SM/data
-chown -R tf2:tf2 $TF/addons
+mkdir -p $TF/scripts/ma_pu
+cp "$ROOT"/game/custom/mvm/scripts/ma_pu/mvm_pu.txt $TF/scripts/ma_pu/ # sells disposable sentries 18 times
+chown -R tf2:tf2 $TF/addons $TF/scripts/ma_pu
 
 say "the server"
 printf 'hostname "buffs"\nsv_lan 1\nmp_timelimit 0\nsv_hibernate_when_empty 0\ntf_allow_server_hibernation 0\nmp_idledealmethod 0\ntf_bot_quota 0\nsv_cheats 1\nlog on\nsv_logecho 1\ntitan_mvm_extended_upgrades 0\n' >$TF/cfg/server.cfg
@@ -72,6 +74,11 @@ sleep 5; send "tf_mvm_popfile ${MAP}_advanced"; sleep 15
 send "bufftest"
 wait_for 540 "UPTEST DONE on" 1 || die "the test did not end"
 check "a buy is in the log with the cash before and after" "buffs: .* bought Damage \+15% \(2 this wave\) for 6000, [0-9]+ -> [0-9]+"
+
+say "disposable sentries" # titantf/titan#3467
+send "bufftest sentries"
+wait_for 60 "UPTEST DONE sentries" 1 || die "the test of the disposable sentries did not end"
+check "the limit is on" "disposable sentries: at most 2 for each player"
 
 say "a full team"
 send "bufftest team"

@@ -20,6 +20,7 @@ on:
       - game/tests/tf2-server.sh
       - game/tf/addons/sourcemod/scripting/titan-mvm/buffs*.sp
       - game/tf/addons/sourcemod/scripting/titan-mvm/cash*.sp
+      - game/tf/addons/sourcemod/scripting/titan-mvm/disposable*.sp
       - .github/workflows/buffs.yml
 
 permissions:

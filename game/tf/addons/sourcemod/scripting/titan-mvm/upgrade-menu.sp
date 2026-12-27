@@ -120,7 +120,7 @@ static void UpgradeMenu_Own(int client)
 }
 
 /** The list the station uses now, loaded when it changed. False on a stock station. */
-static bool UpgradeMenu_Refresh()
+bool UpgradeMenu_Refresh()
 {
 	char path[PLATFORM_MAX_PATH];
 	if (UpLists_Ready())
@@ -399,6 +399,11 @@ static void UpgradeMenu_Buy(int client, int index)
 	{
 		Titan_PrintToChat(client, "That upgrade does nothing on this item.");
 		return; // the menu was open while they changed their loadout
+	}
+	if (Disposable_Refuses(client, entry.attr))
+	{
+		UpgradeMenu_SetRefused(client, slot, index);
+		return;
 	}
 	UpLists_OwnCommand(true);
 	KeyValues kv = new KeyValues("MvM_UpgradesBegin");
