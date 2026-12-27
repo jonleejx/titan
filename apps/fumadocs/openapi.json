@@ -53207,12 +53207,13 @@
 						},
 						"description": "Success"
 					},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`MISSION_POOL_CHANGED`: The pool no longer plays at the places in `was`","x-error-codes":["MISSION_POOL_CHANGED"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["servers"],
 				"summary": "Set where a mission pool plays",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"forAll":{"type":"boolean"},"serverIds":{"maxItems":200,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"templateIds":{"maxItems":100,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["forAll","serverIds","templateIds"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"forAll":{"type":"boolean"},"serverIds":{"maxItems":200,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"templateIds":{"maxItems":100,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"was":{"type":"object","properties":{"forAll":{"type":"boolean"},"serverIds":{"maxItems":200,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"templateIds":{"maxItems":100,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["forAll","serverIds","templateIds"]}},"required":["forAll","serverIds","templateIds"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
