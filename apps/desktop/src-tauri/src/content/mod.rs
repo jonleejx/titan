@@ -40,8 +40,8 @@ use tauri::{AppHandle, Manager, Runtime, State};
 use tokio_util::sync::CancellationToken;
 
 use self::disk::{
-    available_space, check_replace, drop_staging, hard_links_supported, prune, read_local, remove_dir_if_exists, scan_disk,
-    swap_into_place, write_state, PackPaths,
+    available_space, check_replace, drop_staging, hard_links_supported, other_drive_has_room, prune, read_local,
+    remove_dir_if_exists, scan_disk, swap_into_place, write_state, PackPaths,
 };
 pub use self::files::PackFile;
 pub use self::listing::{ContentOverview, PackView};
@@ -288,8 +288,11 @@ async fn install_files<R: Runtime>(
     copied = twins.iter().map(|(f, _)| f.size).fold(copied, u64::saturating_add);
 
     // Disk space: what is left to download, plus the reused files when they have
-    // to be copied (no hard links on exFAT / FAT32), plus a margin.
-    let links = hard_links_supported(paths.staging.clone()).await;
+    // to be copied (no hard links on exFAT / FAT32 or from another drive), plus
+    // a margin. A `tf/custom` on another drive needs room for the whole pack.
+    let whole = manifest.files.iter().map(|f| f.size).fold(DISK_MARGIN, u64::saturating_add);
+    let across = other_drive_has_room(&paths.staging, &target, whole).await?;
+    let links = !across && hard_links_supported(paths.staging.clone()).await;
     let needed = download::bytes_left(&pending, &paths.staging)
         .await?
         .saturating_add(if links { 0 } else { copied })

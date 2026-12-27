@@ -72,6 +72,13 @@ async fn recovers_an_interrupted_swap() {
     // Nothing to do when the pack is in place.
     paths.recover().await.expect("noop");
     assert!(paths.enabled.is_dir());
+    // On another drive the old version waits beside the pack.
+    let (old, new) = (tf.join("custom/.titan-old-titan-core"), tf.join("custom/.titan-new-titan-core"));
+    std::fs::rename(&paths.enabled, &old).expect("rename");
+    std::fs::create_dir(&new).expect("mkdir");
+    paths.recover().await.expect("recover");
+    assert!(paths.enabled.join("a.vtf").is_file());
+    assert!(!old.exists() && !new.exists());
 }
 
 #[test]

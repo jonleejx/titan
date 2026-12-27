@@ -21,11 +21,16 @@ fn is_lock_error_on(windows: bool, e: &std::io::Error) -> bool {
     windows && (e.kind() == ErrorKind::PermissionDenied || matches!(e.raw_os_error(), Some(5 | 32 | 33)))
 }
 
-/// Whether this account may put files in `dir`: one is made and removed.
-fn may_change(dir: &Path) -> bool {
+/// A name for a file that is made to see what a folder allows.
+fn probe_name() -> String {
     static NEXT: AtomicU32 = AtomicU32::new(0);
     let number = NEXT.fetch_add(1, Ordering::Relaxed);
-    let probe = dir.join(format!(".titan-probe-{}-{number}", std::process::id()));
+    format!(".titan-probe-{}-{number}", std::process::id())
+}
+
+/// Whether this account may put files in `dir`: one is made and removed.
+fn may_change(dir: &Path) -> bool {
+    let probe = dir.join(probe_name());
     match std::fs::write(&probe, b"") {
         Ok(()) => {
             let _ = std::fs::remove_file(&probe);
@@ -90,7 +95,7 @@ pub fn wrap(action: &'static str, path: &Path, source: std::io::Error) -> AppErr
 /// `rename` that retries briefly while another program (TF2, antivirus,
 /// Explorer) holds files inside `from`, then fails with a message naming the
 /// path instead of a bare OS error. A folder without rights fails at once.
-pub fn rename_retry(from: &Path, to: &Path) -> AppResult<()> {
+pub fn rename_only(from: &Path, to: &Path) -> AppResult<()> {
     let mut delays = LOCK_RETRY_DELAYS_MS.iter();
     loop {
         let Err(e) = std::fs::rename(from, to) else { return Ok(()) };
@@ -102,6 +107,107 @@ pub fn rename_retry(from: &Path, to: &Path) -> AppResult<()> {
             _ => return Err(wrap("cannot move", from, e)),
         }
     }
+}
+
+/// [`rename_only`] that copies when the two places are on different drives, as
+/// with a `tf/custom` that is a link to another one.
+pub fn rename_retry(from: &Path, to: &Path) -> AppResult<()> {
+    match rename_only(from, to) {
+        Err(e) if is_other_drive(&e) && !to.is_dir() => move_across(from, to),
+        done => done,
+    }
+}
+
+/// Whether a move failed because Windows only renames within one drive.
+pub fn is_other_drive(error: &AppError) -> bool {
+    matches!(error, AppError::Fs { source, .. } if source.kind() == ErrorKind::CrossesDevices)
+}
+
+/// Whether a move from one folder to the other has to copy.
+pub fn crosses_drives(from: &Path, to: &Path) -> bool {
+    let name = probe_name();
+    let (here, there) = (from.join(&name), to.join(&name));
+    let crosses = std::fs::write(&here, b"").is_ok()
+        && std::fs::rename(&here, &there).is_err_and(|e| e.kind() == ErrorKind::CrossesDevices);
+    for probe in [here, there] {
+        let _ = std::fs::remove_file(probe);
+    }
+    crosses
+}
+
+/// Where [`move_across`] keeps the copy it makes (`new`) and what goes (`old`):
+/// in the same folder, so only renames are left once the copy is complete.
+pub fn beside(path: &Path, what: &str) -> PathBuf {
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    path.with_file_name(format!(".titan-{what}-{name}"))
+}
+
+/// Deletes a file or folder; a link goes as a link, a missing one is fine.
+pub fn clear(path: &Path) -> AppResult<()> {
+    match std::fs::symlink_metadata(path) {
+        Ok(meta) if meta.is_dir() => remove_dir_if_exists(path),
+        Ok(_) => remove_file(path),
+        Err(_) => Ok(()),
+    }
+}
+
+/// Copies a file or a folder. A link in it stays where it is: that is refused.
+fn copy_all(from: &Path, to: &Path) -> std::io::Result<()> {
+    let entries = walkdir::WalkDir::new(from).follow_links(false).into_iter().collect::<Result<Vec<_>, _>>()?;
+    if entries.iter().any(walkdir::DirEntry::path_is_symlink) {
+        return Err(ErrorKind::CrossesDevices.into());
+    }
+    for entry in entries {
+        let target = match entry.path().strip_prefix(from) {
+            Ok(rel) if !rel.as_os_str().is_empty() => to.join(rel),
+            _ => to.to_path_buf(),
+        };
+        if entry.file_type().is_dir() {
+            std::fs::create_dir(&target)?;
+        } else {
+            std::fs::copy(entry.path(), &target)?;
+        }
+    }
+    Ok(())
+}
+
+/// Moves `from` to `to` on another drive and replaces what is there: all of it,
+/// or nothing. `from` only goes once `to` is complete.
+pub fn move_across(from: &Path, to: &Path) -> AppResult<()> {
+    let (new, to_old, from_old) = (beside(to, "new"), beside(to, "old"), beside(from, "old"));
+    for left in [&new, &to_old, &from_old] {
+        clear(left)?;
+    }
+    let drop_new = || {
+        if let Err(e) = clear(&new) {
+            log::warn!("could not remove {}: {e}", new.display());
+        }
+    };
+    if let Err(e) = copy_all(from, &new) {
+        drop_new();
+        return Err(wrap("cannot move", from, e));
+    }
+    let mut steps = vec![(new.as_path(), to), (from, from_old.as_path())];
+    if std::fs::symlink_metadata(to).is_ok() {
+        steps.insert(0, (to, to_old.as_path()));
+    }
+    for (done, (at, goes)) in steps.iter().enumerate() {
+        if let Err(e) = rename_only(at, goes) {
+            for (at, went) in steps[..done].iter().rev() {
+                if let Err(undo) = rename_only(went, at) {
+                    log::error!("could not move {} back: {undo}", went.display());
+                }
+            }
+            drop_new();
+            return Err(e);
+        }
+    }
+    for old in [&from_old, &to_old] {
+        if let Err(e) = clear(old) {
+            log::warn!("could not remove {}: {e}", old.display());
+        }
+    }
+    Ok(())
 }
 
 /// Async wrapper around [`rename_retry`].
@@ -265,6 +371,64 @@ mod tests {
         assert!(is_lock_error(&std::io::Error::from_raw_os_error(32)));
         let err = wrap("cannot move", Path::new(r"C:\tf\custom\x.part"), std::io::Error::from_raw_os_error(32));
         assert_eq!(err.code(), "IN_USE", "{err}");
+    }
+
+    fn names(dir: &Path) -> Vec<String> {
+        let entries = std::fs::read_dir(dir).expect("read");
+        let mut names: Vec<_> =
+            entries.map(|entry| entry.expect("entry").file_name().to_string_lossy().into_owned()).collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn a_move_to_another_drive_copies_all_and_leaves_nothing() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (here, there) = (dir.path().join("here"), dir.path().join("there"));
+        std::fs::create_dir_all(here.join("titan-core/maps/empty")).expect("mkdir");
+        std::fs::create_dir_all(there.join("titan-core")).expect("mkdir");
+        std::fs::write(here.join("titan-core/maps/a.bsp"), "new").expect("write");
+        std::fs::write(there.join("titan-core/b.bsp"), "old").expect("write");
+        std::fs::write(here.join("hud.vpk"), "hud").expect("write");
+        // What a move that was stopped has left.
+        std::fs::create_dir(there.join(".titan-new-titan-core")).expect("mkdir");
+
+        move_across(&here.join("titan-core"), &there.join("titan-core")).expect("folder");
+        move_across(&here.join("hud.vpk"), &there.join("hud.vpk")).expect("file");
+        assert_eq!(std::fs::read_to_string(there.join("titan-core/maps/a.bsp")).expect("read"), "new");
+        assert!(there.join("titan-core/maps/empty").is_dir());
+        assert!(!there.join("titan-core/b.bsp").exists(), "replaced, not mixed");
+        assert_eq!(names(&there), ["hud.vpk", "titan-core"]);
+        assert!(names(&here).is_empty(), "{:?}", names(&here));
+        assert!(!crosses_drives(&here, &there));
+        assert!(names(&here).is_empty(), "the probe is gone");
+    }
+
+    #[test]
+    fn a_move_to_another_drive_that_fails_changes_nothing() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (here, there) = (dir.path().join("here"), dir.path().join("there"));
+        for (at, file) in [(&here, "new.txt"), (&there, "old.txt")] {
+            std::fs::create_dir_all(at.join("pack")).expect("mkdir");
+            std::fs::write(at.join("pack").join(file), "x").expect("write");
+        }
+        move_across(&here.join("missing"), &there.join("pack")).expect_err("nothing to move");
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(&there, here.join("pack/link")).expect("link");
+            let refused = move_across(&here.join("pack"), &there.join("pack")).expect_err("a link");
+            assert!(is_other_drive(&refused), "{refused}");
+        }
+        // Only Windows keeps a file in place while a program has it open.
+        #[cfg(windows)]
+        {
+            let held = std::fs::File::open(here.join("pack/new.txt")).expect("open");
+            let refused = move_across(&here.join("pack"), &there.join("pack")).expect_err("in use");
+            assert_eq!(refused.code(), "IN_USE", "{refused}");
+            drop(held);
+        }
+        assert!(here.join("pack/new.txt").is_file() && there.join("pack/old.txt").is_file());
+        assert_eq!((names(&here), names(&there)), (vec!["pack".to_owned()], vec!["pack".to_owned()]));
     }
 
     #[test]

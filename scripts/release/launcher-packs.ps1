@@ -207,6 +207,28 @@ Step disk 'a second library' {
 	Add-Note "that drive is gone: $(Show (Invoke-Launcher 'detect_game' '{}' "($found)"))"
 }
 
+# Players with a small game drive make tf\custom a link to a bigger one.
+Step disk 'tf\custom on another drive' {
+	$drive = New-Drive 'T' 1200
+	$folder = "$env:RUNNER_TEMP\tf2-linked"
+	New-Item -ItemType Directory -Force "$folder\tf", "$drive\custom" | Out-Null
+	Set-Content "$folder\tf\gameinfo.txt" "`"GameInfo`"`n{`n`tgame `"Team Fortress 2`"`n}"
+	New-Item -ItemType Junction "$folder\tf\custom" -Target "$drive\custom" | Out-Null
+	Use-Game $folder
+	$there = { "there: $((Get-ChildItem "$drive\custom" -Force).Name -join ', ')" }
+	Add-Note "linked, install: $(Show (Install-Pack 'mode-dodgeball')), then $(Show (Test-Pack 'mode-dodgeball')); $(& $there)"
+	Set-Older $folder 'mode-dodgeball'
+	Add-Note "linked, update: $(Show (Install-Pack 'mode-dodgeball')), then $(Show (Test-Pack 'mode-dodgeball')); $(& $there)"
+	foreach ($on in 'false', 'true') {
+		$ran = Invoke-Launcher 'set_custom_entry_enabled' "{name:'titan-mode-dodgeball',enabled:$on}"
+		Add-Note "linked, turned on ${on}: $(Show $ran), $(Get-Status 'mode-dodgeball'); $(& $there)"
+	}
+	Set-Full $drive 60MB
+	Set-Older $folder 'mode-dodgeball'
+	Add-Note "linked, update without room there: $(Show (Install-Pack 'mode-dodgeball')), the old version is there: $(Test-Path "$folder\tf\custom\titan-mode-dodgeball\old-check.txt")"
+	Add-Note "linked, off: $(Show (Invoke-Pack 'uninstall' 'mode-dodgeball')); $(& $there); left: $(Get-Left $folder)"
+}
+
 Step playing 'update while TF2 runs' {
 	Set-Tf2 $false
 	$custom = "$game\tf\custom"

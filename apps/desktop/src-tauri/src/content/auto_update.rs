@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 use tauri::{AppHandle, Manager};
 
-use super::manifest::{is_valid_key, PackStatus};
+use super::manifest::{is_valid_key, PackStatus, PACK_PREFIX};
 use super::mods::gamebanana::record::id_of;
 use super::queue::{push, Item, Queue};
 use super::{job_key, list_content_packs_in, remove_dir_if_exists, PackPaths};
@@ -63,6 +63,20 @@ fn set_aside(staging: &Path) -> Vec<String> {
         .collect()
 }
 
+/// Packs that a move to another drive left a folder of in `dir`.
+fn left_beside(dir: &Path) -> Vec<String> {
+    let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
+    entries
+        .filter_map(Result::ok)
+        .filter_map(|entry| {
+            let name = entry.file_name().into_string().ok()?;
+            let pack = name.strip_prefix(".titan-old-").or_else(|| name.strip_prefix(".titan-new-"))?;
+            Some(pack.strip_prefix(PACK_PREFIX)?.to_owned())
+        })
+        .filter(|key| is_valid_key(key))
+        .collect()
+}
+
 /// Packs whose install was stopped more than [`KEPT`] ago. GameBanana's look
 /// after their own here too.
 fn unfinished(staging: &Path) -> Vec<String> {
@@ -101,7 +115,15 @@ async fn drop_unfinished(state: &AppState) {
 async fn put_back(state: &AppState) {
     let Ok(tf2) = state.tf2().await else { return };
     let staging = tf2.packs_staging_dir();
-    let keys = tokio::task::spawn_blocking(move || set_aside(&staging)).await.unwrap_or_default();
+    let dirs = [tf2.custom_dir.clone(), tf2.disabled_dir()];
+    let look = move || {
+        let mut keys = set_aside(&staging);
+        keys.extend(dirs.iter().flat_map(|dir| left_beside(dir)));
+        keys.sort();
+        keys.dedup();
+        keys
+    };
+    let keys = tokio::task::spawn_blocking(look).await.unwrap_or_default();
     for key in keys {
         // Busy: an update is swapping it right now.
         let Ok(_guard) = state.begin_job(&job_key(&key)) else { continue };
@@ -210,5 +232,10 @@ mod tests {
         }
         assert_eq!(set_aside(dir.path()), ["core"]);
         assert!(set_aside(&dir.path().join("missing")).is_empty());
+        for name in [".titan-old-titan-maps-cp", ".titan-new-hud", "titan-core", ".titan-new-titan-No key"] {
+            std::fs::create_dir(dir.path().join(name)).expect("mkdir");
+        }
+        assert_eq!(left_beside(dir.path()), ["maps-cp"]);
+        assert!(left_beside(&dir.path().join("missing")).is_empty());
     }
 }
