@@ -116,6 +116,15 @@
 				}
 			}
 
+			// titan-server (#3443): a slow step of TF2's navigation data, spread over many frames.
+			"CTFNavMesh::ComputeInvasionAreas"
+			{
+				"signature"	"CTFNavMesh::ComputeInvasionAreas"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"ignore"
+			}
+
 			// titan-legends (#1208): no player heals a legend (Medic, dispenser, health pack...).
 			"CTFPlayer::TakeHealth"
 			{
@@ -392,6 +401,25 @@
 			{
 				"library"	"server"
 				"linux"		"@_Z11UTIL_RemoveP11CBaseEntity"
+			}
+
+			// titan-server (#3443).
+			"CTFNavMesh::ComputeInvasionAreas"
+			{
+				"library"	"server"
+				"linux"		"@_ZN10CTFNavMesh20ComputeInvasionAreasEv"
+			}
+
+			"CTFNavArea::ComputeInvasionAreaVectors"
+			{
+				"library"	"server"
+				"linux"		"@_ZN10CTFNavArea26ComputeInvasionAreaVectorsEv"
+			}
+
+			"TheNavAreas"
+			{
+				"library"	"server"
+				"linux"		"@TheNavAreas"
 			}
 
 			"CTFPlayer::TakeHealth"

@@ -35,6 +35,7 @@
 // botstuck.sp sends a bot that is wedged on a normal map back to its spawn (#2301).
 // trains.sp kills a player who is stuck in a train of the map, or in the ground behind it (#2913).
 // navmarker.sp keeps the route searches of TF2's bots and CBaseNPC apart, else a server can freeze for good (#2465).
+// navlookouts.sp spreads a slow step of TF2's navigation data over many frames, else each door can freeze the server (#3443).
 // hookkeep.sp keeps hooks on weapons in place between rounds, else each round start freezes the server (#2632).
 // freezes.sp logs each frame of 100 ms or more while people play (#2505).
 // hitloop.sp stops hits that cause each other without end, which fill the stack and crash the server (#2837).
@@ -140,6 +141,7 @@
 #include "titan-server/botstuck.sp"
 #include "titan-server/trains.sp"
 #include "titan-server/navmarker.sp"
+#include "titan-server/navlookouts.sp"
 #include "titan-server/hookkeep.sp"
 #include "titan-server/mapslots-pure.sp"
 #include "titan-server/mapslots.sp"
@@ -169,6 +171,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 {
 	MarkNativeAsOptional("SteamWorks_SetGameDescription");
 	AfkVotes_MarkOptional();
+	NavLookouts_MarkOptional();
 	IdleName_RegisterNatives();
 	FarmTarget_RegisterNatives();
 	// Newer than some titan-api builds: version.sp checks it before the call.
@@ -217,6 +220,7 @@ public void OnPluginStart()
 	BotStuck_Init();
 	Trains_Init();
 	NavMarker_Separate();
+	NavLookouts_Init();
 	HookKeep_Init();
 	Freezes_Init();
 	HitLoop_Init();
@@ -314,6 +318,7 @@ public void OnMapEnd()
 	BotRed_OnMapEnd();
 	BotStuck_OnMapEnd();
 	Trains_OnMapEnd();
+	NavLookouts_OnMapEnd();
 	Freezes_OnMapEnd();
 }
 
@@ -322,6 +327,7 @@ public void OnGameFrame()
 	NetLimits_RestoreEyes();
 	Freezes_OnGameFrame();
 	HitLoop_OnGameFrame();
+	NavLookouts_OnGameFrame();
 }
 
 public Action OnPlayerRunCmd(int client, int &buttons, int &impulse, float vel[3], float angles[3], int &weapon, int &subtype, int &cmdnum, int &tickcount, int &seed, int mouse[2])
