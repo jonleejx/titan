@@ -21,6 +21,11 @@ import {
 	PET_FULL_MINUTES,
 } from "@hype/contracts/pets/care";
 import {
+	CHEST_EGG_ONE_IN,
+	CHEST_EGG_WEIGHTS,
+	CHEST_EGGS_FROM,
+} from "@hype/contracts/pets/chest-eggs";
+import {
 	PET_EARNED_TITLE_KEYS,
 	PET_EARNED_TITLES,
 } from "@hype/contracts/pets/earned-titles";
@@ -58,6 +63,7 @@ import {
 } from "@hype/contracts/pets/unusual";
 import { UNUSUAL_PET_EFFECTS } from "@hype/contracts/pets/unusual-list";
 import { PET_PERK_NAMES, petPercent } from "@hype/contracts/pets/words";
+import { RANDOM_WEAPON_CHESTS } from "@hype/contracts/random-weapons";
 import { UNUSUAL_TITLE_CHANCE_PCT } from "@hype/contracts/unusual-effects";
 
 import { PET_WEEK } from "./services/challenges/pet-week-pack";
@@ -130,6 +136,33 @@ describe("the pets docs quote the rules", () => {
 			expect(page).toContain(row(words, `1 in ${oneIn}`, ...shares));
 		}
 		expect(page).toContain(`up to **${PET_EGGS_PER_DAY} eggs a day**`);
+	});
+
+	test("eggs in chests (#3609)", () => {
+		for (const chest of RANDOM_WEAPON_CHESTS) {
+			expect(page).toContain(
+				row(
+					`**${chest}**`,
+					`1 in ${CHEST_EGG_ONE_IN}`,
+					...PET_EGG_KEYS.map((key) =>
+						petPercent(CHEST_EGG_WEIGHTS[chest][key])
+					)
+				)
+			);
+		}
+		const day = CHEST_EGGS_FROM.toLocaleDateString("en-GB", {
+			day: "numeric",
+			month: "long",
+			timeZone: "UTC",
+			year: "numeric",
+		});
+		expect(page).toContain(`made since **${day}** can give an egg`);
+		const chests = readFileSync(
+			join(import.meta.dir, "../../fumadocs/content/docs/economy/chests.mdx"),
+			"utf8"
+		);
+		expect(chests).toContain(`made since **${day}**`);
+		expect(chests).toContain(`**1 in ${CHEST_EGG_ONE_IN}** times`);
 	});
 
 	test("the rest of an egg", () => {

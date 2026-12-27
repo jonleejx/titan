@@ -20,6 +20,7 @@ import {
 	qualityHex,
 } from "@hype/contracts/items";
 import { PET_FOODS } from "@hype/contracts/pets/care";
+import { CHEST_EGG_ONE_IN } from "@hype/contracts/pets/chest-eggs";
 import {
 	EGG_DROPS,
 	EGG_PLAY_MINUTES,
@@ -130,6 +131,9 @@ describe("where to get it: from play on a server", () => {
 		] as const) {
 			expect(chance(way)).toBe(oneIn(EGG_DROPS[source].oneIn));
 		}
+		expect(chance("rarity chest")).toStartWith(
+			`${oneIn(CHEST_EGG_ONE_IN)}, in place of the item`
+		);
 		expect(chance("defeated Legend")).toStartWith(
 			`${oneIn(EGG_DROPS.legendDefeat.oneIn)}. Up to ${PET_EGGS_PER_DAY} eggs a day`
 		);
