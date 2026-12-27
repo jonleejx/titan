@@ -56,6 +56,12 @@ describe("timeAgo", () => {
 		expect(timeAgo(at(-400 * day))).toBe("1 year ago");
 		expect(timeAgo(at(0))).toBe("now");
 	});
+
+	test("counts only the years that are over", () => {
+		const day = 86_400;
+		expect(timeAgo(at(-700 * day))).toBe("1 year ago");
+		expect(timeAgo(at(-2431 * day))).toBe("6 years ago");
+	});
 });
 
 describe("formatCredits", () => {

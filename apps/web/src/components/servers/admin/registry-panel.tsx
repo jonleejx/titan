@@ -204,7 +204,7 @@ export function RegistryPanel({ role }: { role: string }) {
 			>
 				<ListTools
 					label="Search servers"
-					placeholder="Name, number, address, country or tag"
+					placeholder="Name, number or address"
 					tools={tools}
 				/>
 				{shown.length === 0 ? (

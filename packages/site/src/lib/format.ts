@@ -111,7 +111,9 @@ export function timeAgo(
 	}
 	for (const [unit, size] of UNITS) {
 		if (Math.abs(seconds) >= size || unit === "second") {
-			const count = Math.round(seconds / size);
+			// Years that are over: 6 years and 8 months is "6 years ago".
+			const whole = unit === "year" && seconds < 0 ? Math.ceil : Math.round;
+			const count = whole(seconds / size);
 			return count ? rtf.format(count, unit) : "now";
 		}
 	}
