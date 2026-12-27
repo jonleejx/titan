@@ -85,7 +85,7 @@ jobs:
       # commit: it is well over 1 GB and the repository may keep 10 GB. Without one this build is only slower.
       - name: Which web build cache
         if: matrix.app == 'web'
-        run: echo "CACHE_KEY=web-image-first-$(date -u +%Y%m%d)-$((10#$(date -u +%H) / 3))" >> "$GITHUB_ENV"
+        run: echo "CACHE_KEY=web-image-991-$(date -u +%Y%m%d)-$((10#$(date -u +%H) / 3))" >> "$GITHUB_ENV"
       - name: Restore the web build cache
         id: web-cache
         if: matrix.app == 'web'
@@ -94,7 +94,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/next-cache
           key: ${{ env.CACHE_KEY }}
-          restore-keys: web-image-first-
+          restore-keys: web-image-991-
       - name: Build hype-web
         id: build
         if: matrix.app == 'web'
