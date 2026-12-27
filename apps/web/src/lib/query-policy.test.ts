@@ -109,6 +109,82 @@ describe("livePoll", () => {
 		expect(interval(query({ ended: true }))).toBe(false);
 	});
 
+	test("an outage is asked less and less, until an answer comes (#1459)", () => {
+		// The state as TanStack leaves it with `retry: false`: every question
+		// sets fetchFailureCount back, so an error always has 1.
+		const query = {
+			queryKey: ["not", "live"],
+			state: {
+				data: null,
+				dataUpdateCount: 4,
+				error: null as unknown,
+				errorUpdateCount: 2,
+				fetchFailureCount: 0,
+				status: "success",
+			},
+		};
+		const fail = () => {
+			query.state = {
+				...query.state,
+				error: api(503, "DATABASE_UNAVAILABLE"),
+				errorUpdateCount: query.state.errorUpdateCount + 1,
+				fetchFailureCount: 1,
+				status: "error",
+			};
+		};
+		const waits: (number | false)[] = [];
+		for (let i = 0; i < 6; i += 1) {
+			fail();
+			// A new function on every render: the count is the query's own.
+			waits.push(livePoll(3000)(query));
+			// The next question is on its way: nothing is counted twice.
+			query.state = { ...query.state, fetchFailureCount: 0 };
+			expect(livePoll(3000)(query)).toBe(waits.at(-1) as number);
+		}
+		expect(waits).toEqual([
+			6000,
+			12_000,
+			24_000,
+			48_000,
+			MAX_POLL_BACKOFF_MS,
+			MAX_POLL_BACKOFF_MS,
+		]);
+		query.state = {
+			...query.state,
+			dataUpdateCount: 5,
+			error: null,
+			status: "success",
+		};
+		expect(livePoll(3000)(query)).toBe(3000);
+		fail();
+		expect(livePoll(3000)(query)).toBe(6000);
+	});
+
+	test("a place the server gives up is still asked for in a long outage", () => {
+		const query = {
+			queryKey: ["not", "live"],
+			state: {
+				data: undefined,
+				dataUpdateCount: 1,
+				error: api(503, "DATABASE_UNAVAILABLE"),
+				errorUpdateCount: 1,
+				fetchFailureCount: 1,
+				status: "error",
+			},
+		};
+		const queue = livePoll(5000, { unseen: 5000 });
+		const party = livePoll(5000, { unseen: 30_000 });
+		expect(queue(query)).toBe(10_000);
+		expect(party(query)).toBe(10_000);
+		query.state = { ...query.state, errorUpdateCount: 9 };
+		expect(queue(query)).toBe(10_000);
+		expect(party(query)).toBe(30_000);
+		// The server's own wait still counts.
+		query.state = { ...query.state, error: api(429, "RATE_LIMITED", 45_000) };
+		expect(queue(query)).toBe(45_000);
+		expect(party(query)).toBe(45_000);
+	});
+
 	test("keeps only the safety poll while the stream delivers the key's scope", () => {
 		const healthy = {
 			data: undefined,
@@ -236,6 +312,21 @@ describe("livePoll", () => {
 		expect(source).toContain("initialData: { items: [] }");
 		expect(source).toContain("refetchInterval: livePoll(15_000)");
 		expect(source).toContain("retry: false");
+	});
+});
+
+describe("the chat poll while its stream is down", () => {
+	test("fails when the read fails, and goes on in a hidden tab", async () => {
+		// Its reads used to swallow every error, so an outage was asked every 3 s.
+		const { readFileSync } = await import("node:fs");
+		const source = readFileSync(
+			new URL("../components/chat/use-channel-feed.ts", import.meta.url),
+			"utf8"
+		);
+		const poll = source.slice(source.indexOf('status === "fallback"'));
+		expect(poll).toContain("await readGap();");
+		expect(poll).toContain("refetchInterval: livePoll(");
+		expect(poll).toContain("refetchIntervalInBackground: true");
 	});
 });
 
