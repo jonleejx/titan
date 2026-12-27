@@ -19,7 +19,7 @@ import { sectionLine, sectionTimes } from "./section-times";
 const BODY = z.object({ n: z.number() });
 const STUB = { error: "UNAVAILABLE" };
 const SNAPSHOT_LINE =
-	/^\[game\] snapshot parts missing: (?:(?:quests \d+ ms \(database away for #\)|contracts \d+ ms \(second\))(?:, |; )){2}slow: (?:\w+ \d+ ms, )*wallet \d+ ms(?:, \w+ \d+ ms)*$/;
+	/^\[game\] snapshot parts missing: (?:(?:quests \d+ ms \(database away for #\)|contracts \d+ ms \(section timeout\))(?:, |; )){2}slow: (?:\w+ \d+ ms, )*wallet \d+ ms(?:, \w+ \d+ ms)*$/;
 
 type Event = Record<string, unknown> & { message?: string };
 const events: Event[] = [];
@@ -142,7 +142,7 @@ describe("one line per request", () => {
 		}
 		quests.section.load = () =>
 			Promise.reject(new Error(`database away for ${A}`));
-		contracts.section.load = () => Promise.reject(new Error("second"));
+		contracts.section.load = () => Promise.reject(new Error("section timeout"));
 		wallet.section.load = async (ctx) => {
 			await after(550, null);
 			return await wallet.load(ctx);
@@ -159,6 +159,8 @@ describe("one line per request", () => {
 			const event = await firstPartEvent();
 			expect(event.message).toMatch(SNAPSHOT_LINE);
 			expect(event.message).not.toContain(A);
+			// The first failure was a timeout: the real error says more.
+			expect(JSON.stringify(event.error)).toContain("database away for #");
 			expect(JSON.stringify(event.error)).not.toContain(A);
 			expect(event.level).toBe("error");
 			expect(partEvents()).toHaveLength(1);

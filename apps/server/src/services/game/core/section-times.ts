@@ -10,6 +10,7 @@ import { logEvent } from "../../../lib/request-log";
 /** From here on a part is named in the log, although it came in time. */
 export const SLOW_SECTION_MS = 500;
 
+const TIMEOUT = "section timeout";
 const REASON_MAX = 160;
 /** SteamIDs and other long numbers: a reason says what broke, not for whom. */
 const LONG_NUMBER = /\d{6,}/g;
@@ -29,7 +30,7 @@ async function withinLimit(work: unknown, ms: number): Promise<unknown> {
 		return await Promise.race([
 			work,
 			new Promise((_, reject) => {
-				timer = setTimeout(() => reject(new Error("section timeout")), ms);
+				timer = setTimeout(() => reject(new Error(TIMEOUT)), ms);
 			}),
 		]);
 	} finally {
@@ -89,7 +90,8 @@ export function sectionTimes(
 	const slowMs = limits.slowMs ?? SLOW_SECTION_MS;
 	const missing: MissingSection[] = [];
 	const slow: SectionTime[] = [];
-	let cause: unknown;
+	/** The error in the log: a real one says more than a timeout next to it. */
+	let cause: Error | undefined;
 
 	/** The part's body, or the error stub when `work` failed or took too long. */
 	const load = async (
@@ -108,7 +110,9 @@ export function sectionTimes(
 			return body;
 		} catch (error) {
 			missing.push({ ms: took(), name, reason: reasonOf(error) });
-			cause ??= error;
+			if (!cause || cause.message === TIMEOUT) {
+				cause = maskedError(error);
+			}
 			return { error: SECTION_ERROR };
 		}
 	};
@@ -124,7 +128,7 @@ export function sectionTimes(
 			parts: { missing, slow },
 		};
 		if (missing.length > 0) {
-			logEvent("error", fields, maskedError(cause));
+			logEvent("error", fields, cause);
 		} else {
 			logEvent("info", fields);
 		}
