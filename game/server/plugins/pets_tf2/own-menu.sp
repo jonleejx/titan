@@ -24,7 +24,7 @@ void ShowOwn(int client)
 		Own_NoList(client);
 		return;
 	}
-	FormatEx(path, sizeof path, "players/%s/pets", steamId);
+	FormatEx(path, sizeof path, "/players/%s/pets", steamId);
 	Titan_ShowLoading(client, "Loading your pets");
 	Titan_LoadingRetry(client, Own_Retry);
 	TitanAPI_Get(path, null, Own_OnList, GetClientUserId(client));

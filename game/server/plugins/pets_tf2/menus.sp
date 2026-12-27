@@ -69,6 +69,28 @@ public Action Command_Name(int client, int args)
 	return Plugin_Handled;
 }
 
+/**
+ * An answer that is no list, on a page of its own with Back to the pet menu (titantf/titan#3578). As a chat line with
+ * the pet menu open again it looked as if the choice did nothing. The caller breaks `text` at TITAN_MENU_WIDTH.
+ */
+void ShowNote(int client, const char[] title, const char[] text)
+{
+	char path[64];
+	FormatEx(path, sizeof path, "Animal Shelter - %s", title);
+	Panel panel = TitanMenu_Page(path);
+	panel.DrawText(text);
+	TitanMenu_PageEnd(panel, true, false);
+	panel.Send(client, Note_Handler, MENU_TIME_FOREVER);
+	delete panel;
+}
+
+public int Note_Handler(Menu menu, MenuAction action, int client, int key)
+{
+	if (action == MenuAction_Select && key == TITAN_MENU_KEY_BACK)
+		ShowMain(client);
+	return 0;
+}
+
 /** The menu of the pet in the Pet slot; without one, the list of the player's pets. */
 void ShowMain(int client)
 {
@@ -113,7 +135,7 @@ public int Main_Handler(Menu menu, MenuAction action, int client, int item)
 			case 1: ShowOwn(client);
 			case 2: ShowFeed(client);
 			case 3: ShowTitles(client);
-			case 4: PrintToChat(client, TITAN_TAG ... "Type /petname <name> in chat to give your pet a name.");
+			case 4: ShowNote(client, "Name Your Pet", "Type this in chat:\n/petname <name>");
 			case 5: ShowStaff(client, 0);
 			case 6: ShowLooks(client);
 		}
@@ -132,15 +154,17 @@ public Action Command_Status(int client, int args)
 	int type = OwnPet(client);
 	if (Loan_Type(client) > 0)
 	{
-		PrintToChat(client, TITAN_TAG ... "%s stays with you until the map ends. Then your own pet is back.", g_Pet[type].name);
-		ShowMain(client);
+		char text[NAME_LEN + 80];
+		FormatEx(text, sizeof text, "%s\nstays with you until the map\nends. Then your own pet is back.", g_Pet[type].name);
+		ShowNote(client, "Check Health", text);
 		return Plugin_Handled;
 	}
 	if (type == 0)
 	{
 		if (Item_Filled(client))
-			PrintToChat(client, TITAN_TAG ... "Your pet can't come out here: this server does not have its model.");
-		ShowMain(client); // without a pet: their pets, or where eggs come from
+			ShowNote(client, "Check Health", "Your pet can't come out here:\nthis server does not have\nits model.");
+		else
+			ShowMain(client); // without a pet: their pets, or where eggs come from
 		return Plugin_Handled;
 	}
 	if (strlen(g_Name[client]) < 2)
