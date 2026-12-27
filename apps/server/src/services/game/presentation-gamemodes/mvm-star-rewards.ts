@@ -4,6 +4,7 @@
 // `mvm-star-times` pays what is still owed: runs from before these rewards, runs
 // rated later, and runs that count again. `NovusStarReward` has what was paid.
 import { missionWithMap } from "@hype/contracts/map-names";
+import { countsForMapChest } from "@hype/contracts/mission-times";
 import {
 	type mongoose,
 	NovusMissionCompletionModel,
@@ -21,7 +22,6 @@ import {
 import { notify } from "../../core/notifications";
 import { missionNow } from "../../servers/map-pools/renames";
 import {
-	catalogue,
 	mapKey,
 	missionNamed,
 	missionRecords,
@@ -47,12 +47,8 @@ const idNow = (id: string) => missionNow(id).toLowerCase();
 
 /** The missions of a map with rewards that a player can still play: the ones on our lists. */
 async function missionsToDo(map: string): Promise<string[]> {
-	const [records, listed] = await Promise.all([missionRecords(), catalogue()]);
-	return missionsOfMap(records, map)
-		.filter(
-			({ id, tier, tooShort }) =>
-				tier !== "other" && !tooShort && !listed.get(id)?.unused
-		)
+	return missionsOfMap(await missionRecords(), map)
+		.filter(countsForMapChest)
 		.map(({ id }) => id);
 }
 

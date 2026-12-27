@@ -438,6 +438,7 @@ export async function missionRecords(): Promise<
 				? { stars: runs.stars }
 				: {}),
 			...(short.has(id) ? { tooShort: true } : {}),
+			...(known?.unused ? { unused: true } : {}),
 		});
 	}
 	return out;

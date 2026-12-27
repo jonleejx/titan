@@ -16,10 +16,11 @@ const mission = (id: string, tier: MissionTimeMission["tier"]) =>
 const page = (
 	one: MissionTimeMission,
 	missions: MissionTimeMission[],
-	starTimes = true
+	starTimes = true,
+	client = new QueryClient()
 ) =>
 	renderToStaticMarkup(
-		<QueryClientProvider client={new QueryClient()}>
+		<QueryClientProvider client={client}>
 			<MissionRewards mission={one} missions={missions} starTimes={starTimes} />
 		</QueryClientProvider>
 	);
@@ -75,6 +76,26 @@ describe("the rewards of a mission", () => {
 		const third = mission("d", "advanced");
 		expect(page(a, [a, short, third])).toContain("on both missions");
 		expect(page(a, [a, short])).not.toContain("Legendary");
+	});
+
+	test("mark the chests you got, not the stars of a run that paid none", () => {
+		const client = new QueryClient();
+		client.setQueryData(["stats", "leaderboards", "missions", "mine"], {
+			items: [{ id: "a", paid: [2], stars: { bestSeconds: 4 } }],
+		});
+		const count = (one: MissionTimeMission, text: string) =>
+			page(one, [a, b], true, client).split(text).length - 1;
+		expect(count(a, "You have it")).toBe(1);
+		expect(count(a, "Still to get")).toBe(3);
+		expect(count(b, "Still to get")).toBe(4);
+	});
+
+	test("leave missions nobody can play out of the map reward", () => {
+		const gone = { ...b, unused: true };
+		const third = mission("d", "advanced");
+		expect(page(a, [a, gone, third])).toContain("on both missions");
+		expect(page(a, [a, gone])).not.toContain("Legendary");
+		expect(page(gone, [a, gone, third])).not.toContain("Legendary");
 	});
 
 	test("have no map reward for a mission alone or on none of our lists", () => {

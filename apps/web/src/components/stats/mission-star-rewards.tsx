@@ -1,14 +1,10 @@
 "use client";
 
-import {
-	type MissionTimeMission,
-	openingGroup,
-} from "@hype/contracts/mission-times";
+import type { MissionTimeMission } from "@hype/contracts/mission-times";
 import { CheckIcon } from "lucide-react";
 
 import { Stars } from "./mission-team";
-import { mostStars } from "./mission-times";
-import { useMyStars } from "./use-my-stars";
+import { useMyStarChests } from "./use-my-stars";
 
 /** The chest of each star count, with the ones the viewer has or still misses. */
 export function MissionStarRewards({
@@ -18,10 +14,7 @@ export function MissionStarRewards({
 	chests: readonly { chest: string; stars: number }[];
 	mission: MissionTimeMission;
 }) {
-	const mine = useMyStars();
-	const most = mine
-		? (mostStars(mine.get(mission.id), openingGroup(mission))?.stars ?? 0)
-		: null;
+	const paid = useMyStarChests(mission.id);
 	return (
 		<ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
 			{chests.map(({ chest, stars }) => (
@@ -33,9 +26,9 @@ export function MissionStarRewards({
 						First <Stars stars={stars} />
 					</span>
 					<b>{chest} Chest</b>
-					{most === null ? null : (
+					{paid === null ? null : (
 						<span className="flex items-center gap-1 text-muted-foreground text-xs">
-							{stars <= most ? (
+							{paid.includes(stars) ? (
 								<>
 									<CheckIcon aria-hidden className="size-3.5 text-success" />
 									You have it
