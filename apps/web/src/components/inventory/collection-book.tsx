@@ -241,7 +241,9 @@ function BookTop({
 				</Alert>
 			) : null}
 			{/* The level counts slotted items only, so the checklist has none. */}
-			{view === "book" ? <CollectorPanel kind="items" sets={top.sets} /> : null}
+			{view === "book" ? (
+				<CollectorPanel kind="items" sets={top.sets} unique={top.count} />
+			) : null}
 			<BookTotal data={top} view={view} />
 		</>
 	);
