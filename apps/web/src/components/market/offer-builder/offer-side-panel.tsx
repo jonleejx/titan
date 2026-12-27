@@ -111,7 +111,7 @@ export function OfferSidePanel({
 						badge={
 							<XIcon
 								aria-hidden="true"
-								className="absolute top-0 right-0 hidden size-3 rounded-full bg-background group-hover:block group-focus-visible:block"
+								className="absolute top-0 right-0 pointer-coarse:block hidden size-3 rounded-full bg-background group-hover:block group-focus-visible:block"
 							/>
 						}
 						item={e.item}

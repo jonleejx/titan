@@ -25,7 +25,11 @@ import {
 	formatHours,
 	seasonEmptyLine,
 } from "@/components/seasons/season-stat-format";
-import { type Column, DataTable } from "@/components/stats/data-table";
+import {
+	type Column,
+	DataTable,
+	HEADER_BUTTON,
+} from "@/components/stats/data-table";
 import { flagEmoji } from "@/components/stats/format";
 import { PlayerCell } from "@/components/stats/player-cell";
 
@@ -159,7 +163,7 @@ function StatHeader({ label, stat }: { label: string; stat: SeasonStatKey }) {
 	return (
 		<button
 			aria-label={`Rank by ${name}`}
-			className="inline-flex items-center gap-1 hover:text-foreground"
+			className={HEADER_BUTTON}
 			onClick={() => go({ stat })}
 			title={`Rank by ${name}`}
 			type="button"

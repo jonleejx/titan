@@ -102,7 +102,7 @@ export function BundleDialog({
 								<CurrencyAmount amount={box.price} currency="credits" />.
 							</DialogDescription>
 						</DialogHeader>
-						<div className="-mx-1 max-h-[min(55dvh,32rem)] overflow-y-auto px-1">
+						<div className="-mx-1 max-h-[min(55dvh,32rem)] overflow-y-auto px-1 max-md:max-h-none max-md:shrink-0 max-md:overflow-visible">
 							<QueryState
 								empty={
 									<p className="py-6 text-center text-muted-foreground text-sm">
