@@ -28,11 +28,12 @@ export function seenBadgesOf(
  * stored keep their place and new ones go to the end in the order sent. Past
  * `SEEN_BADGES_MAX` the oldest go: a badge that old no longer shows. Sending
  * the same ids again changes nothing, so a retry or a second device is
- * harmless.
+ * harmless. With `session` it is part of that transaction.
  */
 export async function addSeenBadges(
 	profileId: mongoose.Types.ObjectId,
-	ids: readonly string[]
+	ids: readonly string[],
+	session?: mongoose.ClientSession
 ): Promise<string[] | null> {
 	const unique = [...new Set(ids)];
 	const stored = { $ifNull: ["$seenBadges", []] };
@@ -60,7 +61,7 @@ export async function addSeenBadges(
 				},
 			},
 		],
-		{ returnDocument: "after", updatePipeline: true }
+		{ returnDocument: "after", session, updatePipeline: true }
 	)
 		.select({ seenBadges: 1 })
 		.lean();

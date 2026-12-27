@@ -35,6 +35,7 @@ export const KNOWN: Record<string, string> = {
 			"messages",
 			"messages/find",
 			"messages/:partnerId",
+			"new-settings",
 			"party",
 			"party/chat",
 			"party/wants",

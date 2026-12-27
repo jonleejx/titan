@@ -5,6 +5,8 @@
 // as "no account list": the browser's list is then the only one, and nothing
 // is sent. React-free (store.test.ts).
 
+import { joinedSince } from "@hype/contracts/new-marks";
+
 import { cleanSeen } from "./store";
 
 /** `PUT` here with `{ ids }` → `{ seenBadges }`, signed in only. */
@@ -42,11 +44,7 @@ export function hereSince(me: unknown): number | null {
 	const { profile } = (me ?? {}) as {
 		profile?: { createdAt?: string | null } | null;
 	};
-	if (!profile) {
-		return null;
-	}
-	const made = Date.parse(profile.createdAt ?? "");
-	return Number.isNaN(made) ? 0 : made;
+	return profile ? joinedSince(profile.createdAt) : null;
 }
 
 /**

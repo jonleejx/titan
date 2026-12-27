@@ -1,6 +1,6 @@
 // titan-players — player features of the players-chat domain (docs/game/ARCHITECTURE.md §10.1).
 //
-// Settings menu, profile viewer, rank / leaderboards / top nations, the today
+// Settings menu (with the word "New" at new settings, settings_new.sp, #3001), profile viewer, rank / leaderboards / top nations, the today
 // hub and events browser, the lines about open votes and the menu to vote, the help menu, MOTD pages with game sign-in
 // (one-time links), website notification reminders, the first join, the
 // weekly playtime rewards display, party invites (party.sp), the menus of a
@@ -100,7 +100,9 @@
 #include "titan-players/gifts.sp"
 #include "titan-players/offers.sp"
 #include "titan-players/guild.sp"
+#include "titan-players/settings_new.sp"
 #include "titan-players/settings.sp"
+#include "titan-players/settings_pages.sp"
 #include "titan-players/settings_search.sp"
 #include "titan-players/settings-plus.sp"
 #include "titan-players/settings_place.sp"
