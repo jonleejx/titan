@@ -42,6 +42,7 @@
 #include "titan-api/util.sp"
 #include "titan-api/sha256.sp"
 #include "titan-api/config.sp"
+#include "titan-api/store_check.sp"
 #include "titan-api/store.sp"
 #include "titan-api/wal.sp"
 #include "titan-api/autoplay.sp"

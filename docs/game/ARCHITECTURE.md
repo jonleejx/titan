@@ -221,7 +221,7 @@ CREATE INDEX IF NOT EXISTS outbox_chain_ready ON outbox(chain, immediate, attemp
 CREATE INDEX IF NOT EXISTS outbox_counters ON outbox(type, attempts, steamid, session_id);
 ```
 
-- At open, `PRAGMA quick_check` must answer `ok`; a malformed file is renamed to
+- At open the file is read once front to back (after a machine restart the check alone passes SourceMod's 8 s limit; over 3 s it is left to the next load), then `PRAGMA quick_check` must answer `ok`; a malformed file is renamed to
   `titan_local.corrupt-<time>.sq3` (WAL/SHM too), recreated and logged. A failed `BEGIN` or
   `COMMIT` is reported (`Store_Commit` returns false): `TitanAPI_Emit*` then returns false,
   hands out no id and registers no callback, and a counter flush keeps its deltas pending.
