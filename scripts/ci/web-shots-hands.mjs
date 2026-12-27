@@ -1,4 +1,4 @@
-// The `double:`, `drag:`, `picture:`, `text:`, `touch:` and `turn` steps of web-shots.mjs: what a
+// The `double:`, `drag:`, `leads:`, `picture:`, `text:`, `touch:` and `turn` steps of web-shots.mjs: what a
 // hand does with the pictures of a post, a game or the device. Same moves as apps/web/e2e/flows/edit-post.spec.ts.
 import { ADDED } from "./web-shots-post-edit.mjs";
 
@@ -58,6 +58,27 @@ async function drag(page, name, target) {
 	console.log(`${name}: dragged with a finger`);
 }
 
+/**
+ * Clicks a link and logs where it leads by then, but stays on the page: some
+ * links get their address on the press, such as Sign in (sign-in-link.tsx).
+ */
+async function leads(page, name, target) {
+	await page.evaluate(() => {
+		window.addEventListener(
+			"click",
+			(event) => {
+				event.preventDefault();
+				const link = event.target.closest("a");
+				document.documentElement.dataset.leads = link?.href ?? "no link";
+			},
+			{ once: true }
+		);
+	});
+	await page.locator(target).first().click({ timeout: 10_000 });
+	const to = await page.evaluate(() => document.documentElement.dataset.leads);
+	console.log(`${name}: "${target}" leads to ${to}`);
+}
+
 /** Gives a file field a picture of a map. */
 async function picture(page, _name, target) {
 	const answer = await page.request.get(ADDED);
@@ -109,4 +130,4 @@ async function turn(page, name) {
 	console.log(`${name}: turned to ${height}x${width}`);
 }
 
-export const hands = { double, drag, picture, text, touch, turn };
+export const hands = { double, drag, leads, picture, text, touch, turn };
