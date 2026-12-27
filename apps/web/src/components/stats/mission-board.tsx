@@ -231,10 +231,13 @@ function Choices({
 /** The records of one mission: the fastest teams, then the best of each wave. */
 export function MissionBoard({
 	board,
+	cover,
 	stars,
 	timed,
 }: {
 	board: MissionTimesBoard;
+	/** The map's picture; without it the browser looks it up. */
+	cover?: string;
 	/** The star times at the shown difficulty; `null` when they are not read. */
 	stars: MissionStars | null;
 	/** Every mission with a time, to step to. */
@@ -263,6 +266,8 @@ export function MissionBoard({
 			<div className="flex flex-col gap-x-5 sm:flex-row">
 				<MapPicture
 					className="mb-4 aspect-[16/10] w-full rounded-xl sm:w-56"
+					cover={cover}
+					first
 					map={mission.map}
 				/>
 				<PageHeader

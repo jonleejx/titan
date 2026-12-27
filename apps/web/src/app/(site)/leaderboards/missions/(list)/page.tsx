@@ -11,6 +11,7 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 
 import { docsUrl } from "@/components/core/docs-link";
+import { mapPictureUrl } from "@/components/servers/modes";
 import { prettyMap } from "@/components/servers/rotation-model";
 import { PageHeader } from "@/components/site/page-header";
 import { MissionCards, MissionMaps } from "@/components/stats/mission-cards";
@@ -21,12 +22,15 @@ import { missionMapHref } from "@/components/stats/mission-path";
 import { MissionServers } from "@/components/stats/mission-servers";
 import { MISSION_TIMES_PATH } from "@/components/stats/mission-times";
 import { apiGetPublic } from "@/lib/api";
+import { loadMapCovers } from "@/lib/map-covers";
 import { orNotFound } from "@/lib/page-read";
 import { type PageSearchParams, paramOf } from "@/lib/search-query";
 import { pageMetadata } from "@/lib/seo";
 
 const API = "/api/stats/leaderboards/missions";
 const TITLE = "MvM records";
+/** The cards beside each other on a wide screen. */
+const FIRST_ROW = 4;
 
 interface Props {
 	searchParams: Promise<PageSearchParams>;
@@ -54,15 +58,25 @@ export async function generateMetadata({
 	});
 }
 
+/** The missions, and the pictures of the first ones to send with the page. */
+async function loadCards(map: string) {
+	const [list, covers] = await Promise.all([loadList(map), loadMapCovers()]);
+	const first = list.items.slice(0, FIRST_ROW);
+	return {
+		...list,
+		pictures: covers ? first.map((m) => mapPictureUrl(covers, m.map)) : [],
+	};
+}
+
 /** The missions of one map: what `!times` opens. */
 async function MapMissions({ map }: { map: string }) {
-	const { items } = await loadList(map);
+	const { items, pictures } = await loadCards(map);
 	return (
 		<>
 			<MissionMapHeader empty={items.length === 0} map={map} />
 			<div className="space-y-8">
 				{items.length > 0 ? (
-					<MissionCards missions={items} />
+					<MissionCards missions={items} pictures={pictures} />
 				) : (
 					<Empty className="bg-muted/60">
 						<EmptyHeader>
@@ -90,7 +104,7 @@ async function MapMissions({ map }: { map: string }) {
 }
 
 async function Overview() {
-	const { items, maps } = await loadList("");
+	const { items, maps, pictures } = await loadCards("");
 	return (
 		<>
 			<PageHeader
@@ -115,7 +129,7 @@ async function Overview() {
 						<MissionHeading id="missions-timed">
 							Missions with times
 						</MissionHeading>
-						<MissionCards missions={items} withMap />
+						<MissionCards missions={items} pictures={pictures} withMap />
 					</section>
 				) : (
 					<p className="rounded-lg bg-muted/60 px-4 py-8 text-center text-muted-foreground text-sm">

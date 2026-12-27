@@ -33,16 +33,19 @@ function Card({
 	children,
 	href,
 	map,
+	picture,
 	title,
 }: {
 	children: ReactNode;
 	href: Route;
 	map: string;
+	/** The map's picture, when it came with the page. */
+	picture?: string;
 	title: string;
 }) {
 	return (
 		<article className="relative flex w-full flex-col overflow-hidden rounded-xl bg-card transition-colors hover:bg-tint-strong has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
-			<MapPicture className="aspect-[16/10] w-full" map={map} />
+			<MapPicture className="aspect-[16/10] w-full" cover={picture} map={map} />
 			<div className="min-w-0 space-y-1 p-3 sm:p-4">
 				<h3 className="break-words font-display font-extrabold text-[15px] uppercase leading-tight sm:text-lg">
 					<Link
@@ -97,9 +100,12 @@ function CardStars({
 /** Missions with their best time. On a map's page the map is left out. */
 export function MissionCards({
 	missions,
+	pictures,
 	withMap = false,
 }: {
 	missions: MissionTimeMission[];
+	/** The maps' pictures of the first missions, sent with the page. */
+	pictures: string[];
 	withMap?: boolean;
 }) {
 	const reveal = useReveal(missions.length, MAPS);
@@ -107,7 +113,7 @@ export function MissionCards({
 	return (
 		<div className="space-y-4">
 			<ul className={GRID}>
-				{missions.slice(0, reveal.shown).map((mission) => {
+				{missions.slice(0, reveal.shown).map((mission, i) => {
 					const best = bestTime(mission);
 					const map = prettyMap(mission.map);
 					const facts = [
@@ -120,6 +126,7 @@ export function MissionCards({
 							<Card
 								href={missionTimesHref(mission.id)}
 								map={mission.map}
+								picture={pictures[i]}
 								title={mission.name}
 							>
 								<p className="text-muted-foreground text-xs">

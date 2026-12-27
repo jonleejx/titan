@@ -5,10 +5,12 @@ import type {
 } from "@hype/contracts/mission-times";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { mapPictureUrl } from "@/components/servers/modes";
 import { MissionBoard } from "@/components/stats/mission-board";
 import { missionTitle, missionWithMap } from "@/components/stats/mission-name";
 import { missionTimesHref } from "@/components/stats/mission-times";
 import { apiGetPublic, apiGetPublicOrNull } from "@/lib/api";
+import { loadMapCovers } from "@/lib/map-covers";
 import { orNotFound } from "@/lib/page-read";
 import { type PageSearchParams, paramOf } from "@/lib/search-query";
 import { pageMetadata } from "@/lib/seo";
@@ -67,10 +69,18 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function MissionRecordsPage(props: Props) {
-	const [board, stars, list] = await Promise.all([
+	const [board, stars, list, covers] = await Promise.all([
 		loadBoard(props),
 		loadStars(props),
 		apiGetPublicOrNull<MissionTimesList>("/api/stats/leaderboards/missions"),
+		loadMapCovers(),
 	]);
-	return <MissionBoard board={board} stars={stars} timed={list?.items ?? []} />;
+	return (
+		<MissionBoard
+			board={board}
+			cover={covers ? mapPictureUrl(covers, board.mission.map) : undefined}
+			stars={stars}
+			timed={list?.items ?? []}
+		/>
+	);
 }
