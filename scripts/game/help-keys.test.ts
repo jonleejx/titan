@@ -21,6 +21,8 @@ const ROW_RE = /^\| (?<command>`![^|]+`) \| (?<text>[^|]+) \|$/u;
 const BACKTICK_RE = /`/gu;
 const CHAT_PREFIX_RE = /^!/u;
 const PAGE_ITEMS = 7;
+/** Commands that open a menu at once when typed with nothing behind them. */
+const OPENS_MENU = ["sm_jackpot", "sm_search", "sm_mvmc", "sm_resizeme"];
 /**
  * Commands that neither docs-gen list holds: Ultimate Mapchooser (built from
  * its own source, compile-umc.sh), the ported plugins of game/server/plugins
@@ -127,6 +129,14 @@ describe("!help command pages", () => {
 					)
 			);
 		expect(missing).toEqual([]);
+	});
+
+	// "run:" draws the help page again after the command, so it hides that menu.
+	test("a command that opens a menu is not covered by the help page", () => {
+		const actions = list(ACTIONS_RE, STRING_RE, "text");
+		for (const command of OPENS_MENU) {
+			expect(actions).toContain(`cmd:${command}`);
+		}
 	});
 
 	test("Key Commands fit one page (keys 1-7)", () => {

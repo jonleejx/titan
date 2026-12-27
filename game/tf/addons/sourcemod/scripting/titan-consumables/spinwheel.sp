@@ -408,6 +408,12 @@ static bool SpinWheel_NoGhosts()
 	return true;
 }
 
+/** The wheel `client` spun has had no effect yet. */
+bool SpinWheel_IsUnsettled(int client)
+{
+	return s_bWheelOn && !s_bWheelDone && s_iWheelUserId == GetClientUserId(client);
+}
+
 /** Time up, round end or unload: the wheel and its effect go. Refunded when no effect came. */
 void SpinWheel_End(const char[] why)
 {

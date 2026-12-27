@@ -5,6 +5,8 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <sdktools>
+#include <titan/common/entity>
 
 #include "harness.sp"
 #include "../titan-merchants/lines.sp"
@@ -28,7 +30,48 @@ public void OnPluginStart()
 	Tests_Run("Merchants_Poke", Test_Poke);
 	Tests_Run("Models", Test_Models);
 	Tests_Run("Lines", Test_Lines);
+	Tests_Run("Titan_MergeOnto", Test_MergeOnto);
 	Tests_End();
+}
+
+/** A real prop, spawned as a merchant and his weapon are; -1 when it could not be made. */
+int Merge_Prop(const char[] model)
+{
+	PrecacheModel(model, true);
+	int prop = CreateEntityByName("prop_dynamic_override");
+	if (prop <= MaxClients)
+	{
+		return -1;
+	}
+	DispatchKeyValue(prop, "model", model);
+	DispatchKeyValue(prop, "solid", "0");
+	DispatchSpawn(prop);
+	return prop;
+}
+
+/** The hold that a merchant's weapon, a zombie's body and a pet's parts share (#3175). */
+void Test_MergeOnto()
+{
+	int body = Merge_Prop("models/player/heavy.mdl");
+	int part = Merge_Prop("models/weapons/w_models/w_shotgun.mdl");
+	AssertTrue("body made", body != -1);
+	AssertTrue("part made", part != -1);
+	if (body == -1 || part == -1)
+	{
+		return;
+	}
+	Titan_SetParent(body, part);
+	SetEntProp(part, Prop_Send, "m_fEffects", 0x201);
+	bool loose = Titan_IsMerged(body, part);
+	Titan_MergeOnto(body, part, 0x201);
+	bool merged = Titan_IsMerged(body, part);
+	Titan_MergeOnto(body, part, 0x201, "head");
+	bool onHead = Titan_IsMerged(body, part);
+	RemoveEntity(part);
+	RemoveEntity(body);
+	AssertFalse("parented only: loose", loose);
+	AssertTrue("merged", merged);
+	AssertTrue("merged on an attachment", onHead);
 }
 
 void Test_ModeOk()

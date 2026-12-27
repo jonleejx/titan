@@ -167,6 +167,16 @@ bool Gamemode_IsBossMode()
 	return Gamemode_IsFF2() || Gamemode_IsVSH() || Gamemode_IsDodgeball();
 }
 
+/**
+ * TF2 waits for players (mp_waitingforplayers_time): the round state already says
+ * running, but the round starts over when the wait ends, with everybody respawned
+ * and the map cleaned up. Not in MvM, whose setup can carry the flag too.
+ */
+static bool Gamemode_WaitsForPlayers()
+{
+	return GameRules_GetProp("m_bInWaitingForPlayers") != 0 && !Gamemode_PlayingMvM();
+}
+
 /** Legacy g_bIsRoundActive(). */
 bool Gamemode_IsRoundActive()
 {
@@ -183,5 +193,5 @@ bool Gamemode_IsRoundActive()
 		return true;
 	}
 	RoundState state = GameRules_GetRoundState();
-	return Gamemode_IsNormalMode() && (state == RoundState_RoundRunning || state == RoundState_Stalemate);
+	return Gamemode_IsNormalMode() && (state == RoundState_RoundRunning || state == RoundState_Stalemate) && !Gamemode_WaitsForPlayers();
 }

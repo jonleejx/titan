@@ -75,6 +75,7 @@ void Actions_TurnIn(int client, const char[] runId)
 	int n = Places_Find(client, runId);
 	if (n == -1 || g_Contract[client][n].status != CONTRACT_STATUS_COMPLETE)
 	{
+		ConTracker_Active(client, runId); // its state now, or that it is gone (#3201)
 		return;
 	}
 	// One request at a time: its result names no contract, the plugin remembers which one it is about.

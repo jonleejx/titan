@@ -133,6 +133,24 @@ stock void Titan_SetParent(int parent, int child, const char[] attachment = "", 
 	}
 }
 
+/**
+ * Hold `prop` on the bones of `parent`. `effects` holds EF_BONEMERGE (1). Players' PCs merge a prop only while its move
+ * type is NONE; a spawned prop_dynamic has PUSH, and the parent alone leaves it (#1671, #3175).
+ */
+stock void Titan_MergeOnto(int parent, int prop, int effects, const char[] attachment = "")
+{
+	Titan_SetParent(parent, prop, attachment);
+	SetEntityMoveType(prop, MOVETYPE_NONE);
+	SetEntProp(prop, Prop_Send, "m_fEffects", GetEntProp(prop, Prop_Send, "m_fEffects") | effects);
+}
+
+/** Has `prop` all that players' PCs need to draw it on the bones of `parent`? */
+stock bool Titan_IsMerged(int parent, int prop)
+{
+	return GetEntPropEnt(prop, Prop_Send, "moveparent") == parent && GetEntityMoveType(prop) == MOVETYPE_NONE
+		&& (GetEntProp(prop, Prop_Send, "m_fEffects") & 1) != 0;
+}
+
 stock float Titan_GetDistance(int a, int b)
 {
 	float pa[3], pb[3];

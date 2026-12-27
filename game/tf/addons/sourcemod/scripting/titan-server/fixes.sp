@@ -1,7 +1,7 @@
 // titan-server: gameplay fixes (legacy titan/fix/*).
 // - ghost fix: a living player without a class is moved to spectator (5 s);
 // - unassigned fix: players stuck in team "unassigned" are auto-assigned (5 s);
-// - `!fix` / `!stats`: before a round starts, switch class and back after 1 s
+// - `!fix` / `!stats`: before a round starts or between MvM waves, switch class and back after 1 s
 //   to drop stale x10 attribute multipliers from weapons.
 // - weapons nobody holds: a loadout weapon a stuck player could not pick up
 //   (Fixes_IsOrphanWeapon) is removed when two scans 5 s apart find it, so it
@@ -23,6 +23,8 @@ void Fixes_Init()
 	g_cvFixOrphanWeapons = CreateConVar("titan_fix_orphan_weapons", "1", "1 = remove weapons left in the world with nobody holding them (loadout weapons a stuck player could not pick up).", _, true, 0.0, true, 1.0);
 }
 
+static int s_iFixPending[MAXPLAYERS + 1];   // userid of the player !fix is switching back (0 = none)
+
 void Fixes_OnMapStart()
 {
 	CreateTimer(5.0, Timer_GhostFix, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
@@ -32,6 +34,10 @@ void Fixes_OnMapStart()
 		g_FixOrphanSeen[i] = INVALID_ENT_REFERENCE;
 	}
 	g_FixOrphansRemoved = 0;
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		s_iFixPending[client] = 0; // a map change drops the timer that switches back
+	}
 	CreateTimer(5.0, Timer_OrphanWeapons, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
 }
 
@@ -114,11 +120,25 @@ public Action Command_FixStats(int client, int args)
 	{
 		return Plugin_Handled;
 	}
-	if (GameRules_GetRoundState() != RoundState_Preround)
+	bool mvm = GameRules_GetProp("m_bPlayingMannVsMachine") != 0;
+	if (!Fixes_RoundAllows(view_as<int>(GameRules_GetRoundState()), mvm))
 	{
 		ReplyToCommand(client, "%sYou cannot use this command while the round is running.", TITAN_TAG_PLAIN);
 		return Plugin_Handled;
 	}
+	if (mvm && GetEntProp(client, Prop_Send, "m_bInUpgradeZone") != 0)
+	{
+		// The game keeps bought upgrades per class: none may be bought while the class is another one.
+		ReplyToCommand(client, "%sStep away from the upgrade station first.", TITAN_TAG_PLAIN);
+		return Plugin_Handled;
+	}
+	if (s_iFixPending[client] == GetClientUserId(client))
+	{
+		// Again within the second: the class now is the one in between, not the player's own.
+		ReplyToCommand(client, "%sYour weapon stats are being restored.", TITAN_TAG_PLAIN);
+		return Plugin_Handled;
+	}
+	s_iFixPending[client] = GetClientUserId(client);
 	g_FixClass[client] = TF2_GetPlayerClass(client);
 	int next = view_as<int>(g_FixClass[client]) + 1;
 	TF2_SetPlayerClass(client, view_as<TFClassType>(next > 9 ? 1 : next));
@@ -131,6 +151,7 @@ public Action Timer_FixStats(Handle timer, any userId)
 	int client = GetClientOfUserId(userId);
 	if (client > 0 && IsClientInGame(client))
 	{
+		s_iFixPending[client] = 0;
 		TF2_SetPlayerClass(client, g_FixClass[client]);
 		PrintToChat(client, "%sYour weapon stats have been restored.", TITAN_CHAT_TAG);
 	}

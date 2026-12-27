@@ -2,8 +2,7 @@
 // welcome window opens on join, and which weapons nobody holds; the server
 // name and sv_tags (titan-server/names.sp, #982); why a joining player was
 // dropped and what they are told (#1584); what outdated content does (#1442);
-// how long the process has run and how the last one ended (#412); which plugins stay
-// on (titan-server/plugin-rules.sp, #329). Run by
+// how long the process has run and how the last one ended (#412). Run by
 // `bun run game:test:sm`.
 #pragma semicolon 1
 #pragma newdecls required
@@ -13,7 +12,6 @@
 #include "harness.sp"
 #include "../titan-server/pure.sp"
 #include "../titan-server/names.sp"
-#include "../titan-server/plugin-rules.sp"
 
 public Plugin myinfo =
 {
@@ -34,6 +32,7 @@ public void OnPluginStart()
 	Tests_Run("Join_ShouldWelcome turned off", Test_WelcomeOff);
 	Tests_Run("Fixes_IsOrphanWeapon left in the world", Test_OrphanWeapon);
 	Tests_Run("Fixes_IsOrphanWeapon held or a disguise", Test_OrphanWeaponNot);
+	Tests_Run("Fixes_RoundAllows before a round and between waves", Test_FixRound);
 	Tests_Run("TeamGuard_NeedsRestore Gun Game kill flip and unknown lists", Test_TeamGuard);
 	Tests_Run("PackWarn_Names one pack, more packs", Test_PackWarnNames);
 	Tests_Run("PackWarn_Step an outdated join: warned once, off until updated", Test_PackWarnOutdated);
@@ -60,9 +59,6 @@ public void OnPluginStart()
 	Tests_Run("FarmTarget_HasRoom never the last slots", Test_FarmTargetHasRoom);
 	Tests_Run("Process_ParseExit clean, crash, anything else", Test_ParseExit);
 	Tests_Run("Process_Uptime from Linux's own numbers", Test_ProcessUptime);
-	Tests_Run("Rules_IsCore core and moderation plugins are never off", Test_RulesCore);
-	Tests_Run("Rules_KeepNeeded a plugin others need stays on with them", Test_RulesNeeded);
-	Tests_Run("Rules_Missing a plugin that every MvM server has", Test_RulesMissing);
 	Tests_End();
 }
 
@@ -92,69 +88,6 @@ void Test_ProcessUptime()
 	AssertTrue("just started", Process_Uptime("7 (s) S 1 7 7 0 7 0 0 0 0 0 0 0 0 2 20 0 25 0 5 1 1", "0.09 0.01") == 0);
 	AssertTrue("cut short", Process_Uptime("7 (s) S 1 7", "486658.75 1.0") == -1);
 	AssertTrue("empty", Process_Uptime("", "") == -1);
-}
-
-void Test_RulesCore()
-{
-	AssertTrue("titan-api", Rules_IsCore("titan-api.smx"));
-	AssertTrue("any case", Rules_IsCore("StAC.smx"));
-	AssertTrue("in a folder", Rules_IsCore("admin/basebans.smx"));
-	AssertFalse("a feature", Rules_IsCore("titan-tf2loadout.smx"));
-	AssertFalse("a longer name", Rules_IsCore("my-stac.smx"));
-	AssertFalse("empty", Rules_IsCore(""));
-	AssertTrue("others need it", Rules_IsNeeded("titan-law.smx"));
-	AssertFalse("it needs another", Rules_IsNeeded("titan-quests.smx"));
-}
-
-void Test_RulesNeeded()
-{
-	ArrayList have = new ArrayList(ByteCountToCells(PLUGINS_FILE_LEN));
-	ArrayList off = new ArrayList(ByteCountToCells(PLUGINS_FILE_LEN));
-	char user[PLUGINS_FILE_LEN];
-	have.PushString("titan-law.smx");
-	have.PushString("titan-quests.smx");
-	have.PushString("titan-tf2loadout.smx");
-	off.PushString("titan-tf2loadout.smx");
-	off.PushString("titan-law.smx");
-	AssertTrue("quests is on", Rules_NeededBy("titan-law.smx", have, off, user, sizeof(user)));
-	AssertStrEq("and named", user, "titan-quests.smx");
-	AssertFalse("nothing needs the loadouts", Rules_NeededBy("titan-tf2loadout.smx", have, off, user, sizeof(user)));
-	AssertTrue("one stays on", Rules_KeepNeeded(off, have) == 1);
-	AssertTrue("the other one is still off", off.Length == 1 && off.FindString("titan-tf2loadout.smx") == 0);
-	off.PushString("titan-law.smx");
-	off.PushString("Titan-Quests.smx");
-	AssertTrue("both off: nothing stays", Rules_KeepNeeded(off, have) == 0 && off.Length == 3);
-	have.Clear();
-	AssertTrue("nothing there needs it", Rules_KeepNeeded(off, have) == 0);
-	delete have;
-	delete off;
-}
-
-void Test_RulesMissing()
-{
-	ArrayList files = new ArrayList(ByteCountToCells(PLUGINS_FILE_LEN));
-	ArrayList missing = new ArrayList(ByteCountToCells(PLUGINS_FILE_LEN));
-	files.PushString("titan-api.smx");
-	Rules_Missing(files, missing);
-	AssertTrue("not an MvM server", missing.Length == 0);
-	files.PushString("disabled/mvm_headshots.smx");
-	files.PushString("translationhook.smx");
-	Rules_Missing(files, missing);
-	AssertTrue("one MvM plugin makes no MvM server", missing.Length == 0);
-	for (int i = 0; i < sizeof(s_RulesMvm); i++)
-	{
-		if (!StrEqual(s_RulesMvm[i], "titan-ma-balance.smx") && files.FindString(s_RulesMvm[i]) == -1)
-		{
-			files.PushString(s_RulesMvm[i]);
-		}
-	}
-	Rules_Missing(files, missing);
-	AssertTrue("the one that is not there", missing.Length == 1 && missing.FindString("titan-ma-balance.smx") == 0);
-	files.PushString("titan-ma-balance.smx");
-	Rules_Missing(files, missing);
-	AssertTrue("all there", missing.Length == 0);
-	delete files;
-	delete missing;
 }
 
 void Test_IdleNameCanJoin()
@@ -332,6 +265,16 @@ void Test_OrphanWeapon()
 {
 	AssertTrue("no owner, no holder, no parent, solid box, drawn", Fixes_IsOrphanWeapon(-1, -1, -1, 2, 128));
 	AssertTrue("solid vphysics, no effects", Fixes_IsOrphanWeapon(-1, -1, -1, 6, 0));
+}
+
+void Test_FixRound()
+{
+	AssertTrue("before a round", Fixes_RoundAllows(3, false));
+	AssertTrue("before a round on a fresh MvM map", Fixes_RoundAllows(3, true));
+	AssertTrue("MvM, between two waves", Fixes_RoundAllows(10, true));
+	AssertFalse("between rounds of another mode", Fixes_RoundAllows(10, false));
+	AssertFalse("a round runs", Fixes_RoundAllows(4, false));
+	AssertFalse("a wave runs", Fixes_RoundAllows(4, true));
 }
 
 void Test_TeamGuard()

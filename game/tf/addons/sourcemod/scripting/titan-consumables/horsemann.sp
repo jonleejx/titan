@@ -292,6 +292,12 @@ public void Horsemann_OnHurt(int victim, int attacker, int inflictor, float dama
 	}
 }
 
+/** The Horsemann `client` summoned has neither moved nor been hurt yet. */
+bool Horsemann_IsUnsettled(int client)
+{
+	return !s_bHorsemannSettled && s_iHorsemannUser != 0 && s_iHorsemannUser == GetClientUserId(client);
+}
+
 /** Refund the summoner when he never got to fight (#1278). */
 static void Horsemann_Refund(const char[] why, const char[] logWhy)
 {

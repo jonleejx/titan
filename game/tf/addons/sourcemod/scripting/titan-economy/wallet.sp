@@ -200,12 +200,17 @@ static bool Wallet_Cooldown(int client)
 
 public Action Command_NetWorth(int client, int args)
 {
-	if (!Economy_IsHuman(client) || !g_bApi || Wallet_Cooldown(client))
+	if (!Economy_IsHuman(client))
 	{
 		return Plugin_Handled;
 	}
 	char steamId[32], path[96];
-	if (!TitanAPI_GetSteamId64(client, steamId, sizeof(steamId)))
+	if (!g_bApi || !TitanAPI_GetSteamId64(client, steamId, sizeof(steamId)))
+	{
+		Titan_PrintToChat(client, "Service temporarily unavailable.");
+		return Plugin_Handled;
+	}
+	if (Wallet_Cooldown(client))
 	{
 		return Plugin_Handled;
 	}
@@ -253,11 +258,16 @@ public void OnNetWorth(int status, JSON body, const char[] error, int userid)
 
 public Action Command_Economy(int client, int args)
 {
-	if (client != 0 && (!Economy_IsHuman(client) || Wallet_Cooldown(client)))
+	if (client != 0 && !Economy_IsHuman(client))
 	{
 		return Plugin_Handled;
 	}
 	if (!g_bApi)
+	{
+		ReplyToCommand(client, "%sService temporarily unavailable.", TITAN_TAG_PLAIN);
+		return Plugin_Handled;
+	}
+	if (client != 0 && Wallet_Cooldown(client))
 	{
 		return Plugin_Handled;
 	}

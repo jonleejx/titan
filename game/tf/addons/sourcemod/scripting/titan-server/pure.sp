@@ -7,6 +7,8 @@
 
 #define FIX_SOLID_NONE 0   // SolidType_t SOLID_NONE
 #define FIX_EF_NODRAW  32  // EF_NODRAW
+#define FIX_ROUND_PREROUND 3   // RoundState_Preround
+#define FIX_ROUND_BETWEEN  10  // RoundState_BetweenRounds
 
 // What TF2 can send at most (netlimits.sp, #1580).
 #define NETLIMIT_VELOCITY   3000.0  // m_vInitialVelocity, per axis
@@ -162,6 +164,16 @@ bool Fixes_IsOrphanWeapon(int owner, int holder, int parent, int solidType, int 
 {
 	return owner == -1 && holder == -1 && parent == -1
 		&& solidType != FIX_SOLID_NONE && (effects & FIX_EF_NODRAW) == 0;
+}
+
+/**
+ * May !fix switch a player's class now? Only while nobody fights: before a
+ * round starts and, in MvM, also between waves (there the setup before a wave
+ * is RoundState_BetweenRounds, not Preround).
+ */
+bool Fixes_RoundAllows(int roundState, bool mvm)
+{
+	return roundState == FIX_ROUND_PREROUND || (mvm && roundState == FIX_ROUND_BETWEEN);
 }
 
 /**

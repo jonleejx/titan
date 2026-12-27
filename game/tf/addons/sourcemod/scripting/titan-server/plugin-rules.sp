@@ -8,7 +8,7 @@
 // - needed: one of these stays on while a plugin that needs it is on; without it
 //   SourceMod stops that plugin too ("Required plugin ... not found").
 //
-// Names count without folder and in any case. Tested in tests/test-titan-server.sp.
+// Names count without folder and in any case. Tested in tests/test-titan-server-rules.sp.
 //
 // Also here: the plugins every Mann vs. Machine server has. A release replaces the
 // plugins a server has and never adds one, so a new one waits for setup.sh; until

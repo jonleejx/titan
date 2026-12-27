@@ -283,6 +283,7 @@ void Actions_CancelMenu(int client, const char[] runId)
 	int n = Places_Find(client, runId);
 	if (n == -1)
 	{
+		ConTracker_Active(client, runId); // says that it is gone (#3201)
 		return;
 	}
 	Menu menu = new Menu(Actions_CancelHandler);

@@ -7,9 +7,11 @@
 
 #define SOUND_SNAP "items/powerup_pickup_supernova_activate.wav"
 #define SOUND_LIGHTNING "ambient/explosions/explode_9.wav"
+#define SNAP_DELAY 0.7      // seconds from the snap to the lightning
 #define SNAP_DAMAGE 1000000.0
 #define STRIKE_KILLICON "spellbook_lightning"
 #define SNAP_LOG_NAME "thanos_snap"
+#define MONOCULUS_DELAY 2.1 // seconds from the vortex to the boss
 #define MONOCULUS_BASEHEALTH 8000
 #define MONOCULUS_HEALTH_PER_PLAYER 200
 #define MERASMUS_BASEHEALTH 33750
@@ -78,7 +80,7 @@ bool World_ThanosSnap(int client)
 	EmitSoundToAll(SOUND_SNAP);
 	EmitSoundToAll(SOUND_SNAP);
 	PrintCenterTextAll("Thanos fingers has snapped!");
-	CreateTimer(0.7, Timer_ThanosSnap, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
+	CreateTimer(SNAP_DELAY, Timer_ThanosSnap, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
 	return true;
 }
 
@@ -184,7 +186,7 @@ bool World_MonoculusEgg(int client, const char[] eventId)
 		}
 	}
 	DataPack pack;
-	CreateDataTimer(2.1, Timer_MonoculusEgg, pack, TIMER_FLAG_NO_MAPCHANGE);
+	CreateDataTimer(MONOCULUS_DELAY, Timer_MonoculusEgg, pack, TIMER_FLAG_NO_MAPCHANGE);
 	pack.WriteFloat(pos[0]);
 	pack.WriteFloat(pos[1]);
 	pack.WriteFloat(pos[2]);

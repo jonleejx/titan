@@ -58,6 +58,7 @@ public Action Command_TradePost(int client, int args)
 	}
 	if (s_PendingUser[client] == GetClientUserId(client))
 	{
+		Chat_Reply(client, "Your trade post is already on its way.");
 		return Plugin_Handled;
 	}
 	s_PendingUser[client] = GetClientUserId(client);

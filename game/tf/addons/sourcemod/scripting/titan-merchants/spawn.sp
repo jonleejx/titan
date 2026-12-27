@@ -333,14 +333,13 @@ static bool Spawn_Arm(int who, int prop)
 	DispatchKeyValue(weapon, "model", model);
 	DispatchKeyValue(weapon, "solid", "0");
 	TeleportEntity(weapon, g_Merchant[who].at, NULL_VECTOR, NULL_VECTOR);
-	SetEntProp(weapon, Prop_Send, "m_fEffects", 0x201); // EF_BONEMERGE | EF_PARENT_ANIMATES
 	if (!DispatchSpawn(weapon))
 	{
 		RemoveEntity(weapon);
 		return false;
 	}
 	SetEntProp(weapon, Prop_Send, "m_nSkin", g_iMerchantSkin[who][g_Merchant[who].egg ? 1 : 0]);
-	Titan_SetParent(prop, weapon); // it goes when he goes
+	Titan_MergeOnto(prop, weapon, 0x201); // EF_BONEMERGE | EF_PARENT_ANIMATES; it goes when he goes
 	return true;
 }
 

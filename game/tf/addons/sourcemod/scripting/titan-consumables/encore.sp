@@ -4,7 +4,8 @@
 // the newest earlier ticket of a player still here counts, else titan-effects
 // picks as usual. titan-effects asks for the holder through the native
 // TitanConsumables_TakeEncore when the round ends; that clears the claims.
-// Claims are also cleared on map change.
+// Claims are also cleared on map change: the ticket that counts is refunded then
+// (Results_RefundHeld), the ones it took over stay spent.
 
 /** titan-effects is loaded and knows the REM natives (else REM is off here). */
 static bool Encore_RemOn()

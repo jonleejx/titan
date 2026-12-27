@@ -273,13 +273,9 @@ int Horde_Dress(int skeleton, const char[] model, int skin, const float pos[3])
 	DispatchKeyValue(prop, "model", model);
 	DispatchKeyValue(prop, "solid", "0");
 	SetEntPropEnt(prop, Prop_Send, "m_hOwnerEntity", skeleton);
-	SetEntProp(prop, Prop_Send, "m_fEffects", EF_BONEMERGE | EF_NOSHADOW | EF_PARENT_ANIMATES);
 	TeleportEntity(prop, pos, NULL_VECTOR, NULL_VECTOR);
 	DispatchSpawn(prop);
-	SetVariantString("!activator");
-	AcceptEntityInput(prop, "SetParent", skeleton, prop, 0);
-	SetVariantString("head");
-	AcceptEntityInput(prop, "SetParentAttachment", skeleton, prop, 0);
+	Titan_MergeOnto(skeleton, prop, EF_BONEMERGE | EF_NOSHADOW | EF_PARENT_ANIMATES, "head");
 	SetEntProp(prop, Prop_Send, "m_nSkin", skin);
 	return prop;
 }

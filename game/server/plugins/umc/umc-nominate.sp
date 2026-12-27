@@ -281,15 +281,7 @@ public Action:OnPlayerChat(client, const String:command[], argc)
 					else
 					{
 						//Nominate it.
-						UMC_NominateMap(map_kv, arg, groupName, client, nomGroup);
-
-						//Display a message.
-						//titan (#1285): the phrase takes the name, in team colour; the line is logged too.
-						decl String:chatName[UMC_CHAT_NAME];
-						UMC_ChatName(client, chatName, sizeof(chatName));
-						PrintToChatAll("[UMC] %t", "Player Nomination", chatName, arg);
-						LogMessage("%N nominated %s", client, arg);
-						LogUMCMessage("%N has nominated '%s' from group '%s'", client, arg, groupName);
+						NominateMap(client, arg, groupName, nomGroup);
 					}
 				}
 			}
@@ -421,15 +413,7 @@ public Action:Command_Nominate(client, args)
 				else
 				{
 					//Nominate it.
-					UMC_NominateMap(map_kv, arg, groupName, client, nomGroup);
-
-					//Display a message.
-					//titan (#1285): the phrase takes the name, in team colour; the line is logged too.
-					decl String:chatName[UMC_CHAT_NAME];
-					UMC_ChatName(client, chatName, sizeof(chatName));
-					PrintToChatAll("[UMC] %t", "Player Nomination", chatName, arg);
-					LogMessage("%N nominated %s", client, arg);
-					LogUMCMessage("%N has nominated '%s' from group '%s'", client, arg, groupName);
+					NominateMap(client, arg, groupName, nomGroup);
 				}
 			}
 
@@ -446,6 +430,25 @@ public Action:Command_Nominate(client, args)
 //************************************************************************************************//
 //                                           NOMINATIONS                                          //
 //************************************************************************************************//
+
+//titan (#3200): nominates the map for the client and tells everyone. UMC refuses a map that is
+//nominated already and keeps the client's older one: then only the client is told.
+NominateMap(client, const String:map[], const String:group[], const String:nomGroup[])
+{
+	if (!UMC_NominateMap(map_kv, map, group, client, nomGroup))
+	{
+		PrintToChat(client, "[UMC] %s is already nominated.", map);
+		return;
+	}
+
+	//Display a message.
+	//titan (#1285): the phrase takes the name, in team colour; the line is logged too.
+	decl String:chatName[UMC_CHAT_NAME];
+	UMC_ChatName(client, chatName, sizeof(chatName));
+	PrintToChatAll("[UMC] %t", "Player Nomination", chatName, map);
+	LogMessage("%N nominated %s", client, map);
+	LogUMCMessage("%N has nominated '%s' from group '%s'", client, map, group);
+}
 
 //Displays a nomination menu to the given client.
 bool:DisplayNominationMenu(client)
@@ -556,6 +559,7 @@ Handle:BuildNominationMenu(client, const String:cat[]=INVALID_GROUP)
 			//Check if player has admin flag
 			if (!(clientFlags & ReadFlagString(mAdminFlags)))
 			{
+				KvRewind(map_kv); //titan (#3200): or the next map is looked up inside this one.
 				continue;
 			}
 		}
@@ -586,6 +590,15 @@ Handle:BuildNominationMenu(client, const String:cat[]=INVALID_GROUP)
 
 	//Or the display KV
 	CloseHandle(dispKV);
+
+	//titan (#3200): a menu without rows is never shown, so there is no menu.
+	if (GetMenuItemCount(menu) == 0)
+	{
+		CloseHandle(menu);
+		CloseHandleEx(nom_menu_groups[client]);
+		CloseHandleEx(nom_menu_nomgroups[client]);
+		return INVALID_HANDLE;
+	}
 
 	//Success!
 	return menu;
@@ -620,9 +633,10 @@ Handle:BuildTieredNominationMenu(client)
 
 	new Handle:menuItems = CreateArray(ByteCountToCells(MAP_LENGTH));
 	decl String:groupName[MAP_LENGTH], String:mapName[MAP_LENGTH];
-	new bool:excluded = true;
+	new bool:excluded;
 	for (new i = 0; i < size; i++)
 	{
+		excluded = true; //titan (#3200): for each group, not once for all.
 		GetArrayString(groupArray, i, groupName, sizeof(groupName));
 
 		KvJumpToKey(map_kv, groupName);
@@ -690,16 +704,16 @@ public Handle_NominationMenu(Handle:menu, MenuAction:action, client, param2)
 			GetArrayString(nom_menu_nomgroups[client], param2, nomGroup, sizeof(nomGroup));
 			KvRewind(map_kv);
 
-			//Nominate it.
-			UMC_NominateMap(map_kv, map, group, client, nomGroup);
-
-			//Display a message.
-			//titan (#1285): the phrase takes the name, in team colour; the line is logged too.
-			decl String:chatName[UMC_CHAT_NAME];
-			UMC_ChatName(client, chatName, sizeof(chatName));
-			PrintToChatAll("[UMC] %t", "Player Nomination", chatName, map);
-			LogMessage("%N nominated %s", client, map);
-			LogUMCMessage("%N has nominated '%s' from group '%s'", client, map, group);
+			//titan (#3200): the vote can have ended while the menu was open.
+			if (vote_completed || !can_nominate)
+			{
+				PrintToChat(client, "[UMC] %t", "No Nominate Nextmap");
+			}
+			else
+			{
+				//Nominate it.
+				NominateMap(client, map, group, nomGroup);
+			}
 
 			//Close handles for stored data for the client's menu.
 			CloseHandleEx(nom_menu_groups[client]);
@@ -749,13 +763,20 @@ public Handle_TieredNominationMenu(Handle:menu, MenuAction:action, client, param
 		//Build the menu
 		new Handle:newmenu = BuildNominationMenu(client, cat);
 
+		//titan (#3200): its last free map was nominated while the menu was open: say so, back to the groups.
+		if (newmenu == INVALID_HANDLE)
+		{
+			PrintToChat(client, "[UMC] No map of %s can be nominated right now.", cat);
+			newmenu = BuildTieredNominationMenu(client);
+		}
+
 		//Display the menu if the menu was built successfully.
 		if (newmenu != INVALID_HANDLE)
 		{
 			DisplayMenu(newmenu, client, GetConVarInt(cvar_nominate_time));
 		}
 	}
-	else
+	else if (action != MenuAction_Cancel) //titan (#3200): this menu has no arrays to close.
 	{
 		Handle_NominationMenu(menu, action, client, param2);
 	}

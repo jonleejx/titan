@@ -56,10 +56,11 @@ static const char g_sHelpSections[][] = { "Key", "Play", "Fun", "Server", "MvM",
 /**
  * The commands of !help > All commands, in menu order: the part each one is
  * in, what picking it does and its line. "cmd:<command>" runs the command (it
- * opens its own menu); "run:<command>" runs it and keeps the page on screen
- * (it answers in chat). The menu leaves out a command that no loaded plugin
- * registers, so a server without a plugin shows no dead line. A line has room
- * for TITAN_MENU_WIDTH (32) characters. The Key rows are also the "New
+ * opens its own menu); "run:<command>" runs it and draws the page again, over
+ * any menu the command opened (only for one that answers in chat). The menu
+ * leaves out a command that no loaded plugin registers, so a server without a
+ * plugin shows no dead line. A line has room for TITAN_MENU_WIDTH (32)
+ * characters. The Key rows are also the "New
  * players" table of apps/fumadocs/content/docs/commands.mdx
  * (scripts/game/help-keys.test.ts).
  */
@@ -91,7 +92,7 @@ static const char g_sHelpItemActions[][] =
 	// Play
 	"cmd:sm_today", "cmd:sm_contracts", "cmd:sm_quests", "cmd:sm_challenges", "cmd:sm_battlepass", "cmd:sm_events", "cmd:sm_farm",
 	"run:sm_xp", "cmd:sm_levels", "cmd:sm_rebirth", "cmd:sm_lb", "cmd:sm_toptime", "cmd:sm_around", "run:sm_nr",
-	"cmd:sm_arcade", "cmd:sm_coinflip", "run:sm_jackpot", "cmd:sm_towers", "cmd:sm_bounties", "cmd:sm_raids", "cmd:sm_votes",
+	"cmd:sm_arcade", "cmd:sm_coinflip", "cmd:sm_jackpot", "cmd:sm_towers", "cmd:sm_bounties", "cmd:sm_raids", "cmd:sm_votes",
 	// Fun
 	"cmd:sm_taunt", "cmd:sm_pose", "cmd:sm_skin", "cmd:sm_voice", "cmd:sm_pitch", "cmd:sm_pets", "cmd:sm_trail",
 	"cmd:sm_lost", "run:sm_robot", "run:sm_zombie", "run:sm_smug", "cmd:sm_buildinghats", "cmd:sm_footprints", "cmd:sm_glow",
@@ -99,15 +100,15 @@ static const char g_sHelpItemActions[][] =
 	"cmd:sm_radio", "run:sm_music", "run:sm_volume", "run:sm_effects", "run:sm_snow", "run:sm_fov", "run:sm_bhop",
 	"run:sm_rtd",
 	// Server
-	"cmd:sm_loadout", "cmd:sm_shop", "cmd:sm_inv", "run:sm_search", "cmd:sm_chest", "cmd:sm_consumables", "cmd:sm_preset",
+	"cmd:sm_loadout", "cmd:sm_shop", "cmd:sm_inv", "cmd:sm_search", "cmd:sm_chest", "cmd:sm_consumables", "cmd:sm_preset",
 	"cmd:sm_titles", "cmd:sm_store", "cmd:sm_outpost", "cmd:sm_offers", "run:sm_bal", "cmd:sm_exchange", "cmd:sm_profile", "cmd:sm_guild", "cmd:sm_invites",
 	"cmd:sm_party", "cmd:sm_wants", "cmd:sm_pc",
 	"cmd:sm_pages", "cmd:sm_news", "run:sm_afk", "run:sm_seed", "run:sm_autoseed", "cmd:sm_rate", "run:sm_feedback",
 	// MvM
 	"cmd:sm_missions", "cmd:sm_records", "cmd:sm_upgrades", "cmd:sm_buffs", "cmd:sm_times", "cmd:sm_perk", "run:sm_perks",
-	"run:sm_mvmc", "run:sm_chaos", "run:sm_hint", "run:sm_spell", "run:sm_spot", "run:sm_fastmode", "cmd:sm_mvmmod",
+	"cmd:sm_mvmc", "run:sm_chaos", "run:sm_hint", "run:sm_spell", "run:sm_spot", "run:sm_fastmode", "cmd:sm_mvmmod",
 	// Titan+
-	"run:sm_tag", "run:sm_tcolor", "cmd:sm_ctrail", "run:sm_resizeme", "cmd:sm_ragdoll", "cmd:sm_plus", "run:sm_pcolor",
+	"run:sm_tag", "run:sm_tcolor", "cmd:sm_ctrail", "cmd:sm_resizeme", "cmd:sm_ragdoll", "cmd:sm_plus", "run:sm_pcolor",
 	"run:sm_chatrainbow", "run:sm_ctc", "run:sm_hudcolor", "run:sm_propgun"
 };
 

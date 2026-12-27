@@ -7,7 +7,8 @@
 // Grand Finale (finale.sp, the RTD effect).
 //
 // One per player at a time. It is kept until a round ends, also when the round
-// starts again without a winner, and is lost when the user leaves or the map ends.
+// starts again without a winner, and is lost when the user leaves. When the map ends
+// first it is refunded (Results_RefundHeld).
 // A burst ends with its time, the next round, the map and the plugin.
 
 #define ROUNDFIRE_SHOTS 10
@@ -189,12 +190,18 @@ public void RoundFire_OnRoundStart(Event event, const char[] name, bool dontBroa
 	}
 }
 
+/** The one of `client` waits for the end of the round. */
+bool RoundFire_IsArmed(int client)
+{
+	return s_bRoundFireArmed[client];
+}
+
 void RoundFire_ResetClient(int client)
 {
 	if (s_bRoundFireArmed[client])
 	{
 		s_bRoundFireArmed[client] = false;
-		LogMessage("Fireworks Finale: the one of slot %d is lost, the user left or the map ended", client);
+		LogMessage("Fireworks Finale: the one of slot %d is gone, the user left or the map ended", client);
 	}
 }
 

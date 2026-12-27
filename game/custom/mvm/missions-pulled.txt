@@ -82,6 +82,10 @@ mvm_mannworks_exp_engraveled_tanks_v2 // two tanks of 1 billion health
 
 // Not missions: files for people who make missions.
 mvm_steep_templates // a list of robot templates
+mvm_berserker_a6_nor_debug01 // the maker's test: jumps to the boss of the Advanced mission (titantf/titan#3180)
+mvm_berserker_a6_int_debug02 // the maker's test: one stage with $10,000 at the start (titantf/titan#3180)
+mvm_corridors_int_spawnbotdemo // shows the map's two robot spawns: 20 plain Scouts, one wave (titantf/titan#3180)
+mvm_corridors2_b12_int_spawnbotdemo // the same demo on the newer map (titantf/titan#3180)
 mvm_bigrock_nor_sigdemo // shows what the server extension can do; names files that do not exist
 mvm_bigrock_adv_luademo // shows what Lua scripts can do; its script does not exist, and no robot ever spawns in wave 1
 

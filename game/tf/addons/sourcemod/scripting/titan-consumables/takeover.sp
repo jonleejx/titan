@@ -14,6 +14,7 @@
 enum struct TakeoverClaim
 {
 	int userid;
+	int client; // the index: userids find nobody any more when the map ends
 	char steamId[32];
 	char name[MAX_NAME_LENGTH];
 	char value[PLATFORM_MAX_PATH]; // the Map Ballot's map; empty for the Encore Ticket
@@ -60,6 +61,21 @@ bool Takeover_Holds(int kind, int client, bool presentOnly)
 	return Takeover_Current(kind, presentOnly, claim) && claim.userid == GetClientUserId(client);
 }
 
+/** Takeover_Holds of a present-only claim while the map ends and the players go one by one. */
+bool Takeover_HoldsAtMapEnd(int kind, int client)
+{
+	TakeoverClaim claim;
+	for (int i = s_hClaims[kind].Length - 1; i >= 0; i--)
+	{
+		s_hClaims[kind].GetArray(i, claim, sizeof(claim));
+		if (IsClientInGame(claim.client) && GetClientUserId(claim.client) == claim.userid)
+		{
+			return claim.client == client;
+		}
+	}
+	return false;
+}
+
 /** Seconds until anyone on this server can take a claim of `kind` over (0 = now). */
 int Takeover_CooldownLeft(int kind)
 {
@@ -93,6 +109,7 @@ bool Takeover_Claim(int kind, int client, const char[] value, bool presentOnly, 
 		s_hClaims[kind].Erase(0);
 	}
 	claim.userid = userid;
+	claim.client = client;
 	if (!GetClientAuthId(client, AuthId_SteamID64, claim.steamId, sizeof(claim.steamId)))
 	{
 		strcopy(claim.steamId, sizeof(claim.steamId), "unknown");

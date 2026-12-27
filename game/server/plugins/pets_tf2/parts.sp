@@ -88,11 +88,7 @@ int Parts_New(int client, int pet, int type, const char[] model, const char[] an
 		SetEntPropFloat(part, Prop_Send, "m_flModelScale", scale);
 	SetEntProp(part, Prop_Send, "m_nSkin", GetEntProp(pet, Prop_Send, "m_nSkin"));
 	if (merge)
-	{
-		SetVariantString("!activator");
-		AcceptEntityInput(part, "SetParent", pet, part);
-		SetEntProp(part, Prop_Send, "m_fEffects", GetEntProp(part, Prop_Send, "m_fEffects") | EF_MERGE);
-	}
+		Titan_MergeOnto(pet, part, EF_MERGE);
 	Parts_Anim(part, anim);
 	LowPerf_Hook(client, part);
 	Copy_Hook(client, part);

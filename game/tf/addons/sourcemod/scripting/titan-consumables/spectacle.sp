@@ -269,6 +269,12 @@ static void RoyalDelivery_DrawFlare()
 	}
 }
 
+/** The drop `client` called is still on its way. */
+bool RoyalDelivery_IsComing(int client)
+{
+	return s_iDeliveryUserId != 0 && s_iDeliveryUserId == GetClientUserId(client);
+}
+
 /** The drop on its way does not come: the caller gets the item back and the wait starts over. */
 static void RoyalDelivery_Cancel(const char[] why)
 {

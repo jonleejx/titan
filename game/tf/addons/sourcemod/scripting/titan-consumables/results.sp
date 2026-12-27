@@ -221,6 +221,7 @@ bool Results_ApplyNow(int client, const ConsumePending pending, const char[] eve
 		Results_Undelivered(client, eventId, pending.func);
 		return false;
 	}
+	Results_Hold(client, eventId, pending.func);
 	Results_PrintConsumed(client, pending);
 	return true;
 }
@@ -339,6 +340,7 @@ void Results_OnConsume(const char[] eventId, const char[] steamId64, TitanEventS
 		Results_Undelivered(client, eventId, pending.func);
 		return;
 	}
+	Results_Hold(client, eventId, pending.func);
 	Results_PrintConsumed(client, pending);
 	if (StrEqual(pending.func, "Item_GoldenKey"))
 	{

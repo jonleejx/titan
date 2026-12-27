@@ -21,8 +21,13 @@ void Prefix_Init()
 /** Legacy titan/chat/hidechat.sp: toggles the `hideChat` setting (applied by Say_Broadcast). */
 public Action Command_HideChat(int client, int args)
 {
-	if (!Chat_IsHuman(client) || !g_bApi)
+	if (!Chat_IsHuman(client))
 	{
+		return Plugin_Handled;
+	}
+	if (!g_bApi)
+	{
+		Chat_Reply(client, "Service temporarily unavailable.");
 		return Plugin_Handled;
 	}
 	Cache_RefreshSettings(client);
@@ -46,8 +51,13 @@ stock void Prefix_Label(int prefix, char[] out, int maxlen)
 
 public Action Command_ChatPrefix(int client, int args)
 {
-	if (!Chat_IsHuman(client) || !g_bApi)
+	if (!Chat_IsHuman(client))
 	{
+		return Plugin_Handled;
+	}
+	if (!g_bApi)
+	{
+		Chat_Reply(client, "Service temporarily unavailable.");
 		return Plugin_Handled;
 	}
 	Cache_RefreshSettings(client);

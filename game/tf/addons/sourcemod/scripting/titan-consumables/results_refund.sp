@@ -3,6 +3,17 @@
 // results (Results_OnRefund), and the call-out of the API-only consumables.
 // Split from results.sp for its length.
 
+/** A use that started but whose effect is still to come: given back when the map ends first. */
+enum struct HeldUse
+{
+	int client; // the index: userids find nobody any more when the map ends
+	float at;   // GetGameTime() of the use
+	char eventId[80];
+	char fn[48];
+}
+
+static ArrayList s_hHeld;
+
 /** The chat call-out (and server log line) of an applied API-only consumable. */
 void Results_CallOutApiOnly(int client, const char[] fn)
 {
@@ -51,6 +62,7 @@ public void TitanAPI_OnPlayerUnloading(int client, bool mapChange)
 void Results_OnLeaving(int client, bool mapChange)
 {
 	Results_RefundWaiting(client);
+	Results_RefundHeld(client, mapChange);
 	Reanimate_OnLeaving(client, mapChange);
 	Bridge_OnLeaving(client, mapChange);
 	Designer_ResetClient(client);
@@ -86,6 +98,109 @@ static void Results_RefundWaiting(int client)
 		}
 	}
 	delete keys;
+}
+
+/** The effect of `eventId` started. Remembered when it comes later: after a few seconds or at the round end. */
+void Results_Hold(int client, const char[] eventId, const char[] fn)
+{
+	if (!Results_IsStillToCome(client, fn, 0.0))
+	{
+		return;
+	}
+	if (s_hHeld == null)
+	{
+		s_hHeld = new ArrayList(sizeof(HeldUse));
+	}
+	HeldUse held;
+	for (int i = s_hHeld.Length - 1; i >= 0; i--)
+	{
+		s_hHeld.GetArray(i, held, sizeof(held));
+		if (held.client == client && StrEqual(held.fn, fn))
+		{
+			s_hHeld.Erase(i); // the last one happened
+		}
+	}
+	held.client = client;
+	held.at = GetGameTime();
+	strcopy(held.eventId, sizeof(held.eventId), eventId);
+	strcopy(held.fn, sizeof(held.fn), fn);
+	s_hHeld.PushArray(held, sizeof(held));
+}
+
+/** The effect of `fn`, used `age` seconds ago by `client`, has not come yet. */
+static bool Results_IsStillToCome(int client, const char[] fn, float age)
+{
+	if (StrEqual(fn, "Item_Nuke") || StrEqual(fn, ARMAGEDDON_FUNCTION) || StrEqual(fn, "Item_DudNuke"))
+	{
+		return age < NUKE_DELAY;
+	}
+	if (StrEqual(fn, "Item_ThanosSnap"))
+	{
+		return age < SNAP_DELAY;
+	}
+	if (StrEqual(fn, "Item_MonoculusEgg"))
+	{
+		return age < MONOCULUS_DELAY;
+	}
+	if (StrEqual(fn, "Item_SpaceWarp"))
+	{
+		return Player_IsTeleporting(client);
+	}
+	if (StrEqual(fn, "Item_HorsemannEgg"))
+	{
+		return Horsemann_IsUnsettled(client);
+	}
+	if (StrEqual(fn, "Item_EncoreTicket"))
+	{
+		return Takeover_HoldsAtMapEnd(TAKEOVER_ENCORE, client);
+	}
+	if (StrEqual(fn, ROUNDFIRE_FUNCTION))
+	{
+		return RoundFire_IsArmed(client);
+	}
+	if (StrEqual(fn, ROYALDELIVERY_FUNCTION))
+	{
+		return RoyalDelivery_IsComing(client);
+	}
+	if (StrEqual(fn, SPINWHEEL_FUNCTION))
+	{
+		return SpinWheel_IsUnsettled(client);
+	}
+	if (StrEqual(fn, SAXTON_FUNCTION))
+	{
+		return Saxton_IsUnsettled(client);
+	}
+	return StrEqual(fn, BOTSPAWNER_FUNCTION) && BotSpawner_IsUnsettled(client);
+}
+
+/** The map ends before the effect came: the item goes back. A player who leaves by themselves gets nothing back. */
+static void Results_RefundHeld(int client, bool mapChange)
+{
+	if (s_hHeld == null)
+	{
+		return;
+	}
+	bool refund = mapChange && g_bApi && Cons_IsHuman(client);
+	HeldUse held;
+	for (int i = s_hHeld.Length - 1; i >= 0; i--)
+	{
+		s_hHeld.GetArray(i, held, sizeof(held));
+		if (held.client != client)
+		{
+			continue;
+		}
+		s_hHeld.Erase(i);
+		if (!refund || !Results_IsStillToCome(client, held.fn, GetGameTime() - held.at))
+		{
+			continue;
+		}
+		if (StrEqual(held.fn, "Item_EncoreTicket"))
+		{
+			Takeover_Clear(TAKEOVER_ENCORE); // the tickets it took over stay spent
+		}
+		LogMessage("%s: %L refunded (the map ended before it happened)", held.fn, client);
+		Results_Undelivered(client, held.eventId, held.fn);
+	}
 }
 
 void Results_OnRefund(const char[] steamId64, TitanEventStatus status, const char[] code)

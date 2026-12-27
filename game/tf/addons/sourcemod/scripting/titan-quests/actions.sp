@@ -63,6 +63,7 @@ void Actions_Replace(int client, int slot, bool sameGamemode)
 	// answers, so a quick second confirm would spend a second request (#41).
 	if (g_fReplaceAt[client] > 0.0 && GetEngineTime() - g_fReplaceAt[client] < QUESTS_REPLACE_TIMEOUT)
 	{
+		Titan_PrintToChat(client, "Your last replace is still being sent. Please try again in a moment.");
 		return;
 	}
 	JSONObject payload = new JSONObject();

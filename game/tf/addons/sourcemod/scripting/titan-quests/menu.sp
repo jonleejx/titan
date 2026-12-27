@@ -20,6 +20,24 @@ void Menu_Init()
 /** First row of the page of the list the player was on (#1915). */
 static int s_iFirst[MAXPLAYERS + 1];
 
+/** Contract (PlayerQuest id) of the page on screen. Not its slot: the slots move up when one is done (#3199). */
+static char s_sOpen[MAXPLAYERS + 1][QUEST_ID_LEN];
+
+/** The slot the contract of the page has now, -1 when it is gone: then the player reads so. */
+static int Menu_OpenSlot(int client)
+{
+	for (int slot = 0; slot < QUESTS_MAX; slot++)
+	{
+		int index = Quest_Index(client, slot);
+		if (g_Quest[index].used && StrEqual(g_Quest[index].id, s_sOpen[client]))
+		{
+			return slot;
+		}
+	}
+	Titan_PrintToChat(client, "This contract is not active any more.");
+	return -1;
+}
+
 /** The next list opens on page 1 again: a command, or another player. */
 void Menu_ResetPage(int client)
 {
@@ -274,6 +292,7 @@ void Menu_ShowActions(int client, int slot)
 		Menu_BackToList(client);
 		return;
 	}
+	strcopy(s_sOpen[client], sizeof(s_sOpen[]), g_Quest[index].id);
 	char about[384], reward[64], progress[16], goal[16], tag[24], extra[160];
 	Titan_WrapText(g_Quest[index].description, about, sizeof(about), TITAN_MENU_WIDTH);
 	QL_Number(g_Quest[index].progress, progress, sizeof(progress));
@@ -297,25 +316,21 @@ void Menu_ShowActions(int client, int slot)
 		StrCat(about, sizeof(about), extra);
 	}
 
-	char info[8];
 	Menu menu = new Menu(Menu_ActionsHandler, MenuAction_Select | MenuAction_Cancel | MenuAction_End);
 	TitanMenu_SetTitle(menu, MENU_PATH, about);
-	FormatEx(info, sizeof(info), "p%d", slot);
-	menu.AddItem(info, g_Quest[index].pinned ? "Untrack (hide from side panel)" : "Track (show on side panel)");
-	FormatEx(info, sizeof(info), "r%d", slot);
+	menu.AddItem("p", g_Quest[index].pinned ? "Untrack (hide from side panel)" : "Track (show on side panel)");
 	if (Actions_CanReplace(client))
 	{
-		menu.AddItem(info, "Replace contract");
+		menu.AddItem("r", "Replace contract");
 	}
 	else
 	{
 		char left[32], text[64];
 		QL_Remaining(g_iReplaceAvailableAt[client] - Quest_Now(), left, sizeof(left));
 		FormatEx(text, sizeof(text), "Replace in %s", left);
-		menu.AddItem(info, text, ITEMDRAW_DISABLED);
+		menu.AddItem("r", text, ITEMDRAW_DISABLED);
 	}
-	FormatEx(info, sizeof(info), "x%d", slot);
-	menu.AddItem(info, "Report a problem");
+	menu.AddItem("x", "Report a problem");
 	menu.ExitBackButton = true;
 	menu.Display(client, MENU_TIME_FOREVER);
 }
@@ -330,7 +345,12 @@ public int Menu_ActionsHandler(Menu menu, MenuAction action, int client, int ite
 	{
 		char info[8];
 		menu.GetItem(item, info, sizeof(info));
-		int slot = StringToInt(info[1]);
+		int slot = Menu_OpenSlot(client);
+		if (slot == -1)
+		{
+			Menu_BackToList(client);
+			return 0;
+		}
 		switch (info[0])
 		{
 			case 'p':
@@ -338,7 +358,7 @@ public int Menu_ActionsHandler(Menu menu, MenuAction action, int client, int ite
 				Actions_Pin(client, slot);
 				Menu_ShowActions(client, slot);
 			}
-			case 'r': Menu_ShowReplaceConfirm(client, slot);
+			case 'r': Menu_ShowReplaceConfirm(client);
 			case 'x': Report_Begin(client, slot);
 			default: Menu_BackToList(client);
 		}
@@ -350,7 +370,7 @@ public int Menu_ActionsHandler(Menu menu, MenuAction action, int client, int ite
 	return 0;
 }
 
-static void Menu_ShowReplaceConfirm(int client, int slot)
+static void Menu_ShowReplaceConfirm(int client)
 {
 	if (!Actions_CanReplace(client))
 	{
@@ -359,15 +379,11 @@ static void Menu_ShowReplaceConfirm(int client, int slot)
 		return;
 	}
 	// The choice of mode is the yes: one question, not two (#2029).
-	char info[8];
 	Menu menu = new Menu(Menu_ReplaceConfirmHandler, MenuAction_Select | MenuAction_End);
 	TitanMenu_SetTitle(menu, MENU_PATH, "Replace this contract?\nOne replace every 6 hours.");
-	FormatEx(info, sizeof(info), "s%d", slot);
-	menu.AddItem(info, "Yes, same game mode");
-	FormatEx(info, sizeof(info), "d%d", slot);
-	menu.AddItem(info, "Yes, any other game mode");
-	FormatEx(info, sizeof(info), "n%d", slot);
-	menu.AddItem(info, "No, keep it");
+	menu.AddItem("s", "Yes, same game mode");
+	menu.AddItem("d", "Yes, any other game mode");
+	menu.AddItem("n", "No, keep it");
 	menu.Display(client, MENU_TIME_FOREVER);
 }
 
@@ -381,8 +397,12 @@ public int Menu_ReplaceConfirmHandler(Menu menu, MenuAction action, int client, 
 	{
 		char info[8];
 		menu.GetItem(item, info, sizeof(info));
-		int slot = StringToInt(info[1]);
-		if (info[0] == 'n')
+		int slot = Menu_OpenSlot(client);
+		if (slot == -1)
+		{
+			Menu_BackToList(client);
+		}
+		else if (info[0] == 'n')
 		{
 			Menu_ShowActions(client, slot);
 		}

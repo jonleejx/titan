@@ -201,6 +201,12 @@ static bool BotSpawner_IsOver(char[] why, int maxlen)
 	return BotSpawner_Here() == 0 && age >= BOTSPAWNER_COME;
 }
 
+/** No bot of `client` has been on the team yet. */
+bool BotSpawner_IsUnsettled(int client)
+{
+	return s_iBotsUser != 0 && s_iBotsUser == GetClientUserId(client) && !s_bBotsCame;
+}
+
 /** The bots go. Refunded when none ever was on the team. */
 void BotSpawner_End(const char[] why)
 {

@@ -46,11 +46,13 @@ public Action Command_Throwback(int client, int args)
 		Chat_Reply(client, "The next old message can be shown in %d seconds.", wait);
 		return Plugin_Handled;
 	}
-	if (!s_bThrowbackPending)
+	if (s_bThrowbackPending)
 	{
-		s_bThrowbackPending = true;
-		TitanAPI_Get("/chat/throwback", null, Throwback_OnLoaded, GetClientUserId(client));
+		Chat_Reply(client, "An old message is already on its way.");
+		return Plugin_Handled;
 	}
+	s_bThrowbackPending = true;
+	TitanAPI_Get("/chat/throwback", null, Throwback_OnLoaded, GetClientUserId(client));
 	return Plugin_Handled;
 }
 

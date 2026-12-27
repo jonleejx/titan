@@ -297,6 +297,13 @@ public void Saxton_OnDeath(Event event, const char[] eventName, bool dontBroadca
 	Saxton_End("he was defeated", true);
 }
 
+/** The Saxton Hale of `client` has not come yet, or not long enough ago to count. */
+bool Saxton_IsUnsettled(int client)
+{
+	return s_bSaxtonOn && s_iSaxtonUser == GetClientUserId(client)
+		&& (s_flSaxtonCame == 0.0 || GetEngineTime() - s_flSaxtonCame < SAXTON_SETTLE);
+}
+
 /** He goes, or is no longer waited for. Refunded when he never got to fight. */
 void Saxton_End(const char[] why, bool beaten = false)
 {
