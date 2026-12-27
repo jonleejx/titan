@@ -1,10 +1,10 @@
-/** A part of the boss stats that did not load, with another go. */
+/** A part of the legends page that did not load, with another go. */
 export function LegendsLoadFailed({
 	onRetry,
 	what,
 }: {
 	onRetry: () => unknown;
-	/** What is missing: "stats". */
+	/** What is missing: "stats", "news". */
 	what: string;
 }) {
 	return (

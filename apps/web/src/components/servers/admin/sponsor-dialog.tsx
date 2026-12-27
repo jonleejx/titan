@@ -225,6 +225,7 @@ export function SponsorActions({
 		<>
 			<Button
 				aria-label={`${label}: ${name}`}
+				className="pointer-coarse:size-11 max-sm:size-11"
 				onClick={() => setOpen(true)}
 				size="icon-xs"
 				title={label}
@@ -235,6 +236,7 @@ export function SponsorActions({
 			{server.sponsor ? (
 				<ConfirmButton
 					busy={remove.isPending}
+					className="pointer-coarse:size-11 max-sm:size-11"
 					confirmLabel="Remove"
 					description="The server loses its sponsor perks now. The record is kept."
 					destructive

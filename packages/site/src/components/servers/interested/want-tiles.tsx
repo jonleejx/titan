@@ -67,7 +67,7 @@ function Tile({ late, target }: { late: boolean; target: PickTarget }) {
 				aria-hidden="true"
 				className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 to-black/10"
 			/>
-			<span className="line-clamp-2 font-display font-extrabold text-lg leading-tight">
+			<span className="line-clamp-3 font-display font-extrabold text-lg leading-tight">
 				{target.title}
 			</span>
 			<span className="truncate text-[13px] opacity-85">

@@ -18,6 +18,7 @@ import { longestWord } from "@/lib/longest-word";
 
 import { creatorsLine, formatHours, playersNowLabel } from "../shared/format";
 import { MapCover } from "../shared/map-cover";
+import { MapFileName } from "../shared/map-file-name";
 import { RatingLine } from "../shared/stars";
 
 export const mapHref = (name: string) =>
@@ -267,7 +268,9 @@ export function MapCard({
 						<MapTitle map={map} />
 					</div>
 					{map.title.toLowerCase() === map.name.toLowerCase() ? null : (
-						<p className="truncate text-muted-foreground text-xs">{map.name}</p>
+						<p className="text-muted-foreground text-xs">
+							<MapFileName name={map.name} />
+						</p>
 					)}
 					<OldVersions map={map} />
 				</div>

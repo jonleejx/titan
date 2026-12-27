@@ -201,8 +201,9 @@ function PhoneFilters(props: {
 	);
 }
 
+/* Six columns need a wide screen; below it the facts go under the bug. */
 const COLUMNS =
-	"sm:grid sm:grid-cols-[minmax(0,2.4fr)_minmax(0,1.3fr)_6.5rem_minmax(0,1fr)_5rem_7.5rem] sm:items-center sm:gap-4";
+	"xl:grid xl:grid-cols-[minmax(0,2.4fr)_minmax(0,1.3fr)_6.5rem_minmax(0,1fr)_5rem_7.5rem] xl:items-center xl:gap-4";
 
 const quiet = "text-muted-foreground";
 
@@ -210,16 +211,17 @@ function Row({ row }: { row: BugReportRow }) {
 	const when = row.lastReplyAt ?? row.createdAt;
 	return (
 		<Link
-			className={`flex flex-col gap-2 rounded-xl px-3 py-3 outline-none transition-colors hover:bg-tint focus-visible:ring-2 focus-visible:ring-ring ${COLUMNS}`}
+			className={`flex flex-col gap-2 rounded-xl px-3 py-3 outline-none transition-colors hover:bg-tint focus-visible:ring-2 focus-visible:ring-ring sm:grid sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-center sm:gap-x-4 ${COLUMNS}`}
 			href={bugReportHref(row.number)}
 		>
 			<span className="grid min-w-0 gap-0.5">
-				<span className="truncate font-medium text-sm">
+				<span className="wrap-anywhere font-medium text-sm">
 					<span className={`${quiet} tabular-nums`}>#{row.number}</span>{" "}
 					{row.subject}
 				</span>
-				<span className={`truncate text-xs ${quiet}`}>
-					{row.category} · <StaffTime date={when} />
+				<span className={`text-xs ${quiet}`}>
+					{row.category} ·{" "}
+					<StaffTime className="inline-block align-top" date={when} />
 				</span>
 			</span>
 			<Person
@@ -228,7 +230,7 @@ function Row({ row }: { row: BugReportRow }) {
 				size="sm"
 				steamId={row.reporter.steamId}
 			/>
-			<span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:contents">
+			<span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:col-span-2 xl:contents">
 				<span>
 					{row.severity ? (
 						<StatusPill tone={SEVERITY_TONE[row.severity]}>

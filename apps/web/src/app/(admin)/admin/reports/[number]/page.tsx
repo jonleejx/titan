@@ -33,7 +33,7 @@ function Conversation({
 	const { ticket } = thread;
 	return (
 		<>
-			<TicketThreadView name="Report" thread={thread} />
+			<TicketThreadView name="Report" staff thread={thread} />
 			{report.content?.item?.state === "visible" ? (
 				<ReportedCommentPanel
 					number={ticket.number}

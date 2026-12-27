@@ -103,9 +103,10 @@ function RowActions({
 }: RegistryRowProps) {
 	const name = `${server.label} ${server.place.name}`;
 	return (
-		<div className="flex justify-end gap-1">
+		<div className="flex justify-end pointer-coarse:flex-wrap gap-1 max-lg:flex-wrap max-sm:gap-0">
 			<Button
 				aria-label={`Live console of ${name}`}
+				className="pointer-coarse:size-11 max-sm:size-11"
 				nativeButton={false}
 				render={<Link href={consoleHref(server)} />}
 				size="icon-xs"
@@ -115,6 +116,7 @@ function RowActions({
 			</Button>
 			<Button
 				aria-label={`Edit ${name}`}
+				className="pointer-coarse:size-11 max-sm:size-11"
 				onClick={onEdit}
 				size="icon-xs"
 				variant="ghost"
@@ -123,6 +125,7 @@ function RowActions({
 			</Button>
 			<ConfirmButton
 				busy={rotating}
+				className="pointer-coarse:size-11 max-sm:size-11"
 				description="The old token keeps working for 15 minutes, so the server can be redeployed without errors."
 				label={`Rotate the plugin token of ${name}`}
 				onConfirm={() => onToken(false)}
@@ -134,6 +137,7 @@ function RowActions({
 			</ConfirmButton>
 			<ConfirmButton
 				busy={rotating}
+				className="pointer-coarse:size-11 max-sm:size-11"
 				confirmLabel="Revoke"
 				description="Token compromised: the old token stops working immediately, and the server is offline until it runs with the new one."
 				destructive
@@ -150,6 +154,7 @@ function RowActions({
 					<SponsorActions name={name} server={server} />
 					<ConfirmButton
 						busy={removing}
+						className="pointer-coarse:size-11 max-sm:size-11"
 						confirmLabel="Delete"
 						destructive
 						label={`Delete ${name}`}

@@ -139,12 +139,16 @@ function Row({ row }: { row: ReportRow }) {
 			href={reportHref(row.number)}
 		>
 			<span className="grid min-w-0 gap-0.5">
-				<span className="truncate font-medium text-sm">
+				<span className="wrap-anywhere font-medium text-sm">
 					<span className={`${quiet} tabular-nums`}>#{row.number}</span>{" "}
 					{row.subject}
 				</span>
-				<span className={`truncate text-xs ${quiet}`}>
-					{row.category} · <StaffTime date={row.lastReplyAt ?? row.createdAt} />
+				<span className={`text-xs ${quiet}`}>
+					{row.category} ·{" "}
+					<StaffTime
+						className="inline-block align-top"
+						date={row.lastReplyAt ?? row.createdAt}
+					/>
 				</span>
 			</span>
 			<Person
