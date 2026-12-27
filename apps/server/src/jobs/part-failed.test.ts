@@ -33,6 +33,7 @@ const PART_JOBS = [
 	"draw-lottery",
 	"legends-loot",
 	"medals-catch-up",
+	"player-contracts-lifecycle",
 	"push-dispatch",
 	"season-rollover",
 	"sponsored-quests-lifecycle",
