@@ -2,10 +2,12 @@
 # The scenes of game/tests/plugin-cost.sh (titantf/titan#3370): the busiest moments of a server, one after another on the same
 # server, each measured for itself. plugin-cost.sh sources it; the functions and names it uses are defined there.
 #
-# mvm-scenes      a mission's last wave on mvm_copper_rc2a with 10 bots on RED, the same while they buy upgrades all the time, the New Year show
+# mvm-scenes      a mission's last wave on mvm_copper_rc2a with 10 bots on RED, the same while they buy upgrades all the time, the New Year show,
+#                 the last wave in which robots die and new ones come all the time
 # ma-scenes       every wave of the Machine Attacks episode with the most waves, and the last one while the bots buy upgrades
 # slender-scenes  one, two and three bosses on the map at once with 24 bots, the New Year show
-# x1000-scenes    the usual fight, a fight in which everybody fires all the time among sentry guns, that fight with the New Year show
+# x1000-scenes    the usual fight, a fight in which everybody fires all the time among sentry guns, that fight with the New Year show,
+#                 the end and the start of rounds (titantf/titan#3370)
 # and in each     TF2 works out its navigation data again (titantf/titan#3443); the start of the map: a change to the same map
 #
 # Each session is a new server that goes through all of them. What the scenes need the plugin plugin-cost/scenes.sp does.
@@ -71,7 +73,9 @@ scenes() {
 		send 'pcs_mission mvm_copper_rc2a_int_rule_of_robot_creation'; sleep 8
 		scene_wave last && scene last-wave 25 '' || return 1
 		send 'pcs_buy 1'; scene last-wave-purchases 5 'pcs_buy 1' || return 1
-		send 'pcs_buy 0'; scene_wave last && scene_show || return 1 ;;
+		send 'pcs_buy 0'; scene_wave last && scene_show || return 1
+		scene_wave last && scene last-wave-kills 10 'pcs_kills 2 8' || return 1
+		send 'pcs_kills 0' ;;
 	ma-scenes)
 		for ((wave = 1; wave <= WAVES; wave++)); do
 			scene_wave $wave || { alive || return 1; echo "wave $wave does not start"; continue; }
@@ -87,7 +91,8 @@ scenes() {
 		scene usual 20 '' || return 1
 		send 'pcs_battle 1'; scene battle 40 '' || return 1
 		scene_show || return 1
-		send 'pcs_battle 0' ;;
+		send 'pcs_battle 0'; scene rounds 20 'pcs_rounds 1' || return 1
+		send 'pcs_rounds 0' ;;
 	esac
 	scene_nav || return 1
 	sleep 5

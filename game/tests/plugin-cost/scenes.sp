@@ -2,7 +2,8 @@
 #pragma newdecls required
 #include <sourcemod>
 #include <sdktools>
-#include <tf2>
+#include <sdkhooks>
+#include <tf2_stocks>
 #include <profiler>
 
 // For the scenes of game/tests/plugin-cost.sh (titantf/titan#3370): makes the busiest moments of a server.
@@ -11,8 +12,11 @@
 //   pcs_wave <n | last>  goes to that wave; plugin-cost.sp starts it (pc_wave)
 //   pcs_buy <0 | 1>      the bots on RED buy upgrades all the time, the way a click in the menu does, and each order is timed
 //   pcs_battle <0 | 1>   everybody fires all the time, 16 sentry guns stand among them, and everybody burns and bleeds
+//   pcs_kills <n> [m]    in MvM: up to n robots a second die by the hand of a player on RED while more than m are out of their
+//                        spawn room, everybody fires, and RED stays alive
 //   pcs_bosses <n>       so many Slender Fortress bosses walk the map at once
 //   pcs_nav <0 | 1>     TF2 works out its navigation data again every 9 seconds, as it does after a door or a won wave
+//   pcs_rounds <0 | 1>  a team wins every 12 seconds and the next round starts 5 seconds later
 //   pcs_on <0 | 1>       says every second what is on the map
 
 native bool SF2_IsRunning();
@@ -32,6 +36,9 @@ native void SF2_SpawnBoss(int bossIndex, const float position[3]);
 bool g_bBuy, g_bBattle, g_bSay;
 bool g_bNav;
 int g_iNav;
+bool g_bRounds;
+int g_iRounds;
+int g_iKills, g_iKilled, g_iCrowd;
 int g_iBosses, g_iBuyer, g_iBought, g_iRefused;
 float g_flBought, g_flBoughtWorst, g_flOpenWorst, g_flCloseWorst;
 ArrayList g_hProfiles;
@@ -60,9 +67,12 @@ public void OnPluginStart()
 	RegServerCmd("pcs_wave", Command_Wave);
 	RegServerCmd("pcs_buy", Command_Buy);
 	RegServerCmd("pcs_battle", Command_Battle);
+	RegServerCmd("pcs_kills", Command_Kills);
 	RegServerCmd("pcs_bosses", Command_Bosses);
 	RegServerCmd("pcs_nav", Command_Nav);
+	RegServerCmd("pcs_rounds", Command_Rounds);
 	RegServerCmd("pcs_on", Command_On);
+	HookEvent("teamplay_round_start", OnRoundStart, EventHookMode_PostNoCopy);
 	SetCommandFlags("tf_mvm_jump_to_wave", GetCommandFlags("tf_mvm_jump_to_wave") & ~FCVAR_CHEAT);
 	CreateTimer(0.2, Timer_Buy, _, TIMER_REPEAT);
 	CreateTimer(1.0, Timer_Second, _, TIMER_REPEAT);
@@ -147,6 +157,82 @@ Action Command_Nav(int args)
 	g_bNav = Number() != 0;
 	g_iNav = 0;
 	return Plugin_Handled;
+}
+
+Action Command_Kills(int args)
+{
+	g_iKills = Number();
+	g_iCrowd = args > 1 ? GetCmdArgInt(2) : 0;
+	g_iKilled = 0;
+	ConVar fire = FindConVar("tf_bot_fire_weapon_at_all_times");
+	if (fire != null)
+	{
+		fire.BoolValue = g_iKills > 0;
+	}
+	return Plugin_Handled;
+}
+
+/** Bots on RED hardly hit a robot, so a wave with them has none of the deaths and new robots of a real one. */
+void Kills()
+{
+	int red[MAXPLAYERS + 1], robots[MAXPLAYERS + 1], reds, blus;
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (!IsClientInGame(client) || !IsPlayerAlive(client))
+		{
+			continue;
+		}
+		if (GetClientTeam(client) == 2)
+		{
+			red[reds++] = client;
+			SetEntityHealth(client, 5000);
+		}
+		else if (!TF2_IsPlayerInCondition(client, TFCond_UberchargedHidden) && !TF2_IsPlayerInCondition(client, TFCond_Ubercharged))
+		{
+			robots[blus++] = client; // out of the robots' spawn room
+		}
+	}
+	for (int i = 0; i < g_iKills && reds > 0 && blus > g_iCrowd; i++)
+	{
+		int at = GetRandomInt(0, blus - 1), by = red[GetRandomInt(0, reds - 1)];
+		SDKHooks_TakeDamage(robots[at], by, by, 100000.0, DMG_BULLET, GetEntPropEnt(by, Prop_Send, "m_hActiveWeapon"));
+		g_iKilled += IsPlayerAlive(robots[at]) ? 0 : 1;
+		robots[at] = robots[--blus];
+	}
+	PrintToServer("PCS kills: %d robots, %d alive outside", g_iKilled, blus);
+}
+
+Action Command_Rounds(int args)
+{
+	g_bRounds = Number() != 0;
+	g_iRounds = 0;
+	FindConVar("mp_bonusroundtime").IntValue = g_bRounds ? 5 : 15;
+	return Plugin_Handled;
+}
+
+void OnRoundStart(Event event, const char[] name, bool dontBroadcast)
+{
+	if (g_bRounds)
+	{
+		PrintToServer("PCS round start");
+	}
+}
+
+/** A team wins; TF2 makes the map again for the next round. */
+void WinRound(int team)
+{
+	int win = CreateEntityByName("game_round_win");
+	if (win == -1)
+	{
+		return;
+	}
+	DispatchKeyValue(win, "force_map_reset", "1");
+	DispatchSpawn(win);
+	SetVariantInt(team);
+	AcceptEntityInput(win, "SetTeam");
+	PrintToServer("PCS round won by %d", team);
+	AcceptEntityInput(win, "RoundWin");
+	RemoveEntity(win);
 }
 
 Action Command_On(int args)
@@ -362,6 +448,10 @@ Action Timer_Second(Handle timer)
 	{
 		Fight();
 	}
+	if (g_iKills > 0)
+	{
+		Kills();
+	}
 	if (g_bNav && g_iNav++ % 9 == 0) // TF2 waits two seconds after this event of its own
 	{
 		Event event = CreateEvent("teamplay_point_unlocked", true);
@@ -370,6 +460,10 @@ Action Timer_Second(Handle timer)
 			event.Fire(true);
 			PrintToServer("PCS nav");
 		}
+	}
+	if (g_bRounds && g_iRounds++ % 12 == 2)
+	{
+		WinRound(g_iRounds / 12 % 2 == 0 ? 2 : 3);
 	}
 	if (g_iBosses > 0 && SF2_IsRunning() && SF2_GetRoundState() == SF2_ACTIVE)
 	{
