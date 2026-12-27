@@ -6,8 +6,8 @@ import {
 	BUG_AREA_LABELS,
 	BUG_REPORTS_PATH,
 	BUG_SEVERITY_LABELS,
-	type BugReportDetail,
-} from "@hype/contracts/bug-reports";
+} from "@hype/contracts/bug-report-text";
+import type { BugReportDetail } from "@hype/contracts/bug-reports";
 import { Button } from "@hype/ui/components/button";
 import type { Route } from "next";
 import dynamic from "next/dynamic";

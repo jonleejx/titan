@@ -4,12 +4,12 @@
 // what, their eligibility as a pass or fail checklist (#500), the answers to
 // each question, the public pitch, the card designer accept panel, accept,
 // decline, edit and delete. The page shows its conversation below (#1629).
-import {
-	APPLICATION_STATUS_TEXT,
-	type ApplicantEligibility,
-	type ApplicationDetail as Detail,
+import type {
+	ApplicantEligibility,
+	ApplicationDetail as Detail,
 } from "@hype/contracts/admin-applications";
-import { CARD_DESIGNER_POSITION } from "@hype/contracts/card-designers";
+import { APPLICATION_STATUS_TEXT } from "@hype/contracts/application-text";
+import { CARD_DESIGNER_POSITION } from "@hype/contracts/card-designer-position";
 import { Button } from "@hype/ui/components/button";
 import { CheckCircle2Icon, XCircleIcon } from "lucide-react";
 import dynamic from "next/dynamic";
