@@ -3,11 +3,14 @@ import type { Metadata } from "next";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { SignInRequired } from "@/components/site/sign-in-required";
 import { type CollectionView, collectionHref } from "@/config/collection-views";
+import { apiGet } from "@/lib/api";
 import { pageMetadata } from "@/lib/seo";
 import { getMe } from "@/lib/session";
 
 import { CardDesignerBanner } from "./card-designer-banner";
 import { CollectionBook } from "./collection-book";
+import { type CollectionTop, collectionTop } from "./collection-top";
+import type { CollectionResponse } from "./types";
 import { UserSearch } from "./user-search";
 
 const TEXT: Record<
@@ -36,14 +39,22 @@ export function ownCollectionMetadata(view: CollectionView): Metadata {
 	});
 }
 
+/** The top of the viewer's own page; without it the browser reads all of it. */
+const readTop = (view: CollectionView): Promise<CollectionTop | undefined> =>
+	apiGet<CollectionResponse>("/api/inventory/collection/me", { view }).then(
+		collectionTop,
+		() => undefined
+	);
+
 /** /collection and /collection/checklist: the viewer's own, or a player search. */
 export async function OwnCollection({ view }: { view: CollectionView }) {
 	const me = await getMe();
+	const top = me ? await readTop(view) : undefined;
 	return (
 		<PageContainer>
 			{me ? (
 				<div className="space-y-6">
-					<CollectionBook user="me" view={view} />
+					<CollectionBook top={top} user="me" view={view} />
 					<CardDesignerBanner />
 					<UserSearch basePath="/collection" />
 				</div>

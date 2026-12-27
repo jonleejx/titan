@@ -11,11 +11,12 @@ import { describe, pageMetadata } from "@/lib/seo";
 import { count, plural } from "@/lib/seo-schema-social";
 
 import { CollectionBook } from "./collection-book";
+import { collectionTop } from "./collection-top";
 import type { CollectionResponse } from "./types";
 
 /**
  * The collection for metadata, the crumbs and the 404 (one request per
- * render; the book itself reads in the browser). `missing`: no such player;
+ * render; the items of the book are read in the browser). `missing`: no such player;
  * `private`: a private inventory's checklist; `unavailable`: any other failure.
  */
 type CollectionRead =
@@ -122,7 +123,11 @@ export async function PlayerCollection({
 	return (
 		<PageContainer>
 			<JsonLd data={breadcrumbList(crumbs)} />
-			<CollectionBook user={user} view={view} />
+			<CollectionBook
+				top={"data" in result ? collectionTop(result.data) : undefined}
+				user={user}
+				view={view}
+			/>
 		</PageContainer>
 	);
 }

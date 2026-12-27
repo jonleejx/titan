@@ -41,16 +41,16 @@ import { ApiError, api } from "@/lib/api-client";
 import { AutoSlotButton } from "./auto-slot-button";
 import { type AutoSlotOpening, AutoSlotWindow } from "./auto-slot-window";
 import { BookSections } from "./book-sections";
+import { type CollectionTop, collectionTop } from "./collection-top";
 import { formatPercent, percentTone, visibleSections } from "./constants";
 import { INVENTORY_KEY } from "./hooks";
 import { SlotDialog } from "./slot-dialog";
 import { TakeOutDialog } from "./take-out-dialog";
-import { canTakeOut } from "./take-out-model";
 import { TakeOutWindow } from "./take-out-window";
 import type { CollectionItem, CollectionResponse } from "./types";
 
 /** Slotted of all, and why another player's copies are not told (#1666). */
-function BookTotal({ data }: { data: CollectionResponse }) {
+function BookTotal({ data }: { data: CollectionTop }) {
 	const { name, isOwner, privateInventory } = data.owner;
 	return (
 		<p className="text-muted-foreground text-xs">
@@ -70,6 +70,7 @@ function BookActions({
 	onTakeOut,
 	petsHref,
 	view,
+	waiting,
 }: {
 	/** The other view of this book. */
 	href: Route;
@@ -82,12 +83,21 @@ function BookActions({
 	/** The pet book of the same player (#2592). */
 	petsHref: Route;
 	view: CollectionView;
+	/** The items are on their way: nothing to slot or take out yet. */
+	waiting: boolean;
 }) {
 	return (
 		<div className="flex flex-wrap gap-2">
-			{onAutoSlot ? <AutoSlotButton onClick={onAutoSlot} /> : null}
+			{onAutoSlot ? (
+				<AutoSlotButton disabled={waiting} onClick={onAutoSlot} />
+			) : null}
 			{onTakeOut ? (
-				<Button onClick={onTakeOut} size="sm" variant="outline">
+				<Button
+					disabled={waiting}
+					onClick={onTakeOut}
+					size="sm"
+					variant="outline"
+				>
 					<BookUpIcon />
 					Take out
 				</Button>
@@ -158,13 +168,89 @@ export function NoBook({
 	);
 }
 
+/** The title with the percentage, the buttons, the level and the total. */
+function BookTop({
+	canSlot,
+	onAutoSlot,
+	onTakeOut,
+	top,
+	user,
+	view,
+	waiting,
+}: {
+	canSlot: boolean;
+	onAutoSlot: () => void;
+	/** Null when there is nothing the viewer can take out. */
+	onTakeOut: (() => void) | null;
+	top: CollectionTop;
+	user: string;
+	view: CollectionView;
+	/** The items are not here yet. */
+	waiting: boolean;
+}) {
+	const owner = user === "me" ? undefined : top.owner.steamId;
+	const other = collectionHref(view === "book" ? "checklist" : "book", owner);
+	const percent = top.total > 0 ? top.percent : null;
+	return (
+		<>
+			<PageHeader
+				actions={
+					<BookActions
+						href={other as Route}
+						mine={top.owner.isOwner}
+						onAutoSlot={canSlot ? onAutoSlot : null}
+						onTakeOut={onTakeOut}
+						petsHref={petBookHref(owner) as Route}
+						view={view}
+						waiting={waiting}
+					/>
+				}
+				description={
+					view === "book"
+						? "Items slotted into the collection book."
+						: "Items in the backpack or in the collection book right now."
+				}
+				title={
+					<>
+						{top.owner.name}'s{" "}
+						{view === "book" ? "Collection Book" : "Checklist"}{" "}
+						<span className={cn("font-mono", percentTone(percent))}>
+							({formatPercent(percent)})
+						</span>
+					</>
+				}
+			/>
+			{canSlot ? (
+				<Alert>
+					<InfoIcon />
+					<AlertDescription>
+						Click a missing item to slot it in from your inventory. Items marked
+						with ! are in your backpack, and Auto slot adds many of them at
+						once. Click a slotted item to take it out again. Each item pays its
+						XP once.
+					</AlertDescription>
+				</Alert>
+			) : null}
+			{/* The level counts slotted items only, so the checklist has none. */}
+			{view === "book" ? <CollectorPanel kind="items" sets={top.sets} /> : null}
+			<BookTotal data={top} />
+		</>
+	);
+}
+
 const NO_WEAPONS: CollectionItem[] = [];
 
 /** collection.php + load_collection.php */
 export function CollectionBook({
+	top,
 	user,
 	view,
 }: {
+	/**
+	 * What the page read: a slow phone shows the title before the scripts run
+	 * (#3152). The items, a long list, are read here.
+	 */
+	top?: CollectionTop;
 	user: string;
 	view: CollectionView;
 }) {
@@ -197,7 +283,8 @@ export function CollectionBook({
 		return <NoBook message={error.message} status={error.status} />;
 	}
 	const { data } = query;
-	if (!data) {
+	const shown = data ? collectionTop(data) : top;
+	if (!shown) {
 		return (
 			<div className="space-y-3">
 				<Skeleton className="h-8 w-72" />
@@ -206,61 +293,31 @@ export function CollectionBook({
 		);
 	}
 
-	const owner = user === "me" ? undefined : data.owner.steamId;
-	const other = collectionHref(view === "book" ? "checklist" : "book", owner);
-	const canSlot = data.owner.isOwner && view === "book";
-	const percent = data.total > 0 ? data.percent : null;
-	const sections = visibleSections(data.sections);
+	const canSlot = shown.owner.isOwner && view === "book";
+	const head = (
+		<BookTop
+			canSlot={canSlot}
+			onAutoSlot={() => setAutoSlot({ section: null })}
+			onTakeOut={canSlot && shown.canTakeOut ? () => setTakeOut(true) : null}
+			top={shown}
+			user={user}
+			view={view}
+			waiting={!data}
+		/>
+	);
+	if (!data) {
+		return (
+			<div className="space-y-3">
+				{head}
+				<ItemGridSkeleton count={30} />
+			</div>
+		);
+	}
 
+	const sections = visibleSections(data.sections);
 	return (
 		<div className="space-y-3">
-			<PageHeader
-				actions={
-					<BookActions
-						href={other as Route}
-						mine={data.owner.isOwner}
-						onAutoSlot={canSlot ? () => setAutoSlot({ section: null }) : null}
-						onTakeOut={
-							canSlot && canTakeOut(sections) ? () => setTakeOut(true) : null
-						}
-						petsHref={petBookHref(owner) as Route}
-						view={view}
-					/>
-				}
-				description={
-					view === "book"
-						? "Items slotted into the collection book."
-						: "Items in the backpack or in the collection book right now."
-				}
-				title={
-					<>
-						{data.owner.name}'s{" "}
-						{view === "book" ? "Collection Book" : "Checklist"}{" "}
-						<span className={cn("font-mono", percentTone(percent))}>
-							({formatPercent(percent)})
-						</span>
-					</>
-				}
-			/>
-			{canSlot ? (
-				<Alert>
-					<InfoIcon />
-					<AlertDescription>
-						Click a missing item to slot it in from your inventory. Items marked
-						with ! are in your backpack, and Auto slot adds many of them at
-						once. Click a slotted item to take it out again. Each item pays its
-						XP once.
-					</AlertDescription>
-				</Alert>
-			) : null}
-			{/* The level counts slotted items only, so the checklist has none. */}
-			{view === "book" ? (
-				<CollectorPanel
-					kind="items"
-					sets={sections.map((s) => ({ owned: s.count, total: s.total }))}
-				/>
-			) : null}
-			<BookTotal data={data} />
+			{head}
 			<BookSections
 				canSlot={canSlot}
 				key={view}
