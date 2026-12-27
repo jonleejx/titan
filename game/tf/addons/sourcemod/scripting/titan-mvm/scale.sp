@@ -334,7 +334,6 @@ void Scale_Reset()
 void Scale_Announce()
 {
 	ScaleSpend_Sample();
-	ScaleSpend_Checkpoint();
 	g_iScaleSupport = 0;
 	Scale_Update();
 	Scale_StartWave(false);

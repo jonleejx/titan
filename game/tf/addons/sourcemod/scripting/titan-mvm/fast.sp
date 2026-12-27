@@ -78,6 +78,19 @@ int Fast_BonusIn(int client)
 	return g_FastBonus.GetValue(key, bonus) ? bonus : 0;
 }
 
+/** The player has a bonus this mission that is not in their cash now: TF2 just set the cash, Fast_Pay comes next. */
+bool Fast_BonusDue(int client)
+{
+	if (g_bFastPaid[client] || !Mvm_Playing() || !Mvm_IsHuman(client))
+	{
+		return false;
+	}
+	char key[16];
+	IntToString(GetSteamAccountID(client), key, sizeof(key));
+	int bonus;
+	return g_FastBonus.GetValue(key, bonus) && bonus > 0;
+}
+
 void Fast_OnMapEnd()
 {
 	if (g_bFastVoted)

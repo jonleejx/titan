@@ -41,6 +41,8 @@ public void OnPluginStart()
 	Tests_Run("Scale_BigHealth (#1855)", Test_BigHealth);
 	Tests_Run("Scale_TankLimit and Scale_TankRate (#1698)", Test_TankLimit);
 	Tests_Run("Scale_SpentAfter (#2710)", Test_SpentAfter);
+	Tests_Run("Scale_Drop", Test_Drop);
+	Tests_Run("Scale_CheckpointAfter", Test_CheckpointAfter);
 	Tests_Run("Titan_TierOfWord and Titan_TierName (#1464)", Test_TierOfWord);
 	Tests_Run("Titan_MissionTier (#1464)", Test_MissionTier);
 	Tests_Run("Titan_TierFactor without titan-mvm (#1464)", Test_TierFactor);
@@ -338,6 +340,22 @@ void Test_SpentAfter()
 	AssertEq("one upgrade sold", Scale_SpentAfter(5000, 400), 4600);
 	AssertEq("all of it back", Scale_SpentAfter(5000, 5000), 0);
 	AssertEq("more back than was seen spent", Scale_SpentAfter(300, 5000), 0);
+}
+
+void Test_Drop()
+{
+	AssertEq("an upgrade", Scale_Drop(5000, 4600), 400);
+	AssertEq("cash came in", Scale_Drop(4600, 5000), 0);
+	AssertEq("nothing seen yet", Scale_Drop(SCALE_NO_CASH, 5000), 0);
+	AssertEq("nothing seen yet, below 0 after a lost wave", Scale_Drop(SCALE_NO_CASH, -23000), 0);
+	AssertEq("-1 is an amount too", Scale_Drop(-1, -400), 399);
+}
+
+void Test_CheckpointAfter()
+{
+	AssertEq("a class change leaves the checkpoint", Scale_CheckpointAfter(3000, 500, false), 3000);
+	AssertEq("a full refund changes it too", Scale_CheckpointAfter(3000, 500, true), 500);
+	AssertEq("bought after the checkpoint", Scale_CheckpointAfter(300, 500, true), 300);
 }
 
 void Test_TierFactor()

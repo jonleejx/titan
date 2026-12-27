@@ -9,7 +9,8 @@
 // full 32-bit varint netprop, so the HUD and the upgrade station show any
 // amount. A detour on AddCurrency (gamedata tf2.titan.txt) does the same add
 // without the 30,000 clamp while MvM is played: at most titan_mvm_cash_max
-// (0 = no cap, up to the int limit), never below 0. On load it logs
+// (0 = no cap, up to the int limit), never below 0, except while Fast mode's
+// bonus is still to come (cash-pure.sp). On load it logs
 //   titan-mvm: MvM cash cap lifted (CTFPlayer::AddCurrency, #1381)
 // and the first time a connected player passes 30,000:
 //   titan-mvm: cash above 30000 account=... cash=31250 (#1381)
@@ -19,8 +20,9 @@
 
 #include <dhooks>
 
+#include "cash-pure.sp"
+
 #define CASH_TF2_CAP 30000
-#define CASH_INT_MAX 2147483647
 
 static DynamicDetour s_hAddCurrency;
 static ConVar s_cvCashMax;
@@ -71,8 +73,9 @@ public MRESReturn Cash_OnAddCurrency(int client, DHookParam params)
 	}
 	int amount = params.Get(1);
 	int cash = GetEntProp(client, Prop_Send, "m_nCurrency");
-	int total = Cash_Add(cash, amount, s_cvCashMax.IntValue);
-	if (total <= CASH_TF2_CAP && cash <= CASH_TF2_CAP)
+	bool due = cash < 0 && Fast_BonusDue(client);
+	int total = Cash_Add(cash, amount, s_cvCashMax.IntValue, due);
+	if (!due && total <= CASH_TF2_CAP && cash <= CASH_TF2_CAP)
 	{
 		// TF2 gives the same result: leave it to the game.
 		return MRES_Ignored;
@@ -88,27 +91,4 @@ public MRESReturn Cash_OnAddCurrency(int client, DHookParam params)
 		}
 	}
 	return MRES_Supercede;
-}
-
-/** a + b for two amounts of cash, kept at the 32-bit limit: a refund on top of a huge balance never turns negative (#900). */
-int Cash_Sum(int a, int b)
-{
-	return b > 0 && a > CASH_INT_MAX - b ? CASH_INT_MAX : a + b;
-}
-
-/** cash + amount, between 0 and max (0 = the int limit), without overflow. */
-static int Cash_Add(int cash, int amount, int max)
-{
-	int limit = max > 0 ? max : CASH_INT_MAX;
-	int total = Cash_Sum(cash, amount);
-	if (total < 0)
-	{
-		return 0;
-	}
-	// Never take away cash a player already holds above the cap (set by a plugin).
-	if (total > limit)
-	{
-		return cash > limit ? cash : limit;
-	}
-	return total;
 }

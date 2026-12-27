@@ -1,12 +1,13 @@
 // Tests of the carry rules of an MvM Cash Pack (titan-mvm/cash-carry-pure.sp, #1539): used in setup it
 // waits when the mission or map changes before the wave starts, and is given exactly once.
-// Run by `bun run game:test:sm`.
+// Also the sums of titan-mvm/cash-pure.sp. Run by `bun run game:test:sm`.
 #pragma semicolon 1
 #pragma newdecls required
 
 #include <sourcemod>
 
 #include "harness.sp"
+#include "../titan-mvm/cash-pure.sp"
 #include "../titan-mvm/cash-carry-pure.sp"
 
 public Plugin myinfo =
@@ -31,6 +32,8 @@ public void OnPluginStart()
 	Tests_Run("a new pack while one waits", Test_Both);
 	Tests_Run("Carry_Fits", Test_Fits);
 	Tests_Run("the file", Test_File);
+	Tests_Run("Cash_Add", Test_Add);
+	Tests_Run("Cash_Fits", Test_CashFits);
 	Tests_End();
 }
 
@@ -149,4 +152,30 @@ void Test_File()
 	AssertEq("no players", back.Length, 0);
 	delete list;
 	delete back;
+}
+
+void Test_Add()
+{
+	AssertEq("a pack", Cash_Add(100, 25, 0), 125);
+	AssertEq("above TF2's cap", Cash_Add(30000, 25, 0), 30025);
+	AssertEq("the server's cap", Cash_Add(30000, 25, 30010), 30010);
+	AssertEq("cash above that cap stays", Cash_Add(40000, 25, 30010), 40000);
+	AssertEq("the 32-bit limit", Cash_Add(CASH_INT_MAX - 5, 25, 0), CASH_INT_MAX);
+	AssertEq("never below 0", Cash_Add(100, -500, 0), 0);
+	AssertEq("below 0 goes to 0, as in TF2", Cash_Add(-23000, 25, 0), 0);
+	AssertEq("not while the bonus is still to come", Cash_Add(-23000, 25, 0, true), -22975);
+	AssertEq("out of the debt", Cash_Add(-10, 25, 0, true), 15);
+	AssertEq("a player with cash stays above 0", Cash_Add(100, -500, 0, true), 0);
+}
+
+void Test_CashFits()
+{
+	AssertEq("given", Cash_Fits(100, 500), 500);
+	AssertEq("taken", Cash_Fits(1000, -500), -500);
+	AssertEq("no more than they have", Cash_Fits(100, -500), -100);
+	AssertEq("nothing to take", Cash_Fits(-100, -500), 0);
+	AssertEq("below 0: only what was given", Cash_Fits(-23000, 500), 500);
+	AssertEq("up to the most", Cash_Fits(KEEP_MOST - 10, 500), 10);
+	AssertEq("more than the most", Cash_Fits(0, CASH_INT_MAX), KEEP_MOST);
+	AssertEq("already there", Cash_Fits(KEEP_MOST, 500), 0);
 }

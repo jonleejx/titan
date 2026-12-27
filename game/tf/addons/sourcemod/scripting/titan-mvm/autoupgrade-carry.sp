@@ -195,7 +195,7 @@ void AutoCarry_AfterCommand(int client, const char[] command)
 		}
 		if (after > before)
 		{
-			ScaleSpend_OnRefund(client, before, after);
+			ScaleSpend_OnRefund(client, before, after, true);
 			AutoCarry_Refunded(client);
 		}
 		return;

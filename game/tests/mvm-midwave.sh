@@ -298,7 +298,10 @@ gone 4; load
 for n in 1 2 3; do until_seen 40 "MW mate $n: $UP" mw_look "MW look done" || die "mate $n is not back"; done
 mod norespawns on
 spec 2
-fight; sleep 20 # TF2's next respawn is now a day away
+send "mw_spend 1 3000"; sleep 3
+fight
+check "what was bought before the wave counts for the robots" 'MvM scale progress wave 1: .*; 1500 credits spent per defender'
+sleep 20 # TF2's next respawn is now a day away
 red 2
 becomes 10 "who comes from the spectators plays at once" 2 "$UP"
 join 4 demoman
@@ -321,7 +324,9 @@ for n in 1 2 3; do kill_mate $n; done
 sleep 3; mark; gone 4
 check "the last one standing leaves: the wave is lost" 'every defender is down under No Respawns \(3\), the wave is lost'
 for n in 1 2 3; do becomes 60 "mate $n is back for the next try" $n "$UP"; done
-fight; sleep 15; win
+fight
+check "after the lost wave it does not count any more: TF2 took it back" 'MvM scale progress wave 1: .*; 0 credits spent per defender'
+sleep 15; win
 ok "the next try can be won"
 sleep 5; mod norespawns off
 fight; kill_mate 1

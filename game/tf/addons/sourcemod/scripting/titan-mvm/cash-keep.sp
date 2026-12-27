@@ -14,14 +14,13 @@
 // is added once more after TF2 has set the cash back. What was bought with it since the checkpoint is
 // taken back by TF2 in the same step, so nobody ends with more than they were given.
 //
-// Forgotten at a won wave (the checkpoint has it), a mission restart or change, and a map change.
+// Forgotten at a won wave and a jump to another wave (the checkpoint has it), a mission restart or change,
+// and a map change. What is owed stays owed after a jump.
 // Who is away or not on RED when the cash comes back gets it at their next spawn.
 //
 // Log lines (grep "cash:"):
 //   cash: gave <n> to <player>, <before> -> <after>
 //   cash: lost wave, gave <n> back to <player>, <before> -> <after>
-
-#define KEEP_MOST 2000000000 // TF2 adds what the team collected to it, in 32 bits
 
 static StringMap s_hKeepNew;    // account id: given since the last checkpoint
 static StringMap s_hKeepOwed;   // account id: a lost wave took it, not given back yet
@@ -62,15 +61,26 @@ public void CashKeep_OnCheckpoint(Event event, const char[] name, bool dontBroad
 	s_hKeepNew.Clear();
 }
 
-/** A mission restarted or changed (TF2 also calls its wave lost first): everyone starts afresh. */
+/**
+ * A mission restarted or changed (TF2 also calls its wave lost first): everyone starts afresh. A jump to another
+ * wave sends this too, and there who is away is still owed what an earlier lost wave took.
+ */
 public void CashKeep_OnReset(Event event, const char[] name, bool dontBroadcast)
 {
-	CashKeep_Forget();
+	if (!CashCarry_Jumping())
+	{
+		CashKeep_Forget();
+	}
 }
 
 /** A lost wave: TF2's count is back at the checkpoint, so everything given since then is owed. */
 public void CashKeep_OnFailed(Event event, const char[] name, bool dontBroadcast)
 {
+	if (CashCarry_Jumping())
+	{
+		s_hKeepNew.Clear(); // a jump saves a checkpoint first, everything given is in it
+		return;
+	}
 	s_bKeepWaiting = true;
 	StringMapSnapshot keys = s_hKeepNew.Snapshot();
 	char key[16];
@@ -150,14 +160,7 @@ bool CashKeep_Can(int client)
 int CashKeep_Give(int client, const char[] key, int amount)
 {
 	int before = GetEntProp(client, Prop_Send, "m_nCurrency");
-	if (amount < -before)
-	{
-		amount = -before;
-	}
-	else if (amount > KEEP_MOST - before)
-	{
-		amount = before < KEEP_MOST ? KEEP_MOST - before : 0;
-	}
+	amount = Cash_Fits(before, amount);
 	if (amount == 0)
 	{
 		return 0;

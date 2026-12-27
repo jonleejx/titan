@@ -3,21 +3,23 @@
 //
 // Spend is a drop in a defender's cash (upgrades, canteens, buybacks), sampled each second.
 //   a refund or a sold upgrade   takes off what it gave back, so buying again counts once (#2710)
-//   a lost wave                  puts it back to the wave start, as TF2 does with upgrades and cash
+//   a lost wave                  puts it back to the end of the last won wave, as TF2 does with upgrades and cash:
+//                                what was bought before the lost wave started is gone too
 //   a jump to another wave       keeps it: TF2 keeps the upgrades (#2711)
 //   another mission or a restart starts at 0
 //   a player who leaves          has theirs again when they come back: TF2 keeps their upgrades
 
 static int s_iSpendUser[MAXPLAYERS + 1];      // userid the spend below belongs to
 static int s_iSpend[MAXPLAYERS + 1];          // credits spent this mission
-static int s_iSpendWave[MAXPLAYERS + 1];      // ... at the wave start
-static int s_iSpendCash[MAXPLAYERS + 1] = { -1, ... };  // cash at the last sample, -1 none
-static StringMap s_hSpendKept;                // account id: spend and spend at the wave start, also of who left
+static int s_iSpendWave[MAXPLAYERS + 1];      // ... at the last checkpoint: a won wave or a jump
+static int s_iSpendCash[MAXPLAYERS + 1] = { SCALE_NO_CASH, ... };  // cash at the last sample
+static StringMap s_hSpendKept;                // account id: spend and spend at the checkpoint, also of who left
 
 /** From Scale_Init. */
 void ScaleSpend_Init()
 {
 	s_hSpendKept = new StringMap();
+	HookEvent("mvm_wave_complete", Event_SpendWon, EventHookMode_PostNoCopy);
 	HookEvent("mvm_wave_failed", Event_SpendFailed, EventHookMode_PostNoCopy);
 	HookEventEx("mvm_reset_stats", Event_SpendReset, EventHookMode_PostNoCopy);
 }
@@ -68,7 +70,7 @@ static void ScaleSpend_Load(int client)
 	s_iSpendWave[client] = kept[1];
 }
 
-/** Everyone remembered: the wave start becomes what they have now (`failed` false), or the other way round. */
+/** Everyone remembered: the checkpoint becomes what they have now (`failed` false), or the other way round. */
 static void ScaleSpend_KeptWave(bool failed)
 {
 	StringMapSnapshot accounts = s_hSpendKept.Snapshot();
@@ -105,19 +107,26 @@ void ScaleSpend_Sample()
 		if (s_iSpendUser[client] != userid)
 		{
 			s_iSpendUser[client] = userid;
+			s_iSpendCash[client] = SCALE_NO_CASH;
 			ScaleSpend_Load(client);
 		}
-		else if (s_iSpendCash[client] > cash)
+		if (Fast_BonusDue(client))
 		{
-			s_iSpend[client] = Cash_Sum(s_iSpend[client], s_iSpendCash[client] - cash);
+			s_iSpendCash[client] = SCALE_NO_CASH; // TF2's count without the bonus: a drop here is no spending
+			continue;
+		}
+		int drop = Scale_Drop(s_iSpendCash[client], cash);
+		if (drop > 0)
+		{
+			s_iSpend[client] = Cash_Sum(s_iSpend[client], drop);
 			ScaleSpend_Keep(client);
 		}
 		s_iSpendCash[client] = cash;
 	}
 }
 
-/** A wave starts, or TF2 saves where the team is: a lost wave goes back to here. */
-void ScaleSpend_Checkpoint()
+/** TF2 saves where the team is: a lost wave goes back to here. */
+static void ScaleSpend_Checkpoint()
 {
 	for (int client = 1; client <= MaxClients; client++)
 	{
@@ -127,30 +136,39 @@ void ScaleSpend_Checkpoint()
 }
 
 /**
- * A refund, a sold upgrade or a class change set the player's cash from `before` to `after`. TF2 takes the
- * upgrades out of the checkpoint too, so a lost wave does not bring the spend back.
+ * A refund, a sold upgrade or a class change set the player's cash from `before` to `after`. Only a `full`
+ * refund (TF2's own) takes the upgrades out of the checkpoint too. After any other one a lost wave brings the
+ * upgrades of the checkpoint back, and the spend with them.
  */
-void ScaleSpend_OnRefund(int client, int before, int after)
+void ScaleSpend_OnRefund(int client, int before, int after, bool full = false)
 {
-	if (after <= before || s_iSpendCash[client] == -1 || s_iSpendUser[client] != GetClientUserId(client))
+	if (after <= before)
 	{
 		return;
 	}
-	if (s_iSpendCash[client] > before)
+	if (s_iSpendUser[client] != GetClientUserId(client))
 	{
-		// Bought since the last sample.
-		s_iSpend[client] = Cash_Sum(s_iSpend[client], s_iSpendCash[client] - before);
+		// Just back, as another class: what they spent before they left is what comes back now.
+		s_iSpendUser[client] = GetClientUserId(client);
+		s_iSpendCash[client] = SCALE_NO_CASH;
+		ScaleSpend_Load(client);
 	}
+	// Bought since the last sample.
+	s_iSpend[client] = Cash_Sum(s_iSpend[client], Scale_Drop(s_iSpendCash[client], before));
 	s_iSpend[client] = Scale_SpentAfter(s_iSpend[client], after - before);
-	if (s_iSpendWave[client] > s_iSpend[client])
-	{
-		s_iSpendWave[client] = s_iSpend[client];
-	}
+	s_iSpendWave[client] = Scale_CheckpointAfter(s_iSpendWave[client], s_iSpend[client], full);
 	s_iSpendCash[client] = after;
 	ScaleSpend_Keep(client);
 }
 
-/** A failed wave: TF2 puts upgrades and cash back to the wave start, so does the spend. A jump sends this too. */
+/** A won wave: TF2 saves its checkpoint, before anything is bought for the next one. */
+public void Event_SpendWon(Event event, const char[] name, bool dontBroadcast)
+{
+	ScaleSpend_Sample();
+	ScaleSpend_Checkpoint();
+}
+
+/** A failed wave: TF2 puts upgrades and cash back to the checkpoint, so does the spend. A jump sends this too. */
 public void Event_SpendFailed(Event event, const char[] name, bool dontBroadcast)
 {
 	if (CashCarry_Jumping())
@@ -161,7 +179,7 @@ public void Event_SpendFailed(Event event, const char[] name, bool dontBroadcast
 	for (int client = 0; client <= MaxClients; client++)
 	{
 		s_iSpend[client] = s_iSpendWave[client];
-		s_iSpendCash[client] = -1;
+		s_iSpendCash[client] = SCALE_NO_CASH;
 	}
 	ScaleSpend_KeptWave(true);
 }
@@ -186,15 +204,15 @@ void ScaleSpend_Forget()
 		s_iSpendUser[client] = 0;
 		s_iSpend[client] = 0;
 		s_iSpendWave[client] = 0;
-		s_iSpendCash[client] = -1;
+		s_iSpendCash[client] = SCALE_NO_CASH;
 	}
 }
 
 /** Cash that went to something else than an upgrade (buffs.sp): the next sample does not count it as spent on one. */
 void Scale_NotUpgrade(int client, int amount)
 {
-	if (s_iSpendCash[client] != -1)
+	if (s_iSpendCash[client] != SCALE_NO_CASH)
 	{
-		s_iSpendCash[client] = amount > s_iSpendCash[client] ? -1 : s_iSpendCash[client] - amount;
+		s_iSpendCash[client] = amount > s_iSpendCash[client] ? SCALE_NO_CASH : s_iSpendCash[client] - amount;
 	}
 }

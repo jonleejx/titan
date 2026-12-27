@@ -283,3 +283,18 @@ int Scale_SpentAfter(int spent, int given)
 {
 	return given >= spent ? 0 : spent - given;
 }
+
+/** No cash was seen yet. Any amount may be real: after a lost wave a player can be below 0 for a moment (Fast mode). */
+#define SCALE_NO_CASH -2147483647
+
+/** Credits spent since the last look: the drop from `last` to `cash`, 0 when there was no last look. */
+int Scale_Drop(int last, int cash)
+{
+	return last == SCALE_NO_CASH || last <= cash ? 0 : last - cash;
+}
+
+/** What was spent at TF2's checkpoint, after a refund left `spent`: only a full refund changes the checkpoint. */
+int Scale_CheckpointAfter(int checkpoint, int spent, bool full)
+{
+	return full && checkpoint > spent ? spent : checkpoint;
+}
