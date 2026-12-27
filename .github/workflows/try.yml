@@ -243,6 +243,10 @@ jobs:
       - name: Compile the server's own plugins (SM 1.12, warnings as errors)
         if: ${{ !cancelled() }}
         run: game/scripts/compile-server-plugins.sh "$PWD/.sm/addons/sourcemod/scripting/spcomp64" build/game/server-plugins
+      # They run inside a TF2 server, by hand (plugin-tests.yml): here a broken one is seen (#2832).
+      - name: Compile the plugins' own tests (SM 1.12)
+        if: ${{ !cancelled() }}
+        run: bash game/scripts/compile-plugin-tests.sh "$PWD/.sm/addons/sourcemod/scripting/spcomp64"
       - name: Lint plugins
         if: ${{ !cancelled() }}
         run: scripts/game/lint.sh

@@ -6,6 +6,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <sdktools>
 
 #include <titan/difficulty>
 #include "harness.sp"
