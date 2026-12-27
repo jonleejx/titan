@@ -98,7 +98,7 @@ export const LEADERBOARD_PAGES: readonly LeaderboardPage[] = [
 	{
 		href: "/leaderboards/richest",
 		icon: GemIcon,
-		keywords: ["credits", "gems", "wealth"],
+		keywords: ["most credits", "most gems", "wealth"],
 		plain: true,
 		title: "Richest",
 	},

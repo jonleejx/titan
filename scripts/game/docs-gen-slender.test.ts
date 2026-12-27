@@ -2,7 +2,12 @@
 // other generated docs in docs-gen.test.ts; this is how the table reads the profiles.
 import { describe, expect, test } from "bun:test";
 
-import { bossPacks, keyValues, namesThatCome } from "./docs-gen-slender";
+import {
+	bossPacks,
+	keyValues,
+	namesThatCome,
+	renderBossNames,
+} from "./docs-gen-slender";
 
 const boss = (source: string) => {
 	const [id, block] = [...keyValues(source)][0] ?? [];
@@ -48,5 +53,15 @@ describe("the Slender Fortress boss packs in the docs (#2740)", () => {
 					!(name && bosses.length > 0 && bosses.every(Boolean))
 			)
 		).toEqual([]);
+	});
+
+	test("the packs of single maps are listed too, and the site search knows every name (#2919)", () => {
+		const { own } = bossPacks();
+		const fnaf = own.find(({ name }) => name === "FNAF");
+		expect(fnaf?.bosses).toContain("Foxy the Fox");
+		const names = renderBossNames();
+		for (const name of ["Slender Man", "Foxy the Fox", "Paranoia"]) {
+			expect(names).toContain(`\t"${name} | `);
+		}
 	});
 });
