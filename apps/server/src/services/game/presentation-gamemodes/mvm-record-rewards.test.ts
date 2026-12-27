@@ -9,6 +9,7 @@ import {
 	test,
 } from "bun:test";
 import {
+	FoundEntryModel,
 	GameRateWindowModel,
 	NotificationModel,
 	NovusMissionCompletionModel,
@@ -49,6 +50,7 @@ setDefaultTimeout(30_000);
 
 beforeAll(async () => {
 	app = await setupGameTests([
+		"FoundEntry",
 		"NovusMap",
 		"NovusMission",
 		"NovusMissionCompletion",
@@ -216,6 +218,32 @@ describe("a new best time", () => {
 			)
 		);
 		expect(other).toBeDefined();
+	});
+
+	test("the chest of an answer the game only logs waits for the player (#3316)", async () => {
+		const seenOn = async (sentAgoSec: number, sessionKey: string) => {
+			await clearGameDb();
+			const sim = await mvmServer(app);
+			await chests();
+			await rivals([1300, 1400]);
+			await playWaves(sim, sessionKey);
+			const row = sim.emit(
+				"mvm.mission.complete",
+				null,
+				complete(sessionKey, { creditsAcquired: 700 }),
+				{ occurredAt: sim.now() - sentAgoSec }
+			);
+			const { results } = await sim.flush();
+			expect(results.get(sim.eventId(row.seq))?.status).toBe("applied");
+			const found = await FoundEntryModel.find({
+				"earned.kind": "mission",
+				steamId: A,
+			}).lean();
+			expect(found).toHaveLength(1);
+			return found[0]?.seenOn;
+		};
+		expect(await seenOn(0, "session-now")).toBe("game");
+		expect(await seenOn(120, "session-late")).toBeNull();
 	});
 
 	test("a tie is no WR and passes nobody", async () => {

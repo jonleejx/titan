@@ -46,6 +46,8 @@ export interface EventCtx {
 	/** Report a small changed value (`wallet.credits`); must match a section's hot paths (§12). */
 	hot: (steamId: string, path: string, value: HotValue) => void;
 	readonly install: InstallCtx;
+	/** Does the batch say that the player left the server after this event? */
+	readonly leavesLater?: (steamId: string) => boolean;
 	/**
 	 * Ledger reference of value changes (`{ type: "GameEvent", id: gameEventId }`
 	 * when unset). Set by website actions run through `runSiteAction`.

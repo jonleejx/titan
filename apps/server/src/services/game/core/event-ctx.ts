@@ -79,6 +79,7 @@ export function makeCtx(input: {
 			state.hot.set(steamId, values);
 		},
 		install: b.install,
+		leavesLater: (steamId) => (b.leaves?.get(steamId) ?? 0) > env.seq,
 		notice(steamId, kind, data) {
 			state.notices.push({ data, eventId: env.id, kind, steamId });
 		},

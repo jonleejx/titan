@@ -40,10 +40,17 @@ export const rollTimerBlueprint = (
 ) => rollBlueprint(ctx, BLUEPRINT_DROPS.timer[weekend ? "weekend" : "weekday"]);
 
 /**
- * The game says who found a blueprint only while the answer is this fresh
- * (RATING_ANSWER_MAX in titan-mvm/rating.sp); a later one it only logs.
+ * The game says what a finished mission gave only while the answer is this
+ * fresh (RATING_ANSWER_MAX in titan-mvm/rating.sp); a later one it only logs.
  */
 const TOLD_IN_GAME_MS = 60_000;
+
+/** Does the answer to this mission come too late for the game to say it? */
+export const missionAnsweredLate = ({
+	occurredAt,
+	receivedAt,
+}: Pick<EventCtx, "occurredAt" | "receivedAt">): boolean =>
+	receivedAt.getTime() - occurredAt.getTime() > TOLD_IN_GAME_MS;
 
 export interface MissionBlueprint {
 	name: string;
@@ -63,8 +70,7 @@ export async function dropMissionBlueprints(
 	oneIn: number = BLUEPRINT_DROPS.mission
 ): Promise<MissionBlueprint[]> {
 	const drops: MissionBlueprint[] = [];
-	const untold =
-		ctx.receivedAt.getTime() - ctx.occurredAt.getTime() > TOLD_IN_GAME_MS;
+	const untold = missionAnsweredLate(ctx);
 	for (const steamId of steamIds) {
 		// biome-ignore lint/performance/noAwaitInLoops: grants are ordered inside one transaction
 		const item = await rollBlueprint(ctx, oneIn);

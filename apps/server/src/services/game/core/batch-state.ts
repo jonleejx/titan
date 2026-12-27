@@ -3,6 +3,7 @@
 // (types only).
 import type { Notice, StoredStatus } from "@hype/game-contract";
 
+import type { BatchLeaves } from "./batch-leaves";
 import type { TeamReports } from "./batch-teams";
 import type { GameServerCtx, InstallCtx } from "./types";
 
@@ -37,6 +38,8 @@ export interface BatchState {
 	deferRevs?: boolean;
 	readonly hot: Map<string, Record<string, string>>;
 	readonly install: InstallCtx;
+	/** Players whose session ends in this batch. Absent = nobody. */
+	readonly leaves?: BatchLeaves;
 	log: (message: string, error?: unknown) => void;
 	readonly notices: Notice[];
 	readonly receivedAt: Date;

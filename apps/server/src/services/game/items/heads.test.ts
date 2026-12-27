@@ -66,6 +66,39 @@ describe("items.head.keep", () => {
 		expect(found[0]).toMatchObject({ method: "drop", seenOn: "game" });
 	});
 
+	test("a head kept just before leaving waits for the next join (#3318)", async () => {
+		const sim = await createSimServer(app);
+		sim.connect(A);
+		await sim.flush();
+		sim.emit("items.head.keep", A, { classType: 3, size: "robot" });
+		sim.disconnect(A);
+		await sim.flush();
+		const found = await FoundEntryModel.find({ steamId: A }).lean();
+		expect(found).toHaveLength(1);
+		expect(found[0]).toMatchObject({ method: "drop", seenOn: null });
+
+		sim.connect(A);
+		await sim.flush();
+		const row = sim.emit("items.found.claim", A, {}, { immediate: true });
+		const { results } = await sim.flush();
+		expect(results.get(sim.eventId(row.seq))?.result).toMatchObject({
+			items: [{ method: "drop", name: "Soldier Robot Head" }],
+		});
+	});
+
+	test("a head kept after coming back is told in game", async () => {
+		const sim = await createSimServer(app);
+		sim.connect(A);
+		await sim.flush();
+		sim.disconnect(A);
+		sim.connect(A);
+		sim.emit("items.head.keep", A, { classType: 3, size: "robot" });
+		await sim.flush();
+		expect(await FoundEntryModel.findOne({ steamId: A }).lean()).toMatchObject({
+			seenOn: "game",
+		});
+	});
+
 	test("one definition per class and size", async () => {
 		const sim = await createSimServer(app);
 		sim.connect(A);

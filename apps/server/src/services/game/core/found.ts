@@ -68,9 +68,13 @@ export function addGameFound(
 /**
  * Is the player in a live session on the server that raised this event? Also
  * asked for the acting player: an event flushed from the outbox after they
- * left must wait for the website or their next join.
+ * left must wait for the website or their next join. Their session is still
+ * open then when its end comes in the same batch, behind the event.
  */
 async function isLiveHere(ctx: EventCtx, steamId: string): Promise<boolean> {
+	if (ctx.leavesLater?.(steamId)) {
+		return false;
+	}
 	const open = await GamePresenceModel.exists({
 		endedAt: null,
 		serverId: ctx.server._id,

@@ -23,6 +23,7 @@ import type { z } from "zod";
 
 import type { EventCtx } from "../core/registry";
 import type { ObjectId } from "../core/types";
+import { missionAnsweredLate } from "../economy/blueprint-drops";
 import { utcDay } from "./common";
 import type { PaidPlayer } from "./mvm-record-rewards";
 import { isTooShort } from "./mvm-short-missions";
@@ -158,6 +159,7 @@ export async function paidPlayers(
 				dayPaid: await dayIsPaid(steamId, ctx.occurredAt, session),
 				rewards: ctx.rewards,
 				steamId,
+				untold: missionAnsweredLate(ctx),
 				userId,
 			});
 		}

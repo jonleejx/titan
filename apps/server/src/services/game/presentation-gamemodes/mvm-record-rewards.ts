@@ -34,6 +34,8 @@ export interface PaidPlayer {
 	dayPaid: boolean;
 	rewards: RewardKernel;
 	steamId: string;
+	/** The game only logs what the run gave: the website or the next join says it. */
+	untold?: boolean;
 	userId: ObjectId;
 }
 
@@ -56,12 +58,13 @@ export interface RunRewards {
  * the rest of the run is still paid.
  */
 export async function giveChest(
-	{ rewards, userId }: PaidPlayer,
+	{ rewards, untold, userId }: PaidPlayer,
 	tier: string,
 	mission: string
 ): Promise<boolean> {
 	try {
-		await rewards.grant(userId, [{ kind: "chest", tier }], {
+		const found = untold ? { method: "reward" as const, untold } : undefined;
+		await rewards.grant(userId, [{ found, kind: "chest", tier }], {
 			earned: { kind: "mission", name: mission },
 			reason: "missions.record",
 		});

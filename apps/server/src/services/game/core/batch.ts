@@ -19,6 +19,7 @@ import {
 import { shortLivedWrite } from "../../../lib/short-lived-write";
 import { flushBatchRevs } from "./after-commit";
 import { applyEvent } from "./apply";
+import { batchLeaves } from "./batch-leaves";
 import type { BatchState } from "./batch-state";
 import { teamReports } from "./batch-teams";
 import { countDevRefusedStarts, flagDevServerStrangers } from "./dev-guard";
@@ -300,6 +301,7 @@ async function applyBatch(
 		),
 		hot: new Map(),
 		install,
+		leaves: batchLeaves(shell.data.events),
 		log: options.log ?? logGameError,
 		notices: [],
 		receivedAt,
