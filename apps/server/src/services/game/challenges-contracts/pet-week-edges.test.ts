@@ -122,6 +122,17 @@ async function shown(): Promise<Record<string, unknown>> {
 	);
 }
 
+/** The rev of A's challenges: the game fetches the list again after a new one. */
+const revOf = async () => (await suite.sim.revs([A])).revs[A]?.challenges ?? "";
+
+/** The rev of A's challenges is from `time` (the test can't move its clock). */
+async function revAt(time: string) {
+	await GamePlayerRevModel.updateOne(
+		{ steamId: A },
+		{ $set: { "revs.challenges": `${Date.parse(time) / 1000}000001` } }
+	);
+}
+
 describe("the start", () => {
 	test("not a second early, and hours late when the server was away", async () => {
 		await prepare();
@@ -259,6 +270,37 @@ describe("the end", () => {
 });
 
 describe("the list in the game", () => {
+	test("points never show on another challenge after it opened", async () => {
+		await prepare();
+		await join(A);
+		const player = await playerOf(A);
+		const [other = ""] = await otherCampaign(player, ["Zeta"]);
+		const point = () => counters(A, { [`challenge:${other}`]: 1 });
+		await clockTo("2027-01-02T15:58:00Z");
+		expect(await namesInGame(A)).toEqual(["Zeta"]);
+		point();
+		expect(await shown()).toEqual({ "challenges.items.0.progress": "1" });
+
+		// The game still has one; for the server there are five. It asks again.
+		setSystemTime(new Date("2027-01-02T16:00:20Z"));
+		await startLiveSets();
+		expect(await goalsOf(player)).toBe(GOALS);
+		const rev = await revOf();
+		point();
+		expect(await shown()).toEqual({});
+		expect((await revOf()) > rev).toBe(true);
+		expect((await namesInGame(A)).indexOf("Zeta")).toBe(GOALS);
+		expect((await UserChallengeModel.findById(other).lean())?.progress).toBe(2);
+
+		// With the new list the points go straight to the screen again.
+		await revAt("2027-01-02T16:00:25Z");
+		setSystemTime(new Date("2027-01-02T16:01:00Z"));
+		point();
+		expect(await shown()).toEqual({
+			[`challenges.items.${GOALS}.progress`]: "3",
+		});
+	});
+
 	test("points never show on another challenge after it ended", async () => {
 		await prepare();
 		await join(A);
@@ -274,8 +316,6 @@ describe("the list in the game", () => {
 		});
 
 		// The game still has five; for the server there is one. It asks again.
-		const revOf = async () =>
-			(await suite.sim.revs([A])).revs[A]?.challenges ?? "";
 		const rev = await revOf();
 		setSystemTime(new Date("2027-01-09T16:00:20Z"));
 		point();
@@ -284,13 +324,8 @@ describe("the list in the game", () => {
 		expect(await namesInGame(A)).toEqual(["Zeta"]);
 		expect((await UserChallengeModel.findById(other).lean())?.progress).toBe(2);
 
-		// With the new list the points go straight to the screen again. (Revs
-		// have the database's own clock, which the test can't move.)
-		const seconds = Date.parse("2027-01-09T16:00:25Z") / 1000;
-		await GamePlayerRevModel.updateOne(
-			{ steamId: A },
-			{ $set: { "revs.challenges": `${seconds}000001` } }
-		);
+		// With the new list the points go straight to the screen again.
+		await revAt("2027-01-09T16:00:25Z");
 		setSystemTime(new Date("2027-01-09T16:01:00Z"));
 		point();
 		expect(await shown()).toEqual({ "challenges.items.0.progress": "3" });
