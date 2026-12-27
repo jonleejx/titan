@@ -1,9 +1,9 @@
 // Slender Fortress boss profiles (titantf/titan#43): the numbered lists sf2.smx reads ("download", "mat_download",
-// "mod_download", "mod_precache", "sound_*"). The plugin reads "1", "2", ... and stops at the first gap, and a
+// "mod_download", "mod_precache", the "paths" of a sound). The plugin reads "1", "2", ... and stops at the first gap, and a
 // repeated number hides the later entry, so a list must be numbered 1..n. mat_download names a material without
 // extension (the plugin adds .vtf and .vmt), and a download names whole files (".dx80" alone is not one).
-// A file of a pack is one boss, by its outer name, and a helper ("companions") must be in the same pack or in core
-// (titantf/titan#2272, #2273).
+// A file of a pack is one boss, by its outer name, and a helper (the "bosses" of "companions") must be in the same pack or in core
+// (titantf/titan#2272, #2273). The names of the settings: sf2-profile-keys.test.ts.
 // `bun run game:test`.
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
@@ -20,6 +20,7 @@ const LISTS = new Set([
 	"mat_download",
 	"mod_download",
 	"mod_precache",
+	"paths",
 ]);
 const MATERIAL_EXT = /\.(?:vmt|vtf)$/i;
 const BARE_VTX = /\.dx[89]0$/i;
@@ -98,13 +99,16 @@ const PROFILE_LISTS = [
 	...cfgFiles(join(SF2, "profiles")),
 ]
 	.flatMap(lists)
-	.filter((list) => LISTS.has(list.name) || list.name.startsWith("sound_"));
+	.filter((list) => LISTS.has(list.name));
 
 describe("Slender Fortress boss profile lists (#43)", () => {
 	test("the profiles have download lists", () => {
 		expect(
 			PROFILE_LISTS.filter((list) => list.name === "mod_download").length
 		).toBeGreaterThan(100);
+		expect(
+			PROFILE_LISTS.filter((list) => list.name === "paths").length
+		).toBeGreaterThan(1000);
 	});
 
 	test("every list is numbered 1..n", () => {
@@ -132,10 +136,15 @@ describe("Slender Fortress boss profile lists (#43)", () => {
 					`${packOf(file)}/${readCfg(file).match(BOSS)?.[1]?.toLowerCase()}`
 			)
 		);
-		const bad = BOSS_FILES.flatMap((file) =>
-			lists(file)
-				.filter((list) => list.name === "companions")
-				.flatMap((list) => list.entries)
+		const helpers = BOSS_FILES.map((file) => ({
+			file,
+			entries: lists(file)
+				.filter((list) => list.name === "bosses")
+				.flatMap((list) => list.entries),
+		}));
+		expect(helpers.flatMap((h) => h.entries).length).toBeGreaterThan(20);
+		const bad = helpers.flatMap(({ entries, file }) =>
+			entries
 				.filter(({ value }) =>
 					[packOf(file), "core"].every(
 						(pack) => !bosses.has(`${pack}/${value.toLowerCase()}`)

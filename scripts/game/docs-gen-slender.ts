@@ -74,6 +74,14 @@ function bossesOf(folder: string): Map<string, Block> {
 	);
 }
 
+/** The profile names in the groups of `companions`; sf2.smx brings one group, picked at random. */
+const companionsOf = (boss: Block) =>
+	blocks(boss.get("companions"))
+		.map(([, group]) => group.get("bosses"))
+		.flatMap((bosses) => (bosses instanceof Map ? [...bosses.values()] : []))
+		.filter((id) => typeof id === "string")
+		.map((id) => id.toLowerCase());
+
 /** The names of the bosses that can come: the ones picked at random, and those they bring. */
 export function namesThatCome(
 	pack: Map<string, Block>,
@@ -85,12 +93,8 @@ export function namesThatCome(
 			continue;
 		}
 		names.add(words(boss, "name"));
-		const companions = boss.get("companions");
-		for (const id of companions instanceof Map ? companions.values() : []) {
-			const helper =
-				typeof id === "string"
-					? (pack.get(id.toLowerCase()) ?? always.get(id.toLowerCase()))
-					: undefined;
+		for (const id of companionsOf(boss)) {
+			const helper = pack.get(id) ?? always.get(id);
 			if (helper) {
 				names.add(words(helper, "name"));
 			}

@@ -29,7 +29,9 @@ The Slender Fortress mode of the x1000 Multi-Mod servers: how it is set up, and 
   boss profiles, about 4,500 that stock TF2 lacks) was on FastDL; profile entries for files that never
   existed were taken out. `scripts/game/sf2-profiles.test.ts` keeps the profile lists readable by the
   plugin (numbered 1..n, materials without extension). It also checks that a pack file is one boss and
-  that a boss's helpers (`companions`) are in its own pack or in `core`. Two materials that never existed
+  that a boss's helpers (`companions`) are in its own pack or in `core`. The profiles must have the layout of
+  plugin 1.8 (`attacks`, `animations` with `name`, sounds with `paths`): of the older 1.6 layout the plugin reads
+  no attack, animation or sound, without an error. `scripts/game/sf2-profile-keys.test.ts` checks the names. Two materials that never existed
   have a stand-in made by titan.tf (release `content-20261226-slender-materials`): Slowerno's hammer and a
   small part of Foxy. Titan Launcher has two packs:
   `mode-sf2` holds every file the plugin and the boss profiles name, `maps-slender` the `slender_` maps.
@@ -91,10 +93,10 @@ Players see which bosses each pack has on the Game modes page of the docs. That 
 
 | Bosses (`configs/sf2/profiles/packs`) | Made by |
 |---|---|
-| Grunt (`amnesia`, `classic`), Simon (`cof`, `pack4`), Hell Knight (`doom`, `hellfire`), Trypophobia | Glubbable |
-| Suitor (`amnesia`, `pack4`) | Glubbable, Trist |
+| Grunt (`amnesia`, `classic`), Simon (`classic`, `cof`, `pack4`), Hell Knight (`doom`, `hellfire`), Trypophobia | Glubbable |
+| Suitor (`amnesia`, `classic`, `pack4`) | Glubbable, Trist |
 | Slendyclaws | Glubbable, Alphonse |
-| Villar (`hitnrun`, `fame`) | Glubbable, Alphonse |
+| Villar (`hitnrun`, `pack5`) | Glubbable, Alphonse |
 | Bunny Man, the Easter Bunny (`pack4`) | Glubbable; model rerigged by Alphonse |
 | Villager (`pack5`) | Lunar Republic Gaming; animated by LuigiMario |
 | Killing Floor 2 bosses (`killingfloor`, `pack1`, `pack10`), the boxing bosses (`boxingring`), Jaraxxus, The Insanity, Snatcher, Queen Vanessa, Chris Walker, Dr. Trager, The Rake, The Neighbor, Blood Golem | Mentrillum |
@@ -102,11 +104,11 @@ Players see which bosses each pack has on the Game modes page of the docs. That 
 | SCP-173, SCP-106, SCP-096 (`scp`, `statue`, `pack3`, `pack11`) | Mentrillum, Smokey |
 | Containment Breach SCP-049 and MTF guards (`cb_*`) | JasperLee93, Simply Delicious |
 | Frank Manera (`outlast`), the Mutant (Paranoia 2) | The Gaben |
-| Rage Sniper (`fame`, `pack20`, `boxingring`) | Mentrillum |
-| Tinky Winky, the Smileys (`pack24`), Shrek (`swamp`, `pack7`) | Astolfo Alter |
-| Paranoia (`classic`, `pack9`, `fame`) | Omi-Box, Astolfo Alter |
+| Rage Sniper (`pack20`, `boxingring`) | Mentrillum |
+| Tinky Winky, the Smileys (`pack22`, `pack24`), Shrek (`swamp`, `pack7`) | Astolfo Alter |
+| Paranoia (`classic`, `pack9`) | Omi-Box, Astolfo Alter |
 | Bill Cipher (`pack21`) | Lunar Republic Gaming, Nameless |
-| Cartoon Cat, Flesher, D0g, Horseless Headless Horsemann (`pack21`, `fame`), Bulldozer, Skulldozer, Handsome Jack (`pack17`), Team Killer, Lewis Pepper | Nameless |
+| Cartoon Cat, Flesher, D0g, Horseless Headless Horsemann (`pack21`), Bulldozer, Skulldozer, Handsome Jack (`pack17`), Team Killer, Lewis Pepper | Nameless |
 | Fiddlesticks, Sett, Jhin, Memphis Tennessee (`pack22`, `pack23`, `boxingring`) | Diviously |
 | Armless (`pack20`) | Mentrillum |
 

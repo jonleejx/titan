@@ -1,13 +1,13 @@
 "use client";
 
 import { mapNames } from "@hype/contracts/map-names";
+import { missionDifficulty } from "@hype/contracts/mission-difficulty";
 import {
 	type MissionBestStars,
 	type MissionTimeMap,
 	type MissionTimeMission,
 	openingGroup,
 } from "@hype/contracts/mission-times";
-import { MISSION_TIER_LABELS } from "@hype/contracts/staff-map-pools";
 import type { Route } from "next";
 import Link from "next/link";
 import { type ReactNode, useMemo } from "react";
@@ -116,7 +116,7 @@ export function MissionCards({
 					const map = prettyMap(mission.map);
 					const facts = [
 						withMap && map !== mission.name ? map : null,
-						mission.tier === "other" ? null : MISSION_TIER_LABELS[mission.tier],
+						missionDifficulty(mission),
 						mission.waves === null ? null : countLabel(mission.waves, "wave"),
 					].filter(Boolean);
 					return (

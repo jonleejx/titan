@@ -479,21 +479,3 @@ static void UpgradeMenu_SetRefused(int client, int slot, int index)
 	UpgradeMenu_RefusedKey(client, slot, index, key, sizeof(key));
 	s_hRefused[client].SetValue(key, true);
 }
-
-/**
- * "+0.25", "+5", trailing zeros dropped. A step below 0 (reload time, damage taken) shows as "+" too: the
- * names say what gets better ("reload speed", "bullet resistance").
- */
-static void UpgradeMenu_FormatStep(float value, char[] text, int size)
-{
-	FormatEx(text, size, "+%.3f", FloatAbs(value));
-	int len = strlen(text);
-	while (len > 2 && text[len - 1] == '0')
-	{
-		text[--len] = '\0';
-	}
-	if (text[len - 1] == '.')
-	{
-		text[len - 1] = '\0';
-	}
-}

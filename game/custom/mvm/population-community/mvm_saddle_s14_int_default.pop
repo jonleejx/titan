@@ -152,14 +152,8 @@ WaveSchedule
 			{
 				Name	D.E.M.O.
 				Template T_TFBot_Demo_Burst
-				EventChangeAttributes
-				{
-					Default
-					{
-						Item	"the glasgow great helm"
-						Item	"the dark age defender"
-					}
-				}
+				Item	"the glasgow great helm"
+				Item	"the dark age defender"
 			}		
 		}
 		WaveSpawn

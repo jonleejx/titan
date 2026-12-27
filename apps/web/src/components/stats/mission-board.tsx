@@ -1,4 +1,5 @@
 import { BALANCE_LISTS } from "@hype/contracts/balance/lists";
+import { missionDifficulty } from "@hype/contracts/mission-difficulty";
 import type { MissionStars } from "@hype/contracts/mission-stars";
 import {
 	MISSION_TIME_GROUPS,
@@ -10,7 +11,6 @@ import {
 	UNKNOWN_VERSION,
 	versionKey,
 } from "@hype/contracts/mission-times";
-import { MISSION_TIER_LABELS } from "@hype/contracts/staff-map-pools";
 import { buttonVariants } from "@hype/ui/components/button";
 import type { Route } from "next";
 import Link from "next/link";
@@ -248,7 +248,7 @@ export function MissionBoard({
 	const map = prettyMap(mission.map);
 	const name = `${mission.name}${GROUP_NOTES[group.best]}`;
 	const facts = [
-		mission.tier === "other" ? null : MISSION_TIER_LABELS[mission.tier],
+		missionDifficulty(mission),
 		mission.waves === null ? null : countLabel(mission.waves, "wave"),
 	].filter(Boolean);
 	const narrowed = season !== null || team !== null || version !== null;

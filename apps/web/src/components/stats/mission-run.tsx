@@ -1,5 +1,5 @@
+import { missionDifficulty } from "@hype/contracts/mission-difficulty";
 import type { MissionRunDetail } from "@hype/contracts/mission-runs";
-import { MISSION_TIER_LABELS } from "@hype/contracts/staff-map-pools";
 import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -99,6 +99,7 @@ export function MissionRun({ run }: { run: MissionRunDetail }) {
 	const { mission, mode, status, tries } = run;
 	const why = unrankedText(run);
 	const missing = missingText(run);
+	const difficulty = missionDifficulty(mission);
 	return (
 		<>
 			<BackLink
@@ -141,10 +142,7 @@ export function MissionRun({ run }: { run: MissionRunDetail }) {
 								>
 									{prettyMap(mission.map)}
 								</Link>
-								{mission.tier === "other"
-									? ""
-									: `, ${MISSION_TIER_LABELS[mission.tier]}`}
-								.{" "}
+								{difficulty ? `, ${difficulty}` : ""}.{" "}
 								{status === "older"
 									? "It is from before the ranked rules: the time is the whole run, breaks and lost tries included."
 									: "The time is the won waves added up; breaks and lost tries do not count."}

@@ -109,10 +109,14 @@ export async function findMap(name: string): Promise<FoundMap | null> {
 	};
 }
 
-/** The page from its parts; the card's 30 days are the page's own. */
+/**
+ * The page from its parts; the card's 30 days are the page's own. A version
+ * without a picture shows the one of its map's card (#2192).
+ */
 export function toDetail(
 	found: FoundMap,
 	parts: {
+		familyCover: MapDetail["cover"];
 		heat: MapDetail["heat"];
 		live: LiveCounts | undefined;
 		people: Pick<MapDetail, "records" | "topPlayers">;
@@ -132,9 +136,13 @@ export function toDetail(
 		},
 		parts.live
 	);
+	const cover = summary.cover ?? parts.familyCover;
+	const { shots } = parts.record;
 	return {
 		...summary,
 		...parts.record,
+		cover,
+		shots: shots.length === 0 && cover ? [cover] : shots,
 		...parts.play,
 		...parts.people,
 		heat: parts.heat,
@@ -142,11 +150,14 @@ export function toDetail(
 	};
 }
 
-/** The map's versions with their play time; empty when it has only one. */
-async function loadVersions(
+/**
+ * The map's versions with their play time (empty when it has only one), and
+ * the picture of its card.
+ */
+async function loadFamily(
 	key: string,
 	now: Date
-): Promise<MapDetail["versions"]> {
+): Promise<Pick<MapDetail, "cover" | "versions">> {
 	const [groups, { seconds }] = await Promise.all([
 		mapCardGroups(now),
 		allTimePlay(),
@@ -154,7 +165,9 @@ async function loadVersions(
 	const group = groups.find(({ family }) =>
 		family.some(({ map }) => mapKey(map.name) === key)
 	);
-	return group ? versionRows(group.family, seconds) : [];
+	return group
+		? { cover: group.item.cover, versions: versionRows(group.family, seconds) }
+		: { cover: null, versions: [] };
 }
 
 /** The page of the map named `name`, or null for an unknown map. */
@@ -168,7 +181,7 @@ export async function getMapDetail(
 	}
 	const key = mapKey(found.map.name);
 	const at = (part: string) => `${MAP_DETAIL_CACHE}${part}:${key}`;
-	const [record, play, people, heat, live, versions] = await Promise.all([
+	const [record, play, people, heat, live, family] = await Promise.all([
 		cached(
 			at("record"),
 			RECORD_TTL_MS,
@@ -190,18 +203,19 @@ export async function getMapDetail(
 		cached(at("heat"), PLAY_TTL_MS, () => readHeat(key, now), STALE_MS),
 		liveMapCounts(now),
 		cached(
-			at("versions"),
+			at("family"),
 			RECORD_TTL_MS,
-			() => loadVersions(key, now),
+			() => loadFamily(key, now),
 			BRIEF_STALE_MS
 		),
 	]);
 	return toDetail(found, {
+		familyCover: family.cover,
 		heat,
 		live: live.get(key),
 		people,
 		play,
 		record,
-		versions,
+		versions: family.versions,
 	});
 }

@@ -117,7 +117,7 @@ public void Fast_OnChanged(ConVar cv, const char[] oldValue, const char[] newVal
 			: "Fast mode is off: the next mission starts with its own cash.");
 		return;
 	}
-	Titan_PrintToChatAll("Fast mode is on: 30,000 cash for every defender, waves ready up on their own, half wave XP.");
+	Titan_PrintToChatAll("Fast mode is on: 30,000 cash for every defender, waves ready up on their own, half wave and mission XP.");
 	Fast_PayAll();
 }
 
@@ -285,7 +285,7 @@ static bool Fast_ShowNative(int client, const int[] voters, int count)
 		return false;
 	}
 	NativeVotes_SetInitiator(vote, client);
-	NativeVotes_SetDetails(vote, g_bFastVoteOn ? "Turn Fast mode on?\n(30,000 cash, waves ready up on their own)" : "Turn Fast mode off?");
+	NativeVotes_SetDetails(vote, g_bFastVoteOn ? "Turn Fast mode on?\n(30,000 cash, auto ready, half mission XP)" : "Turn Fast mode off?");
 	int clients[MAXPLAYERS + 1];
 	for (int i = 0; i < count; i++)
 	{
@@ -302,7 +302,7 @@ static bool Fast_ShowNative(int client, const int[] voters, int count)
 static bool Fast_ShowMenu(const int[] voters, int count)
 {
 	Menu vote = new Menu(Fast_OnMenu, MenuAction_VoteEnd | MenuAction_End);
-	Titan_MenuTitle(vote, g_bFastVoteOn ? "Turn Fast mode on?\n(30,000 cash, waves ready up on their own)" : "Turn Fast mode off?");
+	Titan_MenuTitle(vote, g_bFastVoteOn ? "Turn Fast mode on?\n(30,000 cash, auto ready, half mission XP)" : "Turn Fast mode off?");
 	vote.AddItem("yes", "Yes");
 	vote.AddItem("no", "No");
 	vote.ExitButton = false;

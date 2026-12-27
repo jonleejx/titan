@@ -15,7 +15,7 @@ const boss = (source: string) => {
 describe("the Slender Fortress boss packs in the docs (#2740)", () => {
 	test("a boss that is never picked is named only when another one brings it", () => {
 		const leader = boss(
-			'"Tank"\n{\n\t"name" "Tank"\n\t"companions"\n\t{\n\t\t"1" "WITCH"\n\t}\n}'
+			'"Tank"\n{\n\t"name" "Tank"\n\t"companions"\n\t{ "1" { "bosses" { "1" "WITCH" } } }\n}'
 		);
 		const helper = boss(
 			'"witch"\n{\n\t"name" "Witch"\n\t"enable_random_selection" "0"\n}'

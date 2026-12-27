@@ -767,7 +767,7 @@ population
 					}
 					ItemAttributes
 					{
-						ItemName	"gloves of running urgently"
+						ItemName	"Gloves of Running Urgently MvM"
 						"damage bonus"	0.2
 					}
 				}

@@ -88,10 +88,16 @@ This is what each action pays before your boosts:
 | Assist | 15 |
 | Round won | 500 |
 | Round completed | 300 |
-| MvM wave completed | 200 |
+| MvM wave completed, except the last wave of a mission | 200 |
+| MvM wave lost after a minute or more | 100 |
 | Tank destroyed | 50 |
 | Giant killed | 15 |
 | Mission completed | 2,000 |
+
+- The XP for completed missions stops at **16,000 XP a day** (UTC), which is 8 full missions. Waves, kills
+  and tanks keep paying after that.
+- In MvM Fast mode (`!fastmode`) waves and missions pay **half**: 100 XP for a completed wave, 50 XP
+  for a lost one and 1,000 XP for the mission. Fast mode runs also get no rating bonus.
 
 Daily contracts, other contracts and Campaign contracts pay XP on top.
 
@@ -162,6 +168,7 @@ towards the 500 XP or the daily task.
 
 Every finished Mann vs. Machine mission gets **1 to 5 stars** for its time and a **grade** for the
 money your team picked up. Both pay bonus XP on top of the 2,000 XP for the mission.
+A mission whose robots drop no money has no grade.
 
 | Stars | Your time is among | Bonus | XP |
 | --- | --- | --- | --- |

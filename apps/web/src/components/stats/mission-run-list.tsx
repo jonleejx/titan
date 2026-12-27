@@ -1,7 +1,7 @@
 "use client";
 
+import { missionDifficulty } from "@hype/contracts/mission-difficulty";
 import type { MissionRunItem } from "@hype/contracts/mission-runs";
-import { MISSION_TIER_LABELS } from "@hype/contracts/staff-map-pools";
 import { cn } from "@hype/ui/lib/utils";
 import Link from "next/link";
 
@@ -79,7 +79,7 @@ function Run({ me, run }: { me: string | null; run: MissionRunItem }) {
 	const map = prettyMap(mission.map);
 	const facts = [
 		map === mission.name ? null : map,
-		mission.tier === "other" ? null : MISSION_TIER_LABELS[mission.tier],
+		missionDifficulty(mission),
 		mode === "normal" ? null : modeLabel(mode),
 		server?.name,
 	].filter(Boolean);
