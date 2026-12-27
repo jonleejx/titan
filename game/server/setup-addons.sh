@@ -150,11 +150,11 @@ addons_fetch() {
 		M_GG_GD=$(pinned "$u/gamedata/tf2gungame.txt" 22f9b85622a3c211ba8f1cab6399375381324f7412eea6231a6204b60ec189d1) || exit 1
 		M_GG_TR=$(pinned "$u/translations/tfgungame.phrases.txt" 090f0c19eb19bf1531054409e1ea27cd62fdc858c51c115687e84ce1bac68ffb) || exit 1
 	fi
-	# TITAN_GAMEMODES=1 on x1000: Bowling for bowl_ maps (titantf/Bowling v1.4.13, titantf/titan#322): plugin, lane
+	# TITAN_GAMEMODES=1 on x1000, and TITAN_IDLE=1: Bowling for bowl_ maps (titantf/Bowling v1.4.15, titantf/titan#322): plugin, lane
 	# positions and texts from the release's bowling-update.zip, which has no map and no sounds. The two sounds
 	# have not changed since the commit below; the map comes from FastDL like any other.
-	if [[ $TITAN_MODE == x1000 && $TITAN_GAMEMODES == 1 ]]; then
-		B_ZIP=$(pinned https://github.com/titantf/Bowling/releases/download/v1.4.13/bowling-update.zip c6010c45c2a1bf8b2a8dc64e19b08bfbd5967130c3669d6eda04deec1943cfe2) || exit 1
+	if [[ $TITAN_MODE == x1000 && $TITAN_GAMEMODES == 1 || ${TITAN_IDLE:-0} == 1 ]]; then
+		B_ZIP=$(pinned https://github.com/titantf/Bowling/releases/download/v1.4.15/bowling-update.zip 90a48b274c1d3f0a41582b9530b42266ea9f51e462d167e204a6fb38e7d9bb00) || exit 1
 		u=https://raw.githubusercontent.com/titantf/Bowling/e7a5d0a7f88f0bd3ac3cdf375523916de24de318/sound/bowling
 		B_HIT=$(pinned "$u/hit.wav" 5bebcef567a58213f89e4064404afda40016b517fa3d4f370c357c0fdced8bf8) || exit 1
 		B_ROLL=$(pinned "$u/roll.wav" eef5d7396eb367aa3c560a675aa677409cd24fec218690a7fb2ac6bccaec1be9) || exit 1
@@ -359,10 +359,12 @@ addons_install() {
 	fi
 	# Bowling (B_ZIP): map-cfg/bowling/bowl_.cfg loads disabled/bowling. Plugin, configs/bowling/maps.cfg and the
 	# texts from the release, sounds into tf/sound. High scores are in the plugin's own data/sqlite/bowling.sq3.
+	# An idle server has no map-cfg: the plugin is always loaded there and does nothing on other maps (#3173).
 	if [[ -n ${B_ZIP:-} ]]; then
 		x=$BUILD/bowling; rm -rf "$x"; mkdir -p "$x"; unzip -qo "$B_ZIP" -d "$x"; chmod -R a+rX "$x"
 		as_tf2 mkdir -p "$SM/plugins/disabled" "$SM/configs/bowling" "$TF/sound/bowling"
-		tf2_install "$x/addons/sourcemod/plugins/bowling.smx" "$SM/plugins/disabled/"
+		if [[ ${TITAN_IDLE:-0} == 1 ]]; then tf2_install "$x/addons/sourcemod/plugins/bowling.smx" "$SM/plugins/"; want+="bowling.smx "
+		else tf2_install "$x/addons/sourcemod/plugins/bowling.smx" "$SM/plugins/disabled/"; fi
 		tf2_install "$x/addons/sourcemod/configs/bowling/maps.cfg" "$SM/configs/bowling/"
 		tf2_install "$x/addons/sourcemod/translations/bowling.phrases.txt" "$SM/translations/"
 		tf2_install "$B_HIT" "$B_ROLL" "$TF/sound/bowling/"

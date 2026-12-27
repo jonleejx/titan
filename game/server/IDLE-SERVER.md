@@ -29,9 +29,16 @@ changes by itself: there is no time limit, and an empty server, the daily restar
 | `gmodtech_hotel_v1` | no | [Steam Workshop 1573106923](https://steamcommunity.com/sharedfiles/filedetails/?id=1573106923), from the GmodTech server that closed |
 | `ach_idle_superbox_v1` | with its mesh on FastDL | [GameBanana 72396](https://gamebanana.com/mods/72396) by Flusak1235, CC BY-NC-ND 4.0; the page says to ask before sharing it on other sites |
 
-- `bowl_alley_rc1` runs without the bowling game (`TITAN_GAMEMODES=0`). Its RED spawn points are in closed rooms, where
-  the Bowling plugin has its pins, so an idle server moves them into the alley (`titan-server/idle-maps.sp`). The log
-  says `Idle server: 9 RED spawn points moved out of the closed rooms`.
+- `bowl_alley_rc1` has the bowling game: `setup-addons.sh` installs the [Bowling](https://github.com/titantf/Bowling)
+  plugin in `plugins/`, and `server.cfg` sets `bowling_shared 1`. The plugin does nothing on the other maps.
+  - The ten pins of a lane are bots that join when a match starts and leave when it ends. A match needs 14 free slots.
+    With fewer than 2 left for people the match ends and its pins leave, so nobody loses a place to a pin.
+  - A bowler goes to BLU, stands at the lane with one ball in his turn, and nobody can hurt him there. Everybody else
+    keeps their team, weapons and farm spot, and cannot hit a pin.
+  - The log says `Bowling: on, shared with what else people do here` at the start of the map. `sm_bowl_pincheck` puts
+    the pins up, hits one on each lane and logs the result. It needs 24 free slots.
+- The RED spawn points of `bowl_alley_rc1` are in closed rooms, where the pins stand, so an idle server moves them into
+  the alley (`titan-server/idle-maps.sp`). The log says `Idle server: 9 RED spawn points moved out of the closed rooms`.
 - `gmodtech_hotel_v1` has spawn rooms that only teleports lead out of. Its round ends after 6 hours and starts again
   on the same map. Buttons that need the old server's plugins do nothing.
 - No code is tied to one map: farm perks, `!farmspot` and strange farming learn each team's spawn on every map start.

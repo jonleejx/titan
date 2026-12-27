@@ -1,7 +1,7 @@
 // titan-server: maps an idle server only borrows (titantf/titan#1814).
 // On bowl_alley_rc1 the RED spawn points are in closed rooms, because the Bowling plugin puts its pins
-// there. An idle server runs without that plugin, so a RED player could never leave: there the points go to
-// the alley, in the open, where players and bots of both teams meet. Other servers keep the map as it is.
+// there and everybody else on BLU. On an idle server people stay on RED (bowling_shared 1) and could never leave:
+// there the points go to the alley, in the open, where both teams meet. Other servers keep the map as it is.
 // A new round makes the points again, so they are moved as they spawn too.
 
 /** Free floor of the alley, with room for a player on each; they look to where BLU spawns. */

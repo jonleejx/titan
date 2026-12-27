@@ -447,7 +447,7 @@ sv_pausable 0
 tv_enable 0
 mp_timelimit 30; mp_autoteambalance 1
 titan_idle ${TITAN_IDLE:-0}; titan_idle_target "${TITAN_IDLE_TARGET:-}" // TITAN_IDLE=1: idle server, TITAN_IDLE_TARGET: SteamID64 of its farm target (IDLE-SERVER.md)
-titan_mapfetch_port $TITAN_MAPFETCH_PORT
+titan_mapfetch_port $TITAN_MAPFETCH_PORT$([[ ${TITAN_IDLE:-0} != 1 ]] || echo '; bowling_shared 1   // the pins join only for a match (IDLE-SERVER.md)')
 exec titan-mvm.cfg               // MvM defenders and upgrades (TITAN_MVM_*)
 titan_weather_snow ${TITAN_SNOWFLAKES:-0}; titan_weather_snowfall ${TITAN_SNOWFALL:-0} // TITAN_SNOWFALL=1 (2: MvM maps too), TITAN_SNOWFLAKES=1 for bigger flakes with it (titan#1326)
 sv_logfilename_format "l%m%d_%H%M%S_"; log on   // the time in the name: no search through the day's files at each map change (#2466)
