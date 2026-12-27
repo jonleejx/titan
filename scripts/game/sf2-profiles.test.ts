@@ -34,6 +34,12 @@ const PACK = /\{([^{}]*)\}/g;
 const IN_VOTE = /"show_in_vote"\s+"1"/;
 const NEVER_PICKED = /"enable_random_selection"\s+"0"/;
 const COMMENT_LINES = /^\s*\/\/.*$/gm;
+/** The configs of the slender_ maps, and the pack one of them picks. */
+const MAPS = join(ROOT, "game/custom/hub/map-cfg/slender");
+const OWN_PACK = /^\s*sf2_boss_profile_pack(?:_default)?\s+"([^"]*)"/gm;
+/** A pack of profiles_packs.cfg by its key, with its settings. */
+const NAMED_PACK = /"([^"]+)"\s*\{([^{}]*)\}/g;
+const SHOWN_NAME = /"name"\s+"([^"]+)"/;
 
 interface List {
 	entries: { n: number; value: string }[];
@@ -214,5 +220,22 @@ describe("Slender Fortress boss profile lists (#43)", () => {
 				.map((e) => `${list.file}: ${e.value}`)
 		);
 		expect(bad).toEqual([]);
+	});
+
+	test("a map picks a pack that is in the list, by a name of its own (#3035)", () => {
+		const names = new Map<string, string>();
+		for (const [, key = "", settings = ""] of readCfg(
+			join(SF2, "profiles_packs.cfg")
+		).matchAll(NAMED_PACK)) {
+			names.set(key, settings.match(SHOWN_NAME)?.[1] ?? "");
+		}
+		const shown = [...names.values()].filter((name) => name !== "");
+		expect(new Set(shown).size).toBe(shown.length);
+		const picked = readdirSync(MAPS).flatMap((file) =>
+			[...readCfg(join(MAPS, file)).matchAll(OWN_PACK)].map((m) => m[1] ?? "")
+		);
+		expect(picked.length).toBeGreaterThan(20);
+		// The chat names the pack: without a name it would say nothing.
+		expect(picked.filter((pack) => !names.get(pack))).toEqual([]);
 	});
 });
