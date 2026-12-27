@@ -29,6 +29,7 @@ import { locationOf } from "@/components/servers/locations";
 import { mapHref, prettyMap } from "@/components/servers/rotation-model";
 import { PageHeader } from "@/components/site/page-header";
 import { RelativeTime } from "@/components/site/relative-time";
+import { StaleNote } from "@/components/site/stale-note";
 import { PlayerLink } from "@/components/social/profile-hover";
 import { missionMapHref } from "@/components/stats/mission-path";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -149,7 +150,7 @@ function ServerFacts({ server }: { server: ServerView }) {
 }
 
 export function ServerDetail({ initial }: { initial: ServerDetailResponse }) {
-	const { data } = useQuery({
+	const detail = useQuery({
 		initialData: initial,
 		queryFn: () =>
 			api.get<ServerDetailResponse>(`/api/servers/${initial.server.serverId}`),
@@ -157,7 +158,7 @@ export function ServerDetail({ initial }: { initial: ServerDetailResponse }) {
 		refetchInterval: livePoll(10_000),
 		retry: false,
 	});
-	const { server, stats } = data;
+	const { server, stats } = detail.data;
 	const s = server.state;
 	const hydrated = useHydrated();
 	return (
@@ -193,6 +194,7 @@ export function ServerDetail({ initial }: { initial: ServerDetailResponse }) {
 				}
 				title={s?.hostname ?? server.address}
 			/>
+			<StaleNote query={detail} what="The state of this server" />
 			{s ? (
 				<WantBlock target={{ kind: "server", serverId: server.serverId }} />
 			) : null}

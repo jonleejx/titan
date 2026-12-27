@@ -14,6 +14,7 @@ import {
 } from "@/components/stats/mission-times";
 import { apiGetPublic, apiGetPublicOrNull } from "@/lib/api";
 import { loadMapCovers } from "@/lib/map-covers";
+import { optionalRead } from "@/lib/optional-read";
 import { orNotFound } from "@/lib/page-read";
 import type { PageSearchParams } from "@/lib/search-query";
 import { pageMetadata } from "@/lib/seo";
@@ -75,8 +76,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function MissionRecordsPage(props: Props) {
 	const [board, stars, list, covers] = await Promise.all([
 		loadBoard(props),
-		loadStars(props),
-		apiGetPublicOrNull<MissionTimesList>("/api/stats/leaderboards/missions"),
+		// The records stand without the star times and the other missions (#3478).
+		optionalRead(loadStars(props)),
+		optionalRead(
+			apiGetPublic<MissionTimesList>("/api/stats/leaderboards/missions")
+		),
 		loadMapCovers(),
 	]);
 	return (

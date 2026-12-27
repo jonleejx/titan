@@ -37,6 +37,7 @@ import {
 	newIdempotencyKey,
 } from "@hype/contracts/idempotency";
 import { asLostConnection } from "@hype/contracts/lost-connection";
+import { readLimitOf } from "@hype/contracts/read-limits";
 import {
 	createSingleFlight,
 	mutationFlightKey,
@@ -161,13 +162,13 @@ async function send<T>(
 		headers,
 		method,
 	};
-	// Mutations get a deadline of their own: a request the Next proxy (or
-	// the network) never answers must end in an outcome-unknown error the
-	// UI can retry with the same key, not a spinner.
-	const answer = () =>
-		isMutation(method)
-			? fetchWithTimeout(siteFetch, path, requestInit, MUTATION_TIMEOUT_MS)
-			: siteFetch(path, requestInit);
+	// A request the Next proxy (or the network) never answers must end in an
+	// error with a way to try again, not a spinner. For a mutation that is an
+	// outcome-unknown error the UI can retry with the same key; a read waits as
+	// long as the website's server does (#3477). The time stops when the answer
+	// starts, so a slow connection may take longer to load it.
+	const limit = isMutation(method) ? MUTATION_TIMEOUT_MS : readLimitOf(path);
+	const answer = () => fetchWithTimeout(siteFetch, path, requestInit, limit);
 	const attempt = async () => {
 		let res: Response;
 		try {
