@@ -147,7 +147,9 @@ Step uninstall 'the launcher comes off' {
 	& $remove '/S', '/CLEANTF2'
 	$took = Wait-For 90 $gone
 	Start-Sleep -Seconds 8
+	$stayed = Test-Path "$game\tf\custom\titan-mode-*"
 	Add-Note "silent with /CLEANTF2: the launcher is gone $took; in TF2: $(Get-Left $game); the player's own HUD: $(Test-Path $own)"
 	# The rest of the check reads the version of an installed launcher.
 	& $again
+	if ($stayed) { throw 'the packs are still in TF2 after /CLEANTF2' }
 }

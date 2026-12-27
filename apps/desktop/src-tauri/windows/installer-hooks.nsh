@@ -320,7 +320,7 @@ VIAddVersionKey "CompanyName" "titan.tf"
   ${AndIf} ${FileExists} "$PLUGINSDIR\titan-clean.exe"
     Push $0
     ClearErrors
-    ${GetOptions} $InstallerArgs "/CLEANTF2" $0
+    ${GetOptions} $CMDLINE "/CLEANTF2" $0
     ${IfNot} ${Errors}
       ExecWait '"$PLUGINSDIR\titan-clean.exe" --uninstalled "$PLUGINSDIR\settings.json" --yes'
     ${ElseIfNot} ${Silent}

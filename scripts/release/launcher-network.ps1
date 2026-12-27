@@ -27,6 +27,9 @@ $Hosts = "$env:SystemRoot\System32\drivers\etc\hosts"
 $Notes = [System.Collections.Generic.List[string]]::new()
 New-Item -ItemType Directory -Force $Out | Out-Null
 
+# The steps that broke: the run goes red for them once the notes are kept.
+$Failed = [Collections.Generic.List[string]]::new()
+
 function Add-Note([string] $Text) {
 	$Notes.Add($Text)
 	Write-Host $Text
@@ -113,7 +116,10 @@ function Save-Picture([string] $Name) {
 # A step that can't be measured says so and leaves the others alone.
 function Step([string] $Of, [string] $Name, [scriptblock] $Do) {
 	if ($Of -ne $Part) { return }
-	try { & $Do } catch { Add-Note "${Name}: not measured, $($_.Exception.Message)" }
+	try { & $Do } catch {
+		Add-Note "${Name}: not measured, $($_.Exception.Message)"
+		$Failed.Add($Name)
+	}
 }
 
 $install = Start-Process $Setup -ArgumentList '/S' -PassThru
@@ -440,3 +446,4 @@ if ($env:GITHUB_STEP_SUMMARY) {
 }
 $got = (Get-Item $Exe).VersionInfo.ProductVersion
 if ($got -ne $Version) { throw "measured $got, not $Version" }
+if ($Failed.Count) { throw "not right: $($Failed -join ', ')" }
