@@ -16803,6 +16803,7 @@
 				},
 				"tags": ["core"],
 				"summary": "Answer on your own open ban appeal. Needs the ban token of a refused sign-in or your own session.",
+				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":false,"schema":{"format":"uuid","type":"string"}}],
 				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"message":{"type":"string","maxLength":16000},"number":{"type":"integer","exclusiveMinimum":0,"maximum":2147483647},"token":{"type":"string","maxLength":128}},"required":["message","number"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
