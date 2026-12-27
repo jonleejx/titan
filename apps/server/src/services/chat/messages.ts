@@ -57,10 +57,12 @@ export const isGlobal = (channel: string) => channel === GLOBAL_CHAT_CHANNEL;
 
 /**
  * Mongo filter for a channel: global shows every message (legacy load_chat).
- * The phrases of chat bubbles are in no channel (titantf/titan#1776).
+ * The phrases of chat bubbles (titantf/titan#1776) and team chat
+ * (titantf/titan#2805) are in no channel.
  */
 const channelFilter = (channel: string) => ({
 	bubble: { $ne: true },
+	teamOnly: { $ne: true },
 	...(isGlobal(channel) ? {} : { channel }),
 });
 

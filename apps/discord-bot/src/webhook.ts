@@ -11,7 +11,13 @@ const ATTEMPTS = 4;
 /** Discord may not know the deferred reply yet when the edit arrives. */
 const NOT_YET_MS = 600;
 const MAX_RETRY_AFTER_MS = 5000;
-const DRAIN_MS = 10_000;
+/**
+ * A stopping bot waits this long for the replies on their way, then tells the
+ * rest what happened. With the 3 s index.ts gives open requests, both fit in
+ * the 10 s Docker leaves a container before it kills it.
+ */
+const SETTLE_MS = 3500;
+const LAST_WORD_MS = 2500;
 
 export interface WebhookDeps {
 	apiBase?: string;
@@ -117,23 +123,39 @@ export async function editReply(
 	}
 }
 
+/** Waits until all of `work` is settled, at most `ms`. */
+async function settledWithin(ms: number, work: Promise<void>[]) {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const timeout = new Promise<void>((resolve) => {
+		timer = setTimeout(resolve, ms);
+	});
+	await Promise.race([Promise.allSettled(work), timeout]);
+	clearTimeout(timer);
+}
+
 /** Replies still on their way, so a stopping bot can finish them. */
 export function pendingJobs() {
-	const jobs = new Set<Promise<void>>();
+	/** Each job, and what answers its member when the bot stops before it. */
+	const jobs = new Map<Promise<void>, () => Promise<void>>();
 	return {
-		add(work: Promise<void>) {
+		add(work: Promise<void>, lastWord: () => Promise<void>) {
 			const job = work.finally(() => jobs.delete(job));
-			jobs.add(job);
+			jobs.set(job, lastWord);
 		},
-		/** Waits (at most 10 s) for what is still on its way. */
-		async drain() {
+		/**
+		 * Waits `settleMs` for what is still on its way. A reply that is not out
+		 * by then gets its last word: nothing else would end its "thinking".
+		 */
+		async drain(settleMs = SETTLE_MS) {
 			if (jobs.size === 0) {
 				return;
 			}
-			const timeout = new Promise<void>((resolve) => {
-				setTimeout(resolve, DRAIN_MS).unref();
-			});
-			await Promise.race([Promise.allSettled([...jobs]), timeout]);
+			await settledWithin(settleMs, [...jobs.keys()]);
+			const left = [...jobs];
+			await settledWithin(LAST_WORD_MS, [
+				...left.map(([job]) => job),
+				...left.map(([, lastWord]) => lastWord()),
+			]);
 		},
 		get size() {
 			return jobs.size;

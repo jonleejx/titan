@@ -20,7 +20,8 @@
 //   cap), else as a local one. Relayed lines name their server
 //   "DE - Machine Attacks".
 // - The phrase of a chat bubble (`bubble`, titantf/titan#1776) is stored for
-//   moderation only: never global, no mentions, and no chat reads it.
+//   moderation only: never global, no mentions, and no chat reads it. So is
+//   team chat (titantf/titan#2805): the other team could read it on the website.
 // - The other servers also hear "is changing to" / "is now on" of a server that
 //   changes map (titantf/titan#1513, chat/map-lines.ts). Those are not chat
 //   messages: nothing is stored here and a server that was not listening
@@ -132,6 +133,7 @@ export function registerChat(): void {
 					serverName,
 					steamId,
 					styled: global && payload.styled ? payload.styled : undefined,
+					teamOnly: (payload.teamOnly && !global) || undefined,
 					userId: ctx.userId ?? undefined,
 					web: false,
 				},

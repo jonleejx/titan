@@ -80,6 +80,12 @@ const chatMessageSchema = new Schema(
 		 * game servers as it is; the website shows `message`.
 		 */
 		styled: { type: String },
+		/**
+		 * Team chat of a game server (new; titantf/titan#2805): staff read it,
+		 * no public chat shows it. Missing on every other line and on team lines
+		 * from before it was stored.
+		 */
+		teamOnly: { type: Boolean },
 		/** Author's site user, when known (game-server rows may predate a site account). */
 		userId: { ref: "User", type: ObjectId },
 		/** Sent from the website (legacy `web`). */
