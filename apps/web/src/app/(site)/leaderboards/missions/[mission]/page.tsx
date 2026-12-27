@@ -6,7 +6,7 @@ import type {
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MissionBoard } from "@/components/stats/mission-board";
-import { missionWithMap } from "@/components/stats/mission-name";
+import { missionTitle, missionWithMap } from "@/components/stats/mission-name";
 import { missionTimesHref } from "@/components/stats/mission-times";
 import { apiGetPublic, apiGetPublicOrNull } from "@/lib/api";
 import { orNotFound } from "@/lib/page-read";
@@ -62,7 +62,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 		// opengraph-image.tsx next to this page draws the mission's card.
 		image: null,
 		path: missionTimesHref(mission.id),
-		title: `${mission.name}: MvM records`,
+		title: missionTitle(mission, "records"),
 	});
 }
 

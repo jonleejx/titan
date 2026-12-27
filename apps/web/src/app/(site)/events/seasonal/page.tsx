@@ -15,7 +15,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
 	description:
-		"Titan's big Team Fortress 2 events of the year: Halloween, Smissmas, Lunar New Year and our birthday, with their dates, their rewards and where to join in.",
+		"Titan's big Team Fortress 2 events of the year: Halloween, Smissmas, New Year, Lunar New Year and our birthday, with dates, rewards and where to join in.",
 	path: "/events/seasonal",
 	title: "Seasonal events",
 });

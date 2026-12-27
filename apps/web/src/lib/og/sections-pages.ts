@@ -96,6 +96,13 @@ export const PAGE_CARDS = {
 		picture: `${SCENES}/line-up.webp`,
 		title: "Player hire",
 	},
+	"leaderboards/missions": {
+		alt: "MvM records on Titan",
+		kind: "Leaderboards",
+		line: "The fastest teams on every MvM mission played on Titan, and the best time of each wave.",
+		picture: "/servers/covers/mvm.webp",
+		title: "MvM records",
+	},
 	plus: {
 		alt: "Titan+ Access Pass",
 		kind: "Titan+",

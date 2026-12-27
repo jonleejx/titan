@@ -41,7 +41,7 @@ export async function generateMetadata({
 	const map = paramOf(await searchParams, "map");
 	if (map) {
 		return pageMetadata({
-			description: `The MvM missions of ${prettyMap(map)} on Titan with their best times.`,
+			description: `The Mann vs. Machine missions of ${prettyMap(map)} on Titan's Team Fortress 2 servers, with their best times.`,
 			path: missionMapHref(map),
 			title: `${prettyMap(map)}: ${TITLE}`,
 		});

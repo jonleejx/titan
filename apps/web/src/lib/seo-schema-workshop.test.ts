@@ -66,6 +66,18 @@ describe("maps", () => {
 		expect(
 			schema.mapTitle({ ...map, mode: "other", title: map.name }, "Other")
 		).toBe("cp_badlands · Map");
+		// Its kind would be cut in search results.
+		expect(
+			schema.mapTitle(
+				{
+					...map,
+					mode: "slender",
+					name: "slender_claustrophobia_b2",
+					title: "Claustrophobia",
+				},
+				"Slender Fortress"
+			)
+		).toBe("Claustrophobia (slender_claustrophobia_b2)");
 		expect(schema.isThinMap(map)).toBe(false);
 		expect(
 			schema.isThinMap({

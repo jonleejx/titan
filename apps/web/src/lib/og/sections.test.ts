@@ -53,6 +53,12 @@ describe("section share cards", () => {
 		expect(sectionOf("/blog?page=2")).toBe("blog");
 		expect(sectionOf("/plus/perks")).toBe("plus");
 		expect(sectionOf("/titan-2")).toBe("titan-2");
+		expect(sectionOf("/leaderboards/missions?map=mvm_decoy")).toBe(
+			"leaderboards/missions"
+		);
+		expect(sectionOf("/leaderboards/missions/runs")).toBe(
+			"leaderboards/missions"
+		);
 	});
 
 	test("the home page, unknown pages and look-alike paths get no section", () => {
