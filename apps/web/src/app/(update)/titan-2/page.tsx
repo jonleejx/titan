@@ -21,7 +21,7 @@ import {
 } from "@/components/update/interactive";
 import { LaunchCountdown } from "@/components/update/launch-countdown";
 import { Sticker } from "@/components/update/status-sticker";
-import { CHANGES, NUMBERS } from "@/components/update/titan2-data";
+import { CHANGES, NUMBERS, SEASONS } from "@/components/update/titan2-data";
 import "@/components/update/titan2.css";
 import { Art, Part, TitleCard } from "@/components/update/titan2-parts";
 import { pageMetadata } from "@/lib/seo";
@@ -32,15 +32,10 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
 	description:
-		"TITAN 2.0: the update the 2017 trailer promised. A new titan.tf, player profiles, monthly seasons, guilds, birthdays, strikes and Store 2.0.",
+		"TITAN 2.0: the update the 2017 trailer promised. A new titan.tf, player profiles, seasons, guilds, birthdays, strikes and Store 2.0.",
 	path: "/titan-2",
 	title: "TITAN 2.0",
 });
-
-const SEASON_MONTHS = Array.from({ length: 12 }, (_, m) => ({
-	number: m + 1,
-	startsAt: new Date(Date.UTC(2027, m, 1)).toISOString(),
-}));
 
 /**
  * Open ahead of launch (Friday 1 January 2027, 00:00 UTC, #505) with a
@@ -116,8 +111,8 @@ export default function Titan2Page() {
 					<p>
 						This is that update. titan.tf is rebuilt from the ground up, the
 						promises are being kept one by one, and a few things nobody promised
-						came along too: monthly seasons, achievements, and a patch for every
-						year you have been here.
+						came along too: seasons, achievements, and a patch for every year
+						you have been here.
 					</p>
 					<p className="t2-memo__sign">The titan.tf team</p>
 					<span aria-hidden="true" className="t2-memo__stamp">
@@ -190,23 +185,24 @@ export default function Titan2Page() {
 			{/* ---------- 3. Seasons ---------- */}
 			<Part
 				id="seasons"
-				kicker="Not in the trailer. One a month, every month."
+				kicker="Not in the trailer. Season 1 runs until 28 February."
 				number={3}
 			>
 				<div className="t2-copy t2-copy--wide">
 					<p>
-						Every month is a season with its own colour. Everything you already
-						earn XP for counts toward season levels, with badges at 5, 15, 30
-						and 50. The top three of each month stand on the podium.
+						Season 1 began in December. From March, every month is a season with
+						its own colour. Everything you already earn XP for counts toward
+						season levels, with badges at 5, 15, 30 and 50. The top three of
+						each season stand on the podium.
 					</p>
 				</div>
 				<ul
-					aria-label="A year of seasons"
+					aria-label="The first seasons"
 					className="t2-crests"
 					// biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll box must take focus to scroll with the keyboard.
 					tabIndex={0}
 				>
-					{SEASON_MONTHS.map((s) => (
+					{SEASONS.map((s) => (
 						<li key={s.number}>
 							<SeasonCrest season={s} size="md" />
 						</li>
@@ -414,7 +410,7 @@ export default function Titan2Page() {
 						<b>2</b>Join any Titan server
 					</li>
 					<li>
-						<b>3</b>Climb this month&apos;s season
+						<b>3</b>Climb this season&apos;s board
 					</li>
 				</ol>
 				<div className="t2-hero__actions">

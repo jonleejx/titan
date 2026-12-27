@@ -35,6 +35,18 @@ export const STATUS_LABEL: Record<Status, string> = {
 	partly: "Partly live",
 };
 
+/**
+ * The seasons on the page: Season 1 runs from December 2026 to 28 February
+ * 2027 (#872), then each month of 2027 is one. Change it with the end of a season.
+ */
+export const SEASONS = [
+	Date.UTC(2026, 11, 1),
+	...Array.from({ length: 10 }, (_, m) => Date.UTC(2027, m + 2, 1)),
+].map((start, i) => ({
+	number: i + 1,
+	startsAt: new Date(start).toISOString(),
+}));
+
 export interface Promise2017 extends Dated {
 	/** The chapter it jumps to. */
 	chapter: string;
@@ -224,7 +236,7 @@ export const CHANGES: readonly {
 	{
 		group: "Seasons",
 		items: [
-			["A new season every month, with its own colour", "live"],
+			["Seasons, each with its own colour", "live"],
 			["Season XP from everything you already earn XP for", "live"],
 			["Season levels, with badges at 5, 15, 30 and 50", "live"],
 			["World and country boards, with a podium for the top three", "live"],
