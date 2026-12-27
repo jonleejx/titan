@@ -5,6 +5,7 @@ import { createApp, flushLogDrain, MAX_REQUEST_BODY_BYTES } from "./app";
 import { ENV } from "./env.server";
 import { overdueJobs, startScheduler, stopJobs } from "./jobs";
 import { listenHost } from "./lib/deploy-config";
+import { postsDone } from "./lib/discord-work";
 import { lastAnswer } from "./lib/drain";
 import { disposeAppRuntime, startAppRuntime } from "./lib/effect/runtime";
 import {
@@ -138,6 +139,7 @@ if (!registry.__hypeShutdownRegistered) {
 		// The current runtime (a hot reload may have replaced the first one).
 		disposeRuntime: disposeAppRuntime,
 		exit: (code) => process.exit(code),
+		finishPosts: postsDone,
 		server,
 		// Background work that is not a job: the game rev watcher's change
 		// stream, and the live layer. Ending the live streams here lets

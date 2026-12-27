@@ -10,6 +10,7 @@
 // so it still goes out once the rights or the webhook are repaired (#1583).
 import { type DiscordFeed, DiscordFeedPostModel, mongoose } from "@hype/db";
 import { isDuplicateKeyError } from "@hype/db/lib/errors";
+import { trackPost } from "../../lib/discord-work";
 import { incCounter } from "../../lib/metrics";
 import { logEvent } from "../../lib/request-log";
 import { botRequest, crosspost, type FetchLike } from "./bot";
@@ -263,16 +264,12 @@ async function deliver(
 	return state;
 }
 
-/**
- * Posts `body` (card.ts) to a feed, once per `key`. Call it after the
- * transaction that made the thing committed.
- */
-export async function postToFeed(
+async function postOnce(
 	feed: DiscordFeed,
 	key: string,
 	body: Record<string, unknown>,
-	options: PostOptions = {},
-	deps: PostDeps = {}
+	options: PostOptions,
+	deps: PostDeps
 ): Promise<PostResult> {
 	const target = targetOf(feed, deps);
 	if (!target) {
@@ -301,6 +298,21 @@ export async function postToFeed(
 		throw error;
 	}
 	return await deliver(row, target, deps);
+}
+
+/**
+ * Posts `body` (card.ts) to a feed, once per `key`. Call it after the
+ * transaction that made the thing committed. A shutdown waits for it, also
+ * when the caller does not.
+ */
+export function postToFeed(
+	feed: DiscordFeed,
+	key: string,
+	body: Record<string, unknown>,
+	options: PostOptions = {},
+	deps: PostDeps = {}
+): Promise<PostResult> {
+	return trackPost(postOnce(feed, key, body, options, deps));
 }
 
 /** `postToFeed` for a request that must not wait for, or fail with, Discord. */

@@ -14,6 +14,7 @@ import {
 	mongoose,
 } from "@hype/db";
 
+import { postsDone } from "../../lib/discord-work";
 import {
 	clearTestDatabase,
 	resetTestDatabase,
@@ -93,6 +94,25 @@ describe("posting", () => {
 		const row = await rowOf("a");
 		expect(row?.messageId).toBe("42");
 		expect(row?.body).toBeUndefined();
+	});
+
+	test("a shutdown waits for a post nobody else waits for", async () => {
+		const asked = Promise.withResolvers<void>();
+		const answer = Promise.withResolvers<Response>();
+		const fetchImpl = () => {
+			asked.resolve();
+			return answer.promise;
+		};
+		const steps: string[] = [];
+		postToFeed("events", "a", card(), {}, { fetchImpl, webhook: WEBHOOK });
+		const done = postsDone().then(() => steps.push("done"));
+		await asked.promise;
+		expect((await rowOf("a"))?.state).toBe("sending");
+		steps.push("answered");
+		answer.resolve(Response.json({ id: "42" }));
+		await done;
+		expect(steps).toEqual(["answered", "done"]);
+		expect((await rowOf("a"))?.state).toBe("sent");
 	});
 
 	test("a rate limit waits as long as Discord says, then the retry sends it", async () => {
