@@ -5,6 +5,9 @@
 
 float g_flRoundStart;
 
+/** How long the round that just ended took, for the summary a frame later. */
+static char g_sRoundTook[32];
+
 void Round_Init()
 {
 	HookEvent("teamplay_round_start", Event_RoundStart, EventHookMode_Pre);
@@ -59,8 +62,32 @@ public Action Event_RoundStart(Event event, const char[] name, bool dontBroadcas
 public void Event_RoundEnd(Event event, const char[] name, bool dontBroadcast)
 {
 	bool mvm = Gamemode_PlayingMvM();
-	char elapsed[32];
-	Titan_TimeToDigits(Round_Seconds(), 3, elapsed, sizeof(elapsed));
+	Titan_TimeToDigits(Round_Seconds(), 3, g_sRoundTook, sizeof(g_sRoundTook));
+	if (mvm)
+	{
+		Round_TellXp("wave"); // now: the last wave and its mission end together and have a line each
+		return;
+	}
+	// A frame later: when the last player of a Slender round gets out, the round is
+	// won before the mode reports the escape or the page that paid XP (#3225).
+	RequestFrame(Frame_RoundXp);
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (Economy_IsHuman(client) && IsPlayerAlive(client) && Round_IsProtectedStaff(client))
+		{
+			SetEntProp(client, Prop_Data, "m_takedamage", 0, 1);
+		}
+	}
+}
+
+public void Frame_RoundXp(any data)
+{
+	Round_TellXp("round");
+}
+
+/** Tells everyone the XP they got since the round or wave began, and counts from zero. */
+static void Round_TellXp(const char[] what)
+{
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		if (!Economy_IsHuman(client))
@@ -71,12 +98,8 @@ public void Event_RoundEnd(Event event, const char[] name, bool dontBroadcast)
 		{
 			char xp[24];
 			Display_Xp(g_iRoundXpMilli[client], xp, sizeof(xp));
-			Titan_PrintToChat(client, "You earned \x074BDEFF%s XP\x07FFFFFF this %s after %s.", xp, mvm ? "wave" : "round", elapsed);
+			Titan_PrintToChat(client, "You earned \x074BDEFF%s XP\x07FFFFFF this %s after %s.", xp, what, g_sRoundTook);
 		}
 		g_iRoundXpMilli[client] = 0;
-		if (!mvm && IsPlayerAlive(client) && Round_IsProtectedStaff(client))
-		{
-			SetEntProp(client, Prop_Data, "m_takedamage", 0, 1);
-		}
 	}
 }

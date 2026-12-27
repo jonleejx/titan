@@ -31,6 +31,7 @@ native bool SF2_IsClientEliminated(int client);
 native bool SF2_IsClientInGhostMode(int client);
 native bool SF2_IsClientProxy(int client);
 native bool SF2_DidClientEscape(int client);
+native bool SF2_IsClientInDeathCam(int client);
 native int SF2_IsInSpecialRound(int specialRound);
 native int SF2_GetMaxBossCount();
 native int SF2_BossIndexToEntIndex(int bossIndex);
@@ -43,6 +44,7 @@ stock void TitanSlender_MarkOptional()
 	MarkNativeAsOptional("SF2_IsClientInGhostMode");
 	MarkNativeAsOptional("SF2_IsClientProxy");
 	MarkNativeAsOptional("SF2_DidClientEscape");
+	MarkNativeAsOptional("SF2_IsClientInDeathCam");
 	MarkNativeAsOptional("SF2_IsInSpecialRound");
 	MarkNativeAsOptional("SF2_GetMaxBossCount");
 	MarkNativeAsOptional("SF2_BossIndexToEntIndex");
@@ -103,11 +105,12 @@ stock void TitanSlender_RoundName(TitanSlenderRound state, char[] out, int maxle
 /**
  * Does this player count for RED? In the round or already out through the exit
  * (who escapes becomes a ghost on RED); never the waiting, caught, ghost and
- * proxy players.
+ * proxy players. `deathCam`: the boss has this player and the mode shows it, they
+ * die when it ends. The mode's own win check leaves them out too (#3226).
  */
-stock bool TitanSlender_Counts(bool red, bool eliminated, bool ghost, bool proxy, bool escaped)
+stock bool TitanSlender_Counts(bool red, bool eliminated, bool ghost, bool proxy, bool escaped, bool deathCam)
 {
-	return red && !eliminated && !proxy && (!ghost || escaped);
+	return red && !eliminated && !proxy && (escaped || (!ghost && !deathCam));
 }
 
 /** TitanSlender_Counts for a player in game. Without the mode's plugin: RED. */
@@ -118,8 +121,10 @@ stock bool TitanSlender_InRound(int client)
 	{
 		return red;
 	}
+	bool deathCam = GetFeatureStatus(FeatureType_Native, "SF2_IsClientInDeathCam") == FeatureStatus_Available
+		&& SF2_IsClientInDeathCam(client);
 	return TitanSlender_Counts(red, SF2_IsClientEliminated(client), SF2_IsClientInGhostMode(client),
-		SF2_IsClientProxy(client), SF2_DidClientEscape(client));
+		SF2_IsClientProxy(client), SF2_DidClientEscape(client), deathCam);
 }
 
 /**

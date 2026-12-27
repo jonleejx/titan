@@ -1,5 +1,5 @@
 // Tests of who counts and when items work in Slender Fortress
-// (include/titan/slender.inc, #1731, #1732, #2601, #2965).
+// (include/titan/slender.inc, #1731, #1732, #2601, #2965, #3226).
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -51,12 +51,15 @@ void Test_RoundRuns()
 
 void Test_Counts()
 {
-	AssertTrue("in the round", TitanSlender_Counts(true, false, false, false, false));
-	AssertTrue("escaped, a ghost on RED", TitanSlender_Counts(true, false, true, false, true));
-	AssertFalse("on BLU", TitanSlender_Counts(false, true, false, false, false));
-	AssertFalse("caught, not moved yet", TitanSlender_Counts(true, true, false, false, false));
-	AssertFalse("ghost", TitanSlender_Counts(true, false, true, false, false));
-	AssertFalse("proxy", TitanSlender_Counts(true, false, false, true, false));
+	AssertTrue("in the round", TitanSlender_Counts(true, false, false, false, false, false));
+	AssertTrue("escaped, a ghost on RED", TitanSlender_Counts(true, false, true, false, true, false));
+	AssertFalse("on BLU", TitanSlender_Counts(false, true, false, false, false, false));
+	AssertFalse("caught, not moved yet", TitanSlender_Counts(true, true, false, false, false, false));
+	AssertFalse("caught, still in the death cam", TitanSlender_Counts(true, false, false, false, false, true));
+	AssertFalse("ghost", TitanSlender_Counts(true, false, true, false, false, false));
+	AssertFalse("proxy", TitanSlender_Counts(true, false, false, true, false, false));
+	bool caught = TitanSlender_Counts(true, false, false, false, false, true);
+	AssertFalse("RED wins while the boss has this player", TitanSlender_Won(2, caught));
 }
 
 void Test_Won()

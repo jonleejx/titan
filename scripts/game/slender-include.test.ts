@@ -68,4 +68,21 @@ describe("Slender Fortress in our plugins", () => {
 		expect(theirs).toContain("native SF2RoundState SF2_GetRoundState();");
 		expect(ours).toContain('MarkNativeAsOptional("SF2_GetRoundState")');
 	});
+
+	test("a player in the boss's death cam is not in the round (#3226)", () => {
+		const inRound = ours.slice(ours.indexOf("bool TitanSlender_InRound("));
+		expect(inRound).toContain("&& SF2_IsClientInDeathCam(client);");
+		expect(inRound).toContain("SF2_DidClientEscape(client), deathCam);");
+	});
+
+	test("the XP line of a round waits for the last escape (#3225)", () => {
+		const round = read(`${SCRIPTING}/titan-economy/round.sp`);
+		const end = round.slice(
+			round.indexOf("public void Event_RoundEnd("),
+			round.indexOf("public void Frame_RoundXp(")
+		);
+		expect(end).toContain("RequestFrame(Frame_RoundXp);");
+		expect(end).not.toContain('Round_TellXp("round")');
+		expect(round).toContain('Round_TellXp("round");');
+	});
 });
