@@ -57,6 +57,7 @@
 #include <titan/common/tf2>
 #include <titan/common/motd>
 #include <titan/common/utf8>
+#include <titan/common/hold-file>
 #include <titan/rtd_idle>
 
 #undef REQUIRE_PLUGIN
@@ -131,6 +132,11 @@ public void OnPluginStart()
 	LiveTest_Init();
 #endif
 	AutoExecConfig(true, "titan-admin");
+}
+
+public void OnPluginEnd()
+{
+	Comms_SaveHolds();
 }
 
 public void OnAllPluginsLoaded()

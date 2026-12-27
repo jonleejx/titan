@@ -1,6 +1,6 @@
 #!/bin/bash
 # Players who join, leave, come back, go to the spectators or go down in the middle of an MvM wave (titantf/titan#2760,
-# #2761, #2762, #2764, #2767, #2769, #2771, #2804), with the real titan-mvm on a real TF2 server.
+# #2761, #2762, #2764, #2767, #2769, #2771, #2804, #3604), with the real titan-mvm on a real TF2 server.
 # .github/workflows/mvm-midwave.yml runs it as root on a throwaway GitHub-hosted runner, never on a live server.
 #
 #   mvm-midwave.sh <out dir> [modes]      modes: only the modes that are voted on or off (#3255, #3256, #3257)
@@ -397,9 +397,15 @@ sleep 5; mod norespawns off
 fight; kill_mate 1
 becomes 45 "after No Respawns the respawns work again" 1 "$UP"
 
-say "Hardcore" # #2760, #2762
+say "Hardcore" # #2760, #2762, #3604
 load; mod hardcore on
+join 4 scout
+until_seen 40 "MW mate 4: $UP" mw_look "MW look done" || die "mate 4 is not back"
 fight; sleep 15
+kill_mate 4
+stays 20 "a Scout who went down stays down, also after the freeze cam" 4 "$DOWN"
+send "mw_buyback 4"; sleep 1
+stays 3 "and does not buy back in" 4 "$DOWN"
 kill_mate 1
 mark; gone 1; join 1 soldier
 check "who went down stays down after a reconnect" 'Mate 1 went down before they left, they stay down'
@@ -407,6 +413,8 @@ sleep 3
 stays 6 "until the wave ends" 1 "$DOWN"
 win
 becomes 25 "the wave's end brings them back" 1 "$UP"
+becomes 25 "the Scout too" 4 "$UP"
+gone 4
 sleep 5; mod hardcore off
 
 say "low gravity ends for everyone" # #2804

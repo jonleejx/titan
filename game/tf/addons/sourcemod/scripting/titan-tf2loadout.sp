@@ -23,6 +23,7 @@
 // tf_econ_data.
 //
 // Bots, bosses, giants and players with a robot's model keep what they have.
+// A skin from !skins that is such a model (Horsemann, Skeleton) is no reason.
 // Modes with their own weapons and matches give the hats and the taunt, but no
 // weapons: the same list as for weapons kept from MvM (titan/loadout-off).
 //
@@ -68,6 +69,7 @@
 #include <titan/api>
 #include <titan/autoplay>
 #include <titan/events/items>
+#include <titan/gold-weapon>
 #include <titan/modes>
 #include <titan/mvm-upgrades>
 #include <titan/own-weapon>

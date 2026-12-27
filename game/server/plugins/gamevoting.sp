@@ -9,6 +9,7 @@
 
 #include <sourcemod>
 #include <titan/common/tag>
+#include <titan/common/hold-file>
 #undef REQUIRE_PLUGIN
 #define TITAN_AFK_WATCH
 #include <titan/afk>
@@ -30,7 +31,7 @@ ConVar g_cvOn[VOTE_KINDS];
 ConVar g_cvTime[VOTE_KINDS];
 ConVar g_cvPercent[VOTE_KINDS];
 int g_iVote[VOTE_KINDS][MAXPLAYERS + 1];   // Steam account voted against, 0 none: leaving and coming back clears nothing
-StringMap g_KickedUntil;                   // Steam ID -> unix time
+StringMap g_KickedUntil;                   // Steam ID -> { unix time }, also in a file: a plugin update must not end a kick
 
 public Plugin myinfo =
 {
@@ -59,21 +60,22 @@ public void OnPluginStart()
 	g_cvPercent[VOTE_MUTE] = CreateConVar("gamevoting_votemute_percent", "75", "Percent of active players needed for a mute", _, true, 1.0, true, 100.0);
 	AutoExecConfig(true, "gamevoting");
 	g_KickedUntil = new StringMap();
+	HoldFile_Load(g_KickedUntil, "votekick", 1, 0);
 	LogMessage("Loaded: AFK players do not count in vote ban, kick and mute.");
 }
 
 public void OnClientPostAdminCheck(int client)
 {
 	char steam[32];
-	int until;
+	int until[1];
 	if (IsFakeClient(client) || !GetClientAuthId(client, AuthId_Steam2, steam, sizeof(steam))
-		|| !g_KickedUntil.GetValue(steam, until))
+		|| !g_KickedUntil.GetArray(steam, until, sizeof(until)))
 	{
 		return;
 	}
-	if (until > GetTime())
+	if (until[0] > GetTime())
 	{
-		KickClient(client, "Kicked by a player vote (wait: %d sec)", until - GetTime());
+		KickClient(client, "Kicked by a player vote (wait: %d sec)", until[0] - GetTime());
 		return;
 	}
 	g_KickedUntil.Remove(steam);
@@ -304,7 +306,10 @@ void Punish(int target, int kind, int votes)
 		char steam[32];
 		if (GetClientAuthId(target, AuthId_Steam2, steam, sizeof(steam)))
 		{
-			g_KickedUntil.SetValue(steam, GetTime() + time);
+			int until[1];
+			until[0] = GetTime() + time;
+			g_KickedUntil.SetArray(steam, until, sizeof(until));
+			HoldFile_Save(g_KickedUntil, "votekick", 1, 0);
 		}
 		KickClient(target, "Kicked by a player vote (wait: %d sec)", time);
 	}

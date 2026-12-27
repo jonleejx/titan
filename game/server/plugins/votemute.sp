@@ -8,6 +8,7 @@
 
 #include <sourcemod>
 #include <titan/common/tag>
+#include <titan/common/hold-file>
 #undef REQUIRE_PLUGIN
 #include <adminmenu>
 #include <basecomm>
@@ -31,7 +32,7 @@ TopMenuObject g_Items[KINDS];
 int g_iPicking[MAXPLAYERS + 1];   // the kind of vote a staff member picks a player for
 int g_iKind;                      // the running vote
 int g_iTarget;                    // Steam account: the vote still counts after a reconnect
-StringMap g_hOwed;                // Steam account -> { kind, unix time } of a vote that passed while the player was away
+StringMap g_hOwed;                // Steam account -> { kind, unix time } of a vote that passed while the player was away, also in a file
 char g_sTarget[MAX_NAME_LENGTH];
 
 public Plugin myinfo =
@@ -47,6 +48,7 @@ public void OnPluginStart()
 {
 	LoadTranslations("common.phrases");
 	g_hOwed = new StringMap();
+	HoldFile_Load(g_hOwed, "votemute", 2, 1); // a plugin update must not end them
 	g_cvLimit = CreateConVar("sm_votemute_limit", "0.30", "Share of Yes votes needed for a mute, gag or silence vote", _, true, 0.05, true, 1.0);
 	RegAdminCmd("sm_votemute", Command_Vote, ADMFLAG_GENERIC, "sm_votemute <player>");
 	RegAdminCmd("sm_votegag", Command_Vote, ADMFLAG_GENERIC, "sm_votegag <player>");
@@ -277,6 +279,7 @@ void EndVote(bool passed, int percent, int total)
 		owed[0] = g_iKind;
 		owed[1] = GetTime() + OWED_SECONDS;
 		g_hOwed.SetArray(key, owed, sizeof(owed));
+		HoldFile_Save(g_hOwed, "votemute", 2, 1);
 		LogAction(-1, -1, "Vote to %s %s passed, but the player left.", VERBS[g_iKind], g_sTarget);
 		PrintToChatAll("%sThe vote passed, but %s left the server. Back within an hour, they are %s.", TITAN_TAG, g_sTarget, DONE[g_iKind]);
 		return;
@@ -296,6 +299,7 @@ public void OnClientPostAdminCheck(int client)
 		return;
 	}
 	g_hOwed.Remove(key);
+	HoldFile_Save(g_hOwed, "votemute", 2, 1);
 	if (owed[1] > GetTime())
 	{
 		Punish(client, owed[0]);

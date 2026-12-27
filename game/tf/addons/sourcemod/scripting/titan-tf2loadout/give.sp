@@ -219,7 +219,7 @@ static void Give_TellMissing()
 	}
 }
 
-/** A living player in their own body: no giant, boss or robot. A mode with its own rules may give them another one. */
+/** A living player in their own body: no giant, boss or robot; a skin from !skins is their own. A mode with its own rules may give them another one. */
 bool Give_Fits(int client, PvpOff off)
 {
 	if (!Tf2L_IsHuman(client) || !IsPlayerAlive(client) || Titan_IsGiant(client))
@@ -230,14 +230,10 @@ bool Give_Fits(int client, PvpOff off)
 	{
 		return false;
 	}
-	char model[PLATFORM_MAX_PATH];
-	GetEntPropString(client, Prop_Send, "m_iszCustomModel", model, sizeof(model));
-	if (StrContains(model, "models/bots/", false) == 0 || (off == PvpOff_Mode && model[0] != '\0'))
-	{
-		return false;
-	}
-	GetClientModel(client, model, sizeof(model));
-	return off == PvpOff_Mode ? StrContains(model, "models/player/", false) == 0 : StrContains(model, "models/bots/", false) != 0;
+	char custom[PLATFORM_MAX_PATH], body[PLATFORM_MAX_PATH];
+	GetEntPropString(client, Prop_Send, "m_iszCustomModel", custom, sizeof(custom));
+	GetClientModel(client, body, sizeof(body));
+	return Tf2L_FitsBody(custom, body, Titan_IsSkinModel(client), off == PvpOff_Mode);
 }
 
 /** "Rocket Launcher (205, Strange, Australium, style 1, 12 counted), Team Captain (378, Unique, paint 8289918)" for the log. `entity`: the item itself, to say how it looks. */

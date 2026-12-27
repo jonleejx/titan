@@ -295,6 +295,10 @@ public void OnLibraryAdded(const char[] name)
 		g_bApi = true;
 		Holiday_Load();
 	}
+	else if (StrEqual(name, "tf_econ_data"))
+	{
+		AutoCarry_OnEcon();
+	}
 }
 
 public void OnLibraryRemoved(const char[] name)

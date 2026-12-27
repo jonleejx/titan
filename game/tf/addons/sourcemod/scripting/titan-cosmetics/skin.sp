@@ -228,10 +228,15 @@ void Skin_Set(int client, const char[] model, const char[] name)
 	}
 }
 
-/** A pick saved on the website shows at once too, when it changed the skin of the current class. */
-void Skin_OnReload(int client, const char[] before)
+/**
+ * Reads the player's cosmetics again. A pick saved on the website, or an answer that came after the spawn, shows at once
+ * when it changed the skin of the current class.
+ */
+void Skin_Reload(int client)
 {
-	char after[SKIN_VALUE_MAX];
+	char before[SKIN_VALUE_MAX], after[SKIN_VALUE_MAX];
+	Skin_Current(client, before, sizeof(before));
+	Cosmetics_Load(client);
 	Skin_Current(client, after, sizeof(after));
 	if (!StrEqual(before, after))
 	{
