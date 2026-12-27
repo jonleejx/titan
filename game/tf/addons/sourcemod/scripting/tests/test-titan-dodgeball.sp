@@ -1,0 +1,67 @@
+// Tests of titan-dodgeball's pure logic (titan-dodgeball/pure.sp): who counts for the skill rating (#3248).
+#pragma semicolon 1
+#pragma newdecls required
+
+#include <sourcemod>
+
+#include "harness.sp"
+#include "../titan-dodgeball/pure.sp"
+
+public Plugin myinfo =
+{
+	name = "Titan tests: titan-dodgeball",
+	author = "Titan",
+	description = "SourceMod tests of titan-dodgeball/pure.sp",
+	version = "1.0.0",
+	url = "https://titan.tf"
+};
+
+public void OnPluginStart()
+{
+	Tests_Begin("titan-dodgeball");
+	Tests_Run("nobody", Test_Nobody);
+	Tests_Run("spectators don't count", Test_Spectators);
+	Tests_Run("uneven teams", Test_Uneven);
+	Tests_Run("bots don't count", Test_Bots);
+	Tests_End();
+}
+
+void Test_Nobody()
+{
+	bool human[4];
+	int team[4];
+	AssertEq("an empty server", Db_CountPlayers(human, team, sizeof(team)), 0);
+	AssertFalse("isn't rated", Db_IsRated(0));
+}
+
+void Test_Spectators()
+{
+	bool human[6] = { true, true, true, true, true, false };
+	int team[6] = { 2, 3, 1, 1, 0, 0 };
+	int players = Db_CountPlayers(human, team, sizeof(team));
+	AssertEq("two play, two watch, one picks a team", players, 2);
+	AssertFalse("isn't rated", Db_IsRated(players));
+	team[2] = 2;
+	team[3] = 3;
+	players = Db_CountPlayers(human, team, sizeof(team));
+	AssertEq("both watchers joined", players, 4);
+	AssertTrue("is rated", Db_IsRated(players));
+}
+
+void Test_Uneven()
+{
+	bool human[4] = { true, true, true, true };
+	int team[4] = { 2, 3, 3, 3 };
+	AssertEq("one against three", Db_CountPlayers(human, team, sizeof(team)), 4);
+	team[0] = 1;
+	AssertFalse("the one left the team", Db_IsRated(Db_CountPlayers(human, team, sizeof(team))));
+}
+
+void Test_Bots()
+{
+	bool human[5] = { true, true, true, false, false };
+	int team[5] = { 2, 3, 2, 3, 3 };
+	int players = Db_CountPlayers(human, team, sizeof(team));
+	AssertEq("three humans and two bots", players, 3);
+	AssertFalse("isn't rated", Db_IsRated(players));
+}
