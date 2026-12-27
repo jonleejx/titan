@@ -14,12 +14,6 @@ import type { MissionTier } from "@hype/contracts/staff-map-pools";
 import type { PlayerRef } from "@hype/contracts/stats";
 import { mongoose, NovusMissionCompletionModel, ProfileModel } from "@hype/db";
 
-import {
-	FOLDED,
-	foldedPrefix,
-	orWhenSlow,
-	SEARCH_MAX_TIME_MS,
-} from "../core/text-search";
 import { socialForbidden } from "../social/errors";
 import { cached } from "./cache";
 import { missionIn } from "./mission-records";
@@ -42,8 +36,6 @@ type Id = mongoose.Types.ObjectId;
 export const MISSION_RUN_ROWS = 25;
 /** The newest completion rows read (one per player of a run). */
 const MAX_ROWS = 5000;
-/** Players a search can mean. */
-const MAX_PLAYERS = 200;
 const LIST_CACHE_MS = 60_000;
 
 const STEAM_ID = /^7656119\d{10}$/;
@@ -86,11 +78,25 @@ export async function assertPublicRuns(steamId: string): Promise<void> {
 	}
 }
 
-/** Everybody with a run that has a page. */
-const runners = (): Promise<string[]> =>
-	cached("mission-runs:runners", LIST_CACHE_MS, () =>
-		NovusMissionCompletionModel.distinct("steamId", WITH_PAGE).exec()
-	);
+/** The names of everybody with a run that has a page, by SteamID64. */
+const runnerNames = (): Promise<Map<string, string>> =>
+	cached("mission-runs:names", LIST_CACHE_MS, async () => {
+		const steamIds = await NovusMissionCompletionModel.distinct(
+			"steamId",
+			WITH_PAGE
+		);
+		const profiles = await ProfileModel.find({ steamId: { $in: steamIds } })
+			.select("name steamId")
+			.lean<{ name?: string; steamId: string }[]>();
+		return new Map(profiles.map(({ name, steamId }) => [steamId, name ?? ""]));
+	});
+
+/** Case and accents ignored, as FOLDED does in the other searches (#770). */
+const { compare } = new Intl.Collator("en", { sensitivity: "base" });
+
+/** Whether the name starts with the words: U+FFFF comes after every letter. */
+const startsWith = (name: string, q: string) =>
+	compare(name, q) >= 0 && compare(name, `${q}\uFFFF`) < 0;
 
 /**
  * Players with a run whose name starts with the words, or the one with this
@@ -100,26 +106,22 @@ async function playersNamed(q: string): Promise<string[]> {
 	if (STEAM_ID.test(q)) {
 		return (await isPrivate(q)) ? [] : [q];
 	}
-	// Only players with runs: hundreds share a short name, and the best known of
-	// them would take every place of the search.
-	const steamIds = await runners();
-	const found = await orWhenSlow(
-		() =>
-			ProfileModel.find({
-				name: foldedPrefix(q),
-				steamId: { $in: steamIds },
-				$nor: [PRIVATE],
-			})
-				.collation(FOLDED)
-				.select("steamId")
-				.sort({ score: -1 })
-				.limit(MAX_PLAYERS)
-				.maxTimeMS(SEARCH_MAX_TIME_MS)
-				.lean<{ steamId: string }[]>()
-				.exec(),
-		() => []
+	// Not a search in all profiles (#3104): thousands start with the same two
+	// letters, so it ran out of time and found nobody.
+	const found = [...(await runnerNames())]
+		.filter(([, name]) => startsWith(name, q))
+		.map(([steamId]) => steamId);
+	if (found.length === 0) {
+		return [];
+	}
+	// Asked each time: who hides their profile is gone from the search at once.
+	const hidden = new Set(
+		await ProfileModel.distinct("steamId", {
+			...PRIVATE,
+			steamId: { $in: found },
+		})
 	);
-	return found.map((profile) => profile.steamId);
+	return found.filter((steamId) => !hidden.has(steamId));
 }
 
 /** What nobody types, or types in another way: "Doe's", "Mann-euvers". */

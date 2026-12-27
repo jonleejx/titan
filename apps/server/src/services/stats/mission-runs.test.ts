@@ -136,6 +136,25 @@ describe("the finished runs", () => {
 		expect(await idsOf({ q: "alex 7" })).toEqual([]);
 	});
 
+	test("a name is found from two letters, in any case, without its accents", async () => {
+		await Promise.all([
+			makeProfile({ name: "Mr. Élan", steamId: ADA }),
+			makeProfile({ name: "Emr", steamId: BOB }),
+			makeProfile({ name: "MR hidden", steamId: CAT }),
+		]);
+		await ProfileModel.updateOne(
+			{ steamId: CAT },
+			{ $set: { "settings.privateProfile": true } }
+		);
+		const id = await saveRun();
+		await saveRun({}, [{ steamId: BOB }]);
+		await saveRun({}, [{ steamId: CAT }]);
+		const searches = ["mr", "MR", "mr.", "mr. elan", "Mr. Élan"];
+		const found = await Promise.all(searches.map((q) => idsOf({ q })));
+		expect(found).toEqual(searches.map(() => [String(id)]));
+		expect(await idsOf({ q: "mr. elana" })).toEqual([]);
+	});
+
 	test("maps and servers with only invalid runs wait for those", async () => {
 		const [fair, cheated] = await Promise.all([
 			server({ address: "127.0.0.1:27015", alias: "Fair" }),
