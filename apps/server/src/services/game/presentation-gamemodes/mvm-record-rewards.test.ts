@@ -191,7 +191,7 @@ describe("a new best time", () => {
 		expect(
 			await finish(sim, "session-four", { durationSec: 1000 })
 		).toMatchObject({
-			lines: ["New PR, 95 s faster: +500 XP"],
+			lines: ["New PR, 1 min 35 s faster: +500 XP"],
 			xp: 500,
 		});
 	});
@@ -204,7 +204,7 @@ describe("a new best time", () => {
 		const one = await finish(sim, "session-one");
 		expect(one).toMatchObject({
 			lines: [
-				"New WR, 100 s faster: +2,000 XP and an Epic Chest",
+				"New WR, 1 min 40 s faster: +2,000 XP and an Epic Chest",
 				"Passed 2 players, now 1st: +200 XP",
 			],
 			xp: 2200,
@@ -212,7 +212,7 @@ describe("a new best time", () => {
 		const told = await RconCommandModel.find({}).lean();
 		expect(told).toHaveLength(1);
 		expect(told[0]?.command).toContain("new record");
-		expect(told[0]?.command).toContain("20:00, 100 s faster");
+		expect(told[0]?.command).toContain("20:00, 1 min 40 s faster");
 		expect(String(told[0]?.serverId)).not.toBe(
 			String(
 				(await NovusMissionCompletionModel.findOne({ steamId: A }).lean())

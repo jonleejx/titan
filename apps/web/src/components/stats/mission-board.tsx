@@ -29,6 +29,7 @@ import { countLabel, formatDayUtc } from "@/lib/format";
 
 import { ScopeChip } from "./board-scope-bar";
 import { MissionHeading } from "./mission-heading";
+import { NoTimes } from "./mission-no-times";
 import { missionMapHref } from "./mission-path";
 import { MissionRewards } from "./mission-rewards";
 import { missionRunsHref } from "./mission-runs";
@@ -193,7 +194,7 @@ function Choices({
 					href={href({ invalid: !invalid })}
 					label="Show invalid runs"
 				/>
-				<RememberedReset />
+				<RememberedReset className="self-start sm:self-auto" />
 			</div>
 			{groups.length > 1 ? (
 				<nav aria-label="Difficulty" className={CHIPS}>
@@ -327,9 +328,11 @@ export function MissionBoard({
 						<MissionTimesTable
 							caption={`Fastest teams on ${name}`}
 							empty={
-								narrowed
-									? "No ranked time with these choices yet."
-									: `Nobody has a ranked time on ${name} yet.`
+								<NoTimes invalid={invalid !== undefined} mission={mission}>
+									{narrowed
+										? "No ranked time with these choices yet."
+										: `Nobody has a ranked time on ${name} yet.`}
+								</NoTimes>
 							}
 							invalid={invalid}
 							key={choice}

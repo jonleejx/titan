@@ -165,8 +165,16 @@ function CurrentEvent({
 	);
 }
 
-/** An upcoming or past event. */
-function EventCard({ event, now }: { event: SeasonalEvent; now: number }) {
+/** An upcoming or past event. `brief` leaves its rewards out. */
+function EventCard({
+	brief,
+	event,
+	now,
+}: {
+	brief?: boolean;
+	event: SeasonalEvent;
+	now: number;
+}) {
 	return (
 		<article className="flex h-full flex-col overflow-hidden rounded-2xl bg-card">
 			<SeasonalArt className="aspect-video" event={event} />
@@ -181,7 +189,7 @@ function EventCard({ event, now }: { event: SeasonalEvent; now: number }) {
 					</p>
 				</div>
 				<p className="text-pretty text-sm">{event.summary}</p>
-				<Rewards rewards={event.rewards} />
+				{brief ? null : <Rewards rewards={event.rewards} />}
 				{event.links.length > 0 ? (
 					<div className="mt-auto pt-1">
 						<Links links={event.links} />
@@ -209,12 +217,20 @@ function EventSection({
 	);
 }
 
-function CardGrid({ events, now }: { events: SeasonalEvent[]; now: number }) {
+function CardGrid({
+	brief,
+	events,
+	now,
+}: {
+	brief?: boolean;
+	events: SeasonalEvent[];
+	now: number;
+}) {
 	return (
 		<ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			{events.map((event) => (
 				<li key={event.id}>
-					<EventCard event={event} now={now} />
+					<EventCard brief={brief} event={event} now={now} />
 				</li>
 			))}
 		</ul>
@@ -250,6 +266,40 @@ export function SeasonOnNow({
 					santa={santa}
 				/>
 			))}
+		</EventSection>
+	);
+}
+
+const DAY_MS = 86_400_000;
+/** How long before its start an event stands on /events, in UTC days. */
+const SOON_DAYS = 7;
+
+/** It starts within a week, in the UTC days its "Starts in" line counts. */
+const startsSoon = (event: SeasonalEvent, now: number): boolean =>
+	Math.floor(Date.parse(event.startsAt) / DAY_MS) - Math.floor(now / DAY_MS) <=
+	SOON_DAYS;
+
+/**
+ * The seasonal events that start within a week, on /events under what is on
+ * now: a player who never opens /events/seasonal still hears of New Year
+ * before it starts. Nothing at all when none is that close.
+ */
+export function SeasonComingUp({
+	events,
+	now,
+}: {
+	events: readonly SeasonalEvent[];
+	now: number;
+}) {
+	const soon = groupSeasonalEvents(events).upcoming.filter((event) =>
+		startsSoon(event, now)
+	);
+	if (soon.length === 0) {
+		return null;
+	}
+	return (
+		<EventSection title="Coming up">
+			<CardGrid brief events={soon} now={now} />
 		</EventSection>
 	);
 }

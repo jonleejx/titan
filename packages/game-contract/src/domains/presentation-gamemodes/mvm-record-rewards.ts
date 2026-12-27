@@ -106,9 +106,25 @@ export function placeText(place: number): string {
 	return `${place}${end ?? "th"}`;
 }
 
-/** "12.4 s faster". */
-export const fasterText = (seconds: number) =>
-	`${seconds < 1 ? Number(seconds.toFixed(3)) : Number(seconds.toFixed(1))} s faster`;
+const MINUTE = 60;
+const HOUR = 3600;
+
+/** "0.25 s faster", "12.4 s faster", "1 min 35 s faster", "1 h 2 min faster". */
+export function fasterText(seconds: number): string {
+	const short = Number(seconds.toFixed(seconds < 1 ? 3 : 1));
+	if (short < MINUTE) {
+		return `${short} s faster`;
+	}
+	const whole = Math.round(seconds);
+	const parts =
+		whole < HOUR
+			? [`${Math.floor(whole / MINUTE)} min`, `${whole % MINUTE} s`]
+			: [
+					`${Math.floor(whole / HOUR)} h`,
+					`${Math.floor((whole % HOUR) / MINUTE)} min`,
+				];
+	return `${parts.filter((part) => !part.startsWith("0 ")).join(" ")} faster`;
+}
 
 /** What the player did for it. */
 function doneFor(reward: MvmRunReward): string {
