@@ -47,59 +47,66 @@ const folder = (id) => `gamebanana-${id}`;
 const note = (id) => `${CUSTOM}\\${folder(id)}\\${NOTE}`;
 const there = async (id) => (await readdir(CUSTOM)).includes(folder(id));
 const activity = main.locator(".dl-activity:visible");
+/** "Pick one": the 55 MB are in, and hold more than one mod. */
+const which = main.getByRole("dialog").filter({ hasText: "Pick one" });
 const alert = main
 	.getByRole("main")
 	.getByRole("alert")
 	.filter({ hasText: "didn't load" });
 
+/** A fresh download: its line with the speed, or null when it was in before. */
+async function start(theme) {
+	// What arrived is kept for the next try: start from nothing.
+	await invoke("gamebanana_discard", { id: BIG });
+	await open(`${LIST}/${BIG}`, theme);
+	await button("Install").click({ timeout: WAIT_MS });
+	const line = activity.filter({ hasText: BYTES });
+	await line.or(which).first().waitFor({ timeout: WAIT_MS });
+	return line.innerText({ timeout: 1000 }).catch(() => null);
+}
+
+/** Cancels the download; false when it was in already. */
+async function stopped() {
+	if (!(await which.isVisible())) {
+		await button("Cancel")
+			.click({ timeout: 2000 })
+			.catch(() => undefined);
+		await button("Install").or(which).first().waitFor({ timeout: WAIT_MS });
+	}
+	if (await which.isVisible()) {
+		await which.getByRole("button", { exact: true, name: "Cancel" }).click();
+		await which.waitFor({ state: "hidden", timeout: WAIT_MS });
+		return false;
+	}
+	return true;
+}
+
 async function progress() {
 	const mod = await invoke("gamebanana_mod", { id: BIG });
-	const start = async () => {
-		await button("Install").click({ timeout: WAIT_MS });
-		const line = activity.filter({ hasText: BYTES });
-		await line.waitFor({ timeout: WAIT_MS });
-		return line;
-	};
-	await open(`${LIST}/${BIG}`, "dark");
-	const line = await start();
-	const said = (await line.innerText()).replaceAll(/\s+/gu, " ");
-	await button("Cancel").click();
-	await button("Install").waitFor({ timeout: WAIT_MS });
-	expect(true, `"${mod.name}" shows its progress: ${said}`);
+	let said = null;
+	let cancelled = false;
+	for (let tries = 0; tries < PICTURE_TRIES && !cancelled; tries += 1) {
+		const text = await start("dark");
+		said = text ?? said;
+		cancelled = (await stopped()) && text !== null;
+	}
+	if (cancelled) {
+		const line = said.replaceAll(/\s+/gu, " ");
+		expect(true, `"${mod.name}" shows its progress: ${line}`);
+	} else {
+		console.log("::warning::not checked: Cancel, the 55 MB came too fast");
+	}
 	expect(!(await there(BIG)), "Cancel installs nothing");
 	for (const theme of ["light", "dark"]) {
 		let taken = false;
 		for (let tries = 0; tries < PICTURE_TRIES && !taken; tries += 1) {
-			// What arrived is kept for the next try: start from nothing again.
-			await invoke("gamebanana_discard", { id: BIG });
-			await open(`${LIST}/${BIG}`, theme);
-			await start();
+			await start(theme);
 			await shoot(`modcases-progress-${theme}`);
 			taken = await stopped();
 		}
 		console.log(`the picture (${theme}) shows the download: ${taken}`);
 	}
 	await invoke("gamebanana_discard", { id: BIG });
-}
-
-/** Cancels the download; false when it was in already, then it goes again. */
-async function stopped() {
-	await button("Cancel")
-		.click({ timeout: 2000 })
-		.catch(() => undefined);
-	const end = Date.now() + WAIT_MS;
-	while (Date.now() < end) {
-		if (await there(BIG)) {
-			await sleep(2000);
-			await invoke("delete_custom_entry", { enabled: true, name: folder(BIG) });
-			return false;
-		}
-		if (await button("Install").isVisible()) {
-			return true;
-		}
-		await sleep(500);
-	}
-	throw new Error("the download neither stopped nor ended");
 }
 
 async function pickFile() {
