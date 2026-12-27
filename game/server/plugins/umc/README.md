@@ -21,6 +21,7 @@ The map vote, nominate and rtv of the x1000 Hub (`TITAN_HUB_PLUGINS` with `umc-c
   downloads the winner. Upstream drops them.
 - What staff do with the map category of the admin menu and the `sm_` map commands goes to the staff log with `LogAction`
   (titantf/titan#2661), and the menu says when nothing changed and why (titantf/titan#2662). Upstream only writes its own log.
-- Built by `game/scripts/compile-umc.sh` (setup.sh on the server, the `game` CI job). The archive's
+- Built by `game/scripts/compile-umc.sh` (setup.sh on the server, the `game` CI job, and each plugin release since
+  titantf/titan#3341: a changed file reaches the server like Titan's own plugins). The archive's
   copies in `plugins/disabled` are no longer used.
 - Wording: Titan's `ultimate-mapchooser.phrases.txt`; `titan-chattag` swaps the `[UMC]` and `[SM]` tags.

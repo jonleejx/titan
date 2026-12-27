@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build Ultimate Mapchooser (game/server/plugins/umc, titantf/titan#827) with the pinned SourceMod 1.12
-# compiler. Used by game/server/setup.sh on the server and by CI (.github/workflows/game.yml).
+# compiler. Used by plugin-release.sh, by game/server/setup.sh on the server and by CI (.github/workflows/game.yml).
 #
 #   game/scripts/compile-umc.sh <spcomp64> <out dir> [umc-core umc-nominate ...]
 #

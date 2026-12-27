@@ -27,6 +27,7 @@ on:
       - game/scripts/compile-randomizer.sh
       - game/scripts/compile-rtd.sh
       - game/scripts/compile-sf2.sh
+      - game/scripts/compile-umc.sh
       - game/scripts/event_types.py
       - game/scripts/fetch-rtd.sh
       - game/scripts/fetch-sf2.sh

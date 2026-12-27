@@ -3,7 +3,7 @@
 
     python3 game/server/plugin_github_test.py
 """
-import contextlib, http.server, importlib.util, io, json, os, shutil, ssl, subprocess, sys, tempfile, threading
+import contextlib, http.server, importlib.util, io, json, os, re, shutil, ssl, subprocess, sys, tempfile, threading
 import time, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -123,6 +123,16 @@ class GithubTest(TitanZip, unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.plugins, "tf2x10.smx")))
         self.assertEqual((self.run_pull("updates on\ntitan stable\n", "--rollback")[0], [self.read(n) for n in names]), (0, [b"old " + n.encode() for n in names]))
         self.assertEqual(sorted(os.listdir(os.path.join(self.plugins, "disabled"))), ["randomizer", "rtd.smx", "slender", "tf2x10.smx"])
+
+    def test_map_vote_plugins_follow_the_release(self):  # #3341
+        with open(os.path.join(HERE, "..", "scripts", "compile-umc.sh")) as f:
+            built = re.search(r"^ALL=\(([^)]*)\)", f.read(), re.M).group(1).split()
+        self.assertEqual((len(built), [n for n in built if not github.may_replace("titan", f"{n}.smx")]), (10, []))
+        self.write("umc-core.smx", b"old core")
+        self.release("titan", "plugins-v3.1.0.2", {"umc-core.smx": b"new core", "umc-nominate.smx": b"nominate"})
+        code, out = self.run_pull("updates on\ntitan stable\n")
+        self.assertEqual((code, self.read("umc-core.smx")), (0, b"new core"), out)
+        self.assertFalse(os.path.exists(os.path.join(self.plugins, "umc-nominate.smx")))  # not on this server
 
     def test_off_is_the_default(self):
         self.release(REPO, "v1.0.2", {NAME: b"new"})

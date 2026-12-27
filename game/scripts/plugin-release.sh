@@ -7,6 +7,7 @@
 #     last good list merged in titantf/Saysounds (saysounds.py, titantf/titan#153);
 #   - the server's own plugins (game/server/plugins/*.sp), as setup.sh builds them;
 #   - Slender Fortress (compile-sf2.sh), for plugins/disabled/slender/ on the servers that have it;
+#   - Ultimate Mapchooser (compile-umc.sh, #3341), the ten umc-* plugins, for plugins/ on the servers that have them;
 #   - Roll the Dice (compile-rtd.sh, #1813), for plugins/ and plugins/disabled/ on the servers that have it;
 #   - Randomizer (compile-randomizer.sh, #2904), for plugins/disabled/randomizer/ on the servers that have it.
 # The compiler is the one pinned in game/vendor/lock.json (artifact `compiler`).
@@ -49,6 +50,7 @@ printf '#if defined _titan_version_included\n #endinput\n#endif\n#define _titan_
 bash "$G/scripts/compile-server-plugins.sh" "$SM/spcomp64" "$OUT" "$VINC"
 rm -rf "$VINC"
 bash "$G/scripts/compile-sf2.sh" "$SM/spcomp64" "$OUT/sf2.smx"
+bash "$G/scripts/compile-umc.sh" "$SM/spcomp64" "$OUT"
 # Its source comes from upstream's repository: without it the release still goes out, and the servers keep the rtd.smx they have.
 bash "$G/scripts/compile-rtd.sh" "$SM/spcomp64" "$OUT/rtd.smx" || { rm -f "$OUT/rtd.smx"; echo "::warning::Roll the Dice did not compile, this release has no rtd.smx"; }
 # The same for Randomizer.
