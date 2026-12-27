@@ -11,6 +11,7 @@ import { useState } from "react";
 import { useOpenedOnce } from "@/components/core/lazy-dialog";
 
 import { PageContainer } from "@/components/site/page-header";
+import { SignInLink } from "@/components/site/sign-in-link";
 import { useIsSample } from "@/components/site/skullet";
 import { ItemCounter } from "@/components/stats/item-counter";
 import { useLimitedOffers } from "@/components/supply/hooks";
@@ -18,7 +19,6 @@ import type { MarketSection } from "@/config/market-sections";
 import { useMe } from "@/hooks/use-me";
 import { useT } from "@/i18n/provider";
 import { livePoll } from "@/lib/query-policy";
-import { steamSignInUrl } from "@/lib/steam-sign-in";
 
 import {
 	clearedFilters,
@@ -180,10 +180,7 @@ export function MarketBrowser({
 			{t("Sell")}
 		</Button>
 	) : (
-		<Button
-			nativeButton={false}
-			render={<a href={steamSignInUrl("/market")} />}
-		>
+		<Button nativeButton={false} render={<SignInLink callbackURL="/market" />}>
 			{t("Sign in to sell")}
 		</Button>
 	);

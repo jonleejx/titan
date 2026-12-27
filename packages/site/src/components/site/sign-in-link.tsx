@@ -3,7 +3,7 @@
 import type { ComponentProps } from "react";
 
 import { platform } from "@/lib/platform";
-import { steamSignInUrl } from "@/lib/steam-sign-in";
+import { signInUrlHere, steamSignInUrl } from "@/lib/steam-sign-in";
 
 /**
  * A link that signs in with Steam and comes back to `callbackURL`, for the
@@ -15,12 +15,14 @@ export function SignInLink({
 	children,
 	...props
 }: Omit<ComponentProps<"a">, "href" | "onClick"> & { callbackURL: string }) {
-	const href = steamSignInUrl(callbackURL);
 	return (
 		<a
 			{...props}
-			href={href}
+			href={steamSignInUrl(callbackURL)}
 			onClick={(event) => {
+				// The address may have gained filters or a #part since it was drawn.
+				const href = signInUrlHere(callbackURL);
+				event.currentTarget.href = href;
 				if (platform().openTab) {
 					event.preventDefault();
 					platform().signIn(href);

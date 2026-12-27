@@ -52,11 +52,11 @@ import { useItemPreview } from "@/components/items/preview/use-item-preview";
 import { ShareToFeedButton } from "@/components/items/share/share-to-feed";
 import { PaintShopNote } from "@/components/paint/paint-shop-note";
 import { EggOddsNote } from "@/components/pets/egg-odds-note";
+import { SignInLink } from "@/components/site/sign-in-link";
 import { TrySiteThemeButton } from "@/components/site-themes/try-site-theme-button";
 import { StrangeShopNote } from "@/components/strange/strange-shop-note";
 import { TitleSizeShopNote } from "@/components/title-size/title-size-shop-note";
 import { mostAffordable } from "@/lib/amount";
-import { steamSignInUrl } from "@/lib/steam-sign-in";
 
 import { PartOfBundles } from "./bundles/part-of-bundles";
 import { FavouriteButton } from "./favourites";
@@ -364,7 +364,7 @@ function ItemActions({
 		return (
 			<Button
 				nativeButton={false}
-				render={<a href={steamSignInUrl("/shop")} />}
+				render={<SignInLink callbackURL="/shop" />}
 				size="sm"
 			>
 				Sign in to buy

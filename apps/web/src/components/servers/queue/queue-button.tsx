@@ -21,9 +21,9 @@ import {
 	useLeaveQueue,
 	useServerQueue,
 } from "@/components/servers/queue/use-queue";
+import { SignInLink } from "@/components/site/sign-in-link";
 import { useMe } from "@/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
-import { steamSignInUrl } from "@/lib/steam-sign-in";
 import type { Playlist } from "../playlists/playlist-model";
 import "@/servers-list.css";
 
@@ -125,10 +125,10 @@ export function QueueButton({ playlist }: { playlist: Playlist }) {
 	const follows = party !== null && !party.leading;
 	if (!me) {
 		return (
-			<a className={LOOK} href={steamSignInUrl(pathname || "/servers")}>
+			<SignInLink callbackURL={pathname || "/servers"} className={LOOK}>
 				<UsersIcon aria-hidden="true" className="size-4" />
 				Sign in to queue
-			</a>
+			</SignInLink>
 		);
 	}
 	if (isQueued(queue) && queue?.title === playlist.name) {

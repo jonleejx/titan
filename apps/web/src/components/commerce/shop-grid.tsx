@@ -16,8 +16,8 @@ import {
 	useEquipDialog,
 } from "@/components/inventory/equip-button";
 import { QueryView } from "@/components/site/query-state";
+import { SignInLink } from "@/components/site/sign-in-link";
 import { useMe } from "@/hooks/use-me";
-import { steamSignInUrl } from "@/lib/steam-sign-in";
 import { SAMPLE_SHOP_ITEMS } from "./commerce-sample";
 import { toEquipItem } from "./equip-item";
 import { FavouriteButton } from "./favourites";
@@ -61,7 +61,7 @@ export function TileFooter({
 			<Button
 				className="w-full px-1"
 				nativeButton={false}
-				render={<a href={steamSignInUrl("/shop")} />}
+				render={<SignInLink callbackURL="/shop" />}
 				size="sm"
 				variant="outline"
 			>

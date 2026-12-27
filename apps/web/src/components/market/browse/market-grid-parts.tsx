@@ -4,9 +4,9 @@ import type { BrowsePage } from "@hype/contracts/market-browse";
 import { Button } from "@hype/ui/components/button";
 import { Skeleton } from "@hype/ui/components/skeleton";
 import { cn } from "@hype/ui/lib/utils";
+import { SignInLink } from "@/components/site/sign-in-link";
 import { useT } from "@/i18n/provider";
 import type { Translate } from "@/i18n/translate";
-import { steamSignInUrl } from "@/lib/steam-sign-in";
 
 import { isFiltered, type MarketFilters } from "./filters";
 import { MarketCard } from "./market-card";
@@ -75,7 +75,7 @@ export function EmptyGrid({
 				) : (
 					<Button
 						nativeButton={false}
-						render={<a href={steamSignInUrl("/market")} />}
+						render={<SignInLink callbackURL="/market" />}
 					>
 						{t("Sign in to sell")}
 					</Button>
