@@ -943,7 +943,7 @@
 	}
 	"356" //Conniver's Kunai
 	{
-		"hidden maxhealth non buffed" "-1799" //-124 HP
+		"hidden maxhealth non buffed" "-1799" //Down to 1 HP, whatever else adds health
 		"overheal decay bonus" "0.6" //40% longer overheal
 		"heal on kill" "1900" //+1900 HP on Kill
 		"overheal bonus" "2"
@@ -957,10 +957,10 @@
 	}
 	"401" //Shahanshah
 	{
-		"dmg bonus while half dead" "0" //+250% Damage when <50% Health
-		"dmg penalty while half alive" "2" //-100% Damage when >50% Health
-		"health from healers reduced" "0.5" //No Healing from medics. Ever.
-		"health from packs increased" "0.5" //+500% Health from packs
+		"dmg bonus while half dead" "0" //No damage when <50% Health
+		"dmg penalty while half alive" "2" //Double damage when >50% Health
+		"health from healers reduced" "0.5" //Half the healing from medics
+		"health from packs increased" "0.5" //Half the health from packs
 		"max health additive bonus" "175"
 	}
 	"402" //Bazaar Bargain
