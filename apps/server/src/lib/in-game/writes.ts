@@ -224,6 +224,7 @@ export const WRITES_ALLOWED: readonly string[] = [
 	"PUT /api/inventory/loadout/:preset/:slot",
 	"PUT /api/inventory/loadout/:preset/weapons/:classType/:slot",
 	"PATCH /api/inventory/loadout/active",
+	"DELETE /api/inventory/loadout/items/:id",
 	"POST /api/inventory/loadout/presets",
 	"DELETE /api/inventory/loadout/presets/:preset",
 	"PATCH /api/inventory/loadout/presets/:preset",
