@@ -171,7 +171,8 @@ void Times_StaffTest(const char[] what, int reason = CHEAT_COMMAND)
 	Times_Cheat(reason, what);
 }
 
-static void Times_CheckSettings()
+/** Fast mode, Chaos, a run modifier or another weapon list is on: the run is not ranked. */
+void Times_CheckSettings()
 {
 	TimesCheats_Check();
 	if (Fast_On() || g_bChaosOn || g_iMods != 0 || !Versions_Same())

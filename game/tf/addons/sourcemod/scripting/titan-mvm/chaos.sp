@@ -311,6 +311,10 @@ static void Chaos_TurnOn()
 	Chaos_ClearEffects();
 	g_bChaosOn = true;
 	Mvm_Popfile(g_sChaosPopfile, sizeof(g_sChaosPopfile));
+	if (g_bWaveActive)
+	{
+		Times_CheckSettings(); // it can be off again when the wave ends
+	}
 	ChaosFx_HookAll();
 	EmitSoundToAll(CHAOS_SOUND);
 	LogMessage("titan-mvm: Chaos mode on for %s", g_sChaosPopfile);

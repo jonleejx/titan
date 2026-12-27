@@ -127,6 +127,17 @@ describe("MvM Chaos mode (#693)", () => {
 		);
 	});
 
+	test("turned on in a wave it takes the run off the boards at once", () => {
+		const on = body(chaos, "static void Chaos_TurnOn()");
+		const check = on.indexOf(
+			"if (g_bWaveActive)\n\t{\n\t\tTimes_CheckSettings();"
+		);
+		expect(check).toBeGreaterThan(on.indexOf("g_bChaosOn = true;"));
+		expect(
+			body(read("titan-mvm/times.sp"), "\nvoid Times_CheckSettings()")
+		).toContain("g_bChaosOn");
+	});
+
 	test("players are told about !chaos once a map", () => {
 		const spawn = body(chaos, "public void Event_ChaosSpawn(");
 		expect(spawn).toContain("g_bChaosTold[client] = true;");
