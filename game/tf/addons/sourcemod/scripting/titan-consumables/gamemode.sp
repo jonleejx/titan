@@ -1,6 +1,8 @@
 // titan-consumables: game mode detection used by the consumable rules
 // (legacy titan/stock/gamemode.sp: `sm_servertype` + mod natives).
 
+#include <titan/common/aot-side>
+
 // Optional natives of the game-mode plugins (declared here: their vendored
 // includes are old-style syntax; Slender Fortress: <titan/slender>).
 native bool VSH_IsSaxtonHaleModeEnabled();
@@ -17,6 +19,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 	MarkNativeAsOptional("FF2_IsFF2Enabled");
 	MarkNativeAsOptional("FF2_GetRoundState");
 	TitanSlender_MarkOptional();
+	Titan_MarkAotOptional(); // MvM items: the players' side (#3560)
 	MarkNativeAsOptional("RTD2_Force"); // the Grand Finale (finale.sp)
 	MarkNativeAsOptional("TitanMvm_RefundUpgrades"); // Change Class (classswap.sp)
 	MarkNativeAsOptional("TitanMvm_GiveCash"); // Cash Packs (cashpack.sp)

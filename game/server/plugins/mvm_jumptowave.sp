@@ -9,6 +9,7 @@
 #include <sdktools>
 #include <nativevotes>
 #include <titan/readyvote>
+#include <titan/common/aot-side>
 
 int g_iJumpWave = 1;
 int g_iOldFlags = -1;
@@ -21,6 +22,12 @@ public Plugin myinfo =
 	version     = TITAN_VERSION,
 	url         = "http://www.sourcemod.net"
 };
+
+public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
+{
+	Titan_MarkAotOptional();
+	return APLRes_Success;
+}
 
 public void OnPluginStart()
 {
@@ -35,9 +42,9 @@ public Action Command_VoteWave(int iClient, int iArgs)
 		return Plugin_Handled;
 	}
 
-	if (GetClientTeam(iClient) != 2) // RED: the defenders
+	if (GetClientTeam(iClient) != Titan_HumanTeam()) // RED, or BLU on Attack on Teufort (#3560)
 	{
-		PrintCenterText(iClient, "Only defenders can call this vote.");
+		PrintCenterText(iClient, "Only players on %s can call this vote.", Titan_HumansOnBlu() ? "BLU" : "RED");
 		return Plugin_Handled;
 	}
 

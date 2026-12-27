@@ -32,7 +32,7 @@ bool Buffs_Closed(int client, char[] why, int maxlen)
 	}
 	else if (!Buffs_IsBuyer(client))
 	{
-		strcopy(why, maxlen, "Only defenders can buy buffs.");
+		Format(why, maxlen, "Only players on %s can buy buffs.", Mvm_HumanTeam() == view_as<int>(TFTeam_Blue) ? "BLU" : "RED");
 	}
 	else if (!Mods_WaveRunning() && !Mission_BetweenWaves())
 	{

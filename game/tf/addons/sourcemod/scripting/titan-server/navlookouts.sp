@@ -17,7 +17,7 @@
 /** More areas than any map has: the list was not read right. */
 #define NAVLOOKOUTS_MOST 65536
 
-native bool AOT_IsActive();
+// AOT_IsActive: titan/common/aot-side.inc
 
 DynamicDetour g_hNavLookouts;
 Handle g_hNavLookoutsArea;

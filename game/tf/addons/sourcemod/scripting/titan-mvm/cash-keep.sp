@@ -22,7 +22,8 @@
 //
 // Forgotten at a won wave and a jump to another wave (the checkpoint has it), a mission restart or change,
 // and a map change. What is owed stays owed after a jump.
-// Who is away or not on RED when the cash comes back gets it at their next spawn.
+// Who is away or not on the players' side (RED, or BLU on Attack on Teufort) when the cash comes back gets it
+// at their next spawn.
 //
 // Log lines (grep "cash:"):
 //   cash: gave <n> to <player>, <before> -> <after>
@@ -104,7 +105,7 @@ public void CashKeep_OnFailed(Event event, const char[] name, bool dontBroadcast
 	s_hKeepNew.Clear();
 }
 
-/** TF2 sets the cash of everyone on RED at this event: a second later it is done. */
+/** TF2 sets everyone's cash at this event (on BLU Attack on Teufort does, a frame later): a second later it is done. */
 public void CashKeep_OnRoundStart(Event event, const char[] name, bool dontBroadcast)
 {
 	if (s_bKeepWaiting)
@@ -160,7 +161,7 @@ static void CashKeep_Pay(int client)
 
 bool CashKeep_Can(int client)
 {
-	return CashKeep_Counts(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red);
+	return CashKeep_Counts(client) && GetClientTeam(client) == Mvm_HumanTeam();
 }
 
 /** TF2 keeps a count of what this player spends. */

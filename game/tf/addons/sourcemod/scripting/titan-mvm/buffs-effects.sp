@@ -230,7 +230,7 @@ public Action Buffs_OnTakeDamage(int victim, int &attacker, int &inflictor, floa
 		return Plugin_Continue;
 	}
 	float scale = 1.0;
-	if (victim > MaxClients || Mods_IsRobot(victim))
+	if (victim > MaxClients || Novus_IsRobot(victim))
 	{
 		if (Buffs_IsBuyer(attacker) && Buffs_Level(attacker, BUFFS_DAMAGE) > 0 && !TF2_IsPlayerInCondition(attacker, TFCond_RuneStrength))
 		{
@@ -251,7 +251,7 @@ public Action Buffs_OnTakeDamage(int victim, int &attacker, int &inflictor, floa
 
 // ---- the team ----
 
-/** `client` bought it: everybody on RED gets it. */
+/** `client` bought it: everybody on the players' side gets it. */
 void BuffsEffects_Team(int client, int item)
 {
 	if (item == BUFFS_TEAM_RESPAWN)
@@ -261,7 +261,7 @@ void BuffsEffects_Team(int client, int item)
 	}
 	for (int player = 1; player <= MaxClients; player++)
 	{
-		if (!IsClientInGame(player) || !IsPlayerAlive(player) || GetClientTeam(player) != view_as<int>(TFTeam_Red))
+		if (!IsClientInGame(player) || !IsPlayerAlive(player) || GetClientTeam(player) != Mvm_HumanTeam())
 		{
 			continue;
 		}
@@ -296,7 +296,7 @@ static bool BuffsEffects_AnyoneUp()
 {
 	for (int client = 1; client <= MaxClients; client++)
 	{
-		if (IsClientInGame(client) && IsPlayerAlive(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red))
+		if (IsClientInGame(client) && IsPlayerAlive(client) && GetClientTeam(client) == Mvm_HumanTeam())
 		{
 			return true;
 		}
@@ -304,14 +304,14 @@ static bool BuffsEffects_AnyoneUp()
 	return false;
 }
 
-/** Who waits to respawn on RED, not those lying at a grave a teammate can revive. */
+/** Who waits to respawn on the players' side, not those lying at a grave a teammate can revive. */
 static int BuffsEffects_Respawn(bool now)
 {
 	bool revives = GetFeatureStatus(FeatureType_Native, "TitanRevives_IsHeld") == FeatureStatus_Available;
 	int count = 0;
 	for (int client = 1; client <= MaxClients; client++)
 	{
-		if (!IsClientInGame(client) || IsPlayerAlive(client) || GetClientTeam(client) != view_as<int>(TFTeam_Red)
+		if (!IsClientInGame(client) || IsPlayerAlive(client) || GetClientTeam(client) != Mvm_HumanTeam()
 			|| TF2_GetPlayerClass(client) == TFClass_Unknown || (revives && TitanRevives_IsHeld(client)))
 		{
 			continue;

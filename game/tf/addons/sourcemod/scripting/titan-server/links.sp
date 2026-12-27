@@ -35,10 +35,10 @@ void Links_Init()
 		}
 	}
 
-	RegConsoleCmd("sm_stuck", Command_JoinRed, "Join RED if you are stuck in spectator.");
-	RegConsoleCmd("sm_joinblu", Command_JoinBlu, "How to join BLU. In MvM players defend on RED.");
-	RegConsoleCmd("sm_joinblue", Command_JoinBlu, "How to join BLU. In MvM players defend on RED.");
-	RegConsoleCmd("sm_bwr", Command_JoinBlu, "How to join BLU. In MvM players defend on RED.");
+	RegConsoleCmd("sm_stuck", Command_JoinRed, "Join your team if you are stuck in spectator.");
+	RegConsoleCmd("sm_joinblu", Command_JoinBlu, "How to join BLU, where the mode lets you.");
+	RegConsoleCmd("sm_joinblue", Command_JoinBlu, "How to join BLU, where the mode lets you.");
+	RegConsoleCmd("sm_bwr", Command_JoinBlu, "How to join BLU, where the mode lets you.");
 	// sm_mc belongs to the titan-items Medic Cry shortcut (scripts/game/collisions.ts).
 	// sm_hop / sm_servers / sm_serverhop open the server hop menu of titan-hop.
 	RegConsoleCmd("sm_online", Command_Online, "Players online on every Titan server.");
@@ -95,6 +95,15 @@ public Action Command_JoinRed(int client, int args)
 
 public Action Command_JoinBlu(int client, int args)
 {
+	int side = Titan_AotSide();
+	if (GameRules_GetProp("m_bPlayingMannVsMachine") != 0 && side != 0)
+	{
+		// Attack on Teufort: all players are on one side, and their vote (!side) changes it (#3560).
+		bool blu = side == view_as<int>(TFTeam_Blue);
+		ReplyToCommand(client, "%sAll players are on %s now. To vote for %s, type !side between waves.", TITAN_TAG_PLAIN,
+			blu ? "BLU" : "RED", blu ? "RED" : "BLU");
+		return Plugin_Handled;
+	}
 	if (GameRules_GetProp("m_bPlayingMannVsMachine") != 0)
 	{
 		ReplyToCommand(client, "%sIn MvM you defend on RED. BLU is the team of the robots, so you can't pick it.", TITAN_TAG_PLAIN);

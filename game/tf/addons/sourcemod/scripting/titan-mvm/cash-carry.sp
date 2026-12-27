@@ -3,7 +3,7 @@
 //
 // A pack given while no wave runs (TitanMvm_GiveCash with pack = true, cash-keep.sp) counts as unused
 // until a wave starts. When the mission changes or restarts, or the map changes, its full amount
-// waits, also when it was already spent. The player gets it back once, as soon as they are alive on RED
+// waits, also when it was already spent. The player gets it back once, as soon as they are alive on the players' side
 // in their next mission on this server, before auto-upgrade spends (AutoUpgrade_Tick calls
 // CashCarry_Tick first). In setup it counts as unused again, so a second change carries it again.
 // It is not a new use: the one pack per wave of titan-consumables stays free.

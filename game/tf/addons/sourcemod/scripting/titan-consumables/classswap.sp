@@ -61,6 +61,11 @@ bool ClassSwap_CheckUsable(int client)
 	{
 		Titan_PrintPlain(client, "\x07FF4040Join a team first. The item was not consumed.");
 	}
+	else if (Gamemode_IsMvM() && Titan_HumansOnBlu())
+	{
+		// TitanMvm_RefundUpgrades and auto-upgrade work on RED only: the upgrades of the old class would stay.
+		Titan_PrintPlain(client, "\x07FF4040Change Class does not work yet while the players are on BLU. The item was not consumed.");
+	}
 	else if (Gamemode_IsMvM() && team != view_as<int>(TFTeam_Red))
 	{
 		Titan_PrintPlain(client, "\x07FF4040In MvM this item works on RED only. The item was not consumed.");

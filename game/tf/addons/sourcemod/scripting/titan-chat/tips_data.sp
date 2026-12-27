@@ -9,6 +9,7 @@
 //     {{MVM}}   MvM maps (mvm_) and Attack on Teufort
 //     {{NORM}}  normal MvM maps: mvm_, not Machine Attacks, 30 waves or L6F
 //     {{AOT}}   Attack on Teufort        {{MA}}   Machine Attacks maps (mvm_ma_)
+//     {{BLU}}   Attack on Teufort while the players are on BLU (#3560)
 //     {{SF2}}   Slender Fortress         {{x10}}  server type with x10
 //     {{MINI}}  minigame servers (Minigames, TF2 Ware, Wario Ware, Slide)
 //     {{IDLE}}  Idle servers: the tips about that server (#1815)
@@ -22,7 +23,8 @@
 //                          position, or withdrawals from the gem bank
 //                          (keys: bootstrap section `applications`)
 //     {{not:<mode tag>}}   not in that mode. {{not:IDLE}}: play pays nothing on
-//                          an Idle server, only time played does (nopay.inc)
+//                          an Idle server, only time played does (nopay.inc).
+//                          {{not:BLU}}: titan-mvm has it for RED only
 // Launcher tips (#1441) name only what Titan Launcher installs (its content
 // packs and apps/desktop/src-tauri/src/content/mods/catalog.rs) and end with
 // /launcher. The Machine Attacks one is in the list once for every server and
@@ -61,7 +63,7 @@ char g_sTips[][] =
 	"{{cmd:sm_throwback}}Miss the old days? Type `/throwback` to show everyone a random old message from the global chat.",
 	"Type `:shrug:`, `:lenny:` or `:tableflip:` in chat to send a text face. See them all at `titan.tf/docs/formatting`",
 	"{{cmd:sm_feedback}}Like this map, or not? Tell the staff with `/feedback (text)`.",
-	"{{MVM}}Robots scale with your team: 6 defenders play a mission as designed, fewer make robots weaker and waves smaller, more give robots more health.",
+	"{{MVM}}{{map:mvm_}}Robots scale with your team: 6 defenders play a mission as designed, fewer make robots weaker and waves smaller, more give robots more health.",
 	"{{not:IDLE}}{{cmd:sm_legends}}Seven Legends wake one by one as giant boss robots. Everything you do on any Titan server helps beat the one at the front: `titan.tf/return-of-the-legends`",
 	"{{MINI}}Rate this map from 1 to 5 stars with `/rate`, and see its score with `/rating`.",
 	"{{cmd:sm_wts}}Selling something? Make a post at `titan.tf/market/posts/new`, then type `/wts` to show it to everyone on this server.",
@@ -73,7 +75,7 @@ char g_sTips[][] =
 	"{{MA}}{{map:mvm_ma_ep1_}}{{cmd:sm_hint}}Lost? Type `/hint` to see what to do next and where. Help also comes on its own when the team is stuck: `/hint off` stops that.",
 	"Type `/boosts` to see every XP boost you have right now.",
 	"{{cmd:sm_marry}}Type `/marry` to propose to a player. See your couple and its score with `/couple`, and the top couples with `/couples`.",
-	"{{MVM}}{{cmd:sm_autoupgrade}}Auto-upgrade spends your MvM cash on your class's upgrades for you. Type `/autoupgrade` to turn it on or off.",
+	"{{MVM}}{{not:BLU}}{{cmd:sm_autoupgrade}}Auto-upgrade spends your MvM cash on your class's upgrades for you. Type `/autoupgrade` to turn it on or off.",
 	"{{MVM}}{{cmd:sm_voterestart}}Wave glitched? Type `/voterestart` to vote to restart it.",
 	"{{MA}}{{cmd:sm_chaos}}Type `/chaos` to vote for Chaos mode: every minute your team picks 1 of 3 random effects, and the robots get one too.",
 	"{{not:IDLE}}{{REG}}{{MINI}}Team Contracts start on their own during a match. Finish one with your team to earn a reward for everyone who helped.",
@@ -116,7 +118,7 @@ char g_sTips[][] =
 	"Every 20 minutes you get a roll for a free item: 1 in 30, or 1 in 20 on weekends.",
 	"{{cmd:sm_moonwalk}}Dance as the Scout with `/moonwalk` or `/ninjarun`, or as the Spy with `/moonwalk` or `/bodyroll`. The dances are in `/shop`.",
 	"{{MVM}}Headshots with any hitscan weapon deal critical damage to robots.",
-	"{{MVM}}Every class picks up money from as far away as a Scout. The Scout also gets health from each pile.",
+	"{{MVM}}{{not:BLU}}Every class picks up money from as far away as a Scout. The Scout also gets health from each pile.",
 	"{{NORM}}{{cmd:sm_mvmmod}}Too easy? Type `/mvmmod` between waves to vote for Glass Cannon, Low Gravity, Bloodlust, Hardcore or No Respawns.",
 	"{{MVM}}{{cmd:sm_wave}}Type `/wave (number)` to vote to skip to a wave.",
 	"{{NORM}}{{cmd:sm_perk}}After every won wave but the last you pick one of three perks for the rest of the mission. Closed the menu? Type `/perk`.",
@@ -126,7 +128,7 @@ char g_sTips[][] =
 	"{{MVM}}{{cmd:sm_buffs}}Cash left in MvM? Type `/buffs` to buy damage, speed or crits for the team until the wave ends.",
 	"Use a consumable with `/c (1-8)`, or bind a key to `sm_c 1` for slot 1. Guide: `titan.tf/docs/economy/inventory#consumables`",
 	"{{cmd:sm_proposals}}Did someone propose to you? Answer with `/accept` or `/decline`, or see all your proposals with `/proposals`.",
-	"{{MVM}}{{cmd:sm_upgradeorder}}Type `/upgradeorder` to choose what auto-upgrade buys first for each class: weapons, body, canteen or single upgrades.",
+	"{{MVM}}{{not:BLU}}{{cmd:sm_upgradeorder}}Type `/upgradeorder` to choose what auto-upgrade buys first for each class: weapons, body, canteen or single upgrades.",
 	"Type `/cheats` to see your active cheat codes and this server's shared code.",
 	"Spend your credits in the `/shop`, or search it with `/ss (name)`. Check your wallet with `/bal`.",
 	"{{cmd:sm_account}}Level or items missing? Type `/account` to see if your account has loaded, and to load it again.",
@@ -177,8 +179,8 @@ char g_sTips[][] =
 	"%ARCADE%",
 	"{{MA}}Type `/ma` for Machine Attacks help.",
 	"{{cmd:sm_drums}}The Pyro has two dances of its own: air drums with `/drums` and the Disco Reach with `/disco`.",
-	"{{MVM}}{{cmd:sm_mvmc}}Type `/mvmc` to see this map's bonus goals and how far your team is.",
-	"{{MVM}}{{AOT}}{{cmd:sm_stuck}}Stuck in spectator? Type `/stuck` to join RED.",
+	"{{MVM}}{{map:mvm_}}{{cmd:sm_mvmc}}Type `/mvmc` to see this map's bonus goals and how far your team is.",
+	"{{MVM}}{{AOT}}{{cmd:sm_stuck}}Stuck in spectator? Type `/stuck` to join your team.",
 	"{{not:IDLE}}{{REG}}Some maps have oddities at fixed spots every round. Collect one for 250 XP.",
 	"{{map:tfdb_}}{{cmd:sm_dtop}}Type `/dtop` to see the top Dodgeball players.",
 	"{{cmd:battlecall}}Equipped an emote, battle cry or spray? Use it with `em`, `battlecall` or `sprays` in console, or bind a key to it.",

@@ -1107,13 +1107,13 @@
 		"alias": "",
 		"category": "Server, links and fun",
 		"command": "!stuck",
-		"description": "Join RED if you are stuck in spectator."
+		"description": "Join your team if you are stuck in spectator."
 	},
 	{
 		"alias": "!joinblue, !bwr",
 		"category": "Server, links and fun",
 		"command": "!joinblu",
-		"description": "How to join BLU. In MvM players defend on RED."
+		"description": "How to join BLU, where the mode lets you."
 	},
 	{
 		"alias": "",

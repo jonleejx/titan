@@ -49,6 +49,7 @@
 #include <titan/common/connect>
 #include <titan/common/time>
 #include <titan/common/zone>
+#include <titan/common/aot-side>
 #include <titan/common/loading>
 #include <titan/events/players-chat>
 #include <titan/events/items>
@@ -157,6 +158,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 	Motd_CreateNatives();
 	Discord_MarkOptional();
 	ArenaAfk_MarkOptional();
+	Titan_MarkAotOptional(); // help_guide.sp: the side the players are on
 	return APLRes_Success;
 }
 

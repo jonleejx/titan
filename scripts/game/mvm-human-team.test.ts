@@ -57,3 +57,63 @@ describe("the humans who fight a wave", () => {
 		);
 	});
 });
+
+// The same side for what players do on Attack on Teufort (#3560): votes, buffs, MvM items, the Amplifier.
+describe("the players' side on Attack on Teufort", () => {
+	const PLUGINS = join(SCRIPTING, "../../../../server/plugins");
+	const plugin = (rel: string) =>
+		readFileSync(join(PLUGINS, rel), "utf8").replaceAll("\r\n", "\n");
+
+	test("is RED unless AOT runs this map and has the humans on BLU", () => {
+		const include = read("include/titan/common/aot-side.inc");
+		const side = body(include, "stock int Titan_AotSide()");
+		expect(side).toContain("|| !AOT_IsActive())");
+		expect(side.trimEnd()).toEndWith("return AOT_GetHumanTeam();");
+		expect(body(include, "stock int Titan_HumanTeam()")).toContain(
+			"return Titan_AotSide() == 3 ? 3 : 2;"
+		);
+	});
+
+	test("every plugin that asks for it loads without AOT", () => {
+		const users = [
+			read("titan-chat.sp"),
+			read("titan-consumables/gamemode.sp"),
+			read("titan-players.sp"),
+			read("titan-server.sp"),
+			plugin("Amplifier.sp"),
+			plugin("mvm_jumptowave.sp"),
+			plugin("mvm_restart_wave.sp"),
+		];
+		for (const source of users) {
+			expect(source).toContain("\tTitan_MarkAotOptional();");
+		}
+	});
+
+	test("can call the wave votes, build an Amplifier and use the MvM items", () => {
+		for (const vote of ["mvm_jumptowave.sp", "mvm_restart_wave.sp"]) {
+			expect(plugin(vote)).toContain(
+				"if (GetClientTeam(iClient) != Titan_HumanTeam())"
+			);
+		}
+		expect(body(plugin("Amplifier.sp"), "bool MayBuild(int client)")).toContain(
+			"GetClientTeam(client) == Titan_HumanTeam()"
+		);
+		for (const item of ["cashpack.sp", "tourticket.sp"]) {
+			const source = read(`titan-consumables/${item}`);
+			expect(source).toContain("GetClientTeam(client) != Titan_HumanTeam()");
+			expect(source).not.toContain("TFTeam_Red");
+		}
+	});
+
+	test("buys the buffs and gets them", () => {
+		expect(
+			body(read("titan-mvm/buffs.sp"), "bool Buffs_IsBuyer(int client)")
+		).toContain("return Mvm_IsDefender(client);");
+		const effects = read("titan-mvm/buffs-effects.sp");
+		expect(effects).not.toContain("TFTeam_Red");
+		expect(effects).not.toContain("Mods_IsRobot");
+		expect(
+			body(read("titan-mvm/cash-keep.sp"), "bool CashKeep_Can(int client)")
+		).toContain("GetClientTeam(client) == Mvm_HumanTeam()");
+	});
+});

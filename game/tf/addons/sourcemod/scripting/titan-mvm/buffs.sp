@@ -116,13 +116,14 @@ bool Buffs_On()
 	return g_cvBuffs.BoolValue && Mvm_Playing() && BuffsStation_On();
 }
 
-/** Whoever can buy: a human on RED. The server test builds with TITAN_BOTS_BUY, where bots can. */
+/** Whoever can buy: a human on the players' side (RED, or BLU on Attack on Teufort, #3560). The server test
+ * builds with TITAN_BOTS_BUY, where bots can. */
 bool Buffs_IsBuyer(int client)
 {
 #if defined TITAN_BOTS_BUY
-	return client > 0 && client <= MaxClients && IsClientInGame(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red);
+	return client > 0 && client <= MaxClients && IsClientInGame(client) && GetClientTeam(client) == Mvm_HumanTeam();
 #else
-	return Mods_IsDefender(client);
+	return Mvm_IsDefender(client);
 #endif
 }
 
@@ -176,7 +177,7 @@ void Buffs_OnMissionEnd()
 {
 	for (int client = 1; client <= MaxClients; client++)
 	{
-		if (Mods_IsDefender(client))
+		if (Mvm_IsDefender(client))
 		{
 			LogMessage("buffs: mission over, %L has %d cash left", client, Buffs_Cash(client));
 		}

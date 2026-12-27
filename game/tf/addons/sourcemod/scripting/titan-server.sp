@@ -77,6 +77,7 @@
 #include <titan/site>
 #include <titan/common/number>
 #include <titan/common/string>
+#include <titan/common/aot-side>
 #include <titan/common/time>
 #include <titan/common/used-lately>
 #include <titan/menu>
@@ -171,6 +172,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 {
 	MarkNativeAsOptional("SteamWorks_SetGameDescription");
 	AfkVotes_MarkOptional();
+	Titan_MarkAotOptional(); // links.sp: the side the players are on
 	NavLookouts_MarkOptional();
 	IdleName_RegisterNatives();
 	FarmTarget_RegisterNatives();

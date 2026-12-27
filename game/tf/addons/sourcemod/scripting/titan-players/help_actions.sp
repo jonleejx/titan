@@ -146,3 +146,9 @@ public void HelpGuide_OnPagesQueried(QueryCookie cookie, int client, ConVarQuery
 	}
 	PrintToChat(client, "%s Your game shows these pages. If one stays blank, close it and open it again, or go to %stitan.tf%s in your browser.", CHAT_TAG, C_BLUE, C_WHITE);
 }
+
+/** MvM auto-upgrade is on unless the player turned it off (titan-mvm/autoupgrade.sp). It buys for RED only. */
+bool HelpGuide_AutoBuy(int client)
+{
+	return !Titan_HumansOnBlu() && Setting_Get(client, "mvmAutoUpgrade", 1) != 0;
+}

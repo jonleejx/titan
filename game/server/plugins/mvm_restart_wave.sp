@@ -8,12 +8,12 @@
 #include <sdktools>
 #include <nativevotes>
 #include <titan/readyvote>
+#include <titan/common/aot-side>
 
 /** Seconds a map's boss_deploy_relay gets to end the round. The slowest one takes 1. */
 #define RELAY_WAIT 3.0
 
 // Attack on Teufort's wave restart (AOT 1.4.1, aot.inc), for normal maps (titantf/titan#612).
-native bool AOT_IsActive();
 native bool AOT_RestartWave();
 
 int g_iWavesBegun;   // counts mvm_begin_wave
@@ -24,13 +24,13 @@ public Plugin myinfo =
 	name        = "Vote To Restart Wave",
 	author      = "Benoist3012",
 	description = "Adds a command that allows players to vote to restart the current wave.",
-	version     = "1.1.2",
+	version     = "1.1.3",
 	url         = "http://www.sourcemod.net"
 };
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 {
-	MarkNativeAsOptional("AOT_IsActive");
+	Titan_MarkAotOptional();
 	MarkNativeAsOptional("AOT_RestartWave");
 	return APLRes_Success;
 }
@@ -61,9 +61,9 @@ public Action Command_VoteWaveRestart(int iClient, int iArgs)
 		return Plugin_Handled;
 	}
 
-	if (GetClientTeam(iClient) != 2) // RED: the defenders
+	if (GetClientTeam(iClient) != Titan_HumanTeam()) // RED, or BLU on Attack on Teufort (#3560)
 	{
-		PrintCenterText(iClient, "Only defenders can call this vote.");
+		PrintCenterText(iClient, "Only players on %s can call this vote.", Titan_HumansOnBlu() ? "BLU" : "RED");
 		return Plugin_Handled;
 	}
 

@@ -316,6 +316,7 @@ void Test_HelpStart()
 	AssertEq("MvM starts with the upgrades", Help_Step(HelpMode_Mvm, 0), HelpStep_Upgrades);
 	AssertEq("Slender starts with the rules", Help_Step(HelpMode_Slender, 0), HelpStep_Rules);
 	AssertEq("Fast mode readies up by itself", Help_HasReadyLine(HelpMode_Mvm, true), false);
+	AssertEq("Attack on Teufort waits for F4 too", Help_HasReadyLine(HelpMode_Teufort, false), true);
 	AssertEq("no waves on x1000", Help_HasReadyLine(HelpMode_Mod, false), false);
 }
 
@@ -365,7 +366,10 @@ void Test_HelpPages()
 			}
 			else if (page == HelpPage_Upgrades)
 			{
-				Help_UpgradesText(mvm, first, second, sizeof(first));
+				Help_UpgradesText(mvm, false, first, second, sizeof(first));
+				HelpText(first, first);
+				HelpText(second, second);
+				Help_UpgradesText(mvm, true, first, second, sizeof(first));
 				bytes += HelpText(first, first) + HelpText(second, second);
 			}
 			else if (page == HelpPage_Friends)

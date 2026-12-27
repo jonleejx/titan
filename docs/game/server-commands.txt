@@ -152,8 +152,8 @@ bc [1-8]||Play an equipped battle cry: bc [1-8]|Effects
 !ma|!mahelp|Machine Attacks help.|Server, links and fun
 !ad|!ads|How to mute ads.|Server, links and fun
 !slpacks||Slender Fortress boss packs.|Server, links and fun
-!stuck||Join RED if you are stuck in spectator.|Server, links and fun
-!joinblu|!joinblue, !bwr|How to join BLU. In MvM players defend on RED.|Server, links and fun
+!stuck||Join your team if you are stuck in spectator.|Server, links and fun
+!joinblu|!joinblue, !bwr|How to join BLU, where the mode lets you.|Server, links and fun
 !online||Players online on every Titan server.|Server, links and fun
 !hug [player]||Hug a player: sm_hug [player]|Server, links and fun
 !kiss [player]||Kiss a player: sm_kiss [player]|Server, links and fun
