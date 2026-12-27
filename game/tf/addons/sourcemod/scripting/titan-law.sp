@@ -31,6 +31,7 @@
 #include <ripext>
 #include <titan/api>
 #include <titan/version>
+#include <titan/common/aot-side>
 #include <titan/common/campaign>
 #include <titan/common/number>
 #include <titan/common/tag>
@@ -76,6 +77,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 	// without the friendlysimple plugin titan-law (and its dependents) would not load.
 	MarkNativeAsOptional("FriendlySimple_IsFriendly");
 	TitanSlender_MarkOptional();
+	Titan_MarkAotOptional(); // round.sp: the side the players are on
 	RegPluginLibrary("titan-law");
 	// The old monolith's library name: the archived engipads (Hub plugin) requires "titan" for
 	// Law_Progress and did not load on any server without it.

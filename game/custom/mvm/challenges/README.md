@@ -37,13 +37,13 @@ Every other block is a challenge.
 | `fail`, `lives` | `\|` list that fails the window once it fires more than `lives` times |
 | `need` | `\|` list. Each must fire inside the window before the goal counts |
 | `wave` | With goal `wave_start`: the wave number to reach |
-| `streak` | Clean waves (no RED death) in a row, instead of a goal |
+| `streak` | Clean waves (no RED death) in a row, instead of a goal. A wave vote starts the count again |
 | `everyone 1` | Every RED player who is not AFK must have activated the goal |
 | `area` | With `everyone`: `x1 y1 z1 x2 y2 z2`, the box of the finish area. The goal opens it; from then on every RED player in the box counts |
 | `activators` | Distinct RED players who must activate the goal, instead of `count`. A smaller team needs every player who is not AFK |
 | `retry 1` | A lost wave starts the challenge again when the next try begins |
 | `spot` | `\|` list of `x y z text` (text up to 63 bytes, at most 4 a challenge). A player who comes close sees the text at that place. The n-th spot belongs to the n-th `need` and goes away with it |
-| `fromstart 1` | Counts only on a run from wave 1 with no wave skipped |
+| `fromstart 1` | Counts only on a run from wave 1 with no wave skipped or left before it was won |
 | `robot`, `icon`, `giant` | Kill filters: `\|` list of pop-name globs, class icon glob, giants only |
 | `items`, `weapon`, `melee`, `crit`, `headshot` | Killing weapon filters: item indexes (space list), log-name substring, melee, crit, headshot |
 | `ordinal` | Only the n-th death of that robot name counts |

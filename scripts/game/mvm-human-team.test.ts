@@ -78,6 +78,7 @@ describe("the players' side on Attack on Teufort", () => {
 		const users = [
 			read("titan-chat.sp"),
 			read("titan-consumables/gamemode.sp"),
+			read("titan-law.sp"),
 			read("titan-players.sp"),
 			read("titan-server.sp"),
 			plugin("Amplifier.sp"),
