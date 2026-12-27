@@ -36,6 +36,7 @@ import {
 	voidWorkshopReview,
 } from "../../workshop-reviews/store";
 import { addMissionToPools } from "../mission-pools/add";
+import { endMissionTest } from "../mission-pools/end-test";
 import { missionSubmissionDetail } from "./admin";
 import { assertStillSafe } from "./prepare";
 import {
@@ -46,6 +47,7 @@ import {
 	type SubmissionWithFile,
 	sentMissions,
 	submissionGone,
+	testServers,
 	toRowWithFile,
 	WITH_FILE,
 } from "./shared";
@@ -138,6 +140,26 @@ const tellMaker = (
 		},
 		session
 	);
+
+/** Its test server stops playing it, unless a version of it was approved. */
+const endTest = async (
+	staff: StaffActor,
+	row: SubmissionWithFile,
+	why: string,
+	session: Session
+) => {
+	if (!row.approvedVersion) {
+		await endMissionTest(
+			{
+				log: (text, s) => logStaffAction(staff, text, { session: s }),
+				serverIds: testServers(row),
+				submissionId: String(row._id),
+				why,
+			},
+			session
+		);
+	}
+};
 
 /** What the staff vote on a mission is about. */
 export interface MissionProposal {
@@ -402,6 +424,7 @@ export async function askForChanges(
 			session,
 			staff
 		);
+		await endTest(staff, row, "staff asked for changes", session);
 		await logStaffAction(
 			staff,
 			`asked for changes to ${inLog(row)}. Reason: ${reason}`,
@@ -437,6 +460,7 @@ export async function declineMission(
 	);
 	// Of an earlier version that was approved, as when a mod closes it.
 	await reverseWorkshopTickets(inWorkshop(staff), row, reason, session);
+	await endTest(staff, row, "staff declined it", session);
 	await tellMaker(
 		row,
 		{

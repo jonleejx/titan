@@ -1914,7 +1914,7 @@
 		},
 		{
 			"default": "60",
-			"description": "Seconds without a new mission vote after one that failed",
+			"description": "Seconds without a new mission vote after one that failed or that nobody answered",
 			"max": null,
 			"min": "0",
 			"name": "titan_mvm_mission_vote_cooldown",

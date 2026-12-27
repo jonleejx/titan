@@ -104,6 +104,11 @@ export const toSubmission = (row: SubmissionRow): MissionSubmission => ({
 	waves: row.waveCount,
 });
 
+/** The servers staff tested it on, each one time. */
+export const testServers = ({ tests }: SubmissionRow): string[] => [
+	...new Set((tests ?? []).map(({ serverId }) => String(serverId))),
+];
+
 export const submissionGone = () => notFound("Mission submission not found");
 
 export const nameTaken = (missionName: string) =>

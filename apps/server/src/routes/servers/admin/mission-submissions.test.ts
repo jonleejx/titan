@@ -395,6 +395,49 @@ describe("the other decisions", () => {
 		await good(await tryOn(serverId, 4));
 	});
 
+	test("the test server stops playing what staff send back or decline", async () => {
+		const [serverId, otherId] = await Promise.all([
+			addServer(),
+			addServer("203.0.113.8:27015"),
+		]);
+		const entriesOf = async (server: string) => {
+			const pool = await MissionPoolModel.findOne({ serverIds: server }).lean();
+			return pool?.entries.map(({ mission, on }) => [mission, on]);
+		};
+		const body = { reason: "Too hard", version: 1 };
+
+		const sentBack = await waiting();
+		await good(await post(sentBack, "test", { serverId, version: 1 }));
+		expect(await entriesOf(serverId)).toEqual([[NAME, true]]);
+		await good(await post(sentBack, "changes", body));
+		expect(await entriesOf(serverId)).toEqual([[NAME, false]]);
+		expect(await logged(`switched off ${NAME}`)).toBe(true);
+
+		const name = `${NAME}_two`;
+		const declined = await waiting({ missionName: name });
+		await good(await post(declined, "test", { serverId: otherId, version: 1 }));
+		await settleByVote(declined, "decline", "It is not a mission");
+		expect(await entriesOf(otherId)).toEqual([[name, false]]);
+	});
+
+	test("an approved mission plays on when staff send back its new version", async () => {
+		const serverId = await addServer();
+		const id = await waiting();
+		await good(await post(id, "test", { serverId, version: 1 }));
+		await approve(id);
+		await WorkshopSubmissionModel.updateOne(
+			{ _id: id },
+			{ $set: { "mission.version": 2, result: "pending" } }
+		);
+		await good(await post(id, "changes", { reason: "Too hard", version: 2 }));
+		const pools = await MissionPoolModel.find({}).lean();
+		const own = pools
+			.flatMap(({ entries }) => entries)
+			.filter(({ mission }) => mission === NAME);
+		expect(own.length).toBeGreaterThan(0);
+		expect(own.every(({ on }) => on)).toBe(true);
+	});
+
 	test("asking for changes ends the vote; both ways tell the maker why", async () => {
 		const id = await waiting();
 		await good(await post(id, "proposal", approval));

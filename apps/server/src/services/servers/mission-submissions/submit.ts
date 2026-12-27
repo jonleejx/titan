@@ -31,6 +31,7 @@ import { missionService } from "../../tf2/creations/kinds";
 import { normalizeTags } from "../../workshop/common";
 import { SUBMISSION_GEMS_REQUIRED } from "../../workshop/submission-rules";
 import { voidWorkshopReview } from "../../workshop-reviews/store";
+import { endMissionTest } from "../mission-pools/end-test";
 import { alertNewMission } from "./alert";
 import { checkSaved, type FrozenMission, freezeMission } from "./prepare";
 import {
@@ -42,6 +43,7 @@ import {
 	type StoredSubmission,
 	type SubmissionRow,
 	sentMissions,
+	testServers,
 	toRow,
 	toSubmission,
 } from "./shared";
@@ -389,11 +391,20 @@ export async function withdrawSubmission(
 			},
 			{ $set: { remarks: "", result: "closed" } },
 			{ session }
-		)
-			.select("_id")
-			.lean<{ _id: Id }>();
+		).lean<StoredSubmission>();
 		if (!doc) {
 			throw notFound("This mission is not in review");
+		}
+		const row = toRow(doc);
+		if (!row.approvedVersion) {
+			await endMissionTest(
+				{
+					serverIds: testServers(row),
+					submissionId: String(row._id),
+					why: "its maker took it back",
+				},
+				session
+			);
 		}
 		await voidWorkshopReview(
 			doc._id,
