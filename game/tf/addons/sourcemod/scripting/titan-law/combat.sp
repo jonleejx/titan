@@ -123,7 +123,7 @@ public void Combat_PlayerDeath(Event event, const char[] name, bool dontBroadcas
 	}
 
 	// Nobody outlives a player who was not in the round (#1747).
-	if (Round_Side(victim) == LawSide_Out)
+	if (Round_DeathSide(victim) == LawSide_Out)
 	{
 		return;
 	}

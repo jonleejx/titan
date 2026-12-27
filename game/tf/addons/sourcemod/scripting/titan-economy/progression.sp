@@ -8,8 +8,9 @@
 // A player who was AFK for more than half of an MvM wave gets no XP for it, and
 // none for the mission after more than half of that (#1985); titan-mvm counts.
 // In Slender Fortress only RED wins, also with nobody on BLU: the boss is the
-// other side (#2601). Everybody else gets the XP of a finished round.
-// In all other modes spectators and players without a team get no round XP, also
+// other side (#2601). Everybody else on RED or BLU gets the XP of a finished round:
+// the mode puts who is caught or waits on BLU.
+// Spectators and players without a team get no round XP in any mode, also
 // not after a stalemate, whose winner is team 0, and in MvM none for a wave or a
 // mission (#2747), nor for a tank (#3186).
 // Log lines (grep "afk xp:"):
@@ -249,7 +250,7 @@ public void Event_ProgressionRoundWin(Event event, const char[] name, bool dontB
 		{
 			continue;
 		}
-		if (!slender && !mvm && GetClientTeam(client) < view_as<int>(TFTeam_Red))
+		if (!mvm && GetClientTeam(client) < view_as<int>(TFTeam_Red))
 		{
 			continue; // not in the round
 		}

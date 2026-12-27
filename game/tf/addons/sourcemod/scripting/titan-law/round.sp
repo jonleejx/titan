@@ -82,6 +82,25 @@ LawSide Round_Side(int client)
 	return Law_SideFor(g_RoundKind, team, TitanSlender_InRound(client), TitanSlender_IsRunning() && SF2_IsClientProxy(client));
 }
 
+/**
+ * Where `victim` stood in the round at the moment they die. In Slender Fortress
+ * the kill comes at the end of the boss's death cam, while the player is still
+ * in it. That death is one in the round (#3291).
+ */
+LawSide Round_DeathSide(int victim)
+{
+	LawSide side = Round_Side(victim);
+	if (side != LawSide_Out || g_RoundKind != LawRound_Slender || !TitanSlender_IsRunning() || !IsClientInGame(victim))
+	{
+		return side;
+	}
+	int team = GetClientTeam(victim);
+	bool proxy = SF2_IsClientProxy(victim);
+	bool playing = TitanSlender_Counts(team == view_as<int>(TFTeam_Red), SF2_IsClientEliminated(victim),
+		SF2_IsClientInGhostMode(victim), proxy, SF2_DidClientEscape(victim), false);
+	return Law_SideFor(g_RoundKind, team, playing, proxy);
+}
+
 /** The side `client` counts on for `code`; LawSide_Out = the event is not sent. */
 LawSide Round_EventSide(int client, const char[] code)
 {

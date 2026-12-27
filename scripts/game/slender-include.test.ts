@@ -75,6 +75,29 @@ describe("Slender Fortress in our plugins", () => {
 		expect(inRound).toContain("SF2_DidClientEscape(client), deathCam);");
 	});
 
+	test("a kill after the death cam is a death in the round (#3291)", () => {
+		const combat = read(`${SCRIPTING}/titan-law/combat.sp`);
+		expect(combat).toContain("if (Round_DeathSide(victim) == LawSide_Out)");
+		const round = read(`${SCRIPTING}/titan-law/round.sp`);
+		const side = round.slice(
+			round.indexOf("LawSide Round_DeathSide("),
+			round.indexOf("LawSide Round_EventSide(")
+		);
+		// The last value is "in the death cam": never asked for the one who dies.
+		expect(side).toContain("proxy, SF2_DidClientEscape(victim), false);");
+		expect(side).not.toContain("SF2_IsClientInDeathCam");
+	});
+
+	test("who only watches a round gets no XP for it", () => {
+		const progression = read(`${SCRIPTING}/titan-economy/progression.sp`);
+		const end = progression.slice(
+			progression.indexOf("public void Event_ProgressionRoundWin(")
+		);
+		expect(end).toContain(
+			"if (!mvm && GetClientTeam(client) < view_as<int>(TFTeam_Red))"
+		);
+	});
+
 	test("the XP line of a round waits for the last escape (#3225)", () => {
 		const round = read(`${SCRIPTING}/titan-economy/round.sp`);
 		const end = round.slice(
