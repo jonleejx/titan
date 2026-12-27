@@ -54829,6 +54829,135 @@
 				"x-required-role": "mod"
 			}
 		},
+		"/api/servers/admin/test-servers": {
+			"get": {
+				"operationId": "get_api_servers_admin_test_servers",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {"items":{"type":"array","items":{"type":"object","properties":{"autoStopMinutes":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"createdAt":{"type":["string","null"]},"id":{"type":"string"},"name":{"type":"string"},"region":{"type":"string"},"setup":{"anyOf":[{"type":"object","properties":{"message":{"type":"string"},"state":{"type":"string","enum":["wiping","waiting","installing","restarting","ready","failed"]},"version":{"type":"string"}},"required":["message","state","version"],"additionalProperties":false},{"type":"null"}]},"status":{"type":"string"}},"required":["autoStopMinutes","createdAt","id","name","region","setup","status"],"additionalProperties":false}},"problem":{"type":["string","null"]}},
+									"required": ["items","problem"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED"]},
+					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "The test servers and how far the setup of each one is",
+				"security": [{"session":[]}],
+				"x-required-role": "admin"
+			},
+			"post": {
+				"operationId": "post_api_servers_admin_test_servers",
+				"responses": {
+					"201": {"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"string"},"ok":{"type":"boolean","const":true}},"required":["id","ok"],"additionalProperties":false}}},"description":"Success"},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `TEST_SERVERS_OFF`: The key for test servers is not set on the Titan server; `TEST_SERVERS_FULL`: There are as many test servers as the key allows","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","TEST_SERVERS_OFF","TEST_SERVERS_FULL"]},
+					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Make a test server; the Titan plugins follow by themselves",
+				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"name":{"type":"string","maxLength":36},"region":{"type":"string","enum":["malaysiawest","indonesiacentral","centralindia","australiaeast","swedencentral","eastus","northcentralus","westus2"]}},"required":["name","region"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "admin"
+			}
+		},
+		"/api/servers/admin/test-servers/{id}": {
+			"delete": {
+				"operationId": "delete_api_servers_admin_test_servers_id",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true},"pending":{"type":"boolean"}},"required":["ok","pending"],"additionalProperties":false}}},"description":"Success"},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `TEST_SERVERS_OFF`: The key for test servers is not set on the Titan server; `NOT_A_TEST_SERVER`: This is not a closed test server: Titan does not change it","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","TEST_SERVERS_OFF","NOT_A_TEST_SERVER"]},
+					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Delete a test server with its files",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "admin"
+			},
+			"patch": {
+				"operationId": "patch_api_servers_admin_test_servers_id",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true}},"required":["ok"],"additionalProperties":false}}},"description":"Success"},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `TEST_SERVERS_OFF`: The key for test servers is not set on the Titan server; `NOT_A_TEST_SERVER`: This is not a closed test server: Titan does not change it","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","TEST_SERVERS_OFF","NOT_A_TEST_SERVER"]},
+					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Minutes without players until it sleeps (null: never)",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"autoStopMinutes":{"anyOf":[{"type":"integer","minimum":5,"maximum":1440},{"type":"null"}]}},"required":["autoStopMinutes"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "admin"
+			}
+		},
+		"/api/servers/admin/test-servers/{id}/power": {
+			"post": {
+				"operationId": "post_api_servers_admin_test_servers_id_power",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true},"pending":{"type":"boolean"}},"required":["ok","pending"],"additionalProperties":false}}},"description":"Success"},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `TEST_SERVERS_OFF`: The key for test servers is not set on the Titan server; `NOT_A_TEST_SERVER`: This is not a closed test server: Titan does not change it","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","TEST_SERVERS_OFF","NOT_A_TEST_SERVER"]},
+					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Put it to sleep (its files stay) or wake it",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"action":{"type":"string","enum":["sleep","wake"]}},"required":["action"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "admin"
+			}
+		},
+		"/api/servers/admin/test-servers/{id}/reset": {
+			"post": {
+				"operationId": "post_api_servers_admin_test_servers_id_reset",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true}},"required":["ok"],"additionalProperties":false}}},"description":"Success"},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `TEST_SERVERS_OFF`: The key for test servers is not set on the Titan server; `NOT_A_TEST_SERVER`: This is not a closed test server: Titan does not change it; `TEST_SERVER_ASLEEP`: The test server must be on for this","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","TEST_SERVERS_OFF","NOT_A_TEST_SERVER","TEST_SERVER_ASLEEP"]},
+					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Wipe every file on it and set it up as new",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "admin"
+			}
+		},
+		"/api/servers/admin/test-servers/{id}/setup": {
+			"post": {
+				"operationId": "post_api_servers_admin_test_servers_id_setup",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true}},"required":["ok"],"additionalProperties":false}}},"description":"Success"},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `TEST_SERVERS_OFF`: The key for test servers is not set on the Titan server; `NOT_A_TEST_SERVER`: This is not a closed test server: Titan does not change it","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","TEST_SERVERS_OFF","NOT_A_TEST_SERVER"]},
+					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Put SourceMod and the newest Titan plugins on it again",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "admin"
+			}
+		},
 		"/api/servers/admin/themes": {
 			"get": {
 				"operationId": "get_api_servers_admin_themes",
