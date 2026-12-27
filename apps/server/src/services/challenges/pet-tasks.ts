@@ -12,13 +12,17 @@ import { countSiteTasks } from "./site-tasks";
 
 const keyOf = (code: PetTaskCode) => `pet:task:${code}`;
 
-/** Count `amount` of `code` for the player of a game event. */
+/**
+ * Count `amount` of `code` for the player of a game event; `countsAt` is when
+ * it was done, when the event says so only later.
+ */
 export const countPetTask = (
 	ctx: EventCtx,
 	code: PetTaskCode,
-	amount = 1
+	{ amount = 1, countsAt }: { amount?: number; countsAt?: Date } = {}
 ): Promise<void> =>
 	countSiteTasks(ctx, {
+		countsAt,
 		events: [{ amount, code }],
 		keyOf,
 		rules: PET_TASK_RULES,
