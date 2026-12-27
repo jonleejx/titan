@@ -250,6 +250,32 @@ describe("selling into a buy order", () => {
 		expect(await creditsEverywhere()).toBe(15_000);
 	});
 
+	test("Sell now takes a plain copy first, never a wrapped one", async () => {
+		const seller = await makeUser("seller");
+		const item = await makeItem(1000);
+		const view = await resolveStoreItem(String(item._id));
+		if (!view) {
+			throw new Error("item view");
+		}
+		const give = async (fields: Record<string, unknown>): Promise<string> => {
+			const copy = await giveItem(seller, item._id);
+			await InventoryItemModel.updateOne({ _id: copy._id }, { $set: fields });
+			return String(copy._id);
+		};
+		const picked = async () =>
+			(await itemViewerState(seller.userId, view)).sellInventoryItemId;
+		await give({ wrap: { at: new Date(), by: seller.userId } });
+		expect(await picked()).toBeNull();
+		const unusual = await give({ unusual: 13 });
+		expect(await picked()).toBe(unusual);
+		await give({ shiny: true });
+		// On hold, but plain: the special copies stay where they are.
+		const held = await give({ heldUntil: new Date(Date.now() + 86_400_000) });
+		expect(await picked()).toBe(held);
+		const over = await give({ heldUntil: new Date(Date.now() - 1000) });
+		expect(await picked()).toBe(over);
+	});
+
 	test("not the caller's item, a favourite: refused", async () => {
 		const buyer = await makeUser("buyer", 5000);
 		const seller = await makeUser("seller");
