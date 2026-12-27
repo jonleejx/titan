@@ -324,7 +324,11 @@ void Test_MissionTier()
 	AssertEq("a title", Titan_MissionTier("mvm_alps_int_siege_of_the_week", "mvm_alps"), TitanTier_Intermediate);
 	AssertEq("666 in front", Titan_MissionTier("mvm_alps_666_hell", "mvm_alps"), TitanTier_666);
 	AssertEq("666 later", Titan_MissionTier("mvm_alps_adv_666_hell", "mvm_alps"), TitanTier_Advanced);
-	AssertEq("no difficulty in the name", Titan_MissionTier("mvm_mannhattan", "mvm_mannhattan"), TitanTier_Normal);
+	AssertEq("no difficulty in the name", Titan_MissionTier("mvm_decoy", "mvm_decoy"), TitanTier_Normal);
+	AssertEq("TF2's Mannhattan", Titan_MissionTier("mvm_mannhattan", "mvm_mannhattan"), TitanTier_Intermediate);
+	AssertEq("TF2's Rottenburg", Titan_MissionTier("mvm_rottenburg", "mvm_rottenburg"), TitanTier_Intermediate);
+	AssertEq("TF2's Mannworks ironman", Titan_MissionTier("mvm_mannworks_ironman", "mvm_mannworks"), TitanTier_Advanced);
+	AssertEq("TF2's Ghost Town", Titan_MissionTier("mvm_ghost_town", "mvm_ghost_town"), TitanTier_666);
 	AssertEq("another map's mission", Titan_MissionTier("mvm_coaltown_advanced", "mvm_decoy"), TitanTier_Advanced);
 	AssertEq("empty", Titan_MissionTier("", "mvm_decoy"), TitanTier_Normal);
 }
