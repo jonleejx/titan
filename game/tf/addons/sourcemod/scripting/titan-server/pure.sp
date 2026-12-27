@@ -419,6 +419,12 @@ bool JoinHelp_FailsAgain(JoinDrop why, int seconds)
 		|| (why == JoinDrop_MapMissing && seconds < JOINHELP_DOWNLOADED);
 }
 
+/** Does the next try get the second download address (#1690)? Not when their game blocks downloads, and only one time: after that the text helps more. */
+bool JoinHelp_TriesMirror(JoinDrop why, bool fromMirror)
+{
+	return why == JoinDrop_MapMissing && !fromMirror;
+}
+
 /** What that player reads instead of the same failure. Fits JOINHELP_MESSAGE for a map name of up to 28 letters (our longest: 27). */
 void JoinHelp_Message(JoinDrop why, const char[] map, char[] buffer, int maxlen)
 {

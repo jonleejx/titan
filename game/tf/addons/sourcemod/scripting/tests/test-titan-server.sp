@@ -47,6 +47,7 @@ public void OnPluginStart()
 	Tests_Run("NetLimits_FitRate, FitPitch and AmmoTooHigh", Test_NetRateAmmo);
 	Tests_Run("JoinHelp_Why each kind of drop", Test_JoinHelpWhy);
 	Tests_Run("JoinHelp_FailsAgain only when a plain retry fails", Test_JoinHelpFailsAgain);
+	Tests_Run("JoinHelp_TriesMirror one time, for a missing map", Test_JoinHelpTriesMirror);
 	Tests_Run("JoinHelp_Message fits the engine's text", Test_JoinHelpMessage);
 	Tests_Run("Door_IsOn from the start to the end", Test_DoorIsOn);
 	Tests_Run("Door_MinutesLeft rounds up", Test_DoorMinutesLeft);
@@ -279,6 +280,15 @@ void Test_JoinHelpFailsAgain()
 	AssertFalse("left", JoinHelp_FailsAgain(JoinDrop_Left, 5));
 	AssertFalse("left after a long wait", JoinHelp_FailsAgain(JoinDrop_LongWait, 90));
 	AssertFalse("other", JoinHelp_FailsAgain(JoinDrop_Other, 5));
+}
+
+void Test_JoinHelpTriesMirror()
+{
+	AssertTrue("missing", JoinHelp_TriesMirror(JoinDrop_MapMissing, false));
+	AssertFalse("missing from the mirror too", JoinHelp_TriesMirror(JoinDrop_MapMissing, true));
+	AssertFalse("downloads off", JoinHelp_TriesMirror(JoinDrop_DownloadOff, false));
+	AssertFalse("another file", JoinHelp_TriesMirror(JoinDrop_MapDiffers, false));
+	AssertFalse("left", JoinHelp_TriesMirror(JoinDrop_Left, false));
 }
 
 void Test_JoinHelpMessage()
