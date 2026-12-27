@@ -44,6 +44,15 @@ addons_hire() {
 	if [[ ${TITAN_IDLE:-0} == 1 && " $TITAN_PLUGINS " != *" titan-hire "* ]]; then TITAN_PLUGINS+=" titan-hire"; fi
 }
 
+# Bunny hopping (fc, the x1000 servers' own) and hats on buildings go with every idle server too (titantf/titan#3577).
+addons_idle() {
+	local p
+	[[ ${TITAN_IDLE:-0} == 1 ]] || return 0
+	for p in fc buildinghats; do
+		if [[ " $TITAN_HUB_PLUGINS " != *" $p "* ]]; then TITAN_HUB_PLUGINS+=" $p"; fi
+	done
+}
+
 # The Hunt goes with the item plugins (titantf/titan#387), also on a server whose settings file is older than it: the
 # nine cards are items. TITAN_HUNT=0 in that file keeps it off.
 addons_hunt() {

@@ -89,7 +89,7 @@ public Action Timer_HelpReady(Handle timer)
 }
 
 /** The words that fit this server, and the tag of the stat mod that runs ("" for none). */
-static int HelpGuide_Mode(char[] mod, int modLen)
+int HelpGuide_Mode(char[] mod, int modLen)
 {
 	char id[64];
 	if (GetFeatureStatus(FeatureType_Native, "TitanMode_GetId") == FeatureStatus_Available)
@@ -377,7 +377,7 @@ static int HelpGuide_SectionItems(int client, int section, int items[HELP_SECTIO
 			continue;
 		}
 		Help_ActionCommand(action, command, sizeof(command));
-		if (CommandExists(command) && CheckCommandAccess(client, command, 0))
+		if (CommandExists(command) && CheckCommandAccess(client, command, 0) && HelpGuide_Fits(section, command))
 		{
 			items[count++] = i;
 		}

@@ -41,6 +41,7 @@ public void OnPluginStart()
 	Tests_Run("Look_Fingerprint", Test_Fingerprint);
 	Tests_Run("Help_ModCredit", Test_ModCredit);
 	Tests_Run("Help_CommandAt", Test_HelpCommands);
+	Tests_Run("Help_CommandFits", Test_HelpFits);
 	Tests_Run("Help_Mode", Test_HelpMode);
 	Tests_Run("Start here, every mode", Test_HelpStart);
 	Tests_Run("help pages, every mode", Test_HelpPages);
@@ -240,6 +241,18 @@ void Test_HelpCommands()
 	HelpText("Titan+ thanks fits", HELP_COMMANDS_PLUS_MINE);
 	HelpText("full list fits", HELP_COMMANDS_ALL_1);
 	HelpText("full list fits", HELP_COMMANDS_ALL_2);
+}
+
+void Test_HelpFits()
+{
+	AssertEq("!upgrades on an MvM map", Help_CommandFits(HELP_SECTION_MVM, "sm_upgrades", true, false, false), true);
+	AssertEq("no !upgrades elsewhere", Help_CommandFits(HELP_SECTION_MVM, "sm_upgrades", false, false, false), false);
+	AssertEq("!records everywhere", Help_CommandFits(HELP_SECTION_MVM, "sm_records", false, false, false), true);
+	AssertEq("!perk on a normal MvM map", Help_CommandFits(HELP_SECTION_MVM, "sm_perk", true, false, false), true);
+	AssertEq("no !perk on Machine Attacks", Help_CommandFits(HELP_SECTION_MVM, "sm_perk", true, true, false), false);
+	AssertEq("!hint on Machine Attacks", Help_CommandFits(HELP_SECTION_MVM, "sm_hint", true, true, false), true);
+	AssertEq("no !zombie in a zombie mode", Help_CommandFits(HELP_SECTION_FUN, "sm_zombie", false, false, true), false);
+	AssertEq("!zombie elsewhere", Help_CommandFits(HELP_SECTION_FUN, "sm_zombie", false, false, false), true);
 }
 
 void Test_HelpMode()

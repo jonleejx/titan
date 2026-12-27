@@ -254,7 +254,7 @@
 		},
 		{
 			"args": "",
-			"description": "Toggle noclip (not on idle/sandbox servers).",
+			"description": "Toggle noclip (not on sandbox servers).",
 			"name": "sm_fly",
 			"plugin": "titan-admin"
 		},

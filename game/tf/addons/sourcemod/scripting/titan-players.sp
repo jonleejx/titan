@@ -111,6 +111,7 @@
 #include "titan-players/settings_place.sp"
 #include "titan-players/fov.sp"
 #include "titan-players/bhop.sp"
+#include "titan-players/jumpsave.sp"
 #include "titan-players/profile.sp"
 #include "titan-players/board_profile.sp"
 #include "titan-players/rank.sp"
@@ -188,6 +189,7 @@ public void OnPluginStart()
 	SettingsSearch_Init();
 	Fov_Init();
 	Bhop_Init();
+	JumpSave_Init();
 	Profile_Init();
 	Rank_Init();
 	Around_Init();
@@ -268,6 +270,7 @@ public void OnMapStart()
 	Invites_OnMapStart();
 	Plus_OnMapStart();
 	Bhop_OnMapStart();
+	JumpSave_OnMapStart();
 	HelpGuide_OnMapStart();
 	EventsAd_OnMapStart();
 	VotesAd_OnMapStart();
@@ -286,6 +289,7 @@ public void OnClientPutInServer(int client)
 public void OnClientDisconnect(int client)
 {
 	Name_OnDisconnect(client);
+	JumpSave_OnDisconnect(client);
 	Look_OnDisconnect(client);
 	Discord_OnDisconnect(client);
 	Inbox_OnDisconnect(client);

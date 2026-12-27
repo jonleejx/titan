@@ -11,6 +11,8 @@
 !settings [name]|!set, !setting, !titan|Open the settings menu, or find a setting: sm_settings [name]|Profile, settings and stats
 !fov <number>||Set your field of view on every server: !fov <number>, 0 = your game's own|Profile, settings and stats
 !bhop [on/off]|!bunnyhop|Turn bunny hopping on or off for you: !bhop [on/off]|Profile, settings and stats
+!save||Jump maps: save your position. !tele brings you back to it|Profile, settings and stats
+!tele||Jump maps: go back to your saved position|Profile, settings and stats
 !profiles [name]|!p, !pro, !prof, !profile|View player profiles: sm_profile [name]|Profile, settings and stats
 !rank [name]|!pos, !position, !place, !xp, !exp, !level|Show your rank, or another player's: sm_rank [name]|Profile, settings and stats
 !nr [name]|!nrank|Show your national rank, or another player's: sm_nr [name]|Profile, settings and stats

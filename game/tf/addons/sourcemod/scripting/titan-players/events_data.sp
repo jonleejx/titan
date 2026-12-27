@@ -36,7 +36,7 @@ char g_sEventDetailKeys[][] =
 };
 char g_sEventDetailWhen[][] =
 {
-	"21 Jan - 1 Mar",
+	"21 Jan - end of Feb",
 	"10 - 24 Feb",
 	"1 - 8 Apr",
 	"8 Apr - 31 May",
@@ -58,9 +58,9 @@ char g_sEventDetailWhen[][] =
 	"Every Monday",
 	"Every 30-60 mins",
 	"Every 10-20 mins",
-	"Every 1-3 mins",
+	"Every 20 mins",
 	"Every 20-50 mins",
-	"Every 30-40 seconds",
+	"Every round",
 	"During some events (titan.tf/events)",
 	"During some events (titan.tf/events)",
 	"During some events (titan.tf/events)",
@@ -122,7 +122,7 @@ char g_sEventDetailDescription[][] =
 	"A quick start to increasing your lucky\ncoins after the weekly reset.",
 	"Defeat the Halloween boss for a load\nof experience points.",
 	"One goal for your team, or a race\nbetween RED and BLU: objectives,\ntarget elimination, quizzes and quick\ntasks. Help win it for the reward.",
-	"A quick start to increasing your lucky\ncoins after the weekly reset.",
+	"Item boxes can appear on the map with\n6 or more players. Grab them.",
 	"Supply drops, chests, faucets and\nvaults appear on the map. Grab them.",
 	"Collect them to complete contracts.",
 	"Supply drops, supply chests and item\nboxes come more often.",
