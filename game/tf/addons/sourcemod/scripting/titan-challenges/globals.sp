@@ -81,7 +81,7 @@ StringMap g_hCatalogDesc;
 
 void Globals_Init()
 {
-	g_cvWebUrl = CreateConVar("titan_challenges_web_url", "https://titan.tf/challenges", "Website challenges page opened by the [Web UI] menu item.");
+	g_cvWebUrl = CreateConVar("titan_challenges_web_url", "https://titan.tf/contracts/campaign", "Website challenges page opened by the [Web UI] menu item.");
 	AutoExecConfig(true, "titan-challenges");
 	g_hCatalogName = new StringMap();
 	g_hCatalogDesc = new StringMap();

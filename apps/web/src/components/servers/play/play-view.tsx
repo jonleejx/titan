@@ -102,7 +102,7 @@ function PlayFooter() {
 					rel="noopener"
 					target="_blank"
 				>
-					Mann vs. Machine is on Renown
+					More Mann vs. Machine on Renown
 					<ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
 				</a>
 			</nav>

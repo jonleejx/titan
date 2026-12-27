@@ -273,7 +273,7 @@ function fixedWays(doc: CatalogDoc): CatalogWay[] {
 	}
 	if (id === BOUNTY_HEAD_LEGACY_ID) {
 		ways.push(
-			makeWay("contract", "Claimed bounties", { href: "/contracts/bounties" })
+			makeWay("contract", "Claimed bounties", { href: "/contracts/market" })
 		);
 	}
 	return ways;

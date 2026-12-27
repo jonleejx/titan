@@ -438,7 +438,7 @@ export async function drawDueLotteries(now = new Date()) {
 				color: 0x7a_1f_de,
 				description: `**The previous lottery has concluded with a total prize pool of $${dollars(result.pot)}.**\nA new lottery has started, earn lucky coins by playing on the servers and spend them on lottery tickets before it draws on ${formatUtcDateTime(nextSunday(now))}.`,
 				title: `Lottery #${result.lotteryNumber}`,
-				url: siteUrl("/casino/lottery"),
+				url: siteUrl("/arcade/lottery"),
 			});
 		}
 	}
@@ -483,7 +483,7 @@ export async function lotteryReport(now = new Date()) {
 		color: 0xcf_73_36,
 		description: `Lottery #${lottery.number.toLocaleString("en-US")} currently has $${dollars(lottery.pot)} with a total of ${lottery.ticketCount.toLocaleString("en-US")} tickets. Earn lucky coins by playing on the servers and spend them on lottery tickets before it draws on ${formatUtcDateTime(lottery.drawAt)}.`,
 		title: "Lottery Report",
-		url: siteUrl("/casino/lottery"),
+		url: siteUrl("/arcade/lottery"),
 	});
 	return lottery;
 }

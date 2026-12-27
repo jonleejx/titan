@@ -275,7 +275,7 @@ void Settings_ShowPage(int client, int page, int firstItem)
 	if (Settings_IsPlusPage(page) && !g_Player[client].plus)
 	{
 		// titan-plus only serves subscribers; the website lets staff in too.
-		menu.AddItem("@/settings/plus", "Titan+ settings (website)");
+		menu.AddItem("@/plus/perks", "Titan+ settings (website)");
 	}
 	else
 	{

@@ -12,7 +12,7 @@ import type { PostKind } from "@hype/db";
 import { DESCRIBE_MOMENT } from "./moment-describe";
 import type { PostItems } from "./post-items";
 import type { PostTrade } from "./post-trades";
-import { count, fmt, money } from "./post-words";
+import { count, fmt, money, TRADE_BOARDS } from "./post-words";
 
 /** Ordinal suffix (legacy `ordinal()`): 1st, 2nd, 3rd, 11th... */
 export function ordinal(n: number): string {
@@ -168,7 +168,7 @@ function safeUnlocked({ n, s, safe }: Reader): SystemDescription {
 		.filter(Boolean)
 		.join(" · ");
 	return casino(
-		"/casino/breakthesafe",
+		"/arcade/breakthesafe",
 		"unlock",
 		`${safe()} was unlocked${winner ? ` by ${winner}` : ""}`,
 		details || "The safe has been cracked."
@@ -407,7 +407,7 @@ const DESCRIBE: Partial<Record<PostKind, Describe>> = {
 		// Deterministic per post (legacy used rand(1,6) on every render).
 		const seed = Number.parseInt(ctx.postId.slice(-4), 16) || 0;
 		return casino(
-			"/casino/breakthesafe",
+			"/arcade/breakthesafe",
 			"explode",
 			`${safe()} has exploded!`,
 			SAFE_EXPLODED_QUIPS[seed % SAFE_EXPLODED_QUIPS.length] ?? ""
@@ -415,7 +415,7 @@ const DESCRIBE: Partial<Record<PostKind, Describe>> = {
 	},
 	safe_new: () =>
 		casino(
-			"/casino/breakthesafe",
+			"/arcade/breakthesafe",
 			"bomb",
 			"A new safe has arrived!",
 			"Crack it open!"
@@ -423,7 +423,7 @@ const DESCRIBE: Partial<Record<PostKind, Describe>> = {
 	safe_status: (r) => {
 		const { n, safe } = r;
 		return casino(
-			"/casino/breakthesafe",
+			"/arcade/breakthesafe",
 			"key",
 			n("potCents") > 0
 				? `${safe()} currently has ${money(n("potCents"))}`
@@ -453,8 +453,11 @@ function withTrades(
 ): Pick<SystemDescription, "href" | "subtitle" | "trades"> {
 	const [only] = trades;
 	const isOne = trades.length === 1 && reader(payloadRaw).n("count") <= 1;
-	const isTf2 = trades.every(({ href }) => href.startsWith("/outpost"));
-	const board = isTf2 ? "/outpost" : "/market/posts";
+	const isTf2 = trades.every(
+		({ href }) =>
+			href.startsWith(TRADE_BOARDS.tf2) && href !== TRADE_BOARDS.titan
+	);
+	const board = isTf2 ? TRADE_BOARDS.tf2 : TRADE_BOARDS.titan;
 	return { href: (isOne && only?.href) || board, subtitle: "", trades };
 }
 

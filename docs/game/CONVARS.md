@@ -251,7 +251,7 @@ Config file: `cfg/sourcemod/titan-challenges.cfg`.
 
 | Convar | Default | Bounds | Description |
 | --- | --- | --- | --- |
-| `titan_challenges_web_url` | `https://titan.tf/challenges` |  | Website challenges page opened by the [Web UI] menu item. |
+| `titan_challenges_web_url` | `https://titan.tf/contracts/campaign` |  | Website challenges page opened by the [Web UI] menu item. |
 
 ## titan-contracts
 
