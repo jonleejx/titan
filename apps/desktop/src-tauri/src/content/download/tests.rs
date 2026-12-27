@@ -312,3 +312,55 @@ async fn cancellation_mid_stream_keeps_partial_data() {
     assert!(!dest.exists());
     assert_eq!(counters.bytes.load(Ordering::Relaxed), 8, "partial bytes stay counted");
 }
+
+async fn fetch(server: &Served, dest: &Path) -> AppResult<()> {
+    let file = manifest_file(server.url.clone(), BODY);
+    download_file(&reqwest::Client::new(), &file, dest, &Counters::default(), &CancellationToken::new()).await
+}
+
+#[test]
+fn a_file_that_an_antivirus_took_is_called_removed() {
+    let part = Path::new("maps").join("a.bsp.part");
+    let gone = part_fault(&part, std::io::ErrorKind::NotFound.into());
+    assert!(matches!(&gone, AppError::Removed { path } if path.ends_with("a.bsp")), "{gone}");
+    let full = part_fault(&part, std::io::ErrorKind::StorageFull.into());
+    assert!(matches!(full, AppError::Fs { .. }), "{full}");
+}
+
+#[tokio::test]
+async fn read_only_files_are_replaced() {
+    let server = serve(BODY, Mode::Normal { fail_first: false }).await;
+    let dir = tempfile::tempdir().expect("tempdir");
+    let dest = partial_dest(dir.path());
+    std::fs::write(&dest, "old").expect("write");
+    for path in [dest.clone(), part_path(&dest)] {
+        let mut rights = std::fs::metadata(&path).expect("meta").permissions();
+        rights.set_readonly(true);
+        std::fs::set_permissions(&path, rights).expect("read-only");
+    }
+    // Only Windows refuses these; elsewhere the folder's rights count.
+    if cfg!(windows) {
+        fetch(&server, &dest).await.expect("download");
+        assert_eq!(std::fs::read(&dest).expect("read"), BODY);
+    }
+}
+
+/// A scan holds the unfinished file for a second: the download waits and goes
+/// on where it was.
+#[cfg(windows)]
+#[tokio::test]
+async fn waits_for_a_scan_of_the_unfinished_file() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let server = serve(BODY, Mode::Normal { fail_first: false }).await;
+    let dir = tempfile::tempdir().expect("tempdir");
+    let dest = partial_dest(dir.path());
+    let held = std::fs::OpenOptions::new().read(true).share_mode(0).open(part_path(&dest)).expect("hold");
+    let scan = tokio::spawn(async move {
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        drop(held);
+    });
+    fetch(&server, &dest).await.expect("download");
+    scan.await.expect("scan");
+    assert_eq!(std::fs::read(&dest).expect("read"), BODY);
+    assert!(server.request(0).contains("range: bytes=10-"), "what was there is kept");
+}

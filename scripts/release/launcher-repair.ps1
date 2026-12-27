@@ -1,0 +1,153 @@
+# The parts of launcher-network.ps1 damaged (pack files that are deleted, cut or
+# held by another program) and uninstall (of the launcher itself). It runs inside
+# that script, with its helpers and those of launcher-packs.ps1.
+
+# Files a pack loses behind the launcher's back (#3287).
+Step damaged 'files that are gone or cut' {
+	$pack = 'mode-dodgeball'
+	$root = "$game\tf\custom\titan-$pack"
+	$record = "$root\.titan-pack.json"
+	Add-Note "$pack installs: $(Show (Install-Pack $pack)), $(Get-Status $pack)"
+	$files = @((Get-Content $record -Raw | ConvertFrom-Json).files.path | Where-Object { $_ -notmatch '\.(cache|db)$' } | ForEach-Object { "$root\$_" })
+	$hurt = [ordered]@{
+		'three files deleted' = { $files[0..2] | Remove-Item -Force }
+		'half of the files deleted' = { $files[0..[int]($files.Count / 2)] | Remove-Item -Force }
+		'a file cut' = { [IO.File]::WriteAllText($files[0], 'cut') }
+		'the record broken' = { [IO.File]::WriteAllText($record, '{') }
+		'the record gone' = { Remove-Item $record -Force }
+		'all read-only, two files deleted' = { $files[0..1] | Remove-Item -Force; Get-ChildItem $root -Recurse -File -Force | ForEach-Object { $_.IsReadOnly = $true } }
+	}
+	foreach ($one in $hurt.Keys) {
+		& $hurt[$one]
+		Add-Note "${one} ($(Get-Status $pack)): $(Show (Install-Pack $pack)), then $(Show (Test-Pack $pack)), $(Get-Status $pack)"
+	}
+	$files[0..2] | Remove-Item -Force
+	$null = Invoke-Launcher 'update_settings' '{patch:{autoUpdateContent:true}}'
+	Stop-Launcher
+	Start-Launcher
+	Add-Note "three files deleted, auto-update has them back $(Wait-For 180 { Test-Path $files[0] }), $(Show (Test-Pack $pack))"
+	Set-Tf2 $false
+	$files[0..2] | Remove-Item -Force
+	$null = Invoke-Launcher 'launch_tf2'
+	Add-Note "three files deleted, then Play: they are there $(Wait-For 60 { Test-Path $files[0] }); $(Get-Log 'before TF2: ')"
+	$null = Invoke-Launcher 'update_settings' '{patch:{autoUpdateContent:false}}'
+}
+
+# An antivirus looks at a file while it is downloaded (#3288).
+Step damaged 'a held download' {
+	$pack = 'mode-ff2'
+	$null = Install-Pack $pack
+	$root = "$game\tf\custom\titan-$pack"
+	$one = (Get-Content "$root\.titan-pack.json" -Raw | ConvertFrom-Json).files | Sort-Object size | Select-Object -Last 1
+	$begin = [byte[]]::new([math]::Floor($one.size / 2))
+	$from = [IO.File]::OpenRead("$root\$($one.path)")
+	$from.ReadExactly($begin, 0, $begin.Length)
+	$from.Dispose()
+	$null = Invoke-Pack 'uninstall' $pack
+	$part = "$game\tf\titan_staging\packs\$pack\$($one.path).part"
+	New-Item -ItemType Directory -Force (Split-Path $part) | Out-Null
+	[IO.File]::WriteAllBytes($part, $begin)
+	$hold = { [IO.File]::Open($part, 'Open', 'Read', 'None') }
+	$held = & $hold
+	Add-Note "another program holds a half download: $(Show (Install-Pack $pack)), $(Get-Status $pack), kept: $($held.Length) bytes"
+	$held.Dispose()
+	$held = & $hold
+	$log = Join-Path (Resolve-Path $Out) 'held.log'
+	$run = Start-Page "window.__TAURI_INTERNALS__.invoke('install_content_pack',{key:'$pack'}).then(a=>'installed',e=>'refused: '+(e.message??e))" $log
+	Start-Sleep -Seconds 3
+	$held.Dispose()
+	if (-not $run.WaitForExit(300000)) { throw 'the install never ended' }
+	Add-Note "held for 3 seconds: $((Get-Content $log -Raw).Trim()), $(Show (Test-Pack $pack))"
+}
+
+# The uninstaller and the question at its end (#3289), pressed like a player does.
+Step uninstall 'the launcher comes off' {
+	Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+	$kinds = [Windows.Automation.ControlType]
+	$find = {
+		param($In, $Kind)
+		$In.FindAll('Descendants', [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty, $Kind))
+	}
+	# The windows of the uninstaller: its own and the question.
+	$windows = {
+		[Windows.Automation.AutomationElement]::RootElement.FindAll('Children', [Windows.Automation.Condition]::TrueCondition) |
+			Where-Object { $_.Current.ClassName -eq '#32770' -and $_.Current.Name -like 'Titan Launcher*' }
+	}
+	$press = {
+		param([string] $Name, [string] $Picture)
+		$end = (Get-Date).AddSeconds(90)
+		do {
+			Start-Sleep -Milliseconds 500
+			foreach ($window in & $windows) {
+				$button = & $find $window $kinds::Button | Where-Object { $_.Current.Name.Replace('&', '') -eq $Name -and $_.Current.IsEnabled } | Select-Object -First 1
+				if (-not $button) { continue }
+				$text = (& $find $window $kinds::Text | ForEach-Object { $_.Current.Name }) -join ' '
+				if ($Picture) { Save-Picture $Picture }
+				$button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+				return ($text -replace '\s+', ' ')
+			}
+		} while ((Get-Date) -lt $end)
+		Save-Picture 'no-button'
+		throw "no button $Name"
+	}
+	$gone = { -not (Test-Path $Exe) -and -not (Get-Process titan-clean -ErrorAction SilentlyContinue) -and -not (& $windows) }
+	$remove = {
+		param([string[]] $Arguments)
+		Stop-Launcher
+		$remover = "$env:LOCALAPPDATA\Titan Launcher\uninstall.exe"
+		if ($Arguments) { Start-Process $remover -ArgumentList $Arguments } else { Start-Process $remover }
+	}
+	$again = {
+		$run = Start-Process $Setup -ArgumentList '/S' -PassThru
+		$null = $run.Handle
+		if (-not $run.WaitForExit(240000) -or $run.ExitCode) { throw 'the setup failed' }
+		Start-Launcher
+	}
+	$own = "$game\tf\custom\my hud\info.vdf"
+	New-Item -ItemType Directory -Force (Split-Path $own) | Out-Null
+	Set-Content $own 'mine'
+	$packs = 'mode-ff2', 'mode-dodgeball'
+	$state = { ($packs | ForEach-Object { "$_ $(Get-Status $_)" }) -join ', ' }
+	foreach ($one in $packs) { $null = Install-Pack $one }
+	$null = Invoke-Launcher 'set_custom_entry_enabled' "{name:'titan-mode-dodgeball',enabled:false}"
+	Add-Note "before: $(& $state)"
+
+	& $remove
+	$null = & $press 'Uninstall'
+	$asked = & $press 'No' 'uninstall-question'
+	$null = & $press 'Close'
+	Add-Note "it asks: $asked"
+	Add-Note "No: the launcher is gone $(Wait-For 60 $gone); in TF2: $(Get-Left $game)"
+	& $again
+	$settings = Invoke-Launcher 'get_settings' '{}' '({tf2Path:a.tf2Path,autoUpdateContent:a.autoUpdateContent})'
+	Add-Note "installed again: $(Show $settings), $(& $state)"
+
+	& $remove '/S'
+	$took = Wait-For 90 $gone
+	Start-Sleep -Seconds 8
+	Add-Note "silent: the launcher is gone $took; in TF2: $(Get-Left $game)"
+	& $again
+
+	$held = [IO.File]::Open("$game\tf\custom\titan-mode-ff2\.titan-pack.json", 'Open', 'Read', 'Read')
+	& $remove
+	$null = & $press 'Uninstall'
+	$null = & $press 'Yes'
+	$asked = & $press 'Retry' 'uninstall-in-use'
+	Add-Note "Yes, while a file is in use: $asked"
+	# It tries for 7 seconds, then asks again.
+	Start-Sleep -Seconds 15
+	$held.Dispose()
+	$null = & $press 'Retry'
+	$null = & $press 'Close'
+	Add-Note "free again, Retry: the launcher is gone $(Wait-For 60 $gone); in TF2: $(Get-Left $game); the player's own HUD: $(Test-Path $own)"
+	& $again
+	Add-Note "installed again: $(& $state)"
+
+	foreach ($one in $packs) { $null = Install-Pack $one }
+	& $remove '/S', '/CLEANTF2'
+	$took = Wait-For 90 $gone
+	Start-Sleep -Seconds 8
+	Add-Note "silent with /CLEANTF2: the launcher is gone $took; in TF2: $(Get-Left $game); the player's own HUD: $(Test-Path $own)"
+	# The rest of the check reads the version of an installed launcher.
+	& $again
+}

@@ -216,6 +216,17 @@ pub async fn rename_retry_async(from: &Path, to: &Path) -> AppResult<()> {
     tokio::task::spawn_blocking(move || rename_retry(&from, &to)).await?
 }
 
+/// [`rename_retry_async`] of one file over another that may be marked
+/// read-only: Windows refuses to replace that one.
+pub async fn replace_async(from: &Path, to: &Path) -> AppResult<()> {
+    let (from, to) = (from.to_path_buf(), to.to_path_buf());
+    tokio::task::spawn_blocking(move || {
+        clear_readonly(&to);
+        rename_retry(&from, &to)
+    })
+    .await?
+}
+
 /// `remove_file` that also deletes read-only files (Windows' DeleteFileW
 /// refuses them; `remove_dir_all` already handles them) and names the path
 /// on failure.
@@ -232,7 +243,7 @@ pub fn remove_file(path: &Path) -> AppResult<()> {
 /// cleared. On Unix, deleting depends on the folder's permissions, not the
 /// file's, so there is nothing to clear.
 #[cfg(windows)]
-fn clear_readonly(path: &Path) -> bool {
+pub fn clear_readonly(path: &Path) -> bool {
     let Ok(meta) = std::fs::symlink_metadata(path) else { return false };
     let mut perms = meta.permissions();
     if !perms.readonly() {
@@ -244,7 +255,7 @@ fn clear_readonly(path: &Path) -> bool {
 }
 
 #[cfg(not(windows))]
-fn clear_readonly(_path: &Path) -> bool {
+pub fn clear_readonly(_path: &Path) -> bool {
     false
 }
 

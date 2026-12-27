@@ -24,6 +24,7 @@
 //! - `site_api` the site's API for pages drawn with its components (the feed)
 //! - `site_upload` a picture for a group or a post, sent to the site
 //! - `site_view` titan.tf pages inside the window (profiles)
+//! - `uninstall` takes Titan's packs out of TF2 after an uninstall (#3289)
 //! - `portable` the portable launcher: data next to the exe (#961)
 //! - `mac_name` macOS: the app folder takes the new name after an update
 //! - `window_chrome` caption that blends into the app (Orchard's approach)
@@ -74,6 +75,7 @@ pub mod state;
 pub mod steam;
 pub mod tf2;
 pub mod tray;
+pub mod uninstall;
 pub mod unload;
 pub mod updater;
 pub mod upload_test;
@@ -181,6 +183,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 pub fn run() {
+    if uninstall::asked() {
+        return;
+    }
     if mac_name::moved_to_new_name() {
         return;
     }

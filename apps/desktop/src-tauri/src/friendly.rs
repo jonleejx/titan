@@ -35,6 +35,16 @@ impl AppError {
             Self::Cancelled => "Cancelled.".into(),
             Self::Busy(job) => format!("Still busy with {job}. Wait for it to finish, then try again."),
             Self::NotFound(text) => or_plain(text, "That isn't there any more."),
+            // Only the launcher knows these files, so TF2 isn't the one.
+            Self::InUse { path, .. } if path.ends_with(".part") => {
+                "Another program, such as your antivirus, has a downloaded file open. Wait a moment, then try again. \
+                 What is downloaded is kept."
+                    .into()
+            }
+            Self::Removed { path } => format!(
+                "Another program, such as your antivirus, removed {}. Allow Titan Launcher there, then try again.",
+                file_name(path)
+            ),
             Self::InUse { path, .. } => format!("{} is in use. Close TF2 and try again.", file_name(path)),
             Self::NoAccess { path, .. } => format!(
                 "The launcher isn't allowed to change the folder {}. Give your account full access to it, then try again.",
@@ -125,7 +135,7 @@ fn file_name(path: &str) -> &str {
 }
 
 /// "1.4 GB" or "320 MB".
-fn size(bytes: u64) -> String {
+pub fn size(bytes: u64) -> String {
     let mb = bytes as f64 / (1024.0 * 1024.0);
     if mb >= 1024.0 {
         format!("{:.1} GB", mb / 1024.0)
@@ -172,6 +182,11 @@ mod tests {
         let source = std::io::Error::from(ErrorKind::PermissionDenied);
         let in_use = AppError::InUse { path: "C:\\tf\\custom\\hud.vpk".into(), source };
         assert_eq!(in_use.friendly(), "hud.vpk is in use. Close TF2 and try again.");
+        let source = std::io::Error::from(ErrorKind::PermissionDenied);
+        let scanned = AppError::InUse { path: "C:\\tf\\titan_staging\\a.bsp.part".into(), source }.friendly();
+        assert!(scanned.contains("your antivirus") && !scanned.contains("Close TF2"), "{scanned}");
+        let removed = AppError::Removed { path: "maps/a.bsp".into() }.friendly();
+        assert!(removed.contains("removed a.bsp."), "{removed}");
         let source = std::io::Error::from(ErrorKind::PermissionDenied);
         let closed = AppError::NoAccess { path: "D:\\Games\\tf\\custom".into(), source };
         assert_eq!(

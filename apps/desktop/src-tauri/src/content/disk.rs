@@ -159,14 +159,13 @@ pub(super) async fn other_drive_has_room(staging: &Path, target: &Path, needed: 
 pub(super) async fn write_state(dir: &Path, local: &LocalPack) -> AppResult<()> {
     let tmp = dir.join(format!("{STATE_FILE}.tmp"));
     tokio::fs::write(&tmp, serde_json::to_vec_pretty(local)?).await.map_err(|e| fsutil::wrap("cannot write", &tmp, e))?;
-    fsutil::rename_retry_async(&tmp, &dir.join(STATE_FILE)).await?;
-    Ok(())
+    fsutil::replace_async(&tmp, &dir.join(STATE_FILE)).await
 }
 
 /// How the disk tells two paths apart: Windows ignores case, so a file of a
 /// pack that spells a folder two ways (`CoF`, `cof`) is found under the
 /// spelling that was made first (titan#1541).
-fn disk_name(path: &str) -> String {
+pub(super) fn disk_name(path: &str) -> String {
     if cfg!(windows) {
         path.to_lowercase()
     } else {
@@ -193,7 +192,7 @@ pub(super) async fn prune(dir: PathBuf, keep: HashSet<String>) -> AppResult<()> 
             if entry.file_type().is_dir() {
                 dirs.push(entry.path().to_path_buf());
             } else if !keep.contains(&disk_name(&rel)) {
-                std::fs::remove_file(entry.path())?;
+                fsutil::remove_file(entry.path())?;
             }
         }
         for d in dirs {

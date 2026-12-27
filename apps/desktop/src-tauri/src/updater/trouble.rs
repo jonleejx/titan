@@ -37,6 +37,9 @@ pub fn install_advice(kind: Option<ErrorKind>, portable: bool) -> Option<&'stati
         ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem if portable => {
             Some("The launcher isn't allowed to change its own folder. Move it to another folder and try again.")
         }
+        ErrorKind::PermissionDenied => Some(
+            "Another program, such as your antivirus, stopped the update. Try again, or get the launcher from titan.tf.",
+        ),
         _ => None,
     }
 }
@@ -88,7 +91,8 @@ mod tests {
         let full = AppError::Io(ErrorKind::StorageFull.into());
         assert_eq!(install_advice(portable_kind(&full), true), Some(DRIVE_FULL));
         let refused = tauri_plugin_updater::Error::Io(ErrorKind::PermissionDenied.into());
-        assert_eq!(install_advice(installer_kind(&refused), false), None);
+        let stopped = install_advice(installer_kind(&refused), false).expect("advice");
+        assert!(stopped.contains("your antivirus"), "{stopped}");
         let own_folder = install_advice(Some(ErrorKind::PermissionDenied), true).expect("advice");
         assert!(own_folder.contains("Move it to another folder"), "{own_folder}");
         assert_eq!(install_advice(portable_kind(&AppError::Cancelled), true), None);

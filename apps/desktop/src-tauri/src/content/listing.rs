@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use serde::{Deserialize, Serialize};
 
 use super::manifest::{self, is_valid_key, LocalPack, PackStatus, PackSummary, PackTarget, PACK_PREFIX};
-use super::{available_space, collections, job_key, mods, pictures, read_local};
+use super::{available_space, collections, damage, job_key, mods, pictures, read_local};
 use crate::api;
 use crate::error::AppResult;
 use crate::offline::Keep;
@@ -115,6 +115,10 @@ pub(super) async fn list_titan_packs_in(state: &AppState) -> AppResult<ContentOv
         None => Vec::new(),
     };
     let running: HashSet<String> = state.running_jobs().into_iter().collect();
+    let damaged = match &tf2 {
+        Some(tf2) => damage::damaged(state, tf2, &remote, &locals, &running).await,
+        None => HashSet::new(),
+    };
 
     let mut packs: Vec<PackView> = Vec::new();
     for r in remote.iter().filter(|r| mods::find(&r.key).is_none()) {
@@ -130,7 +134,11 @@ pub(super) async fn list_titan_packs_in(state: &AppState) -> AppResult<ContentOv
             description: r.description.clone(),
             remote: Some(r.clone()),
             local: local.map(|(l, _)| local_info(l)),
-            status: manifest::status(Some(r), local.map(|(l, _)| l), local.is_some_and(|(_, d)| *d)),
+            status: if damaged.contains(&r.key) {
+                PackStatus::Outdated
+            } else {
+                manifest::status(Some(r), local.map(|(l, _)| l), local.is_some_and(|(_, d)| *d))
+            },
             busy,
             target: PackTarget::Tf,
             folder: None,

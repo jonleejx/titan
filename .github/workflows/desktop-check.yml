@@ -117,7 +117,7 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: apps/desktop/src-tauri
         run: |
-          cargo test --locked --lib -- content::tests:: fsutil:: front::
+          cargo test --locked --lib -- content::tests:: content::damage:: content::download:: content::leave:: fsutil:: front:: uninstall::
 
   # RustSec advisories (vulnerable, unmaintained, yanked), licenses, banned
   # sources and wildcard requirements for the locked Rust tree, against

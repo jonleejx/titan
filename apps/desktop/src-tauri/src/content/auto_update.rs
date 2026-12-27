@@ -6,6 +6,7 @@
 //! Each look first puts back packs whose last update stopped halfway: they
 //! are missing from `tf/custom`, so no update would find them.
 
+use std::collections::HashSet;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -14,7 +15,7 @@ use tauri::{AppHandle, Manager};
 use super::manifest::{is_valid_key, PackStatus, PACK_PREFIX};
 use super::mods::gamebanana::record::id_of;
 use super::queue::{push, Item, Queue};
-use super::{job_key, list_content_packs_in, remove_dir_if_exists, PackPaths};
+use super::{damage, job_key, list_content_packs_in, remove_dir_if_exists, PackPaths};
 use crate::state::AppState;
 use crate::steam::running::tf2_running;
 
@@ -41,20 +42,23 @@ fn due(since: Option<Duration>, reached: bool, closed: bool, running: Option<boo
     }
 }
 
-/// Installed packs titan.tf has a newer version of; `None` when it can't be
-/// reached.
-async fn outdated(state: &AppState) -> Option<Vec<Item>> {
+/// Installed packs titan.tf has a newer version of, or that lost files; `None`
+/// when it can't be reached. A pack that is damaged again after its repair
+/// (`tried`) waits for the player: something keeps taking its files.
+async fn outdated(state: &AppState, tried: &mut HashSet<String>) -> Option<Vec<Item>> {
     let list = list_content_packs_in(state).await.ok()?;
     if list.offline_reason.is_some() {
         return None;
     }
-    let packs = list.packs.into_iter().filter(|pack| pack.status == PackStatus::Outdated);
+    let packs = list.packs.into_iter().filter(|pack| {
+        pack.status == PackStatus::Outdated && (!damage::is_repair(pack) || tried.insert(pack.key.clone()))
+    });
     Some(packs.map(|pack| Item { key: pack.key, auto: Some(pack.name) }).collect())
 }
 
 /// Packs with a copy of their last version set aside by a swap. Mods from
 /// GameBanana have folders of another name and look after their own.
-fn set_aside(staging: &Path) -> Vec<String> {
+pub(super) fn set_aside(staging: &Path) -> Vec<String> {
     let Ok(entries) = std::fs::read_dir(staging) else { return Vec::new() };
     entries
         .filter_map(Result::ok)
@@ -64,7 +68,7 @@ fn set_aside(staging: &Path) -> Vec<String> {
 }
 
 /// Packs that a move to another drive left a folder of in `dir`.
-fn left_beside(dir: &Path) -> Vec<String> {
+pub(super) fn left_beside(dir: &Path) -> Vec<String> {
     let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
     entries
         .filter_map(Result::ok)
@@ -145,6 +149,7 @@ pub fn spawn_auto_update(app: &AppHandle) {
     tauri::async_runtime::spawn(async move {
         let state = app.state::<AppState>();
         let (mut last, mut reached, mut played) = (None::<Instant>, true, false);
+        let mut tried = HashSet::new();
         loop {
             let running = tokio::task::spawn_blocking(tf2_running).await.ok().flatten();
             let closed = played && running == Some(false);
@@ -159,7 +164,7 @@ pub fn spawn_auto_update(app: &AppHandle) {
                     .is_ok_and(|settings| settings.auto_update_content);
                 // Off leaves `last` alone: turning it on is noticed at the next tick.
                 if on {
-                    let items = outdated(&state).await;
+                    let items = outdated(&state, &mut tried).await;
                     reached = items.is_some();
                     last = Some(Instant::now());
                     if let Some(items) = items.filter(|items| !items.is_empty()) {

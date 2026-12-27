@@ -50,6 +50,9 @@ pub enum AppError {
         #[source]
         source: std::io::Error,
     },
+    /// A file that was just written is gone: an antivirus took it.
+    #[error("{path} was removed by another program")]
+    Removed { path: String },
     /// This account may not change the folder `path`.
     #[error("no permission to change {path} ({source})")]
     NoAccess {
@@ -110,6 +113,7 @@ impl AppError {
             Self::Busy(_) => "BUSY",
             Self::NotFound(_) => "NOT_FOUND",
             Self::InUse { .. } => "IN_USE",
+            Self::Removed { .. } => "REMOVED",
             Self::NoAccess { .. } => "NO_ACCESS",
             Self::GameRunning => "GAME_RUNNING",
             Self::Fs { .. } => "IO",
@@ -153,7 +157,8 @@ impl AppError {
         }
     }
 
-    /// Transient errors worth retrying (network hiccups, 5xx, 408/429).
+    /// Transient errors worth retrying (network hiccups, 5xx, 408/429, a file
+    /// that an antivirus is looking at).
     pub fn is_retryable(&self) -> bool {
         match self {
             Self::Offline => true,
@@ -166,7 +171,7 @@ impl AppError {
                     || e.status().is_some_and(|s| s.is_server_error() || s.as_u16() == 429)
             }
             Self::Api { status, .. } => *status >= 500 || *status == 408 || *status == 429,
-            Self::Checksum { .. } => true,
+            Self::Checksum { .. } | Self::InUse { .. } => true,
             Self::Io(e) => matches!(
                 e.kind(),
                 std::io::ErrorKind::ConnectionReset
@@ -251,5 +256,8 @@ mod tests {
         assert!(!AppError::Api { status: 404, code: "X".into(), message: String::new() }.is_retryable());
         assert!(AppError::Checksum { path: "a".into() }.is_retryable());
         assert!(!AppError::Cancelled.is_retryable());
+        let source = std::io::ErrorKind::PermissionDenied.into();
+        assert!(AppError::InUse { path: "a".into(), source }.is_retryable(), "a scan ends");
+        assert!(!AppError::Removed { path: "a".into() }.is_retryable(), "it would be taken again");
     }
 }

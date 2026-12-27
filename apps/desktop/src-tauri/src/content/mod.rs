@@ -15,11 +15,13 @@ mod auto_update;
 pub mod before_play;
 pub mod cancel;
 mod collections;
+mod damage;
 mod disk;
 pub mod download;
 mod fetch;
 pub mod files;
 mod lanes;
+pub mod leave;
 mod listing;
 pub mod manifest;
 pub mod mods;
@@ -211,7 +213,7 @@ async fn install_files<R: Runtime>(
     let local_files = match (&recorded, mode) {
         _ if donor.is_some() => donor.map(|d| d.files.clone()).unwrap_or_default(),
         (_, InstallMode::Fresh) => Vec::new(),
-        (Some(local), InstallMode::Install) if local.key == key => local.files.clone(),
+        (Some(local), InstallMode::Install) if local.key == key => damage::kept(&target, &local.files).await,
         _ => {
             let (app, key_owned) = (app.clone(), key.to_owned());
             scan_disk(target.clone(), cancel.clone(), move |files_done, files_total| {
@@ -329,7 +331,7 @@ async fn install_files<R: Runtime>(
     emit(app, ProgressEvent::new(key, Phase::Verifying));
     for file in &manifest.files {
         let path = join_safe(&paths.staging, &file.path)?;
-        let size = tokio::fs::metadata(&path).await.map(|m| m.len()).map_err(|_| AppError::Checksum {
+        let size = tokio::fs::metadata(&path).await.map(|m| m.len()).map_err(|_| AppError::Removed {
             path: file.path.clone(),
         })?;
         if size != file.size {

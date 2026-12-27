@@ -12,6 +12,7 @@ use tokio_util::sync::CancellationToken;
 use super::manifest::{self, join_safe};
 use super::{download, emit, Phase, ProgressEvent, TICK};
 use crate::error::{AppError, AppResult};
+use crate::fsutil;
 
 /// Parallel hashing of reused files while staging.
 const STAGE_CONCURRENCY: usize = 4;
@@ -71,23 +72,18 @@ pub(super) async fn not_staged<R: Runtime>(
 }
 
 /// Hard link (same volume, instant) with copy fallback.
-async fn link_or_copy(src: PathBuf, dst: PathBuf) -> std::io::Result<()> {
+async fn link_or_copy(src: PathBuf, dst: PathBuf) -> AppResult<()> {
     tokio::task::spawn_blocking(move || {
         if let Some(parent) = dst.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        match std::fs::remove_file(&dst) {
-            Ok(()) => {}
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => return Err(e),
-        }
+        fsutil::clear(&dst)?;
         if std::fs::hard_link(&src, &dst).is_err() {
             std::fs::copy(&src, &dst)?;
         }
         Ok(())
     })
-    .await
-    .map_err(std::io::Error::other)?
+    .await?
 }
 
 /// Hard-links (or copies) every file of `reuse` from where it is into staging

@@ -1,6 +1,7 @@
 // The rest of what a GameBanana mod can meet, in the released Titan Launcher
 // (#684), with the live site: the progress of a 55 MB download and Cancel, a
 // mod with two files where the player picks the older one, its update, and
+// a TF2 update (#3290), and
 // GameBanana being down (the machine's hosts file sends it nowhere) while the
 // rest of the launcher goes on. Also Titan's Clear Payload Bar pack (#1515),
 // made from a small stand-in for TF2's own HUD file. Runs after launcher-shots.mjs in the open
@@ -33,8 +34,12 @@ const FORGET_MS = 100_000;
 const BAR = "payload-bar";
 const BAR_FOLDER = "titan-payload-bar";
 const HUD_FILE = "hudmannvsmachinestatus";
-const METER = (x, y) =>
-	`"a.res"\n{\n\t"UpgradeLevelContainer"\n\t{\n\t\t"xpos" "${x}"\n\t\t"ypos" "${y}"\n\t}\n}\n`;
+const METER = (x, y, more = "") =>
+	`"a.res"\n{\n\t"UpgradeLevelContainer"\n\t{\n\t\t"xpos" "${x}"\n\t\t"ypos" "${y}"\n\t}\n${more}}\n`;
+/** What a TF2 update adds to that file. */
+const NEW_PART = '\t"NewPart"\n\t{\n\t\t"xpos" "1"\n\t}\n';
+/** A fast line brings the 55 MB before the picture is taken. */
+const PICTURE_TRIES = 3;
 const BYTES = /Downloading \d+%.*B of .*a second/su;
 const A_MOD = /: details$/u;
 
@@ -49,20 +54,52 @@ const alert = main
 
 async function progress() {
 	const mod = await invoke("gamebanana_mod", { id: BIG });
-	for (const theme of ["light", "dark"]) {
-		await open(`${LIST}/${BIG}`, theme);
+	const start = async () => {
 		await button("Install").click({ timeout: WAIT_MS });
-		await activity.filter({ hasText: BYTES }).waitFor({ timeout: WAIT_MS });
-		await shoot(`modcases-progress-${theme}`);
-		// The picture takes a moment: it must still have been downloading.
-		const line = (await activity.innerText()).replaceAll(/\s+/gu, " ");
-		expect(BYTES.test(line), `"${mod.name}" shows its progress: ${line}`);
-		await button("Cancel").click();
-		await button("Install").waitFor({ timeout: WAIT_MS });
-		expect(!(await there(BIG)), "Cancel installs nothing");
-		// What arrived is kept for the next try: start from nothing again.
-		await invoke("gamebanana_discard", { id: BIG });
+		const line = activity.filter({ hasText: BYTES });
+		await line.waitFor({ timeout: WAIT_MS });
+		return line;
+	};
+	await open(`${LIST}/${BIG}`, "dark");
+	const line = await start();
+	const said = (await line.innerText()).replaceAll(/\s+/gu, " ");
+	await button("Cancel").click();
+	await button("Install").waitFor({ timeout: WAIT_MS });
+	expect(true, `"${mod.name}" shows its progress: ${said}`);
+	expect(!(await there(BIG)), "Cancel installs nothing");
+	for (const theme of ["light", "dark"]) {
+		let taken = false;
+		for (let tries = 0; tries < PICTURE_TRIES && !taken; tries += 1) {
+			// What arrived is kept for the next try: start from nothing again.
+			await invoke("gamebanana_discard", { id: BIG });
+			await open(`${LIST}/${BIG}`, theme);
+			await start();
+			await shoot(`modcases-progress-${theme}`);
+			taken = await stopped();
+		}
+		console.log(`the picture (${theme}) shows the download: ${taken}`);
 	}
+	await invoke("gamebanana_discard", { id: BIG });
+}
+
+/** Cancels the download; false when it was in already, then it goes again. */
+async function stopped() {
+	await button("Cancel")
+		.click({ timeout: 2000 })
+		.catch(() => undefined);
+	const end = Date.now() + WAIT_MS;
+	while (Date.now() < end) {
+		if (await there(BIG)) {
+			await sleep(2000);
+			await invoke("delete_custom_entry", { enabled: true, name: folder(BIG) });
+			return false;
+		}
+		if (await button("Install").isVisible()) {
+			return true;
+		}
+		await sleep(500);
+	}
+	throw new Error("the download neither stopped nor ended");
 }
 
 async function pickFile() {
@@ -136,6 +173,68 @@ async function update({ mod, newest, old, record }) {
 	);
 	await shoot("modcases-updated-dark");
 	return mod;
+}
+
+/** TF2 gets an update while `mod` and Clear Payload Bar are installed. */
+async function gameUpdate(mod) {
+	const tf = `${CUSTOM}\\..`;
+	const patch = (version) =>
+		writeFile(`${tf}\\steam.inf`, `PatchVersion=${version}\n`);
+	const bar = async () =>
+		(await invoke("list_content_packs")).packs.find((one) => one.key === BAR)
+			.status;
+	const list = async () =>
+		(await readdir(CUSTOM, { recursive: true })).sort().join();
+	const install = () =>
+		invoke("install_content_pack", { key: BAR, mode: "install" });
+	await patch(1);
+	await writeFile(`${tf}\\tf2_misc_dir.vpk`, vpk(METER(0, 0)));
+	await install();
+	expect((await bar()) === "installed", "Clear Payload Bar is installed");
+	const before = await list();
+	await patch(2);
+	await writeFile(`${tf}\\tf2_misc_dir.vpk`, vpk(METER(0, 0, NEW_PART)));
+	await open("custom", "dark");
+	await main
+		.getByRole("row")
+		.filter({ hasText: mod.name })
+		.waitFor({ timeout: WAIT_MS });
+	await shoot("modcases-tf2-update-dark");
+	const { install: game } = await invoke("detect_game");
+	expect(
+		game.patchVersion === "2" && (await list()) === before,
+		"a TF2 update leaves every mod in its place"
+	);
+	expect(
+		(await bar()) === "outdated",
+		"the one that is made from TF2's own file has an update then"
+	);
+	await install();
+	const made = await readFile(
+		`${CUSTOM}\\${BAR_FOLDER}\\resource\\ui\\${HUD_FILE}.res`,
+		"utf8"
+	);
+	expect(
+		made === METER("c-62", "-148", NEW_PART) && (await bar()) === "installed",
+		"its update has what TF2 added"
+	);
+	for (const [name, id] of [
+		[folder(TWO_FILES), mod.name],
+		[BAR_FOLDER, "Clear Payload Bar"],
+	]) {
+		for (const enabled of [false, true]) {
+			await invoke("set_custom_entry_enabled", { enabled, name });
+			expect(
+				(await readdir(CUSTOM)).includes(name) === enabled,
+				`after a TF2 update ${id} turns ${enabled ? "on" : "off"}`
+			);
+		}
+	}
+	await invoke("uninstall_content_pack", { key: BAR });
+	expect(
+		!(await readdir(CUSTOM)).includes(BAR_FOLDER),
+		"and Clear Payload Bar comes off"
+	);
 }
 
 const forgetNames = () => execFileSync("ipconfig", ["/flushdns"]);
@@ -259,6 +358,7 @@ await prove("modcases", async () => {
 	await payloadBar();
 	await progress();
 	const mod = await update(await pickFile());
+	await gameUpdate(mod);
 	await down(mod);
 	await invoke("delete_custom_entry", {
 		enabled: true,

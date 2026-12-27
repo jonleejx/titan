@@ -224,6 +224,56 @@ fn part_path(dest: &Path) -> PathBuf {
     dest.with_file_name(name)
 }
 
+/// Whether an antivirus took a file away: it is gone, or Windows says why
+/// (ERROR_VIRUS_INFECTED, ERROR_VIRUS_DELETED).
+fn is_taken(e: &std::io::Error) -> bool {
+    e.kind() == std::io::ErrorKind::NotFound || matches!(e.raw_os_error(), Some(225 | 226))
+}
+
+fn removed(part: &Path) -> AppError {
+    AppError::Removed { path: part.with_extension("").display().to_string() }
+}
+
+/// What went wrong with the unfinished file `part` (#3288).
+fn part_fault(part: &Path, e: std::io::Error) -> AppError {
+    if is_taken(&e) {
+        removed(part)
+    } else {
+        fsutil::wrap("cannot write", part, e)
+    }
+}
+
+/// Opens `part` to go on with it or to start over.
+async fn open_part(part: &Path, resumed: bool) -> AppResult<tokio::fs::File> {
+    let mut options = tokio::fs::OpenOptions::new();
+    options.create(true).write(true).append(resumed).truncate(!resumed);
+    let opened = match options.open(part).await {
+        Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied && fsutil::clear_readonly(part) => {
+            options.open(part).await
+        }
+        opened => opened,
+    };
+    opened.map_err(|e| part_fault(part, e))
+}
+
+async fn drop_part(part: &Path) -> AppResult<()> {
+    let part = part.to_path_buf();
+    tokio::task::spawn_blocking(move || fsutil::clear(&part)).await?
+}
+
+/// The sha256 so far and the size of what an earlier try left.
+async fn hash_part(part: &Path, cancel: &CancellationToken) -> AppResult<(Sha256, u64)> {
+    let (part, cancel) = (part.to_path_buf(), cancel.clone());
+    crate::low_priority::spawn(move || {
+        let file = std::fs::File::open(&part).map_err(|e| part_fault(&part, e))?;
+        hash_cancellable(file, &cancel).map_err(|e| match e {
+            AppError::Io(e) => part_fault(&part, e),
+            other => other,
+        })
+    })
+    .await?
+}
+
 /// Bytes of `files` that `staging` doesn't hold yet: a file that was stopped
 /// halfway goes on where it was.
 pub async fn bytes_left(files: &[ManifestFile], staging: &Path) -> AppResult<u64> {
@@ -289,27 +339,23 @@ async fn try_download(
     fresh: bool,
 ) -> AppResult<()> {
     if let Some(parent) = dest.parent() {
-        tokio::fs::create_dir_all(parent).await?;
+        fsutil::create_dir_all(parent).await?;
     }
     let part = part_path(dest);
+    let fault = |e: std::io::Error| part_fault(&part, e);
 
     // Resume: hash what we already have.
     let mut hasher = Sha256::new();
     let mut offset = match tokio::fs::metadata(&part).await {
         Ok(meta) if meta.len() <= file.size => meta.len(),
         Ok(_) => {
-            tokio::fs::remove_file(&part).await?;
+            drop_part(&part).await?;
             0
         }
         Err(_) => 0,
     };
     if offset > 0 {
-        let (part_clone, cancel) = (part.clone(), cancel.clone());
-        let (prefix_hasher, read) =
-            crate::low_priority::spawn(move || hash_cancellable(std::fs::File::open(&part_clone)?, &cancel))
-                .await??;
-        hasher = prefix_hasher;
-        offset = read;
+        (hasher, offset) = hash_part(&part, cancel).await?;
     }
     // Bytes of this file currently counted in the progress total.
     let mut counted = offset;
@@ -329,7 +375,7 @@ async fn try_download(
                 () = cancel.cancelled() => return Err(AppError::Cancelled),
             };
             if response.status() == StatusCode::RANGE_NOT_SATISFIABLE {
-                tokio::fs::remove_file(&part).await?;
+                drop_part(&part).await?;
                 return Err(AppError::Checksum { path: file.path.clone() });
             }
             let response = api::check(response).await?;
@@ -342,20 +388,14 @@ async fn try_download(
                 counted = 0;
                 offset = 0;
             }
-            let mut out = tokio::fs::OpenOptions::new()
-                .create(true)
-                .write(true)
-                .append(resumed)
-                .truncate(!resumed)
-                .open(&part)
-                .await?;
+            let mut out = open_part(&part, resumed).await?;
             let mut stream = response.bytes_stream();
             let mut written = offset;
             loop {
                 let chunk = tokio::select! {
                     c = stream.next() => c,
                     () = cancel.cancelled() => {
-                        out.flush().await?;
+                        out.flush().await.map_err(fault)?;
                         return Err(AppError::Cancelled);
                     }
                 };
@@ -364,33 +404,35 @@ async fn try_download(
                     Ok(chunk) => chunk,
                     Err(e) => {
                         // What arrived is kept for the next try.
-                        out.flush().await?;
+                        out.flush().await.map_err(fault)?;
                         return Err(e.into());
                     }
                 };
                 written += chunk.len() as u64;
                 if written > file.size {
                     drop(out);
-                    tokio::fs::remove_file(&part).await?;
+                    drop_part(&part).await?;
                     return Err(AppError::Checksum { path: file.path.clone() });
                 }
-                out.write_all(&chunk).await?;
+                out.write_all(&chunk).await.map_err(fault)?;
                 hasher.update(&chunk);
                 counters.add(chunk.len() as u64);
                 counted += chunk.len() as u64;
             }
-            out.flush().await?;
-            super::lanes::sync_if_large(&out, file.size).await?;
+            out.flush().await.map_err(fault)?;
+            super::lanes::sync_if_large(&out, file.size).await.map_err(fault)?;
         }
         let digest = hex::encode(hasher.finalize());
-        let size = tokio::fs::metadata(&part).await.map(|m| m.len()).unwrap_or(0);
+        let size = tokio::fs::metadata(&part).await.map_err(fault)?.len();
         if size != file.size || digest != file.sha256 {
-            tokio::fs::remove_file(&part).await?;
+            drop_part(&part).await?;
             return Err(AppError::Checksum { path: file.path.clone() });
         }
         // Antivirus scanners briefly lock freshly written files on Windows.
-        fsutil::rename_retry_async(&part, dest).await?;
-        Ok(())
+        fsutil::replace_async(&part, dest).await.map_err(|e| match e {
+            AppError::Fs { source, .. } if is_taken(&source) => removed(&part),
+            other => other,
+        })
     }
     .await;
 

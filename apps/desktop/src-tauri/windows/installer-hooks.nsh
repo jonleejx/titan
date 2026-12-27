@@ -290,7 +290,14 @@ VIAddVersionKey "CompanyName" "titan.tf"
   Pop $0
 !macroend
 
+; A copy of the app takes Titan's packs out of TF2 at the very end
+; (src/uninstall.rs), when the app itself and maybe the settings are gone.
 !macro NSIS_HOOK_PREUNINSTALL
+  ${If} $UpdateMode <> 1
+    InitPluginsDir
+    System::Call 'kernel32::CopyFile(t "$INSTDIR\${MAINBINARYNAME}.exe", t "$PLUGINSDIR\titan-clean.exe", i 0)'
+    System::Call 'kernel32::CopyFile(t "$APPDATA\${BUNDLEID}\settings.json", t "$PLUGINSDIR\settings.json", i 0)'
+  ${EndIf}
   !insertmacro TITAN_MOVE_APP_ASIDE
 !macroend
 
@@ -306,6 +313,24 @@ VIAddVersionKey "CompanyName" "titan.tf"
   ; The name and icon the launcher gave Windows for its notifications
   ; (src/notices/toast.rs). An update brings them back at the next start.
   DeleteRegKey HKCU "Software\Classes\AppUserModelId\tf.titan.desktop"
+  ; Asks whether the packs go too. An installer that replaces the launcher runs
+  ; this uninstaller in place, and a silent one has nobody to ask: the packs
+  ; stay then, unless /CLEANTF2 says otherwise.
+  ${If} $UpdateMode <> 1
+  ${AndIf} ${FileExists} "$PLUGINSDIR\titan-clean.exe"
+    Push $0
+    ClearErrors
+    ${GetOptions} $InstallerArgs "/CLEANTF2" $0
+    ${IfNot} ${Errors}
+      ExecWait '"$PLUGINSDIR\titan-clean.exe" --uninstalled "$PLUGINSDIR\settings.json" --yes'
+    ${ElseIfNot} ${Silent}
+    ${AndIf} $PassiveMode <> 1
+    ${AndIf} $EXEDIR != $INSTDIR
+      ExecWait '"$PLUGINSDIR\titan-clean.exe" --uninstalled "$PLUGINSDIR\settings.json"'
+    ${EndIf}
+    ClearErrors
+    Pop $0
+  ${EndIf}
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
