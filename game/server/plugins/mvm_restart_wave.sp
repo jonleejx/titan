@@ -7,6 +7,7 @@
 #include <sourcemod>
 #include <sdktools>
 #include <nativevotes>
+#include <titan/readyvote>
 
 /** Seconds a map's boss_deploy_relay gets to end the round. The slowest one takes 1. */
 #define RELAY_WAIT 3.0
@@ -15,12 +16,15 @@
 native bool AOT_IsActive();
 native bool AOT_RestartWave();
 
+int g_iWavesBegun;   // counts mvm_begin_wave
+int g_iVoteBegun;    // the same when the vote started
+
 public Plugin myinfo =
 {
 	name        = "Vote To Restart Wave",
 	author      = "Benoist3012",
 	description = "Adds a command that allows players to vote to restart the current wave.",
-	version     = "1.1.1",
+	version     = "1.1.2",
 	url         = "http://www.sourcemod.net"
 };
 
@@ -34,6 +38,12 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 public void OnPluginStart()
 {
 	RegConsoleCmd("sm_voterestart", Command_VoteWaveRestart, "Vote to restart the current MvM wave");
+	HookEvent("mvm_begin_wave", Event_WaveBegin, EventHookMode_PostNoCopy);
+}
+
+public void Event_WaveBegin(Event event, const char[] name, bool dontBroadcast)
+{
+	g_iWavesBegun++;
 }
 
 public Action Command_VoteWaveRestart(int iClient, int iArgs)
@@ -58,7 +68,7 @@ public Action Command_VoteWaveRestart(int iClient, int iArgs)
 	}
 
 	// Check if a vote is in progress (first: a running vote is no new vote allowed either)
-	if (NativeVotes_IsVoteInProgress())
+	if (NativeVotes_IsVoteInProgress() || IsVoteInProgress())
 	{
 		PrintCenterText(iClient, "A vote is already in progress.");
 		return Plugin_Handled;
@@ -79,6 +89,7 @@ public Action Command_VoteWaveRestart(int iClient, int iArgs)
 		return Plugin_Handled;
 	}
 
+	g_iVoteBegun = g_iWavesBegun;
 	Handle hVote = NativeVotes_Create(NativeVotes_RestartWave, NativeVotesType_Custom_YesNo);
 
 	NativeVotes_SetInitiator(hVote, iClient);
@@ -110,18 +121,24 @@ public int NativeVotes_RestartWave(Handle hVote, MenuAction action, int param1, 
 		}
 		case MenuAction_VoteEnd:
 		{
-			if (param1 == NATIVEVOTES_VOTE_YES)
+			// NativeVotes picks the winner of a tie at random: a tie is a no here, as in the other votes.
+			int votes, total;
+			GetMenuVoteInfo(param2, votes, total);
+			if (param1 == NATIVEVOTES_VOTE_YES && ReadyVote_Passed(votes, total))
 			{
+				// The wave can be over and the next one running when the vote ends: that one was not voted on.
+				if (g_iWavesBegun != g_iVoteBegun)
+				{
+					NativeVotes_DisplayFail(hVote, NativeVotesFail_Generic);
+					PrintCenterTextAll("The wave has already ended.");
+					return 0;
+				}
 				NativeVotes_DisplayPass(hVote, "Restarting Wave..");
 				ForceWaveRestart();
 			}
-			else if (param1 == NATIVEVOTES_VOTE_NO)
-			{
-				NativeVotes_DisplayFail(hVote, NativeVotesFail_Loses);
-			}
 			else
 			{
-				NativeVotes_DisplayFail(hVote, NativeVotesFail_NotEnoughVotes);
+				NativeVotes_DisplayFail(hVote, NativeVotesFail_Loses);
 			}
 		}
 	}

@@ -8,6 +8,7 @@
 #include <titan/version>
 #include <sdktools>
 #include <nativevotes>
+#include <titan/readyvote>
 
 int g_iJumpWave = 1;
 int g_iOldFlags = -1;
@@ -41,7 +42,7 @@ public Action Command_VoteWave(int iClient, int iArgs)
 	}
 
 	// Check if a vote is in progress (first: a running vote is no new vote allowed either)
-	if (NativeVotes_IsVoteInProgress())
+	if (NativeVotes_IsVoteInProgress() || IsVoteInProgress())
 	{
 		PrintCenterText(iClient, "A vote is already in progress.");
 		return Plugin_Handled;
@@ -113,7 +114,10 @@ public int NativeVotes_JumpWave(Handle hVote, MenuAction action, int param1, int
 		}
 		case MenuAction_VoteEnd:
 		{
-			if (param1 == NATIVEVOTES_VOTE_YES)
+			// NativeVotes picks the winner of a tie at random: a tie is a no here, as in the other votes.
+			int votes, total;
+			GetMenuVoteInfo(param2, votes, total);
+			if (param1 == NATIVEVOTES_VOTE_YES && ReadyVote_Passed(votes, total))
 			{
 				char sFormat[64];
 				Format(sFormat, sizeof(sFormat), "Jumping to Wave %i..", g_iJumpWave);
@@ -121,13 +125,9 @@ public int NativeVotes_JumpWave(Handle hVote, MenuAction action, int param1, int
 				NativeVotes_DisplayPass(hVote, sFormat);
 				MvM_JumpToWave(g_iJumpWave);
 			}
-			else if (param1 == NATIVEVOTES_VOTE_NO)
-			{
-				NativeVotes_DisplayFail(hVote, NativeVotesFail_Loses);
-			}
 			else
 			{
-				NativeVotes_DisplayFail(hVote, NativeVotesFail_NotEnoughVotes);
+				NativeVotes_DisplayFail(hVote, NativeVotesFail_Loses);
 			}
 		}
 	}

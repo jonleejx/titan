@@ -314,6 +314,46 @@ describe("TITAN_GAMEMODES=mvm (game/custom/mvm)", () => {
 		}
 	});
 
+	// NativeVotes picks the winner of a tie at random.
+	test("a tie fails in the /wave and /voterestart votes, and no other vote may run", () => {
+		for (const plugin of ["mvm_jumptowave", "mvm_restart_wave"]) {
+			const source = read(`server/plugins/${plugin}.sp`);
+			expect(source).toContain("GetMenuVoteInfo(param2, votes, total);");
+			expect(source).toContain(
+				"param1 == NATIVEVOTES_VOTE_YES && ReadyVote_Passed(votes, total)"
+			);
+			expect(source).toContain(
+				"if (NativeVotes_IsVoteInProgress() || IsVoteInProgress())"
+			);
+		}
+	});
+
+	test("/voterestart restarts only the wave that it was called in", () => {
+		const source = read("server/plugins/mvm_restart_wave.sp");
+		expect(source).toContain('HookEvent("mvm_begin_wave", Event_WaveBegin,');
+		const passed = body(source, "public int NativeVotes_RestartWave(");
+		expect(
+			passed.indexOf("if (g_iWavesBegun != g_iVoteBegun)")
+		).toBeGreaterThan(-1);
+		expect(passed.indexOf("if (g_iWavesBegun != g_iVoteBegun)")).toBeLessThan(
+			passed.indexOf("ForceWaveRestart();")
+		);
+	});
+
+	// The ready states of Fast mode and of a passed /ready vote do not show that an AFK player is there.
+	test("titan-mvm knows a ready that the player did not give", () => {
+		expect(read("server/plugins/mvm_speedmode.sp")).toContain(
+			'FakeClientCommand(client, "tournament_player_readystate 1 auto");'
+		);
+		const ready = read("tf/addons/sourcemod/scripting/titan-mvm/ready.sp");
+		expect(body(ready, "public Action Command_ReadyState(")).toContain(
+			'g_bReadyAuto[client] = StrEqual(by, "auto");'
+		);
+		expect(body(ready, "static void Ready_All()")).toContain(
+			"g_bReadyAuto[client] = Ready_IsReady(client);"
+		);
+	});
+
 	// titantf/titan#593: headshots and the Machine Attacks subtitles of the old MvM servers.
 	// titan-matalk (#715): scripts/game/ma-talk.test.ts.
 	test("setup.sh builds the MvM headshots, subtitles and next episode", () => {

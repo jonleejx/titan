@@ -183,7 +183,8 @@ int Defenders_Ready(int &refused)
 		{
 			continue;
 		}
-		FakeClientCommand(client, "tournament_player_readystate 1");
+		// "auto" is for titan-mvm/ready.sp: the player did not do this. TF2 reads only the 1.
+		FakeClientCommand(client, "tournament_player_readystate 1 auto");
 		if (Player_IsReady(client))
 		{
 			count++;
