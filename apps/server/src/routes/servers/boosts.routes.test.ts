@@ -280,6 +280,20 @@ describe("boosts that stop counting", () => {
 		expect((await list()).map((server) => server.region)).toEqual(["HK"]);
 	});
 
+	test("two with one name in one place are told apart by address", async () => {
+		await makeServer("MvM x1000", "EU");
+		await makeServer("MvM x1000", "EU");
+		const alone = await makeServer("MvM x1000", "HK");
+		const { servers } = await readMine(await makeMember());
+		const names = servers.map(({ name }) => name);
+		expect(new Set(names).size).toBe(3);
+		const marked = names.filter((name) => name.includes("(203.0.113.10:"));
+		expect(marked).toHaveLength(2);
+		expect(servers.find(({ id }) => id === String(alone))?.name).toBe(
+			"MvM x1000"
+		);
+	});
+
 	test("a server that is off comes last and says so", async () => {
 		const [off, on] = [await makeServer("Alpine"), await makeServer("Zebra")];
 		await ServerLiveModel.deleteMany({ serverId: off });
