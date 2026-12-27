@@ -24,6 +24,7 @@ import { z } from "zod";
 import { HttpError } from "../../lib/errors";
 import { type AppEnv, rateLimit, requireUser, validate } from "../../lib/http";
 import { describe } from "../../lib/route-meta";
+import { sseRetryMs } from "../../lib/sse-retry";
 import { hiddenAuthorsOf } from "../../services/chat/blocked";
 import { ensureChatFeed } from "../../services/chat/live/feed";
 import {
@@ -72,8 +73,6 @@ export const CHAT_STREAM_MAX_AGE_MS = 30 * 60_000;
 export const CHAT_MEMBERS_REFRESH_MS = 10_000;
 /** Frames a slow client may leave unsent before the stream is dropped. */
 export const CHAT_STREAM_MAX_BACKLOG = 500;
-/** Delay the browser waits before it reconnects (SSE `retry:`). */
-const RECONNECT_MS = 3000;
 
 /** What the channel list's stream passes on of its channel's events. */
 const LIST_EVENTS: ReadonlySet<ChatStreamEventName> = new Set([
@@ -256,7 +255,7 @@ async function runStream(
 			data: JSON.stringify({ live, resumed: missed !== null }),
 			event: "ready",
 			id: start,
-			retry: RECONNECT_MS,
+			retry: sseRetryMs(),
 		})
 	);
 	if (missed === null) {

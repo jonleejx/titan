@@ -96,6 +96,7 @@ the client reads the usual `GET` route again.
 | `ready` | `{ "live": "<cursor>", "resumed": true or false, "scopes": ["public", "own", "admin"] }` | First event of every stream. `scopes` lists what this stream receives. When `resumed` is `false`, refetch what is on screen. |
 | `hints` | `{ "hints": [{ "topic": "coinflips", "id": "1234" }] }` | Refetch the lists of each topic, or the one record when `id` is present. |
 | `reset` | `{ "live": "<cursor>" }` | Hints were lost on the server: refetch everything that is live. |
+| `ping` | `{}` | Nothing. It shows that the connection still works. |
 
 A signed-out stream receives public topics only. A signed-in stream (the
 `hype.session_token` cookie, as for every other route) also receives hints
@@ -106,7 +107,10 @@ client connects again.
 - **After a drop:** send the last event id you saw as the `Last-Event-ID` header or as
   `?live=<cursor>`. The cursor is an opaque string: send it back unchanged, and expect a new
   one with every event.
-- **While nothing changes:** a comment line (`: hb`) arrives every 15 seconds.
+- **Wait before a reconnect:** each stream sends its own random `retry:` of 1 to 6 seconds. Keep to
+  it, so that not every client comes back in the same second after a release.
+- **While nothing changes:** a `ping` event arrives every 15 seconds. After 45 seconds without
+  any event the connection is dead: close it and open a new one.
 - **Presence:** the website opens its stream with `?presence=1`, which keeps the signed-in user
   "online on the web" while the stream is open. Other clients leave it out.
 - **Too many streams:** `429 RATE_LIMITED`. The limits are 6 per session, 12 per account, 30 per
