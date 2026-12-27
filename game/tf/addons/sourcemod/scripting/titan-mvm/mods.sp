@@ -14,8 +14,8 @@
 // 800 every minute on MvM servers, with a chat line each time. It waits while Chaos mode (#693) is
 // on, which has a Low Gravity of its own for the defenders.
 //
-// Modifiers end when the mission is won, another mission loads, the mission starts over (a lower
-// wave than before) and at the map's end.
+// Modifiers end when the mission is won, another mission loads or it starts over (a lower wave
+// without a jump to it, #3012) and at the map's end.
 //
 // titan-mvm.sp calls Mods_Init, Mods_OnMapStart, Mods_OnMapEnd, Mods_OnPluginEnd,
 // Mods_OnDisconnect and Mods_OnEntityCreated.
@@ -41,6 +41,7 @@ void Mods_Init()
 	HookEvent("player_death", Event_ModsDeath);
 	HookEvent("player_team", Event_ModsTeam);
 	HookEvent("mvm_mission_complete", Event_ModsMissionComplete, EventHookMode_PostNoCopy);
+	HookEventEx("mvm_reset_stats", Event_ModsJump, EventHookMode_PostNoCopy);
 	CreateTimer(1.0, Timer_Mods, _, TIMER_REPEAT);
 	Mods_MenuInit();
 	for (int client = 1; client <= MaxClients; client++)
@@ -231,6 +232,15 @@ public Action Timer_Mods(Handle timer)
 	Mods_SyncGravity();
 	Mods_TickRespawns();
 	return Plugin_Continue;
+}
+
+/** A jump to another wave (a vote or staff) is the same run: the modifiers stay (#3012). */
+public void Event_ModsJump(Event event, const char[] name, bool dontBroadcast)
+{
+	if (CashCarry_Jumping())
+	{
+		g_iModsWave = 0; // the next look takes the wave as it is
+	}
 }
 
 /** Ends the modifiers when another mission loads or the mission starts over. */
