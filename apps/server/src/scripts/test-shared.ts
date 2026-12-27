@@ -1,9 +1,10 @@
 // `bun src/scripts/test-shared.ts [bun test args…]`: server tests in one process
 // that loads the modules once (testing/shared-process.ts), about 3 times faster
 // than `--isolate` (#966). Only that first run is shared: every file that failed in it
-// runs again with `--isolate`, and that run decides. When the first run ends
-// without naming its failed files (a crash, or a hang of 8 minutes), all of
-// them run again.
+// runs again with `--isolate`, and that run decides. So does every file that is not
+// in its report: one that stops while it loads has no tests there, not a failure.
+// When the first run ends without naming its failed files (a crash, or a hang of
+// 8 minutes), all of them run again.
 //   `--shard=2/12` is this script's own: the slow files are spread over the shards
 // first, so that they end at about the same time (#991).
 import { readFileSync, rmSync } from "node:fs";
@@ -15,31 +16,52 @@ const LIMIT_MS = 8 * 60_000;
 const SUITE = /<testsuite\b[^>]*>/g;
 const FILE = /\bfile="([^"]+)"/;
 const FAILED = /\bfailures="[1-9]/;
+const LOAD_ERROR = "# Unhandled error between tests";
+const TEST_PATH = /^(?:\.\/)?(.+\.test\.tsx?)$/;
 const FAIL_LINE = /^\(fail\)/gm;
 const TEST = ["bun", "src/scripts/test-run.ts", "bun", "test"];
 
-/** The test files with a failure in a report of `bun test --reporter=junit`. */
-export function failedFiles(report: string): string[] {
+/** The test files in a report of `bun test --reporter=junit`, or only those with a failure. */
+function reportedFiles(report: string, onlyFailed: boolean): Set<string> {
 	const files = new Set<string>();
 	for (const [suite] of report.matchAll(SUITE)) {
 		const path = FILE.exec(suite)?.[1];
-		if (path && FAILED.test(suite)) {
+		if (path && (!onlyFailed || FAILED.test(suite))) {
 			files.add(path);
 		}
 	}
-	return [...files].sort();
+	return files;
+}
+
+/** The test files with a failure in a report of `bun test --reporter=junit`. */
+export function failedFiles(report: string): string[] {
+	return [...reportedFiles(report, true)].sort();
+}
+
+/** The test files named in `args` that the report does not have: none of their tests ran. */
+export function lostFiles(report: string, args: readonly string[]): string[] {
+	const ran = reportedFiles(report, false);
+	const named = args.flatMap((arg) => TEST_PATH.exec(arg)?.[1] ?? []);
+	return [...new Set(named)].filter((path) => !ran.has(path)).sort();
 }
 
 /** Arguments of the run that decides, null when the shared run was clean. */
 export function secondRun(
 	code: number | null,
 	report: string,
-	args: readonly string[]
+	args: readonly string[],
+	output = ""
 ): string[] | null {
 	if (code === 0) {
 		return null;
 	}
-	const files = code === 1 ? failedFiles(report) : [];
+	const lost = lostFiles(report, args);
+	// An error outside a test that no named file accounts for: any file may have it.
+	const unnamed = output.includes(LOAD_ERROR) && lost.length === 0;
+	const files =
+		code === 1 && !unnamed
+			? [...new Set([...failedFiles(report), ...lost])].sort()
+			: [];
 	return files.length > 0 ? files.map((f) => `./${f}`) : [...args];
 }
 
@@ -161,7 +183,7 @@ async function main(given: string[]): Promise<number> {
 	} catch {
 		// No report: the run ended before its end.
 	}
-	const again = secondRun(code, report, args);
+	const again = secondRun(code, report, args, stdout + stderr);
 	if (!again) {
 		return 0;
 	}

@@ -2,7 +2,7 @@
 import { expect, test } from "bun:test";
 
 import { restoreEnv } from "../testing/shared-process";
-import { failedFiles, secondRun, shardFiles } from "./test-shared";
+import { failedFiles, lostFiles, secondRun, shardFiles } from "./test-shared";
 
 const suite = (path: string, failures: number, inner = "") =>
 	`<testsuite name="${path}" file="${path}" tests="3" assertions="9" failures="${failures}" skipped="0" time="0.1">${inner}</testsuite>`;
@@ -36,6 +36,31 @@ test("everything runs again when the run does not say what failed", () => {
 	expect(secondRun(1, "", args)).toEqual(args);
 	expect(secondRun(137, report, args)).toEqual(args);
 	expect(secondRun(null, report, args)).toEqual(args);
+});
+
+test("a file that stopped while it loaded runs again too", () => {
+	const named = [
+		"--bail=0",
+		"./src/a.routes.test.ts",
+		"./src/b.test.ts",
+		"./src/fine.test.ts",
+		"./src/stopped.test.tsx",
+	];
+	expect(lostFiles(report, named)).toEqual(["src/stopped.test.tsx"]);
+	const again = [
+		"./src/a.routes.test.ts",
+		"./src/b.test.ts",
+		"./src/stopped.test.tsx",
+	];
+	expect(secondRun(1, report, named)).toEqual(again);
+	expect(
+		secondRun(1, report, named, "# Unhandled error between tests")
+	).toEqual(again);
+});
+
+test("everything runs again when an error outside a test has no file", () => {
+	const error = "# Unhandled error between tests\nerror: load";
+	expect(secondRun(1, report, args, error)).toEqual(args);
 });
 
 test("every file is in exactly one shard, and the slow files are apart", () => {
