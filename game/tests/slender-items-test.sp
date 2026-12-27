@@ -7,7 +7,7 @@
 //   slot <p> <item> <expect> <probe> <on> <off>   as sm_c 1, where the stand-in for the website has the Anomaly
 //   said <p> <item> <word>                        the log lines of the last use have this word
 //   probe <p> <probe> <0|1>                       one look at the game; Person 0 = the map
-//   role <p> <in|pool|ghost|escape|proxy|away>    by the mode's own commands and natives; away = to spectator, as AFK
+//   role <p> <in|pool|ghost|escape|proxy|deathcam|away>    by the mode's own commands and natives; away = to spectator, as AFK
 //   to <p> <q>   where Person q stands            stand <p>   alive on their own open spot, 0 = everybody
 //   heavy <p>    gravity 1.0, which the mode sets at each jump
 //   kill <p>     cmd <words>     rule <words>     win         count
@@ -27,6 +27,7 @@
 #define FRONT 200.0
 #define LOOK 0.5     // seconds an effect may take to show
 #define BOSS "hypersnatcher_nerfed" // of the boss pack that is always loaded; it has proxies
+#define BOSS_CAMERA "slenderman"    // of the same pack, with a death cam of 1.25 and 2.6 seconds
 #define BOSS_STAYS_AWAY 2           // SFF_NOTELEPORT of sf2.inc: the boss never comes out
 #define BOSS_PROXIES (1 << 7)        // SFF_PROXIES: the mode takes people as proxies of the boss
 #define BOSS_COPIES (1 << 13)        // SFF_COPIES: the mode adds copies of the boss, and those do come out and kill
@@ -37,6 +38,7 @@ native int SF2_BossIndexToBossID(int bossIndex);
 native int SF2_GetBossFlags(int bossIndex);
 native int SF2_SetBossFlags(int bossIndex, int flags);
 native void SF2_ClientForceProxy(int client, int bossID, const float pos[3], int spawnPoint = -1);
+native void SF2_ClientStartDeathCam(int client, int bossIndex, const float lookAt[3], bool antiCamp = false);
 
 enum struct Step
 {
@@ -90,6 +92,7 @@ public APLRes AskPluginLoad2(Handle self, bool late, char[] error, int err_max)
 	MarkNativeAsOptional("SF2_AddBoss");
 	MarkNativeAsOptional("SF2_BossIndexToBossID");
 	MarkNativeAsOptional("SF2_ClientForceProxy");
+	MarkNativeAsOptional("SF2_ClientStartDeathCam");
 	MarkNativeAsOptional("SF2_GetBossFlags");
 	MarkNativeAsOptional("SF2_SetBossFlags");
 	return APLRes_Success;
@@ -436,6 +439,18 @@ bool Probe(int number, const char[] probe)
 	if (StrEqual(probe, "cond:speed"))
 	{
 		return TF2_IsPlayerInCondition(client, TFCond_HalloweenSpeedBoost);
+	}
+	if (StrEqual(probe, "cond:ally"))
+	{
+		return TF2_IsPlayerInCondition(client, TFCond_SpeedBuffAlly);
+	}
+	if (StrEqual(probe, "head"))
+	{
+		return GetEntPropFloat(client, Prop_Send, "m_flHeadScale") > 1.5;
+	}
+	if (StrEqual(probe, "skin"))
+	{
+		return GetEntProp(client, Prop_Send, "m_nRenderFX") == 6; // a skin hides the body
 	}
 	if (StrEqual(probe, "cond:stun"))
 	{

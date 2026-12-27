@@ -248,4 +248,5 @@ void Skin_OnInventory(int client)
 		Titan_ColorBody(client, g_Cos[client].bodyR, g_Cos[client].bodyG, g_Cos[client].bodyB, 255);
 	}
 	SkinApply_Refresh(client, true);
+	SkinSlender_OnInventory(client);
 }

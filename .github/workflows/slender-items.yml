@@ -25,6 +25,7 @@ on:
       - game/server/plugins/slender/**
       - game/tf/addons/sourcemod/scripting/titan-consumables.sp
       - game/tf/addons/sourcemod/scripting/titan-consumables/**
+      - game/tf/addons/sourcemod/scripting/titan-cosmetics/skin_slender.sp
       - .github/workflows/slender-items.yml
 
 permissions:

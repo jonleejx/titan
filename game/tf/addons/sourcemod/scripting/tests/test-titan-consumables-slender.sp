@@ -1,4 +1,4 @@
-// Tests of titan-consumables/slender_pure.sp (#2742, #2743, #2744): which items a player's state in a Slender round stops,
+// Tests of titan-consumables/slender_pure.sp (#2742, #2743, #2744, #3261, #3262): which items a player's state in a Slender round stops,
 // and when an item has set the next round.
 #pragma semicolon 1
 #pragma newdecls required
@@ -25,14 +25,17 @@ public void OnPluginStart()
 	Tests_Run("A proxy", Test_Proxy);
 	Tests_Run("Who escaped", Test_Escaped);
 	Tests_Run("The Reanimator", Test_Reanimator);
+	Tests_Run("In the death cam", Test_DeathCam);
+	Tests_Run("The inflatables", Test_Size);
 	Tests_Run("The next round: Dr. Trager", Test_NextTrager);
 	Tests_Run("The next round: a Special Round", Test_NextSpecial);
 	Tests_End();
 }
 
-static void Expect(const char[] text, SlenderItem item, bool ghost, bool proxy, bool escaped, SlenderStop wanted)
+static void Expect(const char[] text, SlenderItem item, bool ghost, bool proxy, bool escaped, SlenderStop wanted,
+	bool deathCam = false, bool inRound = false)
 {
-	AssertEq(text, view_as<int>(Slender_Stops(item, ghost, proxy, escaped)), view_as<int>(wanted));
+	AssertEq(text, view_as<int>(Slender_Stops(item, ghost, proxy, escaped, deathCam, inRound)), view_as<int>(wanted));
 }
 
 public void Test_Plain()
@@ -71,6 +74,25 @@ public void Test_Reanimator()
 	Expect("the Reanimator: ghost", SlenderItem_Reanimator, true, false, false, SlenderStop_Caught);
 	Expect("the Reanimator: proxy", SlenderItem_Reanimator, false, true, false, SlenderStop_Caught);
 	Expect("the Reanimator: escaped", SlenderItem_Reanimator, false, false, true, SlenderStop_Caught);
+}
+
+public void Test_DeathCam()
+{
+	Expect("any other item: caught", SlenderItem_Other, false, false, false, SlenderStop_None, true, true);
+	Expect("an item that works where its user stands: caught", SlenderItem_Place, false, false, false, SlenderStop_DeathCam, true, true);
+	Expect("the Space Warp: caught", SlenderItem_Warp, false, false, false, SlenderStop_DeathCam, true, true);
+	Expect("the Reanimator: caught", SlenderItem_Reanimator, false, false, false, SlenderStop_Caught, true, true);
+	Expect("the Space Warp: in the round, not caught", SlenderItem_Warp, false, false, false, SlenderStop_None, false, true);
+	Expect("an item that works where its user stands: in the round, not caught", SlenderItem_Place, false, false, false, SlenderStop_None, false, true);
+}
+
+public void Test_Size()
+{
+	Expect("an inflatable: waits", SlenderItem_Size, false, false, false, SlenderStop_None);
+	Expect("an inflatable: in the round", SlenderItem_Size, false, false, false, SlenderStop_Size, false, true);
+	Expect("an inflatable: ghost", SlenderItem_Size, true, false, false, SlenderStop_Size);
+	Expect("an inflatable: proxy", SlenderItem_Size, false, true, false, SlenderStop_Size);
+	Expect("an inflatable: escaped", SlenderItem_Size, false, false, true, SlenderStop_Size, false, true);
 }
 
 public void Test_NextTrager()

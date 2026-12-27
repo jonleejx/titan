@@ -202,6 +202,7 @@ void Globals_MarkOptional()
 	MarkNativeAsOptional("TitanRobotWeapons_HeldSlots");
 	MarkNativeAsOptional("TitanLegends_HeldSlots");
 	Medal_MarkOptional();
+	TitanSlender_MarkOptional(); // skin_slender.sp
 }
 
 /** Gamedata of the legacy core (tf2.titan): EquipWearable and PlayTauntSceneFromItem. */
