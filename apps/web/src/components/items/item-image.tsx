@@ -31,6 +31,7 @@ import { itemImageUrl, normalizeQuality, qualityColor } from "@/lib/items";
 
 import { isPaintCanType } from "../paint/paint-look";
 import { artTone } from "./art-tone";
+import { LateBrandCard } from "./brand-cards/late-brand-card";
 import { brandCardOf } from "./brand-cards/spec";
 import {
 	type EffectItem,
@@ -45,13 +46,9 @@ import { InItemHover, ItemHover } from "./preview/item-hover";
 import type { ShownItem } from "./preview/preview-data";
 import { tagColours } from "./preview/tag-colours";
 
-// These four load with the first one of their kind. `dynamic` alone puts no
+// These three load with the first one of their kind. `dynamic` alone puts no
 // boundary around them, and React would hide all of the page up to the next one
 // meanwhile (#2081): draw them only inside <Suspense>.
-// titan.tf's own cards.
-const BrandCard = dynamic(() =>
-	import("./brand-cards/brand-card").then((m) => m.BrandCard)
-);
 // A bounty head (#52) is drawn in 3D.
 const HeadArt = dynamic(() =>
 	import("@/components/bounty-heads/head-art").then((m) => m.HeadArt)
@@ -281,9 +278,7 @@ function useItemArt({
 	if (brand) {
 		return (
 			<span className={cn("block size-full select-none", className)}>
-				<Suspense>
-					<BrandCard label={alt} spec={brand} />
-				</Suspense>
+				<LateBrandCard label={alt} now={priority} spec={brand} />
 			</span>
 		);
 	}
