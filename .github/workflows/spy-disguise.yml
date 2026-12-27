@@ -25,6 +25,8 @@ on:
       - game/server/plugins/smugdance.sp
       - game/tf/addons/sourcemod/scripting/titan-cosmetics/custom_taunts_viewers.sp
       - game/tf/addons/sourcemod/scripting/titan-cosmetics/skin_apply.sp
+      - game/tf/addons/sourcemod/scripting/titan-cosmetics/skin_covers.sp
+      - game/tf/addons/sourcemod/scripting/titan-cosmetics/skin_offered.sp
       - game/tf/addons/sourcemod/scripting/titan-cosmetics/skin_statue.sp
       - game/tf/addons/sourcemod/scripting/titan-cosmetics/skin_tail.sp
       - game/tf/addons/sourcemod/scripting/titan-cosmetics/skin_viewers.sp

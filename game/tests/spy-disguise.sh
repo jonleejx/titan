@@ -9,7 +9,8 @@
 # and Test_Look gives a look that the website would give (spy-disguise/*.inc). What the engine sends to each of the
 # bots is read on every tick (spy-disguise-test.sp). What a client draws of it is not tested here.
 # Then come the dances on a player with a skin (titantf/titan#2075): nobody stays hidden with nothing over them.
-# Then a skin whose files a player does not have (titantf/titan#2074): the class model is sent to them, not the skin.
+# Then a skin whose files a player does not have (titantf/titan#2074): the class model is sent to them, not the skin. The
+# same when the map leaves the skin's model out and the player has no launcher (titantf/titan#2075, 27 Dec).
 # Then the Fox Tail (titantf/titan#368): made here by scripts/game/fox-tail, read by the game, worn by all nine classes.
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(id -u) == 0 && ! -e /srv/tf2 ]] || { echo "only as root on a fresh GitHub-hosted runner"; exit 2; }
@@ -47,6 +48,7 @@ add cosmetics-respawn "$SCRIPTING/titan-cosmetics/disguise.sp"
 add cosmetics-statue "$SCRIPTING/titan-cosmetics/disguise_skin.sp"
 add cosmetics "$SCRIPTING/titan-cosmetics/disguise_model.sp"
 add cosmetics-tail "$SCRIPTING/titan-cosmetics/skin_tail.sp"
+add cosmetics-offered "$SCRIPTING/titan-cosmetics/skin_offered.sp"
 add tf2loadout "$SCRIPTING/titan-tf2loadout/fetch.sp"
 add pets "$PETS/pets_tf2/disguise.sp"
 # Of the skins of ours only the statues are on this server, and a disguise wears those another way: here the Soldier robot is one too.
@@ -213,9 +215,18 @@ files enemy 0; sleep 1; sees target enemy stand "Golden, the files are gone"
 send "dsg_look target 0"; sleep 1; sees target enemy plain "the skin is off"
 fresh; sleep 1; sees target enemy stand "a skin on the bones"; sees target friend skin "a skin on the bones"
 disguise; sleep 3; sees spy enemy stand "a disguise with that skin"; sees spy target skin "a disguise with that skin"; sees spy friend nostand "a disguise with that skin"
+send 'dsg_merged spy "a disguise with that skin"'; send 'dsg_merged target "that skin and its class model"'
 send "dsg_end off"; sleep 1; sees spy enemy nostand "that disguise is off"; sleep 1
 send "dsg_end target-death"; sleep 1; sees target enemy nostand "the player is dead"; sleep 1
 files enemy 1
+
+say "a skin that this map does not offer"
+mark; send "dsg_offer models/titan/statue/soldier.mdl 0"; fresh 4; sleep 1
+sees target enemy stand "Golden, not offered here"; sees target friend stand "Golden, not offered here"; send 'dsg_merged target "Golden, not offered here"'
+check "the log says who sees the class model" 'Skins: 3 of 3 other players here do not have the files of a skin, which this map does not offer: they see the class model \(class 3\)'
+send "dsg_resupply target"; sleep 2; sees target enemy stand "Golden, not offered here, after a resupply"
+disguise; sleep 3; send 'dsg_merged spy "a disguise as that Golden player"'; send "dsg_end off"; sleep 1
+send "dsg_offer models/titan/statue/soldier.mdl 1"; sleep 2; sees target enemy skin "Golden, offered again"
 
 say "the Fox Tail"
 send "dsg_model models/titan/fox_tail/fox_tail.mdl"

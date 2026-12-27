@@ -7,6 +7,10 @@
 // team's colours. Those without the files get the stand-in and not the skin, everyone else the skin and not the
 // stand-in. The same for the skin that a disguised Spy copies (disguise_model.sp), for the enemies of the Spy only.
 //
+// The stand-in is a worn item with another model, exactly like the skin itself. It was a prop held to the player: players'
+// PCs put a prop on the player's bones only while its move type is NONE (#1671), it had another one, and a player with
+// the Golden skin was seen as hats and a weapon without a body (#2075).
+//
 // A skin that is the player's own model can't differ per viewer, and a stand-in may not be possible (the server is near
 // its entity limit): then the skin stays off until the next spawn and everyone sees the class model. It stays saved.
 //
@@ -25,6 +29,8 @@ static bool s_bDisguise[MAXPLAYERS + 1];
 static bool s_bLeftOut[MAXPLAYERS + 1];
 /** One log line per player and map when there can be no stand-in. */
 static bool s_bRefused[MAXPLAYERS + 1];
+/** What the log told of last: one line per class and reason, not one per spawn. */
+static int s_iTold[MAXPLAYERS + 1];
 
 /** What titan-server knows of the player's launcher (titan-server/packwarn.sp): its Titan Core pack has the files too. */
 void SkinViewers_Read(int client)
@@ -140,7 +146,8 @@ void SkinViewers_Check(int client)
 	if (stand <= MaxClients || s_iOver[client] != EntIndexToEntRef(skin))
 	{
 		SkinViewers_Remove(client);
-		stand = SkinViewers_Make(client, disguise ? GetEntProp(client, Prop_Send, "m_nDisguiseClass") : Skin_ClassIndex(client));
+		int cls = disguise ? GetEntProp(client, Prop_Send, "m_nDisguiseClass") : Skin_ClassIndex(client);
+		stand = SkinViewers_Make(client, cls, disguise);
 		if (stand == -1)
 		{
 			SkinViewers_Refuse(client, "no stand-in could be made");
@@ -160,8 +167,31 @@ void SkinViewers_Check(int client)
 		s_bLeftOut[client] = leftOut;
 		Effects_SetFlags(skin);
 		SDKHook(skin, SDKHook_SetTransmit, Hook_SkinFiles);
+		SkinViewers_Tell(client, cls);
 	}
 	SkinViewers_Dress(client, stand);
+}
+
+/** For the next report of a player nobody sees: who got the class model, and why. */
+static void SkinViewers_Tell(int client, int cls)
+{
+	int what = cls * 4 + (s_bLeftOut[client] ? 2 : 0) + (s_bDisguise[client] ? 1 : 0);
+	if (s_iTold[client] == what)
+	{
+		return;
+	}
+	s_iTold[client] = what;
+	int here = 0, lack = 0;
+	for (int viewer = 1; viewer <= MaxClients; viewer++)
+	{
+		if (viewer != client && IsClientInGame(viewer) && !IsFakeClient(viewer))
+		{
+			here++;
+			lack += SkinViewers_Has(viewer, s_bLeftOut[client]) ? 0 : 1;
+		}
+	}
+	LogMessage("Skins: %d of %d other players here do not have the files of a %s%s: they see the class model (class %d).", lack, here,
+		s_bDisguise[client] ? "disguise's skin" : "skin", s_bLeftOut[client] ? ", which this map does not offer" : "", cls);
 }
 
 static void SkinViewers_Refuse(int client, const char[] why)
@@ -174,41 +204,44 @@ static void SkinViewers_Refuse(int client, const char[] why)
 }
 
 /** The stock model of class `cls` on the bones of the hidden body; -1 when it can't be made now. */
-static int SkinViewers_Make(int client, int cls)
+static int SkinViewers_Make(int client, int cls, bool disguise)
 {
-	if (cls < 1 || cls >= sizeof(g_sClassFile) || !Titan_CanSpawnEntity())
+	if (cls < 1 || cls >= sizeof(g_sClassFile))
 	{
 		return -1;
 	}
 	char model[PLATFORM_MAX_PATH];
 	FormatEx(model, sizeof(model), "models/player/%s.mdl", g_sClassFile[cls]);
-	int prop = PrecacheModel(model, true) > 0 ? CreateEntityByName("prop_dynamic_override") : -1;
-	if (prop <= MaxClients)
+	int index = PrecacheModel(model, true);
+	int stand = index > 0 ? SkinApply_GiveWearable(client, index) : -1;
+	if (stand == -1)
 	{
 		return -1;
 	}
-	float pos[3];
-	GetClientAbsOrigin(client, pos);
-	DispatchKeyValue(prop, "model", model);
-	DispatchKeyValue(prop, "solid", "0");
-	SetEntPropEnt(prop, Prop_Send, "m_hOwnerEntity", client);
-	SetEntProp(prop, Prop_Send, "m_fEffects", DISGUISE_PROP_MERGE);
-	TeleportEntity(prop, pos, NULL_VECTOR, NULL_VECTOR);
-	DispatchSpawn(prop);
-	SetVariantString("!activator");
-	AcceptEntityInput(prop, "SetParent", client, prop, 0);
-	SDKHook(prop, SDKHook_SetTransmit, Hook_SkinStand);
-	return prop;
+	if (disguise)
+	{
+		SkinCopy_Disguise(stand);
+	}
+	Effects_SetFlags(stand);
+	SDKHook(stand, SDKHook_SetTransmit, Hook_SkinStand);
+	return stand;
 }
 
-/** The team, ubercharge, body parts and colour that the hidden body has now. */
+/** `entity` is the stand-in on this player: ours, not a hat of theirs. */
+bool SkinViewers_Owns(int client, int entity)
+{
+	return s_iStand[client] != INVALID_ENT_REFERENCE && EntRefToEntIndex(s_iStand[client]) == entity;
+}
+
+/** The team, body parts and colour that the hidden body has now. The game draws the ubercharge on worn items itself. */
 static void SkinViewers_Dress(int client, int stand)
 {
 	bool disguise = s_bDisguise[client];
 	int team = disguise ? GetEntProp(client, Prop_Send, "m_nDisguiseTeam") : GetClientTeam(client);
-	int skin = team == view_as<int>(TFTeam_Blue) ? 1 : 0;
-	skin += TF2_IsPlayerInCondition(client, TFCond_Ubercharged) ? 2 : 0;
-	SetEntProp(stand, Prop_Send, "m_nSkin", skin);
+	if (GetEntProp(stand, Prop_Send, "m_iTeamNum") != team)
+	{
+		SetEntProp(stand, Prop_Send, "m_iTeamNum", team);
+	}
 	SetEntProp(stand, Prop_Send, "m_nBody", disguise ? GetEntProp(client, Prop_Send, "m_iDisguiseBody") : GetEntProp(client, Prop_Data, "m_nBody"));
 	int r, g, b, a;
 	GetEntityRenderColor(client, r, g, b, a);
@@ -258,7 +291,15 @@ void SkinViewers_Remove(int client)
 	{
 		SDKUnhook(skin, SDKHook_SetTransmit, Hook_SkinFiles);
 	}
-	if (stand > MaxClients && IsValidEntity(stand))
+	if (stand <= MaxClients || !IsValidEntity(stand))
+	{
+		return;
+	}
+	if (IsClientInGame(client) && GetEntPropEnt(stand, Prop_Send, "m_hOwnerEntity") == client)
+	{
+		TF2_RemoveWearable(client, stand);
+	}
+	else
 	{
 		RemoveEntity(stand);
 	}
@@ -268,6 +309,7 @@ void SkinViewers_Reset(int client)
 {
 	SkinViewers_Remove(client);
 	s_bRefused[client] = false;
+	s_iTold[client] = 0;
 }
 
 /** From SkinProp_OnPluginEnd. Without this plugin nobody is told apart: a skin that somebody here can't see comes off. */

@@ -34,6 +34,7 @@ bool SkinCovers_IsWeapon(int item)
 bool SkinCovers_IsHat(int client, int entity)
 {
 	return SkinCovers_OwnedBy(entity, client) && EntIndexToEntRef(entity) != g_iSkinWearable[client] && !SkinCopy_Owns(client, entity)
+		&& !SkinViewers_Owns(client, entity)
 		&& GetEntProp(entity, Prop_Send, "m_bDisguiseWearable") == 0
 		&& GetEntPropEnt(entity, Prop_Send, "m_hWeaponAssociatedWith") == -1
 		&& !SkinCovers_IsWeapon(GetEntProp(entity, Prop_Send, "m_iItemDefinitionIndex"))

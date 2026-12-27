@@ -153,7 +153,7 @@ static void DisguiseSkin_Dress(int spy, int kind)
 		{
 			if (GetEntPropEnt(entity, Prop_Send, "m_hOwnerEntity") != spy || GetEntProp(entity, Prop_Send, "m_bDisguiseWearable") == 0
 				|| EntIndexToEntRef(entity) == s_iBody[spy] || DisguiseModel_Is(spy, entity) || SkinTail_IsCopy(spy, entity)
-				|| SkinCopy_Owns(spy, entity))
+				|| SkinCopy_Owns(spy, entity) || SkinViewers_Owns(spy, entity))
 			{
 				continue;
 			}

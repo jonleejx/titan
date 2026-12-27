@@ -229,6 +229,7 @@ static int DisguiseModel_Friends(int spy)
 	DispatchSpawn(prop);
 	SetVariantString("!activator");
 	AcceptEntityInput(prop, "SetParent", spy, prop, 0);
+	SetEntityMoveType(prop, MOVETYPE_NONE); // else players' PCs do not put it on the bones (#1671, #2075)
 	SetEntProp(prop, Prop_Send, "m_nBody", DISGUISE_SPY_MASK);
 	SDKHook(prop, SDKHook_SetTransmit, Hook_DisguiseFriends);
 	return prop;

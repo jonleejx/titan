@@ -188,6 +188,7 @@ static int TauntStand_Prop(int client, const char[] model, int parent)
 	{
 		SetVariantString("!activator");
 		AcceptEntityInput(prop, "SetParent", parent, prop, 0);
+		SetEntityMoveType(prop, MOVETYPE_NONE); // else players' PCs do not put it on the bones (#1671, #2075)
 	}
 	SDKHook(prop, SDKHook_SetTransmit, Hook_TauntStand);
 	return prop;
