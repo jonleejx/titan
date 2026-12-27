@@ -143,8 +143,8 @@ describe("pingTargets", () => {
 				server(1),
 				server(2),
 				server(3, { code: "DE" }),
-				server(4, { pingUrl: "http://plain.example/" }),
-				server(5, { pingUrl: "" }),
+				server(4, { pingUrl: "http://plain.example/", region: "BR" }),
+				server(5, { pingUrl: "", region: "BR" }),
 			])
 		).toEqual([point("SG"), point("DE")]);
 	});
