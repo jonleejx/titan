@@ -86,6 +86,8 @@ const LIST_EVENTS: ReadonlySet<ChatStreamEventName> = new Set([
 
 interface OpenStream {
 	close: () => void;
+	/** Closed while it was still opening: it ends as soon as it runs. */
+	ended: boolean;
 	userId: string;
 }
 
@@ -99,7 +101,11 @@ const openStreams = (): Set<OpenStream> => {
 /** Open streams of this process (health, tests). */
 export const chatStreamCount = (): number => openStreams().size;
 
-/** End every stream (shutdown): browsers reconnect to the next instance. */
+/**
+ * End every stream (shutdown, `stopBackground` in index.ts): a stream is a
+ * request that never ends by itself, so an open one held each release until
+ * the deadline. Browsers reconnect to the next instance.
+ */
 export function closeChatStreams(): void {
 	for (const stream of [...openStreams()]) {
 		stream.close();
@@ -118,7 +124,13 @@ function takeSlot(userId: string): OpenStream {
 	if (mine >= CHAT_STREAMS_PER_USER || streams.size >= CHAT_STREAMS_MAX) {
 		throw new HttpError(429, "RATE_LIMITED", "Too many open chat streams");
 	}
-	const slot: OpenStream = { close: () => undefined, userId };
+	const slot: OpenStream = {
+		close: () => {
+			slot.ended = true;
+		},
+		ended: false,
+		userId,
+	};
 	streams.add(slot);
 	return slot;
 }
@@ -195,6 +207,9 @@ async function runStream(
 		finish = resolve;
 	});
 	slot.close = finish;
+	if (slot.ended) {
+		finish();
+	}
 	stream.onAbort(finish);
 
 	// One write after another, in hub order.
