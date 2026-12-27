@@ -63025,6 +63025,7 @@
 													"stars": {"description":"The most stars of a ranked run, per difficulty; what was never saved with stars is absent","type":"object","properties":{"bestSeconds":{"type":"number"},"extendedBestSeconds":{"type":"number"},"extendedX1000BestSeconds":{"type":"number"},"x1000BestSeconds":{"type":"number"}},"additionalProperties":false},
 													"tier": {"type":"string","enum":["666","normal","intermediate","advanced","expert","other"]},
 													"tooShort": {"description":"true for a mission that is too short for rewards; absent for any other","type":"boolean"},
+													"unused": {"description":"true for a mission no server plays any more; absent for any other","type":"boolean"},
 													"waves": {"description":"null when it is not known","type":["number","null"]},
 													"x1000BestSeconds": {"description":"The fastest time at x1000; null without one","type":["number","null"]}
 												},
@@ -63155,6 +63156,7 @@
 												"stars": {"description":"The most stars of a ranked run, per difficulty; what was never saved with stars is absent","type":"object","properties":{"bestSeconds":{"type":"number"},"extendedBestSeconds":{"type":"number"},"extendedX1000BestSeconds":{"type":"number"},"x1000BestSeconds":{"type":"number"}},"additionalProperties":false},
 												"tier": {"type":"string","enum":["666","normal","intermediate","advanced","expert","other"]},
 												"tooShort": {"description":"true for a mission that is too short for rewards; absent for any other","type":"boolean"},
+												"unused": {"description":"true for a mission no server plays any more; absent for any other","type":"boolean"},
 												"waves": {"description":"null when it is not known","type":["number","null"]},
 												"x1000BestSeconds": {"description":"The fastest time at x1000; null without one","type":["number","null"]}
 											},
@@ -63177,6 +63179,7 @@
 													"stars": {"description":"The most stars of a ranked run, per difficulty; what was never saved with stars is absent","type":"object","properties":{"bestSeconds":{"type":"number"},"extendedBestSeconds":{"type":"number"},"extendedX1000BestSeconds":{"type":"number"},"x1000BestSeconds":{"type":"number"}},"additionalProperties":false},
 													"tier": {"type":"string","enum":["666","normal","intermediate","advanced","expert","other"]},
 													"tooShort": {"description":"true for a mission that is too short for rewards; absent for any other","type":"boolean"},
+													"unused": {"description":"true for a mission no server plays any more; absent for any other","type":"boolean"},
 													"waves": {"description":"null when it is not known","type":["number","null"]},
 													"x1000BestSeconds": {"description":"The fastest time at x1000; null without one","type":["number","null"]}
 												},
@@ -63285,7 +63288,7 @@
 			"get": {
 				"operationId": "get_api_stats_leaderboards_missions_mine",
 				"responses": {
-					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","description":"The mission's popfile name, lower case"},"stars":{"type":"object","properties":{"bestSeconds":{"type":"number"},"extendedBestSeconds":{"type":"number"},"extendedX1000BestSeconds":{"type":"number"},"x1000BestSeconds":{"type":"number"}},"additionalProperties":false,"description":"Your most stars, per difficulty; one without stars is absent"}},"required":["id","stars"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}}},"description":"Success"},
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","description":"The mission's popfile name, lower case"},"paid":{"type":"array","items":{"type":"number"},"description":"The star counts (2 to 5) you got a chest for"},"stars":{"type":"object","properties":{"bestSeconds":{"type":"number"},"extendedBestSeconds":{"type":"number"},"extendedX1000BestSeconds":{"type":"number"},"x1000BestSeconds":{"type":"number"}},"additionalProperties":false,"description":"Your most stars, per difficulty; one without stars is absent"}},"required":["id","paid","stars"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}}},"description":"Success"},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["stats"],
