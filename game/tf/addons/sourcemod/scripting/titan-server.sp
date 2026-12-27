@@ -41,6 +41,7 @@
 // freezes.sp logs each frame of 100 ms or more while people play (#2505).
 // hitloop.sp stops hits that cause each other without end, which fill the stack and crash the server (#2837).
 // mapslots.sp keeps the "force melee" zones of maps from closing menus (#2585).
+// mapprops.sp takes out props of maps whose model nobody ever shipped, and offers a texture that is missing (#3709).
 // voicechat.sp switches voice chat between players (#1919).
 // voicelines.sp precaches a listed voice line when it first plays (#1579).
 //
@@ -148,6 +149,8 @@
 #include "titan-server/hookkeep.sp"
 #include "titan-server/mapslots-pure.sp"
 #include "titan-server/mapslots.sp"
+#include "titan-server/mapprops-pure.sp"
+#include "titan-server/mapprops.sp"
 #include "titan-server/freezes-pure.sp"
 #include "titan-server/freezes.sp"
 #include "titan-server/hitloop-pure.sp"
@@ -276,12 +279,14 @@ public void OnLibraryRemoved(const char[] name)
 public void OnMapInit(const char[] mapName)
 {
 	MapSlots_OnMapInit(mapName);
+	MapProps_OnMapInit(mapName);
 }
 
 public void OnMapStart()
 {
 	VoiceLines_OnMapStart();
 	Content_OnMapStart();
+	MapProps_OnMapStart();
 	Cvars_OnMapStart();
 	Status_OnMapStart();
 	Heartbeat_OnMapStart();
