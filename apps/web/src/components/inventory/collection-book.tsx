@@ -359,7 +359,7 @@ export function CollectionBook({
 		return (
 			<div className="space-y-3">
 				{views ?? <Skeleton className="h-8 w-72" />}
-				<ItemGridSkeleton count={30} />
+				<ItemGridSkeleton count={30} fill />
 			</div>
 		);
 	}
@@ -381,7 +381,7 @@ export function CollectionBook({
 		return (
 			<div className="space-y-3">
 				{head}
-				<ItemGridSkeleton count={30} />
+				<ItemGridSkeleton count={30} fill />
 			</div>
 		);
 	}
@@ -392,6 +392,7 @@ export function CollectionBook({
 			{head}
 			<BookSections
 				canSlot={canSlot}
+				inProfile={views !== null}
 				key={view}
 				onAutoSlot={(section) => setAutoSlot({ section })}
 				onSlot={setSlotting}

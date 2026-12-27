@@ -87,7 +87,7 @@ export function PetBook({
 		return (
 			<div className="space-y-3">
 				{views ?? <Skeleton className="h-8 w-72" />}
-				<ItemGridSkeleton count={30} label="Loading the pet book" />
+				<ItemGridSkeleton count={30} fill label="Loading the pet book" />
 			</div>
 		);
 	}

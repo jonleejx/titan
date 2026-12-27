@@ -24,6 +24,7 @@ import {
 	bookSections,
 	bookWeapons,
 	isBookFiltered,
+	PROFILE_BOOK_LISTS,
 	WEAPONS_SECTION,
 } from "./collection-filter";
 import { SectionPanel, WeaponsPanel } from "./collection-panels";
@@ -48,17 +49,19 @@ const sum = <T,>(list: readonly T[], of: (one: T) => number): number =>
 /** The choices of this page, the search, and what they leave to show. */
 function useBook({
 	canSlot,
+	inProfile,
 	sections,
 	view,
 	weapons,
 }: {
 	canSlot: boolean;
+	inProfile: boolean;
 	sections: CollectionSection[];
 	view: CollectionView;
 	weapons: CollectionItem[];
 }) {
 	const { changed, pending, reset, set, values } = useListMemory(
-		BOOK_LISTS[view],
+		(inProfile ? PROFILE_BOOK_LISTS : BOOK_LISTS)[view],
 		useSearchParams()
 	);
 	const [search, setSearch] = useState("");
@@ -159,6 +162,7 @@ function stateFilter(
  */
 export function BookSections({
 	canSlot,
+	inProfile,
 	onAutoSlot,
 	onSlot,
 	onTakeOut,
@@ -168,6 +172,8 @@ export function BookSections({
 	weapons,
 }: {
 	canSlot: boolean;
+	/** On a profile's Collection tab. */
+	inProfile: boolean;
 	/** Opens Auto slot (#1772) with this section chosen. */
 	onAutoSlot: (section: string) => void;
 	onSlot: (item: CollectionItem) => void;
@@ -178,7 +184,7 @@ export function BookSections({
 	wanted: string | null;
 	weapons: CollectionItem[];
 }) {
-	const book = useBook({ canSlot, sections, view, weapons });
+	const book = useBook({ canSlot, inProfile, sections, view, weapons });
 	const { found, foundWeapons, query, set, shown } = book;
 	const qualities = useMemo(() => bookQualities(sections), [sections]);
 	const total = formatNumberFull(sum(sections, (one) => one.total));

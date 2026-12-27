@@ -13,6 +13,7 @@ import { ArcadeAgeGate } from "@/components/age/arcade-age-gate";
 import { PlayRewardPop } from "@/components/arcade/play-reward";
 import { BackpackCosmetics } from "@/components/flair/backpack-cosmetics";
 import {
+	FILL_TILE,
 	ItemGrid,
 	ItemGridSkeleton,
 	ItemTile,
@@ -29,6 +30,7 @@ import {
 	categoryFromParam,
 	filtersFromParams,
 	inventoryCategories,
+	inventoryMemory,
 	rememberedFilters,
 	SITE_LOOK,
 	withCategory,
@@ -170,14 +172,13 @@ export function InventoryBrowser({
 			{owner?.isOwner ? <ModeAlert mode={mode} /> : null}
 
 			<RememberedList
-				choices="sort rarity book broken gender map tradable unusual shiny"
+				{...inventoryMemory(inProfile)}
 				className="block"
 				go={(href) => {
 					shown.clear();
 					setFilters((now) => rememberedFilters(href, now));
 				}}
 				linkedBy="q category item new inspect copies show"
-				name="inventory"
 			>
 				<InventoryFilters
 					categories={inventoryCategories(isMine, owned)}
@@ -319,9 +320,9 @@ function ItemsView({
 				isEmpty={items.length === 0}
 				loading={query.isPending}
 				onRetry={() => query.refetch()}
-				skeleton={<ItemGridSkeleton />}
+				skeleton={<ItemGridSkeleton fill />}
 			>
-				<ItemGrid>
+				<ItemGrid fill>
 					{items.map((row, index) => (
 						<ItemTile
 							copyId={isMine ? row.id : undefined}
@@ -333,6 +334,7 @@ function ItemsView({
 							onClick={() => pick(row)}
 							priority={index < PRIORITY_TILES}
 							selected={row.id === shownId}
+							{...FILL_TILE}
 						/>
 					))}
 				</ItemGrid>
