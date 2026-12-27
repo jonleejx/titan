@@ -199,6 +199,56 @@ describe("marketplace listings", () => {
 			MarketError
 		);
 	});
+
+	test("a listing that ended while its page was open says what happened (#2963)", async () => {
+		const seller = await makeTrader("seller");
+		const buyer = await makeTrader("buyer", { credits: 5000 });
+		const thief = await makeTrader("thief");
+		const item = await makeItem(1000);
+		const first = await giveItem(seller, item._id);
+		const removed = await createListing(seller, first._id, 1000);
+		await removeListing(seller, removed.id);
+		// Nobody bought it, so the buyer is not told that somebody did.
+		await expect(buyListing(buyer, removed.id)).rejects.toMatchObject({
+			code: "SOLD",
+			message:
+				"This listing is gone: someone else bought it, or the seller removed it.",
+		});
+		expect((await balanceOf(buyer)).credits).toBe(5000);
+		const second = await giveItem(seller, item._id);
+		const sold = await createListing(seller, second._id, 1000);
+		await buyListing(buyer, sold.id);
+		await expect(removeListing(seller, sold.id)).rejects.toMatchObject({
+			code: "SOLD",
+		});
+		// Only its seller learns that it sold.
+		await expect(removeListing(thief, sold.id)).rejects.toMatchObject({
+			code: "NOT_FOUND",
+		});
+	});
+
+	test("a sale and a removal at once: one of them wins, the item stays one", async () => {
+		const seller = await makeTrader("seller");
+		const buyer = await makeTrader("buyer", { credits: 5000 });
+		const item = await makeItem(1000);
+		const inv = await giveItem(seller, item._id);
+		const listing = await createListing(seller, inv._id, 1000);
+		const [bought, removed] = await Promise.allSettled([
+			buyListing(buyer, listing.id),
+			removeListing(seller, listing.id),
+		]);
+		expect(bought.status === removed.status).toBe(false);
+		const sold = bought.status === "fulfilled";
+		const [copy, ...others] = await InventoryItemModel.find({
+			itemId: item._id,
+		}).lean();
+		expect(others).toHaveLength(0);
+		expect(String(copy?.userId)).toBe(
+			String(sold ? buyer.userId : seller.userId)
+		);
+		expect((await balanceOf(buyer)).credits).toBe(sold ? 4000 : 5000);
+		expect((await balanceOf(seller)).credits).toBe(sold ? 1000 : 0);
+	});
 });
 
 describe("retries of the caller's own completed action (chaos-01)", () => {
