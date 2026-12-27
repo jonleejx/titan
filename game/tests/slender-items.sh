@@ -108,10 +108,10 @@ static void Test_OnLog(int client, const char[] fn, const char[] what)
 }
 SP
 swap "$CONS/aoe.sp" '!IsPlayerAlive(target) || IsFakeClient(target)' '!IsPlayerAlive(target) || !Test_IsPerson(target)'
-# Person 7 has a player skin: the small robot of the class they play. The others are bots for titan-cosmetics.
+# Person 7 has a player skin: the small robot of the class they play. The Demoman's file is named demo. The others are bots for titan-cosmetics.
 COSM=$SCRIPTING/titan-cosmetics
 swap "$COSM/globals.sp" 'IsClientInGame(client) && !IsFakeClient(client);' 'IsClientInGame(client) && (!IsFakeClient(client) || Test_HasSkin(client));'
-swap "$COSM/skin.sp" 'strcopy(model, size, g_sSkins[client][cls]);' 'strcopy(model, size, g_sSkins[client][cls]); if (Test_HasSkin(client)) FormatEx(model, size, "models/bots/%s/bot_%s.mdl", g_sClassKeys[cls], g_sClassKeys[cls]);'
+swap "$COSM/skin.sp" 'strcopy(model, size, g_sSkins[client][cls]);' 'strcopy(model, size, g_sSkins[client][cls]); if (Test_HasSkin(client)) { FormatEx(model, size, "models/bots/%s/bot_%s.mdl", g_sClassKeys[cls], g_sClassKeys[cls]); ReplaceString(model, size, "demoman", "demo"); }'
 cat >>"$COSM/globals.sp" <<'SP'
 
 bool Test_HasSkin(int client)
