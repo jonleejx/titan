@@ -58,10 +58,12 @@ test("a capped hit on a boss still counts", () => {
 	);
 });
 
-test("Idle servers do not announce loot that never comes", () => {
+test("Idle servers and Dodgeball do not announce loot that never comes", () => {
 	expect(
 		body("titan-seasonal/effects.sp", "static bool Effects_WorksHere(")
-	).toContain("Effect_LootOnly(kind) && Seasonal_IsFarmMode()");
+	).toContain(
+		"Effect_LootOnly(kind) && (Seasonal_IsFarmMode() || Seasonal_IsDodgeball())"
+	);
 });
 
 test("every RTD item asks RTD whether the player rolled", () => {

@@ -46,6 +46,9 @@ void Test_EffectTexts()
 	AssertStrEq("supply text", text, "supply drops, supply chests and item boxes come 3x as often.");
 	AssertTrue("all crits text", Effect_What("allCrits", 100, text, sizeof(text)));
 	AssertTrue("armageddon text", Effect_What("armageddon", 100, text, sizeof(text)));
+	AssertTrue("says how to use the nuke", StrContains(text, "press Use") != -1);
+	AssertTrue("armageddon where no nuke works", Effect_What("armageddon", 100, text, sizeof(text), false));
+	AssertTrue("does not say to use it there", StrContains(text, "press Use") == -1);
 	AssertTrue("boss fight text", Effect_What("bossFight", 100, text, sizeof(text)));
 	AssertTrue("item boxes text", Effect_What("itemBoxes", 150, text, sizeof(text)));
 	AssertTrue("an unknown kind is left out", !Effect_What("lowGravity", 100, text, sizeof(text)));

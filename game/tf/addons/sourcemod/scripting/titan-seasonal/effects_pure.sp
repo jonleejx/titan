@@ -21,7 +21,7 @@ bool Effect_OrangeOnly(const char[] kind)
 	return StrEqual(kind, EFFECT_ALL_CRITS) || StrEqual(kind, EFFECT_BOSS_FIGHT);
 }
 
-/** More supplies and item boxes: nothing where play pays nothing (Idle and Sandbox servers), as none come there. */
+/** More supplies and item boxes: nothing where none come (Idle and Sandbox servers, Dodgeball). */
 bool Effect_LootOnly(const char[] kind)
 {
 	return StrEqual(kind, EFFECT_SUPPLY) || StrEqual(kind, EFFECT_ITEM_BOXES);
@@ -38,8 +38,11 @@ void Effect_Rate(int percent, char[] out, int maxlen)
 	Format(out, maxlen, "%.1fx", percent / 100.0);
 }
 
-/** What it does, for the chat line of its start. False for a kind this plugin does not know. */
-bool Effect_What(const char[] kind, int percent, char[] out, int maxlen)
+/**
+ * What it does, for the chat line of its start. False for a kind this plugin does not know.
+ * `nukeHere`: a Nuke works in the mode of this server.
+ */
+bool Effect_What(const char[] kind, int percent, char[] out, int maxlen, bool nukeHere = true)
 {
 	char rate[16];
 	Effect_Rate(percent, rate, sizeof(rate));
@@ -58,6 +61,10 @@ bool Effect_What(const char[] kind, int percent, char[] out, int maxlen)
 	else if (StrEqual(kind, EFFECT_BOSS_FIGHT))
 	{
 		strcopy(out, maxlen, "a boss attacks every few minutes. Defeat it together for XP!");
+	}
+	else if (StrEqual(kind, EFFECT_ARMAGEDDON) && !nukeHere)
+	{
+		strcopy(out, maxlen, "every player gets a free Nuke. It does not work in this mode: keep it for a normal map or MvM.");
 	}
 	else if (StrEqual(kind, EFFECT_ARMAGEDDON))
 	{
