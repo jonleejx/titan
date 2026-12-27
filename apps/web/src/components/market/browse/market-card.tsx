@@ -60,7 +60,8 @@ export function TradeTag({ className }: { className?: string }) {
 /**
  * One item of the grid: the art large in its quality frame, the name, the
  * lowest price, how many are for sale, the price line of the last days and
- * one quiet line of market data. The whole card is the link to the item.
+ * one quiet line of market data. The name has two lines: many items of a kind
+ * start with the same words. The whole card is the link to the item.
  */
 export function MarketCard({
 	group,
@@ -94,7 +95,7 @@ export function MarketCard({
 			</div>
 			<div className="min-w-0 space-y-0.5 pt-1">
 				<p
-					className="truncate font-medium text-sm"
+					className="wrap-anywhere line-clamp-2 font-medium text-sm"
 					title={plainText(item.name)}
 				>
 					<ColouredText text={shownName(item)} />

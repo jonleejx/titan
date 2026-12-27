@@ -6,7 +6,7 @@ import { formatHours } from "../shared/format";
 import { formatDuration, winShares } from "./format";
 import { Figure, Panel, PanelEmpty } from "./panel";
 import { TEAM_FILL, TEAM_TEXT } from "./team";
-import { hasPlayStats, isSurvival } from "./view-model";
+import { hasPlayStats, roundSides } from "./view-model";
 
 const HALF = "sm:col-span-3 lg:col-span-1";
 const THIRD = "sm:col-span-2 lg:col-span-1";
@@ -91,9 +91,7 @@ export function WinBar({
 	mode,
 	wins,
 }: Pick<MapDetail, "mode"> & Pick<MapDetail["allTime"], "wins">) {
-	const [red, blu] = isSurvival(mode)
-		? ["Survivors", "The boss"]
-		: ["RED", "BLU"];
+	const [red, blu] = roundSides(mode);
 	const share = winShares(wins);
 	if (share.total === 0) {
 		return null;

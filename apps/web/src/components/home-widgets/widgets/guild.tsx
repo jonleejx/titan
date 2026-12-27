@@ -23,6 +23,7 @@ import {
 	WidgetLink,
 	WidgetLoading,
 } from "../widget-card";
+import { WidgetFailed } from "../widget-failed";
 import {
 	Activity,
 	ContractLine,
@@ -129,8 +130,12 @@ export function GuildWidget() {
 				to see your guild.
 			</WidgetEmpty>
 		);
-	} else if (mine.isError) {
-		body = <WidgetEmpty>{t("Could not load your guild.")}</WidgetEmpty>;
+	} else if (!mine.data) {
+		body = (
+			<WidgetFailed queries={[mine]}>
+				{t("Could not load your guild.")}
+			</WidgetFailed>
+		);
 	} else if (membership) {
 		const { guild } = membership;
 		body = (
@@ -146,7 +151,7 @@ export function GuildWidget() {
 			</>
 		);
 	} else {
-		body = <NoGuild invites={mine.data?.invites.length ?? 0} />;
+		body = <NoGuild invites={mine.data.invites.length} />;
 	}
 
 	return (

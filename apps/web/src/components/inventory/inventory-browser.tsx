@@ -8,22 +8,12 @@ import {
 } from "@hype/contracts/item-type-filter";
 import { PET_EGG_ITEM_TYPE, PET_ITEM_TYPE } from "@hype/contracts/pets";
 import { Button } from "@hype/ui/components/button";
-import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "@hype/ui/components/empty";
-import { LockIcon, PackageIcon, XIcon } from "lucide-react";
-import type { Route } from "next";
+import { XIcon } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { ArcadeAgeGate } from "@/components/age/arcade-age-gate";
 import { PlayRewardPop } from "@/components/arcade/play-reward";
-import { SITE_SHELF_HREF } from "@/components/commerce/shop-filters";
 import { BackpackCosmetics } from "@/components/flair/backpack-cosmetics";
 import {
 	ItemGrid,
@@ -31,7 +21,7 @@ import {
 	ItemTile,
 } from "@/components/items/item-tile";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
-import { QueryState } from "@/components/site/query-state";
+import { firstLoadError, QueryState } from "@/components/site/query-state";
 import { RememberedList } from "@/components/site/remembered-list";
 import { useFlags } from "@/hooks/use-flags";
 import { useSteadyHandler } from "@/hooks/use-steady-handler";
@@ -40,6 +30,7 @@ import type { Translate } from "@/i18n/translate";
 import { ApiError } from "@/lib/api-client";
 import { formatNumber } from "@/lib/format";
 import {
+	ANY,
 	CHESTS,
 	categoryFromParam,
 	filtersFromParams,
@@ -52,6 +43,7 @@ import { InventoryFilters } from "./grid-filters";
 import { type GridView, isNarrowed } from "./grid-view";
 import { useGroupItems } from "./group-items";
 import { useDebounced } from "./hooks";
+import { InventoryUnavailable, NoItems } from "./inventory-empty";
 import { ModeAlert, ModeToggles, useQuickAction } from "./inventory-modes";
 import {
 	ItemWindows,
@@ -135,13 +127,14 @@ export function InventoryBrowser({
 		inspecting,
 		asked.fresh
 	);
-	// "Show in inventory" lists every present, whatever was filtered before.
-	const shown = useShownItem(() => {
+	const clearFilters = () => {
 		setFilters(filtersFromParams(new URLSearchParams()));
 		if (fresh.only) {
 			fresh.toggle();
 		}
-	});
+	};
+	// "Show in inventory" lists every present, whatever was filtered before.
+	const shown = useShownItem(clearFilters);
 	const listMode = useListMode(mode, filters.item || shown.id);
 	const grouped = listMode === "group";
 	const view: GridView = {
@@ -225,6 +218,11 @@ export function InventoryBrowser({
 						looks={looks}
 						news={<NewItemsBar items={fresh} />}
 						onEveryItem={() => setFilters((now) => ({ ...now, item: "" }))}
+						onEverything={() => {
+							shown.clear();
+							clearFilters();
+							setCategory(ANY);
+						}}
 						onPick={(row) => {
 							shown.clear();
 							return inspects
@@ -258,6 +256,7 @@ function ItemsView({
 	looks,
 	news,
 	onEveryItem,
+	onEverything,
 	onPick,
 	pendingId,
 	query,
@@ -270,6 +269,8 @@ function ItemsView({
 	/** The "new items" bar. */
 	news: ReactNode;
 	onEveryItem: () => void;
+	/** Clears the type, the search and every filter. */
+	onEverything: () => void;
 	onPick: (row: InventoryRow) => void;
 	/** The item a click is changing right now. */
 	pendingId: string | undefined;
@@ -287,6 +288,7 @@ function ItemsView({
 	const pick = useSteadyHandler(onPick);
 	const grouped = view.mode === "group";
 	const type = filterBaseType(view.category);
+	const narrowed = isNarrowed(view);
 	const looking = grouped || view.mode === "inspect";
 	const list = (
 		<>
@@ -312,9 +314,16 @@ function ItemsView({
 			</div>
 			<QueryState
 				empty={
-					<NoItems looks={type === SITE_LOOK} narrowed={isNarrowed(view)} />
+					<NoItems
+						looks={type === SITE_LOOK}
+						narrowed={narrowed}
+						onEverything={
+							narrowed || view.category !== ANY ? onEverything : null
+						}
+						search={view.search}
+					/>
 				}
-				error={query.error}
+				error={firstLoadError(query)}
 				errorTitle={t("Couldn't load this inventory")}
 				isEmpty={items.length === 0}
 				loading={query.isPending}
@@ -435,57 +444,4 @@ function OneItemChip({
 			<XIcon aria-hidden className="size-3.5" />
 		</Button>
 	) : null;
-}
-
-function NoItems({ looks, narrowed }: { looks: boolean; narrowed: boolean }) {
-	const t = useT();
-	return (
-		<Empty className="border border-dashed">
-			<EmptyHeader>
-				<EmptyTitle>
-					{narrowed
-						? t("No items match these filters.")
-						: t("No items found of this item type.")}
-				</EmptyTitle>
-			</EmptyHeader>
-			{looks && !narrowed ? (
-				<Button
-					nativeButton={false}
-					render={<Link href={SITE_SHELF_HREF as Route} />}
-					variant="outline"
-				>
-					{t("Browse them in the Shop")}
-				</Button>
-			) : null}
-		</Empty>
-	);
-}
-
-function InventoryUnavailable({ error }: { error: ApiError }) {
-	const t = useT();
-	const isPrivate = error.status === 403;
-	return (
-		<PageContainer>
-			<Empty className="border border-dashed">
-				<EmptyHeader>
-					<EmptyMedia variant="icon">
-						{isPrivate ? <LockIcon /> : <PackageIcon />}
-					</EmptyMedia>
-					<EmptyTitle>
-						{isPrivate
-							? t("This inventory is private")
-							: t("This inventory does not exist")}
-					</EmptyTitle>
-					<EmptyDescription>{error.message}</EmptyDescription>
-				</EmptyHeader>
-				<Button
-					nativeButton={false}
-					render={<Link href="/inventory/search" />}
-					variant="outline"
-				>
-					{t("Search inventories")}
-				</Button>
-			</Empty>
-		</PageContainer>
-	);
 }

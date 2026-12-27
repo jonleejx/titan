@@ -27,6 +27,7 @@ import {
 	WidgetLoading,
 	WidgetThumb,
 } from "../widget-card";
+import { WidgetFailed } from "../widget-failed";
 
 /**
  * The water line. A crop grows only when it is watered, so the honest timer
@@ -195,9 +196,9 @@ export function FarmWidget() {
 		);
 	} else {
 		body = (
-			<WidgetEmpty icon={SproutIcon}>
+			<WidgetFailed icon={SproutIcon} queries={[farm]}>
 				{t("Your farm could not be loaded.")}
-			</WidgetEmpty>
+			</WidgetFailed>
 		);
 	}
 	return <WidgetCard title={t(HOME_WIDGET_TITLES.farm)}>{body}</WidgetCard>;

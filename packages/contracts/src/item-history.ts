@@ -145,6 +145,8 @@ export type HistoryPlayer = z.infer<typeof historyPlayerSchema>;
 
 /** A store item as history and feed rows show it. */
 export const historyItemSchema = z.object({
+	/** `name` with its colour codes, when it has any (#1534, colour-codes). */
+	colouredName: z.string().optional(),
 	id: z.string(),
 	image: z.string(),
 	name: z.string(),

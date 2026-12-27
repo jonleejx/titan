@@ -96,6 +96,22 @@ describe("search", () => {
 		expect(matchesMapSearch(swirl, "swirl_rc2")).toBe(false);
 	});
 
+	test("the name of a mode finds every map of it", () => {
+		const boss = map("vsh_maul", { title: "Maul" });
+		const slender = map("slender_forest", { title: "Forest" });
+		const mvm = map("mvm_decoy", { title: "Decoy" });
+		const found = (q: string) =>
+			filterMapList([...all, boss, slender, mvm], { mode: null, q });
+		for (const q of ["Freak Fortress", "ff2", " saxton  hale "]) {
+			expect(found(q)).toEqual([boss]);
+		}
+		expect(found("sf2")).toEqual([slender]);
+		expect(found("mann vs machine")).toEqual([mvm]);
+		expect(found("Mann vs. Machine")).toEqual([mvm]);
+		expect(found("king of the hill")).toEqual([lakeside, viaduct]);
+		expect(found("hill")).toEqual([]);
+	});
+
 	test("the title typed comes before longer ones, in the order they had", () => {
 		const titles = (q: string) =>
 			typedTitleFirst(
@@ -238,5 +254,8 @@ describe("mapModeCounts", () => {
 			{ count: 1, mode: "pl" },
 		]);
 		expect(mapModeCounts(all, "lake")).toEqual([{ count: 1, mode: "koth" }]);
+		expect(mapModeCounts(all, "king of the hill")).toEqual([
+			{ count: 2, mode: "koth" },
+		]);
 	});
 });

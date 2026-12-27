@@ -40,6 +40,13 @@ describe("the map in numbers", () => {
 		expect(page(4)).toContain("RED won 100%, BLU won 0%");
 	});
 
+	test("the sides of a Freak Fortress map are the players and the boss", () => {
+		const html = page(4, "vsh");
+		expect(html).toContain("Players won 100%, The boss won 0%");
+		expect(html).not.toContain("RED");
+		expect(html).not.toContain("BLU");
+	});
+
 	test("a map with joins only says how many players came", () => {
 		const none = { ...totals(0), peakPlayers: 0, secondsPlayed: 0 };
 		const joined = (uniquePlayers: number) =>

@@ -31,7 +31,7 @@ import { Num } from "@/components/core/num";
 import { ItemGridSkeleton } from "@/components/items/item-tile";
 import { CollectorPanel } from "@/components/progression/collector-panel";
 import { PageHeader } from "@/components/site/page-header";
-import { QueryError } from "@/components/site/query-state";
+import { firstLoadError, QueryError } from "@/components/site/query-state";
 import {
 	type CollectionView,
 	collectionHref,
@@ -280,11 +280,12 @@ export function CollectionBook({
 		queryKey: [...INVENTORY_KEY, "collection", user, view],
 	});
 
-	const error = query.error instanceof ApiError ? query.error : null;
-	if (query.error && !(error?.status === 403 || error?.status === 404)) {
+	const failed = firstLoadError(query);
+	const error = failed instanceof ApiError ? failed : null;
+	if (failed && !(error?.status === 403 || error?.status === 404)) {
 		return (
 			<QueryError
-				error={query.error}
+				error={failed}
 				onRetry={() => query.refetch()}
 				title="Couldn't load this collection"
 			/>

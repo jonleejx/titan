@@ -221,7 +221,9 @@ export function PetBook({ user }: { user: string }) {
 	if (error?.status === 403 || error?.status === 404) {
 		return <NoBook message={error.message} status={error.status} />;
 	}
-	if (query.error) {
+	const { data } = query;
+	// A refresh that failed keeps the book on screen.
+	if (query.error && !data) {
 		return (
 			<QueryError
 				error={query.error}
@@ -230,7 +232,6 @@ export function PetBook({ user }: { user: string }) {
 			/>
 		);
 	}
-	const { data } = query;
 	if (!data) {
 		return (
 			<div className="space-y-3">

@@ -106,6 +106,7 @@ export const INVENTORY_MESSAGES: readonly string[] = [
 	"Newest first",
 	"No copy to take out",
 	"No items found of this item type.",
+	'No items match "{search}".',
 	"No items match these filters.",
 	"No items right now.",
 	"No level",

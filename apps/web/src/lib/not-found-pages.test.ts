@@ -4,11 +4,12 @@
  * site name, so somebody with ten tabs open cannot tell which one is broken.
  */
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const APP = join(import.meta.dir, "../app");
 const TITLE = /export const metadata: Metadata = \{ title: \S/;
+const MISSING_TITLE = /return \{ title: "([^"]+)" \}/;
 
 /** A dialog over a page keeps that page's title. */
 const PAGES = readdirSync(APP, { encoding: "utf8", recursive: true })
@@ -27,5 +28,21 @@ describe("not-found.tsx", () => {
 			(path) => !TITLE.test(readFileSync(join(APP, path), "utf8"))
 		);
 		expect(bare).toEqual([]);
+	});
+
+	// The browser takes the page's own title over the one of not-found.tsx.
+	test("the page beside it says the same when nothing is there", () => {
+		const other = PAGES.flatMap((path) => {
+			const page = join(APP, path.replace("not-found.tsx", "page.tsx"));
+			if (!existsSync(page)) {
+				return [];
+			}
+			const source = readFileSync(page, "utf8");
+			const missing = MISSING_TITLE.exec(source)?.[1];
+			const own = readFileSync(join(APP, path), "utf8");
+			const same = missing ? own.includes(`"${missing}"`) : true;
+			return same && source.includes("etadata") ? [] : [path];
+		});
+		expect(other).toEqual([]);
 	});
 });

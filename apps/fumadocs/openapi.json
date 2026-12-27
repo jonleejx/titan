@@ -3310,13 +3310,13 @@
 													"quantity": {"type":"number"},
 													"recorded": {"type":"boolean"},
 													"seq": {"type":"number"},
-													"source": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},{"type":"null"}]},
+													"source": {"anyOf":[{"type":"object","properties":{"colouredName":{"type":"string"},"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},{"type":"null"}]},
 													"staff": {"anyOf":[{"type":"object","properties":{"actorId":{"type":["string","null"]},"fromUserId":{"type":["string","null"]},"refId":{"type":["string","null"]},"refType":{"type":["string","null"]},"rowId":{"type":["string","null"]},"toUserId":{"type":["string","null"]}},"required":["actorId","fromUserId","refId","refType","rowId","toUserId"],"additionalProperties":false},{"type":"null"}]},
 													"to": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"nameColor":{"type":"string"},"private":{"type":"boolean"},"steamId":{"type":["string","null"]}},"required":["avatar","name","nameColor","private","steamId"],"additionalProperties":false},{"type":"null"}]},
 													"via": {"type":["string","null"]},
 													"direction": {"type":"string","enum":["in","out","none"]},
 													"group": {"type":"string","enum":["market","trades","shop","casino","rewards","gifts","staff","other"]},
-													"item": {"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},
+													"item": {"type":"object","properties":{"colouredName":{"type":"string"},"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},
 													"serial": {"type":"number"},
 													"tradeId": {"type":["string","null"]}
 												},
@@ -14978,13 +14978,13 @@
 													"quantity": {"type":"number"},
 													"recorded": {"type":"boolean"},
 													"seq": {"type":"number"},
-													"source": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},{"type":"null"}]},
+													"source": {"anyOf":[{"type":"object","properties":{"colouredName":{"type":"string"},"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},{"type":"null"}]},
 													"staff": {"anyOf":[{"type":"object","properties":{"actorId":{"type":["string","null"]},"fromUserId":{"type":["string","null"]},"refId":{"type":["string","null"]},"refType":{"type":["string","null"]},"rowId":{"type":["string","null"]},"toUserId":{"type":["string","null"]}},"required":["actorId","fromUserId","refId","refType","rowId","toUserId"],"additionalProperties":false},{"type":"null"}]},
 													"to": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"nameColor":{"type":"string"},"private":{"type":"boolean"},"steamId":{"type":["string","null"]}},"required":["avatar","name","nameColor","private","steamId"],"additionalProperties":false},{"type":"null"}]},
 													"via": {"type":["string","null"]},
 													"direction": {"type":"string","enum":["in","out","none"]},
 													"group": {"type":"string","enum":["market","trades","shop","casino","rewards","gifts","staff","other"]},
-													"item": {"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},
+													"item": {"type":"object","properties":{"colouredName":{"type":"string"},"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},
 													"serial": {"type":"number"},
 													"tradeId": {"type":["string","null"]}
 												},
@@ -27967,6 +27967,7 @@
 																	"item": {
 																		"type": "object",
 																		"properties": {
+																			"colouredName": {"type":"string"},
 																			"id": {"type":"string"},
 																			"image": {"type":"string"},
 																			"name": {"type":"string"},
@@ -33323,7 +33324,7 @@
 									"type": "object",
 									"properties": {
 										"droppedThisWeek": {"type":"number"},
-										"item": {"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},
+										"item": {"type":"object","properties":{"colouredName":{"type":"string"},"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},
 										"items": {
 											"type": "array",
 											"items": {
@@ -33599,6 +33600,7 @@
 													"item": {
 														"type": "object",
 														"properties": {
+															"colouredName": {"type":"string"},
 															"id": {"type":"string"},
 															"image": {"type":"string"},
 															"name": {"type":"string"},
@@ -33680,7 +33682,7 @@
 													"quantity": {"type":"number"},
 													"serial": {"type":["number","null"]},
 													"server": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"map":{"type":"string"},"name":{"type":"string"}},"required":["id","map","name"],"additionalProperties":false},{"type":"null"}]},
-													"source": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},{"type":"null"}]}
+													"source": {"anyOf":[{"type":"object","properties":{"colouredName":{"type":"string"},"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},{"type":"null"}]}
 												},
 												"required": ["activity","at","gift","how","id","item","player","quantity","serial","server","source"],
 												"additionalProperties": false
@@ -33742,6 +33744,7 @@
 													"item": {
 														"type": "object",
 														"properties": {
+															"colouredName": {"type":"string"},
 															"id": {"type":"string"},
 															"image": {"type":"string"},
 															"name": {"type":"string"},
@@ -33823,7 +33826,7 @@
 													"quantity": {"type":"number"},
 													"serial": {"type":["number","null"]},
 													"server": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"map":{"type":"string"},"name":{"type":"string"}},"required":["id","map","name"],"additionalProperties":false},{"type":"null"}]},
-													"source": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},{"type":"null"}]}
+													"source": {"anyOf":[{"type":"object","properties":{"colouredName":{"type":"string"},"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},{"type":"null"}]}
 												},
 												"required": ["activity","at","gift","how","id","item","player","quantity","serial","server","source"],
 												"additionalProperties": false
@@ -33939,7 +33942,7 @@
 													"quantity": {"type":"number"},
 													"recorded": {"type":"boolean"},
 													"seq": {"type":"number"},
-													"source": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},{"type":"null"}]},
+													"source": {"anyOf":[{"type":"object","properties":{"colouredName":{"type":"string"},"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"type":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","type"],"additionalProperties":false},{"type":"null"}]},
 													"staff": {"anyOf":[{"type":"object","properties":{"actorId":{"type":["string","null"]},"fromUserId":{"type":["string","null"]},"refId":{"type":["string","null"]},"refType":{"type":["string","null"]},"rowId":{"type":["string","null"]},"toUserId":{"type":["string","null"]}},"required":["actorId","fromUserId","refId","refType","rowId","toUserId"],"additionalProperties":false},{"type":"null"}]},
 													"to": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"nameColor":{"type":"string"},"private":{"type":"boolean"},"steamId":{"type":["string","null"]}},"required":["avatar","name","nameColor","private","steamId"],"additionalProperties":false},{"type":"null"}]},
 													"via": {"type":["string","null"]}
@@ -33971,6 +33974,7 @@
 										"item": {
 											"type": "object",
 											"properties": {
+												"colouredName": {"type":"string"},
 												"id": {"type":"string"},
 												"image": {"type":"string"},
 												"name": {"type":"string"},

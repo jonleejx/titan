@@ -18,6 +18,7 @@ import {
 	WidgetLink,
 	WidgetLoading,
 } from "../widget-card";
+import { WidgetFailed } from "../widget-failed";
 
 const endsAtMs = (offer: SupplyOffer): number =>
 	offer.endsAt ? Date.parse(offer.endsAt) : Number.POSITIVE_INFINITY;
@@ -145,7 +146,13 @@ export function SupplyWidget() {
 	let body: ReactNode;
 	if (!(data || isError)) {
 		body = <WidgetLoading rows={3} />;
-	} else if (!data || deals.length === 0) {
+	} else if (!data) {
+		body = (
+			<WidgetFailed queries={[{ refetch }]}>
+				{t("Could not load the deals.")}
+			</WidgetFailed>
+		);
+	} else if (deals.length === 0) {
 		body = (
 			<WidgetEmpty>{t("No deals in the Supply Store right now.")}</WidgetEmpty>
 		);

@@ -97,12 +97,19 @@ const MODE_OF_PREFIX: ReadonlyMap<string, MapMode> = new Map([
 	["zs", "zombies"],
 ]);
 
+/** Deathrun maps for the Saxton Hale plugin: the players run, no boss. */
+const VSH_DEATHRUN = "vsh_dr_";
+
 /**
  * The mode of a map from its BSP name: the prefix before the first "_".
  * Unknown prefixes are "other" (staff can override it per map).
  */
 export function modeOfMap(name: string): MapMode {
-	const prefix = name.toLowerCase().split("_")[0] ?? "";
+	const small = name.toLowerCase();
+	if (small.startsWith(VSH_DEATHRUN)) {
+		return "deathrun";
+	}
+	const prefix = small.split("_")[0] ?? "";
 	return isMapMode(prefix) ? prefix : (MODE_OF_PREFIX.get(prefix) ?? "other");
 }
 

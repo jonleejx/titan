@@ -10,6 +10,8 @@ import type {
 	MapSummary,
 } from "./maps";
 import {
+	MAP_MODE_LABEL,
+	MAP_MODES,
 	MAP_RATED_MIN,
 	MAP_ROW_SIZE,
 	MAP_UPDATED_DAYS,
@@ -33,18 +35,48 @@ export function titleFromBsp(name: string): string {
 /** Lower-case words of a search ("Dust  Bowl" -> ["dust", "bowl"]). */
 const searchWords = (q: string) => q.toLowerCase().split(" ").filter(Boolean);
 
+/** What players also call a mode, next to its label. */
+const MODE_ALIASES: Partial<Record<MapMode, readonly string[]>> = {
+	mvm: ["mann versus machine"],
+	slender: ["sf2", "slender"],
+	vsh: [
+		"ff2",
+		"freak fortress",
+		"freak fortress 2",
+		"saxton hale",
+		"vs saxton hale",
+	],
+};
+
+/** A mode's name as it is typed: "Mann vs. Machine" -> "mann vs machine". */
+const typedName = (text: string) =>
+	searchWords(text.replaceAll(".", "")).join(" ");
+
+/** The mode of every label and alias. */
+const MODE_BY_NAME: ReadonlyMap<string, MapMode> = new Map(
+	MAP_MODES.flatMap((mode) =>
+		[MAP_MODE_LABEL[mode], ...(MODE_ALIASES[mode] ?? [])].map(
+			(name): [string, MapMode] => [typedName(name), mode]
+		)
+	)
+);
+
 /** A map, with its other versions where the list has them. */
-type Searchable = Pick<MapSummary, "creators" | "name" | "title"> & {
+type Searchable = Pick<MapSummary, "creators" | "mode" | "name" | "title"> & {
 	versions?: readonly { name: string }[];
 };
 
 /**
  * True when every word of `q` is in the map's BSP name, the name of one of
- * its versions, its title or a creator.
+ * its versions, its title or a creator, or when `q` is the name of its mode
+ * ("freak fortress", but not "hill" alone).
  */
 export function matchesMapSearch(map: Searchable, q: string): boolean {
 	const terms = searchWords(q);
 	if (terms.length === 0) {
+		return true;
+	}
+	if (MODE_BY_NAME.get(typedName(q)) === map.mode) {
 		return true;
 	}
 	const haystack = [

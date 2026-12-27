@@ -19,6 +19,11 @@ const PREFIXES =
 	"|slender|sm64|stt|surf|szf|tc|tf|tfdb|tfkart|tow|tr" +
 	"|trade|vip|vsh|ww|ze|zf|zi|zm|zom|zs";
 const ANY_PREFIX = new RegExp(`^(?:${PREFIXES})_(?=.)`, "i");
+/**
+ * A Deathrun map for the Saxton Hale plugin. Its twin is "dr_bank_v11_vsh", so
+ * "vsh_dr_bank_v12a" reads the same: Bank VSH, next to the Bank of "dr_bank".
+ */
+const VSH_DEATHRUN = /^vsh_dr_(.+)$/i;
 /** A version in the middle of a name: "mvm_yiresa_rc1_adv", "pl_lake_b2_night". */
 const VERSION = /^(?:a|alpha|b|beta|final|rc|v)\d+(?:[a-z]\d*)?$/;
 const NUMBER = /^\d+$/;
@@ -33,6 +38,8 @@ const NAME_PARTS: Record<string, string> = {
 	"2fortdesk": "2Fort Desk",
 	"2points": "2 Points",
 	"2xhighertower": "2X Highertower",
+	"4halls": "4 Halls",
+	"4way": "4 Way",
 	"5gorge": "5Gorge",
 	"30wave": "30 Wave",
 	"3d": "3D",
@@ -65,10 +72,13 @@ const NAME_PARTS: Record<string, string> = {
 	gravelpit: "Gravel Pit",
 	hongkong4: "Hong Kong 4",
 	int: "Intermediate",
+	jsa: "JSA",
 	lastresort: "Last Resort",
 	lotofdamage: "Lot of Damage",
 	lz: "LZ",
 	ma: "Machine Attacks",
+	mannco: "Mann Co.",
+	manncohq: "Mann Co. HQ",
 	mannworksrainy: "Mannworks Rainy",
 	mannworkstakedown: "Mannworks Takedown",
 	mannworksxma: "Mannworks Xmas",
@@ -80,6 +90,7 @@ const NAME_PARTS: Record<string, string> = {
 	mvm: "MvM",
 	newfnaf3: "New FNaF 3",
 	newnormandy: "New Normandy",
+	newyork: "New York",
 	noexit: "No Exit",
 	nor: "Normal",
 	oilrig: "Oil Rig",
@@ -91,15 +102,20 @@ const NAME_PARTS: Record<string, string> = {
 	rustvalley: "Rust Valley",
 	scp: "SCP",
 	silentsky: "Silent Sky",
+	skyacademy: "Sky Academy",
 	sootopoliscity: "Sootopolis City",
 	spacecentre: "Space Centre",
+	spacestation: "Space Station",
+	sunsetvalley: "Sunset Valley",
 	superdespacito2turbo: "Super Despacito 2 Turbo",
 	thedust: "The Dust",
 	tf2: "TF2",
 	tf2ware: "TF2Ware",
 	thundermountain: "Thunder Mountain",
+	tinyrock: "Tiny Rock",
 	titantf: "titan.tf",
 	totalwar: "Total War",
+	vsh: "VSH",
 	wip: "WIP",
 };
 const SMALL_WORDS = new Set([
@@ -169,7 +185,11 @@ export const mapName = (map: string): string =>
 
 /** The map of a server or a run: no mode, no Workshop folder, no version. */
 export const playedMapName = (map: string): string =>
-	inWords(withoutVersion(bareMap(map)).replace(ANY_PREFIX, "")) || map;
+	inWords(
+		withoutVersion(bareMap(map))
+			.replace(VSH_DEATHRUN, "dr_$1_vsh")
+			.replace(ANY_PREFIX, "")
+	) || map;
 
 /**
  * A mission with its map, "Expert (Decoy)": many maps have a mission called

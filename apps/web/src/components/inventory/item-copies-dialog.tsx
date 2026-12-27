@@ -15,7 +15,7 @@ import { useEffect } from "react";
 import { ItemGridSkeleton, ItemTile } from "@/components/items/item-tile";
 import { UnusualEffectLine } from "@/components/items/unusual-look";
 import { InfiniteEnd } from "@/components/site/infinite-list";
-import { QueryState } from "@/components/site/query-state";
+import { firstLoadError, QueryState } from "@/components/site/query-state";
 import { useT } from "@/i18n/provider";
 import { formatNumber } from "@/lib/format";
 import { qualityTextColor } from "@/lib/name-color";
@@ -132,7 +132,7 @@ export function ItemCopiesDialog({
 				<div className="-mx-2 min-h-0 overflow-y-auto overscroll-contain md:max-h-[min(60dvh,30rem)]">
 					<QueryState
 						empty={null}
-						error={query.error}
+						error={firstLoadError(query)}
 						errorTitle={t("Couldn't load the copies")}
 						isEmpty={copies.length === 0}
 						loading={query.isPending}

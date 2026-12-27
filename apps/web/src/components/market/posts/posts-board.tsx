@@ -11,7 +11,11 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
-import { QueryState, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 import { RememberedList } from "@/components/site/remembered-list";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useMe } from "@/hooks/use-me";
@@ -138,7 +142,7 @@ export function PostsBoard({
 							signedIn={Boolean(me)}
 						/>
 					}
-					error={query.error}
+					error={firstLoadError(query)}
 					errorTitle="Couldn't load the trade posts"
 					isEmpty={items.length === 0}
 					loading={query.isPending}

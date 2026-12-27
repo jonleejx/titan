@@ -93,6 +93,17 @@ export const killsRecorded = (
 /** Slender Fortress: RED survives together, BLU is the boss and who it caught. */
 export const isSurvival = (mode: string): boolean => mode === "slender";
 
+/**
+ * Who RED and BLU are in the rounds of a mode, RED first. The boss plays on
+ * BLU in Slender Fortress and in Freak Fortress.
+ */
+export function roundSides(mode: string): readonly [string, string] {
+	if (isSurvival(mode)) {
+		return ["Survivors", "The boss"];
+	}
+	return mode === "vsh" ? ["Players", "The boss"] : ["RED", "BLU"];
+}
+
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 const DAY_MINUTES = 1440;

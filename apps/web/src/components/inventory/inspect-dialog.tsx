@@ -41,7 +41,10 @@ import { ItemDetailsBlock, WeaponStats } from "@/components/items/item-details";
 import { OwnershipLine } from "@/components/items/ownership-line";
 import { ItemPlaceLinks } from "@/components/items/places/item-place-links";
 import { asKnown } from "@/components/items/present";
-import { WindowItemPreview } from "@/components/items/preview/lazy-item-preview";
+import {
+	bringIntoView,
+	WindowItemPreview,
+} from "@/components/items/preview/lazy-item-preview";
 import {
 	CopyCommandButton,
 	PreviewToggle,
@@ -90,8 +93,11 @@ import { ITEM_TITLE, type PresentControls, usePresent } from "./use-present";
 /**
  * The buttons sit side by side and wrap, on phones too: one below the other
  * (the footer's own phone layout) they covered most of the window (#1473).
+ * They stay in view while a long window scrolls, as in a phone's drawer.
+ * -bottom-4: sticky counts from inside the window's padding.
  */
-const ACTION_ROWS = "flex-row flex-wrap justify-start gap-2 sm:justify-start";
+const ACTION_ROWS =
+	"flex-row flex-wrap justify-start gap-2 sm:justify-start md:sticky md:-bottom-4 md:z-10 md:bg-muted";
 
 type Actions = NonNullable<InspectResult["actions"]>;
 
@@ -282,12 +288,14 @@ function ItemBody({
 				<GiftWrapPanel item={item} onDone={onDone} present={present} />
 			) : null}
 			{actions && equipping ? (
-				<EquipPanel
-					copy={item}
-					framed
-					onDone={onDone}
-					slots={actions.equipSlots}
-				/>
+				<div className="shrink-0 scroll-mb-28" ref={bringIntoView}>
+					<EquipPanel
+						copy={item}
+						framed
+						onDone={onDone}
+						slots={actions.equipSlots}
+					/>
+				</div>
 			) : null}
 			{openable ? (
 				<OpenManyPanel

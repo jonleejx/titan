@@ -112,4 +112,15 @@ describe("the inspect window's buttons", () => {
 		expect(classes).toContain("flex-wrap");
 		expect(classes).not.toContain("flex-col-reverse");
 	});
+
+	test("stay in view while a long window scrolls", () => {
+		for (const actions of [OWNER, null]) {
+			const html = render(actions, MEDAL);
+			const classes = html.match(FOOTER_CLASS)?.[1]?.split(" ") ?? [];
+			expect(classes).toContain("md:sticky");
+			expect(classes).toContain("md:-bottom-4");
+			// Solid: the text of the item scrolls behind it.
+			expect(classes).toContain("md:bg-muted");
+		}
+	});
 });

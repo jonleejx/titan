@@ -1,5 +1,6 @@
 "use client";
 
+import { shownName } from "@hype/contracts/colour-codes";
 import type { ItemHistory, ItemState } from "@hype/contracts/item-history";
 import { formatSerial } from "@hype/contracts/item-history-limits";
 import { giftLead, type ItemGiftView } from "@hype/contracts/item-origin";
@@ -297,7 +298,7 @@ export function ItemPapers({ history }: { history: ItemHistory }) {
 					<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
 						<QualityChip quality={item.quality} />
 						<span className="min-w-0 font-semibold text-lg leading-tight">
-							<ColouredText text={item.name} />
+							<ColouredText text={shownName(item)} />
 						</span>
 						{item.type ? (
 							<span className="text-muted-foreground text-sm">

@@ -82,6 +82,34 @@ describe("map names", () => {
 		}
 	});
 
+	test("the boss maps read as words, not as file names", () => {
+		const names = [
+			["vsh_jsa_b1", "JSA"],
+			["vsh_mannco_datacenter_b3", "Mann Co. Datacenter"],
+			["vsh_manncohq_v14", "Mann Co. HQ"],
+			["vsh_newyork", "New York"],
+			["vsh_skyacademy", "Sky Academy"],
+			["vsh_spacestation", "Space Station"],
+			["vsh_sunsetvalley", "Sunset Valley"],
+			["vsh_tinyrock", "Tiny Rock"],
+		] as const;
+		for (const [map, name] of names) {
+			expect(playedMapName(map)).toBe(name);
+		}
+	});
+
+	test("a Deathrun map for the Saxton Hale plugin says VSH last", () => {
+		const names = [
+			["dr_bank_v11", "Bank"],
+			["dr_bank_v11_vsh", "Bank VSH"],
+			["vsh_dr_4halls_v6", "4 Halls VSH"],
+			["vsh_dr_bank_v12a", "Bank VSH"],
+		] as const;
+		for (const [map, name] of names) {
+			expect(playedMapName(map)).toBe(name);
+		}
+	});
+
 	test("the prefix of a community mode is not part of the name", () => {
 		const names = [
 			["2koth_abbey", "Abbey"],
