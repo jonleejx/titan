@@ -179,25 +179,34 @@ describe("sortMapList", () => {
 });
 
 describe("mapRowItems", () => {
+	const now = new Date("2026-12-27T00:00:00Z");
 	const titles = (list: MapSummary[]) => list.map((m) => m.title);
 
 	test("a row shows only maps its order says something about", () => {
-		expect(titles(mapRowItems(all, "players"))).toEqual([
+		expect(titles(mapRowItems(all, "players", now))).toEqual([
 			"Lakeside",
 			"Badlands",
 		]);
-		expect(titles(mapRowItems(all, "rating"))).toEqual([
+		expect(titles(mapRowItems(all, "rating", now))).toEqual([
 			"Lakeside",
 			"Badlands",
 		]);
-		expect(titles(mapRowItems(all, "newest"))).toEqual([
+		expect(titles(mapRowItems(all, "newest", now))).toEqual([
 			"Lakeside",
 			"Viaduct",
 			"Badlands",
 		]);
-		expect(mapRowItems(all, "week")).toEqual([]);
-		expect(mapRowItems(all, "alltime")).toEqual([]);
-		expect(mapRowItems(all, "updated")).toEqual([]);
+		expect(mapRowItems(all, "week", now)).toEqual([]);
+		expect(mapRowItems(all, "alltime", now)).toEqual([]);
+		expect(mapRowItems(all, "updated", now)).toEqual([]);
+	});
+
+	test("a map updated long ago is not just updated", () => {
+		const list = ["2026-12-21", "2026-09-01", "2020-07-03"].map((day, i) => ({
+			...map(`slender_m${i}`, {}),
+			updatedAt: `${day}T00:00:00Z`,
+		}));
+		expect(mapRowItems(list, "updated", now)).toEqual(list.slice(0, 1));
 	});
 
 	test("every row starts like the full list in its sort", () => {
@@ -213,7 +222,7 @@ describe("mapRowItems", () => {
 			weekSeconds: i % 5,
 		}));
 		for (const row of MAP_ROWS) {
-			const items = mapRowItems(list, row);
+			const items = mapRowItems(list, row, now);
 			expect(items.length).toBeGreaterThan(2);
 			expect(items.length).toBeLessThanOrEqual(MAP_ROW_SIZE);
 			expect(sortMapList(list, row).slice(0, items.length)).toEqual(items);

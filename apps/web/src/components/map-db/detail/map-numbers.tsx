@@ -76,7 +76,11 @@ export function MapNumbers({
 					<WinBar mode={detail.mode} wins={allTime.wins} />
 				</div>
 			) : (
-				<PanelEmpty>No rounds recorded on this map yet.</PanelEmpty>
+				<PanelEmpty>
+					{allTime.uniquePlayers > 0
+						? `${countLabel(allTime.uniquePlayers, "player")} joined a server on this map. No play time or rounds recorded yet.`
+						: "No play time or rounds recorded on this map yet."}
+				</PanelEmpty>
 			)}
 		</Panel>
 	);

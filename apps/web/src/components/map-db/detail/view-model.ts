@@ -109,7 +109,8 @@ function hourLabel(h: number, zone: string, now: number): string {
 
 /**
  * Mean players by hour of the day in `zone`, from midnight on. `byHour` is
- * stored by UTC hour; the zone's offset today moves it (#1476).
+ * stored by UTC hour; the zone's offset today moves it (#1476). Two decimals,
+ * as the server sends: a quiet map has under 0.1 players in every hour.
  */
 export function hourSeries(
 	byHour: readonly number[],
@@ -122,7 +123,7 @@ export function hourSeries(
 		.map((h) => ({
 			key: `h${h}`,
 			label: hourLabel(h, zone, now),
-			values: { players: Math.round((byHour[h] ?? 0) * 10) / 10 },
+			values: { players: Math.round((byHour[h] ?? 0) * 100) / 100 },
 		}));
 }
 
@@ -149,7 +150,7 @@ export function dailySeries(daily: MapDetail["daily"]): SeriesPoint[] {
 		key: d.day,
 		label: d.day,
 		values: {
-			hours: Math.round((d.secondsPlayed / 3600) * 10) / 10,
+			hours: Math.round((d.secondsPlayed / 3600) * 1000) / 1000,
 			peak: d.peakPlayers,
 		},
 	}));

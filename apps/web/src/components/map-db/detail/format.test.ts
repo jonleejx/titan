@@ -8,6 +8,7 @@ import {
 	kdRatio,
 	meanPlayers,
 	recordText,
+	tenths,
 	uploadCredit,
 	winRate,
 	winShares,
@@ -35,6 +36,13 @@ test("meanPlayers never says 0 for a map somebody played", () => {
 	expect(meanPlayers(0.14)).toBe("0.1 players");
 	expect(meanPlayers(1.04)).toBe("1 player");
 	expect(meanPlayers(18.5)).toBe("18.5 players");
+});
+
+test("tenths says 0 for nothing only", () => {
+	expect(tenths(0)).toBe("0");
+	expect(tenths(0.04)).toBe("under 0.1");
+	expect(tenths(0.1)).toBe("0.1");
+	expect(tenths(1.24)).toBe("1.2");
 });
 
 describe("ratios", () => {

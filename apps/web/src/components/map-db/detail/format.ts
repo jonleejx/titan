@@ -19,10 +19,17 @@ export function formatDuration(seconds: number): string {
 	return `${s}s`;
 }
 
+/** One decimal, never rounded down to 0: 0.04 -> "under 0.1", 1.24 -> "1.2". */
+export function tenths(value: number): string {
+	return value > 0 && value < 0.1
+		? "under 0.1"
+		: formatNumber(Math.round(value * 10) / 10);
+}
+
 /** Mean players: "18.5 players", never rounded down to 0 (#3177). */
 export function meanPlayers(players: number): string {
 	if (players > 0 && players < 0.1) {
-		return "under 0.1 players";
+		return `${tenths(players)} players`;
 	}
 	return countLabel(Math.round(players * 10) / 10, "player");
 }

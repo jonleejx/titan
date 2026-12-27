@@ -99,7 +99,9 @@ export function MapTopPlayers({
 					))}
 				</ol>
 			) : (
-				<PanelEmpty>No players recorded in the last 30 days.</PanelEmpty>
+				<PanelEmpty>
+					No play time by player recorded in the last 30 days.
+				</PanelEmpty>
 			)}
 		</Panel>
 	);

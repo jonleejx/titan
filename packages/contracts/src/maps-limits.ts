@@ -136,6 +136,8 @@ export type MapRow = (typeof MAP_ROWS)[number];
 export const MAP_ROW_SIZE = 6;
 /** A row with fewer maps than this is left out. */
 export const MAP_ROW_MIN = 3;
+/** Days a new version counts as "Just updated" in the row of that name. */
+export const MAP_UPDATED_DAYS = 90;
 /** Ratings a map needs to rank among the top rated. */
 export const MAP_RATED_MIN = 20;
 

@@ -9,7 +9,12 @@ import type {
 	MapSort,
 	MapSummary,
 } from "./maps";
-import { MAP_RATED_MIN, MAP_ROW_SIZE, type MapRow } from "./maps-limits";
+import {
+	MAP_RATED_MIN,
+	MAP_ROW_SIZE,
+	MAP_UPDATED_DAYS,
+	type MapRow,
+} from "./maps-limits";
 import { splitMapVersion } from "./maps-versions";
 
 /**
@@ -74,6 +79,8 @@ type Sortable = MapSummary &
 const time = (iso: string | null | undefined) =>
 	iso ? Date.parse(iso) || 0 : 0;
 
+const DAY_MS = 86_400_000;
+
 const byPlay = (a: Sortable, b: Sortable) =>
 	b.last30.secondsPlayed - a.last30.secondsPlayed ||
 	b.playersNow - a.playersNow ||
@@ -110,20 +117,26 @@ export function sortMapList<T extends Sortable>(
 }
 
 /** Which maps a row may show: the ones its sort says something about. */
-const IN_ROW: Record<MapRow, (map: Sortable) => boolean> = {
+const IN_ROW: Record<MapRow, (map: Sortable, now: Date) => boolean> = {
 	alltime: (map) => (map.allTimeSeconds ?? 0) > 0,
 	newest: (map) => map.addedAt !== null,
 	players: (map) => map.playersNow > 0,
 	rating: (map) => map.rating.count >= MAP_RATED_MIN,
-	updated: (map) => Boolean(map.updatedAt),
+	updated: (map, now) =>
+		time(map.updatedAt) > now.getTime() - MAP_UPDATED_DAYS * DAY_MS,
 	week: (map) => (map.weekSeconds ?? 0) > 0,
 };
 
 /** The maps of a row: the first ones of the list in the row's sort. */
 export const mapRowItems = <T extends Sortable>(
 	maps: readonly T[],
-	row: MapRow
-): T[] => sortMapList(maps.filter(IN_ROW[row]), row).slice(0, MAP_ROW_SIZE);
+	row: MapRow,
+	now: Date
+): T[] =>
+	sortMapList(
+		maps.filter((map) => IN_ROW[row](map, now)),
+		row
+	).slice(0, MAP_ROW_SIZE);
 
 /** Sorted maps with the ones whose whole title was typed before the rest. */
 export function typedTitleFirst<T extends Pick<MapSummary, "title">>(

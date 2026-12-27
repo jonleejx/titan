@@ -40,6 +40,24 @@ describe("the map in numbers", () => {
 		expect(page(4)).toContain("RED won 100%, BLU won 0%");
 	});
 
+	test("a map with joins only says how many players came", () => {
+		const none = { ...totals(0), peakPlayers: 0, secondsPlayed: 0 };
+		const joined = (uniquePlayers: number) =>
+			renderToStaticMarkup(
+				<MapNumbers
+					detail={{
+						allTime: { ...none, uniquePlayers },
+						last30Full: { ...none, uniquePlayers: 0 },
+						mode: "slender",
+					}}
+				/>
+			);
+		expect(joined(192)).toContain("192 players joined a server on this map.");
+		expect(joined(1)).toContain("1 player joined a server on this map.");
+		expect(joined(0)).not.toContain("joined");
+		expect(joined(0)).toContain("No play time or rounds recorded");
+	});
+
 	test("a played map without recorded rounds never says 0 rounds", () => {
 		const html = page(0);
 		expect(html).not.toContain("Rounds");
