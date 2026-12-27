@@ -38,8 +38,8 @@ const msUntil = (countsFrom: string | null | undefined, nowMs: number) =>
 	countsFrom ? Math.max(0, new Date(countsFrom).getTime() - nowMs) : 0;
 
 /**
- * The viewer's own wait as a new member, ticking each second: their runs
- * start to count for the guild 24 hours after they joined.
+ * The viewer's own wait as a new member, ticking each second. A pick they take
+ * in their first 24 hours never adds points, also when they finish it later.
  */
 export function MyCountdown({ countsFrom }: { countsFrom: string }) {
 	const nowMs = useNow(1000);
@@ -49,16 +49,20 @@ export function MyCountdown({ countsFrom }: { countsFrom: string }) {
 			<HourglassIcon aria-hidden="true" className="size-3.5 shrink-0" />
 			{left > 0 ? (
 				<span>
-					Your runs count for the guild in{" "}
+					Wait{" "}
 					<time
 						className="font-semibold text-foreground tabular-nums"
 						dateTime={countsFrom}
 					>
 						{clock(left)}
-					</time>
+					</time>{" "}
+					to take it: taken earlier, it adds no points for the guild.
 				</span>
 			) : (
-				<span>Your runs count for the guild now.</span>
+				<span>
+					Taken from now on, it counts for the guild. Taken earlier, it does
+					not: drop it and take it again.
+				</span>
 			)}
 		</p>
 	);
@@ -174,9 +178,10 @@ export function ContractMembersButton({
 							{contract.name}
 						</DialogTitle>
 						<DialogDescription>
-							Each member adds up to {amount(contract.cap)} points; a new
-							member's runs count 24 hours after they join (the clock, then
-							Ready), and only runs taken after the pick count.
+							Each member adds up to {amount(contract.cap)} points. A new member
+							can add 24 hours after they join (the clock, then Ready): taken
+							before that, the contract adds nothing. Nor does one finished
+							before the guild picked it.
 						</DialogDescription>
 					</DialogHeader>
 					<MemberRows contract={contract} />

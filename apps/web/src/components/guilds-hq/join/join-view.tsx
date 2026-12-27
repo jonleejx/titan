@@ -230,7 +230,8 @@ export function JoinView({
 							))}
 						</ul>
 						<p className="mt-4 text-muted-foreground text-sm">
-							A new member's runs count for the guild after 24 hours.
+							Contracts you take in your first 24 hours do not count for the
+							guild.
 						</p>
 					</>
 				) : (

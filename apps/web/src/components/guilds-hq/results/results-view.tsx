@@ -22,6 +22,7 @@ import {
 	ContractMedals,
 	Reveal,
 	RivalResult,
+	ScoreNote,
 } from "./results-parts";
 
 /** The week before in one line: its place and score, or that it had none. */
@@ -93,6 +94,7 @@ function Placing({
 				{formatDayUtc(start)} to {formatDayUtc(start + WEEK_MS - 1)} (UTC)
 				{before ? ` · ${before}` : ""}
 			</p>
+			{week?.place ? <ScoreNote /> : null}
 		</header>
 	);
 }

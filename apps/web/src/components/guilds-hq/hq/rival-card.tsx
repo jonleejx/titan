@@ -1,4 +1,4 @@
-import { headToHead } from "@hype/contracts/guilds-rules";
+import { COUNTED_MEMBERS, headToHead } from "@hype/contracts/guilds-rules";
 import { formatLeft } from "@hype/contracts/guilds-week";
 import { cn } from "@hype/ui/lib/utils";
 import { Num } from "@/components/core/num";
@@ -149,6 +149,9 @@ export function RivalCard({
 				)}
 			>
 				{leadLine(rival.ourScore, rival.theirScore)}
+			</p>
+			<p className="mt-1 text-center text-muted-foreground text-xs">
+				A score is the points of a guild's best {COUNTED_MEMBERS} members.
 			</p>
 			<div className="mt-4 flex items-center gap-3 rounded-xl bg-tint p-3">
 				<GuildTrophy

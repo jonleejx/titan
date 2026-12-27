@@ -5,7 +5,7 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { RivalResult } from "./results-parts";
+import { RivalResult, ScoreNote } from "./results-parts";
 
 const flag = (id: string, tag: string) => ({
 	color: "#3b82f6",
@@ -35,6 +35,10 @@ test("only the higher score reads as the Rival Cup", () => {
 	const draw = result(200, 200);
 	expect(draw).toContain("A draw");
 	expect(draw).not.toContain("Rival Cup");
+});
+
+test("the score says whose points it is", () => {
+	expect(renderToStaticMarkup(<ScoreNote />)).toContain("best 15 members");
 });
 
 test("a week without a rival says so", () => {

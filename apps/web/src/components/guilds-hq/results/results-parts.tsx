@@ -61,6 +61,16 @@ export function Tile({
 	);
 }
 
+/** Why the score can be lower than the contract bars together. */
+export function ScoreNote() {
+	return (
+		<p className="mt-1 text-muted-foreground text-xs">
+			The score is the points of the best {COUNTED_MEMBERS} members. The bars
+			below count everyone.
+		</p>
+	);
+}
+
 function RivalSide({ flag, score }: { flag: GuildFlag; score: number }) {
 	return (
 		<div className="flex min-w-0 flex-1 flex-col items-center gap-1.5">

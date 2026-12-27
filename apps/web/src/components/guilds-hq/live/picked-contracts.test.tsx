@@ -117,6 +117,22 @@ describe("PickedContractCard", () => {
 		expect(html).not.toContain('href="/contracts/guild"');
 	});
 
+	test("a new member reads to wait before they take it, not that it will count", () => {
+		const wait = (ms: number) =>
+			card({
+				mine: {
+					counted: 0,
+					countsFrom: new Date(Date.now() + ms).toISOString(),
+					raw: 0,
+				},
+			});
+		expect(wait(3_600_000)).toContain(
+			"to take it: taken earlier, it adds no points for the guild."
+		);
+		expect(wait(-3_600_000)).toContain("Taken from now on, it counts");
+		expect(card()).not.toContain("counts for the guild");
+	});
+
 	test("an answer without progress still lists the task texts", () => {
 		const html = card({ run: undefined });
 		expect(html).toContain("Made up task 1");
