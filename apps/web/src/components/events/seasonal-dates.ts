@@ -1,7 +1,8 @@
 // The date lines of a seasonal event (titantf/titan#144). Every event runs on
 // whole UTC days or at a UTC time, so all of it is said in UTC: the server and
 // every browser print the same line. A start later in the day says its time:
-// New Year opens at 16:00 UTC, which is already the next day in Asia.
+// New Year opens at 16:00 UTC, which is already the next day in Asia. It closes
+// at 16:00 UTC too, so its last day is not a whole one: the end says its time.
 import type { SeasonalEvent } from "@hype/contracts/seasonal-events";
 
 const DAY_MS = 86_400_000;
@@ -18,6 +19,10 @@ type Dates = Pick<SeasonalEvent, "endsAt" | "startsAt">;
 /** `endsAt` is the first moment after the event: its last day is just before. */
 const lastMoment = (event: Dates): number => Date.parse(event.endsAt) - 1;
 
+/** A moment later in the day than midnight UTC: "2 January 2027, 16:00 UTC". */
+const withTime = (at: Date): string =>
+	`${FULL.format(at)}, ${TIME.format(at)} UTC`;
+
 /** "6 to 20 February 2027", "1 December 2026 to 28 February 2027", or one day. */
 export function seasonalDates(event: Dates): string {
 	const first = new Date(event.startsAt);
@@ -27,7 +32,9 @@ export function seasonalDates(event: Dates): string {
 		return until;
 	}
 	if (first.getTime() % DAY_MS !== 0) {
-		return `${FULL.format(first)}, ${TIME.format(first)} UTC, to ${until}`;
+		const end = new Date(event.endsAt);
+		const midnight = end.getTime() % DAY_MS === 0;
+		return `${withTime(first)}, to ${midnight ? until : withTime(end)}`;
 	}
 	if (first.getUTCFullYear() !== last.getUTCFullYear()) {
 		return `${FULL.format(first)} to ${until}`;
