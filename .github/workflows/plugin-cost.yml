@@ -2,7 +2,9 @@
 # server frame, their longest calls, and the frame time with and without our plugins. For Mann vs. Machine, x1000 and
 # Slender Fortress, each on a server that game/server/setup.sh installs; and Attack on Teufort on cp_badlands, for the
 # code behind its slow map script calls. The runner is the server: only bots, no live API, gone when the job ends. By hand
-# only: each case downloads the whole game (about 14 GB) and takes about 90 minutes.
+# only, and "all" leaves the scenes out: those measure the busiest moments one by one (last waves, purchases, several
+# bosses, a full fight, the New Year show, the start of a map; plugin-cost/scenes.sh, #3370). Each case downloads the
+# whole game (about 14 GB) and takes about 90 minutes.
 # <patch> measures a change that is not pushed yet, in the form of try.yml. Steps: game/tests/plugin-cost.sh.
 name: Cost of plugins on a server
 run-name: "Cost of plugins: ${{ inputs.case }}${{ inputs.patch && format(' with {0}', inputs.patch) || '' }}"
@@ -13,10 +15,10 @@ on:
       case:
         description: Which server
         type: choice
-        options: [all, mvm, x1000, slender, aot]
+        options: [all, mvm, x1000, slender, aot, mvm-scenes, ma-scenes, slender-scenes, x1000-scenes]
         default: all
       rounds:
-        description: Rounds of three sessions (with our plugins, without or played by titan-autoplay, with every call timed)
+        description: Rounds of three sessions, or of one with all scenes (with our plugins, without or played by titan-autoplay, with every call timed)
         default: "4"
       seconds:
         description: Seconds measured in each session

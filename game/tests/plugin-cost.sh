@@ -2,7 +2,7 @@
 # What our SourceMod plugins cost a TF2 server, and which functions take it (titantf/titan#2204).
 # .github/workflows/plugin-cost.yml runs it as root on a throwaway GitHub-hosted runner, never on a live server.
 #
-#   plugin-cost.sh <mvm | x1000 | slender | aot> <rounds> <seconds> <out dir>
+#   plugin-cost.sh <case> <rounds> <seconds> <out dir>
 #
 # mvm      mvm_decoy, 10 bots on RED against 22 robots in a wave without an end
 # x1000    ctf_2fort with the map config of the x1000 server, 24 bots
@@ -10,6 +10,7 @@
 # aot      cp_badlands on the mvm server: Attack on Teufort makes it Mann vs. Machine. Its question is which code makes the
 #          slow map script calls there, so instead of a session without our plugins it has one in which titan-autoplay
 #          plays the 10 bots, as it does for AFK players
+# mvm-scenes, ma-scenes, slender-scenes, x1000-scenes: the busiest moments of such a server (plugin-cost/scenes.sh)
 #
 # game/server/setup.sh itself installs the server, with the settings of the live ones, so the plugins, configs and
 # extensions are theirs. Each session is a new server: WARM seconds of play, then <seconds> are measured. A round has one
@@ -20,10 +21,11 @@
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(id -u) == 0 && ! -e /srv/tf2 ]] || { echo "only as root on a fresh GitHub-hosted runner"; exit 2; }
 CASE=$1 ROUNDS=$2 WINDOW=$3 OUT=$4
-[[ $CASE =~ ^(mvm|x1000|slender|aot)$ && $ROUNDS =~ ^[1-9]$ && $WINDOW =~ ^[1-9][0-9]{1,2}$ ]] || { echo "usage: plugin-cost.sh <mvm | x1000 | slender | aot> <1-9 rounds> <10-999 seconds> <out dir>"; exit 2; }
+[[ $CASE =~ ^((mvm|x1000|slender)(-scenes)?|ma-scenes|aot)$ && $ROUNDS =~ ^[1-9]$ && $WINDOW =~ ^[1-9][0-9]{1,2}$ ]] || { echo "usage: plugin-cost.sh <mvm | x1000 | slender | aot | {mvm,ma,x1000,slender}-scenes> <1-9 rounds> <10-999 seconds> <out dir>"; exit 2; }
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 HERE=$ROOT/game/tests/plugin-cost
 WARM=45 LAST_START=$((105 * 60)) # no new round after this; the job has 130 minutes
+LAST_SCENE=$((112 * 60)) # no new scene after this
 FIFO=/run/cost-console WORK=/tmp/plugin-cost TRACE=/sys/kernel/tracing LOG=/dev/null PID= API_PORT=27480
 R=/srv/titan OFF=/srv/tf2/plugins-off
 SOURCEMOD=b1761f4405394c7e92bfe8734b48e03953e13ba4 # alliedmodders/sourcemod, branch 1.12-dev: the interfaces prof.cpp uses
@@ -34,6 +36,11 @@ say() { echo; echo "=== $*"; }
 collect() {
 	sort $WORK/requests.log 2>/dev/null | uniq -c | sort -rn >"$OUT/requests.txt" || true
 	cat "$OUT"/*.errors 2>/dev/null | sed -E 's/^L [^ ]+ - [^ ]+ //' | sort | uniq -c | sort -rn | cut -c1-220 | head -n 60 >"$OUT/errors.txt" || true
+	if [[ $CASE == *-scenes ]]; then
+		[[ -s $OUT/scenes.txt ]] || return 1
+		python3 "$HERE/scenes.py" "$OUT" "$CASE" "$WINDOW" "$R/src/game" "$R/src/build/game" >"$OUT/report.md"
+		return
+	fi
 	python3 "$HERE/cost.py" report "$OUT" "$CASE" "$WINDOW" "$R/src/game" "$R/src/build/game" >"$OUT/report.md" || return 1
 	python3 "$HERE/longframes.py" report "$OUT" >>"$OUT/report.md" || echo "no table of the long frames"
 }
@@ -44,18 +51,21 @@ die() {
 	chmod -R a+rX "$OUT"; exit 1
 }
 . "$ROOT/game/tests/tf2-server.sh"
+. "$HERE/scenes.sh"
 SM=$TF/addons/sourcemod
 
 # The settings of the live servers (game/server/README.md). setup.sh names what it cannot install: the closed and archived
 # plugins are only on the servers' own disks.
 STOCK="admin-flatfile adminmenu antiflood basebans basechat basecomm basecommands basetriggers basevotes funcommands funvotes nextmap playercommands reservedslots sounds mapchooser nominations rockthevote clientprefs adminhelp"
-if [[ $CASE == mvm || $CASE == aot ]]; then
-	MAP=mvm_decoy SLOTS=32; [[ $CASE == mvm ]] || MAP=cp_badlands
+MVM=; [[ $CASE != mvm* && $CASE != ma-scenes && $CASE != aot ]] || MVM=1
+if [[ -n $MVM ]]; then
+	MAP=mvm_decoy SLOTS=32
+	case $CASE in aot) MAP=cp_badlands ;; mvm-scenes) MAP=mvm_copper_rc2a ;; ma-scenes) MAP=mvm_ma_ep8_3_v4 ;; esac
 	SETTINGS='TITAN_GAMEMODES=mvm
 TITAN_MVM_DEFENDERS=10'
 	HUB="cash comcycle mvm_killfeed mvm_mobileupgrades fc customvotes gamevoting overflow mvm_norefunds dynamictargeting default-dance smugdance tf_econ_data idlesystem supersprayhandler preventnsfwsprays tf_tauntem"
 else
-	MAP=ctf_2fort SLOTS=24; [[ $CASE == x1000 ]] || MAP=slender_mansion_b3b
+	MAP=ctf_2fort SLOTS=24; [[ $CASE == x1000* ]] || MAP=slender_mansion_b3b
 	SETTINGS='TITAN_GAMEMODES=1
 TITAN_CBASENPC=1'
 	HUB="unrestricted_fov umc-core umc-nominate umc-rockthevote umc-endvote umc-endvote-warnings umc-echonextmap umc-mapcommands umc-timelimits umc-votecommand umc-adminmenu killstreak sheens footprints pets_tf2 engipads EdictLimiter extendmap votemute voicepitch spec list_disconnections adminsmite tf2spafixer tf_botclassfix GiveBotsMoreCosmetics workshopbrowserstrip setspawn SetSpell GiveItem tf_tauntem default-dance smugdance idlesystem gamevoting nativevotes supersprayhandler preventnsfwsprays trailgun GiveBotsMoreWeapons TF2_DrivableVehicles tfforceholidays destroybuildings necromash balls BeMerasmus wheelofdoom dynamictargeting pose rainbowglow noisemaker buildinghats win-panel tradechat bot_crash_fix csrd_bot_swap SendFileExploitFixV2 tf2-comp-fixes voiceannounce_ex voice_amount downloadtable_statistics listcmd nuke addcond"
@@ -83,7 +93,9 @@ export VENDOR_CACHE=/var/cache/titan-vendor
 mkdir -p $WORK/compiler
 bash "$ROOT/game/scripts/vendor.sh" fetch compiler $WORK/compiler
 SPCOMP=$WORK/compiler/addons/sourcemod/scripting/spcomp64
-(cd $WORK && $SPCOMP "$HERE/plugin-cost.sp" -i"${SPCOMP%/*}/include" -o$WORK/plugin-cost.smx) || die "the test plugin does not compile"
+for i in plugin-cost scenes; do
+	(cd $WORK && $SPCOMP "$HERE/$i.sp" -i"${SPCOMP%/*}/include" -o$WORK/$i.smx) || die "the test plugin $i does not compile"
+done
 at_commit sapphonie/sourcemod-nativevotes-updated $NATIVEVOTES $WORK/nativevotes
 (cd $WORK/nativevotes/addons/sourcemod/scripting && $SPCOMP nativevotes.sp -i"${SPCOMP%/*}/include" -v0 -o$WORK/nativevotes.smx) || die "NativeVotes does not compile"
 
@@ -114,6 +126,7 @@ sed -i 's/^sv_lan 0/sv_lan 1/' $TF/cfg/server.cfg
 echo 'exec plugin-cost.cfg' >>$TF/cfg/server.cfg
 printf 'sv_hibernate_when_empty 0\ntf_allow_server_hibernation 0\nmp_timelimit 0\nmp_idledealmethod 0\nmp_autoteambalance 0\ntf_bot_auto_vacate 0\ntf_bot_join_after_player 0\nlog on\nsv_logecho 1\n' >$TF/cfg/plugin-cost.cfg
 cp $WORK/{nativevotes,plugin-cost}.smx $SM/plugins/
+[[ $CASE != *-scenes ]] || cp $WORK/scenes.smx $SM/plugins/
 cp $WORK/titan_cost.ext.so $SM/extensions/
 mkdir -p $OFF $SM/logs $TF/scripts/population
 if [[ $CASE == aot ]]; then # live takes a random mission for each map; most slow calls came with this one
@@ -180,7 +193,7 @@ probes() { # the kernel notes when a frame of the engine starts and ends, and wh
 }
 probe() { [[ -z $PROBES ]] || echo "$1" >$TRACE/events/pc/enable || true; }
 
-session() { # number, with | without | timed | autoplay, round
+session() { # number, with | without | timed | autoplay | scenes, round
 	local mode=$2 window=$WINDOW i file side ready='on=1'
 	[[ $mode != autoplay ]] || window=$((WINDOW < 105 ? WINDOW : 105)) # titan-autoplay plays for 120 s
 	NAME=$(printf 's%02d-%s' "$1" "$mode") LOG=$OUT/$NAME.log
@@ -203,7 +216,7 @@ session() { # number, with | without | timed | autoplay, round
 	sleep 15 # the map's config has run
 	probes
 	send 'sm plugins list'; send 'sm exts list'
-	if [[ $CASE == mvm || $CASE == aot ]]; then
+	if [[ -n $MVM ]]; then
 		if [[ $CASE == mvm ]]; then send 'tf_mvm_popfile mvm_decoy_plugincost'; sleep 8; fi
 		send 'sm_cvar tf_bot_reevaluate_class_in_spawnroom 0'; send 'sm_cvar tf_bot_keep_class_after_death 1'
 		for i in "${CLASSES[@]}"; do send "tf_bot_add 1 $i red noquota"; done
@@ -217,11 +230,16 @@ session() { # number, with | without | timed | autoplay, round
 			if ((i % 2)); then side=blue; else side=red; fi
 			send "tf_bot_add 1 ${CLASSES[i / 2 % 9]} $side noquota"
 		done
-		if [[ $CASE == slender && $mode != without ]]; then ready='on=1 boss=[1-9]'; else ready='alive=([6-9]|[12][0-9]) on=1'; send 'sm_cvar mp_waitingforplayers_cancel 1'; fi
+		if [[ $CASE == slender* && $mode != without ]]; then ready='on=1 boss=[1-9]'; else ready='alive=([6-9]|[12][0-9]) on=1'; send 'sm_cvar mp_waitingforplayers_cancel 1'; fi
 	fi
 	mark; wait_new 240 "PC state .*$ready" || { send status; sleep 3; failed "the game does not run"; return 1; }
 	sleep $WARM
 	alive || { failed "in the first $WARM s"; return 1; }
+	if [[ $mode == scenes ]]; then
+		scenes || { failed "in its scenes"; return 1; }
+		stop_server
+		return
+	fi
 
 	if [[ $mode == autoplay ]]; then # its own test with bots (#1417): 27 s, 120 s without it, then 120 s with it
 		mark; send 'sm_autoplay_trial 1 120'
@@ -260,7 +278,7 @@ n=0 bad=0
 for ((round = 1; round <= ROUNDS; round++)); do
 	((SECONDS < LAST_START)) || { echo "no time for round $round"; break; }
 	other=without; [[ $CASE != aot ]] || other=autoplay
-	case $((round % 3)) in 1) order=(with $other timed) ;; 2) order=(timed with $other) ;; 0) order=($other timed with) ;; esac
+	if [[ $CASE == *-scenes ]]; then order=(scenes); else case $((round % 3)) in 1) order=(with $other timed) ;; 2) order=(timed with $other) ;; 0) order=($other timed with) ;; esac; fi
 	for mode in "${order[@]}"; do
 		n=$((n + 1))
 		session $n $mode $round && continue
