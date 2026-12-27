@@ -62,6 +62,7 @@
 @import "./large-text.css";
 @import "./video-link-card.css";
 @import "./mention.css";
+@import "./components/site/judged.css";
 @import "./components/site/rest-off-screen.css";
 /* Low performance mode (#1646), last: it calms everything above. */
 @import "./lite.css";
