@@ -194,7 +194,10 @@ export const DEFAULT_BUDGETS: Readonly<Record<Trust, ServerBudgets>> = {
 		// a tenth of it (`BUDGET_UNUSUAL`).
 		gemsSpent: 500_000,
 		itemsDestroyed: 5000,
-		itemsOut: 2000,
+		// Sized to fit `levelUps` (#2978): in the busiest real hours a level paid
+		// 1.0 to 1.15 items, so 2,000 levels are about 2,300. At 2,000, HK MvM
+		// x1000 held rewards back in normal play on 24 and 25 Dec 2026.
+		itemsOut: 3000,
 		levelUps: 2000,
 		luckycoinsOut: 20_000,
 		newUsers: 60,
