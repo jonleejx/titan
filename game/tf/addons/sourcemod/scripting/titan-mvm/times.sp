@@ -85,6 +85,9 @@ public void Times_OnReset(Event event, const char[] name, bool dontBroadcast)
 	s_iTimesCheatCarry = Times_CarryAfterReset(s_iTimesCheatCarry, jump, CHEAT_SKIPPED);
 }
 
+/** What an unranked run costs the team, after the reason. */
+#define TIMES_UNPAID "No records, bonus XP or star chests for the team."
+
 /** Something that takes the run off the ranked boards. The first reason stays. */
 void Times_Flaw(int why)
 {
@@ -99,6 +102,10 @@ void Times_Flaw(int why)
 		s_iTimesCarry = why;
 		Times_ReasonText(why, text, sizeof(text));
 		LogMessage("time: the next run is not ranked: %s", text);
+		if (why == TIMES_CASH && !g_bWaveActive) // not said again when the run starts (#3763)
+		{
+			Titan_PrintToChatAll("This run will not be ranked: %s. %s", text, TIMES_UNPAID);
+		}
 	}
 	if (!s_bTimesRun || s_iTimesWhy != TIMES_RANKED || (setup && !g_bWaveActive))
 	{
@@ -107,7 +114,7 @@ void Times_Flaw(int why)
 	s_iTimesWhy = why;
 	Times_ReasonText(why, text, sizeof(text));
 	LogMessage("time: the run is no longer ranked: %s", text);
-	Titan_PrintToChatAll("This run is no longer ranked: %s.", text);
+	Titan_PrintToChatAll("This run is no longer ranked: %s. %s", text, TIMES_UNPAID);
 }
 
 /** A cheat did something: the run is invalid to its end. The first reason stays. `what` is for the log. */
