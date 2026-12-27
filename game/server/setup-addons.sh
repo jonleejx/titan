@@ -298,11 +298,15 @@ addons_install() {
 		for a in "$f"/*/; do for x in models materials sound scripts; do [[ -d $a$x ]] && as_tf2 cp -r "$a$x" "$TF/"; done; done
 		# x10's own configs (titantf/Freak-Fortress-x10): vsh_.cfg sets sm_tf2x10_setmod vshff2.
 		tf2_install "$G"/tf/addons/sourcemod/configs/x10.{default,vshff2}.txt "$SM/configs/"
-		# The bots' walking plugin, built here (plugins/vshbots_move.sp): deathrun's copy has the same bug.
+		# Built here: the bots' walking (plugins/vshbots_move.sp, deathrun's copy has the same bug) and the boss
+		# abilities without slow motion (plugins/titan-ff2-abilities.sp, #3580).
 		s=$BUILD/sm/addons/sourcemod/scripting
-		"$s/spcomp64" "$G/server/plugins/vshbots_move.sp" -i"$s/include" -i"$G/tf/addons/sourcemod/scripting/include" -E -O2 -v0 -o"$f/vshbots_move.smx" >>"$LOG" 2>&1 \
-			|| { say "vshbots_move compile FAILED (see $LOG)"; exit 1; }
-		tf2_install "$f/vshbots_move.smx" "$d/freakfortress/"; tf2_install "$f/vshbots_move.smx" "$d/deathrun/"
+		for x in vshbots_move titan-ff2-abilities; do
+			"$s/spcomp64" "$G/server/plugins/$x.sp" -i"$s/include" -i"$G/tf/addons/sourcemod/scripting/include" -E -O2 -v0 -o"$f/$x.smx" >>"$LOG" 2>&1 \
+				|| { say "$x compile FAILED (see $LOG)"; exit 1; }
+			tf2_install "$f/$x.smx" "$d/freakfortress/"
+		done
+		tf2_install "$f/vshbots_move.smx" "$d/deathrun/"
 	fi
 	# TF2 Utils (U_SMX): map-cfg/load_base.cfg, freakfortress, mannvsmann and scp load plugins/disabled/tf2utils.
 	if [[ -n ${U_SMX:-} ]]; then
