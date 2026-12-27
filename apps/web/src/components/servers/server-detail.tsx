@@ -30,7 +30,7 @@ import { mapHref } from "@/components/servers/rotation-model";
 import { PageHeader } from "@/components/site/page-header";
 import { RelativeTime } from "@/components/site/relative-time";
 import { PlayerLink } from "@/components/social/profile-hover";
-import { missionMapHref } from "@/components/stats/mission-times";
+import { missionMapHref } from "@/components/stats/mission-path";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { api } from "@/lib/api-client";
 import { isTfClass } from "@/lib/class-avatar";

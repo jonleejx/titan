@@ -6,7 +6,7 @@ import { ViewerDate } from "@/components/core/viewer-date";
 import { ReadFlairName } from "@/components/player/read-flair-name";
 import { PlayerBadges } from "@/components/player/row-badges";
 import { PlayerLink } from "@/components/social/profile-hover";
-import { missionMapHref } from "@/components/stats/mission-times";
+import { missionMapHref } from "@/components/stats/mission-path";
 import { formatHours } from "../shared/format";
 import { recordText, winRate } from "./format";
 import { Panel, PanelEmpty } from "./panel";

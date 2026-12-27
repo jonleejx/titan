@@ -29,6 +29,7 @@ import { countLabel, formatDayUtc } from "@/lib/format";
 
 import { ScopeChip } from "./board-scope-bar";
 import { MissionHeading } from "./mission-heading";
+import { missionMapHref } from "./mission-path";
 import { MissionRewards } from "./mission-rewards";
 import { missionRunsHref } from "./mission-runs";
 import { LinkSelect, LinkSwitch } from "./mission-select";
@@ -37,7 +38,6 @@ import { MissionStarTable } from "./mission-star-times";
 import { MissionStepper } from "./mission-steps";
 import {
 	type MissionChoice,
-	missionMapHref,
 	missionTimesHref,
 	teamLabel,
 	versionLabel,

@@ -1,5 +1,5 @@
 import { OpenSection } from "@/components/core/open-section";
-import { ServerTable } from "@/components/servers/dense-list";
+import { ServerTableLazy } from "@/components/servers/server-table-lazy";
 import type { ServerView } from "@/components/servers/types";
 import { countLabel } from "@/lib/format";
 
@@ -27,7 +27,7 @@ export function MapServers({ servers }: { servers: ServerView[] | null }) {
 				title="Playing this map now"
 			>
 				{servers && empty === null ? (
-					<ServerTable servers={servers} />
+					<ServerTableLazy servers={servers} />
 				) : (
 					<PanelEmpty className="mx-4 sm:mx-5">{empty}</PanelEmpty>
 				)}
@@ -52,7 +52,7 @@ export function MapRotation({ servers }: { servers: ServerView[] | null }) {
 				id="map-rotation"
 				title="In rotation on"
 			>
-				<ServerTable servers={servers} />
+				<ServerTableLazy servers={servers} />
 			</Panel>
 		</OpenSection>
 	);

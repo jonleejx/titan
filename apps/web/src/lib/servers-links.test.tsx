@@ -15,6 +15,7 @@ import { Landing } from "@/components/landing/landing";
 import { LegendsChapter } from "@/components/legends/legends-chapter";
 import { CHAPTERS } from "@/components/legends/legends-data";
 import { MapServers } from "@/components/map-db/detail/map-servers";
+import { ServerTable } from "@/components/servers/server-table";
 import type {
 	BrowserResponse,
 	ServerState,
@@ -238,6 +239,10 @@ describe("servers switch on", () => {
 		expect(chapterView(TAUNTS_CHAPTER, ON)).toContain(
 			"On every Titan server: type !taunt."
 		);
-		expect(map).toContain(`href="/servers/${SERVER.serverId}"`);
+		// The panel's rows load as a chunk of their own (server-table-lazy.tsx).
+		expect(map).toContain("Playing this map now");
+		expect(
+			renderWithSwitches(<ServerTable servers={[SERVER]} />, ON)
+		).toContain(`href="/servers/${SERVER.serverId}"`);
 	});
 });

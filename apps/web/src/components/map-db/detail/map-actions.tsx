@@ -11,7 +11,7 @@ import {
 import Link from "next/link";
 import { DownloadStatus, fileClick } from "@/components/core/file-download";
 import { RelativeTime } from "@/components/site/relative-time";
-import { missionMapHref } from "@/components/stats/mission-times";
+import { missionMapHref } from "@/components/stats/mission-path";
 import { countLabel } from "@/lib/format";
 import { toast } from "@/lib/toast";
 

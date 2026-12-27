@@ -19,13 +19,9 @@ import { SearchField } from "@/components/site/search-field";
 import { useKeptText } from "@/components/site/use-kept-text";
 import { countLabel } from "@/lib/format";
 
+import { missionMapHref } from "./mission-path";
 import { Stars } from "./mission-team";
-import {
-	bestTime,
-	missionMapHref,
-	missionTimesHref,
-	mostStars,
-} from "./mission-times";
+import { bestTime, missionTimesHref, mostStars } from "./mission-times";
 import { useMyStars } from "./use-my-stars";
 
 /** Maps shown at first, and with each step. */

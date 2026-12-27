@@ -17,11 +17,9 @@ import { MissionCards, MissionMaps } from "@/components/stats/mission-cards";
 import { MissionHeading } from "@/components/stats/mission-heading";
 import { MissionMapHeader } from "@/components/stats/mission-map-header";
 import { MissionPages } from "@/components/stats/mission-pages";
+import { missionMapHref } from "@/components/stats/mission-path";
 import { MissionServers } from "@/components/stats/mission-servers";
-import {
-	MISSION_TIMES_PATH,
-	missionMapHref,
-} from "@/components/stats/mission-times";
+import { MISSION_TIMES_PATH } from "@/components/stats/mission-times";
 import { apiGetPublic } from "@/lib/api";
 import { orNotFound } from "@/lib/page-read";
 import { type PageSearchParams, paramOf } from "@/lib/search-query";
