@@ -21,6 +21,8 @@ struct members (SKIP) are not in a vtable: they are counted, not checked.
 A patch writes bytes over the game's code at a fixed distance from the start of a function. When an update
 moves that code, the write cuts an instruction in two and the server crashes on it (issue 2618). PATCHES
 says which code belongs at each of those places, so a wrong place is WRONG too, with the right number.
+SEARCHES are patches that the plugin looks for itself and counts. When an update changes that code, the
+plugin runs without them: no crash, but nobody notices, so another number than expected is WRONG too.
 Tested by scripts/game/gamedata-check.test.ts. Stdlib only.
 """
 import argparse
@@ -78,6 +80,10 @@ PATCHES = {
         "Patch_RespawnRoomTouch": ("84 c0 0f 85", "_ZNK9CTFPlayer10HasTheFlagEP11ETFFlagTypei"),
     },
 }
+# Patches that the plugin finds by a pattern: the keys PatchSearch_NAME01.. (patterns), PatchCount_NAME (how
+# many it must find), PatchBits_NAME (how far it looks) and PatchWildcard_NAME (the bytes \x2A may be) ->
+# NAME and the signature of the function it looks in
+SEARCHES = {"randomizer.txt": {"Speed": "CTFPlayer::TeamFortress_CalculateMaxSpeed"}}
 TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|"((?:\\.|[^"\\])*)"|([{}])|([^\s{}"]+)', re.S)
 
 
@@ -239,6 +245,31 @@ def read_places(path, platform):
     return places
 
 
+def read_keys(path, platform):
+    """{key: text} of "Keys", as SourceMod reads them for TF2."""
+    keys = {}
+    for game in tf2_sections(path):
+        for key, value in (o for s in children(game, "Keys") for o in s):
+            text = value if isinstance(value, str) else dict(value).get(platform)
+            if isinstance(text, str):
+                keys[key] = text
+    return keys
+
+
+def count_search(elf, symbol, keys, name):
+    """How many places in this function the patterns of a search find."""
+    address, size = elf.symbols.get(symbol, (0, 0))
+    allowed = re.escape(bytes.fromhex(keys[f"PatchWildcard_{name}"].replace("\\x", "")))
+    limit, found = int(keys[f"PatchBits_{name}"], 0), 0
+    body = elf.read(address, size)
+    for key, text in keys.items():
+        if re.fullmatch(rf"PatchSearch_{name}\d\d", key):
+            code = b"".join(b"[" + allowed + b"]" if part == b"." else part for part in pattern_bytes(text))
+            # the pattern must end before the limit
+            found += len(re.findall(code, body[:limit], re.S))
+    return found
+
+
 def patch_offsets(elf, symbol, code, called):
     """Where in this function that code is; with a called function, only right after a call to it."""
     address, size = elf.symbols.get(symbol, (0, 0))
@@ -290,13 +321,16 @@ def right_offsets(elf, key):
     ]
 
 
-def pattern(text):
-    """A SourceMod byte pattern as a regular expression: \\x2A is any byte."""
-    bytes_ = re.findall(r"\\x([0-9A-Fa-f]{2})|(.)", text, re.S)
-    return b"".join(
+def pattern_bytes(text):
+    """Each byte of a SourceMod pattern as a regular expression: \\x2A is any byte."""
+    return [
         b"." if h.upper() == "2A" else re.escape(bytes([int(h, 16)]) if h else c.encode("latin1", "replace"))
-        for h, c in bytes_
-    )
+        for h, c in re.findall(r"\\x([0-9A-Fa-f]{2})|(.)", text, re.S)
+    ]
+
+
+def pattern(text):
+    return b"".join(pattern_bytes(text))
 
 
 def has_signature(elf, text):
@@ -359,6 +393,15 @@ def main():
                 if not re.match(pattern(verify), elf.read(address, size)[value:], re.S):
                     stale += 1
                     print(f"STALE {file}: patch {key} does not find its code at {value}")
+        for name, function in SEARCHES.get(file, {}).items():
+            keys = read_keys(path, platform)
+            want = int(keys[f"PatchCount_{name}"], 0)
+            found = count_search(elf, signatures[function][1][1:], keys, name)
+            if found == want:
+                right += 1
+                continue
+            wrong += 1
+            print(f"WRONG {file}: PatchSearch_{name} finds {found} places in {function}, must be {want}")
         for key, (library, text) in signatures.items():
             binary = libraries.get(library)
             if binary is None or key in KNOWN_STALE.get(file, ()) or has_signature(binary, text):

@@ -283,6 +283,35 @@ describe("gamedata-check.py", () => {
 		});
 	});
 
+	test("a patch that the plugin looks for itself must be found as often as it expects", async () => {
+		const search = (code: string, bits: number, wildcard = "\\xC0\\xC1") =>
+			games(`"tf" {
+				"Keys" {
+					"PatchSearch_Speed01" { "linux" "${code}" "windows" "\\x90" }
+					"PatchSearch_Speed02" { "windows" "\\x90" }
+					"PatchCount_Speed" "2"
+					"PatchBits_Speed" "${bits}"
+					"PatchWildcard_Speed" "${wildcard}"
+				}
+				"Signatures" { "CTFPlayer::TeamFortress_CalculateMaxSpeed" { "library" "server" "linux" "@${TOUCH}" } }
+			}`);
+		const wrong = (found: number) => ({
+			code: 1,
+			out: `WRONG randomizer.txt: PatchSearch_Speed finds ${found} places in CTFPlayer::TeamFortress_CalculateMaxSpeed, must be 2\n`,
+			err: "",
+		});
+		// the function has "test al, al; jnz" at 0 and at 16
+		const here = "\\x84\\x2A\\x0F\\x85";
+		const path = gamedata("randomizer.txt", search(here, 20));
+		expect(await check(path, "--quiet")).toEqual({ code: 0, out: "", err: "" });
+		gamedata("randomizer.txt", search(here, 19));
+		expect(await check(path, "--quiet")).toEqual(wrong(1));
+		gamedata("randomizer.txt", search(here, 20, "\\xC1"));
+		expect(await check(path, "--quiet")).toEqual(wrong(0));
+		gamedata("randomizer.txt", search("\\x83\\xFF\\x2A\\x0F", 20));
+		expect(await check(path, "--quiet")).toEqual(wrong(0));
+	});
+
 	test("a check that cannot run exits 2", async () => {
 		const broken = gamedata("broken.so", "not a library");
 		const path = gamedata("any.txt", games(""));
