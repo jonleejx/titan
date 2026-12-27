@@ -33,13 +33,14 @@ int Extras_MaxHealth(int client)
 	return HasEntProp(client, Prop_Data, "m_iMaxHealth") ? GetEntProp(client, Prop_Data, "m_iMaxHealth") : 0;
 }
 
+/** A Sentry Buster, also one with a mission's own class icon: TF2 gives each its stock model (#3267). */
 bool Extras_IsBuster(int client)
 {
 	if (HasEntProp(client, Prop_Send, "m_iszClassIcon"))
 	{
 		char icon[64];
 		GetEntPropString(client, Prop_Send, "m_iszClassIcon", icon, sizeof(icon));
-		if (StrEqual(icon, "sentry_buster", false))
+		if (Titan_IsBusterIcon(icon))
 		{
 			return true;
 		}

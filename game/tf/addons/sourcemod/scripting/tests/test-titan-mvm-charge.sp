@@ -125,11 +125,11 @@ void Test_FireRate()
 
 void Test_Exempt()
 {
-	AssertTrue("Sentry Buster", Charge_IsExemptRobot("sentry_buster", false, "Sentry Buster"));
-	AssertTrue("boss bar", Charge_IsExemptRobot("heavy", true, "Giant Heavy"));
-	AssertTrue("legend", Charge_IsExemptRobot("soldier", false, "Legend IV · Rocketman"));
-	AssertFalse("plain robot", Charge_IsExemptRobot("scout", false, "Scout"));
-	AssertFalse("named Legend only", Charge_IsExemptRobot("scout", false, "Legend Scout"));
+	AssertTrue("Sentry Buster", Charge_IsExemptRobot(true, false, "Sentry Buster"));
+	AssertTrue("boss bar", Charge_IsExemptRobot(false, true, "Giant Heavy"));
+	AssertTrue("legend", Charge_IsExemptRobot(false, false, "Legend IV · Rocketman"));
+	AssertFalse("plain robot", Charge_IsExemptRobot(false, false, "Scout"));
+	AssertFalse("named Legend only", Charge_IsExemptRobot(false, false, "Legend Scout"));
 }
 
 void Test_TraitPair()

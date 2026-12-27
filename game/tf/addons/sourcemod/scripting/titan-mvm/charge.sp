@@ -136,15 +136,10 @@ bool Charge_IsRobot(int client)
 /** Sentry Busters, robots with the boss bar and titan-legends' legends stay as they are. */
 bool Charge_IsExempt(int client)
 {
-	char icon[64];
-	if (HasEntProp(client, Prop_Send, "m_iszClassIcon"))
-	{
-		GetEntPropString(client, Prop_Send, "m_iszClassIcon", icon, sizeof(icon));
-	}
 	bool bossBar = HasEntProp(client, Prop_Send, "m_bUseBossHealthBar") && GetEntProp(client, Prop_Send, "m_bUseBossHealthBar") != 0;
 	char title[MAX_NAME_LENGTH];
 	GetClientName(client, title, sizeof(title));
-	return Charge_IsExemptRobot(icon, bossBar, title);
+	return Charge_IsExemptRobot(Extras_IsBuster(client), bossBar, title);
 }
 
 static void Charge_HookDamage(int client)

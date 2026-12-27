@@ -128,17 +128,6 @@ static bool Last_IsRobot(int client)
 		&& GetClientTeam(client) == view_as<int>(TFTeam_Blue) && !IsClientSourceTV(client) && !IsClientReplay(client);
 }
 
-static bool Last_IsBuster(int client)
-{
-	if (!HasEntProp(client, Prop_Send, "m_iszClassIcon"))
-	{
-		return false;
-	}
-	char icon[64];
-	GetEntPropString(client, Prop_Send, "m_iszClassIcon", icon, sizeof(icon));
-	return StrEqual(icon, "sentry_buster", false);
-}
-
 public Action Timer_LastTick(Handle timer)
 {
 	bool on = Last_Active() && Last_WaveRunning();
@@ -182,7 +171,7 @@ static void Last_UpdateGlows(bool mark)
 	}
 	for (int client = 1; client <= MaxClients && marked < max; client++)
 	{
-		if (g_bLastGlow[client] || !Last_IsRobot(client) || Last_IsBuster(client)
+		if (g_bLastGlow[client] || !Last_IsRobot(client) || Extras_IsBuster(client)
 			|| !HasEntProp(client, Prop_Send, "m_bGlowEnabled") || GetEntProp(client, Prop_Send, "m_bGlowEnabled") != 0)
 		{
 			continue;
@@ -308,7 +297,7 @@ static int Last_ShowSpots(int viewer)
 	{
 		int robot = robots[order[slot]];
 		bool giant = HasEntProp(robot, Prop_Send, "m_bIsMiniBoss") && GetEntProp(robot, Prop_Send, "m_bIsMiniBoss") != 0;
-		Last_Label(giant, Last_IsBuster(robot), label, sizeof(label));
+		Last_Label(giant, Extras_IsBuster(robot), label, sizeof(label));
 		Last_Annotate(viewer, slot, robot, label);
 	}
 	Last_HideSpots(viewer, shown);
