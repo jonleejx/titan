@@ -33,11 +33,9 @@ import { shareMissionDone } from "../../social/moment-events-more";
 import { missionNamed } from "../../stats/mission-records";
 import type { EventCtx } from "../core/registry";
 import type { ObjectId } from "../core/types";
-import { dropMissionArt } from "../economy/art-drops";
-import { dropMissionBlueprints } from "../economy/blueprint-drops";
-import { dropEggs } from "../economy/egg-drops";
 import { tellInvite } from "../players-chat/invite-tip";
 import { settleLostWave, settleMissionWon } from "../win-run/missions";
+import { dropWithBonus } from "./mvm-drops";
 import { forNobody, judged } from "./mvm-invalid";
 import { paidPlayers, payRating, rateMission } from "./mvm-rating";
 import { payRecords } from "./mvm-record-rewards";
@@ -338,9 +336,7 @@ export async function applyMvmMissionComplete(
 		...(firstStars.get(steamId) ?? []),
 	];
 	const lucky = rating.short ? [] : [...paid.keys()];
-	const blueprints = await dropMissionBlueprints(ctx, lucky);
-	const art = await dropMissionArt(ctx, lucky);
-	await dropEggs(ctx, "mission", lucky);
+	const { art, blueprints } = await dropWithBonus(ctx, lucky);
 	const winRuns = await settleMissionWon(ctx, {
 		due: rewarded,
 		map: p.map,
