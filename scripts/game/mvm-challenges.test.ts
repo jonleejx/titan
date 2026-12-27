@@ -375,6 +375,16 @@ describe("the 30 Waves milestones against the mission files (#2443, #2444)", () 
 			return {
 				map: String(map),
 				name,
+				giants: pop
+					.split(GROUP)
+					.slice(1)
+					.reduce((sum, group) => {
+						// A group picks its robots at random, so this is the usual number.
+						const bots = group.match(BOT)?.length ?? 0;
+						const giants = group.match(GIANT)?.length ?? 0;
+						const total = Number(TOTAL.exec(group)?.[1] ?? 0);
+						return bots > 0 ? sum + (total * giants) / bots : sum;
+					}, 0),
 				robots: [...pop.matchAll(NAME)].map((m) => m[1].toLowerCase()),
 				waves: pop.match(WAVE)?.length ?? 0,
 			};
@@ -400,6 +410,22 @@ describe("the 30 Waves milestones against the mission files (#2443, #2444)", () 
 				missions.some(({ robots }) => robots.some((r) => r.includes(part))),
 				id
 			).toBe(true);
+		}
+	});
+
+	test("every Adventure mission has the giants Giant Hunter asks for (#3760)", () => {
+		const adventures = missions.filter(({ map }) => map.includes("30wave_ep"));
+		expect(adventures.length).toBeGreaterThan(0);
+		for (const { giants, map, name, robots } of adventures) {
+			const [id, goal] =
+				configs
+					.find((c) => c.file === map)
+					?.challenges.find(([key]) => key === "giant_hunter") ?? [];
+			expect(id, name).toBe("giant_hunter");
+			expect(giants, name).toBeGreaterThanOrEqual(Number(goal?.count));
+			for (const robot of goal?.robot ? String(goal.robot).split("|") : []) {
+				expect(robots, name).toContain(robot.toLowerCase());
+			}
 		}
 	});
 
