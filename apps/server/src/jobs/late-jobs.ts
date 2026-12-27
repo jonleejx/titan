@@ -26,8 +26,15 @@ const MINUTE_MS = 60_000;
 const LATE_MIN_MS = 90 * MINUTE_MS;
 /** ...and never later than this: a daily job does not wait two days. */
 const LATE_MAX_MS = 6 * 60 * MINUTE_MS;
-/** After a start (each release) the jobs get this long to catch up. */
+/** After a start (each release) the jobs get this long to catch up... */
 const SETTLE_MS = 10 * MINUTE_MS;
+/** ...unless the last look is this old: releases in a row restart that wait. */
+const LOOK_MAX_MS = 30 * MINUTE_MS;
+/**
+ * No run of this job for so long: the site was down, and the wait counts in
+ * full. A shorter stop makes no job late by itself (LATE_MIN_MS).
+ */
+const OUTAGE_MS = 60 * MINUTE_MS;
 /** Names in one message; the rest is a number. */
 const NAMES_MAX = 10;
 
@@ -167,6 +174,31 @@ export function lateMessage(late: LateJob[]): string {
 		: `These jobs of the website were due and have not finished since: ${names.join(", ")}. They did not start, they hang, or they are cut off each time. The site's log shows which.`;
 }
 
+const lookedAt = (position: Date) =>
+	JobRunModel.updateOne({ name: LATE_JOBS_JOB }, { $set: { position } });
+
+/**
+ * Whether the jobs still get time to catch up after the start at `startedAt`.
+ * This job's `position` is its last full look (or the start after an outage):
+ * the wait never keeps it from looking for much longer than LOOK_MAX_MS
+ * (#3232), however many releases follow each other.
+ */
+async function settling(now: Date, startedAt: Date): Promise<boolean> {
+	if (now.getTime() - startedAt.getTime() >= SETTLE_MS) {
+		return false;
+	}
+	const own = await JobRunModel.findOne({ name: LATE_JOBS_JOB })
+		.select("lastSuccessAt position")
+		.lean();
+	// The run under way has not finished: this is the one before it.
+	const lastRun = own?.lastSuccessAt?.getTime() ?? 0;
+	if (!own?.position || now.getTime() - lastRun > OUTAGE_MS) {
+		await lookedAt(startedAt);
+		return true;
+	}
+	return now.getTime() - own.position.getTime() < LOOK_MAX_MS;
+}
+
 export interface LateJobsDeps {
 	now?: Date;
 	/** Sends one alert to staff; whether it was sent. */
@@ -183,14 +215,12 @@ export async function watchLateJobs(
 		upMs = process.uptime() * 1000,
 	}: LateJobsDeps = {}
 ): Promise<{ late: string[]; told: number }> {
-	if (upMs < SETTLE_MS) {
+	const startedAt = new Date(now.getTime() - upMs);
+	if (await settling(now, startedAt)) {
 		return { late: [], told: 0 };
 	}
-	const { late, onTime } = await lookAt(
-		jobs,
-		now,
-		new Date(now.getTime() - upMs)
-	);
+	const { late, onTime } = await lookAt(jobs, now, startedAt);
+	await lookedAt(now);
 	// On time again: the next time it is late is news at once.
 	await JobRunModel.updateMany(
 		{ name: { $in: onTime }, [`staffAlerts.${LATE_ALERT}`]: { $exists: true } },

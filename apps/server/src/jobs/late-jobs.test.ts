@@ -16,7 +16,9 @@ import {
 process.env.DATABASE_URL = SERVER_TEST_DB_URL;
 
 const { JobRunModel, mongoose } = await import("@hype/db");
-const { lateMessage, lateSince, watchLateJobs } = await import("./late-jobs");
+const { LATE_JOBS_JOB, lateMessage, lateSince, watchLateJobs } = await import(
+	"./late-jobs"
+);
 const { runJob } = await import("./runner");
 const { defineJob } = await import("./types");
 
@@ -203,6 +205,44 @@ describe("telling staff", () => {
 		await finished({ "test-late-daily": new Date("2026-12-24T00:01:00Z") });
 		expect((await watch(NOW, true, 60_000)).messages).toEqual([]);
 		expect((await watch()).told).toBe(1);
+	});
+
+	/**
+	 * The check runs every 10 minutes and each time a release came 2 minutes
+	 * before it. `minutes` after NOW at which staff heard of a late job.
+	 */
+	const releases = async (lastRun: Date, position: Date | null) => {
+		await finished({ "test-late-daily": new Date("2026-12-24T00:01:00Z") });
+		const own = { name: LATE_JOBS_JOB };
+		await JobRunModel.deleteMany(own);
+		await JobRunModel.create({ ...own, lastSuccessAt: lastRun, position });
+		const told: number[] = [];
+		try {
+			for (let minutes = 0; minutes <= 90; minutes += 10) {
+				const at = new Date(NOW.getTime() + minutes * 60_000);
+				// biome-ignore lint/performance/noAwaitInLoops: one run after the other
+				if ((await watch(at, true, 2 * 60_000)).told > 0) {
+					told.push(minutes);
+				}
+				await JobRunModel.updateOne(own, { $set: { lastSuccessAt: at } });
+			}
+		} finally {
+			await JobRunModel.deleteMany(own);
+		}
+		return told;
+	};
+	const before = (minutes: number) =>
+		new Date(NOW.getTime() - minutes * 60_000);
+
+	test("many releases in a row delay it by half an hour at most (#3232)", async () => {
+		// The last look was 10 minutes ago, then only releases.
+		expect(await releases(before(10), before(10))).toEqual([20]);
+	});
+
+	test("after an outage the jobs get their time first, also with releases", async () => {
+		// The site was down for 3 hours and came back 2 minutes ago.
+		expect(await releases(before(180), before(180))).toEqual([30]);
+		expect(await releases(before(10), null)).toEqual([30]);
 	});
 
 	/** A daily job last ran at 00:10 on 26 Dec; what staff hear at `now`. */
