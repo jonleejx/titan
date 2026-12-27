@@ -125,7 +125,7 @@ const wave = (steamId: string, more: Record<string, unknown> = {}) =>
 		...more,
 	});
 
-async function progressOf({ userId }: { userId: unknown }) {
+async function progressOf({ userId }: Awaited<ReturnType<typeof player>>) {
 	const [steps, rows] = await Promise.all([
 		ChallengeModel.find({}, { name: 1 }).lean(),
 		UserChallengeModel.find({ userId }).lean(),
