@@ -7,7 +7,6 @@ import { failChanceOf } from "@hype/contracts/item-fail-chance";
 import {
 	isKeepsakeItem,
 	itemLevelRange,
-	itemTypeExplanation,
 	type KeepsakeFields,
 } from "@hype/contracts/item-schema";
 import { SHOP_ITEM_TYPES } from "@hype/contracts/item-types";
@@ -16,6 +15,7 @@ import { priceOnSale } from "@hype/contracts/sale-price";
 import { cleanItemName } from "@hype/db";
 import { FRAGMENT_ROLLS, isDoubleXpFunction } from "@hype/game-contract";
 
+import { itemExplanation } from "./item-mode-lines";
 import { withoutFiller } from "./legacy-explanations";
 
 /* ------------------------------- categories ------------------------------- */
@@ -381,7 +381,7 @@ export function toItemDefView(item: StoreItemLike): ItemDefView {
 		quality: item.quality ?? "Common",
 		sale: item.sale ?? 0,
 		type,
-		typeExplanation: itemTypeExplanation(type, item.function),
+		typeExplanation: itemExplanation({ ...item, type }),
 	};
 }
 
