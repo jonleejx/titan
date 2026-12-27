@@ -16,7 +16,7 @@ earns nothing.
 | Key | Meaning |
 | --- | --- |
 | `pack`, `mission` | Catalogue pack (`ma`, `wave30`, `hellburg`) and mission id |
-| `popfile` | Glob the running popfile must match. Shared by the whole file and its includes. When the map changes to another mission, these goals start again at its first wave. When the same mission starts over from wave 1, every goal does |
+| `popfile` | Glob the running popfile must match (`*`: every mission of the map). A map with more than one mission needs it. Shared by the whole file and its includes. When the map changes to another mission, these goals start again at its first wave. When the same mission starts over from wave 1, every goal does |
 | `finish` | `\|` list of signals that end the map. Machine Attacks: the relay that sends `changelevel` |
 | `include` | A shared file (e.g. `wave30-milestones`) with its own pack and mission |
 | `sword` | The ep1 pickup: `anchor` (entity glob `class:name#hammer`), `offset` (`x y z` from the anchor), `boss` (robot name), `bonus` (melee damage multiplier) |

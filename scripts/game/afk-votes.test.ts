@@ -99,6 +99,20 @@ describe("votes without AFK players (#1408)", () => {
 		expect(read(`${SCRIPTING}/titan-server.sp`)).toMatch(LAST_ON_LEAVING);
 	});
 
+	test("staff are left out of a vote kick, ban and mute at each step (#3342)", () => {
+		for (const head of [
+			"void OpenVote(",
+			"void CastVote(",
+			"void Recount()\n{",
+		]) {
+			const start = gamevoting.indexOf(head);
+			expect(start).toBeGreaterThan(-1);
+			expect(
+				gamevoting.slice(start, gamevoting.indexOf("\n}", start))
+			).toContain("IsImmune(");
+		}
+	});
+
 	test("setup builds rockthevote and gamevoting over the stock ones", () => {
 		expect(read("server/setup-addons.sh")).toContain(
 			"for p in rockthevote gamevoting; do"

@@ -126,6 +126,10 @@ public Action Timer_WaveAfk(Handle timer)
 			s_WaveAway[client].Second(alive && g_bWaveActive && !s_bAwayLost, input, away);
 		}
 	}
+	if (g_bWaveActive && !s_bAwayLost)
+	{
+		WaveTeam_Second();
+	}
 	return Plugin_Continue;
 }
 

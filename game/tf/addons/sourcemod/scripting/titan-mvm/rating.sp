@@ -149,17 +149,17 @@ void Rating_Mission(char[] out, int maxlen)
 	FormatEx(out, maxlen, "%s (%s)", map, popfile);
 }
 
-/** From Novus_OnWaveStart: wave 1 starts a new run. */
-void Rating_OnWaveStart(int wave)
+/** From Novus_OnWaveStart: wave 1 starts a new run, and so does the first one of another game. */
+void Rating_OnWaveStart(int wave, bool newRun)
 {
 	Rating_Settle(); // the last wave's money is of no use any more
-	RatingTimes_OnWaveStart(wave);
+	RatingTimes_OnWaveStart(wave, newRun);
 }
 
 /** From Novus_EndWave, for a won wave. */
 void Rating_OnWaveEnd(int wave)
 {
-	RatingTimes_OnWaveEnd();
+	WaveTeam_OnWaveWon();
 	MissionShare_OnWaveWon(wave);
 	if (Episode_Ending())
 	{

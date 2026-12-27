@@ -48,6 +48,13 @@ void Fast_Init()
 		"MvM Fast mode: 30,000 starting cash and waves ready up on their own", _, true, 0.0, true, 1.0);
 	g_cvFastVote = CreateConVar("titan_mvm_fast_vote", "1",
 		"Players may vote Fast mode on or off for the map (sm_fastmode)", _, true, 0.0, true, 1.0);
+	if (g_bLate && g_cvFast.BoolValue)
+	{
+		// The convar outlives a reload, the vote does not (#3335): off at the map end, and the cash was
+		// given. A server config that wants it on sets it again on every map.
+		g_bFastVoted = true;
+		g_bFastGiven = true;
+	}
 	g_cvFast.AddChangeHook(Fast_OnChanged);
 	g_FastBonus = new StringMap();
 	RegConsoleCmd("sm_fastmode", Command_FastMode, "Vote MvM Fast mode on or off for this map: 30,000 cash, waves ready up on their own");

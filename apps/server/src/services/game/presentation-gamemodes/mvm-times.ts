@@ -61,24 +61,29 @@ export async function bestWave(
 		.lean<SavedTime>();
 }
 
+/** The team an event names: the players it lists, or more when the plugin counted more. */
+export const sentTeam = (p: { teamSize?: number }, players: number): number =>
+	Math.max(players, p.teamSize ?? 0);
+
 /**
  * The team a wave of a run counts for: the largest one of the run up to here,
  * as the plugin's `Rating_Team`. With a player gone, the chat still compares the
  * wave with the times of the whole team, and sends the robots' health for it.
+ * `team` is the one of the wave itself (`sentTeam`).
  */
 export async function runTeamSize(
 	ctx: EventCtx,
 	sessionId: ObjectId,
-	players: number
+	team: number
 ): Promise<number> {
 	const larger = await NovusWaveModel.findOne(
-		{ sessionId, success: true, teamSize: { $gt: players } },
+		{ sessionId, success: true, teamSize: { $gt: team } },
 		{ _id: 0, teamSize: 1 },
 		{ session: ctx.session }
 	)
 		.sort({ teamSize: -1 })
 		.lean<{ teamSize: number }>();
-	return larger?.teamSize ?? players;
+	return larger?.teamSize ?? team;
 }
 
 export async function bestMission(

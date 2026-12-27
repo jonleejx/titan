@@ -196,6 +196,11 @@ public int Menu_Target(Menu menu, MenuAction action, int client, int item)
 void CastVote(int client, int target, int kind)
 {
 	TitanAfk_Touch(client);
+	if (IsImmune(target)) // their role can be newer than the menu (#3342)
+	{
+		PrintToChat(client, "%sYou can't vote against staff.", TITAN_TAG);
+		return;
+	}
 	int account = Account(target);
 	if (account == 0)
 	{
@@ -260,7 +265,7 @@ void Recount()
 	{
 		for (int target = 1; target <= MaxClients; target++)
 		{
-			if (!IsClientInGame(target) || IsFakeClient(target) || IsClientInKickQueue(target))
+			if (!IsClientInGame(target) || IsFakeClient(target) || IsClientInKickQueue(target) || IsImmune(target))
 			{
 				continue;
 			}

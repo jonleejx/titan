@@ -399,26 +399,26 @@ const BOOST_NAME_MAX = 63;
 
 /**
  * The `event` line of `!boosts`. The plugin reads eight fixed lines, so a
- * server boost (#429) is on this one, alone or together with an event.
+ * server boost (#429) and a Party Pack (#1065) are on this one, alone or
+ * together with an event.
  */
 export function eventFlag(
-	s: Pick<ServerBoostState, "serverBoost" | "xpEvent" | "xpEventPct">
+	s: Pick<
+		ServerBoostState,
+		"partyPack" | "serverBoost" | "xpEvent" | "xpEventPct"
+	>
 ): { active: boolean; bonusPct: number; name: string } {
-	const event = s.xpEvent ? `Event: ${s.xpEvent}` : "Event";
-	if (!s.serverBoost) {
-		return { active: Boolean(s.xpEvent), bonusPct: xpEventPct(s), name: event };
-	}
-	return s.xpEvent
-		? {
-				active: true,
-				bonusPct: xpEventPct(s) + XP_BONUS_PCT.serverBoost,
-				name: `Server boost + ${event}`.slice(0, BOOST_NAME_MAX),
-			}
-		: {
-				active: true,
-				bonusPct: XP_BONUS_PCT.serverBoost,
-				name: "Server boost",
-			};
+	const running = [
+		{ name: "Server boost", on: s.serverBoost, pct: XP_BONUS_PCT.serverBoost },
+		{ name: "Party Pack", on: s.partyPack, pct: XP_BONUS_PCT.partyPack },
+		{ name: `Event: ${s.xpEvent}`, on: s.xpEvent, pct: xpEventPct(s) },
+	].filter(({ on }) => on);
+	const names = running.map(({ name }) => name).join(" + ");
+	return {
+		active: running.length > 0,
+		bonusPct: running.reduce((sum, { pct }) => sum + pct, 0) || xpEventPct(s),
+		name: names.slice(0, BOOST_NAME_MAX) || "Event",
+	};
 }
 
 export async function buildBoostsSection(

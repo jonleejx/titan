@@ -4,8 +4,7 @@
 // Robots scale to the number of human defenders (scale.sp, #615): health and damage, and below 6 defenders smaller waves
 // and fewer robots alive at once (#1073). With TF2x1000 the mission's difficulty counts too (scale-x1000.sp, #1464).
 // !mission changes the mission between waves (#683). Escort, Raid and the like are team contracts of titan-missions (#1290).
-// Modules (titan-mvm/*.sp): globals, mission, mission-pool, mission-pool-list, mission-pool-files, catalog, menu, vote,
-// wave, entities, novus, upgrade-files, mission-files, -*, scale, -pure, -x1000, -wave and -support, ma-intel.
+// Modules (titan-mvm/*.sp), those whose name does not say enough:
 // scale-big: less of the x1000 factor for robots with very high health. scale-result: one log line for every wave that
 // ends, on every map (#1855). tank-line and tank-line-pure: the health of a new tank in chat and in the HUD (#1694).
 // mission-files: custom files of the map's missions, downloaded and precached (#890, #1690). mission-pool, -list and
@@ -38,8 +37,7 @@
 // (#1982). wave-afk, -pure: AFK time per player (#1985). versions, -pure: what it was played with (#1845). timer,
 // -pure: clock, best times and stars on screen (#1653). guide, -file, -show, -pure: help when stuck on Machine Attacks,
 // !hint (#1603). rating, -pure: stars, credit grade, bonus XP (#1483); rating-rewards: paid records (#1980);
-// rating-load, -pure, -times: star times in the mission file. records, -*: !records, star times, best runs (#1913).
-// buffs, -*: !buffs, leftover cash for buffs (#2006).
+// rating-load, -pure, -times: star times in the mission file. records, -*: !records (#1913). buffs, -*: !buffs (#2006). wave-team: team size (#1443).
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -207,6 +205,7 @@ public Plugin myinfo =
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 {
+	g_bLate = late;
 	Vote_MarkOptional();
 	Pool_MarkOptional();
 	AutoUpgrade_MarkOptional();
@@ -279,6 +278,7 @@ public void OnPluginStart()
 	{
 		Holiday_Load();
 	}
+	Extras_TellReloaded();
 }
 
 public void OnLibraryAdded(const char[] name)

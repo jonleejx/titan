@@ -34,6 +34,7 @@ interface ConfigFile {
 	include?: string;
 	mission: string;
 	pack: string;
+	popfile?: string;
 }
 
 const configs: ConfigFile[] = readdirSync(join(GAME, FOLDER))
@@ -52,6 +53,7 @@ const configs: ConfigFile[] = readdirSync(join(GAME, FOLDER))
 			include: kvString(root, "include"),
 			mission: kvString(root, "mission") ?? "",
 			pack: kvString(root, "pack") ?? "",
+			popfile: kvString(root, "popfile"),
 		};
 	});
 const included = new Set(
@@ -96,6 +98,18 @@ describe("titan-mvm-challenges (#934, #950, #1856)", () => {
 		expect(
 			read("tf/addons/sourcemod/scripting/titan-mvm-challenges/config.sp")
 		).toContain('#define MVMC_DIR "configs/mvm-challenges"');
+	});
+
+	// The plugin starts only the goals with a popfile again when the mission changes.
+	test("a map with more than one mission has a popfile (#3344)", () => {
+		const missions: Record<string, string> = JSON.parse(
+			read("../apps/server/src/services/servers/map-pools/missions.json")
+		);
+		const shared = configs.filter((c) => missions[c.file]?.includes(";"));
+		expect(shared.length).toBeGreaterThan(0);
+		for (const c of shared) {
+			expect(c.popfile, c.file).toBeTruthy();
+		}
 	});
 
 	test("every file names a catalogue mission, and every map file is that mission's map", () => {

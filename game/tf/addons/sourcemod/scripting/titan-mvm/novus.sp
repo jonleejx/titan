@@ -86,8 +86,8 @@ void Novus_OnWaveStart()
 	g_bWaveActive = true;
 	// A new game: first wave seen on this map, another mission, or one restarted at wave 1.
 	bool newGame = Times_OnWaveStart(wave);
-	Rating_OnWaveStart(wave);
 	bool newRun = newGame || g_sSessionKey[0] == '\0';
+	Rating_OnWaveStart(wave, newRun);
 	if (newRun)
 	{
 		Novus_NewSessionKey();
@@ -374,6 +374,7 @@ void Novus_EndWave(bool success)
 		payload.SetInt("durationMs", ms);
 		payload.SetInt("startTick", g_iWaveStartTick);
 		payload.SetInt("endTick", GetGameTickCount());
+		payload.SetInt("teamSize", Rating_Team());
 		payload.Set("players", players);
 		Times_AddTo(payload);
 		Load_AddToEvent(payload, Rating_Team());
@@ -431,6 +432,7 @@ static void Novus_SendMission(int waves)
 		payload.SetInt("fightSec", seconds);
 		payload.SetInt("fightMs", ms);
 		payload.SetInt("waves", waves < 1 ? 1 : waves);
+		payload.SetInt("teamSize", Rating_Team());
 		payload.Set("players", players);
 		Times_AddTo(payload);
 		Load_AddToEvent(payload, Rating_Team());

@@ -3,6 +3,7 @@
 // and MvM helpers.
 
 bool g_bApi;
+bool g_bLate; // the plugin was loaded in the middle of a map
 
 bool g_bWaveNotifications[MAXPLAYERS + 1];
 bool g_bTankNotifications[MAXPLAYERS + 1];

@@ -312,7 +312,7 @@ pays a player at most 4 of the kinds below an hour, and one goal contract a serv
 minutes. A win also counts for the "win a team contract" objectives. Bots and the quest's own NPCs never count. In a race both teams' players contribute by
 standing in the zone, taking a pickup, carrying the briefcase or staying within 600 units of
 their carrier, pushing the cart, or by the kills and guarding above, and only the winning
-team's contributors are paid.
+team's contributors are paid. Who drops out and is back before the end still counts, in Slender Fortress too (#3340).
 
 ## Settings (`cfg/sourcemod/titan-missions.cfg`)
 
