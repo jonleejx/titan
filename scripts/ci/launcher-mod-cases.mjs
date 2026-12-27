@@ -48,7 +48,7 @@ const note = (id) => `${CUSTOM}\\${folder(id)}\\${NOTE}`;
 const there = async (id) => (await readdir(CUSTOM)).includes(folder(id));
 const activity = main.locator(".dl-activity:visible");
 /** "Pick one": the 55 MB are in, and hold more than one mod. */
-const which = main.getByRole("dialog").filter({ hasText: "Pick one" });
+const which = main.getByRole("alertdialog").filter({ hasText: "Pick one" });
 const alert = main
 	.getByRole("main")
 	.getByRole("alert")
