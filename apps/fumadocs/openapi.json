@@ -8010,7 +8010,7 @@
 				},
 				"tags": ["birthday-gifts"],
 				"summary": "Your inventory copies, with why each cannot be given",
-				"parameters": [{"in":"query","name":"limit","required":false,"schema":{"default":24,"type":"integer","minimum":1,"maximum":100}},{"in":"query","name":"page","required":false,"schema":{"default":1,"type":"integer","minimum":1,"maximum":10000}}],
+				"parameters": [{"in":"query","name":"limit","required":false,"schema":{"default":24,"type":"integer","minimum":1,"maximum":1000}},{"in":"query","name":"page","required":false,"schema":{"default":1,"type":"integer","minimum":1,"maximum":10000}}],
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}

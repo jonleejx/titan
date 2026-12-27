@@ -14,6 +14,7 @@ import {
 	MapDayModel,
 	MvmWaveModel,
 	NovusWaveModel,
+	ProfileModel,
 } from "@hype/db";
 
 import {
@@ -32,6 +33,7 @@ import {
 } from "./datamodel-plans.fixtures";
 import { compactEvents } from "./game/core/audit";
 import { ownedCounts } from "./inventory/queries";
+import { openHolders } from "./item-catalog/owners";
 import { loadOldPlay } from "./maps/play-totals";
 import { dodgeballLeaderboard } from "./stats/leaderboards";
 
@@ -124,6 +126,33 @@ describe("partial and userId-prefixed indexes", () => {
 				expect(rows[0]?.s1.skillRating).toBe(N - 50);
 			});
 			expectIndexed(ops, "profiles", 25);
+		},
+		MEASURE_AGAIN
+	);
+
+	test(
+		"an item's owners are told open from private without opening a profile",
+		async () => {
+			const all = await ProfileModel.find({}, { userId: 1 })
+				.sort({ _id: 1 })
+				.lean<{ userId: ReturnType<typeof oid> }[]>();
+			const holders = all.map(({ userId }) => ({ _id: userId }));
+			const [noItems, noProfile] = holders.map(({ _id }) => _id);
+			await ProfileModel.collection.updateOne(
+				{ userId: noItems },
+				{ $set: { "settings.privateInventory": true } }
+			);
+			await ProfileModel.collection.updateOne(
+				{ userId: noProfile },
+				{ $set: { "settings.privateProfile": true } }
+			);
+			const ops = await profiledReads(async () => {
+				const open = await openHolders(holders);
+				expect(open.size).toBe(N - 2);
+				expect(open.has(String(noItems))).toBe(false);
+				expect(open.has(String(noProfile))).toBe(false);
+			});
+			expectIndexed(ops, "profiles", 0);
 		},
 		MEASURE_AGAIN
 	);
