@@ -35,6 +35,7 @@
 // botstuck.sp sends a bot that is wedged on a normal map back to its spawn (#2301).
 // trains.sp kills a player who is stuck in a train of the map, or in the ground behind it (#2913).
 // navmarker.sp keeps the route searches of TF2's bots and CBaseNPC apart, else a server can freeze for good (#2465).
+// robotitems.sp gives robots their items without a search through all of TF2's items, else a big wave stops the server (#3473).
 // navlookouts.sp spreads a slow step of TF2's navigation data over many frames, else each door can freeze the server (#3443).
 // hookkeep.sp keeps hooks on weapons in place between rounds, else each round start freezes the server (#2632).
 // freezes.sp logs each frame of 100 ms or more while people play (#2505).
@@ -142,6 +143,7 @@
 #include "titan-server/botstuck.sp"
 #include "titan-server/trains.sp"
 #include "titan-server/navmarker.sp"
+#include "titan-server/robotitems.sp"
 #include "titan-server/navlookouts.sp"
 #include "titan-server/hookkeep.sp"
 #include "titan-server/mapslots-pure.sp"
@@ -222,6 +224,7 @@ public void OnPluginStart()
 	BotStuck_Init();
 	Trains_Init();
 	NavMarker_Separate();
+	RobotItems_Init();
 	NavLookouts_Init();
 	HookKeep_Init();
 	Freezes_Init();
