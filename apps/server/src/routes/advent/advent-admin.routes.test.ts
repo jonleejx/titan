@@ -295,6 +295,28 @@ describe("root", () => {
 		expect(await logs()).toHaveLength(0);
 	});
 
+	test("an item sold for gems is refused, in a door and as the keepsake (#233)", async () => {
+		const sold = { currency: "gems", currencyPrice: 40, function: "" };
+		const item = await makeItem("Gem Hat", sold);
+		const off = await makeItem("Old Gem Hat", { ...sold, currencyPrice: 0 });
+		const put = (path: string, { _id }: { _id: unknown }) =>
+			send(
+				"PUT",
+				path,
+				"root",
+				edit([{ itemId: String(_id), kind: "item", quantity: 1 }])
+			);
+		for (const path of [DOOR_13, "/calendars/2026/streak-reward"]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one request per place
+			const res = await put(path, item);
+			expect(res.status).toBe(400);
+			expect(await codeOf(res)).toBe("ADVENT_REWARD_INVALID");
+		}
+		expect(await logs()).toHaveLength(0);
+		// Without a gem price it is an item like any other.
+		expect((await put(DOOR_13, off)).status).toBe(200);
+	});
+
 	test("sets and clears the streak keepsake", async () => {
 		const path = "/calendars/2026/streak-reward";
 		const set = await send(

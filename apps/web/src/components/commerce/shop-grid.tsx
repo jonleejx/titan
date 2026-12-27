@@ -10,7 +10,6 @@ import {
 import { cn } from "@hype/ui/lib/utils";
 import { ShoppingCartIcon } from "lucide-react";
 import Link from "next/link";
-import { Credits } from "@/components/core/num";
 import {
 	EquipButton,
 	type EquipItem,
@@ -25,6 +24,7 @@ import { FavouriteButton } from "./favourites";
 import { useAddToCart, useCart } from "./hooks";
 import { ItemCard } from "./item-card";
 import { ITEM_TILES } from "./item-tiles";
+import { ShopPrice } from "./shop-price";
 import type { ShopItem } from "./types";
 import { useSaleBlock } from "./use-sale-block";
 
@@ -66,7 +66,7 @@ export function TileFooter({
 				variant="outline"
 			>
 				Sign in ·
-				<Credits cents={item.salePrice} />
+				<ShopPrice amount={item.salePrice} currency={item.currency} />
 			</Button>
 		);
 	}
@@ -80,13 +80,16 @@ export function TileFooter({
 			<Button
 				busy={addToCart.isPending}
 				className="w-full"
-				disabled={block !== null || me.balances.credits < item.salePrice}
+				disabled={
+					block !== null ||
+					me.balances[item.currency ?? "credits"] < item.salePrice
+				}
 				onClick={() => addToCart.mutate({ itemId: item.id })}
 				size="sm"
 				variant="secondary"
 			>
 				<ShoppingCartIcon />
-				<Credits cents={item.salePrice} />
+				<ShopPrice amount={item.salePrice} currency={item.currency} />
 			</Button>
 		</div>
 	);

@@ -33,6 +33,11 @@ import { copyDetail } from "../inventory/copy-words";
 import { withCopy } from "../inventory/item-copies";
 import { withoutFiller } from "../inventory/legacy-explanations";
 import { hidesItem } from "../inventory/present-view";
+import {
+	gemPriceValue,
+	SHOP_PRICE_FIELDS,
+	type ShopPriced,
+} from "./shop-value";
 
 export type ObjectId = mongoose.Types.ObjectId;
 export type Session = mongoose.ClientSession;
@@ -101,14 +106,13 @@ export const displayName = (name: string): string => plainText(name).trim();
 
 export type ItemView = MarketItem;
 
-interface StoreItemLean {
+interface StoreItemLean extends ShopPriced {
 	_id: ObjectId;
 	description?: string;
 	function?: string | null;
 	image?: string;
 	legacyId?: number | string | null;
 	name: string;
-	price?: number;
 	quality?: string;
 	type?: string;
 }
@@ -126,6 +130,7 @@ export const toItemView = (item: StoreItemLean): ItemView => ({
 	name: displayName(item.name),
 	price: item.price ?? 0,
 	quality: item.quality ?? "Common",
+	shopValue: gemPriceValue(item) ?? undefined,
 	type: item.type ?? "",
 });
 
@@ -144,7 +149,9 @@ export const asCopy = (
 		return null;
 	}
 	const shown = withCopy(item, copy);
-	return hidesItem(copy?.wrap) ? { ...shown, id: "", price: 0 } : shown;
+	return hidesItem(copy?.wrap)
+		? { ...shown, id: "", price: 0, shopValue: undefined }
+		: shown;
 };
 
 /** Load catalog items by id → Map(id → ItemView). */
@@ -164,7 +171,7 @@ export async function loadItemViews(
 			image: 1,
 			legacyId: 1,
 			name: 1,
-			price: 1,
+			...SHOP_PRICE_FIELDS,
 			quality: 1,
 			type: 1,
 		},

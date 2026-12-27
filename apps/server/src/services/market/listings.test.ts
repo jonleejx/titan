@@ -8,9 +8,10 @@ import {
 	MarketListingModel,
 	NotificationModel,
 	ProfileModel,
+	StoreItemModel,
 } from "@hype/db";
 
-import { MarketError } from "./common";
+import { loadItemViews, MarketError } from "./common";
 import {
 	buyListing,
 	createListing,
@@ -55,6 +56,42 @@ describe("marketplace listings", () => {
 		const overview = await listingOverview();
 		expect(overview).toHaveLength(1);
 		expect(overview[0]?.minPrice).toBe(2000);
+	});
+
+	test("an item priced in gems is capped at the gem rate, and so are its variants (#233)", async () => {
+		const seller = await makeTrader("seller");
+		const gems = { currency: "gems", currencyPrice: 20, price: 0 } as const;
+		const item = await StoreItemModel.create({
+			...gems,
+			name: "Gem Hat",
+			quality: "Rare",
+		});
+		const crafted = await StoreItemModel.create({
+			name: "Gem Hat",
+			parentId: item._id,
+			price: 0,
+			quality: "Holy",
+		});
+		const titanium = await StoreItemModel.create({
+			name: "Gem Hat",
+			price: 0,
+			quality: "Titanium",
+		});
+		for (const { _id } of [item, crafted, titanium]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one listing at a time
+			const inv = await giveItem(seller, _id);
+			// 20 gems are worth $6.00, so the cap is $12.00.
+			await expect(createListing(seller, inv._id, 1201)).rejects.toMatchObject({
+				code: "PRICE_TOO_HIGH",
+			});
+			expect((await createListing(seller, inv._id, 1200)).price).toBe(1200);
+		}
+		const views = await loadItemViews([item._id, crafted._id]);
+		expect(views.get(String(item._id))).toMatchObject({
+			price: 0,
+			shopValue: 600,
+		});
+		expect(views.get(String(crafted._id))?.shopValue).toBeUndefined();
 	});
 
 	test("items without a shop price have no cap", async () => {

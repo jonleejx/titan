@@ -11648,6 +11648,7 @@
 														"type": "object",
 														"properties": {
 															"colouredName": {"type":"string"},
+															"currency": {"type":"string","enum":["gems"]},
 															"description": {"type":"string"},
 															"effect": {"type":["string","null"]},
 															"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -11729,6 +11730,7 @@
 														"type": "object",
 														"properties": {
 															"colouredName": {"type":"string"},
+															"currency": {"type":"string","enum":["gems"]},
 															"description": {"type":"string"},
 															"effect": {"type":["string","null"]},
 															"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -11803,6 +11805,7 @@
 														"type": "object",
 														"properties": {
 															"colouredName": {"type":"string"},
+															"currency": {"type":"string","enum":["gems"]},
 															"description": {"type":"string"},
 															"effect": {"type":["string","null"]},
 															"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -11875,6 +11878,7 @@
 														"type": "object",
 														"properties": {
 															"colouredName": {"type":"string"},
+															"currency": {"type":"string","enum":["gems"]},
 															"description": {"type":"string"},
 															"effect": {"type":["string","null"]},
 															"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -13767,7 +13771,15 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"currency":{"type":"string","enum":["credits","gems"]},"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},"purchaseId":{"type":"string"},"recipient":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},"replayed":{"type":"boolean"},"total":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
+									"properties": {
+										"currency": {"type":"string","enum":["credits","gems"]},
+										"items": {"type":"array","items":{"type":"object","properties":{"currency":{"type":"string","enum":["credits","gems"]},"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},
+										"otherTotals": {"type":"array","items":{"type":"object","properties":{"amount":{"type":"integer","minimum":0,"maximum":9007199254740991},"currency":{"type":"string","enum":["gems"]}},"required":["amount","currency"],"additionalProperties":false}},
+										"purchaseId": {"type":"string"},
+										"recipient": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+										"replayed": {"type":"boolean"},
+										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+									},
 									"required": ["currency","items","purchaseId","recipient","replayed","total"],
 									"additionalProperties": false
 								}
@@ -13780,9 +13792,9 @@
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["commerce"],
-				"summary": "Pay the whole cart with credits (optionally as a gift)",
+				"summary": "Pay the whole cart, in each item's currency, or gift it",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"expectedTotal":{"type":"integer","minimum":0,"maximum":9007199254740991},"offFeed":{"default":false,"type":"boolean"},"recipientId":{"anyOf":[{"type":"string","pattern":"^[a-f0-9]{24}$"},{"type":"null"}]}}}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"expectedOther":{"maxItems":1,"type":"array","items":{"type":"object","properties":{"amount":{"type":"integer","minimum":0,"maximum":9007199254740991},"currency":{"type":"string","enum":["gems"]}},"required":["amount","currency"]}},"expectedTotal":{"type":"integer","minimum":0,"maximum":9007199254740991},"offFeed":{"default":false,"type":"boolean"},"recipientId":{"anyOf":[{"type":"string","pattern":"^[a-f0-9]{24}$"},{"type":"null"}]}}}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -13820,6 +13832,7 @@
 																"type": "object",
 																"properties": {
 																	"colouredName": {"type":"string"},
+																	"currency": {"type":"string","enum":["gems"]},
 																	"description": {"type":"string"},
 																	"effect": {"type":["string","null"]},
 																	"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -13858,6 +13871,7 @@
 																"type": "object",
 																"properties": {
 																	"colouredName": {"type":"string"},
+																	"currency": {"type":"string","enum":["gems"]},
 																	"description": {"type":"string"},
 																	"effect": {"type":["string","null"]},
 																	"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -13889,6 +13903,7 @@
 														"additionalProperties": false
 													}
 												},
+												"otherTotals": {"type":"array","items":{"type":"object","properties":{"amount":{"type":"integer","minimum":0,"maximum":9007199254740991},"currency":{"type":"string","enum":["gems"]}},"required":["amount","currency"],"additionalProperties":false}},
 												"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 												"voucher": {"type":"object","properties":{"expiresAt":{"type":"string"},"id":{"type":"string"},"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false}},"kind":{"type":"string","enum":["percent","fixed"]},"name":{"type":"string"},"value":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"code":{"type":["string","null"]},"discount":{"type":"integer","minimum":0,"maximum":9007199254740991},"problem":{"anyOf":[{"type":"string","enum":["ended","expired","used-up","used","no-copy","no-match"]},{"type":"null"}]}},"required":["expiresAt","id","items","kind","name","value","code","discount","problem"],"additionalProperties":false}
 											},
@@ -13938,6 +13953,7 @@
 																"type": "object",
 																"properties": {
 																	"colouredName": {"type":"string"},
+																	"currency": {"type":"string","enum":["gems"]},
 																	"description": {"type":"string"},
 																	"effect": {"type":["string","null"]},
 																	"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -13976,6 +13992,7 @@
 																"type": "object",
 																"properties": {
 																	"colouredName": {"type":"string"},
+																	"currency": {"type":"string","enum":["gems"]},
 																	"description": {"type":"string"},
 																	"effect": {"type":["string","null"]},
 																	"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -14007,6 +14024,7 @@
 														"additionalProperties": false
 													}
 												},
+												"otherTotals": {"type":"array","items":{"type":"object","properties":{"amount":{"type":"integer","minimum":0,"maximum":9007199254740991},"currency":{"type":"string","enum":["gems"]}},"required":["amount","currency"],"additionalProperties":false}},
 												"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 												"voucher": {"type":"object","properties":{"expiresAt":{"type":"string"},"id":{"type":"string"},"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false}},"kind":{"type":"string","enum":["percent","fixed"]},"name":{"type":"string"},"value":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"code":{"type":["string","null"]},"discount":{"type":"integer","minimum":0,"maximum":9007199254740991},"problem":{"anyOf":[{"type":"string","enum":["ended","expired","used-up","used","no-copy","no-match"]},{"type":"null"}]}},"required":["expiresAt","id","items","kind","name","value","code","discount","problem"],"additionalProperties":false}
 											},
@@ -14055,6 +14073,7 @@
 														"type": "object",
 														"properties": {
 															"colouredName": {"type":"string"},
+															"currency": {"type":"string","enum":["gems"]},
 															"description": {"type":"string"},
 															"effect": {"type":["string","null"]},
 															"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -14093,6 +14112,7 @@
 														"type": "object",
 														"properties": {
 															"colouredName": {"type":"string"},
+															"currency": {"type":"string","enum":["gems"]},
 															"description": {"type":"string"},
 															"effect": {"type":["string","null"]},
 															"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -14124,6 +14144,7 @@
 												"additionalProperties": false
 											}
 										},
+										"otherTotals": {"type":"array","items":{"type":"object","properties":{"amount":{"type":"integer","minimum":0,"maximum":9007199254740991},"currency":{"type":"string","enum":["gems"]}},"required":["amount","currency"],"additionalProperties":false}},
 										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"voucher": {"type":"object","properties":{"expiresAt":{"type":"string"},"id":{"type":"string"},"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false}},"kind":{"type":"string","enum":["percent","fixed"]},"name":{"type":"string"},"value":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"code":{"type":["string","null"]},"discount":{"type":"integer","minimum":0,"maximum":9007199254740991},"problem":{"anyOf":[{"type":"string","enum":["ended","expired","used-up","used","no-copy","no-match"]},{"type":"null"}]}},"required":["expiresAt","id","items","kind","name","value","code","discount","problem"],"additionalProperties":false}
 									},
@@ -14154,7 +14175,15 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"currency":{"type":"string","enum":["credits","gems"]},"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},"purchaseId":{"type":"string"},"recipient":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},"replayed":{"type":"boolean"},"total":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
+									"properties": {
+										"currency": {"type":"string","enum":["credits","gems"]},
+										"items": {"type":"array","items":{"type":"object","properties":{"currency":{"type":"string","enum":["credits","gems"]},"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},
+										"otherTotals": {"type":"array","items":{"type":"object","properties":{"amount":{"type":"integer","minimum":0,"maximum":9007199254740991},"currency":{"type":"string","enum":["gems"]}},"required":["amount","currency"],"additionalProperties":false}},
+										"purchaseId": {"type":"string"},
+										"recipient": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+										"replayed": {"type":"boolean"},
+										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+									},
 									"required": ["currency","items","purchaseId","recipient","replayed","total"],
 									"additionalProperties": false
 								}
@@ -14642,7 +14671,15 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"currency":{"type":"string","enum":["credits","gems"]},"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},"purchaseId":{"type":"string"},"recipient":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},"replayed":{"type":"boolean"},"total":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
+									"properties": {
+										"currency": {"type":"string","enum":["credits","gems"]},
+										"items": {"type":"array","items":{"type":"object","properties":{"currency":{"type":"string","enum":["credits","gems"]},"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},
+										"otherTotals": {"type":"array","items":{"type":"object","properties":{"amount":{"type":"integer","minimum":0,"maximum":9007199254740991},"currency":{"type":"string","enum":["gems"]}},"required":["amount","currency"],"additionalProperties":false}},
+										"purchaseId": {"type":"string"},
+										"recipient": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+										"replayed": {"type":"boolean"},
+										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+									},
 									"required": ["currency","items","purchaseId","recipient","replayed","total"],
 									"additionalProperties": false
 								}
@@ -14686,7 +14723,15 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"currency":{"type":"string","enum":["credits","gems"]},"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},"purchaseId":{"type":"string"},"recipient":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},"replayed":{"type":"boolean"},"total":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
+									"properties": {
+										"currency": {"type":"string","enum":["credits","gems"]},
+										"items": {"type":"array","items":{"type":"object","properties":{"currency":{"type":"string","enum":["credits","gems"]},"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},
+										"otherTotals": {"type":"array","items":{"type":"object","properties":{"amount":{"type":"integer","minimum":0,"maximum":9007199254740991},"currency":{"type":"string","enum":["gems"]}},"required":["amount","currency"],"additionalProperties":false}},
+										"purchaseId": {"type":"string"},
+										"recipient": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+										"replayed": {"type":"boolean"},
+										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+									},
 									"required": ["currency","items","purchaseId","recipient","replayed","total"],
 									"additionalProperties": false
 								}
@@ -14715,7 +14760,15 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"currency":{"type":"string","enum":["credits","gems"]},"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},"purchaseId":{"type":"string"},"recipient":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},"replayed":{"type":"boolean"},"total":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
+									"properties": {
+										"currency": {"type":"string","enum":["credits","gems"]},
+										"items": {"type":"array","items":{"type":"object","properties":{"currency":{"type":"string","enum":["credits","gems"]},"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},
+										"otherTotals": {"type":"array","items":{"type":"object","properties":{"amount":{"type":"integer","minimum":0,"maximum":9007199254740991},"currency":{"type":"string","enum":["gems"]}},"required":["amount","currency"],"additionalProperties":false}},
+										"purchaseId": {"type":"string"},
+										"recipient": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+										"replayed": {"type":"boolean"},
+										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+									},
 									"required": ["currency","items","purchaseId","recipient","replayed","total"],
 									"additionalProperties": false
 								}
@@ -15011,6 +15064,7 @@
 															"type": "object",
 															"properties": {
 																"colouredName": {"type":"string"},
+																"currency": {"type":"string","enum":["gems"]},
 																"description": {"type":"string"},
 																"effect": {"type":["string","null"]},
 																"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -15078,6 +15132,7 @@
 												"type": "object",
 												"properties": {
 													"colouredName": {"type":"string"},
+													"currency": {"type":"string","enum":["gems"]},
 													"description": {"type":"string"},
 													"effect": {"type":["string","null"]},
 													"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -15132,7 +15187,15 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"currency":{"type":"string","enum":["credits","gems"]},"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},"purchaseId":{"type":"string"},"recipient":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},"replayed":{"type":"boolean"},"total":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
+									"properties": {
+										"currency": {"type":"string","enum":["credits","gems"]},
+										"items": {"type":"array","items":{"type":"object","properties":{"currency":{"type":"string","enum":["credits","gems"]},"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},
+										"otherTotals": {"type":"array","items":{"type":"object","properties":{"amount":{"type":"integer","minimum":0,"maximum":9007199254740991},"currency":{"type":"string","enum":["gems"]}},"required":["amount","currency"],"additionalProperties":false}},
+										"purchaseId": {"type":"string"},
+										"recipient": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+										"replayed": {"type":"boolean"},
+										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+									},
 									"required": ["currency","items","purchaseId","recipient","replayed","total"],
 									"additionalProperties": false
 								}
@@ -15173,7 +15236,15 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"currency":{"type":"string","enum":["credits","gems"]},"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},"purchaseId":{"type":"string"},"recipient":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},"replayed":{"type":"boolean"},"total":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
+									"properties": {
+										"currency": {"type":"string","enum":["credits","gems"]},
+										"items": {"type":"array","items":{"type":"object","properties":{"currency":{"type":"string","enum":["credits","gems"]},"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},
+										"otherTotals": {"type":"array","items":{"type":"object","properties":{"amount":{"type":"integer","minimum":0,"maximum":9007199254740991},"currency":{"type":"string","enum":["gems"]}},"required":["amount","currency"],"additionalProperties":false}},
+										"purchaseId": {"type":"string"},
+										"recipient": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+										"replayed": {"type":"boolean"},
+										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+									},
 									"required": ["currency","items","purchaseId","recipient","replayed","total"],
 									"additionalProperties": false
 								}
@@ -15186,9 +15257,9 @@
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["commerce"],
-				"summary": "Buy copies of one shop item with credits",
+				"summary": "Buy copies of one item, in its currency",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"amount":{"default":1,"type":"integer","minimum":1,"maximum":200},"itemId":{"type":"string","pattern":"^([a-f0-9]{24}|\\d{1,9})$"},"expectedPrice":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["itemId"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"amount":{"default":1,"type":"integer","minimum":1,"maximum":200},"itemId":{"type":"string","pattern":"^([a-f0-9]{24}|\\d{1,9})$"},"expectedPrice":{"type":"integer","minimum":0,"maximum":9007199254740991},"currency":{"default":"credits","type":"string","enum":["credits","gems"]}},"required":["itemId"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -15211,6 +15282,7 @@
 												"type": "object",
 												"properties": {
 													"colouredName": {"type":"string"},
+													"currency": {"type":"string","enum":["gems"]},
 													"description": {"type":"string"},
 													"effect": {"type":["string","null"]},
 													"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -15267,6 +15339,7 @@
 												"type": "object",
 												"properties": {
 													"colouredName": {"type":"string"},
+													"currency": {"type":"string","enum":["gems"]},
 													"description": {"type":"string"},
 													"effect": {"type":["string","null"]},
 													"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -15334,6 +15407,7 @@
 																"type": "object",
 																"properties": {
 																	"colouredName": {"type":"string"},
+																	"currency": {"type":"string","enum":["gems"]},
 																	"description": {"type":"string"},
 																	"effect": {"type":["string","null"]},
 																	"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -15373,6 +15447,7 @@
 												"type": "object",
 												"properties": {
 													"colouredName": {"type":"string"},
+													"currency": {"type":"string","enum":["gems"]},
 													"description": {"type":"string"},
 													"effect": {"type":["string","null"]},
 													"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -15405,6 +15480,7 @@
 												"type": "object",
 												"properties": {
 													"colouredName": {"type":"string"},
+													"currency": {"type":"string","enum":["gems"]},
 													"description": {"type":"string"},
 													"effect": {"type":["string","null"]},
 													"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -15552,6 +15628,7 @@
 												"type": "object",
 												"properties": {
 													"colouredName": {"type":"string"},
+													"currency": {"type":"string","enum":["gems"]},
 													"description": {"type":"string"},
 													"effect": {"type":["string","null"]},
 													"failChance": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -25291,6 +25368,7 @@
 											"creditsOutCents": {"type":"integer","minimum":0,"maximum":9007199254740991},
 											"creditsSpentCents": {"type":"integer","minimum":0,"maximum":9007199254740991},
 											"gemsOut": {"type":"integer","minimum":0,"maximum":9007199254740991},
+											"gemsSpent": {"type":"integer","minimum":0,"maximum":9007199254740991},
 											"itemsDestroyed": {"type":"integer","minimum":0,"maximum":9007199254740991},
 											"itemsOut": {"type":"integer","minimum":0,"maximum":9007199254740991},
 											"levelUps": {"type":"integer","minimum":0,"maximum":9007199254740991},
@@ -25364,7 +25442,16 @@
 		"/api/game/v1/bootstrap": {"get":{"operationId":"get_api_game_v1_bootstrap","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["game"],"summary":"Server configuration and catalogs (ETag/304)","security":[{"gameServer":[]}],"x-required-role":"game-server"}},
 		"/api/game/v1/bounties/top": {"get":{"operationId":"get_api_game_v1_bounties_top","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["game"],"parameters":[{"in":"query","name":"limit","required":false,"schema":{"default":6,"type":"integer","minimum":1,"maximum":50}},{"in":"query","name":"page","required":false,"schema":{"default":0,"type":"integer","minimum":0,"maximum":10000}}],"security":[{"gameServer":[]}],"x-required-role":"game-server"}},
 		"/api/game/v1/casino/jackpot/current": {"get":{"operationId":"get_api_game_v1_casino_jackpot_current","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["game"],"security":[{"gameServer":[]}],"x-required-role":"game-server"}},
-		"/api/game/v1/catalog": {"get":{"operationId":"get_api_game_v1_catalog","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["game"],"parameters":[{"in":"query","name":"limit","required":false,"schema":{"default":40,"type":"integer","minimum":1,"maximum":60}},{"in":"query","name":"page","required":false,"schema":{"default":0,"type":"integer","minimum":0,"maximum":10000}},{"in":"query","name":"since","required":false,"schema":{"type":"integer","minimum":0,"maximum":4102444800}}],"security":[{"gameServer":[]}],"x-required-role":"game-server"}},
+		"/api/game/v1/catalog": {
+			"get": {
+				"operationId": "get_api_game_v1_catalog",
+				"responses": {"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["game"],
+				"parameters": [{"in":"query","name":"gems","required":false,"schema":{"type":"string","const":"1"}},{"in":"query","name":"limit","required":false,"schema":{"default":40,"type":"integer","minimum":1,"maximum":60}},{"in":"query","name":"page","required":false,"schema":{"default":0,"type":"integer","minimum":0,"maximum":10000}},{"in":"query","name":"since","required":false,"schema":{"type":"integer","minimum":0,"maximum":4102444800}}],
+				"security": [{"gameServer":[]}],
+				"x-required-role": "game-server"
+			}
+		},
 		"/api/game/v1/catalog/chests/{itemRef}/contents": {
 			"get": {
 				"operationId": "get_api_game_v1_catalog_chests_itemRef_contents",
@@ -26382,8 +26469,9 @@
 										"count": {"type":"integer","minimum":0,"maximum":9007199254740991},
 										"ended": {"type":"array","items":{"type":"object","properties":{"n":{"type":"integer","minimum":1,"maximum":9007199254740991},"name":{"type":"string"},"quality":{"type":"string"},"ref":{"type":"string"}},"required":["n","name","quality","ref"],"additionalProperties":false}},
 										"leftCents": {"type":"string","pattern":"^\\d{1,15}$"},
-										"lines": {"type":"array","items":{"type":"object","properties":{"n":{"type":"integer","minimum":1,"maximum":9007199254740991},"name":{"type":"string"},"quality":{"type":"string"},"ref":{"type":"string"},"totalCents":{"type":"string","pattern":"^\\d{1,15}$"},"unitCents":{"type":"string","pattern":"^\\d{1,15}$"}},"required":["n","name","quality","ref","totalCents","unitCents"],"additionalProperties":false}},
+										"lines": {"type":"array","items":{"type":"object","properties":{"cur":{"type":"string","enum":["gems"]},"n":{"type":"integer","minimum":1,"maximum":9007199254740991},"name":{"type":"string"},"quality":{"type":"string"},"ref":{"type":"string"},"totalCents":{"type":"string","pattern":"^\\d{1,15}$"},"unitCents":{"type":"string","pattern":"^\\d{1,15}$"}},"required":["n","name","quality","ref","totalCents","unitCents"],"additionalProperties":false}},
 										"missingCents": {"type":"string","pattern":"^\\d{1,15}$"},
+										"other": {"type":"array","items":{"type":"object","properties":{"amount":{"type":"integer","minimum":0,"maximum":2147483647},"balance":{"type":"integer","minimum":0,"maximum":2147483647},"currency":{"type":"string","enum":["gems"]},"left":{"type":"integer","minimum":0,"maximum":2147483647},"missing":{"type":"integer","minimum":0,"maximum":2147483647}},"required":["amount","balance","currency","left","missing"],"additionalProperties":false}},
 										"totalCents": {"type":"string","pattern":"^\\d{1,15}$"},
 										"voucher": {"anyOf":[{"type":"object","properties":{"discountCents":{"type":"string","pattern":"^\\d{1,15}$"},"name":{"type":"string"},"problem":{"type":"string"}},"required":["discountCents","name","problem"],"additionalProperties":false},{"type":"null"}]}
 									},
@@ -26400,7 +26488,7 @@
 				},
 				"tags": ["game"],
 				"summary": "Shopping cart, total and balance of a player on this server",
-				"parameters": [{"in":"path","name":"steamId64","required":true,"schema":{"type":"string"}}],
+				"parameters": [{"in":"path","name":"steamId64","required":true,"schema":{"type":"string"}},{"in":"query","name":"gems","required":false,"schema":{"type":"string","const":"1"}}],
 				"security": [{"gameServer":[]}],
 				"x-required-role": "game-server"
 			}
@@ -30022,6 +30110,8 @@
 												"type": "object",
 												"properties": {
 													"createdAt": {"type":["string","null"]},
+													"currency": {"type":"string"},
+													"currencyPrice": {"type":"integer","minimum":0,"maximum":9007199254740991,"description":"In gems; `price` is 0 then"},
 													"featured": {"type":"boolean"},
 													"function": {"type":"string"},
 													"group": {"type":"string","enum":["cosmetic","sound","consumable","chest","currency","other"]},
@@ -30044,7 +30134,7 @@
 													"state": {"type":"string","enum":["shop","hidden","retired"]},
 													"type": {"type":"string"}
 												},
-												"required": ["createdAt","featured","function","group","id","image","isGiftable","isMarketable","isTradable","kind","legacyId","listed","name","owned","price","quality","retiredAt","sale","salePrice","sold","state","type"],
+												"required": ["createdAt","currency","currencyPrice","featured","function","group","id","image","isGiftable","isMarketable","isTradable","kind","legacyId","listed","name","owned","price","quality","retiredAt","sale","salePrice","sold","state","type"],
 												"additionalProperties": false
 											}
 										},
@@ -30118,6 +30208,8 @@
 														"minLevel": {"type":"integer","minimum":0,"maximum":100},
 														"maxLevel": {"type":"integer","minimum":0,"maximum":100},
 														"price": {"type":"integer","minimum":0,"maximum":100000000},
+														"currency": {"type":"string","maxLength":16},
+														"currencyPrice": {"type":"integer","minimum":0,"maximum":10000000},
 														"sale": {"type":"number","minimum":0,"maximum":1},
 														"featured": {"type":"boolean"},
 														"plusOnly": {"type":"boolean"},
@@ -30128,7 +30220,7 @@
 														"isMarketable": {"type":"boolean"},
 														"isTradable": {"type":"boolean"}
 													},
-													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
+													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","currency","currencyPrice","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
 													"additionalProperties": false
 												}
 											},
@@ -30171,6 +30263,8 @@
 									"minLevel": {"type":"integer","minimum":0,"maximum":100},
 									"maxLevel": {"type":"integer","minimum":0,"maximum":100},
 									"price": {"type":"integer","minimum":0,"maximum":100000000},
+									"currency": {"type":"string","maxLength":16},
+									"currencyPrice": {"type":"integer","minimum":0,"maximum":10000000},
 									"sale": {"type":"number","minimum":0,"maximum":1},
 									"featured": {"type":"boolean"},
 									"plusOnly": {"type":"boolean"},
@@ -30261,6 +30355,8 @@
 														"minLevel": {"type":"integer","minimum":0,"maximum":100},
 														"maxLevel": {"type":"integer","minimum":0,"maximum":100},
 														"price": {"type":"integer","minimum":0,"maximum":100000000},
+														"currency": {"type":"string","maxLength":16},
+														"currencyPrice": {"type":"integer","minimum":0,"maximum":10000000},
 														"sale": {"type":"number","minimum":0,"maximum":1},
 														"featured": {"type":"boolean"},
 														"plusOnly": {"type":"boolean"},
@@ -30271,7 +30367,7 @@
 														"isMarketable": {"type":"boolean"},
 														"isTradable": {"type":"boolean"}
 													},
-													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
+													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","currency","currencyPrice","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
 													"additionalProperties": false
 												}
 											},
@@ -30334,6 +30430,8 @@
 														"minLevel": {"type":"integer","minimum":0,"maximum":100},
 														"maxLevel": {"type":"integer","minimum":0,"maximum":100},
 														"price": {"type":"integer","minimum":0,"maximum":100000000},
+														"currency": {"type":"string","maxLength":16},
+														"currencyPrice": {"type":"integer","minimum":0,"maximum":10000000},
 														"sale": {"type":"number","minimum":0,"maximum":1},
 														"featured": {"type":"boolean"},
 														"plusOnly": {"type":"boolean"},
@@ -30344,7 +30442,7 @@
 														"isMarketable": {"type":"boolean"},
 														"isTradable": {"type":"boolean"}
 													},
-													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
+													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","currency","currencyPrice","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
 													"additionalProperties": false
 												}
 											},
@@ -30387,6 +30485,8 @@
 									"minLevel": {"type":"integer","minimum":0,"maximum":100},
 									"maxLevel": {"type":"integer","minimum":0,"maximum":100},
 									"price": {"type":"integer","minimum":0,"maximum":100000000},
+									"currency": {"type":"string","maxLength":16},
+									"currencyPrice": {"type":"integer","minimum":0,"maximum":10000000},
 									"sale": {"type":"number","minimum":0,"maximum":1},
 									"featured": {"type":"boolean"},
 									"plusOnly": {"type":"boolean"},
@@ -30451,6 +30551,8 @@
 														"minLevel": {"type":"integer","minimum":0,"maximum":100},
 														"maxLevel": {"type":"integer","minimum":0,"maximum":100},
 														"price": {"type":"integer","minimum":0,"maximum":100000000},
+														"currency": {"type":"string","maxLength":16},
+														"currencyPrice": {"type":"integer","minimum":0,"maximum":10000000},
 														"sale": {"type":"number","minimum":0,"maximum":1},
 														"featured": {"type":"boolean"},
 														"plusOnly": {"type":"boolean"},
@@ -30461,7 +30563,7 @@
 														"isMarketable": {"type":"boolean"},
 														"isTradable": {"type":"boolean"}
 													},
-													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
+													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","currency","currencyPrice","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
 													"additionalProperties": false
 												}
 											},
@@ -30530,6 +30632,8 @@
 														"minLevel": {"type":"integer","minimum":0,"maximum":100},
 														"maxLevel": {"type":"integer","minimum":0,"maximum":100},
 														"price": {"type":"integer","minimum":0,"maximum":100000000},
+														"currency": {"type":"string","maxLength":16},
+														"currencyPrice": {"type":"integer","minimum":0,"maximum":10000000},
 														"sale": {"type":"number","minimum":0,"maximum":1},
 														"featured": {"type":"boolean"},
 														"plusOnly": {"type":"boolean"},
@@ -30540,7 +30644,7 @@
 														"isMarketable": {"type":"boolean"},
 														"isTradable": {"type":"boolean"}
 													},
-													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
+													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","currency","currencyPrice","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
 													"additionalProperties": false
 												}
 											},
@@ -30604,6 +30708,8 @@
 														"minLevel": {"type":"integer","minimum":0,"maximum":100},
 														"maxLevel": {"type":"integer","minimum":0,"maximum":100},
 														"price": {"type":"integer","minimum":0,"maximum":100000000},
+														"currency": {"type":"string","maxLength":16},
+														"currencyPrice": {"type":"integer","minimum":0,"maximum":10000000},
 														"sale": {"type":"number","minimum":0,"maximum":1},
 														"featured": {"type":"boolean"},
 														"plusOnly": {"type":"boolean"},
@@ -30614,7 +30720,7 @@
 														"isMarketable": {"type":"boolean"},
 														"isTradable": {"type":"boolean"}
 													},
-													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
+													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","currency","currencyPrice","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
 													"additionalProperties": false
 												}
 											},
@@ -30680,6 +30786,8 @@
 														"minLevel": {"type":"integer","minimum":0,"maximum":100},
 														"maxLevel": {"type":"integer","minimum":0,"maximum":100},
 														"price": {"type":"integer","minimum":0,"maximum":100000000},
+														"currency": {"type":"string","maxLength":16},
+														"currencyPrice": {"type":"integer","minimum":0,"maximum":10000000},
 														"sale": {"type":"number","minimum":0,"maximum":1},
 														"featured": {"type":"boolean"},
 														"plusOnly": {"type":"boolean"},
@@ -30690,7 +30798,7 @@
 														"isMarketable": {"type":"boolean"},
 														"isTradable": {"type":"boolean"}
 													},
-													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
+													"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","currency","currencyPrice","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
 													"additionalProperties": false
 												}
 											},
@@ -30760,6 +30868,8 @@
 												"minLevel": {"type":"integer","minimum":0,"maximum":100},
 												"maxLevel": {"type":"integer","minimum":0,"maximum":100},
 												"price": {"type":"integer","minimum":0,"maximum":100000000},
+												"currency": {"type":"string","maxLength":16},
+												"currencyPrice": {"type":"integer","minimum":0,"maximum":10000000},
 												"sale": {"type":"number","minimum":0,"maximum":1},
 												"featured": {"type":"boolean"},
 												"plusOnly": {"type":"boolean"},
@@ -30770,7 +30880,7 @@
 												"isMarketable": {"type":"boolean"},
 												"isTradable": {"type":"boolean"}
 											},
-											"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
+											"required": ["name","type","typeCustom","quality","description","image","function","failChance","loadoutSlot","minLevel","maxLevel","price","currency","currencyPrice","sale","featured","plusOnly","saleStartsAt","saleEndsAt","shopLimit","isGiftable","isMarketable","isTradable"],
 											"additionalProperties": false
 										}
 									},
@@ -30822,6 +30932,8 @@
 									"minLevel": {"type":"integer","minimum":0,"maximum":100},
 									"maxLevel": {"type":"integer","minimum":0,"maximum":100},
 									"price": {"type":"integer","minimum":0,"maximum":100000000},
+									"currency": {"type":"string","maxLength":16},
+									"currencyPrice": {"type":"integer","minimum":0,"maximum":10000000},
 									"sale": {"type":"number","minimum":0,"maximum":1},
 									"featured": {"type":"boolean"},
 									"plusOnly": {"type":"boolean"},
@@ -35517,6 +35629,7 @@
 															"name": {"type":"string"},
 															"price": {"type":"number"},
 															"quality": {"type":"string"},
+															"shopValue": {"type":"number"},
 															"type": {"type":"string"}
 														},
 														"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -35665,6 +35778,7 @@
 															"name": {"type":"string"},
 															"price": {"type":"number"},
 															"quality": {"type":"string"},
+															"shopValue": {"type":"number"},
 															"type": {"type":"string"}
 														},
 														"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -35782,6 +35896,7 @@
 												"name": {"type":"string"},
 												"price": {"type":"number"},
 												"quality": {"type":"string"},
+												"shopValue": {"type":"number"},
 												"type": {"type":"string"}
 											},
 											"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -35912,6 +36027,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -36011,6 +36127,7 @@
 																		"name": {"type":"string"},
 																		"price": {"type":"number"},
 																		"quality": {"type":"string"},
+																		"shopValue": {"type":"number"},
 																		"type": {"type":"string"}
 																	},
 																	"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -36145,6 +36262,7 @@
 																		"name": {"type":"string"},
 																		"price": {"type":"number"},
 																		"quality": {"type":"string"},
+																		"shopValue": {"type":"number"},
 																		"type": {"type":"string"}
 																	},
 																	"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -36308,6 +36426,7 @@
 															"name": {"type":"string"},
 															"price": {"type":"number"},
 															"quality": {"type":"string"},
+															"shopValue": {"type":"number"},
 															"type": {"type":"string"}
 														},
 														"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -36423,6 +36542,7 @@
 												"name": {"type":"string"},
 												"price": {"type":"number"},
 												"quality": {"type":"string"},
+												"shopValue": {"type":"number"},
 												"type": {"type":"string"}
 											},
 											"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -36539,6 +36659,7 @@
 														"name": {"type":"string"},
 														"price": {"type":"number"},
 														"quality": {"type":"string"},
+														"shopValue": {"type":"number"},
 														"type": {"type":"string"}
 													},
 													"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -36657,6 +36778,7 @@
 														"name": {"type":"string"},
 														"price": {"type":"number"},
 														"quality": {"type":"string"},
+														"shopValue": {"type":"number"},
 														"type": {"type":"string"}
 													},
 													"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -36861,6 +36983,7 @@
 															"name": {"type":"string"},
 															"price": {"type":"number"},
 															"quality": {"type":"string"},
+															"shopValue": {"type":"number"},
 															"type": {"type":"string"}
 														},
 														"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -36982,6 +37105,7 @@
 														"name": {"type":"string"},
 														"price": {"type":"number"},
 														"quality": {"type":"string"},
+														"shopValue": {"type":"number"},
 														"type": {"type":"string"}
 													},
 													"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -37099,6 +37223,7 @@
 												"name": {"type":"string"},
 												"price": {"type":"number"},
 												"quality": {"type":"string"},
+												"shopValue": {"type":"number"},
 												"type": {"type":"string"}
 											},
 											"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -37195,6 +37320,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -37294,6 +37420,7 @@
 																		"name": {"type":"string"},
 																		"price": {"type":"number"},
 																		"quality": {"type":"string"},
+																		"shopValue": {"type":"number"},
 																		"type": {"type":"string"}
 																	},
 																	"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -37428,6 +37555,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -37527,6 +37655,7 @@
 																		"name": {"type":"string"},
 																		"price": {"type":"number"},
 																		"quality": {"type":"string"},
+																		"shopValue": {"type":"number"},
 																		"type": {"type":"string"}
 																	},
 																	"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -37669,6 +37798,7 @@
 																				"name": {"type":"string"},
 																				"price": {"type":"number"},
 																				"quality": {"type":"string"},
+																				"shopValue": {"type":"number"},
 																				"type": {"type":"string"}
 																			},
 																			"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -37830,6 +37960,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -37936,6 +38067,7 @@
 																			"name": {"type":"string"},
 																			"price": {"type":"number"},
 																			"quality": {"type":"string"},
+																			"shopValue": {"type":"number"},
 																			"type": {"type":"string"}
 																		},
 																		"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -38068,6 +38200,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -38207,6 +38340,7 @@
 															"name": {"type":"string"},
 															"price": {"type":"number"},
 															"quality": {"type":"string"},
+															"shopValue": {"type":"number"},
 															"type": {"type":"string"}
 														},
 														"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -38331,6 +38465,7 @@
 														"name": {"type":"string"},
 														"price": {"type":"number"},
 														"quality": {"type":"string"},
+														"shopValue": {"type":"number"},
 														"type": {"type":"string"}
 													},
 													"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -38460,6 +38595,7 @@
 														"name": {"type":"string"},
 														"price": {"type":"number"},
 														"quality": {"type":"string"},
+														"shopValue": {"type":"number"},
 														"type": {"type":"string"}
 													},
 													"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -38593,6 +38729,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -38721,6 +38858,7 @@
 														"name": {"type":"string"},
 														"price": {"type":"number"},
 														"quality": {"type":"string"},
+														"shopValue": {"type":"number"},
 														"type": {"type":"string"}
 													},
 													"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -38868,6 +39006,7 @@
 																						"name": {"type":"string"},
 																						"price": {"type":"number"},
 																						"quality": {"type":"string"},
+																						"shopValue": {"type":"number"},
 																						"type": {"type":"string"}
 																					},
 																					"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -38981,6 +39120,7 @@
 																				"name": {"type":"string"},
 																				"price": {"type":"number"},
 																				"quality": {"type":"string"},
+																				"shopValue": {"type":"number"},
 																				"type": {"type":"string"}
 																			},
 																			"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -39137,6 +39277,7 @@
 																			"name": {"type":"string"},
 																			"price": {"type":"number"},
 																			"quality": {"type":"string"},
+																			"shopValue": {"type":"number"},
 																			"type": {"type":"string"}
 																		},
 																		"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -39250,6 +39391,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -39413,6 +39555,7 @@
 																			"name": {"type":"string"},
 																			"price": {"type":"number"},
 																			"quality": {"type":"string"},
+																			"shopValue": {"type":"number"},
 																			"type": {"type":"string"}
 																		},
 																		"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -39526,6 +39669,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -39689,6 +39833,7 @@
 																			"name": {"type":"string"},
 																			"price": {"type":"number"},
 																			"quality": {"type":"string"},
+																			"shopValue": {"type":"number"},
 																			"type": {"type":"string"}
 																		},
 																		"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -39802,6 +39947,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -39948,6 +40094,7 @@
 																			"name": {"type":"string"},
 																			"price": {"type":"number"},
 																			"quality": {"type":"string"},
+																			"shopValue": {"type":"number"},
 																			"type": {"type":"string"}
 																		},
 																		"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -40061,6 +40208,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -40205,6 +40353,7 @@
 																			"name": {"type":"string"},
 																			"price": {"type":"number"},
 																			"quality": {"type":"string"},
+																			"shopValue": {"type":"number"},
 																			"type": {"type":"string"}
 																		},
 																		"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -40318,6 +40467,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -40449,6 +40599,7 @@
 															"name": {"type":"string"},
 															"price": {"type":"number"},
 															"quality": {"type":"string"},
+															"shopValue": {"type":"number"},
 															"type": {"type":"string"}
 														},
 														"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -40612,6 +40763,7 @@
 																					"name": {"type":"string"},
 																					"price": {"type":"number"},
 																					"quality": {"type":"string"},
+																					"shopValue": {"type":"number"},
 																					"type": {"type":"string"}
 																				},
 																				"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -40725,6 +40877,7 @@
 																			"name": {"type":"string"},
 																			"price": {"type":"number"},
 																			"quality": {"type":"string"},
+																			"shopValue": {"type":"number"},
 																			"type": {"type":"string"}
 																		},
 																		"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -40871,6 +41024,7 @@
 																			"name": {"type":"string"},
 																			"price": {"type":"number"},
 																			"quality": {"type":"string"},
+																			"shopValue": {"type":"number"},
 																			"type": {"type":"string"}
 																		},
 																		"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -40984,6 +41138,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -41108,6 +41263,7 @@
 													"name": {"type":"string"},
 													"price": {"type":"number"},
 													"quality": {"type":"string"},
+													"shopValue": {"type":"number"},
 													"type": {"type":"string"}
 												},
 												"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -41246,6 +41402,7 @@
 																						"name": {"type":"string"},
 																						"price": {"type":"number"},
 																						"quality": {"type":"string"},
+																						"shopValue": {"type":"number"},
 																						"type": {"type":"string"}
 																					},
 																					"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -41359,6 +41516,7 @@
 																				"name": {"type":"string"},
 																				"price": {"type":"number"},
 																				"quality": {"type":"string"},
+																				"shopValue": {"type":"number"},
 																				"type": {"type":"string"}
 																			},
 																			"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -41505,6 +41663,7 @@
 															"name": {"type":"string"},
 															"price": {"type":"number"},
 															"quality": {"type":"string"},
+															"shopValue": {"type":"number"},
 															"type": {"type":"string"}
 														},
 														"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -41600,6 +41759,7 @@
 															"name": {"type":"string"},
 															"price": {"type":"number"},
 															"quality": {"type":"string"},
+															"shopValue": {"type":"number"},
 															"type": {"type":"string"}
 														},
 														"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -41699,6 +41859,7 @@
 															"name": {"type":"string"},
 															"price": {"type":"number"},
 															"quality": {"type":"string"},
+															"shopValue": {"type":"number"},
 															"type": {"type":"string"}
 														},
 														"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -41795,6 +41956,7 @@
 															"name": {"type":"string"},
 															"price": {"type":"number"},
 															"quality": {"type":"string"},
+															"shopValue": {"type":"number"},
 															"type": {"type":"string"}
 														},
 														"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -41962,6 +42124,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -42095,6 +42258,7 @@
 															"name": {"type":"string"},
 															"price": {"type":"number"},
 															"quality": {"type":"string"},
+															"shopValue": {"type":"number"},
 															"type": {"type":"string"}
 														},
 														"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -42239,6 +42403,7 @@
 																						"name": {"type":"string"},
 																						"price": {"type":"number"},
 																						"quality": {"type":"string"},
+																						"shopValue": {"type":"number"},
 																						"type": {"type":"string"}
 																					},
 																					"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -42352,6 +42517,7 @@
 																						"name": {"type":"string"},
 																						"price": {"type":"number"},
 																						"quality": {"type":"string"},
+																						"shopValue": {"type":"number"},
 																						"type": {"type":"string"}
 																					},
 																					"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -42540,6 +42706,7 @@
 																			"name": {"type":"string"},
 																			"price": {"type":"number"},
 																			"quality": {"type":"string"},
+																			"shopValue": {"type":"number"},
 																			"type": {"type":"string"}
 																		},
 																		"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -42653,6 +42820,7 @@
 																			"name": {"type":"string"},
 																			"price": {"type":"number"},
 																			"quality": {"type":"string"},
+																			"shopValue": {"type":"number"},
 																			"type": {"type":"string"}
 																		},
 																		"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -42855,6 +43023,7 @@
 															"name": {"type":"string"},
 															"price": {"type":"number"},
 															"quality": {"type":"string"},
+															"shopValue": {"type":"number"},
 															"type": {"type":"string"}
 														},
 														"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -42989,6 +43158,7 @@
 													"name": {"type":"string"},
 													"price": {"type":"number"},
 													"quality": {"type":"string"},
+													"shopValue": {"type":"number"},
 													"type": {"type":"string"}
 												},
 												"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -60621,6 +60791,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -60720,6 +60891,7 @@
 																		"name": {"type":"string"},
 																		"price": {"type":"number"},
 																		"quality": {"type":"string"},
+																		"shopValue": {"type":"number"},
 																		"type": {"type":"string"}
 																	},
 																	"required": ["description","id","image","legacyId","name","price","quality","type"],
@@ -60826,6 +60998,7 @@
 																	"name": {"type":"string"},
 																	"price": {"type":"number"},
 																	"quality": {"type":"string"},
+																	"shopValue": {"type":"number"},
 																	"type": {"type":"string"}
 																},
 																"required": ["description","id","image","legacyId","name","price","quality","type"],

@@ -11,6 +11,11 @@ import { tagColourCode } from "@hype/contracts/name-tags";
 import { titleColourCode } from "@hype/contracts/player-titles";
 import { publicEffectFunction } from "@hype/contracts/public-item-function";
 import { priceOnSale } from "@hype/contracts/sale-price";
+import {
+	OTHER_SHOP_CURRENCIES,
+	type OtherShopCurrency,
+	type ShopCurrency,
+} from "@hype/contracts/shop-currency";
 import { TF2_WARDROBE_FUNCTION } from "@hype/contracts/site-items";
 import { StoreItemModel } from "@hype/db";
 import { withoutFiller } from "../inventory/legacy-explanations";
@@ -22,6 +27,10 @@ import { LOOKALIKE_FUNCTION } from "./unsold-looks";
 
 export interface StoreItemLean {
 	_id: ObjectId;
+	/** What the shop charges for it (#233); in credits when unset. */
+	currency?: string | null;
+	/** Its price in gems, while `price` is 0. */
+	currencyPrice?: number | null;
 	description?: string | null;
 	/** Percent of the uses that fail (contracts/item-fail-chance). */
 	failChance?: number | null;
@@ -105,11 +114,13 @@ const TF2_LOOK = TF2_WARDROBE_FUNCTION;
 
 const fn = (item: Pick<StoreItemLean, "function">) => item.function ?? "";
 
+type SaleFacts = Omit<StoreItemLean, "_id">;
+
 /**
  * For sale at all: priced, not retired by staff (StoreItem.retiredAt) and not
  * Iconic, which no shop sells whatever price it has (#299).
  */
-const forSale = (item: StoreItemLean): boolean =>
+const forSale = (item: SaleFacts): boolean =>
 	(item.price ?? 0) > 0 &&
 	!item.retiredAt &&
 	!(MOMENT_QUALITIES as readonly string[]).includes(item.quality ?? "");
@@ -118,7 +129,7 @@ const forSale = (item: StoreItemLean): boolean =>
  * Shop catalogue / cart / buy-now: credits-priced, not a gift, EXP pack, cheat
  * code, TF2 look or lookalike pose, and nothing that gives a random item (./random-items, #1770).
  */
-export const isShopItem = (item: StoreItemLean): boolean =>
+export const isShopItem = (item: SaleFacts): boolean =>
 	forSale(item) &&
 	!GIFT.test(fn(item)) &&
 	!EXP_PACK.test(fn(item)) &&
@@ -126,6 +137,31 @@ export const isShopItem = (item: StoreItemLean): boolean =>
 	!TF2_LOOK.test(fn(item)) &&
 	!LOOKALIKE_FUNCTION.test(fn(item)) &&
 	!givesRandomItem(item);
+
+/** The other currency an item is priced in (#233), or null: credits. */
+export const otherCurrencyOf = (
+	item: Pick<StoreItemLean, "currency" | "currencyPrice">
+): OtherShopCurrency | null =>
+	(item.currencyPrice ?? 0) > 0
+		? (OTHER_SHOP_CURRENCIES.find((one) => one === item.currency) ?? null)
+		: null;
+
+/** A shop item by the same rules, sold for credits or gems. */
+export const isSoldInShop = (item: SaleFacts): boolean =>
+	isShopItem(
+		otherCurrencyOf(item) ? { ...item, price: item.currencyPrice } : item
+	);
+
+/** What one copy costs. A sale only ever takes something off credits. */
+export function shopPriceOf(item: StoreItemLean): {
+	currency: ShopCurrency;
+	price: number;
+} {
+	const currency = otherCurrencyOf(item);
+	return currency
+		? { currency, price: item.currencyPrice ?? 0 }
+		: { currency: "credits", price: salePrice(item.price ?? 0, item.sale) };
+}
 
 /** Gift card (credits, sale ignored): Gift and not plus, not Titanium. */
 export const isGiftCard = (item: StoreItemLean): boolean =>
@@ -159,6 +195,22 @@ export const shopCatalogFilter = {
 		{ quality: { $in: [...MOMENT_QUALITIES] } },
 	],
 	price: { $gt: 0 },
+	retiredAt: null,
+};
+/** The Mongo filter of `isSoldInShop`. Under $and: lists bring an $or. */
+export const soldInShopFilter = {
+	$and: [
+		{
+			$or: [
+				{ price: shopCatalogFilter.price },
+				{
+					currency: { $in: [...OTHER_SHOP_CURRENCIES] },
+					currencyPrice: { $gt: 0 },
+				},
+			],
+		},
+	],
+	$nor: shopCatalogFilter.$nor,
 	retiredAt: null,
 };
 export const giftCardFilter = {
@@ -238,12 +290,14 @@ export function saleRulesOf(
 
 /** Public JSON shape of a store item. */
 export function serializeItem(item: StoreItemLean) {
-	const price = item.price ?? 0;
-	const sale = item.sale ?? 0;
+	const other = otherCurrencyOf(item);
+	const price = (other ? item.currencyPrice : item.price) ?? 0;
+	const sale = other ? 0 : (item.sale ?? 0);
 	const saleRules = saleRulesOf(item);
 	const failChance = failChanceOf(item);
 	return {
 		colouredName: colouredName(item),
+		...(other ? { currency: other } : {}),
 		description: cleanItemDescription(item.description),
 		/** A text item's `#RRGGBB|text` (Chat Bubble phrase, title, tag), a title's or name tag's own "RRGGBB" (#517), else null. */
 		effect:

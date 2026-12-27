@@ -6,8 +6,8 @@
 //
 // A reward may hold: credits, gems, lucky coins (each once, within
 // `ADVENT_REWARD_CAPS`), store items that exist (never the ones a chest can
-// never drop either: gift cards, EXP packs, fragments, Titanium), and flair
-// items of the catalogue (never a season's item: its challenge pack pays it).
+// never drop either: gift cards, EXP packs, fragments, Titanium; nor one sold
+// for gems, #233), and flair items of the catalogue (never a season's item: its challenge pack pays it).
 import type {
 	AdventAdminCalendar,
 	AdventRewardPart,
@@ -18,6 +18,7 @@ import { withTransaction } from "@hype/db/lib/tx";
 
 import { logStaffAction, type StaffActor } from "../admin/logs";
 import { DROP_EXCLUDED_FUNCTION_RE } from "../inventory/catalog";
+import { isPricedInGems } from "../inventory/variants";
 import { type CalendarDoc, calendarOfYear } from "./calendar";
 import { adventNotFound, doorLocked, rewardInvalid } from "./errors";
 import {
@@ -99,9 +100,16 @@ function storedPart(part: AdventRewardPart): Promise<PartLike> | PartLike {
 
 async function storedItem(itemId: string, quantity: number): Promise<PartLike> {
 	const item = await StoreItemModel.findById(itemId, {
+		currency: 1,
+		currencyPrice: 1,
 		function: 1,
 		quality: 1,
-	}).lean<{ function?: string; quality?: string }>();
+	}).lean<{
+		currency?: string;
+		currencyPrice?: number;
+		function?: string;
+		quality?: string;
+	}>();
 	if (!item) {
 		throw rewardInvalid(`No store item ${itemId}`);
 	}
@@ -112,6 +120,9 @@ async function storedItem(itemId: string, quantity: number): Promise<PartLike> {
 		throw rewardInvalid(
 			"Gift cards, EXP packs, fragments and Titanium items cannot be in a door"
 		);
+	}
+	if (isPricedInGems(item)) {
+		throw rewardInvalid("An item sold for gems cannot be in a door");
 	}
 	return {
 		itemId: new mongoose.Types.ObjectId(itemId),
