@@ -36,11 +36,20 @@ export type DetailsPlace = "page" | "popover" | "window";
 
 const STALE_MS = 30_000;
 
-/** The details of the copy with this serial, for the hover card. */
-export function useItemDetails(serial: number | null | undefined) {
+/**
+ * The details of the copy with this serial. `known` is what the page already
+ * has of them, so nothing is asked for before they show.
+ */
+export function useItemDetails(
+	serial: number | null | undefined,
+	known?: ItemDetails | null
+) {
 	const enabled = typeof serial === "number" && serial > 0;
 	const { data, isPending } = useQuery({
 		enabled,
+		initialData: known ? { details: known } : undefined,
+		// Asked again at once: the page can come from the router's memory.
+		initialDataUpdatedAt: 0,
 		queryFn: () =>
 			api.get<ItemDetailsResponse>(`/api/items/history/${serial}/details`),
 		queryKey: [...INVENTORY_KEY, "details", serial],

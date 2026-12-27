@@ -59,12 +59,13 @@ export function withPick(
 	};
 }
 
+export const WEAPONS_QUERY = {
+	queryFn: () => api.get<WeaponLoadout>("/api/inventory/loadout/weapons"),
+	queryKey: WEAPONS_KEY,
+};
+
 /** Every kept weapon of the player, and which ones each preset uses. */
-export const useWeaponLoadout = () =>
-	useQuery({
-		queryFn: () => api.get<WeaponLoadout>("/api/inventory/loadout/weapons"),
-		queryKey: WEAPONS_KEY,
-	});
+export const useWeaponLoadout = () => useQuery(WEAPONS_QUERY);
 
 const WEAPON_VIEWS = [
 	instantView<WeaponLoadout, WeaponChange>({

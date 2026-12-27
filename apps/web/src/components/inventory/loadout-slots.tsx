@@ -33,7 +33,8 @@ import { EmptyPoolNote, SlotTile } from "./loadout-slot-tile";
 import { openSlots } from "./shuffle-slots";
 
 /* The TF2 items (the first card) bring the 3D player and the item data: a
- * chunk of their own. */
+ * chunk of their own. The server draws them too: the class picture is the
+ * largest thing on the page (#3116). */
 const WeaponLoadout = dynamic(
 	() => import("./weapon-loadout").then((m) => m.WeaponLoadout),
 	{
@@ -43,7 +44,6 @@ const WeaponLoadout = dynamic(
 				{...SKULLET_BLOCK}
 			/>
 		),
-		ssr: false,
 	}
 );
 

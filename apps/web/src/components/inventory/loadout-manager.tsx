@@ -30,7 +30,8 @@ import { movedIds } from "./preset-changes";
 import type { PresetDialog } from "./preset-menu";
 import { MOMENT_CHOICES, PRESET_LIST } from "./shuffle-slots";
 import type { LoadoutPresetsResponse } from "./types";
-import { useLoadout, useSetActivePreset } from "./use-loadout";
+import { useSetActivePreset } from "./use-loadout";
+import { type LoadoutStart, useLoadoutStart } from "./use-loadout-start";
 import {
 	useClearPreset,
 	useDeletePreset,
@@ -330,12 +331,17 @@ function PresetView({
  * and the weapons kept in MvM per class (loadout-slots.tsx). The site look is
  * the Loadout's Website part (components/loadout/site-look.tsx).
  */
-export function LoadoutManager() {
+export function LoadoutManager({
+	start,
+}: {
+	/** What the page has read already. */
+	start?: LoadoutStart;
+}) {
 	const [tab, setTab] = useState<number | null>(null);
 	const [serversOpen, setServersOpen] = useState(false);
 	const serversMounted = useOpenedOnce(serversOpen);
 
-	const query = useLoadout();
+	const query = useLoadoutStart(start);
 	const { data } = query;
 	const add = useNewPreset(setTab);
 	const active = data?.activePreset ?? 0;

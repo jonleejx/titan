@@ -12,6 +12,7 @@ import {
 	PathnameContext,
 	SearchParamsContext,
 } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { createQueryClient } from "@/components/providers";
@@ -21,6 +22,9 @@ import {
 } from "@/components/tf2/loadouts/use-preset-loadouts";
 
 import { OWN_WEAPONS_KEY, ownWeaponOf } from "./own-tf2-weapons";
+import { sampleLoadout } from "./sample-loadout";
+import { LOADOUT_QUERY } from "./use-loadout";
+import { type LoadoutStart, useLoadoutStart } from "./use-loadout-start";
 import { pickedIn, WEAPONS_KEY, withPick } from "./use-weapon-loadout";
 import { WeaponLoadout } from "./weapon-loadout";
 import { WeaponFacts } from "./weapon-picker";
@@ -68,28 +72,47 @@ const DRESSED = withPayload(NOTHING, {
 	},
 });
 
+const markup = (
+	client: ReturnType<typeof createQueryClient>,
+	children: ReactNode
+) =>
+	renderToStaticMarkup(
+		<PathnameContext.Provider value="/loadout">
+			<SearchParamsContext.Provider value={new URLSearchParams()}>
+				<QueryClientProvider client={client}>{children}</QueryClientProvider>
+			</SearchParamsContext.Provider>
+		</PathnameContext.Provider>
+	);
+
+const card = (preset: number) => (
+	<WeaponLoadout
+		activePreset={0}
+		backbling={null}
+		cls=""
+		filter={{ search: "", show: "" }}
+		onCls={() => undefined}
+		preset={preset}
+	/>
+);
+
 const render = (data: WeaponLoadoutData, preset = 0, worn = NOTHING) => {
 	const client = createQueryClient({ me: null });
 	client.setQueryData(WEAPONS_KEY, data);
 	client.setQueryData(OWN_WEAPONS_KEY, CLASSES);
 	client.setQueryData(presetLoadoutsKey(preset), worn);
-	return renderToStaticMarkup(
-		<PathnameContext.Provider value="/loadout">
-			<SearchParamsContext.Provider value={new URLSearchParams()}>
-				<QueryClientProvider client={client}>
-					<WeaponLoadout
-						activePreset={0}
-						backbling={null}
-						cls=""
-						filter={{ search: "", show: "" }}
-						onCls={() => undefined}
-						preset={preset}
-					/>
-				</QueryClientProvider>
-			</SearchParamsContext.Provider>
-		</PathnameContext.Provider>
-	);
+	return markup(client, card(preset));
 };
+
+/** The card under a page that has read `start` on the server. */
+function Started({ preset, start }: { preset: number; start?: LoadoutStart }) {
+	useLoadoutStart(start);
+	return card(preset);
+}
+const first = (start?: LoadoutStart, preset = 0) =>
+	markup(
+		createQueryClient({ me: null }),
+		<Started preset={preset} start={start} />
+	);
 
 describe("picking a weapon", () => {
 	test("fills that slot of that preset only", () => {
@@ -202,6 +225,42 @@ describe("the TF2 slots", () => {
 		const html = render({ copies: [], presets: [] });
 		expect(html).toContain("/art/classes/scout-red.webp");
 		expect(html).toContain('aria-label="Primary: your own item');
+	});
+});
+
+describe("the first HTML (#3116)", () => {
+	const START: LoadoutStart = {
+		at: Date.now(),
+		presets: sampleLoadout({}),
+		weapons: KEPT,
+		worn: DRESSED,
+	};
+	const PICTURE = "/art/classes/soldier-red.webp";
+
+	test("has the class picture, asked for first", () => {
+		const html = first(START);
+		expect(html).toContain(PICTURE);
+		expect(html.toLowerCase()).toContain('fetchpriority="high"');
+		expect(html).toContain('aria-label="Primary: TF2 item, in hand"');
+	});
+
+	test("waits for the browser when a read failed", () => {
+		expect(first()).not.toContain("/art/classes/");
+		expect(first({ ...START, weapons: undefined })).not.toContain(PICTURE);
+		expect(first({ ...START, worn: undefined })).not.toContain(PICTURE);
+	});
+
+	test("never gives another preset the items of the one in use", () => {
+		expect(first(START, 1)).not.toContain(PICTURE);
+		// The player changed to it after the page was read.
+		const client = createQueryClient({ me: null });
+		client.setQueryData(LOADOUT_QUERY.queryKey, {
+			...sampleLoadout({}),
+			activePreset: 1,
+		});
+		expect(markup(client, <Started preset={1} start={START} />)).not.toContain(
+			PICTURE
+		);
 	});
 });
 

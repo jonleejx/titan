@@ -4,7 +4,7 @@
 // the Weapons card (inventory/weapon-merc.tsx) with this copy's weapon. The
 // copy's own details say which weapon it is. One without a 3D model says so:
 // the stock weapon is never shown in its place.
-import type { ItemWeapon } from "@hype/contracts/item-details";
+import type { ItemDetails, ItemWeapon } from "@hype/contracts/item-details";
 import {
 	type WeaponClass,
 	weaponClassOf,
@@ -83,14 +83,17 @@ function HeldWeapon({
 
 export function WeaponPreview({
 	className,
+	known,
 	name,
 	serial,
 }: {
 	className?: string;
+	/** The copy's details, where the page has them already. */
+	known?: ItemDetails;
 	name: string;
 	serial: number | null | undefined;
 }) {
-	const { details, loading } = useItemDetails(serial);
+	const { details, loading } = useItemDetails(serial, known);
 	if (loading) {
 		return <Skeleton className={cn(HEIGHT, "rounded-xl", className)} />;
 	}

@@ -161,6 +161,7 @@ export function WeaponMerc({
 					alt=""
 					className="absolute inset-0 size-full object-contain p-3"
 					decoding="async"
+					fetchPriority="high"
 					height={400}
 					src={`/art/classes/${cls.id}-${team}.webp`}
 					width={320}

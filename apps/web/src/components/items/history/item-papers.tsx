@@ -22,7 +22,7 @@ import { LazyItemPreview } from "@/components/items/preview/lazy-item-preview";
 import { shownItem } from "@/components/items/preview/preview-from";
 import { useItemPreview } from "@/components/items/preview/use-item-preview";
 import { QualityChip, qualityVar } from "@/components/items/quality-chip";
-import { ColouredText } from "@/components/name-tags/coloured-text";
+import { ColouredText, plainText } from "@/components/name-tags/coloured-text";
 import { PetFacts } from "@/components/pets/pet-facts";
 import { RelativeTime } from "@/components/site/relative-time";
 
@@ -38,6 +38,16 @@ const OwnCopyActions = dynamic(
 	() => import("./own-copy-actions").then((m) => m.OwnCopyActions),
 	// A boundary of its own: the page stays while this loads (#2081).
 	{ loading: () => null }
+);
+
+// A kept weapon is the largest thing on its page: the server draws it with the
+// page, so its picture does not wait for the scripts (#3116).
+const WeaponPreview = dynamic(
+	() =>
+		import("@/components/items/preview/weapon-preview").then(
+			(m) => m.WeaponPreview
+		),
+	{ loading: () => <div className="h-[var(--stage-h,18rem)] w-full" /> }
 );
 
 // Only a pet has a family (#2017).
@@ -199,6 +209,29 @@ function GiftLine({ gift }: { gift: ItemGiftView }) {
 	);
 }
 
+/** How the copy looks or sounds in game; nothing for a kind without a preview. */
+function PapersPreview({
+	details,
+	preview: { item, kind },
+}: {
+	details: ItemHistory["details"];
+	preview: ReturnType<typeof useItemPreview>;
+}) {
+	if (kind === "none") {
+		return null;
+	}
+	return kind === "weapon" && details ? (
+		<WeaponPreview
+			className="max-w-md"
+			known={details}
+			name={plainText(item.name)}
+			serial={item.serial}
+		/>
+	) : (
+		<LazyItemPreview className="max-w-md" item={item} />
+	);
+}
+
 /**
  * The papers of one copy: its art on a wash of its quality colour, its
  * serial as the title, where it is now and its numbers.
@@ -270,9 +303,7 @@ export function ItemPapers({ history }: { history: ItemHistory }) {
 						<OwnCopyActions copyId={copyId} itemId={item.id} />
 					) : null}
 					{history.gift ? <GiftLine gift={history.gift} /> : null}
-					{preview.kind === "none" ? null : (
-						<LazyItemPreview className="max-w-md" item={preview.item} />
-					)}
+					<PapersPreview details={history.details} preview={preview} />
 				</div>
 			</div>
 			<dl className="relative mt-5 grid grid-cols-2 gap-2 sm:mt-7 sm:grid-cols-3 sm:gap-3">

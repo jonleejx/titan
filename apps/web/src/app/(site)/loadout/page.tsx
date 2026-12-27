@@ -17,6 +17,8 @@ import { LOADOUT_PAGES, loadoutSeo } from "@/config/loadout-pages";
 import { pageMetadata } from "@/lib/seo";
 import { getMe } from "@/lib/session";
 
+import { readLoadoutStart } from "./read-start";
+
 export const metadata = pageMetadata(loadoutSeo("titan"));
 
 /** The site look moved from the Game part to the Website part (#933). */
@@ -47,7 +49,7 @@ export default async function LoadoutPage({
 				title="Loadout"
 			/>
 			{me ? (
-				<LoadoutManager />
+				<LoadoutManager start={await readLoadoutStart()} />
 			) : (
 				<>
 					<div className="max-sm:min-h-[85svh]">
