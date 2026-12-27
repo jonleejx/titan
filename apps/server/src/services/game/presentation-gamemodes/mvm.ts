@@ -55,6 +55,7 @@ import {
 	missionSeconds,
 	NOT_AFK,
 	runShare,
+	runTeamSize,
 	toldBest,
 	waveSeconds,
 } from "./mvm-times";
@@ -150,7 +151,7 @@ export async function applyMvmWave(ctx: EventCtx, payload: WavePayload) {
 		await countEarlierWaves(ctx, sessionId);
 	}
 	const missionId = await resolveMission(ctx, p.map, p.popfile);
-	const field = fieldOf(p, players.length);
+	const field = fieldOf(p, await runTeamSize(ctx, sessionId, players.length));
 	const best = await bestWave(ctx, field, p.wave);
 	const { stars, times } = await rateWave(ctx, field, {
 		...p,
