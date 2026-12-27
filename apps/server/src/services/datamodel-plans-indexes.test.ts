@@ -50,6 +50,12 @@ setupPlanDatabase("indexes", [
  */
 const MEASURE_AGAIN = { retry: 2 };
 
+/**
+ * How many holders one read asks about: MongoDB's profile keeps no filter of a
+ * read above 50 KB (3,000 ids), and then no check finds that read.
+ */
+const HOLDERS = 1000;
+
 describe("partial and userId-prefixed indexes", () => {
 	test(
 		"game-event-compact reads only the due rows",
@@ -135,6 +141,7 @@ describe("partial and userId-prefixed indexes", () => {
 		async () => {
 			const all = await ProfileModel.find({}, { userId: 1 })
 				.sort({ _id: 1 })
+				.limit(HOLDERS)
 				.lean<{ userId: ReturnType<typeof oid> }[]>();
 			const holders = all.map(({ userId }) => ({ _id: userId }));
 			const [noItems, noProfile] = holders.map(({ _id }) => _id);
@@ -148,7 +155,7 @@ describe("partial and userId-prefixed indexes", () => {
 			);
 			const ops = await profiledReads(async () => {
 				const open = await openHolders(holders);
-				expect(open.size).toBe(N - 2);
+				expect(open.size).toBe(HOLDERS - 2);
 				expect(open.has(String(noItems))).toBe(false);
 				expect(open.has(String(noProfile))).toBe(false);
 			});
