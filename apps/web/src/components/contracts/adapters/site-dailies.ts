@@ -6,7 +6,7 @@ import { contract } from "./shared";
 const DAY_MS = 86_400_000;
 const DAILIES_HREF = "/dailies";
 
-/** Next Monday 00:00 UTC, when the playtime rewards reset. */
+/** Next Monday 00:00 UTC, when the collected playtime rewards open again. */
 export function nextMondayUtc(now: number): string {
 	const today = Math.floor(now / DAY_MS) * DAY_MS;
 	const weekday = new Date(today).getUTCDay();
@@ -58,8 +58,9 @@ export function fromDailyTask(task: DailyTask, streakDay = 1): UnifiedContract {
 
 /**
  * A weekly playtime reward and what it pays, with the in-game hours toward
- * it; granted in game when reached, or claimed on /dailies (#1206). Resets
- * on Monday.
+ * it; granted in game when reached, or claimed on /dailies (#1206). The hours
+ * are those of the last 7 days, so nothing runs out on Monday: a collected
+ * reward opens again then.
  */
 export function fromPlaytime(
 	w: DailiesState["weekly"][number],
@@ -75,10 +76,10 @@ export function fromPlaytime(
 	return contract({
 		action,
 		detailHref: DAILIES_HREF,
-		expiresAt: nextMondayUtc(now),
+		expiresAt: w.claimed ? nextMondayUtc(now) : null,
 		goal: w.hours,
 		id: unifiedId("gem", `playtime-${w.key}`),
-		objective: `Play ${w.hours} hours on Titan servers this week`,
+		objective: `Play ${w.hours} hours on Titan servers within 7 days`,
 		progress: w.claimed ? w.hours : Math.min(weeklyHours, w.hours),
 		rewards: w.items.map((item) => ({
 			amount: item.qty,

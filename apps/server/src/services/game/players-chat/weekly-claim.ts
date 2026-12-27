@@ -214,7 +214,7 @@ export async function claimWeeklyOnSite(
 			if (seconds < tier.hours * 3600) {
 				ctx.reject(
 					"NOT_EARNED",
-					`Play ${tier.hours} hours on Titan servers this week to unlock this reward.`
+					`Play ${tier.hours} hours on Titan servers within 7 days to unlock this reward.`
 				);
 			}
 			if (!(await claimTier(ctx, steamId, tier))) {
