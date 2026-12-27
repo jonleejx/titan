@@ -147,6 +147,7 @@
 #include "titan-server/hitloop.sp"
 #include "titan-server/afkvotes.sp"
 #include "titan-server/votetally.sp"
+#include "titan-server/reserved-pure.sp"
 #include "titan-server/reserved.sp"
 #include "titan-server/door.sp"
 #include "titan-server/netlimits.sp"

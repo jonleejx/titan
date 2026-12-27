@@ -63,12 +63,13 @@ bool FarmTarget_MayStay(bool wanted, int answered, int joined)
 }
 
 /**
- * Are there slots for the farm target? `left` are the free ones while it is here, and the last `reserved` are for
- * Titan+ and staff. It leaves one before players run out, and stays only when there are more than that.
+ * Are there slots for the farm target? `left` are the free ones while it is here, and the last `kept` are for
+ * Titan+ and staff. It leaves one before players run out, and stays only when there are more than that. With none
+ * kept it still leaves the last one free, or a player meets a full server before it is gone.
  */
-bool FarmTarget_HasRoom(bool stands, int left, int reserved)
+bool FarmTarget_HasRoom(bool stands, int left, int kept)
 {
-	return left > reserved + (stands ? 0 : 2);
+	return left > (kept > 1 ? kept : 1) + (stands ? 0 : 2);
 }
 
 /**

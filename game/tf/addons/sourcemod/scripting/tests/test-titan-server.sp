@@ -11,6 +11,7 @@
 
 #include "harness.sp"
 #include "../titan-server/pure.sp"
+#include "../titan-server/reserved-pure.sp"
 #include "../titan-server/names.sp"
 
 public Plugin myinfo =
@@ -58,6 +59,7 @@ public void OnPluginStart()
 	Tests_Run("SteamId64_Account a SteamID64 or nothing", Test_SteamId64Account);
 	Tests_Run("FarmTarget_MayStay only on a fresh yes", Test_FarmTargetMayStay);
 	Tests_Run("FarmTarget_HasRoom never the last slots", Test_FarmTargetHasRoom);
+	Tests_Run("Reserved_IsOpen members and staff fill the kept slots first", Test_ReservedIsOpen);
 	Tests_Run("Process_ParseExit clean, crash, anything else", Test_ParseExit);
 	Tests_Run("Process_Uptime from Linux's own numbers", Test_ProcessUptime);
 	Tests_End();
@@ -132,6 +134,25 @@ void Test_FarmTargetHasRoom()
 	AssertFalse("it comes in and would leave again soon", FarmTarget_HasRoom(false, 4, 2));
 	AssertTrue("it comes in with room", FarmTarget_HasRoom(false, 5, 2));
 	AssertFalse("full, none reserved", FarmTarget_HasRoom(true, 0, 0));
+	AssertFalse("none kept, the last one is for a player", FarmTarget_HasRoom(true, 1, 0));
+	AssertTrue("none kept, two are free", FarmTarget_HasRoom(true, 2, 0));
+}
+
+void Test_ReservedIsOpen()
+{
+	AssertEq("nobody of them here", Reserved_Left(2, 0), 2);
+	AssertEq("one of them", Reserved_Left(2, 1), 1);
+	AssertEq("more of them than slots", Reserved_Left(2, 5), 0);
+	AssertEq("turned off", Reserved_Left(0, 3), 0);
+	AssertFalse("MvM, 9 of 10, no member among them", Reserved_IsOpen(9, 10, Reserved_Left(1, 0)));
+	AssertTrue("MvM, 9 of 10, one member among them", Reserved_IsOpen(9, 10, Reserved_Left(1, 1)));
+	AssertTrue("MvM, 9 of 10, four members among them", Reserved_IsOpen(9, 10, Reserved_Left(1, 4)));
+	AssertTrue("MvM, 8 of 10, no member among them", Reserved_IsOpen(8, 10, Reserved_Left(1, 0)));
+	AssertFalse("32 slots, 30 on, no member", Reserved_IsOpen(30, 32, Reserved_Left(2, 0)));
+	AssertTrue("32 slots, 30 on, one member", Reserved_IsOpen(30, 32, Reserved_Left(2, 1)));
+	AssertFalse("32 slots, 31 on, one member", Reserved_IsOpen(31, 32, Reserved_Left(2, 1)));
+	AssertTrue("32 slots, 31 on, two members", Reserved_IsOpen(31, 32, Reserved_Left(2, 2)));
+	AssertFalse("the member left: kept again for the next one", Reserved_IsOpen(9, 10, Reserved_Left(1, 0)));
 }
 
 void Test_HexDigits()
