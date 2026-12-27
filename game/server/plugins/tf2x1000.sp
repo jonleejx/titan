@@ -120,6 +120,7 @@ ConVar cvarCritsDiamondback;
 ConVar cvarCritsManmelter;
 ConVar cvarZatoichiSheathThreshold;
 ConVar cvarFeignDeathDuration;
+ConVar cvarRandomizer; // of the Randomizer plugin; null on a server without it
 
 // The website's lists over the config files (titantf/titan#1706).
 #define BALANCE_DEFAULT  "x1000"
@@ -285,6 +286,8 @@ public void OnPluginStart()
 
 public void OnConfigsExecuted()
 {
+	// Once for each map: looking for a setting that does not exist goes through all of TF2's, too slow for each spawn (#2834).
+	cvarRandomizer = FindConVar("tf2items_rnd_enabled");
 	if(!cvarEnabled.BoolValue)
 	{
 		return;
@@ -2674,15 +2677,7 @@ public Action OnPostInventoryApplication(Handle event, const char[] name, bool d
 		ApplyBaseHealth(owner);
 		weaponHealth[owner] = GetWeaponHealth(owner);
 	}
-	float delay;
-	if(FindConVar("tf2items_rnd_enabled"))
-	{
-		delay = FindConVar("tf2items_rnd_enabled").BoolValue ? 0.3 : 0.1;
-	}
-	else
-	{
-		delay = 0.1;
-	}
+	float delay = cvarRandomizer != null && cvarRandomizer.BoolValue ? 0.3 : 0.1;
 
 	// Vita-Saw organ collection * 10: only the charge kept over a death, not at a resupply locker
 	int client = GetClientOfUserId(userid);
@@ -2727,7 +2722,7 @@ public Action Timer_FixClips(Handle hTimer, any userid)
 
 		if(IsValidEntity(weapon) && !IsBoosted(weapon))
 		{
-			if(FindConVar("tf2items_rnd_enabled") && FindConVar("tf2items_rnd_enabled").BoolValue)
+			if(cvarRandomizer != null && cvarRandomizer.BoolValue)
 			{
 				Randomizer_CheckAmmo(client, weapon);
 			}
