@@ -11,9 +11,21 @@ import { Button } from "@hype/ui/components/button";
 import { Label } from "@hype/ui/components/label";
 import { useQuery } from "@tanstack/react-query";
 import { SearchIcon } from "lucide-react";
+import dynamic from "next/dynamic";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 
-import { ItemPickerDialog, type PickerItem } from "./item-picker";
+import { useOpenedOnce } from "@/components/core/lazy-dialog";
+
+import type {
+	ItemPickerDialog as ItemPickerDialogType,
+	PickerItem,
+} from "./item-picker";
+
+/* The picker's grid and filters are a chunk of their own, loaded on first open. */
+const ItemPickerDialog = dynamic(
+	() => import("./item-picker").then((m) => m.ItemPickerDialog),
+	{ ssr: false }
+) as typeof ItemPickerDialogType;
 
 type Found<T> = PickerItem & { source: T };
 
@@ -94,6 +106,7 @@ export function CatalogPickerDialog<T>({
 	toItem,
 }: CatalogPickerDialogProps<T>) {
 	const [q, setQ] = useState("");
+	const mounted = useOpenedOnce(open);
 	// Each opening starts with an empty search box, so drop the old results.
 	useEffect(() => {
 		if (!open) {
@@ -114,6 +127,9 @@ export function CatalogPickerDialog<T>({
 	);
 	const hint = `Type at least ${minSearch} letters of the name.`;
 	const emptyText = searching ? "No item matches." : hint;
+	if (!mounted) {
+		return null;
+	}
 	return (
 		<ItemPickerDialog
 			defaultSort="name"

@@ -10,6 +10,7 @@ import {
 } from "@hype/contracts/admin-sponsorships";
 import { Button } from "@hype/ui/components/button";
 import type { Route } from "next";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -21,7 +22,6 @@ import { ReasonDialog } from "@/components/core/reason-dialog";
 import { toast } from "@/lib/toast";
 
 import { SponsorshipDecision } from "./sponsorship-decision";
-import { EditSponsorshipButton } from "./sponsorship-editor";
 import { SponsorshipFacts, SponsorshipVideo } from "./sponsorship-facts";
 import { STATUS_TONE } from "./sponsorship-text";
 import {
@@ -29,6 +29,22 @@ import {
 	useRefreshSponsorships,
 	useSponsorship,
 } from "./use-sponsorships";
+
+/** The Edit button brings its whole form, so it loads after the page. */
+const EditSponsorshipButton = dynamic(
+	() =>
+		import("./sponsorship-editor").then(
+			(module) => module.EditSponsorshipButton
+		),
+	{
+		loading: () => (
+			<Button disabled variant="secondary">
+				Edit
+			</Button>
+		),
+		ssr: false,
+	}
+);
 
 function DeleteButton({ sponsorship }: { sponsorship: Detail }) {
 	const router = useRouter();
