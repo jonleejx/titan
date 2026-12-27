@@ -245,7 +245,13 @@ const ONE_EPISODE_JOBS: readonly JobSeed[] = [
 		"Evacuation Notice",
 		1,
 		"The base is leaving. In pieces.",
-		task("kill", 60, "Destroy # robots in Episode 12", inEpisode("12"))
+		// The mission has five robots with a lot of health, so damage (#3297).
+		task(
+			"damage",
+			20_000,
+			"Deal # damage to robots in Episode 12",
+			inEpisode("12")
+		)
 	),
 	job(
 		"Sand in the Gears",

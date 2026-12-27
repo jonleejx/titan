@@ -10,7 +10,8 @@
 //   (titan-supply/floor.sp Hook_XpVialTouch);
 // - `kill_skeleton`: TF2's `halloween_skeleton_killed` (titan-law/misc.sp)
 //   and the seasonal skeleton horde (titan-seasonal/horde.sp); the map rule
-//   keeps it to MvM, where the skeletons are robots;
+//   keeps it to MvM, where the skeletons are robots with a skeleton model
+//   (titan-seasonal/halloween.sp);
 // - `collect_soul`: TF2's `halloween_soul_collected`, counted by soul_count
 //   (titan-law/misc.sp).
 import {

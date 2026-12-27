@@ -5,6 +5,7 @@ import { fitContractsOnce } from "../services/challenges/contract-fit";
 import { endGatheringOnce } from "../services/challenges/gathering-ended";
 import { convertEndedThemes } from "../services/challenges/theme-jobs";
 import { raiseClassReunionOnce } from "../services/game/challenges-contracts/job-pool/class-reunion";
+import { fixEpisode12JobOnce } from "../services/game/challenges-contracts/job-pool/episode-12";
 import { seedJobPoolOnce } from "../services/game/challenges-contracts/job-pool/seed";
 import { markOffered } from "../services/progression/contract-rotation";
 import { restockContracts } from "../services/progression/contracts";
@@ -26,6 +27,9 @@ export const seedJobPoolJob = defineJob({
 		const raised = await raiseClassReunionOnce();
 		if (raised) {
 			ctx.log("guild contract goals raised", { raised });
+		}
+		if (await fixEpisode12JobOnce()) {
+			ctx.log("Episode 12 job counts damage now");
 		}
 		if (!seed) {
 			return { done: true, stocked: 0 };

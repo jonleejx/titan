@@ -5,6 +5,8 @@
 //   gives robots Halloween hats (1 in 5 a skeleton model) and every player
 //   the Halloween spells (voice, pumpkin bombs, green flames, death ghosts);
 //   Christmas in MvM gives BLU robots a festive hat;
+// - death of a robot with a skeleton model: law `kill_skeleton` for the player
+//   who destroyed it (#3298);
 // - death: in Halloween a killed player may raise a skeleton (1 in 8, bots
 //   1 in 80) and drop a crumpkin (1 in 3, bots 1 in 30): crit candy on pickup,
 //   law `pickup_crumpkin`;
@@ -20,6 +22,8 @@
 /** This map keeps its soul packs outside Halloween (set on each map start). */
 static bool g_bHalloweenKeepSouls;
 static int s_iSpellTipTold[MAXPLAYERS + 1];
+/** This robot wears a skeleton model in this life. */
+static bool s_bSkeletonRobot[MAXPLAYERS + 1];
 
 static const int g_iHalloweenBotHats[] =
 {
@@ -50,6 +54,7 @@ void Halloween_OnMapStart()
 public void Event_HolidaySpawn(Event event, const char[] name, bool dontBroadcast)
 {
 	int client = GetClientOfUserId(event.GetInt("userid"));
+	s_bSkeletonRobot[client] = false;
 	if (client <= 0 || !IsClientInGame(client) || GetEntProp(client, Prop_Send, "m_bInUpgradeZone") != 0)
 	{
 		return;
@@ -107,6 +112,7 @@ void Halloween_SkeletonModel(int userid, const char[] model)
 	SetVariantString(model);
 	AcceptEntityInput(client, "SetCustomModel");
 	SetEntProp(client, Prop_Send, "m_bUseClassAnimations", 1);
+	s_bSkeletonRobot[client] = true;
 }
 
 public Action Timer_HalloweenBotModel(Handle timer, int userid)
@@ -138,6 +144,11 @@ public Action Event_HolidayDeath(Event event, const char[] name, bool dontBroadc
 		return Plugin_Continue;
 	}
 	bool bot = IsFakeClient(client);
+	if (bot && s_bSkeletonRobot[client])
+	{
+		s_bSkeletonRobot[client] = false;
+		Seasonal_Law(attacker, LAW_KILL_SKELETON);
+	}
 	if (GetRandomInt(1, bot ? 80 : 8) == 1)
 	{
 		Halloween_SpawnSkeleton(client);

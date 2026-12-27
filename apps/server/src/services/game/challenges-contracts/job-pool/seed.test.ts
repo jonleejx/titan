@@ -32,6 +32,7 @@ import { RANK_CONTRACTS } from "../rank-contracts-data";
 import { SIDE_CONTRACTS } from "../side-contracts-data";
 import { CAMPAIGN_IDEA_JOBS } from "./campaign-ideas-jobs";
 import { CLASS_REUNION_MIGRATION_ID } from "./class-reunion";
+import { EPISODE_12_MIGRATION_ID } from "./episode-12";
 import { GUILD_JOBS, POOL_JOBS } from "./index";
 import { NEW_MACHINE_ATTACKS_JOBS } from "./machine-attacks-jobs";
 import { JOB_POOL_MIGRATION_ID } from "./seed";
@@ -255,4 +256,43 @@ test("Class Reunion in the database gets its bigger goals once; staff edits and 
 	);
 	await run();
 	expect(await goals()).toContain("60: Get 60 kills as Scout");
+});
+
+test("Evacuation Notice in the database asks for damage once; staff edits and taken runs stay (#3297)", async () => {
+	await needs();
+	await run();
+	const contract = await ContractModel.findOne({
+		name: "Evacuation Notice",
+	}).lean();
+	const contractId = contract?._id;
+	const [kill, damage] = await Promise.all([
+		LawModuleModel.findOne({ code: "kill" }).lean(),
+		LawModuleModel.findOne({ code: "damage" }).lean(),
+	]);
+	const old = {
+		description: "Destroy 60 robots in Episode 12",
+		goal: 60,
+		lawModuleId: kill?._id,
+	};
+	const again = async (stored: { goal: number }) => {
+		await ContractTaskModel.updateOne(
+			{ contractId, runId: null },
+			{ $set: { ...old, ...stored } }
+		);
+		await mongoose.connection
+			.collection<{ _id: string }>("data_migrations")
+			.deleteOne({ _id: EPISODE_12_MIGRATION_ID });
+		await run();
+		return ContractTaskModel.findOne({ contractId, runId: null }).lean();
+	};
+	const runId = new mongoose.Types.ObjectId();
+	await ContractTaskModel.create({ ...old, contractId, runId });
+
+	expect(await again({ goal: 60 })).toMatchObject({
+		description: "Deal 20,000 damage to robots in Episode 12",
+		goal: 20_000,
+		lawModuleId: damage?._id,
+	});
+	expect((await ContractTaskModel.findOne({ runId }).lean())?.goal).toBe(60);
+	expect((await again({ goal: 5 }))?.goal).toBe(5);
 });
