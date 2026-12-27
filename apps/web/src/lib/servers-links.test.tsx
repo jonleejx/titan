@@ -6,7 +6,7 @@
 // is off) none of them links to /servers and the blocks about live servers
 // are gone; with the switch on they are all back. The landing's reads are
 // passed in (LandingReads), so no module is mocked.
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 import type { ReactNode } from "react";
 
 import { HubEmpty } from "@/components/contracts-hub/hub-states";
@@ -107,6 +107,25 @@ const chapterView = (
 			)
 		: "";
 
+/** The home page's right column, rendered with these switches. */
+const railView = (switches: typeof OFF) =>
+	renderWithSwitches(
+		<HomeRail
+			announcements="activity"
+			home={null}
+			seed={{
+				advent: null,
+				hunt: null,
+				mapWeek: null,
+				nowMs: 0,
+				panel: null,
+				servers: BROWSER,
+			}}
+			signedIn={false}
+		/>,
+		switches
+	);
+
 /** Every block, rendered with these switches. */
 async function views(switches: typeof OFF) {
 	// The landing reads the switches on the server too (its chapters), the
@@ -126,23 +145,18 @@ async function views(switches: typeof OFF) {
 		landing: render(landing),
 		legends: chapterView(SERVERS_CHAPTER, switches),
 		map: render(<MapServers servers={[SERVER]} />),
-		rail: render(
-			<HomeRail
-				announcements="activity"
-				home={null}
-				seed={{
-					advent: null,
-					hunt: null,
-					mapWeek: null,
-					nowMs: 0,
-					panel: null,
-					servers: BROWSER,
-				}}
-				signedIn={false}
-			/>
-		),
+		rail: railView(switches),
 	};
 }
+
+// The rail's widgets are in a chunk of their own (home-panel-chunk.tsx). The
+// first render asks for it and draws nothing in its place; once it is loaded,
+// every later render has the widgets.
+beforeAll(async () => {
+	railView(ON);
+	await import("@/components/home-widgets/widget-list");
+	await new Promise((resolve) => setTimeout(resolve, 0));
+});
 
 describe("OpenSection", () => {
 	const gate = (switches: typeof OFF | null, fallback?: string) =>
@@ -183,6 +197,7 @@ describe("servers switch off", () => {
 		expect(landing).not.toContain("Pick one from the live list");
 		expect(landing).toContain("Join Titan today.");
 		expect(landing).not.toContain("start playing today");
+		expect(rail).toContain("data-home-widgets");
 		expect(rail).not.toContain("12 playing now");
 		expect(rail).toContain("Terms");
 		expect(map).toBe("");

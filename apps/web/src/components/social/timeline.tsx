@@ -12,10 +12,8 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { ComponentProps, ComponentType } from "react";
 
-import { BirthdayBand } from "@/components/birthday/birthday-band";
 import type { HomeResponse } from "@/components/core/types";
 import { HomeWidgetsProvider } from "@/components/home-widgets/home-widgets-provider";
-import { HomePanelDrawer } from "@/components/home-widgets/widget-drawer";
 import { SeasonalSeparator } from "@/components/seasonal/seasonal-separator";
 import type { BrowserResponse } from "@/components/servers/types";
 import { PageHeader } from "@/components/site/page-header";
@@ -34,6 +32,7 @@ import { HOME_TITLE, TITLE_SUFFIX } from "@/lib/seo";
 import { getMe } from "@/lib/session";
 import { FeedTitle } from "./feed-title";
 import { HomeComposer } from "./home-composer-chunk";
+import { BirthdayBand, HomePanelDrawer } from "./home-panel-chunk";
 import { HomeRail } from "./home-rail";
 
 async function safe<T>(fn: () => Promise<T>): Promise<T | null> {

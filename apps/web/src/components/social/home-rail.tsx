@@ -8,7 +8,6 @@ import { SiteAlertRail } from "@/components/admin/site-alert-rail";
 import { DOCS_URL, HELP_URL } from "@/components/core/docs-link";
 import { Num } from "@/components/core/num";
 import type { HomeResponse } from "@/components/core/types";
-import { WidgetList } from "@/components/home-widgets/widget-list";
 import type { WidgetSeed } from "@/components/home-widgets/widget-seed";
 import { SnowCap } from "@/components/seasonal/snow-cap";
 import { AuthorAvatar } from "@/components/social/author";
@@ -16,6 +15,7 @@ import { PlayerLink } from "@/components/social/profile-hover";
 import { formatNumberFull } from "@/lib/format";
 import { CommunityStats } from "./community-stats";
 import { DailyCard, PlusUpsell, RebirthReadyCard } from "./home-cards-lazy";
+import { WidgetList } from "./home-panel-chunk";
 
 /** A block of the right column: filled, borderless, with a display heading. */
 export function RailBlock({
