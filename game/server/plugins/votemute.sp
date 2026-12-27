@@ -264,7 +264,8 @@ void EndVote(bool passed, int percent, int total)
 	if (!passed)
 	{
 		LogAction(-1, -1, "Vote to %s %s failed.", VERBS[g_iKind], g_sTarget);
-		PrintToChatAll("%sThe vote to %s %s failed: %d%% Yes of %d votes.", TITAN_TAG_NAMES, VERBS[g_iKind], g_sTarget, percent, total);
+		PrintToChatAll("%sThe vote to %s %s failed: %d%% Yes of %d %s.", TITAN_TAG_NAMES, VERBS[g_iKind], g_sTarget, percent, total,
+			total == 1 ? "vote" : "votes");
 		return;
 	}
 	int target = FindAccount(g_iTarget);
@@ -281,7 +282,7 @@ void EndVote(bool passed, int percent, int total)
 		return;
 	}
 	Punish(target, g_iKind);
-	PrintToChatAll("%s%N is %s: %d%% Yes of %d votes.", TITAN_TAG_NAMES, target, DONE[g_iKind], percent, total);
+	PrintToChatAll("%s%N is %s: %d%% Yes of %d %s.", TITAN_TAG_NAMES, target, DONE[g_iKind], percent, total, total == 1 ? "vote" : "votes");
 }
 
 /** The vote passed while they were away: leaving during a vote does not get anybody out of it. */

@@ -20,6 +20,7 @@ void Test_NewYearHud()
 	AssertTrue("a text over its second line", NY_HudCovers(-1.0, 0.35));
 	AssertTrue("not a Legend's, over it", !NY_HudCovers(-1.0, TITAN_HUD_TOP_Y));
 	AssertTrue("not a tank's, under it", !NY_HudCovers(-1.0, TITAN_HUD_TANK_Y));
+	AssertTrue("not a REM's, under it", !NY_HudCovers(-1.0, TITAN_HUD_MUSIC_Y));
 	AssertTrue("not one at the side", !NY_HudCovers(0.03, TITAN_HUD_NEWS_Y));
 	AssertEq("as long as a new wave shows", NY_HudWait(5.5), 6);
 	AssertEq("never for long", NY_HudWait(600.0), NY_HUD_WAIT_MOST);

@@ -203,7 +203,8 @@ void Jackpot_OnDepositResult(int client, TitanEventStatus status, const char[] c
 	{
 		char name[TITAN_CHAT_NAME_BYTES];
 		Casino_Name(client, name, sizeof(name));
-		Casino_ChatAll("%s has entered the jackpot. The pot now holds %s%s%s with %i players.", name, CASINO_BLUE, total, CASINO_WHITE, s_Players);
+		Casino_ChatAll("%s has entered the jackpot. The pot now holds %s%s%s with %i %s.", name, CASINO_BLUE, total, CASINO_WHITE, s_Players,
+			s_Players == 1 ? "player" : "players");
 	}
 	if (s_Players >= 2)
 	{
@@ -276,7 +277,8 @@ public Action Timer_JackpotHud(Handle timer)
 		{
 			Casino_CoinsText(deposit, mine, sizeof(mine));
 			SetHudTextParams(0.02, -1.0, 1.1, 255, 255, 255, 255);
-			ShowSyncHudText(i, s_hHud, "Timeleft: %i seconds\nJackpot: %s\nPlayers: %i\nChance: %.2f%% (%s)", s_TimeLeft < 0 ? 0 : s_TimeLeft, total, s_Players, Jackpot_Chance(deposit), mine);
+			ShowSyncHudText(i, s_hHud, "Time left: %i %s\nJackpot: %s\nPlayers: %i\nChance: %.2f%% (%s)", s_TimeLeft < 0 ? 0 : s_TimeLeft,
+				s_TimeLeft == 1 ? "second" : "seconds", total, s_Players, Jackpot_Chance(deposit), mine);
 		}
 	}
 	return Plugin_Continue;

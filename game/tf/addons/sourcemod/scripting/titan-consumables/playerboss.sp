@@ -120,7 +120,7 @@ bool PlayerBoss_CheckUsable(int client, const char[] fn)
 	}
 	else if (left > 0)
 	{
-		FormatEx(why, sizeof(why), "The last player boss was here a moment ago. Try again in %d seconds.", left);
+		FormatEx(why, sizeof(why), "The last player boss was here a moment ago. Try again in %d %s.", left, left == 1 ? "second" : "seconds");
 	}
 	else if (Giant_Resized(client))
 	{
