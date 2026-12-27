@@ -22,7 +22,7 @@ import {
 import { ENV } from "../../../env.server";
 import { getGameVersion } from "../../servers/game";
 import { findServerSponsor } from "../../servers/sponsored/lookup";
-import { tradebotConfigFromEnv } from "../../tradebot/config";
+import { liveTradebotConfig } from "../../tradebot/config";
 import { itemOrdersOpen } from "../../tradebot/payout-order";
 import type { GameServerCtx } from "../core/types";
 import { escapeRegex, revOf } from "./util";
@@ -32,7 +32,7 @@ const CI = { locale: "en", strength: 2 } as const;
 /** Menu info strings are short; descriptions longer than this are cut. */
 const COMMAND_DESCRIPTION_MAX = 240;
 const LT_RE = /&lt;/g;
-const tradebot = tradebotConfigFromEnv(ENV);
+const tradebot = liveTradebotConfig(ENV);
 
 const pages = (total: number, size: number) =>
 	Math.max(1, Math.ceil(total / size));

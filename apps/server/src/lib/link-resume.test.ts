@@ -16,11 +16,11 @@ import {
 	resetTestDatabase,
 	SERVER_TEST_DB_URL,
 } from "../testing/db";
+import { DISCORD_TEST_KEYS } from "../testing/shared-settings";
 
 process.env.DATABASE_URL = SERVER_TEST_DB_URL;
 process.env.JOBS_ENABLED = "false";
-process.env.DISCORD_CLIENT_ID = "link-resume-test";
-process.env.DISCORD_CLIENT_SECRET = "link-resume-test-secret";
+Object.assign(process.env, DISCORD_TEST_KEYS);
 
 /** Discord's side: "code-<id>" → token "dc-<id>" → Discord user <id>. */
 const realFetch = globalThis.fetch;

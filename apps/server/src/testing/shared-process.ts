@@ -106,6 +106,9 @@ export async function shareProcess(
 	Object.assign(process.env, FIRST_SETTINGS, kept);
 	await followEnv(Object.keys(kept));
 	const { memoryRateLimits } = await import("../lib/rate-limit");
+	const { resetItemCounterCache } = await import(
+		"../services/inventory/item-counter"
+	);
 	const env = { ...process.env };
 	beforeEachTestFile(async () => {
 		mock.restore();
@@ -113,6 +116,8 @@ export async function shareProcess(
 		restoreEnv(env);
 		settings();
 		memoryRateLimits.clear();
+		// The database is empty again, so its item numbers start again too.
+		resetItemCounterCache();
 		if (mongoose.connection.readyState === 1) {
 			await resetTestDatabase();
 		}

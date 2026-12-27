@@ -149,6 +149,21 @@ export function tradebotConfigFromEnv(env: TradebotEnv): TradebotConfig {
 }
 
 /**
+ * The config as `env` is when a field is read, not when the module loads: the
+ * server's settings never change while it runs, but a test file makes its own (#3245).
+ */
+export function liveTradebotConfig(env: TradebotEnv): TradebotConfig {
+	const config = tradebotConfigFromEnv(env);
+	for (const key of Object.keys(config) as (keyof TradebotConfig)[]) {
+		Object.defineProperty(config, key, {
+			enumerable: true,
+			get: () => tradebotConfigFromEnv(env)[key],
+		});
+	}
+	return config;
+}
+
+/**
  * Secrets for the bot API middleware. TRADEBOT_ENABLED=false is the kill
  * switch: the bot API answers 503 for every route (match, claim, fulfil, ...)
  * even while the secrets are still set.

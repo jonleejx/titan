@@ -57,7 +57,7 @@ import {
 } from "../../services/commerce/item-stock";
 import { withdrawItems } from "../../services/commerce/item-withdraw";
 import { withdrawalRequirements } from "../../services/commerce/withdrawal-rules";
-import { tradebotConfigFromEnv } from "../../services/tradebot/config";
+import { liveTradebotConfig } from "../../services/tradebot/config";
 import { purchaseLimit, requestKey } from "./common";
 import { createPolarCheckout, polarProductIds } from "./integrations";
 
@@ -90,7 +90,7 @@ const autoWriteLimit = rateLimit({
 	windowMs: 60_000,
 });
 
-const tradebot = tradebotConfigFromEnv(ENV);
+const tradebot = liveTradebotConfig(ENV);
 
 export const exchangeRoutes = new Hono<AppEnv>()
 	/** GET /exchange → dashboard (wallets, stats, recent 4, stock, queue). */

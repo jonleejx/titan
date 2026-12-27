@@ -63,10 +63,7 @@ import {
 } from "../services/tradebot/bot-orders";
 import { recordHeartbeat, releaseLease } from "../services/tradebot/bot-status";
 import { isOrderCode } from "../services/tradebot/code";
-import {
-	botApiSecrets,
-	tradebotConfigFromEnv,
-} from "../services/tradebot/config";
+import { botApiSecrets, liveTradebotConfig } from "../services/tradebot/config";
 import { listDonations } from "../services/tradebot/donations";
 import { fulfilOrder } from "../services/tradebot/fulfil";
 import {
@@ -95,7 +92,7 @@ import {
 	tradeHoldRoutes,
 } from "./tradebot-trades";
 
-const config = tradebotConfigFromEnv(ENV);
+const config = liveTradebotConfig(ENV);
 
 /* -------------------------------- schemas --------------------------------- */
 

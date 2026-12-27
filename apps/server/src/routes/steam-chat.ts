@@ -23,16 +23,13 @@ import {
 } from "../services/support/chat-ticket-schemas";
 import { openSteamTicket } from "../services/support/chat-tickets";
 import { botAuth, mongoNonceStore } from "../services/tradebot/auth";
-import {
-	botApiSecrets,
-	tradebotConfigFromEnv,
-} from "../services/tradebot/config";
+import { botApiSecrets, liveTradebotConfig } from "../services/tradebot/config";
 import { relayRoutes } from "./support/relays";
 
 const AUTH_NOTE =
 	"Server-to-server (the Steam bot): the same bearer token and signed request as the trade bot's payment routes.";
 
-const config = tradebotConfigFromEnv(ENV);
+const config = liveTradebotConfig(ENV);
 
 export const steamChatRoutes = new Hono<AppEnv>();
 

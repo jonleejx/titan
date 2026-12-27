@@ -18,10 +18,10 @@ import { describe } from "../../lib/route-meta";
 import { getFlags } from "../../services/core/flags";
 import { serversLive } from "../../services/servers/servers-live";
 import { serverHudBase } from "../../services/tf2/hud/base";
-import { tradebotConfigFromEnv } from "../../services/tradebot/config";
+import { liveTradebotConfig } from "../../services/tradebot/config";
 import { itemOrdersOpen } from "../../services/tradebot/payout-order";
 
-const tradebot = tradebotConfigFromEnv(ENV);
+const tradebot = liveTradebotConfig(ENV);
 
 export const flagsRoutes = new Hono<AppEnv>()
 	/** GET /api/core/flags → { [key]: boolean } for every registered flag (public). */

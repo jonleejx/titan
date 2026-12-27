@@ -10,17 +10,14 @@ import { hitMongo } from "../../../lib/rate-limit";
 import { SELL_GEM_CREDIT_CENTS } from "../../commerce/constants";
 import { getProfileByUserId } from "../../commerce/users";
 import { backpackFor } from "../../tradebot/backpack-check";
-import {
-	type TradebotConfig,
-	tradebotConfigFromEnv,
-} from "../../tradebot/config";
+import { liveTradebotConfig, type TradebotConfig } from "../../tradebot/config";
 import { botRates } from "../../tradebot/products";
 import type { MenuPlayer, MenuRow, MenuScreen, PlayerMenu } from "./types";
 
 const SITE = "/bank";
 const EXCHANGE_SITE = "/bank/exchange";
 
-const tradebot = tradebotConfigFromEnv(ENV);
+const tradebot = liveTradebotConfig(ENV);
 
 /** The website's limit (routes/tradebot-order-offers.ts), on the same counter. */
 const COUNT_LIMIT = {

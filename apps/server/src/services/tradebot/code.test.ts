@@ -8,6 +8,7 @@ import {
 	looksLikeOrderCode,
 } from "./code";
 import {
+	liveTradebotConfig,
 	priceInKeys,
 	type TradebotConfig,
 	tradebotConfigFromEnv,
@@ -18,6 +19,15 @@ const config: TradebotConfig = {
 	keysPerMonth: 2,
 	keysPerYear: 20,
 };
+
+test("a live config follows its settings, also in a copy made later", () => {
+	const env = { TITAN_PLUS_KEYS_PER_MONTH: 1 };
+	const live = liveTradebotConfig(env);
+	expect(live).toEqual(tradebotConfigFromEnv(env));
+	env.TITAN_PLUS_KEYS_PER_MONTH = 3;
+	expect(priceInKeys(2, live)).toBe(6);
+	expect({ ...live }).toEqual(tradebotConfigFromEnv(env));
+});
 
 describe("codes & pricing", () => {
 	test("generated codes are canonical and extracted from free text", () => {

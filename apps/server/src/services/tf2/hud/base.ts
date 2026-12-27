@@ -24,14 +24,33 @@ export interface HudBaseSource {
 	ready: () => boolean;
 }
 
-/** The base in `dir` (unset: never there), opened and described lazily. */
-export function hudBaseSource(dir: string | undefined): HudBaseSource {
+/**
+ * The base in the folder that `folder` names (unset: never there), opened and
+ * described lazily, and again only when it names another one.
+ */
+export function hudBaseSource(folder: () => string | undefined): HudBaseSource {
+	let openedIn: string | undefined;
 	let opened: HudBase | undefined;
 	let described: HudDefaults | undefined;
 
-	const ready = () => Boolean(opened || (dir && hudBaseExists(dir)));
+	/** The folder now; a base opened in another one is forgotten. */
+	function current(): string | undefined {
+		const dir = folder();
+		if (dir !== openedIn) {
+			openedIn = dir;
+			opened = undefined;
+			described = undefined;
+		}
+		return dir;
+	}
+
+	function ready(): boolean {
+		const dir = current();
+		return Boolean(opened || (dir && hudBaseExists(dir)));
+	}
 
 	function base(): HudBase {
+		const dir = current();
 		if (opened) {
 			return opened;
 		}
@@ -49,7 +68,8 @@ export function hudBaseSource(dir: string | undefined): HudBaseSource {
 	return {
 		base,
 		defaults: () => {
-			described ??= describeDefaults(base());
+			const from = base();
+			described ??= describeDefaults(from);
 			return described;
 		},
 		ready,
@@ -57,4 +77,4 @@ export function hudBaseSource(dir: string | undefined): HudBaseSource {
 }
 
 /** This server's base (`TF2_HUD_BASE_DIR`); the routes and the flag read it. */
-export const serverHudBase = hudBaseSource(ENV.TF2_HUD_BASE_DIR);
+export const serverHudBase = hudBaseSource(() => ENV.TF2_HUD_BASE_DIR);

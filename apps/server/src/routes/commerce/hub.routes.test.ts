@@ -282,6 +282,8 @@ describe("GET /profit", () => {
 			{ at: daysAgo(10), delta: -300, reason: "shop.purchase" },
 			// Older than both.
 			{ at: daysAgo(40), delta: 9999, reason: "seed.demo" },
+			// Gems to pay with: the database refuses a balance below zero.
+			{ at: daysAgo(40), currency: "gems", delta: 500, reason: "seed.demo" },
 		];
 		await seedLedger(a, rows);
 		const r = await report(a);
