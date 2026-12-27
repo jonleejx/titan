@@ -226,6 +226,33 @@ describe("closing a week", () => {
 		expect(ownerScores.you).toBeNull();
 	});
 
+	test("a run counts in the week it was finished in, not again when it is claimed later", async () => {
+		const { guild, member, officer } = await crew();
+		const id = await staffContract();
+		const start = weekStart(Date.now()) - WEEK_MS;
+		const pickedAt = start + HOUR;
+		await joinedBefore(guild.id, start - WEEK_MS);
+		await pickedWeek(guild.id, start - WEEK_MS, id, officer.id, false);
+		await pickedWeek(guild.id, start, id, officer.id, false);
+		// Both started the week before. The member finished before this pick and
+		// claimed after it; the officer finished after it.
+		for (const [user, completedAt] of [
+			[member, start - HOUR],
+			[officer, pickedAt + HOUR],
+		] as const) {
+			// biome-ignore lint/performance/noAwaitInLoops: one run after the other
+			const { _id } = await run(user, id, "rewarded", start - 2 * HOUR);
+			await ContractRunModel.updateOne(
+				{ _id },
+				{ $set: { completedAt: new Date(completedAt), rewardedAt: new Date() } }
+			);
+		}
+		await closeEndedGuildContractWeeks(Date.now());
+		const read = await readGuildWeekScore(guild.id, start);
+		expect(read?.members.map((m) => String(m.userId))).toEqual([officer.id]);
+		expect(read?.score).toBe(countedPart(100, pickedGoal(3)));
+	});
+
 	test("a guild that picked nothing has no score", async () => {
 		const { guild, member } = await crew();
 		const res = await call("GET", `/${guild.tag}/contracts/last-week`, member);

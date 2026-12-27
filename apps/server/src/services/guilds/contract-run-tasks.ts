@@ -27,10 +27,10 @@ import { type ObjectId, oid } from "./guards";
 interface MyRun {
 	_id: ObjectId;
 	acceptedAt: Date;
+	completedAt?: Date | null;
 	contractId: ObjectId;
 	score?: number;
 	status: (typeof COUNTED_STATUSES)[number];
-	updatedAt?: Date;
 }
 
 /** The viewer's run to show per picked contract: contract id -> run. */
@@ -47,13 +47,13 @@ async function myRuns(
 			$or: [
 				{ acceptedAt: { $gte: since } },
 				{ status: "active" },
-				{ updatedAt: { $gte: since } },
+				{ completedAt: { $gte: since } },
 			],
 			contractId: { $in: week.picks.map((p) => p.contractId) },
 			status: { $in: [...COUNTED_STATUSES] },
 			userId: oid(viewerId),
 		},
-		{ acceptedAt: 1, contractId: 1, score: 1, status: 1, updatedAt: 1 }
+		{ acceptedAt: 1, completedAt: 1, contractId: 1, score: 1, status: 1 }
 	)
 		.sort({ acceptedAt: -1 })
 		.lean<MyRun[]>();

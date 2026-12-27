@@ -169,13 +169,13 @@ describe("openAtPick", () => {
 		);
 		expect(
 			openAtPick(
-				{ acceptedAt: at(-6), status: "rewarded", updatedAt: at(2) },
+				{ acceptedAt: at(-6), completedAt: at(2), status: "rewarded" },
 				pick
 			)
 		).toBe(true);
 		expect(
 			openAtPick(
-				{ acceptedAt: at(-6), status: "rewarded", updatedAt: at(-1) },
+				{ acceptedAt: at(-6), completedAt: at(-1), status: "rewarded" },
 				pick
 			)
 		).toBe(false);

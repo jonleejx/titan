@@ -114,26 +114,28 @@ const emptyBar = (goal: number): Bar => ({
 interface RunLean {
 	_id: ObjectId;
 	acceptedAt: Date;
+	completedAt?: Date | null;
 	contractId: ObjectId;
 	score?: number;
 	status: string;
-	updatedAt?: Date;
 	userId: ObjectId;
 }
 
 /**
  * Whether a run belongs to a pick made at `pickMs`: started at or after the
- * pick, or started before it and still open then (still running, or changed
+ * pick, or started before it and still open then (still running, or finished
  * after the pick), so a member already on the contract need not drop it (#797).
+ * A run finished before the pick stays out, also when it is claimed or tracked
+ * later: its points went to the week it was finished in.
  */
 export function openAtPick(
-	run: Pick<RunLean, "acceptedAt" | "status" | "updatedAt">,
+	run: Pick<RunLean, "acceptedAt" | "completedAt" | "status">,
 	pickMs: number
 ): boolean {
 	return (
 		run.acceptedAt.getTime() >= pickMs ||
 		run.status === "active" ||
-		(run.updatedAt?.getTime() ?? 0) >= pickMs
+		(run.completedAt?.getTime() ?? 0) >= pickMs
 	);
 }
 
@@ -200,7 +202,7 @@ async function countedRuns(
 			$or: [
 				{ acceptedAt: { $gte: since } },
 				{ status: "active" },
-				{ updatedAt: { $gte: since } },
+				{ completedAt: { $gte: since } },
 			],
 			acceptedAt: { $lt: new Date(untilMs) },
 			contractId: { $in: week.picks.map((p) => p.contractId) },
@@ -209,10 +211,10 @@ async function countedRuns(
 		},
 		{
 			acceptedAt: 1,
+			completedAt: 1,
 			contractId: 1,
 			score: 1,
 			status: 1,
-			updatedAt: 1,
 			userId: 1,
 		},
 		s
