@@ -35,11 +35,14 @@
  * capitals), for the moment before Mona Sans is in: it is not preloaded. Over 15
  * titles of the site Mona Sans is 1.105 times as wide; its own ascent and
  * descent are 1.09 and 0.32. Measure against `local("Arial Bold")`: the family
- * name gives Arial Black at this weight on Windows.
+ * name gives Arial Black at this weight on Windows. Linux has Liberation Sans,
+ * which is as wide as Arial.
  */
 @font-face {
 	font-family: "Mona Fallback";
-	src: local("Arial Bold"), local("Arial-BoldMT"), local("Arial");
+	src:
+		local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+		local("LiberationSans-Bold"), local("Arial");
 	font-weight: 200 900;
 	ascent-override: 98.7%;
 	descent-override: 29%;
