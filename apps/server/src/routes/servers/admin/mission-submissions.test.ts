@@ -14,13 +14,6 @@ import type {
 	MissionSubmissionDetail,
 	MissionSubmissionPage,
 } from "@hype/contracts/mission-submissions";
-import {
-	newBot,
-	newMission,
-	newWave,
-	newWaveSpawn,
-} from "@hype/contracts/mvm/mission";
-import { exportPop } from "@hype/contracts/mvm/pop-export";
 
 import { addVoters, settleByVote } from "../../../testing/staff-vote";
 import {
@@ -35,12 +28,23 @@ import {
 	STAFF_STEAM,
 	send,
 } from "./maps-commands.testing";
+import {
+	addServer,
+	approval,
+	approve,
+	BASE,
+	good,
+	logged,
+	NAME,
+	POP,
+	post,
+	waiting,
+} from "./mission-submissions.testing";
 
 const { recordMissionLoad } = await import(
 	"../../../services/servers/mission-pools/game-read"
 );
 const {
-	GameServerModel,
 	MapPoolModel,
 	MapPoolServerModel,
 	MissionPoolModel,
@@ -51,15 +55,8 @@ const {
 	WorkshopSubmissionModel,
 } = db;
 const { ObjectId } = db.mongoose.Types;
-const admin = buildApp("admin");
 const mod = buildApp("mod");
-const BASE = "/admin/mission-submissions";
-const NAME = "mvm_decoy_night_shift";
 const someId = String(new ObjectId());
-const POP = exportPop({
-	...newMission(),
-	waves: [{ ...newWave(), spawns: [{ ...newWaveSpawn(), spawner: newBot() }] }],
-});
 
 beforeAll(connect, 60_000);
 beforeEach(async () => {
@@ -68,57 +65,6 @@ beforeEach(async () => {
 });
 afterAll(disconnect);
 
-/** A mission of the player that waits for staff; answers its id. */
-async function waiting(
-	mission: Record<string, unknown> = {},
-	entry: Record<string, unknown> = {}
-): Promise<string> {
-	const doc = await WorkshopSubmissionModel.create({
-		author: true,
-		mission: {
-			allowCopy: false,
-			checks: [{ level: "warning", message: "Wave 1 is long" }],
-			credits: 100,
-			map: "mvm_decoy",
-			missionId: new ObjectId(),
-			missionName: NAME,
-			name: "Night shift",
-			needsRafmod: false,
-			popfile: POP,
-			slug: "AAAAAAAAAA",
-			submittedAt: new Date(),
-			tests: [],
-			tier: "normal",
-			version: 1,
-			waveCount: 1,
-			waveList: [{ credits: 100, robots: 16, tanks: 0 }],
-			...mission,
-		},
-		missionTypes: ["Normal"],
-		title: "The night shift",
-		type: "Mission",
-		userId: PLAYER_ID,
-		...entry,
-	});
-	return String(doc._id);
-}
-
-const addServer = async (address = "203.0.113.7:27015") =>
-	String((await GameServerModel.create({ address, region: "SEA" }))._id);
-
-const post = (id: string, what: string, body: unknown, app = admin) =>
-	send(
-		app,
-		what === "proposal" ? "PUT" : "POST",
-		`${BASE}/${id}/${what}`,
-		body
-	);
-
-async function good<T>(res: Response): Promise<T> {
-	const body = await res.json();
-	expect({ body, status: res.status }).toMatchObject({ status: 200 });
-	return body as T;
-}
 const list = async (query = "") =>
 	await good<MissionSubmissionPage>(await send(mod, "GET", BASE + query));
 const detail = async (id: string) =>
@@ -129,16 +75,6 @@ const news = () =>
 	NotificationModel.find({ recipientId: PLAYER_ID })
 		.select("message payload title type")
 		.lean();
-const everyServer = [{ scope: "global" }];
-const approval = { targets: everyServer, tier: "advanced", version: 1 };
-
-/** An admin picks where it plays, then the staff vote accepts it. */
-const approve = async (id: string, body: typeof approval = approval) => {
-	await good(await post(id, "proposal", body));
-	await settleByVote(id);
-};
-const logged = async (text: string) =>
-	(await logMessages()).some((line) => line.includes(text));
 
 describe("roles", () => {
 	const DECISIONS: [what: string, body: unknown, mods: boolean][] = [

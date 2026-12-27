@@ -156,8 +156,15 @@ async function saveToPools(
 	row: SubmissionWithFile,
 	{ targets, tier }: Pick<PoolInput, "targets" | "tier">,
 	session: Session,
-	/** False when an admin was checked against these servers before. */
-	inScope = true
+	{
+		inScope = true,
+		replaces,
+	}: {
+		/** False when an admin was checked against these servers before. */
+		inScope?: boolean;
+		/** Approved: it takes the place of the version that plays now. */
+		replaces: boolean;
+	}
 ) {
 	assertStillSafe(row.popfile, row.map);
 	if (await isNameTaken(row, session)) {
@@ -181,6 +188,7 @@ async function saveToPools(
 				tier,
 				waves: row.waveCount,
 			},
+			replaces,
 			targets,
 		},
 		session
@@ -212,7 +220,7 @@ async function assertFitsPools(
 ): Promise<void> {
 	try {
 		await withTransaction(async (session) => {
-			await saveToPools(staff, row, input, session);
+			await saveToPools(staff, row, input, session, { replaces: true });
 			throw new TrialDone();
 		});
 	} catch (error) {
@@ -294,7 +302,10 @@ export async function acceptMission(
 		},
 		session
 	);
-	await saveToPools(staff, row, input, session, false);
+	await saveToPools(staff, row, input, session, {
+		inScope: false,
+		replaces: true,
+	});
 	const tickets = await grantWorkshopTickets(inWorkshop(staff), row, session);
 	const about = { id: input.id, name: row.title };
 	await shareThings("workshop_accepted", row.userId, [about], { session });
@@ -341,7 +352,8 @@ export async function testMission(
 			staff,
 			row,
 			{ targets, tier: tier ?? row.tier },
-			session
+			session,
+			{ replaces: false }
 		);
 		if (
 			result.newFile &&
