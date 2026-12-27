@@ -14,6 +14,7 @@ export type ConsumableModeRule =
 	| "neither"
 	| "own"
 	| "round"
+	| "size"
 	| "warp"
 	| "wave";
 
@@ -93,9 +94,6 @@ export const CONSUMABLE_MODE_RULES: Readonly<
 		"Item_BasketOfEggs",
 		"Item_EncoreTicket",
 		"Item_GoldenKey",
-		"Item_InflatableHands",
-		"Item_InflatableHead",
-		"Item_InflatableTorso",
 		"Item_KickYourself",
 		"Item_LuckyRTD",
 		"Item_PocketRTD",
@@ -105,6 +103,8 @@ export const CONSUMABLE_MODE_RULES: Readonly<
 		"Item_StackOfChests",
 		"Item_TheDesigner",
 	],
+	/** MvM too, in Slender Fortress only for who waits: the round undoes a size. */
+	size: ["Item_InflatableHands", "Item_InflatableHead", "Item_InflatableTorso"],
 	warp: ["Item_SpaceWarp"],
 	/** MvM too, but not Slender Fortress. */
 	wave: [
@@ -197,6 +197,8 @@ function consumableLine(rule: ConsumableModeRule, description: string): string {
 			return "Only usable while a round runs.";
 		case "ghost":
 			return `${EVERY_ROUND} Not usable as a ghost in Slender Fortress.`;
+		case "size":
+			return `${EVERY_ROUND} In Slender Fortress only while you wait for the next round, not as a ghost.`;
 		case "warp":
 			return `${EVERY_ROUND} In Slender Fortress not as a ghost or proxy, or once you escaped.`;
 		default:

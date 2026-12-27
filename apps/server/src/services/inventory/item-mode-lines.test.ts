@@ -154,6 +154,21 @@ describe("the rules of the consumables", () => {
 		expect(slender).toContain('"Item_Reanimate"');
 		expect(ruleOf("Item_Reanimate")).toBe("wave");
 	});
+
+	test("are the ones of the sizes a Slender round undoes", () => {
+		const slender = body("slender", "static SlenderItem Slender_ItemOf(");
+		const sized = [...slender.matchAll(GUARD)].flatMap(
+			([, condition = "", answer = ""]) =>
+				answer.includes("SlenderItem_Size") ? named(condition) : []
+		);
+		expect(sized.sort()).toEqual([...CONSUMABLE_MODE_RULES.size].sort());
+		expect(body("slender_pure", "SlenderStop Slender_Stops(")).toContain(
+			"ghost || proxy || escaped || inRound ? SlenderStop_Size : SlenderStop_None"
+		);
+		expect(text("Item_InflatableHead")).toBe(
+			`${base} Only usable while a round runs, in MvM during a wave. In Slender Fortress only while you wait for the next round, not as a ghost.`
+		);
+	});
 });
 
 describe("the text of a consumable", () => {
