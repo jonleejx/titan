@@ -64,6 +64,7 @@ export * from "./domains/server-admin-events";
 export * from "./domains/server-admin-heartbeat";
 export * from "./domains/server-admin-staff";
 export * from "./domains/server-admin-strikes";
+export * from "./domains/server-anticheat-detections";
 export * from "./domains/server-console";
 export * from "./domains/server-files";
 export * from "./domains/server-hop";

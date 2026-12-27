@@ -4784,6 +4784,20 @@
 			}
 		},
 		"/api/admin/users/{id}": {"get":{"operationId":"get_api_admin_users_id","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["admin"],"summary":"User detail (sessions redacted per viewer)","parameters":[{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],"security":[{"session":[]}],"x-required-role":"mod"}},
+		"/api/admin/users/{id}/anticheat-detections": {
+			"get": {
+				"operationId": "get_api_admin_users_id_anticheat_detections",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"firstAt":{"type":"string"},"id":{"type":"string"},"kinds":{"type":"array","items":{"type":"object","properties":{"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"label":{"type":"string"},"lagging":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["count","label","lagging"],"additionalProperties":false}},"lastAt":{"type":"string"},"name":{"type":"string"},"server":{"type":"string"}},"required":["firstAt","id","kinds","lastAt","name","server"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}}},"description":"Success"},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["admin"],
+				"summary": "What the anti-cheat saw a player do, newest first",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "mod"
+			}
+		},
 		"/api/admin/users/{id}/balance": {
 			"post": {
 				"operationId": "post_api_admin_users_id_balance",
@@ -27528,6 +27542,17 @@
 		},
 		"/api/game/v1/rcon/{id}": {"post":{"operationId":"post_api_game_v1_rcon_id","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["game"],"parameters":[{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"response":{"type":"string","maxLength":16000}},"required":["response"]}}},"required":true},"security":[{"gameServer":[]}],"x-required-role":"game-server"}},
 		"/api/game/v1/seed": {"post":{"operationId":"post_api_game_v1_seed","responses":{"201":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["game"],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"steamId":{"type":"string","minLength":1,"maxLength":64}},"required":["steamId"]}}},"required":true},"security":[{"gameServer":[]}],"x-required-role":"game-server"}},
+		"/api/game/v1/server/anticheat-detections": {
+			"post": {
+				"operationId": "post_api_game_v1_server_anticheat_detections",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true}},"required":["ok"],"additionalProperties":false}}},"description":"Success"},"403":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FORBIDDEN`","x-error-codes":["FORBIDDEN"]},"503":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ALERT_NOT_SENT`","x-error-codes":["ALERT_NOT_SENT"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["game"],
+				"summary": "What the anti-cheat saw one player do: kept for staff, who get one alert (official only)",
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"at":{"type":"integer","minimum":0,"maximum":4102444800},"kinds":{"minItems":1,"maxItems":14,"type":"array","items":{"type":"object","properties":{"count":{"type":"integer","minimum":1,"maximum":1000000},"kind":{"type":"string","enum":["aimSnap","badName","bhop","cheatCommand","cmdnumSpike","cvar","fakeAchievement","fakeAngles","invalidCommand","newlinePrint","other","playerperf","silentAim","triggerbot"]},"lagging":{"type":"integer","minimum":0,"maximum":1000000}},"required":["count","kind","lagging"],"additionalProperties":false}},"name":{"type":"string","maxLength":256},"steamId":{"type":"string"}},"required":["at","kinds","name","steamId"],"additionalProperties":false}}},"required":true},
+				"security": [{"gameServer":[]}],
+				"x-required-role": "game-server"
+			}
+		},
 		"/api/game/v1/server/commands": {"get":{"operationId":"get_api_game_v1_server_commands","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["game"],"parameters":[{"in":"query","name":"category","required":false,"schema":{"type":"string","maxLength":64}},{"in":"query","name":"page","required":false,"schema":{"default":1,"type":"integer","minimum":1,"maximum":1000}},{"in":"query","name":"q","required":false,"schema":{"type":"string","maxLength":64}}],"security":[{"gameServer":[]}],"x-required-role":"game-server"}},
 		"/api/game/v1/server/console": {
 			"post": {

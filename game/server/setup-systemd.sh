@@ -104,10 +104,11 @@ Unit=titan-tf2-restart.service
 [Install]
 WantedBy=multi-user.target
 UNIT
-# StAC watch (#995): staff Discord alert when the anti-cheat unloads and stays off while the server runs.
+# StAC watch (#995): staff Discord alert when the anti-cheat unloads and stays off while the server runs,
+# and when it detects a player (#2911).
 unit titan-stac-watch.service <<UNIT
 [Unit]
-Description=titan: tell staff when StAC is really off (game/server/stac-watch.py, titantf/titan#995)
+Description=titan: tell staff when StAC is off or detects a player (game/server/stac-watch.py, titantf/titan#995)
 After=titan-tf2.service
 [Service]
 ExecStart=/usr/bin/python3 -I $R/bin/stac-watch.py

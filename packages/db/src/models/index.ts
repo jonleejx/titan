@@ -13,6 +13,8 @@ export * from "./admin-xp";
 // The pets players had adopted before pets were items (#2012).
 export * from "./adopted-pets";
 export * from "./advent";
+// What the anti-cheat saw a player do (#2911).
+export * from "./anticheat-detections";
 // Art contests (#404): contests, entries and votes.
 export * from "./art-contests";
 // Finished art piece jigsaws (#301).

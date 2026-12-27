@@ -40,7 +40,9 @@ export const KEPT_COLLECTIONS = new Set<string>([
 	// Staff logs, append-only.
 	"rcon_commands",
 	"server_logs",
-	// About one Steam account, not about the player: its bans, its backpack.
+	// About one Steam account, not about the player: its bans, its backpack,
+	// what the anti-cheat saw it do.
+	"anticheat_detections",
 	"steam_ban_checks",
 	"tf2_backpack_snapshots",
 ]);

@@ -147,6 +147,12 @@ minute and checks each enabled server with a game API key that is not `dev` or s
   see (StAC is off: `stac-watch.py`; the gamedata check failed after a TF2 update:
   `tf2-update.sh`; the disk is 92% full: `health-check.sh`, #2422) to `POST /server/staff-alert` with the server's API key, and the API posts it in
   the same channel as the titan.tf bot (#1339). No game server holds the bot's token.
+- **What the anti-cheat saw** (#2911). StAC only logs (`cfg/stac.cfg`, no bans). `stac-watch.py` reads
+  its log and sends what one player did to `POST /server/anticheat-detections`: a minute after the
+  first detection, then at most every 30 minutes. `anticheat-detections.ts` keeps one row per player
+  and server until 6 hours pass without a detection, and posts one alert for it in the same channel,
+  plus one more when another kind of detection comes in. Rows are staff only (`/admin/users/<id>`,
+  tab Moderation) and go after 12 months.
 - **Player calls** (#1875). `!calladmin` or `!call` in game (`titan-admin/call.sp`, `call_send.sp`) goes to
   `POST /server/staff-call`: the call is kept as a player report (`/admin/reports`) and posted in the
   same channel with the server, map, both players, the reason and a join link. A player waits 3
