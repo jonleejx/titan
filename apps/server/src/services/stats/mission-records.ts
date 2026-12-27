@@ -30,6 +30,7 @@ import { missionNow } from "../servers/map-pools/renames";
 import { allMissions, unusedMissions } from "../servers/mission-pools/lookup";
 import { cached, STALE_MS } from "./cache";
 import { rowsOnVersion } from "./mission-versions";
+import { STOCK_WAVES } from "./stock-waves";
 
 /** The recorder's own limit: a run at it was cut to it (contract `durationSec`). */
 const MAX_SECONDS = 43_200;
@@ -205,7 +206,7 @@ const catalogue = (): Promise<Map<string, Listed>> =>
 						name: episodeName(map, id) ?? listedName(map, label),
 						tier,
 						unused: unused.has(missionKey(name)),
-						waves: waves || null,
+						waves: waves || (STOCK_WAVES.get(id) ?? null),
 					});
 				}
 			}
