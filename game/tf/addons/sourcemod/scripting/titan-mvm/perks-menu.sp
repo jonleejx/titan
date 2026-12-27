@@ -118,9 +118,13 @@ public int PerksMenu_OnPick(Menu menu, MenuAction action, int client, int item)
 		char info[16], parts[2][12];
 		menu.GetItem(item, info, sizeof(info));
 		if (ExplodeString(info, ":", parts, sizeof(parts), sizeof(parts[])) == 2 && StringToInt(parts[0]) == g_iPerksRound
-			&& Mods_IsDefender(client))
+			&& g_iPerkOffers[client] > 0 && Mods_IsDefender(client))
 		{
 			PerksMenu_Pick(client, StringToInt(parts[1]));
+		}
+		else
+		{
+			Titan_PrintToChat(client, "That perk offer is over. Type !perks to see yours.");
 		}
 	}
 	return 0;

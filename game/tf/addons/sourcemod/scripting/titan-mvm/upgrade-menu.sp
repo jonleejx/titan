@@ -100,6 +100,8 @@ public Action Command_Upgrades(int client, int args)
 		return Plugin_Handled;
 	}
 #endif
+	// A refund, a lost wave or a used canteen makes room again: every new menu asks the station anew.
+	delete s_hRefused[client];
 	UpgradeMenu_ShowSlots(client);
 	return Plugin_Handled;
 }
@@ -344,10 +346,20 @@ static void UpgradeMenu_Choose(int client, const char[] info)
 	}
 	int index = StringToInt(parts[1]);
 	int group = UpgradeMenu_GroupOf(s_iMenuSlot[client]);
+	int view = UpLists_MenuView(client);
 	UpgradeEntry entry;
-	if (StringToInt(parts[0]) != g_iUpgradesGen)
+	if (StringToInt(parts[0]) == g_iUpgradesGen)
 	{
-		int view = UpLists_MenuView(client);
+		g_hUpgrades.GetArray(index, entry);
+		if (!(entry.lists & view))
+		{
+			// The menu was open while they took another list or class.
+			Titan_PrintToChat(client, "Your upgrade list changed and no longer has that upgrade.");
+			return;
+		}
+	}
+	else
+	{
 		index = -1;
 		for (int i = 0; i < g_hUpgrades.Length && index == -1; i++)
 		{

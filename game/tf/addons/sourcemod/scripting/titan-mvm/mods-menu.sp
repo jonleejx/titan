@@ -145,10 +145,11 @@ static void Mods_ShowMenu(int client)
 	Titan_MenuTitle(menu, Mods_IsAdmin(client) ? "Run modifiers (rest of the mission)" : "Run modifiers: vote one on or off");
 	for (int mod = 0; mod < MODS_COUNT; mod++)
 	{
-		char name[32], line[64], info[4];
+		char name[32], line[64], info[8];
 		Mods_Name(mod, name, sizeof(name));
 		FormatEx(line, sizeof(line), "%s: %s", name, Mods_Has(mod) ? "on" : "off");
-		IntToString(mod, info, sizeof(info));
+		// The state the line offers, so a menu left open never does the opposite.
+		FormatEx(info, sizeof(info), "%d:%d", mod, !Mods_Has(mod));
 		menu.AddItem(info, line);
 	}
 	menu.Display(client, MENU_TIME_FOREVER);
@@ -162,9 +163,10 @@ public int Mods_OnPick(Menu menu, MenuAction action, int client, int item)
 	}
 	else if (action == MenuAction_Select)
 	{
-		char info[4];
+		char info[8], parts[2][4];
 		menu.GetItem(item, info, sizeof(info));
-		int mod = StringToInt(info);
+		ExplodeString(info, ":", parts, sizeof(parts), sizeof(parts[]));
+		int mod = StringToInt(parts[0]);
 		char why[96];
 		Mods_Refusal(client, why, sizeof(why));
 		if (why[0] != '\0')
@@ -172,7 +174,7 @@ public int Mods_OnPick(Menu menu, MenuAction action, int client, int item)
 			Titan_PrintToChat(client, "%s", why);
 			return 0;
 		}
-		if (!Mods_Ask(client, mod, !Mods_Has(mod)))
+		if (!Mods_Ask(client, mod, StringToInt(parts[1]) != 0))
 		{
 			Mods_ShowMenu(client); // an admin sees the change, a player can try again (#2029)
 		}
