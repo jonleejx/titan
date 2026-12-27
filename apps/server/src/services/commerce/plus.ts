@@ -123,7 +123,7 @@ export const notifyPlusRenewed = (
 	notify(
 		{
 			message: `Your Titan+ subscription has been renewed. Your subscription will now end on ${formatEnd(until)}.`,
-			payload: { plusUntil: until.toISOString() },
+			payload: { href: "/plus/plan", plusUntil: until.toISOString() },
 			recipientId: userId,
 			title: "Welcome to Titan+",
 			type: "plus.renewed",
@@ -144,7 +144,7 @@ export const notifyPlusGift = (
 	notify(
 		{
 			message: `${why} Your Titan+ now ends on ${formatEnd(until)}.`,
-			payload: { plusUntil: until.toISOString() },
+			payload: { href: "/plus/plan", plusUntil: until.toISOString() },
 			recipientId: userId,
 			title: "Titan+ added",
 			type: "plus.renewed",

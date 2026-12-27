@@ -62,6 +62,10 @@ async function notifyStaff(
 			{
 				message,
 				payload: {
+					// No player on the payment: nothing of theirs to open.
+					...(payment.userId
+						? { href: `/admin/users/${payment.userId}/economy` }
+						: {}),
 					paymentOrderId: String(payment._id),
 					polarOrderId: payment.polarOrderId,
 					userId: payment.userId ? String(payment.userId) : null,

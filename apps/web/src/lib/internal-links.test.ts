@@ -92,6 +92,12 @@ const OLD_PAGES = [
 	"/settings/plus",
 	"/titles/holders",
 ];
+/**
+ * `href: "https://..."` in the code that writes notifications. The server drops
+ * an address of another site (linkFor), so such a notification opens nothing.
+ */
+const OTHER_SITE_LINK = /\bhref:\s*["'`]https?:\/\/[^"'`\s]*/g;
+const WRITES_NOTICES = /^\.\.\/server\/src\/(?:services|jobs)\//;
 /** The redirect tables, and the parts of the API that are not links. */
 const NOT_LINKS =
 	/^src\/lib\/(?:legacy-|addresses\/)|^\.\.\/server\/src\/(?!services\/|jobs\/)/;
@@ -294,6 +300,16 @@ describe("internal links", () => {
 		expect([...MAY_BE_OLD.keys()].filter((name) => !used.has(name))).toEqual(
 			[]
 		);
+	});
+
+	test("a notification leads to a page of ours, not to another site", () => {
+		const writers = linking.filter(({ name }) => WRITES_NOTICES.test(name));
+		expect(writers.length).toBeGreaterThan(100);
+		expect(
+			writers.flatMap(({ name, source }) =>
+				(source.match(OTHER_SITE_LINK) ?? []).map((link) => `${name}: ${link}`)
+			)
+		).toEqual([]);
 	});
 
 	test("the guard tells our tabs from filters, the API and other sites", () => {

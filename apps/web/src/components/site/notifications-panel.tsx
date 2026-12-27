@@ -54,6 +54,7 @@ import { InterestedAnswer } from "@/components/servers/interested/interested-ans
 import { SkeletonOf } from "@/components/site/skullet";
 import { useOpenHref } from "@/hooks/use-feature-switches";
 import { api } from "@/lib/api-client";
+import { followOnPage } from "@/lib/follow-on-page";
 import { instantView } from "@/lib/instant-save";
 import { NOTIFICATIONS_KEY } from "@/lib/live/query-keys";
 import type { CursorPage, NotificationItem } from "@/lib/types";
@@ -406,7 +407,8 @@ function NotificationRow({
 					className={hit}
 					data-row-hit=""
 					href={href as Route}
-					onClick={() => {
+					onClick={(event) => {
+						followOnPage(event, href);
 						openRow();
 						onNavigate();
 					}}

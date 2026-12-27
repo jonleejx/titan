@@ -297,6 +297,8 @@ export async function deleteGuild(
 		members
 			.filter((m) => String(m.userId) !== ownerId)
 			.map((m) => ({
+				// Its own page is gone.
+				href: "/guilds",
 				message,
 				recipientId: m.userId,
 				tag: guild.tag,
