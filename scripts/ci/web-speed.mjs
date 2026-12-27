@@ -14,7 +14,9 @@
 // (web-speed-why.mjs). `SPEED_WITHOUT`: files to leave out, as patterns such as
 // `*.woff2`, to learn what the page gains without them. The frame rates go with
 // the machine GitHub gives (the same page: 6 fps on one, 54 on another), so its
-// processor is under the table.
+// processor is under the table. `SPEED_STYLE`: CSS to try. Each page is then
+// loaded in turns as it is and with these rules added, both on this machine: the
+// two rows show what the rules change.
 import { appendFileSync } from "node:fs";
 import { cpus } from "node:os";
 // biome-ignore lint/correctness/noUndeclaredDependencies: the workflow installs playwright-core next to this script in the Playwright image; the repo never does
@@ -33,6 +35,9 @@ const pages = wordsOf(process.env.SPEED_PAGES);
 const modes = wordsOf(process.env.SPEED_MODES);
 const runs = Number(process.env.SPEED_RUNS || 3);
 const without = wordsOf(process.env.SPEED_WITHOUT);
+const style = process.env.SPEED_STYLE ?? "";
+/** What each page is loaded with, in turns: nothing, then the CSS to try. */
+const extras = style ? ["", style] : [""];
 
 if (pages.length === 0 || !pages.every((path) => PAGE.test(path))) {
 	console.error(
@@ -237,9 +242,19 @@ async function pressKeys(page) {
 	}
 }
 
-const load = (browser, device, path, mode) =>
+/** In the page, before its own code: CSS rules after all of the page's own. */
+function addRules(css) {
+	const sheet = new CSSStyleSheet();
+	sheet.replaceSync(css);
+	document.adoptedStyleSheets.push(sheet);
+}
+
+const load = (browser, device, path, mode, extra) =>
 	onDevice(browser, device, mode, async (page, cdp) => {
 		await page.addInitScript(recordPaints);
+		if (extra) {
+			await page.addInitScript(addRules, extra);
+		}
 		let bytes = 0;
 		let requests = 0;
 		cdp.on("Network.loadingFinished", (event) => {
@@ -308,6 +323,7 @@ const median = (values) =>
 
 const lines = [
 	...(without.length > 0 ? [`Without: \`${without.join(" ")}\``, ""] : []),
+	...(style ? ["`+ style`: with the CSS to try.", ""] : []),
 	`| Device | Page | Low performance mode | ${COLUMNS.map(([title]) => title).join(" | ")} |`,
 	`| --- | --- | --- | ${COLUMNS.map(() => "---").join(" | ")} |`,
 ];
@@ -319,26 +335,31 @@ const chrome = await chromium.launch({
 for (const device of DEVICES) {
 	for (const path of pages) {
 		for (const mode of modes) {
-			const results = [];
+			const results = extras.map(() => []);
 			for (let run = 0; run < runs; run += 1) {
-				try {
-					results.push(await load(chrome, device, path, mode));
-				} catch (error) {
-					console.error(
-						`${device.name} ${path} ${mode}: ${String(error).slice(0, 200)}`
-					);
+				for (const [index, extra] of extras.entries()) {
+					try {
+						results[index].push(await load(chrome, device, path, mode, extra));
+					} catch (error) {
+						console.error(
+							`${device.name} ${path} ${mode}: ${String(error).slice(0, 200)}`
+						);
+					}
 				}
 			}
-			if (results.length === 0) {
-				failed += 1;
-				continue;
+			for (const [index, extra] of extras.entries()) {
+				if (results[index].length === 0) {
+					failed += 1;
+					continue;
+				}
+				const cells = COLUMNS.map(([, key, show]) =>
+					show(median(results[index].map((result) => result[key])))
+				);
+				const name = extra ? `${mode} + style` : mode;
+				const line = `| ${device.name} | \`${path}\` | ${name} | ${cells.join(" | ")} |`;
+				console.log(line);
+				lines.push(line);
 			}
-			const cells = COLUMNS.map(([, key, show]) =>
-				show(median(results.map((result) => result[key])))
-			);
-			const line = `| ${device.name} | \`${path}\` | ${mode} | ${cells.join(" | ")} |`;
-			console.log(line);
-			lines.push(line);
 			if (process.env.SPEED_WHY === "1") {
 				try {
 					reasons.push(...(await why(chrome, device, path, mode)));
