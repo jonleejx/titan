@@ -156,6 +156,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 	Idle_CreateNatives();
 	Motd_CreateNatives();
 	Discord_MarkOptional();
+	ArenaAfk_MarkOptional();
 	return APLRes_Success;
 }
 

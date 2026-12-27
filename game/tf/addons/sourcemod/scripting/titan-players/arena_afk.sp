@@ -10,9 +10,23 @@
 // round. Every skip and return is a "titan-players: arena AFK" log line.
 // Where a bot can play the mode for the player (titan-autoplay, #1417) they
 // stay on their team instead.
+// Freak Fortress 2 clears its bosses at a round's start only on RED and BLU, so
+// a boss who goes to spectator also stops being one here, as FF2's own
+// "spectate" command does it. Else they still were a boss in the next round,
+// next to the new one, and could not join a team (#3268).
+
+native int FF2_GetBossIndex(int client);
+native int FF2R_CreateBoss(int client); // without a config it removes the boss
 
 static bool g_bArenaBenched[MAXPLAYERS + 1];
 static bool g_bArenaAnnounced;
+
+/** Only Freak Fortress 2 has these. Call from AskPluginLoad2. */
+void ArenaAfk_MarkOptional()
+{
+	MarkNativeAsOptional("FF2_GetBossIndex");
+	MarkNativeAsOptional("FF2R_CreateBoss");
+}
 
 void ArenaAfk_Init()
 {
@@ -81,16 +95,28 @@ void ArenaAfk_OnBack(int client)
 	FakeClientCommandEx(client, "jointeam auto");
 }
 
+static bool ArenaAfk_IsFF2Boss(int client)
+{
+	return GetFeatureStatus(FeatureType_Native, "FF2_GetBossIndex") == FeatureStatus_Available
+		&& GetFeatureStatus(FeatureType_Native, "FF2R_CreateBoss") == FeatureStatus_Available
+		&& FF2_GetBossIndex(client) >= 0;
+}
+
 static void ArenaAfk_Bench(int client, const char[] why)
 {
 	int team = GetClientTeam(client);
 	bool alive = IsPlayerAlive(client);
 	g_bArenaBenched[client] = true;
 	ChangeClientTeam(client, view_as<int>(TFTeam_Spectator));
+	bool boss = ArenaAfk_IsFF2Boss(client);
+	if (boss)
+	{
+		FF2R_CreateBoss(client); // after the move: FF2 gives a living player new weapons
+	}
 	char mode[64];
 	ArenaAfk_Mode(mode, sizeof(mode));
-	LogMessage("titan-players: arena AFK skip %L %s: team %d -> spectator, alive=%d; no spawn, boss or activator pick, round count (mode=%s, #1210)",
-		client, why, team, alive, mode);
+	LogMessage("titan-players: arena AFK skip %L %s: team %d -> spectator, alive=%d, boss=%d; no spawn, boss or activator pick, round count (mode=%s, #1210)",
+		client, why, team, alive, boss, mode);
 	Titan_PrintToChat(client, "You are AFK, so you sit out the rounds in spectator. Move or type !afk to play again.");
 }
 
