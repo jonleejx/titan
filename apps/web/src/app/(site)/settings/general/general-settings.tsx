@@ -66,10 +66,15 @@ const NotificationsCard = dynamic(
 	{ loading: () => null }
 );
 
-export function GeneralSettings() {
+export function GeneralSettings({
+	initial,
+}: {
+	/** What the page read, for the first paint. */
+	initial?: SettingsResponse;
+}) {
 	const t = useT();
 	const { lang } = useI18n();
-	const { data, error, isPending, refetch } = useSettings();
+	const { data, error, isPending, refetch } = useSettings(initial);
 	return (
 		<QueryView
 			data={data}

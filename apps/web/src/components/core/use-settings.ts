@@ -9,8 +9,13 @@ import { toast } from "@/lib/toast";
 
 export const SETTINGS_QUERY_KEY = ["core", "settings"] as const;
 
-export function useSettings() {
+/** The viewer's own settings. `initial` is what the page read. */
+export function useSettings(initial?: SettingsResponse) {
 	return useQuery({
+		initialData: initial,
+		// Shown at once, asked again at once: the page can come from the
+		// router's memory, from before a change.
+		initialDataUpdatedAt: 0,
 		queryFn: () => api.get<SettingsResponse>("/api/core/settings"),
 		queryKey: SETTINGS_QUERY_KEY,
 	});

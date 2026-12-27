@@ -21,6 +21,7 @@ import type { Translate } from "@/i18n/translate";
 import { api } from "@/lib/api-client";
 import { ME_QUERY_KEY } from "@/lib/live/query-keys";
 import { toast } from "@/lib/toast";
+import { isTimeZone } from "@/lib/zone";
 
 const MONTHS = [
 	"January",
@@ -53,35 +54,50 @@ const dayOptions = (month: number, t: Translate) => [
 	})),
 ];
 
-const longDate = (iso: string, locale: string) =>
+/**
+ * The zone the card counts in. The server draws this card too, and its own
+ * zone is not the player's: with the account's, both write the same words.
+ */
+const zoneOf = ({ general }: SettingsResponse) =>
+	isTimeZone(general.timezone) ? general.timezone : "UTC";
+
+/** How the card writes its dates. */
+interface Dates {
+	locale: string;
+	timeZone: string;
+}
+
+const longDate = (iso: string, { locale, timeZone }: Dates) =>
 	new Date(iso).toLocaleDateString(locale, {
 		day: "numeric",
 		month: "long",
+		timeZone,
 		year: "numeric",
 	});
 
-const timeOf = (iso: string, locale: string) =>
+const timeOf = (iso: string, { locale, timeZone }: Dates) =>
 	new Date(iso).toLocaleString(locale, {
 		day: "numeric",
 		hour: "2-digit",
 		minute: "2-digit",
 		month: "short",
+		timeZone,
 	});
 
 /** What removing costs: the lock stays without a birthday (#2142). */
 function addAgainText(
 	saved: SettingsResponse["birthday"],
 	t: Translate,
-	locale: string
+	dates: Dates
 ) {
 	if (saved.lockedUntil) {
 		return t("You can't add a birthday again until {date}.", {
-			date: longDate(saved.lockedUntil, locale),
+			date: longDate(saved.lockedUntil, dates),
 		});
 	}
 	if (saved.editableUntil) {
 		return t("You can add it again until {time}. After that, not for a year.", {
-			time: timeOf(saved.editableUntil, locale),
+			time: timeOf(saved.editableUntil, dates),
 		});
 	}
 	return t("You can add it again at any time.");
@@ -95,11 +111,21 @@ function addAgainText(
 export function BirthdayCard({ data }: { data: SettingsResponse }) {
 	const t = useT();
 	const { locale } = useI18n();
-	// The site writes English dates the British way.
-	const dates = locale === "en" ? "en-GB" : locale;
+	const zone = zoneOf(data);
+	const dates: Dates = {
+		// The site writes English dates the British way.
+		locale: locale === "en" ? "en-GB" : locale,
+		timeZone: zone,
+	};
 	const saved = data.birthday;
-	const [month, setMonth] = useState(saved.month ?? 0);
-	const [day, setDay] = useState(saved.day ?? 0);
+	/** What the player chose and has not saved: the saved day can come later. */
+	const [picked, setPicked] = useState<{ day: number; month: number } | null>(
+		null
+	);
+	const { day, month } = picked ?? {
+		day: saved.day ?? 0,
+		month: saved.month ?? 0,
+	};
 	const queryClient = useQueryClient();
 	/** Shows the saved day now; when it can change again comes with the reload. */
 	const show = (next: { day: number | null; month: number | null }) => {
@@ -117,16 +143,16 @@ export function BirthdayCard({ data }: { data: SettingsResponse }) {
 		onSuccess: () => {
 			toast.success(t("Birthday saved"));
 			show({ day, month });
+			setPicked(null);
 		},
 	});
 	const remove = useMutation({
 		mutationFn: () => api.delete<{ ok: true }>("/api/core/settings/birthday"),
 		onError: (error) => toast.error(errorMessage(error)),
 		onSuccess: () => {
-			setMonth(0);
-			setDay(0);
 			toast.success(t("Birthday removed"));
 			show({ day: null, month: null });
+			setPicked(null);
 		},
 	});
 
@@ -134,7 +160,6 @@ export function BirthdayCard({ data }: { data: SettingsResponse }) {
 	const busy = save.isPending || remove.isPending;
 	const complete = month > 0 && day > 0;
 	const changed = month !== (saved.month ?? 0) || day !== (saved.day ?? 0);
-	const zone = data.general.timezone || "UTC";
 
 	let rule: string;
 	if (locked && saved.lockedUntil) {
@@ -178,10 +203,8 @@ export function BirthdayCard({ data }: { data: SettingsResponse }) {
 					disabled={locked || busy}
 					onChange={(next) => {
 						const m = Number(next);
-						setMonth(m);
-						if (m && day > MONTH_DAYS[m - 1]) {
-							setDay(0);
-						}
+						const tooLate = m > 0 && day > MONTH_DAYS[m - 1];
+						setPicked({ day: tooLate ? 0 : day, month: m });
 					}}
 					options={monthOptions(t)}
 					value={month}
@@ -190,7 +213,7 @@ export function BirthdayCard({ data }: { data: SettingsResponse }) {
 					aria-label={t("Birthday day")}
 					className="min-w-20"
 					disabled={locked || busy}
-					onChange={(next) => setDay(Number(next))}
+					onChange={(next) => setPicked({ day: Number(next), month })}
 					options={dayOptions(month, t)}
 					value={day}
 				/>

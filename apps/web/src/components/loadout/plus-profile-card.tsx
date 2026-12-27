@@ -120,18 +120,23 @@ export function PlusProfileSettings({
 
 function PlusProfileForm({ data, onSaved, settings }: CardProps) {
 	const t = useT();
-	// The profile address and banner are not in the shared list.
-	const [form, setForm] = useState({
-		background: data.plus.background,
-		customUrl: data.plus.customUrl,
-	});
+	// The profile address and banner are not in the shared list. Only what the
+	// player changed is kept: the saved ones can come after the first draw.
+	const [edits, setEdits] = useState<{
+		background?: string;
+		customUrl?: string;
+	}>({});
+	const form = {
+		background: edits.background ?? data.plus.background,
+		customUrl: edits.customUrl ?? data.plus.customUrl,
+	};
 	const [draft, setDraft] = useState<PlayerSettingsPatch>({});
 	const [problem, setProblem] = useState<string | null>(null);
 	const saveProfile = useSaveSettings("plus", { silent: true });
 	const saveSettings = useSavePlayerSettings();
 	const saving = saveProfile.isPending || saveSettings.isPending;
 	const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) =>
-		setForm({ ...form, [key]: value });
+		setEdits((now) => ({ ...now, [key]: value }));
 
 	const values = { ...settings.values, ...draft };
 	const changed = changedIn(ON_PROFILE, values, settings.values);
