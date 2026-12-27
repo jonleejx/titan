@@ -5,6 +5,7 @@ import { cn } from "cn";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import type * as React from "react";
 import { FLOATING_LAYER } from "../lib/layers";
+import { MenuGrip } from "./menu-grip";
 
 const Select = SelectPrimitive.Root;
 
@@ -104,6 +105,7 @@ function SelectContent({
 					data-slot="select-content"
 					{...props}
 				>
+					<MenuGrip />
 					<SelectScrollUpButton />
 					<SelectPrimitive.List>{children}</SelectPrimitive.List>
 					<SelectScrollDownButton />

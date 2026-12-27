@@ -45,10 +45,38 @@
 		}
 		.drawer-on-phone[data-starting-style],
 		.drawer-on-phone[data-ending-style] {
-			transform: translateY(calc(100% + var(--sheet-gap-bottom)));
+			transform: translateY(
+				calc(100% + var(--sheet-kb, 0px) + var(--sheet-gap-bottom))
+			);
 		}
 		.drawer-on-phone[data-ending-style] {
 			transition-duration: var(--panel-close-dur);
+		}
+		/* A sheet from the bottom (sheet.tsx) moves like the drawers: it slides
+		   in from below, and a pulled one goes on down from the finger. */
+		.motion-sheet[data-side="bottom"] {
+			transition:
+				transform var(--panel-open-dur) var(--panel-ease),
+				translate var(--panel-open-dur) var(--panel-ease),
+				opacity var(--panel-open-dur) var(--panel-ease);
+		}
+		.motion-sheet[data-side="bottom"][data-starting-style],
+		.motion-sheet[data-side="bottom"][data-ending-style] {
+			opacity: 1 !important;
+			transform: translateY(
+				calc(100% + var(--sheet-kb, 0px) + var(--sheet-gap-bottom))
+			);
+			translate: none !important;
+		}
+		.motion-sheet[data-side="bottom"][data-ending-style] {
+			transition-duration: var(--panel-close-dur);
+		}
+		/* The keyboard is up (drawer-grip.tsx): the drawer stands on it and may
+		   take the room that is left, so what a search finds shows (#2887). It
+		   covers the home indicator, so only the gap stays. */
+		:is(.drawer-on-phone, .motion-sheet[data-side="bottom"])[data-keyboard] {
+			bottom: calc(var(--sheet-kb, 0px) + var(--sheet-gap)) !important;
+			max-height: calc(var(--sheet-room) - var(--sheet-gap)) !important;
 		}
 		/* Only the top drawer shows (#1867): one with another window open over
 		   it waits below the screen, and comes back when that one closes. It
@@ -73,7 +101,8 @@
 			display: none;
 		}
 		/* A pull on the header moves the drawer, not the page. */
-		.drawer-on-phone [data-slot$="-header"] {
+		.drawer-on-phone [data-slot$="-header"],
+		.motion-sheet[data-side="bottom"] > [data-slot$="-header"] {
 			touch-action: none;
 		}
 		/* The handle: pinned on top, the full width, on the drawer's colour,

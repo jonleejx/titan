@@ -205,7 +205,6 @@ function GiftWrapUse({ onDone }: { onDone: () => void }) {
 					description={t(
 						"Pick one item. Nothing is used up until you hold to wrap it."
 					)}
-					doneLabel={t("Close")}
 					empty={
 						<p className="text-muted-foreground text-sm">
 							{t("You have no items that can be wrapped.")}
@@ -226,6 +225,7 @@ function GiftWrapUse({ onDone }: { onDone: () => void }) {
 					open={picking}
 					picked={target ? [target.id] : []}
 					remember="gift-wrap"
+					single
 					title={t("Choose an item to wrap")}
 				/>
 			</ToolCard>
