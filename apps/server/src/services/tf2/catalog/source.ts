@@ -23,16 +23,33 @@ function defaultBaseUrl(): string {
 	return `${origin}${TF2_ASSET_PATH}`;
 }
 
-let source: Tf2JsonSource | undefined;
+let made: { dir: string; source: Tf2JsonSource } | undefined;
 
-/** The server's one TF2 file source; every TF2 service reads through it. */
+/**
+ * The server's one TF2 file source; every TF2 service reads through it. A
+ * running server keeps its folder. Test files that share a process each bring
+ * their own, and get a source for it (#3214).
+ */
 export function tf2JsonSource(): Tf2JsonSource {
-	source ??= publishedFirst(
-		publishedTf2Data(),
-		createTf2JsonSource({
+	const dir = ENV.TF2_CATALOG_DIR ?? "";
+	if (!made || made.dir !== dir) {
+		const files = createTf2JsonSource({
 			baseUrl: ENV.TF2_CATALOG_URL ?? defaultBaseUrl(),
-			dir: ENV.TF2_CATALOG_DIR || undefined,
-		})
-	);
-	return source;
+			dir: dir || undefined,
+		});
+		made = { dir, source: publishedFirst(publishedTf2Data(), files) };
+	}
+	return made.source;
+}
+
+/** What `make` builds on the server's file source: built once for each source. */
+export function onTf2Source<T>(make: (source: Tf2JsonSource) => T): () => T {
+	let built: { source: Tf2JsonSource; value: T } | undefined;
+	return () => {
+		const source = tf2JsonSource();
+		if (built?.source !== source) {
+			built = { source, value: make(source) };
+		}
+		return built.value;
+	};
 }

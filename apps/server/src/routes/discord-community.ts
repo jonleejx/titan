@@ -17,6 +17,7 @@ import {
 	parseActivityRates,
 	parseRoleRules,
 	type RoleRules,
+	type Setting,
 } from "../services/discord-bot/community-settings";
 import {
 	maniacRoleWork,
@@ -29,19 +30,22 @@ const snowflake = z.string().regex(/^\d{15,22}$/);
 /** Members one activity report may name. */
 const MAX_USERS = 200;
 
-const roleSetting = parseRoleRules(ENV.DISCORD_ROLE_RULES);
-const rateSetting = parseActivityRates(ENV.DISCORD_ACTIVITY_CREDITS);
-const roleRules = "value" in roleSetting ? roleSetting.value : null;
-const activityRates = "value" in rateSetting ? rateSetting.value : null;
+// Read when they are used, not once at load: test files that share a process
+// each bring their own settings (testing/live-env.ts, #3214).
+const roleSetting = () => parseRoleRules(ENV.DISCORD_ROLE_RULES);
+const rateSetting = () => parseActivityRates(ENV.DISCORD_ACTIVITY_CREDITS);
+const settingValue = <T>(setting: Setting<T>): T | null =>
+	"value" in setting ? setting.value : null;
+const roleRules = () => settingValue(roleSetting());
 
 /** The role sync is on (routes/discord.ts tells it about unlinks then). */
-export const rolesEnabled = roleRules !== null;
+export const rolesEnabled = (): boolean => roleRules() !== null;
 
 /** Boot warnings for a setting that was refused. Never holds its value. */
 export function reportDiscordCommunityConfig(): void {
 	for (const [name, setting] of [
-		["DISCORD_ROLE_RULES", roleSetting],
-		["DISCORD_ACTIVITY_CREDITS", rateSetting],
+		["DISCORD_ROLE_RULES", roleSetting()],
+		["DISCORD_ACTIVITY_CREDITS", rateSetting()],
 	] as const) {
 		if ("problem" in setting) {
 			logEvent("warn", {
@@ -107,12 +111,14 @@ export const discordCommunityRoutes = (auth: string) =>
 				summary: "Members whose Discord roles are due for a check",
 				tags: ["discord"],
 			}),
-			async (c) =>
-				c.json(
-					roleRules
-						? await rolesDue(roleRules)
+			async (c) => {
+				const rules = roleRules();
+				return c.json(
+					rules
+						? await rolesDue(rules)
 						: { enabled: false, managed: [], members: [] }
-				)
+				);
+			}
 		)
 		.post(
 			"/roles/report",
@@ -131,10 +137,11 @@ export const discordCommunityRoutes = (auth: string) =>
 				})
 			),
 			async (c) => {
-				if (roleRules) {
-					await recordRoleCheck(roleRules, c.req.valid("json"));
+				const rules = roleRules();
+				if (rules) {
+					await recordRoleCheck(rules, c.req.valid("json"));
 				}
-				return c.json({ enabled: roleRules !== null });
+				return c.json({ enabled: rules !== null });
 			}
 		)
 		.post(
@@ -154,10 +161,11 @@ export const discordCommunityRoutes = (auth: string) =>
 				})
 			),
 			async (c) => {
-				if (roleRules) {
+				const enabled = rolesEnabled();
+				if (enabled) {
 					await recordManiacRole(c.req.valid("json"));
 				}
-				return c.json({ enabled: roleRules !== null });
+				return c.json({ enabled });
 			}
 		)
 		.post(
@@ -177,11 +185,10 @@ export const discordCommunityRoutes = (auth: string) =>
 			),
 			async (c) => {
 				const { slot, users } = c.req.valid("json");
+				const rates = settingValue(rateSetting());
 				return c.json({
-					credited: activityRates
-						? await payActivity(activityRates, slot, users)
-						: 0,
-					enabled: activityRates !== null,
+					credited: rates ? await payActivity(rates, slot, users) : 0,
+					enabled: rates !== null,
 				});
 			}
 		);

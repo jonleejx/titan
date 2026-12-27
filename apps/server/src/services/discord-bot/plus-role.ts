@@ -18,10 +18,11 @@ import {
 	plusRoleState,
 } from "./plus-role-state";
 
-const roleSetting = parseRoleRules(ENV.DISCORD_ROLE_RULES);
 /** A Titan+ role rule is set (DISCORD_ROLE_RULES plus=<role id>). */
-const plusRule =
-	"value" in roleSetting ? (roleSetting.value?.plus.length ?? 0) > 0 : false;
+function hasPlusRule(): boolean {
+	const setting = parseRoleRules(ENV.DISCORD_ROLE_RULES);
+	return "value" in setting && (setting.value?.plus.length ?? 0) > 0;
+}
 
 export interface PlusDiscord {
 	/** Discord linking is set up on this server (OAuth keys present). */
@@ -56,6 +57,8 @@ export async function plusDiscord(
 		linkEnabled: linkedProvidersEnabled(ENV).discord,
 		linked: link ? { username: link.username ?? null } : null,
 		plusActive,
-		role: link ? plusRoleState({ now, plusActive, plusRule, row }) : null,
+		role: link
+			? plusRoleState({ now, plusActive, plusRule: hasPlusRule(), row })
+			: null,
 	};
 }

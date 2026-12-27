@@ -11,7 +11,7 @@ import { TAUNTS_FILE, tauntsFileSchema } from "@hype/contracts/tf2-items/skin";
 import { z } from "zod";
 
 import { Tf2CatalogUnavailable, type Tf2JsonSource } from "./json-source";
-import { tf2JsonSource } from "./source";
+import { onTf2Source } from "./source";
 
 export interface ClassPools {
 	/** The item numbers, oldest first. Throws Tf2CatalogUnavailable. */
@@ -85,10 +85,5 @@ export function createClassPools(source: Tf2JsonSource): ClassPools {
 	};
 }
 
-let shared: ClassPools | undefined;
-
 /** The running server's pools. */
-export function classPools(): ClassPools {
-	shared ??= createClassPools(tf2JsonSource());
-	return shared;
-}
+export const classPools = onTf2Source(createClassPools);

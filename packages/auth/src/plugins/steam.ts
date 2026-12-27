@@ -168,7 +168,10 @@ const exchangeBodySchema = z.object({
 });
 
 export const steam = (options: SteamPluginOptions = {}) => {
-	const doFetch = options.fetch ?? fetch;
+	// Looked up at each call: a test may put its own Steam in place later (#3214).
+	const doFetch =
+		options.fetch ??
+		(((input, init) => globalThis.fetch(input, init)) as typeof fetch);
 	const defaultCallbackURL = options.defaultCallbackURL ?? "/";
 	const defaultErrorURL = options.defaultErrorCallbackURL ?? defaultCallbackURL;
 

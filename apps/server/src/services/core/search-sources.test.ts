@@ -43,8 +43,20 @@ beforeAll(async () => {
 	const soon = new Date(Date.now() + 86_400_000);
 	await Promise.all([
 		put(GuildModel, [
-			{ memberCount: 12, name: "Walrus Club", score: 5, tag: "WC" },
-			{ memberCount: 1, name: "Seals", score: 1, tag: "SEAL" },
+			{
+				memberCount: 12,
+				name: "Walrus Club",
+				nameKey: "walrus club",
+				score: 5,
+				tag: "WC",
+			},
+			{
+				memberCount: 1,
+				name: "Seals",
+				nameKey: "seals",
+				score: 1,
+				tag: "SEAL",
+			},
 		]),
 		put(EventModel, [
 			{ deleted: false, pending: false, startAt: soon, title: "Walrus night" },

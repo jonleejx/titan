@@ -20,7 +20,7 @@ import {
 	Tf2CatalogUnavailable,
 	type Tf2JsonSource,
 } from "../tf2/catalog/json-source";
-import { tf2JsonSource } from "../tf2/catalog/source";
+import { onTf2Source } from "../tf2/catalog/source";
 import { createLookData } from "../tf2/creations/look-data";
 
 /** A Wardrobe item, with what only TF2's own looks have. */
@@ -247,10 +247,5 @@ export function createTf2Looks(source: Tf2JsonSource): Tf2Looks {
 	};
 }
 
-let looks: Tf2Looks | undefined;
-
 /** The running server's TF2 looks. */
-export function tf2Looks(): Tf2Looks {
-	looks ??= createTf2Looks(tf2JsonSource());
-	return looks;
-}
+export const tf2Looks = onTf2Source(createTf2Looks);

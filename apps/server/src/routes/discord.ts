@@ -178,7 +178,7 @@ bot.delete(
 			throw bannedError();
 		}
 		const removed = await removeLink(discordId);
-		if (rolesEnabled) {
+		if (rolesEnabled()) {
 			await checkRolesSoon(discordId);
 		}
 		// What happened, never to whom.
@@ -213,7 +213,7 @@ bot.put(
 	async (c) => {
 		const discordId = c.req.valid("header")[DISCORD_USER_HEADER];
 		const state = await setLinkSharing(discordId, c.req.valid("json").shared);
-		if (rolesEnabled) {
+		if (rolesEnabled()) {
 			await checkRolesSoon(discordId);
 		}
 		// What happened, never to whom.

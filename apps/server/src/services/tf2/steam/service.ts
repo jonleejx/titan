@@ -10,7 +10,7 @@ import type {
 } from "@hype/contracts/tf2-steam";
 
 import { createClassItems } from "../catalog/class-items";
-import { tf2JsonSource } from "../catalog/source";
+import { onTf2Source } from "../catalog/source";
 import { defaultSteamReader } from "./default-reader";
 import {
 	createEquippedReader,
@@ -20,19 +20,20 @@ import {
 import { hiddenOnTitan, resolvePlayer } from "./players";
 import type { SteamReader } from "./reader";
 
-let equipped: { read: EquippedReader; steam: SteamReader } | null = null;
+const classItems = onTf2Source(createClassItems);
+
+let equipped: {
+	items: ReturnType<typeof classItems>;
+	read: EquippedReader;
+	steam: SteamReader;
+} | null = null;
 
 /** The equipped reader on the server's Steam reader; rebuilt when tests swap that reader. */
 function equippedReader(): EquippedReader {
+	const items = classItems();
 	const steam = defaultSteamReader();
-	if (equipped?.steam !== steam) {
-		equipped = {
-			read: createEquippedReader({
-				items: createClassItems(tf2JsonSource()),
-				steam,
-			}),
-			steam,
-		};
+	if (equipped?.items !== items || equipped.steam !== steam) {
+		equipped = { items, read: createEquippedReader({ items, steam }), steam };
 	}
 	return equipped.read;
 }

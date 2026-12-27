@@ -15,7 +15,7 @@ import {
 import { file, plugin } from "bun";
 
 import { liveEnv } from "./live-env";
-import { sharedSettings } from "./shared-settings";
+import { FIRST_SETTINGS, sharedSettings } from "./shared-settings";
 
 const TEST_FILE = /\.test\.tsx?$/;
 const SERVER_ENV = /[\\/]src[\\/]env\.server\.ts$/;
@@ -103,7 +103,7 @@ export async function shareProcess(
 ): Promise<void> {
 	keepConnection(sharedUrl);
 	const kept = await sharedSettings();
-	Object.assign(process.env, kept);
+	Object.assign(process.env, FIRST_SETTINGS, kept);
 	await followEnv(Object.keys(kept));
 	const { memoryRateLimits } = await import("../lib/rate-limit");
 	const env = { ...process.env };
