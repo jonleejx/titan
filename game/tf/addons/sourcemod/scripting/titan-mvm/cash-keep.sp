@@ -8,6 +8,8 @@
 //   native bool TitanMvm_GiveCash(int client, int amount, bool pack = false);
 //     // below 0 takes cash; false: nothing was done; pack: an unused one carries over (cash-carry.sp)
 //     // and the run is not ranked. Without it the run is invalid: a command did it (#1831)
+//   native bool TitanMvm_CashComes(int client);
+//     // Fast mode's bonus is not in their cash yet (fast.sp): a count below 0 is right until then
 //
 // The amount goes in as spending below 0, so it is in TF2's count (an upgrade refund keeps it), and is
 // remembered per account until the next checkpoint has it. When the wave is lost first, the same amount
@@ -30,6 +32,7 @@ static bool s_bKeepWaiting;     // a wave was lost, TF2 has not set the cash bac
 void CashKeep_CreateNative()
 {
 	CreateNative("TitanMvm_GiveCash", Native_GiveCash);
+	CreateNative("TitanMvm_CashComes", Native_CashComes);
 }
 
 void CashKeep_Init()
@@ -177,6 +180,12 @@ int CashKeep_Give(int client, const char[] key, int amount)
 	s_hKeepNew.GetValue(key, given);
 	s_hKeepNew.SetValue(key, Cash_Sum(given, amount));
 	return amount;
+}
+
+public any Native_CashComes(Handle plugin, int numParams)
+{
+	int client = GetNativeCell(1);
+	return client >= 1 && client <= MaxClients && Fast_BonusDue(client);
 }
 
 public any Native_GiveCash(Handle plugin, int numParams)
