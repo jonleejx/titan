@@ -19,6 +19,7 @@ import bz2
 import gzip
 import json
 import os
+import pty
 import queue
 import re
 import shutil
@@ -26,6 +27,7 @@ import subprocess
 import sys
 import threading
 import time
+import tty
 import urllib.parse
 import urllib.request
 
@@ -231,6 +233,30 @@ def judge_load(text, started, asked, why, code):
     return r
 
 
+def console(log):
+    """A terminal that writes to the log. Into a plain file the server writes full blocks only, so the few lines of a story
+    stayed in its memory and it looked hung (#3132). Returns the end for the server and the thread that copies."""
+    open(log, "wb").close()
+    ours, theirs = pty.openpty()
+    tty.setraw(theirs)
+
+    def copy():
+        with open(log, "ab", buffering=0) as out:
+            while True:
+                try:
+                    data = os.read(ours, 65536)
+                except OSError:  # the server is gone
+                    break
+                if not data:
+                    break
+                out.write(data)
+        os.close(ours)
+
+    thread = threading.Thread(target=copy, daemon=True)
+    thread.start()
+    return theirs, thread
+
+
 def play(slot, job, attempt):
     """One server, one mission. Returns the result record and the server's console text."""
     d, story = f"{ROOT}/w/{slot}", job["map"].startswith("mvm_ma_")
@@ -266,25 +292,27 @@ def play(slot, job, attempt):
         f"./srcds_linux -game tf -console -norestart -insecure -nohltv -port 27015 -tmmission {target} -tmspeed {speed} -tmstuck {stuck} {only}"
         f"+ip 127.0.0.1 +sv_lan 1 +maxplayers 32 +map {job['map']} +servercfgfile server.cfg +mapcyclefile mapcycle.txt")
     log, t0, mem, seen, why = f"{d}/console.log", time.time(), 0, (0, time.time()), ""
-    with open(log, "wb") as out:
-        p = subprocess.Popen(["unshare", "-m", "-n", "--propagation", "private", "bash", "-c", script], stdin=subprocess.DEVNULL, stdout=out, stderr=out)
-        while p.poll() is None:
+    out, copying = console(log)
+    p = subprocess.Popen(["unshare", "-m", "-n", "--propagation", "private", "bash", "-c", script], stdin=subprocess.DEVNULL, stdout=out, stderr=out)
+    os.close(out)
+    while p.poll() is None:
+        time.sleep(2)
+        mem, size, now = max(mem, peak(p.pid)), os.path.getsize(log), time.time()
+        if size != seen[0]:
+            seen = (size, now)
+        with open(log, "rb") as f:
+            f.seek(max(0, size - 3000))
+            tail = f.read()
+        if b"TM RESULT" in tail or b"FULL643 RESULT" in tail:
             time.sleep(2)
-            mem, size, now = max(mem, peak(p.pid)), os.path.getsize(log), time.time()
-            if size != seen[0]:
-                seen = (size, now)
-            with open(log, "rb") as f:
-                f.seek(max(0, size - 3000))
-                tail = f.read()
-            if b"TM RESULT" in tail or b"FULL643 RESULT" in tail:
-                time.sleep(2)
-                break
-            why = "hang" if now - seen[1] > QUIET else "time" if now - t0 > job.get("wall", WALL[attempt] / 60) * 60 else "end of run" if now > END else ""
-            if why:
-                break
-        if p.poll() is None:
-            p.kill()
-        p.wait()
+            break
+        why = "hang" if now - seen[1] > QUIET else "time" if now - t0 > job.get("wall", WALL[attempt] / 60) * 60 else "end of run" if now > END else ""
+        if why:
+            break
+    if p.poll() is None:
+        p.kill()
+    p.wait()
+    copying.join(30)
     with open(log, "rb") as f:
         text = IP.sub("[ip]", f.read().decode("utf-8", "replace"))
     talk = ""

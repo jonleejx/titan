@@ -5,6 +5,8 @@
 // fits a full table; the log line below tells whether it still fills up. A listed voice line
 // now waits here and a sound hook precaches it just before the server plays it, so it takes a place only
 // when it is heard. Lines that TF2 or a plugin precaches itself are not affected.
+// The same hook also precaches a voice line on no list that the table lacks: TF2 precaches the robots' own lines only
+// on mvm_ maps, so robot Spies and Snipers were silent on every other map that plays MvM (titantf/titan#3120).
 // One log line per map tells how full the tables are, VOICELINES_REPORT_DELAY after the start.
 
 #define VOICELINES_REPORT_DELAY 180.0
@@ -43,6 +45,14 @@ bool VoiceLines_Hold(const char[] sound)
 	return true;
 }
 
+/** Whether the sound table has it; SourceMod's IsSoundPrecached() always says yes. */
+static bool VoiceLines_InTable(const char[] sample)
+{
+	int table = FindStringTable("soundprecache");
+	int index = table == INVALID_STRING_TABLE ? -1 : FindStringIndex(table, sample);
+	return index >= 0 && index < GetStringTableNumStrings(table); // "not there" is -1 or 65535
+}
+
 /** Runs for every sound the server plays, so the cheap check comes first. */
 static void VoiceLines_Play(const char[] sample)
 {
@@ -53,7 +63,7 @@ static void VoiceLines_Play(const char[] sample)
 	char key[PLATFORM_MAX_PATH];
 	strcopy(key, sizeof(key), sample);
 	Titan_StringToLower(key);
-	if (!g_hVoiceLines.Remove(key))
+	if (!g_hVoiceLines.Remove(key) && VoiceLines_InTable(sample))
 	{
 		return;
 	}

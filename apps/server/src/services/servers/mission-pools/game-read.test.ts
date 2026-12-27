@@ -21,6 +21,7 @@ import type { App } from "../../../app";
 import { clearGameDb, setupGameTests } from "../../game/testing/setup";
 import { createSimServer, type SimServer } from "../../game/testing/sim";
 import { SHIPPED_MISSIONS } from "./lookup";
+import rafmodNames from "./missions-rafmod.json";
 import { type MissionLayer, playedMissions } from "./resolve";
 
 let app: App;
@@ -211,6 +212,21 @@ describe("GET /mvm/missions", () => {
 		expect(await offered()).toEqual([SIEGE]);
 		await reports(true);
 		expect(await offered()).toEqual([SIEGE, MADE]);
+	});
+
+	test("so do the shipped missions that need rafmod", async () => {
+		const sim = await createSimServer(app);
+		const names = async () =>
+			((await listOf(sim)).missions ?? []).map((m) => m.name);
+		const needing = SHIPPED_MISSIONS.filter((m) => m.needsRafmod);
+		// A renamed or removed mission has to change in the list too.
+		expect(needing.map((m) => m.name).sort()).toEqual(rafmodNames);
+		expect(await names()).toHaveLength(SHIPPED_MISSIONS.length);
+		const body = report({ missing: [], missingCount: 0, rafmod: false });
+		await sim.request("POST", `${PATH}/report`, body);
+		expect(await names()).toEqual(
+			SHIPPED_MISSIONS.filter((m) => !m.needsRafmod).map((m) => m.name)
+		);
 	});
 });
 

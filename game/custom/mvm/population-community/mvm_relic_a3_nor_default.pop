@@ -492,7 +492,7 @@ WaveSchedule
 		DoneOutput					
 		{
 			Target wave_finished_relay
-			Action Tigger
+			Action Trigger
 		}
 		WaitWhenDone 50
 		Checkpoint Yes
@@ -601,7 +601,7 @@ WaveSchedule
 		DoneOutput					
 		{
 			Target wave_finished_relay
-			Action Tigger
+			Action Trigger
 		}
 		WaitWhenDone 50
 		Checkpoint Yes
@@ -712,7 +712,7 @@ WaveSchedule
 		DoneOutput					
 		{
 			Target wave_finished_relay
-			Action Tigger
+			Action Trigger
 		}
 		WaitWhenDone 50
 		Checkpoint Yes

@@ -639,7 +639,7 @@ WaveSchedule
 				
 				OnBombDroppedOutput
 				{
-					Target bot_score_relay
+					Target bot_scored_relay
 					Action Trigger
 				}
 			}

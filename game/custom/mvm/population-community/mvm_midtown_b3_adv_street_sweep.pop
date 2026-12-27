@@ -130,6 +130,11 @@ WaveSchedule
 			Target	wave_start_relay
 			Action	Trigger
 		}
+		DoneOutput
+		{
+			Target	reset_wave_relay
+			Action	Trigger
+		}
 		InitWaveOutput
 		{
 			Target gamerules
@@ -357,6 +362,11 @@ WaveSchedule
 		StartWaveOutput
 		{
 			Target	wave_start_relay
+			Action	Trigger
+		}
+		DoneOutput
+		{
+			Target	reset_wave_relay
 			Action	Trigger
 		}
 		InitWaveOutput
@@ -603,6 +613,11 @@ WaveSchedule
 		StartWaveOutput
 		{
 			Target	wave_start_relay
+			Action	Trigger
+		}
+		DoneOutput
+		{
+			Target	reset_wave_relay
 			Action	Trigger
 		}
 		InitWaveOutput
@@ -875,6 +890,11 @@ WaveSchedule
 			Target	wave_start_relay
 			Action	Trigger
 		}
+		DoneOutput
+		{
+			Target	reset_wave_relay
+			Action	Trigger
+		}
 		InitWaveOutput
 		{
 			Target gamerules
@@ -1101,6 +1121,11 @@ WaveSchedule
 		StartWaveOutput
 		{
 			Target	wave_start_relay
+			Action	Trigger
+		}
+		DoneOutput
+		{
+			Target	reset_wave_relay
 			Action	Trigger
 		}
 		InitWaveOutput
@@ -1378,6 +1403,11 @@ WaveSchedule
 		StartWaveOutput
 		{
 			Target	wave_start_relay
+			Action	Trigger
+		}
+		DoneOutput
+		{
+			Target	reset_wave_relay
 			Action	Trigger
 		}
 		InitWaveOutput

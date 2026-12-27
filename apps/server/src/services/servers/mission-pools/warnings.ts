@@ -119,7 +119,10 @@ export function missionFacts(input: FactsInput): MissionFact[] {
 		),
 		...byMap(
 			"rafmod",
-			load && !load.rafmod ? here.filter((m) => m.needsRafmod) : []
+			// Shipped missions that nobody chose are left out without a word.
+			load && !load.rafmod
+				? here.filter((m) => m.needsRafmod && (m.sha256 !== null || isOwn(m)))
+				: []
 		),
 		...byMap("gone", goneMissions(known, layers).filter(has)),
 		...[...emptyOf]

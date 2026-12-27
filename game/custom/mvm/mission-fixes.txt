@@ -175,3 +175,6 @@ mvm_mannhattan_exp_steel_salutation:2094	SpawnCount 18	SpawnCount 6
 mvm_mannhattan_exp_steel_salutation:2231	SpawnCount 18	SpawnCount 6
 mvm_mannhattan_exp_steel_salutation:2264	SpawnCount 18	SpawnCount 6
 mvm_bigrock_Big_Battle:422	SpawnCount 30	SpawnCount 10
+
+// The map has wave_start_relay_classic and _ironman only: no bomb came (titantf/titan#3134)
+mvm_rottenburg_nor_survival_x10	wave_start_relay	wave_start_relay_classic

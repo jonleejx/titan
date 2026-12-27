@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import type { ServerMission } from "@hype/contracts/staff-mission-pools";
 import {
+	GameServerModel,
 	type mongoose,
 	ServerMissionLoadModel,
 	ServerMissionModel,
@@ -18,6 +19,8 @@ import {
 } from "@hype/game-contract";
 
 import { notFound } from "../../../lib/errors";
+import { alertStaff, DISCORD_COLORS } from "../../support/discord";
+import { STAFF_PLACE_FIELDS, staffPlace } from "../format";
 import { templateOfServer } from "../templates/lookup";
 import { allMissionPools, allMissions, layersOf, makerNames } from "./lookup";
 import { type MissionLayer, playedMissions } from "./resolve";
@@ -115,12 +118,30 @@ export async function missionFilePart(
 	};
 }
 
+/** Tells staff that rafmod is gone from a server that had it, as after a TF2 update. */
+async function alertRafmodGone(
+	serverId: mongoose.Types.ObjectId
+): Promise<void> {
+	const server = await GameServerModel.findById(serverId)
+		.select(STAFF_PLACE_FIELDS)
+		.lean<Parameters<typeof staffPlace>[0]>();
+	if (server) {
+		alertStaff({
+			color: DISCORD_COLORS.closed,
+			description:
+				"The rafmod add-on did not load, most likely after a TF2 update. Missions that need it are off there until it runs again.",
+			path: "/admin/servers/mission-pools",
+			title: `Rafmod stopped on ${staffPlace(server).name}`,
+		});
+	}
+}
+
 /** Keeps the last report of a server, and which maps have no nav file there. */
 export async function recordMissionLoad(
 	serverId: mongoose.Types.ObjectId,
 	{ map, missing, nav, ...load }: MvmMissionsReportBody
 ): Promise<void> {
-	await ServerMissionLoadModel.updateOne(
+	const before = await ServerMissionLoadModel.findOneAndUpdate(
 		{ serverId },
 		{
 			$set: {
@@ -133,6 +154,9 @@ export async function recordMissionLoad(
 				? { $pull: { noNav: map.toLowerCase() } }
 				: { $addToSet: { noNav: map.toLowerCase() } }),
 		},
-		{ upsert: true }
-	);
+		{ projection: "rafmod", returnDocument: "before", upsert: true }
+	).lean<{ rafmod: boolean }>();
+	if (before?.rafmod && !load.rafmod) {
+		await alertRafmodGone(serverId);
+	}
 }

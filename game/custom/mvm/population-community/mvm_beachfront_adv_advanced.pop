@@ -148,8 +148,8 @@ population
 					}
 					OnBombDroppedOutput
 					{
-						Target	boss_deploy_relay
-						Action	Trigger
+						Target	game_round_win
+						Action	RoundWin
 					}
 				}
 			}
@@ -375,8 +375,8 @@ population
 					}
 					OnBombDroppedOutput
 					{
-						Target	boss_deploy_relay
-						Action	Trigger
+						Target	game_round_win
+						Action	RoundWin
 					}
 				}
 			}

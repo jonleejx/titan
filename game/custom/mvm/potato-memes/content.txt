@@ -15,6 +15,8 @@
 #     names a map's own textures, so map-downloads.sp sends these itself.
 #   - scripts/soundscapes_mvm_ma_ep10b_3_v3.txt: the ambient sounds of episode 10b, which its map file holds in the
 #     wrong folder (#2406). The servers have it from game/custom/mvm/scripts.
+#   - release:content-20261227-mvm-upgrade-lists: the upgrade lists that eight other maps, or missions on them, name
+#     (#3147). The servers have them in tf/custom/titan-mvm-archive.
 # A file several maps use is listed once per map. Change a file only under a new name (FastDL never replaces one).
 mvm_4_5_3_15_25_a42	1532dc31463fdf1ed0e7c1e911448450a5d340e3	56752940	potato-tf/MemesAssets@2ae979c3a537f72d52f7e1a712604991dc79f3fb	maps/mvm_4_5_3_15_25_a42.bsp
 mvm_coastrock_rc3	5d612485e2e11b47531c38ee27433d66011fbb2a	21983295	potato-tf/BB2Assets@e49f56ce20c4eca8656f9bff0b20d673774f556f	maps/mvm_coastrock_rc3.bsp
@@ -1247,3 +1249,11 @@ mvm_ventus_b6	5d241c8e9800a84cd167049022fcb2e9aa8be23e	1932453	potato-tf/MemesAs
 mvm_ma_ep10_3_v4	ff26c1f3430854fe9c47544895c263a959046517	67	release:content-20261226-ma-ep10-texture	materials/ma/premium_tutorial.vmt
 mvm_ma_ep10_3_v4	bad4fc4d592fab2c6c895f640d7ddb58b95944a0	174984	release:content-20261226-ma-ep10-texture	materials/ma/premium_tutorial.vtf
 mvm_ma_ep10b_3_v3	9541c2e7deb9b87b058567a4c51569035ab76b8c	1223	release:content-20261226-ma-ep10b-ambience	scripts/soundscapes_mvm_ma_ep10b_3_v3.txt
+mvm_5gorge_cp	aaada01c45b8f0585cca6a4205aa4995fad95e72	15293	release:content-20261227-mvm-upgrade-lists	scripts/5gorge_upgrade/5gorge_upgrade.txt
+mvm_boogge_rc6a	523d71aab4a9136dcd4e63d92b74341d0a3687cd	13604	release:content-20261227-mvm-upgrade-lists	scripts/items/mvm_upgrades_gettysburg_final_fix.txt
+mvm_cliffside_b6	523d71aab4a9136dcd4e63d92b74341d0a3687cd	13604	release:content-20261227-mvm-upgrade-lists	scripts/items/mvm_upgrades_gettysburg_final_fix.txt
+mvm_condemned_b4a	c5e35bf9001bfdf4b8263a894e311c7b0d5089d1	13627	release:content-20261227-mvm-upgrade-lists	scripts/items/mvm_upgrades_trespasser.txt
+mvm_decoyxma	3099f3ad679d274e09dd1c47452d01f0e432b759	27955	release:content-20261227-mvm-upgrade-lists	scripts/mvm_upgrades_p.txt
+mvm_mannworksxma	3099f3ad679d274e09dd1c47452d01f0e432b759	27955	release:content-20261227-mvm-upgrade-lists	scripts/mvm_upgrades_p.txt
+mvm_minceraft_a13	68b7a5b05a31e869bcd8f967a501b5d74e25a890	13901	release:content-20261227-mvm-upgrade-lists	scripts/items/mvm_upgrades_minceraft_v5.txt
+mvm_sharp_rc9	523d71aab4a9136dcd4e63d92b74341d0a3687cd	13604	release:content-20261227-mvm-upgrade-lists	scripts/items/mvm_upgrades_gettysburg_final_fix.txt

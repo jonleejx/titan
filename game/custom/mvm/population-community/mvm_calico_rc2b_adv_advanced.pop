@@ -42,7 +42,7 @@ WaveSchedule
 	{
 		StartWaveOutput
 		{
-			Target dd_wave_1_start_relay
+			Target wave_start_relay
 			Action Trigger
 		}
 		DoneOutput
@@ -257,7 +257,7 @@ WaveSchedule
 	{
 		StartWaveOutput
 		{
-			Target dd_wave_2_start_relay
+			Target wave_start_relay
 			Action Trigger
 		}
 		DoneOutput
@@ -339,7 +339,7 @@ WaveSchedule
 	{
 		StartWaveOutput
 		{
-			Target dd_wave_3_start_relay
+			Target wave_start_relay
 			Action Trigger
 		}
 		DoneOutput
@@ -555,7 +555,7 @@ WaveSchedule
 	{
 		StartWaveOutput
 		{
-			Target dd_wave_4_start_relay
+			Target wave_start_relay
 			Action Trigger
 		}
 		DoneOutput

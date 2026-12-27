@@ -7,6 +7,9 @@
 // - A vote cast before going AFK is withdrawn; the player gets the menu again.
 // - A vote command or a pick in a vote makes the player active again.
 // - The game's own votes: m_nPotentialVotes is kept at the active players.
+//
+// NativeVotes shows its votes on the game's own vote controller, and NativeVotes_IsVoteInProgress() is true for
+// both. AfkVotes_GameOwn() tells them apart (titantf/titan#3151).
 
 #define AFKVOTES_NATIVE "nativevotes"
 #define AFKVOTES_OPTIONS 5
@@ -21,6 +24,7 @@ static const char AFKVOTES_COMMANDS[][] = {
 };
 
 static bool g_bAfkVoteRunning;                  // a vote of any kind was running at the last look
+static bool g_bAfkCalled;                       // the vote on the controller came from the callvote command
 static int g_iAfkGameVote = -1;                 // entity reference of the controller with a vote on, -1 none
 static int g_iAfkCast[MAXPLAYERS + 1] = { -1, ... };   // option picked in the game's own vote
 static bool g_bAfkTaken[MAXPLAYERS + 1];        // that pick is out of the tally: the player is AFK
@@ -40,6 +44,7 @@ void AfkVotes_Init()
 	}
 	AddCommandListener(AfkVotes_OnMenuSelect, "menuselect");
 	HookEvent("vote_cast", AfkVotes_OnCast);
+	HookEvent("vote_options", AfkVotes_OnStart);
 	CreateTimer(1.0, AfkVotes_Tick, _, TIMER_REPEAT);
 	int afk;
 	int active = TitanAfk_Count(afk);
@@ -67,7 +72,27 @@ void AfkVotes_OnClientDisconnect(int client)
 public Action AfkVotes_OnCommand(int client, const char[] command, int argc)
 {
 	TitanAfk_Touch(client);
+	if (argc > 0 && StrEqual(command, "callvote", false) && AfkVotes_Controller() == -1)
+	{
+		RequestFrame(AfkVotes_AfterCall);
+	}
 	return Plugin_Continue;
+}
+
+/** The game starts a called vote at once. No plugin here answers callvote with a NativeVotes vote. */
+public void AfkVotes_AfterCall(any data)
+{
+	g_bAfkCalled = AfkVotes_Controller() != -1;
+	if (g_bAfkCalled)
+	{
+		AfkVotes_GameSync();
+	}
+}
+
+/** Any new vote, the game's or NativeVotes': AfkVotes_AfterCall comes after it. */
+public void AfkVotes_OnStart(Event event, const char[] name, bool dontBroadcast)
+{
+	g_bAfkCalled = false;
 }
 
 public Action AfkVotes_OnMenuSelect(int client, const char[] command, int argc)
@@ -99,13 +124,27 @@ void TitanAfk_OnChanged(int client, bool afk)
 
 static bool AfkVotes_NativeRunning()
 {
-	return LibraryExists(AFKVOTES_NATIVE) && NativeVotes_IsVoteInProgress();
+	return LibraryExists(AFKVOTES_NATIVE) && NativeVotes_IsVoteInProgress() && !AfkVotes_GameOwn();
+}
+
+/**
+ * True while the vote on the controller is the game's own. NativeVotes always uses issue 0 there, so any other
+ * issue is the game's. Issue 0 is one of the game's too: that one is known by the command that called it.
+ */
+static bool AfkVotes_GameOwn()
+{
+	int controller = AfkVotes_Controller();
+	return controller != -1 && (g_bAfkCalled || GetEntProp(controller, Prop_Send, "m_iActiveIssueIndex") > 0);
 }
 
 public Action AfkVotes_Tick(Handle timer)
 {
 	bool plugin = IsVoteInProgress() || AfkVotes_NativeRunning();
 	bool game = AfkVotes_GameSync();
+	if (g_bAfkCalled && AfkVotes_Controller() == -1)
+	{
+		g_bAfkCalled = false;
+	}
 	bool running = plugin || game;
 	if (running && !g_bAfkVoteRunning)
 	{

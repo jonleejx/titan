@@ -5,6 +5,7 @@
   waves.py report <plays> <defenders> <popfiles> <results>   the table, on stdout; exit 1 when a wave did not end
 
 <plays> is map:mission:waves, such as mvm_skullcove:mvm_skullcove_int_ultimate:178,179, with a space between missions.
+talk:<map> plays a Machine Attacks map with its talk file, once, to the end of its story (#715).
 
 Every number of defenders plays the waves twice. "beaten": support robots die after 20 seconds, as when defenders
 shoot them. "kept": nobody kills support robots, so what is left of the robot limit has to be enough for every group.
@@ -17,7 +18,8 @@ import re
 import sys
 
 KEPT = "Kept support"  # mission-waves.sp
-TOKEN = re.compile(r'//[^\n]*|"[^"\n]*"|[{}]|[^\s{}"]+')
+# A text in quotes can go over several lines, such as the script of a RunScriptCode output.
+TOKEN = re.compile(r'//[^\n]*|"[^"]*"|[{}]|[^\s{}"]+')
 
 
 def tree(text):
@@ -98,25 +100,34 @@ def read(path):
 def plays(listed):
     """map:mission:waves, with a space between two missions."""
     for x in listed.split():
+        if x.startswith("talk:"):
+            continue
         where, mission, numbers = x.split(":")
         yield where, mission, [int(n) for n in numbers.split(",")]
 
 
+def stories(listed):
+    return [x[5:] for x in listed.split() if x.startswith("talk:")]
+
+
 def jobs(listed, defenders, pops, folder):
-    out = []
+    out = [{"map": m, "mission": m, "talk": True, "wall": 60} for m in stories(listed)]
     for where, mission, numbers in plays(listed):
         pop, copy = os.path.abspath(f"{pops}/{mission}.pop"), os.path.abspath(f"{folder}/{mission}.kept.pop")
         with open(copy, "w", encoding="utf-8", errors="surrogateescape", newline="") as f:
             f.write(kept(read(pop)))
         out += [{"map": where, "mission": mission, "waves": numbers, "wall": 50, "defenders": int(n), "as": f"{mission}.{n}-{how}", "pop": copy if how == "kept" else pop}
                 for how in ("kept", "beaten") for n in defenders.split(",")]
-    print(json.dumps(sorted(out, key=lambda x: -len(x["waves"]))))
+    print(json.dumps(sorted(out, key=lambda x: -len(x.get("waves", range(99))))))
 
 
 def report(listed, defenders, pops, folder):
-    last, why, bad = {}, {}, 0
+    last, why, told, bad = {}, {}, {}, 0
     for path in sorted(glob.glob(os.path.join(folder, "*.json"))):  # the second try comes after the first
         r = json.loads(read(path))
+        if r.get("talk") is not None:
+            told[r["map"]] = r
+            continue
         why[r["as"]] = r["why"]
         for w in r["waves"]:
             if isinstance(w, dict):
@@ -134,7 +145,11 @@ def report(listed, defenders, pops, folder):
                     print(f"| {mission} | {wave} | {n} | {how} | {w['state'] if ok else '**' + w['state'] + '**'}{' (second try)' if w.get('tries') == 2 else ''} | {w.get('sent', '-')} | {need} | "
                           f"{w.get('limit', '-')} | {w.get('peak', '-')} | {w.get('gap', '-')} | {w.get('seconds', '-')} |")
     print("\n" + "\n".join(f"- {k}: {v}" for k, v in why.items() if v))
-    print(f"\n{bad} waves did not end or sent too few robots" if bad else "\nEvery wave sent all its robots and ended")
+    for m in stories(listed):
+        r = told.get(m, {"status": "not played", "why": ""})
+        bad += r["status"] != "PASS"
+        print(f"- Story of {m}: {r['status']} {r['why']} {str(r.get('talk') or '').strip()}")
+    print(f"\n{bad} waves or stories did not end or sent too few robots" if bad else "\nEvery wave sent all its robots and ended")
     sys.exit(bad > 0)
 
 

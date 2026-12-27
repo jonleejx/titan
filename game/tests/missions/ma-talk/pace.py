@@ -18,6 +18,8 @@ Rules:
 - A gameplay window (one target switched at two times in the list, such as a hurt trigger on and later off, or a
   door opened and closed) keeps every wait inside it. So does a playlist: music started, faded or stopped at two
   times in one list (titantf/titan#1345: tracks 4 and 7 minutes apart started within a second).
+- A line stays up for its reading time: a later step or a called relay that shows text on the same channel waits
+  for it, also with sounds in between (titantf/titan#3132).
 - The wait before a scene's first line drops to 0.5 s. Waits only get shorter, every step at least 0.1 s after
   the one before it, so the order inside every list stays the same.
 - Text: fade in and fade out 0.25 s, hold time the reading time (0.5 s + 1 s per 17 letters, at least 1.5 s),
@@ -151,6 +153,29 @@ class Pace:
         self.span_memo[i] = end
         return end
 
+    def channels(self, o, me, seen=()):
+        """The text channels one output writes to, following the relays it calls."""
+        m = self.m
+        if self.is_line(o, me):
+            return {m.ents[t].get("channel", "") for t in m.resolve(o["target"], me)}
+        if o["input"].lower() not in CALLS:
+            return set()
+        return {c for t in m.resolve(o["target"], me) if t != me and t not in seen for key in self.by_ent[t]
+                for x in self.lists[(t, key)] for c in self.channels(x, t, (*seen, me, t))}
+
+    def lead(self, i, key):
+        """The wait before a list's first line: longer when the step that calls the list shows a line itself."""
+        lead = LEAD
+        first = min(o["delay"] for o in self.lists[(i, key)])
+        mine = set().union(*(self.channels(o, i) for o in self.lists[(i, key)] if o["delay"] == first))
+        for (j, _), outs in self.lists.items():
+            for c in outs:
+                if j == i or c["input"].lower() not in CALLS or i not in self.m.resolve(c["target"], j):
+                    continue
+                lead = max([lead] + [self.need(self.m.resolve(o["target"], j)) for o in outs
+                                     if o["delay"] == c["delay"] and self.is_line(o, j) and self.channels(o, j) & mine])
+        return lead
+
     def call_hold(self, o, me):
         return max((self.span(t) for t in self.m.resolve(o["target"], me) if t != me), default=0.0)
 
@@ -203,11 +228,16 @@ class Pace:
         nt = {}
         first = times[0]
         if first > 0 and any(self.is_line(o, i) for o in steps[first]):
-            nt[first] = min(first, LEAD)
+            nt[first] = min(first, self.lead(i, key))
         else:
             nt[first] = first
+        read = {}                          # text channel: when its line has been read
         for a, b in zip(times, times[1:]):
             old = b - a
+            for o in steps[a]:
+                if self.is_line(o, i):
+                    for c in self.channels(o, i):
+                        read[c] = nt[a] + self.need(m.resolve(o["target"], i))
             if any(w0 <= a and b <= w1 for w0, w1 in windows):
                 self.kept["window"] += 1; nt[b] = nt[a] + old; continue
             hold = max(self.hold(o, i, cat[id(o)]) for o in steps[a])
@@ -215,7 +245,8 @@ class Pace:
                 hold = max(hold, WARN)
             if hold == float("inf"):
                 self.kept[next((cat[id(o)] for o in steps[a] if cat[id(o)] in GAMEPLAY), "relay")] += 1
-            nt[b] = nt[a] + min(old, max(hold, EPS))
+            busy = max((read.get(c, 0.0) - nt[a] for o in steps[b] for c in self.channels(o, i)), default=0.0)
+            nt[b] = nt[a] + min(old, max(hold, busy, EPS))
         out = {id(o): round(nt[o["delay"]], 2) for o in outs}
         self.new[(i, key)] = out
         return out

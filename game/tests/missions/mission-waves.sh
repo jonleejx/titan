@@ -4,9 +4,11 @@
 # root on a throwaway GitHub-hosted runner, never on a live server. How the waves are played: waves.py and mission-waves.sp.
 #
 #   PLAYS="mvm_skullcove:mvm_skullcove_int_ultimate:112,119" DEFENDERS=2,6,10 mission-waves.sh <out folder>
+#
+# talk:<map> in PLAYS plays a Machine Attacks map to the end of its story with its file of game/custom/mvm/ma-talk (#715).
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(id -u) == 0 && ! -e /srv/tf2 ]] || { echo "only as root on a fresh GitHub-hosted runner"; exit 2; }
-[[ $PLAYS =~ ^([a-z0-9_]+:[a-z0-9_]+:[0-9]+(,[0-9]+)*( |$))+$ && $DEFENDERS =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "a wrong map, mission, wave or number"; exit 2; }
+[[ $PLAYS =~ ^((talk:mvm_ma_[a-z0-9_]+|[a-z0-9_]+:[a-z0-9_]+:[0-9]+(,[0-9]+)*)( |$))+$ && $DEFENDERS =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "a wrong map, mission, wave or number"; exit 2; }
 OUT=$1
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../../.." && pwd)
@@ -16,7 +18,11 @@ say() { echo; echo "=== $*"; }
 die() { echo "FAILED: $*"; exit 1; }
 . "$HERE/../tf2-server.sh"
 mkdir -p $ROOT/{maps/tf/maps,plugins,w} "$OUT"
-for x in $PLAYS; do m=${x#*:}; [[ -f $POPS/${m%:*}.pop ]] || die "no ${m%:*} in population-community"; done
+for x in $PLAYS; do
+	m=${x#*:}
+	if [[ $x == talk:* ]]; then [[ -f $REPO/game/custom/mvm/ma-talk/$m.cfg ]] || die "no $m in ma-talk"; continue; fi
+	[[ -f $POPS/${m%:*}.pop ]] || die "no ${m%:*} in population-community"
+done
 
 say "titan-mvm" # first, as TF2 takes minutes to download
 export VENDOR_CACHE=/var/cache/titan-vendor
@@ -27,6 +33,14 @@ SPCOMP=$SMSP/spcomp64 SM_INCLUDE=$SMSP/include bash "$REPO/game/scripts/compile.
 	|| { tail -n 60 /tmp/compile.log; die "titan-mvm does not compile"; }
 (cd /tmp && $SMSP/spcomp64 "$REPO/game/server/plugins/tf2attributes.sp" -i"$SCRIPTING" -i$SMSP/include -i"$SCRIPTING/include" -o/tmp/plugins/tf2attributes.smx) || die "tf2attributes does not compile"
 (cd "$HERE" && $SMSP/spcomp64 mission-test.sp -i$SMSP/include -o$ROOT/plugins/mission-test.smx) || die "mission-test does not compile"
+if [[ $PLAYS == *talk:* ]]; then
+	mkdir -p /tmp/vinc/titan
+	printf '#if defined _titan_version_included\n #endinput\n#endif\n#define _titan_version_included\n#define TITAN_VERSION "test"\n#define TITAN_COMMIT "test"\n' >/tmp/vinc/titan/version.inc
+	for f in "$HERE/story-test.sp" "$REPO/game/server/plugins/titan-matalk.sp"; do
+		(cd /tmp && $SMSP/spcomp64 "$f" -i/tmp/vinc -i$SMSP/include -i"$SCRIPTING/include" -i"$REPO/game/server/plugins/include" -o"$ROOT/plugins/$(basename "$f" .sp).smx") || die "$f does not compile"
+	done
+	cp -r "$REPO/game/custom/mvm/ma-talk" $ROOT/
+fi
 
 tf2_server
 for a in metamod sourcemod ripext; do bash "$REPO/game/scripts/vendor.sh" fetch $a $TF; done
@@ -39,6 +53,7 @@ cp -r "$REPO"/game/tf/addons/sourcemod/{gamedata,translations} $SM/
 curl -fsSL --retry 3 -o $SM/plugins/tf_econ_data.smx https://github.com/nosoop/SM-TFEconData/releases/download/0.19.1.10/tf_econ_data.smx
 sha256sum -c <<<"80fc257d32165fd14fa71cb8616a66dcf2e233a0ee0155e78bc36be85180ca67  $SM/plugins/tf_econ_data.smx" || die "another tf_econ_data"
 mkdir -p $SM/logs $SM/data $TF/scripts/population
+if [[ $PLAYS == *talk:* ]]; then cp "$REPO"/game/custom/mvm/population/*.pop $TF/scripts/population/; fi # the stories' own robots
 cp "$POPS"/*.pop $TF/scripts/population/ # some missions take robots from another file
 ln -s $SRV $ROOT/base
 printf 'tf_mvm_defenders_team_size 10\ntf_mvm_max_connected_players 10\n' >$TF/cfg/titan-mvm.cfg # as on the live servers

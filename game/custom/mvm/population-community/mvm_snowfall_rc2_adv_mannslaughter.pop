@@ -881,7 +881,7 @@ WaveSchedule
 		Checkpoint	Yes
 		StartWaveOutput
 		{
-			Target	bombpath_arrows_clear_relay
+			Target	wave_start_relay
 			Action	Trigger
 		}
 		DoneOutput

@@ -18,6 +18,7 @@
 
 #define THEME_COLOR_NAME   "titan_theme_color"
 #define THEME_COLOR_FADE   3.0
+#define THEME_COLOR_RETRY  2.0   // after a round start without room
 #define THEME_COLOR_MAPS   8     // colour files of a map we can put on hold
 
 static ThemeId s_eColorTheme = Theme_None;       // whose colours are up
@@ -70,7 +71,11 @@ int ThemeColor_Set(ThemeId theme, bool atOnce)
 	return up;
 }
 
-/** A new round takes away what plugins made and starts the map's own again. */
+/**
+ * A new round takes away what plugins made and starts the map's own again. The entities it has just taken away keep
+ * their places for about a second, so on a full map there may be no room yet: then the rest comes a little later
+ * (titantf/titan#3121).
+ */
 void ThemeColor_OnRoundStart()
 {
 	ThemeLook look;
@@ -78,15 +83,40 @@ void ThemeColor_OnRoundStart()
 	if (look.colors[0] != '\0')
 	{
 		ThemeColor_Drop(s_iColorRef, true);
-		ThemeColor_Make(s_eColorTheme, s_iColorRef, true);
 		s_iColorMapCount = 0;
-		ThemeColor_MapHold();
 	}
 	if (s_iColorGuest != 0)
 	{
 		ThemeColor_Drop(s_iColorSelf, true);
-		ThemeColor_Make(s_eColorGuest, s_iColorSelf, true);
 	}
+	if (!ThemeColor_Fill(true))
+	{
+		CreateTimer(THEME_COLOR_RETRY, Timer_ThemeColorFill, _, TIMER_FLAG_NO_MAPCHANGE);
+	}
+}
+
+public Action Timer_ThemeColorFill(Handle timer)
+{
+	ThemeColor_Fill(false);
+	return Plugin_Stop;
+}
+
+/** Makes the colours that are up but have no entity, those of a preview too; `quiet` logs nothing. False: no room for all. */
+static bool ThemeColor_Fill(bool quiet)
+{
+	char files[THEME_COLOR_MOST][16];
+	int want = Theme_ColorFiles(s_eColorTheme, files);
+	int up = ThemeColor_Make(s_eColorTheme, s_iColorRef, true, quiet);
+	if (up > 0)
+	{
+		ThemeColor_MapHold();
+	}
+	if (s_iColorGuest != 0)
+	{
+		want += Theme_ColorFiles(s_eColorGuest, files);
+		up += ThemeColor_Make(s_eColorGuest, s_iColorSelf, true, quiet);
+	}
+	return up >= want;
 }
 
 /** Shows one player the colours of a theme; the others keep those of the map. */
@@ -127,8 +157,11 @@ static void ThemeColor_Path(const char[] file, char[] path, int maxlen)
 	Format(path, maxlen, "materials/titan/themes/%s.raw", name);
 }
 
-/** Makes the entities of a theme's colour files, full at once or coming up slowly. Returns how many. */
-static int ThemeColor_Make(ThemeId theme, int refs[THEME_COLOR_MOST], bool atOnce)
+/**
+ * Makes the entities of a theme's colour files, full at once or coming up slowly. One that is there stays.
+ * Returns how many are up.
+ */
+static int ThemeColor_Make(ThemeId theme, int refs[THEME_COLOR_MOST], bool atOnce, bool quiet = false)
 {
 	char files[THEME_COLOR_MOST][16], path[PLATFORM_MAX_PATH];
 	int count = Theme_ColorFiles(theme, files);
@@ -137,10 +170,18 @@ static int ThemeColor_Make(ThemeId theme, int refs[THEME_COLOR_MOST], bool atOnc
 	Look_Of(theme, look);
 	for (int i = 0; i < count; i++)
 	{
+		if (EntRefToEntIndex(refs[i]) != INVALID_ENT_REFERENCE)
+		{
+			up++;
+			continue;
+		}
 		int entity = Titan_CanSpawnEntity() ? CreateEntityByName("color_correction") : -1;
 		if (entity <= MaxClients)
 		{
-			LogMessage("Theme: no room for entities, not all colours of %s", look.name);
+			if (!quiet)
+			{
+				LogMessage("Theme: no room for entities, not all colours of %s", look.name);
+			}
 			break;
 		}
 		ThemeColor_Path(files[i], path, sizeof(path));

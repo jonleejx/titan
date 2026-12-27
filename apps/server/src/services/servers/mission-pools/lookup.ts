@@ -27,6 +27,7 @@ import { loadProfileCards } from "../../core/user-cards";
 import { POOL_MISSIONS, parseMissions } from "../map-pools/catalog";
 import { missionNow } from "../map-pools/renames";
 import archive from "./missions-archive.json";
+import rafmodNames from "./missions-rafmod.json";
 import type { MissionLayer } from "./resolve";
 
 type Id = mongoose.Types.ObjectId;
@@ -62,6 +63,12 @@ export interface ServerMissionDoc {
 	waves: number;
 }
 
+/**
+ * The shipped missions that TF2 without the rafmod add-on refuses, crashes on
+ * or plays without some of their robots (titantf/titan#3146). Add a new one here.
+ */
+const RAFMOD = new Set(rafmodNames.map(missionKey));
+
 const shipped = (
 	map: string,
 	mission: PoolMission,
@@ -70,7 +77,7 @@ const shipped = (
 	...mission,
 	makerId: null,
 	map,
-	needsRafmod: false,
+	needsRafmod: RAFMOD.has(missionKey(mission.name)),
 	sha256: null,
 	source,
 });
