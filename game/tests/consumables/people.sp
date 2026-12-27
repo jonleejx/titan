@@ -313,11 +313,53 @@ void Shift(int number)
 	Result(false, "there is no room next to Person %d", number);
 }
 
+/** The ground under it is flat and part of the map itself. */
+static bool Flat(const float pos[3])
+{
+	float down[3], normal[3];
+	down = pos;
+	down[2] -= 60.0;
+	TR_TraceRayFilter(pos, down, MASK_PLAYERSOLID, RayType_EndPoint, Trace_World);
+	if (!TR_DidHit() || TR_GetEntityIndex() != 0)
+	{
+		return false;
+	}
+	TR_GetPlaneNormal(INVALID_HANDLE, normal);
+	return normal[2] >= 0.95;
+}
+
+/** To the free flat spot farthest from the boss of that class, who rises anywhere and pushes whoever is near him. */
+void Away(int number, const char[] classname)
+{
+	int client = Person(number), boss = FindEntityByClassname(-1, classname), best = -1;
+	float at[3], far = -1.0;
+	if (boss != -1)
+	{
+		GetEntPropVector(boss, Prop_Data, "m_vecAbsOrigin", at);
+	}
+	for (int spot = 0; client && spot < g_iSpots; spot++)
+	{
+		float distance = GetVectorDistance(g_vSpot[spot], at);
+		if (distance > far && Free(g_vSpot[spot], client, 0, 100.0) && Flat(g_vSpot[spot]))
+		{
+			far = distance;
+			best = spot;
+		}
+	}
+	if (best == -1)
+	{
+		Result(false, "there is no spot for Person %d away from %s", number, classname);
+		return;
+	}
+	TeleportEntity(client, g_vSpot[best], NULL_VECTOR, { 0.0, 0.0, 0.0 });
+	LogMessage("CTEST away: Person %d stands %.0f units from %s", number, far, classname);
+}
+
 /** To a free spot on flat ground of the map itself with 300 units of room above: what a Launchpad needs. */
 void Open(int number)
 {
 	int client = Person(number);
-	float mins[3] = { -26.0, -26.0, 0.0 }, maxs[3] = { 26.0, 26.0, 84.0 }, from[3], to[3], normal[3];
+	float mins[3] = { -26.0, -26.0, 0.0 }, maxs[3] = { 26.0, 26.0, 84.0 }, from[3], to[3];
 	for (int spot = g_iSpots - 1; client && spot >= 0; spot--)
 	{
 		from = g_vSpot[spot];
@@ -328,15 +370,7 @@ void Open(int number)
 		{
 			continue;
 		}
-		to = from;
-		to[2] -= 60.0;
-		TR_TraceRayFilter(from, to, MASK_PLAYERSOLID, RayType_EndPoint, Trace_World);
-		if (!TR_DidHit() || TR_GetEntityIndex() != 0)
-		{
-			continue;
-		}
-		TR_GetPlaneNormal(INVALID_HANDLE, normal);
-		if (normal[2] >= 0.95)
+		if (Flat(from))
 		{
 			TeleportEntity(client, from, NULL_VECTOR, { 0.0, 0.0, 0.0 });
 			return;

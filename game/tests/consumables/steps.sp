@@ -140,7 +140,7 @@ static void Steps_Gear()
 	S("102 probe 7 hurt:100 1");
 	S("103 front 4 6");
 	S("103.5 use 4 Item_ChainLightning no:item_rule - 0 0");
-	S("104 use 4 Item_MeteorShower use ent:tf_spell_meteorshowerspawner 1 9");
+	S("104 use 4 Item_MeteorShower use ent:tf_spell_meteorshowerspawner 1 7"); // over before 112.5: Person 8's spell of 82.5 casts itself then, and it can be this one
 	S("106 use 5 Item_MeteorShower no:item_rule - 0 0");
 	S("113.5 fresh 7"); // not Person 8: the hole leaves a disguised Spy alone
 	S("114 front 5 7");
@@ -284,6 +284,7 @@ static void Steps_World()
 	S("452.5 use 8 Item_HorsemannEgg use ent:headless_hatman 3 0");
 	S("458 fresh 0");
 	S("458 cmd nb_stop 1"); // a bot who walks may jump just then, and nobody warps from the air
+	S("458.3 away 3 headless_hatman"); // nor when he rose next to them and pushed them off the ground
 	S("459 use 3 Item_SpaceWarp use cond:stun 1 0");
 	S("460.5 cmd sm plugins unload titan-consumables");
 	S("462 probe 3 cond:stun 0");

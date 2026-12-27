@@ -299,6 +299,11 @@ void RunStep(const char[] text)
 		Open(number);
 		return;
 	}
+	else if (StrEqual(part[0], "away")) // "away 3 headless_hatman" = as far from him as there is flat ground
+	{
+		Away(number, part[2]);
+		return;
+	}
 	else if (StrEqual(part[0], "shift"))
 	{
 		Shift(number);
