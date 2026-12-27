@@ -99,6 +99,14 @@ betherobot, ...) keep the 1.0 or 2.0 they were compiled with.
   the map changes when this round ends, and it goes to the next map then. No round end in 6 hours: the map changes with
   a warning 10, 5 and 1 minute before. Not on Mann vs. Machine (its maps change with the missions) and not on `gm_`
   sandbox maps (a map change removes what players built). The SourceMod log says `Plugin update waited <n> min`.
+- Not during a New Year show (#2770, `plugin_pause.py`): from 10 minutes before to 10 minutes after each of the 27 shows
+  (every full hour from 31 December 10:00 UTC to 1 January 12:00 UTC) nothing is pulled, no uploaded plugin is installed
+  and no empty server is reloaded, and `titan-server/staged.sp` does not change the map. The journal says `New Year show:
+  updates wait until <time> UTC`, and the first run after that catches up. A rollback always works. For an urgent fix:
+  `sudo touch /etc/plugin-pull/now` on that server, which counts for one hour. A server installed before this needs
+  `plugin-pull-install.sh` once more. Not held, on purpose: `weapon-config-pull` (one line in chat, the stats load at
+  the next map change) and `tf2-update.sh` (it restarts an empty server, or one that players cannot join because Valve
+  released an update).
 - `--status` also says `staged, not loaded yet: ...` or `loaded: no pull since the map <map> started at <time>`.
 - Speed: the timer runs every minute and production uses `delay 0`; the release is up about a minute after a push to
   main, so a push is staged on the servers within about 3 minutes and loads at the next map change.
@@ -144,8 +152,8 @@ The sha256 shows that a download is whole. The attestation shows that the shared
 branch, so a release made or edited by hand is refused. It does not stop somebody who can push to that branch. An older
 attested release is refused only by a server that recorded a newer one. A plugin can do anything the game server's user can. So
 keep 2FA and branch protection on the repos, keep the delay, and pin the repos that rarely change.
-Tests: `python3 game/server/plugin_github_test.py`, `plugin_github_files_test.py`, `plugin_events_test.py` and
-`python3 game/server/plugin_load_test.py`.
+Tests: `python3 game/server/plugin_github_test.py`, `plugin_github_files_test.py`, `plugin_events_test.py`,
+`plugin_pause_test.py` and `python3 game/server/plugin_load_test.py`.
 
 ## Plugins admins upload in the portal (#1749)
 

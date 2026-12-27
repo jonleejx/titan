@@ -19,6 +19,9 @@ The Slender Fortress mode of the x1000 Multi-Mod servers: how it is set up, and 
 - Bosses: `game/tf/addons/sourcemod/configs/sf2` (237 boss profiles, 163 different bosses, in 43 packs: Titan's old Slender
   Fortress server, and the Easter Bunny ("Bunny Man" in game) of the older wiki, `bunny` in `pack4`). A boss pack vote runs once on each `slender_` map: when a player types `rtv`, else 6 minutes before the map ends.
   A map with a boss pack of its own keeps that pack, also when another one won the vote. Dr. Trager is in `core` too, so his ticket works on every map (#2435).
+- Fog: a map keeps its own, whatever theme or weather is on (New Year, Christmas week, a Weather Machine, `sm_theme`,
+  `sm_weather`). The plugin takes how far a boss sees a player, and a player a boss, from the end of the fog that
+  player has. Sky, light, colours and what falls still change (`Fog_MapKeeps` in `titan-seasonal/weather_fog.sp`).
 - The server's own disk: `setup-slender.sh` puts the boss models and the mode's own overlays and sounds of
   `game/server/slender-files.txt` (313 files, 54 MB) in `tf/`. A boss without its model on the server does not walk
   or attack (#1289); its materials and sounds stay on FastDL only.

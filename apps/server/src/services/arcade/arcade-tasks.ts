@@ -21,12 +21,15 @@ const keyOf = (code: ArcadeTaskCode) => `arcade:task:${code}`;
 /**
  * Count one validated arcade play toward the player's contract and Campaign
  * arcade tasks, with the play's context (website or in-game farm event).
+ * `countsAt`: `ArcadePlayOptions`.
  */
 export const countArcadeTasks = (
 	ctx: EventCtx,
-	play: ArcadeTaskPlay
+	play: ArcadeTaskPlay,
+	countsAt?: Date
 ): Promise<void> =>
 	countSiteTasks(ctx, {
+		countsAt,
 		events: arcadeTaskEvents(play),
 		keyOf,
 		rules: ARCADE_TASK_RULES,

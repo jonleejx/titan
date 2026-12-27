@@ -55,6 +55,11 @@ export interface SiteTaskEvent<Code extends string> {
 }
 
 export interface SiteTasks<Code extends string> {
+	/**
+	 * The moment it counts at in Campaigns, when that is not the context's; the
+	 * daily limits and contracts always go by the context.
+	 */
+	countsAt?: Date;
 	events: readonly SiteTaskEvent<Code>[];
 	/** The key of a code's day total. */
 	keyOf: (code: Code) => string;
@@ -351,9 +356,11 @@ export async function countSiteTasks<Code extends string>(
 	}
 	const challenge = getCounterPrefixHandler("challenge");
 	if (challenge) {
-		const entries = await challengeEntries(ctx, userId, moduleIds, deltaOf);
+		const at = tasks.countsAt ?? ctx.occurredAt;
+		const then: EventCtx = { ...ctx, occurredAt: at };
+		const entries = await challengeEntries(then, userId, moduleIds, deltaOf);
 		if (entries.length > 0) {
-			await challenge(ctx, entries, window);
+			await challenge(then, entries, { ...window, from: at, to: at });
 		}
 	}
 }

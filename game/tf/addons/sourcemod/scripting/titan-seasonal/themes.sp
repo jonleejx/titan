@@ -370,14 +370,14 @@ static void Theme_SkyFogAll()
 /**
  * The colour of the fog in the far scenery (the 3D skybox) for this player: the
  * theme's with `snow` on, else the map's. Whether there is any, and how far off,
- * stays the map's. The game copies the map's colours to a player once, when they
- * join, so this is done again at every spawn (Fog_Apply).
+ * stays the map's; on a Slender map the colour too (Fog_MapKeeps). The game copies the map's colours
+ * to a player once, when they join, so this is done again at every spawn (Fog_Apply).
  */
 void Theme_SkyFog(int client)
 {
 	static const char props[][] = { "m_skybox3d.fog.colorPrimary", "m_skybox3d.fog.colorSecondary" };
 	ThemeId theme = Fog_ThemeSeen(client);
-	if (theme != Theme_None && Theme_HasFog(theme) && g_bSnowSetting[client])
+	if (theme != Theme_None && Theme_HasFog(theme) && g_bSnowSetting[client] && !Fog_MapKeeps())
 	{
 		ThemeLook look;
 		Look_Of(theme, look);

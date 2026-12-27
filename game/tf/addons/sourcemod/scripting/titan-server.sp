@@ -108,6 +108,7 @@
 #include "titan-server/content.sp"
 #include "titan-server/restart.sp"
 #include "titan-server/tf2update.sp"
+#include "titan-server/staged-pure.sp"
 #include "titan-server/staged.sp"
 #include "titan-server/fixes.sp"
 #include "titan-server/broadcast.sp"

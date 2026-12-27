@@ -19,6 +19,7 @@ A github line that follows `stable` never goes back to an older release by itsel
 that was just replaced): the release of each source is in <backup-dir>/installed.json. --rollback and a line with a
 release tag still go back.
 A titan release that sends an event the live site does not know yet waits until it does (plugin_events.py, #2033).
+Nothing is pulled or reloaded in the minutes of a New Year show; --rollback always works (plugin_pause.py, #2770).
 Exit: 0 ok (changed or not), 1 failed (nothing of that source swapped), 2 bad use or nothing published, 75 another pull runs.
 """
 import argparse, datetime, fcntl, glob, hashlib, json, os, re, shutil, sys, time, urllib.error, urllib.request
@@ -26,6 +27,7 @@ import argparse, datetime, fcntl, glob, hashlib, json, os, re, shutil, sys, time
 import plugin_events as events
 import plugin_github as github
 import plugin_load as load
+import plugin_pause as pause
 
 BASE = "https://plugins.titan.tf"
 UA = "titan-plugin-pull/1"
@@ -371,7 +373,11 @@ def main():
         log(f"no such folder: {a.plugins_dir}")
         return 2
     a.backup_dir = os.path.realpath(a.backup_dir or os.path.join(a.plugins_dir, "..", "plugin-pull-backup"))
+    wait = None if a.rollback or a.status or a.dry_run else pause.held()
     if a.say:
+        if wait:  # announce.json stays for the first run after the show
+            log(wait)
+            return 0
         return say(a) if a.say.startswith("/") else 2
     if os.geteuid() == 0:
         log("refusing to run as root: run it as the owner of the plugins folder (sudo -u tf2 ...)")
@@ -384,6 +390,9 @@ def main():
         run = last_run(a.backup_dir)
         log(open(os.path.join(run, "pull.json")).read() if run else "no pull yet")
         log(load.status(a))
+        return 0
+    if wait:
+        log(wait)
         return 0
     lock = open(os.path.join(a.backup_dir, ".lock"), "w")
     try:

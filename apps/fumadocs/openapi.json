@@ -22348,8 +22348,9 @@
 				"responses": {
 					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"credits":{"type":"number"},"itemId":{"type":"string"},"priceCents":{"type":"number"},"replayed":{"type":"boolean"}},"required":["credits","itemId","priceCents","replayed"],"additionalProperties":false}}},"description":"Success"},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FLAIR_NOT_FOR_SALE`; `INSUFFICIENT_FUNDS`; `IDEMPOTENCY_KEY_REQUIRED`","x-error-codes":["FLAIR_NOT_FOR_SALE","INSUFFICIENT_FUNDS","IDEMPOTENCY_KEY_REQUIRED"]},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLUS_REQUIRED`","x-error-codes":["PLUS_REQUIRED"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FLAIR_NOT_FOUND`","x-error-codes":["FLAIR_NOT_FOUND"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FLAIR_ALREADY_OWNED`","x-error-codes":["FLAIR_ALREADY_OWNED"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FLAIR_ALREADY_OWNED`; `SALE_ENDED`; `SALE_NOT_STARTED`; `SOLD_OUT`","x-error-codes":["FLAIR_ALREADY_OWNED","SALE_ENDED","SALE_NOT_STARTED","SOLD_OUT"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["flair"],
@@ -73976,8 +73977,9 @@
 				"responses": {
 					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"credits":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"itemId":{"type":"string"},"priceCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"replayed":{"type":"boolean"},"unlockId":{"type":"string"}},"required":["credits","itemId","priceCents","replayed","unlockId"],"additionalProperties":false}}},"description":"Success"},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`INSUFFICIENT_FUNDS`","x-error-codes":["INSUFFICIENT_FUNDS"]},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLUS_REQUIRED`","x-error-codes":["PLUS_REQUIRED"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ITEM_NOT_FOUND`","x-error-codes":["ITEM_NOT_FOUND"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ALREADY_OWNED`; `NOT_SOLD`","x-error-codes":["ALREADY_OWNED","NOT_SOLD"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ALREADY_OWNED`; `NOT_SOLD`; `SALE_ENDED`; `SALE_NOT_STARTED`; `SOLD_OUT`","x-error-codes":["ALREADY_OWNED","NOT_SOLD","SALE_ENDED","SALE_NOT_STARTED","SOLD_OUT"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["wardrobe"],

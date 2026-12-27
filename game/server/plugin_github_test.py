@@ -15,6 +15,7 @@ from plugin_github_fake import FAKE_GH, Stub, TitanZip, sha  # noqa: E402
 spec = importlib.util.spec_from_file_location("plugin_pull", os.path.join(HERE, "plugin-pull.py"))
 pull = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pull)
+pull.pause.held = lambda: None  # these tests also run on New Year's Eve (plugin_pause_test.py has the pause)
 REPO, NAME = "Teleport-on-Kill", "teleport-on-kill.smx"
 BUNDLE = "manifest.sigstore.json"
 
