@@ -40,6 +40,7 @@ import {
 	shownRoleBadges,
 } from "./badge-choices";
 import { ONLINE_WINDOW_MS } from "./directory";
+import { withoutDownServer } from "./down-server";
 import { socialNotFound } from "./errors";
 import { featuredItems, storedItems, withOwnCopies } from "./featured-items";
 import { isObjectIdString } from "./ids";
@@ -339,7 +340,7 @@ function profileAggregates(profile: ProfileDocLean, fresh: boolean) {
 async function livePresenceOf(
 	profile: Parameters<typeof presenceOf>[0] & { steamId: string }
 ): Promise<Presence> {
-	const presence = presenceOf(profile);
+	const presence = presenceOf(await withoutDownServer(profile));
 	if (presence.state !== "playing") {
 		return presence;
 	}
