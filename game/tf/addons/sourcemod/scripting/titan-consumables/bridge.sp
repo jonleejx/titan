@@ -157,6 +157,10 @@ bool Bridge_Apply(int client, const char[] fn)
 	{
 		return false;
 	}
+	if (StrEqual(fn, "Item_PocketRTD"))
+	{
+		return RtdAll_Force(client, ""); // refused (already in a roll, dead): refunded
+	}
 	int userid = GetClientUserId(client);
 	if (StrEqual(fn, "Item_JuggernautDisc") || StrEqual(fn, "Item_SSfSS"))
 	{

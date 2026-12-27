@@ -232,6 +232,10 @@ public any Native_SpawnCrumpkins(Handle plugin, int numParams)
 
 void SupplyChest_Collect(int client, int pickup)
 {
+	if (g_iSupplyChestParent[pickup] == INVALID_ENT_REFERENCE || Floor_Doomed(pickup))
+	{
+		return; // somebody else took it in the same frame
+	}
 	float pos[3];
 	GetEntPropVector(pickup, Prop_Data, "m_vecAbsOrigin", pos);
 	pos[2] += 25.0;

@@ -216,7 +216,7 @@ static void Effects_Tick()
 
 static bool Effects_WorksHere(const char[] kind)
 {
-	return s_bEffectsOrange || !Effect_OrangeOnly(kind);
+	return (s_bEffectsOrange || !Effect_OrangeOnly(kind)) && !(Effect_LootOnly(kind) && Seasonal_IsFarmMode());
 }
 
 /** The strongest entry of `kind` that runs now and works on this map, 0 for none. */

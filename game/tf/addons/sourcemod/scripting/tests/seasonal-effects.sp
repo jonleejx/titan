@@ -5,6 +5,7 @@ void Effects_RunTests()
 {
 	Tests_Run("Event effect times", Test_EffectRunsAt);
 	Tests_Run("Event effect maps", Test_EffectOrangeOnly);
+	Tests_Run("Event effect loot", Test_EffectLootOnly);
 	Tests_Run("Event effect texts", Test_EffectTexts);
 }
 
@@ -23,6 +24,15 @@ void Test_EffectOrangeOnly()
 	AssertTrue("supplies are everywhere", !Effect_OrangeOnly("supply"));
 	AssertTrue("item boxes are everywhere", !Effect_OrangeOnly("itemBoxes"));
 	AssertTrue("the nukes are everywhere", !Effect_OrangeOnly("armageddon"));
+}
+
+void Test_EffectLootOnly()
+{
+	AssertTrue("supplies are loot", Effect_LootOnly("supply"));
+	AssertTrue("item boxes are loot", Effect_LootOnly("itemBoxes"));
+	AssertTrue("all crits are not", !Effect_LootOnly("allCrits"));
+	AssertTrue("a boss fight is not", !Effect_LootOnly("bossFight"));
+	AssertTrue("the nukes are not", !Effect_LootOnly("armageddon"));
 }
 
 void Test_EffectTexts()

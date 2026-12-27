@@ -21,6 +21,12 @@ bool Effect_OrangeOnly(const char[] kind)
 	return StrEqual(kind, EFFECT_ALL_CRITS) || StrEqual(kind, EFFECT_BOSS_FIGHT);
 }
 
+/** More supplies and item boxes: nothing where play pays nothing (Idle and Sandbox servers), as none come there. */
+bool Effect_LootOnly(const char[] kind)
+{
+	return StrEqual(kind, EFFECT_SUPPLY) || StrEqual(kind, EFFECT_ITEM_BOXES);
+}
+
 /** 200 is "2x", 150 is "1.5x". */
 void Effect_Rate(int percent, char[] out, int maxlen)
 {
