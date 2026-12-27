@@ -9,7 +9,7 @@
 #define LANES 2
 
 /** Enough for any text of Lanes_Where. */
-#define LANES_WHERE_LEN 768
+#define LANES_WHERE_LEN 1024
 
 // A chain is ready when its backoff passed. A NEVER-SENT immediate row skips the
 // backoff once (after the send it is a normal row), so Retry-After and backoff hold
@@ -19,6 +19,11 @@ static const char READY_WHERE[] = "(c.next_try_at IS NULL OR c.next_try_at <= ? 
 // The chain of a player with an action that is given up after a while (somebody waits for it). A chain that still has
 // its session.start stays in MAIN: the server's own rows there name players who must have joined.
 static const char PRESS_WHERE[] = "(o.steamid != '' AND EXISTS (SELECT 1 FROM outbox p WHERE p.chain = o.chain AND p.immediate = 1 AND p.deadline_at > 0) AND NOT EXISTS (SELECT 1 FROM outbox s WHERE s.chain = o.chain AND s.type = 'session.start'))";
+
+// The server's own rows name players. The website refuses such a row for good when it does not know one of them and
+// the row is less than 30 s old; an older one it asks for again. So they wait while a session.start waits for its next
+// try, for 35 s at most. ?1 is the time READY_WHERE binds.
+static const char JOINED_WHERE[] = "(o.steamid != '' OR o.occurred_at <= ?1 - 35 OR NOT EXISTS (SELECT 1 FROM outbox j JOIN player_chain w ON w.steamid = j.chain WHERE j.type = 'session.start' AND w.next_try_at > ?1))";
 
 /**
  * WHERE of the rows of `outbox o LEFT JOIN player_chain c` that may leave in `lane` now. Bind one value: the time.
@@ -32,6 +37,6 @@ void Lanes_Where(int lane, bool pressLane, bool pressBusy, char[] out, int maxle
 		Format(out, maxlen, "%s AND %s", READY_WHERE, PRESS_WHERE);
 		return;
 	}
-	Format(out, maxlen, "%s%s%s%s", READY_WHERE, pressLane ? " AND NOT " : "", pressLane ? PRESS_WHERE : "",
+	Format(out, maxlen, "%s AND %s%s%s%s", READY_WHERE, JOINED_WHERE, pressLane ? " AND NOT " : "", pressLane ? PRESS_WHERE : "",
 		pressBusy ? " AND o.steamid != ''" : "");
 }

@@ -30,18 +30,19 @@ public void OnPluginStart()
 	{
 		Run("DROP TABLE IF EXISTS outbox");
 		Run("DROP TABLE IF EXISTS player_chain");
-		Run("CREATE TABLE outbox (seq INTEGER PRIMARY KEY, type TEXT, steamid TEXT, chain TEXT, immediate INTEGER, deadline_at INTEGER, attempts INTEGER)");
+		Run("CREATE TABLE outbox (seq INTEGER PRIMARY KEY, type TEXT, steamid TEXT, chain TEXT, immediate INTEGER, deadline_at INTEGER, attempts INTEGER, occurred_at INTEGER NOT NULL DEFAULT 990)");
 		Run("CREATE TABLE player_chain (steamid TEXT PRIMARY KEY, next_try_at INTEGER)");
 		// A rerolls after some counters; B only plays; the server ends a wave; C joins and opens a crate at once.
-		Run("INSERT INTO outbox VALUES (1, 'counters.delta', 'A', 'A', 0, 0, 0), (2, 'items.loadout.reroll', 'A', 'A', 1, 1015, 0), (3, 'counters.delta', 'B', 'B', 0, 0, 0), (4, 'mvm.wave', '', '#mvm.wave', 1, 0, 0), (5, 'session.start', 'C', 'C', 0, 0, 0), (6, 'store.use', 'C', 'C', 1, 1015, 0)");
+		Run("INSERT INTO outbox (seq, type, steamid, chain, immediate, deadline_at, attempts) VALUES (1, 'counters.delta', 'A', 'A', 0, 0, 0), (2, 'items.loadout.reroll', 'A', 'A', 1, 1015, 0), (3, 'counters.delta', 'B', 'B', 0, 0, 0), (4, 'mvm.wave', '', '#mvm.wave', 1, 0, 0), (5, 'session.start', 'C', 'C', 0, 0, 0), (6, 'store.use', 'C', 'C', 1, 1015, 0)");
 		// D's crate was sent once and waits for its next try; E's counters finish a goal: nobody waits for them.
-		Run("INSERT INTO outbox VALUES (7, 'store.use', 'D', 'D', 1, 1015, 1), (8, 'counters.delta', 'E', 'E', 1, 0, 0)");
+		Run("INSERT INTO outbox (seq, type, steamid, chain, immediate, deadline_at, attempts) VALUES (7, 'store.use', 'D', 'D', 1, 1015, 1), (8, 'counters.delta', 'E', 'E', 1, 0, 0)");
 		Run("INSERT INTO player_chain VALUES ('A', 2000), ('D', 1001)");
 		Tests_Run("The player's action has its own lane", Test_Press);
 		Tests_Run("The rest goes together", Test_Main);
 		Tests_Run("The server's rows wait for a player's action", Test_Busy);
 		Tests_Run("One lane takes everything", Test_OneLane);
 		Tests_Run("A second try comes back in its lane", Test_Retry);
+		Tests_Run("The server's rows wait for a player who joins", Test_Joining);
 		Run("DROP TABLE outbox");
 		Run("DROP TABLE player_chain");
 		delete s_DB;
@@ -98,4 +99,20 @@ static void Test_OneLane()
 static void Test_Retry()
 {
 	Expect("the crate again", LANE_PRESS, true, false, NOW + 1, "1,2,7");
+}
+
+/** F's session.start failed and waits for its next try: a wave that names F would be refused without it. */
+static void Test_Joining()
+{
+	Run("DELETE FROM outbox WHERE seq IN (5, 6)");
+	Run("INSERT INTO outbox (seq, type, steamid, chain, immediate, deadline_at, attempts) VALUES (9, 'session.start', 'F', 'F', 0, 0, 1)");
+	Run("INSERT INTO player_chain VALUES ('F', 1008)");
+	Expect("the wave waits, the other players do not", LANE_MAIN, true, false, NOW, "3,8");
+	Expect("the same with one lane", LANE_MAIN, false, false, NOW, "1,2,3,8");
+	Expect("the wave goes together with the join", LANE_MAIN, true, false, NOW + 8, "3,4,8,9");
+	Run("UPDATE player_chain SET next_try_at = 1900 WHERE steamid = 'F'");
+	Expect("not yet after 34 s", LANE_MAIN, true, false, NOW + 24, "3,8");
+	Expect("after 35 s the wave goes alone", LANE_MAIN, true, false, NOW + 25, "3,4,8");
+	Run("DELETE FROM outbox WHERE seq = 9");
+	Expect("the player is known: nothing to wait for", LANE_MAIN, true, false, NOW, "3,4,8");
 }
