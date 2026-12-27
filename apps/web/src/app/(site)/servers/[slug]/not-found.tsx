@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 
 import { MissingScreen } from "@/components/core/missing-screen";
+import { missingTitle } from "@/lib/seo";
 
 const TITLE = "Server not found";
 
-export const metadata: Metadata = { title: TITLE };
+export const metadata: Metadata = { title: missingTitle(TITLE) };
 
 export default function ServerNotFound() {
 	return (

@@ -30,6 +30,18 @@ describe("not-found.tsx", () => {
 		expect(bare).toEqual([]);
 	});
 
+	// The admin pages have a title template of their own.
+	test("each one outside the admin ends its title with the site's name", () => {
+		const plain = PAGES.filter(
+			(path) =>
+				!(
+					path.includes("(admin)/") ||
+					readFileSync(join(APP, path), "utf8").includes("title: missingTitle(")
+				)
+		);
+		expect(plain).toEqual([]);
+	});
+
 	// The browser takes the page's own title over the one of not-found.tsx.
 	test("the page beside it says the same when nothing is there", () => {
 		const other = PAGES.flatMap((path) => {

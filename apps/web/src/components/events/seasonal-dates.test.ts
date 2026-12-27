@@ -66,24 +66,41 @@ describe("seasonalCountdown", () => {
 	const lunar = event("2027-02-06T00:00:00.000Z", "2027-02-21T00:00:00.000Z");
 	const at = (iso: string) => Date.parse(iso);
 
-	test("counts to the first day of an upcoming event", () => {
+	test("counts to the start of an upcoming event", () => {
 		const upcoming = { ...lunar, status: "upcoming" as const };
 		expect(seasonalCountdown(upcoming, at("2027-01-27T23:00:00.000Z"))).toBe(
-			"Starts in 10 days"
+			"Starts in 9 days"
 		);
 		expect(seasonalCountdown(upcoming, at("2027-02-05T01:00:00.000Z"))).toBe(
-			"Starts tomorrow"
+			"Starts in 23 hours"
 		);
 	});
 
-	test("counts to the last day of a running event", () => {
+	test("counts to the end of a running event", () => {
 		const current = { ...lunar, status: "current" as const };
 		expect(seasonalCountdown(current, at("2027-02-06T12:00:00.000Z"))).toBe(
 			"Ends in 14 days"
 		);
 		expect(seasonalCountdown(current, at("2027-02-20T12:00:00.000Z"))).toBe(
-			"Ends today"
+			"Ends in 12 hours"
 		);
+	});
+
+	test("counts whole days that are left, as the campaign page does", () => {
+		const newYear = {
+			...event("2026-12-30T16:00:00.000Z", "2027-01-02T16:00:00.000Z"),
+			status: "upcoming" as const,
+		};
+		const starts = (iso: string) => seasonalCountdown(newYear, at(iso));
+		// Three dates later, but two days and a part of one.
+		expect(starts("2026-12-27T20:02:00.000Z")).toBe("Starts in 2 days");
+		expect(starts("2026-12-28T16:00:00.000Z")).toBe("Starts in 2 days");
+		expect(starts("2026-12-28T16:00:00.001Z")).toBe("Starts in 1 day");
+		expect(starts("2026-12-29T16:00:00.000Z")).toBe("Starts in 1 day");
+		expect(starts("2026-12-29T16:00:00.001Z")).toBe("Starts in 23 hours");
+		expect(starts("2026-12-30T15:00:00.001Z")).toBe("Starts in 59 minutes");
+		expect(starts("2026-12-30T15:59:30.000Z")).toBe("Starts in 1 minute");
+		expect(starts("2026-12-30T16:00:00.000Z")).toBe("Starts now");
 	});
 
 	test("a past event has ended", () => {

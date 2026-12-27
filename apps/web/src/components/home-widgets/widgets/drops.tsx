@@ -26,7 +26,7 @@ import {
 	WidgetLink,
 	WidgetLoading,
 } from "../widget-card";
-import { WidgetFailed } from "../widget-failed";
+import { firstLoad, WidgetFailed } from "../widget-failed";
 
 /** Rows the widget shows. */
 const DROP_ROWS = 4;
@@ -150,7 +150,7 @@ export function DropsWidget() {
 	const rows = (drops.data?.items ?? []).slice(0, DROP_ROWS);
 
 	let body: ReactNode;
-	if (drops.isPending) {
+	if (firstLoad(drops)) {
 		body = <WidgetLoading rows={DROP_ROWS} />;
 	} else if (!drops.data) {
 		body = (

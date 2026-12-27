@@ -23,7 +23,7 @@ import { myGuildPartKey, serverBrowserKey } from "@/lib/live/query-keys";
 import { livePoll } from "@/lib/query-policy";
 
 import { WidgetEmpty, WidgetLoading } from "../widget-card";
-import { WidgetFailed } from "../widget-failed";
+import { firstLoad, WidgetFailed } from "../widget-failed";
 import { useWidgetSeed } from "../widget-seed";
 import { friendsPlaying } from "./friends";
 
@@ -114,7 +114,7 @@ export function currentContract(
 export function ContractLine({ guild }: { guild: GuildSummary }) {
 	const t = useT();
 	const week = useContractWeek(guild.tag);
-	if (week.isPending) {
+	if (firstLoad(week)) {
 		return <WidgetLoading rows={1} />;
 	}
 	if (!week.data) {
@@ -182,7 +182,7 @@ export function ContractLine({ guild }: { guild: GuildSummary }) {
 export function Activity({ guild }: { guild: GuildSummary }) {
 	const t = useT();
 	const log = useLatestActivity(guild.tag);
-	if (log.isPending) {
+	if (firstLoad(log)) {
 		return <WidgetLoading rows={ACTIVITY_ROWS} />;
 	}
 	if (!log.data) {

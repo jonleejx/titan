@@ -2,7 +2,7 @@
 import { describe, expect, mock, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { retryFailed, WidgetFailed } from "./widget-failed";
+import { firstLoad, retryFailed, WidgetFailed } from "./widget-failed";
 
 describe("a widget whose data did not load", () => {
 	test("says so and has a button to try again", () => {
@@ -11,6 +11,22 @@ describe("a widget whose data did not load", () => {
 		);
 		expect(html).toContain("Could not load the drops.");
 		expect(html).toContain("Try again</button>");
+	});
+
+	test("stays while it is read again, with its button locked", () => {
+		expect(firstLoad({ data: undefined, isFetched: false })).toBe(true);
+		expect(firstLoad({ data: undefined, isFetched: true })).toBe(false);
+		expect(firstLoad({ data: [], isFetched: false })).toBe(false);
+		const render = (isFetching: boolean, data?: unknown) =>
+			renderToStaticMarkup(
+				<WidgetFailed queries={[{ data, isFetching, refetch: () => null }]}>
+					Could not load the drops.
+				</WidgetFailed>
+			);
+		expect(render(true)).toContain('aria-busy="true"');
+		expect(render(true)).toContain("Could not load the drops.");
+		expect(render(false)).toContain('aria-busy="false"');
+		expect(render(true, [])).toContain('aria-busy="false"');
 	});
 
 	test("reads again only what is missing", () => {

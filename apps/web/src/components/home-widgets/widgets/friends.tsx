@@ -31,7 +31,7 @@ import {
 	WidgetEmpty,
 	WidgetLoading,
 } from "../widget-card";
-import { WidgetFailed } from "../widget-failed";
+import { firstLoad, WidgetFailed } from "../widget-failed";
 import { useWidgetSeed } from "../widget-seed";
 
 /** Rows the widget shows. */
@@ -195,7 +195,7 @@ export function FriendsWidget() {
 				to see which players you follow are on a server.
 			</WidgetEmpty>
 		);
-	} else if (following.isPending || !(browser.data || browser.isError)) {
+	} else if (firstLoad(following) || firstLoad(browser)) {
 		body = <WidgetLoading rows={3} />;
 	} else if (following.data && browser.data) {
 		const all = friendsPlaying(following.data, browser.data);

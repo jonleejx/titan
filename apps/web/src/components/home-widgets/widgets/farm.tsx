@@ -27,7 +27,7 @@ import {
 	WidgetLoading,
 	WidgetThumb,
 } from "../widget-card";
-import { WidgetFailed } from "../widget-failed";
+import { firstLoad, WidgetFailed } from "../widget-failed";
 
 /**
  * The water line. A crop grows only when it is watered, so the honest timer
@@ -172,7 +172,7 @@ export function FarmWidget() {
 		queryKey: FARM_KEY,
 	});
 	let body: ReactNode;
-	if (me.isPending || (signedIn && farm.isPending)) {
+	if (me.isPending || (signedIn && firstLoad(farm))) {
 		body = <WidgetLoading />;
 	} else if (!signedIn) {
 		body = (

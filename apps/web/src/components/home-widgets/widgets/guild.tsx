@@ -23,7 +23,7 @@ import {
 	WidgetLink,
 	WidgetLoading,
 } from "../widget-card";
-import { WidgetFailed } from "../widget-failed";
+import { firstLoad, WidgetFailed } from "../widget-failed";
 import {
 	Activity,
 	ContractLine,
@@ -119,7 +119,7 @@ export function GuildWidget() {
 	const membership = mine.data?.membership ?? null;
 
 	let body: ReactNode;
-	if (me.isPending || (me.data && mine.isPending)) {
+	if (me.isPending || (me.data && firstLoad(mine))) {
 		body = <WidgetLoading rows={3} />;
 	} else if (!me.data) {
 		body = (

@@ -62,7 +62,9 @@ export function LoadoutWall({
 							</li>
 						))}
 					</ul>
-					{isSample || !query ? null : <LoadMore query={query} />}
+					{isSample || !query ? null : (
+						<LoadMore noun="loadouts" query={query} />
+					)}
 				</div>
 			)}
 		</SkeletonOf>

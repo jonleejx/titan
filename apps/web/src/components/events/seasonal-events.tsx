@@ -21,7 +21,8 @@ import { RedPacketArt } from "@/components/lunar-new-year/red-packet-art";
 
 import { EventBanner } from "./event-banner";
 import { SantaOpens } from "./santa-opens";
-import { seasonalCountdown, seasonalDates } from "./seasonal-dates";
+import { SeasonCountdown } from "./season-countdown";
+import { seasonalDates } from "./seasonal-dates";
 
 /**
  * The picture of an event. Lunar New Year without a picture of its own is the
@@ -148,7 +149,12 @@ function CurrentEvent({
 					<p className="font-medium text-sm sm:text-base">
 						{seasonalDates(event)}
 						<span className="block text-white/80 sm:ml-3 sm:inline">
-							{seasonalCountdown(event, now)}
+							<SeasonCountdown
+								endsAt={event.endsAt}
+								now={now}
+								startsAt={event.startsAt}
+								status={event.status}
+							/>
 						</span>
 					</p>
 				</div>
@@ -185,7 +191,14 @@ function EventCard({
 					</h3>
 					<p className="text-muted-foreground text-sm">
 						{seasonalDates(event)}
-						<span className="block">{seasonalCountdown(event, now)}</span>
+						<span className="block">
+							<SeasonCountdown
+								endsAt={event.endsAt}
+								now={now}
+								startsAt={event.startsAt}
+								status={event.status}
+							/>
+						</span>
 					</p>
 				</div>
 				<p className="text-pretty text-sm">{event.summary}</p>
@@ -274,7 +287,7 @@ const DAY_MS = 86_400_000;
 /** How long before its start an event stands on /events, in UTC days. */
 const SOON_DAYS = 7;
 
-/** It starts within a week, in the UTC days its "Starts in" line counts. */
+/** It starts within a week, in whole UTC days. */
 const startsSoon = (event: SeasonalEvent, now: number): boolean =>
 	Math.floor(Date.parse(event.startsAt) / DAY_MS) - Math.floor(now / DAY_MS) <=
 	SOON_DAYS;

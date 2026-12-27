@@ -36,7 +36,7 @@ import {
 	WidgetStatus,
 	WidgetThumb,
 } from "../widget-card";
-import { WidgetFailed } from "../widget-failed";
+import { firstLoad, WidgetFailed } from "../widget-failed";
 
 /** "Ends in 1 h 20 min" for a running event (all day: until 23:59). */
 export function endsInLabel(t: Translate, e: EventItem, nowMs: number): string {
@@ -189,7 +189,7 @@ export function EventsWidget() {
 			{body}
 		</WidgetCard>
 	);
-	if (liveQuery.isPending || weekQuery.isPending) {
+	if (firstLoad(liveQuery) || firstLoad(weekQuery)) {
 		return card(<WidgetLoading rows={3} />);
 	}
 	if (live.length + next.length === 0) {

@@ -5,6 +5,10 @@
 // at 16:00 UTC too, so its last day is not a whole one: the end says its time.
 import type { SeasonalEvent } from "@hype/contracts/seasonal-events";
 
+import { countLabel } from "@/lib/format";
+
+const MINUTE_MS = 60_000;
+const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
 
 const utc = (options: Intl.DateTimeFormatOptions) =>
@@ -43,7 +47,22 @@ export function seasonalDates(event: Dates): string {
 	return `${short.format(first)} to ${until}`;
 }
 
-/** "Ends in 12 days", "Starts tomorrow"; "Ended" once it is over. */
+/** The largest whole unit of a wait: "2 days", "5 hours", "1 minute". */
+function wholeWait(ms: number): string {
+	if (ms >= DAY_MS) {
+		return countLabel(Math.floor(ms / DAY_MS), "day");
+	}
+	if (ms >= HOUR_MS) {
+		return countLabel(Math.floor(ms / HOUR_MS), "hour");
+	}
+	return countLabel(Math.max(1, Math.floor(ms / MINUTE_MS)), "minute");
+}
+
+/**
+ * "Ends in 12 days", "Starts in 5 hours"; "Ended" once it is over. It counts
+ * whole days that are left, not dates, as the campaign page and every other
+ * countdown of the site do: both name the same number at the same moment.
+ */
 export function seasonalCountdown(
 	event: Dates & Pick<SeasonalEvent, "status">,
 	now: number
@@ -53,17 +72,13 @@ export function seasonalCountdown(
 	}
 	const current = event.status === "current";
 	const verb = current ? "Ends" : "Starts";
-	const at = current ? lastMoment(event) : Date.parse(event.startsAt);
-	const days = Math.floor(at / DAY_MS) - Math.floor(now / DAY_MS);
-	if (days <= 0) {
-		return `${verb} today`;
-	}
-	return days === 1 ? `${verb} tomorrow` : `${verb} in ${days} days`;
+	const left = Date.parse(current ? event.endsAt : event.startsAt) - now;
+	return left > 0 ? `${verb} in ${wholeWait(left)}` : `${verb} now`;
 }
 
 /**
- * When what the page says of these events changes next: one starts or ends, or
- * the next UTC day begins.
+ * When the page needs its events again: one starts or ends, or the next UTC
+ * day begins, which can bring one under "Coming up".
  */
 export function nextSeasonalChange(
 	events: readonly Dates[],

@@ -76,6 +76,8 @@ export function Shelf({
 							"inline-flex shrink-0 items-center gap-1 font-medium text-brand-text text-sm hover:underline max-md:min-h-11",
 							// Its tall tap area must not lift the words over the title.
 							"max-md:-mb-2.5",
+							// Over the room on top of the row, which covered 4px of it.
+							"pointer-coarse:z-1",
 							TAP_TALL
 						)}
 						href={link.href}

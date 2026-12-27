@@ -199,7 +199,7 @@ function OfferResults({
 				{newFirst(offers, (offer) => newIds.has(offer.id)).map((offer) => (
 					<OfferCard key={offer.id} offer={offer} words={words} />
 				))}
-				<LoadMore query={query} />
+				<LoadMore noun="offers" query={query} />
 			</section>
 		</QueryState>
 	);

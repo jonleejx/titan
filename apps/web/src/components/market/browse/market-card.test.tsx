@@ -46,3 +46,17 @@ test("a card of the grid and of a shelf has two lines for the name", () => {
 		expect(classes).not.toContain("truncate");
 	}
 });
+
+test("the market data is above the price, so a row's prices are level", () => {
+	for (const [patch, line] of [
+		[{ median24h: 2400 }, "24 hour median"],
+		[{ topOrder: 2000 }, "Top buy order"],
+	] as const) {
+		const html = renderWithSwitches(
+			<MarketCard group={{ ...GROUP, ...patch }} />,
+			null
+		);
+		expect(html).toContain(line);
+		expect(html.indexOf(line)).toBeLessThan(html.indexOf("mt-auto"));
+	}
+});

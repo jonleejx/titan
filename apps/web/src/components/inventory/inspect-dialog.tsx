@@ -95,10 +95,11 @@ import { ITEM_TITLE, type PresentControls, usePresent } from "./use-present";
  * The buttons sit side by side and wrap, on phones too: one below the other
  * (the footer's own phone layout) they covered most of the window (#1473).
  * They stay in view while a long window scrolls, as in a phone's drawer.
- * -bottom-4: sticky counts from inside the window's padding.
+ * -bottom-4: sticky counts from inside the window's padding. In the window's
+ * own colour: they cannot reach under its scrollbar, where that one shows.
  */
 const ACTION_ROWS =
-	"flex-row flex-wrap justify-start gap-2 sm:justify-start md:sticky md:-bottom-4 md:z-10 md:bg-muted";
+	"flex-row flex-wrap justify-start gap-2 sm:justify-start md:sticky md:-bottom-4 md:z-10 md:bg-popover";
 
 type Actions = NonNullable<InspectResult["actions"]>;
 

@@ -10,7 +10,7 @@ import {
 	SheetTitle,
 } from "@hype/ui/components/sheet";
 import { keepFocusNear } from "@hype/ui/lib/focus-near";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 /**
  * The filters of a list in a sheet from the bottom of a phone, at most half
@@ -35,9 +35,17 @@ export function FilterSheet({
 	/** The close button, e.g. "Show 12 items". */
 	showLabel: string;
 }) {
+	const popupRef = useRef<HTMLDivElement>(null);
 	return (
 		<Sheet onOpenChange={onOpenChange} open={open}>
-			<SheetContent side="bottom">
+			<SheetContent
+				className="outline-none"
+				// The sheet takes the focus, not its first filter: on a phone on its
+				// side that scrolled the title and the X out of view.
+				initialFocus={popupRef}
+				ref={popupRef}
+				side="bottom"
+			>
 				<SheetHeader>
 					<SheetTitle>Filters</SheetTitle>
 					<SheetDescription>Every change is applied at once.</SheetDescription>

@@ -26,7 +26,7 @@ import { Sparkline } from "./sparkline";
 /** Where an item's page is. */
 export const itemHref = (itemId: string) => `/market/${itemId}` as Route;
 
-/** The quiet second line: the 24 hour median, else the highest buy order. */
+/** The quiet line under the name: 24 hour median, else highest buy order. */
 export function secondLine(group: BrowseGroup, t: Translate): string | null {
 	if (group.median24h !== null) {
 		return t("24 hour median {price}", {
@@ -58,9 +58,9 @@ export function TradeTag({ className }: { className?: string }) {
 }
 
 /**
- * One item of the grid: the art large in its quality frame, the name, the
- * lowest price, how many are for sale, the price line of the last days and
- * one quiet line of market data. The name has two lines: many items of a kind
+ * One item of the grid: the art large in its quality frame, the name, one
+ * quiet line of market data, the lowest price, how many are for sale and the
+ * price line of the last days. The name has two lines: many items of a kind
  * start with the same words. The whole card is the link to the item.
  */
 export function MarketCard({
@@ -101,6 +101,12 @@ export function MarketCard({
 					<ColouredText text={shownName(item)} />
 				</p>
 				<QualityTag quality={item.quality} />
+				{/* Above the price: under it, it lifted the price off its row. */}
+				{quiet ? (
+					<p className="truncate text-muted-foreground text-xs tabular-nums">
+						<CurrencyText>{quiet}</CurrencyText>
+					</p>
+				) : null}
 			</div>
 			<div className="mt-auto pt-3">
 				<p className="flex items-center gap-1.5 font-display font-extrabold text-2xl uppercase tabular-nums leading-none">
@@ -125,11 +131,6 @@ export function MarketCard({
 					<Sparkline days={BROWSE_SPARK_DAYS} values={group.spark} />
 				</div>
 			</div>
-			{quiet ? (
-				<p className="truncate pt-1.5 text-muted-foreground text-xs tabular-nums">
-					<CurrencyText>{quiet}</CurrencyText>
-				</p>
-			) : null}
 		</Link>
 	);
 	if (!isSoundItemType(item.type)) {

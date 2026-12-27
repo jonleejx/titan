@@ -23,6 +23,7 @@ import {
 	PLUS_KIND,
 	SHOP_ORDERS,
 	SITE_LOOK_CATEGORY,
+	shopFiltersOn,
 	shopFiltersQuery,
 } from "./shop-filters";
 import { ShopGrid } from "./shop-grid";
@@ -214,9 +215,7 @@ export function ShopBrowse({
 				extra={(inDrawer) =>
 					inDrawer ? <ShopChips {...chipProps} wrap /> : null
 				}
-				extraOn={Number(
-					favouritesOnly || category !== DEFAULT_SHOP_FILTERS.category
-				)}
+				extraOn={shopFiltersOn(category, favouritesOnly)}
 				filters={[]}
 				onClear={() => {
 					onChange({

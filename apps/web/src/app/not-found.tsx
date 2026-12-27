@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 
 import { StatusScreen } from "@/components/core/status-screen";
+import { missingTitle } from "@/lib/seo";
 
 /*
  * Still rendered on the server; a chunk of its own on the client, because
@@ -14,7 +15,7 @@ const BackButton = dynamic(() =>
 	import("@/components/core/back-button").then((m) => m.BackButton)
 );
 
-export const metadata: Metadata = { title: "Page not found" };
+export const metadata: Metadata = { title: missingTitle("Page not found") };
 
 export default function NotFound() {
 	return (

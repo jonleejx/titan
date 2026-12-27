@@ -18,7 +18,7 @@ import {
 	WidgetLink,
 	WidgetLoading,
 } from "../widget-card";
-import { WidgetFailed } from "../widget-failed";
+import { firstLoad, WidgetFailed } from "../widget-failed";
 
 const endsAtMs = (offer: SupplyOffer): number =>
 	offer.endsAt ? Date.parse(offer.endsAt) : Number.POSITIVE_INFINITY;
@@ -138,17 +138,17 @@ function DealText({
  */
 export function SupplyWidget() {
 	const t = useT();
-	const { data: page, isError, refetch } = useSupplyPage();
+	const store = useSupplyPage();
 	// Typed as always there (the hook's `initialData` overload), but nothing
 	// is there until the first read answers.
-	const data = page as SupplyPage | undefined;
+	const data = store.data as SupplyPage | undefined;
 	const deals = data ? todaysDeals(data.offers) : [];
 	let body: ReactNode;
-	if (!(data || isError)) {
+	if (firstLoad(store)) {
 		body = <WidgetLoading rows={3} />;
 	} else if (!data) {
 		body = (
-			<WidgetFailed queries={[{ refetch }]}>
+			<WidgetFailed queries={[store]}>
 				{t("Could not load the deals.")}
 			</WidgetFailed>
 		);
@@ -163,7 +163,7 @@ export function SupplyWidget() {
 					<DealRow
 						key={offer.id}
 						offer={offer}
-						onExpire={() => refetch()}
+						onExpire={() => store.refetch()}
 						serverNow={data.now}
 					/>
 				))}

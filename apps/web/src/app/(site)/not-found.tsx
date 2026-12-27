@@ -4,8 +4,9 @@ import Link from "next/link";
 
 import { BackButton } from "@/components/core/back-button";
 import { StatusScreen } from "@/components/core/status-screen";
+import { missingTitle } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Page not found" };
+export const metadata: Metadata = { title: missingTitle("Page not found") };
 
 /** 404 inside the site shell (sidebar + top bar) for `notFound()` in (site) pages. */
 export default function SiteNotFound() {

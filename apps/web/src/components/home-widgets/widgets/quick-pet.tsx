@@ -31,7 +31,7 @@ import { useFlags } from "@/hooks/use-flags";
 import { useT } from "@/i18n/provider";
 
 import { WidgetEmpty, WidgetLoading } from "../widget-card";
-import { WidgetFailed } from "../widget-failed";
+import { firstLoad, WidgetFailed } from "../widget-failed";
 import { useWidgetRoomy } from "../widget-roomy";
 import { petMeals, quickPetState } from "./quick-model";
 import { useOnePress } from "./use-one-press";
@@ -194,15 +194,16 @@ export function QuickPet() {
 	const roomy = useWidgetRoomy();
 	const { minor } = useFlags();
 	const [hatching, setHatching] = useState(false);
-	const { data, isPending, refetch } = useOwnPets(shown);
+	const pets = useOwnPets(shown);
+	const { data } = pets;
 	if (!shown) {
 		return null;
 	}
 	if (!data) {
-		return isPending ? (
+		return firstLoad(pets) ? (
 			<WidgetLoading rows={2} />
 		) : (
-			<WidgetFailed icon={PawPrintIcon} queries={[{ refetch }]}>
+			<WidgetFailed icon={PawPrintIcon} queries={[pets]}>
 				{t("Your pet could not be loaded.")}
 			</WidgetFailed>
 		);

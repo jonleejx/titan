@@ -66,7 +66,7 @@ describe("SeasonalEventsView", () => {
 			}),
 		]);
 		expect(html).not.toContain("On now");
-		expect(html).toContain("Starts in 10 days");
+		expect(html).toContain("Starts in 9 days");
 		expect(html.indexOf("Next year")).toBeLessThan(html.indexOf("Past events"));
 		expect(html.indexOf("Past events")).toBeLessThan(html.indexOf("Long ago"));
 	});

@@ -9,8 +9,19 @@ import { WidgetThumb } from "./widget-card";
 /** What a widget reads: a TanStack Query result has it all. */
 interface WidgetQuery {
 	data?: unknown;
+	isFetching?: boolean;
 	refetch: () => unknown;
 }
+
+/**
+ * Nothing to show yet, and no answer yet either. A query without data is
+ * "pending" again on every new try, also after a failed one: a widget that
+ * waits on `isPending` swaps its "Try again" for a skeleton each time.
+ */
+export const firstLoad = (query: {
+	data?: unknown;
+	isFetched: boolean;
+}): boolean => query.data === undefined && !query.isFetched;
 
 /** Reads again what has nothing to show; what did load stays as it is. */
 export function retryFailed(queries: readonly WidgetQuery[]) {
@@ -42,6 +53,7 @@ export function WidgetFailed({
 			<WidgetThumb icon={icon} />
 			<p className="min-w-0 flex-1 text-muted-foreground text-sm">{children}</p>
 			<Button
+				busy={queries.some((q) => q.data === undefined && q.isFetching)}
 				className="rounded-full max-xl:h-11 max-xl:px-4"
 				onClick={() => retryFailed(queries)}
 				size="sm"
