@@ -262,9 +262,25 @@ export type TradeOffer = InferSchemaType<typeof tradeOfferSchema>;
 /* -------------------------------------------------------------------------- */
 /* trade_item → TradeItem (legacy table had no PK)                            */
 /* -------------------------------------------------------------------------- */
+/** What a copy had when its offer was sent (services/market/trade-agreed.ts). */
+const tradeItemAgreedSchema = new Schema(
+	{
+		customName: { type: String },
+		customText: { type: String },
+		kills: { type: Number },
+		paint: { type: String },
+		quantity: { type: Number },
+		titleSize: { type: Number },
+		wearPercent: { type: Number },
+	},
+	{ _id: false }
+);
+
 const tradeItemSchema = new Schema(
 	{
 		...legacyField, // (no legacy PK; importer may use "<trade>:<id_of_item>")
+		/** (new) Compared when the offer is accepted; absent on older offers and live trades. */
+		agreed: { default: undefined, type: tradeItemAgreedSchema },
 		createdAt: { default: Date.now, type: Date }, // date
 		inventoryItemId: {
 			ref: "InventoryItem",

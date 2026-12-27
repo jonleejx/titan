@@ -30,6 +30,7 @@ import {
 } from "./common";
 import { assertCopiesMayLeave } from "./item-hold";
 import type { ItemMove } from "./tradable";
+import { AGREED_FIELDS, type AgreedRead, agreedOn } from "./trade-agreed";
 import { notifyTrade } from "./trade-notify";
 import { resolveOfferPartner } from "./trade-post-offers";
 import { tradeTaxPercent } from "./trade-tax";
@@ -67,7 +68,13 @@ export const ownedItems = Effect.fnUntraced(function* (
 	const rows = yield* fromPromise(() =>
 		InventoryItemModel.find(
 			{ _id: { $in: ids.map(toObjectId) }, userId: ownerId },
-			{ heldUntil: 1, itemId: 1, serial: 1, "weapon.brokenAt": 1 },
+			{
+				...AGREED_FIELDS,
+				heldUntil: 1,
+				itemId: 1,
+				serial: 1,
+				"weapon.brokenAt": 1,
+			},
 			{ session }
 		).lean()
 	);
@@ -284,11 +291,16 @@ const createOffer = Effect.fnUntraced(function* (
 				return yield* Effect.die(new Error("Trade offer insert failed"));
 			}
 			const side = (
-				rows: { _id: ObjectId; itemId: ObjectId; serial?: number | null }[],
+				rows: (AgreedRead & {
+					_id: ObjectId;
+					itemId: ObjectId;
+					serial?: number | null;
+				})[],
 				ownerId: ObjectId,
 				ownerSteamId: string | undefined
 			) =>
 				rows.map((r) => ({
+					agreed: agreedOn(r),
 					createdAt,
 					inventoryItemId: r._id,
 					itemId: r.itemId,

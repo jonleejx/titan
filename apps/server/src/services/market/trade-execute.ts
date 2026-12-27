@@ -11,6 +11,7 @@ import { handOver, pruneLoadout } from "../inventory";
 import { originOfTradeGift, TRADE_GIFT_VIA } from "../inventory/item-origin";
 
 import type { ObjectId, Session } from "./common";
+import { hasLesserItem } from "./trade-agreed";
 import { offerAmounts, offerTaxPercent } from "./trade-tax";
 import type { OfferLean } from "./trade-views";
 
@@ -19,6 +20,9 @@ import type { OfferLean } from "./trade-views";
  * (sent before that was refused): the offer is voided by the caller.
  */
 export class TradeInvalid extends Error {}
+
+/** An item lost something since the offer was sent (./trade-agreed.ts). */
+export class TradeItemChanged extends TradeInvalid {}
 
 /** The player who accepts is short: they can pay later, so the offer stays (#2217). */
 export class PartnerShort extends InsufficientFunds {}
@@ -53,6 +57,9 @@ export async function executeOffer(offer: OfferLean, session: Session) {
 	const tradeItems = await TradeItemModel.find({ tradeId: offer._id }, null, {
 		session,
 	}).lean();
+	if (await hasLesserItem(tradeItems, offer.partnerId, session)) {
+		throw new TradeItemChanged();
+	}
 	const ref = { id: offer._id, type: "TradeOffer" };
 	// Only the partner accepts.
 	const actorId = offer.partnerId;

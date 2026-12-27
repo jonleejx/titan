@@ -20,7 +20,12 @@ import {
 	type Session,
 	toObjectId,
 } from "./common";
-import { executeOffer, PartnerShort, TradeInvalid } from "./trade-execute";
+import {
+	executeOffer,
+	PartnerShort,
+	TradeInvalid,
+	TradeItemChanged,
+} from "./trade-execute";
 import { notifyTrade } from "./trade-notify";
 import { markPostTraded } from "./trade-post-offers";
 import {
@@ -52,6 +57,20 @@ const isTradeVoiding = (
 const NOT_FOUND_MESSAGE = "This trade offer no longer or does not exist.";
 const INVALID_MESSAGE =
 	"This trade offer is no longer valid due to one or more items no longer existing, or not enough money or gems on either or both sides of the trade.";
+
+/** Why the offer ended: for its sender, and for the player who accepted. */
+const endedWords = (error: Error) =>
+	error instanceof TradeItemChanged
+		? {
+				partner:
+					"An item in this trade offer changed after it was sent, so the offer ended and nothing was traded.",
+				sender:
+					"This trade offer ended because an item in it changed after it was sent. Nothing was traded. Look at the item and send a new offer if you still want it.",
+			}
+		: {
+				partner: "This trade offer is no longer valid.",
+				sender: INVALID_MESSAGE,
+			};
 
 /** Tells the player who accepts what the offer costs them. */
 const partnerShort = ({ currency, required }: PartnerShort) => {
@@ -235,12 +254,8 @@ export const acceptOfferEffect = Effect.fn("market.acceptOffer")(function* (
 			error instanceof PartnerShort
 				? partnerShort(error)
 				: Effect.andThen(
-						voidOffer(actor, offerId),
-						marketFail(
-							409,
-							"TRADE_INVALID",
-							"This trade offer is no longer valid."
-						)
+						voidOffer(actor, offerId, endedWords(error).sender),
+						marketFail(409, "TRADE_INVALID", endedWords(error).partner)
 					)
 		)
 	);

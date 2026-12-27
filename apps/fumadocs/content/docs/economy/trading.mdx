@@ -71,6 +71,10 @@ At least one side must contain something. Both players must own every item and h
 enough credits and gems **when the offer is sent and again when it is accepted**. Nothing
 is held back while an offer is pending.
 
+The offer also remembers what each item had when it was sent. If one has since lost its paint,
+name, description, size or kills, or the partner's weapon lost more than a tenth of its
+durability, accepting it moves nothing and the offer ends. An item that only gained something, such as more kills, still goes through.
+
 ### Trade tax
 
 Titan can take a tax from the **credits and gems** in a trade. It is off unless an offer shows it.
@@ -107,7 +111,7 @@ stateDiagram-v2
 | Declined | The partner declined. The sender is notified. |
 | Cancelled | The sender cancelled the offer |
 | Expired | Offers expire **14 days** after creation. Both sides are notified. |
-| Ended | The offer became invalid when the partner tried to accept it: an item no longer exists, or a side no longer has enough credits or gems. It also ends when a higher [trade tax](#trade-tax) would give the sender less. The sender is notified. |
+| Ended | The offer became invalid when the partner tried to accept it: an item no longer exists or lost something since the offer was sent, or a side no longer has enough credits or gems. It also ends when a higher [trade tax](#trade-tax) would give the sender less. The sender is notified. |
 
 Traded items arrive unfavourited and are taken out of the previous owner's loadout. Only
 items in your inventory can be traded. An item that a
