@@ -63,9 +63,9 @@ void SpawnPet(int client, bool quiet = false)
 	bool hidden = PetUnseen(client);
 	if (!hidden && !quiet)
 	{
-		ParticleAt("ExplosionCore_sapperdestroyed", pos);
+		ParticleAt("ExplosionCore_sapperdestroyed", pos, client);
 		IdleSound(client, pet, pos);
-		EmitAmbientSound(SOUND_SPAWN, pos);
+		PetSound(client, SOUND_SPAWN, pos, SOUND_FROM_WORLD, SNDVOL_NORMAL, SNDPITCH_NORMAL);
 		Age_Party(client, pos);
 	}
 
@@ -185,7 +185,6 @@ int NewPet(int type, const char[] classname, const float pos[3])
 	DispatchKeyValue(pet, "solid", "0"); // players and shots pass through it
 	DispatchSpawn(pet);
 	TeleportEntity(pet, pos, NULL_VECTOR, NULL_VECTOR);
-	LowPerf_Hook(pet);
 	return pet;
 }
 
@@ -219,6 +218,7 @@ void PetLook(int client, int type, int pet)
 		LowOrigin(client, type, pet);
 	SetEntityRenderMode(pet, RENDER_TRANSADD);
 	ApplyDye(client, pet);
+	LowPerf_Hook(client, pet);
 	Copy_Hook(client, pet);
 }
 
@@ -399,7 +399,7 @@ void MakeParticle(int client, int pet, const char[] effect)
 	DispatchSpawn(particle);
 	ActivateEntity(particle);
 	AcceptEntityInput(particle, "start");
-	LowPerf_Hook(particle);
+	LowPerf_Hook(client, particle);
 	g_ParticleRef[client] = EntIndexToEntRef(particle);
 }
 
@@ -422,20 +422,11 @@ void DropEffect(int client)
 	Title_Remove(client);
 }
 
-/** A one-off particle effect at `pos` for everyone who sees the pet of `client` (0 = for everyone). */
-void ParticleAt(const char[] effect, const float pos[3], int client = 0)
+/** A one-off particle effect at `pos` for everyone who may see the pet of `client`. */
+void ParticleAt(const char[] effect, const float pos[3], int client)
 {
-	int viewers[MAXPLAYERS + 1], count = 0;
-	if (client != 0 && Copy_Type(client) != 0)
-		count = Copy_Viewers(client, viewers);
-	else
-	{
-		for (int i = 1; i <= MaxClients; i++)
-		{
-			if (IsClientInGame(i))
-				viewers[count++] = i;
-		}
-	}
+	int viewers[MAXPLAYERS + 1];
+	int count = Pet_Viewers(client, viewers);
 	ParticleTo(effect, pos, viewers, count);
 }
 

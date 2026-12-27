@@ -6,7 +6,7 @@
 //   is tried again every few seconds (Timer_Missing).
 // - Who is sent them is worked out four times a second, and the transmit hook only reads it. A hidden pet shows
 //   neither. A player with Low Performance Mode sees neither, one who hides particle effects only the titles, and
-//   nobody more than the nearest TITLES_NEAR and EFFECTS_NEAR.
+//   nobody more than the nearest TITLES_NEAR and EFFECTS_NEAR. In some Slender rounds only the owner's own (alone.sp).
 // - The effects of its hats (hats.sp, #1998) are sent to whom its own is, and its title is above the hats.
 // - A copied pet on a disguise has neither (disguise.sp).
 
@@ -228,7 +228,7 @@ public Action Timer_Titles(Handle timer)
 		{
 			sees[i] = s_SeesTitle[owners[i]][viewer];
 			seesGlow[i] = s_SeesEffect[owners[i]][viewer];
-			float distance = looks ? GetVectorDistance(at[i], eye, true) : -1.0;
+			float distance = looks && !Alone_Hides(owners[i], viewer) ? GetVectorDistance(at[i], eye, true) : -1.0;
 			if (distance > TITLE_RANGE * TITLE_RANGE)
 				distance = -1.0;
 			far[i] = titled[i] ? distance : -1.0;

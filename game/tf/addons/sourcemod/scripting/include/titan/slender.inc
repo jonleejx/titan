@@ -22,12 +22,16 @@ enum TitanSlenderRound
 	TitanSlender_Outro = 5        // a team won, the next round follows
 };
 
+/** SPECIALROUND_SINGLEPLAYER of sf2.inc: the players in the round do not see each other. */
+#define TITAN_SLENDER_SINGLE_PLAYER 38
+
 native bool SF2_IsRunning();
 native int SF2_GetRoundState();
 native bool SF2_IsClientEliminated(int client);
 native bool SF2_IsClientInGhostMode(int client);
 native bool SF2_IsClientProxy(int client);
 native bool SF2_DidClientEscape(int client);
+native int SF2_IsInSpecialRound(int specialRound);
 native int SF2_GetMaxBossCount();
 native int SF2_BossIndexToEntIndex(int bossIndex);
 
@@ -39,6 +43,7 @@ stock void TitanSlender_MarkOptional()
 	MarkNativeAsOptional("SF2_IsClientInGhostMode");
 	MarkNativeAsOptional("SF2_IsClientProxy");
 	MarkNativeAsOptional("SF2_DidClientEscape");
+	MarkNativeAsOptional("SF2_IsInSpecialRound");
 	MarkNativeAsOptional("SF2_GetMaxBossCount");
 	MarkNativeAsOptional("SF2_BossIndexToEntIndex");
 }
@@ -60,6 +65,24 @@ stock TitanSlenderRound TitanSlender_Round()
 stock bool TitanSlender_RoundRuns(TitanSlenderRound state)
 {
 	return state == TitanSlender_Grace || state == TitanSlender_Active || state == TitanSlender_Escape;
+}
+
+/** The special round "Single Player" is on (#2965). */
+stock bool TitanSlender_SinglePlayer()
+{
+	return TitanSlender_IsRunning()
+		&& GetFeatureStatus(FeatureType_Native, "SF2_IsInSpecialRound") == FeatureStatus_Available
+		&& SF2_IsInSpecialRound(TITAN_SLENDER_SINGLE_PLAYER) != 0;
+}
+
+/**
+ * In that round, does another player not see this one? The rule of the mode's own
+ * Hook_ClientSetTransmit: those in the round do not see each other, and who got
+ * out, was caught or waits sees them all. `inRound`: not eliminated.
+ */
+stock bool TitanSlender_Unseen(bool inRound, bool viewerInRound, bool viewerEscaped)
+{
+	return inRound && viewerInRound && !viewerEscaped;
 }
 
 /** The round state for a log line. */

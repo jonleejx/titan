@@ -94,7 +94,7 @@ int Parts_New(int client, int pet, int type, const char[] model, const char[] an
 		SetEntProp(part, Prop_Send, "m_fEffects", GetEntProp(part, Prop_Send, "m_fEffects") | EF_MERGE);
 	}
 	Parts_Anim(part, anim);
-	LowPerf_Hook(part);
+	LowPerf_Hook(client, part);
 	Copy_Hook(client, part);
 	g_Act[client].part[n] = EntIndexToEntRef(part);
 	g_Act[client].shown[n] = true;
