@@ -366,7 +366,7 @@ public void Heads_OnKept(TitanEventStatus status, const char[] eventId, const ch
 	int client = GetClientOfUserId(pack.ReadCell());
 	int account = pack.ReadCell();
 	delete pack;
-	bool kept = status == TitanEvent_Applied || status == TitanEvent_Duplicate;
+	bool kept = status == TitanEvent_Applied || status == TitanEvent_Duplicate, later = StrEqual(code, TITAN_FOUND_LATER_CODE);
 	char copy[32], title[96], quality[32];
 	strcopy(title, sizeof(title), "Robot Head");
 	if (result != null)
@@ -390,8 +390,8 @@ public void Heads_OnKept(TitanEventStatus status, const char[] eventId, const ch
 	}
 	else
 	{
-		Heads_AddKept(account, -1);
-		LogMessage("titan-mvm: robot head of [U:1:%d] was not saved, status %d code %s", account, status, code[0] != '\0' ? code : "-");
+		Heads_AddKept(account, later ? 0 : -1);
+		LogMessage("titan-mvm: robot head of [U:1:%d] was %s, status %d code %s", account, later ? "held for later" : "not saved", status, code[0] != '\0' ? code : "-");
 	}
 	if (client == 0 || !IsClientInGame(client))
 	{
@@ -405,7 +405,7 @@ public void Heads_OnKept(TitanEventStatus status, const char[] eventId, const ch
 	}
 	else
 	{
-		Titan_PrintPlain(client, "The robot head could not be saved in your Titan inventory.");
+		Titan_PrintPlain(client, later ? "The robot head comes into your Titan inventory a bit later, as this server has given out all it can for now." : "The robot head could not be saved in your Titan inventory.");
 	}
 }
 

@@ -19,7 +19,8 @@
 //              the reason and the wave, and never counts for a record, stars or bonus XP. It stays
 //              invalid to its end, unless staff make it count again (times-ask.sp, #1982).
 // Cash and every cheat before or in wave 1 count for each new try of wave 1 too, as what they did
-// stays after a lost wave (cash-keep.sp), until the mission starts over.
+// stays after a lost wave (cash-keep.sp), until the mission starts over. A jump back to wave 1 is no
+// start over: everyone keeps the cash and upgrades of the waves before, so its run is invalid (#3689).
 //
 // Log lines (grep "time:"), with times as "1:02.345":
 //   time: run invalid, <reason> (<what>), wave <n>          (wave 0: before wave 1)
@@ -76,11 +77,12 @@ static void Times_Clear()
 	}
 }
 
-/** The mission starts over or another one loads: given cash is gone. */
+/** The mission starts over or another one loads: given cash is gone. A jump to another wave sends this too, and keeps it. */
 public void Times_OnReset(Event event, const char[] name, bool dontBroadcast)
 {
-	s_iTimesCarry = TIMES_RANKED;
-	s_iTimesCheatCarry = CHEAT_NONE;
+	bool jump = CashCarry_Jumping();
+	s_iTimesCarry = Times_CarryAfterReset(s_iTimesCarry, jump, TIMES_RANKED);
+	s_iTimesCheatCarry = Times_CarryAfterReset(s_iTimesCheatCarry, jump, CHEAT_SKIPPED);
 }
 
 /** Something that takes the run off the ranked boards. The first reason stays. */

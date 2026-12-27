@@ -1249,7 +1249,7 @@ A player picked up a weapon an MvM robot, giant robot or Legend dropped (titan-r
 
 | class | immediate | deadline | scope | v | limits | retention | emitters |
 |---|---|---|---|---|---|---|---|
-| `value` | no | – | player | 1 | 6/min per player | 400 d | titan-robotweapons, titan-legends |
+| `value` | no | – | player | 1 | 30/min per player | 400 d | titan-robotweapons, titan-legends |
 
 Payload:
 
