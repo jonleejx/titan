@@ -81,6 +81,26 @@ test("maps: on a phone the Filters button says whether it is open", async ({
 	await context.close();
 });
 
+test("maps: on a phone the arrow keys open the sort list", async ({
+	browser,
+}) => {
+	const { context, page } = await session(browser, "signed-out", PHONE);
+	await page.goto("/maps?sort=name");
+	await settle(page);
+	const sort = page.getByRole("combobox", { name: "Sort by" });
+	const list = page.getByRole("listbox", { name: "Sort by" });
+	for (const key of ["ArrowDown", "ArrowUp"]) {
+		await sort.focus();
+		await page.keyboard.press(key);
+		await expect(list).toBeVisible();
+		await expect(list.locator("[aria-selected=true]")).toBeFocused();
+		await page.keyboard.press("Escape");
+		await expect(list).toBeHidden();
+		await expect(sort).toBeFocused();
+	}
+	await context.close();
+});
+
 test("leaderboards: a region says how many players it has", async ({
 	browser,
 }) => {

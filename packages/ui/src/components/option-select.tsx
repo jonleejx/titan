@@ -276,6 +276,9 @@ function onListKey(event: KeyboardEvent<HTMLDivElement>) {
 	}
 }
 
+/** These open the closed list, as in the menu; Enter and Space press it. */
+const OPEN_KEYS: ReadonlySet<string> = new Set(["ArrowDown", "ArrowUp"]);
+
 function PhoneSelect<T extends string>({
 	className,
 	disabled,
@@ -303,6 +306,11 @@ function PhoneSelect<T extends string>({
 	const button = useRef<HTMLButtonElement>(null);
 	const list = useRef<HTMLDivElement>(null);
 	const listId = `${id}-list`;
+
+	const show = () => {
+		setTitle(nameOf(button.current));
+		setOpen(true);
+	};
 
 	/** The picked option, scrolled to the middle of the drawer. */
 	const startAt = () => {
@@ -333,9 +341,13 @@ function PhoneSelect<T extends string>({
 				data-slot="select-trigger"
 				disabled={disabled}
 				id={id}
-				onClick={() => {
-					setTitle(nameOf(button.current));
-					setOpen(true);
+				onClick={show}
+				onKeyDown={(event) => {
+					trigger.onKeyDown?.(event);
+					if (!event.defaultPrevented && OPEN_KEYS.has(event.key)) {
+						event.preventDefault();
+						show();
+					}
 				}}
 				ref={button}
 				role="combobox"
