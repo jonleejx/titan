@@ -18,7 +18,6 @@ export function MapActivity({
 }: Pick<MapDetail, "byHour" | "daily">) {
 	const zone = useShownZone();
 	const busiest = busiestHour(byHour, zone);
-	const days = dailySeries(daily);
 	const withHours = daily.some((d) => d.secondsPlayed > 0);
 	const peak = daily.reduce((max, d) => Math.max(max, d.peakPlayers), 0);
 	return (
@@ -55,9 +54,9 @@ export function MapActivity({
 							</p>
 						) : null}
 					</div>
-					{days.length > 0 ? (
+					{peak > 0 || withHours ? (
 						<BarChart
-							data={days}
+							data={dailySeries(daily)}
 							height={120}
 							series={
 								withHours
@@ -70,7 +69,7 @@ export function MapActivity({
 							title="Play per day, up to the last 90 days"
 						/>
 					) : (
-						<PanelEmpty>No days recorded yet.</PanelEmpty>
+						<PanelEmpty>No play recorded by day yet.</PanelEmpty>
 					)}
 				</div>
 			</div>

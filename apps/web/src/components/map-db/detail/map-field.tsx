@@ -17,7 +17,7 @@ import {
 	layerIsEmpty,
 	type Team,
 } from "./heat";
-import { Panel, PanelEmpty } from "./panel";
+import { Panel } from "./panel";
 import { TEAM_FILL, TEAM_HEAT } from "./team";
 
 const KIND_LABEL: Record<HeatKind, { one: string; title: string }> = {
@@ -45,7 +45,7 @@ export function MapField({
 	heat,
 	title,
 }: {
-	picture: FieldPicture | null;
+	picture: FieldPicture;
 	heat: HeatLayers | null;
 	title: string;
 }) {
@@ -57,14 +57,6 @@ export function MapField({
 	const layer = heat?.layers[kind] ?? null;
 	const empty = !layer || layerIsEmpty(layer);
 	const label = KIND_LABEL[kind];
-
-	if (!picture) {
-		return (
-			<Panel id="map-field" title="The field">
-				<PanelEmpty>No top-down picture of this map yet.</PanelEmpty>
-			</Panel>
-		);
-	}
 
 	return (
 		<Panel

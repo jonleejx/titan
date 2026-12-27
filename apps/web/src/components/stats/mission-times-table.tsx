@@ -27,6 +27,8 @@ const TEAM_CELL =
 	"w-full max-sm:min-w-0 max-sm:max-w-0 max-sm:overflow-x-clip pl-4";
 /** On a phone these stand under the time instead. */
 const WIDE_ONLY = "hidden sm:table-cell";
+/** On a tablet too: there the table has no room for these beside the team. */
+const ROOMY_ONLY = "hidden @3xl:table-cell";
 
 /** "Titan 3.2.2.793, mission file 3fa9c01e". */
 const filesText = ({ mission, server }: MissionRunVersions): string =>
@@ -71,12 +73,13 @@ function RunWaves({
 	);
 }
 
-/** The time, and on a phone what has no column of its own there. */
+/** The time, and under it what has no column of its own at that width. */
 function TimeCell({
 	children,
 	completedAt,
 	exact,
 	href,
+	notes,
 	seconds,
 }: {
 	children?: ReactNode;
@@ -84,6 +87,8 @@ function TimeCell({
 	exact?: boolean;
 	/** The page of the run, which the whole row opens too. */
 	href?: Route;
+	/** What only a roomy table has a column for. */
+	notes?: ReactNode;
 	seconds: number;
 }) {
 	const time = missionTime(seconds, exact);
@@ -101,6 +106,9 @@ function TimeCell({
 			) : (
 				<span className="font-semibold tabular-nums">{time}</span>
 			)}
+			{notes ? (
+				<span className="block @3xl:hidden text-xs">{notes}</span>
+			) : null}
 			<span className="block text-xs sm:hidden">
 				{children}
 				<RelativeTime className={DATE} date={completedAt} withTitle />
@@ -140,7 +148,7 @@ const rankColumn: Column<BoardRun> = {
 const lostColumn: Column<BoardRun> = {
 	align: "right",
 	cell: (r) => r.lostTries,
-	className: WIDE_ONLY,
+	className: ROOMY_ONLY,
 	header: "Lost tries",
 	id: "lost",
 	sort: (r) => r.lostTries,
@@ -150,7 +158,7 @@ const gradeColumn: Column<BoardRun> = {
 	align: "center",
 	cell: ({ creditGrade }) =>
 		creditGrade === undefined ? null : <b>{creditGrade}</b>,
-	className: WIDE_ONLY,
+	className: ROOMY_ONLY,
 	header: "Credits",
 	id: "grade",
 };
@@ -205,20 +213,24 @@ export function MissionTimesTable({
 					completedAt={completedAt}
 					exact={exact}
 					href={missionRunHref(id)}
+					notes={
+						<>
+							{lostTries > 0 ? (
+								<span className="block text-muted-foreground">
+									{lostTries} lost {lostTries === 1 ? "try" : "tries"}
+								</span>
+							) : null}
+							{creditGrade === undefined ? null : (
+								<span className="block">Credits {creditGrade}</span>
+							)}
+						</>
+					}
 					seconds={seconds}
 				>
-					{lostTries > 0 ? (
-						<span className="block text-muted-foreground">
-							{lostTries} lost {lostTries === 1 ? "try" : "tries"}
-						</span>
-					) : null}
 					{stars === undefined ? null : (
 						<span className="block">
 							<Stars stars={stars} />
 						</span>
-					)}
-					{creditGrade === undefined ? null : (
-						<span className="block">Credits {creditGrade}</span>
 					)}
 				</TimeCell>
 			),

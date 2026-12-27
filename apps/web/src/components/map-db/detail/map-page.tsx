@@ -64,7 +64,6 @@ export function MapPage({
 		detail.byClass.length === 0 &&
 		detail.topPlayers.length === 0 &&
 		detail.records.length === 0;
-	const showField = Boolean(overview) || !quiet;
 	const side = <MapRatingPanel rating={detail.rating} />;
 
 	return (
@@ -105,21 +104,17 @@ export function MapPage({
 			) : null}
 			<MapNumbers detail={detail} />
 			<MapVersions detail={detail} />
-			{showField ? (
+			{overview ? (
 				<div className="grid items-start gap-4 lg:grid-cols-3">
 					<div className="min-w-0 lg:col-span-2">
 						<MapField
 							heat={heat}
-							picture={
-								overview
-									? {
-											height: overview.shot.height,
-											tint: overview.shot.tint,
-											url: overview.shot.url,
-											width: overview.shot.width,
-										}
-									: null
-							}
+							picture={{
+								height: overview.shot.height,
+								tint: overview.shot.tint,
+								url: overview.shot.url,
+								width: overview.shot.width,
+							}}
 							title={detail.title}
 						/>
 					</div>
