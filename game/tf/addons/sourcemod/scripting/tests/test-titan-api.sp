@@ -221,6 +221,10 @@ void Test_ChainKey()
 	AssertStrEq("player row", chain, "76561198000000001");
 	Outbox_ChainKey("", "casino.jackpotDraw", chain, sizeof(chain));
 	AssertStrEq("server-scoped row", chain, "#casino.jackpotDraw");
+	Outbox_ChainKey("", "mvm.wave", chain, sizeof(chain));
+	AssertStrEq("MvM wave", chain, "#mvm.wave");
+	Outbox_ChainKey("", "mvm.mission.complete", chain, sizeof(chain));
+	AssertStrEq("MvM mission end waits for its waves", chain, "#mvm.wave");
 }
 
 void Test_TypesParseEntry()

@@ -214,7 +214,7 @@ CREATE TABLE IF NOT EXISTS dead_letter (            -- rejected/expired/dropped 
   seq INTEGER PRIMARY KEY, type TEXT, steamid TEXT, payload TEXT, status TEXT, code TEXT, at INTEGER
 );
 -- schema v2: ordering chains by `chain` (the steamid, or '#<type>' for server-scoped rows,
--- so a retrying heartbeat never blocks a jackpot draw); player_chain.steamid holds that key.
+-- so a retrying heartbeat never blocks a jackpot draw; an MvM mission's end is in '#mvm.wave' with its waves); player_chain.steamid holds that key.
 ALTER TABLE outbox ADD COLUMN chain TEXT NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS outbox_chain ON outbox(chain, seq);
 CREATE INDEX IF NOT EXISTS outbox_chain_ready ON outbox(chain, immediate, attempts);  -- index-only ready queries
@@ -676,7 +676,7 @@ Server-side limits:
    group, events run **sequentially**. Once one event returns `retry`, every later event
    of the group **that chains on it** (`prevSeq`, transitively) also returns `retry`
    (code `BLOCKED_BY_PREVIOUS`); independent chains (server-scoped rows chain per type,
-   §4.1) are not blocked. The response carries `seqFloor`, the install's highest stored
+   an MvM mission's end with its waves, §4.1) are not blocked. The response carries `seqFloor`, the install's highest stored
    seq (§5.6).
    **Round trips and time budget.** The stored rows of every seq in the batch (and their
    `prevSeq`s) are read once up front (`loadStoredRows`), so duplicates and chain checks

@@ -161,7 +161,7 @@ export async function applyMvmWave(ctx: EventCtx, payload: WavePayload) {
 		p.success && (counts.validUnranked ?? counts.unranked) === ""
 			? await waveRecords(
 					field,
-					{ seconds, team: [...seen], wave: p.wave },
+					{ at: ctx.occurredAt, seconds, team: [...seen], wave: p.wave },
 					ctx.session
 				)
 			: null;
