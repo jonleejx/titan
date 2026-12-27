@@ -14,7 +14,8 @@
 // mission (#2747), nor for a tank (#3186).
 // Log lines (grep "afk xp:"):
 //   afk xp: <reason>: none for <SteamID64>, AFK for <n> of <n> s
-//   afk xp: <reason>: paid to <n> players, none to <n> who were AFK
+//   afk xp: <reason>: none for <SteamID64>, no class (#3179)
+//   afk xp: <reason>: paid to <n> players, none to <n> who were AFK or had no class
 // The season board stats (#472: damage, healing, headshots, buildings, ...)
 // are in stats.sp; the kill based ones come from here through Stats_OnKill.
 
@@ -305,7 +306,14 @@ static void Progression_PayMvm(int client, float xp, const char[] reason, const 
 		{
 			strcopy(steamId, sizeof(steamId), "unknown");
 		}
-		LogMessage("afk xp: %s: none for %s, AFK for %d of %d s", reason, steamId, away, alive);
+		if (away == 0)
+		{
+			LogMessage("afk xp: %s: none for %s, no class", reason, steamId);
+		}
+		else
+		{
+			LogMessage("afk xp: %s: none for %s, AFK for %d of %d s", reason, steamId, away, alive);
+		}
 		afk++;
 		return;
 	}
@@ -319,7 +327,7 @@ static void Progression_LogAfk(const char[] reason, int paid, int afk)
 {
 	if (afk > 0)
 	{
-		LogMessage("afk xp: %s: paid to %d players, none to %d who were AFK", reason, paid, afk);
+		LogMessage("afk xp: %s: paid to %d players, none to %d who were AFK or had no class", reason, paid, afk);
 	}
 }
 

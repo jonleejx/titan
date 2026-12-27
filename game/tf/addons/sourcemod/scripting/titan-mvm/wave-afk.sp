@@ -2,6 +2,9 @@
 // were alive in the fight; the website decides what counts (MVM_AFK in the game contract: AFK for more
 // than half of a wave or run, it does not count for them) and its answer names them.
 //
+// Who had no class in a wave was never alive in it, so they were never AFK either. They did not play:
+// it does not count for them (#3179), and a mission does not when they had none in all its waves.
+//
 // titan-economy asks here before it pays the plain XP of a wave or mission (TitanMvm_NoXpFor). The
 // answer comes from the seconds counted so far, so it does not matter which plugin hears of the end
 // of the wave first, and it is the answer the website gives: the same seconds and the same share.
@@ -10,12 +13,13 @@
 // goes down or up, the view that moves, a Medic who holds the beam, and buying upgrades. The time a
 // bot plays for a player (#1417) and the time after !afk are AFK at once. Breaks, dead time and the
 // first seconds after joining do not count. Who leaves and comes back in the same wave keeps the
-// seconds they had in it (wave-afk-back-pure.sp, #3185).
+// seconds and classes they had in it (wave-afk-back-pure.sp, #3185).
 //
 // Log lines (grep "afk:"):
 //   afk: <SteamID64> was away <n> of <n> s of wave <n>
 //   afk: <SteamID64> is back in the wave, with <n> of <n> s away before
 //   afk: wave <n>|the mission does not count for <SteamID64>, away <n> of <n> s
+//   afk: wave <n>|the mission does not count for <SteamID64>, no class
 
 #include "wave-afk-pure.sp"
 #include "wave-afk-back-pure.sp"
@@ -25,8 +29,8 @@ static int s_iAwayButtons[MAXPLAYERS + 1];
 static float s_fAwayView[MAXPLAYERS + 1][3];
 static bool s_bAwayAlive[MAXPLAYERS + 1]; // a second ago: a spawn turns the view by itself
 
-static StringMap s_AwayRun;                 // SteamID64 -> { AFK, alive }: the seconds of the run's waves so far
-static StringMap s_AwayLeft;                // SteamID64 -> { AFK, alive }: of this wave, of who left in it
+static StringMap s_AwayRun;                 // SteamID64 -> { AFK, alive, classes }: the seconds of the run's waves so far, and a bit per class
+static StringMap s_AwayLeft;                // SteamID64 -> { AFK, alive, classes }: of this wave, of who left in it
 static bool s_bAwayInRun[MAXPLAYERS + 1];   // the ones of this wave are in it
 static bool s_bAwayLost;                    // the robots won: the fight of this wave is over
 
@@ -53,13 +57,16 @@ public void WaveAfk_OnRoundWin(Event event, const char[] name, bool dontBroadcas
 	}
 }
 
-/** From OnClientDisconnect. The seconds of a wave that still runs wait for them to come back. */
+/** From Novus_OnDisconnect, before it empties g_Stats. The seconds and classes of a wave that still runs wait for them. */
 void WaveAfk_Forget(int client)
 {
 	char steamId[24];
-	if (g_bWaveActive && s_WaveAway[client].alive > 0 && GetClientAuthId(client, AuthId_SteamID64, steamId, sizeof(steamId)))
+	int classes = g_Stats[client].classes;
+	// Who has a class and was dead all the time has no seconds, and played.
+	if (g_bWaveActive && (s_WaveAway[client].alive > 0 || !WaveAway_NoClass(classes))
+		&& GetClientAuthId(client, AuthId_SteamID64, steamId, sizeof(steamId)))
 	{
-		WaveAway_Leaves(s_AwayLeft, steamId, s_WaveAway[client]);
+		WaveAway_Leaves(s_AwayLeft, steamId, s_WaveAway[client], classes);
 	}
 	WaveAway fresh;
 	s_WaveAway[client] = fresh;
@@ -73,7 +80,7 @@ static void WaveAfk_Back(int client)
 {
 	char steamId[24];
 	if (g_bWaveActive && s_AwayLeft.Size > 0 && GetClientAuthId(client, AuthId_SteamID64, steamId, sizeof(steamId))
-		&& WaveAway_ComesBack(s_AwayLeft, steamId, s_WaveAway[client]))
+		&& WaveAway_ComesBack(s_AwayLeft, steamId, s_WaveAway[client], g_Stats[client].classes))
 	{
 		LogMessage("afk: %s is back in the wave, with %d of %d s away before", steamId, s_WaveAway[client].afk, s_WaveAway[client].alive);
 	}
@@ -146,19 +153,21 @@ static bool WaveAfk_Input(int client, bool alive)
 	return input;
 }
 
-/** The seconds of the run's waves that are over, lost tries too, as the website adds them up. */
-static void WaveAfk_Run(const char[] steamId, int seconds[2])
+/** The seconds and classes of the run's waves that are over, lost tries too, as the website adds them up. */
+static void WaveAfk_Run(const char[] steamId, int run[3])
 {
-	if (!s_AwayRun.GetArray(steamId, seconds, sizeof(seconds)))
+	if (!s_AwayRun.GetArray(steamId, run, sizeof(run)))
 	{
-		seconds[0] = 0;
-		seconds[1] = 0;
+		run[0] = 0;
+		run[1] = 0;
+		run[2] = 0;
 	}
 }
 
 /**
  * bool TitanMvm_NoXpFor(int client, bool mission, int &afk, int &alive): AFK for more than half of
- * the wave that ends or just ended, or of the whole mission. The seconds are for the log.
+ * the wave that ends or just ended, or of the whole mission, or no class in it at any time. The
+ * seconds are for the log.
  */
 public any Native_NoXpFor(Handle plugin, int numParams)
 {
@@ -169,30 +178,33 @@ public any Native_NoXpFor(Handle plugin, int numParams)
 	}
 	int afk = s_WaveAway[client].afk;
 	int alive = s_WaveAway[client].alive;
+	int classes = g_Stats[client].classes | 1 << Novus_Class(client);
 	char steamId[24];
 	if (GetNativeCell(2) && g_bApi && TitanAPI_GetSteamId64(client, steamId, sizeof(steamId)))
 	{
-		int run[2];
+		int run[3];
 		WaveAfk_Run(steamId, run);
+		classes |= run[2];
 		afk = s_bAwayInRun[client] ? run[0] : run[0] + afk;
 		alive = s_bAwayInRun[client] ? run[1] : run[1] + alive;
 	}
 	SetNativeCellRef(3, afk);
 	SetNativeCellRef(4, alive);
-	return WaveAway_TooLong(afk, alive);
+	return WaveAway_TooLong(afk, alive) || WaveAway_NoClass(classes);
 }
 
-/** Puts the player's seconds of the wave in their row of `mvm.wave`, and adds them to the run's. */
+/** Puts the player's seconds of the wave in their row of `mvm.wave`, and adds them and the classes to the run's. */
 void WaveAfk_AddTo(JSONObject row, int client, const char[] steamId, int wave)
 {
 	int afk = s_WaveAway[client].afk;
 	int alive = s_WaveAway[client].alive;
 	row.SetInt("afkSec", afk);
 	row.SetInt("aliveSec", alive);
-	int run[2];
+	int run[3];
 	WaveAfk_Run(steamId, run);
 	run[0] += afk;
 	run[1] += alive;
+	run[2] |= g_Stats[client].classes;
 	s_AwayRun.SetArray(steamId, run, sizeof(run));
 	s_bAwayInRun[client] = true;
 	if (afk > 0)
@@ -225,8 +237,17 @@ void WaveAfk_Tell(JSONObject result, int wave, bool late)
 		int afk = row.GetInt("afkSec");
 		int alive = row.GetInt("aliveSec");
 		delete row;
-		LogMessage("afk: %s does not count for %s, away %d of %d s", what, steamId, afk, alive);
 		int client = late ? 0 : Rating_ClientOf(steamId);
+		if (alive == 0)
+		{
+			LogMessage("afk: %s does not count for %s, no class", what, steamId);
+			if (client > 0)
+			{
+				Titan_PrintToChat(client, "You had no class in %s, so it gives you no XP, stars, records or rewards. Pick a class to play.", what);
+			}
+			continue;
+		}
+		LogMessage("afk: %s does not count for %s, away %d of %d s", what, steamId, afk, alive);
 		if (client > 0)
 		{
 			Times_Clock(afk, away, sizeof(away));

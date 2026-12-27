@@ -56,9 +56,9 @@ void Novus_OnMapStart()
 
 void Novus_OnDisconnect(int client)
 {
+	WaveAfk_Forget(client); // keeps the classes of g_Stats
 	WaveStats empty;
 	g_Stats[client] = empty;
-	WaveAfk_Forget(client);
 }
 
 void Novus_NewSessionKey()

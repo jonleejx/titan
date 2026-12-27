@@ -182,7 +182,10 @@ const Versions = MvmRunVersions.optional().catch(undefined);
  * `bestMs` is null when that time was saved in whole seconds.
  */
 const TimeResult = {
-	/** The players it does not count for: AFK for too much of it (#1985). */
+	/**
+	 * The players it does not count for: AFK for too much of it (#1985), or
+	 * without a class in all of it (#3179), which is 0 of 0 seconds.
+	 */
 	afk: z.array(
 		z.object({
 			afkSec: z.number().int(),

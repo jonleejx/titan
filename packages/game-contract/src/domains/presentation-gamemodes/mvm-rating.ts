@@ -59,6 +59,19 @@ export const isMvmAfk = ({
 	aliveSec?: number;
 }): boolean => aliveSec > 0 && afkSec / aliveSec > MVM_AFK.share;
 
+/**
+ * Whether a player had no class at any time of a wave (#3179): they did not
+ * play, so it does not count for them. A player who has a class and is dead for
+ * all of it counts. Older plugins do not send the classes: unknown ones count.
+ */
+export const hadNoClass = ({
+	class: last = 0,
+	classes,
+}: {
+	class?: number;
+	classes?: readonly number[];
+}): boolean => classes !== undefined && classes.length === 0 && last === 0;
+
 export type MvmStars = keyof typeof MVM_RATING.starBonus;
 
 /** The slowest seconds that still get 5, 4, 3 and 2 stars, in that order. */

@@ -2,15 +2,22 @@
 // saves them.
 //   cd apps/server && bun test src/services/stats/mission-runs.test.ts
 import { describe, expect, test } from "bun:test";
-import {
-	GameServerModel,
-	NovusMissionCompletionModel,
-	NovusWaveModel,
-	ProfileModel,
-} from "@hype/db";
+import { NovusMissionCompletionModel, ProfileModel } from "@hype/db";
 
-import { missionRunDetail } from "./mission-run";
-import { missionRunList, type RunsWanted } from "./mission-runs";
+import type { RunsWanted } from "./mission-runs";
+import {
+	ADA,
+	BOB,
+	CAT,
+	detail,
+	idsOf,
+	list,
+	MINUTE,
+	saveRun,
+	saveTry,
+	server,
+	WON_AT,
+} from "./mission-runs.fixtures";
 import {
 	ago,
 	makeProfile,
@@ -19,88 +26,6 @@ import {
 } from "./stats.fixtures";
 
 setupStatsDatabase();
-
-const MINUTE = 60_000;
-const ADA = "76561198700000001";
-const BOB = "76561198700000002";
-const CAT = "76561198700000003";
-
-/** The moments of a lost try and the won one after it: its rows share one. */
-const LOST_AT = ago(5 * MINUTE);
-const WON_AT = ago(4 * MINUTE);
-
-const noTags = () => Promise.resolve();
-const list = (wanted: RunsWanted = {}) => missionRunList(wanted, noTags);
-const detail = (id: InstanceType<typeof ObjectId>) =>
-	missionRunDetail(String(id), noTags);
-
-/** Saves a finished run, a row per player, and gives its id. */
-async function saveRun(
-	fields: object = {},
-	players: {
-		afk?: boolean;
-		afkSec?: number;
-		afkWaves?: number;
-		aliveSec?: number;
-		classes?: number[];
-		steamId: string;
-		wavesPlayed?: number;
-	}[] = [{ steamId: ADA }]
-) {
-	const sessionId = new ObjectId();
-	await NovusMissionCompletionModel.collection.insertMany(
-		players.map((player) => ({
-			completedAt: ago(MINUTE),
-			map: "mvm_coaltown",
-			popfile: "",
-			sessionId,
-			teamSize: players.length,
-			time: 300,
-			unranked: "",
-			waves: 2,
-			x1000: false,
-			...fields,
-			...player,
-		}))
-	);
-	return sessionId;
-}
-
-/** Saves one player's row of a try. */
-const saveTry = (
-	sessionId: InstanceType<typeof ObjectId>,
-	steamId: string,
-	fields: object = {}
-) =>
-	NovusWaveModel.collection.insertOne({
-		assists: 0,
-		cash: 0,
-		class: 0,
-		damage: 0,
-		deaths: 0,
-		kills: 0,
-		map: "mvm_coaltown",
-		playedAt: LOST_AT,
-		popfile: "",
-		sessionId,
-		steamId,
-		success: true,
-		tankDamage: 0,
-		time: 100,
-		wave: 1,
-		...fields,
-	});
-
-const server = (fields: object) =>
-	GameServerModel.create({
-		alias: "MvM",
-		countryId: "HK",
-		region: "HK",
-		...fields,
-	});
-
-const idsOf = async (wanted?: RunsWanted) =>
-	(await list(wanted)).items.map((run) => run.id);
 
 describe("the finished runs", () => {
 	test("newest first, the unranked and the older ones too", async () => {
@@ -324,64 +249,6 @@ describe("the runs of one player", () => {
 			"mvm_coaltown",
 			"mvm_decoy",
 		]);
-	});
-});
-
-describe("players who were AFK (#1985)", () => {
-	const AWAY = { afk: true, afkSec: 240, aliveSec: 300 };
-
-	test("the list says how long, and nothing for a run without it", async () => {
-		await saveRun({}, [
-			{ ...AWAY, afkWaves: 1, steamId: ADA, wavesPlayed: 1 },
-			{ afkSec: 0, aliveSec: 300, steamId: BOB, wavesPlayed: 2 },
-			{ steamId: CAT, wavesPlayed: 2 },
-		]);
-		const [run] = (await list()).items;
-		expect(run?.players.map((p) => [p.steamId, p.afk])).toEqual([
-			[ADA, { counts: false, of: 300, seconds: 240, waves: 1 }],
-			[BOB, undefined],
-			[CAT, undefined],
-		]);
-	});
-
-	test("the run is no best time of theirs, but of the others", async () => {
-		await saveRun({}, [
-			{ ...AWAY, steamId: ADA },
-			{ afkSec: 60, aliveSec: 300, steamId: BOB },
-		]);
-		const best = async (player: string) =>
-			(await list({ player })).items[0]?.personalBest;
-		expect(await best(ADA)).toBeUndefined();
-		expect(await best(BOB)).toBe(true);
-	});
-
-	test("the page of the run says it for each wave", async () => {
-		const id = await saveRun({}, [
-			{ afkSec: 90, afkWaves: 1, aliveSec: 200, steamId: ADA },
-			{ steamId: BOB },
-		]);
-		await Promise.all([
-			saveTry(id, ADA, { afk: true, afkSec: 90, aliveSec: 100 }),
-			saveTry(id, BOB, { damage: 10 }),
-			saveTry(id, ADA, {
-				afkSec: 0,
-				aliveSec: 100,
-				playedAt: WON_AT,
-				wave: 2,
-			}),
-			saveTry(id, BOB, { damage: 10, playedAt: WON_AT, wave: 2 }),
-		]);
-		const { players, tries } = await detail(id);
-		const ada = players.find((p) => p.steamId === ADA);
-		expect(ada).toMatchObject({
-			afk: { counts: true, of: 200, seconds: 90, waves: 1 },
-			wavesPlayed: 1,
-		});
-		expect(players.find((p) => p.steamId === BOB)).not.toHaveProperty("afk");
-		const adaIn = (n: number) =>
-			tries[n]?.players.find((p) => p.steamId === ADA)?.afk;
-		expect(adaIn(0)).toEqual({ counts: false, of: 100, seconds: 90 });
-		expect(adaIn(1)).toBeUndefined();
 	});
 });
 

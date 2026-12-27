@@ -4,6 +4,7 @@ import { describe, expect, it } from "bun:test";
 
 import {
 	clearedStarTimes,
+	hadNoClass,
 	isMvmAfk,
 	MVM_RATING,
 	type MvmStarTimes,
@@ -27,6 +28,19 @@ describe("being AFK (#1985)", () => {
 	it("is not known from a plugin that does not count it", () => {
 		expect(isMvmAfk({})).toBe(false);
 		expect(isMvmAfk({ afkSec: 0, aliveSec: 0 })).toBe(false);
+	});
+});
+
+describe("having no class (#3179)", () => {
+	it("is a wave without any class, at the end of it too", () => {
+		expect(hadNoClass({ class: 0, classes: [] })).toBe(true);
+		expect(hadNoClass({ class: 0, classes: [3] })).toBe(false);
+		expect(hadNoClass({ class: 3, classes: [] })).toBe(false);
+	});
+
+	it("is not known from a plugin that sends no classes", () => {
+		expect(hadNoClass({})).toBe(false);
+		expect(hadNoClass({ class: 0 })).toBe(false);
 	});
 });
 

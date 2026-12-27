@@ -33,6 +33,7 @@ import { notFound } from "../../lib/http";
 import { listSeasons } from "../progression/seasons/seasons";
 import { missionNow } from "../servers/map-pools/renames";
 import { cached } from "./cache";
+import { whoPlayed } from "./mission-played";
 import {
 	type Choice,
 	INVALID,
@@ -189,7 +190,7 @@ export function toRun(
 		.map((row) => row.creditGrade)
 		.find((value) => typeof value === "string" && value !== "");
 	const players = new Map(
-		rows.map(({ classes, steamId, wavesPlayed, ...row }) => [
+		whoPlayed(rows).map(({ classes, steamId, wavesPlayed, ...row }) => [
 			steamId,
 			{
 				...afkOf(row),

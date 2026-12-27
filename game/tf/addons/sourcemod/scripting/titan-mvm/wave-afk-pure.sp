@@ -1,4 +1,5 @@
-// titan-mvm: the pure part of the AFK time in a wave (#1985): one player, one second at a time.
+// titan-mvm: the pure part of the AFK time in a wave (#1985): one player, one second at a time,
+// and who had no class in it (#3179).
 // Included by wave-afk.sp and by tests/test-titan-mvm-wave-afk.sp on its own. Needs nothing.
 
 /** Seconds without input that make a player AFK. They count too: it starts at the last input. */
@@ -14,6 +15,15 @@
 bool WaveAway_TooLong(int afk, int alive)
 {
 	return alive > 0 && afk * 100 > alive * WAVE_AFK_PERCENT;
+}
+
+/**
+ * Whether `classes` (a bit each: 1 << Novus_Class, 0 is none) says they never had one: they did not
+ * play. Being dead is no reason: who has a class and dies at once still counts.
+ */
+bool WaveAway_NoClass(int classes)
+{
+	return (classes & ~1) == 0;
 }
 
 enum struct WaveAway

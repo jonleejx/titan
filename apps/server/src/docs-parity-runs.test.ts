@@ -220,6 +220,9 @@ describe("AFK in Mann vs. Machine", () => {
 		expect(levels).toContain(
 			"| You are AFK for more than half of a Mann vs. Machine mission | **No XP for the mission**"
 		);
+		expect(levels).toContain(
+			"| You have no class in a whole Mann vs. Machine wave | **No XP for that wave**"
+		);
 	});
 });
 

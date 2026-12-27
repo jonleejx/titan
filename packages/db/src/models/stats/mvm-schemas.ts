@@ -141,7 +141,7 @@ const timeFields = {
 
 /** How long the player was away (#1985, novus only); none: nobody counted it. */
 const afkFields = {
-	afk: { type: Boolean }, // away for too much of it: it does not count for this player
+	afk: { type: Boolean }, // away for too much of it, or no class in all of it (#3179): it does not count for this player
 	afkSec: { type: Number }, // seconds of the fight without input
 	aliveSec: { type: Number }, // seconds of the fight the player was alive in
 };
@@ -203,7 +203,7 @@ export function completionSchema(collection: string, refs: PlayRefs) {
 			afkWaves: { type: Number }, // won waves that do not count for this player (#1985, novus only)
 			bonusXp: { type: Number }, // XP paid for the rating, boosts included; none on dev servers (novus only, #1483)
 			class: { default: 0, type: Number }, // class (classic only)
-			classes: { default: undefined, type: [Number] }, // every class this player had in the run (#1893, novus only); none: nobody knows
+			classes: { default: undefined, type: [Number] }, // every class this player had in the run (#1893, novus only); empty: they had none (#3179); none: nobody knows
 			completedAt: { required: true, type: Date }, // date
 			creditGrade: { type: String }, // "A+", "A", "B" … "F" for the team's credits (novus only)
 			creditsAcquired: { type: Number }, // robots' credits the team picked up (novus only)

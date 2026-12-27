@@ -55,6 +55,17 @@ describe("AFK rules in the plugins", () => {
 		}
 	});
 
+	test("who has no class in a wave gets no XP for it (#3179)", () => {
+		const wave = read("titan-mvm/wave-afk.sp");
+		expect(wave).toContain(
+			"return WaveAway_TooLong(afk, alive) || WaveAway_NoClass(classes);"
+		);
+		// A reconnect in the wave keeps them: they are read before they are emptied.
+		expect(read("titan-mvm/novus.sp")).toContain(
+			"WaveAfk_Forget(client); // keeps the classes of g_Stats\n\tWaveStats empty;"
+		);
+	});
+
 	test("kills and assists on an AFK human give no XP but still count in the stats", () => {
 		const progression = read("titan-economy/progression.sp");
 		const start = progression.indexOf("public Action Event_ProgressionDeath");

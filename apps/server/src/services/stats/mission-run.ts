@@ -16,6 +16,7 @@ import { isMvmAfk } from "@hype/game-contract";
 
 import { notFound } from "../../lib/http";
 import { cached } from "./cache";
+import { whoPlayed } from "./mission-played";
 import {
 	missionOfRun,
 	rewardsOf,
@@ -152,7 +153,7 @@ function triesOf(
 					? { stars: first.stars }
 					: {}),
 				playedAt: first.playedAt.toISOString(),
-				players: team
+				players: whoPlayed(team)
 					.map((row) => ({
 						...afkOf(row),
 						...classesOf([row]),
@@ -209,7 +210,7 @@ async function readRun(
 		servers
 	);
 	const finished = new Map(team.map((player) => [player.steamId, player]));
-	const played = Map.groupBy(rows, (row) => row.steamId);
+	const played = Map.groupBy(whoPlayed(rows), (row) => row.steamId);
 	const steamIds = new Set([...finished.keys(), ...played.keys()]);
 	const cards = await playerCards(steamIds);
 	await decorate([...cards.values()]);

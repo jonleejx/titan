@@ -288,7 +288,11 @@ export async function applyMvmMissionComplete(
 	const players = [...new Set(sent.players)];
 	const share = await runShare(ctx, sessionId);
 	const afk = awayPlayers(
-		players.map((steamId) => ({ ...share.away.get(steamId), steamId }))
+		players.map((steamId) => ({
+			...share.away.get(steamId),
+			classes: share.classes.get(steamId),
+			steamId,
+		}))
 	);
 	const away = new Set(afk.map(({ steamId }) => steamId));
 	const present = players.filter((steamId) => !away.has(steamId));

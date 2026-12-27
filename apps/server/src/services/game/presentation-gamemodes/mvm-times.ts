@@ -3,12 +3,15 @@
 // Times only compare within one mission, team size and x1000 setting, and runs
 // with the extended upgrade list (#1640) only with each other.
 import { NovusMissionCompletionModel, NovusWaveModel } from "@hype/db";
-import { isMvmAfk } from "@hype/game-contract";
+import { hadNoClass, isMvmAfk } from "@hype/game-contract";
 
 import type { EventCtx } from "../core/registry";
 import type { ObjectId } from "../core/types";
 
-/** The rows that count for their player: not the ones they were AFK in (#1985). */
+/**
+ * The rows that count for their player: not the ones they were AFK in (#1985)
+ * or had no class in (#3179).
+ */
 export const NOT_AFK = { afk: { $ne: true } } as const;
 
 export interface TimeField {
@@ -164,17 +167,24 @@ export interface AwayTime {
 	aliveSec: number;
 }
 
+/** What a game server or a run says about one player's part in it. */
+interface Part {
+	afkSec?: number;
+	aliveSec?: number;
+	class?: number;
+	classes?: readonly number[];
+	steamId: string;
+}
+
 /** The players a wave or a run does not count for, and how long each was away. */
-export const awayPlayers = <
-	T extends { afkSec?: number; aliveSec?: number; steamId: string },
->(
-	players: readonly T[]
-) =>
-	players.filter(isMvmAfk).map(({ afkSec = 0, aliveSec = 0, steamId }) => ({
-		afkSec,
-		aliveSec,
-		steamId,
-	}));
+export const awayPlayers = (players: readonly Part[]) =>
+	players
+		.filter((player) => isMvmAfk(player) || hadNoClass(player))
+		.map(({ afkSec = 0, aliveSec = 0, steamId }) => ({
+			afkSec,
+			aliveSec,
+			steamId,
+		}));
 
 /** The players whose times the server sent; the others are left out. */
 function awayTimes(
@@ -199,7 +209,8 @@ function awayTimes(
 /**
  * The largest team of the run's won waves, each player's number of them without
  * the ones they were AFK in, how long each was away, and the classes each
- * played in the run, lost tries included (#1893).
+ * played in the run, lost tries included (#1893): an empty list for a player
+ * who had none in all of it (#3179), nothing when nobody knows.
  */
 export async function runShare(
 	ctx: EventCtx,
@@ -253,9 +264,16 @@ export async function runShare(
 			afkWaves: all - (waves.get(steamId) ?? 0),
 		});
 	}
+	const classes = classesByPlayer(rows);
+	for (const [steamId, own] of Map.groupBy(rows, (row) => row.steamId)) {
+		// The wave is marked when it is saved: a row does not keep an empty list.
+		if (!classes.has(steamId) && own.every((row) => row.afk)) {
+			classes.set(steamId, []);
+		}
+	}
 	return {
 		away,
-		classes: classesByPlayer(rows),
+		classes,
 		teamSize: Math.max(0, ...won.map((row) => row.teamSize ?? 0)),
 		waves,
 	};

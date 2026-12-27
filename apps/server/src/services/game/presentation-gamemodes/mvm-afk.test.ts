@@ -1,5 +1,6 @@
-// Players who were AFK in an MvM run (#1985): their wave or run does not count
-// for them, and the rest of the team keeps everything.
+// Players who were AFK in an MvM run (#1985), or had no class in it (#3179):
+// their wave or run does not count for them, and the rest of the team keeps
+// everything.
 import {
 	beforeAll,
 	beforeEach,
@@ -181,5 +182,93 @@ describe("a run", () => {
 			record: false,
 		});
 		expect(await rowOf(A)).toMatchObject({ unranked: "afk" });
+	});
+});
+
+describe("a player without a class (#3179)", () => {
+	/** A plays Scout and is dead for the whole wave; B has these classes. */
+	const waveOfB = (
+		sim: SimServer,
+		n: number,
+		classes: number[] | undefined,
+		success = true
+	) =>
+		run(sim, "mvm.wave", {
+			...RUN,
+			durationSec: 100,
+			players: [
+				{ afkSec: 0, aliveSec: 0, class: 1, classes: [1], steamId: A },
+				{
+					afkSec: 0,
+					aliveSec: 0,
+					class: classes?.at(-1) ?? 0,
+					classes,
+					steamId: B,
+				},
+			],
+			sessionKey: KEY,
+			success,
+			wave: n,
+		});
+	const NONE = { afkSec: 0, aliveSec: 0, steamId: B };
+
+	test("gets nothing for the wave; a dead one with a class does", async () => {
+		const sim = await mvmServer(app);
+		expect(await waveOfB(sim, 1, [])).toMatchObject({
+			afk: [NONE],
+			record: true,
+		});
+		expect(await NovusWaveModel.findOne({ steamId: B }).lean()).toMatchObject({
+			afk: true,
+			unranked: "",
+		});
+		expect(
+			await NovusWaveModel.findOne({ steamId: A }).lean()
+		).not.toHaveProperty("afk");
+	});
+
+	test("counts when the plugin does not send the classes", async () => {
+		const sim = await mvmServer(app);
+		expect(await waveOfB(sim, 1, undefined)).toMatchObject({ afk: [] });
+	});
+
+	test("in no wave of the run gets nothing for the mission", async () => {
+		const sim = await mvmServer(app);
+		await known();
+		const before = await xpOf(B);
+		await waveOfB(sim, 1, [], false);
+		for (let n = 1; n <= WAVES; n += 1) {
+			// biome-ignore lint/performance/noAwaitInLoops: one wave after the other.
+			await waveOfB(sim, n, []);
+		}
+		const result = await run(sim, "mvm.mission.complete", complete(KEY));
+		expect(result).toMatchObject({ afk: [NONE], record: true });
+		expect(result.bonus.map((row) => row.steamId)).toEqual([A]);
+		expect(await xpOf(B)).toBe(before);
+		expect(await rowOf(B)).toMatchObject({
+			afk: true,
+			afkWaves: WAVES,
+			bonusXp: 0,
+			classes: [],
+			rewards: [],
+			wavesPlayed: 0,
+		});
+	});
+
+	test("who picks one later has the waves after that", async () => {
+		const sim = await mvmServer(app);
+		await known();
+		for (let n = 1; n <= WAVES; n += 1) {
+			// biome-ignore lint/performance/noAwaitInLoops: one wave after the other.
+			await waveOfB(sim, n, n === 1 ? [] : [3]);
+		}
+		const result = await run(sim, "mvm.mission.complete", complete(KEY));
+		expect(result).toMatchObject({ afk: [] });
+		expect(result.bonus.map((row) => row.steamId).sort()).toEqual(
+			[A, B].sort()
+		);
+		const ofB = await rowOf(B);
+		expect(ofB).toMatchObject({ classes: [3], wavesPlayed: WAVES - 1 });
+		expect(ofB).not.toHaveProperty("afk");
 	});
 });

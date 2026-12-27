@@ -27,6 +27,7 @@ public void OnPluginStart()
 	Tests_Run("breaks and dead time do not count", Test_Breaks);
 	Tests_Run("the first seconds after joining do not count", Test_Join);
 	Tests_Run("more than half is too long, half is not", Test_TooLong);
+	Tests_Run("a player without a class did not play", Test_NoClass);
 	Tests_End();
 }
 
@@ -84,6 +85,15 @@ void Test_TooLong()
 		Play(player, 1, true, true);
 	}
 	AssertFalse("an Engineer at the sentry", WaveAway_TooLong(player.afk, player.alive));
+}
+
+void Test_NoClass()
+{
+	AssertTrue("nothing seen", WaveAway_NoClass(0));
+	AssertTrue("no class at the start of the wave", WaveAway_NoClass(1 << 0));
+	AssertFalse("a Scout", WaveAway_NoClass(1 << 1));
+	AssertFalse("a Spy", WaveAway_NoClass(1 << 9));
+	AssertFalse("picked one later in the wave", WaveAway_NoClass(1 << 0 | 1 << 6));
 }
 
 void Test_Active()
