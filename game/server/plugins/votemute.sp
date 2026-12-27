@@ -191,9 +191,15 @@ public int Menu_Player(Menu menu, MenuAction action, int client, int item)
 		{
 			PrintToChat(client, "%s%t", TITAN_TAG, "Unable to target");
 		}
-		else if (CanStart(client))
+		else
 		{
-			StartVote(client, target, g_iPicking[client]);
+			// A menu pick counts as a console command: the answers have to go to chat.
+			ReplySource old = SetCmdReplySource(SM_REPLY_TO_CHAT);
+			if (CanStart(client))
+			{
+				StartVote(client, target, g_iPicking[client]);
+			}
+			SetCmdReplySource(old);
 		}
 	}
 	return 0;
@@ -212,6 +218,7 @@ void StartVote(int client, int target, int kind)
 	if (!menu.DisplayVoteToAll(VOTE_SECONDS))
 	{
 		delete menu;
+		ReplyToCommand(client, "%sThe vote could not start.", TITAN_TAG_PLAIN);
 		return;
 	}
 	LogAction(client, target, "\"%L\" initiated a %s vote against \"%L\"", client, VERBS[kind], target);

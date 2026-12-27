@@ -38,6 +38,8 @@ export const SNAPSHOT_SECTIONS = {
 	},
 	/** Active personal cheat codes of the player (store). */
 	cheats: { hotPaths: [], owner: "store", visibility: "private" },
+	/** Until when staff muted or gagged the player. */
+	comms: { hotPaths: [], owner: "server-admin", visibility: "private" },
 	community: {
 		hotPaths: ["community.contribution", "community.overtimePoints"],
 		owner: "challenges-contracts",

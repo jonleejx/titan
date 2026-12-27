@@ -59,6 +59,7 @@ export * from "./domains/private-messages";
 export * from "./domains/quests-law";
 export * from "./domains/server-admin";
 export * from "./domains/server-admin-anticheat";
+export * from "./domains/server-admin-comms";
 export * from "./domains/server-admin-events";
 export * from "./domains/server-admin-heartbeat";
 export * from "./domains/server-admin-staff";

@@ -62,6 +62,7 @@
 #include <sdkhooks>
 #include <tf2>
 #include <tf2_stocks>
+#include <titan/ask-again>
 #include <titan/version>
 #include <titan/common/chat>
 #include <titan/common/entity>
@@ -197,6 +198,7 @@ public void OnLibraryRemoved(const char[] name)
 	else if (StrEqual(name, TITAN_API_LIBRARY))
 	{
 		g_bApi = false;
+		Loadout_OnApiGone();
 	}
 }
 

@@ -544,18 +544,18 @@ SourceMod Admin Commands
 
 public void AdminMenu_Recache(Handle topmenu, TopMenuAction action, TopMenuObject object_id, int param, char[] buffer, int maxlength)
 {
-	if(cvarEnabled.BoolValue)
+	switch(action)
 	{
-		switch(action)
+		case TopMenuAction_DisplayOption:
 		{
-			case TopMenuAction_DisplayOption:
-			{
-				Format(buffer, maxlength, "TF2x1000 Recache Weapons");
-			}
-			case TopMenuAction_SelectOption:
-			{
-				Command_Recache(param, 0);
-			}
+			Format(buffer, maxlength, "TF2x1000 Recache Weapons");
+		}
+		case TopMenuAction_SelectOption:
+		{
+			// A menu pick counts as a console command: the answer has to go to chat.
+			ReplySource old = SetCmdReplySource(SM_REPLY_TO_CHAT);
+			Command_Recache(param, 0);
+			SetCmdReplySource(old);
 		}
 	}
 }
@@ -565,6 +565,7 @@ public Action Command_Enable(int client, int args)
 	if(!cvarEnabled.BoolValue)
 	{
 		ServerCommand("tf2x1000_enabled 1");
+		LogAction(client, -1, "\"%L\" turned TF2x1000 on", client);
 		ReplyToCommand(client, "[TF2x1000] Multiply A Weapon's Stats by 10 Plugin is now enabled.");
 	}
 	else
@@ -579,6 +580,7 @@ public Action Command_Disable(int client, int args)
 	if(cvarEnabled.BoolValue)
 	{
 		ServerCommand("tf2x1000_enabled 0");
+		LogAction(client, -1, "\"%L\" turned TF2x1000 off", client);
 		ReplyToCommand(client, "[TF2x1000] Multiply A Weapon's Stats by 10 Plugin is now disabled.");
 	}
 	else
@@ -590,7 +592,11 @@ public Action Command_Disable(int client, int args)
 
 public Action Command_GetMod(int client, int args)
 {
-	if(cvarEnabled.BoolValue)
+	if(!cvarEnabled.BoolValue)
+	{
+		ReplyToCommand(client, "[TF2x1000] The plugin is off on this map.");
+	}
+	else
 	{
 		ReplyToCommand(client, "[TF2x1000] This mod is loading primarily from configs/x1000.%s.txt.", selectedMod);
 	}
@@ -599,7 +605,11 @@ public Action Command_GetMod(int client, int args)
 
 public Action Command_Recache(int client, int args)
 {
-	if(cvarEnabled.BoolValue)
+	if(!cvarEnabled.BoolValue)
+	{
+		ReplyToCommand(client, "[TF2x1000] The plugin is off on this map.");
+	}
+	else
 	{
 		switch(LoadFileIntoTrie("default", "tf2x1000_base_items"))
 		{
@@ -614,6 +624,7 @@ public Action Command_Recache(int client, int args)
 			default:
 			{
 				LoadNamedList();
+				LogAction(client, -1, "\"%L\" reloaded the TF2x1000 weapon list", client);
 				ReplyToCommand(client, "[TF2x1000] Weapons recached.");
 			}
 		}
@@ -623,7 +634,11 @@ public Action Command_Recache(int client, int args)
 
 public Action Command_SetMod(int client, int args)
 {
-	if(cvarEnabled.BoolValue)
+	if(!cvarEnabled.BoolValue)
+	{
+		ReplyToCommand(client, "[TF2x1000] The plugin is off on this map.");
+	}
+	else
 	{
 		if(args != 1)
 		{
@@ -653,6 +668,7 @@ public Action Command_SetMod(int client, int args)
 			}
 		}
 
+		LogAction(client, -1, "\"%L\" set the TF2x1000 weapon list to %s", client, selectedMod);
 		if(!StrEqual(selectedMod, "default"))
 		{
 			ReplyToCommand(client, "[TF2x1000] Now loading from configs/x1000.%s.txt, defaulting to configs/x1000.default.txt.", selectedMod);
@@ -695,6 +711,7 @@ public Action Command_AprilFools(int client, int args)
 		ReplyToCommand(client, "[TF2x1000] April Fool's mode has been enabled!");
 	}
 	aprilFoolsOverride = true;
+	LogAction(client, -1, "\"%L\" turned the TF2x1000 April Fools mode %s", client, aprilFools ? "on" : "off");
 	return Plugin_Handled;
 }
 

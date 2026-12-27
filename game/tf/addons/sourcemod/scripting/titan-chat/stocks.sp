@@ -249,9 +249,10 @@ stock bool Chat_IsHuman(int client)
 	return client > 0 && client <= MaxClients && IsClientInGame(client) && !IsFakeClient(client);
 }
 
+/** Gagged by staff or a vote (basecomm), or for a moment by the anti-spam (say.sp). */
 stock bool Chat_IsGagged(int client)
 {
-	return g_bBaseComm && BaseComm_IsClientGagged(client);
+	return g_fSpamGagUntil[client] > GetEngineTime() || (g_bBaseComm && BaseComm_IsClientGagged(client));
 }
 
 /**
