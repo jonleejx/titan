@@ -301,14 +301,14 @@
 	"37" //Ubersaw
 	{
 		"add uber charge on hit" "0.50" //50% Uber on Hit
-		"fire rate penalty" "3" //200% Slower Firing Speed
+		"fire rate penalty" "4" //300% Slower Firing Speed
 		"weapon_allow_inspect" "1"
 		"single wep holster time increased" "2"
 	}
 	"1003" //Festive Ubersaw
 	{
 		"add uber charge on hit" "0.50" //50% Uber on Hit
-		"fire rate penalty" "3" //200% Slower Firing Speed
+		"fire rate penalty" "4" //300% Slower Firing Speed
 		"weapon_allow_inspect" "1"
 		"single wep holster time increased" "2"
 	}
@@ -420,17 +420,17 @@
 	}
 	"61" //Ambassador
 	{
-		"headshot damage increase" "8" //+800% headshot damage
+		"headshot damage increase" "3" //+200% headshot damage
 		"revolver use hit locations" "1"
-		"fire rate penalty" "1.5" //-50% Slower Fire Rate
+		"fire rate penalty" "3" //200% Slower Fire Rate
 		"crit_dmg_falloff" "0"
 		"weapon spread bonus" "0"
 	}
 	"1006" //Festive Ambassador
 	{
-		"headshot damage increase" "9" //+800% headshot damage
+		"headshot damage increase" "3" //+200% headshot damage
 		"revolver use hit locations" "1"
-		"fire rate penalty" "1.5" //-100% Slower Swing Speed
+		"fire rate penalty" "3" //200% Slower Fire Rate
 		"crit_dmg_falloff" "0"
 		"weapon spread bonus" "0"
 	}
@@ -484,7 +484,7 @@
 	}
 	"133" //Gunboats
 	{
-		"rocket jump damage reduction" "0.10" //-85% self damage while rocket jumping
+		"rocket jump damage reduction" "0.05" //-95% self damage while rocket jumping
 	}
 	"141" //Frontier Justice
 	{
@@ -944,7 +944,9 @@
 	"356" //Conniver's Kunai
 	{
 		"hidden maxhealth non buffed" "-1799" //-124 HP
-		"overheal decay bonus" "1000" //1000x longer overheal, basically never decays
+		"overheal decay bonus" "0.6" //40% longer overheal
+		"heal on kill" "1900" //+1900 HP on Kill
+		"overheal bonus" "2"
 		"sanguisuge" "1"
 	}
 	"357" //The Half-Zatoichi
@@ -1034,7 +1036,7 @@
 		"faster reload rate" "0.75"
 		"dmg from melee increased" "5"
 	}
-	"415"
+	"415" //Reserve Shooter
 	{
 		"bullets per shot bonus" "3"
 		"Reload time decreased" "2"
@@ -1048,7 +1050,7 @@
 	}
 	"416" //Market Gardener
 	{
-		"melee range multiplier" "12" //12x range
+		"melee range multiplier" "8" //8x range
 		"fire rate penalty" "4"
 		"damage bonus" "1.8" //+80% Damage
 		"mod crit while airborne" "1" //Crits while Rocket/Sticky jumping
@@ -1117,7 +1119,7 @@
 	"447" //Disciplinary Action
 	{
 		"damage penalty" "0.03" //-99.7%? Damage
-		"melee range multiplier" "8" //8x range
+		"melee range multiplier" "20" //20x range
 		"fire rate bonus" "0.25"
 		"speed_boost_on_hit" "2"
 		"deploy time decreased" "0.05" //95% faster weapon switch
@@ -1150,7 +1152,7 @@
 	}
 	"460" //Enforcer
 	{
-		"damage bonus" "3"
+		"damage bonus" "2" //+100% Damage
 		"Reload time decreased" "2"
 		"damage bonus while disguised" "3" //+200% Damage while disguised
 		"dmg pierces resists absorbs"	"1"	//??
@@ -1164,7 +1166,7 @@
 		"hit self on miss" "1"
 		"apply look velocity on damage" "200" //Horizontal Swing
 		"apply z velocity on damage" "50" //Vertical Swing
-		"max health additive bonus" "-55" //-55 Health, on top of the -25 of the game
+		"max health additive bonus" "-30" //-30 Health, on top of the -25 of the game
 		"speed_boost_on_kill"	"30"	//30 Second Speed Boost on Kill
 	}
 	"513" //Original
