@@ -35,7 +35,8 @@ export default defineConfig({
 	// settle-full-quests completes and pays daily contracts stuck at their goal
 	// (#1434, rerunnable, dry run by default);
 	// backfill-weapon-rarity gives the custom weapons kept before #1656 the
-	// rarity of their stats (rerunnable, dry run by default);
+	// rarity of their stats, and backfill-weapon-robots the Mythic and Exotic ones
+	// with random stats from before #2929 a robot (both rerunnable, dry run by default);
 	// backfill-mission-runs gives MvM runs saved before #1893 their server and
 	// classes, from their waves (rerunnable, dry run by default);
 	// repair-old-run-ids fills in the missing last digit of the SteamIDs of the
@@ -98,6 +99,7 @@ export default defineConfig({
 		"backfill-title-history": "./src/scripts/backfill-title-history.ts",
 		"backfill-mission-runs": "./src/scripts/backfill-mission-runs.ts",
 		"backfill-weapon-rarity": "./src/scripts/backfill-weapon-rarity.ts",
+		"backfill-weapon-robots": "./src/scripts/backfill-weapon-robots.ts",
 		"collectable-usable-fix": "./src/scripts/collectable-usable-fix.ts",
 		"correct-exp-packs": "./src/scripts/correct-exp-packs.ts",
 		"email-test-send": "./src/scripts/email-test-send.ts",
