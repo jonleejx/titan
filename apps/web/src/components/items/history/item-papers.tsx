@@ -72,7 +72,7 @@ const STATES: Record<
 	away: {
 		chip: "bg-brand/20 text-brand-text",
 		gone: false,
-		label: "On an expedition",
+		label: "Away from home",
 		lead: "Sent out by",
 	},
 	collected: {

@@ -1,6 +1,6 @@
-// Pets that are out on an expedition (#3612) wait in the bank, held by their
-// trip: nobody can wear, trade, sell, breed or release them, and they come home
-// as the same copies.
+// Pets that are out on an expedition (#3612) or in a stadium (#3613) wait in the
+// bank, held by their trip or by the stadium: nobody can wear, trade, sell,
+// breed or release them, and they come home as the same copies.
 import {
 	BANK_COPY_FIELDS,
 	BankItemModel,
@@ -21,16 +21,28 @@ import { isWrapped, NOT_WRAPPED } from "./wrapped";
 
 type Id = mongoose.Types.ObjectId;
 
-export const TRIP_VIA = "expedition";
 export const TRIP_REF = "PetExpedition";
+export const STADIUM_REF = "PetStadium";
 
-const holdOf = (tripId: Id): HoldRef => ({ refId: tripId, refType: TRIP_REF });
+/** Where a pet is; its history names it by this too. */
+type Away = "expedition" | "stadium";
 
-/** Move one copy out of the bag onto its trip; false when it cannot go. */
-export async function holdForTrip(
+const REF_TYPES: Readonly<Record<Away, string>> = {
+	expedition: TRIP_REF,
+	stadium: STADIUM_REF,
+};
+
+const holdOf = (away: Away, refId: Id): HoldRef => ({
+	refId,
+	refType: REF_TYPES[away],
+});
+
+/** Move one copy out of the bag to where it goes; false when it cannot go. */
+export async function holdPet(
+	away: Away,
 	userId: Id,
 	inventoryId: Id,
-	tripId: Id,
+	refId: Id,
 	session: mongoose.ClientSession
 ): Promise<boolean> {
 	const row = await InventoryItemModel.findOne(
@@ -60,16 +72,16 @@ export async function holdForTrip(
 				event: "banked",
 				holderId: row.userId,
 				location: "bank",
-				ref: { id: tripId, type: TRIP_REF },
+				ref: { id: refId, type: REF_TYPES[away] },
 				row,
 				rowLocation: "inventory",
-				via: TRIP_VIA,
+				via: away,
 			},
 		],
 		session
 	);
 	if (serial === undefined) {
-		throw new Error("A pet on a trip has no history");
+		throw new Error("A pet that left has no history");
 	}
 	await BankItemModel.insertMany(
 		[
@@ -80,7 +92,7 @@ export async function holdForTrip(
 				...(row.favourite ? { favourite: true } : {}),
 				...(row.heldUntil ? { heldUntil: row.heldUntil } : {}),
 				locked: true,
-				lockRef: holdOf(tripId),
+				lockRef: holdOf(away, refId),
 				serial,
 				sourceInventoryItemId: row._id,
 				sourceInventoryLegacyId:
@@ -94,19 +106,21 @@ export async function holdForTrip(
 	return true;
 }
 
-/** Bring every copy of a trip home to its owner's bag. */
-export async function returnFromTrip(
-	tripId: Id,
-	session: mongoose.ClientSession
+/** Bring its copies home to their owners' bags: all of them, or one player's. */
+export async function returnHome(
+	away: Away,
+	refId: Id,
+	session: mongoose.ClientSession,
+	userId?: Id
 ): Promise<ReleasedCopy[]> {
 	return await leaveHold(
-		holdFilter(holdOf(tripId)),
+		{ ...holdFilter(holdOf(away, refId)), ...(userId ? { userId } : {}) },
 		null,
 		(row) => ({
 			event: "unbanked",
 			holderId: row.userId,
-			ref: { id: tripId, type: TRIP_REF },
-			via: TRIP_VIA,
+			ref: { id: refId, type: REF_TYPES[away] },
+			via: away,
 		}),
 		session
 	);

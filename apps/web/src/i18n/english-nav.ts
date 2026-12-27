@@ -225,6 +225,7 @@ export const NAV_MESSAGES: readonly string[] = [
 	"Smissmas Sleigh Run",
 	"Snow",
 	"Sponsored servers",
+	"Stadiums",
 	"Staff Console",
 	"Statistics",
 	"Stats",

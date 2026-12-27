@@ -17,6 +17,8 @@ public Action Command_Menu(int client, int args)
 		ShowTitles(client);
 	else if (StrEqual(word, "trips", false) || StrEqual(word, "trip", false) || StrEqual(word, "expeditions", false))
 		ShowTrips(client);
+	else if (StrEqual(word, "stadium", false) || StrEqual(word, "stadiums", false))
+		ShowStadium(client);
 	else
 		ShowMain(client);
 	return Plugin_Handled;
@@ -25,7 +27,13 @@ public Action Command_Menu(int client, int args)
 /** The page of the pet expeditions (titantf/titan#3612), signed in: send pets out, see who is away, collect. */
 void ShowTrips(int client)
 {
-	char site[128], url[192];
+	ShowPetPage(client, "Pet expeditions", "/pets/expeditions");
+}
+
+/** A page of titan.tf about pets, signed in. */
+void ShowPetPage(int client, const char[] title, const char[] path)
+{
+	char site[128], url[256];
 	ConVar cv = FindConVar("titan_site_url"); // of titan-players
 	if (cv != null)
 		cv.GetString(site, sizeof site);
@@ -34,8 +42,8 @@ void ShowTrips(int client)
 		strcopy(site, sizeof site, "https://titan.tf");
 	else if (site[len - 1] == '/')
 		site[len - 1] = '\0';
-	FormatEx(url, sizeof url, "%s/pets/expeditions", site);
-	Titan_ShowSite(client, "Pet expeditions", url);
+	FormatEx(url, sizeof url, "%s%s", site, path);
+	Titan_ShowSite(client, title, url);
 }
 
 public Action Command_Reload(int client, int args)
@@ -135,7 +143,10 @@ void ShowMain(int client)
 	menu.AddItem("4", "Name Your Pet");
 	menu.AddItem("6", "Change Look");
 	if (g_FoodLive)
+	{
 		menu.AddItem("8", "Expeditions");
+		menu.AddItem("9", "Pet Stadium");
+	}
 	if (Stray_Live())
 		menu.AddItem("7", "Stray Pets");
 	if (Staff_Has(client))
@@ -162,6 +173,7 @@ public int Main_Handler(Menu menu, MenuAction action, int client, int item)
 			case 6: ShowLooks(client);
 			case 7: StrayMenu_Help(client);
 			case 8: ShowTrips(client);
+			case 9: ShowStadium(client);
 		}
 	}
 	return 0;

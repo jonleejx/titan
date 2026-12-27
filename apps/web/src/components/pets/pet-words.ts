@@ -71,6 +71,31 @@ const REFUSALS = {
 		PET_WORN: "You wear this pet in one of your loadouts. Take it off first.",
 		RESTING: "This pet still rests from its last litter.",
 	},
+	stadium: {
+		BABY: "One of these pets is still a baby.",
+		ITEM_NOT_FOUND:
+			"One of these pets is no longer in your inventory, or it is wrapped.",
+		NO_PET_THERE: "You have no pet in this stadium.",
+		NOT_ON_MAP:
+			"You have to play on this map, on one of our servers, to do this.",
+		NOT_OWNED: "You have none of this food left.",
+		PET_FULL: "Your pet is full. No food was used.",
+		PET_IN_TRADE:
+			"One of these pets is in an open trade offer or trade post. Close it first.",
+		PET_THERE: "You have a pet in this stadium already.",
+		STADIUM_BARRED:
+			"You lost this stadium a short while ago. Give the new holder some time.",
+		STADIUM_BUSY: "Somebody else was faster. Look at the stadium again.",
+		STADIUM_EMPTY: "Nobody holds this stadium. Put a pet in.",
+		STADIUM_FULL: "This stadium is full.",
+		STADIUM_HELD: "Somebody holds this stadium. Challenge them.",
+		STADIUM_LIMIT:
+			"You hold as many stadiums as you can. Call your pets back from one first.",
+		STADIUM_NOT_FOUND: "No server plays this map, so it has no stadium.",
+		STADIUM_OWN: "You hold this stadium yourself.",
+		STADIUM_PROTECTED: "This stadium was just taken. Wait a little.",
+		TOO_HUNGRY: "One of these pets is too hungry. Feed it first.",
+	},
 	title: {
 		ITEM_NOT_FOUND:
 			"This pet or this title is no longer in your inventory, or it is wrapped.",

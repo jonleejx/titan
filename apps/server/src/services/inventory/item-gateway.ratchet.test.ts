@@ -154,7 +154,7 @@ const ALLOWED: Record<string, { reason: string; writes: string[] }> = {
 	},
 	"services/inventory/item-gateway-trip.ts": {
 		reason:
-			"the gateway for pets on an expedition: an inventory row becomes a held row, each with a history entry (#3612)",
+			"the gateway for pets on an expedition or in a stadium: an inventory row becomes a held row, each with a history entry (#3612, #3613)",
 		writes: ["InventoryItemModel.deleteOne", "BankItemModel.insertMany"],
 	},
 	"services/inventory/item-gateway-upgrade.ts": {

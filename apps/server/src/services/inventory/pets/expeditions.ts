@@ -2,7 +2,6 @@
 // The trip is worked out when they leave and kept in the database, so a restart
 // changes nothing, and the change of its state pays it once. The rules are in
 // @hype/contracts/pets/expeditions; what the site shows is in ./expedition-views.
-import { isBabyPet } from "@hype/contracts/pets/age";
 import { petPower } from "@hype/contracts/pets/battle";
 import { petBattleStats } from "@hype/contracts/pets/battle-stats";
 import {
@@ -19,25 +18,23 @@ import type {
 	SendPetsResponse,
 } from "@hype/contracts/pets/expeditions-api";
 import { petMood } from "@hype/contracts/pets/genes";
-import { InventoryItemModel, mongoose, PetExpeditionModel } from "@hype/db";
+import { mongoose, PetExpeditionModel } from "@hype/db";
 import { isDuplicateKeyError } from "@hype/db/lib/errors";
 import { randomFloat } from "@hype/db/lib/fair";
 import { withTransaction } from "@hype/db/lib/tx";
 import { credit } from "@hype/db/lib/wallet";
 
 import { notify } from "../../core/notifications";
-import { tradedCopies } from "../auto-slot-rules";
 import { InventoryError, itemNotFound } from "../errors";
 import { itemRefs, recordUnboxed } from "../found";
 import { changePet } from "../item-gateway-pet";
-import { holdForTrip, returnFromTrip, TRIP_REF } from "../item-gateway-trip";
+import { holdPet, returnHome, TRIP_REF } from "../item-gateway-trip";
 import { type ClientSession, grantItems, type Id, type Owner } from "../items";
 import { pruneLoadout } from "../loadout";
-import { bredPetOf, isNumbered, type NumberedPet } from "./bred-pets";
+import { bredPetOf } from "./bred-pets";
 import { rollTrip } from "./expedition-rolls";
 import { type TripRow, tripItems, tripView } from "./expedition-views";
-import { PET_ROW_FIELDS, type PetRow } from "./views";
-import { livePets } from "./worn";
+import { readyPets } from "./ready-pets";
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -48,49 +45,6 @@ const busy = () =>
 		"EXPEDITION_BUSY",
 		`You have ${EXPEDITION_MAX_TRIPS} expeditions already. Collect one first.`
 	);
-
-/** The pets that leave, all of them ready; refused when one is not. */
-async function travellers(
-	userId: Id,
-	{ hours, petIds }: Pick<SendPetsRequest, "hours" | "petIds">,
-	now: Date,
-	session: ClientSession
-): Promise<NumberedPet[]> {
-	const ids = [...new Set(petIds)];
-	const rows = await InventoryItemModel.find(
-		livePets({ _id: { $in: ids }, userId }),
-		PET_ROW_FIELDS,
-		{ session }
-	).lean<PetRow[]>();
-	const pets = rows.filter(isNumbered);
-	if (pets.length === 0 || pets.length !== petIds.length) {
-		throw itemNotFound();
-	}
-	if (pets.some(({ pet }) => isBabyPet(pet.grownAt, now))) {
-		throw new InventoryError(
-			409,
-			"BABY",
-			"A baby is too young for an expedition."
-		);
-	}
-	const need = expeditionFood(hours);
-	if (pets.some(({ pet }) => pet.food < need)) {
-		throw new InventoryError(
-			409,
-			"TOO_HUNGRY",
-			`Each pet needs ${need} food for this trip. Feed them first.`
-		);
-	}
-	const traded = await tradedCopies(userId, session);
-	if (pets.some(({ _id }) => traded.has(String(_id)))) {
-		throw new InventoryError(
-			409,
-			"PET_IN_TRADE",
-			"One of these pets is in an open trade offer or trade post. Close it first."
-		);
-	}
-	return pets;
-}
 
 /** The first of the player's places for a trip that is free. */
 async function freeSlot(userId: Id, session: ClientSession): Promise<number> {
@@ -138,7 +92,13 @@ export async function sendPets(
 		const userId = new mongoose.Types.ObjectId(String(owner.userId));
 		const place = expeditionPlace(key);
 		const slot = await freeSlot(userId, session);
-		const pets = await travellers(userId, { hours, petIds }, now, session);
+		const pets = await readyPets(
+			userId,
+			petIds,
+			expeditionFood(hours),
+			now,
+			session
+		);
 		const returnsAt = new Date(now.getTime() + hours * HOUR_MS);
 		const chancePct = expeditionChance(
 			place,
@@ -175,7 +135,7 @@ export async function sendPets(
 		for (const { _id, pet } of pets) {
 			// biome-ignore lint/performance/noAwaitInLoops: one transaction, one write at a time
 			await changePet(_id, userId, { food: pet.food - eaten }, session);
-			if (!(await holdForTrip(userId, _id, trip._id, session))) {
+			if (!(await holdPet("expedition", userId, _id, trip._id, session))) {
 				throw itemNotFound();
 			}
 		}
@@ -237,7 +197,11 @@ export async function collectTrip(
 			throw await refusal(userId, tripId, session);
 		}
 		const { credits, xp } = trip.rewards;
-		for (const { inventoryId } of await returnFromTrip(trip._id, session)) {
+		for (const { inventoryId } of await returnHome(
+			"expedition",
+			trip._id,
+			session
+		)) {
 			// biome-ignore lint/performance/noAwaitInLoops: one transaction, one write at a time
 			await changePet(inventoryId, userId, { xp }, session);
 		}
@@ -285,7 +249,7 @@ export async function callBackTrip(
 					)
 				: why;
 		}
-		await returnFromTrip(trip._id, session);
+		await returnHome("expedition", trip._id, session);
 		return { id: String(trip._id) };
 	});
 }

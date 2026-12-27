@@ -148,6 +148,9 @@ export const EVENT_KINDS: Record<string, EventKind> = {
 	"banked:expedition": quiet(MapIcon, "Sent out", () => [
 		"Went on an expedition",
 	]),
+	"banked:stadium": quiet(ShieldIcon, "Sent out", () => [
+		"Went into a pet stadium",
+	]),
 	// #1599: a kept weapon wore out; it stays in the inventory for good.
 	broken: {
 		icon: HammerIcon,
@@ -340,6 +343,9 @@ export const EVENT_KINDS: Record<string, EventKind> = {
 	]),
 	"unbanked:expedition": quiet(MapIcon, "Came home", () => [
 		"Came back from an expedition",
+	]),
+	"unbanked:stadium": quiet(ShieldIcon, "Came home", () => [
+		"Came home from a pet stadium",
 	]),
 	"used:collection": ended(
 		BookOpenIcon,

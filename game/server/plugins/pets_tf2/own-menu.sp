@@ -4,6 +4,7 @@
 
 #define EVENT_ID_LEN 80
 #define TRIPS_ROW    "trips" // the row of the expeditions (#3612); no copy is called that
+#define STADIUM_ROW  "stadium" // the row of the map's stadium (#3613)
 #define OWN_LINE     192 // bytes of a row before it is cut to the width of a menu
 #define LITTERS_MAX  5   // litters a pet can have in its life (PET_LITTER_LIMIT of the website)
 
@@ -93,6 +94,7 @@ public void Own_OnList(int httpStatus, JSON body, const char[] error, any data)
 		return;
 	}
 	menu.AddItem(TRIPS_ROW, "Expeditions");
+	menu.AddItem(STADIUM_ROW, "Pet Stadium");
 	if (Stray_Live())
 		menu.AddItem(STRAY_ROW, "Stray Pets");
 	if (staff)
@@ -184,6 +186,8 @@ public int Own_Handler(Menu menu, MenuAction action, int client, int item)
 			ShowStaff(client, 0);
 		else if (StrEqual(info, TRIPS_ROW))
 			ShowTrips(client);
+		else if (StrEqual(info, STADIUM_ROW))
+			ShowStadium(client);
 		else if (StrEqual(info, STRAY_ROW))
 			StrayMenu_Help(client);
 		else

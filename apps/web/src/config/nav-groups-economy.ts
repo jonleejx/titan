@@ -299,6 +299,13 @@ export const economyNavGroup: NavGroup = {
 					title: "Expeditions",
 				},
 				{
+					href: "/pets/stadiums",
+					icon: SwordsIcon,
+					id: "pets.stadiums",
+					keywords: ["pet battles", "pet stadium", "gym"],
+					title: "Stadiums",
+				},
+				{
 					href: "/pets/leaderboards",
 					icon: TrophyIcon,
 					id: "leaderboards.pets",

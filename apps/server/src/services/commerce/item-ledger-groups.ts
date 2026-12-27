@@ -33,10 +33,10 @@ const REWARD_HOLD_VIAS = ["giveaway", TITLE_MOVE_VIA, "straypet"];
 const HOLD_VIAS = ["auction", "mysterybox", "secretsanta", ...REWARD_HOLD_VIAS];
 /**
  * Into a collection book and out of it (#1821), and a pet on an expedition
- * (#3612); the old bank used them too.
+ * (#3612) or in a stadium (#3613); the old bank used them too.
  */
 const BOOK_EVENTS = ["banked", "unbanked"];
-const BOOK_VIAS = ["collection", "expedition"];
+const BOOK_VIAS = ["collection", "expedition", "stadium"];
 const GROUPED_EVENTS = [
 	"created",
 	...MARKET_EVENTS,

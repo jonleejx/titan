@@ -90,6 +90,7 @@ import {
 } from "./inventory-once";
 import { petBreedingJob } from "./pet-breeding";
 import { petExpeditionsJob } from "./pet-expeditions";
+import { petStadiumsJob } from "./pet-stadiums";
 import { starterBlueprintsJob } from "./starter-blueprints";
 import { defineJob, type Job } from "./types";
 
@@ -484,6 +485,7 @@ export const inventoryJobs: Job[] = [
 	adoptedPetsJob,
 	petBreedingJob,
 	petExpeditionsJob,
+	petStadiumsJob,
 	revolverSlotJob,
 	starredNameTagsJob,
 	themeSetsJob,

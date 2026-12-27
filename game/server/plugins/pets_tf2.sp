@@ -50,6 +50,8 @@
 //   - #2965: in a Slender round whose survivors do not see each other they get no pet of each other (pets_tf2/alone.sp).
 //   - #3610: now and then a stray pet stands on the map; who feeds it may adopt it (pets_tf2/stray.sp, stray-look.sp,
 //     stray-menu.sp). The website rolls. One line per map: "[pets] strays: ready on <map>, ...".
+//   - #3613: the chat says who holds the pet stadium of a map, once per map (pets_tf2/stadium.sp). One line per map:
+//     "[pets] stadium: <map>, held by <holder>".
 // Built by setup.sh when TITAN_HUB_PLUGINS names pets_tf2; the plugins-stable release replaces the old binary.
 #pragma semicolon 1
 #pragma newdecls required
@@ -228,6 +230,7 @@ public void OnPluginStart()
 	Title_Init();
 	Alone_Init();
 	Stray_Init();
+	Stadium_Init();
 
 	for (int i = 1; i <= MaxClients; i++)
 	{
@@ -278,6 +281,7 @@ public void OnMapStart()
 	Acts_MapStart();
 	MiniHat_Precache();
 	Stray_MapStart();
+	Stadium_MapStart();
 }
 
 public void OnConfigsExecuted()
@@ -484,3 +488,4 @@ public void Event_Death(Event event, const char[] name, bool dontBroadcast)
 #include "pets_tf2/stray.sp"
 #include "pets_tf2/stray-look.sp"
 #include "pets_tf2/stray-menu.sp"
+#include "pets_tf2/stadium.sp"

@@ -45,6 +45,7 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const HELD_BY: Readonly<Record<string, ItemState>> = {
 	collection: "collected",
 	expedition: "away",
+	stadium: "away",
 };
 
 const stateOf = (last: Entry): ItemState => {

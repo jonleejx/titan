@@ -22,6 +22,7 @@ import { eraseDesigns } from "../../flair/own-theme/pictures";
 import { erasePieces } from "../../flair/pieces/pictures";
 import { eraseWaitingFiles } from "../../gallery/videos-upload";
 import { leaveGuildForDeletion } from "../../guilds/account-deletion";
+import { playerLeavesStadiums } from "../../inventory/pets/stadium-exits";
 import { eraseLiveTrades } from "../../market/live-trade-close";
 import { eraseDrafts } from "../../social/draft-pictures";
 import { leaveAllGroups } from "../../social/groups/leave";
@@ -202,8 +203,9 @@ async function signOutEverywhere(userId: mongoose.Types.ObjectId) {
 }
 
 /**
- * Leave the guild and every group. The plans only see rows: a guild counts its
- * members, and a group needs a new owner.
+ * Leave the guild, every group and every pet stadium (#3613). The plans only
+ * see rows: a guild counts its members, a group needs a new owner, and a
+ * stadium without pets is free.
  */
 async function leaveTogether(userId: mongoose.Types.ObjectId, tally: Tally) {
 	try {
@@ -215,6 +217,11 @@ async function leaveTogether(userId: mongoose.Types.ObjectId, tally: Tally) {
 		await leaveAllGroups(userId);
 	} catch {
 		tally.failed.push("group_chat_members");
+	}
+	try {
+		await playerLeavesStadiums(userId);
+	} catch {
+		tally.failed.push("pet_stadiums");
 	}
 }
 
