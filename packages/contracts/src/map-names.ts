@@ -6,8 +6,19 @@ import { splitMapVersion } from "./maps-versions";
 import { bareMap } from "./server-rotation-rules";
 
 const MODE_PREFIX = /^(?:arena|cp|ctf|dr|koth|mvm|pl|plr|slender)_(?=.)/i;
-/** Any mode prefix, also the ones of community modes ("gg_", "vsh_"). */
-const ANY_PREFIX = /^[^_]+_(?=.)/;
+/**
+ * What stands before the name of a map: its mode, also a community one ("gg",
+ * "vsh"), or the game it comes from ("sm64"). Any other first word is the
+ * map's own: "bowl_alley_rc1" is Bowl Alley, "xmas_party_b5" is Xmas Party.
+ */
+const PREFIXES =
+	"2koth|ach|achievement|arena|ba|bhop|boss|br|cm|cp|ctf" +
+	"|db|de|dm|dr|ff2|fw|gg|gm|hgss|jail|jb" +
+	"|jump|koth|kr|mge|mre|mvm|oot3d|pass|pd|ph|pk" +
+	"|pkmn|pl|plr|rd|rj|rp|sa2b|saxton|sb|sd|sf2" +
+	"|slender|sm64|stt|surf|szf|tc|tf|tfdb|tfkart|tow|tr" +
+	"|trade|vip|vsh|ww|ze|zf|zi|zm|zom|zs";
+const ANY_PREFIX = new RegExp(`^(?:${PREFIXES})_(?=.)`, "i");
 /** A version in the middle of a name: "mvm_yiresa_rc1_adv", "pl_lake_b2_night". */
 const VERSION = /^(?:a|alpha|b|beta|final|rc|v)\d+[a-z]?$/;
 const NUMBER = /^\d+$/;
@@ -74,6 +85,7 @@ const NAME_PARTS: Record<string, string> = {
 	spacecentre: "Space Centre",
 	superdespacito2turbo: "Super Despacito 2 Turbo",
 	thedust: "The Dust",
+	tf2ware: "TF2Ware",
 	thundermountain: "Thunder Mountain",
 	totalwar: "Total War",
 	wip: "WIP",

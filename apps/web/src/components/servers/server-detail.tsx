@@ -26,7 +26,7 @@ import { PlayerRole } from "@/components/player/player-level";
 import { PlayerPicture } from "@/components/player/player-picture";
 import { CareerLevelChip } from "@/components/rebirth/career-level-chip";
 import { locationOf } from "@/components/servers/locations";
-import { mapHref } from "@/components/servers/rotation-model";
+import { mapHref, prettyMap } from "@/components/servers/rotation-model";
 import { PageHeader } from "@/components/site/page-header";
 import { RelativeTime } from "@/components/site/relative-time";
 import { PlayerLink } from "@/components/social/profile-hover";
@@ -85,8 +85,12 @@ function ServerFacts({ server }: { server: ServerView }) {
 						label="Map"
 						value={
 							s ? (
-								<Link className="hover:underline" href={mapHref(s.map)}>
-									{s.map}
+								<Link
+									className="hover:underline"
+									href={mapHref(s.map)}
+									title={s.map}
+								>
+									{s.mapName || prettyMap(s.map)}
 								</Link>
 							) : (
 								"-"

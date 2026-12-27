@@ -21,7 +21,6 @@ import { cursorFilter, cursorPage } from "@hype/db/lib/pagination";
 import {
 	type ChatServerNames,
 	chatServerNames,
-	isServerAddress,
 	serverLabel,
 } from "../chat/server-names";
 import { chartZone, DAY_MS, dayIn, dayKey, dayStart } from "../core/zone-days";
@@ -143,9 +142,9 @@ const nameOf = (
 	ip: string | null | undefined,
 	stored: string | null | undefined
 ): string =>
-	stored && isServerAddress(stored)
-		? serverLabel(names.get(ip || stored) ?? names.get(stored))
-		: stored || "Unknown";
+	stored
+		? serverLabel(names.get(ip || stored) ?? names.get(stored), stored)
+		: "Unknown";
 
 async function servers(steamId: string): Promise<AnalysisServer[]> {
 	const [names, connects, disconnects] = await Promise.all([

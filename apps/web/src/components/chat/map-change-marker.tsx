@@ -1,6 +1,7 @@
 "use client";
 
 import type { ChatMapChange, ChatMapChangeServer } from "@hype/contracts/chat";
+import { playedMapName } from "@hype/contracts/map-names";
 import { Separator } from "@hype/ui/components/separator";
 import { cn } from "@hype/ui/lib/utils";
 import { MapIcon } from "lucide-react";
@@ -71,7 +72,7 @@ export function MapChangeMarker({
 				)}
 				{/* On a narrow screen the mode gives up its room first, so the map name stays readable. */}
 				<span className="max-w-[60%] shrink-0 truncate font-medium text-foreground">
-					{change.map}
+					{playedMapName(change.map)}
 				</span>
 				{change.mode ? (
 					<>
@@ -117,7 +118,7 @@ export function MapChangeLine({
 					className="font-medium text-foreground"
 					title={change.mode ? `${change.map} · ${change.mode}` : change.map}
 				>
-					{change.map}
+					{playedMapName(change.map)}
 				</span>
 			</span>
 			<span aria-hidden="true">·</span>

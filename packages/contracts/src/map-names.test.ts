@@ -46,6 +46,36 @@ describe("map names", () => {
 		}
 	});
 
+	test("a first word that is no mode is part of the name", () => {
+		const names = [
+			["bowl_alley_rc1", "Bowl Alley"],
+			["chill_cabin_final", "Chill Cabin"],
+			["crypto_forest_a2", "Crypto Forest"],
+			["manor_of_mischief", "Manor of Mischief"],
+			["mario_kart_2012_b3", "Mario Kart 2012"],
+			["my_world_x9b", "My World"],
+			["restless_plaza_b2", "Restless Plaza"],
+			["tf2ware_ultimate_fix", "TF2Ware Ultimate"],
+			["tycoon_factory", "Tycoon Factory"],
+			["xmas_party_b5", "Xmas Party"],
+		] as const;
+		for (const [map, name] of names) {
+			expect(playedMapName(map)).toBe(name);
+		}
+	});
+
+	test("the prefix of a community mode is not part of the name", () => {
+		const names = [
+			["2koth_abbey", "Abbey"],
+			["szf_turtle_attack", "Turtle Attack"],
+			["trade_plaza", "Plaza"],
+			["VSH_Skirmish", "Skirmish"],
+		] as const;
+		for (const [map, name] of names) {
+			expect(playedMapName(map)).toBe(name);
+		}
+	});
+
 	test("a name without words stays as it is", () => {
 		expect(playedMapName("SlideRaceSunrise_v2")).toBe("SlideRaceSunrise");
 		expect(playedMapName("")).toBe("");
