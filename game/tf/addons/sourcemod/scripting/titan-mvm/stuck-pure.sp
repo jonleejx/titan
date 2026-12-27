@@ -9,6 +9,8 @@
 #define STUCK_REPORTS 3        // seconds in a row its own bot says it is stuck
 #define STUCK_KNOWN_AFTER 4    // at a spot where the map held another robot before (#2085)
 #define STUCK_MOVES 2          // moves before it is removed
+#define STUCK_NEAR 64          // units ahead of a stuck robot: a spot closer is where it stands already
+#define STUCK_FURTHER 250      // that much more for each time it walked back (#3209)
 #define STUCK_KEEP_HEALTH 100000 // Machine Attacks: hidden helpers that keep a wave open have far more
 
 #define STUCK_LEAVE 0
@@ -55,4 +57,19 @@ stock int Stuck_KnownDecide(int still, int reports, int moves, bool worker, bool
 stock int Stuck_BossDecide(int seconds, bool keep, bool patient)
 {
 	return !keep && seconds >= Stuck_Wait(true, patient) ? STUCK_REMOVE : STUCK_LEAVE;
+}
+
+/**
+ * Moves that count for a robot (#3209). `here`: how often it was moved away from the place it is at now;
+ * `away`: it got far from where it was put, so its other moves are forgotten.
+ */
+stock int Stuck_Moves(int moves, int here, bool away)
+{
+	return away || here > moves ? here : moves;
+}
+
+/** How far ahead the new spot is at least, for a robot that walked back `times` times (#3209). */
+stock int Stuck_NearUnits(int times)
+{
+	return STUCK_NEAR + times * STUCK_FURTHER;
 }

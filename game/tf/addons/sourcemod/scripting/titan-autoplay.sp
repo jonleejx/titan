@@ -49,6 +49,8 @@ ConVar g_cvEnabled;
 
 bool g_bPlaying[MAXPLAYERS + 1];
 static float s_flAwayAt[MAXPLAYERS + 1];   // game time the player went AFK, 0 = here
+static float s_flAfkAt[MAXPLAYERS + 1];    // the same, but mouse movement does not start it again
+static float s_flStirAt[MAXPLAYERS + 1];   // last mouse movement while AFK, 0 = none
 static float s_flPlaySince[MAXPLAYERS + 1];
 static int s_iHeld[MAXPLAYERS + 1];        // real keys that were down when the bot took over
 static int s_iMouse[MAXPLAYERS + 1];
@@ -155,6 +157,8 @@ public void OnClientPutInServer(int client)
 {
 	g_bPlaying[client] = false;
 	s_flAwayAt[client] = 0.0;
+	s_flAfkAt[client] = 0.0;
+	s_flStirAt[client] = 0.0;
 }
 
 public void OnClientDisconnect(int client)
@@ -173,6 +177,8 @@ public void TitanMode_OnChanged(const char[] id, const char[] gamemode)
 public void Titan_OnClientAfk(int client)
 {
 	s_flAwayAt[client] = GetGameTime();
+	s_flAfkAt[client] = GetGameTime();
+	s_flStirAt[client] = 0.0;
 }
 
 public void Titan_OnClientBack(int client)
@@ -229,6 +235,12 @@ public Action Timer_Watch(Handle timer)
 	return Plugin_Continue;
 }
 
+/** Seconds since a game time; -1 for never, or a time of the map before. Tells a player who sat there from one who just came back. */
+static float Autoplay_Since(float at)
+{
+	return at <= 0.0 || at > GetGameTime() ? -1.0 : GetGameTime() - at;
+}
+
 static void Autoplay_Start(int client)
 {
 	Drive_Reset(client);
@@ -240,7 +252,8 @@ static void Autoplay_Start(int client)
 	{
 		SetEntProp(client, Prop_Data, "m_takedamage", 2, 1); // no AFK spawn protection in a fight
 	}
-	LogMessage("autoplay takeover %L class=%d mode=%s", client, view_as<int>(TF2_GetPlayerClass(client)), g_sMode);
+	LogMessage("autoplay takeover %L class=%d mode=%s afk=%.0fs mouse=%.0fs ago", client, view_as<int>(TF2_GetPlayerClass(client)), g_sMode,
+		Autoplay_Since(s_flAfkAt[client]), Autoplay_Since(s_flStirAt[client]));
 	Titan_PrintToChat(client, "You are AFK, so a bot plays for you. Press any key to take over. Turn this off in !settings, General.");
 	Call_StartForward(s_hFwdStart);
 	Call_PushCell(client);
@@ -303,6 +316,10 @@ public void OnPlayerRunCmdPre(int client, int buttons, int impulse, const float 
 	}
 	if (!g_bPlaying[client])
 	{
+		if (mouse[0] != 0 || mouse[1] != 0)
+		{
+			s_flStirAt[client] = GetGameTime();
+		}
 		// idlesystem sees keys only: who still looks around is there, so the wait starts again.
 		if (Autoplay_MouseMoved(client, mouse))
 		{

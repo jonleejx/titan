@@ -1,0 +1,122 @@
+// titan-mvm: where a stuck robot goes (#1543, stuck.sp decides when): the nearest clear spot that fits
+// its size, further along its way to the bomb hatch, at most STUCK_AHEAD units of walking and never
+// past STUCK_HATCH_GAP from the hatch. A robot that walked back to the place that held it starts to
+// look further away (Stuck_NearUnits, stuck-pure.sp).
+
+#define STUCK_AHEAD 700.0
+#define STUCK_HATCH_GAP 400.0
+#define STUCK_SPOTS 12
+#define STUCK_STEP 18.0        // a robot walks up this much
+
+// Loaded on the spot finder's script entity (titan/spots/path.inc). The clear areas robots reach,
+// nearest first by the walk to the hatch; without bomb distances, nearest first around the robot.
+static const char STUCK_SCRIPT[] =
+	"function TitanStuck_Ahead(x, y, z, most, near, gap, n) {\n"
+... "	local p = Vector(x, y, z), all = {}, list = [], s = \"\"\n"
+... "	local here = NavMesh.GetNavArea(p, 96.0)\n"
+... "	if (here == null)\n"
+... "		here = NavMesh.GetNearestNavArea(p, 256.0, false, true)\n"
+... "	local from = here == null ? -1 : TitanSpots_Bomb(here)\n"
+... "	NavMesh.GetNavAreasInRadius(p, most, all)\n"
+... "	foreach (k, a in all) {\n"
+... "		if (a.HasAttributeTF(1 | 2) || a.IsDamaging() || a.IsUnderwater() || a.IsBlocked(3, false))\n"
+... "			continue\n"
+... "		if (a.GetSizeX() < 40 || a.GetSizeY() < 40 || (here != null && here.IsReachableByTeam(3) && !a.IsReachableByTeam(3)))\n"
+... "			continue\n"
+... "		local c = a.GetCenter(), away = (c - p).Length(), key = away\n"
+... "		if (away < near)\n"
+... "			continue\n"
+... "		if (from > 0) {\n"
+... "			local left = TitanSpots_Bomb(a)\n"
+... "			key = from - left\n"
+... "			if (left < gap || key <= 0 || key > most)\n"
+... "				continue\n"
+... "		}\n"
+... "		list.append([key, c])\n"
+... "	}\n"
+... "	list.sort(function(u, v) { return u[0] < v[0] ? -1 : (u[0] > v[0] ? 1 : 0) })\n"
+... "	for (local i = 0; i < list.len() && i < n; i++)\n"
+... "		s += format(\";%.0f %.0f %.0f\", list[i][1].x, list[i][1].y, list[i][1].z)\n"
+... "	self.KeyValueFromString(\"targetname\", \"tsk\" + s)\n"
+... "}\n";
+
+static int g_iStuckScript = INVALID_ENT_REFERENCE;
+
+/** The first spot at least `near` ahead with floor and room for the robot at its size now, clear of defenders and hurt triggers. */
+bool Stuck_FindSpot(int client, const float from[3], float near, float spot[3])
+{
+	float mins[3], maxs[3], centers[STUCK_SPOTS][3];
+	Walls_Hull(client, mins, maxs);
+	TitanSpots_ReadMap();
+	int count = Stuck_Ahead(from, near, centers);
+	for (int i = 0; i < count; i++)
+	{
+		for (int rise = 0; rise < 3; rise++)
+		{
+			float top[3];
+			top = centers[i];
+			top[2] += 2.0 + float(rise) * STUCK_STEP;
+			if (Stuck_Landing(top, mins, maxs, spot) && !Stuck_Defender(spot, mins, maxs, 0.0)
+				&& !TitanSpots_InTrigger(spot, TITAN_SPOTS_HURTS, 32.0))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+static bool Stuck_Landing(const float top[3], const float mins[3], const float maxs[3], float spot[3])
+{
+	float bottom[3];
+	bottom = top;
+	bottom[2] -= 100.0;
+	Handle trace = TR_TraceHullFilterEx(top, bottom, mins, maxs, MASK_PLAYERSOLID | CONTENTS_TEAM1, Stuck_Solid);
+	bool lands = TR_DidHit(trace) && !TR_StartSolid(trace);
+	if (lands)
+	{
+		TR_GetEndPosition(spot, trace);
+	}
+	delete trace;
+	return lands && Stuck_HullClear(spot, mins, maxs);
+}
+
+/** The centres of the nav areas at least `near` ahead of `from`, nearest first. */
+static int Stuck_Ahead(const float from[3], float near, float out[STUCK_SPOTS][3])
+{
+	int ent = TitanSpots_PathScript();
+	if (ent == -1)
+	{
+		return 0;
+	}
+	int ref = EntIndexToEntRef(ent);
+	if (g_iStuckScript != ref)
+	{
+		SetVariantString(STUCK_SCRIPT);
+		AcceptEntityInput(ent, "RunScriptCode");
+		g_iStuckScript = ref;
+	}
+	char cmd[160], reply[512], parts[STUCK_SPOTS + 1][40], xyz[3][14];
+	FormatEx(cmd, sizeof(cmd), "TitanStuck_Ahead(%.0f, %.0f, %.0f, %.1f, %.1f, %.1f, %d)", from[0], from[1], from[2], STUCK_AHEAD, near, STUCK_HATCH_GAP, STUCK_SPOTS);
+	if (!TitanSpots_PathAsk(cmd, reply, sizeof(reply)))
+	{
+		return 0;
+	}
+	int count = ExplodeString(reply, ";", parts, sizeof(parts), sizeof(parts[]));
+	if (!StrEqual(parts[0], "tsk"))
+	{
+		return 0;
+	}
+	int n = 0;
+	for (int i = 1; i < count && n < STUCK_SPOTS; i++)
+	{
+		if (ExplodeString(parts[i], " ", xyz, sizeof(xyz), sizeof(xyz[])) == 3)
+		{
+			out[n][0] = StringToFloat(xyz[0]);
+			out[n][1] = StringToFloat(xyz[1]);
+			out[n][2] = StringToFloat(xyz[2]);
+			n++;
+		}
+	}
+	return n;
+}

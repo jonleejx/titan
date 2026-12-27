@@ -22,6 +22,7 @@ const read = (rel: string) =>
 const main = read("titan-mvm.sp");
 const pure = read("titan-mvm/stuck-pure.sp");
 const stuck = read("titan-mvm/stuck.sp");
+const spot = read("titan-mvm/stuck-spot.sp");
 const charge = read("titan-mvm/charge.sp");
 const chargePure = read("titan-mvm/charge-pure.sp");
 const navfix = read("titan-mvm/navfix.sp");
@@ -43,6 +44,8 @@ interface Rules {
 	boss: BossDecide;
 	decide: Decide;
 	known: Decide;
+	moves: (moves: number, here: number, away: boolean) => number;
+	near: (times: number) => number;
 }
 
 type BossDecide = (seconds: number, keep: boolean, patient: boolean) => number;
@@ -56,7 +59,7 @@ function loadRules(): Rules {
 			return `function ${name}(${names})`;
 		});
 	return new Function(
-		`${code}\nreturn { boss: Stuck_BossDecide, decide: Stuck_Decide, known: Stuck_KnownDecide };`
+		`${code}\nreturn { boss: Stuck_BossDecide, decide: Stuck_Decide, known: Stuck_KnownDecide, moves: Stuck_Moves, near: Stuck_NearUnits };`
 	)() as Rules;
 }
 
@@ -68,7 +71,7 @@ function body(source: string, head: string) {
 }
 
 describe("stuck MvM robots (#1543)", () => {
-	const { boss, decide, known } = loadRules();
+	const { boss, decide, known, moves, near } = loadRules();
 
 	test("a robot that walks and gets nowhere for 10 s is moved, twice, then removed", () => {
 		expect(decide(9, 7, 0, false, false)).toBe(LEAVE);
@@ -99,6 +102,21 @@ describe("stuck MvM robots (#1543)", () => {
 		expect(known(20, 9, 0, false, true)).toBe(LEAVE);
 		expect(known(20, 9, 0, true, false)).toBe(LEAVE);
 		expect(known(4, 1, 1, false, false)).toBe(LEAVE);
+	});
+
+	test("a robot that walks back to the same place is moved further, then removed (#3209)", () => {
+		// Moved 600 units away and back again: the first move still counts.
+		expect(moves(1, 0, true)).toBe(0);
+		expect(moves(1, 1, true)).toBe(1);
+		expect(moves(0, 2, false)).toBe(2);
+		expect(moves(1, 0, false)).toBe(1);
+		expect(decide(10, 7, moves(0, 2, true), false, false)).toBe(REMOVE);
+		expect([near(0), near(1), near(2)]).toEqual([64, 314, 564]);
+		const move = body(stuck, "static void Stuck_Move(");
+		expect(move).toContain("float(Stuck_NearUnits(back))");
+		expect(body(stuck, "static void Stuck_Check(")).toContain(
+			"Stuck_Moves(g_iStuckMoves[client], Stuck_TimesAt(client, at), away)"
+		);
 	});
 
 	test("in a Machine Attacks boss fight a stuck plain robot goes, bosses and story helpers stay (#1873)", () => {
@@ -144,9 +162,9 @@ describe("stuck MvM robots (#1543)", () => {
 	});
 
 	test("a move only goes ahead on the way to the hatch, never on top of it", () => {
-		expect(stuck).toContain("key = from - left");
-		expect(stuck).toContain("if (left < gap || key <= 0 || key > most)");
-		expect(body(stuck, "static bool Stuck_FindSpot(")).toContain(
+		expect(spot).toContain("key = from - left");
+		expect(spot).toContain("if (left < gap || key <= 0 || key > most)");
+		expect(body(spot, "bool Stuck_FindSpot(")).toContain(
 			"Walls_Hull(client, mins, maxs)"
 		);
 	});

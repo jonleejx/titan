@@ -25,6 +25,7 @@ public void OnPluginStart()
 	Tests_Run("Stuck_Decide", Test_Decide);
 	Tests_Run("Stuck_KnownDecide (#2085)", Test_KnownDecide);
 	Tests_Run("Stuck_BossDecide", Test_BossDecide);
+	Tests_Run("Stuck_Moves, Stuck_NearUnits (#3209)", Test_WalkedBack);
 	Tests_End();
 }
 
@@ -43,6 +44,17 @@ void Test_KnownDecide()
 	AssertEq("a door or defender in the way", Stuck_KnownDecide(20, 9, 0, false, true), STUCK_LEAVE);
 	AssertEq("a Sniper", Stuck_KnownDecide(20, 9, 0, true, false), STUCK_LEAVE);
 	AssertEq("moved before", Stuck_KnownDecide(4, 1, 1, false, false), STUCK_LEAVE);
+}
+
+void Test_WalkedBack()
+{
+	AssertEq("far away, its moves are forgotten", Stuck_Moves(1, 0, true), 0);
+	AssertEq("far away and back, the move counts", Stuck_Moves(1, 1, true), 1);
+	AssertEq("back for the second time", Stuck_Moves(0, 2, false), 2);
+	AssertEq("stuck close to where it was put", Stuck_Moves(1, 0, false), 1);
+	AssertEq("first move", Stuck_NearUnits(0), 64);
+	AssertEq("walked back once", Stuck_NearUnits(1), 314);
+	AssertEq("walked back twice", Stuck_NearUnits(2), 564);
 }
 
 void Test_BossDecide()

@@ -6,10 +6,12 @@
 // Every second of a wave (the same maps as walls.sp, titan_mvm_unstick), each living robot that
 // stays within STUCK_STILL_UNITS counts up. Once its own bot reports that it is stuck, and the
 // time in stuck-pure.sp is over, it moves to a clear spot that fits its size, further along its
-// way to the bomb hatch: at most STUCK_AHEAD units of walking, never past STUCK_HATCH_GAP from the
-// hatch. A charged robot goes back to its own size first. Still stuck after STUCK_MOVES moves: it
-// is removed, so the wave can end; its bomb drops there. One log line each, with what blocked it.
+// way to the bomb hatch (stuck-spot.sp). A charged robot goes back to its own size first. Still
+// stuck after STUCK_MOVES moves: it is removed, so the wave can end; its bomb drops there. One log
+// line each, with what blocked it.
 // Where the map itself held a robot, the next one is moved after STUCK_KNOWN_AFTER seconds (#2085).
+// A robot that walks back to the place that held it goes further ahead the next time, and that move
+// counts however far it got in between; the next robots held there go that far at once (#3209).
 // Left alone: robots that do not try to walk, taunt, are stunned or frozen or deploy the bomb,
 // tanks (not players), and titan-legends' legends (titan-legends/unstick.sp).
 //
@@ -22,57 +24,25 @@
 //
 // titan-mvm.sp calls Stuck_Init, Stuck_OnMapStart and Stuck_OnDisconnect.
 
+#include "titan-mvm/stuck-spot.sp"
+
 #define STUCK_STILL_UNITS 48.0
 #define STUCK_ASK_AFTER 3      // seconds still before its bot is asked
+#define STUCK_BACK_UNITS 64.0  // this close to the place that held it, it walked back
 #define STUCK_FREE_UNITS 300.0 // this far from where it was put, its moves are forgotten
-#define STUCK_AHEAD 700.0
-#define STUCK_NEAR 64.0        // a spot this close is where it stands already
-#define STUCK_HATCH_GAP 400.0
-#define STUCK_SPOTS 12
 #define STUCK_TOUCH 12.0       // what is this close beside the robot blocks it
-#define STUCK_STEP 18.0        // a robot walks up this much
 #define STUCK_KNOWN_MAX 16     // spots of this map where the map held a robot
 #define STUCK_KNOWN_UP 128.0   // giants hang at different heights there
 
-// Loaded on the spot finder's script entity (titan/spots/path.inc). The clear areas robots reach,
-// nearest first by the walk to the hatch; without bomb distances, nearest first around the robot.
-static const char STUCK_SCRIPT[] =
-	"function TitanStuck_Ahead(x, y, z, most, near, gap, n) {\n"
-... "	local p = Vector(x, y, z), all = {}, list = [], s = \"\"\n"
-... "	local here = NavMesh.GetNavArea(p, 96.0)\n"
-... "	if (here == null)\n"
-... "		here = NavMesh.GetNearestNavArea(p, 256.0, false, true)\n"
-... "	local from = here == null ? -1 : TitanSpots_Bomb(here)\n"
-... "	NavMesh.GetNavAreasInRadius(p, most, all)\n"
-... "	foreach (k, a in all) {\n"
-... "		if (a.HasAttributeTF(1 | 2) || a.IsDamaging() || a.IsUnderwater() || a.IsBlocked(3, false))\n"
-... "			continue\n"
-... "		if (a.GetSizeX() < 40 || a.GetSizeY() < 40 || (here != null && here.IsReachableByTeam(3) && !a.IsReachableByTeam(3)))\n"
-... "			continue\n"
-... "		local c = a.GetCenter(), away = (c - p).Length(), key = away\n"
-... "		if (away < near)\n"
-... "			continue\n"
-... "		if (from > 0) {\n"
-... "			local left = TitanSpots_Bomb(a)\n"
-... "			key = from - left\n"
-... "			if (left < gap || key <= 0 || key > most)\n"
-... "				continue\n"
-... "		}\n"
-... "		list.append([key, c])\n"
-... "	}\n"
-... "	list.sort(function(u, v) { return u[0] < v[0] ? -1 : (u[0] > v[0] ? 1 : 0) })\n"
-... "	for (local i = 0; i < list.len() && i < n; i++)\n"
-... "		s += format(\";%.0f %.0f %.0f\", list[i][1].x, list[i][1].y, list[i][1].z)\n"
-... "	self.KeyValueFromString(\"targetname\", \"tsk\" + s)\n"
-... "}\n";
-
-static int g_iStuckScript = INVALID_ENT_REFERENCE;
 static float g_fStuckAnchor[MAXPLAYERS + 1][3];
 static float g_fStuckMovedTo[MAXPLAYERS + 1][3];
+static float g_fStuckFrom[MAXPLAYERS + 1][3]; // the place that held it
+static int g_iStuckTimes[MAXPLAYERS + 1];     // moves away from that place in this life
 static int g_iStuckStill[MAXPLAYERS + 1];
 static int g_iStuckReports[MAXPLAYERS + 1];
 static int g_iStuckMoves[MAXPLAYERS + 1];
 static float g_fStuckKnown[STUCK_KNOWN_MAX][3];
+static int g_iStuckKnownTimes[STUCK_KNOWN_MAX]; // how often one robot walked back there
 static int g_iStuckKnown;
 
 void Stuck_Init()
@@ -118,25 +88,28 @@ static void Stuck_Forget(int client)
 	g_iStuckStill[client] = 0;
 	g_iStuckReports[client] = 0;
 	g_iStuckMoves[client] = 0;
+	g_iStuckTimes[client] = 0;
 }
 
-static bool Stuck_Known(const float at[3])
+/** The place in g_fStuckKnown, -1 for a place that is not known. */
+static int Stuck_Known(const float at[3])
 {
 	for (int i = 0; i < g_iStuckKnown; i++)
 	{
 		if (FloatAbs(at[0] - g_fStuckKnown[i][0]) <= STUCK_STILL_UNITS && FloatAbs(at[1] - g_fStuckKnown[i][1]) <= STUCK_STILL_UNITS
 			&& FloatAbs(at[2] - g_fStuckKnown[i][2]) <= STUCK_KNOWN_UP)
 		{
-			return true;
+			return i;
 		}
 	}
-	return false;
+	return -1;
 }
 
 static void Stuck_Remember(const float at[3])
 {
-	if (g_iStuckKnown < STUCK_KNOWN_MAX && !Stuck_Known(at))
+	if (g_iStuckKnown < STUCK_KNOWN_MAX && Stuck_Known(at) == -1)
 	{
+		g_iStuckKnownTimes[g_iStuckKnown] = 0;
 		g_fStuckKnown[g_iStuckKnown++] = at;
 	}
 }
@@ -191,10 +164,8 @@ static void Stuck_Check(int client)
 {
 	float at[3];
 	GetClientAbsOrigin(client, at);
-	if (g_iStuckMoves[client] > 0 && GetVectorDistance(at, g_fStuckMovedTo[client]) > STUCK_FREE_UNITS)
-	{
-		g_iStuckMoves[client] = 0;
-	}
+	bool away = GetVectorDistance(at, g_fStuckMovedTo[client]) > STUCK_FREE_UNITS;
+	g_iStuckMoves[client] = Stuck_Moves(g_iStuckMoves[client], Stuck_TimesAt(client, at), away);
 	if (GetVectorDistance(at, g_fStuckAnchor[client]) > STUCK_STILL_UNITS || Walls_Handles(client) || Stuck_OnPurpose(client, at))
 	{
 		g_fStuckAnchor[client] = at;
@@ -209,7 +180,7 @@ static void Stuck_Check(int client)
 	float botSeconds;
 	g_iStuckReports[client] = TitanSpots_BotStuck(client, botSeconds) ? g_iStuckReports[client] + 1 : 0;
 	bool worker = Stuck_IsWorker(client);
-	bool known = Stuck_Known(at);
+	bool known = Stuck_Known(at) != -1;
 	if (Stuck_Decide(g_iStuckStill[client], g_iStuckReports[client], g_iStuckMoves[client], worker, false) == STUCK_LEAVE
 		&& (!known || Stuck_KnownDecide(g_iStuckStill[client], g_iStuckReports[client], g_iStuckMoves[client], worker, false) == STUCK_LEAVE))
 	{
@@ -352,7 +323,7 @@ static bool Stuck_Blocker(int client, const float at[3], char[] blocker, int max
 }
 
 /** A living defender within `margin` of a hull at `at`. */
-static bool Stuck_Defender(const float at[3], const float mins[3], const float maxs[3], float margin)
+bool Stuck_Defender(const float at[3], const float mins[3], const float maxs[3], float margin)
 {
 	for (int i = 1; i <= MaxClients; i++)
 	{
@@ -371,16 +342,33 @@ static bool Stuck_Defender(const float at[3], const float mins[3], const float m
 	return false;
 }
 
+/** How often this robot was moved away from here in this life. */
+static int Stuck_TimesAt(int client, const float at[3])
+{
+	return g_iStuckTimes[client] > 0 && GetVectorDistance(at, g_fStuckFrom[client]) <= STUCK_BACK_UNITS ? g_iStuckTimes[client] : 0;
+}
+
 static void Stuck_Move(int client, const float from[3], const char[] blocker)
 {
 	int seconds = g_iStuckStill[client];
+	int times = Stuck_TimesAt(client, from);
 	g_iStuckStill[client] = 0;
 	g_iStuckReports[client] = 0;
 	g_iStuckMoves[client]++;
 	g_fStuckMovedTo[client] = from;
+	if (times == 0)
+	{
+		g_fStuckFrom[client] = from;
+	}
+	g_iStuckTimes[client] = times + 1;
 	Charge_Shrink(client);
+	int back = times, known = Stuck_Known(from);
+	if (known != -1)
+	{
+		back = g_iStuckKnownTimes[known] = back > g_iStuckKnownTimes[known] ? back : g_iStuckKnownTimes[known];
+	}
 	float to[3];
-	if (!Stuck_FindSpot(client, from, to))
+	if (!Stuck_FindSpot(client, from, float(Stuck_NearUnits(back)), to) && (back == 0 || !Stuck_FindSpot(client, from, float(Stuck_NearUnits(0)), to)))
 	{
 		LogMessage("titan-mvm: %N stuck %d s at %.0f %.0f %.0f, blocked by %s, no clear spot ahead of it (#1543)", client, seconds, from[0], from[1], from[2], blocker);
 		return;
@@ -394,8 +382,8 @@ static void Stuck_Move(int client, const float from[3], const char[] blocker)
 	g_fStuckMovedTo[client] = to;
 	char map[64], mission[64];
 	Stuck_Where(map, sizeof(map), mission, sizeof(mission));
-	LogMessage("titan-mvm: robot %N moved after %d s stuck at %.0f %.0f %.0f, blocked by %s, to %.0f %.0f %.0f on %s, mission %s (#1543)",
-		client, seconds, from[0], from[1], from[2], blocker, to[0], to[1], to[2], map, mission);
+	LogMessage("titan-mvm: robot %N moved after %d s stuck at %.0f %.0f %.0f, blocked by %s, to %.0f %.0f %.0f on %s, mission %s, try %d there (#1543)",
+		client, seconds, from[0], from[1], from[2], blocker, to[0], to[1], to[2], map, mission, times + 1);
 }
 
 static void Stuck_Remove(int client, const float at[3], const char[] blocker)
@@ -412,83 +400,4 @@ static void Stuck_Where(char[] map, int mapLen, char[] mission, int missionLen)
 {
 	GetCurrentMap(map, mapLen);
 	Mvm_Popfile(mission, missionLen);
-}
-
-/** The first spot ahead with floor and room for the robot at its size now, clear of defenders and hurt triggers. */
-static bool Stuck_FindSpot(int client, const float from[3], float spot[3])
-{
-	float mins[3], maxs[3], centers[STUCK_SPOTS][3];
-	Walls_Hull(client, mins, maxs);
-	TitanSpots_ReadMap();
-	int count = Stuck_Ahead(from, centers);
-	for (int i = 0; i < count; i++)
-	{
-		for (int rise = 0; rise < 3; rise++)
-		{
-			float top[3];
-			top = centers[i];
-			top[2] += 2.0 + float(rise) * STUCK_STEP;
-			if (Stuck_Landing(top, mins, maxs, spot) && !Stuck_Defender(spot, mins, maxs, 0.0)
-				&& !TitanSpots_InTrigger(spot, TITAN_SPOTS_HURTS, 32.0))
-			{
-				return true;
-			}
-		}
-	}
-	return false;
-}
-
-static bool Stuck_Landing(const float top[3], const float mins[3], const float maxs[3], float spot[3])
-{
-	float bottom[3];
-	bottom = top;
-	bottom[2] -= 100.0;
-	Handle trace = TR_TraceHullFilterEx(top, bottom, mins, maxs, MASK_PLAYERSOLID | CONTENTS_TEAM1, Stuck_Solid);
-	bool lands = TR_DidHit(trace) && !TR_StartSolid(trace);
-	if (lands)
-	{
-		TR_GetEndPosition(spot, trace);
-	}
-	delete trace;
-	return lands && Stuck_HullClear(spot, mins, maxs);
-}
-
-/** The centres of the nav areas ahead of `from`, nearest first. */
-static int Stuck_Ahead(const float from[3], float out[STUCK_SPOTS][3])
-{
-	int ent = TitanSpots_PathScript();
-	if (ent == -1)
-	{
-		return 0;
-	}
-	int ref = EntIndexToEntRef(ent);
-	if (g_iStuckScript != ref)
-	{
-		SetVariantString(STUCK_SCRIPT);
-		AcceptEntityInput(ent, "RunScriptCode");
-		g_iStuckScript = ref;
-	}
-	char cmd[160], reply[512], parts[STUCK_SPOTS + 1][40], xyz[3][14];
-	FormatEx(cmd, sizeof(cmd), "TitanStuck_Ahead(%.0f, %.0f, %.0f, %.1f, %.1f, %.1f, %d)", from[0], from[1], from[2], STUCK_AHEAD, STUCK_NEAR, STUCK_HATCH_GAP, STUCK_SPOTS);
-	if (!TitanSpots_PathAsk(cmd, reply, sizeof(reply)))
-	{
-		return 0;
-	}
-	int count = ExplodeString(reply, ";", parts, sizeof(parts), sizeof(parts[]));
-	if (!StrEqual(parts[0], "tsk"))
-	{
-		return 0;
-	}
-	int n = 0;
-	for (int i = 1; i < count && n < STUCK_SPOTS; i++)
-	{
-		if (ExplodeString(parts[i], " ", xyz, sizeof(xyz), sizeof(xyz[])) == 3)
-		{
-			out[n][0] = StringToFloat(xyz[0]);
-			out[n][1] = StringToFloat(xyz[1]);
-			out[n][2] = StringToFloat(xyz[2]);
-			n++;
-		}
-	}
-	return n;
 }
