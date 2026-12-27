@@ -25,10 +25,10 @@ import {
 } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 import { debit, InsufficientFunds } from "@hype/db/lib/wallet";
-import { endCopies, pruneLoadout } from "../inventory";
 import { revertGemPack } from "./gem-pack";
 import { shortenPlus } from "./plus";
 import { type Fulfilled, type PolarSlug, userIdOf } from "./polar";
+import { endOrderCopies } from "./refund-copies";
 import type { ClientSession, ObjectId } from "./types";
 import { notify } from "./users";
 
@@ -141,22 +141,7 @@ async function revertExpPack(
 	if (!Array.isArray(ids) || ids.length === 0) {
 		return null;
 	}
-	// Through the item gateway: each removed copy gets its history entry.
-	const present = await endCopies(
-		payment.userId,
-		ids,
-		{
-			event: "destroyed",
-			ref: { id: payment._id, type: "PaymentOrder" },
-			via: "refund",
-		},
-		session
-	);
-	if (present.length) {
-		await pruneLoadout(payment.userId, { session });
-	}
-	const kept = new Set(present.map(String));
-	const missing = ids.map(String).filter((id) => !kept.has(id));
+	const missing = await endOrderCopies(payment, ids.map(String), session);
 	return missing.length
 		? { missingInventoryIds: missing, type: "exppack.used" }
 		: null;
