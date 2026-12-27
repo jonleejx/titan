@@ -130,6 +130,9 @@ jobs:
       - name: Repository hygiene (scripts/hygiene)
         if: ${{ !cancelled() }}
         run: bun run check:hygiene
+      - name: The CI scripts' own tests (scripts/ci)
+        if: ${{ !cancelled() }}
+        run: bun test scripts/ci
       # High/critical advisories fail unless accepted in .github/audit-allowlist.txt (owner, expiry, reason);
       # moderate/low ones in the trade bot's runtime closure are warnings (scripts/supply/audit-gate.ts).
       - name: Audit gate (bun audit + allowlist)

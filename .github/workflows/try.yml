@@ -192,6 +192,9 @@ jobs:
       - name: Repository hygiene (scripts/hygiene)
         if: ${{ !cancelled() }}
         run: bun run check:hygiene
+      - name: The CI scripts' own tests (scripts/ci)
+        if: ${{ !cancelled() }}
+        run: bun test scripts/ci
 
   build:
     name: "Build, side-${{ fromJSON(needs.lines.outputs.lines)['build'] }}"
