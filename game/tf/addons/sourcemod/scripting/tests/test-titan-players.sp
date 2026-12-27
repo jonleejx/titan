@@ -1,7 +1,7 @@
 // Tests of titan-players' pure files: the look report (look_pure.sp: class names, model
 // paths, attribute ranges, order and fingerprint of a look); the mod credit, command pages
 // and screens of !help (help_pure.sp, help_text.sp, #1562); the party menus (party_pure.sp, #2202);
-// the AFK name tag (name_pure.sp, #1451), who the spawn room protects (idle_pure.sp, #171);
+// the AFK name tag (name_pure.sp, #1451), who the spawn room protects (players-idle.sp, #171);
 // guild invites (invites_pure.sp, #718), pet eggs (eggs_pure.sp, #2001). Run: `bun run game:test:sm`.
 #pragma semicolon 1
 #pragma newdecls required
@@ -21,6 +21,7 @@
 #include "players-playtime.sp"
 #include "../titan-players/name_pure.sp"
 #include "../titan-players/idle_pure.sp"
+#include "players-idle.sp"
 
 public Plugin myinfo =
 {
@@ -54,29 +55,8 @@ public void OnPluginStart()
 	Tests_Run("AFK tag, real rename while AFK", Test_AfkRename);
 	Tests_Run("AFK tag, short name or none remembered", Test_AfkShortName);
 	Tests_Run("chat of a player with a Legend's title (#1715)", Test_LegendTitleChat);
-	Tests_Run("SpawnProtect_May", Test_SpawnProtectMay);
-	Tests_Run("SpawnProtect_Ends", Test_SpawnProtectEnds);
+	Idle_RunTests();
 	Tests_End();
-}
-
-void Test_SpawnProtectMay()
-{
-	AssertTrue("just spawned, no input", SpawnProtect_May(true, true, false, false, false, false));
-	AssertFalse("moved since the spawn", SpawnProtect_May(true, true, false, false, false, true));
-	AssertTrue("moved, then went AFK", SpawnProtect_May(true, true, false, false, true, true));
-	AssertFalse("AFK outside the spawn room", SpawnProtect_May(false, true, false, false, true, false));
-	AssertFalse("arena mode or achievement map", SpawnProtect_May(true, false, false, false, true, false));
-	AssertFalse("the server plays for them", SpawnProtect_May(true, true, true, false, true, false));
-	AssertFalse("AFK with the attack key held", SpawnProtect_May(true, true, false, true, true, false));
-}
-
-void Test_SpawnProtectEnds()
-{
-	AssertFalse("nothing pressed", SpawnProtect_Ends(false, false, false));
-	AssertTrue("first key or turn", SpawnProtect_Ends(true, false, false));
-	AssertTrue("shot", SpawnProtect_Ends(true, true, false));
-	AssertFalse("!afk and the mouse was bumped", SpawnProtect_Ends(true, false, true));
-	AssertTrue("!afk and a shot", SpawnProtect_Ends(true, true, true));
 }
 
 void Test_AfkLongName()

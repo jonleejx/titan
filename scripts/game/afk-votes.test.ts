@@ -29,6 +29,17 @@ describe("votes without AFK players (#1408)", () => {
 		expect(include).toContain("return Titan_IsClientAfk(client);");
 	});
 
+	test("a spectator is AFK by the clock of titan-players, not of idlesystem (#3174)", () => {
+		expect(idle).toContain("if (SpecAfk_Decides(client))");
+		expect(idle).toContain("return g_bIdleSystem && !SpecAfk_Decides(client)");
+		const spectators = read(`${SCRIPTING}/titan-players/spec_afk.sp`);
+		// A click in spectator reaches the server as this command, never as a key.
+		expect(spectators).toContain('"spec_next", "spec_prev"');
+		// Going AFK or coming back never puts a spectator on a team.
+		expect(spectators).not.toContain("ChangeClientTeam");
+		expect(spectators).not.toContain("FakeClientCommand");
+	});
+
 	test("every plugin that counts players uses the shared include", () => {
 		const plugins = [
 			umc,

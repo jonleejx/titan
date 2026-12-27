@@ -78,6 +78,7 @@
 #include "titan-players/spawn_protect.sp"
 #include "titan-players/idle.sp"
 #include "titan-players/arena_afk.sp"
+#include "titan-players/spec_afk.sp"
 #include "titan-players/name.sp"
 #include "titan-players/look_pure.sp"
 #include "titan-players/look.sp"
@@ -165,6 +166,7 @@ public void OnPluginStart()
 	Playtime_Init();
 	Idle_Init();
 	ArenaAfk_Init(); // AFK players sit out arena modes (#1210)
+	SpecAfk_Init(); // and spectators can be AFK (#3174)
 	Name_Init();
 	Look_Init();
 	Notifications_Init();

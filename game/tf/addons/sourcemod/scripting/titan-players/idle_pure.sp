@@ -1,7 +1,8 @@
 // titan-players: who the spawn room protects, as pure rules (#171). A player who
 // has done nothing since the spawn, or is AFK, takes no damage in the spawn room;
 // any key or a turn of the view ends it, so nobody fights while protected.
-// Used by spawn_protect.sp, tested by tests/test-titan-players.sp.
+// Used by spawn_protect.sp, tested by tests/test-titan-players.sp. And what counts as
+// input in spectator, for spec_afk.sp (#3174).
 
 /**
  * May this player be protected now?
@@ -25,4 +26,22 @@ bool SpawnProtect_May(bool inRoom, bool normal, bool autoplay, bool attack, bool
 bool SpawnProtect_Ends(bool anyInput, bool attack, bool manualAfk)
 {
 	return attack || (anyInput && !manualAfk);
+}
+
+/** No input for longer than the server allows. 0 or less turns it off. */
+bool SpecAfk_IsDue(float quiet, float allowed)
+{
+	return allowed > 0.0 && quiet > allowed;
+}
+
+/** A key that goes down or up, or the mouse. A key that only stays down is no input, as for idlesystem. */
+bool SpecAfk_IsInput(int buttons, int before, bool mouse)
+{
+	return mouse || buttons != before;
+}
+
+/** A chat line, not a command such as `!afk`. */
+bool SpecAfk_IsChat(const char[] text)
+{
+	return text[0] != '\0' && text[0] != '!' && text[0] != '/';
 }

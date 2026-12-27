@@ -7,7 +7,8 @@
 // This is the one AFK state of the server: other plugins read it, and hear of
 // every change, through include/titan/afk.inc (#1418). The AFK sprite is drawn by
 // titan-effects. In arena modes an AFK player also sits out in spectator
-// (arena_afk.sp, #1210). While the server plays for an AFK player
+// (arena_afk.sp, #1210). In spectator the clock is in spec_afk.sp (#3174).
+// While the server plays for an AFK player
 // (titan-autoplay, #1417) the keys are the bot's: they never count as being
 // back, and titan-autoplay reports the real return. When it stops for another
 // reason the next key of the player counts, because the idle system saw them
@@ -68,6 +69,7 @@ static void Idle_MarkActive(int client)
 		return; // `!afk` picked in a menu a moment ago
 	}
 	g_flActiveUntil[client] = GetEngineTime() + TITAN_AFK_HOLD;
+	SpecAfk_OnInput(client, "vote");
 	CreateTimer(TITAN_AFK_HOLD + 0.5, Timer_IdleRecheck, GetClientUserId(client));
 	if (g_bIdle[client])
 	{
@@ -106,6 +108,7 @@ void Idle_OnClientPutInServer(int client)
 	g_flActiveUntil[client] = 0.0;
 	g_bAfterBot[client] = false;
 	ArenaAfk_OnClientReset(client);
+	SpecAfk_Reset(client);
 }
 
 void Idle_OnDisconnect(int client)
@@ -116,6 +119,7 @@ void Idle_OnDisconnect(int client)
 	g_flActiveUntil[client] = 0.0;
 	g_bAfterBot[client] = false;
 	ArenaAfk_OnClientReset(client);
+	SpecAfk_Reset(client);
 }
 
 /** titan-autoplay: the keys are the player's own again. */
@@ -140,7 +144,8 @@ bool Idle_IsIdle(int client)
 	{
 		return true;
 	}
-	return g_bIdleSystem && GetEngineTime() >= g_flActiveUntil[client] && IdleSys_IsClientIdle(client);
+	return g_bIdleSystem && !SpecAfk_Decides(client) && GetEngineTime() >= g_flActiveUntil[client]
+		&& IdleSys_IsClientIdle(client);
 }
 
 /** Marked AFK by us (spawn_protect.sp). */
@@ -158,10 +163,16 @@ bool Idle_IsManual(int client)
 /** Idle system forward (public function; no include needed). */
 public void IdleSys_OnClientIdle(int client)
 {
-	if (Players_IsHuman(client))
+	if (!Players_IsHuman(client))
 	{
-		Idle_SetAway(client);
+		return;
 	}
+	if (SpecAfk_Decides(client))
+	{
+		SpecAfk_OnIdleSystem(client);
+		return;
+	}
+	Idle_SetAway(client);
 }
 
 public void IdleSys_OnClientReturn(int client, int time)
@@ -197,7 +208,9 @@ public Action Command_Afk(int client, int args)
 public void OnPlayerRunCmdPost(int client, int buttons, int impulse, const float vel[3], const float angles[3],
 	int weapon, int subtype, int cmdnum, int tickcount, int seed, const int mouse[2])
 {
-	SpawnProtect_OnInput(client, buttons, mouse[0] != 0 || mouse[1] != 0);
+	bool turned = mouse[0] != 0 || mouse[1] != 0;
+	SpawnProtect_OnInput(client, buttons, turned);
+	SpecAfk_OnKeys(client, buttons, turned);
 	if ((buttons & AFK_MOVE_BUTTONS) != 0 && (g_bAfterBot[client]
 		|| (g_bManualAfk[client] && GetEngineTime() - g_flManualAfkAt[client] > TITAN_AFK_MANUAL_GRACE))
 		&& !TitanAutoplay_Is(client))
@@ -208,7 +221,7 @@ public void OnPlayerRunCmdPost(int client, int buttons, int impulse, const float
 }
 
 /** AFK on: name tag, spawn-room protection on normal modes, `playtime:afk`. */
-static void Idle_SetAway(int client)
+void Idle_SetAway(int client)
 {
 	bool was = g_bIdle[client];
 	g_bIdle[client] = true;
@@ -230,7 +243,7 @@ static void Idle_SetAway(int client)
 	}
 }
 
-static void Idle_SetBack(int client)
+void Idle_SetBack(int client)
 {
 	bool was = g_bIdle[client];
 	g_bIdle[client] = false;
