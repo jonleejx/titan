@@ -68,6 +68,19 @@ addons_merchants() {
 	fi
 }
 
+# A bot plays for AFK players (titantf/titan#1417, titantf/titan#2917): with titan-players, which knows who is AFK, also on
+# a server whose settings file is older than it. Its own settings say in which game modes it plays. Not on an idle
+# server, where players stand still on purpose. TITAN_AUTOPLAY=0 in the settings file keeps it off.
+addons_autoplay() {
+	local all=" $TITAN_PLUGINS "
+	[[ ${TITAN_AUTOPLAY:-1} == [01] ]] || { say "bad TITAN_AUTOPLAY in $ENV (0 or 1)"; exit 2; }
+	if [[ ${TITAN_AUTOPLAY:-1} == 0 ]]; then
+		TITAN_PLUGINS=${all// titan-autoplay / }
+	elif [[ ${TITAN_IDLE:-0} != 1 && $all != *" titan-autoplay "* && $all == *" titan-players "* ]]; then
+		TITAN_PLUGINS+=" titan-autoplay"
+	fi
+}
+
 addons_fetch() {
 	local u
 	# Every server: StAC 6.4.0 (sapphonie), the anti-cheat, with the extensions it needs (titantf/titan#614).

@@ -53,7 +53,9 @@ that differ from the pinned build, each through a temp file renamed over the
 target: a running server keeps the old file mapped, the next start loads the
 new one (rewriting a loaded `.so` in place crashed the 64-bit server, 12 and
 13 Dec 2026). `vendor.sh check <tf-dir>` exits 3 and lists the files when the
-runtime differs; `setup.sh` uses it to stop the game before a runtime change
+runtime differs. Where `game/tf` has a file of the runtime too
+(`gamedata/tf2.items.txt`, `translations/common.phrases.txt`), both use titan's
+copy: it is the one `setup.sh` puts on the server. `setup.sh` uses it to stop the game before a runtime change
 (nobody on, or `--restart`) or to leave the change pending (`--no-restart`,
 or players on).
 

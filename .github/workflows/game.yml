@@ -105,6 +105,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/tf"
           game/scripts/vendor.sh install "$RUNNER_TEMP/tf"
           bun scripts/game/plugin-deps.ts --installed "$RUNNER_TEMP/tf"
+          # setup.sh writes these over the runtime on every run: that must not count as a change (#2917)
+          cp game/tf/addons/sourcemod/gamedata/tf2.items.txt "$RUNNER_TEMP/tf/addons/sourcemod/gamedata/"
+          cp game/tf/addons/sourcemod/translations/common.phrases.txt "$RUNNER_TEMP/tf/addons/sourcemod/translations/"
+          game/scripts/vendor.sh check "$RUNNER_TEMP/tf"
       # One owner per command/convar/native/library across the titan plugins, the
       # enabled vendored .smx and the stock plugins a server keeps
       # (game/vendor/stock-plugins.json, docs/ops/game-servers.md); and
