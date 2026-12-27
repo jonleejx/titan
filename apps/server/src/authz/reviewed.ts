@@ -49,8 +49,11 @@ export const KNOWN: Record<string, string> = {
 	"game POST /api/game/v1/players/:steamId64/auto-seed/stop":
 		"player not present on the server (403 NOT_PRESENT)",
 	// Moderators have no live console until an owner allows it (#1748):
-	// routes/servers/admin/console.routes.test.ts tests who gets in.
+	// routes/servers/admin/console.routes.test.ts and
+	// console-messages.routes.test.ts (#2906) test who gets in.
 	"mod GET /api/servers/admin/console/servers":
+		"moderators need an owner's yes (handler, 403 CONSOLE_NOT_ALLOWED)",
+	"mod GET /api/servers/admin/console/messages":
 		"moderators need an owner's yes (handler, 403 CONSOLE_NOT_ALLOWED)",
 	// Without Titan+ nobody puts an own profile theme (#1783), nameplate, avatar
 	// frame or name style (#1630) on. Who can is tested in

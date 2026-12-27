@@ -52016,6 +52016,36 @@
 				"x-required-role": "mod"
 			}
 		},
+		"/api/servers/admin/console/messages": {
+			"get": {
+				"operationId": "get_api_servers_admin_console_messages",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"messages":{"type":"array","items":{"type":"object","properties":{"at":{"type":"string"},"by":{"type":"string"},"id":{"type":"string"},"servers":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"state":{"type":"string","enum":["waiting","got","missed","offline"]}},"required":["id","state"],"additionalProperties":false}},"show":{"type":"string","enum":["chat","center","menu"]},"text":{"type":"string"}},"required":["at","by","id","servers","show","text"],"additionalProperties":false}}},"required":["messages"],"additionalProperties":false}}},"description":"Success"},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CONSOLE_NOT_ALLOWED`","x-error-codes":["CONSOLE_NOT_ALLOWED"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "The last staff messages to the servers, and who got them",
+				"security": [{"session":[]}],
+				"x-required-role": "mod"
+			},
+			"post": {
+				"operationId": "post_api_servers_admin_console_messages",
+				"responses": {
+					"201": {"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}}},"description":"Success"},
+					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`MESSAGE_REFUSED`","x-error-codes":["MESSAGE_REFUSED"]},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CONSOLE_NOT_ALLOWED`; `OUTSIDE_STAFF_SCOPE`","x-error-codes":["CONSOLE_NOT_ALLOWED","OUTSIDE_STAFF_SCOPE"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NO_SERVER_ONLINE`","x-error-codes":["NO_SERVER_ONLINE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Send one message to the players on many servers",
+				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"servers":{"anyOf":[{"type":"string","const":"all"},{"minItems":1,"maxItems":200,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}]},"show":{"type":"string","enum":["chat","center","menu"]},"text":{"type":"string","maxLength":1000}},"required":["servers","show","text"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "mod"
+			}
+		},
 		"/api/servers/admin/console/servers": {
 			"get": {
 				"operationId": "get_api_servers_admin_console_servers",

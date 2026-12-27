@@ -224,6 +224,8 @@ export * from "./servers/plugin-uploads";
 export * from "./servers/server-boosts";
 export * from "./servers/server-console";
 export * from "./servers/server-files";
+// One staff message to many servers, and who got it (titantf/titan#2906).
+export * from "./servers/server-messages";
 export * from "./servers/server-plugins";
 // Server templates: pool, plugin pack and settings for many servers (#690).
 export * from "./servers/server-templates";
