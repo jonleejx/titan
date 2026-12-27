@@ -14,6 +14,7 @@ import {
 	RowIcon,
 } from "@/components/site/nav-row";
 import type { NavEntry } from "@/config/nav";
+import type { MenuRow } from "@/hooks/use-new-in";
 import type { Mark } from "@/lib/nav-marks";
 
 import { NewBadge, NewTrail } from "./new-badge";
@@ -23,7 +24,7 @@ import { OutsideMark } from "./outside-mark";
  * The closed rail has no room for the word "New": a dot on the row's icon,
  * which gives way to the word beside the label as the rail opens.
  */
-const newDot = (item: NavEntry) => (
+export const newDot = (item: MenuRow) => (
 	<NewBadge
 		className="rail-closed-only absolute -top-1 -right-1.5"
 		href={item.href}
@@ -33,7 +34,7 @@ const newDot = (item: NavEntry) => (
 
 /** What is new, after a row's label: the row, or something under it. */
 export const newWord = (
-	item: NavEntry,
+	item: MenuRow,
 	{ claim, count }: Mark,
 	rail: boolean,
 	head: boolean
