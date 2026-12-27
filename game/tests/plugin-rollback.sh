@@ -163,5 +163,16 @@ cat >>"$GITHUB_STEP_SUMMARY" <<END
 | \`sudo plugin-pull-rollback <instance>\`, map change | $OLD_V | \`$OLD_SHA\` |
 | Next pulls | $OLD_V, $NEW held | \`$OLD_SHA\` |
 END
+
+say "every server back on one release: plugins_back.py $REPO $OLD, from $NEW and with the timer on"
+echo '{}' > $SM/plugin-pull-backup/held.json
+systemctl start plugin-pull@test.service || die "third pull"
+[[ $(on_disk) == "$NEW_SHA" ]] || die "$NEW did not come back"
+python3 "$ROOT/game/server/plugins_back.py" "$REPO" "$OLD" || die "plugins_back.py exit $?"
+[[ $(on_disk) == "$OLD_SHA" ]] || die "plugins_back.py did not put $OLD back"
+systemctl start plugin-pull@test.service || die "pull after plugins_back.py"
+[[ $(on_disk) == "$OLD_SHA" ]] || die "$NEW came back after plugins_back.py"
+echo "PASSED: plugins_back.py, $OLD stays"
+echo "- \`plugins_back.py $REPO $OLD\`: $OLD on disk, and it stays there at the next pull" >>"$GITHUB_STEP_SUMMARY"
 systemctl disable -q --now plugin-pull@test.timer
 send quit

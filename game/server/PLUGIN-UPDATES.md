@@ -141,10 +141,14 @@ betherobot, ...) keep the 1.0 or 2.0 they were compiled with.
   than <tag> installed here, not taken`. A tag that cannot be compared is not taken either and the run fails. A server
   without a record takes what is offered, as before, and has one from then on. `plugin-pull-rollback` and a line with a
   release tag still go back.
-- Roll back every server: in the repo set the variable `PLUGINS_STABLE_HOLD=true` and run its release workflow
-  by hand with `promote` set to the older tag (new servers and the published build follow that). Servers that already
-  have a newer release refuse it: also put that tag in place of `stable` in `/etc/plugin-pull/<instance>.sources` on
-  each server (`titan plugins-v3.1.0.<n>`), and `stable` again once a fixed release is out.
+- Roll back every server, one command from a PC with the Azure CLI (`plugins-back.sh`, #3251), about a minute:
+  `GROUP=<resource group> SERVERS="<machine> <machine> ..." game/server/plugins-back.sh titan plugins-v3.1.0.<n>`.
+  It puts that release in place of `stable` in `/etc/plugin-pull/<instance>.sources` on each server and updates at once,
+  so later releases stay away. The old plugins load at the next map change, at once on an empty server; no restart. With
+  `titan stable` the servers follow new releases again, without arguments it only reads. Use this and not
+  `plugin-pull-rollback` for a bad release: that one lets the next release from main in.
+  New servers and the published build still follow `stable`. To move that back too, set the variable
+  `PLUGINS_STABLE_HOLD=true` in the repo and run its release workflow by hand with `promote` set to the older tag.
   Keep `PLUGINS_STABLE_HOLD=true` until the fixed release is out: without it a newer say sounds list starts a release
   from main by itself, and that undoes the rollback.
 - With `titan` in the file, the stable release also replaces plugins that `setup.sh` built from another commit.
