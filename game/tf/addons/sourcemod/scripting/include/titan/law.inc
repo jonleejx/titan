@@ -65,6 +65,7 @@ native LawSide Law_GetSide(int client);
 #include <titan/law/map>        // the map's mission, wave, mode and objective (read from the map)
 #include <titan/law/gamemode>   // game mode names (Law_GamemodeSetMatches)
 #include <titan/law/model>      // the target's model and size
+#include <titan/law/killtype>   // kill types (every kind of headshot is one)
 #include <titan/law/match>      // Law_CompiledMatches / Law_FilterMatches (per event)
 #include <titan/law/trace>      // Law_TaskMatches (Law_CompiledMatches + titan_law_trace)
 

@@ -208,7 +208,7 @@ const RULES = new Map<number, LegacyQuestRule>([
 	// 100 robots in one life: the hundredth one counts.
 	[90, rule("kill", [ROBOT, "onelife;99"], COOP)],
 	[91, robotClassKill("medic")],
-	[92, robotNameKill("name;*Extended Buffed Soldier")],
+	[92, robotNameKill("name;*Extended Buff Soldier")],
 	[93, robotDamage(GIANTS)],
 	[94, robotNameKill("name;*Bowman")],
 	[95, robotClassKill("scout")],

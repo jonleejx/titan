@@ -19,6 +19,7 @@
 // player_death customkill / crit_type (TF2 constants).
 #define STATS_CUSTOM_HEADSHOT 1
 #define STATS_CUSTOM_BACKSTAB 2
+#define STATS_CUSTOM_PENETRATE_HEADSHOT 14 // the Machina, through a player
 #define STATS_CUSTOM_HEADSHOT_DECAPITATION 51
 #define STATS_CRIT_FULL 2
 /** Object type of a spy's sapper (player_builtobject `object`, object_destroyed `objecttype`). */
@@ -180,7 +181,7 @@ void Stats_OnKill(Event event, int attacker)
 		return;
 	}
 	int custom = event.GetInt("customkill");
-	if (custom == STATS_CUSTOM_HEADSHOT || custom == STATS_CUSTOM_HEADSHOT_DECAPITATION)
+	if (custom == STATS_CUSTOM_HEADSHOT || custom == STATS_CUSTOM_PENETRATE_HEADSHOT || custom == STATS_CUSTOM_HEADSHOT_DECAPITATION)
 	{
 		Progression_Stat(attacker, "headshots");
 	}

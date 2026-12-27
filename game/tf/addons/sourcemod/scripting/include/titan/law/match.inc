@@ -389,7 +389,7 @@ stock LawMiss Law_WhyNot(LawCompiledFilter f, int client, int client2 = 0, int e
 		return LawMiss_Target;
 	}
 	// `extra` is the module's custom kill type (kill modules) or damage type (damage modules).
-	if (f.killTypes.anyCount + f.killTypes.noneCount > 0 && !Law_IdSetMatches(f.killTypes, extra))
+	if (f.killTypes.anyCount + f.killTypes.noneCount > 0 && !Law_KillTypeMatches(f.killTypes, extra))
 	{
 		return LawMiss_KillType;
 	}

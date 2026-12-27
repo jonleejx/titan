@@ -1,9 +1,10 @@
 // A daily contract (quest) as players get it: what can be done of an `outlive`
 // quest (./outlive-quests.ts), who counts as an enemy (real players only, unless
-// it is about robots: @hype/contracts/law-bots) and what the dispenser quest asks.
+// it is about robots: @hype/contracts/law-bots), what the dispenser quest asks and
+// the right name of a robot.
 // The rows stay as imported; the game and the website read them through here.
 import { botTask } from "@hype/contracts/law-bots";
-import { LawFilterSchema } from "@hype/game-contract";
+import { type LawFilter, LawFilterSchema } from "@hype/game-contract";
 
 import { doableQuest, neverCounts } from "./outlive-quests";
 
@@ -16,6 +17,22 @@ export const DISPENSER_WORDS = "Heal Teammates with Dispensers as Engineer";
  */
 const wordsOf = (code: string, text: string) =>
 	code === "heal" && text.trim() === DISPENSER_TEXT ? DISPENSER_WORDS : text;
+
+/** The name in an imported rule, and the robot's real one (titantf/titan#3233). */
+const WRONG_ROBOT = "Extended Buffed Soldier";
+const RIGHT_ROBOT = "Extended Buff Soldier";
+
+/** The same filter, or one with the name the robot has in the missions. */
+const robotNameOf = (filter: LawFilter): LawFilter =>
+	filter.target?.name?.value === WRONG_ROBOT
+		? {
+				...filter,
+				target: {
+					...filter.target,
+					name: { ...filter.target.name, value: RIGHT_ROBOT },
+				},
+			}
+		: filter;
 
 /**
  * A contract only for Titan+ members says so in front of its words (#370): in
@@ -55,7 +72,7 @@ export function playerQuest<
 	const parsed = LawFilterSchema.safeParse(quest.filter ?? {});
 	// A filter that cannot be read is left alone: it counts nothing.
 	const read = parsed.success
-		? botTask({ filter: parsed.data, module: code, text })
+		? botTask({ filter: robotNameOf(parsed.data), module: code, text })
 		: { filter: null, text };
 	const counts = parsed.success && read.filter !== parsed.data;
 	if (!counts && read.text === (quest.description ?? "")) {

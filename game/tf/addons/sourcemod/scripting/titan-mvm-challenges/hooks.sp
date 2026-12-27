@@ -290,7 +290,7 @@ void Hooks_RobotDeath(Event event, int victim)
 	event.GetString("weapon", k.weapon, sizeof(k.weapon));   // e.g. "spellbook_fireball"
 	k.item = event.GetInt("weapon_def_index");
 	int custom = event.GetInt("customkill");
-	k.headshot = custom == 1 || custom == 51;   // TF_CUSTOM_HEADSHOT, TF_CUSTOM_HEADSHOT_DECAPITATION
+	k.headshot = custom == 1 || custom == 14 || custom == 51;   // TF_CUSTOM_HEADSHOT, _PENETRATE_HEADSHOT, _HEADSHOT_DECAPITATION
 	k.crit = event.GetInt("crit_type") == 2;
 	k.giant = GetEntProp(victim, Prop_Send, "m_bIsMiniBoss") != 0;
 	int attacker = GetClientOfUserId(event.GetInt("attacker"));

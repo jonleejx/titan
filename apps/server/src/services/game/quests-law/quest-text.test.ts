@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { legacyQuestRule } from "./legacy-quest-rules";
 import { OUTLIVE_TEXT } from "./outlive-quests";
 import { DISPENSER_WORDS, playerQuest } from "./quest-text";
 
@@ -50,6 +51,36 @@ describe("quests as players get them (titantf/titan#1607)", () => {
 			description: DISPENSER_WORDS,
 			filter,
 		});
+	});
+
+	test("a robot quest asks for the name robots have (#3233)", () => {
+		const named = (value: string) => ({
+			gamemodes: { any: ["MvM"] },
+			target: {
+				kind: "robot",
+				name: { caseSensitive: false, match: "contains", value },
+				sameTeam: false,
+				self: false,
+			},
+			v: 1,
+		});
+		const stored: StoredQuest = {
+			description: "Eliminate Extended Buff Soldiers",
+			filter: named("Extended Buffed Soldier"),
+			points: 10,
+		};
+		expect(playerQuest("kill", stored)).toEqual({
+			...stored,
+			filter: named("Extended Buff Soldier"),
+		});
+		const bowmen: StoredQuest = {
+			description: "Eliminate Bowman Robots",
+			filter: named("Bowman"),
+		};
+		expect(playerQuest("kill", bowmen)).toBe(bowmen);
+		expect(String(legacyQuestRule(92)?.parameters)).toContain(
+			"name;*Extended Buff Soldier"
+		);
 	});
 
 	test("an outlive quest gets both its words", () => {
