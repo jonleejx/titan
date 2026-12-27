@@ -44,11 +44,15 @@ function openTrade() {
 	};
 }
 
-/** Once the save has ended, its answer included. */
+/**
+ * Once the save has ended, its answer included. Its own state says so: before
+ * it starts, `isMutating()` is 0 too.
+ */
 const settled = (client: QueryClient) =>
 	new Promise<void>((resolve) => {
-		const stop = client.getMutationCache().subscribe(() => {
-			if (client.isMutating() === 0) {
+		const stop = client.getMutationCache().subscribe(({ mutation }) => {
+			const status = mutation?.state.status;
+			if (status === "error" || status === "success") {
 				stop();
 				resolve();
 			}
