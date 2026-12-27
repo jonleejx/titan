@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { type ReactNode, useId } from "react";
 
 import { SORT_WORDS } from "@/components/contracts-hub/hub-filter-words";
@@ -190,7 +191,10 @@ export function CampaignFilterBar(props: BarProps) {
 				<PickedChips picked={pickedOf(props)} />
 				{isChanged(filters) ? (
 					<Button
-						onClick={() => onChange(NO_FILTERS)}
+						onClick={(event) => {
+							keepFocusNear(event);
+							onChange(NO_FILTERS);
+						}}
 						size="sm"
 						variant="ghost"
 					>

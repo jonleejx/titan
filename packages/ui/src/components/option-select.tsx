@@ -184,6 +184,11 @@ export function OptionSelect<T extends string>({
 					<SelectContent
 						align="start"
 						alignItemWithTrigger={false}
+						aria-label={trigger["aria-label"]}
+						aria-labelledby={
+							trigger["aria-labelledby"] ??
+							(trigger["aria-label"] ? undefined : id)
+						}
 						className="max-h-[min(var(--available-height),22rem)] w-auto min-w-(--anchor-width) max-w-[min(var(--available-width),28rem)]"
 					>
 						{groups.map((group) => (

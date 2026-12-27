@@ -9,6 +9,7 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@hype/ui/components/sheet";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import type { ReactNode } from "react";
 
 /**
@@ -48,7 +49,10 @@ export function FilterSheet({
 					<Button
 						className="flex-1"
 						disabled={!canClear}
-						onClick={onClear}
+						onClick={(event) => {
+							keepFocusNear(event);
+							onClear();
+						}}
 						variant="outline"
 					>
 						Clear filters

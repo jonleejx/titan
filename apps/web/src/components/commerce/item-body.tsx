@@ -53,6 +53,7 @@ import { ShareToFeedButton } from "@/components/items/share/share-to-feed";
 import { PaintShopNote } from "@/components/paint/paint-shop-note";
 import { EggOddsNote } from "@/components/pets/egg-odds-note";
 import { SignInLink } from "@/components/site/sign-in-link";
+import { useIsSample } from "@/components/site/skullet";
 import { TrySiteThemeButton } from "@/components/site-themes/try-site-theme-button";
 import { StrangeShopNote } from "@/components/strange/strange-shop-note";
 import { TitleSizeShopNote } from "@/components/title-size/title-size-shop-note";
@@ -98,9 +99,11 @@ function ItemHeading({
 	as: "text" | "title";
 	item: ShopItemDetail;
 }) {
+	// The window is named after its title: not after the sample's name.
+	const sample = useIsSample();
 	const name = (
 		<>
-			<ItemName name={shownName(item)} />
+			<ItemName name={sample ? "Loading the item" : shownName(item)} />
 			{item.sale > 0 ? (
 				<Badge variant="destructive">{Math.round(item.sale * 100)}% OFF</Badge>
 			) : null}
