@@ -86,17 +86,30 @@ export async function assertPublicRuns(steamId: string): Promise<void> {
 	}
 }
 
+/** Everybody with a run that has a page. */
+const runners = (): Promise<string[]> =>
+	cached("mission-runs:runners", LIST_CACHE_MS, () =>
+		NovusMissionCompletionModel.distinct("steamId", WITH_PAGE).exec()
+	);
+
 /**
- * Players whose name starts with the words, or the one with this SteamID.
- * Without private profiles: a search for one would list their runs.
+ * Players with a run whose name starts with the words, or the one with this
+ * SteamID. Without private profiles: a search for one would list their runs.
  */
 async function playersNamed(q: string): Promise<string[]> {
 	if (STEAM_ID.test(q)) {
 		return (await isPrivate(q)) ? [] : [q];
 	}
+	// Only players with runs: hundreds share a short name, and the best known of
+	// them would take every place of the search.
+	const steamIds = await runners();
 	const found = await orWhenSlow(
 		() =>
-			ProfileModel.find({ name: foldedPrefix(q), $nor: [PRIVATE] })
+			ProfileModel.find({
+				name: foldedPrefix(q),
+				steamId: { $in: steamIds },
+				$nor: [PRIVATE],
+			})
 				.collation(FOLDED)
 				.select("steamId")
 				.sort({ score: -1 })

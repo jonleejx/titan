@@ -6,6 +6,7 @@ import {
 	GameServerModel,
 	NovusMissionCompletionModel,
 	NovusWaveModel,
+	ProfileModel,
 } from "@hype/db";
 
 import { missionRunDetail } from "./mission-run";
@@ -193,6 +194,21 @@ describe("the finished runs", () => {
 		// Every word has to be there, and a mark alone is no word.
 		expect(await idsOf({ q: "coal drill" })).toEqual([]);
 		expect(await idsOf({ q: "-" })).toEqual([]);
+	});
+
+	test("a name many players share finds the ones with runs", async () => {
+		await makeProfile({ name: "Alexandra", score: 1, steamId: ADA });
+		await ProfileModel.insertMany(
+			Array.from({ length: 201 }, (_, n) => ({
+				name: `Alex ${n}`,
+				score: 1000 + n,
+				steamId: String(76_561_198_800_000_000n + BigInt(n)),
+				userId: new ObjectId(),
+			}))
+		);
+		const id = await saveRun();
+		expect(await idsOf({ q: "alex" })).toEqual([String(id)]);
+		expect(await idsOf({ q: "alex 7" })).toEqual([]);
 	});
 
 	test("maps and servers with only invalid runs wait for those", async () => {
