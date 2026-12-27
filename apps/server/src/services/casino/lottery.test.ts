@@ -28,6 +28,7 @@ import {
 	lotteryWinningIndex,
 	resetLuckyCoins,
 } from "./lottery";
+import { buyRandomTickets } from "./lottery-batch";
 import { buyTickets, contributeItems } from "./lottery-play";
 import { lotteryHistory, lowestGap } from "./lottery-reads";
 import {
@@ -151,6 +152,31 @@ describe("contributions", () => {
 });
 
 describe("draw", () => {
+	test("the draw time ends the sale, also while the draw has not run yet", async () => {
+		const user = await makeUser({ luckycoins: 5 });
+		const itemIds = await makeStakeItems(user, [500]);
+		const lottery = await ensureOpenLottery();
+		const lotteryId = String(lottery._id);
+		await buyTickets(user, { amount: 1, lotteryId, start: 1 });
+		await forceDue(lottery._id);
+		const late = [
+			await codeOf(buyTickets(user, { amount: 1, lotteryId, start: 2 })),
+			await codeOf(buyRandomTickets(user, { count: 1, lotteryId })),
+			await codeOf(contributeItems(user, { itemIds, lotteryId })),
+		];
+		expect(late).toEqual(["LOTTERY_ENDED", "LOTTERY_ENDED", "LOTTERY_ENDED"]);
+		expect((await profileOf(user.id))?.luckycoins).toBe(4);
+		expect(await inventoryOf(user.userId)).toHaveLength(1);
+		expect(await LotteryTicketModel.countDocuments({})).toBe(1);
+		expect(await LotteryModel.findById(lottery._id).lean()).toMatchObject({
+			itemCount: 0,
+			status: "open",
+			ticketCount: 1,
+		});
+		// An outage over the draw time ends with the draw, not an hour later.
+		expect(drawLotteryJob.runOnStart).toBe(true);
+	});
+
 	test("provably fair winner gets the items in their inventory, coins reset, idempotent", async () => {
 		const host = await makeUser();
 		const items = await makeStakeItems(host, [500, 700]);

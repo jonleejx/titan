@@ -15,6 +15,27 @@ import { ACTIVITY_TYPES, recordActivity } from "./common";
 import { CasinoError, isDuplicateKey } from "./errors";
 import { lockRefOf } from "./lottery";
 import { holdItems } from "./round-holds";
+import type { Session } from "./types";
+
+/**
+ * The lottery while it takes tickets and items. Its draw time ends that, not
+ * the job that draws it: after an outage the job can be late.
+ */
+export async function lotteryOnSale(lotteryId: string, session: Session) {
+	const lottery = await LotteryModel.findOne(
+		{ _id: lotteryId, drawAt: { $gt: new Date() }, status: "open" },
+		{ _id: 1, number: 1 },
+		{ session }
+	).lean();
+	if (!lottery) {
+		throw new CasinoError(
+			409,
+			"LOTTERY_ENDED",
+			"This lottery has ended. The next one starts right after the draw."
+		);
+	}
+	return lottery;
+}
 
 /* -------------------------------- tickets --------------------------------- */
 
@@ -59,18 +80,7 @@ export async function buyTickets(
 		try {
 			// biome-ignore lint/performance/noAwaitInLoops: retry on a concurrent purchase of the same number
 			return await withTransaction(async (session) => {
-				const lottery = await LotteryModel.findOne(
-					{ _id: input.lotteryId, status: "open" },
-					{ _id: 1 },
-					{ session }
-				).lean();
-				if (!lottery) {
-					throw new CasinoError(
-						409,
-						"LOTTERY_ENDED",
-						"This lottery has already ended! Please refresh for the next one."
-					);
-				}
+				const lottery = await lotteryOnSale(input.lotteryId, session);
 				const existing = await LotteryTicketModel.find(
 					{ lotteryId: lottery._id, ticket: { $gte: start, $lte: end } },
 					{ _id: 0, ticket: 1 },
@@ -188,18 +198,7 @@ export async function contributeItems(
 	}
 	const result = await withTransaction(async (session) => {
 		await assertNotTradeBanned({ userId: user.id }, [], new Date(), session);
-		const lottery = await LotteryModel.findOne(
-			{ _id: input.lotteryId, status: "open" },
-			{ _id: 1, number: 1 },
-			{ session }
-		).lean();
-		if (!lottery) {
-			throw new CasinoError(
-				409,
-				"LOTTERY_ENDED",
-				"This lottery has already ended! Please refresh for the next one."
-			);
-		}
+		const lottery = await lotteryOnSale(input.lotteryId, session);
 		const items = await holdItems(
 			user.id,
 			input.itemIds,

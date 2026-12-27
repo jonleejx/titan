@@ -22,6 +22,9 @@ export const job = defineJob({
 		});
 		return { ...result, failed: result.resetFailures };
 	},
+	// A draw that fell in an outage or a release runs at the start, not up to an
+	// hour later.
+	runOnStart: true,
 	// Hourly: draws only happen once `drawAt` (Sunday 00:00 UTC) has passed, so
 	// this still draws weekly, but an interrupted lucky-coin reset is retried
 	// within the hour instead of a week later.

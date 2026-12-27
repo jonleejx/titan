@@ -30,6 +30,7 @@ import {
 	withRetries,
 } from "../core/batch-action";
 import { CasinoError, isDuplicateKey } from "./errors";
+import { lotteryOnSale } from "./lottery-play";
 import { lowestGap } from "./lottery-reads";
 import type { Actor } from "./safe";
 import type { ObjectId, Session } from "./types";
@@ -92,18 +93,7 @@ async function buyRound(
 	requested: number
 ): Promise<LotteryBatchResult> {
 	return await withTransaction(async (session) => {
-		const lottery = await LotteryModel.findOne(
-			{ _id: lotteryId, status: "open" },
-			{ _id: 1 },
-			{ session }
-		).lean();
-		if (!lottery) {
-			throw new CasinoError(
-				409,
-				"LOTTERY_ENDED",
-				"This lottery has already ended! Please refresh for the next one."
-			);
-		}
+		const lottery = await lotteryOnSale(lotteryId, session);
 		const profile = await ProfileModel.findOne(
 			{ userId: user.id },
 			{ luckycoins: 1 },
