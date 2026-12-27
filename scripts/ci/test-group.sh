@@ -13,6 +13,10 @@
 #        loads the app once for all its files, and runs every file that failed again
 #        on its own: only that second run can fail the job (apps/server
 #        src/scripts/test-shared.ts, #966). ALONE=1 runs every file on its own.
+# CLIENT_ONLY=1 (trials of a change to the website, the apps for players or their
+# packages, scripts/ci/trial-lines.ts) makes group 0 the other packages' tests and the
+# server tests that name one of those folders, such as those that look for a picture
+# in apps/web/public.
 # First waits for the MongoDB replica set ci.yml starts in the background
 # ($RUNNER_TEMP/mongo.rc). Each part's output is one log group; each failed
 # part is an ::error:: line, and the job fails when any part failed. A server
@@ -83,7 +87,17 @@ finish() { # waits for all of them, each one's output in the log
   done
 }
 
-if [ "$group" = 0 ]; then
+if [ "$group" = 0 ] && [ "${CLIENT_ONLY:-}" = 1 ]; then
+  # The folder as a path or as one part of it: "../web/public", join("..", "web").
+  names_client="[\"'\`./](web|native|desktop|extension)[\"'/]|packages/(site|ui|tf-stage)"
+  mapfile -t readers < <(cd apps/server && grep -rlE --include='*.test.ts' "$names_client" src | grep -vxF "$ROUTE_ACCESS" | sort)
+  if [ "${#readers[@]}" = 0 ]; then
+    echo "::error::No server test names a client folder: the search in test-group.sh is wrong"
+    exit 1
+  fi
+  start "Server tests that read client folders (${#readers[@]} files)" "$script" "${readers[@]/#/./}"
+  part "Tests (other packages)" bunx turbo run test --filter=!server
+elif [ "$group" = 0 ]; then
   start "Route access (every route as every kind of user)" test "$ROUTE_ACCESS"
   start "Server tests: shop and trades ($COMMERCE)" "$script" "$COMMERCE"
   part "Query plans" bun run test:query-plans

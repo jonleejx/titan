@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { chooseLines, LINES, trialJobs, workInLines } from "./trial-lines";
+import {
+	chooseLines,
+	LINES,
+	onlyClient,
+	trialGroups,
+	trialJobs,
+	workInLines,
+} from "./trial-lines";
 
 const waiting = (name: string) => ({ name, status: "pending" });
 const EMPTY = workInLines([]);
@@ -22,6 +29,38 @@ describe("the work in each line", () => {
 	test("jobs without a line, or with one of other workflows, are left out", () => {
 		const work = workInLines([waiting("Tests (3)"), waiting("Tests, side-1")]);
 		expect(work).toEqual(EMPTY);
+	});
+});
+
+describe("the test groups of a trial", () => {
+	const file = (path: string, before = path) =>
+		`diff --git a/${before} b/${path}`;
+	const page = file("apps/web/src/app/(site)/shop/page.tsx");
+
+	test("a change to client folders alone needs group 0 alone", () => {
+		expect(onlyClient([page, file("packages/ui/src/card.tsx")])).toBe(true);
+		expect(trialGroups([0, 1, 2, 3, 4], true)).toEqual([0]);
+	});
+
+	test("one file from elsewhere, or a list that is missing, keeps all groups", () => {
+		for (const other of [
+			file("apps/server/src/app.ts"),
+			file("apps/web/src/moved.ts", "packages/contracts/src/moved.ts"),
+			file("apps/web/package.json"),
+			file("apps/website/a.ts"),
+			'diff --git "a/apps/web/\\303\\251.ts" "b/apps/web/\\303\\251.ts"',
+		]) {
+			expect(onlyClient([page, other])).toBe(false);
+		}
+		expect(onlyClient([])).toBe(false);
+		expect(trialGroups([0, 1, 2, 3, 4], false)).toEqual([0, 1, 2, 3, 4]);
+	});
+
+	test("groups that do not exist are left out, a repeat of one group stays", () => {
+		expect(trialGroups([0, 1, 2, 3, 4, 5, 6, 7, 8], false)).toEqual([
+			0, 1, 2, 3, 4,
+		]);
+		expect(trialGroups([2], true)).toEqual([2]);
 	});
 });
 

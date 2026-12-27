@@ -4,7 +4,7 @@
 // jobs of the other trials: with fixed lines by odd and even run numbers one half
 // waited two hours while the other half waited one. Job names end in their line
 // ("Tests (3), side-13"), which is how a later run finds the work in each.
-import { appendFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 
 /** Lines of trials alone. One more is one machine less for the pushes to main. */
 export const LINES = [3, 4, 5, 6, 12, 13];
@@ -18,6 +18,32 @@ const MINUTES: [string, number][] = [
 	["Lint", 3],
 ];
 const LINE = /, side-(\d+)$/;
+
+/** Test groups of scripts/ci/test-group.sh: 0 to this one. */
+const LAST_GROUP = 4;
+
+// One file of a patch, with both its names in the website, the apps for players or
+// the packages that only those use. A package.json is not such a file: it can change
+// what the server gets installed.
+const CLIENT =
+	"(?:apps/(?:web|native|desktop|extension)|packages/(?:site|ui|tf-stage))/";
+const CLIENT_FILE = new RegExp(`^diff --git a/${CLIENT}\\S+ b/${CLIENT}\\S+$`);
+
+/** True when no server test but those that read these folders can see the change. */
+export function onlyClient(diffLines: string[]): boolean {
+	return (
+		diffLines.length > 0 &&
+		diffLines.every(
+			(line) => CLIENT_FILE.test(line) && !line.endsWith("/package.json")
+		)
+	);
+}
+
+/** The test groups that run: those asked for that exist, group 0 alone for a client change. */
+export function trialGroups(groups: number[], client: boolean): number[] {
+	const real = groups.filter((group) => group >= 0 && group <= LAST_GROUP);
+	return client && real.includes(0) ? [0] : real;
+}
 
 export interface TrialJob {
 	name: string;
@@ -128,6 +154,7 @@ async function openJobs(own: string): Promise<TrialJob[]> {
 
 if (import.meta.main) {
 	const {
+		CHANGED,
 		GITHUB_OUTPUT,
 		GITHUB_RUN_ID,
 		GITHUB_RUN_NUMBER,
@@ -150,16 +177,27 @@ if (import.meta.main) {
 			}
 		}
 	}
+	const changed =
+		CHANGED && existsSync(CHANGED)
+			? readFileSync(CHANGED, "utf8").split("\n").filter(Boolean)
+			: [];
+	const asked = JSON.parse(TEST_GROUPS || "[]") as number[];
+	const client = onlyClient(changed) && asked.includes(0);
+	const groups = trialGroups(asked, client);
+	console.log("test groups:", groups, client ? "(client files only)" : "");
 	console.log("minutes of work in each line:", Object.fromEntries(work));
 	const lines = JSON.stringify(
 		chooseLines(
-			trialJobs(PARTS ?? "", JSON.parse(TEST_GROUPS || "[]") as number[]),
+			trialJobs(PARTS ?? "", groups),
 			work,
 			Number(GITHUB_RUN_NUMBER ?? 0)
 		)
 	);
 	console.log(lines);
 	if (GITHUB_OUTPUT) {
-		appendFileSync(GITHUB_OUTPUT, `lines=${lines}\n`);
+		appendFileSync(
+			GITHUB_OUTPUT,
+			`lines=${lines}\ngroups=${JSON.stringify(groups)}\nclient=${client ? 1 : ""}\n`
+		);
 	}
 }
