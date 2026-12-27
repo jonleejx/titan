@@ -305,6 +305,11 @@ addons_install() {
 		tf2_install "$p/translations/ff2_rewrite.phrases.txt" "$G/tf/addons/sourcemod/translations/goomba.phrases.txt" "$SM/translations/"
 		tf2_install "$p/translations/ru/ff2_rewrite.phrases.txt" "$SM/translations/ru/"
 		for a in "$f"/*/; do for x in models materials sound scripts; do [[ -d $a$x ]] && as_tf2 cp -r "$a$x" "$TF/"; done; done
+		# Ninja Spy's model names two eye materials that its pack lacks: they point at the eyes of TF2's Spy (#3720).
+		for x in l r; do
+			printf 'patch\n{\n\tinclude "materials/models/player/spy/eyeball_%s.vmt"\n}\n' "$x" >"$f/eyeball_$x.vmt"
+			tf2_install -D "$f/eyeball_$x.vmt" "$TF/materials/freak_fortress_2/ninjaspy/eyeball_$x.vmt"
+		done
 		# x10's own configs (titantf/Freak-Fortress-x10): vsh_.cfg sets sm_tf2x10_setmod vshff2.
 		tf2_install "$G"/tf/addons/sourcemod/configs/x10.{default,vshff2}.txt "$SM/configs/"
 		# Built here: the bots' walking (plugins/vshbots_move.sp, deathrun's copy has the same bug) and the boss

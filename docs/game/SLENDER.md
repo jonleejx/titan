@@ -45,7 +45,7 @@ The Slender Fortress mode of the x1000 Multi-Mod servers: how it is set up, and 
   (#3710). Titan Launcher has two packs:
   `mode-sf2` holds every file the plugin and the boss profiles name, `maps-slender` the `slender_` maps.
 - Three maps have a prop whose model nobody ever shipped, two a wall texture. `titan-server/mapprops.sp` takes the prop out
-  (Fright Yard's gets the copy the map packs) and offers the texture (release `content-20261227-slender-pink`, #3709).
+  (Fright Yard's gets the copy the map packs) and offers the texture (release `content-20261228-slender-pink`, #3709).
 
 ## Credits
 

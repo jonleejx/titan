@@ -42,6 +42,5 @@ void MapProps_OnMapStart()
 	if (MapProps_NeedsPink(map))
 	{
 		AddFileToDownloadsTable("materials/freak_fortress_2/alicedoll/pink.vmt");
-		AddFileToDownloadsTable("materials/freak_fortress_2/alicedoll/pink.vtf");
 	}
 }
