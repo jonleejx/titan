@@ -24,7 +24,7 @@ export const INVENTORY_MESSAGES: readonly string[] = [
 	"Browse and manage your inventory.",
 	"Browse them in the Shop",
 	"Came on top",
-	"Cannot be sold on the Marketplace",
+	"Cannot be sold on the Market",
 	"Cannot be sold to the shop",
 	"Chests drop in-game, from supply drops and events.",
 	"Choose all",

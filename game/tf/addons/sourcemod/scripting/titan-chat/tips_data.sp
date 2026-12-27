@@ -148,7 +148,7 @@ char g_sTips[][] =
 	"{{MVM}}Fewer than 3 players on MvM? Everyone gets +50% XP. Type `/seed` to call for backup on Discord.",
 	"Titan Launcher installs our custom item sounds, models and materials before you join. Type `/launcher` to get it.",
 	"{{not:IDLE}}{{map:cp_orange_}}MONOCULUS or Merasmus can appear on Orange maps with 5 or more players. Every boss kill gives everyone 300 XP.",
-	"{{cmd:sm_posts}}Looking for a trade? `/posts` opens the trade posts of other players, and `/market` the marketplace.",
+	"{{cmd:sm_posts}}Looking for a trade? `/posts` opens the trade posts of other players, and `/market` the Market.",
 	"Reach level 150 to rebirth for a permanent career XP boost, up to 3x. Type `/rebirth` or visit `titan.tf/rebirth`.",
 	"Type `/rank` for your level and rank, `/top` for the leaderboards, `/around` for the players near you.",
 	"{{not:IDLE}}{{cmd:sm_sidequest}}Team contracts ask your team to escort, protect, defend, destroy or capture before the clock runs out. A failed one never costs the round.",

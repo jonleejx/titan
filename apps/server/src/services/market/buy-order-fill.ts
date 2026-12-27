@@ -53,7 +53,7 @@ async function noteOwnSale(
 				payload,
 				push: false,
 				recipientId: toObjectId(sellerId),
-				title: "Item Sold on Marketplace",
+				title: "Item Sold on the Market",
 				type: "market.listing.sold",
 			},
 		],

@@ -132,13 +132,15 @@ const LINK_RULES: LinkRule[] = [
 		(p) => (p ? `/tickets/${p}` : null),
 	],
 	[
-		// "Item Sold on Black Market" is the title of notifications written
-		// before the rename to Marketplace: old rows keep their link.
+		// "Black Market" and "Marketplace" are the page's earlier names, in the
+		// titles of notifications written then: old rows keep their link.
 		titleIs(
 			"New Item Acquired",
 			"Item Sold on Black Market",
 			"Item Sold on Marketplace",
 			"Item Traded on Marketplace",
+			"Item Sold on the Market",
+			"Item Traded on the Market",
 			"New Gift"
 		),
 		() => "/inventory",

@@ -109,7 +109,7 @@ const SAMPLE_NOTIFICATIONS: NotificationItem[] = [
 		3,
 		"market",
 		"Your listing sold",
-		"A Team Captain sold on the marketplace."
+		"A Team Captain sold on the Market."
 	),
 	sampleNotification(
 		4,

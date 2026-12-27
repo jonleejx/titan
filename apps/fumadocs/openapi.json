@@ -35637,7 +35637,7 @@
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["market"],
-				"summary": "One item of the Marketplace (ObjectId or legacy item_id), without its listings",
+				"summary": "One item of the Market (ObjectId or legacy item_id), without its listings",
 				"parameters": [{"in":"path","name":"ref","required":true,"schema":{"type":"string","maxLength":32}},{"in":"query","name":"v","required":false,"schema":{"type":"string","maxLength":24}}]
 			}
 		},
@@ -41706,7 +41706,7 @@
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["market"],
-				"summary": "Marketplace facts, the newest sales and the shelves (just listed, most traded, wanted)"
+				"summary": "Market facts, the newest sales and the shelves (just listed, most traded, wanted)"
 			}
 		},
 		"/api/market/reputation": {
