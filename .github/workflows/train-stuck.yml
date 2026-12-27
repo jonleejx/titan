@@ -19,7 +19,25 @@ concurrency:
   group: train-stuck
 
 jobs:
+  # The test waits an hour or more for its turn, so a typo in its plugin shows here first.
+  compiles:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: game
+      - name: The test plugin compiles
+        env:
+          VENDOR_CACHE: ${{ runner.temp }}/vendor
+        run: |
+          mkdir -p "$RUNNER_TEMP/sm"
+          bash game/scripts/vendor.sh fetch compiler "$RUNNER_TEMP/sm"
+          S=game/tf/addons/sourcemod/scripting SM="$RUNNER_TEMP/sm/addons/sourcemod/scripting"
+          "$SM/spcomp64" game/tests/train-stuck-test.sp "-i$SM/include" "-i$S" "-i$S/include" "-o$RUNNER_TEMP/test.smx"
   train:
+    needs: compiles
     # In turn with the game server tests of all workflows: the site's CI goes
     # first on the 20 shared runners (#966).
     concurrency: { group: game-server-tests-3, queue: max }

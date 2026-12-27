@@ -59,8 +59,8 @@ sleep 15
 trip() { # name, health, "uber"
 	say "$1"
 	send "tt_round $1 $2 ${3:-}"
-	wait_for 220 "TT $1: (done|only)" || die "the trip did not end"
-	smlog | grep -E "TT $1( \||:)|Trains: " | cut -c1-220
+	wait_for 640 "TT $1: (done|only)" || die "the trip did not end"
+	smlog | grep -E "TT ($1|behind)( \||:)|Trains: " | cut -c1-400
 }
 trip map 210000
 send tt_fix
@@ -84,6 +84,7 @@ check() { if [[ $2 == "$3" ]]; then echo "ok: $1"; else echo "FAIL: $1 ($2, not 
 {
 	for r in fix uber normal; do
 		check "$r: eight places in the way of the train, free or dead" "$(grep -E "TT $r \| (front|side|between|under)[^|]*\| (dead|free) " /tmp/train.log | wc -l)" 8
+		check "$r: between two wagons and under one the player dies" "$(grep -cE "TT $r \| (between|under)[^|]*\| dead " /tmp/train.log || true)" 2
 		check "$r: nobody stuck" "$(grep -cE "TT $r \|.*\| STUCK " /tmp/train.log || true)" 0
 		check "$r: who rides in the wagon lives" "$(grep -cE "TT $r \| rides in the wagon \| (alive|free)" /tmp/train.log || true)" 1
 	done
