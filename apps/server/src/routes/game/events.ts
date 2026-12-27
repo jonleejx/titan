@@ -59,7 +59,7 @@ async function handleBatch(c: Context<GameEnv>) {
 	return c.json(res);
 }
 
-const limit = perServerLimit("game.batch", 120);
+const limit = perServerLimit("game.batch", LIMITS.batchRequestsPerMinute);
 
 const batchDoc = describe({
 	// The body is read by `readJsonBody` (byte limit before parsing) and each

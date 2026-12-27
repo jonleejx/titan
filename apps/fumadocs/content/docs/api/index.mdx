@@ -113,8 +113,8 @@ client connects again.
   any event the connection is dead: close it and open a new one.
 - **Presence:** the website opens its stream with `?presence=1`, which keeps the signed-in user
   "online on the web" while the stream is open. Other clients leave it out.
-- **Too many streams:** `429 RATE_LIMITED`. The limits are 6 per session, 12 per account, 30 per
-  address and 300 per IPv6 /48.
+- **Too many streams:** `429 RATE_LIMITED`. The limits are 6 per session, 12 per account, 30
+  signed-out streams per address, and 300 in total per IPv4 address or IPv6 /48.
 - **No hints right now:** `503 LIVE_UNAVAILABLE`. This and the 429 carry `Retry-After`, and
   polling keeps working meanwhile.
 - **A server without the stream** answers `404`.

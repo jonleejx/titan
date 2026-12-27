@@ -166,7 +166,7 @@ Base path `/api/game/v1`, `Authorization: Bearer <server token>`. Design and rul
 | `presenceSweepSeconds` | 600 |
 | `privateGraceSeconds` | 600 |
 | `defaultMaxAttempts` | 20 |
-| `batchRequestsPerMinute` | 120 |
+| `batchRequestsPerMinute` | 600 |
 | `snapshotRequestsPerMinute` | 600 |
 | `revsRequestsPerMinute` | 120 |
 | `otherRequestsPerMinute` | 300 |

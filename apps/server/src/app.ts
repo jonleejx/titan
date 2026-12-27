@@ -55,6 +55,7 @@ import { secureHeaders } from "hono/secure-headers";
 
 import { ENV } from "./env.server";
 import { ageGate } from "./lib/age-gate";
+import { withRetryAfter } from "./lib/auth-rate-limit";
 import {
 	banAllowsAuth,
 	banGate,
@@ -402,7 +403,10 @@ export function createApp() {
 		// A failed Discord/GitHub link only shows up as `?error=` on the
 		// redirect back to the site; log its code so it can be traced (#786).
 		reportLinkFailure(c.req.path, response, userId);
-		return steamLimitPage(c.req.raw, connectErrorPage(c.req.raw, response));
+		return steamLimitPage(
+			c.req.raw,
+			connectErrorPage(c.req.raw, withRetryAfter(response))
+		);
 	});
 
 	app.use("/api/*", noStoreByDefault);

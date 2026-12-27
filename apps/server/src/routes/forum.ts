@@ -418,7 +418,6 @@ export const forumRoutes = new Hono<AppEnv>()
 	.post(
 		"/preview",
 		rateLimit({
-			by: "ip",
 			key: "forum.preview",
 			max: 120,
 			store: "memory",

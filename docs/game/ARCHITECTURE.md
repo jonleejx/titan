@@ -659,8 +659,8 @@ Server-side limits:
 
 1. **Authenticate** with `requireGameServer` (existing `serverFromToken`, plus the
    previous-key grace window and `suspendedAt` check of §9.1). The body limit runs before
-   parsing. Rate limit `game.batch` at 120 requests/min per server (Mongo store, so the
-   limit holds across instances).
+   parsing. Rate limit `game.batch` at `LIMITS.batchRequestsPerMinute` (600) per server, counted
+   in the API process.
 2. **Validate the envelope shell** with zod (`BatchRequestShellSchema`: `server` object and an
    `events` array of ≤ 200 plain objects). Only a malformed shell is a 400. Each event is
    then validated **individually** against `EventEnvelopeSchema`; a bad one becomes
@@ -2493,7 +2493,7 @@ Run the suites from `apps/server` with `bun test src/services/game`.
 |---|---|
 | `GET /ping` | `{ serverTime, server }`. The breaker probes this route. |
 | `GET /bootstrap` | `{ serverTime, server, api: { events, tuning }, sections, flat, time }`. Supports `ETag`/304. `flat` holds the server sections as dot paths. |
-| `POST /events:batch` (also `POST /events/batch`) | Body limit 256 KB and at most 200 events, otherwise 413. A bad shell is 400 `INVALID_BATCH`. 409 `INSTALL_BOUND` or `BOOT_SUPERSEDED`. Rate limit 120/min. |
+| `POST /events:batch` (also `POST /events/batch`) | Body limit 256 KB and at most 200 events, otherwise 413. A bad shell is 400 `INVALID_BATCH`. 409 `INSTALL_BOUND` or `BOOT_SUPERSEDED`. Rate limit 600/min. |
 | `GET /players/:steamId64/snapshot?sections=` | `{ steamId, userId, serverTime, revs, sections, flat, held? }`. Supports `ETag`/304, with no `ETag` while a section is `UNAVAILABLE`. Private sections need presence on the calling server. 404 before the first `session.start`. |
 | `POST /players:revs?wait&since` (also `POST /players/revs`) | `{ steamIds }` (≤ 101) → `{ revs }` for players present on the calling server; long-poll fields `cursor`, `version`, `wait` (docs/game/LONG-POLL.md) |
 | `POST /players/:steamId64/motd-token` | Capability `sso`. Returns `{ url, expiresAt }`. `GET /public/motd/:token` creates a scoped session (`game-motd`, 2 h, player routes of §9.5) |

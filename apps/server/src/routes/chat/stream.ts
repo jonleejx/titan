@@ -51,8 +51,11 @@ import { actorOf, assertNotBanned, ok } from "./context";
 const tags = ["chat"];
 const okBody = z.object({ ok: z.literal(true) });
 
-/** Open streams one user may hold (tabs, devices): many keep a dozen tabs open. */
-export const CHAT_STREAMS_PER_USER = 20;
+/**
+ * Open streams one user may hold (tabs, devices): many keep a dozen tabs open,
+ * and a chat tab has two streams, the channel's and the channel list's.
+ */
+export const CHAT_STREAMS_PER_USER = 40;
 /** Open streams of this process, all users. */
 export const CHAT_STREAMS_MAX = 2000;
 /**
