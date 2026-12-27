@@ -7,6 +7,7 @@
 // services' own status-machine guards.
 
 import {
+	buyListingQuerySchema,
 	buyListingResultSchema,
 	buyMysteryboxResultSchema,
 	createListingResultSchema,
@@ -187,6 +188,10 @@ export const marketRoutes = new Hono<AppEnv>()
 	.post(
 		"/listings/:id/buy",
 		describe({
+			errors: [
+				{ code: "LISTING_CHANGED", status: 409 },
+				{ code: "SOLD", status: 409 },
+			],
 			response: buyListingResultSchema,
 			summary: "Buy a listing with credits",
 		}),
@@ -194,11 +199,16 @@ export const marketRoutes = new Hono<AppEnv>()
 		buyLimit,
 		idempotent(),
 		validate("param", idParam),
+		validate("query", buyListingQuerySchema),
 		async (c) =>
 			c.json(
 				await runEffect(
 					c,
-					buyListingEffect(actorOf(c), c.req.valid("param").id)
+					buyListingEffect(
+						actorOf(c),
+						c.req.valid("param").id,
+						c.req.valid("query").wear
+					)
 				)
 			)
 	)

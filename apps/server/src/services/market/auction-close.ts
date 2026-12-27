@@ -5,7 +5,8 @@
 // Called off means nobody wins: the leading bid goes back to its bidder and
 // the item to its seller. That happens when the seller or the leader may not
 // trade at the end, when staff took the item off the Marketplace meanwhile,
-// and when one of the two is banned for good (./ban-cleanup.ts).
+// when a held weapon is far more worn than at the leading bid, and when one of
+// the two is banned for good (./ban-cleanup.ts).
 //
 // An auction of Titan itself (#244) holds no item. Its winner's copy is made
 // here, in the transaction that ends the auction, and the bid they paid goes to
@@ -30,8 +31,10 @@ import {
 	type ObjectId,
 	type Session,
 } from "./common";
+import { heldWear } from "./sale-wear";
 import { afterItemWrite, paySeller, recordSale } from "./settlement";
 import { marketBlockReason } from "./tradable";
+import { farMoreWorn } from "./trade-agreed";
 import { transferBlocked } from "./transfer-guard";
 
 /** Type of the wallet entries' reference. */
@@ -347,7 +350,11 @@ async function maySell(
 	const def = await StoreItemModel.findById(auction.itemId, null, {
 		session,
 	}).lean();
-	return def !== null && (!player || marketBlockReason(def) === null);
+	if (def === null || (player && marketBlockReason(def) !== null)) {
+		return false;
+	}
+	const wear = await heldWear(auction.heldItemId, session);
+	return !farMoreWorn(auction.leaderWear, wear);
 }
 
 /**

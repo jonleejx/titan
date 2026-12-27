@@ -83,6 +83,7 @@ export const marketItemTradeRoutes = new Hono<AppEnv>()
 		"/listings/:id/trade",
 		describe({
 			errors: [
+				{ code: "LISTING_CHANGED", status: 409 },
 				{ code: "MISSING_ITEMS", status: 409 },
 				{ code: "SOLD", status: 409 },
 			],
@@ -96,10 +97,12 @@ export const marketItemTradeRoutes = new Hono<AppEnv>()
 		validate("param", idParam),
 		validate("json", tradeForListingSchema),
 		async (c) => {
+			const { give, wear } = c.req.valid("json");
 			const body: TradeForListingResult = await tradeForListing(
 				actorOf(c),
 				c.req.valid("param").id,
-				c.req.valid("json").give
+				give,
+				wear
 			);
 			return c.json(body);
 		}

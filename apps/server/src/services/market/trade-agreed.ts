@@ -58,8 +58,14 @@ export const agreedOn = (copy: AgreedRead): AgreedCopy => ({
 
 const MARKS = ["customName", "customText", "paint", "titleSize"] as const;
 const COUNTS = ["kills", "quantity"] as const;
-/** Percent of its durability a weapon may lose in normal play before the offer ends. */
+/** Percent of its durability a weapon may lose in normal play before a deal ends. */
 const WEAR_ALLOWED = 10;
+
+/** Whether a weapon at `now` percent is far more worn than it was at `then`. */
+export const farMoreWorn = (
+	then: number | null | undefined,
+	now: number | null | undefined
+): boolean => (now ?? 0) + WEAR_ALLOWED < (then ?? 0);
 
 /** Whether a copy lost something it had. `wear`: a far more worn weapon counts too. */
 function lostSomething(
@@ -70,7 +76,7 @@ function lostSomething(
 	return (
 		MARKS.some((mark) => Boolean(then[mark]) && then[mark] !== now[mark]) ||
 		COUNTS.some((count) => (now[count] ?? 0) < (then[count] ?? 0)) ||
-		(wear && (now.wearPercent ?? 0) + WEAR_ALLOWED < (then.wearPercent ?? 0))
+		(wear && farMoreWorn(then.wearPercent, now.wearPercent))
 	);
 }
 

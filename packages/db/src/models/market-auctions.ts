@@ -49,6 +49,8 @@ const marketAuctionSchema = new Schema(
 		leader: { min: 1, type: Number },
 		leaderId: { ref: "User", type: ObjectId },
 		leaderSteamId: { type: String },
+		/** Percent of its durability the held weapon had left at the leading bid. */
+		leaderWear: { min: 0, type: Number },
 		/** The player who started it; unset for an auction of Titan itself. */
 		sellerId: { ref: "User", type: ObjectId },
 		sellerSteamId: { type: String },

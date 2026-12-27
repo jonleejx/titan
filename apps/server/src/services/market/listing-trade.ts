@@ -22,6 +22,7 @@ import {
 import { assertWantsTradable, moveToSeller, resolveGiven } from "./item-trades";
 import { type ListingLean, listedItem } from "./listing-views";
 import { afterWrite, ownRecentPurchase } from "./listings";
+import { assertWearAsSeen } from "./sale-wear";
 import { paySeller, recordSale } from "./settlement";
 import { assertItemMarketable } from "./tradable";
 import { assertTransferAllowed } from "./transfer-guard";
@@ -29,7 +30,8 @@ import { assertTransferAllowed } from "./transfer-guard";
 export async function tradeForListing(
 	actor: Actor,
 	listingId: Id,
-	give?: string[]
+	give?: string[],
+	seenWear?: number
 ): Promise<TradeForListingResult> {
 	const result = await afterWrite(
 		withTransaction(async (session) => {
@@ -74,6 +76,7 @@ export async function tradeForListing(
 					"This listing does not ask for items."
 				);
 			}
+			assertWearAsSeen(listing, seenWear);
 			await assertTransferAllowed({
 				actor,
 				creditsFrom: listing.price > 0 ? [actor] : [],

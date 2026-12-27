@@ -58,6 +58,7 @@ export interface AuctionLean {
 	leader?: number | null;
 	leaderId?: ObjectId | null;
 	leaderSteamId?: string | null;
+	leaderWear?: number | null;
 	sellerId?: ObjectId | null;
 	sellerSteamId?: string | null;
 	startedAt: Date;

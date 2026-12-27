@@ -71,6 +71,15 @@ export const createMysteryboxSchema = z.object({
 });
 export type CreateMysteryboxBody = z.input<typeof createMysteryboxSchema>;
 
+/** `POST /api/market/listings/:id/buy`. */
+export const buyListingQuerySchema = z.object({
+	/**
+	 * The listed weapon's `item.wear.percent` as the buyer saw it. One that lost
+	 * much since is not sold. Left out for an item without wear.
+	 */
+	wear: z.coerce.number().int().min(0).max(200).optional(),
+});
+
 export const tradePartnerQuerySchema = z.object({
 	partner: z.string().trim().min(1).max(32),
 	/** Empty without the player's trade URL: their setting decides (#1738). */

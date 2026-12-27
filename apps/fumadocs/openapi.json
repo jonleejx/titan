@@ -36534,11 +36534,12 @@
 						},
 						"description": "Success"
 					},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`LISTING_CHANGED`; `SOLD`","x-error-codes":["LISTING_CHANGED","SOLD"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["market"],
 				"summary": "Buy a listing with credits",
-				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"in":"query","name":"wear","required":false,"schema":{"type":"integer","minimum":0,"maximum":200}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -36859,13 +36860,13 @@
 						},
 						"description": "Success"
 					},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`MISSING_ITEMS`; `SOLD`","x-error-codes":["MISSING_ITEMS","SOLD"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`LISTING_CHANGED`; `MISSING_ITEMS`; `SOLD`","x-error-codes":["LISTING_CHANGED","MISSING_ITEMS","SOLD"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["market"],
 				"summary": "Trade for a listing that asks for items: the wanted copies go to the seller",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"give":{"maxItems":40,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}}}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"give":{"maxItems":40,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"wear":{"type":"integer","minimum":0,"maximum":200}}}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}

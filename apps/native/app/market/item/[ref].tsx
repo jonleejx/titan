@@ -64,10 +64,15 @@ function useBuyListing(ref: string) {
 			return saved;
 		},
 		once: true,
-		request: (listing) => ({
-			method: "POST",
-			path: paths.listingBuy(listing.id),
-		}),
+		request: (listing) => {
+			const path = paths.listingBuy(listing.id);
+			// The wear on this page: a weapon that lost much since is not sold.
+			const wear = listing.item?.wear?.percent;
+			return {
+				method: "POST",
+				path: wear === undefined ? path : `${path}?wear=${wear}`,
+			};
+		},
 		successMessage: (result) => result.label || "Purchased",
 	});
 }

@@ -3,6 +3,7 @@
 // Requires the local replica set: bun test apps/server/src/services/market
 import { afterEach, describe, expect, test } from "bun:test";
 import {
+	BankItemModel,
 	LedgerEntryModel,
 	MarketSaleModel,
 	NotificationModel,
@@ -151,6 +152,69 @@ describe("the close job", () => {
 		expect(await creditsOf(ann)).toBe(1000);
 		expect(await creditsOf(seller)).toBe(0);
 		expect(await copiesOf(seller, item._id)).toBe(1);
+	});
+});
+
+describe("a held weapon that wears down after a bid", () => {
+	/** Put this durability, of 900, on the weapon the auction holds. */
+	async function wearTo(id: Parameters<typeof auctionOf>[0], left: number) {
+		const { heldItemId } = await auctionOf(id);
+		await BankItemModel.updateOne(
+			{ _id: heldItemId },
+			{
+				$set: {
+					weapon: {
+						attrs: [{ id: 2, value: 1.5 }],
+						classType: 6,
+						defindex: 15,
+						durability: left,
+						entityClass: "tf_weapon_minigun",
+						maxDurability: 900,
+						slot: 0,
+						source: "giant",
+						title: "Giant Heavy's Minigun",
+					},
+				},
+			}
+		);
+	}
+
+	/** Ann bids $5.00 on a full weapon; at the end it has `left` of 900. */
+	async function wornAuction(left: number) {
+		const made = await runningAuction();
+		const ann = await makeUser("ann", 1000);
+		await wearTo(made.id, 900);
+		await placeBid(ann, made.id, 500);
+		await wearTo(made.id, left);
+		const end = new Date();
+		await endAt(made.id, end);
+		return { ...made, ann, end };
+	}
+
+	test("far more worn: bid and item go back", async () => {
+		const { ann, end, id, item, seller } = await wornAuction(450);
+		expect((await closeDueAuctions(end)).cancelled).toBe(1);
+		expect((await auctionOf(id)).status).toBe("cancelled");
+		expect(await creditsOf(ann)).toBe(1000);
+		expect(await creditsOf(seller)).toBe(0);
+		expect(await copiesOf(seller, item._id)).toBe(1);
+	});
+
+	test("the wear of normal play: sold", async () => {
+		const { ann, end, item, seller } = await wornAuction(810);
+		expect((await closeDueAuctions(end)).sold).toBe(1);
+		expect(await creditsOf(seller)).toBe(500);
+		expect(await copiesOf(ann, item._id)).toBe(1);
+	});
+
+	test("a higher bid is a bid on the weapon as it is now", async () => {
+		const { end, id, item } = await wornAuction(450);
+		const bob = await makeUser("bob", 1000);
+		await placeBid(bob, id, 600, () => new Date(end.getTime() - 1));
+		const later = new Date();
+		await endAt(id, later);
+		expect((await closeDueAuctions(later)).sold).toBe(1);
+		expect(await copiesOf(bob, item._id)).toBe(1);
 	});
 });
 

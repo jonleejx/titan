@@ -70,6 +70,8 @@ export const tradeForListingSchema = z.object({
 		.array(exchangeId)
 		.max(LISTING_WANT_MAX_KINDS * LISTING_WANT_MAX_QUANTITY)
 		.optional(),
+	/** The listed weapon's `item.wear.percent` as the buyer saw it. */
+	wear: z.number().int().min(0).max(200).optional(),
 });
 export type TradeForListingBody = z.input<typeof tradeForListingSchema>;
 

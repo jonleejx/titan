@@ -48,6 +48,7 @@ import {
 } from "./common";
 import { listRefusal } from "./listings";
 import { referencePrice, validateListingPrice } from "./price-cap";
+import { heldWear } from "./sale-wear";
 import { afterItemWrite } from "./settlement";
 import { assertShelfFree } from "./shelves";
 import { assertItemMarketable, assertMarketable } from "./tradable";
@@ -341,6 +342,7 @@ async function bidInTransaction(
 	const bidder = await bidderNumber(auction, userId, session);
 	const wins = charged === winningBid(auctionLadder(auction));
 	const endsAt = new Date(endAfterBid(auction.endsAt.getTime(), now.getTime()));
+	const leaderWear = await heldWear(auction.heldItemId, session);
 	const extended = !wins && endsAt.getTime() !== auction.endsAt.getTime();
 	// Conditional on what was read: of two bids at once only one is this step.
 	const next = await MarketAuctionModel.findOneAndUpdate(
@@ -360,6 +362,7 @@ async function bidInTransaction(
 				currentBid: charged,
 				leader: bidder,
 				leaderId: userId,
+				leaderWear,
 				...(extended ? { endsAt } : {}),
 				...(actor.steamId ? { leaderSteamId: actor.steamId } : {}),
 			},

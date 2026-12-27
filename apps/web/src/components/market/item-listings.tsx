@@ -101,17 +101,19 @@ export function ItemListings({
 		invalidateInventory();
 	};
 	const buy = useMarketAction(
-		(id: string, attempt) => {
+		({ id, wear }: { id: string; wear?: number }, attempt) => {
 			market.touch();
+			// The wear on this page: a weapon that lost much since is not sold.
+			const seen = wear === undefined ? "" : `?wear=${wear}`;
 			return api.post<BuyListingResult>(
-				`/api/market/listings/${id}/buy`,
+				`/api/market/listings/${id}/buy${seen}`,
 				undefined,
 				attempt
 			);
 		},
 		{
 			// With the item known, the item card turns over instead (#852).
-			onSuccess: (d, id) => {
+			onSuccess: (d, { id }) => {
 				if (d.item) {
 					showGot(d.item, d.copyId, {
 						level: d.level,
@@ -127,11 +129,11 @@ export function ItemListings({
 		}
 	);
 	const trade = useMarketAction(
-		(vars: { give: string[]; id: string }, attempt) => {
+		(vars: { give: string[]; id: string; wear?: number }, attempt) => {
 			market.touch();
 			return api.post<TradeForListingResult>(
 				`/api/market/listings/${vars.id}/trade`,
-				{ give: vars.give },
+				{ give: vars.give, wear: vars.wear },
 				attempt
 			);
 		},
@@ -188,7 +190,12 @@ export function ItemListings({
 					onPlaceOrder: (body) => market.place.mutate(body),
 					onSellNow: (inventoryItemId, minPrice) =>
 						market.sellNow.mutate({ inventoryItemId, minPrice }),
-					onTrade: (listing, give) => trade.mutate({ give, id: listing.id }),
+					onTrade: (listing, give) =>
+						trade.mutate({
+							give,
+							id: listing.id,
+							wear: listing.item?.wear?.percent,
+						}),
 					pending:
 						market.place.isPending ||
 						market.cancel.isPending ||
@@ -206,7 +213,9 @@ export function ItemListings({
 					tradesFooter: <LoadMore query={trades.query} />,
 					viewerState: market.viewer.data,
 				}}
-				onBuy={(listing) => buy.mutate(listing.id)}
+				onBuy={(listing) =>
+					buy.mutate({ id: listing.id, wear: listing.item?.wear?.percent })
+				}
 				stopped={first?.stopped}
 				viewer={
 					me ? { credits: me.balances.credits, userId: me.user.id } : null

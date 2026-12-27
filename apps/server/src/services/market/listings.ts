@@ -49,6 +49,7 @@ import { validateWants, type WantInput } from "./item-trades";
 import { boughtCopyId, listingCopies } from "./listing-copies";
 import { type ListingLean, listedItemEffect } from "./listing-views";
 import { referencePrice, validateListingPrice } from "./price-cap";
+import { assertWearAsSeen } from "./sale-wear";
 import {
 	afterItemWrite,
 	clearItemCaches,
@@ -309,7 +310,8 @@ export const ownRecentPurchase = (
 /** buy_market_item.php: buy a listing with credits, pay the seller. */
 export const buyListingEffect = Effect.fn("market.buyListing")(function* (
 	actor: Actor,
-	listingId: Id
+	listingId: Id,
+	seenWear?: number
 ) {
 	const result = yield* transaction((session) =>
 		Effect.gen(function* () {
@@ -347,6 +349,7 @@ export const buyListingEffect = Effect.fn("market.buyListing")(function* (
 					"This listing asks for items. Use Trade for it."
 				);
 			}
+			yield* trySync(() => assertWearAsSeen(listing, seenWear), isMarketError);
 			// A listing made before a ban sells nothing after it.
 			yield* transferAllowedEffect({
 				actor,
@@ -441,8 +444,8 @@ export const buyListingEffect = Effect.fn("market.buyListing")(function* (
 	return result.view;
 }, afterWriteEffect);
 
-export const buyListing = (actor: Actor, listingId: Id) =>
-	runPromise(buyListingEffect(actor, listingId));
+export const buyListing = (actor: Actor, listingId: Id, seenWear?: number) =>
+	runPromise(buyListingEffect(actor, listingId, seenWear));
 
 /** Removing a listing that ended while its page was open (#2963). */
 const ALREADY_SOLD = "Too late to remove it: this item was just sold.";
