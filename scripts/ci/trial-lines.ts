@@ -1,13 +1,13 @@
 // The line of each job of a trial run (try.yml, #966): a JSON object such as
-// {"types-web":4,"tests-3":14} for `side-<n>`, the lines only trials use (list in
+// {"types-web":4,"tests-3":13} for `side-<n>`, the lines only trials use (list in
 // ci.yml). Every job gets the line with the least work in it, counted from the
 // jobs of the other trials: with fixed lines by odd and even run numbers one half
 // waited two hours while the other half waited one. Job names end in their line
-// ("Tests (3), side-14"), which is how a later run finds the work in each.
+// ("Tests (3), side-13"), which is how a later run finds the work in each.
 import { appendFileSync } from "node:fs";
 
 /** Lines of trials alone. One more is one machine less for the pushes to main. */
-export const LINES = [3, 4, 5, 6, 12, 13, 14];
+export const LINES = [3, 4, 5, 6, 12, 13];
 
 /** Usual minutes of a job, by the start of its name. */
 const MINUTES: [string, number][] = [

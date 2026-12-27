@@ -9,7 +9,7 @@ run-name: "Try ${{ inputs.patch }} | ${{ inputs.parts }} | ${{ inputs.groups }}"
 #   gh workflow run try.yml -f patch=<base commit>:<blob>
 # After a fix, only the parts that failed:
 #   -f parts="types tests" -f groups="[2,5]"
-# Main's checks get the machines first: the jobs of these runs take turns in seven lines
+# Main's checks get the machines first: the jobs of these runs take turns in six lines
 # that only they use, one job per line (list in ci.yml). The job `lines` puts each job in
 # the line with the least work (scripts/ci/trial-lines.ts), so a small run does not wait
 # behind a large one while another line is nearly empty. With eight lines the jobs of a
