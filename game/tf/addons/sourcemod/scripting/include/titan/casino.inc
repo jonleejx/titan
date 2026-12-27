@@ -29,6 +29,9 @@
 #define CASINO_MYTHIC       "\x07FFD700"
 #define CASINO_TAG          TITAN_TAG
 
+/** Most whole dollars Casino_ParseCents takes: their cents still fit a 32-bit cell. */
+#define CASINO_PARSE_MAX_DOLLARS 20000000
+
 #define CASINO_SND_CHEER    "passtime/crowd_cheer.wav"
 #define CASINO_SND_BOO      "passtime/crowd_boo.wav"
 
@@ -99,11 +102,11 @@ stock bool Casino_ParseCents(const char[] text, int &cents)
 		}
 		else
 		{
-			if (whole > 100000000)
+			whole = whole * 10 + (buf[i] - '0');
+			if (whole > CASINO_PARSE_MAX_DOLLARS)
 			{
 				return false;
 			}
-			whole = whole * 10 + (buf[i] - '0');
 		}
 	}
 	if (!digits)

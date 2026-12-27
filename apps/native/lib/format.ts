@@ -1,3 +1,4 @@
+import { dollarsToCents } from "@hype/contracts/money";
 import {
 	compactCents,
 	compactNumber,
@@ -143,21 +144,16 @@ export function formatDateTime(date: string | number | Date): string {
 	});
 }
 
-const DOLLARS_RE = /^\d{1,7}(?:\.\d{1,2})?$/;
-const DOLLAR_SIGN_RE = /^\$/;
-const THOUSANDS_RE = /,/g;
+/** The most dollars a price field takes: 7 digits. */
+const MAX_TYPED_CENTS = 999_999_999;
 
-/** "12.5" / "$12.50" → 1250 cents; null when not a positive amount. */
+/**
+ * "12.5" / "12,50" / "$12.50" → 1250 cents; null when not a positive amount.
+ * The same grammar as the website and the server.
+ */
 export function parseDollars(input: string): number | null {
-	const value = input
-		.trim()
-		.replace(DOLLAR_SIGN_RE, "")
-		.replace(THOUSANDS_RE, "");
-	if (!DOLLARS_RE.test(value)) {
-		return null;
-	}
-	const cents = Math.round(Number(value) * 100);
-	return cents > 0 ? cents : null;
+	const cents = dollarsToCents(input);
+	return cents !== null && cents <= MAX_TYPED_CENTS ? cents : null;
 }
 
 /** Progress ratio clamped to 0–1 (0 when the goal is not positive). */

@@ -49,6 +49,22 @@ const LOGIC_READS = new Set([
 	"titan-store/globals.sp",
 ]);
 
+const MAX_DOLLARS = /#define CASINO_PARSE_MAX_DOLLARS (\d+)/u;
+
+describe("typed bounty amount", () => {
+	test("the cents of the most dollars it reads fit 32 bits", () => {
+		const casino = read("include/titan/casino.inc");
+		const most = Number(MAX_DOLLARS.exec(casino)?.[1]);
+		expect(most * 100 + 99).toBeLessThanOrEqual(2_147_483_647);
+		const fn = body(casino, "stock bool Casino_ParseCents(");
+		const digit = fn.indexOf("whole = whole * 10");
+		const limit = fn.indexOf("whole > CASINO_PARSE_MAX_DOLLARS");
+		expect(digit).toBeGreaterThan(0);
+		expect(limit).toBeGreaterThan(digit);
+		expect(fn.indexOf("cents = whole * 100")).toBeGreaterThan(limit);
+	});
+});
+
 describe("wallet display (#816)", () => {
 	test("the API's int natives clamp instead of wrapping", () => {
 		const natives = read("titan-api/natives.sp");

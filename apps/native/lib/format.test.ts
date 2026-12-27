@@ -23,7 +23,10 @@ describe("money", () => {
 	test("parseDollars accepts typed amounts", () => {
 		expect(parseDollars("12.5")).toBe(1250);
 		expect(parseDollars(" $1,000.05 ")).toBe(100_005);
+		expect(parseDollars("12,50")).toBe(1250);
 		expect(parseDollars("0.01")).toBe(1);
+		expect(parseDollars("9999999.99")).toBe(999_999_999);
+		expect(parseDollars("10000000")).toBeNull();
 		expect(parseDollars("0")).toBeNull();
 		expect(parseDollars("1.234")).toBeNull();
 		expect(parseDollars("-3")).toBeNull();

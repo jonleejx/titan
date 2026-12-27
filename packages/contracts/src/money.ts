@@ -1,8 +1,12 @@
 // Money helpers without zod, for client bundles (`@hype/contracts/commerce`
 // re-exports them next to its schemas).
 
-const DOLLAR_NOISE = /[$,\s]/g;
-const DOLLAR_AMOUNT = /^\d+(\.\d{1,2})?$/;
+const DOLLAR_NOISE = /[$\s]/g;
+/** "1250", "12.5", and "12,50" from a keypad that only has a comma. */
+const PLAIN_AMOUNT = /^(\d+)(?:[.,](\d{1,2}))?$/;
+/** "1,000" and "1,000.25": commas between groups of three digits. */
+const GROUPED_AMOUNT = /^([1-9]\d{0,2}(?:,\d{3})+)(?:\.(\d{1,2}))?$/;
+const COMMAS = /,/g;
 
 /**
  * Parse a user-typed dollar amount ("12", "12.5", "$1,000.25") to integer
@@ -16,7 +20,9 @@ export function dollarsToCents(input: string): number | null {
 /**
  * The one dollar-input grammar (zero allowed): a number with at most 2
  * decimals, or a string of digits with an optional 1-2 digit fraction ("$"
- * and "," ignored). No exponents, hex, signs or silent rounding.
+ * ignored). A comma separates thousands ("1,000") or, before one or two last
+ * digits, the cents ("12,50" is 12.50, never 1,250); any other comma is
+ * refused. No exponents, hex, signs or silent rounding.
  */
 export function dollarInputToCents(input: string | number): number | null {
 	if (typeof input === "number") {
@@ -31,11 +37,13 @@ export function dollarInputToCents(input: string | number): number | null {
 		return cents;
 	}
 	const cleaned = input.trim().replace(DOLLAR_NOISE, "");
-	if (!DOLLAR_AMOUNT.test(cleaned)) {
+	const match = PLAIN_AMOUNT.exec(cleaned) ?? GROUPED_AMOUNT.exec(cleaned);
+	if (!match) {
 		return null;
 	}
-	const [whole = "0", frac = ""] = cleaned.split(".");
-	const cents = Number(whole) * 100 + Number(frac.padEnd(2, "0"));
+	const [, whole = "0", frac = ""] = match;
+	const cents =
+		Number(whole.replace(COMMAS, "")) * 100 + Number(frac.padEnd(2, "0"));
 	return Number.isSafeInteger(cents) ? cents : null;
 }
 
