@@ -1,8 +1,10 @@
 // Shop texts of listed consumables that did not say what the item does (#2455, #2458, #2459).
 import { StoreItemModel } from "@hype/db";
 
+import { cleanDescription } from "./catalog";
 import { invalidateStoreCatalog } from "./catalog-cache";
 import { CHANGE_CLASS, RANDOM_TELEPORT } from "./released-items";
+import { paragraphKey } from "./schema-upgrade";
 
 export interface TextFix {
 	from: string;
@@ -24,35 +26,50 @@ export const CONSUMABLE_TEXT_FIXES: readonly TextFix[] = [
 	{
 		from: "Rumored to cast the user with a bright glow. Effect expires on disconnect or when !light is entered.",
 		function: "Item_GlowingDust",
-		to: "Rumored to cast the user with a bright glow. Effect expires on respawn, on disconnect or when !light is entered.",
+		to: "Rumored to cast the user with a bright glow.\n\nEffect expires on respawn, on disconnect or when !light is entered.",
 	},
 	{
 		from: "Continue the story with a new line of interesting events. When used, the next message sent by the user will be shown on everyone's hud.",
 		function: "Item_TheDesigner",
-		to: "Continue the story with a new line of interesting events. When used, the next message sent by the user within 60 seconds will be shown on everyone's hud. Refunded when no message comes.",
+		to: "Continue the story with a new line of interesting events.\n\nWhen used, the next message sent by the user within 60 seconds will be shown on everyone's hud. Refunded when no message comes.",
 	},
 	{
 		from: "Adds 25 queue points to self. Only works in Freak Fortress 2 and Deathrun.",
 		function: "Item_QueueCutter",
-		to: "Adds 25 queue points to self. Only works in Freak Fortress 2 and Versus Saxton Hale.",
+		to: "Adds 25 queue points to self.\n\nOnly works in Freak Fortress 2 and Versus Saxton Hale.",
 	},
 ];
 
+/** The words of a text: old items hold real or escaped line breaks in it. */
+const wordsOf = (text: string | null | undefined): string =>
+	paragraphKey(cleanDescription(text));
+
 /**
- * Listed items get the new texts. Only the exact old text is replaced, so a
- * staff edit stays. Returns how many items changed.
+ * Listed items get the new texts. Only an item with the words of the old text
+ * changes, so a staff edit stays. Returns how many items changed.
  */
 export async function fixConsumableTexts(): Promise<number> {
+	const items = await StoreItemModel.find(
+		{ function: { $in: CONSUMABLE_TEXT_FIXES.map((fix) => fix.function) } },
+		{ description: 1, function: 1 }
+	).lean();
 	const results = await Promise.all(
-		CONSUMABLE_TEXT_FIXES.map((fix) =>
-			StoreItemModel.updateMany(
-				{ description: fix.from, function: fix.function },
-				{ $set: { description: fix.to } }
-			)
-		)
+		items.map((item) => {
+			const fix = CONSUMABLE_TEXT_FIXES.find(
+				(entry) =>
+					entry.function === item.function &&
+					wordsOf(entry.from) === wordsOf(item.description)
+			);
+			return fix
+				? StoreItemModel.updateOne(
+						{ _id: item._id, description: item.description },
+						{ $set: { description: fix.to } }
+					)
+				: null;
+		})
 	);
 	const changed = results.reduce(
-		(sum, result) => sum + result.modifiedCount,
+		(sum, result) => sum + (result?.modifiedCount ?? 0),
 		0
 	);
 	if (changed > 0) {
