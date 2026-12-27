@@ -46,6 +46,7 @@ import {
 	CopyCommandButton,
 	PreviewToggle,
 } from "@/components/items/preview/preview-actions";
+import { previewDescription } from "@/components/items/preview/preview-data";
 import { shownItem } from "@/components/items/preview/preview-from";
 import { SoundPackNote } from "@/components/items/preview/sound-pack-note";
 import { useItemPreview } from "@/components/items/preview/use-item-preview";
@@ -163,6 +164,7 @@ export function ItemBody({
 }) {
 	const preview = useItemPreview(shownItem(item));
 	const [previewing, setPreviewing] = useState(false);
+	const description = previewDescription(preview.item);
 	const shown = previewing && preview.kind !== "none";
 	const theme = themeOf(item);
 	const block = useSaleBlock(item.saleRules);
@@ -203,9 +205,9 @@ export function ItemBody({
 			{equip}
 			<Variants onSelect={onSelect} variants={item.variants} />
 			<PartOfBundles bundles={item.bundles} />
-			{item.description ? (
+			{description ? (
 				<p className="whitespace-pre-line text-muted-foreground text-sm">
-					{item.description}
+					{description}
 				</p>
 			) : null}
 			<SoundPackNote item={preview.item} />

@@ -8,6 +8,7 @@ import {
 	kdRatio,
 	meanPlayers,
 	recordText,
+	shownRecords,
 	tenths,
 	uploadCredit,
 	winRate,
@@ -120,6 +121,37 @@ describe("uploadCredit", () => {
 		expect(uploadCredit({ camera: "  ", kind: "upload" })).toBeNull();
 		expect(uploadCredit({ camera: null, kind: "upload" })).toBeNull();
 		expect(uploadCredit(null)).toBeNull();
+	});
+});
+
+describe("shownRecords", () => {
+	const record = (kind: string, value: number, at = "2026-12-14") => ({
+		at,
+		kind,
+		value,
+	});
+	const kills = record("most-kills-life", 5);
+
+	test("one round that is the fastest and the longest is one record", () => {
+		const shown = shownRecords([
+			record("fastest-round", 94),
+			record("longest-round", 94),
+			kills,
+		]);
+		expect(shown.map((r) => r.title ?? r.kind)).toEqual([
+			"Fastest and longest round",
+			"most-kills-life",
+		]);
+	});
+
+	test("two rounds stay two records", () => {
+		const two = [
+			record("fastest-round", 94),
+			record("longest-round", 300, "2026-12-15"),
+			kills,
+		];
+		expect(shownRecords(two)).toEqual(two);
+		expect(shownRecords([kills])).toEqual([kills]);
 	});
 });
 

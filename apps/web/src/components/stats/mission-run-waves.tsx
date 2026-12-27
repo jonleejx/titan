@@ -28,6 +28,10 @@ import {
 	wavesThere,
 } from "./mission-times";
 
+/** On a tablet: three in a row when four would leave one or two alone. */
+const tabletColumns = (count: number) =>
+	count % 4 === 1 || count === 6 ? "sm:grid-cols-3" : "sm:grid-cols-4";
+
 /** Side by side on a wide page, so the numbers of a team line up. */
 const COLUMNS: Record<number, string> = {
 	1: "lg:grid-cols-1",
@@ -49,7 +53,8 @@ function Numbers({
 	return (
 		<dl
 			className={cn(
-				"grid flex-1 grid-cols-3 gap-x-4 gap-y-2 sm:grid-cols-4",
+				"grid flex-1 grid-cols-3 gap-x-4 gap-y-2",
+				tabletColumns(recorded.length),
 				COLUMNS[recorded.length]
 			)}
 		>

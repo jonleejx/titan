@@ -9,6 +9,7 @@ import {
 	formatLongDay,
 	formatShortDay,
 	joinLine,
+	listedOn,
 	onDay,
 	quarterRange,
 	weekStrip,
@@ -40,6 +41,24 @@ describe("onDay", () => {
 	test("an event with no end is on the day it starts, also at midnight", () => {
 		expect(daysOf(event(midnight(26), null))).toEqual([26]);
 		expect(daysOf(event(midnight(26), null, true))).toEqual([26]);
+	});
+});
+
+describe("listedOn", () => {
+	const week = [24, 25, 26, 27, 28, 29];
+	const listed = (e: EventItem) =>
+		week.filter((day) => listedOn(e, midnight(day), midnight(24)));
+
+	test("an event that runs on is named on its first day only", () => {
+		expect(listed(event(midnight(25), midnight(28)))).toEqual([25]);
+	});
+
+	test("an event from before the week is named on the week's first day", () => {
+		expect(listed(event(midnight(1), new Date(2027, 1, 28)))).toEqual([24]);
+	});
+
+	test("an event that is over is named nowhere", () => {
+		expect(listed(event(midnight(1), midnight(20)))).toEqual([]);
 	});
 });
 

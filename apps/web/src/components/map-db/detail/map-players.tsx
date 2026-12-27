@@ -8,7 +8,7 @@ import { PlayerBadges } from "@/components/player/row-badges";
 import { PlayerLink } from "@/components/social/profile-hover";
 import { missionMapHref } from "@/components/stats/mission-path";
 import { formatHours } from "../shared/format";
-import { recordText, winRate } from "./format";
+import { recordText, shownRecords, winRate } from "./format";
 import { Panel, PanelEmpty } from "./panel";
 import { killsRecorded } from "./view-model";
 
@@ -123,11 +123,13 @@ export function MapRecords({
 		<Panel id="map-records" title="Records">
 			{records.length > 0 ? (
 				<ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-					{records.map((r) => {
+					{shownRecords(records).map((r) => {
 						const text = recordText(r.kind, r.value);
 						return (
 							<li className="rounded-lg bg-muted/50 p-3" key={r.kind}>
-								<p className="text-muted-foreground text-xs">{text.title}</p>
+								<p className="text-muted-foreground text-xs">
+									{r.title ?? text.title}
+								</p>
 								<p className="font-display font-extrabold text-2xl tabular-nums leading-tight">
 									{text.value}
 								</p>

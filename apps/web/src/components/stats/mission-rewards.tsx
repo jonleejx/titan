@@ -126,7 +126,7 @@ export function MissionRewards({
 				<p className="text-muted-foreground text-sm">
 					Each star count pays once per mission.
 					{mission.tier !== "other" && onMap >= map.minMissions
-						? ` 5 stars on all ${onMap} missions of this map give a ${map.chest} Chest.`
+						? ` 5 stars on ${onMap === 2 ? "both" : `all ${onMap}`} missions of this map give a ${map.chest} Chest.`
 						: ""}
 				</p>
 				<div className="grid items-start gap-3 xl:grid-cols-2">

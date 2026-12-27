@@ -188,7 +188,7 @@ export function Petdex({
 						label: "Search the Petdex",
 						max: DEX_SEARCH_MAX,
 						onChange: (text) => set({ q: text.slice(0, DEX_SEARCH_MAX) }),
-						placeholder: "Search by name or number",
+						placeholder: "Name or number",
 						value: filters.q,
 					}}
 					shown={shown.length}

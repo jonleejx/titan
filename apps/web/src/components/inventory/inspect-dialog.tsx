@@ -49,6 +49,7 @@ import {
 	CopyCommandButton,
 	PreviewToggle,
 } from "@/components/items/preview/preview-actions";
+import { previewDescription } from "@/components/items/preview/preview-data";
 import { fromItemDef } from "@/components/items/preview/preview-from";
 import { SoundPackNote } from "@/components/items/preview/sound-pack-note";
 import { useItemPreview } from "@/components/items/preview/use-item-preview";
@@ -225,6 +226,7 @@ function ItemBody({
 	const preview = useItemPreview(
 		fromItemDef({ ...item, function: ownText.fn })
 	);
+	const description = previewDescription(preview.item);
 	const shown = previewing && preview.kind !== "none";
 	const previewToggle =
 		preview.kind === "none" ? null : (
@@ -261,9 +263,9 @@ function ItemBody({
 			<ItemDetailsBlock details={details} place="window" wear={item.wear} />
 			{item.head ? <HeadFacts head={item.head} /> : null}
 			{item.pet ? <PetFacts pet={item.pet} /> : null}
-			{item.description ? (
+			{description ? (
 				<p className="whitespace-pre-line text-muted-foreground text-sm">
-					{item.description}
+					{description}
 				</p>
 			) : null}
 			<SoundPackNote item={preview.item} />

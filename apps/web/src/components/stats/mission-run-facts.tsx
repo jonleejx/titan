@@ -1,4 +1,5 @@
 import type { MissionRunDetail } from "@hype/contracts/mission-runs";
+import { cn } from "@hype/ui/lib/utils";
 import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -20,49 +21,67 @@ function Fact({ children, label }: { children: ReactNode; label: string }) {
 	);
 }
 
+function ServerName({
+	server,
+}: {
+	server: NonNullable<MissionRunDetail["server"]>;
+}) {
+	return server.id ? (
+		<Link
+			className="underline underline-offset-2"
+			href={serverHref({ serverId: server.id }) as Route}
+		>
+			{server.name}
+		</Link>
+	) : (
+		server.name
+	);
+}
+
 /** The run in short. What was not saved with it has no field. */
 export function RunFacts({ run }: { run: MissionRunDetail }) {
 	const { creditGrade, lostTries, rank, seconds, server, stars, tries, waves } =
 		run;
+	const facts: [label: string, value: ReactNode][] = [];
+	if (seconds !== null) {
+		facts.push([timeLabel(run), missionTime(seconds, run.exact)]);
+	}
+	if (rank !== undefined) {
+		facts.push(["Rank", `#${formatNumber(rank)}`]);
+	}
+	facts.push([
+		"Finished",
+		<RelativeTime date={run.completedAt} key="finished" withTitle />,
+	]);
+	if (server) {
+		facts.push(["Server", <ServerName key="server" server={server} />]);
+	}
+	facts.push(["Mode", modeLabel(run.mode)], ["Team", teamLabel(run.teamSize)]);
+	if (waves !== undefined) {
+		facts.push(["Waves", countLabel(waves, "wave")]);
+	}
+	if (tries.length > 0) {
+		facts.push(["Lost tries", lostTries]);
+	}
+	if (stars !== undefined) {
+		facts.push(["Stars", <Stars key="stars" stars={stars} />]);
+	}
+	if (creditGrade !== undefined) {
+		facts.push(["Credits", creditGrade]);
+	}
 	return (
-		<dl className="grid grid-cols-2 rounded-xl bg-card sm:grid-cols-4">
-			{seconds === null ? null : (
-				<Fact label={timeLabel(run)}>{missionTime(seconds, run.exact)}</Fact>
+		<dl
+			className={cn(
+				"grid grid-cols-2 rounded-xl bg-card",
+				// Never one of them alone in the last row.
+				facts.length % 4 === 1 ? "sm:grid-cols-3" : "sm:grid-cols-4"
 			)}
-			{rank === undefined ? null : (
-				<Fact label="Rank">#{formatNumber(rank)}</Fact>
-			)}
-			<Fact label="Finished">
-				<RelativeTime date={run.completedAt} withTitle />
-			</Fact>
-			{server ? (
-				<Fact label="Server">
-					{server.id ? (
-						<Link
-							className="underline underline-offset-2"
-							href={serverHref({ serverId: server.id }) as Route}
-						>
-							{server.name}
-						</Link>
-					) : (
-						server.name
-					)}
+		>
+			{facts.map(([label, value]) => (
+				<Fact key={label} label={label}>
+					{value}
 				</Fact>
-			) : null}
-			<Fact label="Mode">{modeLabel(run.mode)}</Fact>
-			<Fact label="Team">{teamLabel(run.teamSize)}</Fact>
-			{waves === undefined ? null : (
-				<Fact label="Waves">{countLabel(waves, "wave")}</Fact>
-			)}
-			{tries.length > 0 ? <Fact label="Lost tries">{lostTries}</Fact> : null}
-			{stars === undefined ? null : (
-				<Fact label="Stars">
-					<Stars stars={stars} />
-				</Fact>
-			)}
-			{creditGrade === undefined ? null : (
-				<Fact label="Credits">{creditGrade}</Fact>
-			)}
+			))}
 		</dl>
 	);
 }

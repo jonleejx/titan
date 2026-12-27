@@ -74,6 +74,8 @@ export function Shelf({
 						aria-describedby={id}
 						className={cn(
 							"inline-flex shrink-0 items-center gap-1 font-medium text-brand-text text-sm hover:underline max-md:min-h-11",
+							// Its tall tap area must not lift the words over the title.
+							"max-md:-mb-2.5",
 							TAP_TALL
 						)}
 						href={link.href}

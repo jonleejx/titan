@@ -56,7 +56,7 @@ function ColourPicker({
 					aria-label={colourLabel(colour)}
 					aria-pressed={colour === value}
 					className={cn(
-						"relative size-8 rounded-full border outline-none after:absolute after:-inset-1 focus-visible:ring-2 focus-visible:ring-ring",
+						"relative size-8 rounded-full shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_30%,transparent)] outline-none after:absolute after:-inset-1 focus-visible:ring-2 focus-visible:ring-ring",
 						colour === value &&
 							"ring-2 ring-foreground ring-offset-2 ring-offset-card",
 						// Its own colours: a slashed, empty swatch.

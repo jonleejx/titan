@@ -41,7 +41,7 @@ describe("the rewards of a mission", () => {
 			"4th to 10th place of the week",
 			"+1,000 XP and a Rare Chest",
 			"Common Chest",
-			"5 stars on all 2 missions of this map give a Legendary Chest.",
+			"5 stars on both missions of this map give a Legendary Chest.",
 			`Best times pay in up to ${MVM_RATING.paidPerDay} missions a day (UTC).`,
 			`boards with at least ${weekly.minPlayers} players that week, for your best ${weekly.most} boards.`,
 		]) {
@@ -73,7 +73,7 @@ describe("the rewards of a mission", () => {
 		}
 		// The others of its map do not need it.
 		const third = mission("d", "advanced");
-		expect(page(a, [a, short, third])).toContain("on all 2 missions");
+		expect(page(a, [a, short, third])).toContain("on both missions");
 		expect(page(a, [a, short])).not.toContain("Legendary");
 	});
 

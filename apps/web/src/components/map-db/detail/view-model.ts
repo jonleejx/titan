@@ -9,7 +9,7 @@ import type { SeriesPoint } from "@hype/contracts/stats";
 
 import type { ServerView } from "@/components/servers/types";
 import { TF_CLASSES, type TfClass } from "@/lib/class-avatar";
-import { percentShares } from "@/lib/format";
+import { formatDayUtc, percentShares } from "@/lib/format";
 import { zoneLabel, zoneOffset } from "@/lib/zone";
 
 import { kdRatio } from "./format";
@@ -159,7 +159,7 @@ export function busiestHour(
 export function dailySeries(daily: MapDetail["daily"]): SeriesPoint[] {
 	return daily.map((d) => ({
 		key: d.day,
-		label: d.day,
+		label: formatDayUtc(d.day),
 		values: {
 			hours: Math.round((d.secondsPlayed / 3600) * 1000) / 1000,
 			peak: d.peakPlayers,

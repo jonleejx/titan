@@ -65,7 +65,9 @@ function FirstFound({ first }: Pick<PetDexSpeciesResponse, "first">) {
 		<>
 			<Fact label="First found by">
 				{first.player ? (
-					<PlayerCell player={first.player} showLevel={false} />
+					<span className="flex justify-end">
+						<PlayerCell player={first.player} showLevel={false} />
+					</span>
 				) : (
 					PRIVATE_PLAYER_NAME
 				)}

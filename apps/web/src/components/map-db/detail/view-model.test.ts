@@ -212,7 +212,7 @@ describe("hours and days", () => {
 		).toEqual([
 			{
 				key: "2026-12-01",
-				label: "2026-12-01",
+				label: "Dec 1, 2026",
 				values: { hours: 1.5, peak: 9 },
 			},
 		]);

@@ -28,3 +28,13 @@ test("a run says its place on the board, as the lists do", () => {
 test("a run without a place says nothing of it", () => {
 	expect(renderToStaticMarkup(<RunFacts run={run} />)).not.toContain("Rank");
 });
+
+test("no fact is alone in the last row of a tablet", () => {
+	// Time, Finished, Mode, Team; then Rank makes five.
+	expect(renderToStaticMarkup(<RunFacts run={run} />)).toContain(
+		"sm:grid-cols-4"
+	);
+	expect(
+		renderToStaticMarkup(<RunFacts run={{ ...run, rank: 3 }} />)
+	).toContain("sm:grid-cols-3");
+});

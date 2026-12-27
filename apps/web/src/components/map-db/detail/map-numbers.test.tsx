@@ -17,10 +17,19 @@ const totals = (rounds: number): MapTotals => ({
 	wins: { blu: 0, red: rounds, stalemate: 0 },
 });
 
-const page = (rounds: number, mode: MapDetail["mode"] = "cp") =>
+const page = (
+	rounds: number,
+	mode: MapDetail["mode"] = "cp",
+	records: MapDetail["records"] = []
+) =>
 	renderToStaticMarkup(
 		<MapNumbers
-			detail={{ allTime: totals(rounds), last30Full: totals(rounds), mode }}
+			detail={{
+				allTime: totals(rounds),
+				last30Full: totals(rounds),
+				mode,
+				records,
+			}}
 		/>
 	);
 
@@ -30,6 +39,20 @@ describe("the map in numbers", () => {
 		expect(html).toContain("Rounds");
 		expect(html).toContain("Mean round");
 		expect(html).not.toContain("Most players at once");
+	});
+
+	test("a mean shorter than the fastest round is not shown", () => {
+		const fastest = (value: number): MapDetail["records"] => [
+			{
+				at: "2026-12-14T10:00:00.000Z",
+				kind: "fastest-round",
+				player: null,
+				value,
+			},
+		];
+		expect(page(4, "cp", fastest(301))).not.toContain("Mean round");
+		expect(page(4, "cp", fastest(301))).toContain("Rounds");
+		expect(page(4, "cp", fastest(300))).toContain("Mean round");
 	});
 
 	test("the sides of a Slender map are the survivors and the boss", () => {
@@ -56,6 +79,7 @@ describe("the map in numbers", () => {
 						allTime: { ...none, uniquePlayers },
 						last30Full: { ...none, uniquePlayers: 0 },
 						mode: "slender",
+						records: [],
 					}}
 				/>
 			);

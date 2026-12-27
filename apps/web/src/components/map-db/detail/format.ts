@@ -130,6 +130,27 @@ const RECORD_TITLES: Record<string, { time: boolean; title: string }> = {
 	"most-kills-life": { time: false, title: "Most kills in one life" },
 };
 
+const BOTH = new Set(["fastest-round", "longest-round"]);
+
+/**
+ * A map with one long enough round has it as its fastest and as its longest:
+ * one record then, not the same time twice.
+ */
+export function shownRecords<
+	T extends { at: string; kind: string; value: number },
+>(records: readonly T[]): (T & { title?: string })[] {
+	const [first, second] = records.filter((r) => BOTH.has(r.kind));
+	if (!(first && second) || first.at !== second.at) {
+		return [...records];
+	}
+	return records.flatMap((r) => {
+		if (r === second) {
+			return [];
+		}
+		return [r === first ? { ...r, title: "Fastest and longest round" } : r];
+	});
+}
+
 /** Title and value text of a record; unknown kinds get a readable title. */
 export function recordText(kind: string, value: number) {
 	const known = RECORD_TITLES[kind];

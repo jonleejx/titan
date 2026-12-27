@@ -12,6 +12,19 @@ const HALF = "sm:col-span-3 lg:col-span-1";
 const THIRD = "sm:col-span-2 lg:col-span-1";
 
 /**
+ * Whether the mean round can be shown. Some rounds were saved without a
+ * length, which can make the mean shorter than the fastest round.
+ */
+const meanKnown = ({
+	allTime,
+	records,
+}: Pick<MapDetail, "allTime" | "records">) =>
+	allTime.roundSecondsAvg > 0 &&
+	!records.some(
+		(r) => r.kind === "fastest-round" && r.value > allTime.roundSecondsAvg
+	);
+
+/**
  * Hours, players, rounds, mean round and who wins: the map in numbers. Rounds
  * are recorded on player against player maps only, and not on every old map:
  * without any, the most players at once stands there instead of "0 rounds".
@@ -19,20 +32,21 @@ const THIRD = "sm:col-span-2 lg:col-span-1";
 export function MapNumbers({
 	detail,
 }: {
-	detail: Pick<MapDetail, "allTime" | "last30Full" | "mode">;
+	detail: Pick<MapDetail, "allTime" | "last30Full" | "mode" | "records">;
 }) {
 	const { allTime, last30Full } = detail;
 	const hasRounds = allTime.rounds > 0;
-	const half = hasRounds ? HALF : "";
+	const five = hasRounds && meanKnown(detail);
+	const half = five ? HALF : "";
 	return (
 		<Panel id="map-numbers" title="Numbers">
 			{hasPlayStats(detail) ? (
 				<div className="space-y-5">
-					{/* With rounds: phone 2 + 2 + 1 wide, tablet 2 + 3, desktop one row of 5. Without: 2 + 2, desktop one row of 4. No empty cells. */}
+					{/* With a mean round: phone 2 + 2 + 1 wide, tablet 2 + 3, desktop one row of 5. Without: 2 + 2, desktop one row of 4. No empty cells. */}
 					<dl
 						className={cn(
 							"grid grid-cols-2 gap-2",
-							hasRounds ? "sm:grid-cols-6 lg:grid-cols-5" : "lg:grid-cols-4"
+							five ? "sm:grid-cols-6 lg:grid-cols-5" : "lg:grid-cols-4"
 						)}
 					>
 						<Figure
@@ -46,7 +60,7 @@ export function MapNumbers({
 							value={formatHours(last30Full.secondsPlayed)}
 						/>
 						<Figure
-							className={hasRounds ? THIRD : ""}
+							className={five ? THIRD : ""}
 							detail={`${formatNumber(last30Full.uniquePlayers)} in 30 days`}
 							label="Players"
 							value={<Num value={allTime.uniquePlayers} />}
@@ -54,16 +68,18 @@ export function MapNumbers({
 						{hasRounds ? (
 							<>
 								<Figure
-									className={THIRD}
+									className={five ? THIRD : ""}
 									detail={`${formatNumber(last30Full.rounds)} in 30 days`}
 									label="Rounds"
 									value={<Num value={allTime.rounds} />}
 								/>
-								<Figure
-									className={cn("col-span-2", THIRD)}
-									label="Mean round"
-									value={formatDuration(allTime.roundSecondsAvg)}
-								/>
+								{five ? (
+									<Figure
+										className={cn("col-span-2", THIRD)}
+										label="Mean round"
+										value={formatDuration(allTime.roundSecondsAvg)}
+									/>
+								) : null}
 							</>
 						) : (
 							<Figure
