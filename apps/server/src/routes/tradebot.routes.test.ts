@@ -186,6 +186,25 @@ describe("/api/tradebot/bot/payouts (switched off)", () => {
 		expect(unknown.status).toBe(404);
 	});
 
+	test("delivered ones are still looked at again", async () => {
+		const base = "/api/tradebot/bot/payouts";
+		const due = await signed("GET", `${base}/delivered`);
+		expect(due.status).toBe(200);
+		expect(await due.json()).toEqual({ payouts: [] });
+		const body = {
+			orderId: String(new mongoose.Types.ObjectId()),
+			tradeOfferId: "2",
+		};
+		const noStatus = await signed("POST", `${base}/verify`, body);
+		expect(noStatus.status).toBe(400);
+		const unknown = await signed("POST", `${base}/verify`, {
+			...body,
+			tradeStatus: 3,
+		});
+		expect(unknown.status).toBe(404);
+		expect((await app.request(`${base}/delivered`)).status).toBe(401);
+	});
+
 	test("needs the bot's signature", async () => {
 		const res = await app.request("/api/tradebot/bot/payouts/open");
 		expect(res.status).toBe(401);
