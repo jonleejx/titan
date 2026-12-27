@@ -170,7 +170,7 @@ describe("region ping points (#942)", () => {
 		expect(pingPointOf(server(1, { region: "HK" }))).toEqual({
 			target: point("SG"),
 		});
-		expect(pingPointOf(server(2, { pingUrl: "", region: "SEA" }))).toBeNull();
+		expect(pingPointOf(server(2, { pingUrl: "", region: "BR" }))).toBeNull();
 	});
 
 	test("a region reading says where it was timed to", () => {

@@ -27,7 +27,7 @@ export interface RegionPingPoint {
  */
 export const PING_FILE = "/healthz.txt";
 
-/** By the `region` a server carries (HK, EU, US, ...). */
+/** By the `region` a server carries (HK, SEA, EU, US, ...). */
 export const REGION_PING_POINTS: Readonly<Record<string, RegionPingPoint>> = {
 	EU: {
 		place: "Frankfurt, Germany",
@@ -36,6 +36,10 @@ export const REGION_PING_POINTS: Readonly<Record<string, RegionPingPoint>> = {
 	HK: {
 		place: "Hong Kong",
 		target: `https://titanpinghk.z7.web.core.windows.net${PING_FILE}`,
+	},
+	SEA: {
+		place: "Kuala Lumpur, Malaysia",
+		target: `https://titanpingmy.z48.web.core.windows.net${PING_FILE}`,
 	},
 	US: {
 		place: "Virginia, US East",

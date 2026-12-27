@@ -43,7 +43,7 @@ export const REGION_TITLES: Record<string, string> = {
 	EU: "Europe",
 	HK: "Hong Kong",
 	RU: "Russia",
-	SEA: "Southeast Asia (Singapore)",
+	SEA: "Southeast Asia (Malaysia)",
 	UK: "United Kingdom (London)",
 	US: "North America (United States)",
 };
