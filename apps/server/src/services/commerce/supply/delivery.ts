@@ -24,6 +24,7 @@ import { gemHoldUntil } from "../../market/item-hold";
 import { SELL_GEM_CREDIT_CENTS } from "../constants";
 import { dayKey } from "../daily-sales-pick";
 import { CommerceError } from "../errors";
+import { returnCopies } from "../sale-rules";
 import { sortBy } from "../sort";
 import type { ClientSession, ObjectId } from "../types";
 import type { Id, OrderLean } from "./dto";
@@ -227,8 +228,8 @@ export async function deliverOrder(
 
 /**
  * Give back what an order holds: the charged amount to the buyer (ledger
- * credit, ref = the order), its stock unit to the offer and its slot of the
- * per-player limit. Call only after the order's status was moved out of
+ * credit, ref = the order), its stock unit to the offer, its copies to the
+ * items sold in a limited number and its slot of the per-player limit. Call only after the order's status was moved out of
  * `queued` / `failed` by a conditional update in the same `session`: that
  * update is what makes this run once per order.
  */
@@ -255,6 +256,12 @@ export async function refundAndRelease(
 			{ $inc: { stockRemaining: 1 }, $set: { soldOutAt: null } },
 			{ session }
 		);
+	}
+	for (const line of order.items) {
+		if (line.limited) {
+			// biome-ignore lint/performance/noAwaitInLoops: writes share one transaction session
+			await returnCopies(line.itemId, line.quantity, session);
+		}
 	}
 	// A daily limit only gives back a slot of the day the order was placed:
 	// yesterday's order does not free a slot of today's.
