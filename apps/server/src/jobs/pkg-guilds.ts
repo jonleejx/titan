@@ -34,7 +34,8 @@ const guildStats = defineJob({
 /**
  * Freeze the bars of guild contract weeks that have ended, so last week's
  * results are fixed soon after Monday 00:00 UTC (the results page also
- * closes its own week on first read). Then score the closed weeks that have
+ * closes its own week on first read). It runs from a minute past, because a
+ * week stays open that long for late points (GUILD_WEEK_GRACE_MS). Then score the closed weeks that have
  * no score yet and give each guild its place once all are in. Once last
  * week is final, settle its rivalries and pair this week's rivals. A guild
  * whose week cannot be closed does not stop the others.
@@ -55,7 +56,7 @@ const guildContractWeeks = defineJob({
 		ctx.log("closed guild contract weeks", counts);
 		return counts;
 	},
-	schedule: "*/10 * * * *",
+	schedule: "1-59/10 * * * *",
 });
 
 /** Adds the guild XP earned since the last run, then pays new guild levels. */

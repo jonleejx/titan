@@ -15,9 +15,11 @@ import {
 const { pickedGoal } = await import("@hype/contracts/guild-picks-rules");
 const { countedPart } = await import("@hype/contracts/guilds-rules");
 const { WEEK_MS, weekStart } = await import("@hype/contracts/guilds-week");
-const { closeEndedGuildContractWeeks } = await import(
-	"../services/guilds/contract-weeks"
-);
+const {
+	closeEndedGuildContractWeeks,
+	GUILD_WEEK_GRACE_MS,
+	guildContractLastWeek,
+} = await import("../services/guilds/contract-weeks");
 const {
 	memberPointsOf,
 	placesOf,
@@ -224,6 +226,36 @@ describe("closing a week", () => {
 			(await ownerRes.json()) as { scores: { you: unknown } }
 		).scores;
 		expect(ownerScores.you).toBeNull();
+	});
+
+	test("points sent just after the end still count: the week stays open for a minute", async () => {
+		const { guild, member, officer } = await crew();
+		const id = await staffContract();
+		// Far in the past, so no other test's weeks share this Monday.
+		const start = weekStart(Date.now()) - 80 * WEEK_MS;
+		const end = start + WEEK_MS;
+		await joinedBefore(guild.id, start);
+		await pickedWeek(guild.id, start, id, officer.id, false);
+		await run(member, id, "rewarded", start + 2 * HOUR);
+		const closedAt = async () =>
+			(await GuildContractWeekModel.findOne({ guildId: guild.id }).lean())
+				?.closedAt ?? null;
+		const part = countedPart(100, pickedGoal(3));
+
+		const early = end + GUILD_WEEK_GRACE_MS - 1;
+		await closeEndedGuildContractWeeks(early);
+		const shown = await guildContractLastWeek(guild.tag, member.id, early);
+		expect(shown.contracts[0]?.progress).toBe(part);
+		expect(shown.scores.week).toBeNull();
+		expect(shown.rival).toBeNull();
+		expect(await closedAt()).toBeNull();
+
+		// A server sends the last run of the week only now.
+		await run(officer, id, "rewarded", end - HOUR);
+		await closeEndedGuildContractWeeks(end + GUILD_WEEK_GRACE_MS);
+		expect(await closedAt()).not.toBeNull();
+		const read = await readGuildWeekScore(guild.id, start);
+		expect(read?.score).toBe(2 * part);
 	});
 
 	test("a run counts in the week it was finished in, not again when it is claimed later", async () => {
