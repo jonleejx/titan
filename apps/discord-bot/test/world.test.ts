@@ -126,7 +126,7 @@ describe("/guild accept", () => {
 		[{ status: "no_invite" }, "no open invite for you"],
 		[{ status: "not_linked" }, "not linked"],
 		[{ status: "not_found" }, 'No guild has the tag "fix"'],
-		[{ status: "banned" }, "banned account"],
+		[{ status: "banned" }, `appeal it at ${SITE}/banned`],
 		[
 			{ message: "This guild already has 20 members.", status: "refused" },
 			"already has 20 members",
