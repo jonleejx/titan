@@ -2,7 +2,7 @@
 import { expect, test } from "bun:test";
 
 import { restoreEnv } from "../testing/shared-process";
-import { failedFiles, secondRun } from "./test-shared";
+import { failedFiles, secondRun, shardFiles } from "./test-shared";
 
 const suite = (path: string, failures: number, inner = "") =>
 	`<testsuite name="${path}" file="${path}" tests="3" assertions="9" failures="${failures}" skipped="0" time="0.1">${inner}</testsuite>`;
@@ -36,6 +36,21 @@ test("everything runs again when the run does not say what failed", () => {
 	expect(secondRun(1, "", args)).toEqual(args);
 	expect(secondRun(137, report, args)).toEqual(args);
 	expect(secondRun(null, report, args)).toEqual(args);
+});
+
+test("every file is in exactly one shard, and the slow files are apart", () => {
+	const files = Array.from({ length: 50 }, (_, i) => `src/${i}.test.ts`);
+	const slow = {
+		"src/3.test.ts": 20,
+		"src/4.test.ts": 20,
+		"src/gone.test.ts": 9,
+	};
+	const shards = [1, 2, 3].map((i) => shardFiles(files, i, 3, slow));
+	expect(shards.flat().sort()).toEqual([...files].sort());
+	// 88 seconds in all, so 29 or 30 in each shard.
+	expect(shards.map((s) => s.length).sort()).toEqual([10, 11, 29]);
+	expect(shardFiles([...files].reverse(), 1, 3, slow)).toEqual(shards[0] ?? []);
+	expect(() => shardFiles(files, 4, 3)).toThrow("no shard 4 of 3");
 });
 
 test("the environment is put back between files", () => {

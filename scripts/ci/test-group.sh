@@ -6,7 +6,8 @@
 #        escaping), each named on its own, then the other packages' tests; beside
 #        and after them the server tests of APART below, so that this job takes
 #        about as long as the others (#991);
-#   1-4  the other server tests: shards 3g-2, 3g-1 and 3g of 12, side by side
+#   1-4  the other server tests: shards 3g-2, 3g-1 and 3g of 12, side by side,
+#        the slow files spread over them by their seconds (SLOW in test-shared.ts)
 #        (each test process has a database of its own, packages/db/src/testing.ts).
 #        SHARDS (default 12) must stay 3 x the server groups in ci.yml. Each shard
 #        loads the app once for all its files, and runs every file that failed again
