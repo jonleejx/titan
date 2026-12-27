@@ -252,6 +252,7 @@ async function execute(
 				error: message,
 				host: INSTANCE_ID,
 				job: job.name,
+				schedule: job.schedule,
 				trigger,
 			}).catch(() => undefined);
 		}

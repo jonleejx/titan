@@ -20,7 +20,10 @@ import { runDueDeletions } from "../services/core/account-data/requests";
 import { syncAllAvatarLooks } from "../services/core/avatar-look";
 import { syncRoleGrant } from "../services/core/roles";
 import { syncContributorLevels } from "../services/github/contributor-levels";
-import { syncContributors } from "../services/github/contributors";
+import {
+	PAGES_MAX_AGE_MS,
+	syncContributors,
+} from "../services/github/contributors";
 import { catchUpMedals } from "../services/medals/catch-up";
 import { alignMedalRarities } from "../services/medals/rarity";
 import { runTitleAwards } from "../services/titles/award";
@@ -267,8 +270,10 @@ export const runAccountMoves = defineJob({
  * The Contributor badge (services/github/contributors.ts): every 6 hours,
  * reads the public repositories of the titantf GitHub organisation and their
  * contributors, and gives or takes the badge of every linked GitHub account.
- * Unchanged pages cost a 304 (ETag). Uses GITHUB_SYNC_TOKEN when set, else
- * runs unauthenticated. A GitHub error fails the run before any badge changes.
+ * Pages read less than an hour ago are used again, so a run that a release cut
+ * off does not spend GitHub's limit twice (#2918). Uses GITHUB_SYNC_TOKEN when
+ * set, else runs unauthenticated. A short GitHub fault is asked again; one that
+ * stays fails the run before any badge changes.
  * Then the contributor levels (#676, services/github/contributor-levels.ts):
  * every account's merged pull requests and completed issues, all time, so a
  * run is also the backfill and a rerun changes nothing. Search requests are
@@ -279,6 +284,7 @@ export const syncGithubContributors = defineJob({
 	resume: true,
 	async run(ctx) {
 		const result = await syncContributors({
+			maxAgeMs: PAGES_MAX_AGE_MS,
 			now: ctx.startedAt,
 			signal: ctx.signal,
 		});

@@ -30,6 +30,7 @@ import { slotOfTick, spreadSchedule } from "./spread";
 import { jobStatuses } from "./status";
 
 export { scheduleSlot } from "./catch-up";
+export { scheduleIntervalMs } from "./interval";
 export { findJob, jobs } from "./registry";
 export {
 	INSTANCE_ID,
@@ -44,7 +45,6 @@ export {
 	OVERDUE_FACTOR,
 	OVERDUE_MIN_MS,
 	overdueJobs,
-	scheduleIntervalMs,
 } from "./status";
 
 /** Every minute, half a minute away from the jobs that start on the minute. */
