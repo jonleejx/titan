@@ -1,4 +1,5 @@
-// Tests of titan-consumables/slender_pure.sp (#2742, #2743, #2744): which items a player's state in a Slender round stops.
+// Tests of titan-consumables/slender_pure.sp (#2742, #2743, #2744): which items a player's state in a Slender round stops,
+// and when an item has set the next round.
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -24,6 +25,8 @@ public void OnPluginStart()
 	Tests_Run("A proxy", Test_Proxy);
 	Tests_Run("Who escaped", Test_Escaped);
 	Tests_Run("The Reanimator", Test_Reanimator);
+	Tests_Run("The next round: Dr. Trager", Test_NextTrager);
+	Tests_Run("The next round: a Special Round", Test_NextSpecial);
 	Tests_End();
 }
 
@@ -68,4 +71,21 @@ public void Test_Reanimator()
 	Expect("the Reanimator: ghost", SlenderItem_Reanimator, true, false, false, SlenderStop_Caught);
 	Expect("the Reanimator: proxy", SlenderItem_Reanimator, false, true, false, SlenderStop_Caught);
 	Expect("the Reanimator: escaped", SlenderItem_Reanimator, false, false, true, SlenderStop_Caught);
+}
+
+public void Test_NextTrager()
+{
+	AssertTrue("the ticket set him", Slender_NextRoundSet(false, TRAGER_PROFILE));
+	AssertTrue("written in another case", Slender_NextRoundSet(false, "DrTrager"));
+	AssertFalse("the mode took him", Slender_NextRoundSet(false, ""));
+	AssertFalse("another boss", Slender_NextRoundSet(false, "slenderman"));
+	AssertFalse("a special round is not him", Slender_NextRoundSet(false, "1"));
+}
+
+public void Test_NextSpecial()
+{
+	AssertTrue("the item set it", Slender_NextRoundSet(true, "1"));
+	AssertFalse("the mode took it", Slender_NextRoundSet(true, "-1"));
+	AssertFalse("no special round", Slender_NextRoundSet(true, "0"));
+	AssertFalse("empty", Slender_NextRoundSet(true, ""));
 }

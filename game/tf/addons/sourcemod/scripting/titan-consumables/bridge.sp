@@ -6,8 +6,7 @@
 
 #define SOUND_TICKET "Titan2.1/Content/Items/1/4.mp3"
 #define QUEUE_POINTS 25
-/** The boss profile of Slender Fortress that Item_DrTrager brings in the next round. */
-#define TRAGER_PROFILE "drtrager"
+#define NEXTROUND_SPECIAL "Item_Slender_SpecialRound"
 
 static const char s_sBridges[][][] = {
 	{ "Item_PocketRTD", "sm_forcertd" },
@@ -18,6 +17,15 @@ static const char s_sBridges[][][] = {
 	{ "Item_DrTrager", "sf2_boss_profile_override" },
 	{ "Item_Slender_SpecialRound", "sf2_specialround_forceenable" }
 };
+
+/**
+ * The items that set the next Slender round. Who used one is kept until the mode takes the setting: when
+ * the map ends before that round, the item goes back to them.
+ */
+static const char s_sNextRound[][] = { "Item_DrTrager", NEXTROUND_SPECIAL };
+static ConVar s_cvNextRound[sizeof(s_sNextRound)];         // hooked at the first use
+static int s_iNextRoundUser[sizeof(s_sNextRound)];         // a client, 0 = nothing to give back
+static char s_sNextRoundEvent[sizeof(s_sNextRound)][80];   // its consume
 
 void Bridge_Precache()
 {
@@ -59,7 +67,7 @@ bool Bridge_Available(const char[] fn)
  */
 bool Bridge_CheckNextRound(int client, const char[] fn)
 {
-	bool special = StrEqual(fn, "Item_Slender_SpecialRound");
+	bool special = StrEqual(fn, NEXTROUND_SPECIAL);
 	if (!special && !StrEqual(fn, "Item_DrTrager"))
 	{
 		return true;
@@ -72,7 +80,7 @@ bool Bridge_CheckNextRound(int client, const char[] fn)
 		return true;
 	}
 	setting.GetString(value, sizeof(value));
-	if (special ? setting.IntValue != 1 : !StrEqual(value, TRAGER_PROFILE, false))
+	if (!Slender_NextRoundSet(special, value))
 	{
 		return true;
 	}
@@ -80,6 +88,60 @@ bool Bridge_CheckNextRound(int client, const char[] fn)
 		? "The next round is already a special round. The item was not consumed."
 		: "Dr. Trager already comes in the next round. The item was not consumed.");
 	return false;
+}
+
+/** Special Round or Dr. Trager was used: remember by whom until the mode takes it. */
+void Bridge_WatchNextRound(int client, const char[] fn, const char[] eventId)
+{
+	char command[64];
+	for (int i = 0; i < sizeof(s_sNextRound); i++)
+	{
+		if (!StrEqual(fn, s_sNextRound[i]) || !Bridge_Command(fn, command, sizeof(command)))
+		{
+			continue;
+		}
+		if (s_cvNextRound[i] == null)
+		{
+			s_cvNextRound[i] = FindConVar(command);
+			if (s_cvNextRound[i] == null)
+			{
+				return;
+			}
+			s_cvNextRound[i].AddChangeHook(Bridge_OnNextRoundChanged);
+		}
+		s_iNextRoundUser[i] = client;
+		strcopy(s_sNextRoundEvent[i], sizeof(s_sNextRoundEvent[]), eventId);
+	}
+}
+
+/** The mode took the setting (its next round starts), or somebody changed it: nothing to give back any more. */
+public void Bridge_OnNextRoundChanged(ConVar setting, const char[] oldValue, const char[] newValue)
+{
+	for (int i = 0; i < sizeof(s_sNextRound); i++)
+	{
+		if (s_cvNextRound[i] == setting && !Slender_NextRoundSet(StrEqual(s_sNextRound[i], NEXTROUND_SPECIAL), newValue))
+		{
+			s_iNextRoundUser[i] = 0;
+		}
+	}
+}
+
+/** The map ends before the next round: the item goes back and its setting is cleared. Who leaves before it gets nothing back, the round still comes. */
+void Bridge_OnLeaving(int client, bool mapChange)
+{
+	for (int i = 0; i < sizeof(s_sNextRound); i++)
+	{
+		if (s_iNextRoundUser[i] != client)
+		{
+			continue;
+		}
+		s_iNextRoundUser[i] = 0;
+		if (mapChange && Cons_IsHuman(client))
+		{
+			s_cvNextRound[i].RestoreDefault(); // else it would also work on the next Slender map
+			Results_Undelivered(client, s_sNextRoundEvent[i], s_sNextRound[i]);
+		}
+	}
 }
 
 /** Run the bridge command of `fn`. False when the item has no bridge here. */

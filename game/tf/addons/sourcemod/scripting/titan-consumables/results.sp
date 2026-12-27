@@ -193,6 +193,7 @@ static bool Results_ApplyEffect(int client, const ConsumePending pending, const 
 		return false;
 	}
 	Slender_WatchTicket(client, fn, eventId); // #1731: refunded when the ticket did nothing
+	Bridge_WatchNextRound(client, fn, eventId); // refunded when the map ends before the next round
 	return true;
 }
 

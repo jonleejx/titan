@@ -52,6 +52,7 @@ void Results_OnLeaving(int client, bool mapChange)
 {
 	Results_RefundWaiting(client);
 	Reanimate_OnLeaving(client, mapChange);
+	Bridge_OnLeaving(client, mapChange);
 	Designer_ResetClient(client);
 	if (mapChange)
 	{
