@@ -23,7 +23,7 @@ import {
 } from "@hype/db";
 import type { z } from "zod";
 import { clearTestDatabase, SERVER_TEST_DB_URL } from "../../testing/db";
-import type { postToFeed } from "../discord-feeds/post";
+import { postToFeed } from "../discord-feeds/post";
 import { type Actor, EventError } from "./access";
 import { recordCalendarView } from "./calendar";
 import { recordEventView } from "./engagement";
@@ -252,7 +252,13 @@ describe("jobs are idempotent", () => {
 	}
 	const recorder = () => {
 		const posted: Posted[] = [];
-		const post: typeof postToFeed = (feed, key, body, options) => {
+		const post: typeof postToFeed = async (feed, key, body, options) => {
+			// A feed that is off only claims.
+			const off = { webhook: null };
+			const claimed = await postToFeed(feed, key, body, options, off);
+			if (claimed === "duplicate") {
+				return claimed;
+			}
 			const [card] = body.embeds as Posted["card"][];
 			posted.push({
 				card: card as Posted["card"],
@@ -260,7 +266,7 @@ describe("jobs are idempotent", () => {
 				key,
 				staleAt: options?.staleAt,
 			});
-			return Promise.resolve("sent");
+			return "sent";
 		};
 		return { post, posted };
 	};
