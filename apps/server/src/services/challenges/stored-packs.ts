@@ -75,14 +75,17 @@ export interface SetDoc {
 }
 
 export async function storedPacks(now: Date) {
-	const categories = await ChallengeCategoryModel.find({ enabled: true })
-		.sort({ legacyId: 1, name: 1 })
-		.lean();
-	const enabled = await ChallengeSetModel.find({
-		categoryId: { $in: categories.map((c) => c._id) },
-		enabled: true,
-		...shownNow(now),
-	}).lean<SetDoc[]>();
+	// Both at once (#3182); a pack in a category that is off is left out below.
+	const [categories, live] = await Promise.all([
+		ChallengeCategoryModel.find({ enabled: true })
+			.sort({ legacyId: 1, name: 1 })
+			.lean(),
+		ChallengeSetModel.find({ enabled: true, ...shownNow(now) }).lean<
+			SetDoc[]
+		>(),
+	]);
+	const shown = new Set(categories.map((c) => String(c._id)));
+	const enabled = live.filter((s) => shown.has(String(s.categoryId)));
 	const setIds = enabled.map((s) => s._id);
 	const [allSteps, requirements, hosts, events] = await Promise.all([
 		ChallengeModel.find(

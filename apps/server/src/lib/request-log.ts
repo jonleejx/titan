@@ -75,6 +75,25 @@ export function logEvent(
 	}
 }
 
+/**
+ * `work` with the time it took on the request's wide event (`partMs.<name>`,
+ * whole ms), to see which part of a slow read is the slow one. Parts that run
+ * at the same time overlap: they do not add up to the request's own time.
+ */
+export async function timedPart<T>(
+	name: string,
+	work: Promise<T> | T
+): Promise<T> {
+	const started = performance.now();
+	try {
+		return await work;
+	} finally {
+		currentRequestLog()?.set({
+			partMs: { [name]: Math.round(performance.now() - started) },
+		});
+	}
+}
+
 function errorFields(error: unknown) {
 	return error instanceof Error
 		? { message: error.message, name: error.name, stack: error.stack }

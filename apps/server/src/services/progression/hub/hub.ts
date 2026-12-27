@@ -10,6 +10,7 @@ import { mongoose, ProfileModel } from "@hype/db";
 import { isoOrNull } from "@hype/db/lib/created-at";
 import { QUESTS } from "@hype/game-contract";
 
+import { timedPart } from "../../../lib/request-log";
 import { calculateLevel } from "../../core/level";
 import { placesOf } from "../../game/challenges-contracts/config";
 import { heldChallenges } from "./hub-challenges";
@@ -45,12 +46,15 @@ async function profileParts(id: mongoose.Types.ObjectId | null, now: Date) {
 	const owner =
 		id && profile?.steamId ? { steamId: profile.steamId, userId: id } : null;
 	const [board, quests, plusQuests, groups] = await Promise.all([
-		boardContracts(viewer, now),
+		timedPart("board", boardContracts(viewer, now)),
 		owner
-			? heldQuests(owner, { plusUntil: profile?.plusUntil }, now)
+			? timedPart(
+					"quests",
+					heldQuests(owner, { plusUntil: profile?.plusUntil }, now)
+				)
 			: Promise.resolve(null),
-		lockedPlusQuests(owner, profile?.plusUntil, now),
-		groupContracts(owner, now),
+		timedPart("plusQuests", lockedPlusQuests(owner, profile?.plusUntil, now)),
+		timedPart("groups", groupContracts(owner, now)),
 	]);
 	return { board, groups, plusQuests, profile, quests };
 }
@@ -64,8 +68,8 @@ export async function buildHub(
 	const [{ board, groups, plusQuests, profile, quests }, held, packs] =
 		await Promise.all([
 			profileParts(id, now),
-			id ? heldContracts(id, now) : null,
-			id ? heldChallenges(id, now) : [],
+			id ? timedPart("runs", heldContracts(id, now)) : null,
+			id ? timedPart("packs", heldChallenges(id, now)) : [],
 		]);
 	return {
 		contracts: [

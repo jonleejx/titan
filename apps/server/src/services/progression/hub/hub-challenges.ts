@@ -270,7 +270,7 @@ export async function heldChallenges(
 	now: Date
 ): Promise<HubContract[]> {
 	const [{ content, hub }, done] = await Promise.all([
-		readChallengeHub(userId, now, true),
+		readChallengeHub(userId, now),
 		finishedAt(userId),
 	]);
 	const all = hub.categories.flatMap((category) =>

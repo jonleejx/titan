@@ -13,6 +13,7 @@ import {
 	ACTIVE_CHALLENGES_WARNING,
 	ChallengeModel,
 	ChallengeSetModel,
+	LawModuleModel,
 	MAX_ACTIVE_CHALLENGES,
 	type mongoose,
 	UserChallengeModel,
@@ -20,8 +21,8 @@ import {
 } from "@hype/db";
 import { isoOrNull } from "@hype/db/lib/created-at";
 
+import { timedPart } from "../../lib/request-log";
 import { challengeLaw } from "../game/challenges-contracts/bot-tasks";
-import { moduleCodes } from "../game/challenges-contracts/caps";
 import {
 	hubObjectives,
 	lawModulesOf,
@@ -29,7 +30,6 @@ import {
 import { STEP_IN_PLAY } from "../game/challenges-contracts/game-fit";
 import { rewardAllowance } from "../game/challenges-contracts/reward-limit";
 import { dropSpent } from "../item-rewards/campaign";
-import { moduleDescriptions } from "../progression/hub/hub-parts";
 import { countActiveChallenges } from "./activation";
 import { shownSteps } from "./campaign-steps";
 import { fixedSetIds } from "./fixed-rewards";
@@ -172,13 +172,22 @@ function packsBefore(
 	return out;
 }
 
-/** The LAW modules the steps count with; their descriptions when asked for. */
-async function modulesOf(steps: ChallengeDoc[], described: boolean) {
-	const modules = await moduleCodes(steps.flatMap(lawModulesOf));
-	const descriptions = described
-		? await moduleDescriptions([...modules.values()])
-		: new Map<string, string>();
-	return { descriptions, modules };
+/** The LAW modules the steps count with: code by id, public text by code. */
+async function modulesOf(steps: ChallengeDoc[]) {
+	const ids = new Set(
+		steps.flatMap(lawModulesOf).flatMap((id) => (id ? [String(id)] : []))
+	);
+	const rows =
+		ids.size > 0
+			? await LawModuleModel.find(
+					{ _id: { $in: [...ids] } },
+					{ code: 1, description: 1 }
+				).lean()
+			: [];
+	return {
+		descriptions: new Map(rows.map((r) => [r.code, r.description ?? ""])),
+		modules: new Map(rows.map((r) => [String(r._id), r.code])),
+	};
 }
 
 /** What the packs pay this player, without the rewards that have run out. */
@@ -369,25 +378,23 @@ interface StepLaw {
 interface HubContent {
 	/** Set id → names of the packs to finish first. */
 	after: Map<string, string[]>;
-	/** Public description by module code; empty unless `described`. */
+	/** Public description by module code. */
 	descriptions: Map<string, string>;
 	/** By challenge id. */
 	laws: Map<string, StepLaw>;
 }
 
 /**
- * The hub and the content it was made from, for the contracts hub
- * (progression/hub/hub-challenges.ts), so that page reads nothing twice
- * (#1459). `described` also reads the texts of the modules.
+ * The hub and the content it was made from, so the contracts hub
+ * (progression/hub/hub-challenges.ts) reads nothing twice (#1459).
  */
 export async function readHub(
 	userId: Id | string,
-	now: Date,
-	described = false
+	now: Date
 ): Promise<{ content: HubContent; hub: Hub }> {
 	// What the player has needs only their id: it does not wait for the packs.
 	const [packs, rows, activeCount, art, rewardLimit] = await Promise.all([
-		storedPacks(now),
+		timedPart("packsStored", storedPacks(now)),
 		UserChallengeModel.find(
 			{ userId },
 			{
@@ -426,8 +433,8 @@ export async function readHub(
 	// What this player gets: a pack unlocked with gems pays no random item.
 	const fixed = fixedSetIds(sets, rows, now);
 	const [law, payouts, required] = await Promise.all([
-		modulesOf(stored, described),
-		payoutsOf(setIds, sets, stored, fixed),
+		modulesOf(stored),
+		timedPart("packsRewards", payoutsOf(setIds, sets, stored, fixed)),
 		prerequisitesOf(requirements, rows),
 	]);
 

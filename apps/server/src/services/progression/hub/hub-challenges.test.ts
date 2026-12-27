@@ -58,6 +58,16 @@ describe("heldChallenges", () => {
 		const alpha = await makeSet("Alpha");
 		const beta = await makeSet("Beta");
 		const last = await makeSet("Last");
+		// On, but in a group that is off: no card (#3182).
+		const off = await ChallengeCategoryModel.create({
+			enabled: false,
+			name: "Off",
+		});
+		const hidden = await makeSet("Hidden");
+		await ChallengeSetModel.updateOne(
+			{ _id: hidden._id },
+			{ $set: { categoryId: off._id } }
+		);
 		// Beta was added first, but its row is written after Alpha's.
 		const first = new mongoose.Types.ObjectId();
 		const second = new mongoose.Types.ObjectId();
@@ -82,6 +92,7 @@ describe("heldChallenges", () => {
 		await ChallengeModel.insertMany([
 			step(alpha._id, "Alpha step", kill?._id),
 			step(beta._id, "Beta step", kill?._id),
+			step(hidden._id, "Hidden step", kill?._id),
 			step(last._id, "Open step", kill?._id),
 			step(last._id, "Later step", heal?._id, 3),
 		]);
@@ -103,8 +114,8 @@ describe("heldChallenges", () => {
 			spy.mockRestore();
 		}
 		// Steps and sets: the live packs and the packs to finish first.
-		// Modules: codes by id, then texts by code.
-		expect(reads).toEqual([2, 2, 1, 2]);
+		// Modules: codes and texts in one read (#3182).
+		expect(reads).toEqual([2, 2, 1, 1]);
 
 		expect(packs.map((p) => p.name)).toEqual(["Alpha", "Beta", "Last"]);
 		const [, , card] = packs;
