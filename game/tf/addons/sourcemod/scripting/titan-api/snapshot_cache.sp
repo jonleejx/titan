@@ -66,6 +66,30 @@ void Players_LoadCache(int client)
 	}
 }
 
+/** Persist timer (5 s) of a server without human players: a short step of the clean-up of old contracts, until all rows are seen. */
+void Players_PurgeOldContracts()
+{
+	static int s_After, s_Deleted;
+	static bool s_bDone;
+	if (s_bDone || g_iTxDepth > 0)
+	{
+		return;
+	}
+	float start = GetEngineTime();
+	Store_Begin();
+	while (!s_bDone && GetEngineTime() - start < 0.03)
+	{
+		int deleted = SnapRows_PurgeContracts(s_After, 1000);
+		s_bDone = deleted < 0;
+		s_Deleted += deleted > 0 ? deleted : 0;
+	}
+	Store_Commit();
+	if (s_bDone && s_Deleted > 0)
+	{
+		LogMessage("%s %d stored contract values of an older version deleted", PLUGIN_TAG, s_Deleted);
+	}
+}
+
 /** Replace one section's flat values (memory + cache) and record its rev. Inside a transaction. */
 static void Players_CacheSection(int client, const char[] section, JSONObject values, JSONObject revs, int now)
 {

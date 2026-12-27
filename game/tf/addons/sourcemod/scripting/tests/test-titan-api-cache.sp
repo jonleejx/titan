@@ -59,6 +59,7 @@ public void OnPluginStart()
 		Tests_Run("Other rows stay", Test_Others);
 		Tests_Run("One value", Test_One);
 		Tests_Run("Contracts are not stored", Test_Contracts);
+		Tests_Run("Old contracts of every player go, in steps", Test_Purge);
 		SQL_FastQuery(g_DB, "DROP TABLE snapshot_values");
 		delete g_DB;
 	}
@@ -164,4 +165,21 @@ void Test_Contracts()
 	AssertRows("the other sections stay", PLAYER, "cards.a=1 challengesdone.a=1");
 	AssertRows("another player's rows stay", OTHER, "challenges.items.0.id=b");
 	AssertEq("then nothing is written", Replace(PLAYER, "challenges", "challenges.items.0.id=c"), 0);
+}
+
+void Test_Purge()
+{
+	SQL_FastQuery(g_DB, "DELETE FROM snapshot_values");
+	int after = 0;
+	AssertEq("an empty table is done at once", SnapRows_PurgeContracts(after, 2), -1);
+	// The row numbers have a gap, as in a real file.
+	SQL_FastQuery(g_DB, "INSERT INTO snapshot_values (rowid, steamid, path, value) VALUES (1, '" ... PLAYER ... "', 'cards.a', '1'), (2, '" ... PLAYER ... "', 'challenges.items.0.id', 'a'), (900, '"
+		... PLAYER ... "', 'challenges.items.length', '1'), (901, '" ... OTHER ... "', 'challenges.items.0.id', 'b'), (5000, '" ... OTHER ... "', 'challengesdone.a', '1')");
+	AssertEq("the first two rows hold one", SnapRows_PurgeContracts(after, 2), 1);
+	AssertEq("the next step starts behind them", after, 2);
+	AssertEq("the next two rows hold two", SnapRows_PurgeContracts(after, 2), 2);
+	AssertEq("the last row is another section", SnapRows_PurgeContracts(after, 2), 0);
+	AssertEq("then it is done", SnapRows_PurgeContracts(after, 2), -1);
+	AssertRows("the first player keeps the rest", PLAYER, "cards.a=1");
+	AssertRows("the other player too", OTHER, "challengesdone.a=1");
 }

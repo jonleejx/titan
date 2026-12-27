@@ -49,6 +49,40 @@ static void SnapRows_ForgetContracts(const char[] steamid)
 	}
 }
 
+/**
+ * Deletes the stored contracts of every player among the next `count` rows after
+ * row `after`, and moves `after` behind them. A player's own fetch deletes them
+ * too, but then with players on: that was half of the changed pages of HK MvM.
+ * Returns the number of deleted rows, -1 when there is no row left to look at.
+ */
+int SnapRows_PurgeContracts(int &after, int count)
+{
+	DBStatement stmt = Store_Prepare("SELECT MAX(r), COUNT(*) FROM (SELECT rowid AS r FROM snapshot_values WHERE rowid > ? ORDER BY rowid LIMIT ?)");
+	if (stmt == null)
+	{
+		return -1;
+	}
+	SQL_BindParamInt(stmt, 0, after);
+	SQL_BindParamInt(stmt, 1, count);
+	int last = Store_Exec(stmt) && SQL_FetchRow(stmt) && SQL_FetchInt(stmt, 1) > 0 ? SQL_FetchInt(stmt, 0) : 0;
+	delete stmt;
+	if (last <= after)
+	{
+		return -1;
+	}
+	stmt = Store_Prepare("DELETE FROM snapshot_values WHERE rowid > ? AND rowid <= ? AND path >= 'challenges.' AND path < 'challenges/'");
+	if (stmt == null)
+	{
+		return -1;
+	}
+	SQL_BindParamInt(stmt, 0, after);
+	SQL_BindParamInt(stmt, 1, last);
+	int deleted = Store_Exec(stmt) ? SQL_GetAffectedRows(stmt) : -1;
+	delete stmt;
+	after = last;
+	return deleted;
+}
+
 /** Make the rows of `section` equal to `want` (path -> value). Call it inside a transaction. */
 void SnapRows_Replace(const char[] steamid, const char[] section, StringMap want)
 {

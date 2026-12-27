@@ -90,7 +90,7 @@ void Wal_Checkpoint()
 	Clock_Save(true);
 }
 
-static bool Wal_HumansOn()
+bool Wal_HumansOn()
 {
 	for (int client = 1; client <= MaxClients; client++)
 	{

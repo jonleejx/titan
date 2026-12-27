@@ -278,6 +278,10 @@ public Action Timer_Persist(Handle timer)
 		Clock_Unsaved();
 	}
 	Wal_Tick();
+	if (!Wal_HumansOn())
+	{
+		Players_PurgeOldContracts();
+	}
 	return Plugin_Continue;
 }
 
