@@ -113,15 +113,19 @@ stock bool TitanSlender_Counts(bool red, bool eliminated, bool ghost, bool proxy
 	return red && !eliminated && !proxy && (escaped || (!ghost && !deathCam));
 }
 
-/** TitanSlender_Counts for a player in game. Without the mode's plugin: RED. */
-stock bool TitanSlender_InRound(int client)
+/**
+ * TitanSlender_Counts for a player in game. Without the mode's plugin: RED.
+ * `dying`: asked at the player's own death. The boss kills at the end of the death
+ * cam, while the player is still in it: a death in the round (#3291).
+ */
+stock bool TitanSlender_InRound(int client, bool dying = false)
 {
 	bool red = GetClientTeam(client) == 2;
 	if (!TitanSlender_IsRunning())
 	{
 		return red;
 	}
-	bool deathCam = GetFeatureStatus(FeatureType_Native, "SF2_IsClientInDeathCam") == FeatureStatus_Available
+	bool deathCam = !dying && GetFeatureStatus(FeatureType_Native, "SF2_IsClientInDeathCam") == FeatureStatus_Available
 		&& SF2_IsClientInDeathCam(client);
 	return TitanSlender_Counts(red, SF2_IsClientEliminated(client), SF2_IsClientInGhostMode(client),
 		SF2_IsClientProxy(client), SF2_DidClientEscape(client), deathCam);

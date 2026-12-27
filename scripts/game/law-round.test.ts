@@ -67,7 +67,7 @@ describe("one rule for who is in the round", () => {
 
 	test("Slender Fortress has one round check, that of titan/slender.inc", () => {
 		const round = source("titan-law/round.sp");
-		expect(round).toContain("TitanSlender_InRound(client)");
+		expect(round).toContain("TitanSlender_InRound(client, dying)");
 		expect(round).not.toContain("SF2_IsClientEliminated");
 	});
 });

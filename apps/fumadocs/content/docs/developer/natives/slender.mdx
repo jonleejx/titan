@@ -176,10 +176,10 @@ stock bool TitanSlender_Counts(
 
 ### `TitanSlender_InRound`
 
-TitanSlender\_Counts for a player in game. Without the mode's plugin: RED.
+TitanSlender\_Counts for a player in game. Without the mode's plugin: RED. `dying`: asked at the player's own death. The boss kills at the end of the death cam, while the player is still in it: a death in the round (#3291).
 
 ```c
-stock bool TitanSlender_InRound(int client)
+stock bool TitanSlender_InRound(int client, bool dying = false)
 ```
 
 Example:
