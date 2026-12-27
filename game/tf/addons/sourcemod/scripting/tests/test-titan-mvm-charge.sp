@@ -8,6 +8,7 @@
 #include <sourcemod>
 
 #include "harness.sp"
+#include <titan/giant>
 #include "../titan-mvm/charge-pure.sp"
 
 public Plugin myinfo =
@@ -114,6 +115,8 @@ void Test_Scale()
 	AssertEq("giant capped", Milli(Charge_Scale(1.75, CHARGE_MEGA, true)), 1900);
 	AssertEq("bigger than the cap keeps it", Milli(Charge_Scale(2.5, CHARGE_OVER, true)), 2500);
 	AssertEq("no scale is 1", Milli(Charge_Scale(0.0, CHARGE_NONE, false)), 1000);
+	// So whether a charged robot is a giant is g_bChargeGiant, never its size (heads.sp).
+	AssertTrue("a small Australium is drawn as big as a giant", Titan_IsGiantBy(false, Charge_Scale(1.0, CHARGE_MEGA, false), false));
 }
 
 void Test_FireRate()
