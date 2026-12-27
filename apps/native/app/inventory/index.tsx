@@ -63,7 +63,7 @@ function ItemRow({
 				</View>
 				<View className="items-end">
 					{item.count > 1 ? (
-						<Text className="font-mono text-foreground text-sm">
+						<Text className="text-foreground text-sm tabular-nums">
 							×{item.count}
 						</Text>
 					) : null}

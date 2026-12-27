@@ -6,7 +6,7 @@ import * as SplashScreen from "expo-splash-screen";
 import * as WebBrowser from "expo-web-browser";
 import { useThemeColor } from "heroui-native/hooks";
 import { HeroUINativeProvider } from "heroui-native/provider";
-import { View } from "react-native";
+import { Platform, useWindowDimensions, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,6 +19,7 @@ import {
 	AppThemeProvider,
 	restoreThemePreference,
 } from "@/contexts/app-theme-context";
+import { sideSpace } from "@/lib/page-width";
 import {
 	persistOptions,
 	queryClient,
@@ -54,15 +55,21 @@ function StackLayout() {
 	const foreground = useThemeColor("foreground");
 	const insets = useSafeAreaInsets();
 	const online = useOnline();
+	const side = sideSpace(useWindowDimensions().width);
+	// Every screen ends above the phone's own buttons (#2438); the offline
+	// strip already stands there while it shows.
+	const content = {
+		backgroundColor: background,
+		paddingBottom: online ? insets.bottom : 0,
+		paddingHorizontal: side,
+	};
+	// An iPad opens a modal as a sheet, which is narrow already.
+	const modal = Platform.OS === "ios" ? { paddingHorizontal: 0 } : null;
+	const modalContent = { ...content, ...modal };
 	return (
 		<Stack
 			screenOptions={{
-				// Every screen ends above the phone's own buttons (#2438); the
-				// offline strip already stands there while it shows.
-				contentStyle: {
-					backgroundColor: background,
-					paddingBottom: online ? insets.bottom : 0,
-				},
+				contentStyle: content,
 				headerBackButtonDisplayMode: "minimal",
 				headerShadowVisible: false,
 				headerStyle: { backgroundColor: background },
@@ -85,17 +92,25 @@ function StackLayout() {
 			<Stack.Screen name="forum/[id]" options={{ title: "Thread" }} />
 			<Stack.Screen
 				name="forum/new"
-				options={{ presentation: "modal", title: "New thread" }}
+				options={{
+					contentStyle: modalContent,
+					presentation: "modal",
+					title: "New thread",
+				}}
 			/>
 			<Stack.Screen name="inventory/index" options={{ title: "Inventory" }} />
 			<Stack.Screen name="inventory/[id]" options={{ title: "Item" }} />
-			<Stack.Screen name="trades/index" options={{ title: "Trades" }} />
+			<Stack.Screen name="trades/index" options={{ title: "Trade offers" }} />
 			<Stack.Screen name="trades/[id]" options={{ title: "Trade offer" }} />
 			<Stack.Screen name="market/item/[ref]" options={{ title: "Listings" }} />
 			<Stack.Screen name="market/mine" options={{ title: "My listings" }} />
 			<Stack.Screen
 				name="market/sell"
-				options={{ presentation: "modal", title: "Sell an item" }}
+				options={{
+					contentStyle: modalContent,
+					presentation: "modal",
+					title: "Sell an item",
+				}}
 			/>
 			<Stack.Screen name="progress" options={{ title: "Progress" }} />
 			<Stack.Screen name="events/index" options={{ title: "Events" }} />

@@ -44,7 +44,7 @@ function GiveawayItem({ giveaway }: { giveaway: GiveawayRow }) {
 			<View className="items-end">
 				<CurrencyAmount
 					amount={giveaway.pot}
-					className="font-mono text-foreground text-sm"
+					className="text-foreground text-sm"
 					currency="credits"
 				/>
 				<Text className="text-muted text-xs">
@@ -83,7 +83,7 @@ export default function GiveawaysScreen() {
 				<View className="mt-2 border-border border-t">
 					<LinkRow
 						icon="ticket-outline"
-						label="Weekly lottery"
+						label="Lottery"
 						onPress={() => router.push("/lottery")}
 					/>
 				</View>

@@ -20,15 +20,15 @@ export { ErrorFallback as ErrorBoundary } from "@/components/error-fallback";
 const EMPTY: Record<OfferBox, { description: string; title: string }> = {
 	history: {
 		description: "Finished offers show up here.",
-		title: "No past trades",
+		title: "No past trade offers",
 	},
 	received: {
 		description: "Offers other players send you show up here.",
-		title: "No incoming offers",
+		title: "No received trade offers",
 	},
 	sent: {
 		description: "Send offers from a player's trade link on titan.tf.",
-		title: "No outgoing offers",
+		title: "No sent trade offers",
 	},
 };
 
@@ -71,10 +71,10 @@ export default function TradesScreen() {
 						options={[
 							{
 								badge: counts.data?.received,
-								label: "Incoming",
+								label: "Received",
 								value: "received",
 							},
-							{ badge: counts.data?.sent, label: "Outgoing", value: "sent" },
+							{ badge: counts.data?.sent, label: "Sent", value: "sent" },
 							{ label: "History", value: "history" },
 						]}
 						value={box}

@@ -174,7 +174,7 @@ export default function ItemListingsScreen() {
 						{listing.stopped ? null : (
 							<CurrencyAmount
 								amount={listing.price}
-								className="font-mono text-foreground text-sm"
+								className="text-foreground text-sm"
 								currency="credits"
 							/>
 						)}

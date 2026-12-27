@@ -65,7 +65,8 @@ export function CommentRow({
 						accessibilityLabel={`Reply to ${comment.author.name}`}
 						accessibilityRole="button"
 						className="active:opacity-60"
-						hitSlop={12}
+						// With the text's 16 this is 44 high, and stays inside the row.
+						hitSlop={{ bottom: 12, left: 14, right: 14, top: 16 }}
 						onPress={() => onReply(comment)}
 					>
 						<Text className="font-medium text-muted text-xs">Reply</Text>

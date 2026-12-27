@@ -33,7 +33,7 @@ export function signedInScreens() {
 		["/market", /lowest price per item/i],
 		["/forum", /What do you think|Server crash during boss wave/],
 		["/me", /Pyrolysis/],
-		["/trades", /Incoming/],
+		["/trades", /Received/],
 		["/inventory", /Fire Trail/],
 		["/events", /Weekly Community MvM/],
 		["/giveaways", /Weekend trail drop/],

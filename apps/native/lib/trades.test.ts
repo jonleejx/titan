@@ -6,6 +6,7 @@ import {
 	acceptQuestion,
 	describeSide,
 	STATUS_AFTER,
+	STATUS_LABEL,
 	sidesOf,
 	taxNote,
 	tradeActions,
@@ -39,6 +40,10 @@ describe("tradeActions", () => {
 		expect(tradeActions({ role: "partner", status: "accepted" })).toEqual([]);
 		expect(STATUS_AFTER.decline).toBe("declined");
 	});
+});
+
+test("an offer that cannot go on says the website's word", () => {
+	expect(STATUS_LABEL.invalid).toBe("Ended");
 });
 
 describe("sidesOf / describeSide", () => {

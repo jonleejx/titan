@@ -67,8 +67,7 @@ export function ReplyComposer({
 					<Pressable
 						accessibilityLabel="Stop replying to this comment"
 						accessibilityRole="button"
-						className="active:opacity-60"
-						hitSlop={12}
+						className="-my-2 -mr-3 min-h-11 min-w-11 items-center justify-center active:opacity-60"
 						onPress={onCancelReply}
 					>
 						<Ionicons color={muted} name="close" size={16} />

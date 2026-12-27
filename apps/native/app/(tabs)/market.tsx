@@ -57,7 +57,7 @@ function ListingRow({ group }: { group: BrowseGroup }) {
 				) : (
 					<CurrencyAmount
 						amount={price}
-						className="font-mono text-foreground text-sm"
+						className="text-foreground text-sm"
 						currency="credits"
 					/>
 				)}
@@ -149,9 +149,7 @@ export default function MarketScreen() {
 						returnKeyType="search"
 						value={search}
 					/>
-					<Text className="text-muted text-xs">
-						Marketplace: lowest price per item
-					</Text>
+					<Text className="text-muted text-xs">Lowest price per item</Text>
 				</View>
 			}
 			onEndReached={listings.loadMore}

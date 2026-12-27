@@ -80,11 +80,12 @@ export function acceptQuestion(offer: TradeOffer): string {
 	return `You give ${describeSide(mine)} and get ${get}${taxed}. This cannot be undone.`;
 }
 
+/** The words of the website (offer-card.tsx). */
 export const STATUS_LABEL: Record<TradeOffer["status"], string> = {
 	accepted: "Accepted",
 	cancelled: "Cancelled",
 	declined: "Declined",
 	expired: "Expired",
-	invalid: "Invalid",
+	invalid: "Ended",
 	pending: "Pending",
 };

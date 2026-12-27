@@ -55,8 +55,8 @@ function Categories({
 							// react-native-web maps only the aria-* prop to the DOM.
 							aria-checked={checked}
 							className={cn(
-								"rounded-full border px-3 py-2",
-								checked ? "border-foreground bg-foreground" : "border-border",
+								"min-h-11 justify-center rounded-full px-4 py-2",
+								checked ? "bg-foreground" : "bg-default",
 								disabled ? "opacity-50" : "active:opacity-60"
 							)}
 							disabled={disabled}
