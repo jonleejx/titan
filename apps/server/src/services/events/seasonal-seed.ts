@@ -154,7 +154,7 @@ export const PET_WEEK_EVENT: SeasonalEventValues = {
 			href: "/contracts/campaign?show=all&q=Pet%20Week",
 			label: "Pet Week campaign",
 		},
-		{ href: "/collection/pets", label: "Pet book" },
+		{ href: "/pets", label: "Petdex" },
 		{ href: "/docs/economy/pets", label: "How pets work" },
 	],
 	published: true,

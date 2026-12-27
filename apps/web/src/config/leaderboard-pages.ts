@@ -103,7 +103,7 @@ export const LEADERBOARD_PAGES: readonly LeaderboardPage[] = [
 		title: "Richest",
 	},
 	{
-		href: "/leaderboards/pets",
+		href: "/pets/leaderboards",
 		icon: PawPrintIcon,
 		keywords: ["pets leaderboard", "rarest pets", "pet levels"],
 		plain: true,
@@ -122,8 +122,8 @@ export const LEADERBOARD_PAGES: readonly LeaderboardPage[] = [
 
 /**
  * The boards below `/leaderboards` itself: its children in the page catalog.
- * Guilds has a row of its own in the sidebar.
+ * Guilds and the pet boards have a row of their own in the sidebar.
  */
 export const LEADERBOARD_CHILDREN: NavChild[] = LEADERBOARD_PAGES.filter(
-	(page) => page.href !== "/guilds"
+	(page) => page.href.startsWith("/leaderboards/")
 ).map(({ plain: _plain, ...page }) => page);

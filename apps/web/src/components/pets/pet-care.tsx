@@ -174,9 +174,7 @@ export function PetCare({
 				{minor ? null : (
 					<Button
 						nativeButton={false}
-						render={
-							<Link href={`/inventory/breeding?pet=${item.id}` as Route} />
-						}
+						render={<Link href={`/pets/breeding?pet=${item.id}` as Route} />}
 						size="sm"
 						variant="outline"
 					>

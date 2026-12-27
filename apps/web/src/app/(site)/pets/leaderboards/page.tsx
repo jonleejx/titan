@@ -7,7 +7,7 @@ import {
 	petBoardOf,
 } from "@/components/pets/pet-board-switch";
 import { PetBoardTable } from "@/components/pets/pet-boards";
-import { PageHeader } from "@/components/site/page-header";
+import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { apiGetPublic } from "@/lib/api";
 import { orNotFound } from "@/lib/page-read";
 import { type PageSearchParams, paramOf } from "@/lib/search-query";
@@ -42,13 +42,13 @@ export default async function PetLeaderboardsPage({ searchParams }: Props) {
 		apiGetPublic<PetsLeaderboard>(API, {}, { revalidate: REVALIDATE })
 	);
 	return (
-		<>
+		<PageContainer className="max-w-7xl">
 			<PageHeader
 				description={`${ABOUT[board]} Top 25. Players with a private profile or inventory are not listed. Updated every hour.`}
 				title="Pets"
 			/>
 			<PetBoardSwitch board={board} />
 			<PetBoardTable board={board} data={data} />
-		</>
+		</PageContainer>
 	);
 }

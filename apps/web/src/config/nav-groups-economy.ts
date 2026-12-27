@@ -6,6 +6,7 @@ import {
 	CalendarCheckIcon,
 	CirclePlusIcon,
 	CrownIcon,
+	EggIcon,
 	FlagIcon,
 	FlameIcon,
 	FlaskConicalIcon,
@@ -237,15 +238,6 @@ export const economyNavGroup: NavGroup = {
 					title: "Cards",
 				},
 				{
-					// What comes out is random and paid, as with an egg (#2017).
-					adultOnly: true,
-					auth: true,
-					href: "/inventory/breeding",
-					icon: PawPrintIcon,
-					keywords: ["breed pets", "pet eggs", "family tree"],
-					title: "Pet breeding",
-				},
-				{
 					auth: true,
 					href: "/chemistry",
 					icon: FlaskConicalIcon,
@@ -282,6 +274,34 @@ export const economyNavGroup: NavGroup = {
 			icon: PackageIcon,
 			keywords: ["chests", "unbox", "mystery boxes", "backpack"],
 			title: "Inventory",
+		},
+		{
+			// Everything about pets (#3608). Its pages keep the ids of their first
+			// addresses, so menus players arranged themselves stay as they were.
+			children: [
+				{
+					// What comes out is random and paid, as with an egg (#2017).
+					adultOnly: true,
+					auth: true,
+					href: "/pets/breeding",
+					icon: EggIcon,
+					id: "inventory.breeding",
+					keywords: ["breed pets", "pet eggs", "family tree"],
+					title: "Pet breeding",
+				},
+				{
+					href: "/pets/leaderboards",
+					icon: TrophyIcon,
+					id: "leaderboards.pets",
+					keywords: ["pets leaderboard", "rarest pets", "pet levels"],
+					longTitle: "Pet leaderboards",
+					title: "Leaderboards",
+				},
+			],
+			href: "/pets",
+			icon: PawPrintIcon,
+			keywords: ["pets", "pet book", "species", "pet eggs", "new pets"],
+			title: "Petdex",
 		},
 		{
 			auth: true,

@@ -1,3 +1,5 @@
+import { PETDEX_PATH } from "@hype/contracts/pets/picture";
+
 /** The two looks at a collection: the slotted book, and what is owned now. */
 export type CollectionView = "book" | "checklist";
 
@@ -14,6 +16,6 @@ export function collectionHref(view: CollectionView, owner?: string): string {
 	return view === "checklist" ? `${base}/checklist` : base;
 }
 
-/** The pet book (#2592): the viewer's own, or the one of `owner`. */
+/** The pet book (#2592) of `owner`; the viewer's own is the Petdex (#3608). */
 export const petBookHref = (owner?: string): string =>
-	`${baseHref(owner)}/pets`;
+	owner ? `${baseHref(owner)}/pets` : PETDEX_PATH;

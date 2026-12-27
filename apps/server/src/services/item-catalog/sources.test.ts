@@ -182,6 +182,32 @@ test("an item without a source is on the staff list, a coming one is not", async
 	expect(await noSourceItemIds()).toEqual([String(lost._id)]);
 });
 
+test("pets are not listed, but their type stays in the filter (#3608)", async () => {
+	const hat = await makeItem({ price: 500 });
+	const pet = await makeItem({ price: 0, type: "Pet" });
+	const query = {
+		limit: 10,
+		order: "newest" as const,
+		page: 1,
+		quality: "",
+		search: "",
+		season: "",
+		source: "" as const,
+		status: "" as const,
+		tradable: "" as const,
+		type: "",
+	};
+	const page = await listCatalogItems(query);
+	expect(page.items.map((item) => item.id)).toEqual([String(hat._id)]);
+	// The item picker of the text boxes asks for them.
+	const picker = await listCatalogItems({ ...query, pets: "yes" });
+	expect(picker.items.some((item) => item.id === String(pet._id))).toBe(
+		PETS_PUBLIC
+	);
+	expect(page.facets.types.includes("Pet")).toBe(PETS_PUBLIC);
+	expect(await noSourceItemIds()).not.toContain(String(pet._id));
+});
+
 test("the Source filter finds the Titanium copies staff give", async () => {
 	const base = await makeItem({ price: 500 });
 	const copy = await makeItem({

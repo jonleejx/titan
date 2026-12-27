@@ -286,7 +286,7 @@ export async function tellReadyEggs(
 			await notify(
 				{
 					category: "items",
-					href: "/inventory/breeding",
+					href: "/pets/breeding",
 					message: "The egg of your two pets is ready to hatch.",
 					recipientId: egg.userId,
 					title: "Your egg is ready",

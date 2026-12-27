@@ -33430,6 +33430,7 @@
 					{"in":"query","name":"limit","required":false,"schema":{"default":48,"type":"integer","minimum":1,"maximum":100}},
 					{"in":"query","name":"order","required":false,"schema":{"default":"newest","type":"string","enum":["newest","oldest","sold-week","sold","name","rarity","rarity-asc","price","price-asc"]}},
 					{"in":"query","name":"page","required":false,"schema":{"default":1,"type":"integer","minimum":1,"maximum":10000}},
+					{"in":"query","name":"pets","required":false,"schema":{"type":"string","enum":["yes"]}},
 					{"in":"query","name":"quality","required":false,"schema":{"default":"","type":"string","maxLength":40}},
 					{"in":"query","name":"search","required":false,"schema":{"default":"","type":"string","maxLength":100}},
 					{"in":"query","name":"season","required":false,"schema":{"default":"","type":"string","maxLength":60}},
@@ -45030,6 +45031,124 @@
 				"summary": "Price and odds of a litter",
 				"description": "What a litter of two of your pets costs and what the young can be, in percent, from the numbers the roll itself uses.",
 				"parameters": [{"in":"query","name":"a","required":true,"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}},{"in":"query","name":"b","required":true,"schema":{"type":"string","pattern":"^[0-9a-f]{24}$"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/pets/dex": {
+			"get": {
+				"operationId": "get_api_pets_dex",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"computedAt":{"type":["string","null"]},"species":{"type":"array","items":{"type":"object","properties":{"exist":{"type":"number"},"id":{"type":"number"},"owners":{"type":"number"},"rarities":{"type":"array","items":{"type":"object","properties":{"count":{"type":"number"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]}},"required":["count","rarity"],"additionalProperties":false}}},"required":["exist","id","owners","rarities"],"additionalProperties":false}}},"required":["computedAt","species"],"additionalProperties":false}}},"description":"Success"},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "The Petdex",
+				"description": "How many pets of each species there are, by rarity, and how many players have one. Counted at most once an hour; `species` leaves out the ones nobody has."
+			}
+		},
+		"/api/pets/dex/{slug}": {
+			"get": {
+				"operationId": "get_api_pets_dex_slug",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"exist": {"type":"number"},
+										"id": {"type":"number"},
+										"owners": {"type":"number"},
+										"rarities": {"type":"array","items":{"type":"object","properties":{"count":{"type":"number"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]}},"required":["count","rarity"],"additionalProperties":false}},
+										"computedAt": {"type":["string","null"]},
+										"first": {"anyOf":[{"type":"object","properties":{"at":{"type":"string"},"player":{"anyOf":[{"$ref":"#/components/schemas/PlayerRef"},{"type":"null"}]}},"required":["at","player"],"additionalProperties":false},{"type":"null"}]},
+										"forSale": {"type":"array","items":{"type":"object","properties":{"itemId":{"type":"string"},"listed":{"type":"number"},"lowest":{"type":"number"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]}},"required":["itemId","listed","lowest","rarity"],"additionalProperties":false}}
+									},
+									"required": ["exist","id","owners","rarities","computedAt","first","forSale"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "One species of the Petdex",
+				"description": "One species of the Petdex: how many there are, who had the first one and what the Market has. `slug` is its name in small letters with dashes.",
+				"parameters": [{"in":"path","name":"slug","required":true,"schema":{"type":"string","minLength":1,"maxLength":64}}]
+			}
+		},
+		"/api/pets/dex/{slug}/mine": {
+			"get": {
+				"operationId": "get_api_pets_dex_slug_mine",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"pets": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"born": {"type":"string"},
+													"colour": {"type":"string"},
+													"effect": {"type":"string"},
+													"favouriteFood": {"type":"string","enum":["banana","bread","dalokohs","fishcake","robo_sandvich","sandvich","steak"]},
+													"gender": {"type":"string","enum":["female","male"]},
+													"generation": {"type":"number"},
+													"grownAt": {"type":["string","null"]},
+													"id": {"type":"string"},
+													"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
+													"level": {"type":"number"},
+													"litters": {"type":"number"},
+													"mood": {"type":"string","enum":["calm","playful","shy","brave","lazy","curious"]},
+													"name": {"type":"string"},
+													"nextLevelXp": {"type":["number","null"]},
+													"parents": {"type":"array","items":{"type":"number"}},
+													"perks": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}},
+													"rarity": {"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},
+													"restsUntil": {"type":["string","null"]},
+													"serial": {"type":["number","null"]},
+													"size": {"type":"number"},
+													"skin": {"type":"number"},
+													"species": {"type":"number"},
+													"speciesName": {"type":"string"},
+													"title": {"anyOf":[{"type":"object","properties":{"colour":{"type":"string"},"earned":{"anyOf":[{"type":"string","enum":["level-10","hours-100","first-mythic"]},{"type":"null"}]},"id":{"type":["string","null"]},"text":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","earned","id","text","unusual"],"additionalProperties":false},{"type":"null"}]},
+													"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+													"xp": {"type":"number"},
+													"earnedTitles": {"type":"array","items":{"type":"string","enum":["level-10","hours-100","first-mythic"]}},
+													"equipped": {"type":"boolean"},
+													"favourite": {"type":"boolean"},
+													"food": {"type":"number"},
+													"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+													"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
+												},
+												"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+												"additionalProperties": false
+											}
+										},
+										"total": {"type":"number"}
+									},
+									"required": ["pets","total"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "Your pets of one species",
+				"description": "Your own pets of one species, the highest level first, at most 100.",
+				"parameters": [{"in":"path","name":"slug","required":true,"schema":{"type":"string","minLength":1,"maxLength":64}}],
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}

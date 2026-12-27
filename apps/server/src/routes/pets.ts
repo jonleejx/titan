@@ -57,6 +57,7 @@ import {
 	privateInventory,
 	visibleInventoryOwner,
 } from "./inventory/shared";
+import { petDexRoutes } from "./pets-dex";
 
 const ITEM_NOT_FOUND = { code: "ITEM_NOT_FOUND", status: 404 };
 
@@ -214,6 +215,7 @@ export const petsRoutes = new Hono<AppEnv>()
 			return c.json({ ...(await petBook(profile.userId)), owner });
 		}
 	)
+	.route("/dex", petDexRoutes)
 	.get(
 		"/:id",
 		describe({

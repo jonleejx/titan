@@ -19,7 +19,10 @@ export const metadata: Metadata = {
 
 const PET_ID = /^[0-9a-f]{24}$/i;
 
-/** Breeding two pets (#2017). `?pet=<id>` starts with that pet. */
+/**
+ * Breeding two pets (#2017), a tab of the Petdex (#3608). `?pet=<id>` starts
+ * with that pet.
+ */
 export default async function PetBreedingPage({
 	searchParams,
 }: {
@@ -33,9 +36,7 @@ export default async function PetBreedingPage({
 			<PageContainer>
 				{header}
 				<SignInRequired
-					callbackURL={
-						petId ? `/inventory/breeding?pet=${petId}` : "/inventory/breeding"
-					}
+					callbackURL={petId ? `/pets/breeding?pet=${petId}` : "/pets/breeding"}
 					description="Sign in to breed your pets."
 				/>
 			</PageContainer>

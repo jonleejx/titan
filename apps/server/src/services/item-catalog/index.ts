@@ -14,6 +14,7 @@ import type {
 	HowToGet,
 } from "@hype/contracts/item-catalog-schemas";
 import type { ItemNumbers } from "@hype/contracts/item-sales";
+import { PET_ITEM_TYPE } from "@hype/contracts/pets";
 import { isShownItemType } from "@hype/contracts/shop-categories";
 import { InventoryItemModel, mongoose, StoreItemModel } from "@hype/db";
 import { pageResult } from "@hype/db/lib/pagination";
@@ -59,7 +60,11 @@ const LISTED_KEY = "items:catalog:listed:";
 const RELATED_MAX = 24;
 
 interface Snapshot {
+	/** With the pets, for the item picker of the text boxes. */
+	all: CatalogEntry[];
+	/** Without the pets: the Petdex has every species once (#3608). */
 	entries: CatalogEntry[];
+	/** With the pets: the type "Pet" leads to the Petdex. */
 	facets: ReturnType<typeof catalogFacets>;
 	/** Listed items no part of the site is known to give (the staff list). */
 	noSource: string[];
@@ -90,7 +95,7 @@ async function loadSnapshot(): Promise<Snapshot> {
 		heldRetiredIds(docs),
 		loadItemSources(docs, new Date()),
 	]);
-	const entries: CatalogEntry[] = [];
+	const all: CatalogEntry[] = [];
 	for (const doc of docs) {
 		const shown =
 			isCatalogItem(doc) &&
@@ -101,13 +106,14 @@ async function loadSnapshot(): Promise<Snapshot> {
 		}
 		const item = toCatalogItem(doc, ways.get(String(doc._id)) ?? []);
 		if (item.name) {
-			entries.push(catalogEntry(item, doc.createdAt, sales.get(item.id)));
+			all.push(catalogEntry(item, doc.createdAt, sales.get(item.id)));
 		}
 	}
+	const entries = all.filter(({ item }) => item.type !== PET_ITEM_TYPE);
 	const noSource = entries
 		.filter(({ item }) => item.status === "unknown" && !planned.has(item.id))
 		.map(({ item }) => item.id);
-	return { entries, facets: catalogFacets(entries), noSource, ways };
+	return { all, entries, facets: catalogFacets(all), noSource, ways };
 }
 
 // Every item popover reads it too: past its minute the last snapshot still
@@ -157,8 +163,8 @@ const NO_MARKET = { listed: 0, lowest: null };
 export async function listCatalogItems(
 	query: CatalogQuery
 ): Promise<CatalogPage> {
-	const { entries, facets } = await snapshot();
-	const matched = filterCatalog(entries, query);
+	const { all, entries, facets } = await snapshot();
+	const matched = filterCatalog(query.pets ? all : entries, query);
 	const start = (query.page - 1) * query.limit;
 	const shown = matched.slice(start, start + query.limit).map((e) => e.item);
 	// An aggregation does not cast: the ids go in as ObjectIds.

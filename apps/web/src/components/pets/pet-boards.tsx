@@ -1,6 +1,6 @@
 "use client";
 
-// The tables of the pet boards (#2592) at /leaderboards/pets.
+// The tables of the pet boards (#2592) at /pets/leaderboards.
 import type {
 	PetBoardId,
 	PetBoardPet,

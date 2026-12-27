@@ -175,6 +175,8 @@ export const NAV_MESSAGES: readonly string[] = [
 	"Participated",
 	"Personalize",
 	"Pet breeding",
+	"Pet leaderboards",
+	"Petdex",
 	"Pets",
 	"Pink",
 	"Play",
