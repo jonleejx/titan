@@ -12,12 +12,7 @@ import { Num } from "@/components/core/num";
 import { ChallengeContractButton } from "@/components/servers/challenge-now/challenge-button";
 import { ContractWant } from "@/components/servers/interested/want-later";
 import { StepLink, StepMarker } from "@/components/steps/step-marker";
-import {
-	foldWindow,
-	STATE_WORDS,
-	type StepView,
-	stepsLeft,
-} from "@/components/steps/step-model";
+import { foldWindow, type StepView } from "@/components/steps/step-model";
 import { StepPreview } from "@/components/steps/step-preview";
 
 import { stepContract } from "../challenge-place";
@@ -28,7 +23,9 @@ import {
 	type Campaign,
 	type CampaignStep,
 	hasBonus,
+	leftWords,
 	plusWords,
+	stateWords,
 	stepSentence,
 } from "./campaign-model";
 import { LaterRewardTile } from "./later-pictures";
@@ -56,10 +53,19 @@ const afterWords = (n: number) => (n > 1 ? `Opens after step ${n - 1}` : "");
 const opensOn = (c: CampaignStep["challenge"]): string | null =>
 	c.locked ? c.unlockAt : (c.opensAt ?? null);
 
+/** The step's reward in the preview. Null: it only counts toward the bonus. */
+function largeReward({ rewards }: CampaignStep["challenge"], bonus: boolean) {
+	if (rewards.length > 0) {
+		return <RewardWords rewards={rewards} />;
+	}
+	return bonus ? null : (
+		<p className="text-muted-foreground">This step has no reward.</p>
+	);
+}
+
 /** What a campaign step shows in the shared step pieces (and the preview). */
-function viewOf(step: CampaignStep): StepView {
+function viewOf(step: CampaignStep, campaign: Campaign): StepView {
 	const c = step.challenge;
-	const paid = c.rewards.length > 0;
 	return {
 		classes: c.rules?.classes ?? [],
 		detail: "",
@@ -72,11 +78,12 @@ function viewOf(step: CampaignStep): StepView {
 		],
 		progress: step.progress,
 		reward: null,
-		rewardLarge: paid ? <RewardWords rewards={c.rewards} /> : null,
+		rewardLarge: largeReward(c, hasBonus(campaign)),
 		sentence: stepSentence(c.name ?? "", c.description?.trim() ?? ""),
 		state: step.state,
 		title: c.name ?? "Hidden step",
 		unlockAt: opensOn(c),
+		words: stateWords(campaign.set, step.state),
 	};
 }
 
@@ -132,6 +139,7 @@ function StepRow({
 	nowMs,
 	onOpen,
 	waiting,
+	words,
 }: {
 	/** The campaign has a bonus. */
 	bonus: boolean;
@@ -144,6 +152,8 @@ function StepRow({
 	onOpen: () => void;
 	/** The whole campaign is locked, and its head says why. */
 	waiting: boolean;
+	/** The step's state, for screen readers. */
+	words: string;
 }) {
 	const c = step.challenge;
 	const current = step.state === "current";
@@ -173,7 +183,7 @@ function StepRow({
 				>
 					<span className="min-w-0 flex-1 space-y-1">
 						<span className="sr-only">
-							Step {n} of {total}, {STATE_WORDS[step.state]}:{" "}
+							Step {n} of {total}, {words}:{" "}
 						</span>
 						<span className="flex items-baseline justify-between gap-3">
 							<span className="min-w-0 font-semibold text-[15px] leading-5">
@@ -245,9 +255,7 @@ function BonusRow({ campaign }: { campaign: Campaign }) {
 						earned ? "font-medium text-success" : "text-muted-foreground"
 					)}
 				>
-					{earned
-						? "Bonus earned"
-						: stepsLeft(campaign.done, campaign.bonusTarget)}
+					{leftWords(campaign)}
 				</p>
 			</div>
 			<ul
@@ -289,7 +297,7 @@ export function CampaignSteps({
 	const [all, setAll] = useState(false);
 	const [openAt, setOpenAt] = useState<number | null>(null);
 	const { steps, ordered, set } = campaign;
-	const views = steps.map(viewOf);
+	const views = steps.map((step) => viewOf(step, campaign));
 	const [from, to] = all
 		? [0, steps.length]
 		: foldWindow(views.map((v) => v.state));
@@ -321,6 +329,7 @@ export function CampaignSteps({
 						step={step}
 						total={steps.length}
 						waiting={campaign.locked}
+						words={stateWords(set, step.state)}
 					/>
 				))}
 			</ol>

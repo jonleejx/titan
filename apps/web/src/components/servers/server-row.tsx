@@ -2,16 +2,10 @@
 
 import { Badge } from "@hype/ui/components/badge";
 import { Button } from "@hype/ui/components/button";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "@hype/ui/components/tooltip";
 import { cn } from "@hype/ui/lib/utils";
 import { ArrowRightIcon, LockIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { MapPicture } from "@/components/servers/map-picture";
 import { coverOf } from "@/components/servers/modes";
 import { mapHref } from "@/components/servers/rotation-model";
@@ -33,6 +27,7 @@ import {
 } from "./server-rotation";
 import { noWayIn, plusSeats } from "./server-status";
 import { SponsorChip } from "./sponsor-chip";
+import { TapHint } from "./tap-hint";
 import type { ListFavorites } from "./use-favorites";
 import { serverHref, serverName } from "./utils";
 
@@ -48,17 +43,6 @@ const MAX_FACES = 5;
  */
 export const ROW_GRID =
 	"@3xl:grid-cols-[minmax(0,1fr)_11.5rem_6.5rem_minmax(7.625rem,auto)]";
-
-function Hint({ children, tip }: { children: ReactNode; tip: ReactNode }) {
-	return (
-		<Tooltip>
-			<TooltipTrigger render={<span className="inline-flex shrink-0" />}>
-				{children}
-			</TooltipTrigger>
-			<TooltipContent>{tip}</TooltipContent>
-		</Tooltip>
-	);
-}
 
 function Seats({ row }: { row: Row }) {
 	const { humans, connecting, bots, slots, occupancy } = row;
@@ -139,21 +123,21 @@ function Badges({ row }: { row: Row }) {
 				</Badge>
 			) : null}
 			{row.server.dailyRaid ? (
-				<Hint tip="Today's daily raid gamemode: double gems and experience points.">
+				<TapHint tip="Today's daily raid gamemode: double gems and experience points.">
 					<Badge className="bg-brand/20 text-foreground" variant="secondary">
 						Daily raid 2X
 					</Badge>
-				</Hint>
+				</TapHint>
 			) : null}
 			{s?.seeding ? (
-				<Hint tip="Seeding: few players on it, so everyone earns 50% more XP.">
+				<TapHint tip="Seeding: few players on it, so everyone earns 50% more XP.">
 					<Badge
 						className={cn(row.humans === 0 && "opacity-60")}
 						variant="outline"
 					>
 						+50% XP
 					</Badge>
-				</Hint>
+				</TapHint>
 			) : null}
 		</>
 	);
@@ -282,7 +266,7 @@ export function ServerRow({
 				/>
 				<div className="min-w-0">
 					<div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-						<Hint
+						<TapHint
 							tip={
 								<>
 									{place} · server {server.id}
@@ -292,11 +276,14 @@ export function ServerRow({
 							<span className="rounded bg-tint-strong px-1.5 py-0.5 font-semibold text-[11px] leading-none">
 								{server.countryId}
 							</span>
-						</Hint>
+						</TapHint>
 						{s?.locked ? (
-							<Hint tip="This server is locked with a password">
+							<TapHint
+								label="Locked"
+								tip="This server is locked with a password"
+							>
 								<LockIcon className="size-3.5 text-warning" />
-							</Hint>
+							</TapHint>
 						) : null}
 						{onPick && s ? (
 							<button

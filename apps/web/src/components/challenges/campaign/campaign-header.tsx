@@ -10,7 +10,6 @@ import { CheckIcon, ClockIcon, LockIcon, TrophyIcon } from "lucide-react";
 import Link from "next/link";
 
 import { CurrencyText } from "@/components/core/currency-amount";
-import { stepsLeft } from "@/components/steps/step-model";
 
 import { startsAt } from "../hub-search";
 import { formatDateTime } from "../utils";
@@ -22,6 +21,7 @@ import {
 	endedEarly,
 	endWords,
 	hasBonus,
+	leftWords,
 	segmentsOf,
 	startWords,
 	unlockPrice,
@@ -69,12 +69,6 @@ function Glance({ campaign }: { campaign: Campaign }) {
 	const bonus = hasBonus(campaign);
 	const earned = bonusEarned(campaign);
 	const [first] = campaign.set.rewards;
-	const target = bonus ? campaign.bonusTarget : total;
-	const left = stepsLeft(campaign.done, target);
-	let words = left ?? "All steps done";
-	if (bonus && earned) {
-		words = "Bonus earned";
-	}
 	return (
 		<div className="flex flex-wrap items-center gap-x-4 gap-y-2">
 			<p className="flex items-baseline gap-1.5 font-display">
@@ -114,7 +108,7 @@ function Glance({ campaign }: { campaign: Campaign }) {
 							: "shrink-0 text-muted-foreground text-sm"
 					}
 				>
-					{words}
+					{leftWords(campaign)}
 				</span>
 			</div>
 		</div>

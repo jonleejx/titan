@@ -1,11 +1,6 @@
 "use client";
 
 import { Badge } from "@hype/ui/components/badge";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "@hype/ui/components/tooltip";
 import { cn } from "@hype/ui/lib/utils";
 import { StarIcon } from "lucide-react";
 
@@ -14,6 +9,7 @@ import { PlayerRole } from "@/components/player/player-level";
 import { AuthorAvatar } from "@/components/social/author";
 import { PlayerLink } from "@/components/social/profile-hover";
 
+import { TapHint } from "./tap-hint";
 import type { ServerSponsor } from "./types";
 
 /**
@@ -39,17 +35,13 @@ export function SponsorChip({
 			)}
 			variant="secondary"
 		>
-			<Tooltip>
-				<TooltipTrigger
-					render={<span className="inline-flex shrink-0 items-center gap-1" />}
-				>
-					<StarIcon aria-hidden className="size-3 fill-current" />
-					Sponsored by
-				</TooltipTrigger>
-				<TooltipContent>
-					{name} sponsors this server and earns 5X XP on it.
-				</TooltipContent>
-			</Tooltip>
+			<TapHint
+				className="items-center gap-1"
+				tip={`${name} sponsors this server and earns 5X XP on it.`}
+			>
+				<StarIcon aria-hidden className="size-3 fill-current" />
+				Sponsored by
+			</TapHint>
 			<PlayerLink
 				className="inline-flex min-w-0 items-center gap-1 hover:underline"
 				steamId={sponsor.steamId}

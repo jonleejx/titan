@@ -287,6 +287,7 @@ export function DenseList({
 								key={row.server.serverId}
 								onPick={onPick}
 								row={row}
+								statusKnown={none.statusKnown}
 								thumbnails={thumbnails}
 							/>
 						))}
