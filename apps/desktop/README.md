@@ -110,7 +110,11 @@ GitHub-hosted runners, which are free for a public repository.
 1. Bump `version` in `src-tauri/tauri.conf.json` (and `Cargo.toml`), write
    `release-notes/<version>.md` (the text of the GitHub release; the run fails
    if it is missing or empty), merge to `main`.
-2. A repository admin tags that commit: `git tag desktop-v<version> && git push origin desktop-v<version>`.
+2. When the Desktop jobs of that push's "CI suites" run are green, an admin runs
+   `bun scripts/release/tag-launcher.ts` (`--dry` only looks). It tags the newest
+   commit of `main` whose launcher was built and tested, and refuses when that
+   version has a tag already or has no notes. Never tag by hand: a tag whose
+   checks fail is used up (#3076).
    Only admins can create `desktop-v*` tags (tag ruleset), and the `release`
    environment only accepts those tags.
 3. `desktop.yml` runs the checks, builds Windows with no secret, puts the build
