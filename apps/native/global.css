@@ -2,97 +2,147 @@
 @import "uniwind";
 @import "heroui-native/styles";
 
+/* The website's corners (packages/ui globals.css, --radius 0.75rem). */
+@theme {
+	--radius: 0.75rem;
+	--radius-sm: 0.5rem;
+	--radius-md: 0.625rem;
+	--radius-xl: 1rem;
+	--radius-2xl: 1.25rem;
+	--radius-3xl: 1.5rem;
+	--radius-4xl: 1.75rem;
+	--field-radius: 0.75rem;
+}
+
 /*
- * Monochrome theme matching apps/web (packages/ui globals.css):
- * pure white / pure black backgrounds, neutral greys, accent = foreground.
+ * The colours of the website (packages/ui globals.css); theme.test.ts keeps
+ * them equal. Fills separate things, not lines: a border draws nothing
+ * unless a colour is named. A toast is dark on light and light on dark.
  */
 @layer theme {
 	:root {
 		@variant light {
 			--background: oklch(1 0 0);
-			--foreground: oklch(0.145 0 0);
-			--surface: oklch(1 0 0);
-			--surface-foreground: oklch(0.145 0 0);
-			--surface-secondary: oklch(0.97 0 0);
-			--surface-secondary-foreground: oklch(0.145 0 0);
-			--surface-tertiary: oklch(0.94 0 0);
-			--surface-tertiary-foreground: oklch(0.145 0 0);
-			--overlay: oklch(1 0 0);
-			--overlay-foreground: oklch(0.145 0 0);
-			--muted: oklch(0.556 0 0);
-			--default: oklch(0.97 0 0);
-			--default-foreground: oklch(0.145 0 0);
-			--accent: oklch(0.205 0 0);
-			--accent-foreground: oklch(0.985 0 0);
-			--field-background: oklch(1 0 0);
-			--field-foreground: oklch(0.145 0 0);
-			--field-border-width: 1px;
-			--field-border: oklch(0.922 0 0);
+			--foreground: oklch(0.21 0.02 245);
+			--surface: oklch(0.971 0.005 245);
+			--surface-foreground: oklch(0.21 0.02 245);
+			--surface-secondary: oklch(0.945 0.008 245);
+			--surface-secondary-foreground: oklch(0.21 0.02 245);
+			--surface-tertiary: oklch(0.935 0.012 245);
+			--surface-tertiary-foreground: oklch(0.21 0.02 245);
+			--overlay: oklch(0.21 0.02 245);
+			--overlay-foreground: oklch(1 0 0);
+			--muted: oklch(0.47 0.02 245);
+			--default: oklch(0.945 0.008 245);
+			--default-foreground: oklch(0.21 0.02 245);
+			--accent: oklch(0.21 0.02 245);
+			--accent-foreground: oklch(0.985 0.004 245);
+			--danger: oklch(0.47 0.2 27.3);
+			--danger-foreground: oklch(0.985 0.004 245);
+			--success: oklch(0.46 0.13 150);
+			--success-foreground: oklch(0.985 0.004 245);
+			--warning: oklch(0.48 0.13 70);
+			--warning-foreground: oklch(0.985 0.004 245);
+			--field-background: oklch(0.95 0.007 245);
+			--field-foreground: oklch(0.21 0.02 245);
+			--field-border-width: 0px;
+			--field-border: transparent;
+			--field-shadow: 0 0 0 0 transparent inset;
+			--surface-shadow: 0 0 0 0 transparent inset;
 			--segment: oklch(1 0 0);
-			--segment-foreground: oklch(0.145 0 0);
-			--border: oklch(0.922 0 0);
-			--separator: oklch(0.922 0 0);
-			--focus: oklch(0.708 0 0);
-			--link: oklch(0.145 0 0);
+			--segment-foreground: oklch(0.21 0.02 245);
+			--border: transparent;
+			--separator: transparent;
+			--focus: oklch(0.5 0.09 224);
+			--link: oklch(0.5 0.09 224);
 		}
 	}
 
 	:root {
 		@variant dark {
 			--background: oklch(0 0 0);
-			--foreground: oklch(0.985 0 0);
-			--surface: oklch(0.145 0 0);
-			--surface-foreground: oklch(0.985 0 0);
-			--surface-secondary: oklch(0.18 0 0);
-			--surface-secondary-foreground: oklch(0.985 0 0);
-			--surface-tertiary: oklch(0.22 0 0);
-			--surface-tertiary-foreground: oklch(0.985 0 0);
-			--overlay: oklch(0.145 0 0);
-			--overlay-foreground: oklch(0.985 0 0);
-			--muted: oklch(0.708 0 0);
-			--default: oklch(0.205 0 0);
-			--default-foreground: oklch(0.985 0 0);
-			--accent: oklch(0.985 0 0);
-			--accent-foreground: oklch(0.145 0 0);
-			--field-background: oklch(0.145 0 0);
-			--field-foreground: oklch(0.985 0 0);
-			--field-border-width: 1px;
-			--field-border: oklch(0.269 0 0);
-			--segment: oklch(0.269 0 0);
-			--segment-foreground: oklch(0.985 0 0);
-			--border: oklch(0.269 0 0);
-			--separator: oklch(0.269 0 0);
-			--focus: oklch(0.556 0 0);
-			--link: oklch(0.985 0 0);
+			--foreground: oklch(0.965 0.008 245);
+			--surface: oklch(0.185 0.006 245);
+			--surface-foreground: oklch(0.965 0.008 245);
+			--surface-secondary: oklch(0.24 0.008 245);
+			--surface-secondary-foreground: oklch(0.965 0.008 245);
+			--surface-tertiary: oklch(0.265 0.01 245);
+			--surface-tertiary-foreground: oklch(0.965 0.008 245);
+			--overlay: oklch(0.965 0.008 245);
+			--overlay-foreground: oklch(0 0 0);
+			--muted: oklch(0.72 0.02 245);
+			--default: oklch(0.24 0.008 245);
+			--default-foreground: oklch(0.965 0.008 245);
+			--accent: oklch(0.965 0.008 245);
+			--accent-foreground: oklch(0.18 0.012 245);
+			--danger: oklch(0.704 0.191 22.216);
+			--danger-foreground: oklch(0.18 0.012 245);
+			--success: oklch(0.72 0.17 150);
+			--success-foreground: oklch(0.18 0.012 245);
+			--warning: oklch(0.82 0.15 80);
+			--warning-foreground: oklch(0.18 0.012 245);
+			--field-background: oklch(0.215 0.007 245);
+			--field-foreground: oklch(0.965 0.008 245);
+			--field-border-width: 0px;
+			--field-border: transparent;
+			--field-shadow: 0 0 0 0 transparent inset;
+			--surface-shadow: 0 0 0 0 transparent inset;
+			--segment: oklch(0 0 0);
+			--segment-foreground: oklch(0.965 0.008 245);
+			--border: transparent;
+			--separator: transparent;
+			--focus: oklch(0.837 0.129 216.1);
+			--link: oklch(0.837 0.129 216.1);
 		}
 	}
 }
 
 /*
  * A button grows with large system text: heroui-native gives it a fixed
- * height, which cuts the words. At normal text size nothing changes.
+ * height, which cuts the words. The smallest is 44 high, to press well.
+ * The corners are the website's, not a pill.
  */
 @layer components {
 	.button__root--size-sm {
 		height: auto;
-		min-height: calc(var(--spacing) * 10);
+		min-height: calc(var(--spacing) * 11);
 		padding-block: calc(var(--spacing) * 1);
+		border-radius: var(--radius-md);
 	}
 
 	.button__root--size-md {
 		height: auto;
 		min-height: calc(var(--spacing) * 12);
 		padding-block: calc(var(--spacing) * 1);
+		border-radius: var(--radius-lg);
 	}
 
 	.button__root--size-lg {
 		height: auto;
 		min-height: calc(var(--spacing) * 14);
 		padding-block: calc(var(--spacing) * 1);
+		border-radius: var(--radius-lg);
+	}
+
+	.button__background--size-sm {
+		border-radius: var(--radius-md);
+	}
+
+	.button__background--size-md,
+	.button__background--size-lg {
+		border-radius: var(--radius-lg);
 	}
 
 	.button__label {
 		flex-shrink: 1;
 		text-align: center;
+	}
+
+	.toast__label--variant-accent,
+	.toast__label--variant-success,
+	.toast__label--variant-warning,
+	.toast__label--variant-danger,
+	.toast__description {
+		color: var(--color-overlay-foreground);
 	}
 }

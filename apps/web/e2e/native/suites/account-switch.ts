@@ -1,5 +1,6 @@
 // The persisted offline cache and paused mutations are cleared when another
-// account signs in; sign-out clears the cache and its owner.
+// account signs in; sign-out clears the cache and keeps its owner, so the next
+// account also clears an answer that arrives after the sign-out (#2793).
 import { expect, test } from "@playwright/test";
 
 import { readStore } from "../support/network";
@@ -59,7 +60,10 @@ export function accountSwitch() {
 		await expect(page.getByText(a.user.name)).toHaveCount(0);
 	});
 
-	test("sign out clears the cache and its owner", async ({ context, page }) => {
+	test("sign out clears the cache and keeps its owner", async ({
+		context,
+		page,
+	}) => {
 		const a = await signIn(context, "u07");
 		page.on("dialog", (d) => d.accept());
 		await visit(page, "/me");
@@ -78,7 +82,7 @@ export function accountSwitch() {
 		await expect(seen(page, /Sign in with Steam/)).toBeVisible();
 		await page.waitForTimeout(1500);
 		const after = await readStore(page);
-		expect(after.owner).toBeNull();
+		expect(after.owner).toBe(a.user.id);
 		expect(after.cache).not.toContain(a.user.name);
 	});
 }

@@ -19,16 +19,15 @@ export function ErrorFallback({ error, retry }: ErrorBoundaryProps) {
 	const pathname = usePathname();
 	const { theme } = useUniwind();
 	const dark = theme === "dark";
-	const foreground = dark ? "#fafafa" : "#0a0a0a";
-	const muted = dark ? "#a1a1a1" : "#737373";
+	const foreground = dark ? "#eff4f9" : "#111921";
+	const muted = dark ? "#9ba6b1" : "#525c66";
 	useEffect(() => {
 		reportClientError(error, pathname);
 	}, [error, pathname]);
 	const button = {
 		alignItems: "center" as const,
-		borderColor: foreground,
-		borderRadius: 8,
-		borderWidth: 1,
+		backgroundColor: dark ? "#1c2023" : "#e9edf2",
+		borderRadius: 12,
 		minHeight: 44,
 		minWidth: 120,
 		justifyContent: "center" as const,

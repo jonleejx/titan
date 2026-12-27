@@ -292,7 +292,7 @@ export default function LotteryScreen() {
 					<SectionTitle>Your numbers</SectionTitle>
 					<View className="flex-row flex-wrap gap-1.5 px-4">
 						{mine.data?.items.slice(0, 200).map((n) => (
-							<View className="rounded border border-border px-2 py-1" key={n}>
+							<View className="rounded bg-default px-2 py-1" key={n}>
 								<Text className="font-mono text-foreground text-xs">#{n}</Text>
 							</View>
 						))}

@@ -236,12 +236,8 @@ export function LinkRow({
 	);
 }
 
-export function Separator() {
-	return <View className="h-px bg-border" />;
-}
-
 /**
- * Item image in a bordered square (inventory, market, trades): the picture the
+ * Item image in a square (inventory, market, trades): the picture the
  * website shows, also for the items it draws itself (#2245).
  */
 export function ItemThumb({
@@ -259,7 +255,7 @@ export function ItemThumb({
 			: null;
 	return (
 		<View
-			className="items-center justify-center rounded-md border border-border bg-surface"
+			className="items-center justify-center rounded-md bg-surface"
 			style={{ height: size, width: size }}
 		>
 			{item && kind ? (
@@ -276,7 +272,7 @@ export function ItemThumb({
 	);
 }
 
-/** Segmented control (monochrome): one selected option, announced as tabs. */
+/** Segmented control: a light fill on a grey track, announced as tabs. */
 export function Segmented<T extends string>({
 	onChange,
 	options,
@@ -289,7 +285,7 @@ export function Segmented<T extends string>({
 	return (
 		<View
 			accessibilityRole="tablist"
-			className="flex-row rounded-lg border border-border bg-surface p-1"
+			className="flex-row rounded-lg bg-default p-1"
 		>
 			{options.map((option) => {
 				const selected = option.value === value;
@@ -303,8 +299,8 @@ export function Segmented<T extends string>({
 						// react-native-web maps only the aria-* prop to the DOM.
 						aria-selected={selected}
 						className={cn(
-							"flex-1 flex-row flex-wrap items-center justify-center gap-x-1.5 rounded-md py-2",
-							selected ? "bg-foreground" : "active:opacity-60"
+							"min-h-11 flex-1 flex-row flex-wrap items-center justify-center gap-x-1.5 rounded-md py-2",
+							selected ? "bg-background" : "active:opacity-60"
 						)}
 						key={option.value}
 						onPress={() => onChange(option.value)}
@@ -312,18 +308,13 @@ export function Segmented<T extends string>({
 						<Text
 							className={cn(
 								"shrink text-center font-medium text-sm",
-								selected ? "text-background" : "text-foreground"
+								selected ? "text-foreground" : "text-muted"
 							)}
 						>
 							{option.label}
 						</Text>
 						{option.badge ? (
-							<Text
-								className={cn(
-									"font-mono text-xs tabular-nums",
-									selected ? "text-background" : "text-muted"
-								)}
-							>
+							<Text className="text-muted text-xs tabular-nums">
 								{option.badge}
 							</Text>
 						) : null}
@@ -404,8 +395,8 @@ export function Pill({
 	return (
 		<View
 			className={cn(
-				"self-start rounded-full border px-2 py-0.5",
-				inverted ? "border-foreground bg-foreground" : "border-border"
+				"self-start rounded-full px-2 py-0.5",
+				inverted ? "bg-foreground" : "bg-default"
 			)}
 		>
 			<Text

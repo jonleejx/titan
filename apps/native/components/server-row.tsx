@@ -70,7 +70,7 @@ export function ServerRow({
 				}
 			>
 				<View
-					className={`h-2 w-2 rounded-full ${server.live ? "bg-foreground" : "bg-border"}`}
+					className={`h-2 w-2 rounded-full ${server.live ? "bg-foreground" : "bg-muted"}`}
 				/>
 				<View className="flex-1">
 					<Text
