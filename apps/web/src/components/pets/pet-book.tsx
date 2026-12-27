@@ -10,8 +10,9 @@ import { cn } from "@hype/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-import { NoBook } from "@/components/inventory/collection-book";
+import { BookTabTop, NoBook } from "@/components/inventory/collection-book";
 import {
 	completionPercent,
 	formatPercent,
@@ -20,6 +21,7 @@ import {
 import { ItemGridSkeleton } from "@/components/items/item-tile";
 import { PageHeader } from "@/components/site/page-header";
 import { QueryError } from "@/components/site/query-state";
+import { HiddenTab } from "@/components/social/hidden-tab";
 import { collectionHref } from "@/config/collection-views";
 import { ApiError } from "@/lib/api-client";
 
@@ -46,12 +48,29 @@ export function PetBookParts({ book }: { book: PetBookResponse }) {
 	);
 }
 
+const ABOUT =
+	"Every species there is. A pet that was sold or traded away still counts.";
+
 /** The pet book of one player; "me" is whoever looks. */
-export function PetBook({ user }: { user: string }) {
+export function PetBook({
+	user,
+	views = null,
+}: {
+	user: string;
+	/**
+	 * On a profile's Collection tab: the switch between the book, the checklist
+	 * and the pets. It stands in for the page's title and links.
+	 */
+	views?: ReactNode;
+}) {
 	const query = usePetBook(user);
 	const error = query.error instanceof ApiError ? query.error : null;
 	if (error?.status === 403 || error?.status === 404) {
-		return <NoBook message={error.message} status={error.status} />;
+		return views ? (
+			<HiddenTab message={error.message} />
+		) : (
+			<NoBook message={error.message} status={error.status} />
+		);
 	}
 	const { data } = query;
 	// A refresh that failed keeps the book on screen.
@@ -67,13 +86,23 @@ export function PetBook({ user }: { user: string }) {
 	if (!data) {
 		return (
 			<div className="space-y-3">
-				<Skeleton className="h-8 w-72" />
+				{views ?? <Skeleton className="h-8 w-72" />}
 				<ItemGridSkeleton count={30} label="Loading the pet book" />
 			</div>
 		);
 	}
 	const { owner, species } = data;
 	const percent = completionPercent(foundIn(species), species.length);
+	if (views) {
+		return (
+			<div className="space-y-3">
+				<BookTabTop about={ABOUT} percent={percent}>
+					{views}
+				</BookTabTop>
+				<PetBookParts book={data} />
+			</div>
+		);
+	}
 	return (
 		<>
 			<PageHeader
@@ -97,7 +126,7 @@ export function PetBook({ user }: { user: string }) {
 						Collection Book
 					</Button>
 				}
-				description="Every species there is. A pet that was sold or traded away still counts."
+				description={ABOUT}
 				title={
 					<>
 						{owner.name}'s Pet Book{" "}

@@ -1,6 +1,7 @@
 import { isFeedTab } from "@/components/social/feed-tabs";
+import { collectionHref } from "@/config/collection-views";
 import { CAREER_HREF, LEADERBOARD_CHILDREN } from "@/config/leaderboard-pages";
-import { isProfileTab } from "@/config/profile-pages";
+import { isProfileTab, profileHref } from "@/config/profile-pages";
 
 import type { AddressRule } from "./rule";
 
@@ -36,6 +37,8 @@ const LEADERBOARD_TABS: AddressRule = {
 const PROFILE = /^\/u\/[^/]+$/;
 const FEED = /^\/(?:activity)?$/;
 const COLLECTION = /^\/collection(?:\/(?!checklist$)[^/]+)?$/;
+const PLAYER_INVENTORY = /^\/inventory\/\d{17}$/;
+const PLAYER_COLLECTION = /^\/collection\/\d{17}(?:\/(?:checklist|pets))?$/;
 
 /** `?tab=<tab>` and `?view=staff` of a profile are pages below it. */
 const PROFILE_TABS: AddressRule = {
@@ -50,6 +53,33 @@ const PROFILE_TABS: AddressRule = {
 			return `${pathname}/${tab}`;
 		}
 		return query.has("tab") || query.has("view") ? pathname : null;
+	},
+};
+
+/**
+ * A player's inventory and collection are tabs of their profile (#3638). An
+ * old address with another kind of id is looked up by its own page
+ * (lib/player-tab-redirect.ts).
+ */
+const INVENTORY_TAB: AddressRule = {
+	from: PLAYER_INVENTORY,
+	keys: [],
+	to: (_query, pathname) =>
+		profileHref(pathname.split("/")[2] ?? "", "inventory"),
+};
+
+const COLLECTION_TAB: AddressRule = {
+	from: PLAYER_COLLECTION,
+	keys: ["view"],
+	to: (query, pathname) => {
+		const [, , steamId = "", below] = pathname.split("/");
+		if (below) {
+			return `${collectionHref("book", steamId)}/${below}`;
+		}
+		return collectionHref(
+			query.get("view") === "checklist" ? "checklist" : "book",
+			steamId
+		);
 	},
 };
 
@@ -84,6 +114,8 @@ const FEED_TABS: AddressRule = {
 export const PROFILE_ADDRESSES: readonly AddressRule[] = [
 	LEADERBOARD_TABS,
 	PROFILE_TABS,
+	INVENTORY_TAB,
+	COLLECTION_TAB,
 	COLLECTION_VIEWS,
 	FEED_TABS,
 ];

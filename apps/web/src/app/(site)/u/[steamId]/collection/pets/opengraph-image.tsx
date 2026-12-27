@@ -1,6 +1,6 @@
-/** Share card of what a player owns of the collection: their best items and the value. Missing or not public: the default card, public/og/titan.png. */
+/** Share card of a player's pet book: the species in it and how full it is. Missing or not public: the default card, public/og/titan.png. */
 import { drawDetail } from "@/lib/og/detail-card";
-import { loadChecklist } from "@/lib/og/inventory-model";
+import { loadPetBook } from "@/lib/og/pet-book-model";
 import { cardImage, cardMetadata } from "@/lib/og/render";
 import { CARD_CACHE } from "@/lib/og/theme";
 
@@ -11,16 +11,16 @@ export const dynamic = "force-dynamic";
 export function generateImageMetadata({
 	params,
 }: {
-	params?: { user?: string };
+	params?: { steamId?: string };
 }) {
-	return cardMetadata(loadChecklist(params?.user));
+	return cardMetadata(loadPetBook(params?.steamId));
 }
 
 export default async function Image({
 	params,
 }: {
-	params: Promise<{ user: string }>;
+	params: Promise<{ steamId: string }>;
 }) {
-	const { user } = await params;
-	return cardImage(loadChecklist(user), drawDetail, CARD_CACHE.inventory);
+	const { steamId } = await params;
+	return cardImage(loadPetBook(steamId), drawDetail, CARD_CACHE.inventory);
 }

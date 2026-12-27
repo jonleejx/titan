@@ -1,4 +1,4 @@
-/** X (Twitter) card, the same picture as opengraph-image.tsx, of a player's collection book: the rarest items in it and how full it is. Missing or not public: the default card, public/og/titan.png. */
+/** Share card of a player's collection book: the rarest items in it and how full it is. Missing or not public: the default card, public/og/titan.png. */
 import { drawDetail } from "@/lib/og/detail-card";
 import { loadCollection } from "@/lib/og/inventory-model";
 import { cardImage, cardMetadata } from "@/lib/og/render";
@@ -11,16 +11,16 @@ export const dynamic = "force-dynamic";
 export function generateImageMetadata({
 	params,
 }: {
-	params?: { user?: string };
+	params?: { steamId?: string };
 }) {
-	return cardMetadata(loadCollection(params?.user));
+	return cardMetadata(loadCollection(params?.steamId));
 }
 
 export default async function Image({
 	params,
 }: {
-	params: Promise<{ user: string }>;
+	params: Promise<{ steamId: string }>;
 }) {
-	const { user } = await params;
-	return cardImage(loadCollection(user), drawDetail, CARD_CACHE.inventory);
+	const { steamId } = await params;
+	return cardImage(loadCollection(steamId), drawDetail, CARD_CACHE.inventory);
 }

@@ -13,6 +13,7 @@ import Link from "next/link";
 
 import { SITE_SHELF_HREF } from "@/components/commerce/shop-filters";
 import { PageContainer } from "@/components/site/page-header";
+import { HiddenTab } from "@/components/social/hidden-tab";
 import { useT } from "@/i18n/provider";
 import type { ApiError } from "@/lib/api-client";
 
@@ -72,8 +73,18 @@ export function NoItems({
 }
 
 /** Somebody's inventory that is private, or is not there. */
-export function InventoryUnavailable({ error }: { error: ApiError }) {
+export function InventoryUnavailable({
+	error,
+	inProfile,
+}: {
+	error: ApiError;
+	/** On a profile the tab says it in one line (#3638). */
+	inProfile: boolean;
+}) {
 	const t = useT();
+	if (inProfile) {
+		return <HiddenTab message={error.message} />;
+	}
 	const isPrivate = error.status === 403;
 	return (
 		<PageContainer>

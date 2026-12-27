@@ -200,6 +200,7 @@ export const petsRoutes = new Hono<AppEnv>()
 			errors: [
 				{ code: "NOT_FOUND", status: 404 },
 				{ code: "PRIVATE_INVENTORY", status: 403 },
+				{ code: "PRIVATE_PROFILE", status: 403 },
 			],
 			response: petBookResponseSchema,
 			summary: "A player's pet book",

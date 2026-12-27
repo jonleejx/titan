@@ -1,14 +1,11 @@
 "use client";
 
-import { plainText } from "@hype/contracts/colour-codes";
 import {
 	filterBaseType,
 	kindOfFilter,
 	typeFilterName,
 } from "@hype/contracts/item-type-filter";
 import { PET_EGG_ITEM_TYPE, PET_ITEM_TYPE } from "@hype/contracts/pets";
-import { Button } from "@hype/ui/components/button";
-import { XIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { usePathname, useSearchParams } from "next/navigation";
 import { type ReactNode, useState } from "react";
@@ -20,15 +17,12 @@ import {
 	ItemGridSkeleton,
 	ItemTile,
 } from "@/components/items/item-tile";
-import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { firstLoadError, QueryState } from "@/components/site/query-state";
 import { RememberedList } from "@/components/site/remembered-list";
 import { useFlags } from "@/hooks/use-flags";
 import { useSteadyHandler } from "@/hooks/use-steady-handler";
 import { useT } from "@/i18n/provider";
-import type { Translate } from "@/i18n/translate";
 import { ApiError } from "@/lib/api-client";
-import { formatNumber } from "@/lib/format";
 import {
 	ANY,
 	CHESTS,
@@ -45,6 +39,7 @@ import { useGroupItems } from "./group-items";
 import { useDebounced } from "./hooks";
 import { InventoryUnavailable, NoItems } from "./inventory-empty";
 import { ModeAlert, ModeToggles, useQuickAction } from "./inventory-modes";
+import { InventoryFrame, OneItemChip, resultText } from "./inventory-parts";
 import {
 	ItemWindows,
 	openItem,
@@ -78,12 +73,14 @@ const EGG_LISTS: ReadonlySet<string> = new Set([
 const PRIORITY_TILES = 4;
 
 /** inventory.php + load_inventory_items.php */
-
 export function InventoryBrowser({
 	user,
+	inProfile = false,
 	mode = "inspect",
 	initialPage,
 }: {
+	/** The Inventory tab of a profile (#3638): no page title of its own. */
+	inProfile?: boolean;
 	user: string;
 	mode?: InventoryMode;
 	/**
@@ -92,7 +89,6 @@ export function InventoryBrowser({
 	 */
 	initialPage?: InventoryPage;
 }) {
-	const t = useT();
 	const isMine = user === "me";
 	const { minor } = useFlags();
 	// The address holds the category (?category=Chest) and the filters:
@@ -165,17 +161,12 @@ export function InventoryBrowser({
 	const inspects = mode === "inspect" || !owner?.isOwner;
 
 	if (error?.status === 403 || error?.status === 404) {
-		return <InventoryUnavailable error={error} />;
+		return <InventoryUnavailable error={error} inProfile={inProfile} />;
 	}
 
+	const toggles = owner?.isOwner ? <ModeToggles mode={mode} /> : null;
 	return (
-		<PageContainer>
-			<PageHeader
-				actions={owner?.isOwner ? <ModeToggles mode={mode} /> : null}
-				description={inventoryCount(head, t)}
-				title={inventoryTitle(owner, t)}
-			/>
-
+		<InventoryFrame actions={toggles} head={head} inProfile={inProfile}>
 			{owner?.isOwner ? <ModeAlert mode={mode} /> : null}
 
 			<RememberedList
@@ -246,7 +237,7 @@ export function InventoryBrowser({
 			/>
 			{/* The XP an opened chest paid (#989). */}
 			{isMine ? <PlayRewardPop /> : null}
-		</PageContainer>
+		</InventoryFrame>
 	);
 }
 
@@ -366,82 +357,4 @@ function ItemsView({
 /** One tile per item (#1624), but not where a single item is asked for. */
 function useListMode(mode: InventoryMode, item: string): GridView["mode"] {
 	return useGroupItems() && mode === "inspect" && !item ? "group" : mode;
-}
-
-/** "120 items · 3 in games" under the title. */
-function inventoryCount(head: InventoryPage | undefined, t: Translate): string {
-	if (!head) {
-		return t("Browse and manage your inventory.");
-	}
-	const count = formatNumber(head.summary.total);
-	return head.owner.isOwner
-		? t("{count} items · {held} in games", {
-				count,
-				held: formatNumber(head.summary.held),
-			})
-		: t("{count} items", { count });
-}
-
-/** The line above the grid: the type or the search, and how many. */
-function resultText(
-	categoryName: string,
-	search: string,
-	total: number | undefined,
-	grouped: boolean,
-	t: Translate
-): string {
-	const label = search
-		? t('Results: "{search}" in {category}', { category: categoryName, search })
-		: categoryName;
-	if (total === undefined) {
-		return label;
-	}
-	const count = formatNumber(total);
-	if (!grouped) {
-		return `${label} · ${count}`;
-	}
-	const kinds =
-		total === 1
-			? t("{count} different item", { count })
-			: t("{count} different items", { count });
-	return `${label} · ${kinds}`;
-}
-
-function inventoryTitle(
-	owner: InventoryPage["owner"] | undefined,
-	t: Translate
-): string {
-	if (!owner) {
-		return t("Inventory");
-	}
-	return owner.isOwner
-		? t("My Inventory")
-		: t("{name}'s Inventory", { name: owner.name });
-}
-
-/** Only one item is listed (`?item=`, #1619): which one, and back to all. */
-function OneItemChip({
-	first,
-	onClear,
-	wanted,
-}: {
-	first: InventoryRow | undefined;
-	onClear: () => void;
-	wanted: string;
-}) {
-	const t = useT();
-	return wanted ? (
-		<Button
-			aria-label={t("Show every item again")}
-			className="h-7 rounded-full px-2.5 text-xs"
-			onClick={onClear}
-			size="sm"
-			variant="secondary"
-		>
-			{first
-				? t("Only {item}", { item: plainText(first.name) })
-				: t("Only one item")}
-			<XIcon aria-hidden className="size-3.5" />
-		</Button>
-	) : null;
 }

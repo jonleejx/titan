@@ -26,12 +26,13 @@ import {
 import type { Route } from "next";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Num } from "@/components/core/num";
 import { ItemGridSkeleton } from "@/components/items/item-tile";
 import { CollectorPanel } from "@/components/progression/collector-panel";
 import { PageHeader } from "@/components/site/page-header";
 import { firstLoadError, QueryError } from "@/components/site/query-state";
+import { HiddenTab } from "@/components/social/hidden-tab";
 import {
 	type CollectionView,
 	collectionHref,
@@ -49,54 +50,30 @@ import { TakeOutDialog } from "./take-out-dialog";
 import { TakeOutWindow } from "./take-out-window";
 import type { CollectionItem, CollectionResponse } from "./types";
 
-/**
- * Slotted of all, and why another player's copies are not told (#1666). A
- * private checklist opens for moderators only, and tells them.
- */
-function BookTotal({
-	data,
-	view,
-}: {
-	data: CollectionTop;
-	view: CollectionView;
-}) {
-	const { name, isOwner, privateInventory } = data.owner;
+/** Slotted of all. */
+function BookTotal({ count, total }: { count: number; total: number }) {
 	return (
 		<p className="text-muted-foreground text-xs">
-			<Num value={data.count} /> / <Num value={data.total} /> items
-			{privateInventory && !isOwner && view === "book"
-				? `. ${name}'s inventory is private, so how many they have is hidden.`
-				: null}
+			<Num value={count} /> / <Num value={total} /> items
 		</p>
 	);
 }
 
-/** The buttons of the page's header. */
-function BookActions({
-	href,
-	mine,
+/** What the viewer can do with their own book. */
+function OwnBookButtons({
 	onAutoSlot,
 	onTakeOut,
-	petsHref,
-	view,
 	waiting,
 }: {
-	/** The other view of this book. */
-	href: Route;
-	/** The viewer's own book. */
-	mine: boolean;
 	/** Null when the viewer can't slot here. */
 	onAutoSlot: (() => void) | null;
 	/** Null when there is nothing the viewer can take out. */
 	onTakeOut: (() => void) | null;
-	/** The pet book of the same player (#2592). */
-	petsHref: Route;
-	view: CollectionView;
 	/** The items are on their way: nothing to slot or take out yet. */
 	waiting: boolean;
 }) {
 	return (
-		<div className="flex flex-wrap gap-2">
+		<>
 			{onAutoSlot ? (
 				<AutoSlotButton disabled={waiting} onClick={onAutoSlot} />
 			) : null}
@@ -111,6 +88,31 @@ function BookActions({
 					Take out
 				</Button>
 			) : null}
+		</>
+	);
+}
+
+/** The buttons of the page's header. */
+function BookActions({
+	children,
+	href,
+	mine,
+	petsHref,
+	view,
+}: {
+	/** The buttons of the viewer's own book. */
+	children: ReactNode;
+	/** The other view of this book. */
+	href: Route;
+	/** The viewer's own book. */
+	mine: boolean;
+	/** The pet book of the same player (#2592). */
+	petsHref: Route;
+	view: CollectionView;
+}) {
+	return (
+		<div className="flex flex-wrap gap-2">
+			{children}
 			<Button
 				nativeButton={false}
 				render={<Link href={href} />}
@@ -177,6 +179,38 @@ export function NoBook({
 	);
 }
 
+/** On a profile (#3638): the switch between the views, and how full it is. */
+export function BookTabTop({
+	about,
+	buttons = null,
+	children,
+	percent,
+}: {
+	about: string;
+	/** What the viewer can do with their own. */
+	buttons?: ReactNode;
+	/** The switch. */
+	children: ReactNode;
+	percent: number | null;
+}) {
+	return (
+		<div className="space-y-2">
+			<div className="flex flex-wrap items-center gap-2">
+				{children}
+				<div className="ml-auto flex flex-wrap items-center gap-2">
+					{buttons}
+				</div>
+			</div>
+			<p className="text-muted-foreground text-sm">
+				<span className={cn("font-mono font-semibold", percentTone(percent))}>
+					{formatPercent(percent)}
+				</span>{" "}
+				{about}
+			</p>
+		</div>
+	);
+}
+
 /** The title with the percentage, the buttons, the level and the total. */
 function BookTop({
 	canSlot,
@@ -185,6 +219,7 @@ function BookTop({
 	top,
 	user,
 	view,
+	views,
 	waiting,
 }: {
 	canSlot: boolean;
@@ -194,41 +229,55 @@ function BookTop({
 	top: CollectionTop;
 	user: string;
 	view: CollectionView;
+	/** The switch of a profile's Collection tab, in place of the page's title. */
+	views: ReactNode;
 	/** The items are not here yet. */
 	waiting: boolean;
 }) {
 	const owner = user === "me" ? undefined : top.owner.steamId;
 	const other = collectionHref(view === "book" ? "checklist" : "book", owner);
 	const percent = top.total > 0 ? top.percent : null;
+	const about =
+		view === "book"
+			? "Items slotted into the collection book."
+			: "Items in the backpack or in the collection book right now.";
+	const ownButtons = (
+		<OwnBookButtons
+			onAutoSlot={canSlot ? onAutoSlot : null}
+			onTakeOut={onTakeOut}
+			waiting={waiting}
+		/>
+	);
 	return (
 		<>
-			<PageHeader
-				actions={
-					<BookActions
-						href={other as Route}
-						mine={top.owner.isOwner}
-						onAutoSlot={canSlot ? onAutoSlot : null}
-						onTakeOut={onTakeOut}
-						petsHref={petBookHref(owner) as Route}
-						view={view}
-						waiting={waiting}
-					/>
-				}
-				description={
-					view === "book"
-						? "Items slotted into the collection book."
-						: "Items in the backpack or in the collection book right now."
-				}
-				title={
-					<>
-						{top.owner.name}'s{" "}
-						{view === "book" ? "Collection Book" : "Checklist"}{" "}
-						<span className={cn("font-mono", percentTone(percent))}>
-							({formatPercent(percent)})
-						</span>
-					</>
-				}
-			/>
+			{views ? (
+				<BookTabTop about={about} buttons={ownButtons} percent={percent}>
+					{views}
+				</BookTabTop>
+			) : (
+				<PageHeader
+					actions={
+						<BookActions
+							href={other as Route}
+							mine={top.owner.isOwner}
+							petsHref={petBookHref(owner) as Route}
+							view={view}
+						>
+							{ownButtons}
+						</BookActions>
+					}
+					description={about}
+					title={
+						<>
+							{top.owner.name}'s{" "}
+							{view === "book" ? "Collection Book" : "Checklist"}{" "}
+							<span className={cn("font-mono", percentTone(percent))}>
+								({formatPercent(percent)})
+							</span>
+						</>
+					}
+				/>
+			)}
 			{canSlot ? (
 				<Alert>
 					<InfoIcon />
@@ -244,7 +293,7 @@ function BookTop({
 			{view === "book" ? (
 				<CollectorPanel kind="items" sets={top.sets} unique={top.count} />
 			) : null}
-			<BookTotal data={top} view={view} />
+			<BookTotal count={top.count} total={top.total} />
 		</>
 	);
 }
@@ -256,6 +305,7 @@ export function CollectionBook({
 	top,
 	user,
 	view,
+	views = null,
 }: {
 	/**
 	 * What the page read: a slow phone shows the title before the scripts run
@@ -264,6 +314,11 @@ export function CollectionBook({
 	top?: CollectionTop;
 	user: string;
 	view: CollectionView;
+	/**
+	 * On a profile's Collection tab: the switch between the book, the checklist
+	 * and the pets. It stands in for the page's title and links.
+	 */
+	views?: ReactNode;
 }) {
 	// The item a link opens the book at (`?item=`, #1619).
 	const wanted = useSearchParams().get("item");
@@ -292,14 +347,18 @@ export function CollectionBook({
 		);
 	}
 	if (error) {
-		return <NoBook message={error.message} status={error.status} />;
+		return views ? (
+			<HiddenTab message={error.message} />
+		) : (
+			<NoBook message={error.message} status={error.status} />
+		);
 	}
 	const { data } = query;
 	const shown = data ? collectionTop(data) : top;
 	if (!shown) {
 		return (
 			<div className="space-y-3">
-				<Skeleton className="h-8 w-72" />
+				{views ?? <Skeleton className="h-8 w-72" />}
 				<ItemGridSkeleton count={30} />
 			</div>
 		);
@@ -314,6 +373,7 @@ export function CollectionBook({
 			top={shown}
 			user={user}
 			view={view}
+			views={views}
 			waiting={!data}
 		/>
 	);

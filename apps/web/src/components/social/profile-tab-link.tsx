@@ -9,11 +9,7 @@ import {
 	type ProfileTab,
 	profileHref,
 } from "@/config/profile-pages";
-
-/** A modified click opens the link itself (a new tab or window). */
-const isPlainClick = (event: MouseEvent) =>
-	event.button === 0 &&
-	!(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+import { isPlainClick } from "@/lib/plain-click";
 
 /**
  * A link in a profile's header to one of its tabs. With the tabs on the page a

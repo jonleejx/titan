@@ -11,16 +11,16 @@ export const dynamic = "force-dynamic";
 export function generateImageMetadata({
 	params,
 }: {
-	params?: { user?: string };
+	params?: { steamId?: string };
 }) {
-	return cardMetadata(loadInventory(params?.user));
+	return cardMetadata(loadInventory(params?.steamId));
 }
 
 export default async function Image({
 	params,
 }: {
-	params: Promise<{ user: string }>;
+	params: Promise<{ steamId: string }>;
 }) {
-	const { user } = await params;
-	return cardImage(loadInventory(user), drawDetail, CARD_CACHE.inventory);
+	const { steamId } = await params;
+	return cardImage(loadInventory(steamId), drawDetail, CARD_CACHE.inventory);
 }

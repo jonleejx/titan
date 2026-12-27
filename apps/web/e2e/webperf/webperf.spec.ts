@@ -90,7 +90,7 @@ const CLS_PAGES: { pattern: string; role: "signed-out" | "user" }[] = [
 	{ pattern: "/maps", role: "signed-out" },
 	{ pattern: "/shop", role: "signed-out" },
 	{ pattern: "/notifications", role: "user" },
-	{ pattern: "/inventory/[user]", role: "signed-out" },
+	{ pattern: "/u/[steamId]/inventory", role: "signed-out" },
 	{ pattern: "/forum", role: "signed-out" },
 	{ pattern: "/", role: "signed-out" },
 	{ pattern: "/servers", role: "signed-out" },
@@ -175,7 +175,7 @@ test("first data is server-rendered (shop, notifications, profile feed, inventor
 		expect(tabs).toBeLessThan(firstDeferred);
 	}
 
-	const inventory = await html(signedOut, pathOf("/inventory/[user]"));
+	const inventory = await html(signedOut, pathOf("/u/[steamId]/inventory"));
 	expect(inventory).toMatch(/fetchPriority="high"/i);
 
 	await signedOut.close();

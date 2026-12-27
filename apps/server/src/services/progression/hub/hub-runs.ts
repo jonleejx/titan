@@ -178,11 +178,11 @@ function runCard(
 	};
 }
 
-const ENDED_STATUSES = CONTRACT_RUN_STATUSES.filter(
+export type RunStatus = (typeof CONTRACT_RUN_STATUSES)[number];
+
+const ENDED_STATUSES: readonly RunStatus[] = CONTRACT_RUN_STATUSES.filter(
 	(status) => !(OPEN_STATUSES as readonly string[]).includes(status)
 );
-
-type RunStatus = (typeof CONTRACT_RUN_STATUSES)[number];
 
 /** Runs of a player in these statuses, newest first. */
 const runsOf = (userId: Id, statuses: readonly RunStatus[], limit?: number) => {
@@ -212,21 +212,22 @@ const runsOf = (userId: Id, statuses: readonly RunStatus[], limit?: number) => {
 /**
  * The runs of a player: every open one, then the most recent finished ones,
  * with the contracts the open ones are of. Legacy rows without a status or
- * accept time are skipped.
+ * accept time are skipped. `ended`: which finished ones.
  */
 export async function heldContracts(
 	userId: Id,
-	now: Date
+	now: Date,
+	ended: readonly RunStatus[] = ENDED_STATUSES
 ): Promise<{
 	cards: HubContract[];
 	contractIds: ReadonlySet<string>;
 	lastProgressAt: Date | null;
 }> {
-	const [open, ended] = await Promise.all([
+	const [open, over] = await Promise.all([
 		runsOf(userId, OPEN_STATUSES),
-		runsOf(userId, ENDED_STATUSES, RECENT_RUNS),
+		runsOf(userId, ended, RECENT_RUNS),
 	]);
-	const runs = [...open, ...ended];
+	const runs = [...open, ...over];
 	const ids = runs.map((r) => r.contractId);
 	const { infos, look, tasks } = await cardData(
 		ids,

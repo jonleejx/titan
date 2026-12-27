@@ -77,15 +77,38 @@ describe("old collection addresses", () => {
 	test("the checklist has its own page, yours and a player's", () => {
 		expect(movedTo("/collection?view=checklist")).toBe("/collection/checklist");
 		expect(movedTo(`/collection/${ID}?view=checklist&from=discord`)).toBe(
-			`/collection/${ID}/checklist?from=discord`
+			`/u/${ID}/collection/checklist?from=discord`
 		);
 	});
 
 	test("any other view is the book", () => {
 		expect(movedTo("/collection?view=nope")).toBe("/collection");
-		expect(movedTo(`/collection/${ID}?view=book`)).toBe(`/collection/${ID}`);
+		expect(movedTo(`/collection/${ID}?view=book`)).toBe(`/u/${ID}/collection`);
 		expect(movedTo("/collection")).toBeNull();
-		expect(movedTo(`/collection/${ID}`)).toBeNull();
+	});
+
+	test("a player's pages are tabs of their profile (#3638)", () => {
+		expect(movedTo(`/collection/${ID}`)).toBe(`/u/${ID}/collection`);
+		expect(movedTo(`/collection/${ID}/checklist`)).toBe(
+			`/u/${ID}/collection/checklist`
+		);
+		expect(movedTo(`/collection/${ID}/pets`)).toBe(`/u/${ID}/collection/pets`);
+		expect(movedTo(`/inventory/${ID}?category=Hat&sort=2`)).toBe(
+			`/u/${ID}/inventory?category=Hat&sort=2`
+		);
+	});
+
+	test("the viewer's own pages and the tools stay", () => {
+		for (const path of [
+			"/inventory",
+			"/inventory?category=Chest",
+			"/inventory/quicksell",
+			"/collection/checklist",
+			"/collection/pets",
+			"/collection/art",
+		]) {
+			expect(movedTo(path), path).toBeNull();
+		}
 	});
 });
 
