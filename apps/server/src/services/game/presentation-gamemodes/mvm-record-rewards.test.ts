@@ -10,6 +10,7 @@ import {
 } from "bun:test";
 import {
 	FoundEntryModel,
+	GamePresenceModel,
 	GameRateWindowModel,
 	NotificationModel,
 	NovusMissionCompletionModel,
@@ -226,6 +227,11 @@ describe("a new best time", () => {
 			const sim = await mvmServer(app);
 			await chests();
 			await rivals([1300, 1400]);
+			// They joined long before: the end of a run needs them on the server then.
+			await GamePresenceModel.updateMany(
+				{},
+				{ $set: { startedAt: new Date(Date.now() - DAY_MS / 24) } }
+			);
 			await playWaves(sim, sessionKey);
 			const row = sim.emit(
 				"mvm.mission.complete",
@@ -234,7 +240,9 @@ describe("a new best time", () => {
 				{ occurredAt: sim.now() - sentAgoSec }
 			);
 			const { results } = await sim.flush();
-			expect(results.get(sim.eventId(row.seq))?.status).toBe("applied");
+			expect(results.get(sim.eventId(row.seq))).toMatchObject({
+				status: "applied",
+			});
 			const found = await FoundEntryModel.find({
 				"earned.kind": "mission",
 				steamId: A,
@@ -243,7 +251,7 @@ describe("a new best time", () => {
 			return found[0]?.seenOn;
 		};
 		expect(await seenOn(0, "session-now")).toBe("game");
-		expect(await seenOn(120, "session-late")).toBeNull();
+		expect(await seenOn(90, "session-late")).toBeNull();
 	});
 
 	test("a tie is no WR and passes nobody", async () => {
