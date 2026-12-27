@@ -163,7 +163,8 @@
         "workshop_3854437318" { "display" "br_bigcity_royale_v5 (Battle Royale)" }
         "workshop_3584370096" { "display" "boss_roaring_knight (Boss Fight)" }
         "workshop_3854677128" { "display" "tycoon_factory (Minigames)" }
-        "workshop_2940990507" { "display" "mre_highschool_a8d2 (Adventure)" }
+        // Off (titantf/titan#3419): most players cannot load this map.
+        // "workshop_2940990507" { "display" "mre_highschool_a8d2 (Adventure)" }
         "workshop_3390727429" { "display" "pa_futurecop_v4_6 (Casual)" }
         "workshop_3723170839" { "display" "cr_underpass_b1 (Casual)" }
         "workshop_3849877005" { "display" "cp_dustbowl_infinity (Casual)" }
@@ -289,7 +290,7 @@
         "chill_cabin_final" {}
         "cm_stantonmoor_u4" {}
         "workshop_2487430950" { "display" "crypto_forest_a2" }
-        "workshop_2940990507" { "display" "mre_highschool_a8d2" }
+        // "workshop_2940990507" { "display" "mre_highschool_a8d2" }
         "cyberpunk" {}
         "cyberpunk2_a" {}
         "dm_House_of_Fun_fix" {}

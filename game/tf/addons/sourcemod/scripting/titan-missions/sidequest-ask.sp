@@ -48,7 +48,10 @@ bool SideQuestAsk_Has(const char[] text)
 	return false;
 }
 
-/** Shows `question` with the answers added, shuffled, for `seconds`. */
+/**
+ * Shows `question` with the answers added, shuffled, for `seconds`. Who has a menu open keeps it (#3423): SideQuestAsk_Tick
+ * shows the question when that one is closed, and the answer can be typed in chat all the time.
+ */
 void SideQuestAsk_Open(const char[] question, int seconds)
 {
 	int order[SQ_ASK_MOST];
@@ -71,7 +74,7 @@ void SideQuestAsk_Open(const char[] question, int seconds)
 	s_hSqAsk.ExitButton = true;
 	for (int client = 1; client <= MaxClients; client++)
 	{
-		if (QL_IsHuman(client) && SideQuestKills_Team(client) != 0)
+		if (QL_IsHuman(client) && SideQuestKills_Team(client) != 0 && GetClientMenu(client) == MenuSource_None)
 		{
 			s_hSqAsk.Display(client, seconds);
 		}

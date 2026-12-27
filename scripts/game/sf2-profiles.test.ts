@@ -34,9 +34,10 @@ const PACK = /\{([^{}]*)\}/g;
 const IN_VOTE = /"show_in_vote"\s+"1"/;
 const NEVER_PICKED = /"enable_random_selection"\s+"0"/;
 const COMMENT_LINES = /^\s*\/\/.*$/gm;
-/** The configs of the slender_ maps, and the pack one of them picks. */
+/** The configs of the slender_ maps, and the pack one of them picks (an empty default: the core pack only, #3447). */
 const MAPS = join(ROOT, "game/custom/hub/map-cfg/slender");
-const OWN_PACK = /^\s*sf2_boss_profile_pack(?:_default)?\s+"([^"]*)"/gm;
+const OWN_PACK =
+	/^\s*sf2_boss_profile_pack(?:_default(?!\s+""))?\s+"([^"]*)"/gm;
 /** A pack of profiles_packs.cfg by its key, with its settings. */
 const NAMED_PACK = /"([^"]+)"\s*\{([^{}]*)\}/g;
 const SHOWN_NAME = /"name"\s+"([^"]+)"/;

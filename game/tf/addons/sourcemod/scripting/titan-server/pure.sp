@@ -8,6 +8,7 @@
 #define FIX_SOLID_NONE 0   // SolidType_t SOLID_NONE
 #define FIX_EF_NODRAW  32  // EF_NODRAW
 #define FIX_ROUND_PREROUND 3   // RoundState_Preround
+#define FIX_ROUND_RUNNING  4   // RoundState_RoundRunning
 #define FIX_ROUND_BETWEEN  10  // RoundState_BetweenRounds
 
 // What TF2 can send at most (netlimits.sp, #1580).
@@ -149,6 +150,12 @@ bool Join_ShouldWelcome(bool enabled, bool human, int userId, int shownUserId, i
 {
 	return enabled && human && alive && userId > 0 && userId != shownUserId
 		&& (team == JOIN_TEAM_RED || team == JOIN_TEAM_BLUE) && playerClass > 0;
+}
+
+/** Is a Mann vs. Machine wave on? The welcome page is never opened over one (#3423). */
+bool Join_WaveRuns(bool mvm, int roundState)
+{
+	return mvm && roundState == FIX_ROUND_RUNNING;
 }
 
 /** The team every player must join, from mp_humans_must_join_team ("red", "blue"), or 0 for any. */

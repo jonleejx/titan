@@ -16,9 +16,13 @@
 //   motd-link like titan-players' Motd_OpenSite, else signed out. The connect
 //   MOTD (titan_dynamicmotd_url) is the same page. Never for bots, SourceTV or
 //   replay (Join_ShouldWelcome, pure.sp). `titan_join_welcome 0` turns it off.
+//   In Mann vs. Machine never over a wave (#3423): who comes in the middle of one gets it when
+//   that wave is over.
 
 #define JOIN_EMPTY_RELOAD_DELAY 30.0
 #define JOIN_WELCOME_DELAY 1.0
+/** After a wave: the game shows its result first. */
+#define JOIN_WELCOME_AFTER_WAVE 6.0
 #define JOIN_WELCOME_PATH "/welcome?ingame=1"
 
 ConVar g_cvJoinAutoTeam;
@@ -34,13 +38,16 @@ void Join_Init()
 	g_cvEmptyReload = CreateConVar("titan_empty_reload", "1", "1 = change map 30 s after the last player left (legacy core.sp).", _, true, 0.0, true, 1.0);
 	g_cvJoinWelcome = CreateConVar("titan_join_welcome", "1", "1 = open the welcome page in the MOTD once per connection, after the first class pick.", _, true, 0.0, true, 1.0);
 	HookEvent("player_spawn", Join_OnPlayerSpawn);
+	HookEventEx("mvm_wave_complete", Join_OnWaveOver, EventHookMode_PostNoCopy);
+	HookEventEx("mvm_wave_failed", Join_OnWaveOver, EventHookMode_PostNoCopy);
 }
 
 static bool Join_CanWelcome(int client)
 {
 	bool human = IsClientInGame(client) && !IsFakeClient(client) && !IsClientSourceTV(client) && !IsClientReplay(client)
 		&& !FarmTarget_Is(client);
-	return Join_ShouldWelcome(g_cvJoinWelcome.BoolValue, human, GetClientUserId(client), s_iWelcomedUserId[client],
+	return !Join_WaveRuns(Server_IsPlayingMvM(), view_as<int>(GameRules_GetRoundState()))
+		&& Join_ShouldWelcome(g_cvJoinWelcome.BoolValue, human, GetClientUserId(client), s_iWelcomedUserId[client],
 		GetClientTeam(client), human ? view_as<int>(TF2_GetPlayerClass(client)) : 0, human && IsPlayerAlive(client));
 }
 
@@ -51,6 +58,18 @@ public void Join_OnPlayerSpawn(Event event, const char[] name, bool dontBroadcas
 	if (client != 0 && Join_CanWelcome(client))
 	{
 		CreateTimer(JOIN_WELCOME_DELAY, Timer_JoinWelcome, userId, TIMER_FLAG_NO_MAPCHANGE);
+	}
+}
+
+/** Players who came during the wave have not seen the page: most of them do not spawn again before the next one. */
+public void Join_OnWaveOver(Event event, const char[] name, bool dontBroadcast)
+{
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (IsClientInGame(client) && !IsFakeClient(client) && s_iWelcomedUserId[client] != GetClientUserId(client))
+		{
+			CreateTimer(JOIN_WELCOME_AFTER_WAVE, Timer_JoinWelcome, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
+		}
 	}
 }
 

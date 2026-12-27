@@ -31,6 +31,7 @@ public void OnPluginStart()
 	Tests_Run("Join_ShouldWelcome not for bots", Test_WelcomeNoBots);
 	Tests_Run("Join_ShouldWelcome after the class menu", Test_WelcomeAfterClass);
 	Tests_Run("Join_ShouldWelcome turned off", Test_WelcomeOff);
+	Tests_Run("Join_WaveRuns only in a wave", Test_WelcomeNotInWave);
 	Tests_Run("Join_ForcedTeam only red or blue", Test_ForcedTeam);
 	Tests_Run("Fixes_IsOrphanWeapon left in the world", Test_OrphanWeapon);
 	Tests_Run("Fixes_IsOrphanWeapon held or a disguise", Test_OrphanWeaponNot);
@@ -344,6 +345,14 @@ void Test_WelcomeAfterClass()
 	AssertFalse("spectator", Join_ShouldWelcome(true, true, 42, 0, 1, 1, true));
 	AssertFalse("no class yet (class menu open)", Join_ShouldWelcome(true, true, 42, 0, 2, 0, true));
 	AssertFalse("dead", Join_ShouldWelcome(true, true, 42, 0, 2, 1, false));
+}
+
+void Test_WelcomeNotInWave()
+{
+	AssertTrue("a wave is on", Join_WaveRuns(true, FIX_ROUND_RUNNING));
+	AssertFalse("the setup before a wave", Join_WaveRuns(true, FIX_ROUND_BETWEEN));
+	AssertFalse("before the round", Join_WaveRuns(true, FIX_ROUND_PREROUND));
+	AssertFalse("a round of another mode", Join_WaveRuns(false, FIX_ROUND_RUNNING));
 }
 
 void Test_ForcedTeam()

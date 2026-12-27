@@ -220,6 +220,8 @@ export * from "./servers/map-weeks";
 export * from "./servers/mission-loads";
 // Plugins admins upload, and how they stand on each server (titantf/titan#1749).
 export * from "./servers/plugin-uploads";
+// Who gets the second download address, for all servers (titantf/titan#3421).
+export * from "./servers/second-addresses";
 // Boosts Titan+ members placed on servers (titantf/titan#429).
 export * from "./servers/server-boosts";
 export * from "./servers/server-console";

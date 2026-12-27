@@ -1,9 +1,10 @@
 import type { OverallRow } from "@hype/contracts/stats";
 import { FlatList, Text, View } from "react-native";
 import { NewHere } from "@/components/new-mark";
-import { Avatar, Refresh, StateView } from "@/components/ui";
+import { Avatar, LinkRow, Refresh, StateView } from "@/components/ui";
 import { useApi } from "@/hooks/use-api";
 import { formatNumber, formatNumberFull } from "@/lib/format";
+import { openTarget } from "@/lib/navigate";
 
 // A crash in this screen keeps the header / tab bar and offers "Go home".
 export { ErrorFallback as ErrorBoundary } from "@/components/error-fallback";
@@ -55,11 +56,21 @@ export default function LeaderboardsScreen() {
 				/>
 			}
 			ListHeaderComponent={
-				<View className="flex-row items-center gap-2 px-4 pt-4 pb-2">
-					<Text className="shrink text-muted text-xs">
-						Career: top players by all the XP they earned
-					</Text>
-					<NewHere page="/leaderboards/career" />
+				<View>
+					<LinkRow
+						external
+						icon="trophy-outline"
+						label="Mann vs. Machine records"
+						onPress={() =>
+							openTarget({ path: "/leaderboards/missions", type: "web" })
+						}
+					/>
+					<View className="flex-row items-center gap-2 px-4 pt-4 pb-2">
+						<Text className="shrink text-muted text-xs">
+							Career: top players by all the XP they earned
+						</Text>
+						<NewHere page="/leaderboards/career" />
+					</View>
 				</View>
 			}
 			refreshControl={

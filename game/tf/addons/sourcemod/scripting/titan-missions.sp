@@ -69,7 +69,7 @@
 #include <titan/common/complete>
 #include <titan/common/entity>
 #include <titan/botwalk>
-#include <titan/common/hudplace>
+#include <titan/common/hudnews>
 #include <titan/common/model>
 #include <titan/common/particle>
 #include <sdkhooks>

@@ -33,6 +33,8 @@ one exception, below.
 - **Farm time** (Idle server only, #1754): one line above it, at 0.03 and 0.16, while a farm perk works.
 - **New Year countdown** (#3254): at the height of the news for a minute and a half around each midnight. It makes way for
   any other centred text there, of any plugin or map, for as long as that one shows (`titan-seasonal/newyear_hud.sp`).
+- **Two plugins at the height of the news** (#3423): level-ups and the Team Contract are drawn with
+  `include/titan/common/hudnews.inc`. They wait for "Wave 3 of 7", and come back after it when it cut them short.
 - One line of HUD text is about 3.7% of the height. Count your lines before you pick a place.
 - **First steps** (side panel, #2089): a new player's current step, what it asks for with its count and what it pays,
   drawn by `titan-challenges` with an empty line between the parts. It shows by itself, without tracking, once they

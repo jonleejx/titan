@@ -1,4 +1,5 @@
 import type { FavoriteServerList } from "@hype/contracts/push";
+import { cleanServerName } from "@hype/contracts/server-name";
 import { SectionList, Text, View } from "react-native";
 
 import { ServerRow, type ServerRowData } from "@/components/server-row";
@@ -11,7 +12,13 @@ import { useUserId } from "@/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
 import { formatNumber, timeAgo } from "@/lib/format";
 import { paths } from "@/lib/query-keys";
-import { placeOf } from "@/lib/servers";
+import {
+	byRoom,
+	placeOf,
+	runLine,
+	seatNote,
+	serverNameOf,
+} from "@/lib/servers";
 import type { PlayerCount, ServersResponse, ServerView } from "@/lib/types";
 
 // A crash in this screen keeps the header / tab bar and offers "Go home".
@@ -20,11 +27,14 @@ export { ErrorFallback as ErrorBoundary } from "@/components/error-fallback";
 const toRow = (server: ServerView): ServerRowData => ({
 	address: server.address,
 	connectUrl: server.connectUrl,
+	dailyRaid: server.dailyRaid,
 	live: server.live,
 	map: server.state?.mapName || server.state?.map || "",
-	name: server.state?.hostname || server.alias || server.address,
+	name: serverNameOf(server),
+	note: seatNote(server),
 	players: server.state ? server.state.players : null,
 	region: placeOf(server),
+	run: runLine(server.state),
 	seeding: server.state?.seeding,
 	serverId: server.serverId,
 	slots: server.state ? server.state.slots : null,
@@ -44,11 +54,7 @@ export default function ServersScreen() {
 	const now = useNow();
 	const pull = usePullToRefresh(list.refresh, count.refresh, favorites.refresh);
 
-	const servers = [...(list.data?.servers ?? [])].sort(
-		(a, b) =>
-			Number(b.live) - Number(a.live) ||
-			(b.state?.players ?? 0) - (a.state?.players ?? 0)
-	);
+	const servers = [...(list.data?.servers ?? [])].sort(byRoom);
 	const favoriteIds = new Set(
 		(favorites.data?.items ?? []).map((f) => f.serverId)
 	);
@@ -63,7 +69,7 @@ export default function ServersScreen() {
 						connectUrl: `steam://connect/${f.address}`,
 						live: f.live !== null,
 						map: f.live?.map ?? "",
-						name: f.name,
+						name: cleanServerName(f.name) || f.address,
 						players: f.live?.players ?? null,
 						serverId: f.serverId,
 						slots: f.live?.slots ?? null,
