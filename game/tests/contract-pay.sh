@@ -266,7 +266,17 @@ win() { # kind
 	case $1 in
 	destroy) state; before=$(number progress); send "cpay_kill 1"; grows "$1: kills count" progress 3 "$before"; grown; kills ;; # read first: the kill counts at once
 	capture) send "cpay_follow 1"; grows "$1: the point fills" progress 20 ;;
-	escort) send "cpay_follow 1"; grows "$1: the Civilian walks" progress 25 ;;
+	escort)
+		send "cpay_follow 1"; grows "$1: the Civilian walks" progress 25
+		state; before=$(number progress); send cpay_wall
+		wait_new 5 'CPAY wall' || fail "$1: no locker in the way"
+		for _ in {1..14}; do # the locker is gone after 20 s
+			sleep 1; state
+			[[ $(field kind) == escort ]] && (($(number progress) <= before + 150)) || break
+		done
+		(($(number progress) > before + 150)) || new | grep -a "Team contract escort won.*run $RUN)" >/dev/null \
+			&& ok "$1: a locker in the way does not stop the Civilian: from $before to $(number progress)" || fail "$1: a locker stops the Civilian at $before: ${STATE##*] }"
+		;;
 	medic)
 		send "cpay_follow 1"; grows "$1: standing on the marker heals" fill 20
 		wait_new 60 'the Medic is up' && ok "$1: the Medic is revived" || fail "$1: the Medic is not revived"

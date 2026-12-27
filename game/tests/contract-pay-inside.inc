@@ -8,6 +8,7 @@
 //   cpay_almost               one short of the goal
 //   cpay_npc [slot]           the Civilian, an Engineer or the Medic dies
 //   cpay_follow <0 | 1 | 2>   nobody, the Persons of the contract's team, or three enemies stay at the objective
+//   cpay_wall                 a locker stands in the Civilian's way for 20 seconds
 //   cpay_kill <n> [team]      Persons of the contract's team (or this one) kill n enemies of the class it wants
 //   cpay_draw <kind>          the next draw is due now, and only this kind has a weight
 
@@ -23,6 +24,7 @@ void Cpay_Init()
 	RegServerCmd("cpay_almost", Cpay_CommandAlmost);
 	RegServerCmd("cpay_npc", Cpay_CommandNpc);
 	RegServerCmd("cpay_follow", Cpay_CommandFollow);
+	RegServerCmd("cpay_wall", Cpay_CommandWall);
 	RegServerCmd("cpay_kill", Cpay_CommandKill);
 	RegServerCmd("cpay_draw", Cpay_CommandDraw);
 	CreateTimer(0.5, Cpay_FollowTimer, _, TIMER_REPEAT);
@@ -87,6 +89,36 @@ public Action Cpay_CommandNpc(int args)
 		ForcePlayerSuicide(npc);
 	}
 	LogMessage("CPAY npc %s", npc > 0 && IsClientInGame(npc) && !IsPlayerAlive(npc) ? "died" : "did not die");
+	return Plugin_Handled;
+}
+
+public Action Cpay_CommandWall(int args)
+{
+	int npc = SideQuestNpc_Get(0);
+	if (npc <= 0 || !IsClientInGame(npc) || !IsPlayerAlive(npc))
+	{
+		LogMessage("CPAY no wall: no Civilian");
+		return Plugin_Handled;
+	}
+	float at[3];
+	float look[3];
+	float ahead[3];
+	GetClientAbsOrigin(npc, at);
+	GetClientEyeAngles(npc, look);
+	look[0] = 0.0;
+	GetAngleVectors(look, ahead, NULL_VECTOR, NULL_VECTOR);
+	at[0] += ahead[0] * 70.0;
+	at[1] += ahead[1] * 70.0;
+	PrecacheModel("models/props_gameplay/resupply_locker.mdl");
+	int wall = CreateEntityByName("prop_dynamic_override");
+	DispatchKeyValue(wall, "model", "models/props_gameplay/resupply_locker.mdl");
+	DispatchKeyValue(wall, "solid", "2"); // a box
+	TeleportEntity(wall, at, look, NULL_VECTOR);
+	DispatchSpawn(wall);
+	SetVariantString("OnUser1 !self:Kill::20:1");
+	AcceptEntityInput(wall, "AddOutput");
+	AcceptEntityInput(wall, "FireUser1");
+	LogMessage("CPAY wall");
 	return Plugin_Handled;
 }
 
