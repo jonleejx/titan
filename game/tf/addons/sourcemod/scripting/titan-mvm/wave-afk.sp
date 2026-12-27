@@ -75,7 +75,7 @@ void WaveAfk_Forget(int client)
 	s_bAwayInRun[client] = false;
 }
 
-/** They are on RED again in the wave they left. */
+/** They fight again in the wave they left. */
 static void WaveAfk_Back(int client)
 {
 	char steamId[24];
@@ -117,7 +117,7 @@ public Action Timer_WaveAfk(Handle timer)
 	}
 	for (int client = 1; client <= MaxClients; client++)
 	{
-		if (Mvm_IsHuman(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red))
+		if (Mvm_IsDefender(client))
 		{
 			WaveAfk_Back(client);
 			bool alive = IsPlayerAlive(client);

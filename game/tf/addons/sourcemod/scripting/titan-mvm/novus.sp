@@ -3,7 +3,7 @@
 // damage and kills, tank damage, healing of teammates, cash picked up, canteens
 // used, score, and every class they played in the wave (#1893).
 // When a wave ends (mvm_wave_complete / mvm_wave_failed) one server-scoped
-// `mvm.wave` lists every loaded human on RED; mvm_mission_complete makes
+// `mvm.wave` lists every loaded human who fights it (Mvm_IsDefender); mvm_mission_complete makes
 // `mvm.mission.complete`, which rating.sp sends once the last money is counted
 // (#1483). A game is one `sessionKey` (random, plugin-side)
 // from its first wave until the mission is won or the map changes. A won Machine
@@ -111,7 +111,7 @@ void Novus_OnWaveStart()
 /** The class `client` has now is one they played in this wave. */
 void Novus_AddClass(int client)
 {
-	if (Mvm_IsHuman(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red))
+	if (Mvm_IsDefender(client))
 	{
 		g_Stats[client].classes |= 1 << Novus_Class(client);
 	}
@@ -129,7 +129,7 @@ public void Event_NovusSpawn(Event event, const char[] name, bool dontBroadcast)
 bool Novus_IsRobot(int client)
 {
 	return client > 0 && client <= MaxClients && IsClientInGame(client) && IsFakeClient(client)
-		&& GetClientTeam(client) == view_as<int>(TFTeam_Blue);
+		&& GetClientTeam(client) == Mvm_RobotTeam();
 }
 
 /** Miniboss flag or giant size; a Sentry Buster is no giant (titan/giant.inc, #812). */
@@ -304,11 +304,10 @@ void Novus_AddClassesTo(JSONObject row, int client)
 	delete classes;
 }
 
-/** Loaded humans on RED (the server checks every listed player is present). */
+/** Loaded humans who fight the wave (the server checks every listed player is present). */
 bool Novus_Participant(int client)
 {
-	return Mvm_IsHuman(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red) && g_bApi
-		&& TitanAPI_IsPlayerLoaded(client);
+	return Mvm_IsDefender(client) && g_bApi && TitanAPI_IsPlayerLoaded(client);
 }
 
 void Novus_EndWave(bool success)

@@ -211,6 +211,7 @@ public Plugin myinfo =
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 {
 	g_bLate = late;
+	Mvm_MarkOptional();
 	Vote_MarkOptional();
 	Pool_MarkOptional();
 	AutoUpgrade_MarkOptional();
