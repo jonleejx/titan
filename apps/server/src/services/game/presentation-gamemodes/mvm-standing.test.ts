@@ -10,7 +10,17 @@ import {
 import { clockText, teamText } from "./mvm-record-told";
 import { recordOf, standingOf } from "./mvm-standing";
 
-const runOf = (time: number, ...team: string[]) => ({ team, time });
+const DAY = 86_400_000;
+const runOf = (time: number, ...team: string[]) => ({
+	at: new Date(DAY),
+	team,
+	time,
+});
+/** The same time, `days` later. */
+const later = (run: ReturnType<typeof runOf>, days = 1) => ({
+	...run,
+	at: new Date(run.at.getTime() + days * DAY),
+});
 
 describe("a new best time", () => {
 	test("is a WR only when it beats a time of other players", () => {
@@ -24,6 +34,13 @@ describe("a new best time", () => {
 
 	test("of the record's own holder is a PR", () => {
 		expect(recordOf(90, { others: 120, own: 100 })).toBe("pr");
+		expect(recordOf(90, { others: 100, own: 100 })).toBe("pr");
+	});
+
+	test("of a player who had the record's time later is a WR", () => {
+		const tie = { behind: true, others: 100, own: 100 };
+		expect(recordOf(99.9, tie)).toBe("wr");
+		expect(recordOf(100, tie)).toBeNull();
 	});
 
 	test("is a PR when it is at least 1% faster", () => {
@@ -56,6 +73,22 @@ describe("the place of a run", () => {
 		expect(passed(90)).toEqual(["a", "b", "c", "d"]);
 		expect(passed(120)).toEqual([]);
 		expect(passed(160)).toEqual([]);
+	});
+
+	test("of two equal times the earlier run is ahead", () => {
+		const mine = (runs: Parameters<typeof standingOf>[0]) =>
+			standingOf(runs, runOf(99.5, "me")).players.get("me");
+		// They had the time first: the record was theirs.
+		expect(mine([later(runOf(100, "me")), runOf(100, "a")])).toEqual({
+			passed: ["a"],
+			record: "wr",
+			seconds: 0.5,
+		});
+		// It was mine already, and 0.5% is no PR.
+		expect(mine([runOf(100, "me"), later(runOf(100, "a"))])).toEqual({
+			passed: [],
+			record: null,
+		});
 	});
 
 	test("never passes a teammate", () => {

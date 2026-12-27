@@ -48,12 +48,17 @@ beforeEach(async () => {
 });
 
 /** Wave 1 won by another team on another server. */
-const rivalWave = (time: number, playedAt: number, letter: string) =>
+const rivalWave = (
+	time: number,
+	playedAt: number,
+	letter: string,
+	steamId = RIVAL
+) =>
 	NovusWaveModel.create({
 		...FIELD,
 		playedAt: new Date(playedAt),
 		sessionId: letter.repeat(24),
-		steamId: RIVAL,
+		steamId,
 		success: true,
 		time,
 		unranked: "",
@@ -86,6 +91,26 @@ describe("a wave that arrives after a faster one that was played later", () => {
 		await rivalWave(90, Date.now() - HOUR_MS, "a");
 		await playWaves(sim, "session-late");
 		expect(await recordsOfWave1()).toEqual([undefined, undefined]);
+	});
+});
+
+describe("a wave time that others had first", () => {
+	test("was not the player's record, so beating it is a WR", async () => {
+		const sim = await mvmServer(app);
+		await rivalWave(120, Date.now() - 2 * HOUR_MS, "a");
+		await rivalWave(120, Date.now() - HOUR_MS, "b", A);
+		await playWaves(sim, "session-tied");
+		expect(await recordsOfWave1()).toEqual([undefined, "wr", "wr"]);
+	});
+
+	test("is the player's own record when they were first", async () => {
+		const sim = await mvmServer(app);
+		await rivalWave(120, Date.now() - HOUR_MS, "a");
+		await rivalWave(120, Date.now() - 2 * HOUR_MS, "b", A);
+		await playWaves(sim, "session-tied");
+		const records = await recordsOfWave1();
+		expect(records[0]).toBeUndefined();
+		expect(records.slice(1).toSorted()).toEqual(["pr", "wr"]);
 	});
 });
 

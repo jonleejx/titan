@@ -173,4 +173,17 @@ describe("a player's times", () => {
 			total: 0,
 		});
 	});
+
+	test("of two equal times only the earlier run is the record", async () => {
+		await saveRun(900, [1], ranked({ completedAt: ago(DAY) }));
+		await saveRun(900, [2], ranked({ completedAt: ago(DAY * 2) }));
+		const [later, earlier] = await Promise.all([
+			playerMissionTimes(sid(1)),
+			playerMissionTimes(sid(2)),
+		]);
+		expect(later.items).toMatchObject([{ record: false, seconds: 900 }]);
+		expect(later.runs).toMatchObject({ bestRank: 2, records: 0 });
+		expect(earlier.items).toMatchObject([{ record: true, seconds: 900 }]);
+		expect(earlier.runs).toMatchObject({ bestRank: 1, records: 1 });
+	});
 });

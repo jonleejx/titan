@@ -19,7 +19,7 @@ import {
 } from "./mission-records";
 import { invalidOf } from "./mission-times";
 import { FIRST_VERSIONS, playedOn, type VersionRow } from "./mission-versions";
-import { playerRuns } from "./player-runs";
+import { boardPlaces, playerRuns } from "./player-runs";
 
 /** Times on a profile. */
 export const PLAYER_MISSION_TIMES = 12;
@@ -28,6 +28,7 @@ interface BestRow extends VersionRow {
 	_id: SavedAs & { extended: boolean; x1000: boolean };
 	completedAt: Date;
 	exact?: boolean | null;
+	run: mongoose.Types.ObjectId;
 	seconds: number;
 	stars: unknown;
 	teamSize: unknown;
@@ -103,7 +104,7 @@ async function invalidRuns(
 export async function playerMissionTimes(
 	steamId: string
 ): Promise<PlayerMissionTimes> {
-	const [rows, records] = await Promise.all([
+	const [rows, records, places] = await Promise.all([
 		NovusMissionCompletionModel.aggregate<BestRow>([
 			{ $match: { ...RANKED, ...NOT_AFK, map: { $gt: "" }, steamId } },
 			{ $sort: { time: 1, completedAt: 1, _id: 1 } },
@@ -118,6 +119,7 @@ export async function playerMissionTimes(
 					...FIRST_VERSIONS,
 					completedAt: { $first: "$completedAt" },
 					exact: { $first: "$exact" },
+					run: { $first: "$sessionId" },
 					seconds: { $first: "$time" },
 					stars: { $first: "$stars" },
 					teamSize: { $first: "$teamSize" },
@@ -125,11 +127,15 @@ export async function playerMissionTimes(
 			},
 		]),
 		missionRecords(),
+		boardPlaces(),
 	]);
 	const best = new Map<string, PlayerMissionTime>();
 	// A mission saved under two names is one mission.
-	for (const row of rows.toSorted((a, b) => a.seconds - b.seconds)) {
-		const { _id, completedAt, exact, seconds, stars, teamSize } = row;
+	for (const row of rows.toSorted(
+		(a, b) =>
+			a.seconds - b.seconds || a.completedAt.getTime() - b.completedAt.getTime()
+	)) {
+		const { _id, completedAt, exact, run, seconds, stars, teamSize } = row;
 		const mission = records.get(missionId(_id));
 		const { extended, x1000 } = _id;
 		const group = missionTimeGroup(x1000, extended);
@@ -145,7 +151,11 @@ export async function playerMissionTimes(
 			map: mission.map,
 			name: mission.name,
 			...playedOn(row),
-			record: seconds <= (mission[group.best] ?? seconds),
+			// Of two equal times the earlier run is the record, as on the board. A
+			// run of the last minute may have no place yet.
+			record:
+				seconds <= (mission[group.best] ?? seconds) &&
+				(places.get(String(run)) ?? 1) === 1,
 			seconds,
 			...(typeof stars === "number" ? { stars } : {}),
 			...(typeof teamSize === "number" ? { teamSize } : {}),

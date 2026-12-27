@@ -14,6 +14,8 @@ import { NOT_AFK, sameGroup, type TimeField } from "./mvm-times";
 
 /** A run on a board: its team at the finish and its seconds. */
 export interface BoardRun {
+	/** When it was finished: of two equal times the earlier one is ahead. */
+	at: Date;
 	/** The ones of the team it does not count for: they were AFK (#1985). */
 	away?: string[];
 	team: string[];
@@ -39,6 +41,7 @@ export const boardBefore = (
 		{
 			$group: {
 				_id: "$sessionId",
+				at: { $min: "$completedAt" },
 				away: {
 					$addToSet: {
 						$cond: [{ $eq: ["$afk", true] }, "$steamId", "$$REMOVE"],
@@ -48,25 +51,36 @@ export const boardBefore = (
 				time: { $min: "$time" },
 			},
 		},
-		{ $project: { _id: 0, away: 1, team: 1, time: 1 } },
+		{ $project: { _id: 0, at: 1, away: 1, team: 1, time: 1 } },
 	]).session(session);
 
 export type RecordKind = "pr" | "wr";
+
+/** A best time and when it was made. */
+interface Best {
+	at: Date;
+	time: number;
+}
+
+/** Board order: faster, then first. */
+const ahead = (a: Best, b: Best): boolean =>
+	a.time < b.time || (a.time === b.time && a.at < b.at);
 
 /**
  * Whether a time is a new best: of everyone when it beats the best of other
  * players and the record was not the player's already, else of the player when it
  * is enough faster than their own. A first time is one of the player's too, but
- * not a new best (`first`).
+ * not a new best (`first`). `behind`: another player had the player's own time
+ * before them, so an equal time was not the record.
  */
 export function recordOf(
 	seconds: number,
-	{ others, own }: { others?: number; own?: number }
+	{ behind, others, own }: { behind?: boolean; others?: number; own?: number }
 ): RecordKind | "first" | null {
 	if (
 		others !== undefined &&
 		seconds < others &&
-		(own === undefined || own > others)
+		(own === undefined || own > others || (own === others && behind))
 	) {
 		return "wr";
 	}
@@ -76,8 +90,11 @@ export function recordOf(
 	return seconds <= own * (1 - MVM_RECORD_REWARDS.pr.minFaster) ? "pr" : null;
 }
 
-const lowest = (times: readonly number[]): number | undefined =>
-	times.length > 0 ? Math.min(...times) : undefined;
+const first = (bests: readonly Best[]): Best | undefined =>
+	bests.reduce<Best | undefined>(
+		(best, next) => (best && !ahead(next, best) ? best : next),
+		undefined
+	);
 
 const teamKey = (team: readonly string[]) => [...team].sort().join();
 
@@ -98,18 +115,21 @@ export interface Standing {
 
 export function standingOf(
 	board: readonly BoardRun[],
-	{ team, time }: BoardRun
+	{ team, time }: Omit<BoardRun, "at">
 ): Standing {
-	const bests = new Map<string, number>();
+	const bests = new Map<string, Best>();
 	for (const run of board) {
 		for (const steamId of run.team.filter((id) => !run.away?.includes(id))) {
-			bests.set(steamId, Math.min(run.time, bests.get(steamId) ?? run.time));
+			const best = bests.get(steamId);
+			if (!best || ahead(run, best)) {
+				bests.set(steamId, run);
+			}
 		}
 	}
 	const rivals = [...bests].filter(([steamId]) => !team.includes(steamId));
-	const others = lowest(rivals.map(([, best]) => best));
+	const others = first(rivals.map(([, best]) => best));
 	const ownTeam = teamKey(team);
-	const ahead = new Set(
+	const teamsAhead = new Set(
 		board
 			.filter((run) => run.time <= time)
 			.map((run) => teamKey(run.team))
@@ -117,22 +137,24 @@ export function standingOf(
 	);
 	const players = team.map((steamId) => {
 		const own = bests.get(steamId);
-		const record = recordOf(time, { others, own });
+		const record = recordOf(time, {
+			behind: Boolean(others && own && ahead(others, own)),
+			others: others?.time,
+			own: own?.time,
+		});
 		const beaten = record === "wr" ? others : own;
 		return [
 			steamId,
 			{
 				passed: rivals
-					.filter(
-						([, best]) => time < best && (own === undefined || best < own)
-					)
+					.filter(([, best]) => time < best.time && (!own || ahead(best, own)))
 					.map(([rival]) => rival),
 				record,
-				...(record && beaten !== undefined ? { seconds: beaten - time } : {}),
+				...(record && beaten ? { seconds: beaten.time - time } : {}),
 			},
 		] as const;
 	});
-	return { place: ahead.size + 1, players: new Map(players) };
+	return { place: teamsAhead.size + 1, players: new Map(players) };
 }
 
 /**
@@ -153,23 +175,44 @@ export async function waveRecords(
 		unranked: "",
 		wave: won.wave,
 	};
+	const ofOthers = { ...ranked, steamId: { $nin: [...won.team] } };
 	const best = await NovusWaveModel.findOne(
-		{ ...ranked, steamId: { $nin: [...won.team] } },
+		ofOthers,
 		{ _id: 0, time: 1 },
 		{ session }
 	)
 		.sort({ time: 1 })
 		.lean<{ time: number }>();
-	const own = await NovusWaveModel.aggregate<{ _id: string; time: number }>([
+	const rows = await NovusWaveModel.aggregate<Best & { _id: string }>([
 		{ $match: { ...ranked, steamId: { $in: [...won.team] } } },
-		{ $group: { _id: "$steamId", time: { $min: "$time" } } },
+		{ $sort: { time: 1, playedAt: 1 } },
+		{
+			$group: {
+				_id: "$steamId",
+				at: { $first: "$playedAt" },
+				time: { $first: "$time" },
+			},
+		},
 	]).session(session);
-	const times = new Map(own.map((row) => [row._id, row.time]));
+	const bests = new Map(rows.map((row) => [row._id, row]));
+	// Who was first matters only when one of the team has the same best time.
+	const tie =
+		best && rows.some((row) => row.time === best.time)
+			? await NovusWaveModel.findOne(
+					{ ...ofOthers, time: best.time },
+					{ _id: 0, playedAt: 1 },
+					{ session }
+				)
+					.sort({ playedAt: 1 })
+					.lean<{ playedAt: Date }>()
+			: null;
 	const out = new Map<string, RecordKind>();
 	for (const steamId of won.team) {
+		const own = bests.get(steamId);
 		const record = recordOf(won.seconds, {
+			behind: Boolean(tie && own && tie.playedAt < own.at),
 			others: best?.time,
-			own: times.get(steamId),
+			own: own?.time,
 		});
 		if (record === "pr" || record === "wr") {
 			out.set(steamId, record);
