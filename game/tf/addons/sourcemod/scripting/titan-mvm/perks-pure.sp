@@ -165,6 +165,25 @@ stock int Perks_RollOffer(const int[] levels, const bool[] excluded, const int[]
 	return count;
 }
 
+/** The perk in `slot` of an offer does nothing by now (`excluded`), and another one of the offer does something (#3258). */
+stock bool Perks_IsWasted(const bool[] excluded, const int[] offers, int count, int slot)
+{
+	return slot >= 0 && slot < count && excluded[offers[slot]] && Perks_DefaultSlot(excluded, offers, count) != slot;
+}
+
+/** The slot of an offer nobody picked from: the first perk that is not `excluded` by now, 0 when all are. */
+stock int Perks_DefaultSlot(const bool[] excluded, const int[] offers, int count)
+{
+	for (int slot = 0; slot < count; slot++)
+	{
+		if (!excluded[offers[slot]])
+		{
+			return slot;
+		}
+	}
+	return 0;
+}
+
 /** Scale of the damage a player does; the bonuses add up. `big`: a giant or a tank. */
 stock float Perks_DamageOut(const int[] levels, bool big)
 {

@@ -3,7 +3,7 @@
 # #2761, #2762, #2764, #2767, #2769, #2771, #2804), with the real titan-mvm on a real TF2 server.
 # .github/workflows/mvm-midwave.yml runs it as root on a throwaway GitHub-hosted runner, never on a live server.
 #
-#   mvm-midwave.sh <out dir>
+#   mvm-midwave.sh <out dir> [modes]      modes: only the modes that are voted on or off (#3255, #3256, #3257)
 #
 # Up to four bots, "Mate 1" to "Mate 4", play a mission of three short waves. A copy of titan-mvm is built for this test:
 # in it these bots are players, with an account that they still have when they come back. The rest of its code is what the
@@ -53,7 +53,7 @@ int Test_Offers(int client)
 	return g_iPerkOffers[client];
 }
 SP
-as_player "$MVM/perks.sp" $'\tPerksMenu_Init();' $'\tPerksMenu_Init();\n\tRegServerCmd("mw_perks", Test_Perks);\n\tRegServerCmd("mw_use", Test_Use);\n\tRegServerCmd("mw_chaos", Test_Chaos);'
+as_player "$MVM/perks.sp" $'\tPerksMenu_Init();' $'\tPerksMenu_Init();\n\tRegServerCmd("mw_perks", Test_Perks);\n\tRegServerCmd("mw_use", Test_Use);\n\tRegServerCmd("mw_chaos", Test_Chaos);\n\tRegServerCmd("mw_fastvote", Test_FastVote);'
 cat >>"$MVM/perks.sp" <<'SP'
 
 /** mw_perks: the perks of everyone, and what they used of them in this wave. */
@@ -89,6 +89,16 @@ public Action Test_Use(int args)
 			PerksEffects_SetUsed(client, used);
 		}
 	}
+	return Plugin_Handled;
+}
+SP
+cat >>"$MVM/fast.sp" <<'SP'
+
+/** mw_fastvote: the vote that turns Fast mode on has passed. */
+public Action Test_FastVote(int args)
+{
+	g_bFastVoteOn = true;
+	Fast_Result(true);
 	return Plugin_Handled;
 }
 SP
@@ -226,10 +236,65 @@ start() {
 	for _ in {1..30}; do pgrep -x srcds_linux >/dev/null && break; sleep 1; done # it takes a moment to start
 	wait_new 300 'MW loaded' || die "the test plugin did not load"
 }
+errors() { # the lines for the summary, and no script errors
+	smlog | grep -E 'time: |MvM scale: |titan-mvm: |MW wave|joined while' | sed 's/^L [^ ]* - \([0-9:]*\): */\1 /' | cut -c1-240 >"$OUT/lines.txt" || true
+	cat $SM/logs/errors_*.log 2>/dev/null | cut -c1-220 | sort | uniq -c | head -n 30 || true
+	if grep -qE 'titan-mvm|midwave' <<<"$(cat $SM/logs/errors_*.log 2>/dev/null || true)"; then fail "no script errors"; else ok "no script errors"; fi
+}
+finish() {
+	keep
+	{
+		echo "**MvM: players in the middle of a wave** (TF2 $(sed -n 's/^PatchVersion=//p' $TF/steam.inf | tr -d '\r')): $( ((BAD)) && echo "$BAD wrong" || echo passed)"
+		echo
+		sed 's/^/- /' "$OUT/checks.txt"
+		echo
+		echo '```'; head -n 150 "$OUT/lines.txt"; echo '```'
+	} >>"$GITHUB_STEP_SUMMARY"
+	send quit
+	((BAD == 0)) || { echo "FAILED: $BAD checks"; exit 1; }
+	say "PASSED"
+	exit 0
+}
+
+modes() { # a mode that is voted on or off while the run counts
+	say "modes: records" # #3255
+	load; fight; win
+	check "a run without modes is ranked" 'time: wave 1 of .* won in .*, ranked$'
+	load
+	send "titan_mvm_fast 1"
+	becomes 40 "Fast mode gives 30,000" 1 "$UP""cash 30000 "
+	send "titan_mvm_fast 0"
+	fight
+	check "Fast mode off again: its cash is still there, so the run is not ranked" 'time: the run is no longer ranked: '
+	win
+	check "and its time neither" 'time: wave 1 of .* won in .*, not ranked: '
+	load; fight
+	mark; send "mw_chaos 1"
+	check "Chaos comes on in a wave: the run is not ranked" 'time: the run is no longer ranked: '
+	send "mw_chaos 0"
+	win
+	check "also when it is off before the wave ends" 'time: wave 1 of .* won in .*, not ranked: '
+
+	say "modes: Chaos and the same mission from the start" # #3256
+	load; send "mw_chaos 1"
+	fight
+	becomes 10 "mate 1 has the low gravity of Chaos in this run" 1 "$UP"'.* gravity 0\.50'
+	load; fight; sleep 3
+	stays 3 "the next run starts without the effect" 1 "$UP"'.* gravity 1\.00'
+	send "mw_chaos 0"
+
+	say "modes: a Fast mode vote ends in a wave" # #3257
+	load; fight
+	send mw_fastvote; sleep 2
+	stays 3 "it changes nothing: the cash stays" 1 "$UP"'cash [0-9]{4} '
+	send "titan_mvm_fast 0"
+}
+
 start
 sleep 10; send "titan_mvm_scale_progress 2"
 join 1 soldier; join 2 heavyweapons
 for n in 1 2; do until_seen 40 "MW mate $n: $UP" mw_look "MW look done" || die "mate $n did not come in"; done
+if [[ ${2:-} == modes ]]; then modes; errors; finish; fi
 load
 
 say "wave 1: cash and robot scaling" # #2767
@@ -360,6 +425,8 @@ becomes 5 "it is gone when Chaos ends" 1 '.* gravity 1\.00'
 red 2
 becomes 45 "also for who was a spectator then (Chaos)" 2 "$UP"'.* gravity 1\.00'
 
+modes
+
 say "an invalid run, and nobody left"
 load; send 'sm_slap "Mate 1" 0'
 check "a staff command before the run" 'time: run invalid, command \(sm_slap\), wave 0$'
@@ -378,9 +445,7 @@ grep -q 'MW look done: wave' <<<"$SEEN" || fight
 win
 ok "and win the wave"
 
-smlog | grep -E 'time: |MvM scale: |titan-mvm: |MW wave|joined while' | sed 's/^L [^ ]* - \([0-9:]*\): */\1 /' | cut -c1-240 >"$OUT/lines.txt" || true
-cat $SM/logs/errors_*.log 2>/dev/null | cut -c1-220 | sort | uniq -c | head -n 30 || true
-if grep -qE 'titan-mvm|midwave' <<<"$(cat $SM/logs/errors_*.log 2>/dev/null || true)"; then fail "no script errors"; else ok "no script errors"; fi
+errors
 
 # A mate who was a spectator hangs in TF2's dying state here, and the test plugin helps them out of it. That is only right if
 # it is not titan-mvm that keeps them there. It depends on what the mates did before (run 52069518065), so this takes a new
@@ -409,14 +474,4 @@ if grep -q 'hangs in the dying state' <<<"$(smlog)"; then
 	if grep -q 'MW mate 2 hangs in the dying state' <<<"$(new)"; then ok "a mate hangs in the dying state without titan-mvm too"
 	else fail "only with titan-mvm a mate hangs in the dying state"; fi
 fi
-keep
-{
-	echo "**MvM: players in the middle of a wave** (TF2 $(sed -n 's/^PatchVersion=//p' $TF/steam.inf | tr -d '\r')): $( ((BAD)) && echo "$BAD wrong" || echo passed)"
-	echo
-	sed 's/^/- /' "$OUT/checks.txt"
-	echo
-	echo '```'; head -n 150 "$OUT/lines.txt"; echo '```'
-} >>"$GITHUB_STEP_SUMMARY"
-send quit
-((BAD == 0)) || { echo "FAILED: $BAD checks"; exit 1; }
-say "PASSED"
+finish

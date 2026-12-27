@@ -11,8 +11,8 @@
 // times-cheats.sp, the website's answers are in times-answer.sp.
 //
 // A run is off the ranked boards in two ways:
-//   unranked   a Cash Pack, Fast mode, Chaos, a modifier, or a start after wave 1 (TIMES_*). The first
-//              reason stays until the next start of wave 1. What happens while wave 1 is set up counts
+//   unranked   a Cash Pack, Fast mode or its cash, Chaos, a modifier, or a start after wave 1 (TIMES_*). The
+//              first reason stays until the next start of wave 1. What happens while wave 1 is set up counts
 //              for the run it starts.
 //   invalid    a cheat did something in it (#1831): sv_cheats, another game speed, cash by command, a
 //              skipped wave, or a command of titan/cheat-commands.inc. The run is still saved, with
@@ -171,11 +171,11 @@ void Times_StaffTest(const char[] what, int reason = CHEAT_COMMAND)
 	Times_Cheat(reason, what);
 }
 
-/** Fast mode, Chaos, a run modifier or another weapon list is on: the run is not ranked. */
+/** Fast mode (or its extra cash, #3255), Chaos, a run modifier or another weapon list is on: the run is not ranked. */
 void Times_CheckSettings()
 {
 	TimesCheats_Check();
-	if (Fast_On() || g_bChaosOn || g_iMods != 0 || !Versions_Same())
+	if (Fast_Counts() || g_bChaosOn || g_iMods != 0 || !Versions_Same())
 	{
 		Times_Flaw(TIMES_SETTINGS);
 	}

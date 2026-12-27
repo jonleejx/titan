@@ -9,9 +9,9 @@
 // random effects from their pool (chaos-pure.sp), and the robots roll 1 from theirs. An effect
 // applies at once and lasts the mission; each is picked once. A team whose pool is empty gets a
 // repeatable boost instead: Power Surge (defenders) or Overclock (robots), +10% damage a stack.
-// The effects themselves are in chaos-effects.sp. A new mission starts the pools over; the
-// convar going to 0, the end of the MvM game or the map's end
-// turns Chaos off.
+// The effects themselves are in chaos-effects.sp. A new mission, or the same one from the start
+// (#3256, chaos-mission.sp), starts the pools over; the convar going to 0, the end of the MvM game
+// or the map's end turns Chaos off.
 //
 // Players learn about !chaos the first time they spawn on a map where it can run.
 
@@ -50,6 +50,7 @@ void Chaos_Init()
 	RegConsoleCmd("sm_chaos", Command_Chaos, "Vote to turn Chaos mode on or off (every MvM map and mission)");
 	HookEvent("player_spawn", Event_ChaosSpawn);
 	CreateTimer(1.0, Timer_Chaos, _, TIMER_REPEAT);
+	ChaosMission_Init();
 }
 
 void Chaos_OnMapStart()
@@ -122,7 +123,7 @@ public Action Command_Chaos(int client, int args)
 		Titan_PrintToChat(client, "Chaos mode needs a Mann vs. Machine game.");
 		return Plugin_Handled;
 	}
-	if (!Vote_IsVoter(client))
+	if (!Vote_IsDefender(client))
 	{
 		Titan_PrintToChat(client, "Only defenders can vote on Chaos mode.");
 		return Plugin_Handled;
@@ -163,7 +164,7 @@ static void Chaos_StartVote(int client)
 		return;
 	}
 	int afk;
-	int active = Vote_Active(afk);
+	int active = Vote_Active(afk, true);
 	LogMessage("%N started a vote to turn Chaos mode %s (%d active players, %d AFK do not count).", client, g_bChaosVoteTurnsOn ? "on" : "off", active, afk);
 	char name[TITAN_CHAT_NAME_BYTES];
 	TitanChat_StyledName(client, name, sizeof(name));
@@ -175,7 +176,7 @@ static int Chaos_Voters(int[] voters)
 	int count;
 	for (int i = 1; i <= MaxClients; i++)
 	{
-		if (IsClientInGame(i) && Vote_IsVoter(i))
+		if (Vote_IsDefender(i))
 		{
 			voters[count++] = i;
 		}
@@ -263,7 +264,7 @@ public int Chaos_OnMenu(Menu menu, MenuAction action, int param1, int param2)
 static void Chaos_CountVoters(int cast)
 {
 	int afk;
-	int active = Vote_Active(afk);
+	int active = Vote_Active(afk, true);
 	g_iChaosVoters = active > cast ? active : cast;
 }
 
@@ -371,13 +372,10 @@ public Action Timer_Chaos(Handle timer)
 		Chaos_TurnOff("it can't run now");
 		return Plugin_Continue;
 	}
-	char popfile[PLATFORM_MAX_PATH];
-	Mvm_Popfile(popfile, sizeof(popfile));
-	if (!StrEqual(popfile, g_sChaosPopfile, false))
+	if (ChaosMission_NewRun(g_sChaosPopfile, sizeof(g_sChaosPopfile)))
 	{
 		Chaos_ClearEffects();
-		strcopy(g_sChaosPopfile, sizeof(g_sChaosPopfile), popfile);
-		Titan_PrintToChatAll("A new mission: the Chaos effects start over.");
+		Titan_PrintToChatAll("A new run: the Chaos effects start over.");
 	}
 	if (Mission_BetweenWaves())
 	{

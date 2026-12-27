@@ -39,7 +39,7 @@ void Fast_CreateNative()
 /** True for a mission with Fast mode on, or with its extra cash still in play after it was voted off. */
 public any Native_FastMission(Handle plugin, int numParams)
 {
-	return Mvm_Playing() && (g_cvFast.BoolValue || g_bFastGiven);
+	return Fast_Counts();
 }
 
 void Fast_Init()
@@ -63,6 +63,12 @@ void Fast_Init()
 bool Fast_On()
 {
 	return g_cvFast != null && g_cvFast.BoolValue && Mvm_Playing();
+}
+
+/** Fast mode counts for this mission: it is on, or it was voted off and its extra cash is still in play (#2729, #3255). */
+bool Fast_Counts()
+{
+	return Fast_On() || (g_bFastGiven && Mvm_Playing());
 }
 
 /** The Fast mode bonus that is in the player's cash now (0 none): TF2's own cash count does not have it. */
@@ -308,6 +314,11 @@ public Action Command_FastMode(int client, int args)
 		Titan_PrintToChat(client, "Fast mode is for MvM maps only.");
 		return Plugin_Handled;
 	}
+	if (!Vote_IsDefender(client))
+	{
+		Titan_PrintToChat(client, "Only defenders can vote on Fast mode.");
+		return Plugin_Handled;
+	}
 	if (!g_cvFastVote.BoolValue)
 	{
 		Titan_PrintToChat(client, "Fast mode votes are off on this server.");
@@ -339,7 +350,7 @@ public Action Command_FastMode(int client, int args)
 	int count;
 	for (int i = 1; i <= MaxClients; i++)
 	{
-		if (Vote_IsVoter(i))
+		if (Vote_IsDefender(i))
 		{
 			voters[count++] = i;
 		}
@@ -353,7 +364,7 @@ public Action Command_FastMode(int client, int args)
 	char name[TITAN_CHAT_NAME_BYTES];
 	TitanChat_StyledName(client, name, sizeof(name));
 	int afk;
-	int active = Vote_Active(afk);
+	int active = Vote_Active(afk, true);
 	LogMessage("%N started a vote to turn Fast mode %s (%d active players, %d AFK do not count).", client, g_bFastVoteOn ? "on" : "off", active, afk);
 	Titan_PrintToChatAll("%s asks to turn Fast mode %s: vote now.", name, g_bFastVoteOn ? "on" : "off");
 	return Plugin_Handled;
@@ -454,6 +465,12 @@ static void Fast_Result(bool passed)
 	if (!passed)
 	{
 		Titan_PrintToChatAll("The Fast mode vote failed.");
+		return;
+	}
+	// The vote ran 20 seconds: a wave may have started meanwhile (#3257).
+	if (!Mission_BetweenWaves())
+	{
+		Titan_PrintToChatAll("The Fast mode vote passed, but a wave started: vote again between waves.");
 		return;
 	}
 	g_bFastVoted = true;

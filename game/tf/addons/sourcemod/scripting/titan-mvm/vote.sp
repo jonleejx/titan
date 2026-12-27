@@ -155,14 +155,20 @@ bool Vote_IsVoter(int client)
 #endif
 }
 
-/** Defenders whose votes count: the AFK ones do not (#1408). `afk` gets how many those are. */
-int Vote_Active(int &afk)
+/** A voter on RED. Only they vote on Chaos, Fast mode and the run modifiers; a mission vote takes everyone (#3259). */
+bool Vote_IsDefender(int client)
+{
+	return Vote_IsVoter(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red);
+}
+
+/** Voters whose votes count: the AFK ones do not (#1408). `afk` gets how many those are. `defenders`: only those on RED. */
+int Vote_Active(int &afk, bool defenders = false)
 {
 	int active;
 	afk = 0;
 	for (int i = 1; i <= MaxClients; i++)
 	{
-		if (!IsClientInGame(i) || !Vote_IsVoter(i))
+		if (!IsClientInGame(i) || !Vote_IsVoter(i) || (defenders && !Vote_IsDefender(i)))
 		{
 			continue;
 		}

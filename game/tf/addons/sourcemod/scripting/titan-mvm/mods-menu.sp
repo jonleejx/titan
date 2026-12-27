@@ -2,7 +2,7 @@
 // defender opens a menu of the five modifiers with their state and picks one. An admin
 // (sm_mvmmod_admin override, generic flag) turns it on or off at once; anyone else starts a
 // yes/no vote, TF2's own vote panel (NativeVotes) or a SourceMod vote menu, that passes with more
-// than titan_mvm_mods_vote_percent of the defenders who could vote (not voting is a no).
+// than titan_mvm_mods_vote_percent of the defenders who are not AFK (not voting is a no).
 //   !mvmmod                    the menu
 //   !mvmmod <name> [on|off]    the same for one modifier (glass, gravity, bloodlust, hardcore,
 //                              norespawns); the server console may use it too.
@@ -45,6 +45,10 @@ static void Mods_Refusal(int client, char[] out, int maxlen)
 	else if (client != 0 && !Mods_IsAdmin(client) && !g_cvModsVote.BoolValue)
 	{
 		strcopy(out, maxlen, "Run modifier votes are off on this server.");
+	}
+	else if (client != 0 && !Mods_IsAdmin(client) && !Vote_IsDefender(client))
+	{
+		strcopy(out, maxlen, "Only defenders can vote on run modifiers.");
 	}
 }
 
@@ -241,6 +245,7 @@ static void Mods_VoteLine(int mod, char[] out, int maxlen)
 
 static bool Mods_StartVote(int client, int mod, bool on)
 {
+	TitanAfk_Touch(client);
 	bool nativeVote = LibraryExists(NATIVEVOTES_LIBRARY);
 	if (IsVoteInProgress() || (nativeVote && NativeVotes_IsVoteInProgress()))
 	{
@@ -257,7 +262,7 @@ static bool Mods_StartVote(int client, int mod, bool on)
 	int count;
 	for (int i = 1; i <= MaxClients; i++)
 	{
-		if (Vote_IsVoter(i))
+		if (Vote_IsDefender(i))
 		{
 			voters[count++] = i;
 		}
@@ -377,19 +382,13 @@ public int Mods_OnVoteMenu(Menu menu, MenuAction action, int param1, int param2)
 	return 0;
 }
 
-/** Yes votes over every defender who could vote, so a no-show counts as no. */
+/** Yes votes over every defender who is not AFK (#1408), never fewer than voted, so a no-show counts as no. */
 static bool Mods_VotePassed(int winner, int packed)
 {
 	int votes, total;
 	GetMenuVoteInfo(packed, votes, total);
-	int voters;
-	for (int i = 1; i <= MaxClients; i++)
-	{
-		if (Vote_IsVoter(i))
-		{
-			voters++;
-		}
-	}
+	int afk;
+	int voters = Vote_Active(afk, true);
 	if (voters < total)
 	{
 		voters = total;

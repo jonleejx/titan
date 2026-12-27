@@ -112,7 +112,12 @@ static void ChaosFx_TickDefender(int client, bool crits, bool uber)
 	}
 	if (Chaos_RedHas(CHAOS_RED_GRAVITY))
 	{
-		SetEntityGravity(client, CHAOS_RED_GRAVITY_SCALE);
+		// Who is lower already stays there: an Anomaly holds them (#3260). 0.0 is normal.
+		float gravity = GetEntityGravity(client);
+		if (gravity <= 0.0 || gravity > CHAOS_RED_GRAVITY_SCALE)
+		{
+			SetEntityGravity(client, CHAOS_RED_GRAVITY_SCALE);
+		}
 	}
 	if (crits)
 	{
