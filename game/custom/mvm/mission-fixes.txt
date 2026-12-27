@@ -168,10 +168,10 @@ mvm_decoy_adv_dominus:1012	SpawnCount 3	SpawnCount 1
 mvm_decoy_int_wrath_of_brutus:793	SpawnCount 1	SpawnCount "1" Where spawnbot
 mvm_decoy_int_wrath_of_brutus:816	SpawnCount 8	SpawnCount "8" Where spawnbot
 mvm_decoy_int_wrath_of_brutus:1313	SpawnCount 6	SpawnCount "6" Where spawnbot
-mvm_bigrock_invasion:4768	SpawnCount 8	SpawnCount 3
-mvm_bigrock_the_fall_of_mann_co:984	SpawnCount 2	SpawnCount 1
-mvm_bigrock_the_fall_of_mann_co:1333	SpawnCount 3	SpawnCount "3" Where spawnbot
-mvm_mannhattan_exp1_steel_salutation:2094	SpawnCount 18	SpawnCount 6
-mvm_mannhattan_exp1_steel_salutation:2231	SpawnCount 18	SpawnCount 6
-mvm_mannhattan_exp1_steel_salutation:2264	SpawnCount 18	SpawnCount 6
+mvm_bigrock_exp_invasion:4768	SpawnCount 8	SpawnCount 3
+mvm_bigrock_adv_the_fall_of_mann_co:984	SpawnCount 2	SpawnCount 1
+mvm_bigrock_adv_the_fall_of_mann_co:1333	SpawnCount 3	SpawnCount "3" Where spawnbot
+mvm_mannhattan_exp_steel_salutation:2094	SpawnCount 18	SpawnCount 6
+mvm_mannhattan_exp_steel_salutation:2231	SpawnCount 18	SpawnCount 6
+mvm_mannhattan_exp_steel_salutation:2264	SpawnCount 18	SpawnCount 6
 mvm_bigrock_Big_Battle:422	SpawnCount 30	SpawnCount 10
