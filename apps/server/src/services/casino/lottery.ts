@@ -29,6 +29,7 @@ import {
 	nextRoundNumber,
 	nextSunday,
 	recordActivity,
+	recordDailyReport,
 	siteUrl,
 } from "./common";
 import { isDuplicateKey } from "./errors";
@@ -463,13 +464,13 @@ export async function drawDueLotteries(now = new Date()) {
 	return { drawn: results, resetFailures, resetProfiles };
 }
 
-/** lottery_report.php: activity + Discord status (skipped on Sundays, draw day). */
+/** lottery_report.php: activity + Discord status, once per UTC day (skipped on Sundays, draw day). */
 export async function lotteryReport(now = new Date()) {
 	if (now.getUTCDay() === 0) {
 		return null;
 	}
 	const lottery = await ensureOpenLottery();
-	await recordActivity({
+	const key = await recordDailyReport(now, {
 		payload: {
 			number: lottery.number,
 			pot: lottery.pot,
@@ -479,11 +480,12 @@ export async function lotteryReport(now = new Date()) {
 		refType: "Lottery",
 		type: ACTIVITY_TYPES.lotteryReport,
 	});
-	announce({
+	const embed = {
 		color: 0xcf_73_36,
 		description: `Lottery #${lottery.number.toLocaleString("en-US")} currently has $${dollars(lottery.pot)} with a total of ${lottery.ticketCount.toLocaleString("en-US")} tickets. Earn lucky coins by playing on the servers and spend them on lottery tickets before it draws on ${formatUtcDateTime(lottery.drawAt)}.`,
 		title: "Lottery Report",
 		url: siteUrl("/arcade/lottery"),
-	});
+	};
+	announce(embed, key);
 	return lottery;
 }
