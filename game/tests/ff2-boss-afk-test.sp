@@ -11,6 +11,7 @@
 #include <sdktools>
 #include <tf2>
 #include <tf2_stocks>
+#include <titan/slender>
 
 #define PLAYERS 8
 #define TEAM_SPECTATOR 1
@@ -91,6 +92,7 @@ public Plugin myinfo =
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 {
 	ArenaAfk_MarkOptional();
+	TitanSlender_MarkOptional(); // arena_afk.sp, no Slender Fortress here
 	MarkNativeAsOptional("FF2_GetBossUserId");
 	MarkNativeAsOptional("FF2_GetRoundState");
 	MarkNativeAsOptional("FF2_GetQueuePoints");
