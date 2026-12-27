@@ -60,10 +60,12 @@ export async function fixConsumableTexts(): Promise<number> {
 					entry.function === item.function &&
 					wordsOf(entry.from) === wordsOf(item.description)
 			);
+			// Past the model: it would normalise the text in the filter too, and
+			// that never matches a stored text with old line breaks.
 			return fix
-				? StoreItemModel.updateOne(
+				? StoreItemModel.collection.updateOne(
 						{ _id: item._id, description: item.description },
-						{ $set: { description: fix.to } }
+						{ $set: { description: fix.to, updatedAt: new Date() } }
 					)
 				: null;
 		})

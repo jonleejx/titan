@@ -39,16 +39,28 @@ test("an old text with real or escaped line breaks is replaced too", async () =>
 		(entry) => entry.function === "Item_GlowingDust"
 	);
 	const breaks = ["\n \n", "\r\n \r\n", "\\r\\n \\r\\n", "\\n\\n"];
+	const stored = breaks.map(
+		(lineBreak) =>
+			`Rumored to cast the user with a bright glow.${lineBreak}Effect expires on disconnect or when !light is entered.`
+	);
 	const items = await Promise.all(
-		breaks.map((lineBreak, index) =>
-			makeItem({
-				description: `Rumored to cast the user with a bright glow.${lineBreak}Effect expires on disconnect or when !light is entered.`,
+		stored.map(async (text, index) => {
+			const item = await makeItem({
+				description: "",
 				function: "Item_GlowingDust",
 				name: `Glowing Dust ${index}`,
 				type: "Consumable",
-			})
-		)
+			});
+			// The model tidies the text it saves; the old rows were never tidied.
+			await StoreItemModel.collection.updateOne(
+				{ _id: item._id },
+				{ $set: { description: text } }
+			);
+			return item;
+		})
 	);
+	const rows = await Promise.all(items.map((item) => description(item._id)));
+	expect(rows).toEqual(stored);
 	expect(await fixConsumableTexts()).toBe(breaks.length);
 	const texts = await Promise.all(items.map((item) => description(item._id)));
 	expect(texts).toEqual(breaks.map(() => fix?.to));
