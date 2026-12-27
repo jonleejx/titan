@@ -59,6 +59,16 @@ stock int Farm_NextRate(int rate)
 	return g_iFarmRates[0];
 }
 
+/** What a perk does to its attribute: `value` while it works, 1.0 (off) once after that, 0.0 = not ours, leave it (#3249). */
+stock float Farm_Effect(int perk, int before, int active, float value)
+{
+	if (active & (1 << perk))
+	{
+		return value;
+	}
+	return (before & (1 << perk)) ? 1.0 : 0.0;
+}
+
 /** The perks that work now: switched on, and Titan+ or time left for it. */
 stock int Farm_Active(int mask, bool plus, const int left[FARM_POOLS])
 {

@@ -26,6 +26,7 @@ public void OnPluginStart()
 	Tests_Run("Farm_Cost", Test_Cost);
 	Tests_Run("Farm_NextRate", Test_Rate);
 	Tests_Run("Farm_Active", Test_Active);
+	Tests_Run("Farm_Effect", Test_Effect);
 	Tests_Run("Farm_Running", Test_Running);
 	Tests_Run("Farm_Line", Test_Line);
 	Tests_Run("Farm_MinutesText", Test_Minutes);
@@ -46,6 +47,15 @@ void Test_Rate()
 	AssertEq("the next one", Farm_NextRate(5), 7);
 	AssertEq("a rate that is not in the list", Farm_NextRate(4), 5);
 	AssertEq("from the last to the first", Farm_NextRate(10), 2);
+}
+
+void Test_Effect() // #3249, in tenths
+{
+	AssertEq("a perk that works", RoundToNearest(Farm_Effect(FarmPerk_Rate, 0, RATE, 0.2) * 10.0), 2);
+	AssertEq("it still works", RoundToNearest(Farm_Effect(FarmPerk_Rate, RATE, RATE | GOD, 0.2) * 10.0), 2);
+	AssertEq("it ended: off", RoundToNearest(Farm_Effect(FarmPerk_Rate, RATE | GOD, GOD, 0.2) * 10.0), 10);
+	AssertEq("only another perk works: left alone", RoundToNearest(Farm_Effect(FarmPerk_Rate, GOD, GOD, 0.2) * 10.0), 0);
+	AssertEq("another perk ended: left alone", RoundToNearest(Farm_Effect(FarmPerk_Rate, GOD, 0, 0.2) * 10.0), 0);
 }
 
 void Test_Active()
