@@ -1,5 +1,6 @@
 {
   "+{xp} XP": "+{xp} XP",
+  "A Mythic weapon also gives you a robot's stats while you hold it. An Exotic one turns you into that robot.": "Eine mythische Waffe gibt dir auch die Werte eines Roboters, solange du sie hältst. Eine exotische verwandelt dich in diesen Roboter.",
   "After: {level}": "Danach: {level}",
   "All items": "Alle Gegenstände",
   "All {count}": "Alle {count}",
@@ -143,6 +144,7 @@
   "Rarity upgrade": "Höhere Seltenheit",
   "Remove my text": "Meinen Text entfernen",
   "Results: \"{search}\" in {category}": "Ergebnisse: „{search}“ in {category}",
+  "Robots, Mythic and Exotic only": "Roboter, nur bei mythischen und exotischen",
   "Rolling": "Läuft",
   "Search inventories": "Inventare suchen",
   "Search items in your book": "Gegenstände in deinem Buch suchen",

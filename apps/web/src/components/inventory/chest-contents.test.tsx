@@ -15,6 +15,7 @@ import {
 const ODDS: ChestRandomWeapon = {
 	badChancePct: 50,
 	chancePct: 8,
+	robots: ["Giant Soldier"],
 	stats: [
 		{
 			good: true,
@@ -91,6 +92,8 @@ describe("RandomWeaponOdds", () => {
 			"Marks for death",
 			"-10% clip size",
 			"Any of 130 TF2 weapons",
+			"An Exotic one turns you into that robot.",
+			"Giant Soldier",
 		]) {
 			expect(html).toContain(text);
 		}

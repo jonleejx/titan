@@ -5,6 +5,7 @@
  */
 export const INVENTORY_MESSAGES: readonly string[] = [
 	"+{xp} XP",
+	"A Mythic weapon also gives you a robot's stats while you hold it. An Exotic one turns you into that robot.",
 	"After: {level}",
 	"All items",
 	"All {count}",
@@ -148,6 +149,7 @@ export const INVENTORY_MESSAGES: readonly string[] = [
 	"Rarity upgrade",
 	"Remove my text",
 	'Results: "{search}" in {category}',
+	"Robots, Mythic and Exotic only",
 	"Rolling",
 	"Search inventories",
 	"Search items in your book",

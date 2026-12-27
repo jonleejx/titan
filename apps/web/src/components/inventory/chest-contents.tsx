@@ -150,7 +150,7 @@ function StatNames({
 	stats,
 	title,
 }: {
-	stats: ChestRandomWeapon["stats"];
+	stats: readonly { key: string; text: string }[];
 	title: string;
 }) {
 	return stats.length > 0 ? (
@@ -207,6 +207,13 @@ export function RandomWeaponOdds({ odds }: { odds: ChestRandomWeapon }) {
 						<StatNames stats={good} title={t("Good")} />
 						<StatNames stats={special} title={t("Special, Exotic only")} />
 						<StatNames stats={bad} title={t("Bad")} />
+						<StatNames
+							stats={(odds.robots ?? []).map((name) => ({
+								key: name,
+								text: name,
+							}))}
+							title={t("Robots, Mythic and Exotic only")}
+						/>
 					</div>
 				</details>
 			</div>
@@ -214,6 +221,9 @@ export function RandomWeaponOdds({ odds }: { odds: ChestRandomWeapon }) {
 				{t(
 					"Any of {count} TF2 weapons, with stats that fit it. {chance} also have one bad stat.",
 					{ count: odds.weapons, chance: formatChance(odds.badChancePct) }
+				)}{" "}
+				{t(
+					"A Mythic weapon also gives you a robot's stats while you hold it. An Exotic one turns you into that robot."
 				)}
 			</p>
 		</div>
