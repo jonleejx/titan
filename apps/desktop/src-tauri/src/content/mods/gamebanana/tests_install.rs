@@ -270,3 +270,33 @@ async fn mod_25900_downloads_and_installs() {
     assert_eq!(report.downloaded_files, 0, "the download was kept for the answer");
     assert!(player.tf("custom/gamebanana-5/materials").is_dir());
 }
+
+/// The PC went out between the two renames of an update.
+#[tokio::test]
+async fn a_mod_set_aside_comes_back() {
+    let player = Player::new();
+    let archive = zip(&[("materials/a.vtf", b"a")]);
+    installed(player.mod_file(1, &archive, None).await);
+    let (folder, old) = (player.tf("custom/gamebanana-5"), player.tf("titan_staging/packs/gamebanana-5.old"));
+    std::fs::create_dir_all(old.parent().expect("parent")).expect("mkdir");
+    std::fs::rename(&folder, &old).expect("aside");
+    install::put_back(&player.state).await;
+    assert_eq!(player.read("custom/gamebanana-5/materials/a.vtf").as_deref(), Some("a"));
+    assert!(record::read(&folder).is_some() && !old.exists());
+
+    // An old copy next to the mod goes: later it would bring back a mod that
+    // the player removed.
+    player.write("titan_staging/packs/gamebanana-5.old/materials/a.vtf", "old");
+    install::put_back(&player.state).await;
+    assert_eq!(player.read("custom/gamebanana-5/materials/a.vtf").as_deref(), Some("a"));
+    assert!(!old.exists());
+}
+
+#[tokio::test]
+async fn a_sound_set_aside_comes_back_under_its_own_name() {
+    let player = Player::new();
+    player.write("titan_staging/packs/0-titan-hitsound.old/sound/ui/hitsound.wav", "ding");
+    install::put_back(&player.state).await;
+    assert_eq!(player.read("custom/0-titan-hitsound/sound/ui/hitsound.wav").as_deref(), Some("ding"));
+    assert!(!player.tf("custom/titan-0-titan-hitsound").exists());
+}

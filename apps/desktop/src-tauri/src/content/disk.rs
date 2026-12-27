@@ -235,6 +235,14 @@ pub(super) fn take_off(tf2: &Tf2Install, key: &str) -> AppResult<()> {
     Ok(())
 }
 
+/// `result`, after [`drop_staging`] when the install filled the drive.
+pub(super) async fn free_if_full<T>(staging: &Path, result: AppResult<T>) -> AppResult<T> {
+    if result.as_ref().is_err_and(AppError::is_drive_full) {
+        drop_staging(staging).await;
+    }
+    result
+}
+
 /// Drops what an install that filled the drive has downloaded: it would keep
 /// the drive full, where no player looks. Writes that were still going on may
 /// hold a file for a moment.

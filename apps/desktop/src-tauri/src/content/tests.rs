@@ -223,3 +223,18 @@ async fn comparing_staged_files_stops_on_cancel() {
     let result = is_staged(&staging.join("big.vpk"), &file, &cancelled).await;
     assert!(matches!(result, Err(AppError::Cancelled)), "{result:?}");
 }
+
+/// A mod whose install fills the drive frees it again; after any other error
+/// the download stays for the next try.
+#[tokio::test]
+async fn only_a_full_drive_drops_what_was_downloaded() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let staging = dir.path().join("gamebanana-5");
+    std::fs::create_dir_all(staging.join("raw")).expect("mkdir");
+    std::fs::write(staging.join("1.archive"), "x").expect("write");
+    let after = |kind: std::io::ErrorKind| disk::free_if_full::<()>(&staging, Err(std::io::Error::from(kind).into()));
+    assert!(after(std::io::ErrorKind::TimedOut).await.is_err());
+    assert!(staging.join("1.archive").is_file());
+    assert!(after(std::io::ErrorKind::StorageFull).await.is_err());
+    assert!(!staging.exists());
+}

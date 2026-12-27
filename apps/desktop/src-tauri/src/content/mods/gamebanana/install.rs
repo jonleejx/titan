@@ -18,9 +18,9 @@ use tokio_util::sync::CancellationToken;
 use super::archive::{self, Unpacked};
 use super::choices::{self, Choice, Choices, Decision, PartView};
 use super::parse::{ModFile, ModPage};
-use super::record::{self, id_of, key_of, Record, RECORD_FILE};
-use super::sounds::kind_of;
-use super::{api, download, layout, refused};
+use super::record::{self, key_of, Record, RECORD_FILE};
+use super::{api, download, is_own_folder, layout, refused};
+use crate::content::disk::free_if_full;
 use crate::content::manifest::{InstallMode, LocalFile};
 use crate::content::mods::catalog::Group;
 use crate::content::mods::{clashing_with, edits, group_of, join};
@@ -112,8 +112,7 @@ pub async fn sweep(state: &AppState) {
             let name = entry.file_name().to_string_lossy().into_owned();
             let modified = entry.metadata()?.modified()?;
             let stale = modified.elapsed().is_ok_and(|age| age > STALE);
-            let ours = id_of(&name).is_some() || kind_of(&name).is_some();
-            if stale && ours && !running.contains(&job_key(&name)) {
+            if stale && is_own_folder(&name) && !running.contains(&job_key(&name.to_ascii_lowercase())) {
                 std::fs::remove_dir_all(entry.path())?;
             }
         }
@@ -122,6 +121,35 @@ pub async fn sweep(state: &AppState) {
     .await;
     if let Ok(Err(e)) = swept {
         log::debug!("gamebanana: nothing swept: {e}");
+    }
+}
+
+/// Puts back mods and sounds whose update stopped between its two renames:
+/// they are missing from `tf/custom`, and nothing shows them there. Drops the
+/// set-aside copy of one that is in place, or it would come back after the
+/// player removed it.
+pub async fn put_back(state: &AppState) {
+    let Ok(tf2) = state.tf2().await else { return };
+    let staging = tf2.packs_staging_dir();
+    let look = move || -> Vec<String> {
+        let Ok(entries) = std::fs::read_dir(staging) else { return Vec::new() };
+        entries
+            .filter_map(Result::ok)
+            .filter_map(|entry| Some(entry.file_name().to_str()?.strip_suffix(".old")?.to_owned()))
+            .filter(|name| is_own_folder(name))
+            .collect()
+    };
+    for key in tokio::task::spawn_blocking(look).await.unwrap_or_default() {
+        // Busy: an update is swapping it right now. Jobs have the name in lowercase.
+        let Ok(_guard) = state.begin_job(&job_key(&key.to_ascii_lowercase())) else { continue };
+        let paths = paths(&tf2, &key);
+        let mut done = paths.recover().await;
+        if done.is_ok() && paths.current().0.is_dir() {
+            done = remove_dir_if_exists(&paths.old).await;
+        }
+        if let Err(e) = done {
+            log::warn!("content {key}: its last version is still set aside: {e}");
+        }
     }
 }
 
@@ -266,7 +294,21 @@ pub async fn fetch<R: Runtime>(
     download::fetch(&state.download_http, &url, file, archive, &progress, cancel).await
 }
 
+/// [`install_file`], and what is left when it fills the drive.
 pub async fn install<R: Runtime>(
+    app: &AppHandle<R>,
+    state: &AppState,
+    page: &ModPage,
+    request: Request,
+    running: Running,
+    cancel: &CancellationToken,
+) -> AppResult<Outcome> {
+    let staging = paths(&state.tf2().await?, &key_of(page.id)).staging;
+    let result = install_file(app, state, page, request, running, cancel).await;
+    free_if_full(&staging, result).await
+}
+
+async fn install_file<R: Runtime>(
     app: &AppHandle<R>,
     state: &AppState,
     page: &ModPage,

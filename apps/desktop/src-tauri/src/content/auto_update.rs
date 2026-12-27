@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 
 use super::manifest::{is_valid_key, PackStatus, PACK_PREFIX};
-use super::mods::gamebanana::record::id_of;
+use super::mods::gamebanana::{self, is_own_folder, record::id_of};
 use super::queue::{push, Item, Queue};
 use super::{damage, job_key, list_content_packs_in, remove_dir_if_exists, PackPaths};
 use crate::state::AppState;
@@ -63,7 +63,7 @@ pub(super) fn set_aside(staging: &Path) -> Vec<String> {
     entries
         .filter_map(Result::ok)
         .filter_map(|entry| Some(entry.file_name().to_str()?.strip_suffix(".old")?.to_owned()))
-        .filter(|key| is_valid_key(key) && id_of(key).is_none())
+        .filter(|key| is_valid_key(key) && !is_own_folder(key))
         .collect()
 }
 
@@ -140,6 +140,7 @@ async fn put_back(state: &AppState) {
             log::warn!("content {key}: its last version is still set aside: {e}");
         }
     }
+    gamebanana::put_back(state).await;
 }
 
 /// Looks for outdated packs for as long as the launcher is open. The account's
@@ -232,7 +233,7 @@ mod tests {
     #[test]
     fn finds_the_packs_a_swap_set_aside() {
         let dir = tempfile::tempdir().expect("tempdir");
-        for name in ["core.old", "maps-cp", "gamebanana-123.old", "Not a key.old"] {
+        for name in ["core.old", "maps-cp", "gamebanana-123.old", "0-titan-hitsound.old", "Not a key.old"] {
             std::fs::create_dir(dir.path().join(name)).expect("mkdir");
         }
         assert_eq!(set_aside(dir.path()), ["core"]);
