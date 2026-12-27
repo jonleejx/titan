@@ -1,4 +1,5 @@
 import { buttonVariants } from "@hype/ui/components/button";
+import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 
@@ -13,12 +14,14 @@ const BackButton = dynamic(() =>
 	import("@/components/core/back-button").then((m) => m.BackButton)
 );
 
+export const metadata: Metadata = { title: "Page not found" };
+
 export default function NotFound() {
 	return (
 		<StatusScreen
 			code="404"
-			description="This page probably used to exist, but it does not now."
-			title="Not Found"
+			description="The link may be wrong, or the page was removed."
+			title="Page not found"
 		>
 			<BackButton />
 			<Link className={buttonVariants({ size: "sm" })} href="/">

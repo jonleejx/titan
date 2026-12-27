@@ -14,7 +14,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { Fact } from "@/components/admin/bug-reports/bug-report-detail";
+import { Fact } from "@/components/admin/kit/fact";
 import { Person } from "@/components/admin/kit/person";
 import { StatusPill } from "@/components/admin/kit/status-pill";
 import { Panel } from "@/components/admin/kit/surface";
@@ -129,7 +129,7 @@ export function SponsorshipDetailView({
 				<SponsorshipVideo link={s.link} />
 				<SponsorshipFacts sponsorship={s}>
 					{isOwner ? (
-						<Fact label="Sponsored servers">
+						<Fact label="Sponsored servers" long>
 							<SponsoredServers servers={s.sponsoredServers} />
 						</Fact>
 					) : null}

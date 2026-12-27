@@ -1,8 +1,11 @@
 import { buttonVariants } from "@hype/ui/components/button";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SerialLookupLazy } from "@/components/items/history/serial-lookup-lazy";
 import { PageContainer } from "@/components/site/page-header";
+
+export const metadata: Metadata = { title: "No item has this serial" };
 
 /**
  * `/item/<serial>` for a serial no copy has, or for something that is not a
