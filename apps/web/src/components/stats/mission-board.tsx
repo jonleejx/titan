@@ -1,4 +1,5 @@
 import { BALANCE_LISTS } from "@hype/contracts/balance/lists";
+import type { InterestedState } from "@hype/contracts/interested";
 import { missionDifficulty } from "@hype/contracts/mission-difficulty";
 import type { MissionStars } from "@hype/contracts/mission-stars";
 import {
@@ -235,6 +236,7 @@ export function MissionBoard({
 	cover,
 	stars,
 	timed,
+	want,
 }: {
 	board: MissionTimesBoard;
 	/** The map's picture; without it the browser looks it up. */
@@ -243,6 +245,8 @@ export function MissionBoard({
 	stars: MissionStars | null;
 	/** Every mission with a time, to step to. */
 	timed: MissionTimeMission[];
+	/** Who wants to play it; without it the browser asks. */
+	want?: InterestedState;
 }) {
 	const { extended, invalid, items, mission, older, season, team } = board;
 	const { version, waves, x1000 } = board;
@@ -306,6 +310,7 @@ export function MissionBoard({
 			</div>
 			<WantBlock
 				className="mb-4"
+				initial={want}
 				target={{ kind: "mission", map: mission.map, mission: mission.id }}
 			/>
 			<RememberedList

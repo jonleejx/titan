@@ -1,3 +1,4 @@
+import type { InterestedState } from "@hype/contracts/interested";
 import { missionDifficulty } from "@hype/contracts/mission-difficulty";
 import type { MissionRunDetail } from "@hype/contracts/mission-runs";
 import Link from "next/link";
@@ -36,7 +37,14 @@ function missingText({ players, stats, tries }: MissionRunDetail) {
 }
 
 /** One finished run with everything that was saved about it. */
-export function MissionRun({ run }: { run: MissionRunDetail }) {
+export function MissionRun({
+	run,
+	want,
+}: {
+	run: MissionRunDetail;
+	/** Who wants to beat it; without it the browser asks. */
+	want?: InterestedState;
+}) {
 	const { mission, mode, status, tries } = run;
 	const why = unrankedText(run);
 	const missing = missingText(run);
@@ -95,6 +103,7 @@ export function MissionRun({ run }: { run: MissionRunDetail }) {
 			</div>
 			<WantBlock
 				className="mb-4"
+				initial={want}
 				target={{ kind: "record", map: mission.map, mission: mission.id }}
 			/>
 			<div className="space-y-8">

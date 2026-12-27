@@ -6,6 +6,7 @@ import { MissionRun } from "@/components/stats/mission-run";
 import { missionRunHref } from "@/components/stats/mission-runs";
 import { apiGetPublicForPage } from "@/lib/api";
 import { missionRunDescription } from "@/lib/og/mission-run-model";
+import { readInterested } from "@/lib/read-interested";
 import { pageMetadata } from "@/lib/seo";
 
 interface Props {
@@ -29,5 +30,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function MissionRunPage(props: Props) {
-	return <MissionRun run={await loadRun(props)} />;
+	const run = await loadRun(props);
+	const { id, map } = run.mission;
+	const want = await readInterested({ kind: "record", map, mission: id });
+	return <MissionRun run={run} want={want} />;
 }

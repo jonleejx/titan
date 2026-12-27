@@ -17,6 +17,7 @@ import { apiGetPublic, apiGetPublicOrNull } from "@/lib/api";
 import { loadMapCovers } from "@/lib/map-covers";
 import { optionalRead } from "@/lib/optional-read";
 import { orNotFound } from "@/lib/page-read";
+import { readInterested } from "@/lib/read-interested";
 import type { PageSearchParams } from "@/lib/search-query";
 import { pageMetadata } from "@/lib/seo";
 
@@ -63,6 +64,16 @@ async function loadStars(props: Props): Promise<MissionStars | null> {
 	);
 }
 
+/** Who wants to play the mission: its map is known from the board. */
+async function loadWant(board: Promise<MissionTimesBoard>) {
+	const { mission } = await board;
+	return await readInterested({
+		kind: "mission",
+		map: mission.map,
+		mission: mission.id,
+	});
+}
+
 export async function generateMetadata(props: Props): Promise<Metadata> {
 	const { mission } = await loadBoard(props);
 	return pageMetadata({
@@ -75,8 +86,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function MissionRecordsPage(props: Props) {
-	const [board, stars, list, covers] = await Promise.all([
-		loadBoard(props),
+	const reading = loadBoard(props);
+	const [board, want, stars, list, covers] = await Promise.all([
+		reading,
+		loadWant(reading),
 		// The records stand without the star times and the other missions (#3478).
 		optionalRead(loadStars(props)),
 		optionalRead(
@@ -90,6 +103,7 @@ export default async function MissionRecordsPage(props: Props) {
 			cover={covers ? mapPictureUrl(covers, board.mission.map) : undefined}
 			stars={stars}
 			timed={list?.items ?? []}
+			want={want}
 		/>
 	);
 }

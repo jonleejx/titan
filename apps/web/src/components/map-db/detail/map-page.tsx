@@ -1,3 +1,4 @@
+import type { InterestedState } from "@hype/contracts/interested";
 import type { MapDetail } from "@hype/contracts/maps";
 
 import { WantBlock } from "@/components/servers/interested/want-later";
@@ -37,11 +38,14 @@ export function MapPage({
 	detail,
 	servers,
 	rotating = null,
+	want,
 }: {
 	detail: MapDetail;
 	servers: ServerView[] | null;
 	/** Servers with the map in their rotation; null when unknown. */
 	rotating?: ServerView[] | null;
+	/** Who wants to play it; without it the browser asks. */
+	want?: InterestedState;
 }) {
 	const { overview } = detail;
 	const heat =
@@ -87,7 +91,7 @@ export function MapPage({
 				serversNow={detail.serversNow}
 				workshopId={detail.workshopId}
 			/>
-			<WantBlock target={{ kind: "map", map: detail.name }} />
+			<WantBlock initial={want} target={{ kind: "map", map: detail.name }} />
 			<OldVersionNotice detail={detail} />
 			{detail.description ? (
 				<p className="max-w-prose whitespace-pre-line px-1 text-[15px] text-muted-foreground">
