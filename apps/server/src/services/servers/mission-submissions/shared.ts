@@ -189,6 +189,29 @@ export async function isNameTaken(
 	);
 }
 
+/**
+ * The file name of a mission's next version. Servers, records and star chests
+ * know a mission by it, so it stays when the maker changes the title. Another
+ * map makes it another mission.
+ */
+export async function nextFileName(
+	submissionId: Id | undefined,
+	{ map, missionName }: Pick<SubmissionRow, "map" | "missionName">
+): Promise<string> {
+	if (!submissionId) {
+		return missionName;
+	}
+	const stored = await ServerMissionModel.findOne({
+		map,
+		source: "maker",
+		submissionId,
+	})
+		.sort({ _id: -1 })
+		.select("name")
+		.lean<{ name: string }>();
+	return stored?.name ?? missionName;
+}
+
 /** Puts a waiting mission to the staff vote; its id, also when one runs. */
 export const openMissionReview = (
 	row: Pick<SubmissionRow, "_id" | "title" | "userId">,

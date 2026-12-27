@@ -37,6 +37,7 @@ import {
 	isNameTaken,
 	NOT_ENOUGH_GEMS,
 	nameTaken,
+	nextFileName,
 	openMissionReview,
 	type StoredSubmission,
 	type SubmissionRow,
@@ -287,7 +288,7 @@ export async function submitMission(
 		record.name,
 		record.payload as MissionCreation["Payload"]
 	);
-	const { missionName } = frozen;
+	const missionName = await nextFileName(before?._id, frozen);
 	if (
 		await isNameTaken({
 			missionId: record._id,
@@ -300,7 +301,7 @@ export async function submitMission(
 	await assertRoom(record.userId, before?._id ?? null);
 	const sending: Sending = {
 		entry,
-		frozen,
+		frozen: { ...frozen, missionName },
 		maker,
 		missionId: record._id,
 		note: cleanText(body.note ?? "", LIMITS.note),
@@ -355,15 +356,16 @@ export async function mySubmission(
 		record.name,
 		record.payload as MissionCreation["Payload"]
 	);
+	const missionName = frozen && (await nextFileName(row?._id, frozen));
 	if (
-		frozen &&
+		missionName &&
 		(await isNameTaken({
 			missionId: record._id,
-			missionName: frozen.missionName,
+			missionName,
 			userId: record.userId,
 		}))
 	) {
-		checks.unshift(error(nameTaken(frozen.missionName).message));
+		checks.unshift(error(nameTaken(missionName).message));
 	}
 	return {
 		checks,
