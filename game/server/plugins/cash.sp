@@ -1,21 +1,23 @@
-// Set Cash 1.2.3: the legacy MvM cash plugin (Tylerst), kept here so every release ships this copy
+// Set Cash 1.2.4: the legacy MvM cash plugin (Tylerst), kept here so every release ships this copy
 // (titantf/titan#829). 1.1.0 read m_nCurrency of index 0 (worldspawn) when a player left within
 // 0.1 s of spawning; 1.1.1 skips players who are gone.
 // 1.2.0 gives and takes the cash through titan-mvm (cash-keep.sp), so it is still there after a lost
-// wave (titantf/titan#1327). Without titan-mvm, or for a player not on RED, it is written as before. So
-// is the server console's own sm_addcash for a group (@humans): that is comcycle's cash over time, which
-// a lost wave takes back like the cash robots drop.
+// wave (titantf/titan#1327). Without titan-mvm, or for a player not on RED, it is written as before.
 // 1.2.1: that same command runs every 10 s and said "No matching clients were found." each time while the
 // server was empty, about 350 lines an hour in the log (titantf/titan#1580). It is silent now.
 // 1.2.2: what staff do in game goes to the staff log (LogAction), and they get an answer.
 // 1.2.3: cash below 0 is set to 0 only after titan-mvm added all it still has to add (TitanMvm_CashComes).
+// 1.2.4: the server console's own sm_addcash for a group (@humans) is comcycle's cash over time. It goes into TF2's
+// own count through titan-mvm (TitanMvm_CashOverTime), so a rejoin, a refund and the spectators do not take it. A lost
+// wave takes back what came in it, like the cash robots drop (titantf/titan#3537).
 #pragma semicolon 1
 #include <sourcemod>
 
-#define PLUGIN_VERSION "1.2.3"
+#define PLUGIN_VERSION "1.2.4"
 
 native bool:TitanMvm_GiveCash(client, amount);
 native bool:TitanMvm_CashComes(client);
+native bool:TitanMvm_CashOverTime(client, amount);
 
 
 public Plugin:myinfo = 
@@ -40,6 +42,7 @@ public APLRes:AskPluginLoad2(Handle:myself, bool:late, String:error[], err_max)
 	}
 	MarkNativeAsOptional("TitanMvm_GiveCash");
 	MarkNativeAsOptional("TitanMvm_CashComes");
+	MarkNativeAsOptional("TitanMvm_CashOverTime");
 	return APLRes_Success;
 }
 
@@ -130,7 +133,7 @@ public Action:Command_AddCash(client, args)
 
 	for(new i = 0; i < target_count; i++)
 	{
-		if(client == 0 && strTarget[0] == '@') SetCash(target_list[i], GetCash(target_list[i])+iCash);
+		if(client == 0 && strTarget[0] == '@') AddOverTime(target_list[i], iCash);
 		else GiveCash(target_list[i], iCash);
 		if(client > 0) LogAction(client, target_list[i], "\"%L\" gave %d cash to \"%L\"", client, iCash, target_list[i]);
 	}
@@ -171,6 +174,13 @@ public Action:Command_RemoveCash(client, args)
 stock GiveCash(client, iAmount)
 {
 	if(GetFeatureStatus(FeatureType_Native, "TitanMvm_GiveCash") == FeatureStatus_Available && TitanMvm_GiveCash(client, iAmount)) return;
+	SetCash(client, GetCash(client)+iAmount);
+}
+
+// Titan (#3537): through titan-mvm the cash is in TF2's own count, which TF2 sets again at a rejoin or a refund.
+stock AddOverTime(client, iAmount)
+{
+	if(GetFeatureStatus(FeatureType_Native, "TitanMvm_CashOverTime") == FeatureStatus_Available && TitanMvm_CashOverTime(client, iAmount)) return;
 	SetCash(client, GetCash(client)+iAmount);
 }
 

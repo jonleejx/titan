@@ -1,5 +1,5 @@
 // Set Cash (game/server/plugins/cash.sp) lifts MvM cash that is below 0 to 0. titan-mvm may still have
-// cash to add to it (titan-mvm/fast.sp), so Set Cash asks first. `bun run game:test`.
+// cash to add to it (titan-mvm/fast.sp), so Set Cash asks first. And cash over time goes into TF2's own count (#3537). `bun run game:test`.
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -51,5 +51,40 @@ describe("MvM cash below 0", () => {
 		expect(body(setCash, "stock SetCash")).toContain(
 			"if(iAmount < 0 && !(GetCash(client) < 0 && CashComes(client))) iAmount = 0;"
 		);
+	});
+});
+
+// What it does to a player's cash on a server: game/tests/mvm-invalid.sh.
+describe("MvM cash over time", () => {
+	const OVER_TIME = "TitanMvm_CashOverTime";
+
+	test("the server's own command for a group gives it through titan-mvm", () => {
+		expect(body(setCash, "public Action:Command_AddCash")).toContain(
+			"if(client == 0 && strTarget[0] == '@') AddOverTime(target_list[i], iCash);"
+		);
+		expect(body(setCash, "stock AddOverTime")).toContain(
+			`GetFeatureStatus(FeatureType_Native, "${OVER_TIME}") == FeatureStatus_Available && ${OVER_TIME}(client, iAmount)`
+		);
+	});
+
+	test("without titan-mvm it is written as before", () => {
+		expect(setCash).toContain(`MarkNativeAsOptional("${OVER_TIME}");`);
+		expect(body(setCash, "stock AddOverTime")).toContain(
+			"SetCash(client, GetCash(client)+iAmount);"
+		);
+	});
+
+	test("it is in TF2's own count, a lost wave takes it back, and the run stays valid", () => {
+		expect(keep).toContain(
+			`CreateNative("${OVER_TIME}", Native_CashOverTime);`
+		);
+		const gives = body(keep, "public any Native_CashOverTime");
+		expect(gives).toContain("CashKeep_Add(client, GetNativeCell(2));");
+		expect(gives).not.toContain("CashKeep_Give");
+		expect(gives).not.toContain("Times_");
+		expect(gives).not.toContain("LogMessage");
+		const adds = body(keep, "static int CashKeep_Add");
+		expect(adds).toContain("self.RemoveCurrency(%d)");
+		expect(adds).not.toContain("s_hKeepNew");
 	});
 });
