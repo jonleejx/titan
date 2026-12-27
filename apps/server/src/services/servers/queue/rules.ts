@@ -6,6 +6,8 @@
 // - A server with fewer waits until the people on it and the ones waiting are
 //   enough; then everybody who fits goes there together.
 // - The longest wait goes first. A party goes to one server or waits.
+// - A party with somebody on one of the servers already follows them there: its
+//   leader at once, another member when that makes a game.
 import type { ServerQueueState } from "@hype/contracts/server-queue";
 
 /** Somebody whose page was not heard from this long does not start a game. */
@@ -47,6 +49,7 @@ export interface QueueRow {
 
 export interface QueueMatch {
 	serverId: string;
+	/** With those of a party who play there already. */
 	steamIds: string[];
 }
 
@@ -212,12 +215,38 @@ const bestFirst = (unit: Unit, seats: Iterable<Seats>): Seats[] =>
 			a.server.id.localeCompare(b.server.id)
 	);
 
+/** How many of `units` still have to get to `server`. */
+const awayFrom = (server: QueueServer, units: readonly Unit[]) =>
+	units.flatMap((unit) => unit.steamIds).filter((id) => !server.playing.has(id))
+		.length;
+
+/** Where one of the party plays already and the others can join them now. */
+function seatWithParty(
+	unit: Unit,
+	seats: ReadonlyMap<string, Seats>
+): Seats | undefined {
+	return bestFirst(unit, seats.values()).find(({ free, people, server }) => {
+		const away = awayFrom(server, [unit]);
+		return (
+			unit.serverIds.includes(server.id) &&
+			away > 0 &&
+			away < unit.steamIds.length &&
+			free >= away &&
+			(server.id === unit.partyServer || people + away >= server.need)
+		);
+	});
+}
+
 /** The server `unit` goes to now and who goes along; null: keep waiting. */
 function pick(
 	unit: Unit,
 	units: readonly Unit[],
 	seats: ReadonlyMap<string, Seats>
 ): { group: Unit[]; seat: Seats } | null {
+	const theirs = unit.seated ? seatWithParty(unit, seats) : undefined;
+	if (theirs) {
+		return { group: [unit], seat: theirs };
+	}
 	const open = bestFirst(unit, seats.values()).filter((s) => fits(unit, s));
 	const running = open.find(
 		(s) => s.people >= s.server.need || s.server.id === unit.partyServer
@@ -250,8 +279,9 @@ export function planMatches(
 		const found = units.includes(unit) ? pick(unit, units, seats) : null;
 		if (found) {
 			const { group, seat } = found;
-			seat.free -= sizeOf(group);
-			seat.people += sizeOf(group);
+			const coming = awayFrom(seat.server, group);
+			seat.free -= coming;
+			seat.people += coming;
 			units = units.filter((other) => !group.includes(other));
 			matches.push({
 				serverId: seat.server.id,

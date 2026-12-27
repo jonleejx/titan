@@ -137,6 +137,23 @@ describe("planMatches", () => {
 			{ serverId: "a", steamIds: ["p0"] },
 		]);
 	});
+	test("a party joins its leader on a server that waits for players", () => {
+		const party = { partyId: "x", partyLeader: "p0", serverIds: ["a", "b"] };
+		const three = rows(3, party);
+		const on = (people: number, steamId = "p0") =>
+			worldOf(
+				server("a", { people, playing: new Set([steamId]) }),
+				server("b", {})
+			);
+		const together = [{ serverId: "a", steamIds: ["p0", "p1", "p2"] }];
+		expect(planMatches(on(1), three, NOW)).toEqual(together);
+		// Two seats for the two who are not there; one is too few.
+		expect(planMatches(on(22), three, NOW)).toEqual(together);
+		expect(planMatches(on(23), three, NOW)).toEqual([]);
+		// Another member is there: only when the party makes a game.
+		expect(planMatches(on(2, "p1"), three, NOW)).toEqual([]);
+		expect(planMatches(on(3, "p1"), three, NOW)).toEqual(together);
+	});
 	test("somebody seated on one of their servers starts no other", () => {
 		const world = worldOf(
 			server("a", { people: 1, playing: new Set(["p0"]) }),

@@ -140,7 +140,16 @@ async function matchWaiting(servers: Servers, now: Date): Promise<void> {
 				(match) => ({ ...match, matchId: randomUUID() })
 			);
 			for (const { matchId, serverId, steamIds } of matches) {
+				const playing = servers.get(serverId)?.playing;
+				// The party comes to them: they are where they wanted to be.
 				// biome-ignore lint/performance/noAwaitInLoops: one session runs one write at a time
+				await ServerQueueModel.deleteMany(
+					{
+						matchId: null,
+						steamId: { $in: steamIds.filter((id) => playing?.has(id)) },
+					},
+					{ session }
+				);
 				await ServerQueueModel.updateMany(
 					{ matchId: null, steamId: { $in: steamIds } },
 					{
