@@ -9,6 +9,9 @@
 // none for the mission after more than half of that (#1985); titan-mvm counts.
 // In Slender Fortress only RED wins, also with nobody on BLU: the boss is the
 // other side (#2601). Everybody else gets the XP of a finished round.
+// In all other modes spectators and players without a team get no round XP, also
+// not after a stalemate, whose winner is team 0, and in MvM none for a wave or a
+// mission (#2747).
 // Log lines (grep "afk xp:"):
 //   afk xp: <reason>: none for <SteamID64>, AFK for <n> of <n> s
 //   afk xp: <reason>: paid to <n> players, none to <n> who were AFK
@@ -245,6 +248,10 @@ public void Event_ProgressionRoundWin(Event event, const char[] name, bool dontB
 		{
 			continue;
 		}
+		if (!slender && !mvm && GetClientTeam(client) < view_as<int>(TFTeam_Red))
+		{
+			continue; // not in the round
+		}
 		bool won = slender ? TitanSlender_Won(winner, TitanSlender_InRound(client)) : GetClientTeam(client) == winner;
 		if (won)
 		{
@@ -285,6 +292,10 @@ public void Event_ProgressionRoundWin(Event event, const char[] name, bool dontB
 /** The plain XP of an MvM wave or mission, for a player who was there for it. Counts who got it. */
 static void Progression_PayMvm(int client, float xp, const char[] reason, const char[] label, bool mission, int &paid, int &afk)
 {
+	if (GetClientTeam(client) < view_as<int>(TFTeam_Red))
+	{
+		return; // watches only (#2747)
+	}
 	int away, alive;
 	if (GetFeatureStatus(FeatureType_Native, "TitanMvm_NoXpFor") == FeatureStatus_Available
 		&& TitanMvm_NoXpFor(client, mission, away, alive))
