@@ -82,11 +82,21 @@ const WATCH_MS = 5000;
 /**
  * In the page, before its own code: the largest paint, the long tasks, the
  * layout shift (CLS: the worst burst of shifts, at most 5 s long with less
- * than 1 s between two) and the slowest answer to a key press.
+ * than 1 s between two) and the slowest answer to a key press. Shifts from the
+ * first key on (`pressAt`) count apart: Tab opens the rail and the page gives
+ * way to it, which a slow device does later than the half second after a key
+ * that the browser leaves out.
  */
 function recordPaints() {
-	const seen = { blocked: 0, lcp: 0, press: 0, shift: 0 };
-	const burst = { last: 0, start: 0, sum: 0 };
+	const seen = {
+		blocked: 0,
+		lcp: 0,
+		press: 0,
+		pressAt: Number.MAX_VALUE,
+		pressShift: 0,
+		shift: 0,
+	};
+	const burst = { last: 0, part: "shift", start: 0, sum: 0 };
 	window.__speed = seen;
 	new PerformanceObserver((list) => {
 		for (const entry of list.getEntries()) {
@@ -103,13 +113,19 @@ function recordPaints() {
 			if (hadRecentInput) {
 				continue;
 			}
-			if (startTime - burst.last >= 1000 || startTime - burst.start >= 5000) {
+			const part = startTime < seen.pressAt ? "shift" : "pressShift";
+			if (
+				part !== burst.part ||
+				startTime - burst.last >= 1000 ||
+				startTime - burst.start >= 5000
+			) {
+				burst.part = part;
 				burst.start = startTime;
 				burst.sum = 0;
 			}
 			burst.last = startTime;
 			burst.sum += value;
-			seen.shift = Math.max(seen.shift, burst.sum);
+			seen[part] = Math.max(seen[part], burst.sum);
 		}
 	}).observe({ buffered: true, type: "layout-shift" });
 	new PerformanceObserver((list) => {
@@ -210,6 +226,11 @@ async function visit(page, path) {
 async function pressKeys(page) {
 	await page.evaluate(() => window.scrollTo({ behavior: "instant", top: 0 }));
 	await page.waitForTimeout(1500);
+	await page.evaluate(() => {
+		if (window.__speed) {
+			window.__speed.pressAt = performance.now();
+		}
+	});
 	for (let press = 0; press < PRESSES; press += 1) {
 		await page.keyboard.press("Tab");
 		await page.waitForTimeout(500);
@@ -240,6 +261,7 @@ const load = (browser, device, path, mode) =>
 			lcp,
 			loaded: paints.loaded,
 			press: paints.press,
+			pressShift: paints.pressShift,
 			requests,
 			scrolled,
 			shift: paints.shift,
@@ -273,6 +295,7 @@ const COLUMNS = [
 	["Loaded", "loaded", (v) => `${(v / 1000).toFixed(1)} s`],
 	["Page blocked", "blocked", (v) => `${(v / 1000).toFixed(1)} s`],
 	["Layout shift", "shift", (v) => v.toFixed(3)],
+	["Shift after keys", "pressShift", (v) => v.toFixed(3)],
 	["Key press", "press", (v) => (v > 0 ? `${v.toFixed(0)} ms` : "< 16 ms")],
 	["Frames, still", "still", (v) => `${v.toFixed(0)} fps`],
 	["Frames, scrolling", "scrolled", (v) => `${v.toFixed(0)} fps`],
