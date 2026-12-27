@@ -15,9 +15,8 @@ import {
 const { MAX_PUSH_TOKENS_PER_USER, PUSH_CATEGORIES } = await import(
 	"@hype/contracts/push"
 );
-const { NOTIFICATION_CATEGORIES, PushTokenModel, SessionModel } = await import(
-	"@hype/db"
-);
+const { NOTIFICATION_CATEGORIES, ProfileModel, PushTokenModel, SessionModel } =
+	await import("@hype/db");
 const { prefsUpdate, resolvePrefs } = await import("./prefs");
 
 registerPushSuite();
@@ -265,6 +264,19 @@ describe("notification preferences", () => {
 			{ quietHours: { start: 1440 } }
 		);
 		expect(badMinute.status).toBe(400);
+	});
+
+	test("quiet hours answer the zone of Settings > General", async () => {
+		const user = await makeUser();
+		await ProfileModel.updateOne(
+			{ userId: user.id },
+			{ $set: { "settings.timezone": "Asia/Tokyo" } }
+		);
+		const res = await call("PATCH", "/api/core/settings/notifications", user, {
+			quietHours: { enabled: true, timezone: "Europe/Berlin" },
+		});
+		const prefs = (await res.json()) as ReturnType<typeof resolvePrefs>;
+		expect(prefs.quietHours.timezone).toBe("Asia/Tokyo");
 	});
 
 	test("Activity starts off until the player sets it, also on old profiles", async () => {

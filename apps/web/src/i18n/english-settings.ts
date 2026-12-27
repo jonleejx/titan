@@ -325,7 +325,7 @@ export const SETTINGS_MESSAGES: readonly string[] = [
 	"TF2 items you withdrew, until you accept them on Steam.",
 	"The Discord bot stops knowing your titan.tf account, stops messaging you, your /sharing and chat choices are removed and the Titan+ role goes. You can connect again at any time.",
 	"The Outpost",
-	"The bot sends you a guild invite with Accept and Decline buttons. It can only reach you if you are on the community Discord server or added the bot to your account.",
+	"The bot sends you guild invites with Accept and Decline buttons, and tells you when a Hunt Card you hold is about to leave you or has left you. It can only reach you if you are on the community Discord server or added the bot to your account.",
 	"The daily reward and weekly playtime rewards.",
 	"The default set: you haven't picked any.",
 	"The file is made when you download it and is not stored. For {minutes} minutes you can download it again here. The download works only for you.",

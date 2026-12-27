@@ -5,7 +5,7 @@ import { Schema } from "mongoose";
 /**
  * One switch per category (NOTIFICATION_CATEGORIES), shared by the phone app,
  * browsers and the launcher (#1532). Quiet hours are minutes after local
- * midnight in `quietHours.timezone` (empty: `settings.timezone`, UTC).
+ * midnight in `settings.timezone` (empty: `quietHours.timezone`, UTC).
  */
 const pushCategoriesSchema = new Schema(
 	Object.fromEntries(

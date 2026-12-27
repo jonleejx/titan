@@ -21,7 +21,11 @@ import {
 } from "../../lib/http";
 import { idempotent } from "../../lib/idempotency";
 import { describe } from "../../lib/route-meta";
-import { prefsUpdate, resolvePrefs } from "../../services/push/prefs";
+import {
+	prefsUpdate,
+	quietZoneOf,
+	resolvePrefs,
+} from "../../services/push/prefs";
 import {
 	listPushTokens,
 	registerPushToken,
@@ -139,12 +143,14 @@ export const pushTokenRoutes = new Hono<AppEnv>()
 
 async function loadPrefs(userId: string): Promise<NotificationPreferences> {
 	const profile = await ProfileModel.findOne({ userId })
-		.select({ notificationPrefs: 1 })
+		.select({ notificationPrefs: 1, "settings.timezone": 1 })
 		.lean();
 	if (!profile) {
 		throw new HttpError(404, "PROFILE_NOT_FOUND", "Profile not found");
 	}
-	return resolvePrefs(profile.notificationPrefs);
+	const prefs = resolvePrefs(profile.notificationPrefs);
+	const timezone = quietZoneOf(prefs, profile.settings?.timezone);
+	return { ...prefs, quietHours: { ...prefs.quietHours, timezone } };
 }
 
 export const notificationPrefsRoutes = new Hono<AppEnv>()

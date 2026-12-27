@@ -105,7 +105,7 @@ export interface RemovePushTokenResponse {
 
 const minuteOfDay = z.number().int().min(0).max(1439);
 
-/** IANA zone name accepted by `Intl.DateTimeFormat` (empty = the profile timezone, else UTC). */
+/** IANA zone name accepted by `Intl.DateTimeFormat` (empty = none; the profile timezone goes first). */
 export const timeZoneSchema = z
 	.string()
 	.trim()
@@ -129,7 +129,7 @@ export interface QuietHours {
 	/** Minutes after local midnight (0–1439); `end < start` wraps past midnight. */
 	end: number;
 	start: number;
-	/** IANA zone; "" = the profile timezone (`settings.timezone`), else UTC. */
+	/** IANA zone: the profile's (`settings.timezone`), else the phone's; "" = UTC. */
 	timezone: string;
 }
 

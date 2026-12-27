@@ -188,17 +188,26 @@ export function localMinuteOfDay(now: Date, timeZone: string): number {
 	return (hour % 24) * 60 + minute;
 }
 
+/**
+ * The zone quiet hours count in: the one in Settings > General. The zone the
+ * phone app stored counts only for an account without one.
+ */
+export const quietZoneOf = (
+	prefs: NotificationPreferences,
+	profileTimezone?: string | null
+): string => profileTimezone || prefs.quietHours.timezone;
+
 /** True inside the quiet window [start, end) — wraps past midnight when end < start. */
 export function isQuietTime(
 	prefs: NotificationPreferences,
 	now: Date,
 	profileTimezone?: string | null
 ): boolean {
-	const { enabled, start, end, timezone } = prefs.quietHours;
+	const { enabled, start, end } = prefs.quietHours;
 	if (!enabled || start === end) {
 		return false;
 	}
-	const minute = localMinuteOfDay(now, timezone || profileTimezone || "UTC");
+	const minute = localMinuteOfDay(now, quietZoneOf(prefs, profileTimezone));
 	return start < end
 		? minute >= start && minute < end
 		: minute >= start || minute < end;

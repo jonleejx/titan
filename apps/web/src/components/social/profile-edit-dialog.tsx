@@ -8,6 +8,7 @@ import {
 	DialogTitle,
 } from "@hype/ui/components/dialog";
 import Link from "next/link";
+import type { Dispatch, SetStateAction } from "react";
 
 import { SettingsSkeleton } from "@/components/core/setting-controls";
 import { useSettings } from "@/components/core/use-settings";
@@ -18,7 +19,7 @@ import { type ProfileDraft, ProfileForm } from "./profile-form";
 
 interface EditProps {
 	draft: ProfileDraft | null;
-	onDraft: (draft: ProfileDraft | null) => void;
+	onDraft: Dispatch<SetStateAction<ProfileDraft | null>>;
 	onSaved: () => void;
 }
 

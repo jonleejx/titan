@@ -86,21 +86,23 @@ describe("quiet hours", () => {
 		).toBe(true);
 	});
 
-	test("a window in one day; its own zone overrides the profile's", () => {
+	test("a window in one day; the profile's zone overrides the one the phone stored", () => {
 		const prefs = resolvePrefs({
 			quietHours: {
 				enabled: true,
 				end: 14 * 60,
 				start: 13 * 60,
-				timezone: "UTC",
+				timezone: "Europe/Berlin",
 			},
 		});
-		expect(isQuietTime(prefs, at("2026-01-01T13:30:00Z"), "Asia/Tokyo")).toBe(
-			true
-		);
-		expect(isQuietTime(prefs, at("2026-01-01T14:00:00Z"), "Asia/Tokyo")).toBe(
-			false
-		);
+		// 13:30 in Tokyo is 04:30Z, in Berlin 12:30Z.
+		const tokyo = at("2026-01-01T04:30:00Z");
+		const berlin = at("2026-01-01T12:30:00Z");
+		expect(isQuietTime(prefs, tokyo, "Asia/Tokyo")).toBe(true);
+		expect(isQuietTime(prefs, berlin, "Asia/Tokyo")).toBe(false);
+		// Without a zone on the profile, the phone's counts.
+		expect(isQuietTime(prefs, berlin, "")).toBe(true);
+		expect(isQuietTime(prefs, tokyo, null)).toBe(false);
 		expect(localMinuteOfDay(at("2026-01-01T00:00:00Z"), "Not/AZone")).toBe(0);
 	});
 });

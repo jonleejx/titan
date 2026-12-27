@@ -108,7 +108,7 @@ export function GameSettings() {
 				<code className="rounded bg-muted px-1 font-mono text-xs">
 					!settings
 				</code>{" "}
-				in chat. Changes apply after reconnecting.
+				in chat. Changes made here reach the server you are on by themselves.
 			</p>
 			{CARDS.map((card) => (
 				<SettingsCard
