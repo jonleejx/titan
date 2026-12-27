@@ -18,7 +18,7 @@ import {
 	type ServerHost,
 	type ServerHostList,
 } from "@hype/contracts/staff-server-hosts";
-import { GameServerModel, type mongoose } from "@hype/db";
+import { GameServerModel, mongoose, TestServerModel } from "@hype/db";
 import type { ScopedServer } from "@hype/db/lib/server-scope";
 
 import { badRequest, HttpError, notFound } from "../../lib/errors";
@@ -30,6 +30,7 @@ import {
 	type Env,
 	type HostTarget,
 	resolveTarget,
+	testTarget,
 } from "./hosts/targets";
 import { getLivePings } from "./live";
 import { liveHostnames } from "./live-names";
@@ -111,13 +112,41 @@ export interface Managed {
 	target: HostTarget;
 }
 
+/** A test server (titantf/titan#667): it is not in the registry. */
+async function managedTestServer(id: string): Promise<Managed> {
+	const target = testTarget(env(), id);
+	const row = target
+		? await TestServerModel.findOne({ serverId: target.remoteId.toLowerCase() })
+				.select("name")
+				.lean<{ name: string }>()
+		: null;
+	if (!(target && row)) {
+		throw notFound("Server not found");
+	}
+	return {
+		host: {
+			address: "",
+			countryId: "",
+			flagId: "",
+			id,
+			kind: target.kind,
+			name: row.name,
+			problem: null,
+			region: "",
+			writes: target.writes,
+		},
+		serverId: new mongoose.Types.ObjectId(id),
+		target,
+	};
+}
+
 /** The server and its panel; 404 / 409 in words when it cannot be managed. */
 export async function managed(id: string, write = false): Promise<Managed> {
 	const server = await GameServerModel.findById(id)
 		.select(FIELDS)
 		.lean<ServerRow>();
 	if (!server) {
-		throw notFound("Server not found");
+		return managedTestServer(id);
 	}
 	const { problem, target } = resolveTarget(server, env());
 	const host = toHost(server);

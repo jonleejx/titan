@@ -233,6 +233,8 @@ export * from "./servers/server-templates";
 export * from "./servers/server-theme-presets";
 // What each server said about the theme of its map (#330).
 export * from "./servers/server-themes";
+// Test servers staff made to try plugins on (#667).
+export * from "./servers/test-servers";
 export * from "./servers-heartbeat";
 export * from "./servers-registry";
 export * from "./shadow-bans";

@@ -14,6 +14,7 @@ import { runMapWeek } from "../services/servers/map-week/run";
 import { tellNews } from "../services/servers/news-chat";
 import { checkSponsoredMaps } from "../services/servers/sponsored/map-check";
 import { syncPublishedBuild } from "../services/servers/stable-build";
+import { runTestServerSetups } from "../services/servers/test-servers/setup";
 import { postUpdates } from "../services/updates/discord";
 import { defineJob, type Job } from "./types";
 
@@ -207,6 +208,19 @@ const mapWeek = defineJob({
 	timeoutMs: 2 * 60_000,
 });
 
+/**
+ * Sets up the test servers staff made or reset (titantf/titan#667): waits for
+ * TF2, installs SourceMod and the Titan plugins, reads the plugin list back.
+ * It may stop at any step: the next run starts that step again. Without such a
+ * server it only asks the database.
+ */
+const testServerSetup = defineJob({
+	name: "test-server-setup",
+	run: runTestServerSetups,
+	schedule: "* * * * *",
+	timeoutMs: 15 * 60_000,
+});
+
 export const serversJobs: Job[] = [
 	sendSeeds,
 	serverStatusPoll,
@@ -219,4 +233,5 @@ export const serversJobs: Job[] = [
 	mapAdds,
 	newsGameChat,
 	mapWeek,
+	testServerSetup,
 ];
