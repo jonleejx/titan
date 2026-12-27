@@ -31182,6 +31182,17 @@
 									"type": "object",
 									"properties": {
 										"chest": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
+										"eggs": {
+											"anyOf": [
+												{
+													"type": "object",
+													"properties": {"chancePct":{"type":"number"},"eggs":{"type":"array","items":{"type":"object","properties":{"chancePct":{"type":"number"},"item":{"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false}},"required":["chancePct","item"],"additionalProperties":false}},"since":{"type":"string"}},
+													"required": ["chancePct","eggs","since"],
+													"additionalProperties": false
+												},
+												{"type":"null"}
+											]
+										},
 										"paintedChancePct": {"type":["number","null"]},
 										"pools": {
 											"type": "array",
@@ -31207,7 +31218,7 @@
 										},
 										"unusual": {"anyOf":[{"type":"object","properties":{"chancePct":{"type":"number"},"effects":{"type":"number"}},"required":["chancePct","effects"],"additionalProperties":false},{"type":"null"}]}
 									},
-									"required": ["chest","paintedChancePct","pools","randomWeapon","unusual"],
+									"required": ["chest","eggs","paintedChancePct","pools","randomWeapon","unusual"],
 									"additionalProperties": false
 								}
 							}
