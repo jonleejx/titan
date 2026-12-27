@@ -51,7 +51,6 @@ void Sync_Tick()
 			Players_EndStaleMapChanges();
 		}
 	}
-	Players_RefreshDue(wall);
 
 	Sync_TryFlush(false);
 
@@ -59,11 +58,14 @@ void Sync_Tick()
 	{
 		return;
 	}
+	// Only while online: what waits through an outage is spread again at its end (Sync_Success).
+	Players_RefreshDue(wall);
+	Missing_Tick(wall);
 	Revs_Tick(wall);
 	if (wall >= g_iNextRevalidate)
 	{
 		g_iNextRevalidate = wall + REVALIDATE_SECONDS;
-		Players_RefreshAll();
+		Players_RefreshAllSpread(REVALIDATE_SPREAD);
 	}
 	if (wall >= g_iNextBootstrap)
 	{

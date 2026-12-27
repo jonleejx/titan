@@ -236,6 +236,7 @@ void Players_ApplySnapshot(int client, JSONObject data, bool full)
 	}
 	Store_Commit();
 
+	Missing_OnAnswer(client, sections, flat); // before the next line takes `sections`
 	Players_KeepSections(client, sections, flat, full);
 
 	bool firstLive = !g_bLoaded[client] || g_bFromCache[client];

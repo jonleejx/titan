@@ -21,6 +21,7 @@ void Sync_Success()
 		// recovers together does not refetch every snapshot in one burst.
 		g_bFlushRequested = true;
 		Players_RefreshAllSpread(RECOVERY_REFRESH_SPREAD);
+		Missing_Spread(RECOVERY_REFRESH_SPREAD);
 		g_iNextBootstrap = GetTime() + GetRandomInt(0, 10);
 	}
 }

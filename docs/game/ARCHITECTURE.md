@@ -987,7 +987,7 @@ sections). Headers: `If-None-Match`.
   change through an event.
 - The route loads every requested section in parallel with a 2 s timeout each; a failing one
   is `{ "error": "UNAVAILABLE" }`. The plugin **never** overwrites a good cached section with
-  an error stub; it keeps the cached copy and retries that section on the next rev poll.
+  an error stub; it keeps the cached copy and asks for that section again after about 20 s, then 40, 80 and at most 160 s (`titan-api/missing.sp`; only while the breaker is closed). A request with missing or slow (500 ms) sections, `/bootstrap` too, has one line in the log with each name, time and reason (`services/game/core/section-times.ts`).
 - **Visibility.** Sections marked `private` (`wallet`, `inventory`, `settings`, `roles`,
   `bans`, `quests`, `challenges`, `contracts`, `bounty`) are returned only to servers that
   may read private data (official, or with the `value` capability — never community, whose
@@ -1058,7 +1058,7 @@ sections). Headers: `If-None-Match`.
      game events, are bumped as before.
 - The plugin keeps ONE `POST /api/game/v1/players:revs?wait=20&since=<cursor>` (alias `/players/revs`) open with up to 101 connected SteamIDs (an empty list too, for the build) and gets back `{ revs, cursor, version, wait }` (revs only for SteamIDs with an open
   session on the calling server; schemas in `packages/game-contract/src/long-poll.ts`). The API holds the call until a listed player's rev or the published build changes, or for `wait` s; the next call starts at the next 1 s tick. An API that answers without `wait`, or at once (< 1 s) with an unchanged cursor, is polled every 20 s (`revPollMs`) as before.
-  Any section whose rev is higher than the cached one is refetched with `?sections=`; a `version` that differs from the cached bootstrap section refetches the bootstrap once (`TitanAPI_HasLiveVersion`). Batch answers still carry the revs of their own events. Every held answer lists all revs, so a missed wake-up costs at most `wait` s; the plugin also re-validates every connected player's full snapshot with `If-None-Match` every 10 min, as a safety net.
+  Any section whose rev is higher than the cached one is refetched with `?sections=`; a `version` that differs from the cached bootstrap section refetches the bootstrap once (`TitanAPI_HasLiveVersion`). Batch answers still carry the revs of their own events. Every held answer lists all revs, so a missed wake-up costs at most `wait` s; the plugin also re-validates every connected player's full snapshot with `If-None-Match` every 10 min, spread over two minutes, as a safety net.
 - The API side of that call (wake-ups, limits, what a shutdown does) is in docs/game/LONG-POLL.md.
 
 ### 7.3 Server bootstrap

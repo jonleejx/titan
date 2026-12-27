@@ -51,6 +51,8 @@
 #define MAP_CHANGE_TIMEOUT_S 120.0
 #define REV_POLL_SECONDS 20
 #define REVALIDATE_SECONDS 600
+/** That refresh asks for one player after another, over this many seconds (#3454). */
+#define REVALIDATE_SPREAD 120
 #define BOOTSTRAP_SECONDS 300
 #define COUNTER_FLUSH_SECONDS 15
 #define SNAPSHOT_RETRY_SECONDS 5.0
@@ -137,7 +139,7 @@ bool g_bLoaded[MAXPLAYERS + 1];
 bool g_bFromCache[MAXPLAYERS + 1];
 bool g_bSnapshotInFlight[MAXPLAYERS + 1];
 int g_iSnapshotRetries[MAXPLAYERS + 1];
-/** Spread full refresh after a recovery: GetTime() when due (0 = none). */
+/** Spread full refresh (recovery, every REVALIDATE_SECONDS): GetTime() when due (0 = none). */
 int g_iRefreshAt[MAXPLAYERS + 1];
 /**
  * TitanAPI_OnPlayerLoaded waits until the client is in game (dependents reset

@@ -56,6 +56,7 @@
 #include "titan-api/join_load.sp"
 #include "titan-api/sessions.sp"
 #include "titan-api/snapshot.sp"
+#include "titan-api/missing.sp"
 #include "titan-api/snapshot_rows.sp"
 #include "titan-api/snapshot_cache.sp"
 #include "titan-api/saved_items.sp"
