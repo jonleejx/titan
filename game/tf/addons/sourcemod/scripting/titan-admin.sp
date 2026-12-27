@@ -58,6 +58,7 @@
 #include <titan/common/motd>
 #include <titan/common/utf8>
 #include <titan/common/hold-file>
+#include <titan/staff-alert>
 #include <titan/rtd_idle>
 
 #undef REQUIRE_PLUGIN

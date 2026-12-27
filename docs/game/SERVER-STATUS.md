@@ -153,6 +153,13 @@ minute and checks each enabled server with a game API key that is not `dev` or s
   see (StAC is off: `stac-watch.py`; the gamedata check failed after a TF2 update:
   `tf2-update.sh`; a TF2 update does not install for 30 minutes: `tf2-update.sh`, #3188; the disk is 92% full: `health-check.sh`, #2422) to `POST /server/staff-alert` with the server's API key, and the API posts it in
   the same channel as the titan.tf bot (#1339). No game server holds the bot's token.
+- **The plugins' alerts** (#3159). A stalled MvM wave (`titan-mvm/stall.sp`) and a join without a ban or
+  role check (`titan-admin`) take the same route through `titan/staff-alert.inc`, so a server needs no
+  `admin` capability and no player on it to tell staff. The alert waits in the plugin and is sent again
+  each minute for half an hour while the website does not answer; the server log ends with `staff alert
+  sent` or the reason it was not. One open alert is one post: a stall that was quiet for 30 minutes, or a
+  skipped check that was quiet for a day, is a new one. With the capability a skipped check goes as
+  `admin.log`, which also names the player in the staff log; both share the open alert.
 - **What the anti-cheat saw** (#2911). StAC only logs (`cfg/stac.cfg`, no bans). `stac-watch.py` reads
   its log and sends what one player did to `POST /server/anticheat-detections`: a minute after the
   first detection, then at most every 30 minutes. `anticheat-detections.ts` keeps one row per player

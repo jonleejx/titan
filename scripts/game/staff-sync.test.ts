@@ -167,6 +167,10 @@ describe("titan-admin staff sync (source pins)", () => {
 		expect(check).toContain("g_bRolesSkipLogged[client] = true;");
 		expect(check).toContain('payload.SetString("kind", "rolesCheckSkipped");');
 		expect(check).toContain("TitanAPI_Emit(client, TITAN_EV_ADMIN_LOG");
+		// Without the `admin` capability the alert goes on its own (#3159).
+		expect(check).toContain(
+			'TitanStaffAlert_Send("rolesCheckSkipped", reason);'
+		);
 		// The join is never refused for missing roles.
 		expect(check).not.toContain("KickClient");
 		expect(roles).not.toContain("KickClient");

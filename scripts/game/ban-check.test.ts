@@ -126,6 +126,8 @@ describe("titan-admin ban check", () => {
 		expect(log).toContain('payload.SetString("kind", "banCheckSkipped");');
 		expect(log).toContain('payload.SetString("message", reason);');
 		expect(log).toContain("TitanAPI_Emit(client, TITAN_EV_ADMIN_LOG");
+		// Without the `admin` capability the alert goes on its own (#3159).
+		expect(log).toContain('TitanStaffAlert_Send("banCheckSkipped", reason);');
 	});
 
 	test("the retry refetches the bans section with a doubling delay and a cap", () => {

@@ -217,6 +217,7 @@ static void Bans_LogSkipped(int client, const char[] reason)
 {
 	if (!Admin_CanEmit())
 	{
+		TitanStaffAlert_Send("banCheckSkipped", reason); // needs no `admin` capability (#3159)
 		return;
 	}
 	char name[MAX_NAME_LENGTH];

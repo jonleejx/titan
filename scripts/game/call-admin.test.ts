@@ -74,6 +74,11 @@ describe("titan-admin player calls", () => {
 		]);
 	});
 
+	test("goes to the website without the `admin` capability (#3159)", () => {
+		expect(send).not.toContain("Admin_CanEmit");
+		expect(send).toContain("if (g_bApi && GetFeatureStatus(");
+	});
+
 	test("no bots, no groups and not yourself; IP addresses never leave", () => {
 		expect(fn(call, "static void StaffCall_ShowPlayers(")).toContain(
 			"target != client && Admin_IsHuman(target)"

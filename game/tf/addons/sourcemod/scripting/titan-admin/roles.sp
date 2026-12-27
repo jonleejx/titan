@@ -187,6 +187,7 @@ static void Roles_CheckLive(int client)
 	LogMessage("rolesCheckSkipped: %L joined without a live roles answer (%s)", client, reason);
 	if (!Admin_CanEmit())
 	{
+		TitanStaffAlert_Send("rolesCheckSkipped", reason); // needs no `admin` capability (#3159)
 		return;
 	}
 	char name[MAX_NAME_LENGTH];

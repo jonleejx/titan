@@ -74,7 +74,7 @@
 #include <titan/overhead>
 #include <titan/events/items>
 #include <titan/events/presentation-gamemodes>
-#include <titan/events/server-admin>
+#include <titan/staff-alert>
 #include <titan/spots>
 #include <titan/difficulty>
 #include <entitylump>

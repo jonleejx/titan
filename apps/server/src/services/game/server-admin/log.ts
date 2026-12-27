@@ -11,6 +11,8 @@
 // Attacks wave whose robots stopped spawning, or a wave stuck at 0 with players
 // on, once per incident; an alert quiet for 30 min is closed by the next
 // report, so a new incident pages staff again.
+// A server without the `admin` capability sends the same three kinds through
+// POST /server/staff-alert (staff-alert.ts, #3159); both share one open alert.
 // A recognised kick, mute, gag, silence or warning (`action`) pays the actor
 // admin XP, and its undo can take it back (admin-xp/hooks-comms.ts).
 import type { mongoose } from "@hype/db";
@@ -25,7 +27,7 @@ import type { GameServerCtx } from "../core/types";
 import { hideIps, hidePayloadIps } from "./ip-bans";
 import { postAdminDiscord } from "./notify";
 
-type SkipKind = "banCheckSkipped" | "rolesCheckSkipped" | "mvmStalled";
+export type SkipKind = "banCheckSkipped" | "rolesCheckSkipped" | "mvmStalled";
 const SKIP_QUIET_MS = 24 * 60 * 60 * 1000;
 
 const SKIPS: Record<
@@ -66,20 +68,25 @@ const SKIPS: Record<
 	},
 };
 
+/** What staff read on Discord about an alert of this kind. */
+export const skipText = (kind: SkipKind, reason: string): string =>
+	SKIPS[kind].discord.replace("%s", () => reason || "unknown");
+
+export const skipTitle = (kind: SkipKind): string => SKIPS[kind].title;
+
 /** The staff Discord line of a newly opened alert: server name first. */
 export const skipDiscordLine = (
 	kind: SkipKind,
 	serverName: string,
 	reason: string
-): string =>
-	`${serverName}: ${SKIPS[kind].discord.replace("%s", reason || "unknown")}`;
+): string => `${serverName}: ${skipText(kind, reason)}`;
 
-const isSkipKind = (kind: string): kind is SkipKind => kind in SKIPS;
+export const isSkipKind = (kind: string): kind is SkipKind => kind in SKIPS;
 
 /** Open or bump the server's `kind` alert. True when it was opened. */
 export async function flagCheckSkipped(
 	kind: SkipKind,
-	server: GameServerCtx,
+	server: Pick<GameServerCtx, "_id">,
 	reason: string,
 	at: Date,
 	session?: mongoose.ClientSession
