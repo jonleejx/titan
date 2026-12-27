@@ -336,21 +336,27 @@ async function playerJobLocks(
 	return await boardJobLocks(ids, viewer?.userId ?? null, now);
 }
 
+/** The first reads of the board: of the player they need only the id. */
+export const boardReads = (userId: Id | null, now: Date) =>
+	Promise.all([
+		liveOfferGroups(now),
+		contractsConfig(),
+		userId ? sideStartedToday(userId, now) : Promise.resolve(0),
+		userId ? guildPicksOf(userId, now) : Promise.resolve([]),
+	]);
+
 /**
  * The board: every live offer the viewer could take, one card per contract,
  * locked with the accept's reason when they cannot (yet). A player job no
  * accept would hold (ended, taken down) is left out (#1270).
+ * `reads`: its first reads, of this viewer, when they are on their way.
  */
 export async function boardContracts(
 	viewer: BoardViewer | null,
-	now: Date
+	now: Date,
+	reads = boardReads(viewer?.userId ?? null, now)
 ): Promise<Board> {
-	const [groups, config, today, picks] = await Promise.all([
-		liveOfferGroups(now),
-		contractsConfig(),
-		viewer ? sideStartedToday(viewer.userId, now) : Promise.resolve(0),
-		viewer ? guildPicksOf(viewer.userId, now) : Promise.resolve([]),
-	]);
+	const [groups, config, today, picks] = await reads;
 	// The viewer's guild picks are always on their board until the week ends (#797).
 	for (const p of picks) {
 		const key = String(p.contractId);
