@@ -14,6 +14,7 @@ import {
 	STAFF_ALERT_WINDOW_MS,
 	sendJobAlert,
 } from "./alert";
+import { DEFAULT_TIMEOUT_MS } from "./runner";
 import { defineJob, type Job } from "./types";
 
 export const LATE_JOBS_JOB = "late-jobs";
@@ -56,6 +57,36 @@ export function lateSince(
 	}
 }
 
+interface RunState {
+	createdAt?: Date;
+	lastErrorAt?: Date | null;
+	lastFinishedAt?: Date | null;
+	lastRunAt?: Date | null;
+	lastStatus?: string | null;
+	lastSuccessAt?: Date | null;
+	name: string;
+	schedule?: string | null;
+	scheduleSince?: Date | null;
+}
+
+/**
+ * The last run failed, which has its own alert (runner.ts). Its next run does
+ * not change that while it is within its time limit (#2918): the status is
+ * "running" from its first second on. After a run that was cut off, or past
+ * the limit, a running job counts as late.
+ */
+function failedLast(run: RunState, timeoutMs: number, now: Date): boolean {
+	if (run.lastStatus !== "running") {
+		return run.lastStatus === "error";
+	}
+	const failedAt = run.lastErrorAt?.getTime();
+	return (
+		failedAt !== undefined &&
+		failedAt === run.lastFinishedAt?.getTime() &&
+		now.getTime() - (run.lastRunAt?.getTime() ?? 0) <= timeoutMs
+	);
+}
+
 interface LateJob {
 	due: Date;
 	name: string;
@@ -69,22 +100,15 @@ async function lookAt(jobs: readonly Job[], now: Date, startedAt: Date) {
 	const runs = await JobRunModel.find({
 		name: { $in: jobs.map((job) => job.name) },
 	})
-		.select("name lastStatus lastSuccessAt createdAt schedule scheduleSince")
-		.lean<
-			{
-				createdAt?: Date;
-				lastStatus?: string | null;
-				lastSuccessAt?: Date | null;
-				name: string;
-				schedule?: string | null;
-				scheduleSince?: Date | null;
-			}[]
-		>();
+		.select(
+			"name lastStatus lastErrorAt lastFinishedAt lastRunAt lastSuccessAt createdAt schedule scheduleSince"
+		)
+		.lean<RunState[]>();
 	const byName = new Map(runs.map((run) => [run.name, run]));
 	const late: LateJob[] = [];
 	const onTime: string[] = [];
 	const schedules: { schedule: string; name: string; since?: Date }[] = [];
-	for (const { name, schedule } of jobs) {
+	for (const { name, schedule, timeoutMs = DEFAULT_TIMEOUT_MS } of jobs) {
 		const run = byName.get(name);
 		const finished = run?.lastSuccessAt ?? run?.createdAt;
 		if (!(run && finished)) {
@@ -100,8 +124,8 @@ async function lookAt(jobs: readonly Job[], now: Date, startedAt: Date) {
 		const due = lateSince(schedule, from, now);
 		if (!due) {
 			onTime.push(name);
-		} else if (run.lastStatus !== "error") {
-			late.push({ due, name }); // a failed run has its own alert
+		} else if (!failedLast(run, timeoutMs, now)) {
+			late.push({ due, name });
 		}
 	}
 	if (schedules.length > 0) {

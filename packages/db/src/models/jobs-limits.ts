@@ -17,6 +17,8 @@ const jobRunSchema = new Schema(
 		/** Duration of the last finished run (ms). */
 		lastDurationMs: { type: Number },
 		lastError: { type: String },
+		/** End of the last failed run; the last run failed if it is lastFinishedAt. */
+		lastErrorAt: { type: Date },
 		lastFinishedAt: { type: Date },
 		lastRunAt: { type: Date },
 		/** Schedule slot of the last cron run (one run per slot across replicas). */

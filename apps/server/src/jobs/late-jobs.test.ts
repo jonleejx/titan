@@ -17,6 +17,7 @@ process.env.DATABASE_URL = SERVER_TEST_DB_URL;
 
 const { JobRunModel, mongoose } = await import("@hype/db");
 const { lateMessage, lateSince, watchLateJobs } = await import("./late-jobs");
+const { runJob } = await import("./runner");
 const { defineJob } = await import("./types");
 
 const NOW = new Date("2026-12-26T12:00:00Z");
@@ -146,6 +147,56 @@ describe("telling staff", () => {
 			"error"
 		);
 		expect(await watch()).toEqual({ late: [], messages: [], told: 0 });
+	});
+
+	test("nor while its next run is under way (#2918)", async () => {
+		const name = "test-late-daily";
+		await finished({ [name]: new Date(Date.now() - 3 * 24 * 60 * 60_000) });
+		const look = async (now = new Date()) => {
+			const { late } = await watchLateJobs([job(name, "0 0 * * *")], {
+				now,
+				send: () => Promise.resolve(true),
+				upMs: UP,
+			});
+			return late;
+		};
+		const run = (body: () => Promise<unknown>) =>
+			runJob(defineJob({ name, run: body, schedule: "0 0 * * *" }), "manual");
+
+		// The last run was cut off: the job is late, also while it runs again.
+		let seen: string[][] = [];
+		await run(async () => {
+			seen.push(await look());
+			throw new Error("GitHub said no");
+		});
+		expect(seen).toEqual([[name]]);
+		expect(await look()).toEqual([]);
+
+		// The last run failed: the next one is late only past its time limit.
+		seen = [];
+		await run(async () => {
+			seen.push(await look());
+			seen.push(await look(new Date(Date.now() + 9 * 60_000)));
+			seen.push(await look(new Date(Date.now() + 11 * 60_000)));
+		});
+		expect(seen).toEqual([[], [], [name]]);
+		expect(await look()).toEqual([]);
+
+		// Cut off after a failed run: nobody was told about that one.
+		const at = new Date();
+		await JobRunModel.updateOne(
+			{ name },
+			{
+				$set: {
+					lastErrorAt: new Date(at.getTime() - 60_000),
+					lastFinishedAt: at,
+					lastRunAt: at,
+					lastStatus: "running",
+					lastSuccessAt: new Date(at.getTime() - 3 * 24 * 60 * 60_000),
+				},
+			}
+		);
+		expect(await look()).toEqual([name]);
 	});
 
 	test("not in the first minutes after a release", async () => {

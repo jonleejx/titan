@@ -150,6 +150,7 @@ async function finishRun(
 				lastStatus: status,
 				lockedUntil: now,
 				...(status === "ok" ? { lastSuccessAt: now } : {}),
+				...(status === "error" ? { lastErrorAt: now } : {}),
 			},
 			// A success re-arms the failure alert (jobs/alert.ts), same write.
 			...(status === "ok" ? { $unset: forgetAlerts([FAILURE_ALERT]) } : {}),
