@@ -145,7 +145,7 @@ minute and checks each enabled server with a game API key that is not `dev` or s
   message. The post is noted before it is sent, so a restart never sends it twice.
 - **The host's own alerts.** `game/server/staff-alert.py` sends what only the server's machine can
   see (StAC is off: `stac-watch.py`; the gamedata check failed after a TF2 update:
-  `tf2-update.sh`; the disk is 92% full: `health-check.sh`, #2422) to `POST /server/staff-alert` with the server's API key, and the API posts it in
+  `tf2-update.sh`; a TF2 update does not install for 30 minutes: `tf2-update.sh`, #3188; the disk is 92% full: `health-check.sh`, #2422) to `POST /server/staff-alert` with the server's API key, and the API posts it in
   the same channel as the titan.tf bot (#1339). No game server holds the bot's token.
 - **What the anti-cheat saw** (#2911). StAC only logs (`cfg/stac.cfg`, no bans). `stac-watch.py` reads
   its log and sends what one player did to `POST /server/anticheat-detections`: a minute after the

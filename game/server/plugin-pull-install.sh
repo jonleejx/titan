@@ -93,6 +93,10 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+# The game runs on the same processors and disk and must never wait for this (titantf/titan#2506).
+Nice=10
+CPUWeight=20
+IOWeight=20
 EnvironmentFile=/etc/plugin-pull/%i.env
 ExecStartPre=-/usr/bin/python3 /usr/local/lib/plugin-pull/plugin_uploads.py --plugins-dir ${PLUGINS_DIR}
 ExecStart=/usr/bin/python3 /usr/local/lib/plugin-pull/plugin-pull.py --target ${PLUGIN_TARGET} --plugins-dir ${PLUGINS_DIR}

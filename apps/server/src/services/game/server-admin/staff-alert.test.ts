@@ -49,6 +49,12 @@ describe("the message", () => {
 		expect(embed?.title).toBe("The disk of a game server is nearly full");
 	});
 
+	test("a TF2 update that does not install has its own title", () => {
+		const message = staffAlertMessage("a", { ...alert, kind: "updateFailed" });
+		const [embed] = message.embeds as Embed[];
+		expect(embed?.title).toBe("A TF2 update does not install");
+	});
+
 	test("no log lines, no code block", () => {
 		const message = staffAlertMessage("a", { ...alert, log: [] });
 		const [embed] = message.embeds as Embed[];

@@ -1,6 +1,6 @@
 // Staff alerts of a game server's own scripts (game/server/staff-alert.py):
-// StAC is off, the gamedata check failed after a TF2 update, or the disk is
-// nearly full. Posted in the staff tickets channel as the titan.tf bot (#1339),
+// StAC is off, the gamedata check failed after a TF2 update, an update does not
+// install, or the disk is nearly full. Posted in the staff tickets channel as the titan.tf bot (#1339),
 // once per server, kind and time, so a script may send the same alert again
 // when it got no answer.
 import type { StaffAlertBody, StaffAlertKind } from "@hype/game-contract";
@@ -25,6 +25,7 @@ const CARDS: Record<StaffAlertKind, { color: number; title: string }> = {
 	stacBack: { color: GREEN, title: "StAC anti-cheat is back" },
 	stacOff: { color: RED, title: "StAC anti-cheat is OFF" },
 	stacReloaded: { color: RED, title: "StAC anti-cheat was off" },
+	updateFailed: { color: RED, title: "A TF2 update does not install" },
 };
 
 /** Log lines as a code block. A line can hold a player's name: no backticks. */

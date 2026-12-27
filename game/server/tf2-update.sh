@@ -20,6 +20,10 @@ WINDOW=900; GRACE=120; QUIET=2700
 MVM_GRACE=14580   # TF2UPDATE_RUN_MAX (titan-server/pure.sp) + its last 1 min warning + GRACE
 MEM_MAX=2000   # MB
 PAUSE=${TITAN_PAUSE:-/usr/local/lib/plugin-pull}   # plugin_pause.py: the minutes of the shows
+X=$R/tf2-update.failed   # since when --boot does not get the build that Steam asks for (titantf/titan#3188)
+FAILED_AFTER=1800   # a new build can take some minutes to reach Steam's servers
+# Is the installed build the current one? true, false, or anything else when Steam does not answer.
+current(){ curl -fsS -m 20 "https://api.steampowered.com/ISteamApps/UpToDateCheck/v1/?appid=440&version=$(ver | tr -d '.')" | jq -r '.response.up_to_date' 2>/dev/null; }
 say(){ echo "$(TZ=Asia/Singapore date '+%F %T') SGT $*" >> "$L"; }
 exec 9>$R/update.lock; flock -w 900 9 || { say "lock busy"; exit 75; }
 upd(){ for i in 1 2 3; do sudo -u tf2 "$S" +force_install_dir "$T" +login anonymous +app_update 232250 +quit >/dev/null 2>&1 && return 0; sleep 10; done; return 1; }
@@ -34,22 +38,39 @@ gamedata(){
   GD_RC=$rc; GD_OUT=$w
   return 0
 }
-# Staff Discord alert (#940): <message> <details>. staff-alert.py sends it through our API as the titan.tf bot (#1339).
+# Staff Discord alert (#940): <kind> <message> <details>. staff-alert.py sends it through our API as the titan.tf bot (#1339).
 alert(){
-  printf '%s\n' "${2:-}" | timeout 60 python3 -I "$R/bin/staff-alert.py" gamedata "$1" >/dev/null 2>&1 \
-    || say "staff alert failed"
+  printf '%s\n' "${3:-}" | timeout 60 python3 -I "$R/bin/staff-alert.py" "$1" "$2" >/dev/null 2>&1 \
+    || { say "staff alert failed"; return 1; }
 }
 ver(){ grep -m1 PatchVersion "$T/tf/steam.inf" | tr -dc '0-9.'; }
+# After the update of a start: still not the current build? Players with the new one cannot join, so staff are told once
+# a day from FAILED_AFTER on (#3188). The timer below starts the server again and again until the update works.
+failed(){
+  local up since
+  up=$(current)
+  [ "$up" = "true" ] && rm -f "$X" "$X.told"
+  [ "$up" = "false" ] || return 0
+  since=$({ tr -dc '0-9' < "$X"; } 2>/dev/null)
+  [ -n "$since" ] || { since=$(date +%s); echo "$since" > "$X"; }
+  say "the boot update did not bring the build that Steam asks for, still $(ver)"
+  [ $(($(date +%s) - since)) -ge $FAILED_AFTER ] || return 0
+  [ -z "$(find "$X.told" -mmin -1440 2>/dev/null)" ] || return 0
+  alert updateFailed "$1: the TF2 update does not install. The server still runs $(ver), and players with the new version cannot join. It tries again by itself." \
+    "$(tail -n 5 "$L")" && touch "$X.told"
+  return 0
+}
 if [ "${1:-}" = "--boot" ]; then
   # A start with an update pending is the update restart: note when, so a build Steam has not handed out yet
   # does not restart a busy server again and again. Never leave the file: the plugin would restart at once.
   [ -e "$P" ] && date +%s > "$F"; rm -f "$P"
   b=$(ver); if upd; then say "boot update ok: $b -> $(ver)"; else say "boot update FAILED, starting $b"; fi
+  name=$(sed -n 's/^TITAN_HOSTNAME="\{0,1\}\([^"]*\).*/\1/p' /etc/titan/server.env 2>/dev/null)
+  failed "${name:-a titan server}"
   GD_RC=0; GD_OUT=""
   gamedata
   if [ "$GD_RC" -ne 0 ] && [ "$b" != "$(ver)" ]; then
-    name=$(sed -n 's/^TITAN_HOSTNAME="\{0,1\}\([^"]*\).*/\1/p' /etc/titan/server.env 2>/dev/null)
-    alert "${name:-a titan server}: TF2 update $b -> $(ver), gamedata check failed (exit $GD_RC). Plugins with a wrong offset can crash the server." \
+    alert gamedata "${name:-a titan server}: TF2 update $b -> $(ver), gamedata check failed (exit $GD_RC). Plugins with a wrong offset can crash the server." \
       "${GD_OUT:-no details}"
   fi
   exit 0   # no chown here: root does not write in the game tree (setup.sh gives old root files back)
@@ -63,8 +84,7 @@ mem=$(ps -eo rss=,unit=,comm= | awk '$2=="titan-tf2.service" && $3=="srcds_linux
 if [ "$mem" -ge "$MEM_MAX" ] && [ "$n" = "0" ]; then
   restart "the game uses $mem MB (limit $MEM_MAX), nobody on: restarting to free it"
 fi
-v=$(ver | tr -d '.')
-up=$(curl -fsS -m 20 "https://api.steampowered.com/ISteamApps/UpToDateCheck/v1/?appid=440&version=$v" | jq -r '.response.up_to_date' 2>/dev/null)
+up=$(current)
 [ "$up" = "true" ] && { [ -e "$P" ] && say "up to date again ($(ver)), update cancelled"; rm -f "$P"; exit 0; }
 [ "$up" = "false" ] || { say "steam check failed ($up)"; exit 0; }
 why="Steam has a newer build"

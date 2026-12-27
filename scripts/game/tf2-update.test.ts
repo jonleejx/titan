@@ -6,6 +6,7 @@
 
 import {
 	afterAll,
+	afterEach,
 	beforeAll,
 	beforeEach,
 	describe,
@@ -246,12 +247,12 @@ time.time = lambda: float(os.environ["AT"])
 
 describe("tf2-update.sh staff alert", () => {
 	const fn = text.slice(text.indexOf("\nalert(){"), text.indexOf("\nver(){"));
-	const alert = (sender: string) => {
+	const alert = (sender: string, kind = "gamedata") => {
 		const root = mkdtempSync(join(tmpdir(), "tf2-alert-"));
 		try {
 			mkdirSync(join(root, "bin"));
 			writeFileSync(join(root, "bin/staff-alert.py"), sender);
-			const script = `R='${root}'; say(){ echo "$*" >> '${root}/log'; }${fn}\nalert 'check "failed" $HOME' 'WRONG a.txt'`;
+			const script = `R='${root}'; say(){ echo "$*" >> '${root}/log'; }${fn}\nalert ${kind} 'check "failed" $HOME' 'WRONG a.txt' || say "not sent"`;
 			const result = spawnSync(["bash", "-c", script]);
 			expect(result.exitCode).toBe(0);
 			const read = (name: string) =>
@@ -277,13 +278,90 @@ with open(os.path.join(os.path.dirname(os.path.dirname(__file__)), "sent"), "w")
 
 	test("a failed alert is logged and never stops the start", () => {
 		const { log } = alert("import sys\nsys.exit(1)\n");
-		expect(log).toBe("staff alert failed\n");
+		expect(log).toBe("staff alert failed\nnot sent\n");
 	});
 
 	test("setup.sh installs the sender, and no script holds a webhook", () => {
 		const setup = readFileSync(join(SERVER, "setup.sh"), "utf8");
 		expect(setup).toContain('"$G/server/staff-alert.py"');
 		expect(text).not.toContain("staff-webhook");
+	});
+});
+
+describe("tf2-update.sh, an update that does not install (#3188)", () => {
+	const from = text.indexOf("\nfailed(){");
+	const fn = text.slice(from, text.indexOf("\n}\n", from) + 2);
+	let root: string;
+	beforeEach(() => {
+		root = mkdtempSync(join(tmpdir(), "tf2-failed-"));
+	});
+	afterEach(() => rmSync(root, { force: true, recursive: true }));
+
+	/** One start. `up` is what Steam says about the installed build. */
+	const start = (up: string, sent = true) => {
+		const script = `set -u; X='${root}/failed'; L='${root}/log'; FAILED_AFTER=1800
+say(){ echo "$*" >> "$L"; }; ver(){ echo 1.2; }; current(){ echo '${up}'; }
+alert(){ echo "$1|$2" >> '${root}/alerts'; return ${sent ? 0 : 1}; }
+${fn}
+failed "titan.tf test"`;
+		const result = spawnSync(["bash", "-c", script]);
+		expect(result.stderr.toString()).toBe("");
+		expect(result.exitCode).toBe(0);
+	};
+	const alerts = () =>
+		existsSync(join(root, "alerts"))
+			? readFileSync(join(root, "alerts"), "utf8").trim().split("\n")
+			: [];
+	const failingFor = (minutes: number) =>
+		writeFileSync(
+			join(root, "failed"),
+			`${Math.floor(Date.now() / 1000) - minutes * 60}\n`
+		);
+
+	test("staff are told once a day, from 30 min after the first failed try", () => {
+		start("false");
+		expect(existsSync(join(root, "failed"))).toBe(true);
+		failingFor(29);
+		start("false");
+		expect(alerts()).toEqual([]);
+		failingFor(31);
+		start("false");
+		start("false");
+		expect(alerts()).toHaveLength(1);
+		expect(alerts()[0]).toStartWith(
+			"updateFailed|titan.tf test: the TF2 update does not install. The server still runs 1.2,"
+		);
+		const dayAgo = Date.now() / 1000 - 86_460;
+		utimesSync(join(root, "failed.told"), dayAgo, dayAgo);
+		start("false");
+		expect(alerts()).toHaveLength(2);
+	});
+
+	test("an alert that was not sent is tried again at the next start", () => {
+		failingFor(31);
+		start("false", false);
+		start("false", false);
+		expect(alerts()).toHaveLength(2);
+	});
+
+	test("a current build ends it, and no answer from Steam says nothing", () => {
+		failingFor(31);
+		start("");
+		start("null");
+		expect(alerts()).toEqual([]);
+		expect(existsSync(join(root, "failed"))).toBe(true);
+		start("true");
+		expect(existsSync(join(root, "failed"))).toBe(false);
+		start("false");
+		expect(alerts()).toEqual([]);
+	});
+
+	test("every start asks, after its update", () => {
+		const boot = text.slice(text.indexOf('= "--boot"'));
+		expect(boot.indexOf("if upd;")).toBeGreaterThan(0);
+		expect(boot.indexOf("\n  failed ")).toBeGreaterThan(
+			boot.indexOf("if upd;")
+		);
 	});
 });
 
