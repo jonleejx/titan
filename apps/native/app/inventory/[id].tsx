@@ -132,9 +132,7 @@ function SellButtons({
 			{actions.refusals?.market && !actions.marketLocked ? (
 				<Button className="h-auto min-h-12" isDisabled variant="secondary">
 					<Button.Label className="shrink text-center">
-						{data.details?.hold
-							? "On hold"
-							: "Cannot be sold on the Marketplace"}
+						{data.details?.hold ? "On hold" : "Cannot be sold on the Market"}
 					</Button.Label>
 				</Button>
 			) : null}

@@ -16,6 +16,7 @@ import { NewDot } from "@/components/new-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useNewMarks } from "@/hooks/use-new-marks";
 import { tabHasNew, withNews } from "@/lib/new-marks";
+import { sideSpace } from "@/lib/page-width";
 import { tabBarHeight } from "@/lib/tab-bar";
 
 // A crash in the tab layout itself (each tab screen has its own boundary).
@@ -76,7 +77,7 @@ export default function TabLayout() {
 	const muted = useThemeColor("muted");
 	const border = useThemeColor("border");
 	const insets = useSafeAreaInsets();
-	const { fontScale } = useWindowDimensions();
+	const { fontScale, width } = useWindowDimensions();
 	const fresh = useNewMarks();
 
 	return (
@@ -87,12 +88,17 @@ export default function TabLayout() {
 				headerStyle: { backgroundColor: background },
 				headerTintColor: foreground,
 				headerTitleStyle: { color: foreground, fontWeight: "600" },
-				sceneStyle: { backgroundColor: background },
+				sceneStyle: {
+					backgroundColor: background,
+					paddingHorizontal: sideSpace(width),
+				},
 				tabBarActiveTintColor: foreground,
 				tabBarInactiveTintColor: muted,
 				tabBarStyle: {
 					backgroundColor: background,
 					borderTopColor: border,
+					// Android draws a shadow along the top of the bar without this.
+					elevation: 0,
 					// iOS keeps the tab names at one size; on Android they grow.
 					...(Platform.OS === "android" && fontScale > 1
 						? { height: tabBarHeight(insets.bottom, fontScale) }

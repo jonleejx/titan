@@ -9,15 +9,6 @@ const SOURCE = /(?<!\.test)\.tsx?$/;
 
 /** On a phone `font-mono` is a code font; the website shows no code font. */
 const CODE_FONT = /\bfont-mono\b/;
-/** Still to change; take a file out of this list once it is done. */
-const CODE_FONT_LEFT = [
-	"app/lottery.tsx",
-	"app/servers/[id].tsx",
-	"app/settings/licenses.tsx",
-	"app/settings/notifications.tsx",
-	"components/server-row.tsx",
-	"components/ui.tsx",
-];
 
 /** The website says Trade offers, Received, Sent and Lottery. */
 const OTHER_WORDS = /"(?:Trades|Incoming|Outgoing|Weekly lottery)"/;
@@ -35,9 +26,7 @@ const filesWith = (pattern: RegExp) =>
 describe("the look and words of the website", () => {
 	test("numbers do not use a code font", () => {
 		expect(sources.length).toBeGreaterThan(0);
-		expect(
-			filesWith(CODE_FONT).filter((path) => !CODE_FONT_LEFT.includes(path))
-		).toEqual([]);
+		expect(filesWith(CODE_FONT)).toEqual([]);
 	});
 
 	test("pages and tabs have the website's names", () => {

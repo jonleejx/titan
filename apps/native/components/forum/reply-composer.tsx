@@ -79,7 +79,7 @@ export function ReplyComposer({
 					accessibilityLabel={
 						replyTo ? `Reply to ${replyTo.author.name}` : "Write a comment"
 					}
-					className="h-auto max-h-32 min-h-11"
+					className="h-auto max-h-32 min-h-11 android:[elevation:0]"
 					containerClassName="flex-1"
 					editable={!post.isPending}
 					maxLength={COMMENT_MAX}

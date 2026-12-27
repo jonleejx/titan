@@ -300,7 +300,7 @@ export function Segmented<T extends string>({
 						// react-native-web maps only the aria-* prop to the DOM.
 						aria-selected={selected}
 						className={cn(
-							"min-h-11 flex-1 flex-row flex-wrap items-center justify-center gap-x-1.5 rounded-md py-2",
+							"min-h-11 flex-1 flex-row flex-wrap content-center items-center justify-center gap-x-1.5 rounded-md py-2",
 							selected ? "bg-background" : "active:opacity-60"
 						)}
 						key={option.value}

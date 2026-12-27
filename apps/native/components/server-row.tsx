@@ -91,7 +91,7 @@ export function ServerRow({
 					</Text>
 				</View>
 				<Text
-					className={`font-mono text-sm tabular-nums ${full ? "text-muted" : "text-foreground"}`}
+					className={`text-sm tabular-nums ${full ? "text-muted" : "text-foreground"}`}
 				>
 					{count}
 				</Text>

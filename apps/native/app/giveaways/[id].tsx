@@ -54,7 +54,7 @@ function useJoinGiveaway(cacheKeyId: string) {
 		successMessage: (result) => {
 			if (result.drawn) {
 				return result.won
-					? "You entered — and won!"
+					? "You entered and won!"
 					: "Entered. The giveaway was drawn.";
 			}
 			return "You're in! Good luck.";

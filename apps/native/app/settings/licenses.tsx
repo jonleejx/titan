@@ -39,10 +39,7 @@ export default function LicensesScreen() {
 							<Text className="text-muted text-xs">{item.license}</Text>
 						</Pressable>
 						{expanded ? (
-							<Text
-								className="px-4 pb-4 font-mono text-foreground text-xs"
-								selectable
-							>
+							<Text className="px-4 pb-4 text-foreground text-xs" selectable>
 								{item.texts.length > 0
 									? item.texts.join("\n\n")
 									: `The package ships no license file; the standard terms apply: ${spdxLinks(item.license).join(", ")}`}

@@ -141,6 +141,7 @@ export default function MarketScreen() {
 						accessibilityLabel="Search the market"
 						autoCapitalize="none"
 						autoCorrect={false}
+						className="android:[elevation:0]"
 						clearButtonMode="while-editing"
 						maxLength={BROWSE_SEARCH_MAX}
 						onChangeText={onSearch}

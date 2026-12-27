@@ -172,8 +172,8 @@ const ITEM_USE = /^\/api\/inventory\/items\/[^/]+\/use$/;
 
 /** Path patterns of replayable actions → the words a toast uses for them. */
 const ACTION_NAMES: [RegExp, string][] = [
-	[/^\/api\/market\/listings\/[^/]+\/buy$/, "Marketplace purchase"],
-	[/^\/api\/market\/listings/, "Marketplace listing"],
+	[/^\/api\/market\/listings\/[^/]+\/buy$/, "Market purchase"],
+	[/^\/api\/market\/listings/, "Market listing"],
 	[/^\/api\/market\/mysteryboxes/, "bundle action"],
 	[/^\/api\/market\/trades\/[^/]+\/(accept|decline|cancel)$/, "trade $1"],
 	[/^\/api\/market\/trades/, "trade offer"],
@@ -194,7 +194,7 @@ const ACTION_NAMES: [RegExp, string][] = [
 	[/^\/api\/events\//, "event RSVP"],
 ];
 
-/** "trade accept", "Marketplace purchase", … for a stored request. */
+/** "trade accept", "Market purchase", … for a stored request. */
 export function describeReplay(req: ApiRequest | undefined): string {
 	const path = req?.path.split("?")[0] ?? "";
 	for (const [pattern, name] of ACTION_NAMES) {

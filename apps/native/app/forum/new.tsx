@@ -123,6 +123,7 @@ export default function NewThreadScreen() {
 			>
 				<Input
 					accessibilityLabel="Title"
+					className="android:[elevation:0]"
 					editable={!create.isPending}
 					maxLength={THREAD_TITLE_MAX}
 					onChangeText={setTitle}
@@ -132,7 +133,7 @@ export default function NewThreadScreen() {
 				<Categories onChange={setTagIds} value={tagIds} />
 				<TextArea
 					accessibilityLabel="Thread content"
-					className="min-h-48"
+					className="min-h-48 android:[elevation:0]"
 					editable={!create.isPending}
 					maxLength={THREAD_MESSAGE_MAX}
 					onChangeText={setMessage}

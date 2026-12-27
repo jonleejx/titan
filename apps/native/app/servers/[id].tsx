@@ -54,7 +54,7 @@ function PlayerRow({ player }: { player: LivePlayer }) {
 						.join(" · ")}
 				</Text>
 			</View>
-			<Text className="font-mono text-muted text-xs tabular-nums">
+			<Text className="text-muted text-xs tabular-nums">
 				{player.sessionMinutes}m
 			</Text>
 		</View>

@@ -69,7 +69,7 @@ function useBuyTickets() {
 		successMessage: (result) =>
 			result.purchased.length > 0
 				? `Bought ${plural(result.purchased.length, "ticket")}${result.taken.length > 0 ? ` (${result.taken.length} were taken)` : ""}`
-				: "Those numbers are taken — try another start number",
+				: "Those numbers are taken. Try another start number.",
 	});
 }
 
@@ -127,9 +127,7 @@ function Stepper({
 			>
 				<Text className="font-semibold text-foreground text-lg">−</Text>
 			</Pressable>
-			<Text className="font-mono text-foreground text-lg tabular-nums">
-				{value}
-			</Text>
+			<Text className="text-foreground text-lg tabular-nums">{value}</Text>
 			<Pressable
 				accessibilityLabel={`More ${label}`}
 				className="px-5 py-3 active:opacity-60"
@@ -261,6 +259,7 @@ export default function LotteryScreen() {
 					<Input
 						accessibilityHint="Leave empty for a random number"
 						accessibilityLabel="First ticket number"
+						className="android:[elevation:0]"
 						inputMode="numeric"
 						keyboardType="number-pad"
 						onChangeText={(text) => setStart(text.replace(/\D/g, ""))}
@@ -293,7 +292,9 @@ export default function LotteryScreen() {
 					<View className="flex-row flex-wrap gap-1.5 px-4">
 						{mine.data?.items.slice(0, 200).map((n) => (
 							<View className="rounded bg-default px-2 py-1" key={n}>
-								<Text className="font-mono text-foreground text-xs">#{n}</Text>
+								<Text className="text-foreground text-xs tabular-nums">
+									#{n}
+								</Text>
 							</View>
 						))}
 					</View>

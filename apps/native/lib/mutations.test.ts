@@ -122,7 +122,7 @@ describe("replayed mutations report their outcome", () => {
 		const off = onReplayOutcome((o) => seen.push(o));
 		expect(seen).toEqual([
 			{
-				action: "Marketplace purchase",
+				action: "Market purchase",
 				error: "This item was already sold",
 				ok: false,
 			},
@@ -134,7 +134,7 @@ describe("replayed mutations report their outcome", () => {
 		off();
 		expect(seen[1]).toEqual({ action: "saved action", ok: true });
 		expect(replayCopy(seen[0] as ReplayOutcome)).toBe(
-			"Your Marketplace purchase failed: This item was already sold"
+			"Your Market purchase failed: This item was already sold"
 		);
 	});
 

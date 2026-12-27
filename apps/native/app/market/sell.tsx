@@ -144,6 +144,7 @@ function PriceForm({
 			<Input
 				accessibilityHint="Price in dollars"
 				accessibilityLabel="Listing price"
+				className="android:[elevation:0]"
 				inputMode="decimal"
 				isInvalid={priceError !== null}
 				keyboardType="decimal-pad"
@@ -293,6 +294,7 @@ export default function SellScreen() {
 						accessibilityLabel="Search your items"
 						autoCapitalize="none"
 						autoCorrect={false}
+						className="android:[elevation:0]"
 						onChangeText={setSearch}
 						placeholder="Search your items"
 						value={search}

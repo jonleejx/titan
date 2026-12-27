@@ -297,7 +297,7 @@ function TimeStepper({
 				>
 					<Text className="font-semibold text-foreground text-lg">−</Text>
 				</Pressable>
-				<Text className="min-w-14 text-center font-mono text-foreground tabular-nums">
+				<Text className="min-w-14 text-center text-foreground tabular-nums">
 					{formatMinuteOfDay(value)}
 				</Text>
 				<Pressable

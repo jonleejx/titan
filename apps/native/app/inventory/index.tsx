@@ -143,6 +143,7 @@ export default function InventoryScreen() {
 						accessibilityLabel="Search your inventory"
 						autoCapitalize="none"
 						autoCorrect={false}
+						className="android:[elevation:0]"
 						clearButtonMode="while-editing"
 						onChangeText={(text) => {
 							setSearch(text);
