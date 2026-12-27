@@ -32029,7 +32029,7 @@
 																"type": "object",
 																"properties": {
 																	"id": {"type":"string"},
-																	"kind": {"type":"string","enum":["adopted-pet","advent","agent-tag","armageddon","art","basket-of-eggs","battlepass","birthday","blueprint","boss","bounty","card-set","challenge","challenge-set","chemistry","community-challenge","community-overtime","community-rank","contest","contract","daily-games","daily-streak","farm","fragment","gift_wrap","giftapult","hunt","kept-weapon","legend","level-up","loot","lunar-new-year","medal","mission","pet-breeding","pet-present","pet-stray","player-contract","playtime","quest","rebirth","reward-chest","robot-head","season","stack-of-chests","starter-blueprint","team-contract","titan-plus","title","tournament","weekly-playtime","workshop"]},
+																	"kind": {"type":"string","enum":["adopted-pet","advent","agent-tag","armageddon","art","basket-of-eggs","battlepass","birthday","blueprint","boss","bounty","card-set","challenge","challenge-set","chemistry","community-challenge","community-overtime","community-rank","contest","contract","daily-games","daily-streak","farm","fragment","gift_wrap","giftapult","hunt","kept-weapon","legend","level-up","loot","lunar-new-year","medal","mission","pet-breeding","pet-expedition","pet-present","pet-stray","player-contract","playtime","quest","rebirth","reward-chest","robot-head","season","stack-of-chests","starter-blueprint","team-contract","titan-plus","title","tournament","weekly-playtime","workshop"]},
 																	"name": {"type":"string"},
 																	"numbers": {"type":"array","items":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
 																	"server": {"type":"string"}
@@ -33629,7 +33629,7 @@
 																"type": "object",
 																"properties": {
 																	"id": {"type":"string"},
-																	"kind": {"type":"string","enum":["adopted-pet","advent","agent-tag","armageddon","art","basket-of-eggs","battlepass","birthday","blueprint","boss","bounty","card-set","challenge","challenge-set","chemistry","community-challenge","community-overtime","community-rank","contest","contract","daily-games","daily-streak","farm","fragment","gift_wrap","giftapult","hunt","kept-weapon","legend","level-up","loot","lunar-new-year","medal","mission","pet-breeding","pet-present","pet-stray","player-contract","playtime","quest","rebirth","reward-chest","robot-head","season","stack-of-chests","starter-blueprint","team-contract","titan-plus","title","tournament","weekly-playtime","workshop"]},
+																	"kind": {"type":"string","enum":["adopted-pet","advent","agent-tag","armageddon","art","basket-of-eggs","battlepass","birthday","blueprint","boss","bounty","card-set","challenge","challenge-set","chemistry","community-challenge","community-overtime","community-rank","contest","contract","daily-games","daily-streak","farm","fragment","gift_wrap","giftapult","hunt","kept-weapon","legend","level-up","loot","lunar-new-year","medal","mission","pet-breeding","pet-expedition","pet-present","pet-stray","player-contract","playtime","quest","rebirth","reward-chest","robot-head","season","stack-of-chests","starter-blueprint","team-contract","titan-plus","title","tournament","weekly-playtime","workshop"]},
 																	"name": {"type":"string"},
 																	"numbers": {"type":"array","items":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
 																	"server": {"type":"string"}
@@ -33774,7 +33774,7 @@
 																"type": "object",
 																"properties": {
 																	"id": {"type":"string"},
-																	"kind": {"type":"string","enum":["adopted-pet","advent","agent-tag","armageddon","art","basket-of-eggs","battlepass","birthday","blueprint","boss","bounty","card-set","challenge","challenge-set","chemistry","community-challenge","community-overtime","community-rank","contest","contract","daily-games","daily-streak","farm","fragment","gift_wrap","giftapult","hunt","kept-weapon","legend","level-up","loot","lunar-new-year","medal","mission","pet-breeding","pet-present","pet-stray","player-contract","playtime","quest","rebirth","reward-chest","robot-head","season","stack-of-chests","starter-blueprint","team-contract","titan-plus","title","tournament","weekly-playtime","workshop"]},
+																	"kind": {"type":"string","enum":["adopted-pet","advent","agent-tag","armageddon","art","basket-of-eggs","battlepass","birthday","blueprint","boss","bounty","card-set","challenge","challenge-set","chemistry","community-challenge","community-overtime","community-rank","contest","contract","daily-games","daily-streak","farm","fragment","gift_wrap","giftapult","hunt","kept-weapon","legend","level-up","loot","lunar-new-year","medal","mission","pet-breeding","pet-expedition","pet-present","pet-stray","player-contract","playtime","quest","rebirth","reward-chest","robot-head","season","stack-of-chests","starter-blueprint","team-contract","titan-plus","title","tournament","weekly-playtime","workshop"]},
 																	"name": {"type":"string"},
 																	"numbers": {"type":"array","items":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
 																	"server": {"type":"string"}
@@ -33924,7 +33924,7 @@
 																	"type": "object",
 																	"properties": {
 																		"id": {"type":"string"},
-																		"kind": {"type":"string","enum":["adopted-pet","advent","agent-tag","armageddon","art","basket-of-eggs","battlepass","birthday","blueprint","boss","bounty","card-set","challenge","challenge-set","chemistry","community-challenge","community-overtime","community-rank","contest","contract","daily-games","daily-streak","farm","fragment","gift_wrap","giftapult","hunt","kept-weapon","legend","level-up","loot","lunar-new-year","medal","mission","pet-breeding","pet-present","pet-stray","player-contract","playtime","quest","rebirth","reward-chest","robot-head","season","stack-of-chests","starter-blueprint","team-contract","titan-plus","title","tournament","weekly-playtime","workshop"]},
+																		"kind": {"type":"string","enum":["adopted-pet","advent","agent-tag","armageddon","art","basket-of-eggs","battlepass","birthday","blueprint","boss","bounty","card-set","challenge","challenge-set","chemistry","community-challenge","community-overtime","community-rank","contest","contract","daily-games","daily-streak","farm","fragment","gift_wrap","giftapult","hunt","kept-weapon","legend","level-up","loot","lunar-new-year","medal","mission","pet-breeding","pet-expedition","pet-present","pet-stray","player-contract","playtime","quest","rebirth","reward-chest","robot-head","season","stack-of-chests","starter-blueprint","team-contract","titan-plus","title","tournament","weekly-playtime","workshop"]},
 																		"name": {"type":"string"},
 																		"numbers": {"type":"array","items":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
 																		"server": {"type":"string"}
@@ -34105,7 +34105,7 @@
 										"nextCursor": {"type":["string","null"]},
 										"owners": {"type":"array","items":{"type":"object","properties":{"from":{"type":"string"},"how":{"type":"string","enum":["created","sold","traded","won","title"]},"player":{"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"nameColor":{"type":"string"},"private":{"type":"boolean"},"steamId":{"type":["string","null"]}},"required":["avatar","name","nameColor","private","steamId"],"additionalProperties":false},{"type":"null"}]},"recorded":{"type":"boolean"},"until":{"type":["string","null"]}},"required":["from","how","player","recorded","until"],"additionalProperties":false}},
 										"serial": {"type":"number"},
-										"state": {"type":"object","properties":{"copyId":{"type":["string","null"]},"holder":{"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"nameColor":{"type":"string"},"private":{"type":"boolean"},"steamId":{"type":["string","null"]}},"required":["avatar","name","nameColor","private","steamId"],"additionalProperties":false},{"type":"null"}]},"kind":{"type":"string","enum":["held","listed","staked","collected","used","destroyed","revoked"]},"since":{"type":"string"}},"required":["holder","kind","since"],"additionalProperties":false},
+										"state": {"type":"object","properties":{"copyId":{"type":["string","null"]},"holder":{"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"nameColor":{"type":"string"},"private":{"type":"boolean"},"steamId":{"type":["string","null"]}},"required":["avatar","name","nameColor","private","steamId"],"additionalProperties":false},{"type":"null"}]},"kind":{"type":"string","enum":["held","listed","staked","collected","away","used","destroyed","revoked"]},"since":{"type":"string"}},"required":["holder","kind","since"],"additionalProperties":false},
 										"stats": {"type":"object","properties":{"complete":{"type":"boolean"},"events":{"type":"number"},"foundAt":{"type":"string"},"owners":{"type":"number"}},"required":["complete","events","foundAt","owners"],"additionalProperties":false}
 									},
 									"required": ["events","item","nextCursor","owners","serial","state","stats"],
@@ -34147,7 +34147,7 @@
 																	"type": "object",
 																	"properties": {
 																		"id": {"type":"string"},
-																		"kind": {"type":"string","enum":["adopted-pet","advent","agent-tag","armageddon","art","basket-of-eggs","battlepass","birthday","blueprint","boss","bounty","card-set","challenge","challenge-set","chemistry","community-challenge","community-overtime","community-rank","contest","contract","daily-games","daily-streak","farm","fragment","gift_wrap","giftapult","hunt","kept-weapon","legend","level-up","loot","lunar-new-year","medal","mission","pet-breeding","pet-present","pet-stray","player-contract","playtime","quest","rebirth","reward-chest","robot-head","season","stack-of-chests","starter-blueprint","team-contract","titan-plus","title","tournament","weekly-playtime","workshop"]},
+																		"kind": {"type":"string","enum":["adopted-pet","advent","agent-tag","armageddon","art","basket-of-eggs","battlepass","birthday","blueprint","boss","bounty","card-set","challenge","challenge-set","chemistry","community-challenge","community-overtime","community-rank","contest","contract","daily-games","daily-streak","farm","fragment","gift_wrap","giftapult","hunt","kept-weapon","legend","level-up","loot","lunar-new-year","medal","mission","pet-breeding","pet-expedition","pet-present","pet-stray","player-contract","playtime","quest","rebirth","reward-chest","robot-head","season","stack-of-chests","starter-blueprint","team-contract","titan-plus","title","tournament","weekly-playtime","workshop"]},
 																		"name": {"type":"string"},
 																		"numbers": {"type":"array","items":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
 																		"server": {"type":"string"}
@@ -45283,6 +45283,237 @@
 				"summary": "Your pets of one species",
 				"description": "Your own pets of one species, the highest level first, at most 100.",
 				"parameters": [{"in":"path","name":"slug","required":true,"schema":{"type":"string","minLength":1,"maxLength":64}}],
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/pets/expeditions": {
+			"get": {
+				"operationId": "get_api_pets_expeditions",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"now": {"type":"string"},
+										"recent": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"chancePct": {"type":"number"},
+													"hours": {"type":"number"},
+													"id": {"type":"string"},
+													"leftAt": {"type":"string"},
+													"pets": {"type":"array","items":{"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false}},
+													"place": {"type":"string","enum":["ctf_2fort","koth_harvest_final","koth_sawmill","pl_badwater","cp_dustbowl","koth_viaduct","pl_upward","mvm_rottenburg","mvm_mannhattan"]},
+													"result": {
+														"anyOf": [
+															{
+																"type": "object",
+																"properties": {
+																	"credits": {"type":"number"},
+																	"items": {"type":"array","items":{"type":"object","properties":{"count":{"type":"number"},"item":{"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false}},"required":["count","item"],"additionalProperties":false}},
+																	"log": {"type":"array","items":{"type":"string"}},
+																	"success": {"type":"boolean"},
+																	"xp": {"type":"number"}
+																},
+																"required": ["credits","items","log","success","xp"],
+																"additionalProperties": false
+															},
+															{"type":"null"}
+														]
+													},
+													"returnsAt": {"type":"string"}
+												},
+												"required": ["chancePct","hours","id","leftAt","pets","place","result","returnsAt"],
+												"additionalProperties": false
+											}
+										},
+										"trips": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"chancePct": {"type":"number"},
+													"hours": {"type":"number"},
+													"id": {"type":"string"},
+													"leftAt": {"type":"string"},
+													"pets": {"type":"array","items":{"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false}},
+													"place": {"type":"string","enum":["ctf_2fort","koth_harvest_final","koth_sawmill","pl_badwater","cp_dustbowl","koth_viaduct","pl_upward","mvm_rottenburg","mvm_mannhattan"]},
+													"result": {
+														"anyOf": [
+															{
+																"type": "object",
+																"properties": {
+																	"credits": {"type":"number"},
+																	"items": {"type":"array","items":{"type":"object","properties":{"count":{"type":"number"},"item":{"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false}},"required":["count","item"],"additionalProperties":false}},
+																	"log": {"type":"array","items":{"type":"string"}},
+																	"success": {"type":"boolean"},
+																	"xp": {"type":"number"}
+																},
+																"required": ["credits","items","log","success","xp"],
+																"additionalProperties": false
+															},
+															{"type":"null"}
+														]
+													},
+													"returnsAt": {"type":"string"}
+												},
+												"required": ["chancePct","hours","id","leftAt","pets","place","result","returnsAt"],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": ["now","recent","trips"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "Your pet expeditions",
+				"description": "Your pets that are out on a map, and the last trips you collected. `result` is null until the pets are back.",
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			},
+			"post": {
+				"operationId": "post_api_pets_expeditions",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"now": {"type":"string"},
+										"trip": {
+											"type": "object",
+											"properties": {
+												"chancePct": {"type":"number"},
+												"hours": {"type":"number"},
+												"id": {"type":"string"},
+												"leftAt": {"type":"string"},
+												"pets": {"type":"array","items":{"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false}},
+												"place": {"type":"string","enum":["ctf_2fort","koth_harvest_final","koth_sawmill","pl_badwater","cp_dustbowl","koth_viaduct","pl_upward","mvm_rottenburg","mvm_mannhattan"]},
+												"result": {
+													"anyOf": [
+														{
+															"type": "object",
+															"properties": {
+																"credits": {"type":"number"},
+																"items": {"type":"array","items":{"type":"object","properties":{"count":{"type":"number"},"item":{"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false}},"required":["count","item"],"additionalProperties":false}},
+																"log": {"type":"array","items":{"type":"string"}},
+																"success": {"type":"boolean"},
+																"xp": {"type":"number"}
+															},
+															"required": ["credits","items","log","success","xp"],
+															"additionalProperties": false
+														},
+														{"type":"null"}
+													]
+												},
+												"returnsAt": {"type":"string"}
+											},
+											"required": ["chancePct","hours","id","leftAt","pets","place","result","returnsAt"],
+											"additionalProperties": false
+										}
+									},
+									"required": ["now","trip"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ITEM_NOT_FOUND`","x-error-codes":["ITEM_NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BABY`; `EXPEDITION_BUSY`; `PET_IN_TRADE`; `TOO_HUNGRY`: A pet does not have the food for the whole trip","x-error-codes":["BABY","EXPEDITION_BUSY","PET_IN_TRADE","TOO_HUNGRY"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "Send pets on an expedition",
+				"description": "Send up to three of your pets to a map. They are away until you collect the trip: they can't be worn, traded, sold, bred or released. Two trips at a time.",
+				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"hours":{"type":"number","enum":[1,4,8,12]},"petIds":{"minItems":1,"maxItems":3,"type":"array","items":{"type":"string","pattern":"^[0-9a-f]{24}$"}},"place":{"type":"string","enum":["ctf_2fort","koth_harvest_final","koth_sawmill","pl_badwater","cp_dustbowl","koth_viaduct","pl_upward","mvm_rottenburg","mvm_mannhattan"]}},"required":["hours","petIds","place"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/pets/expeditions/{id}/call-back": {
+			"post": {
+				"operationId": "post_api_pets_expeditions_id_call_back",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ITEM_NOT_FOUND`","x-error-codes":["ITEM_NOT_FOUND"]},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`EXPEDITION_COLLECTED`: It was collected or called back already; `EXPEDITION_BACK`: They are back already: collect the trip","x-error-codes":["EXPEDITION_COLLECTED","EXPEDITION_BACK"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["inventory"],
+				"summary": "Call pets back early",
+				"description": "Bring the pets home before the trip is over. They find nothing, and the food they ate is gone.",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/pets/expeditions/{id}/collect": {
+			"post": {
+				"operationId": "post_api_pets_expeditions_id_collect",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"balance": {"type":"number"},
+										"trip": {
+											"type": "object",
+											"properties": {
+												"chancePct": {"type":"number"},
+												"hours": {"type":"number"},
+												"id": {"type":"string"},
+												"leftAt": {"type":"string"},
+												"pets": {"type":"array","items":{"type":"object","properties":{"colour":{"type":"string"},"gender":{"type":"string","enum":["female","male"]},"generation":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},"serial":{"type":"number"},"size":{"type":"number"},"species":{"type":"number"},"speciesName":{"type":"string"},"unusual":{"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]}},"required":["colour","gender","generation","name","rarity","serial","size","species","speciesName","unusual"],"additionalProperties":false}},
+												"place": {"type":"string","enum":["ctf_2fort","koth_harvest_final","koth_sawmill","pl_badwater","cp_dustbowl","koth_viaduct","pl_upward","mvm_rottenburg","mvm_mannhattan"]},
+												"result": {
+													"anyOf": [
+														{
+															"type": "object",
+															"properties": {
+																"credits": {"type":"number"},
+																"items": {"type":"array","items":{"type":"object","properties":{"count":{"type":"number"},"item":{"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false}},"required":["count","item"],"additionalProperties":false}},
+																"log": {"type":"array","items":{"type":"string"}},
+																"success": {"type":"boolean"},
+																"xp": {"type":"number"}
+															},
+															"required": ["credits","items","log","success","xp"],
+															"additionalProperties": false
+														},
+														{"type":"null"}
+													]
+												},
+												"returnsAt": {"type":"string"}
+											},
+											"required": ["chancePct","hours","id","leftAt","pets","place","result","returnsAt"],
+											"additionalProperties": false
+										}
+									},
+									"required": ["balance","trip"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ITEM_NOT_FOUND`","x-error-codes":["ITEM_NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`EXPEDITION_COLLECTED`: It was collected or called back already; `EXPEDITION_NOT_BACK`","x-error-codes":["EXPEDITION_COLLECTED","EXPEDITION_NOT_BACK"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "Collect an expedition",
+				"description": "Take what the pets found; they are yours to use again. A trip pays once.",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
