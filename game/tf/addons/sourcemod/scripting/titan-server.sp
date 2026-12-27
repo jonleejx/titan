@@ -400,11 +400,11 @@ public void OnClientDisconnect(int client)
 	Setspawn_OnClientDisconnect(client);
 	TeamGuard_OnClientDisconnect(client);
 	BotStuck_OnClientDisconnect(client);
-	AfkVotes_OnClientDisconnect(client);
 	NetLimits_OnClientDisconnect(client);
 	PackWarn_OnClientDisconnect(client);
 	ContentOff_OnClientDisconnect(client);
 	FarmTarget_OnClientDisconnect(client);
+	AfkVotes_OnClientDisconnect(client); // last: an error in NativeVotes would stop the rest
 }
 
 public void TitanAPI_OnBootstrap()

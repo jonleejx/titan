@@ -9,6 +9,10 @@ import { join } from "node:path";
 const GAME = join(import.meta.dir, "..", "..", "game");
 const SCRIPTING = "tf/addons/sourcemod/scripting";
 const RECOUNT_ON_CHANGE = /TitanAfk_OnChanged\([^)]*\)\n\{\n\tRecount/u;
+const TAKEN_BACK_ON_LEAVING =
+	/void AfkVotes_OnClientDisconnect\([^)]*\)\n\{[^}]*AfkVotes_TakeBack\(client\);\n\}/u;
+const LAST_ON_LEAVING =
+	/OnClientDisconnect\(int client\)\n\{[^}]*AfkVotes_OnClientDisconnect\(client\);[^\n]*\n\}/u;
 const read = (rel: string) =>
 	readFileSync(join(GAME, rel), "utf8").replaceAll("\r\n", "\n");
 
@@ -86,6 +90,13 @@ describe("votes without AFK players (#1408)", () => {
 		expect(watcher).toContain("NativeVotes_RedrawClientVote(client, true);");
 		expect(watcher).toContain('"m_nPotentialVotes", potential');
 		expect(watcher).toContain('FindConVar("sm_mapvote_novote")');
+	});
+
+	// The counting is tested on a real server: game/tests/vote-leave.sh.
+	test("a player who voted and leaves gets the vote taken back first (#3150)", () => {
+		expect(watcher).toMatch(TAKEN_BACK_ON_LEAVING);
+		expect(watcher).not.toContain("NativeVotes_IsClientInVotePool(");
+		expect(read(`${SCRIPTING}/titan-server.sp`)).toMatch(LAST_ON_LEAVING);
 	});
 
 	test("setup builds rockthevote and gamevoting over the stock ones", () => {

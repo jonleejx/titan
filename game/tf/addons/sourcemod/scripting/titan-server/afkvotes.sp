@@ -6,6 +6,8 @@
 //
 // - A vote cast before going AFK is withdrawn; the player gets the menu again.
 // - A vote command or a pick in a vote makes the player active again.
+// - NativeVotes takes a player who voted and then leaves off the open answers twice, so the vote
+//   closed before the last player voted (#3150). Their vote is taken back first: then it counts once.
 // - The game's own votes: m_nPotentialVotes is kept at the active players.
 //
 // NativeVotes shows its votes on the game's own vote controller, and NativeVotes_IsVoteInProgress() is true for
@@ -15,7 +17,6 @@
 #define AFKVOTES_OPTIONS 5
 
 native bool NativeVotes_IsVoteInProgress();
-native bool NativeVotes_IsClientInVotePool(int client);
 native bool NativeVotes_RedrawClientVote(int client, bool revotes = true);
 
 static const char AFKVOTES_COMMANDS[][] = {
@@ -28,11 +29,11 @@ static bool g_bAfkCalled;                       // the vote on the controller ca
 static int g_iAfkGameVote = -1;                 // entity reference of the controller with a vote on, -1 none
 static int g_iAfkCast[MAXPLAYERS + 1] = { -1, ... };   // option picked in the game's own vote
 static bool g_bAfkTaken[MAXPLAYERS + 1];        // that pick is out of the tally: the player is AFK
+static bool g_bAfkPluginCast[MAXPLAYERS + 1];   // has a vote standing in the NativeVotes vote
 
 void AfkVotes_MarkOptional()
 {
 	MarkNativeAsOptional("NativeVotes_IsVoteInProgress");
-	MarkNativeAsOptional("NativeVotes_IsClientInVotePool");
 	MarkNativeAsOptional("NativeVotes_RedrawClientVote");
 }
 
@@ -44,6 +45,9 @@ void AfkVotes_Init()
 	}
 	AddCommandListener(AfkVotes_OnMenuSelect, "menuselect");
 	HookEvent("vote_cast", AfkVotes_OnCast);
+	AfkVotes_HookPanel("VoteStart");
+	AfkVotes_HookPanel("VotePass");
+	AfkVotes_HookPanel("VoteFailed");
 	HookEvent("vote_options", AfkVotes_OnStart);
 	CreateTimer(1.0, AfkVotes_Tick, _, TIMER_REPEAT);
 	int afk;
@@ -67,6 +71,37 @@ void AfkVotes_OnClientDisconnect(int client)
 	AfkVotes_GameTally(client, false);
 	g_iAfkCast[client] = -1;
 	g_bAfkTaken[client] = false;
+	AfkVotes_TakeBack(client);
+}
+
+/** The player's vote in a NativeVotes vote is open again. */
+static void AfkVotes_TakeBack(int client)
+{
+	bool cast = g_bAfkPluginCast[client];
+	g_bAfkPluginCast[client] = false;
+	if (cast && AfkVotes_NativeRunning())
+	{
+		NativeVotes_RedrawClientVote(client, true);
+	}
+}
+
+static void AfkVotes_HookPanel(const char[] message)
+{
+	UserMsg id = GetUserMessageId(message);
+	if (id != INVALID_MESSAGE_ID)
+	{
+		HookUserMessage(id, AfkVotes_OnPanel);
+	}
+}
+
+/** The panel shows a new vote or the end of one: whoever sees that has no vote standing. */
+public Action AfkVotes_OnPanel(UserMsg id, BfRead msg, const int[] players, int count, bool reliable, bool init)
+{
+	for (int i = 0; i < count; i++)
+	{
+		g_bAfkPluginCast[players[i]] = false;
+	}
+	return Plugin_Continue;
 }
 
 public Action AfkVotes_OnCommand(int client, const char[] command, int argc)
@@ -111,17 +146,17 @@ void TitanAfk_OnChanged(int client, bool afk)
 	{
 		RedrawClientVoteMenu(client, true);
 	}
-	if (AfkVotes_NativeRunning())
+	if (afk)
 	{
-		if (afk && NativeVotes_IsClientInVotePool(client))
-		{
-			NativeVotes_RedrawClientVote(client, true);
-		}
-		return;
+		AfkVotes_TakeBack(client);
 	}
-	AfkVotes_GameSync();
+	if (!AfkVotes_NativeRunning())
+	{
+		AfkVotes_GameSync();
+	}
 }
 
+/** True during a NativeVotes vote and for five seconds after it. */
 static bool AfkVotes_NativeRunning()
 {
 	return LibraryExists(AFKVOTES_NATIVE) && NativeVotes_IsVoteInProgress() && !AfkVotes_GameOwn();
@@ -160,14 +195,28 @@ public Action AfkVotes_Tick(Handle timer)
 public void AfkVotes_OnCast(Event event, const char[] name, bool dontBroadcast)
 {
 	int client = event.GetInt("entityid");
-	if (client < 1 || client > MaxClients || !IsClientInGame(client) || AfkVotes_NativeRunning())
+	if (client < 1 || client > MaxClients || !IsClientInGame(client))
 	{
+		return;
+	}
+	if (AfkVotes_NativeRunning())
+	{
+		g_bAfkPluginCast[client] = AfkVotes_IsPluginCast(event);
 		return;
 	}
 	TitanAfk_Touch(client);
 	AfkVotes_GameSync();
 	g_iAfkCast[client] = event.GetInt("vote_option");
 	g_bAfkTaken[client] = false;
+}
+
+/** NativeVotes runs its vote as issue 0 and gives the controller a number one above the one it casts with; the game uses one number. */
+static bool AfkVotes_IsPluginCast(Event event)
+{
+	int controller = FindEntityByClassname(-1, "vote_controller");
+	return controller != -1 && HasEntProp(controller, Prop_Send, "m_nVoteIdx")
+		&& GetEntProp(controller, Prop_Send, "m_iActiveIssueIndex") == 0
+		&& GetEntProp(controller, Prop_Send, "m_nVoteIdx") != event.GetInt("voteidx");
 }
 
 /** Keep the game's own vote on the active players. True while one is running. */
