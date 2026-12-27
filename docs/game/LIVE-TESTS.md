@@ -130,6 +130,10 @@ gh workflow run x1000-fan.yml -f knockback="1000 1000 500 500"
 
 tf2x1000 gives stats to people only, so the test builds it with bots counted as people. Steps: `game/tests/x1000-fan.sh`.
 
+## Crits, clips and damage above TF2's own limits (throwaway server)
+
+`.github/workflows/x1000-limits.yml` puts a Spy and a Scout (bots) on a GitHub-hosted runner with the weapon list of the normal x1000 maps. A new Revolver has its 6,000 shots, and a locker does not change that. The Diamondback shoots 49 earned crits, of which TF2 counts 34 at a time. A hit of 100,000 keeps its real number on the server; the players get a copy with 32,767, the most that TF2 can send. No player is on this server, so the number on a player's screen needs a look in the game. It runs when `tf2x1000.sp` or `tf2x1000/` changes. Steps: `game/tests/x1000-limits.sh`.
+
 ## Snipers climb walls (throwaway server)
 
 `.github/workflows/ff2-climb.yml` puts bots at a wall on a GitHub-hosted runner, first in the real Freak Fortress 2 with the real tf2x10, then on Valve's own `vsh_maul`. In Freak Fortress a Sniper climbs with the melee weapon, for 15 health and about 1.56 seconds apart; the rifle, the floor, 15 health, a Soldier and the boss do not climb. On Valve's map every class climbs for free. It runs when tf2x10 changes, or by hand:

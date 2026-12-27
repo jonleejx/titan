@@ -111,6 +111,8 @@ ConVar cvarFeignDeathDuration;
 #define BALANCE_TOP      "ff2"
 #define BALANCE_TOP_FILE "vshff2"
 #include "tf2x1000/balance.sp"
+#include "tf2x1000/limits-pure.sp"
+#include "tf2x1000/clips.sp"
 #include "tf2x10/climb.sp"
 
 /** The default list is under every other one; the Freak Fortress list plays on its maps. */
@@ -1208,7 +1210,8 @@ public Action OnObjectBuilt(Event event, const char[] name, bool dontBroadcast)
 
 		int client = GetClientOfUserId(event.GetInt("userid"));
 		TFObjectType building = view_as<TFObjectType>(event.GetInt("object"));
-		if (building == TFObject_Teleporter && GetEntProp(GetPlayerWeaponSlot(client, TFWeaponSlot_Melee), Prop_Send, "m_iItemDefinitionIndex") == 589) // Eureka Effect
+		int melee = client ? GetPlayerWeaponSlot(client, TFWeaponSlot_Melee) : -1; // -1: no melee weapon right now
+		if (building == TFObject_Teleporter && melee != -1 && GetEntProp(melee, Prop_Send, "m_iItemDefinitionIndex") == 589) // Eureka Effect
 		{
 			SetEntProp(client, Prop_Data, "m_iAmmo", 200, 4, 3); // Building teleporters gives you max metal again!
 		}
@@ -2051,6 +2054,9 @@ public int TF2Items_OnGiveNamedItem_Post(int client, char[] classname, int itemD
 		strcopy(modToUse, sizeof(modToUse), selectedMod);
 	}
 
+	bool hasClip = HasEntProp(entityIndex, Prop_Data, "m_iClip1");
+	float clipFactor = hasClip ? Clips_Factor(entityIndex) : 1.0;
+
 	for (int i; i < size; i++)
 	{
 		Format(tmpID, sizeof(tmpID), "%s__%i_%i_name", modToUse, itemDefinitionIndex, i);
@@ -2092,6 +2098,11 @@ public int TF2Items_OnGiveNamedItem_Post(int client, char[] classname, int itemD
 			TF2Attrib_RemoveByName(entityIndex, "maxammo secondary increased");
 			TF2Attrib_SetByName(entityIndex, "maxammo primary increased", StringToFloat(attribValue));
 		}
+	}
+
+	if (hasClip)
+	{
+		Clips_Fit(entityIndex, clipFactor);
 	}
 }
 
@@ -2166,7 +2177,8 @@ public Action Timer_FixClips(Handle hTimer, any userid)
 
 		if (IsValidEntity(weapon))
 		{
-			CheckClips(weapon);
+			// TF2 filled the clip for the stats it has: this only empties one that is loaded while firing
+			Clips_Fit(weapon, Clips_Factor(weapon));
 
 			if (FindConVar("tf2items_rnd_enabled") && FindConVar("tf2items_rnd_enabled").BoolValue)
 			{
@@ -2192,26 +2204,6 @@ public Action Timer_FixClips(Handle hTimer, any userid)
 	}
 
 	return Plugin_Continue;
-}
-
-void CheckClips(int entityIndex)
-{
-	Address attribAddress;
-
-	if ((attribAddress = TF2Attrib_GetByName(entityIndex, "clip size penalty")) != Address_Null ||
-		(attribAddress = TF2Attrib_GetByName(entityIndex, "clip size bonus")) != Address_Null ||
-		(attribAddress = TF2Attrib_GetByName(entityIndex, "clip size penalty HIDDEN")) != Address_Null)
-	{
-		int ammoCount = GetEntProp(entityIndex, Prop_Data, "m_iClip1");
-		float clipSize = TF2Attrib_GetValue(attribAddress);
-		ammoCount = (TF2Attrib_GetByName(entityIndex, "can overload") != Address_Null) ? 0 : RoundToCeil(ammoCount * clipSize);
-
-		SetEntProp(entityIndex, Prop_Send, "m_iClip1", ammoCount);
-	}
-	else if ((attribAddress = TF2Attrib_GetByName(entityIndex, "mod max primary clip override")) != Address_Null)
-	{
-		SetEntProp(entityIndex, Prop_Send, "m_iClip1", RoundToNearest(TF2Attrib_GetValue(attribAddress)));
-	}
 }
 
 void Randomizer_CheckAmmo(int client, int entityIndex)

@@ -18,6 +18,7 @@
 	TitanX1000_BoostWeapon (include/titan/x1000.inc, titantf/titan#1601) gives the stats to one weapon that a player got
 	after that event: one picked up from a robot, a giant or a Legend. Its maths are tf2x1000/boost-pure.sp.
 	Changes accepted on titan.tf (Balance Workshop, titantf/titan#1706) go over all these lists: tf2x1000/balance.sp.
+	Where the numbers pass what TF2 can hold or send: tf2x1000/crits.sp, clips.sp and hurt.sp (#3433, #3434, #3435).
 */
 
 #pragma semicolon 1
@@ -41,6 +42,7 @@
 #pragma newdecls required
 
 #include "tf2x1000/boost-pure.sp"
+#include "tf2x1000/limits-pure.sp"
 
 #define PLUGIN_NAME			"Multiply a Weapon's Stats by 100"
 #define PLUGIN_AUTHOR		"The TF2 x1000 group"
@@ -77,7 +79,6 @@ int dalokohsSeconds[MAXPLAYERS + 1];
 int dalokohs[MAXPLAYERS + 1];
 float dalokohsTimer[MAXPLAYERS + 1];
 //int headsTaken[MAXPLAYERS + 1];
-int revengeCrits[MAXPLAYERS + 1];
 int amputatorHealing[MAXPLAYERS + 1];
 
 bool aprilFools;
@@ -126,6 +127,9 @@ ConVar cvarFeignDeathDuration;
 #define BALANCE_OTHER      "x1000-pvp"
 #define BALANCE_OTHER_FILE "pvp"
 #include "tf2x1000/balance.sp"
+#include "tf2x1000/crits.sp"
+#include "tf2x1000/clips.sp"
+#include "tf2x1000/hurt.sp"
 
 bool hasBaseHealth[MAXPLAYERS + 1]; // the player carries the health of tf2x1000_basehealth
 float weaponHealth[MAXPLAYERS + 1]; // extra health of the weapons that the player's health was last filled or cut for
@@ -238,6 +242,8 @@ public void OnPluginStart()
 	HookEvent("round_end", OnRoundEnd, EventHookMode_PostNoCopy);
 	HookEvent("object_deflected", OnObjectDeflected, EventHookMode_Post);
 	HookEvent("mvm_pickup_currency", OnPickupMVMCurrency, EventHookMode_Pre);
+
+	Hurt_Start();
 
 	HookUserMessage(GetUserMessageId("PlayerShieldBlocked"), OnPlayerShieldBlocked);
 
@@ -365,6 +371,7 @@ public void OnConVarChanged(Handle convar, const char[] oldValue, const char[] n
 				if(IsValidClient(client))
 				{
 					ResetVariables(client);
+					Crits_Reset(client);
 					SDKHook(client, SDKHook_WeaponEquipPost, OnWeaponEquipPost);
 					SDKHook(client, SDKHook_OnTakeDamage, OnTakeDamage);
 					SDKHook(client, SDKHook_OnTakeDamagePost, OnTakeDamagePost);
@@ -417,6 +424,7 @@ public void OnConVarChanged(Handle convar, const char[] oldValue, const char[] n
 				if(IsValidClient(client))
 				{
 					ResetVariables(client);
+					Crits_Reset(client);
 					RemoveBaseHealth(client);
 					SDKUnhook(client, SDKHook_WeaponEquipPost, OnWeaponEquipPost);
 					SDKUnhook(client, SDKHook_OnTakeDamage, OnTakeDamage);
@@ -830,6 +838,7 @@ public void OnClientPutInServer(int client)
 {
 	hasBaseHealth[client] = false;
 	weaponHealth[client] = 0.0;
+	Crits_Reset(client);
 	if(cvarEnabled.BoolValue)
 	{
 		ResetVariables(client);
@@ -1141,21 +1150,7 @@ public Action OnPlayerRunCmd(int client, int &buttons, int &impulse, float vel[3
 		}
 	}
 
-	if(hasManmelter[client])
-	{
-		int crits = GetEntProp(client, Prop_Send, "m_iRevengeCrits");
-		if(crits > revengeCrits[client])
-		{
-			int newCrits = ((crits - revengeCrits[client]) * cvarCritsManmelter.IntValue) + crits - 1;
-			SetEntProp(client, Prop_Send, "m_iRevengeCrits", newCrits);
-
-			revengeCrits[client] = newCrits;
-		}
-		else
-		{
-			revengeCrits[client] = crits;
-		}
-	}
+	Crits_Think(client, hasManmelter[client], cvarCritsManmelter.IntValue);
 	return Plugin_Continue;
 }
 
@@ -1400,7 +1395,7 @@ public Action OnObjectDestroyed(Handle event, const char[] name, bool dontBroadc
 	}
 
 	int attacker = GetClientOfUserId(GetEventInt(event, "attacker"));
-	int primary = GetPlayerWeaponSlot(attacker, TFWeaponSlot_Primary);
+	int primary = IsValidClient(attacker) ? GetPlayerWeaponSlot(attacker, TFWeaponSlot_Primary) : -1; // 0: the world did it
 	int critsDiamondback = cvarCritsDiamondback.IntValue;
 
 	if(IsValidClient(attacker) && IsPlayerAlive(attacker) && critsDiamondback > 0 && IsValidEntity(primary) && WeaponHasAttribute(attacker, primary, "sapper kills collect crits"))
@@ -1410,7 +1405,7 @@ public Action OnObjectDestroyed(Handle event, const char[] name, bool dontBroadc
 
 		if(StrContains(weapon, "sapper") != -1 || StrEqual(weapon, "recorder"))
 		{
-			SetEntProp(attacker, Prop_Send, "m_iRevengeCrits", GetEntProp(attacker, Prop_Send, "m_iRevengeCrits") + critsDiamondback - 1);
+			Crits_Give(attacker, critsDiamondback - 1); // TF2 gave one
 		}
 	}
 
@@ -1439,8 +1434,7 @@ public Action OnObjectRemoved(Handle event, const char[] name, bool dontBroadcas
 
 	if(WeaponHasAttribute(client, weapon, "mod sentry killed revenge") && view_as<TFObjectType>(GetEventInt(event, "objecttype")) == TFObject_Sentry)
 	{
-		int crits = GetEntProp(client, Prop_Send, "m_iRevengeCrits") + buildingsDestroyed[client];
-		SetEntProp(client, Prop_Send, "m_iRevengeCrits", crits);
+		Crits_Give(client, buildingsDestroyed[client]);
 		buildingsDestroyed[client] = 0;
 	}
 
@@ -1533,8 +1527,7 @@ public Action OnPlayerDeath(Handle event, const char[] name, bool dontBroadcast)
 			int primWep = GetPlayerWeaponSlot(attacker, TFWeaponSlot_Primary);
 			if(IsValidEntity(primWep) && WeaponHasAttribute(attacker, primWep, "sapper kills collect crits"))
 			{
-				int crits = GetEntProp(attacker, Prop_Send, "m_iRevengeCrits") + cvarCritsDiamondback.IntValue - 1;
-				SetEntProp(attacker, Prop_Send, "m_iRevengeCrits", crits);
+				Crits_Give(attacker, cvarCritsDiamondback.IntValue - 1); // TF2 gave one
 			}
 		}
 	}
@@ -2649,7 +2642,25 @@ public Action OnPostInventoryApplication(Handle event, const char[] name, bool d
 	int owner = GetClientOfUserId(userid);
 	if(owner > 0 && IsClientInGame(owner))
 	{
+		int guns[2]; // the slots with a clip
+		float clips[2];
+		for(int slot; slot < sizeof(guns); slot++)
+		{
+			guns[slot] = GetPlayerWeaponSlot(owner, slot);
+			if(IsValidEntity(guns[slot]) && IsBoosted(guns[slot]))
+			{
+				guns[slot] = -1; // a boosted weapon has a full clip already
+			}
+			clips[slot] = IsValidEntity(guns[slot]) ? Clips_Factor(guns[slot]) : 1.0;
+		}
 		ApplyAllItemStats(owner);
+		for(int slot; slot < sizeof(guns); slot++)
+		{
+			if(IsValidEntity(guns[slot]))
+			{
+				Clips_Fit(guns[slot], clips[slot]);
+			}
+		}
 		ApplyBaseHealth(owner);
 		weaponHealth[owner] = GetWeaponHealth(owner);
 	}
@@ -2702,10 +2713,8 @@ public Action Timer_FixClips(Handle hTimer, any userid)
 	{
 		weapon = GetPlayerWeaponSlot(client, slot);
 
-		if(IsValidEntity(weapon) && !IsBoosted(weapon)) // a boosted weapon has a full clip already
+		if(IsValidEntity(weapon) && !IsBoosted(weapon))
 		{
-			CheckClips(weapon);
-
 			if(FindConVar("tf2items_rnd_enabled") && FindConVar("tf2items_rnd_enabled").BoolValue)
 			{
 				Randomizer_CheckAmmo(client, weapon);
@@ -2730,26 +2739,6 @@ public Action Timer_FixClips(Handle hTimer, any userid)
 	}
 
 	return Plugin_Continue;
-}
-
-void CheckClips(int entityIndex)
-{
-	Address attribAddress;
-
-	if((attribAddress = TF2Attrib_GetByName(entityIndex, "clip size penalty")) != Address_Null ||
-		(attribAddress = TF2Attrib_GetByName(entityIndex, "clip size bonus")) != Address_Null ||
-		(attribAddress = TF2Attrib_GetByName(entityIndex, "clip size penalty HIDDEN")) != Address_Null)
-	{
-		int ammoCount = GetEntProp(entityIndex, Prop_Data, "m_iClip1");
-		float clipSize = TF2Attrib_GetValue(attribAddress);
-		ammoCount = (TF2Attrib_GetByName(entityIndex, "can overload") != Address_Null) ? 0 : RoundToCeil(ammoCount * clipSize);
-
-		SetEntProp(entityIndex, Prop_Send, "m_iClip1", ammoCount);
-	}
-	else if((attribAddress = TF2Attrib_GetByName(entityIndex, "mod max primary clip override")) != Address_Null)
-	{
-		SetEntProp(entityIndex, Prop_Send, "m_iClip1", RoundToNearest(TF2Attrib_GetValue(attribAddress)));
-	}
 }
 
 void Randomizer_CheckAmmo(int client, int entityIndex)
@@ -2823,7 +2812,6 @@ void ResetVariables(int client)
 	dalokohsSeconds[client] = 0;
 	dalokohs[client] = 0;
 	//headsTaken[client] = 0;
-	revengeCrits[client] = 0;
 	amputatorHealing[client] = 0;
 	hasCaber[client] = false;
 	hasManmelter[client] = false;
