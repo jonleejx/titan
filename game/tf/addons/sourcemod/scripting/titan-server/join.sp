@@ -139,8 +139,14 @@ void Join_OnClientPutInServer(int client)
 			}
 		}
 	}
-	TFTeam team;
-	if (Join_IsBossOrMvM())
+	char forced[16];
+	FindConVar("mp_humans_must_join_team").GetString(forced, sizeof(forced));
+	TFTeam team = view_as<TFTeam>(Join_ForcedTeam(forced));
+	if (team != TFTeam_Unassigned)
+	{
+		// Boss and raid maps: the other side has no room. TF2 checks this cvar only in "jointeam", not in ChangeClientTeam.
+	}
+	else if (Join_IsBossOrMvM())
 	{
 		team = blue == 0 ? TFTeam_Blue : TFTeam_Red;
 	}

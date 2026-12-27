@@ -30,6 +30,7 @@ public void OnPluginStart()
 	Tests_Run("Join_ShouldWelcome not for bots", Test_WelcomeNoBots);
 	Tests_Run("Join_ShouldWelcome after the class menu", Test_WelcomeAfterClass);
 	Tests_Run("Join_ShouldWelcome turned off", Test_WelcomeOff);
+	Tests_Run("Join_ForcedTeam only red or blue", Test_ForcedTeam);
 	Tests_Run("Fixes_IsOrphanWeapon left in the world", Test_OrphanWeapon);
 	Tests_Run("Fixes_IsOrphanWeapon held or a disguise", Test_OrphanWeaponNot);
 	Tests_Run("Fixes_RoundAllows before a round and between waves", Test_FixRound);
@@ -322,6 +323,14 @@ void Test_WelcomeAfterClass()
 	AssertFalse("spectator", Join_ShouldWelcome(true, true, 42, 0, 1, 1, true));
 	AssertFalse("no class yet (class menu open)", Join_ShouldWelcome(true, true, 42, 0, 2, 0, true));
 	AssertFalse("dead", Join_ShouldWelcome(true, true, 42, 0, 2, 1, false));
+}
+
+void Test_ForcedTeam()
+{
+	AssertEq("boss map", Join_ForcedTeam("red"), JOIN_TEAM_RED);
+	AssertEq("blue", Join_ForcedTeam("blue"), JOIN_TEAM_BLUE);
+	AssertEq("TF2's default", Join_ForcedTeam("any"), 0);
+	AssertEq("empty", Join_ForcedTeam(""), 0);
 }
 
 void Test_WelcomeOff()

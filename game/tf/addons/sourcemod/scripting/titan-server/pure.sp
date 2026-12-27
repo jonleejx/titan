@@ -150,6 +150,16 @@ bool Join_ShouldWelcome(bool enabled, bool human, int userId, int shownUserId, i
 		&& (team == JOIN_TEAM_RED || team == JOIN_TEAM_BLUE) && playerClass > 0;
 }
 
+/** The team every player must join, from mp_humans_must_join_team ("red", "blue"), or 0 for any. */
+int Join_ForcedTeam(const char[] value)
+{
+	if (StrEqual(value, "red", false))
+	{
+		return JOIN_TEAM_RED;
+	}
+	return StrEqual(value, "blue", false) ? JOIN_TEAM_BLUE : 0;
+}
+
 /**
  * Is this tf_weapon_* lying in the world with nobody holding it? The game makes
  * each loadout weapon at the player's feet and lets the player pick it up; the

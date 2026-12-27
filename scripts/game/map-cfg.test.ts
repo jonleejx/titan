@@ -405,4 +405,27 @@ describe("hub map-cfg: a map's own file ends what the mode before it left on (#2
 			}
 		}
 	});
+
+	test("every voted Minigames and Racing map runs a mode", () => {
+		for (const group of ["Minigames", "Racing"]) {
+			const maps = groupMaps(group);
+			expect(maps.length).toBeGreaterThan(3);
+			const noMode = maps.filter(
+				(map) => !play(map).cvars.get("sm_servertype")
+			);
+			expect(noMode).toEqual([]);
+		}
+		expect(play("steamboat_race").cvars.get("sm_servertype")).toBe(
+			"Team Racing"
+		);
+	});
+
+	test("maps without a round end keep their time limit (titan_multimod)", () => {
+		for (const map of [...groupMaps("Minigames"), X1000, FF2]) {
+			expect(play(map).cvars.get("titan_multimod")).toBe("1");
+		}
+		const s = play(X1000, "tycoon_factory");
+		expect(s.cvars.get("mp_match_end_at_timelimit")).toBe("1");
+		expect(s.cvars.get("mp_timelimit")).toBe("30");
+	});
 });
