@@ -68,6 +68,7 @@ afterAll(async () => {
 	await mongoose.disconnect();
 }, 60_000);
 
+/** Can run `fn` again, so `fn` clears the caches itself (query-plans.test.ts). */
 async function profiled(fn: () => Promise<unknown>): Promise<Op[]> {
 	const { ops } = await profileReads(fn, { op: { $in: ["query", "command"] } });
 	return (ops as Op[]).filter(
@@ -97,10 +98,10 @@ function expectIndexed(ops: Op[], maxDocs: number) {
 describe("scoped boards read from an index in sort order", () => {
 	test("overall board of a region, of the largest region and of a country", async () => {
 		for (const scope of [SEA, MEA, SG]) {
-			clearCache();
 			const values = scopeCountryValues(scope)?.length ?? 0;
 			// biome-ignore lint/performance/noAwaitInLoops: the profiler records one scope at a time
 			const ops = await profiled(async () => {
+				clearCache();
 				const rows = await overallLeaderboard(25, scope);
 				if (scope !== MEA) {
 					expect(rows).toHaveLength(25);
@@ -133,8 +134,8 @@ describe("scoped boards read from an index in sort order", () => {
 	});
 
 	test("casino board of a region picks its players the same way", async () => {
-		clearCache();
 		const ops = await profiled(async () => {
+			clearCache();
 			expect(await casinoLeaderboard(25, SEA)).toHaveLength(25);
 		});
 		expectIndexed(scoped(ops), 25);
@@ -171,8 +172,8 @@ describe("scoped boards read from an index in sort order", () => {
 	});
 
 	test("a player's region and country rank count index keys, not documents", async () => {
-		clearCache();
 		const ops = await profiled(async () => {
+			clearCache();
 			// Score 2991 is the best of Singapore (2990 is next) and second in
 			// Southeast Asia (after Malaysia's 2992).
 			const ranks = await standingRanks({ country: "Singapore", score: N - 9 });
