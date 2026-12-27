@@ -183,6 +183,7 @@ public void OnMapStart()
 {
 	g_bMapEnding = false;
 	Store_PurgeCaches();
+	Players_MoveStoredRows();
 	Wait_PurgeLate();
 	Sync_RequestBootstrap();
 	CreateTimer(MAP_CHANGE_TIMEOUT_S, Timer_MapChangeTimeouts, _, TIMER_FLAG_NO_MAPCHANGE);
@@ -278,10 +279,6 @@ public Action Timer_Persist(Handle timer)
 		Clock_Unsaved();
 	}
 	Wal_Tick();
-	if (!Wal_HumansOn())
-	{
-		Players_PurgeOldContracts();
-	}
 	return Plugin_Continue;
 }
 

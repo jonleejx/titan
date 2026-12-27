@@ -50,37 +50,46 @@ static void SnapRows_ForgetContracts(const char[] steamid)
 }
 
 /**
- * Deletes the stored contracts of every player among the next `count` rows after
- * row `after`, and moves `after` behind them. A player's own fetch deletes them
- * too, but then with players on: that was half of the changed pages of HK MvM.
- * Returns the number of deleted rows, -1 when there is no row left to look at.
+ * The table without row numbers: one tree, in the order of player and path. The
+ * first version had the rows in the order they came, plus an index as large as
+ * the table, so a player's changes were spread over about twice as many pages
+ * (HK MvM, 14 players: 198 table and 174 index pages of 520 changed ones, #2587).
+ * The contracts that older versions stored stay behind.
  */
-int SnapRows_PurgeContracts(int &after, int count)
+static char s_OneTree[][] = {
+	"BEGIN IMMEDIATE",
+	"CREATE TABLE snapshot_tree (steamid TEXT NOT NULL, path TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (steamid, path)) WITHOUT ROWID",
+	"INSERT INTO snapshot_tree SELECT steamid, path, value FROM snapshot_values WHERE NOT (path >= 'challenges.' AND path < 'challenges/') ORDER BY steamid, path",
+	"DROP TABLE snapshot_values",
+	"ALTER TABLE snapshot_tree RENAME TO snapshot_values",
+	"COMMIT"
+};
+
+/** Does `snapshot_values` still have row numbers and a separate index? */
+bool SnapRows_IsOldTable()
 {
-	DBStatement stmt = Store_Prepare("SELECT MAX(r), COUNT(*) FROM (SELECT rowid AS r FROM snapshot_values WHERE rowid > ? ORDER BY rowid LIMIT ?)");
-	if (stmt == null)
-	{
-		return -1;
-	}
-	SQL_BindParamInt(stmt, 0, after);
-	SQL_BindParamInt(stmt, 1, count);
-	int last = Store_Exec(stmt) && SQL_FetchRow(stmt) && SQL_FetchInt(stmt, 1) > 0 ? SQL_FetchInt(stmt, 0) : 0;
+	DBStatement stmt = Store_Prepare("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'snapshot_values' AND sql NOT LIKE '%WITHOUT ROWID%'");
+	bool old = stmt != null && Store_Exec(stmt) && SQL_FetchRow(stmt) && SQL_FetchInt(stmt, 0) > 0;
 	delete stmt;
-	if (last <= after)
+	return old;
+}
+
+/** Moves the rows to the new table, all or nothing. False: the old one stays, and everything works with it as before. */
+bool SnapRows_MoveToOneTree(char[] error, int maxlength)
+{
+	for (int i = 0; i < sizeof(s_OneTree); i++)
 	{
-		return -1;
+		if (!SQL_FastQuery(g_DB, s_OneTree[i]))
+		{
+			SQL_GetError(g_DB, error, maxlength);
+			if (i > 0)
+			{
+				SQL_FastQuery(g_DB, "ROLLBACK");
+			}
+			return false;
+		}
 	}
-	stmt = Store_Prepare("DELETE FROM snapshot_values WHERE rowid > ? AND rowid <= ? AND path >= 'challenges.' AND path < 'challenges/'");
-	if (stmt == null)
-	{
-		return -1;
-	}
-	SQL_BindParamInt(stmt, 0, after);
-	SQL_BindParamInt(stmt, 1, last);
-	int deleted = Store_Exec(stmt) ? SQL_GetAffectedRows(stmt) : -1;
-	delete stmt;
-	after = last;
-	return deleted;
+	return true;
 }
 
 /** Make the rows of `section` equal to `want` (path -> value). Call it inside a transaction. */

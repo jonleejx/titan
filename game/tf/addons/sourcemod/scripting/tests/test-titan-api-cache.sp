@@ -11,7 +11,7 @@
 #define PLAYER "76561190000000001"
 #define OTHER "76561190000000002"
 
-static Database g_DB;
+Database g_DB; // not static: snapshot_rows.sp uses it
 
 DBStatement Store_Prepare(const char[] sql)
 {
@@ -53,13 +53,14 @@ public void OnPluginStart()
 	{
 		SQL_FastQuery(g_DB, "DROP TABLE IF EXISTS snapshot_values");
 		SQL_FastQuery(g_DB, "CREATE TABLE snapshot_values (steamid TEXT NOT NULL, path TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (steamid, path))");
+		Tests_Run("The rows move to one tree", Test_OneTree);
+		Tests_Run("A move that fails loses nothing", Test_OneTreeFails);
 		Tests_Run("A section is stored", Test_First);
 		Tests_Run("The same section writes nothing", Test_Same);
 		Tests_Run("Only changed rows are written", Test_Changed);
 		Tests_Run("Other rows stay", Test_Others);
 		Tests_Run("One value", Test_One);
 		Tests_Run("Contracts are not stored", Test_Contracts);
-		Tests_Run("Old contracts of every player go, in steps", Test_Purge);
 		SQL_FastQuery(g_DB, "DROP TABLE snapshot_values");
 		delete g_DB;
 	}
@@ -118,9 +119,7 @@ void Test_Same()
 
 void Test_Changed()
 {
-	int place = Number("SELECT rowid FROM snapshot_values WHERE path = 'pay.b'");
 	AssertEq("one changed, one new, one gone", Replace(PLAYER, "pay", "pay.a=1 pay.b=3 pay.d=4"), 3);
-	AssertEq("the changed row stays in its place", Number("SELECT rowid FROM snapshot_values WHERE path = 'pay.b'"), place);
 	AssertRows("the new section", PLAYER, "pay.a=1 pay.b=3 pay.d=4");
 }
 
@@ -167,19 +166,40 @@ void Test_Contracts()
 	AssertEq("then nothing is written", Replace(PLAYER, "challenges", "challenges.items.0.id=c"), 0);
 }
 
-void Test_Purge()
+/** The table of the first version, with rows in it, becomes the one that all other tests here run on. */
+void Test_OneTree()
 {
+	char error[256];
+	SQL_FastQuery(g_DB, "INSERT INTO snapshot_values VALUES ('" ... OTHER ... "', 'cards.b', '2'), ('" ... PLAYER ... "', 'challenges.items.0.id', 'a'), ('" ... PLAYER ... "', 'challengesdone.a', '1'), ('"
+		... OTHER ... "', 'cards.a', ''), ('" ... PLAYER ... "', 'cards.a', '1')");
+	AssertTrue("the first version's table is seen", SnapRows_IsOldTable());
+	AssertTrue("the rows are moved", SnapRows_MoveToOneTree(error, sizeof(error)));
+	AssertFalse("one time is enough", SnapRows_IsOldTable());
+	AssertRows("the first player's rows, without the old contracts", PLAYER, "cards.a=1 challengesdone.a=1");
+	AssertRows("the other player's rows", OTHER, "cards.a= cards.b=2");
+	AssertEq("only one table is left", Number("SELECT COUNT(*) FROM sqlite_master WHERE name LIKE 'snapshot%'"), 1);
+	AssertEq("without an index of its own", Number("SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND tbl_name = 'snapshot_values'"), 0);
+	char result[64];
+	DBResultSet rs = SQL_Query(g_DB, "PRAGMA quick_check");
+	if (rs != null && rs.FetchRow())
+	{
+		rs.FetchString(0, result, sizeof(result));
+	}
+	delete rs;
+	AssertTrue("the file is whole", StrEqual(result, "ok"));
 	SQL_FastQuery(g_DB, "DELETE FROM snapshot_values");
-	int after = 0;
-	AssertEq("an empty table is done at once", SnapRows_PurgeContracts(after, 2), -1);
-	// The row numbers have a gap, as in a real file.
-	SQL_FastQuery(g_DB, "INSERT INTO snapshot_values (rowid, steamid, path, value) VALUES (1, '" ... PLAYER ... "', 'cards.a', '1'), (2, '" ... PLAYER ... "', 'challenges.items.0.id', 'a'), (900, '"
-		... PLAYER ... "', 'challenges.items.length', '1'), (901, '" ... OTHER ... "', 'challenges.items.0.id', 'b'), (5000, '" ... OTHER ... "', 'challengesdone.a', '1')");
-	AssertEq("the first two rows hold one", SnapRows_PurgeContracts(after, 2), 1);
-	AssertEq("the next step starts behind them", after, 2);
-	AssertEq("the next two rows hold two", SnapRows_PurgeContracts(after, 2), 2);
-	AssertEq("the last row is another section", SnapRows_PurgeContracts(after, 2), 0);
-	AssertEq("then it is done", SnapRows_PurgeContracts(after, 2), -1);
-	AssertRows("the first player keeps the rest", PLAYER, "cards.a=1");
-	AssertRows("the other player too", OTHER, "challengesdone.a=1");
+}
+
+/** Something in the way: nothing is lost and no transaction stays open. */
+void Test_OneTreeFails()
+{
+	char error[256];
+	Replace(PLAYER, "pay", "pay.a=1");
+	SQL_FastQuery(g_DB, "CREATE TABLE snapshot_tree (a)");
+	AssertFalse("the move stops", SnapRows_MoveToOneTree(error, sizeof(error)));
+	AssertTrue("the reason is told", error[0] != '\0');
+	AssertRows("the rows are still there", PLAYER, "pay.a=1");
+	AssertTrue("a new transaction can start", SQL_FastQuery(g_DB, "BEGIN IMMEDIATE") && SQL_FastQuery(g_DB, "ROLLBACK"));
+	SQL_FastQuery(g_DB, "DROP TABLE snapshot_tree");
+	SQL_FastQuery(g_DB, "DELETE FROM snapshot_values");
 }

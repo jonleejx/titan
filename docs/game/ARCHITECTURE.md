@@ -2605,8 +2605,8 @@ Build:
 - **SQLite storage.** No value is stored as `''` or `0` instead of `NULL`, because DBI has
   no `BindNull`. The snapshot cache is `snapshot_cache` (section, rev) plus
   `snapshot_values` (one row per flat path), not one JSON body per section. This avoids
-  big string buffers. The schema version is kept in `schema_version` and applied by
-  numbered migrations.
+  big string buffers. A map start moves it once to a `WITHOUT ROWID` table: fewer pages per save.
+  Numbered migrations apply the schema version in `schema_version`.
 - **Chain links.** `prev_seq` links only to a predecessor that is still queued. Once every
   earlier row of the player has a terminal answer, the next row starts a new chain
   (`prevSeq: null`). Otherwise, a head the server already forgot (GameEvent TTL) would

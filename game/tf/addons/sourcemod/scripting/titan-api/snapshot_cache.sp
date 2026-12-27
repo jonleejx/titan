@@ -66,28 +66,33 @@ void Players_LoadCache(int client)
 	}
 }
 
-/** Persist timer (5 s) of a server without human players: a short step of the clean-up of old contracts, until all rows are seen. */
-void Players_PurgeOldContracts()
+/**
+ * Map start: moves the stored values to the table with fewer pages, once per
+ * server (snapshot_rows.sp). Takes a second or two on the largest file, so never
+ * with somebody in the game, as when the plugin is loaded in the middle of a map.
+ */
+void Players_MoveStoredRows()
 {
-	static int s_After, s_Deleted;
-	static bool s_bDone;
-	if (s_bDone || g_iTxDepth > 0)
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (IsClientInGame(client) && !IsFakeClient(client))
+		{
+			return;
+		}
+	}
+	if (g_iTxDepth > 0 || !SnapRows_IsOldTable())
 	{
 		return;
 	}
+	char error[256];
 	float start = GetEngineTime();
-	Store_Begin();
-	while (!s_bDone && GetEngineTime() - start < 0.03)
+	if (!SnapRows_MoveToOneTree(error, sizeof(error)))
 	{
-		int deleted = SnapRows_PurgeContracts(s_After, 1000);
-		s_bDone = deleted < 0;
-		s_Deleted += deleted > 0 ? deleted : 0;
+		LogError("%s the stored player values stay in the old table: %s", PLUGIN_TAG, error);
+		return;
 	}
-	Store_Commit();
-	if (s_bDone && s_Deleted > 0)
-	{
-		LogMessage("%s %d stored contract values of an older version deleted", PLUGIN_TAG, s_Deleted);
-	}
+	LogMessage("%s stored player values moved to one tree in %d ms", PLUGIN_TAG, RoundToNearest((GetEngineTime() - start) * 1000.0));
+	Wal_Checkpoint();
 }
 
 /** Replace one section's flat values (memory + cache) and record its rev. Inside a transaction. */
