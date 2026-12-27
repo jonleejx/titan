@@ -1,6 +1,7 @@
 // The date lines of a seasonal event (titantf/titan#144). Every event runs on
 // whole UTC days or at a UTC time, so all of it is said in UTC: the server and
-// every browser print the same line.
+// every browser print the same line. A start later in the day says its time:
+// New Year opens at 16:00 UTC, which is already the next day in Asia.
 import type { SeasonalEvent } from "@hype/contracts/seasonal-events";
 
 const DAY_MS = 86_400_000;
@@ -10,6 +11,7 @@ const utc = (options: Intl.DateTimeFormatOptions) =>
 const DAY = utc({ day: "numeric" });
 const DAY_MONTH = utc({ day: "numeric", month: "long" });
 const FULL = utc({ day: "numeric", month: "long", year: "numeric" });
+const TIME = utc({ hour: "2-digit", hourCycle: "h23", minute: "2-digit" });
 
 type Dates = Pick<SeasonalEvent, "endsAt" | "startsAt">;
 
@@ -23,6 +25,9 @@ export function seasonalDates(event: Dates): string {
 	const until = FULL.format(last);
 	if (FULL.format(first) === until) {
 		return until;
+	}
+	if (first.getTime() % DAY_MS !== 0) {
+		return `${FULL.format(first)}, ${TIME.format(first)} UTC, to ${until}`;
 	}
 	if (first.getUTCFullYear() !== last.getUTCFullYear()) {
 		return `${FULL.format(first)} to ${until}`;

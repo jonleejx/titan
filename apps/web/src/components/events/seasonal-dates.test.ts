@@ -32,6 +32,19 @@ describe("seasonalDates", () => {
 		).toBe("1 December 2026 to 28 February 2027");
 	});
 
+	test("a start later than midnight UTC says its time", () => {
+		expect(
+			seasonalDates(
+				event("2026-12-30T16:00:00.000Z", "2027-01-02T16:00:00.000Z")
+			)
+		).toBe("30 December 2026, 16:00 UTC, to 2 January 2027");
+		expect(
+			seasonalDates(
+				event("2027-01-02T16:00:00.000Z", "2027-01-09T16:00:00.000Z")
+			)
+		).toBe("2 January 2027, 16:00 UTC, to 9 January 2027");
+	});
+
 	test("an event of one day is one date", () => {
 		expect(
 			seasonalDates(
