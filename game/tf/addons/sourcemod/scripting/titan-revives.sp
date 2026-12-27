@@ -14,7 +14,8 @@
 //
 // Each helper gets a revive_player_complete event (titan-law counts it for
 // contracts and challenges as revive_player) and base XP `xp:revive` through
-// titan-economy, with a chat line that names the other player (#747).
+// titan-economy, with a chat line that names the other player (#747). So does a
+// Medic whose beam heals the marker, from any distance.
 //
 // Where: titan_revive_enabled (0 off, 1 by mode, 2 every mode). By mode is a
 // normal server (titan-modes detected no mode) or a mode of
@@ -249,6 +250,7 @@ public void Event_ReviveSpawn(Event event, const char[] name, bool dontBroadcast
 	if (client > 0)
 	{
 		Hold_OnSpawn(client);
+		Tick_MedicRevive(client);
 		Markers_RemoveOwned(client);
 		g_bPrompted[client] = false;
 	}

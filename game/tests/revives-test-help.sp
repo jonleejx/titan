@@ -377,6 +377,25 @@ void Marker_Room(int index)
 	Check(Fits(g_fDeath[index], "the held marker"), "there is room at the marker of Merc %d", index + 1);
 }
 
+/** TF2's heal of the marker for the last bit, credited to this Medic: what their medigun does. */
+void Beam_Finish(int medic, int fallen)
+{
+	int marker = Marker(g_iBot[fallen]);
+	GameData conf = new GameData("titan.revivemarker");
+	StartPrepSDKCall(SDKCall_Entity);
+	bool found = conf != null && PrepSDKCall_SetFromConf(conf, SDKConf_Signature, "CTFReviveMarker::AddMarkerHealth");
+	PrepSDKCall_AddParameter(SDKType_Float, SDKPass_Plain);
+	Handle heal = found ? EndPrepSDKCall() : null;
+	delete conf;
+	Check(marker != -1 && heal != null, "the beam of Merc %d can heal the marker", medic + 1);
+	if (marker != -1 && heal != null)
+	{
+		SetEntDataEnt2(marker, FindSendPropInfo("CTFReviveMarker", "m_hOwner") + 4, g_iBot[medic], false);
+		SDKCall(heal, marker, float(GetEntProp(marker, Prop_Data, "m_iMaxHealth")));
+	}
+	delete heal;
+}
+
 /** There was room at the marker (only what they dropped lies there), so they stand there and not with the helper. */
 void Check_AtMarker(int index)
 {

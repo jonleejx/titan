@@ -24,6 +24,7 @@ import {
 	useId,
 	useRef,
 } from "react";
+import { touchOpen } from "@/lib/touch-open";
 
 import { openPlayerMenu } from "./player-menu-store";
 import { openProfileSheet } from "./profile-sheet-store";
@@ -36,6 +37,8 @@ const CLOSE_DELAY_MS = 150;
 const LONG_PRESS_MS = 450;
 
 const profileHoverHandle = createHoverCardHandle<string>();
+/** A card that a long press opened stays when the finger lifts (#2874). */
+const profileTouch = touchOpen();
 
 // The card's content (queries, levels, follow) loads with the first card.
 const ProfileHoverBody = dynamic(
@@ -64,7 +67,14 @@ export function ProfileHoverCard() {
 	}, [pathname]);
 	return (
 		<>
-			<HoverCard handle={profileHoverHandle}>
+			<HoverCard
+				handle={profileHoverHandle}
+				onOpenChange={(open, details) => {
+					if (profileTouch.stays(open, details.reason)) {
+						details.cancel();
+					}
+				}}
+			>
 				{({ payload }) => (
 					<HoverCardContent
 						align="start"
@@ -138,6 +148,7 @@ function usePlayerPress(
 				opened.current = true;
 				const phone = window.matchMedia(PHONE_QUERY).matches;
 				if (!(phone && openProfileSheet(steamId))) {
+					profileTouch.hold();
 					profileHoverHandle.open(triggerId);
 				}
 			}, LONG_PRESS_MS);

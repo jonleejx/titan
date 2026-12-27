@@ -11,6 +11,13 @@ bool Slots_IgnoresRound(const char[] fn)
 	return CashPack_Size(fn) != -1 || StrEqual(fn, TOURTICKET_FUNCTION) || TitanSpell_Index(fn) != -1 || StrEqual(fn, FIREWORKS_FUNCTION);
 }
 
+/** May a dead player pick this item in the !c panel? Its own check has the last word. */
+bool Slots_WorksDead(const char[] fn)
+{
+	return StrEqual(fn, "Item_Reanimate") || Slender_WorksDead(fn) || CashPack_Size(fn) != -1 || StrEqual(fn, "Item_EncoreTicket")
+		|| StrEqual(fn, FIREWORKS_FUNCTION) || StrEqual(fn, FINALE_FUNCTION) || RtdAll_Is(fn) || Results_IsServerSide(fn);
+}
+
 /** An item of this player waits for the server's answer (#804 pending lock). */
 bool Slots_IsWaiting(int client)
 {

@@ -255,6 +255,31 @@ Action TroubleSteps(int step)
 			Check_Clean("in the next round");
 			Check(Up(g_iBot[0]) && Up(g_iBot[2]), "both are up in the next round");
 			Waves(60);
+			ReadyAll(); // a Medic's beam from far away finishes it while a teammate stands at the marker
+			ForgetAll();
+			FindConVar("titan_revive_seconds").FloatValue = 30.0;
+			Kill(0);
+			Wait(0.7);
+		}
+		case 52:
+		{
+			Marker_Room(0);
+			GoBeside(1, 0);
+			Wait(1.2);
+		}
+		case 53:
+		{
+			Check_Running(0, 1);
+			Beam_Finish(4, 0);
+			Wait(0.7);
+		}
+		case 54:
+		{
+			Check_Up(0);
+			Check_Paid(4, 1); // once: from TF2 only
+			Check_Paid(1, 1);
+			Check_Clean("after the Medic's beam");
+			FindConVar("titan_revive_seconds").FloatValue = 4.0;
 			ReadyAll();
 			ForgetAll();
 			return End();

@@ -330,10 +330,7 @@ public Action Timer_AoeTick(Handle timer, DataPack pack)
 	if (flag == INVALID_ENT_REFERENCE)
 	{
 		s_hTimer[owner][i] = null;
-		if (s_Kinds[i].effect == AoeEffect_Giant)
-		{
-			Aoe_GiantOffAll(owner);
-		}
+		Aoe_Remove(owner, i); // a round restart took the flag: nobody stays a giant or light
 		return Plugin_Stop;
 	}
 	float center[3], pos[3];
