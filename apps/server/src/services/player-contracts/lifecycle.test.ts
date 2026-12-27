@@ -179,7 +179,8 @@ describe("player contract lifecycle", () => {
 		expect(await creditsOf(other.author.userId)).toBe(START);
 		expect(await creditsOf(over.author.userId)).toBe(START - 600);
 		const left = await PlayerContractModel.findById(gone.oid).lean();
-		expect(left).toMatchObject({ settledAt: null, status: "pending" });
+		expect(left?.status).toBe("pending");
+		expect(left?.settledAt ?? null).toBeNull();
 	});
 
 	test("staff reject refunds pool and fee and is logged", async () => {
