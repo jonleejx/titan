@@ -117,10 +117,11 @@ export function ConnectBar({
 	const [opened, setOpened] = useState(() => wasOpened(match.id));
 	const left = since + CONNECT_AFTER_MS - now;
 	const connect = () => {
-		rememberOpened(match.id);
-		setOpened(true);
-		announceJoin();
-		platform().joinServer(match.connectUrl);
+		if (announceJoin()) {
+			rememberOpened(match.id);
+			setOpened(true);
+			platform().joinServer(match.connectUrl);
+		}
 	};
 	const latest = useRef(connect);
 	useEffect(() => {

@@ -27,6 +27,7 @@ import { ActionsButton } from "@/components/core/actions-button";
 import { useSendInvite } from "@/components/guilds/use-send-invite";
 import { ThankConfirm } from "@/components/helpers/thank-confirm";
 import { useHelpers, useThankHelper } from "@/components/helpers/use-helpers";
+import { announceJoin } from "@/components/servers/announce-join";
 import {
 	useCanInvite,
 	useInviteToParty,
@@ -115,7 +116,9 @@ export function ProfileMorePopup({
 			id: "join",
 			label: `Join ${name}'s game`,
 			onSelect: () => {
-				window.location.href = steamConnectUrl(serverIp);
+				if (announceJoin()) {
+					window.location.href = steamConnectUrl(serverIp);
+				}
 			},
 		}),
 		{

@@ -23,6 +23,7 @@ import { TrophyShelfSlot } from "@/components/bounty-heads/trophy-shelf-slot";
 import { isAway, PresenceDot } from "@/components/core/presence-dot";
 import { wornId } from "@/components/flair/flair-model";
 import { ItemTile } from "@/components/items/item-tile";
+import { JoinLink } from "@/components/servers/join-link";
 import { SteamIcon } from "@/components/site/steam-sign-in-button";
 import { contributorLevelOf } from "@/components/social/contributor-level-chip";
 import { donorLevelOf } from "@/components/social/donor-level-chip";
@@ -104,7 +105,7 @@ function JoinButton({ presence, name }: { presence: Presence; name: string }) {
 		<Button
 			nativeButton={false}
 			render={
-				<a
+				<JoinLink
 					aria-label="Join game"
 					href={steamConnectUrl(presence.serverIp)}
 					title={`Connect to ${name}'s ${last}game at ${presence.serverIp}`}

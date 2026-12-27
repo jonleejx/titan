@@ -19,6 +19,7 @@ import {
 import Link from "next/link";
 import { ZoneText } from "@/components/core/zone-text";
 import { SnowCap } from "@/components/seasonal/snow-cap";
+import { announceJoin } from "@/components/servers/announce-join";
 import { NewHere, useNewIds } from "@/components/site/section-visit";
 import { PlayerLink } from "@/components/social/profile-hover";
 import { newFirst } from "@/hooks/use-news";
@@ -58,6 +59,7 @@ export function EventActions({ event }: { event: EventItem }) {
 			<a
 				className={buttonVariants({ size: "sm", variant: "secondary" })}
 				href={steamConnectUrl(event.serverIp)}
+				onClick={announceJoin}
 			>
 				<PlayIcon /> Connect
 			</a>

@@ -107,9 +107,10 @@ export function InterestedJoin({ className, onJoin, target }: JoinProps) {
 		<Button
 			className={className}
 			nativeButton={false}
-			onClick={() => {
-				announceJoin();
-				onJoin?.();
+			onClick={(event) => {
+				if (announceJoin(event)) {
+					onJoin?.();
+				}
 			}}
 			render={<a aria-label={`Join ${data.server}`} href={data.connectUrl} />}
 		>

@@ -44,9 +44,10 @@ function JoinNow({ match }: { match: ServerQueueMatch }) {
 		<Button
 			className={cn(BIG, BRAND)}
 			onClick={() => {
-				rememberOpened(match.id);
-				announceJoin();
-				platform().joinServer(match.connectUrl);
+				if (announceJoin()) {
+					rememberOpened(match.id);
+					platform().joinServer(match.connectUrl);
+				}
 			}}
 		>
 			Join now

@@ -147,8 +147,9 @@ export function useJoinWanted(state: InterestedState) {
 					toast.info(`Type !servers in chat to go to ${join.server}.`);
 					return;
 				}
-				announceJoin();
-				platform().joinServer(join.connectUrl);
+				if (announceJoin()) {
+					platform().joinServer(join.connectUrl);
+				}
 				return;
 			}
 			if (join.state === "start" && join.play) {

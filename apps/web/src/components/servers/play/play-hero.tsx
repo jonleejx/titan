@@ -211,11 +211,9 @@ export function randomPool(rows: readonly Row[]): Row[] {
 /** Opens Steam on a random server from `pool`. */
 export function joinRandom(pool: readonly Row[]): void {
 	const row = pool[Math.floor(Math.random() * pool.length)];
-	if (!row) {
-		return;
+	if (row && announceJoin()) {
+		window.location.href = row.server.connectUrl;
 	}
-	announceJoin();
-	window.location.href = row.server.connectUrl;
 }
 
 /** "Random": any server with room, short so it fits beside its neighbour. */

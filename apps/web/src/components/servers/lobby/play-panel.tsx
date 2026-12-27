@@ -65,9 +65,10 @@ export function PlayButton({
 			className={cn("lobby-play", className)}
 			data-joining={busy ? "" : undefined}
 			href={row.server.connectUrl}
-			onClick={() => {
-				setJoining(serverId);
-				announceJoin();
+			onClick={(event) => {
+				if (announceJoin(event)) {
+					setJoining(serverId);
+				}
 			}}
 		>
 			{busy ? (
