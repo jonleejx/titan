@@ -27,6 +27,26 @@ bool Mvm_IsHuman(int client)
 	return client > 0 && client <= MaxClients && IsClientInGame(client) && !IsFakeClient(client);
 }
 
+/**
+ * From OnClientDisconnect: nobody stays, not even a player who still joins. What was voted ends here, not in a
+ * timer: an empty server sleeps. The next group votes for itself (#3165, #3630).
+ */
+bool Mvm_LastLeaves(int client)
+{
+	if (IsFakeClient(client))
+	{
+		return false;
+	}
+	for (int other = 1; other <= MaxClients; other++)
+	{
+		if (other != client && IsClientConnected(other) && !IsFakeClient(other))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
 /** From AskPluginLoad2: Attack on Teufort is not on every server. */
 void Mvm_MarkOptional()
 {

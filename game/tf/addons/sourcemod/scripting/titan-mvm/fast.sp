@@ -1,7 +1,7 @@
 // titan-mvm: Fast mode (#1150). Every defender has 30,000 cash at the start of
 // the mission (players who join later are topped up to it too) and the wave
 // readies up on its own a short while after the setup starts (ready.sp). On
-// with titan_mvm_fast, or for the rest of the map by a players' vote (!fastmode).
+// with titan_mvm_fast, or by a players' vote (!fastmode) for the rest of the map or until everyone left.
 // titan-economy pays half the wave and mission XP while it is on, and until the next mission
 // when it was voted off after somebody got the cash (TitanMvm_FastMission, #2729).
 //
@@ -28,7 +28,7 @@ static bool g_bFastPaid[MAXPLAYERS + 1];     // the bonus is in the player's cas
 static bool g_bFastGiven;                    // somebody got extra cash this mission
 static bool g_bFastVoteOn;                   // the running vote turns Fast mode on
 static bool g_bFastFailed;                   // a wave failed: the next round start restores cash
-static bool g_bFastQuiet;                    // the map ends: no chat line for the reset
+static bool g_bFastQuiet;                    // the map ends or everyone left: no chat line for the reset
 
 /** From RatingTimes_CreateNative (AskPluginLoad2). */
 void Fast_CreateNative()
@@ -106,13 +106,7 @@ bool Fast_BonusDue(int client)
 
 void Fast_OnMapEnd()
 {
-	if (g_bFastVoted)
-	{
-		g_bFastVoted = false;
-		g_bFastQuiet = true;
-		g_cvFast.SetBool(false);
-		g_bFastQuiet = false;
-	}
+	Fast_EndVoted();
 	g_bFastFailed = false;
 	Fast_Forget();
 }
@@ -120,6 +114,25 @@ void Fast_OnMapEnd()
 void Fast_OnDisconnect(int client)
 {
 	g_bFastPaid[client] = false;
+	if (g_bFastVoted && Mvm_LastLeaves(client))
+	{
+		LogMessage("The Fast mode vote is over: everyone left.");
+		Fast_EndVoted();
+		// The extra cash left with them. Who comes back gets theirs again, and then it counts again (Fast_Pay).
+		g_bFastGiven = false;
+	}
+}
+
+/** What the players voted for this map is over. */
+static void Fast_EndVoted()
+{
+	if (g_bFastVoted)
+	{
+		g_bFastVoted = false;
+		g_bFastQuiet = true;
+		g_cvFast.SetBool(false);
+		g_bFastQuiet = false;
+	}
 }
 
 /** A new mission: nobody has a bonus yet. */

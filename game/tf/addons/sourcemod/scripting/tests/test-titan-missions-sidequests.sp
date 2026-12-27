@@ -38,6 +38,7 @@ public void OnPluginStart()
 	Tests_Run("SideQuest_MostCommonClass", Test_MostCommonClass);
 	Tests_Run("SideQuest_FormatClock", Test_FormatClock);
 	Tests_Run("SideQuest_ChanceHits", Test_ChanceHits);
+	Tests_Run("SideQuest_WaitsForPlayers", Test_WaitsForPlayers);
 	Tests_Run("SideQuest_LeastSeconds", Test_LeastSeconds);
 	Tests_Run("SideQuest_GiantFresh", Test_GiantFresh);
 	Tests_Run("SideQuest_Percent", Test_Percent);
@@ -205,6 +206,14 @@ void Test_ChanceHits()
 	AssertFalse("99 at 99", SideQuest_ChanceHits(99, 99));
 	AssertFalse("never at 0", SideQuest_ChanceHits(0, 0));
 	AssertTrue("always at 100", SideQuest_ChanceHits(100, 99));
+}
+
+void Test_WaitsForPlayers()
+{
+	AssertTrue("PvP waits", SideQuest_WaitsForPlayers(true, false));
+	AssertFalse("PvP round", SideQuest_WaitsForPlayers(false, false));
+	AssertFalse("MvM setup keeps the flag up", SideQuest_WaitsForPlayers(true, true));
+	AssertFalse("MvM wave", SideQuest_WaitsForPlayers(false, true));
 }
 
 // The numbers of sideQuestMinSeconds in packages/game-contract (#1990).

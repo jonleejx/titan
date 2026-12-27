@@ -9,11 +9,9 @@
 // random effects from their pool (chaos-pure.sp), and the robots roll 1 from theirs. An effect
 // applies at once and lasts the mission; each is picked once. A team whose pool is empty gets a
 // repeatable boost instead: Power Surge (defenders) or Overclock (robots), +10% damage a stack.
-// The effects themselves are in chaos-effects.sp. A new mission, or the same one from the start
-// (#3256, chaos-mission.sp), starts the pools over; the convar going to 0, the end of the MvM game
-// or the map's end turns Chaos off.
-//
-// Players learn about !chaos the first time they spawn on a map where it can run.
+// The effects are in chaos-effects.sp. A new mission, or the same one from the start (#3256, chaos-mission.sp),
+// starts the pools over; the convar at 0, the end of the MvM game, the last player who leaves (#3630) or the map's
+// end turns Chaos off. Players learn about !chaos the first time they spawn on a map where it can run.
 
 #define CHAOS_VOTE_TIME 30
 #define CHAOS_SOUND "misc/halloween/spell_lightning_ball_cast.wav"
@@ -73,6 +71,10 @@ void Chaos_OnDisconnect(int client)
 {
 	g_bChaosTold[client] = false;
 	ChaosFx_OnDisconnect(client);
+	if (g_bChaosOn && Mvm_LastLeaves(client))
+	{
+		Chaos_TurnOff("everyone left");
+	}
 }
 
 bool Chaos_RedHas(int effect)

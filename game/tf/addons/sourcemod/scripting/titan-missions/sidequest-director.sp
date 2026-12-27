@@ -263,12 +263,18 @@ public Action SideQuest_DrawTimer(Handle timer)
 	{
 		g_flSqNextDraw = now + g_cvSqInterval.FloatValue;
 	}
-	if (now < g_flSqNextDraw || !SideQuest_MayStart() || GameRules_GetProp("m_bInWaitingForPlayers") != 0)
+	if (now < g_flSqNextDraw || !SideQuest_MayStart()
+		|| SideQuest_WaitsForPlayers(GameRules_GetProp("m_bInWaitingForPlayers") != 0, QL_IsMvM()))
 	{
 		return Plugin_Continue;
 	}
+	bool between = SideQuestNoUpgrades_CanStart();
+	if (between && (g_iSqLastKind == SQ_KIND_NOUPGRADES || !SideQuest_KindOn(SQ_KIND_NOUPGRADES)))
+	{
+		return Plugin_Continue; // nothing to draw between waves: the draw waits for the wave
+	}
 	bool kinds = SideQuest_CanHost();
-	bool goal = Run_GoalDue();
+	bool goal = !between && Run_GoalDue();
 	if ((!kinds && !goal) || (kinds && !SideQuest_RoundReady()))
 	{
 		return Plugin_Continue; // the draw waits until something can start

@@ -30,7 +30,10 @@ describe("titan-mvm reloaded in the middle of a mission", () => {
 		const late = init.slice(init.indexOf("if (g_bLate && g_cvFast.BoolValue)"));
 		expect(late).toContain("g_bFastVoted = true;");
 		expect(late).toContain("g_bFastGiven = true;");
-		expect(code(fast, "void Fast_OnMapEnd()")).toContain("if (g_bFastVoted)");
+		expect(code(fast, "void Fast_OnMapEnd()")).toContain("Fast_EndVoted();");
+		const end = code(fast, "static void Fast_EndVoted()");
+		expect(end).toContain("if (g_bFastVoted)");
+		expect(end).toContain("g_cvFast.SetBool(false);");
 	});
 
 	test("the players are told that the run does not count (#3339)", () => {
