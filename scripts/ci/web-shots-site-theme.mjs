@@ -4,11 +4,13 @@
 // is how its look is proven on the live pages. A reload takes it off again.
 
 import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
-const SHEET = new URL(
-	"../../packages/ui/src/styles/site-themes.css",
-	import.meta.url
-);
+// web-shots.yml runs a copy of this script outside the repo.
+const REPO = process.env.GITHUB_WORKSPACE
+	? pathToFileURL(`${process.env.GITHUB_WORKSPACE}/`)
+	: new URL("../../", import.meta.url);
+const SHEET = new URL("packages/ui/src/styles/site-themes.css", REPO);
 const PART = /^@import "(\.\/[^"]+)";$/gm;
 
 /**
