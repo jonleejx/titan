@@ -62,6 +62,25 @@ bool Enqueue(Job job, bool front)
 	return true;
 }
 
+// Somebody asks for a change to map: an older change that still waits for its download only
+// downloads now, else it would pull the server off the newer map (#3948). So at most one change
+// waits, and a change that runs after its download finds none older.
+void NewerChange(const char[] map)
+{
+	Job job;
+	for (int i = 0; i < g_hJobs.Length; i++)
+	{
+		g_hJobs.GetArray(i, job);
+		if (job.kind == Job_Command
+			&& (StrContains(job.command, "sm_map ", false) == 0 || StrContains(job.command, "changelevel ", false) == 0))
+		{
+			job.kind = Job_Prefetch;
+			g_hJobs.SetArray(i, job);
+			PrintToServer("[titan-mapfetch] %s only downloads now: a newer change to %s was asked for", job.maps, map);
+		}
+	}
+}
+
 // True when map waits in (or is downloading for) any job.
 bool Queued(const char[] map)
 {

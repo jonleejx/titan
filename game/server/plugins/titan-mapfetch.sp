@@ -330,6 +330,10 @@ public Action Listen_Changelevel(int client, const char[] command, int argc)
 		return Plugin_Stop;
 	}
 	FormatEx(line, sizeof(line), "changelevel %s", maps[0]);
+	if (!GameOver()) // not the game's own ask at the end of a map
+	{
+		NewerChange(maps[0]);
+	}
 	if (Hold(0, line, maps, 1))
 	{
 		return Plugin_Stop;
@@ -381,6 +385,10 @@ public Action Listen_Admin(int client, const char[] command, int argc)
 		g_sVoted[0] = '\0'; // newer than a pick that still downloads
 		Claim(maps[0], Why_Set, by);
 		return Plugin_Continue;
+	}
+	if (StrEqual(command, "sm_map", false))
+	{
+		NewerChange(maps[0]);
 	}
 	return Hold(client, line, maps, count) ? Plugin_Stop : Plugin_Continue;
 }
