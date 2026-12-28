@@ -8,6 +8,7 @@
 
 #include <sourcemod>
 #include <titan/common/number>
+#include <titan/common/format>
 
 #include "harness.sp"
 #include "../titan-supply/rate_pure.sp"
@@ -94,17 +95,19 @@ void Test_ContainerComes()
 void Test_FindText()
 {
 	char text[96];
-	Container_FindText(3, 0, 0, text, sizeof(text));
+	Container_FindText(3, 0, 0, 0, text, sizeof(text));
 	AssertStrEq("gems", text, "3 gems");
-	Container_FindText(1, 0, 0, text, sizeof(text));
+	Container_FindText(1, 0, 0, 0, text, sizeof(text));
 	AssertStrEq("one gem", text, "1 gem");
-	Container_FindText(0, 1, 0, text, sizeof(text));
+	Container_FindText(0, 90, 0, 0, text, sizeof(text));
+	AssertStrEq("three gems turned into credits", text, "$0.90");
+	Container_FindText(0, 0, 1, 0, text, sizeof(text));
 	AssertStrEq("a lucky coin", text, "1 lucky coin");
-	Container_FindText(0, 0, 1250, text, sizeof(text));
+	Container_FindText(0, 0, 0, 1250, text, sizeof(text));
 	AssertStrEq("XP", text, "1,250 XP");
-	Container_FindText(2, 2, 100, text, sizeof(text));
+	Container_FindText(2, 0, 2, 100, text, sizeof(text));
 	AssertStrEq("all of them", text, "2 gems, 2 lucky coins, 100 XP");
-	Container_FindText(0, 0, 0, text, sizeof(text));
+	Container_FindText(0, 0, 0, 0, text, sizeof(text));
 	AssertStrEq("nothing", text, "");
 }
 
