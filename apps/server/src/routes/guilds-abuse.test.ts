@@ -193,6 +193,26 @@ describe("invite spam", () => {
 		expect((await invite(guild.tag, owner, player)).status).toBe(200);
 	});
 
+	test("a join request is not told to an officer who blocked the player (#4426)", async () => {
+		const owner = await makeUser();
+		const guild = await createGuild(owner, { joinMode: "request" });
+		const officer = await makeUser();
+		await db.GuildMemberModel.create({
+			guildId: oid(guild.id),
+			rank: "officer",
+			steamId: officer.steamId,
+			userId: oid(officer.id),
+		});
+		const player = await makeUser();
+		await BlockModel.create({
+			blockedId: oid(player.id),
+			blockerId: oid(officer.id),
+		});
+		expect((await call("POST", `/${guild.tag}/join`, player)).status).toBe(200);
+		const told = await NotificationModel.find({ type: "guild.request" }).lean();
+		expect(told.map((n) => String(n.recipientId))).toEqual([owner.id]);
+	});
+
 	test("an identical open invite is not sent twice", async () => {
 		const { guild, officer, owner } = await crew();
 		const player = await makeUser();

@@ -53,6 +53,7 @@ import {
 	authorLabel,
 	type DeleteOptions,
 	deletedFields,
+	dropNotices,
 	isStaffRemoval,
 	logStaffDelete,
 	removalXp,
@@ -381,6 +382,7 @@ export async function deleteComment(
 		if (res.modifiedCount !== 1) {
 			return false;
 		}
+		await dropNotices({ commentId, postId: comment.postId }, session);
 		await PostModel.updateOne(
 			{ _id: comment.postId, commentCount: { $gt: 0 } },
 			{ $inc: { commentCount: -1 } },

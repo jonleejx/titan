@@ -86,6 +86,27 @@ export async function blockedEitherWay(
 	);
 }
 
+/**
+ * The blocks among `ids`, both ways: for each player in one, whom they may not
+ * be brought together with.
+ */
+export async function blocksAmong(
+	ids: readonly Id[]
+): Promise<Map<string, Set<string>>> {
+	const among = { $in: ids.map(oid) };
+	const rows = await BlockModel.find(
+		{ blockedId: among, blockerId: among },
+		{ blockedId: 1, blockerId: 1 }
+	).lean<{ blockedId: ObjectId; blockerId: ObjectId }[]>();
+	const apart = new Map<string, Set<string>>();
+	for (const row of rows) {
+		const [a, b] = [String(row.blockedId), String(row.blockerId)];
+		apart.set(a, (apart.get(a) ?? new Set()).add(b));
+		apart.set(b, (apart.get(b) ?? new Set()).add(a));
+	}
+	return apart;
+}
+
 /** Whether either of the two blocked the other. */
 export async function eitherBlocked(a: Id, b: Id): Promise<boolean> {
 	if (!(validId(a) && validId(b))) {
