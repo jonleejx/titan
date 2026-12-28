@@ -50,6 +50,7 @@ import { ProfileTabs } from "@/components/social/profile-tabs";
 import type { FeedPage, ProfileActivity } from "@/components/social/types";
 import { StaffViewLazy } from "@/components/staff-profile/staff-view-lazy";
 import { StaffViewSwitch } from "@/components/staff-profile/staff-view-switch";
+import { MoreByButton } from "@/components/updates/more-by-button";
 import {
 	type ProfilePlace,
 	placeTitle,
@@ -460,22 +461,27 @@ export async function ProfilePage({
 					/>
 				</aside>
 				<div className="order-1 min-w-0 lg:order-2">
-					<ProfileTabs
-						achievements={<AchievementsBoardLazy profile={data} />}
-						first={await first}
-						initialBlocked={blocked}
-						initialFeed={feed}
-						name={data.user.name}
-						runs={missions?.runs ?? null}
-						statistics={
-							<ProfileStats
-								legends={<ProfileLegends data={legends} />}
-								missions={<ProfileMissions data={missions} steamId={steamId} />}
-								profile={data}
-							/>
-						}
-						steamId={steamId}
-					/>
+					{/* On a phone the side column is below the open tab. */}
+					<MoreByButton whenStacked>
+						<ProfileTabs
+							achievements={<AchievementsBoardLazy profile={data} />}
+							first={await first}
+							initialBlocked={blocked}
+							initialFeed={feed}
+							name={data.user.name}
+							runs={missions?.runs ?? null}
+							statistics={
+								<ProfileStats
+									legends={<ProfileLegends data={legends} />}
+									missions={
+										<ProfileMissions data={missions} steamId={steamId} />
+									}
+									profile={data}
+								/>
+							}
+							steamId={steamId}
+						/>
+					</MoreByButton>
 				</div>
 			</div>
 		</ProfileFrame>

@@ -13,6 +13,7 @@ import {
 	type RestorableList,
 	useListRestore,
 } from "@/components/site/use-list-restore";
+import { useMoreByButton } from "@/components/updates/more-by-button";
 import { useNearEnd } from "@/components/updates/use-near-end";
 
 /**
@@ -29,6 +30,8 @@ import { useNearEnd } from "@/components/updates/use-near-end";
  *   link to the next numbered page (`nextHref`) where the page has one, so
  *   it still works before the script runs. Back and Forward come back to the
  *   same rows and the same spot (`useListRestore`).
+ * - `MoreByButton` goes around a list with more of the page below it: only
+ *   its button loads, or the part below could never be reached.
  * - `BackToTop` appears once the page has been scrolled a long way.
  *
  * Filters and sort stay in the address bar (each list keeps its own URL
@@ -114,7 +117,9 @@ export function InfiniteEnd({
 	const failed = query.isFetchNextPageError;
 	const loading = query.isFetchingNextPage;
 	const canLoad = query.hasNextPage && !loading && !failed;
-	useNearEnd(end, canLoad, query.fetchNextPage);
+	// A panel scrolls on its own: nothing of the page is below its list.
+	const byButton = useMoreByButton() && !inPanel;
+	useNearEnd(end, canLoad && !byButton, query.fetchNextPage);
 	useListRestore(query, { enabled: restore, id: restoreId ?? noun });
 	const more = (event: MouseEvent) => {
 		event.preventDefault();

@@ -51,20 +51,25 @@ export default async function ProfilesPage({ searchParams }: Props) {
 				description="Find players by name, SteamID, profile id or custom URL."
 				title="Profiles"
 			/>
-			<div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-				<section className="min-w-0 space-y-3">
-					<form action="/profiles" className="flex gap-2">
-						<Input
-							aria-label="Search players"
-							defaultValue={q}
-							maxLength={MAX_QUERY}
-							name="q"
-							placeholder="Search by name"
-						/>
-						<Button type="submit" variant="outline">
-							Search
-						</Button>
-					</form>
+			{/* The finder comes before the list: the list grows as it is scrolled,
+			    so on a phone a box below it can never be reached. */}
+			<div className="grid grid-cols-1 gap-x-6 gap-y-3 lg:grid-cols-[minmax(0,1fr)_300px] lg:grid-rows-[auto_1fr]">
+				<form action="/profiles" className="flex min-w-0 gap-2">
+					<Input
+						aria-label="Search players"
+						defaultValue={q}
+						maxLength={MAX_QUERY}
+						name="q"
+						placeholder="Search by name"
+					/>
+					<Button type="submit" variant="outline">
+						Search
+					</Button>
+				</form>
+				<aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+					<ProfileLookup />
+				</aside>
+				<section className="min-w-0">
 					{data.items.length === 0 ? (
 						<Empty className="border border-dashed">
 							<EmptyHeader>
@@ -76,9 +81,6 @@ export default async function ProfilesPage({ searchParams }: Props) {
 						<ProfileDirectoryList first={data} limit={PAGE_SIZE} q={q} />
 					)}
 				</section>
-				<aside>
-					<ProfileLookup />
-				</aside>
 			</div>
 		</PageContainer>
 	);
