@@ -71,6 +71,25 @@ describe("the !c menu while dead", () => {
 	});
 });
 
+describe("Prop Hunt, where no round ever counts as running (#4748)", () => {
+	test("items for the account need no round", () => {
+		expect(body(read("slots_rules.sp"), "bool Slots_IgnoresRound(")).toContain(
+			"Results_IsServerSide(fn)"
+		);
+	});
+
+	test("the other items name the mode as the reason", () => {
+		const gate = body(read("slots.sp"), "bool Slots_CheckUsable(");
+		const reason = gate.indexOf("if (Gamemode_HasNoRounds())");
+		expect(reason).toBeGreaterThan(gate.indexOf("!Gamemode_IsRoundActive()"));
+		expect(reason).toBeLessThan(gate.indexOf('"round_not_running"'));
+		const none = body(read("gamemode.sp"), "bool Gamemode_HasNoRounds(");
+		for (const mode of ["NormalMode", "VSH", "FF2", "SF2"]) {
+			expect(none).toContain(`!Gamemode_Is${mode}()`);
+		}
+	});
+});
+
 describe("the Queue Cutter Disc", () => {
 	test("uses the commands the boss plugins register", () => {
 		const command = body(read("bridge.sp"), "bool Bridge_Command(");

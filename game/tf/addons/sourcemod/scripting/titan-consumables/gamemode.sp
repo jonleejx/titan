@@ -266,6 +266,12 @@ bool Gamemode_IsArena()
 	return GameRules_GetProp("m_nGameType") == 4 || FindEntityByClassname(-1, "tf_logic_arena") != -1; // 4: TF_GAMETYPE_ARENA
 }
 
+/** Prop Hunt, and Deathrun without the Saxton Hale plugin: Gamemode_IsRoundActive never says yes here (#4748). */
+bool Gamemode_HasNoRounds()
+{
+	return !Gamemode_IsNormalMode() && !Gamemode_IsVSH() && !Gamemode_IsFF2() && !Gamemode_IsSF2();
+}
+
 /** Legacy g_bIsRoundActive(). */
 bool Gamemode_IsRoundActive()
 {
