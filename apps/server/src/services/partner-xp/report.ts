@@ -7,9 +7,10 @@
 // - the report id is the idempotency key: a retry of a paid report gets the
 //   stored result with `duplicate: true` and pays nothing;
 // - each line is worth titan's own rates (./rules.ts), times the tier share,
-//   within the player's hourly cap (UTC hour of the report) and the server's
-//   hourly cap (hour of arrival). Going over the server cap pays what is left
-//   and pauses the server for staff to look at it;
+//   within the player's and the server's hourly cap (UTC hour of the report,
+//   so a backlog sent after an outage is not one big hour, #4090). Going over
+//   the server cap pays what is left and pauses the server for staff to look
+//   at it;
 // - players with a titan profile are paid through the reward kernel as a site
 //   action (ledger reason `site:partner.xp`, ref the report), so the XP also
 //   counts as season XP and raises levels; the others are `held` on the
@@ -176,20 +177,16 @@ async function capLines(
 		{ session }
 	).lean<{ steamId: string; userId: mongoose.Types.ObjectId }[]>();
 	const userOf = new Map(profiles.map((p) => [p.steamId, p.userId]));
-	const playerHour = hourOf(Math.min(report.at * 1000, now.getTime()));
-	const serverHour = hourOf(now.getTime());
+	const hour = hourOf(Math.min(report.at * 1000, now.getTime()));
 	const serverKey = `p:${String(server._id)}`;
 	const used = await hourTotals(
-		steamIds.map((id) => `s:${id}`),
-		playerHour,
+		[serverKey, ...steamIds.map((id) => `s:${id}`)],
+		hour,
 		session
-	);
-	const serverUsed = (await hourTotals([serverKey], serverHour, session)).get(
-		serverKey
 	);
 	let left = Math.max(
 		0,
-		PARTNER_SERVER_HOURLY_CAP[server.tier] - (serverUsed ?? 0)
+		PARTNER_SERVER_HOURLY_CAP[server.tier] - (used.get(serverKey) ?? 0)
 	);
 	let over = false;
 	const lines: Line[] = [];
@@ -213,15 +210,15 @@ async function capLines(
 				.filter((l) => l.xp > 0)
 				.map((l) => ({
 					updateOne: {
-						filter: { hour: playerHour, key: `s:${l.steamId}` },
+						filter: { hour, key: `s:${l.steamId}` },
 						update: { $inc: { xp: l.xp } },
 						upsert: true,
 					},
 				})),
-			// Always written: two reports of one server conflict and retry.
+			// Always written: two reports of one hour conflict and retry.
 			{
 				updateOne: {
-					filter: { hour: serverHour, key: serverKey },
+					filter: { hour, key: serverKey },
 					update: { $inc: { xp: total } },
 					upsert: true,
 				},
