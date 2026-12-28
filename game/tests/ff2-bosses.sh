@@ -89,9 +89,10 @@ CFG
 fetch_map() { # FastDL serves game clients only
 	local f
 	for f in bsp nav; do
+		[[ $f != nav ]] || ! grep -qaF "maps/$1.nav" "$TF/maps/$1.bsp" || continue # the map packs its own, as vsh_2fortdesk_v8
 		curl -fsSL --retry 3 --max-time 300 -A "Half-Life 2" "https://zeus.titan.tf/tf/maps/$1.$f.bz2" | bunzip2 >"$TF/maps/$1.$f" || { rm -f "$TF/maps/$1".{bsp,nav}; NO="its $f is not on FastDL"; return 1; }
 	done
-	chown tf2:tf2 "$TF/maps/$1".{bsp,nav}
+	chown tf2:tf2 "$TF/maps/$1".*
 }
 play_maps() { # each map in turn; one that stops the server does not end the others
 	local before end

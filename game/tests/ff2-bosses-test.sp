@@ -3,7 +3,8 @@
 //
 // One bot outside the quota stands for the player, tf_bot_quota adds the other one, as on the live server. Both stand
 // still. In each round the boss gets a full rage and uses it with the voice command that players use; what changes in
-// the next seconds is written down. Then one of the two dies, in turns, and the round must end. It logs "BO ok: <check>",
+// the next seconds is written down. The boss must be open to damage again after it. Then one of the two dies, in turns,
+// and the round must end. It logs "BO ok: <check>",
 // "BO FAILED: <check>" and "BO look: <fact>", and "BO done" at the end.
 //
 // With bo_maps 1 it plays one round with the first boss on each map that the server loads: the round starts, both live for
@@ -24,6 +25,7 @@
 #define HEALTH 20000
 #define LIVE 15.0         // on a map: this long both live
 #define VOICE_WAIT 2.5
+#define OPEN_WAIT 15.0    // the longest rage that protects a boss takes 10 seconds
 #define HIT 100000.0      // more than any boss has
 #define CONDITIONS 131
 
@@ -39,6 +41,7 @@ enum
 	Phase_Wait = 0, // for the round of boss g_iNumber
 	Phase_Stand,
 	Phase_Rage,
+	Phase_Open,     // until the boss takes damage again
 	Phase_Live,     // on a map: nothing kills one of them
 	Phase_End,      // one of the two dies
 	Phase_Done
@@ -61,6 +64,8 @@ int g_iVoice;     // how often the voice command was used
 int g_iMaps;
 ConVar g_cvMaps;
 
+#include "ff2-bosses-conditions.sp"
+
 public Plugin myinfo =
 {
 	name = "Titan test: every boss",
@@ -73,6 +78,7 @@ public Plugin myinfo =
 public void OnPluginStart()
 {
 	g_cvMaps = CreateConVar("bo_maps", "0", "One round on each map instead of one round with each boss");
+	Conditions_Start();
 }
 
 public void OnMapStart()
@@ -281,6 +287,21 @@ Action Timer_Step(Handle timer)
 					Note("%d damage to the player", g_iHurt);
 				}
 				LogMessage("BO look: %s: the rage does: %s", g_sName, g_sRage[0] == '\0' ? "nothing that this test sees" : g_sRage);
+				Go(Phase_Open);
+			}
+		}
+		case Phase_Open:
+		{
+			if (boss == 0 || player == 0 || !IsPlayerAlive(boss) || !IsPlayerAlive(player))
+			{
+				Go(Phase_End);
+				return Plugin_Continue;
+			}
+			int takes = GetEntProp(boss, Prop_Data, "m_takedamage");
+			bool open = takes == 2 && !Protected(boss);
+			if (open || Waited() > OPEN_WAIT)
+			{
+				Check(open, "%s: takes damage after the rage (m_takedamage %d, %s)", g_sName, takes, Protected(boss) ? "protected" : "not protected");
 				Go(Phase_End);
 			}
 		}
@@ -310,13 +331,6 @@ Action Timer_Step(Handle timer)
 		}
 	}
 	return g_iPhase == Phase_Done ? Plugin_Stop : Plugin_Continue;
-}
-
-bool Protected(int client)
-{
-	return TF2_IsPlayerInCondition(client, TFCond_Ubercharged) || TF2_IsPlayerInCondition(client, TFCond_Bonked)
-		|| TF2_IsPlayerInCondition(client, TFCond_UberchargedHidden) || TF2_IsPlayerInCondition(client, TFCond_UberchargedCanteen)
-		|| TF2_IsPlayerInCondition(client, TFCond_UberchargedOnTakeDamage);
 }
 
 /** Both are there and alive; else the round of this boss is given up. */
