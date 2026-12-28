@@ -5,7 +5,8 @@
 // opened from it, by a tap on a link of the page or as the menu's link does.
 // `SPEED_RUNS` fresh sessions per page, the table has the median. No player or
 // topic is named in it. `SPEED_WHY=1` adds, per page, when its answer and its
-// scripts were in, how long the processor was busy, and what was downloaded.
+// scripts were in, how long the processor was busy, what was downloaded and,
+// from one more tap, which functions of the built files took the most time.
 // `SPEED_MODES` and `SPEED_WITHOUT` are those of web-speed.mjs: with "auto" the
 // site itself leaves the 3D out on a weak phone, as on a player's first visit.
 import { appendFileSync } from "node:fs";
@@ -13,6 +14,7 @@ import { appendFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
 import { slowLine } from "./web-speed-line.mjs";
+import { functionTimes } from "./web-speed-why.mjs";
 
 const SITE = "https://titan.tf";
 const PHONE = { cpu: 6, down: 200_000, height: 844, latency: 150, width: 390 };
@@ -125,7 +127,19 @@ function countLoads(cdp) {
 	return loads;
 }
 
-async function tap(browser, { from, link, to }, mode) {
+/** Runs `work`; with `isWatched` it also answers with the profiler's look. */
+async function watched(cdp, isWatched, work) {
+	if (!isWatched) {
+		return await work();
+	}
+	await cdp.send("Profiler.enable");
+	await cdp.send("Profiler.start");
+	const seen = await work();
+	const { profile } = await cdp.send("Profiler.stop");
+	return { ...seen, profile };
+}
+
+async function tap(browser, { from, link, to }, mode, isWatched = false) {
 	const line = await slowLine(PHONE);
 	let context;
 	try {
@@ -156,9 +170,11 @@ async function tap(browser, { from, link, to }, mode) {
 		await page.waitForTimeout(SETTLE_MS);
 		const loads = countLoads(cdp);
 		if (!link) {
-			const seen = await page.evaluate(
-				(options) => window.__watchTap(options),
-				{ longest: LONGEST_MS, to }
+			const seen = await watched(cdp, isWatched, () =>
+				page.evaluate((options) => window.__watchTap(options), {
+					longest: LONGEST_MS,
+					to,
+				})
 			);
 			return { ...seen, ...loads };
 		}
@@ -174,9 +190,12 @@ async function tap(browser, { from, link, to }, mode) {
 				{ capture: true, once: true }
 			);
 		}, LONGEST_MS);
-		await target.tap();
-		await page.waitForFunction(() => window.__tap !== undefined);
-		return { ...(await page.evaluate(() => window.__tap)), ...loads };
+		const seen = await watched(cdp, isWatched, async () => {
+			await target.tap();
+			await page.waitForFunction(() => window.__tap !== undefined);
+			return await page.evaluate(() => window.__tap);
+		});
+		return { ...seen, ...loads };
 	} finally {
 		await context?.close();
 		line.close();
@@ -233,6 +252,22 @@ function whyOf({ busy, files, ready }) {
 	];
 }
 
+/** The functions that took the most time in one more tap. */
+async function functionsOf(step, mode) {
+	try {
+		const { profile, ready } = await tap(chrome, step, mode, true);
+		const times = [...functionTimes(profile)].sort((a, b) => b[1] - a[1]);
+		return [
+			`most time in functions, content ${seconds(ready)}:`,
+			...times
+				.slice(0, 20)
+				.map(([name, ms]) => `  ${ms.toFixed(0)} ms ${name}`),
+		];
+	} catch (error) {
+		return [`no functions: ${String(error).slice(0, 200)}`];
+	}
+}
+
 const lines = [
 	...(without.length > 0 ? [`Without: \`${without.join(" ")}\``, ""] : []),
 	`| Tap to | Low performance mode | ${COLUMNS.map(([title]) => title).join(" | ")} | Content of each tap |`,
@@ -268,6 +303,7 @@ for (const { mode, step } of steps) {
 	if (process.env.SPEED_WHY === "1") {
 		const middle = median(results.map(({ ready }) => ready));
 		const why = whyOf(results.find(({ ready }) => ready === middle));
+		why.push(...(await functionsOf(step, mode)));
 		console.log(why.join("\n"));
 	}
 }
