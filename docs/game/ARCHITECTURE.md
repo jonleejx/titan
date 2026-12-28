@@ -1657,6 +1657,7 @@ These field names are the **cross-domain contract**. Other plugins read them by 
 | `profile` | foundation | public | `steamId, userId, name, country, score, level, levelProgress, rebirth{count, boost, lifetimeLevel, spentXp}, joinedAt, siteRole, description, plus{active, expiresAt}, username` |
 | `settings` | foundation | private | every `Profile.gameSettings` key (camelCase, as in `core.ts`), incl. `autoConvert` |
 | `social` | players-chat | public | `unreadNotifications, creator{youtube, twitch}, weeklyHours, discordInvited, guildInvites, contentInstalled, rank{global, national}` (rank cached 10 min server-side) |
+| `party` | players-chat | private | `here[]` (SteamID64 of the other members of the player's party on the calling server, official servers only, for the team on join, #4954) |
 | `wallet` | economy | private | `credits` (cents), `gems, luckycoins` |
 | `stats` | economy | public | `kills, assists, deaths, robotKills, robotAssists, robotDeaths, roundsWon, questsCompleted` |
 | `limits` | economy | private | `missionXpLeft` (base milli-XP of finished missions still paid today, UTC), `resetsAt` (next UTC midnight, unix seconds) (#2943) |
@@ -1681,8 +1682,7 @@ These field names are the **cross-domain contract**. Other plugins read them by 
 
 Hot paths (§7.2) that handlers may patch without a rev bump: `profile.score`, `profile.level`,
 `profile.levelProgress`, `wallet.*`, `stats.*`, `quests.items.<i>.progress`,
-`challenges.items.<i>.progress`, `contracts.active.score`, `contracts.active.tasks.<i>.progress`,
-`community.contribution`, `community.overtimePoints`, `community.weekId`, `social.weeklyHours`, `bounty.openCents`, `limits.*`.
+`challenges.items.<i>.progress`, `contracts.active.score`, `contracts.active.tasks.<i>.progress`, `community.contribution`, `community.overtimePoints`, `community.weekId`, `social.weeklyHours`, `bounty.openCents`, `limits.*`.
 
 Server sections (bootstrap):
 
