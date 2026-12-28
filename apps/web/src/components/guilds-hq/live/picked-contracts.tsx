@@ -146,7 +146,7 @@ export function ContractContributors({
 						</PlayerLink>
 						<PlayerBadges marks="contributor" steamId={player.steamId} />
 						<span className="text-muted-foreground tabular-nums">
-							{amount(points)}
+							{`${amount(points)} ${points === 1 ? "point" : "points"}`}
 						</span>
 					</li>
 				))}

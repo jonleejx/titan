@@ -168,14 +168,14 @@ describe("ContractContributors", () => {
 	});
 
 	test("somebody who left still counts, never as 5 of 4 (#4277)", () => {
-		const html = (over: boolean, contributors: number) =>
+		const html = (over: boolean, contributors: number, points = 40) =>
 			renderToStaticMarkup(
 				<ContractContributors
 					contract={contract({
 						contributors,
 						top: [
 							{
-								amount: 40,
+								amount: points,
 								player: {
 									avatar: "",
 									name: "Made up player",
@@ -193,6 +193,9 @@ describe("ContractContributors", () => {
 		expect(html(true, 1)).toContain("1 member added");
 		expect(html(false, 3)).toContain("3 of 4 added");
 		expect(html(false, 5)).toContain("5 of 5 added");
+		// The number stands right after the player's level, so it says what it is.
+		expect(html(false, 1)).toContain(">40 points<");
+		expect(html(false, 1, 1)).toContain(">1 point<");
 	});
 });
 
