@@ -89,6 +89,7 @@ import { REDACT_CONFIG, requestEvents } from "./lib/logging";
 import { httpMetrics, metricsRoute } from "./lib/metrics-routes";
 import { SCALAR_SCRIPT } from "./lib/openapi";
 import { apiDescriptionRoutes } from "./lib/openapi-routes";
+import { honestDiscovery } from "./lib/openid-discovery";
 import { keepPageCsp } from "./lib/page-csp";
 import { readDeadline } from "./lib/read-deadline";
 import { recordEconomy } from "./lib/request-log";
@@ -405,7 +406,10 @@ export function createApp() {
 		reportLinkFailure(c.req.path, response, userId);
 		return steamLimitPage(
 			c.req.raw,
-			connectErrorPage(c.req.raw, withRetryAfter(response))
+			connectErrorPage(
+				c.req.raw,
+				withRetryAfter(await honestDiscovery(c.req.raw, response))
+			)
 		);
 	});
 

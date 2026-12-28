@@ -66,7 +66,16 @@
 				"additionalProperties": false
 			}
 		},
-		"securitySchemes": {"bearer":{"description":"Machine token (`Authorization: Bearer …`): JOBS_SECRET, CI_PATCH_SECRET, DISCORD_API_KEY, SUPPORT_RSS_TOKEN or the trade bot's signed token, depending on the route.","scheme":"bearer","type":"http"},"gameServer":{"description":"Game API v1 server token (`Authorization: Bearer gs_…`), issued per game server in /admin/servers.","scheme":"bearer","type":"http"},"session":{"description":"Better Auth session cookie (`hype.session_token`), set by Steam sign-in.","in":"cookie","name":"hype.session_token","type":"apiKey"}}
+		"securitySchemes": {
+			"app": {"description":"A registered app's own token (`Authorization: Bearer titan_token_…`), from `POST /api/auth/oauth2/token` with `grant_type=client_credentials`.","scheme":"bearer","type":"http"},
+			"appClient": {"description":"A registered app's client ID and client secret, as HTTP Basic.","scheme":"basic","type":"http"},
+			"bearer": {"description":"Machine token (`Authorization: Bearer …`): JOBS_SECRET, CI_PATCH_SECRET, DISCORD_API_KEY, SUPPORT_RSS_TOKEN or the trade bot's signed token, depending on the route.","scheme":"bearer","type":"http"},
+			"gameServer": {"description":"Game API v1 server token (`Authorization: Bearer gs_…`), issued per game server in /admin/servers.","scheme":"bearer","type":"http"},
+			"github": {"description":"GitHub's signature of the webhook body: the HMAC-SHA256 with the shared secret.","in":"header","name":"X-Hub-Signature-256","type":"apiKey"},
+			"partner": {"description":"A partner server (`Authorization: Bearer tpk_<partner id>`). The headers `x-titan-timestamp` and `x-titan-signature` go with it, as the route describes.","scheme":"bearer","type":"http"},
+			"player": {"description":"The token of a player who signed in with Login with Titan (`Authorization: Bearer titan_token_…`), from `POST /api/auth/oauth2/token` with `grant_type=authorization_code`.","scheme":"bearer","type":"http"},
+			"session": {"description":"Better Auth session cookie (`hype.session_token`), set by Steam sign-in.","in":"cookie","name":"hype.session_token","type":"apiKey"}
+		}
 	},
 	"info": {"description":"Hype REST API. Errors: `{ error: { code, message, details? } }`. Mutations accept an `Idempotency-Key` header. See docs/CONVENTIONS.md.","title":"Hype API","version":"1.0.0"},
 	"openapi": "3.1.0",
@@ -15673,9 +15682,9 @@
 							]
 						}
 					},
-					{"in":"query","name":"kind","required":false,"schema":{"type":"string","enum":["hat","frame","backdrop","nameplate","effect","banner","nameStyle","theme","siteTheme","stance","taunt","avatar","unusual","pose","still","moving","tool","paint"]}},
+					{"in":"query","name":"kind","required":false,"schema":{"description":"One kind of Site Look or Consumable. Works with that category or with Any; other categories ignore it","type":"string","enum":["hat","frame","backdrop","nameplate","effect","banner","nameStyle","theme","siteTheme","stance","taunt","avatar","unusual","pose","still","moving","tool","paint"]}},
 					{"in":"query","name":"limit","required":false,"schema":{"default":60,"type":"integer","minimum":1,"maximum":100}},
-					{"in":"query","name":"order","required":false,"schema":{"default":1,"type":"integer","minimum":1,"maximum":10}},
+					{"in":"query","name":"order","required":false,"schema":{"default":1,"description":"1 name A-Z, 2 name Z-A, 3 newest, 4 oldest, 5 highest price, 6 lowest price, 7 rarest, 8 least rare, 9 best selling in 7 days, 10 best selling ever","type":"integer","minimum":1,"maximum":10}},
 					{"in":"query","name":"page","required":false,"schema":{"default":1,"type":"integer","minimum":1,"maximum":10000}},
 					{"in":"query","name":"search","required":false,"schema":{"default":"","type":"string","maxLength":100}}
 				]
@@ -27771,7 +27780,7 @@
 				"tags": ["github"],
 				"summary": "GitHub webhook of the Contributor badge",
 				"description": "Called by GitHub only (the organisation webhook, content type application/json, event Pull requests). The body is accepted when X-Hub-Signature-256 is the HMAC-SHA256 of the raw body with the shared secret. A merged pull request into the default branch of a public repository gives its author the Contributor badge when that GitHub account is linked to a player. A delivery is acted on once. While the webhook is switched off every request is answered 401.",
-				"security": [],
+				"security": [{"github":[]}],
 				"x-required-role": "github-webhook"
 			}
 		},
@@ -44398,7 +44407,7 @@
 				"tags": ["partner"],
 				"summary": "Titan staff for a partner server",
 				"description": "Called by the titan-partner SourceMod plugin only (titantf/titan#57). Signed like `POST /xp-reports`, with the empty string as the payload. Answers Titan's staff with the SourceMod flags they hold on Titan's own servers (grants for every server only, never `z`), for the plugin to make them admins. `enabled` is false and the list empty until Titan staff turn `titanStaff` on for the partner server. An unknown or revoked key or a bad signature is answered 401.",
-				"security": [],
+				"security": [{"partner":[]}],
 				"x-required-role": "partner-server"
 			}
 		},
@@ -44415,7 +44424,7 @@
 				"tags": ["partner"],
 				"summary": "Partner server XP report",
 				"description": "Called by the titan-partner SourceMod plugin only. Headers: `Authorization: Bearer tpk_<partner id>`, `x-titan-timestamp` (unix seconds, within 5 minutes) and `x-titan-signature`, the hex HMAC-SHA256 of `titan-partner-v1\\n<partner id>\\n<timestamp>\\n<sha256 hex of payload>` keyed with the sha256 hex of the key's secret part. The body is `{ payload }`, the report as a JSON string. A report id is paid once: a retry answers the stored result with `duplicate: true`. A paused server is answered 403 (keep the report and retry later), an unknown or revoked key or a bad signature 401.",
-				"security": [],
+				"security": [{"partner":[]}],
 				"x-required-role": "partner-server"
 			}
 		},
@@ -48526,7 +48535,23 @@
 				},
 				"tags": ["progression"],
 				"summary": "Contracts hub",
-				"description": "Every contract run (open and the 20 most recent) and active daily contract of the signed-in player, the live Contract market (offered, or locked with the reason), the server clock, the side contract count and the daily contract drop timer. Visitors get the market only. Filters are comma lists in the query (track, status, kind, cls, mode, map, reward, level, tier, time; OR inside one, AND across them), `q` searches the text and `sort` is one of board, progress, newest, ending, reward, difficulty, az. `status` defaults to new,active,ready (`any` for all). `use=saved` applies the view saved with PUT /view instead. `view` in the answer holds the matching ids in order and the count of every filter value; `contracts` always holds them all."
+				"description": "Every contract run (open and the 20 most recent) and active daily contract of the signed-in player, the live Contract market (offered, or locked with the reason), the server clock, the side contract count and the daily contract drop timer. Visitors get the market only. Filters are comma lists in the query (track, status, kind, cls, mode, map, reward, level, tier, time; OR inside one, AND across them), `q` searches the text and `sort` is one of board, progress, newest, ending, reward, difficulty, az. `status` defaults to new,active,ready (`any` for all). `use=saved` applies the view saved with PUT /view instead. `view` in the answer holds the matching ids in order and the count of every filter value; `contracts` always holds them all.",
+				"parameters": [
+					{"in":"query","name":"cls","required":false,"schema":{"description":"Class. A comma list of: scout, soldier, pyro, demoman, heavy, engineer, medic, sniper, spy, any","type":"string"}},
+					{"in":"query","name":"kind","required":false,"schema":{"description":"Kind of contract. A comma list of: job, side, class, quest, challenge","type":"string"}},
+					{"in":"query","name":"layout","required":false,"schema":{"description":"How the page draws the cards. It filters nothing","type":"string","enum":["grid","stack","list"]}},
+					{"in":"query","name":"level","required":false,"schema":{"description":"Difficulty. A comma list of: 1, 2, 3, 4, 5","type":"string"}},
+					{"in":"query","name":"map","required":false,"schema":{"description":"Map. A comma list of at most 20 names, or any","type":"string"}},
+					{"in":"query","name":"mode","required":false,"schema":{"description":"Game mode. A comma list of at most 20 names, or any","type":"string"}},
+					{"in":"query","name":"q","required":false,"schema":{"description":"Search in the text","type":"string","maxLength":100}},
+					{"in":"query","name":"reward","required":false,"schema":{"description":"Reward. A comma list of: credits, gems, item, xp, battlepassXp, luckycoins, plus","type":"string"}},
+					{"in":"query","name":"sort","required":false,"schema":{"description":"Order, board without it","type":"string","enum":["board","progress","newest","ending","reward","difficulty","az"]}},
+					{"in":"query","name":"status","required":false,"schema":{"description":"Status, new,active,ready without it. A comma list of: new, active, ready, claimed, ended, any (alone, for all)","type":"string"}},
+					{"in":"query","name":"tier","required":false,"schema":{"description":"Rank. A comma list of: s, ss, sss, grand, year10, year100, hard","type":"string"}},
+					{"in":"query","name":"time","required":false,"schema":{"description":"Time limit. A comma list of: event, timed, none","type":"string"}},
+					{"in":"query","name":"track","required":false,"schema":{"description":"Tracked or not. A comma list of: tracked, untracked","type":"string"}},
+					{"in":"query","name":"use","required":false,"schema":{"description":"The view saved with PUT /view, instead of the other fields","type":"string","enum":["saved"]}}
+				]
 			}
 		},
 		"/api/progression/hub/challenges/{id}/drop": {
@@ -75016,7 +75041,7 @@
 				"summary": "One player's public profile",
 				"description": "Needs an app token: `Authorization: Bearer titan_token_…`, from `POST /api/auth/oauth2/token` with `grant_type=client_credentials`. 120 requests a minute for each app. A private profile answers with name, avatar and level only.",
 				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string"}}],
-				"security": [],
+				"security": [{"app":[]}],
 				"x-required-role": "app"
 			}
 		},
@@ -75038,7 +75063,7 @@
 				"tags": ["public-api"],
 				"summary": "Every Titan server with its live state",
 				"description": "Needs an app token: `Authorization: Bearer titan_token_…`, from `POST /api/auth/oauth2/token` with `grant_type=client_credentials`. 120 requests a minute for each app. The answer is at most 5 seconds old.",
-				"security": [],
+				"security": [{"app":[]}],
 				"x-required-role": "app"
 			}
 		},
@@ -76402,6 +76427,7 @@
 				"operationId": "auth_oauthToken",
 				"requestBody": {"content":{"application/x-www-form-urlencoded":{"schema":{"properties":{"code":{"type":"string"},"code_verifier":{"type":"string"},"grant_type":{"enum":["authorization_code","client_credentials"],"type":"string"},"redirect_uri":{"type":"string"}},"required":["grant_type"],"type":"object"}}},"required":true},
 				"responses": {"200":{"content":{"application/json":{"schema":{"properties":{"access_token":{"type":"string"},"expires_in":{"type":"integer"},"id_token":{"description":"Only for a player's sign-in","type":"string"},"scope":{"type":"string"},"token_type":{"type":"string"}},"required":["access_token","expires_in","token_type"],"type":"object"}}},"description":"The token"},"default":{"content":{"application/json":{"schema":{"properties":{"error":{"type":"string"},"error_description":{"type":"string"}},"required":["error"],"type":"object"}}},"description":"OAuth error (`{ error, error_description }`)"}},
+				"security": [{"appClient":[]}],
 				"summary": "Login with Titan: swap the code for a token",
 				"tags": ["auth"]
 			}
@@ -76411,7 +76437,7 @@
 				"description": "Login with Titan, step 3: who signed in. Send the player's token as `Authorization: Bearer`. The name and picture need the scope `profile`.",
 				"operationId": "auth_oauthUserinfo",
 				"responses": {"200":{"content":{"application/json":{"schema":{"properties":{"family_name":{"type":"string"},"given_name":{"type":"string"},"name":{"type":"string"},"picture":{"type":"string"},"steam_id":{"type":"string"},"sub":{"type":"string"}},"required":["steam_id","sub"],"type":"object"}}},"description":"The player"},"default":{"content":{"application/json":{"schema":{"properties":{"error":{"type":"string"},"error_description":{"type":"string"}},"required":["error"],"type":"object"}}},"description":"OAuth error (`{ error, error_description }`)"}},
-				"security": [{"bearer":[]}],
+				"security": [{"player":[]}],
 				"summary": "Login with Titan: who signed in",
 				"tags": ["auth"]
 			}

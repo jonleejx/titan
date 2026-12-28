@@ -179,7 +179,8 @@ function sortStage(order: number): FacetStage[] {
 
 export interface CatalogQuery {
 	category: string;
-	/** One kind of Site Look (hats, poses…) or Consumable (tools…), ignored elsewhere. */
+	/** One kind of Site Look (hats, poses…) or Consumable (tools…). "Any" lists
+	 * that kind too; every other category ignores it. */
 	kind?: (typeof SHOP_KINDS)[number];
 	limit: number;
 	order: number;
@@ -205,13 +206,22 @@ export function listCatalog(q: CatalogQuery) {
 	);
 }
 
+const isConsumableKind = (kind: string) =>
+	CONSUMABLE_KIND_IDS.some((id) => id === kind);
+
 /** What a category lists, of one kind of it when it has the one asked for. */
 function categoryMatch({
 	category,
 	kind,
 }: Pick<CatalogQuery, "category" | "kind">): Record<string, unknown> {
 	if (category === "Any") {
-		return {};
+		// A kind belongs to one category, so it says which one is meant.
+		return kind
+			? categoryMatch({
+					category: isConsumableKind(kind) ? CONSUMABLE_TYPE : SITE_ITEM_TYPE,
+					kind,
+				})
+			: {};
 	}
 	if (category === SITE_ITEM_TYPE) {
 		// One category for everything worn on the website (#1781).
