@@ -125,6 +125,10 @@ static void Actions_AcceptRefused(int client, const char[] code)
 	{
 		Titan_PrintToChat(client, "You have used all of today's side contracts. The count starts again at %s.", reset);
 	}
+	else if (StrEqual(code, "GUILD_LIMIT"))
+	{
+		Titan_PrintToChat(client, "You have taken this guild contract as often as one week allows. The count starts again on Monday at 00:00 UTC.");
+	}
 	else if (StrEqual(code, "INSUFFICIENT_FUNDS"))
 	{
 		Titan_PrintToChat(client, "You do not have enough for the entry fee of this contract. Nothing was charged.");

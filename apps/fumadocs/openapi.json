@@ -26531,7 +26531,7 @@
 								"schema": {
 									"type": "object",
 									"properties": {
-										"contracts": {"type":"array","items":{"type":"object","properties":{"completed":{"type":"boolean"},"goal":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"name":{"type":"string"},"pinned":{"type":"boolean"},"progress":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["completed","goal","name","pinned","progress"],"additionalProperties":false}},
+										"contracts": {"type":"array","items":{"type":"object","properties":{"completed":{"type":"boolean"},"goal":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"name":{"type":"string"},"pinned":{"type":"boolean"},"progress":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"taken":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"takesMax":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["completed","goal","name","pinned","progress","taken","takesMax"],"additionalProperties":false}},
 										"guild": {"anyOf":[{"type":"object","properties":{"name":{"type":"string"},"tag":{"type":"string"}},"required":["name","tag"],"additionalProperties":false},{"type":"null"}]},
 										"invites": {"type":"array","items":{"type":"object","properties":{"by":{"type":"string"},"expiresAt":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"name":{"type":"string"},"tag":{"type":"string"}},"required":["by","expiresAt","name","tag"],"additionalProperties":false}},
 										"playing": {"type":"array","items":{"type":"object","properties":{"full":{"type":"boolean"},"here":{"type":"boolean"},"locked":{"type":"boolean"},"map":{"type":"string"},"name":{"type":"string"},"players":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"serverId":{"type":"string","pattern":"^[a-f0-9]{24}$"},"serverName":{"type":"string"},"slots":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["full","here","locked","map","name","players","serverId","serverName","slots"],"additionalProperties":false}}
@@ -28290,6 +28290,7 @@
 															"score": {"type":"integer","minimum":0,"maximum":9007199254740991},
 															"scoreGoal": {"type":"integer","minimum":0,"maximum":9007199254740991},
 															"status": {"anyOf":[{"type":"string","enum":["active","complete","rewarded"]},{"type":"null"}]},
+															"taken": {"type":"integer","minimum":0,"maximum":9007199254740991},
 															"tasks": {"type":"array","items":{"type":"object","properties":{"bonusCents":{"type":"integer","minimum":1,"maximum":9007199254740991},"goal":{"type":"integer","minimum":0,"maximum":9007199254740991},"id":{"type":"string"},"label":{"type":["string","null"]},"progress":{"type":"integer","minimum":0,"maximum":9007199254740991},"rule":{"type":"object","properties":{"filter":{"anyOf":[{},{"type":"null"}]},"module":{"type":"string"},"moduleClass":{"type":"string","enum":["amount","count"]},"moduleDescription":{"type":"string"}},"required":["filter","module","moduleClass","moduleDescription"],"additionalProperties":false}},"required":["goal","id","label","progress","rule"],"additionalProperties":false}}
 														},
 														"required": ["score","scoreGoal","status","tasks"],
@@ -28361,6 +28362,7 @@
 															"score": {"type":"integer","minimum":0,"maximum":9007199254740991},
 															"scoreGoal": {"type":"integer","minimum":0,"maximum":9007199254740991},
 															"status": {"anyOf":[{"type":"string","enum":["active","complete","rewarded"]},{"type":"null"}]},
+															"taken": {"type":"integer","minimum":0,"maximum":9007199254740991},
 															"tasks": {"type":"array","items":{"type":"object","properties":{"bonusCents":{"type":"integer","minimum":1,"maximum":9007199254740991},"goal":{"type":"integer","minimum":0,"maximum":9007199254740991},"id":{"type":"string"},"label":{"type":["string","null"]},"progress":{"type":"integer","minimum":0,"maximum":9007199254740991},"rule":{"type":"object","properties":{"filter":{"anyOf":[{},{"type":"null"}]},"module":{"type":"string"},"moduleClass":{"type":"string","enum":["amount","count"]},"moduleDescription":{"type":"string"}},"required":["filter","module","moduleClass","moduleDescription"],"additionalProperties":false}},"required":["goal","id","label","progress","rule"],"additionalProperties":false}}
 														},
 														"required": ["score","scoreGoal","status","tasks"],
@@ -28436,6 +28438,7 @@
 															"score": {"type":"integer","minimum":0,"maximum":9007199254740991},
 															"scoreGoal": {"type":"integer","minimum":0,"maximum":9007199254740991},
 															"status": {"anyOf":[{"type":"string","enum":["active","complete","rewarded"]},{"type":"null"}]},
+															"taken": {"type":"integer","minimum":0,"maximum":9007199254740991},
 															"tasks": {"type":"array","items":{"type":"object","properties":{"bonusCents":{"type":"integer","minimum":1,"maximum":9007199254740991},"goal":{"type":"integer","minimum":0,"maximum":9007199254740991},"id":{"type":"string"},"label":{"type":["string","null"]},"progress":{"type":"integer","minimum":0,"maximum":9007199254740991},"rule":{"type":"object","properties":{"filter":{"anyOf":[{},{"type":"null"}]},"module":{"type":"string"},"moduleClass":{"type":"string","enum":["amount","count"]},"moduleDescription":{"type":"string"}},"required":["filter","module","moduleClass","moduleDescription"],"additionalProperties":false}},"required":["goal","id","label","progress","rule"],"additionalProperties":false}}
 														},
 														"required": ["score","scoreGoal","status","tasks"],
@@ -28509,6 +28512,7 @@
 															"score": {"type":"integer","minimum":0,"maximum":9007199254740991},
 															"scoreGoal": {"type":"integer","minimum":0,"maximum":9007199254740991},
 															"status": {"anyOf":[{"type":"string","enum":["active","complete","rewarded"]},{"type":"null"}]},
+															"taken": {"type":"integer","minimum":0,"maximum":9007199254740991},
 															"tasks": {"type":"array","items":{"type":"object","properties":{"bonusCents":{"type":"integer","minimum":1,"maximum":9007199254740991},"goal":{"type":"integer","minimum":0,"maximum":9007199254740991},"id":{"type":"string"},"label":{"type":["string","null"]},"progress":{"type":"integer","minimum":0,"maximum":9007199254740991},"rule":{"type":"object","properties":{"filter":{"anyOf":[{},{"type":"null"}]},"module":{"type":"string"},"moduleClass":{"type":"string","enum":["amount","count"]},"moduleDescription":{"type":"string"}},"required":["filter","module","moduleClass","moduleDescription"],"additionalProperties":false}},"required":["goal","id","label","progress","rule"],"additionalProperties":false}}
 														},
 														"required": ["score","scoreGoal","status","tasks"],
@@ -49755,8 +49759,8 @@
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PROFILE_NOT_FOUND`: No game profile","x-error-codes":["PROFILE_NOT_FOUND"]},
 					"409": {
 						"content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
-						"description": "`ALREADY_ACTIVE`: All of your contract places are taken; `ALREADY_HELD`: You already have this contract; `OFFER_GONE`: No copy of this contract is left on the board; `CONTRACT_DISABLED`: The contract was taken off the board; `LEVEL_REQUIRED`: The contract needs a higher level; `RANK_LOCKED`: The class rank is not unlocked yet; `SIDE_LIMIT`: The side contracts of today are used up; `NO_TASKS`: The contract has no tasks; `FEE_UNCONFIRMED`: It has an entry fee and none was sent; `FEE_CHANGED`: The entry fee sent is not the fee now; `INSUFFICIENT_FUNDS`: Too few credits or gems for the fee",
-						"x-error-codes": ["ALREADY_ACTIVE","ALREADY_HELD","OFFER_GONE","CONTRACT_DISABLED","LEVEL_REQUIRED","RANK_LOCKED","SIDE_LIMIT","NO_TASKS","FEE_UNCONFIRMED","FEE_CHANGED","INSUFFICIENT_FUNDS"]
+						"description": "`ALREADY_ACTIVE`: All of your contract places are taken; `ALREADY_HELD`: You already have this contract; `OFFER_GONE`: No copy of this contract is left on the board; `CONTRACT_DISABLED`: The contract was taken off the board; `LEVEL_REQUIRED`: The contract needs a higher level; `RANK_LOCKED`: The class rank is not unlocked yet; `SIDE_LIMIT`: The side contracts of today are used up; `GUILD_LIMIT`: A guild contract was taken as often as one week allows; `NO_TASKS`: The contract has no tasks; `FEE_UNCONFIRMED`: It has an entry fee and none was sent; `FEE_CHANGED`: The entry fee sent is not the fee now; `INSUFFICIENT_FUNDS`: Too few credits or gems for the fee",
+						"x-error-codes": ["ALREADY_ACTIVE","ALREADY_HELD","OFFER_GONE","CONTRACT_DISABLED","LEVEL_REQUIRED","RANK_LOCKED","SIDE_LIMIT","GUILD_LIMIT","NO_TASKS","FEE_UNCONFIRMED","FEE_CHANGED","INSUFFICIENT_FUNDS"]
 					},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
