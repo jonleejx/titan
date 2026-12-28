@@ -292,6 +292,34 @@ test("the pages know it, and its map's reward does not need it", async () => {
 	).toMatchObject({ chest: "Legendary", map, steamId: A });
 });
 
+test("a map's reward is paid when its last open mission stops counting", async () => {
+	await mvmServer(app);
+	const map = "mvm_coaltown";
+	const [last, ...others] = missionsOfMap(await missionRecords(), map).filter(
+		({ tier }) => tier !== "other"
+	);
+	await NovusMissionCompletionModel.insertMany(
+		others.map(({ id }, i) =>
+			older({
+				map,
+				popfile: id,
+				sessionId: i.toString(16).padStart(24, "d"),
+			})
+		)
+	);
+	expect(await payOwedStars()).toEqual({ starRewards: others.length * 4 });
+	expect(await payOwedStars()).toEqual({ starRewards: 0 });
+	expect(await NovusStarRewardModel.countDocuments({ mission: "" })).toBe(0);
+
+	await sent(oneRobot(), { map, popfile: last?.id });
+	clearCache();
+	expect(await payOwedStars()).toEqual({ starRewards: 1 });
+	expect(
+		await NovusStarRewardModel.findOne({ mission: "" }).lean()
+	).toMatchObject({ chest: "Legendary", map, steamId: A });
+	expect(await payOwedStars()).toEqual({ starRewards: 0 });
+});
+
 test("a map's reward does not need a mission that no server plays", async () => {
 	await mvmServer(app);
 	const map = "mvm_coaltown";

@@ -45,11 +45,17 @@ const MOST = 5;
 /** A stored mission id as it is now: the mission can have a new name since. */
 const idNow = (id: string) => missionNow(id).toLowerCase();
 
-/** The missions of a map with rewards that a player can still play: the ones on our lists. */
-async function missionsToDo(map: string): Promise<string[]> {
-	return missionsOfMap(await missionRecords(), map)
+/**
+ * The missions of a map with rewards that a player can still play: the ones on
+ * our lists. Null when they are too few for the chest of the whole map.
+ */
+async function missionsToDo(map: string): Promise<string[] | null> {
+	const missions = missionsOfMap(await missionRecords(), map)
 		.filter(countsForMapChest)
 		.map(({ id }) => id);
+	return missions.length >= MVM_RECORD_REWARDS.map.minMissions
+		? missions
+		: null;
 }
 
 /** Pays the stars a player gets for the first time with this run. */
@@ -91,10 +97,9 @@ async function payPlayer(
 		return given;
 	}
 	const missions = await missionsToDo(run.map);
-	const { chest, minMissions } = MVM_RECORD_REWARDS.map;
+	const { chest } = MVM_RECORD_REWARDS.map;
 	if (
-		missions.length >= minMissions &&
-		missions.every((id) => has(id, MOST)) &&
+		missions?.every((id) => has(id, MOST)) &&
 		(await giveChest(player, chest, mission.name))
 	) {
 		await NovusStarRewardModel.create(
@@ -233,6 +238,40 @@ async function payOwed(row: OwedRow): Promise<MvmRunReward[]> {
 	});
 }
 
+/**
+ * Says of each run once if its player is owed the chest of the whole map: they
+ * have 5 stars on every mission of it, and the last open one stopped counting
+ * after their last run (#3770). `most` has the stars each player was paid for.
+ */
+async function mapChestsOwed(
+	most: ReadonlyMap<string, number>
+): Promise<(row: OwedRow) => Promise<boolean>> {
+	const paid = await NovusStarRewardModel.find(
+		{ mission: "", star: MOST },
+		{ _id: 0, map: 1, steamId: 1 }
+	).lean<{ map: string; steamId: string }[]>();
+	const done = new Set(paid.map(({ map, steamId }) => `${steamId}:${map}`));
+	const toDo = new Map<string, string[] | null>();
+	return async ({ map, stars, steamId }) => {
+		const name = mapKey(map);
+		const key = `${steamId}:${name}`;
+		if (stars < MOST || done.has(key)) {
+			return false;
+		}
+		if (!toDo.has(name)) {
+			toDo.set(name, await missionsToDo(map));
+		}
+		const owed =
+			toDo
+				.get(name)
+				?.every((id) => (most.get(`${steamId}:${id}`) ?? 0) >= MOST) ?? false;
+		if (owed) {
+			done.add(key);
+		}
+		return owed;
+	};
+}
+
 /** Pays the stars nobody was rewarded for yet; none of a mission that is too short (#1993). */
 export async function payOwedStars(): Promise<{ starRewards: number }> {
 	const rows = await bestStars();
@@ -254,11 +293,18 @@ export async function payOwedStars(): Promise<{ starRewards: number }> {
 		most.set(key, Math.max(star, most.get(key) ?? 0));
 	}
 	const short = await shortMissions();
+	const mapChestOwed = await mapChestsOwed(most);
 	let starRewards = 0;
 	for (const row of rows) {
 		// biome-ignore lint/performance/noAwaitInLoops: one run after the other, off the request path
 		const { id } = await missionNamed(row);
-		if (!short.has(id) && (most.get(`${row.steamId}:${id}`) ?? 0) < row.stars) {
+		if (short.has(id)) {
+			continue;
+		}
+		if (
+			(most.get(`${row.steamId}:${id}`) ?? 0) < row.stars ||
+			(await mapChestOwed(row))
+		) {
 			starRewards += (await payOwed(row)).length;
 		}
 	}
