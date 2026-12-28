@@ -213,7 +213,7 @@ static void VoteWon(const char[] map)
 	}
 }
 
-static void Announce(const char[] map, const char[] by)
+void Announce(const char[] map, const char[] by)
 {
 	strcopy(g_sDirect, sizeof(g_sDirect), map);
 	strcopy(g_sDirectBy, sizeof(g_sDirectBy), by);

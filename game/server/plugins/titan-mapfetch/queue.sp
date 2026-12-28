@@ -71,14 +71,34 @@ void NewerChange(const char[] map)
 	for (int i = 0; i < g_hJobs.Length; i++)
 	{
 		g_hJobs.GetArray(i, job);
-		if (job.kind == Job_Command
-			&& (StrContains(job.command, "sm_map ", false) == 0 || StrContains(job.command, "changelevel ", false) == 0))
+		if (IsChange(job))
 		{
 			job.kind = Job_Prefetch;
 			g_hJobs.SetArray(i, job);
 			PrintToServer("[titan-mapfetch] %s only downloads now: a newer change to %s was asked for", job.maps, map);
 		}
 	}
+}
+
+static bool IsChange(const Job job)
+{
+	return job.kind == Job_Command
+		&& (StrContains(job.command, "sm_map ", false) == 0 || StrContains(job.command, "changelevel ", false) == 0);
+}
+
+// A change somebody asked for still downloads its map.
+bool ChangeWaits()
+{
+	Job job;
+	for (int i = 0; i < g_hJobs.Length; i++)
+	{
+		g_hJobs.GetArray(i, job);
+		if (IsChange(job))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 // True when map waits in (or is downloading for) any job.
@@ -244,6 +264,10 @@ static void Done(Job job, bool ok, const char[] reason)
 	if (job.userid && client == 0)
 	{
 		return; // the player left; do not run their command as the server
+	}
+	if (IsChange(job))
+	{
+		Announce(job.maps, "after its download"); // the end of a map may have waited for it
 	}
 	// The maps are on disk now, so the listeners let the command through.
 	if (client > 0)
