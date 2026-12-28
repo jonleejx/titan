@@ -33,7 +33,7 @@ export const PAGE_DATES = {
 		"/hire",
 		"/insights",
 		"/leaderboards/couples",
-		"/leaderboards/missions",
+		"/missions",
 		"/workshop/balance",
 	],
 	"2026-12-24": [

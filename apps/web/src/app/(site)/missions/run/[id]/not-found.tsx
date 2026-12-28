@@ -3,15 +3,15 @@ import type { Metadata } from "next";
 import { MissingScreen } from "@/components/core/missing-screen";
 import { missingTitle } from "@/lib/seo";
 
-const TITLE = "Mission not found";
+const TITLE = "Run not found";
 
 export const metadata: Metadata = { title: missingTitle(TITLE) };
 
-export default function MissionNotFound() {
+export default function RunNotFound() {
 	return (
 		<MissingScreen
-			description="No mission has this name. Check the spelling, or pick one from the list."
-			href="/leaderboards/missions"
+			description="This run is not on the record list. Its link may be wrong."
+			href="/missions"
 			label="See all missions"
 			title={TITLE}
 		/>

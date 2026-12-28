@@ -29,6 +29,9 @@ export const SEASONS_HREF = "/leaderboards/seasons";
 /** The all-time board (#2051): countries, regions and ranks link to it. */
 export const CAREER_HREF = "/leaderboards/career";
 
+/** The MvM missions with their records (#4160). */
+const MISSIONS_HREF = "/missions";
+
 /** The Couples board: linked from weddings, profiles and the feed too. */
 export const COUPLES_HREF = "/leaderboards/couples";
 
@@ -82,10 +85,15 @@ export const LEADERBOARD_PAGES: readonly LeaderboardPage[] = [
 		title: "Dodgeball League",
 	},
 	{
-		href: "/leaderboards/missions",
+		href: MISSIONS_HREF,
 		icon: TimerIcon,
+		// The name in saved menus, from when it was a page of the leaderboards.
+		id: "leaderboards.missions",
 		keywords: [
 			"mvm",
+			"mvm records",
+			"mvm book",
+			"mvm runs",
 			"machine attacks",
 			"mission times",
 			"wave times",
@@ -93,7 +101,7 @@ export const LEADERBOARD_PAGES: readonly LeaderboardPage[] = [
 			"fastest teams",
 		],
 		plain: true,
-		title: "MvM records",
+		title: "MvM missions",
 	},
 	{
 		href: DEATHRUN_HREF,
@@ -134,11 +142,14 @@ export const LEADERBOARD_PAGES: readonly LeaderboardPage[] = [
 	},
 ];
 
+/** Boards with an address of their own. */
+const OWN_ADDRESS: readonly string[] = [DEATHRUN_HREF, MISSIONS_HREF];
+
 /**
- * The boards below `/leaderboards` itself and the Deathrun records: its
- * children in the page catalog.
+ * The boards below `/leaderboards` itself, the MvM missions and the Deathrun
+ * records: its children in the page catalog.
  * Guilds and the pet boards have a row of their own in the sidebar.
  */
 export const LEADERBOARD_CHILDREN: NavChild[] = LEADERBOARD_PAGES.filter(
-	({ href }) => href === DEATHRUN_HREF || href.startsWith("/leaderboards/")
+	({ href }) => OWN_ADDRESS.includes(href) || href.startsWith("/leaderboards/")
 ).map(({ plain: _plain, ...page }) => page);

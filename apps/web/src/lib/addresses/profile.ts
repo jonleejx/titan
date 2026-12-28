@@ -11,7 +11,7 @@ import type { AddressRule } from "./rule";
 
 const LEADERBOARDS = "/leaderboards";
 
-/** `couples` -> `/leaderboards/couples`, `deathrun` -> `/deathrun`: every board of the list. */
+/** `couples` -> `/leaderboards/couples`, `missions` -> `/missions`: every board of the list. */
 const BOARDS: Readonly<Record<string, string>> = Object.fromEntries(
 	LEADERBOARD_CHILDREN.map(({ href }) => [
 		href.slice(href.lastIndexOf("/") + 1),

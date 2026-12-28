@@ -399,7 +399,7 @@ export const profileRoutes = new Hono<AppEnv>()
 				{ code: "NOT_FOUND", status: 404 },
 			],
 			response: missionRunListResponse,
-			summary: "The MvM runs one player finished, newest first",
+			summary: "The MvM runs one player finished",
 		}),
 		validate("param", steamIdParam),
 		validate("query", missionRunsQuery.omit({ player: true })),

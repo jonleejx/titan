@@ -103,12 +103,12 @@ export const PAGE_CARDS = {
 		picture: `${SCENES}/line-up.webp`,
 		title: "Player hire",
 	},
-	"leaderboards/missions": {
-		alt: "MvM records on Titan",
-		kind: "Leaderboards",
-		line: "The fastest teams on every MvM mission played on Titan, and the best time of each wave.",
+	missions: {
+		alt: "MvM missions on Titan",
+		kind: "Mann vs. Machine",
+		line: "Every MvM mission on Titan with its fastest team, and your own stars, times and chests.",
 		picture: "/servers/covers/mvm.webp",
-		title: "MvM records",
+		title: "MvM missions",
 	},
 	plus: {
 		alt: "Titan+ Access Pass",

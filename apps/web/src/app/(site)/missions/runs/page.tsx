@@ -20,7 +20,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
 	description:
-		"Every finished MvM run on Titan: find one by player, mission, map, difficulty, server or class, and open it for its waves and its players.",
+		"Every finished MvM run on Titan: find one by player, mission, map, difficulty, team size, server or class, and open it for its waves and its players.",
 	path: MISSION_RUNS_PATH,
 	title: "MvM runs",
 });
@@ -32,7 +32,7 @@ export default async function MissionRunsPage({
 	searchParams: Promise<PageSearchParams>;
 }) {
 	const view = missionRunsView(await searchParams);
-	const { items, maps, page, pages, servers, total } =
+	const { items, maps, missions, page, pages, servers, teams, total } =
 		await apiGetPublicForPage<MissionRunList>(
 			"/api/stats/leaderboards/missions/runs",
 			missionRunsQuery(view)
@@ -40,16 +40,23 @@ export default async function MissionRunsPage({
 	return (
 		<>
 			<PageHeader
-				description="Every finished mission, newest first. Open a run for its waves, who played which class, and what they did."
+				description="Every finished mission, of every team. Open a run for its waves, who played which class, and what they did."
 				title="MvM runs"
 			/>
 			<MissionPages shown="runs" />
 			<RememberedList
-				choices="map tier mode server class invalid"
+				choices="sort map mission tier mode team server class invalid"
 				name="board-mission-runs"
+				notKept="mission"
 			>
 				<div className="mb-4 space-y-2">
-					<MissionRunFilters maps={maps} servers={servers} view={view} />
+					<MissionRunFilters
+						maps={maps}
+						missions={missions}
+						servers={servers}
+						teams={teams}
+						view={view}
+					/>
 					<SearchSummary
 						clearHref={missionRunsHref({ ...view, page: 1, q: "" })}
 						count={total}

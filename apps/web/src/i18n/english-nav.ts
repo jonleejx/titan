@@ -157,7 +157,7 @@ export const NAV_MESSAGES: readonly string[] = [
 	"More",
 	"More from Titan",
 	"Most titles",
-	"MvM records",
+	"MvM missions",
 	"My events",
 	"My market",
 	"My requests",

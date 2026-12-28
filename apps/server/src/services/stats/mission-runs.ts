@@ -1,14 +1,14 @@
 // The finished MvM runs, newest first, to search and pick from (#1893). Read
 // only, from the recorder's rows (`novus_mission_completions`: one per player).
-import { playedMapName } from "@hype/contracts/map-names";
+import { byText } from "@hype/contracts/list-options";
 import { shownTier } from "@hype/contracts/mission-difficulty";
 import {
 	type MissionClass,
 	type MissionRunList,
 	type MissionRunMode,
+	type MissionRunSort,
 	missionClassCode,
 } from "@hype/contracts/mission-runs";
-import { hasAllWords, searchWords } from "@hype/contracts/search-words";
 import { bareMap } from "@hype/contracts/server-rotation";
 import type { MissionTier } from "@hype/contracts/staff-map-pools";
 import type { PlayerRef } from "@hype/contracts/stats";
@@ -26,6 +26,7 @@ import {
 	runRows,
 	WITH_PAGE,
 } from "./mission-run-item";
+import { isMissionNamed, missionWords } from "./mission-search";
 import { playedServers, runServers } from "./mission-servers";
 import { playerCards } from "./mission-times";
 import { boardPlaces, type PlayerRuns, playerRuns } from "./player-runs";
@@ -48,6 +49,8 @@ export interface RunsWanted {
 	/** Runs that do not count too. */
 	invalid?: boolean;
 	map?: string;
+	/** A mission's id. */
+	mission?: string;
 	mode?: MissionRunMode;
 	page?: number;
 	/** The SteamID64 of one player: their runs only. */
@@ -56,6 +59,10 @@ export interface RunsWanted {
 	q?: string;
 	/** A server's id. */
 	server?: string;
+	/** `fastest` only orders the runs of one mission; else newest first. */
+	sort?: MissionRunSort;
+	/** Players at the finish. */
+	team?: number;
 	tier?: MissionTier;
 }
 
@@ -67,23 +74,13 @@ const playersNamed = (q: string): Promise<string[]> =>
 		q
 	);
 
-/** What nobody types, or types in another way: "Doe's", "Mann-euvers". */
-const MARKS = /['’-]/g;
-
-/** Text to search in or for; a map's `_` counts as a space. */
-const plain = (text: string) => text.replaceAll("_", " ").replace(MARKS, "");
-
-/**
- * Whether every word is in what the pages call the mission and its map, or in
- * the names of their files: "coal town" and "coaltown" are the same map.
- */
-function isNamed({ mission }: RunMission, words: readonly string[]): boolean {
-	const { id, map, name } = mission;
-	return (
-		words.length > 0 &&
-		hasAllWords(plain([name, playedMapName(map), map, id].join(" ")), words)
-	);
-}
+/** Whether a mission is on the picked map and is the picked one. */
+const isPicked = (
+	{ mission }: RunMission,
+	{ map, mission: id }: Pick<RunsWanted, "map" | "mission">
+): boolean =>
+	(!map || mission.map === bareMap(map).toLowerCase()) &&
+	(!id || mission.id === id.toLowerCase());
 
 /** What the rows of the wanted runs have; `null` when there can be none. */
 async function matchOf(
@@ -92,28 +89,32 @@ async function matchOf(
 		class: tfClass,
 		invalid,
 		map,
+		mission: id,
 		mode,
 		player,
 		q,
 		server,
+		team,
 		tier,
 	}: RunsWanted,
 	own: PlayerRuns | null
 ): Promise<Record<string, unknown> | null> {
 	const missions = [...(await runMissions()).values()];
 	const either: { $or: object[] }[] = [];
-	if (map || tier) {
+	if (map || id || tier) {
 		const picked = missions.filter(
-			({ mission }) =>
-				(!map || mission.map === bareMap(map).toLowerCase()) &&
-				(!tier || shownTier(mission) === tier)
+			(one) =>
+				isPicked(one, { map, mission: id }) &&
+				(!tier || shownTier(one.mission) === tier)
 		);
 		either.push({ $or: missionIn(picked.map(({ saved }) => saved)) });
 	}
 	if (q) {
 		const steamIds = await playersNamed(q);
-		const words = searchWords(plain(q));
-		const found = missions.filter((mission) => isNamed(mission, words));
+		const words = missionWords(q);
+		const found = missions.filter(({ mission }) =>
+			isMissionNamed(mission, words)
+		);
 		either.push({
 			$or: [
 				...missionIn(found.map(({ saved }) => saved)),
@@ -137,13 +138,25 @@ async function matchOf(
 				}
 			: {}),
 		...(server ? { serverId: new mongoose.Types.ObjectId(server) } : {}),
+		...(team ? { teamSize: team } : {}),
 		...(tfClass ? { classes: missionClassCode(tfClass) } : {}),
 		...(player ? { ...PLAYED, steamId: player } : {}),
 		...(best && own ? { sessionId: { $in: own.best } } : {}),
 	};
 }
 
-/** The games of the wanted runs, newest first. */
+/** Times of two missions say nothing about each other. */
+const sortOf = ({ mission, sort }: RunsWanted): MissionRunSort =>
+	sort && (sort !== "fastest" || mission) ? sort : "newest";
+
+const ORDERS: Record<MissionRunSort, Record<string, 1 | -1>> = {
+	// One that does not count is no faster than one that does.
+	fastest: { invalid: 1, time: 1, completedAt: 1 },
+	newest: { completedAt: -1 },
+	stars: { invalid: 1, stars: -1, completedAt: -1 },
+};
+
+/** The games of the wanted runs, in their order. */
 async function gamesOf(
 	wanted: RunsWanted,
 	own: PlayerRuns | null
@@ -152,11 +165,13 @@ async function gamesOf(
 	if (!match) {
 		return [];
 	}
-	const rows = await NovusMissionCompletionModel.find(match, {
-		_id: 0,
-		sessionId: 1,
-	})
-		.sort({ completedAt: -1 })
+	const sort = sortOf(wanted);
+	const rows = await NovusMissionCompletionModel.find(
+		// -1: nobody saved its time.
+		sort === "fastest" ? { ...match, time: { $gt: 0 } } : match,
+		{ _id: 0, sessionId: 1 }
+	)
+		.sort(ORDERS[sort])
 		.limit(MAX_ROWS)
 		.lean<{ sessionId: Id }[]>();
 	return [
@@ -170,7 +185,7 @@ async function readPage(
 	wanted: RunsWanted,
 	own: PlayerRuns | null,
 	decorate: (players: PlayerRef[]) => Promise<unknown>
-): Promise<Omit<MissionRunList, "maps" | "servers">> {
+): Promise<Omit<MissionRunList, "maps" | "missions" | "servers" | "teams">> {
 	const [games, servers, places] = await Promise.all([
 		gamesOf(wanted, own),
 		runServers(),
@@ -222,29 +237,48 @@ async function readPage(
 	};
 }
 
+/** The missions of the picked map; of the picked mission's map without one. */
+function missionsToPick(
+	shown: readonly RunMission[],
+	{ map }: RunsWanted,
+	picked: RunMission | undefined
+): MissionRunList["missions"] {
+	const file = map ? bareMap(map).toLowerCase() : picked?.mission.map;
+	const missions = new Map(
+		shown.flatMap(({ mission: { id, map: own, name } }) =>
+			own === file ? [[id, { id, name }] as const] : []
+		)
+	);
+	return [...missions.values()].sort(byText(({ name }) => name));
+}
+
 /**
- * The newest finished runs that fit. A player and a class together are that
- * player with that class. A page after the last one is the last one. The maps
+ * The finished runs that fit, the newest first unless another order is asked
+ * for. A player and a class together are that player with that class. A page after the last one is the last one. The maps
  * and servers to pick have a run that the list can show: one that does not count
- * only with `invalid`. With `player` the maps are the ones of their runs.
+ * only with `invalid`. With `player` the maps are the ones of their runs. The
+ * missions to pick are the ones of the picked map, or of the picked mission's.
  */
 export async function missionRunList(
 	wanted: RunsWanted,
 	decorate: (players: PlayerRef[]) => Promise<unknown>
 ): Promise<MissionRunList> {
-	const { best, class: tfClass, invalid, map, mode, page } = wanted;
-	const { player, q, server, tier } = wanted;
+	const { best, class: tfClass, invalid, map, mission, mode, page } = wanted;
+	const { player, q, server, team, tier } = wanted;
 	const own = player ? await playerRuns(player) : null;
 	const key = [
 		best,
 		tfClass,
 		invalid,
 		map,
+		mission,
 		mode,
 		page ?? 1,
 		player,
 		q,
 		server,
+		sortOf(wanted),
+		team,
 		tier,
 	];
 	const [list, missions, servers] = await Promise.all([
@@ -254,13 +288,18 @@ export async function missionRunList(
 		runMissions(),
 		playedServers(invalid),
 	]);
-	const everyMap = () => [
-		...new Set(
-			[...missions.values()].flatMap(({ counts, mission }) =>
-				counts || invalid ? [mission.map] : []
-			)
-		),
-	];
+	const shown = [...missions.values()].filter(
+		({ counts }) => counts || invalid
+	);
+	const picked = shown.filter((one) => isPicked(one, wanted));
 	const ownMaps = invalid ? own?.mapsOfAll : own?.maps;
-	return { ...list, maps: (ownMaps ?? everyMap()).toSorted(), servers };
+	return {
+		...list,
+		maps: [...new Set(ownMaps ?? shown.map((one) => one.mission.map))].sort(),
+		missions: missionsToPick(shown, wanted, mission ? picked[0] : undefined),
+		servers,
+		teams: [...new Set(picked.flatMap(({ teams }) => teams))].sort(
+			(a, b) => a - b
+		),
+	};
 }
