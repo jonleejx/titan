@@ -55,7 +55,8 @@ jobs:
           retention-days: 14
   maps:
     if: ${{ inputs.patch == '' }}
-    concurrency: { group: game-server-tests-2, queue: max }
+    # More than an hour: with the long measurements, not in front of the short tests (#2980).
+    concurrency: { group: game-server-tests-long, queue: max }
     runs-on: ubuntu-22.04
     timeout-minutes: 120
     steps:
