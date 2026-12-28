@@ -32,7 +32,7 @@ import { assertCopiesMayLeave } from "./item-hold";
 import type { ItemMove } from "./tradable";
 import { AGREED_FIELDS, type AgreedRead, agreedOn } from "./trade-agreed";
 import { notifyTrade } from "./trade-notify";
-import { resolveOfferPartner } from "./trade-post-offers";
+import { assertPostOfferRoom, resolveOfferPartner } from "./trade-post-offers";
 import { tradeTaxPercent } from "./trade-tax";
 import { transferAllowedEffect } from "./transfer-guard";
 
@@ -236,6 +236,13 @@ const createOffer = Effect.fnUntraced(function* (
 				receivers: [{ steamId: check.profile.steamId, userId: partnerId }],
 				session,
 			});
+			const { postId } = input;
+			if (postId) {
+				yield* tryFromPromise(
+					() => assertPostOfferRoom(postId, senderId, requestId, session),
+					isMarketError
+				);
+			}
 			// The offer keeps this percent. A sender who asks for credits or gems
 			// pays it, so they must have seen the same number.
 			const taxPercent = yield* fromPromise(() => tradeTaxPercent(session));
