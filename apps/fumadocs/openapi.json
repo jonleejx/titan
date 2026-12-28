@@ -4055,7 +4055,7 @@
 				"tags": ["admin"],
 				"summary": "Add a creator sponsorship on a sponsor's behalf; opens their conversation (logged)",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"description":{"type":"string","maxLength":2000},"link":{"type":"string","minLength":1,"maxLength":500},"rewardGems":{"anyOf":[{"type":"integer","minimum":0,"maximum":100000000},{"type":"null"}]},"server":{"type":"string","maxLength":80},"steamId":{"type":"string","minLength":1,"maxLength":64},"youtubeHandle":{"type":"string","minLength":1,"maxLength":129}},"required":["description","link","steamId","youtubeHandle"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"description":{"type":"string","maxLength":8000},"link":{"type":"string","minLength":1,"maxLength":500},"rewardGems":{"anyOf":[{"type":"integer","minimum":0,"maximum":100000000},{"type":"null"}]},"server":{"type":"string","maxLength":80},"steamId":{"type":"string","minLength":1,"maxLength":64},"youtubeHandle":{"type":"string","minLength":1,"maxLength":129}},"required":["description","link","steamId","youtubeHandle"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "mod"
 			}
@@ -4154,7 +4154,7 @@
 				"tags": ["admin"],
 				"summary": "Edit a creator sponsorship (logged)",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"description":{"type":"string","maxLength":2000},"link":{"type":"string","minLength":1,"maxLength":500},"rewardGems":{"anyOf":[{"type":"integer","minimum":0,"maximum":100000000},{"type":"null"}]},"server":{"type":"string","maxLength":80},"status":{"type":"string","enum":["pending","rejected"]},"youtubeHandle":{"type":"string","minLength":1,"maxLength":129}}}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"description":{"type":"string","maxLength":8000},"link":{"type":"string","minLength":1,"maxLength":500},"rewardGems":{"anyOf":[{"type":"integer","minimum":0,"maximum":100000000},{"type":"null"}]},"server":{"type":"string","maxLength":80},"status":{"type":"string","enum":["pending","rejected"]},"youtubeHandle":{"type":"string","minLength":1,"maxLength":129}}}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "mod"
 			}
