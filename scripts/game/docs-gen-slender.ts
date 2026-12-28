@@ -82,6 +82,19 @@ function bossesOf(folder: string): Map<string, Block> {
 	);
 }
 
+/** The profile name of every boss in the packs, each once. */
+export function packBossIds(): string[] {
+	const [, file] = blocks(
+		keyValues(readFileSync(join(SF2, "profiles_packs.cfg"), "utf8"))
+	)[0] ?? ["", new Map()];
+	const packs = blocks(file.get("packs"));
+	return [
+		...new Set(
+			packs.flatMap(([, pack]) => [...bossesOf(words(pack, "file")).keys()])
+		),
+	];
+}
+
 /** The profile names in the groups of `companions`; sf2.smx brings one group, picked at random. */
 const companionsOf = (boss: Block) =>
 	blocks(boss.get("companions"))
