@@ -118,6 +118,19 @@ fn pending_sign_in_is_single_use_and_bound_to_state() {
 }
 
 #[test]
+fn cancel_also_counts_for_a_sign_in_that_is_being_finished() {
+    let slot = std::sync::Mutex::new(Some(pending(Instant::now())));
+    assert!(take_pending(&slot, STATE).is_some(), "its link came back");
+    let before = cancels();
+    cancel(&slot);
+    assert_ne!(cancels(), before, "the exchange sees it");
+
+    let waiting = std::sync::Mutex::new(Some(pending(Instant::now())));
+    cancel(&waiting);
+    assert!(take_pending(&waiting, STATE).is_none(), "a link that comes later is ignored");
+}
+
+#[test]
 fn pkce_challenge_matches_rfc7636() {
     // RFC 7636 appendix B.
     assert_eq!(

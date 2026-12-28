@@ -30,7 +30,7 @@ use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 
-use self::pending::{take_pending, waiting_url, SIGN_IN_TTL};
+use self::pending::{cancel, cancels, take_pending, waiting_url, SIGN_IN_TTL};
 use crate::api;
 use crate::error::{AppError, AppResult};
 use crate::offline::{check_now, Keep, Reach};
@@ -236,7 +236,16 @@ async fn exchange_code(state: &AppState, pending: &PendingSignIn, code: &str) ->
 
 async fn complete_sign_in(app: &AppHandle, pending: PendingSignIn, code: String) {
     let state = app.state::<AppState>();
-    let session = match exchange_code(&state, &pending, &code).await {
+    let before = cancels();
+    let exchanged = exchange_code(&state, &pending, &code).await;
+    if cancels() != before {
+        log::info!("sign-in cancelled while titan.tf answered");
+        if let Ok(session) = exchanged {
+            revoke(app, session, false);
+        }
+        return;
+    }
+    let session = match exchanged {
         Ok(session) => session,
         Err(e) => {
             log::warn!("sign-in exchange failed: {e}");
@@ -439,9 +448,7 @@ fn open_in_browser(app: &AppHandle, url: &url::Url) -> AppResult<()> {
 /// Drops the sign-in waiting in the browser: a link for it is ignored after.
 #[tauri::command]
 pub fn cancel_sign_in(state: State<'_, AppState>) {
-    if let Ok(mut slot) = state.pending_sign_in.lock() {
-        *slot = None;
-    }
+    cancel(&state.pending_sign_in);
 }
 
 /// The signed-in account, or `null` when signed out / the session expired

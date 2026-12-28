@@ -1,5 +1,6 @@
 //! The one sign-in that waits in the browser.
 
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -12,6 +13,22 @@ pub const SIGN_IN_TTL: Duration = Duration::from_secs(10 * 60);
 /// Until this age "Open browser again" opens the same sign-in: enough time is
 /// left to finish it.
 const REOPEN_FOR: Duration = Duration::from_secs(5 * 60);
+
+/// How often Cancel was pressed: one that turns its code into a session by
+/// then isn't in the slot any more (#4124).
+static CANCELS: AtomicU32 = AtomicU32::new(0);
+
+pub fn cancels() -> u32 {
+    CANCELS.load(Ordering::SeqCst)
+}
+
+/// Gives up the sign-in that waits, or is being finished.
+pub fn cancel(slot: &Mutex<Option<PendingSignIn>>) {
+    CANCELS.fetch_add(1, Ordering::SeqCst);
+    if let Ok(mut slot) = slot.lock() {
+        *slot = None;
+    }
+}
 
 fn constant_time_eq(a: &str, b: &str) -> bool {
     a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
