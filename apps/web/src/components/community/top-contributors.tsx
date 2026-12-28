@@ -71,7 +71,7 @@ export function TopContributors({
 							<li
 								className="cg-top-row"
 								data-metal={metal}
-								key={`${r.rank}-${r.name}`}
+								key={`${r.rank}-${r.href ?? r.name}`}
 								style={
 									{
 										"--cg-share": `${Math.max(4, (r.amount / lead) * 100)}%`,

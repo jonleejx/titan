@@ -29,6 +29,7 @@ import {
 	communityRewardText,
 	communityRewardTier,
 	multiplyCommunityReward,
+	rankByPoints,
 } from "@hype/contracts/community-rewards";
 import type { ItemSource } from "@hype/contracts/item-source";
 import {
@@ -92,20 +93,6 @@ export interface CommunityPayoutResult {
 	/** What the week came to: paid by place, its goal missed, or still waiting. */
 	state: "missed" | "paid" | "waiting";
 	week: number;
-}
-
-/** Give rows with points their place: ties share one, the next is skipped. */
-export function rankByPoints<T extends { points: number }>(
-	rows: readonly T[]
-): (T & { rank: number })[] {
-	const sorted = [...rows].sort((a, b) => b.points - a.points);
-	let rank = 0;
-	return sorted.map((row, i) => {
-		if (i === 0 || row.points !== sorted[i - 1]?.points) {
-			rank = i + 1;
-		}
-		return { ...row, rank };
-	});
 }
 
 /** Fix the places of a finished week, once: a row for each player owed more. */

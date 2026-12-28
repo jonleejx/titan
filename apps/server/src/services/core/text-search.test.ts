@@ -152,6 +152,34 @@ describe("searchUsers", () => {
 		expect(await names("ёжик в")).toEqual(["Ёжик в тумане"]);
 	});
 
+	test("a whole name or username typed is found behind many higher scores", async () => {
+		const base = 76_561_198_100_080_000n;
+		const player = (i: number, fields: Record<string, unknown>) => ({
+			steamId: String(base + BigInt(i)),
+			userId: new mongoose.Types.ObjectId(),
+			...fields,
+		});
+		await ProfileModel.insertMany([
+			...Array.from({ length: 30 }, (_, i) =>
+				player(i, {
+					name: `Maxim ${i}`,
+					score: 1000 + i,
+					username: `maxim_${i}`,
+				})
+			),
+			player(100, { name: "Max", score: 0 }),
+			player(101, { name: "By handle", score: 1, username: "max" }),
+		]);
+		const names = (await searchUsers("MAX", 5)).map((h) => h.name);
+		expect(names).toEqual([
+			"By handle",
+			"Max",
+			"Maxim 29",
+			"Maxim 28",
+			"Maxim 27",
+		]);
+	});
+
 	test("reads only matching index keys, never the whole collection", async () => {
 		const { ops } = await profiled(() => searchUsers("zeb", 5));
 		const reads = ops.filter((op) => String(op.ns).endsWith(".profiles"));

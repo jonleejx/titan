@@ -34,7 +34,6 @@ import { clearCache } from "../stats/cache";
 import { communityPartOf, completeCommunityChallenge } from "./community";
 import {
 	COMMUNITY_PAYOUT_GRACE_MS,
-	rankByPoints,
 	settleCommunityWeeks,
 } from "./community-payout";
 
@@ -181,18 +180,6 @@ beforeEach(async () => {
 });
 
 describe("community contract rewards by place", () => {
-	test("ties share a place and the next place is skipped", () => {
-		const rows = [5, 9, 9, 1, 5].map((points) => ({ points }));
-		expect(rankByPoints(rows).map((r) => [r.points, r.rank])).toEqual([
-			[9, 1],
-			[9, 1],
-			[5, 3],
-			[5, 3],
-			[1, 5],
-		]);
-		expect(rankByPoints([])).toEqual([]);
-	});
-
 	test("both sides of every tier edge, and the goal's chest is not paid again", async () => {
 		const weekId = await endedWeek();
 		const helpers = await addHelpers(

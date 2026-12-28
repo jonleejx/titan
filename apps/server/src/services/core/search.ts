@@ -163,6 +163,39 @@ export async function commonPrefixMatches(term: string, take: number) {
 }
 
 /**
+ * The players whose whole name or username is `term`. The searches by start
+ * keep the highest scores only, so among many names that start the same
+ * ("max", "maxim", ...) they leave out the player who was typed in full.
+ */
+async function wholeNameMatches(term: string, take: number) {
+	const found = await Promise.all([
+		orWhenSlow(
+			() =>
+				ProfileModel.find({ name: term })
+					.collation(FOLDED)
+					.select(USER_HIT_FIELDS)
+					.limit(take)
+					.maxTimeMS(SEARCH_MAX_TIME_MS)
+					.lean()
+					.exec(),
+			() => []
+		),
+		orWhenSlow(
+			() =>
+				ProfileModel.find({ username: term })
+					.collation(CASE_INSENSITIVE)
+					.select(USER_HIT_FIELDS)
+					.limit(1)
+					.maxTimeMS(SEARCH_MAX_TIME_MS)
+					.lean()
+					.exec(),
+			() => []
+		),
+	]);
+	return found.flat();
+}
+
+/**
  * Player autocomplete (legacy search.php / search_mentions.php /
  * search_recipients.php): name or username starts with q (legacy: name
  * contains q — a full scan per keystroke), ORDER BY score DESC,
@@ -185,7 +218,8 @@ export async function searchUsers(
 	// Prefix matches on name and username, each inside its own index range
 	// (an unanchored /term/i scanned every profile per keystroke).
 	const take = Math.max(limit * 4, 20);
-	const [byName, byUsername] = await Promise.all([
+	const [whole, byName, byUsername] = await Promise.all([
+		wholeNameMatches(term, take),
 		// Case and accents ignored (`name_folded`): "jose" finds "José".
 		orWhenSlow(
 			() =>
@@ -212,7 +246,7 @@ export async function searchUsers(
 			() => []
 		),
 	]);
-	const candidates = [...byName, ...byUsername];
+	const candidates = [...whole, ...byName, ...byUsername];
 	const seen = new Set<string>();
 	const merged = [...exact, ...candidates].filter((p) => {
 		if (seen.has(p.steamId)) {
