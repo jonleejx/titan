@@ -137,6 +137,9 @@ void Test_BossHeadsFair()
 	AssertFalse("too few players", BossHead_Fair(true, 3, 4, 120.0, 2.0));
 	AssertFalse("a round of seconds", BossHead_Fair(true, 12, 4, 10.0, 2.0));
 	AssertFalse("a boss who is away", BossHead_Fair(true, 12, 4, 120.0, 90.0));
+	AssertTrue("a site without boss heads", BossHead_Unknown("INVALID_PAYLOAD"));
+	AssertTrue("a boss the site does not have", BossHead_Unknown("ITEM_NOT_FOUND"));
+	AssertFalse("enough heads for today", BossHead_Unknown("DAILY_LIMIT"));
 }
 
 void Test_NewMission()

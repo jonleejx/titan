@@ -80,6 +80,12 @@ stock bool BossHead_Fair(bool killed, int players, int least, float seconds, flo
 	return killed && players >= least && seconds >= BOSS_HEAD_ROUND_SECONDS && still <= BOSS_HEAD_STILL_SECONDS;
 }
 
+/** True when the site refused a boss head because it does not know it: an older site, or another table. */
+stock bool BossHead_Unknown(const char[] code)
+{
+	return StrEqual(code, "INVALID_PAYLOAD") || StrEqual(code, "ITEM_NOT_FOUND");
+}
+
 stock int Heads_Size(bool buster, bool boss, bool giant)
 {
 	if (buster)

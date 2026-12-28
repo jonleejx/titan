@@ -79,8 +79,12 @@ public void Heads_OnKept(TitanEventStatus status, const char[] eventId, const ch
 		}
 		LogMessage("titan-mvm: %s head of [U:1:%d] was %s, status %d code %s", boss ? "boss" : "robot", account, later ? "held for later" : "not saved", status, code[0] != '\0' ? code : "-");
 	}
-	bool full = boss && StrEqual(code, "DAILY_LIMIT");
-	if (boss)
+	bool full = boss && StrEqual(code, "DAILY_LIMIT"), unknown = boss && !kept && BossHead_Unknown(code);
+	if (unknown)
+	{
+		BossHeads_Stop();
+	}
+	else if (boss)
 	{
 		Heads_Answered(bossRef, kept || later);
 	}
@@ -92,6 +96,11 @@ public void Heads_OnKept(TitanEventStatus status, const char[] eventId, const ch
 	{
 		BossHeads_SetFull(client);
 		Titan_PrintPlain(client, "You have all the boss heads you can take today. This one is for the others.");
+		return;
+	}
+	if (unknown)
+	{
+		Titan_PrintPlain(client, "Boss heads cannot be kept yet. They start after the next update of titan.tf.");
 		return;
 	}
 	if (!kept)

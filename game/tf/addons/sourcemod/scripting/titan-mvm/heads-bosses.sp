@@ -44,6 +44,8 @@ void BossHeads_Init()
 	CreateTimer(1.0, Timer_BossHeads, _, TIMER_REPEAT);
 }
 
+static bool g_bBossHeadsUnknown;                   // the site does not know boss heads yet: none on this map
+
 /** True when bosses may leave heads on this map. */
 bool BossHeads_OnMapStart()
 {
@@ -51,6 +53,7 @@ bool BossHeads_OnMapStart()
 	GetCurrentMap(map, sizeof(map));
 	g_bBossHeadsMap = BossHead_IsMap(map);
 	g_bBossHeadsRuns = false;
+	g_bBossHeadsUnknown = false;
 	g_iBossHeadsFallen = 0;
 	for (int client = 1; client <= MaxClients; client++)
 	{
@@ -64,6 +67,14 @@ void BossHeads_OnDisconnect(int client)
 {
 	g_iBossHeadsUser[client] = 0;
 	g_bBossHeadsFull[client] = false;
+}
+
+/** The site cannot keep boss heads yet: the ones on the ground go, and no more drop on this map. */
+void BossHeads_Stop()
+{
+	g_bBossHeadsUnknown = true;
+	Heads_Clear();
+	LogMessage("titan-mvm: boss heads: the site does not know them yet, none until the next map");
 }
 
 /** The site takes no more boss heads of this player today. */
@@ -177,9 +188,9 @@ public void Event_BossHeadsWin(Event event, const char[] name, bool dontBroadcas
 {
 	int count = g_iBossHeadsFallen, team = event.GetInt("team");
 	g_iBossHeadsFallen = 0;
-	if (team <= view_as<int>(TFTeam_Spectator))
+	if (team <= view_as<int>(TFTeam_Spectator) || g_bBossHeadsUnknown)
 	{
-		return; // nobody won
+		return; // nobody won, or nobody could keep a head
 	}
 	for (int fallen = 0; fallen < count; fallen++)
 	{
