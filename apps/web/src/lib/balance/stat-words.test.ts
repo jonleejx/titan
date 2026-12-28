@@ -119,6 +119,17 @@ test("a change says the old and the new value", () => {
 	expect(line).toContain("100%");
 });
 
+test("a change that makes shots slower does not say they fly faster", () => {
+	const line = changeLine({
+		after: "2",
+		before: "200",
+		name: "Projectile speed increased",
+	});
+	expect(line).toBe(
+		"Projectile speed: 200× projectile speed to 2× projectile speed"
+	);
+});
+
 test("old and new count the same way once one of them is many times", () => {
 	const line = (before: string, after: string) =>
 		changeLine({ after, before, name: "damage bonus" });

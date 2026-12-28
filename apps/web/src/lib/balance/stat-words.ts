@@ -284,7 +284,7 @@ export interface StatChange {
 	after: ItemStat | null;
 	/** null: the weapon did not have it. */
 	before: ItemStat | null;
-	/** What the stat is about: "Shoots faster". */
+	/** What the stat is about, which way it goes left out: "Projectile speed". */
 	label: string;
 	name: string;
 }
@@ -322,6 +322,20 @@ function timesLike(name: string, value: string, other: string): string | null {
 	return info ? `${NUMBER.format(n)}× ${info.says.slice(2)}` : null;
 }
 
+/**
+ * What a change is about. The catalogue says what a stat is for, and with that
+ * a way it goes ("shots fly faster"): wrong above a change that makes them
+ * slower. What counts in percent has its plain name, so that one is used.
+ */
+function changeLabel(name: string): string {
+	const info = attributeInfo(name);
+	if (!(info?.kind === "times" && info.says.startsWith("% "))) {
+		return info?.means ?? name;
+	}
+	const what = info.says.slice(2);
+	return what.charAt(0).toUpperCase() + what.slice(1);
+}
+
 const onOff = (value: string) => (Number(value) === 0 ? "Off" : "On");
 
 /** Old and new of a stat in words, with the game's numbers when the words of both are the same. */
@@ -343,12 +357,12 @@ export function statChange(diff: AttributeDiff): StatChange {
 	return {
 		after: exact(next, after),
 		before: exact(was, before),
-		label: attributeInfo(name)?.means ?? name,
+		label: changeLabel(name),
 		name,
 	};
 }
 
-/** The change in one line: "Shoots faster: +60% faster firing speed to +50% …". */
+/** The change in one line: "Damage: +50% damage bonus to +100% damage bonus". */
 export function changeLine(diff: AttributeDiff): string {
 	if (diff.name === BAN.name || diff.name === LINE_TEXT) {
 		return diffText(diff);
