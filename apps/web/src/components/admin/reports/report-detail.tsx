@@ -3,6 +3,7 @@
 // The facts of one player or content report (/admin/reports/:number, #1629)
 // with its Edit and Delete buttons. The page puts the conversation under it.
 import { REPORTS_PATH, type ReportDetail } from "@hype/contracts/admin-reports";
+import { ticketCategoryLabel } from "@hype/contracts/support";
 import { Button } from "@hype/ui/components/button";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Route } from "next";
@@ -106,7 +107,7 @@ export function ReportDetailView({
 					</div>
 				</div>
 				<dl className="grid gap-3 text-sm">
-					<Fact label="Category">{r.category}</Fact>
+					<Fact label="Category">{ticketCategoryLabel(r.category)}</Fact>
 					<Fact label="About">
 						{aboutWords(r.about) ?? (
 							<span className="text-muted-foreground">Not named</span>
