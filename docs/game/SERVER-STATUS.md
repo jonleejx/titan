@@ -13,7 +13,7 @@ Decided 1 Dec 2026 (owner seq 2077). Code: `apps/server/src/services/servers/liv
 | --- | --- | --- |
 | A2S poller (job `server-status-poll`) | Liveness, server name, map, players, bots, max players, password, game version; player names, scores and times (A2S_PLAYER) when the plugin has not listed the players recently | Every 15 s, every enabled server in parallel, 1 s timeout per packet, with the challenge handshake |
 | Plugin events (`server.map`, `server.round`, `server.player`) | Map and MvM mission, round state, waves, SteamIDs, teams, classes, names, scores, who is AFK, plugin and SourceMod versions | The moment something changes, through the titan-api outbox |
-| Plugin snapshot (`server.heartbeat`) | Everything above in one event: the reconcile; also the entity slots in use, the uptime of the server process and how the one before it ended | Every 5 minutes, and 60 s after a map start; also when another mission is loaded on the same map and 2 s after the API answers again |
+| Plugin snapshot (`server.heartbeat`) | Everything above in one event: the reconcile; also the entity slots in use, the uptime of the server process and how the one before it ended | Every 5 minutes, and 60 s after a map start; also when another mission is loaded on the same map, 2 s after the API answers again, and within 5 s of a change in the number of slots kept for Titan+ (#4821) |
 | Legacy `POST /heartbeat` | The same snapshot, from plugins deployed before these events | Every 60 s, until every server runs the new plugin |
 
 Steam's Web API (`IGameServersService/GetServerList`) was rejected: it returns a delayed copy of

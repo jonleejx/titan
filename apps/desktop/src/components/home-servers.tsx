@@ -8,7 +8,13 @@ import { useConnection } from "../lib/connection";
 import { useCurrentGame } from "../lib/current-game";
 import { useFavorites } from "../lib/favorites";
 import { formatNumber } from "../lib/format";
-import { fillOf, quietServers, topServers } from "../lib/home";
+import {
+	fillOf,
+	freeSeats,
+	quietServers,
+	seatsLeft,
+	topServers,
+} from "../lib/home";
 import { modeArt, serverArt } from "../lib/map-art";
 import { TILE_COVER } from "../lib/map-cover";
 import type { PingValue } from "../lib/pings";
@@ -82,7 +88,9 @@ function ServerRow({
 	const players = server.state?.players ?? 0;
 	const slots = server.state?.slots ?? 0;
 	// As on titan.tf's Play page: a full server can still be tried.
-	const full = slots > 0 && players >= slots;
+	const seats = seatsLeft(server);
+	const full = seats === "full";
+	const kept = seats === "plus" ? `Last ${freeSeats(server)} for Titan+` : null;
 	const favourite = isFavorite(server);
 	const map = server.state?.mapName || server.state?.map || "-";
 	const bar = (
@@ -139,6 +147,9 @@ function ServerRow({
 						· {players}/{slots}
 					</span>
 				</div>
+				{kept ? (
+					<p className="truncate text-muted-foreground text-xs">{kept}</p>
+				) : null}
 				{quiet ? (
 					<ServerWant
 						className="mt-1 flex @lg:hidden flex-wrap items-center gap-x-2"
@@ -164,7 +175,11 @@ function ServerRow({
 				)}
 			</div>
 			<Button
-				aria-label={full ? `Full: connect to ${name}` : `Connect to ${name}`}
+				aria-label={
+					full
+						? `Full: connect to ${name}`
+						: `Connect to ${name}${kept ? `, ${kept}` : ""}`
+				}
 				className={cn(
 					"h-9 min-w-22 shrink-0 rounded-full px-4 font-semibold",
 					!full &&

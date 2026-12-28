@@ -162,6 +162,7 @@
 #include "titan-server/afkvotes.sp"
 #include "titan-server/votetally.sp"
 #include "titan-server/reserved-pure.sp"
+#include "titan-server/reserved-early-pure.sp"
 #include "titan-server/reserved.sp"
 #include "titan-server/door.sp"
 #include "titan-server/netlimits.sp"
@@ -387,6 +388,7 @@ public void OnClientConnected(int client)
 public void OnClientAuthorized(int client, const char[] auth)
 {
 	LauncherLog_OnClientAuthorized(client);
+	Reserved_OnClientAuthorized(client, auth);
 }
 
 public void OnClientPutInServer(int client)

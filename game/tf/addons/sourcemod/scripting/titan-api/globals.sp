@@ -148,7 +148,7 @@ bool g_bLoaded[MAXPLAYERS + 1];
 bool g_bFromCache[MAXPLAYERS + 1];
 bool g_bSnapshotInFlight[MAXPLAYERS + 1];
 int g_iSnapshotRetries[MAXPLAYERS + 1];
-/** Spread full refresh (recovery, every REVALIDATE_SECONDS): GetTime() when due (0 = none). */
+/** Next full refresh (recovery, every REVALIDATE_SECONDS, after a failed request): GetTime() when due (0 = none). */
 int g_iRefreshAt[MAXPLAYERS + 1];
 /**
  * TitanAPI_OnPlayerLoaded waits until the client is in game (dependents reset

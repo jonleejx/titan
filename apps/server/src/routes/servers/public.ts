@@ -61,11 +61,11 @@ import {
 	REGION_SLUGS,
 } from "../../services/servers/format";
 import { getGameVersion } from "../../services/servers/game";
+import { joinPageUrl } from "../../services/servers/join-page";
 import {
 	getPlayerCount,
 	getServerViews,
 	getTopServers,
-	serverConnectUrl,
 } from "../../services/servers/live";
 import { alertMapRequest } from "../../services/servers/map-request-alert";
 import {
@@ -436,22 +436,20 @@ export const publicRoutes = new Hono<AppEnv>()
 	)
 	/**
 	 * GET /api/servers/:id/connect, the join link where only web addresses are
-	 * allowed (a Discord button): hands over to Steam with steam://connect.
+	 * allowed (a Discord button). It leads to the Play page, which opens Steam
+	 * or says why it cannot: on a phone, or for a server that is down or gone.
 	 */
 	.get(
 		"/:id/connect",
 		describe({
 			description:
-				"Redirects to steam://connect/<host:port> of a listed server, so a join link works where only web addresses are allowed.",
+				"Redirects to the Play page, which joins the server through Steam, so a join link works where only web addresses are allowed.",
 			status: 302,
 			summary: "Join a server in Team Fortress 2",
 		}),
 		validate("param", z.object({ id: objectId })),
 		async (c) => {
-			const target = await serverConnectUrl(c.req.valid("param").id);
-			if (!target) {
-				throw notFound("Server not found");
-			}
+			const target = await joinPageUrl(c.req.valid("param").id);
 			c.header("Cache-Control", "no-store");
 			return c.redirect(target, 302);
 		}

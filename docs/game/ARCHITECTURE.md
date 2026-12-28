@@ -817,7 +817,7 @@ Presence is keyed by the **connection-scoped session**, not by time windows alon
     it (`endedAt = max(endedAt, occurredAt)`, `lastSeenAt` refreshed), unless another
     session of the same player started on another server before `occurredAt`
     (→ `rejected NOT_PRESENT`). Replays after a partition, an outage or hibernation
-    therefore still apply;
+    therefore still apply. An event at most 2 min old **opens the session again** (`endedAt: null`), unless a later session exists: the player never left and still needs revs;
   - unknown `sessionId` and the event is fresh (< 5 min) → `retry NOT_PRESENT` (the chain
     normally prevents this); otherwise `rejected NOT_PRESENT`.
 - Events that name **another** player (bounty target, duel opponent, mission winners, ban
@@ -987,7 +987,7 @@ sections). Headers: `If-None-Match`.
   change through an event.
 - The route loads every requested section in parallel with a 2 s timeout each; a failing one
   is `{ "error": "UNAVAILABLE" }`. The plugin **never** overwrites a good cached section with
-  an error stub; it keeps the cached copy and asks for that section again after about 20 s, then 40, 80 and at most 160 s (`titan-api/missing.sp`; only while the breaker is closed). A request with missing or slow (500 ms) sections, `/bootstrap` too, has one line in the log with each name, time and reason (`services/game/core/section-times.ts`).
+  an error stub; it keeps the cached copy and asks for that section again after about 20 s, then 40, 80 and at most 160 s (`titan-api/missing.sp`; only while the breaker is closed). A snapshot request that failed as a whole (timeout, network error, 5xx) is sent again after about 5 s, then 10, 20, 40, 80 and at most 160 s (`titan-api/fetch_retry.sp`). A request with missing or slow (500 ms) sections, `/bootstrap` too, has one line in the log with each name, time and reason (`services/game/core/section-times.ts`).
 - **Visibility.** Sections marked `private` (`wallet`, `inventory`, `settings`, `roles`,
   `bans`, `quests`, `challenges`, `contracts`, `bounty`) are returned only to servers that
   may read private data (official, or with the `value` capability — never community, whose

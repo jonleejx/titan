@@ -68,7 +68,8 @@ bot --verify Ed25519 signature--> /api/discord/bot/* (Bearer token) --> hype API
   not depend on where they were asked. A command that ever needs a server must say so in
   `src/definitions.ts` and keep `contexts: [0]`.
 - **Join buttons.** Discord buttons take web links only, so `/servers` links to
-  `GET /api/servers/{id}/connect`, which redirects to `steam://connect/<host:port>`.
+  `GET /api/servers/{id}/connect`, which redirects to the Play page. The page opens Steam, or
+  says why it cannot (a phone, a server that is down or gone).
 - **Image cards.** For a command with a card the bot first answers "thinking"
   (deferred, type 5, private when the reply is), draws the card with satori and
   `@resvg/resvg-wasm` and edits the reply through the interaction webhook (multipart,

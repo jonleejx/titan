@@ -326,7 +326,7 @@ The old Titan Hub ran every game mode on one server: on each map, a loader ran t
 
 - `plugins/titan-mapconfigs.sp` is the loader (myst's Map Configs, self-contained). On every map it
   runs `map-cfg/unload_gamemodes.cfg` first, then every matching config in path order. A match is
-  left out when a longer match from another folder starts with `unload_gamemodes.cfg` (#708).
+  left out when a longer match from another folder starts with `unload_gamemodes.cfg` (#708). Before the map changes, `map-cfg/unload_downloads.cfg` unloads plugins that add downloads, or the next map sends their files too (#4882).
 - `game/custom/hub/map-cfg` is installed as `cfg/sourcemod/map-cfg`, replaced as a whole on each run.
 - The plugins themselves are third-party builds from the server archive and are not in this repo: [NEW-SERVER.md](NEW-SERVER.md) copies them from a running server.
   They are installed once into `plugins/disabled/` (setup.sh never moves anything inside it), with
