@@ -286,6 +286,8 @@ impl Settings {
         let tmp = path.with_extension("json.tmp");
         let mut file = tokio::fs::File::create(&tmp).await?;
         file.write_all(&serde_json::to_vec_pretty(self)?).await?;
+        // Only this reports a write that failed, such as on a full drive.
+        file.flush().await?;
         file.sync_all().await?;
         // Closed here, not later in the background: Windows renames no open file.
         drop(file.into_std().await);
