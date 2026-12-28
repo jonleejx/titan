@@ -243,6 +243,7 @@ static void Escort_Spawn(int slot, int bot, int legend, int hp, int maxHp)
 	{
 		TF2Attrib_RemoveAll(bot);
 		TF2Attrib_SetByDefIndex(bot, 26, float(ESCORT_ROBOT_HEALTH - health));
+		TF2Attrib_SetByDefIndex(bot, 400, 1.0); // cannot pick up the intelligence, as its legend (#4049)
 		health = ESCORT_ROBOT_HEALTH;
 	}
 	char model[PLATFORM_MAX_PATH];

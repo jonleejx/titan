@@ -1,7 +1,7 @@
 // The aim text in a Slender "Single Player" round (#3723), the Escape Ticket of the last
 // player (#3724), a Legend's weapon after a won wave (#3725), the loot credit of a
 // player who comes back (#3726), an egg's Legend without an escort (#3727), one place per
-// bounty claim (#3728) and the nuke countdown of a new Legend (#3729). Source pins: there is no SourcePawn VM in CI.
+// bounty claim (#3728) the nuke countdown of a new Legend (#3729) and an escort without the bomb (#4049). Source pins: there is no SourcePawn VM in CI.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -62,6 +62,17 @@ test("a Legend from an egg gets no escort", () => {
 	const guard = tick.indexOf("!Legends_ReportsPool(slot)");
 	expect(guard).toBeGreaterThan(-1);
 	expect(guard).toBeLessThan(tick.indexOf("Escort_Alive("));
+});
+
+test("a Legend's escort cannot pick up the bomb", () => {
+	const spawn = body("titan-legends/escort.sp", "static void Escort_Spawn(");
+	const cleared = spawn.indexOf("TF2Attrib_RemoveAll(bot)");
+	const blocked = spawn.indexOf("TF2Attrib_SetByDefIndex(bot, 400, 1.0)");
+	expect(cleared).toBeGreaterThan(-1);
+	expect(blocked).toBeGreaterThan(cleared);
+	expect(
+		body("titan-legends/escort.sp", "static void Escort_Release(")
+	).toContain("TF2Attrib_RemoveAll(bot)");
 });
 
 test("a bounty claim finds its own victim", () => {
