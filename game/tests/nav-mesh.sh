@@ -15,6 +15,8 @@
 # Where one team stands off the mesh, a second try starts at that team's spawn: a boss who drops down into the arena from
 # a room that nobody can climb up to (titantf/titan#3707).
 #
+# On a vsh_ map a bot boss and a lone bot player must then meet in a round (nav-mesh/boss-round.sh).
+#
 # The second part runs titan-server with `titan_idle 1`, built with TITAN_LIVETEST: a bot named "AFK dummy" that does not
 # count toward the quota stands in for a player who is AFK. It passes when the match fills to 8 over both teams, a bot
 # leaves for a second dummy, "Titan Bot" comes and goes with the Steam bot (#1332), also when another plugin renames it as it joins (#1864), a bot that stands in for our own account as a target stays until that account trades (#1950), bots of both teams get kills (so they leave the spawn rooms) and no bot kills a dummy.
@@ -69,6 +71,7 @@ until_log() { # seconds, regex
 	while ((SECONDS < end)); do { cat $LOG; smlog; } | grep -aE "$2" >/dev/null && return 0; sleep 2; done
 	return 1
 }
+. "$ROOT/game/tests/nav-mesh/boss-round.sh"
 alive() { pgrep -x srcds_linux >/dev/null; }
 mkfifo $FIFO; : >$LOG
 exec 9<>$FIFO
@@ -155,6 +158,17 @@ if [[ $ONLY == mesh ]]; then
 		if ((RC == 0)); then
 			cp "$TF/maps/$MAP.nav" "$OUT/"
 			ROWS+="| $MAP | passed | $(reach 2) | $(reach 3) | \`$(sha256sum "$OUT/$MAP.nav" | cut -d' ' -f1)\` |"$'\n'
+			if [[ $MAP == vsh_* ]]; then
+				: >$LOG
+				set +e
+				(set -e; boss_round)
+				RC=$?
+				set -e
+				stop
+				cp $LOG "$OUT/$MAP-round.log"
+				rm -rf "$TF/addons"
+				((RC == 0)) || BAD+=("$MAP (the round)")
+			fi
 		else
 			BAD+=("$MAP")
 			mkdir -p "$OUT/failed"; cp "$TF/maps/$MAP.nav" "$OUT/failed/" 2>/dev/null || true

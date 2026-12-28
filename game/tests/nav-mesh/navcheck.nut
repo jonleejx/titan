@@ -20,6 +20,26 @@
 	}
 	return seen
 }
+// Where the launcher next to a spawn point throws its player: vsh_crevice_b5 has the boss start in a pit under the arena,
+// and vshbots_move puts a bot boss on a launcher (titantf/titan#3707). Over such a launcher a second push carries him aside.
+::Launched <- function(spawn)
+{
+	local pad = null, near = 99999.0, result = null
+	while (pad = Entities.FindByClassname(pad, "trigger_multiple"))
+	{
+		if (pad.GetName().find("launcher_trigger") != 0) continue
+		local at = pad.GetOrigin(), far = (at - spawn.GetOrigin()).Length(), push = null
+		if (far > near) continue
+		while (push = Entities.FindByClassname(push, "trigger_push"))
+		{
+			local over = push.GetOrigin()
+			if (over.z - at.z < 800 || fabs(over.x - at.x) > 64 || fabs(over.y - at.y) > 64) continue
+			near = far
+			result = NavMesh.GetNearestNavArea(over, 400.0, false, false)
+		}
+	}
+	return result
+}
 // The areas that spawn points stand on, by id. Team 0: of all teams. A spawn point off the mesh gives the id -1.
 // One that pushes its player off does not count.
 ::SpawnAreas <- function(team)
@@ -30,6 +50,7 @@
 		if (team && spawn.GetTeam() != team) continue
 		if (Pushed(spawn)) continue
 		local area = NavMesh.GetNearestNavArea(spawn.GetOrigin(), 256.0, false, false)
+		if (!area) area = Launched(spawn)
 		if (area) areas[area.GetID()] <- area
 		else areas[-1] <- null
 	}
@@ -77,7 +98,14 @@
 	local a = area.GetCorner(0), b = area.GetCorner(2)
 	return { area = area, x0 = a.x, y0 = a.y, x1 = b.x, y1 = b.y, z = area.GetCenter().z }
 }
+// First over an edge of at most 200 units. Where that is not enough, over a drop that a bot still takes (its limit is
+// 1000): the boss of vsh_titantf_battleground_beta_2_fixed starts on a ledge 544 units above the arena.
 ::JoinRooms <- function()
+{
+	JoinDown(200)
+	JoinDown(900)
+}
+::JoinDown <- function(drop)
 {
 	local all = {}, done = {}
 	NavMesh.GetAllAreas(all)
@@ -106,7 +134,7 @@
 			foreach (a in inside)
 			{
 				local z = b.z - a.z
-				if (z > 40 || z < -200) continue // a way out can be a drop
+				if (z > 40 || z < -drop) continue // a way out can be a drop
 				// The gap on each axis. Below zero they overlap there, by that much.
 				local gx = b.x0 - a.x1 > a.x0 - b.x1 ? b.x0 - a.x1 : a.x0 - b.x1
 				local gy = b.y0 - a.y1 > a.y0 - b.y1 ? b.y0 - a.y1 : a.y0 - b.y1
