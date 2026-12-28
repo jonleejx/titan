@@ -361,6 +361,30 @@ describe("Slender Fortress boss settings the plugin reads (#43)", () => {
 		}
 	});
 
+	test("a boss with a loop time for its own song has that song (#4297)", () => {
+		// Without the song the plugin still turns the page, alert and chase music off.
+		const bad = faults((nodes) => {
+			const song = Boolean(find(nodes, "sound_music"));
+			return Number(text(nodes, "sound_music_loop")) > 0 && !song
+				? ["sound_music_loop without sound_music"]
+				: [];
+		});
+		expect(bad).toEqual([]);
+	});
+
+	test("static close to a boss is a switch and a distance (#4297)", () => {
+		const bad = faults((nodes) => {
+			const near = text(nodes, "static_on_radius");
+			const wrong = ["", "0", "1"].includes(near)
+				? []
+				: [`static_on_radius ${near}`];
+			if (near === "1" && highest(nodes, "static_radius") === 0) {
+				wrong.push("static_on_radius without static_radius");
+			}
+			return wrong;
+		});
+		expect(bad).toEqual([]);
+	});
 	test("companions are groups of bosses", () => {
 		const groups = BOSSES.flatMap(({ nodes }) =>
 			inner(find(nodes, "companions"))
