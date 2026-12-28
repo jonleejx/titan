@@ -178,10 +178,15 @@ export const inviteToTradeEffect = Effect.fn("market.liveTradeInvite")(
 		}
 		const redId = toObjectId(actor.userId);
 		const bluId = toObjectId(check.partner.userId);
-		if (
-			check.status === "mismatch" &&
-			!(yield* fromPromise(() => satTogether(redId, bluId, at)))
-		) {
+		const refused = check.status === "mismatch" || check.status === "private";
+		if (refused && !(yield* fromPromise(() => satTogether(redId, bluId, at)))) {
+			if (check.status === "private") {
+				return yield* marketFail(
+					403,
+					"PRIVATE_INVENTORY",
+					`${name}'s inventory is set to private.`
+				);
+			}
 			return yield* marketFail(
 				403,
 				"SECRET_MISMATCH",
