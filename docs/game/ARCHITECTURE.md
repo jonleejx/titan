@@ -1063,7 +1063,7 @@ sections). Headers: `If-None-Match`.
 
 ### 7.3 Server bootstrap
 
-`GET /api/game/v1/bootstrap` (ETag) runs on plugin start, on every map start, every 5 min, 15 to 45 s after the community week it holds ends, and when a `players:revs` answer reports a new build (§7.2). It returns:
+`GET /api/game/v1/bootstrap` (ETag) runs on plugin start, on every map start, every 5 min, 15 to 45 s after the community week it holds ends, and when a `players:revs` answer reports a new build (§7.2). `If-None-Match` goes along only while the last whole answer is in memory (a 304 has no live sections, #4042). It returns:
 
 ```jsonc
 { "serverTime": …,

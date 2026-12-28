@@ -20,6 +20,7 @@ const ALL = [
 	"snapshot",
 	"snapshot_cache",
 	"sync",
+	"sync_bootstrap",
 ]
 	.map((name) => readFileSync(join(DIR, `${name}.sp`), "utf8"))
 	.join("\n");
@@ -49,6 +50,14 @@ describe("titan-api: refreshes and missing parts (#3454)", () => {
 		expect(online).toBeGreaterThan(0);
 		expect(tick.indexOf("Players_RefreshDue(wall)")).toBeGreaterThan(online);
 		expect(tick.indexOf("Missing_Tick(wall)")).toBeGreaterThan(online);
+	});
+
+	test("the first bootstrap after a start is the whole answer (#4042)", () => {
+		const fetch = body("Sync_FetchBootstrap");
+		expect(fetch).toContain(
+			'if (g_ServerSections != null && Store_KvGetEtag("bootstrap", etag'
+		);
+		expect(body("Sync_LoadCachedBootstrap")).not.toContain("g_ServerSections");
 	});
 
 	test("what an outage held back gets a new moment for each player", () => {
