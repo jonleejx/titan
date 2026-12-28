@@ -40,6 +40,7 @@ import { failOnCall } from "../market/testing/failpoint";
 import { tournamentOf } from "./common";
 import { runTournaments } from "./run";
 import { cancelTournament, createTournament, startTournament } from "./staff";
+import { tournamentDetail } from "./views";
 
 setDefaultTimeout(60_000);
 
@@ -266,6 +267,11 @@ describe("the first round", () => {
 		});
 		expect(await stateOf(id, a)).toMatchObject({ place: 1, status: "winner" });
 		expect(await ChallengeSetModel.countDocuments({})).toBe(1);
+		// The page shows when it really ended, not the end of the final (#4451).
+		expect(await tournamentDetail(id, null, countedAt(0))).toMatchObject({
+			endsAt: countedAt(0).toISOString(),
+			status: "ended",
+		});
 	});
 });
 
