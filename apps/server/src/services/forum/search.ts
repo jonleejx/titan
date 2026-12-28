@@ -22,6 +22,7 @@ import {
 	ForumCommentModel,
 	ForumThreadModel,
 } from "@hype/db";
+import { InvalidCursorError } from "@hype/db/lib/pagination";
 
 import {
 	phraseSearch,
@@ -77,9 +78,16 @@ interface Hit {
 
 const CURSOR_RE = /^\d{1,4}$/;
 
-/** Offset of the next page; anything else starts at the top. */
-export const searchOffset = (cursor: string | undefined): number =>
-	cursor && CURSOR_RE.test(cursor) ? Number(cursor) : 0;
+/** Offset of the page: 0 without a cursor, `400 INVALID_CURSOR` for a bad one. */
+export function searchOffset(cursor: string | undefined): number {
+	if (!cursor) {
+		return 0;
+	}
+	if (!CURSOR_RE.test(cursor)) {
+		throw new InvalidCursorError();
+	}
+	return Number(cursor);
+}
 
 function dateRange(from?: Date, to?: Date): Record<string, unknown> {
 	const range: Record<string, Date> = {};

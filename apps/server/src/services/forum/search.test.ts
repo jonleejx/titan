@@ -59,9 +59,9 @@ describe("search helpers", () => {
 	test("searchOffset only reads small whole numbers", () => {
 		expect(searchOffset(undefined)).toBe(0);
 		expect(searchOffset("15")).toBe(15);
-		expect(searchOffset("-1")).toBe(0);
-		expect(searchOffset("abc")).toBe(0);
-		expect(searchOffset("99999")).toBe(0);
+		for (const bad of ["-1", "abc", "99999"]) {
+			expect(() => searchOffset(bad)).toThrow("Invalid pagination cursor");
+		}
 	});
 
 	test("rankHits orders by match, newest or replies", () => {
@@ -229,6 +229,12 @@ describe("forum search", () => {
 		});
 		const found = await listThreads({ feed: "search", q: "mvm" });
 		expect(ids(found.items)).toEqual([thread.id]);
+	});
+
+	test("a cursor it can't read is refused, not the first page again (#4179)", async () => {
+		await expect(
+			listThreads({ cursor: "abc", feed: "search", q: "medic" })
+		).rejects.toMatchObject({ code: "INVALID_CURSOR", status: 400 });
 	});
 
 	test("short terms are refused", async () => {
