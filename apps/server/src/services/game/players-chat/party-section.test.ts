@@ -31,7 +31,9 @@ async function serverWith(
 	for (const steamId of steamIds) {
 		sim.connect(steamId);
 	}
-	// Players who join at once can get "retry": send it again, as the plugin does.
+	// Without a reported player count only two sessions may be open (§5.4), so the
+	// third player of a test would be refused.
+	await sim.heartbeat();
 	await sim.drain();
 	expect(sim.state.outbox).toEqual([]);
 	return sim;
