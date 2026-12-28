@@ -74143,6 +74143,7 @@
 													},
 													"missing": {"type":"array","items":{"type":"object","properties":{"have":{"type":["number","null"]},"key":{"type":"string","enum":["steam","level","playtime","accountAge","titanBan","tradeBan","steamBan","reputation","gems","newGems","dailyLimit"]},"need":{"type":["number","null"]},"state":{"type":"string","enum":["met","missing","unknown"]}},"required":["have","key","need","state"],"additionalProperties":false}},
 													"name": {"type":"string"},
+													"noEndSince": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},{"type":"null"}]},
 													"offerIds": {"type":"array","items":{"type":"string"}},
 													"owed": {"type":"object","properties":{"credits":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"gems":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["credits","gems"],"additionalProperties":false},
 													"reason": {"type":["string","null"]},
@@ -74155,7 +74156,7 @@
 													"tradeOfferId": {"type":["string","null"]},
 													"userId": {"type":"string"}
 												},
-												"required": ["approvedAt","banned","canApprove","date","id","items","metalTrades","missing","name","offerIds","owed","reason","refined","state","steamCheck","steamCheckedAt","steamId","steamWaitSince","tradeOfferId","userId"],
+												"required": ["approvedAt","banned","canApprove","date","id","items","metalTrades","missing","name","noEndSince","offerIds","owed","reason","refined","state","steamCheck","steamCheckedAt","steamId","steamWaitSince","tradeOfferId","userId"],
 												"additionalProperties": false
 											}
 										},
@@ -74537,6 +74538,17 @@
 				"x-required-role": "tradebot"
 			}
 		},
+		"/api/tradebot/bot/payouts/accepted": {
+			"post": {
+				"operationId": "post_api_tradebot_bot_payouts_accepted",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"recorded":{"type":"boolean"}},"required":["recorded"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["tradebot"],
+				"summary": "The player accepted and the trade has no end yet (held: Steam holds it)",
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"held":{"type":"boolean"},"orderId":{"type":"string","pattern":"^[a-f0-9]{24}$"},"tradeOfferId":{"type":"string","pattern":"^\\d{1,20}$"}},"required":["held","orderId","tradeOfferId"]}}},"required":true},
+				"security": [{"bearer":[]}],
+				"x-required-role": "tradebot"
+			}
+		},
 		"/api/tradebot/bot/payouts/active": {
 			"post": {
 				"operationId": "post_api_tradebot_bot_payouts_active",
@@ -74624,12 +74636,13 @@
 													"since": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
 													"steamId": {"type":"string"},
 													"token": {"type":"string"},
+													"accepted": {"type":"boolean"},
 													"active": {"type":"boolean"},
 													"claimedAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},{"type":"null"}]},
 													"state": {"type":"string","enum":["sending","sent"]},
 													"tradeOfferId": {"type":["string","null"]}
 												},
-												"required": ["message","orderId","refined","since","steamId","token","active","claimedAt","state","tradeOfferId"],
+												"required": ["message","orderId","refined","since","steamId","token","accepted","active","claimedAt","state","tradeOfferId"],
 												"additionalProperties": false
 											}
 										},
