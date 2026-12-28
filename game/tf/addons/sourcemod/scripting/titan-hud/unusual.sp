@@ -128,7 +128,7 @@ void Unusual_Remove(int slot)
 	{
 		s_iSlotOf[effect] = 0;
 	}
-	RemoveEntity(effect);
+	Titan_EndEffect(effect);
 }
 
 /** The effect `system` in `slot`, `height` above `parent` and parented to it. */
@@ -339,6 +339,10 @@ void Unusual_Tick(const float origin[MAXPLAYERS + 1][3], const bool viewer[MAXPL
 		if (g_bOverheadShown[owner])
 		{
 			Unusual_Follow(owner);
+		}
+		else
+		{
+			Unusual_Remove(owner);
 		}
 		if (sprites && (viewer[owner] || Titan_DisguiseOn(owner)))
 		{

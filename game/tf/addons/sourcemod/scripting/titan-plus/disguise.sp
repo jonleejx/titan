@@ -266,7 +266,7 @@ static void Disguise_RemoveTrail(int spy)
 
 static void Disguise_RemoveLost(int spy, int point)
 {
-	Disguise_Kill(s_iLostCopy[spy][point]);
+	Titan_EndEffect(EntRefToEntIndex(s_iLostCopy[spy][point]));
 	s_iLostCopy[spy][point] = INVALID_ENT_REFERENCE;
 }
 

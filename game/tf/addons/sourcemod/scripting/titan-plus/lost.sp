@@ -57,6 +57,22 @@ void Lost_Init()
 	RegConsoleCmd("sm_losttrails", Command_LostTrails, "Lost trails: hat effects for everyone, taunt and special effects with Titan+: sm_lt [effect name]");
 	g_cvLostMax = CreateConVar("titan_lost_points_max", "100", "Lost trail particles that all players without Titan+ share: with more wearers each shows fewer of their six points, at least one (0 = no limit)", _, true, 0.0);
 	CreateTimer(60.0, Timer_LostStatus, _, TIMER_REPEAT);
+	HookEvent("teamplay_round_win", Event_LostRoundWin);
+}
+
+/** Lost trails go before the game removes them for the next round and leaves their sparks (#4448). */
+public void Event_LostRoundWin(Event event, const char[] name, bool dontBroadcast)
+{
+	CreateTimer(Titan_EffectsRoundEnd(), Timer_LostRoundEnd, _, TIMER_FLAG_NO_MAPCHANGE);
+}
+
+public Action Timer_LostRoundEnd(Handle timer)
+{
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		Lost_Remove(client);
+	}
+	return Plugin_Stop;
 }
 
 /** A new connection: nothing is known or shown yet. */
@@ -374,7 +390,7 @@ void Lost_Remove(int client)
 		if (entity > MaxClients && IsValidEntity(entity))
 		{
 			SDKUnhook(entity, SDKHook_SetTransmit, Hook_EffectTransmit);
-			RemoveEntity(entity);
+			Titan_EndEffect(entity);
 		}
 		g_iLostEntity[client][i] = INVALID_ENT_REFERENCE;
 	}

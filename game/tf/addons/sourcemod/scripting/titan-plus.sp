@@ -43,6 +43,7 @@
 #include <titan/rolemenu>
 #include <titan/search>
 #include <titan/disguise>
+#include <titan/effect-end>
 #include <titan/lowperf>
 #include <titan/events/presentation-gamemodes>
 #undef REQUIRE_PLUGIN
@@ -129,6 +130,7 @@ public void OnPluginEnd()
 		}
 		Titan_DisguiseReset(client);
 	}
+	Titan_EndEffectsNow();
 }
 
 public void OnMapStart()
@@ -157,6 +159,7 @@ public void OnConfigsExecuted()
 public void OnMapEnd()
 {
 	Lost_LogMap();
+	Titan_EffectsLogMap();
 }
 
 public void OnLibraryAdded(const char[] name)
