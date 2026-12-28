@@ -30,6 +30,7 @@ import {
 	modKey,
 	modStatus,
 } from "../lib/gamebanana";
+import { hudIsOn } from "../lib/huds";
 import type { CustomEntry } from "../lib/installs";
 import {
 	modQuery,
@@ -67,12 +68,7 @@ function InstalledActions({
 		// TF2 uses one HUD at a time, so the others make room.
 		if (entry.contentType === "hud" && !entry.enabled) {
 			use.mutate(at, {
-				onSuccess: (others) =>
-					toast.success(
-						others.length > 0
-							? `${name} is on. Turned off: ${others.join(", ")}.`
-							: `${name} is on.`
-					),
+				onSuccess: (others) => toast.success(hudIsOn(name, others)),
 			});
 			return;
 		}
