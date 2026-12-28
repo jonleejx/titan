@@ -18,7 +18,7 @@ import {
 	type GalleryRejectReason,
 	galleryRejectLabel,
 } from "@hype/contracts/gallery-submissions";
-import { GalleryImageModel, GallerySubmissionModel, mongoose } from "@hype/db";
+import { GallerySubmissionModel, mongoose } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { logStaffAction, type StaffActor } from "../admin/logs";
@@ -41,7 +41,7 @@ import {
 	wordsFor,
 } from "./submissions-place";
 import { pendingKey, submissionStores } from "./submissions-storage";
-import { takeBackVideo } from "./submissions-take-back";
+import { undoAccept } from "./submissions-take-back";
 import { wallDate, wallFileName, yearOfRow } from "./submissions-year";
 import { pendingVideoKey, videoStore } from "./videos-storage";
 
@@ -168,6 +168,8 @@ export async function acceptSubmission(
 	const noun = nounOf(claimed);
 	// The gallery row this run added, taken back if the accept fails after it.
 	let added: string | null = null;
+	/** The public bucket has this run's copy of the video. */
+	let published = false;
 	try {
 		const map = await mapForPlace(place, pick(edits.map, claimed.map));
 		const webp = await stores.pending.get(pendingKey(id));
@@ -177,6 +179,7 @@ export async function acceptSubmission(
 		// First, so a video that is gone leaves no stills in public.
 		if (video) {
 			await publishVideo(id, claimed.galleryKey);
+			published = true;
 		}
 		const keys = galleryObjectKeys(set, claimed.galleryKey, "webp");
 		const widths = await wallWidths(webp);
@@ -278,18 +281,7 @@ export async function acceptSubmission(
 		await decisionXp(staff, row, "accepted");
 		return row;
 	} catch (error) {
-		const { modifiedCount } = await GallerySubmissionModel.updateOne(lease, {
-			$set: { status: "pending" },
-			$unset: { claimedAt: 1 },
-		});
-		// Still ours, so nobody else accepted it: nothing undecided may stay on
-		// a public page.
-		if (modifiedCount === 1 && added) {
-			await GalleryImageModel.deleteOne({ _id: added });
-		}
-		if (video) {
-			await takeBackVideo(claimed.galleryKey);
-		}
+		await undoAccept(lease, claimed, { added, published });
 		throw error;
 	}
 }

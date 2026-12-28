@@ -25,6 +25,7 @@ const HOUR_MS = 3_600_000;
 const PART_JOBS = [
 	"achievements-first-look",
 	"admin-discord-ban-sync",
+	"admin-strike-bans",
 	"avatar-looks-sync",
 	"birthday-alerts",
 	"birthday-titan-gift",
@@ -32,6 +33,7 @@ const PART_JOBS = [
 	"discord-feed-retry",
 	"draw-lottery",
 	"expire-buy-orders",
+	"gallery-video-sweep",
 	"guild-contract-weeks",
 	"legends-loot",
 	"medals-catch-up",

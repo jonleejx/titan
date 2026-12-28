@@ -1,14 +1,16 @@
 // A photo wall accept whose server stopped half way: the post waits for staff
 // again and nothing undecided stays public (job `gallery-video-sweep`).
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 
 import {
 	accept,
 	call,
 	db,
+	failures,
 	inbox,
 	makeUser,
 	media,
+	pending,
 	registerSubmissionSuite,
 	reject,
 	submitted,
@@ -19,10 +21,17 @@ const { reopenStoppedAccepts } = await import(
 	"../services/gallery/submissions-take-back"
 );
 
+const { pendingKey } = await import("../services/gallery/submissions-storage");
+const { pendingVideoKey, videoStore } = await import(
+	"../services/gallery/videos-storage"
+);
+
 registerSubmissionSuite();
 
 const MINUTE_MS = 60_000;
 const ago = (minutes: number) => new Date(Date.now() - minutes * MINUTE_MS);
+/** When a hold taken now is stale. */
+const soon = () => ago(-11);
 
 const rowOf = async (id: string) => {
 	const row = await db.GallerySubmissionModel.findById(id).lean();
@@ -146,5 +155,61 @@ describe("an accept whose server stopped", () => {
 		media.set(galleryVideoKey(galleryKey), new Uint8Array([1]));
 		expect(await reopenStoppedAccepts()).toEqual({ failed: 0, reopened: 1 });
 		expect(media.has(galleryVideoKey(galleryKey))).toBe(false);
+	});
+
+	test("a video the bucket did not remove keeps its post held until it is gone", async () => {
+		const [owner, mod] = await Promise.all([makeUser(), makeUser("mod")]);
+		const { id } = await submitted(owner);
+		const { galleryKey } = await rowOf(id);
+		await stopAccept(id, 30, { video: { bytes: 2000, seconds: 8 } });
+		await onTheWall(galleryKey, 29);
+		media.set(galleryVideoKey(galleryKey), new Uint8Array([1]));
+
+		failures.media = true;
+		expect(await reopenStoppedAccepts()).toEqual({ failed: 1, reopened: 0 });
+		failures.media = false;
+		expect(media.has(galleryVideoKey(galleryKey))).toBe(true);
+		expect(await shown(galleryKey)).toBe(false);
+		expect((await reject(mod, id)).status).toBe(409);
+
+		expect(await reopenStoppedAccepts(soon())).toEqual({
+			failed: 0,
+			reopened: 1,
+		});
+		expect(media.has(galleryVideoKey(galleryKey))).toBe(false);
+		expect((await rowOf(id)).status).toBe("pending");
+	});
+});
+
+describe("an accept that failed after it published the video", () => {
+	test("stays held until the public copy is gone", async () => {
+		const [owner, mod] = await Promise.all([makeUser(), makeUser("mod")]);
+		const { id } = await submitted(owner);
+		const { galleryKey } = await rowOf(id);
+		await db.GallerySubmissionModel.updateOne(
+			{ _id: id },
+			{ $set: { video: { bytes: 1, seconds: 8 } } }
+		);
+		pending.set(pendingVideoKey(id), new Uint8Array([1]));
+		// Not a picture: the accept fails right after the video was published.
+		pending.set(pendingKey(id), new Uint8Array([1]));
+		const videos = videoStore();
+		if (!videos) {
+			throw new Error("the videos are off");
+		}
+		const remove = spyOn(videos, "removePublic").mockImplementation(() =>
+			Promise.reject(new Error("bucket unavailable"))
+		);
+		expect((await accept(mod, id)).ok).toBe(false);
+		remove.mockRestore();
+		expect(media.has(galleryVideoKey(galleryKey))).toBe(true);
+		expect((await rowOf(id)).status).toBe("accepting");
+
+		expect(await reopenStoppedAccepts(soon())).toEqual({
+			failed: 0,
+			reopened: 1,
+		});
+		expect(media.has(galleryVideoKey(galleryKey))).toBe(false);
+		expect((await rowOf(id)).status).toBe("pending");
 	});
 });
