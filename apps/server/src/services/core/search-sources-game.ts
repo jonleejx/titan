@@ -23,6 +23,7 @@ import { playableSetIds } from "../challenges/campaign-steps";
 import { isLive } from "../challenges/rules";
 import { catalogNames } from "../item-catalog";
 import { mapCardGroups } from "../maps/list";
+import { listedCampaigns } from "../progression/battlepass";
 import { missionRecords } from "../stats/mission-records";
 import { dayOf, type NamedRow, registerNameSource } from "./search-names";
 
@@ -84,7 +85,7 @@ async function campaigns(): Promise<NamedRow[]> {
 }
 
 async function battlePasses(): Promise<NamedRow[]> {
-	const passes = await CampaignModel.find({ enabled: true })
+	const passes = await CampaignModel.find(listedCampaigns())
 		.select({ banner: 1, name: 1, slug: 1, startsAt: 1 })
 		.sort({ startsAt: -1 })
 		.lean();

@@ -56518,9 +56518,10 @@
 												"required": ["boosts","map","name","players","region","serverId","slots","xpEndsAt"],
 												"additionalProperties": false
 											}
-										}
+										},
+										"statusKnown": {"type":"boolean"}
 									},
-									"required": ["servers"],
+									"required": ["servers","statusKnown"],
 									"additionalProperties": false
 								}
 							}
