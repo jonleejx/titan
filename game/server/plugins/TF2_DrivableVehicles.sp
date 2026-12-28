@@ -243,7 +243,7 @@ public void OnMapStart()
 public void OnClientPutInServer(int client)
 {
 	ClearSeat(client);
-	for (int i = 0; i <= 4; i++)
+	for (int i = 0; i < sizeof(g_fPlayerData[]); i++)
 	{
 		g_fPlayerData[client][i] = 0.0;
 	}
