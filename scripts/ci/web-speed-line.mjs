@@ -28,7 +28,9 @@ export async function slowLine({ down, latency }) {
 	let free = 0;
 	const pump = (from, to, rate) => {
 		const queue = [];
+		let waiting = false;
 		const flush = () => {
+			waiting = false;
 			while (queue.length > 0 && queue[0].due <= performance.now() + 0.5) {
 				const { piece } = queue.shift();
 				if (piece) {
@@ -39,6 +41,15 @@ export async function slowLine({ down, latency }) {
 			}
 			if (from.isPaused() && queue.length < WAITING) {
 				from.resume();
+			}
+			wait();
+		};
+		// Again after each look: a timer can go off a little early, and the last
+		// piece would then stay here for ever.
+		const wait = () => {
+			if (queue.length > 0 && !waiting) {
+				waiting = true;
+				setTimeout(flush, queue[0].due - performance.now() + 1);
 			}
 		};
 		const add = (piece) => {
@@ -53,7 +64,7 @@ export async function slowLine({ down, latency }) {
 			if (queue.length >= WAITING) {
 				from.pause();
 			}
-			setTimeout(flush, due - now + 1);
+			wait();
 		};
 		from.on("data", (data) => {
 			for (let at = 0; at < data.length; at += PIECE) {
