@@ -74,7 +74,7 @@ function visit(
 		mapStart,
 		mode: mode ?? "always",
 		now,
-		outdated: changedSinceReport(id, body.map, ground),
+		outdated: changedSinceReport(upload, id, body.map, ground),
 		report: ground.reports.get(id) ?? null,
 	});
 }

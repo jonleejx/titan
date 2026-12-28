@@ -146,14 +146,16 @@ export function onModeMap(
 	return pack !== null && has(targets.packIds, String(pack._id));
 }
 
-/** Did staff save the server's template or this map's game mode after its report? */
+/** Did staff save the upload, the server's template or this map's game mode after its report? */
 export function changedSinceReport(
+	upload: Pick<PluginUploadRow, "updatedAt">,
 	serverId: string,
 	map: string,
 	ground: Ground
 ): boolean {
 	const reportedAt = ground.reports.get(serverId)?.reportedAt;
 	const saves = [
+		upload.updatedAt,
 		ground.templateOf.get(serverId)?.updatedAt,
 		packForMap(packsOf(ground, serverId), map)?.updatedAt,
 	];

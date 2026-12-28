@@ -104,6 +104,9 @@ describe("judge", () => {
 		const before = { ...ranOne, installed: 2, liveSince: since };
 		const old = { plugins: [], reportedAt: new Date(since.getTime() - 5000) };
 		expect(judge(before, visit({ report: old })).failed?.number).toBe(2);
+		// Switched off, or for another mode's maps: another plugin did it.
+		const other = judge(before, visit({ judged: false, report: old }));
+		expect(other.failed).toBeNull();
 		// It answered since then, so a map change in progress is no crash.
 		const later = { plugins: [], reportedAt: new Date(since.getTime() + 9000) };
 		expect(judge(before, visit({ report: later })).failed).toBeNull();

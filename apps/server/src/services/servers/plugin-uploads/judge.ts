@@ -98,7 +98,9 @@ function verdictOf(visit: Visit, liveSince: Date): string | null {
 	) {
 		return judged ? reportSays(visit) : null;
 	}
+	// One that this map does not load cannot be what stopped the server.
 	const silent =
+		judged &&
 		reportedAt !== null &&
 		reportedAt < liveSince &&
 		now.getTime() - liveSince.getTime() > SILENT_MS;
