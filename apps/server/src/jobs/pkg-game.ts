@@ -60,12 +60,12 @@ const birthdayRevs = defineJob({
 	timeoutMs: 5 * 60_000,
 });
 
-/** Players in game whose Titan+ ended: refetch the look of the pet, the skins and the respawn effect. */
+/** Players in game whose Titan+ ended: refetch the look of the pet, the skins, the respawn effect and the Titan+ status. */
 const plusEndRevs = defineJob({
 	name: "game-plus-end-revs",
 	run: async (ctx) => {
 		const bumped = await bumpPlusEnds(new Date());
-		ctx.log("bumped loadout revs of ended Titan+", { bumped });
+		ctx.log("bumped revs of ended Titan+", { bumped });
 	},
 	schedule: "*/5 * * * *",
 	timeoutMs: 4 * 60_000,
