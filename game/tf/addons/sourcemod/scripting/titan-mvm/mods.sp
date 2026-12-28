@@ -200,6 +200,10 @@ void Mods_Announce(int mod, bool on, const char[] by)
 	if (on)
 	{
 		Titan_PrintToChatAll("%s turned %s%s%s on for the rest of the mission: %s.", by, TITAN_COLOR_GOLD, name, TITAN_COLOR_DEFAULT, line);
+		if (mod == MODS_GRAVITY && g_bChaosOn) // Mods_SyncGravity waits (#3774)
+		{
+			Titan_PrintToChatAll("%s starts when Chaos mode ends: Chaos has a Low Gravity of its own.", name);
+		}
 	}
 	else
 	{

@@ -49,6 +49,15 @@ describe("Chaos", () => {
 		);
 	});
 
+	test("the chat says that the Low Gravity modifier waits (#3774)", () => {
+		expect(body("mods.sp", "static void Mods_SyncGravity()")).toContain(
+			"Mods_Has(MODS_GRAVITY) && !g_bChaosOn"
+		);
+		expect(body("mods.sp", "void Mods_Announce(")).toContain(
+			"if (mod == MODS_GRAVITY && g_bChaosOn)"
+		);
+	});
+
 	test("Low Gravity leaves who is lower already (#3260)", () => {
 		expect(
 			body("chaos-effects.sp", "static void ChaosFx_TickDefender(")
