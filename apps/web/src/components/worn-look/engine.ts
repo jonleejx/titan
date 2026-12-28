@@ -84,6 +84,8 @@ export interface ViewerOptions {
 	 * A figure with effects keeps a context of its own.
 	 */
 	shared?: boolean;
+	/** The colour variant of `player` where the variants are no teams. */
+	skin?: number;
 	team: "red" | "blu";
 	/** What the figure does when nobody drags it. */
 	turn: "sway" | "spin" | "none";
@@ -139,7 +141,13 @@ async function loadFigure(
 		disposeScene(motion.scene);
 	}
 	await Promise.all([
-		prepare(player, team, options.bodygroups ?? {}, undefined, owned),
+		prepare(
+			player,
+			options.skin ?? team,
+			options.bodygroups ?? {},
+			undefined,
+			owned
+		),
 		...items.map((item, i) =>
 			item ? prepare(item, team, {}, options.items[i]?.paint, owned) : null
 		),
