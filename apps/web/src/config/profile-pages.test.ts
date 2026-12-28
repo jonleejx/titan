@@ -37,9 +37,10 @@ describe("the pages of a profile", () => {
 		]);
 	});
 
-	test("the checklist and the pets are on the Collection tab", () => {
+	test("the checklist, the pets and the MvM Book are on the Collection tab", () => {
 		expect(profileTabOf(`/u/${ID}/collection/checklist`)).toBe("collection");
 		expect(profileTabOf(`/u/${ID}/collection/pets`)).toBe("collection");
+		expect(profileTabOf(`/u/${ID}/collection/mvm`)).toBe("collection");
 	});
 
 	test("the Staff view is not a tab", () => {

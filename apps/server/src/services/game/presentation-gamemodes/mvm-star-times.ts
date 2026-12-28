@@ -6,6 +6,7 @@
 // either a mission has no star times, and nothing shows. Runs that finished
 // before their mission had star times are rated later by ./mvm-rate-again.ts.
 import type {
+	MissionStarTimes,
 	MissionTeamStars,
 	MissionWaveTimes,
 } from "@hype/contracts/mission-stars";
@@ -153,6 +154,46 @@ export async function starPlansOf(
 		}
 	}
 	return [...out.values()].sort((a, b) => a.teamSize - b.teamSize);
+}
+
+/** The star times of a whole mission for one team size, as `field` is saved. */
+export interface FieldStarTimes {
+	field: TimeField;
+	times: MissionStarTimes;
+}
+
+/** The same for many missions at once, the one with the most clears first. */
+export async function starTimesOf(
+	fields: readonly TimeField[]
+): Promise<FieldStarTimes[]> {
+	if (fields.length === 0) {
+		return [];
+	}
+	const rows = await NovusStarTimesModel.find(
+		{ $or: fields.map(keyOf) },
+		{
+			...STORED,
+			extendedUpgrades: 1,
+			map: 1,
+			popfile: 1,
+			teamSize: 1,
+			x1000: 1,
+		}
+	)
+		.sort({ clears: -1 })
+		.limit(fields.length)
+		.lean<(Stored & TimeField)[]>();
+	return rows.flatMap((row) => {
+		const field: TimeField = {
+			extendedUpgrades: row.extendedUpgrades === true,
+			map: row.map,
+			popfile: row.popfile,
+			teamSize: row.teamSize,
+			x1000: row.x1000,
+		};
+		const plan = planFrom(field, row, {});
+		return plan ? [{ field, times: plan.times }] : [];
+	});
 }
 
 /** The stars of a won wave, and the star times they come from. */

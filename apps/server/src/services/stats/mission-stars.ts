@@ -49,7 +49,7 @@ const PAIR = {
 } as const;
 
 /** A mission with star times. */
-interface Starred {
+export interface Starred {
 	groups: Set<MissionTimeGroup>;
 	map: string;
 	/** Every way its star times name it. */
@@ -57,7 +57,7 @@ interface Starred {
 }
 
 /** Every mission with star times, by id. */
-const starredMissions = (): Promise<Map<string, Starred>> =>
+export const starredMissions = (): Promise<Map<string, Starred>> =>
 	cached(
 		"mission-stars:missions",
 		STARRED_CACHE_MS,

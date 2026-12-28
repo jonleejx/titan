@@ -144,30 +144,31 @@ interface OwedRow extends SavedAs {
 	steamId: string;
 }
 
+/** A ranked run whose stars pay its player: they played enough of its waves. */
+export const PAYS_STARS = {
+	...NOT_AFK,
+	// `bonusXp` is left out on dev servers.
+	bonusXp: { $exists: true },
+	sessionId: { $type: "objectId" },
+	stars: { $gte: REWARDED[0] },
+	unranked: "",
+	$expr: {
+		$gte: [
+			{ $ifNull: ["$wavesPlayed", 0] },
+			{
+				$multiply: [
+					{ $ifNull: ["$waves", Number.MAX_SAFE_INTEGER] },
+					MVM_RATING.minWaveShare,
+				],
+			},
+		],
+	},
+};
+
 /** Each player's best ranked run of each mission: the most stars, the first of them. */
 const bestStars = () =>
 	NovusMissionCompletionModel.aggregate<OwedRow>([
-		{
-			$match: {
-				...NOT_AFK,
-				// `bonusXp` is left out on dev servers.
-				bonusXp: { $exists: true },
-				sessionId: { $type: "objectId" },
-				stars: { $gte: REWARDED[0] },
-				unranked: "",
-				$expr: {
-					$gte: [
-						{ $ifNull: ["$wavesPlayed", 0] },
-						{
-							$multiply: [
-								{ $ifNull: ["$waves", Number.MAX_SAFE_INTEGER] },
-								MVM_RATING.minWaveShare,
-							],
-						},
-					],
-				},
-			},
-		},
+		{ $match: PAYS_STARS },
 		{ $sort: { stars: -1, completedAt: 1 } },
 		{
 			$group: {

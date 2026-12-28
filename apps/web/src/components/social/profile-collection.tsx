@@ -1,7 +1,8 @@
 "use client";
 
 // The Collection tab of a profile (#3638): the player's collection book, their
-// checklist and their pet book, each with an address of its own below the tab.
+// checklist, their pet book and their MvM Book, each with an address of its own below the tab.
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 
 import { CollectionBook } from "@/components/inventory/collection-book";
@@ -17,7 +18,14 @@ import { isPlainClick } from "@/lib/plain-click";
 
 import type { ProfileFirst } from "./profile-first";
 
-/** Book, checklist or pets: a plain click switches in place, as the tabs do. */
+/* Few profiles are opened on it, and it brings every map card with it. */
+const MissionBookView = dynamic(() =>
+	import("@/components/stats/mission-book/mission-book").then(
+		(m) => m.MissionBookView
+	)
+);
+
+/** Book, checklist, pets or MvM: a plain click switches in place, as the tabs do. */
 function CollectionSwitch({
 	page,
 	steamId,
@@ -62,6 +70,9 @@ export function ProfileCollection({
 }) {
 	const page = collectionPageOf(usePathname());
 	const views = <CollectionSwitch page={page} steamId={steamId} />;
+	if (page === "mvm") {
+		return <MissionBookView user={steamId} views={views} />;
+	}
 	return page === "pets" ? (
 		<PetBook user={steamId} views={views} />
 	) : (

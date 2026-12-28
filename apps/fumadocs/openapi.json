@@ -61575,6 +61575,82 @@
 				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^\\d{17}$"}}]
 			}
 		},
+		"/api/social/profiles/{steamId}/missions/book": {
+			"get": {
+				"operationId": "get_api_social_profiles_steamId_missions_book",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"extraFinished": {"type":"number","description":"Finished missions that are not part of the 100%"},
+										"maps": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"chest": {"anyOf":[{"type":"object","properties":{"earned":{"type":"boolean"},"left":{"type":"number","description":"Missions whose chest for 5 stars is not theirs yet"}},"required":["earned","left"],"additionalProperties":false},{"type":"null"}],"description":"The chest for 5 stars on every mission; null without one"},
+													"map": {"type":"string"},
+													"missions": {
+														"type": "array",
+														"items": {
+															"type": "object",
+															"properties": {
+																"extra": {"description":"Why it is not part of the 100%: not on our lists, too short for rewards, or no server plays it; absent for one that is","type":"string","enum":["other","short","unused"]},
+																"id": {"type":"string","description":"The mission's popfile name, lower case"},
+																"mine": {
+																	"description": "Absent when they never played it",
+																	"type": "object",
+																	"properties": {
+																		"best": {"description":"Their fastest ranked run; absent without one","type":"object","properties":{"extended":{"type":"boolean","description":"With the extended upgrades"},"x1000":{"type":"boolean","description":"At x1000 credits"},"exact":{"description":"`seconds` is known to the millisecond; absent: whole seconds","type":"boolean","const":true},"seconds":{"type":"number"},"teamSize":{"type":"number"}},"required":["extended","x1000","seconds"],"additionalProperties":false},
+																		"finished": {"type":"boolean","description":"false: played, and no finished run of theirs counts"},
+																		"next": {"description":"The next star; absent with 5 stars or no finished run","type":"object","properties":{"at":{"description":"Where they are closest to it; absent without star times","type":"object","properties":{"extended":{"type":"boolean","description":"With the extended upgrades"},"x1000":{"type":"boolean","description":"At x1000 credits"},"gap":{"type":"number","description":"Seconds to win on their best time there"},"seconds":{"type":"number","description":"The slowest time that gets it"},"teamSize":{"type":"number"}},"required":["extended","x1000","gap","seconds","teamSize"],"additionalProperties":false},"stars":{"type":"number"}},"required":["stars"],"additionalProperties":false},
+																		"paid": {"type":"array","items":{"type":"number"},"description":"The star counts (2 to 5) whose chest they got"},
+																		"payable": {"type":"number","description":"The most stars of a run they played enough waves of"},
+																		"stars": {"type":"number","description":"The most stars of a ranked run, 0 without any"}
+																	},
+																	"required": ["finished","paid","payable","stars"],
+																	"additionalProperties": false
+																},
+																"name": {"type":"string"},
+																"tier": {"type":"string","enum":["666","normal","intermediate","advanced","expert","other"]},
+																"waves": {"description":"null when it is not known","type":["number","null"]}
+															},
+															"required": ["id","name","tier","waves"],
+															"additionalProperties": false
+														}
+													}
+												},
+												"required": ["chest","map","missions"],
+												"additionalProperties": false
+											}
+										},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"isOwner":{"type":"boolean"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","isOwner","name","steamId"],"additionalProperties":false},
+										"totals": {
+											"type": "object",
+											"properties": {"fiveStars":{"type":"object","properties":{"done":{"type":"number"},"of":{"type":"number"}},"required":["done","of"],"additionalProperties":false,"description":"Missions with 5 stars"},"mapChests":{"type":"object","properties":{"done":{"type":"number"},"of":{"type":"number"}},"required":["done","of"],"additionalProperties":false,"description":"Chests for 5 stars on every mission of a map"},"missions":{"type":"object","properties":{"done":{"type":"number"},"of":{"type":"number"}},"required":["done","of"],"additionalProperties":false,"description":"Finished missions"},"starChests":{"type":"object","properties":{"done":{"type":"number"},"of":{"type":"number"}},"required":["done","of"],"additionalProperties":false,"description":"Chests for 2, 3, 4 and 5 stars on a mission"}},
+											"required": ["fiveStars","mapChests","missions","starChests"],
+											"additionalProperties": false
+										}
+									},
+									"required": ["extraFinished","maps","owner","totals"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FORBIDDEN`: The profile is private","x-error-codes":["FORBIDDEN"]},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["social"],
+				"summary": "A player's MvM Book: every MvM mission with rewards by map, which ones they finished, their stars, and the star chests and map chests they have.",
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^\\d{17}$"}}]
+			}
+		},
 		"/api/social/profiles/{steamId}/missions/runs": {
 			"get": {
 				"operationId": "get_api_social_profiles_steamId_missions_runs",

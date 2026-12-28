@@ -223,6 +223,7 @@ export const economyNavGroup: NavGroup = {
 					auth: true,
 					href: "/collection",
 					icon: LibraryIcon,
+					keywords: ["mvm book", "mvm completion", "star chests"],
 					title: "Collection",
 				},
 				{

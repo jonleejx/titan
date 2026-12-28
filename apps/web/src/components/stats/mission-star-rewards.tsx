@@ -1,6 +1,7 @@
 "use client";
 
 import type { MissionTimeMission } from "@hype/contracts/mission-times";
+import { cn } from "@hype/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
@@ -18,13 +19,21 @@ const Picture = dynamic(() =>
 	import("@/components/items/item-picture").then((m) => m.ItemPicture)
 );
 
-function ChestPicture({ chest }: { chest: string }) {
+/** The chest of a rarity, beside or over its name. */
+export function ChestPicture({
+	chest,
+	small = false,
+}: {
+	chest: string;
+	small?: boolean;
+}) {
+	const size = small ? "size-9" : "size-11";
 	return (
-		<span aria-hidden="true" className="size-11 shrink-0">
+		<span aria-hidden="true" className={cn("block shrink-0", size)}>
 			<Suspense>
 				<Picture
 					alt=""
-					className="size-11"
+					className={size}
 					item={{
 						image: CHEST_IMAGE,
 						itemId: null,
@@ -32,7 +41,7 @@ function ChestPicture({ chest }: { chest: string }) {
 						quality: chest,
 					}}
 					preview={false}
-					size={44}
+					size={small ? 36 : 44}
 				/>
 			</Suspense>
 		</span>

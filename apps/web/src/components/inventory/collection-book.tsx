@@ -16,6 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
 	BookOpenIcon,
 	BookUpIcon,
+	BotIcon,
 	CheckIcon,
 	InfoIcon,
 	LibraryBigIcon,
@@ -36,6 +37,7 @@ import { HiddenTab } from "@/components/social/hidden-tab";
 import {
 	type CollectionView,
 	collectionHref,
+	mvmBookHref,
 	petBookHref,
 } from "@/config/collection-views";
 import { ApiError, api } from "@/lib/api-client";
@@ -97,6 +99,7 @@ function BookActions({
 	children,
 	href,
 	mine,
+	mvmHref,
 	petsHref,
 	view,
 }: {
@@ -106,6 +109,8 @@ function BookActions({
 	href: Route;
 	/** The viewer's own book. */
 	mine: boolean;
+	/** The MvM Book of the same player (#4074). */
+	mvmHref: Route;
 	/** The pet book of the same player (#2592). */
 	petsHref: Route;
 	view: CollectionView;
@@ -130,6 +135,15 @@ function BookActions({
 			>
 				<PawPrintIcon />
 				Pets
+			</Button>
+			<Button
+				nativeButton={false}
+				render={<Link href={mvmHref} />}
+				size="sm"
+				variant="outline"
+			>
+				<BotIcon />
+				MvM Book
 			</Button>
 			{/* The jigsaws of the art pieces are the viewer's own (#301). */}
 			{mine ? (
@@ -265,6 +279,7 @@ function BookTop({
 						<BookActions
 							href={other as Route}
 							mine={top.owner.isOwner}
+							mvmHref={mvmBookHref(owner) as Route}
 							petsHref={petBookHref(owner) as Route}
 							view={view}
 						>
