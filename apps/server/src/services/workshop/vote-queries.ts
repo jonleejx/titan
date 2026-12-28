@@ -70,6 +70,10 @@ export const canEditVote = (vote: { userId: unknown }, actor: Actor | null) =>
 		actor && (String(vote.userId) === actor.id || isModerator(actor.role))
 	);
 
+/** The owner closes a vote once: a closed one keeps who did it and why (#4221). */
+export const ownerMayClose = (result: string | null | undefined) =>
+	!["accepted", "closed", "closed_mod"].includes(result ?? "pending");
+
 /* ------------------------------ aggregation ------------------------------- */
 
 export async function optionsByVote(voteIds: ObjectId[]) {
@@ -381,7 +385,7 @@ export async function getVoteDetail(
 		options: byText.map((o) => ({ id: o.id, text: o.text })),
 		permissions: {
 			canAccept: mod && result !== "accepted",
-			canClose: mod || (owner && result !== "accepted"),
+			canClose: mod || (owner && ownerMayClose(result)),
 			canEdit: canEditVote(vote, shown),
 			canSetBets: canSetVoteBets(vote, opts.length, { betsOpen, mod }),
 		},
