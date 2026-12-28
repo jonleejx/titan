@@ -3,14 +3,22 @@
 # player (titantf/titan#3707): no file of a boss is missing, the rage works, and the round ends for both winners.
 # .github/workflows/ff2-bosses.yml runs it as root on a throwaway GitHub-hosted runner, never on a live server.
 #
-#   ff2-bosses.sh <out dir>     gets checks.txt and the logs
+#   ff2-bosses.sh <out dir>          gets checks.txt and the logs
+#   ff2-bosses.sh <out dir> maps     one round with the first boss on each map of the group "Freak Fortress" instead; the
+#                                    maps and their path files come from FastDL
 #
 # The bosses, their packs and the bots' numbers are those of the live server; ff2-bosses-test.sp plays the rounds.
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(id -u) == 0 && ! -e /srv/tf2 ]] || { echo "only as root on a fresh GitHub-hosted runner"; exit 2; }
-OUT=$1
+OUT=$1 WHAT=${2:-bosses}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-MAP=arena_lumberyard PORT=27238
+MAP=arena_lumberyard
+if [[ $WHAT == maps ]]; then
+	mapfile -t MAPS < <(sed -n '/^[[:space:]]*"Freak Fortress"/,/^[[:space:]]*}/p' "$ROOT/game/custom/hub/umc_mapcycle.txt" | sed -nE 's/^[[:space:]]*"(vsh_[A-Za-z0-9_-]+)".*/\1/p')
+	((${#MAPS[@]} >= 20)) || { echo "umc_mapcycle.txt has ${#MAPS[@]} maps"; exit 2; }
+	MAP=${MAPS[0]}
+fi
+PORT=27238
 FIFO=/run/ff2-bosses LOG=/var/log/srcds-ff2-bosses.log
 . "$ROOT/game/tests/tf2-server.sh"
 . "$ROOT/game/tests/ff2-server.sh"
@@ -34,7 +42,7 @@ pinned $packs/Blitzkrieg-DLC.zip ec849e7c718960ebfd0523186f00bea8c5697fb9c3663a7
 pinned $packs/Epic-Scout-DLC.zip 831ab484224573e6c671b400ad31caf5e1545c60fdbe8e3cc9df89727b29bbd0 scout.zip
 pinned $packs/Gray-Mann-DLC.zip 0a70b6673a5b6d1b54526c1fb6308f96453e2bf7eeab05ae48ccec54c3884a34 gray.zip
 tf2_server
-[[ -f $TF/maps/$MAP.bsp ]] || die "TF2 has no $MAP any more"
+[[ $WHAT == maps || -f $TF/maps/$MAP.bsp ]] || die "TF2 has no $MAP any more"
 ff2_install saxtonhale
 own=$ROOT/game/tf/addons/sourcemod
 mkdir -p /tmp/ff2/packs
@@ -43,12 +51,17 @@ chmod -R a+rX /tmp/ff2/packs
 cp /tmp/ff2/packs/*/addons/sourcemod/configs/freak_fortress_2/*.cfg $SM/configs/freak_fortress_2/
 cp "$own"/configs/freak_fortress_2/*.cfg $SM/configs/freak_fortress_2/ # this repo's over the packs'
 for p in /tmp/ff2/packs/*/; do for d in models materials sound scripts; do [[ ! -d $p$d ]] || cp -r "$p$d" $TF/; done; done
+# The eyes of Ninja Spy, which his pack forgot: the two files that setup-addons.sh makes (titantf/titan#3720).
+mkdir -p $TF/materials/freak_fortress_2/ninjaspy
+for x in l r; do
+	printf 'patch\n{\n\tinclude "materials/models/player/spy/eyeball_%s.vmt"\n}\n' $x >$TF/materials/freak_fortress_2/ninjaspy/eyeball_$x.vmt
+done
 cp "$own"/configs/x10.{default,vshff2}.txt $SM/configs/
 cp "$own"/gamedata/tf2.titan.txt $SM/gamedata/
 # All bosses at once: the live server takes "limit" of them for each map.
-sed '/"limit"/d' "$own/data/freak_fortress_2/characters.cfg" >$SM/data/freak_fortress_2/characters.cfg
+[[ $WHAT == maps ]] || sed '/"limit"/d' "$own/data/freak_fortress_2/characters.cfg" >$SM/data/freak_fortress_2/characters.cfg
 BOSSES=$(grep -cE '^[[:space:]]*"[a-z_]+"[[:space:]]+""' $SM/data/freak_fortress_2/characters.cfg)
-((BOSSES >= 5)) || die "characters.cfg has $BOSSES bosses"
+[[ $WHAT == maps ]] || ((BOSSES >= 5)) || die "characters.cfg has $BOSSES bosses"
 cat >$TF/cfg/server.cfg <<CFG
 hostname "every boss"
 sv_lan 1
@@ -70,7 +83,44 @@ tf_bot_difficulty 3
 tf_bot_reevaluate_class_in_spawnroom 0
 log on
 sv_logecho 1
+bo_maps $([[ $WHAT == maps ]] && echo 1 || echo 0)
 CFG
+
+fetch_map() { # FastDL serves game clients only
+	local f
+	for f in bsp nav; do
+		curl -fsSL --retry 3 --max-time 300 -A "Half-Life 2" "https://zeus.titan.tf/tf/maps/$1.$f.bz2" | bunzip2 >"$TF/maps/$1.$f" || { rm -f "$TF/maps/$1".{bsp,nav}; NO="its $f is not on FastDL"; return 1; }
+	done
+	chown tf2:tf2 "$TF/maps/$1".{bsp,nav}
+}
+play_maps() { # each map in turn; one that stops the server does not end the others
+	local before end
+	for MAP in "${MAPS[@]}"; do
+		say "$MAP"
+		fetch_map "$MAP" || { echo "FAILED: $MAP: $NO" | tee -a "$OUT/checks.txt"; continue; }
+		before=$(smlog | grep -c 'BO done' || true)
+		if alive; then echo "changelevel $MAP" >&9; else ff2_start; fi
+		end=$((SECONDS + 360))
+		until (($(smlog | grep -c 'BO done' || true) > before)); do
+			sleep 1
+			alive || { echo "FAILED: $MAP: the server stopped" | tee -a "$OUT/checks.txt"; break; }
+			((SECONDS < end)) || { echo "FAILED: $MAP: no answer" | tee -a "$OUT/checks.txt"; break; }
+		done
+		rm -f "$TF/maps/$MAP".{bsp,nav}
+	done
+}
+if [[ $WHAT == maps ]]; then
+	play_maps
+	echo quit >&9
+	smlog | sed -nE 's/^.*BO (ok|FAILED|look): /\1: /p' | tee -a "$OUT/checks.txt"
+	keep
+	PLAYED=$(grep -c '^ok: .* the round ends' "$OUT/checks.txt" || true)
+	((PLAYED == ${#MAPS[@]})) && echo "ok: a whole round on all $PLAYED maps" | tee -a "$OUT/checks.txt" || echo "FAILED: a whole round on $PLAYED of ${#MAPS[@]} maps" | tee -a "$OUT/checks.txt"
+	[[ -z ${GITHUB_STEP_SUMMARY:-} ]] || sed -E 's/^FAILED/**FAILED**/; s/^/- /' "$OUT/checks.txt" >>"$GITHUB_STEP_SUMMARY"
+	! grep -q '^FAILED' "$OUT/checks.txt" || { echo; echo "some checks failed"; exit 1; }
+	say "PASSED"
+	exit 0
+fi
 
 say "$BOSSES bosses"
 ff2_start

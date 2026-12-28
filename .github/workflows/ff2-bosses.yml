@@ -1,5 +1,6 @@
 # Every Freak Fortress 2 boss on a real TF2 server, against one lone player (titantf/titan#3707): the boss's files are
-# there, their rage works, and the round ends and goes on to the next one. The runner is the server: bots, no players,
+# there, their rage works, and the round ends and goes on to the next one. The second job plays one such round on each map
+# of the group "Freak Fortress", with the maps and path files that FastDL serves. The runner is the server: bots, no players,
 # gone when the job ends. It downloads the whole game (about 14 GB), so it runs only when these files change, or by hand.
 # Steps: game/tests/ff2-bosses.sh.
 name: Every boss on a server
@@ -38,4 +39,20 @@ jobs:
         with:
           name: ff2-bosses
           path: ${{ runner.temp }}/ff2-bosses
+          retention-days: 14
+  maps:
+    concurrency: { group: game-server-tests-2, queue: max }
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: A round on every map
+        run: sudo --preserve-env=GITHUB_ACTIONS,GITHUB_STEP_SUMMARY bash game/tests/ff2-bosses.sh "$RUNNER_TEMP/ff2-maps" maps
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ff2-maps
+          path: ${{ runner.temp }}/ff2-maps
           retention-days: 14
