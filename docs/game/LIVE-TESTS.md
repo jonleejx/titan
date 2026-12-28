@@ -163,3 +163,14 @@ gh workflow run ff2-bosses.yml
 ```
 
 Steps: `game/tests/ff2-bosses.sh`.
+
+## Missing files of the maps in a vote (no server)
+
+`.github/workflows/map-missing.yml` reads maps from our FastDL and lists the wall materials, props, pictures and sounds that are neither packed in the map nor part of the game: players see purple squares or ERROR signs there. It needs no game and takes a few minutes. By hand only:
+
+```sh
+gh workflow run map-missing.yml -f vote="Freak Fortress"
+gh workflow run map-missing.yml -f maps="koth_a cp_b"
+```
+
+Steps: `game/tests/maps/map-missing.py`.
