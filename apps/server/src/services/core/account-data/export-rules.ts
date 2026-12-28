@@ -31,9 +31,13 @@ export const EXPORT_HIDDEN: Record<string, readonly string[]> = {
 	application_threads: CASE_TRIAGE,
 	ban_appeals: ["decisionNote", "notes"],
 	bug_reports: CASE_TRIAGE,
+	// What staff wrote when they looked an order up on Steam, with their name.
+	exchange_orders: ["tradeLookup"],
 	// The coins under each crate of a raid that is not over.
 	fortune_boards: ["pending.crates"],
 	map_request_threads: CASE_TRIAGE,
+	// Only the staff queue names who decided; the reason stays.
+	player_contracts: ["review.reviewerId", "review.reviewerName"],
 	player_reports: CASE_TRIAGE,
 	// How the timing of a round looked to the cheat check.
 	rhythm_rounds: ["spread", "tooExact"],
