@@ -218,6 +218,19 @@ export function inventoryCard(
 	};
 }
 
+/** The line that stands for a collection's picture, without the item names. */
+export function collectionAltText({
+	count,
+	owner,
+	percent,
+	total,
+	view,
+}: CollectionResponse): string {
+	const [what, owns] = view === "book" ? ["book", ""] : ["checklist", "owns "];
+	const line = `${formatCount(count)} of ${countOf(total, "item")}`;
+	return `${ownerName(owner)}'s collection ${what} on titan.tf: ${owns}${line} (${Math.floor(percent)}%)`;
+}
+
 /**
  * A player's collection book: how much of it they have and the rarest items
  * in it. An item in the book has left the inventory and has no price here,
@@ -235,7 +248,7 @@ export function collectionCard(
 	const done = `${Math.floor(percent)}%`;
 	const line = `${formatCount(count)} of ${countOf(total, "item")}`;
 	return {
-		alt: `${ownerName(owner)}'s collection book on titan.tf: ${line} (${done})`,
+		alt: collectionAltText(book),
 		art: artOf(owner, bestCollected(book)),
 		facts: [
 			{ label: "Collected", value: formatCount(count) },
@@ -255,18 +268,19 @@ export function collectionCard(
  * owned, so its rows could tell what is inside one.
  */
 export function checklistCard(
-	{ count, owner, percent, total }: CollectionResponse,
+	list: CollectionResponse,
 	page: InventoryPage,
 	value: number | null,
 	reads: OwnerReads
 ): DetailCardModel | null {
+	const { count, owner, percent, total } = list;
 	if (!isOpenOwner(owner, reads)) {
 		return null;
 	}
 	const done = `${Math.floor(percent)}%`;
 	const line = `${formatCount(count)} of ${countOf(total, "item")}`;
 	return {
-		alt: `${ownerName(owner)}'s collection checklist on titan.tf: owns ${line} (${done})`,
+		alt: collectionAltText(list),
 		art: artOf(owner, bestItems(page.items)),
 		facts: [
 			{ label: "Owned", value: formatCount(count) },

@@ -104,14 +104,15 @@ export async function withOwnCopies(
 	if (ids.length === 0) {
 		return [...items];
 	}
+	const own = {
+		itemId: { $in: ids },
+		quantity: { $gt: 0 },
+		userId,
+		...NOT_WRAPPED,
+	};
 	const rows = await InventoryItemModel.find(
-		{
-			itemId: { $in: ids },
-			quantity: { $gt: 0 },
-			userId,
-			...NOT_WRAPPED,
-			...among,
-		},
+		// Each part holds all of `own`, so the small indexes answer it.
+		among.$or ? { $or: among.$or.map((part) => ({ ...own, ...part })) } : own,
 		COPY_FIELDS
 	)
 		.sort({ _id: 1 })

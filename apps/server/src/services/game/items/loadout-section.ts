@@ -48,7 +48,7 @@ import { readPresets, shownLayers } from "../../inventory/presets/list";
 import { momentsOf } from "../../inventory/presets/moments";
 import { rollsOf } from "../../inventory/presets/undo";
 import { hasStyle } from "../../inventory/style-view";
-import { CHANGED_COPY, type WornCandidate } from "../../inventory/worn-copy";
+import { type WornCandidate, wornCandidates } from "../../inventory/worn-copy";
 import { NOT_WRAPPED, wrappedOnlyDefs } from "../../inventory/wrapped";
 import { titleItemColour } from "../../titles/equipped";
 import type { SectionLoadCtx } from "../core/registry";
@@ -183,12 +183,7 @@ async function copiesByDef(
 		return new Map();
 	}
 	const rows = await InventoryItemModel.find(
-		{
-			$or: [...CHANGED_COPY, { _id: { $in: picked } }],
-			itemId: { $in: ids },
-			userId,
-			...NOT_WRAPPED,
-		},
+		wornCandidates({ itemId: { $in: ids }, userId, ...NOT_WRAPPED }, picked),
 		{ itemId: 1, paint: 1, styles: 1, titleSize: 1, unusual: 1 }
 	)
 		.sort({ _id: 1 })

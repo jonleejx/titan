@@ -13,6 +13,7 @@ import {
 	underSearchCap,
 } from "../core/list-search";
 import { peopleByWord } from "../core/list-search-people";
+import { cached } from "../stats/cache";
 import { type ChatAuthor, loadAuthors } from "./authors";
 import type { ObjectId } from "./db";
 
@@ -119,6 +120,35 @@ export async function listCouples(
 		return pageResult(items, total, { limit, page });
 	});
 }
+
+/** How long a new couple can miss on its partners' profile pages. */
+const PARTNERS_TTL_MS = 30_000;
+const PARTNERS_CACHE = "chat:couple-partners";
+
+/** The SteamID of everybody who is married, from the two partner indexes. */
+const marriedPlayers = (): Promise<Set<string>> =>
+	cached(
+		PARTNERS_CACHE,
+		PARTNERS_TTL_MS,
+		async () =>
+			new Set(
+				(
+					await Promise.all([
+						MarriageModel.distinct("sourceSteamId"),
+						MarriageModel.distinct("targetSteamId"),
+					])
+				).flat()
+			)
+	);
+
+/**
+ * `coupleOf` for a profile page. Every opened profile asks, and nearly nobody
+ * is married, so a player who is not costs no read of the database.
+ */
+export const profileCouple = async (
+	steamId: string
+): Promise<CoupleDto | null> =>
+	(await marriedPlayers()).has(steamId) ? await coupleOf(steamId) : null;
 
 /** The marriage a player is part of, or null. */
 export async function coupleOf(steamId: string): Promise<CoupleDto | null> {

@@ -57256,7 +57256,8 @@
 				"operationId": "get_api_servers_interested_targets",
 				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"key":{"type":"string"},"kind":{"type":"string","enum":["mode","map","mission","contract","record"]},"map":{"type":"string"},"note":{"type":"string"},"title":{"type":"string"}},"required":["key","kind","map","note","title"],"additionalProperties":false}},"tips":{"type":"array","items":{"type":"string"}}},"required":["items","tips"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["servers"],
-				"summary": "Everything a player or a party can pick to play"
+				"summary": "Everything a player or a party can pick to play",
+				"parameters": [{"in":"query","name":"for","required":false,"schema":{"type":"string","enum":["tiles"]}}]
 			}
 		},
 		"/api/servers/join": {"get":{"operationId":"get_api_servers_join","responses":{"302":{"description":"Redirect","headers":{"Location":{"schema":{"type":"string"}}}},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"summary":"Join a server by its titan.tf name","description":"Redirects to steam://connect/<ip:port> of a titan.tf server name, because Steam can't join by name.","parameters":[{"in":"query","name":"address","required":true,"schema":{"type":"string","maxLength":260}}]}},

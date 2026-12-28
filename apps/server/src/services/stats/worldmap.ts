@@ -36,13 +36,18 @@ const LEGACY_SERVER_COUNTS: Record<string, number> = {
 	UK: 0,
 };
 
+/** The index that holds every profile's country (@hype/db profile-indexes.ts). */
+const COUNTRY_INDEX = { country: 1, score: -1, _id: 1 } as const;
+
+/** Players per country: those of `match`, or all of them from the index alone. */
 async function countryCounts(
-	match: Record<string, unknown>
+	match?: Record<string, unknown>
 ): Promise<WorldMapSeries> {
-	const groups = await ProfileModel.aggregate<{ _id: string; n: number }>([
-		{ $match: match },
+	const counting = ProfileModel.aggregate<{ _id: string; n: number }>([
+		{ $match: match ?? {} },
 		{ $group: { _id: "$country", n: { $sum: 1 } } },
 	]);
+	const groups = await (match ? counting : counting.hint(COUNTRY_INDEX));
 	const countries: Record<string, number> = {};
 	let total = 0;
 	for (const g of groups) {
@@ -80,7 +85,7 @@ async function registryMarkers(): Promise<WorldMapMarker[] | null> {
 export async function worldMap(): Promise<WorldMapData> {
 	const since = new Date(Date.now() - WINDOWS["24h"] * 1000);
 	const [allTime, last24h, live] = await Promise.all([
-		countryCounts({}),
+		countryCounts(),
 		countryCounts({
 			$or: [
 				{ lastSeenWebAt: { $gt: since } },

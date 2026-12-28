@@ -7,7 +7,7 @@ import { InventoryItemModel, LoadoutSlotModel, type mongoose } from "@hype/db";
 
 import { rowKeyOf } from "./own-rows";
 import { stackKey } from "./unusual-stacks";
-import { CHANGED_COPY, type WornCandidate, wornCopyOf } from "./worn-copy";
+import { type WornCandidate, wornCandidates, wornCopyOf } from "./worn-copy";
 import { NOT_WRAPPED } from "./wrapped";
 
 type ObjectId = mongoose.Types.ObjectId;
@@ -77,12 +77,14 @@ export async function wornStacks(
 	}
 	const picked = slots.flatMap((s) => (s.inventoryId ? [s.inventoryId] : []));
 	const copies = await InventoryItemModel.find(
-		{
-			$or: [...CHANGED_COPY, { _id: { $in: picked } }],
-			itemId: { $in: slots.flatMap((s) => (s.itemId ? [s.itemId] : [])) },
-			userId,
-			...NOT_WRAPPED,
-		},
+		wornCandidates(
+			{
+				itemId: { $in: slots.flatMap((s) => (s.itemId ? [s.itemId] : [])) },
+				userId,
+				...NOT_WRAPPED,
+			},
+			picked
+		),
 		COPY_FIELDS
 	)
 		.sort({ _id: 1 })

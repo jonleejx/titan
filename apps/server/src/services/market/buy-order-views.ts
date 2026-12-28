@@ -12,11 +12,12 @@ import {
 	type MyOrdersSummary,
 } from "@hype/contracts/market-exchange";
 import type { CursorPage } from "@hype/contracts/pagination";
-import { InventoryItemModel, MarketBuyOrderModel } from "@hype/db";
+import { MarketBuyOrderModel } from "@hype/db";
 import { createdIsoOf } from "@hype/db/lib/created-at";
 import { cursorFilter, cursorPage } from "@hype/db/lib/pagination";
 
 import { NOT_BROKEN } from "../inventory/broken";
+import { plainCopiesFirst } from "../inventory/plain-copies";
 import { wornCopyIds } from "../inventory/worn-now";
 import { NOT_WRAPPED } from "../inventory/wrapped";
 import { cached } from "../stats/cache";
@@ -217,7 +218,7 @@ export async function itemViewerState(
 			status: "open",
 			userId: owner,
 		}).lean<OrderLean>(),
-		InventoryItemModel.find(
+		plainCopiesFirst<SellCopy>(
 			{
 				...NOT_BROKEN,
 				...NOT_WRAPPED,
@@ -225,11 +226,9 @@ export async function itemViewerState(
 				itemId,
 				userId: owner,
 			},
-			{ heldUntil: 1, shiny: 1, unusual: 1 }
-		)
-			.sort({ unusual: 1, shiny: 1, _id: 1 })
-			.limit(SELLABLE_SCAN)
-			.lean<SellCopy[]>(),
+			{ heldUntil: 1, shiny: 1, unusual: 1 },
+			{ limit: SELLABLE_SCAN }
+		),
 		bestOrderFor(itemId, owner, now),
 		loadMoveRefusals([itemId]),
 		wornCopyIds(owner, [itemId]),

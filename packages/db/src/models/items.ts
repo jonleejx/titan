@@ -329,7 +329,18 @@ inventoryItemSchema.index({ userId: 1, _id: -1 });
 // Staff Items list: copies and owners per definition, counted from the index.
 inventoryItemSchema.index({ itemId: 1, userId: 1, quantity: 1 });
 // Same for the quick sell/delete views (favourite: false) and favourite lookups.
-inventoryItemSchema.index({ userId: 1, favourite: 1, itemId: 1, _id: -1 });
+// The last three fields answer without reading the copies: quick sell asks what
+// one cost (#4271), a net worth (services/game/economy/reads.ts) and the casino
+// picker its quantity. services/game/items/backpack-rows.ts names this index.
+inventoryItemSchema.index({
+	userId: 1,
+	favourite: 1,
+	itemId: 1,
+	_id: -1,
+	paidPrice: 1,
+	noResale: 1,
+	quantity: 1,
+});
 indexMarkedCopies(inventoryItemSchema);
 inventoryItemSchema.plugin(legacyPlugin);
 inventoryItemSchema.plugin(strangePlugin);

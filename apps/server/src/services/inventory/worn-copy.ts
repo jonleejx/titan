@@ -29,6 +29,22 @@ export const CHANGED_COPY = [
 	{ "styles.0": { $exists: true } },
 ];
 
+/**
+ * The query of the copies of `own` (which names the owner) that can be the worn
+ * one: those of `ids` and those that look different. Each part holds all of
+ * `own`: only an outer `$or` uses the small indexes, else MongoDB goes through
+ * every copy of the item, and a player can own thousands of one.
+ */
+export const wornCandidates = <Own extends object, Id>(
+	own: Own,
+	ids: readonly Id[]
+) => ({
+	$or: [
+		...CHANGED_COPY.map((part) => ({ ...own, ...part })),
+		{ ...own, _id: { $in: ids } },
+	],
+});
+
 const ms = (at: When): number => new Date(at ?? 0).getTime();
 
 /** When the owner last changed the copy with a tool, ms (-1 when never). */

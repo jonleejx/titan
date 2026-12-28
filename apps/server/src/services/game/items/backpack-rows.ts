@@ -112,7 +112,15 @@ function grouped(copies: readonly BackpackRow[]): BackpackRow[] {
 }
 
 /** Holds all that `countedCopies` asks for (@hype/db models/items.ts). */
-const COUNT_INDEX = { userId: 1, favourite: 1, itemId: 1, _id: -1 } as const;
+const COUNT_INDEX = {
+	userId: 1,
+	favourite: 1,
+	itemId: 1,
+	_id: -1,
+	paidPrice: 1,
+	noResale: 1,
+	quantity: 1,
+} as const;
 
 /**
  * Copies per item, answered from COUNT_INDEX without reading a document:

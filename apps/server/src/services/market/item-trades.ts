@@ -26,6 +26,7 @@ import {
 	copyViews,
 	type StoredCopy,
 } from "../inventory/item-copies";
+import { plainCopiesFirst } from "../inventory/plain-copies";
 import { wornCopyIds } from "../inventory/worn-now";
 import {
 	ITEM_WRAPPED,
@@ -160,7 +161,7 @@ async function copiesOf(
 	const byItem = new Map<string, OwnedCopy[]>();
 	for (const want of wants) {
 		// biome-ignore lint/performance/noAwaitInLoops: at most 4 wants, one session
-		const rows = await InventoryItemModel.find(
+		const rows = await plainCopiesFirst<OwnedCopy>(
 			{
 				...NOT_BROKEN,
 				...NOT_WRAPPED,
@@ -168,11 +169,8 @@ async function copiesOf(
 				userId: toObjectId(userId),
 			},
 			{ ...COPY_FIELDS, favourite: 1, heldUntil: 1 },
-			session ? { session } : {}
-		)
-			.sort({ unusual: 1, shiny: 1, _id: 1 })
-			.limit(COPY_SCAN)
-			.lean<OwnedCopy[]>();
+			{ limit: COPY_SCAN, session }
+		);
 		byItem.set(String(want.itemId), rows);
 	}
 	return byItem;

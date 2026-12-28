@@ -15,6 +15,7 @@ import {
 	cursorPage,
 	decodeCursor,
 } from "@hype/db/lib/pagination";
+import { closedGuestbooks } from "../guilds/post-access";
 import { type FeedFilter, feedFilter } from "./feed-filter";
 import { isRanked, listRankedFeed } from "./feed-ranked";
 import { resolveReposts, type ShownRow, serializeRows } from "./feed-reposts";
@@ -26,6 +27,7 @@ import { type ThreadCard, threadsInWindow } from "./profile-extras";
 import type { Viewer } from "./viewer";
 
 const { ObjectId } = mongoose.Types;
+type ObjectIdT = mongoose.Types.ObjectId;
 
 /** Pages read in a row while every one of them shows nothing. */
 const EMPTY_PAGES_MAX = 5;
@@ -74,6 +76,8 @@ export async function listFeed(
 interface PageOfRows {
 	/** When the oldest row read was made; undefined: there was none. */
 	from: Date | undefined;
+	/** Whose guestbooks the rows read are written in. */
+	guestbooks: ObjectIdT[];
 	nextCursor: string | null;
 	rows: ShownRow[];
 }
@@ -88,6 +92,7 @@ async function readRows(
 ): Promise<PageOfRows> {
 	const read: PageOfRows = {
 		from: undefined,
+		guestbooks: [],
 		nextCursor: cursor ?? null,
 		rows: [],
 	};
@@ -101,6 +106,7 @@ async function readRows(
 			.sort("-createdAt -_id")
 			.limit(limit + 1)
 			.lean<PostLean[]>();
+		read.guestbooks.push(...docs.flatMap((doc) => doc.guestbookOfId ?? []));
 		const page = cursorPage(docs, limit, (d) => ({
 			id: d._id,
 			v: d.createdAt,
@@ -113,6 +119,27 @@ async function readRows(
 		}
 	}
 	return read;
+}
+
+/**
+ * The rows of a page. A profile timeline leaves out what the player wrote in
+ * guestbooks the viewer may not read, and finding those takes all their posts.
+ * So the page is read with every guestbook first: when it holds none that is
+ * closed to the viewer, leaving them out would give the same page.
+ */
+async function pageRows(
+	q: FeedQuery,
+	viewer: Viewer | null
+): Promise<PageOfRows> {
+	if (q.authorId) {
+		const all = await feedFilter({ ...q, closed: [] }, viewer);
+		const read = await readRows(all, q);
+		const closed = await closedGuestbooks(read.guestbooks, viewer);
+		if (closed.length === 0) {
+			return read;
+		}
+	}
+	return readRows(await feedFilter(q, viewer), q);
 }
 
 /**
@@ -130,7 +157,7 @@ async function listFeedPage(
 			viewer
 		);
 	}
-	const read = await readRows(await feedFilter(q, viewer), q);
+	const read = await pageRows(q, viewer);
 	// load_posts.php: interleave forum threads created in this page's time window
 	// (main feed only). The client merges both lists by date. A later page starts
 	// where the one before ended, or a thread made between the two is on neither.
