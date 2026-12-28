@@ -10,6 +10,7 @@
 # aot      cp_badlands on the mvm server: Attack on Teufort makes it Mann vs. Machine. Its question is which code makes the
 #          slow map script calls there, so instead of a session without our plugins it has one in which titan-autoplay
 #          plays the 10 bots, as it does for AFK players
+# idle-farm-scenes  achievement_engineer on the idle server: the farm perks, the strange display and AFK targets (plugin-cost/farm.sh)
 # mvm-scenes, ma-scenes, slender-scenes, x1000-scenes: the busiest moments of such a server (plugin-cost/scenes.sh)
 # x1000-cosmetics-scenes  the x1000 server with 24 bots that wear pets, skins, titles and Unusual effects (plugin-cost/cosmetics.sh)
 # x1000-people-scenes  ctf_2fort where the 24 bots pass as players with a profile, for the HUD, the chat, the say sounds and
@@ -32,7 +33,7 @@
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(id -u) == 0 && ! -e /srv/tf2 ]] || { echo "only as root on a fresh GitHub-hosted runner"; exit 2; }
 CASE=$1 ROUNDS=$2 WINDOW=$3 OUT=$4 BEFORE=${5:-HEAD}
-[[ $CASE =~ ^((mvm|x1000|slender)(-scenes)?|ma-scenes|x1000-(cosmetics|people)-scenes|aot|slender-rounds)$ && $BEFORE =~ ^(HEAD|[0-9a-f]{40})$ && $ROUNDS =~ ^[1-9]$ && $WINDOW =~ ^[1-9][0-9]{1,2}$ ]] || { echo "usage: plugin-cost.sh <mvm | x1000 | slender | aot | {mvm,ma,x1000,slender,x1000-cosmetics,x1000-people}-scenes | slender-rounds> <1-9 rounds> <10-999 seconds> <out dir> [<commit>]"; exit 2; }
+[[ $CASE =~ ^((mvm|x1000|slender)(-scenes)?|ma-scenes|idle-farm-scenes|x1000-(cosmetics|people)-scenes|aot|slender-rounds)$ && $BEFORE =~ ^(HEAD|[0-9a-f]{40})$ && $ROUNDS =~ ^[1-9]$ && $WINDOW =~ ^[1-9][0-9]{1,2}$ ]] || { echo "usage: plugin-cost.sh <mvm | x1000 | slender | aot | {mvm,ma,x1000,slender,x1000-cosmetics,x1000-people,idle-farm}-scenes | slender-rounds> <1-9 rounds> <10-999 seconds> <out dir> [<commit>]"; exit 2; }
 # The report compares rounds, so with one the job would fail at its end (#4294).
 [[ $CASE == *-* || $ROUNDS != 1 ]] || { echo "$CASE needs at least 2 rounds"; exit 2; }
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -91,6 +92,7 @@ TITAN_CBASENPC=1'
 fi
 API=api; [[ $CASE != x1000-people-scenes ]] || API=people-api
 CLASSES=(scout soldier pyro demoman heavyweapons engineer medic sniper spy soldier)
+[[ $CASE != idle-farm-scenes ]] || farm_server
 
 say "the timing extension and the test plugin" # first, as TF2 takes minutes to download
 dpkg --add-architecture i386
@@ -163,6 +165,7 @@ echo "gs_$(tr -dc a-f0-9 </proc/sys/kernel/random/uuid)" >$R/secrets/api-token #
 	printf 'TITAN_UMC_FILE=%s/no-umc-check\nTITAN_PLACE=DE\nTITAN_MIN_FREE_PCT=1\n' $WORK # the map guard asks FastDL for every map of the vote list: not needed here
 } >/etc/titan/server.env
 echo $MAP >/etc/titan/mapcycle.txt
+[[ $CASE != idle-farm-scenes ]] || farm_sources
 PATH=$WORK/bin:$PATH TITAN_SETUP_INNER=1 timeout -k 30 2400 bash $R/src/game/server/setup.sh --no-restart || die "setup.sh did not finish"
 rm -rf /etc/cron.d/titan-* /etc/systemd/system/titan-* # one of them is a folder (.service.d)
 cp $R/setup.log "$OUT/setup.log"

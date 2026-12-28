@@ -6,6 +6,7 @@
 #                 the last wave in which robots die and new ones come all the time
 # ma-scenes       every wave of the Machine Attacks episode with the most waves, and the last one while the bots buy upgrades
 # slender-scenes  one, two and three bosses on the map at once with 24 bots, the New Year show
+# idle-farm-scenes  the farm of the idle server: without it, strange weapons, perks, everything with AFK targets (plugin-cost/farm.sh)
 # x1000-scenes    the usual fight, a fight in which everybody fires all the time among sentry guns, that fight with the New Year show,
 #                 the end and the start of rounds (titantf/titan#3370)
 # x1000-cosmetics-scenes  what the items cost that players wear, one kind after another (plugin-cost/cosmetics.sh)
@@ -66,11 +67,14 @@ scene_nav() {
 	send 'pcs_nav 0'
 }
 
+. "$HERE/farm.sh"
+
 scenes() {
 	local wave
 	LOADED=0 WAVES=1
 	send 'pcs_on 1'
 	case $CASE in
+	idle-farm-scenes) farm_scenes || return 1 ;;
 	mvm-scenes)
 		send 'pcs_mission mvm_copper_rc2a_int_rule_of_robot_creation'; sleep 8
 		scene_wave last && scene last-wave 25 '' || return 1

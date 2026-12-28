@@ -10,6 +10,7 @@
 # slender-rounds, also not in "all", compares two builds on one machine: how long the frame is in which a Slender Fortress
 # round starts, before and after a change (#2632). Give it 4 rounds of 400 seconds, and <patch> or <before>.
 # <patch> measures a change that is not pushed yet, in the form of try.yml. Steps: game/tests/plugin-cost.sh.
+# idle-farm-scenes measures the farm of the idle server (plugin-cost/farm.sh); 2 rounds of 60 seconds are enough.
 name: Cost of plugins on a server
 run-name: "Cost of plugins: ${{ inputs.case }}${{ inputs.patch && format(' with {0}', inputs.patch) || '' }}"
 
@@ -19,7 +20,7 @@ on:
       case:
         description: Which server
         type: choice
-        options: [all, mvm, x1000, slender, aot, mvm-scenes, ma-scenes, slender-scenes, x1000-scenes, x1000-cosmetics-scenes, x1000-people-scenes, slender-rounds]
+        options: [all, mvm, x1000, slender, aot, mvm-scenes, ma-scenes, slender-scenes, x1000-scenes, x1000-cosmetics-scenes, x1000-people-scenes, idle-farm-scenes, slender-rounds]
         default: all
       rounds:
         description: Rounds, at least 2 without scenes. Of three sessions, or of one with all scenes (with our plugins, without or played by titan-autoplay, with every call timed)
