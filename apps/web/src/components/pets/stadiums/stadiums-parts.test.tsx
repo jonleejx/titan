@@ -141,6 +141,14 @@ describe("what it shows", () => {
 		expect(html(<StadiumCard row={FREE} />)).toContain("Free.");
 	});
 
+	test("two maps of one name are told apart", () => {
+		const card = (map: string) =>
+			html(<StadiumCard row={{ ...FREE, file: map, map, name: "2Fort" }} />);
+		expect(card("ctf_2fort")).toContain("Capture the Flag");
+		// No mode of ours: the name of its file.
+		expect(card("gg_2fort")).toContain(">gg_2fort<");
+	});
+
 	test("the battles, the holders before and the ranking", () => {
 		const battles = html(
 			<Battles

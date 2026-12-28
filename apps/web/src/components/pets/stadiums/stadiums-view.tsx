@@ -12,7 +12,7 @@ import { RelativeTime } from "@/components/site/relative-time";
 import { countLabel, formatCreditsFull } from "@/lib/format";
 
 import { HolderName, StadiumPetPicture } from "./stadium-holder";
-import { familyName } from "./stadium-words";
+import { familyName, stadiumMode } from "./stadium-words";
 
 /** One map: its picture, who holds it and since when, and the first pet. */
 export function StadiumCard({ row }: { row: StadiumRow }) {
@@ -34,6 +34,7 @@ export function StadiumCard({ row }: { row: StadiumRow }) {
 				<h3 className="px-3 pt-3 font-semibold group-hover:underline">
 					{name}
 				</h3>
+				<p className="px-3 text-muted-foreground text-xs">{stadiumMode(map)}</p>
 			</Link>
 			<div className="space-y-1 p-3 pt-1 text-sm">
 				{holder ? (

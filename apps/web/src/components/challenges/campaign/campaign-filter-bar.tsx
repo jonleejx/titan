@@ -84,7 +84,7 @@ function Controls({
 			{CAMPAIGN_FACETS.map((facet) =>
 				result.facets[facet] ? (
 					<FilterField
-						className={stack ? undefined : "w-44"}
+						className={stack ? undefined : "min-w-35 max-w-44 flex-1"}
 						htmlFor={`${id}-${facet}`}
 						key={facet}
 						label={FACET_LABELS[facet]}

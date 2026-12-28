@@ -202,10 +202,15 @@ export function BookTabTop({
 				</div>
 			</div>
 			<p className="text-muted-foreground text-sm">
-				<span className={cn("font-mono font-semibold", percentTone(percent))}>
-					{formatPercent(percent)}
-				</span>{" "}
 				{about}
+				{percent === null ? null : (
+					<span
+						className={cn("font-semibold tabular-nums", percentTone(percent))}
+					>
+						{" "}
+						{formatPercent(percent)} complete.
+					</span>
+				)}
 			</p>
 		</div>
 	);

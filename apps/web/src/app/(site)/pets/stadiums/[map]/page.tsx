@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 
 import { StadiumView } from "@/components/pets/stadiums/stadium-view";
+import { stadiumMode } from "@/components/pets/stadiums/stadium-words";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { apiGetForPage } from "@/lib/api";
 import { orNotFound } from "@/lib/page-read";
@@ -34,7 +35,10 @@ export default async function PetStadiumPage({ params }: Props) {
 	const stadium = await load((await params).map);
 	return (
 		<PageContainer>
-			<PageHeader title={`${stadium.name} stadium`} />
+			<PageHeader
+				description={stadiumMode(stadium.map)}
+				title={`${stadium.name} stadium`}
+			/>
 			<StadiumView initial={stadium} />
 		</PageContainer>
 	);

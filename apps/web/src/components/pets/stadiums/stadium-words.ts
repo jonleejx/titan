@@ -1,4 +1,5 @@
 // What a player can do at a pet stadium, and its words (#3613).
+import { MAP_MODE_LABEL, modeOfMap } from "@hype/contracts/maps-limits";
 import type { OwnPet } from "@hype/contracts/pets/api";
 import type { FamilyPet } from "@hype/contracts/pets/breeding-api";
 import { STADIUM } from "@hype/contracts/pets/stadiums";
@@ -11,6 +12,12 @@ import { staysHome } from "../expeditions/expedition-words";
 
 export const familyName = (pet: FamilyPet): string =>
 	pet.name || pet.speciesName;
+
+/** Tells maps of one name apart: the map's mode, else the name of its file. */
+export function stadiumMode(map: string): string {
+	const mode = modeOfMap(map);
+	return mode === "other" ? map : MAP_MODE_LABEL[mode];
+}
 
 /** Why this pet cannot go in or fight, or null. */
 export const cannotFight = (

@@ -8,7 +8,9 @@ import {
 } from "@hype/ui/components/tooltip";
 import { CheckIcon, ClockIcon, LockIcon, TrophyIcon } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
+import { LocalTime } from "@/components/contracts-hub/hub-clock";
 import { CurrencyText } from "@/components/core/currency-amount";
 
 import { startsAt } from "../hub-search";
@@ -32,7 +34,7 @@ import { SegmentBar } from "./segment-bar";
 import { UnlockBar } from "./unlock-bar";
 
 /** When it starts or ends, with the date in the viewer's time in a tooltip. */
-function When({ at, words }: { at: string; words: string }) {
+function When({ at, words }: { at: string; words: ReactNode }) {
 	return (
 		<Tooltip>
 			<TooltipTrigger
@@ -41,7 +43,7 @@ function When({ at, words }: { at: string; words: string }) {
 				}
 			>
 				<ClockIcon aria-hidden="true" className="size-3.5" />
-				{words}
+				<span>{words}</span>
 			</TooltipTrigger>
 			<TooltipContent>{formatDateTime(at)}</TooltipContent>
 		</Tooltip>
@@ -160,7 +162,17 @@ export function CampaignHeader({
 				</p>
 			) : null}
 			<div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-				{start ? <When at={start} words={startWords(start, nowMs)} /> : null}
+				{start ? (
+					<When
+						at={start}
+						words={
+							<>
+								{startWords(start, nowMs)},{" "}
+								<LocalTime date={start} nowMs={nowMs} />
+							</>
+						}
+					/>
+				) : null}
 				<End nowMs={nowMs} set={set} />
 				{set.event ? (
 					<Link
