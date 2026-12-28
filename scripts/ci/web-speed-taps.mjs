@@ -4,7 +4,8 @@
 // opened and left alone until its own files are in, then the next one is
 // opened from it, by a tap on a link of the page or as the menu's link does.
 // `SPEED_RUNS` fresh sessions per page, the table has the median. No player or
-// topic is named in it.
+// topic is named in it. `SPEED_WHY=1` adds, per page, when its answer and its
+// scripts were in, how long the processor was busy, and what was downloaded.
 import { appendFileSync } from "node:fs";
 // biome-ignore lint/correctness/noUndeclaredDependencies: the workflow installs playwright-core next to this script in the Playwright image; the repo never does
 import { chromium } from "playwright-core";
@@ -43,7 +44,12 @@ const TAPS = [
 function watchTap({ longest, to }) {
 	const start = performance.now();
 	const before = window.location.pathname;
-	const seen = { opened: 0, ready: 0, sign: 0 };
+	const seen = { busy: 0, opened: 0, ready: 0, sign: 0 };
+	new PerformanceObserver((list) => {
+		for (const { duration } of list.getEntries()) {
+			seen.busy += seen.ready === 0 ? duration : 0;
+		}
+	}).observe({ type: "longtask" });
 	const since = () => Math.round(performance.now() - start);
 	const hasBones = () =>
 		[
@@ -87,22 +93,30 @@ function watchTap({ longest, to }) {
 /** Counts everything the browser asks for from now on. */
 function countLoads(cdp) {
 	const asked = new Map();
-	const loads = { answer: 0, bytes: 0, requests: 0 };
-	cdp.on("Network.requestWillBeSent", ({ request, requestId, timestamp }) => {
-		asked.set(requestId, { at: timestamp, url: request.url });
-	});
+	const loads = { answer: 0, bytes: 0, files: [], requests: 0 };
+	cdp.on(
+		"Network.requestWillBeSent",
+		({ request, requestId, timestamp, type }) => {
+			asked.set(requestId, { at: timestamp, type, url: request.url });
+		}
+	);
 	cdp.on("Network.responseReceived", ({ requestId, timestamp }) => {
 		const { at, url } = asked.get(requestId) ?? {};
 		if (at && url.includes("_rsc=")) {
 			loads.answer = Math.max(loads.answer, (timestamp - at) * 1000);
 		}
 	});
-	cdp.on("Network.loadingFinished", ({ encodedDataLength, requestId }) => {
-		if (asked.has(requestId)) {
-			loads.bytes += encodedDataLength;
-			loads.requests += 1;
+	cdp.on(
+		"Network.loadingFinished",
+		({ encodedDataLength, requestId, timestamp }) => {
+			const file = asked.get(requestId);
+			if (file) {
+				loads.bytes += encodedDataLength;
+				loads.requests += 1;
+				loads.files.push({ ...file, bytes: encodedDataLength, end: timestamp });
+			}
 		}
-	});
+	);
 	return loads;
 }
 
@@ -170,6 +184,43 @@ const COLUMNS = [
 const median = (values) =>
 	[...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
+const kilobytes = (value) => `${Math.round(value / 1024)} KB`;
+const PAGE_ID = /\/(u|thread)\/[^/]+/;
+const LONG_NUMBER = /\d{6,}/g;
+/** The path alone, without the ids of players and topics. */
+const nameOf = (url) => {
+	const { hostname, pathname } = new URL(url);
+	const path = pathname.replace(PAGE_ID, "/$1/...").replace(LONG_NUMBER, "...");
+	return `${hostname === "titan.tf" ? "" : hostname}${path}`.slice(-90);
+};
+
+/** What the tap waited for: one line of times, the kinds and the big files. */
+function whyOf({ busy, files, ready }) {
+	const start = Math.min(...files.map(({ at }) => at));
+	const lastOf = (list) =>
+		seconds(Math.max(0, ...list.map(({ end }) => (end - start) * 1000)));
+	const isAnswer = ({ url }) => url.includes("_rsc=");
+	const kinds = new Map();
+	for (const file of files) {
+		const key = isAnswer(file) ? "Answer" : file.type;
+		const kind = kinds.get(key) ?? { bytes: 0, count: 0 };
+		kinds.set(key, { bytes: kind.bytes + file.bytes, count: kind.count + 1 });
+	}
+	const big = [...files].sort((a, b) => b.bytes - a.bytes).slice(0, 12);
+	return [
+		`content ${seconds(ready)}, answers in ${lastOf(files.filter(isAnswer))}, scripts in ${lastOf(files.filter(({ type }) => type === "Script"))}, processor busy ${seconds(busy)}`,
+		[...kinds]
+			.map(
+				([kind, { bytes, count }]) => `${kind} ${count} (${kilobytes(bytes)})`
+			)
+			.join(", "),
+		...big.map(
+			({ at, bytes, end, url }) =>
+				`  ${kilobytes(bytes)} ${nameOf(url)} ${(at - start).toFixed(2)} to ${(end - start).toFixed(2)} s`
+		),
+	];
+}
+
 const lines = [
 	`| Tap to | ${COLUMNS.map(([title]) => title).join(" | ")} | Content of each tap |`,
 	`| --- | ${COLUMNS.map(() => "---").join(" | ")} | --- |`,
@@ -198,6 +249,11 @@ for (const step of TAPS) {
 	const line = `| ${step.name} | ${cells.join(" | ")} | ${each} |`;
 	console.log(line);
 	lines.push(line);
+	if (process.env.SPEED_WHY === "1") {
+		const middle = median(results.map(({ ready }) => ready));
+		const why = whyOf(results.find(({ ready }) => ready === middle));
+		console.log(why.join("\n"));
+	}
 }
 await chrome.close();
 if (process.env.GITHUB_STEP_SUMMARY) {
