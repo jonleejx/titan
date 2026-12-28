@@ -39,6 +39,7 @@ void Menu_ShowJob(int client)
 		}
 		else
 		{
+			Titan_MenuOffWeapons(menu); // an offer opens by itself
 			Menu_AddAction(menu, "yes", job, isTarget ? "Yes, I stand as the target" : "Yes, hire this player");
 			Menu_AddAction(menu, "no", job, "No, thanks");
 		}
