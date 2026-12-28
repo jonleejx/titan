@@ -52836,13 +52836,14 @@
 				"responses": {
 					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true},"pending":{"type":"boolean"}},"required":["ok","pending"],"additionalProperties":false}}},"description":"Success"},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `HOST_READ_ONLY`: Changes to this server's machine are switched off","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","HOST_READ_ONLY"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `HOST_READ_ONLY`: Changes to this server's machine are switched off; `PLAYERS_ONLINE`: Players are on the server, or their number is not known: this needs `force` and a reason","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","HOST_READ_ONLY","PLAYERS_ONLINE"]},
 					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["servers"],
-				"summary": "Put a backup's files back on the server (replaces its files)",
+				"summary": "Put a backup's files back on the server (replaces its files). Refused while players are on, or while their number is not known, unless forced with a reason.",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"in":"path","name":"backupId","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9_.-]{1,80}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"force":{"default":false,"type":"boolean"},"reason":{"type":"string","maxLength":200}}}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "root"
 			}
@@ -52994,12 +52995,12 @@
 				"responses": {
 					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true}},"required":["ok"],"additionalProperties":false}}},"description":"Success"},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server; `HIDDEN_PATH`: The file holds keys or passwords","x-error-codes":["OUTSIDE_STAFF_SCOPE","HIDDEN_PATH"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `HOST_READ_ONLY`: Changes to this server's machine are switched off","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","HOST_READ_ONLY"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `HOST_READ_ONLY`: Changes to this server's machine are switched off; `FILE_EXISTS`: A file with this name is already there (an upload may send `replace`)","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","HOST_READ_ONLY","FILE_EXISTS"]},
 					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["servers"],
-				"summary": "Rename or move a file or folder on a server",
+				"summary": "Rename or move a file or folder on a server. Refused when the new name is taken.",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"from":{"type":"string","maxLength":400},"to":{"type":"string","maxLength":400}},"required":["from","to"]}}},"required":true},
 				"security": [{"session":[]}],
@@ -53012,7 +53013,7 @@
 				"responses": {
 					"201": {"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true},"pending":{"type":"boolean"},"uploaded":{"type":"array","items":{"type":"string"}}},"required":["ok","pending","uploaded"],"additionalProperties":false}}},"description":"Success"},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server; `HIDDEN_PATH`: The file holds keys or passwords","x-error-codes":["OUTSIDE_STAFF_SCOPE","HIDDEN_PATH"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `HOST_READ_ONLY`: Changes to this server's machine are switched off; `FILE_EXISTS`: A file with this name is already there: send `replace`","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","HOST_READ_ONLY","FILE_EXISTS"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `HOST_READ_ONLY`: Changes to this server's machine are switched off; `FILE_EXISTS`: A file with this name is already there (an upload may send `replace`)","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","HOST_READ_ONLY","FILE_EXISTS"]},
 					"413": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FILE_TOO_BIG`: The file is too big for this","x-error-codes":["FILE_TOO_BIG"]},
 					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
@@ -53031,14 +53032,14 @@
 				"responses": {
 					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true},"pending":{"type":"boolean"}},"required":["ok","pending"],"additionalProperties":false}}},"description":"Success"},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `HOST_READ_ONLY`: Changes to this server's machine are switched off; `PLAYERS_ONLINE`: Players are on the server: stopping needs `force` and a reason","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","HOST_READ_ONLY","PLAYERS_ONLINE"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `HOST_READ_ONLY`: Changes to this server's machine are switched off; `PLAYERS_ONLINE`: Players are on the server, or their number is not known: this needs `force` and a reason","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","HOST_READ_ONLY","PLAYERS_ONLINE"]},
 					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["servers"],
-				"summary": "Start, restart, stop or force stop a server. Refused while players are on unless forced with a reason.",
+				"summary": "Start, restart, stop or force stop a server. Refused while players are on, or while their number is not known, unless forced with a reason.",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"action":{"type":"string","enum":["start","restart","stop","kill"]},"force":{"default":false,"type":"boolean"},"reason":{"type":"string","maxLength":200}},"required":["action"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"force":{"default":false,"type":"boolean"},"reason":{"type":"string","maxLength":200},"action":{"type":"string","enum":["start","restart","stop","kill"]}},"required":["action"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -53529,12 +53530,13 @@
 						},
 						"description": "Success"
 					},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`POOL_CHANGED`: Other servers play this pool than those in `was`","x-error-codes":["POOL_CHANGED"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["servers"],
 				"summary": "Set the game servers that play this pool",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"serverIds":{"maxItems":200,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["serverIds"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"serverIds":{"maxItems":200,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"was":{"maxItems":200,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["serverIds"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -53681,12 +53683,13 @@
 						},
 						"description": "Success"
 					},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`MAP_REQUEST_DECIDED`: The request no longer has the status in `was`","x-error-codes":["MAP_REQUEST_DECIDED"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["servers"],
 				"summary": "Accept, reject, finish or reopen a map request",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"note":{"type":"string","maxLength":1000},"status":{"type":"string","enum":["open","accepted","rejected","done"]}},"required":["status"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"note":{"type":"string","maxLength":1000},"status":{"type":"string","enum":["open","accepted","rejected","done"]},"was":{"type":"string","enum":["open","accepted","rejected","done"]}},"required":["status"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "mod"
 			}
@@ -53750,12 +53753,13 @@
 						},
 						"description": "Success"
 					},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`MAP_WEEK_LIST_CHANGED`: The list is not the one in `was` any more","x-error-codes":["MAP_WEEK_LIST_CHANGED"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["servers"],
 				"summary": "Save the maps the weeks go through, in order",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"maps":{"maxItems":100,"type":"array","items":{"type":"string","minLength":1,"maxLength":63}}},"required":["maps"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"maps":{"maxItems":100,"type":"array","items":{"type":"string","minLength":1,"maxLength":63}},"was":{"maxItems":100,"type":"array","items":{"type":"string","maxLength":63}}},"required":["maps"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -55092,8 +55096,9 @@
 			"get": {"operationId":"get_api_servers_admin_registry","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"security":[{"session":[]}],"x-required-role":"admin"},
 			"post": {
 				"operationId": "post_api_servers_admin_registry",
-				"responses": {"201":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"201":{"content":{"application/json":{"schema":{}}},"description":"Success"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`SERVER_ADDRESS_TAKEN`: A server with this address already exists","x-error-codes":["SERVER_ADDRESS_TAKEN"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["servers"],
+				"description": "The answer has the plugin token, which is shown once: a repeat with the same key answers 409.",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"requestBody": {
 					"content": {
@@ -55129,10 +55134,35 @@
 			"delete": {"operationId":"delete_api_servers_admin_registry_id","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"parameters":[{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],"security":[{"session":[]}],"x-required-role":"root"},
 			"patch": {
 				"operationId": "patch_api_servers_admin_registry_id",
-				"responses": {"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`SERVER_ADDRESS_TAKEN`: A server with this address already exists; `SERVER_CHANGED`: The server was changed after `version`","x-error-codes":["SERVER_ADDRESS_TAKEN","SERVER_CHANGED"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["servers"],
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"address":{"type":"string","minLength":3,"maxLength":255,"pattern":"^[\\w.-]+:\\d{1,5}$"},"alias":{"type":"string","maxLength":255},"countryId":{"type":"string","maxLength":8},"enabled":{"type":"boolean"},"featured":{"type":"boolean"},"flagId":{"type":"string","maxLength":16},"host":{"type":"string","maxLength":64},"locked":{"type":"boolean"},"nodeId":{"type":"string","maxLength":32},"pingUrl":{"type":"string","maxLength":200},"playerAlertAbove":{"anyOf":[{"type":"integer","minimum":0,"maximum":100},{"type":"null"}]},"region":{"type":"string","enum":["SEA","HK","EU","US","BR","UK","AU","RU"]},"tags":{"maxItems":16,"type":"array","items":{"type":"string","minLength":1,"maxLength":32}}}}}},"required":true},
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"address": {"type":"string","minLength":3,"maxLength":255,"pattern":"^[\\w.-]+:\\d{1,5}$"},
+									"alias": {"type":"string","maxLength":255},
+									"countryId": {"type":"string","maxLength":8},
+									"enabled": {"type":"boolean"},
+									"featured": {"type":"boolean"},
+									"flagId": {"type":"string","maxLength":16},
+									"host": {"type":"string","maxLength":64},
+									"locked": {"type":"boolean"},
+									"nodeId": {"type":"string","maxLength":32},
+									"pingUrl": {"type":"string","maxLength":200},
+									"playerAlertAbove": {"anyOf":[{"type":"integer","minimum":0,"maximum":100},{"type":"null"}]},
+									"region": {"type":"string","enum":["SEA","HK","EU","US","BR","UK","AU","RU"]},
+									"tags": {"maxItems":16,"type":"array","items":{"type":"string","minLength":1,"maxLength":32}},
+									"version": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}
+								}
+							}
+						}
+					},
+					"required": true
+				},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -55177,10 +55207,11 @@
 		"/api/servers/admin/registry/{id}/token": {
 			"post": {
 				"operationId": "post_api_servers_admin_registry_id_token",
-				"responses": {"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`TOKEN_IN_GRACE`: A token was made a short time ago and the one before it still works: send `again` or `revoke`","x-error-codes":["TOKEN_IN_GRACE"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["servers"],
+				"summary": "Make a new plugin token for a game server; it is shown once",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"revoke":{"type":"boolean"}}}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"again":{"type":"boolean"},"revoke":{"type":"boolean"}}}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -55725,12 +55756,13 @@
 						},
 						"description": "Success"
 					},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`TEMPLATE_CHANGED`: Other servers are on this template than those in `was`","x-error-codes":["TEMPLATE_CHANGED"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["servers"],
 				"summary": "Set the servers on a template; moves them off another one",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"serverIds":{"maxItems":200,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["serverIds"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"serverIds":{"maxItems":200,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"was":{"maxItems":200,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["serverIds"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -55819,7 +55851,7 @@
 				"responses": {
 					"201": {"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"string"},"ok":{"type":"boolean","const":true}},"required":["id","ok"],"additionalProperties":false}}},"description":"Success"},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `TEST_SERVERS_OFF`: The key for test servers is not set on the Titan server; `TEST_SERVERS_FULL`: There are as many test servers as the key allows","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","TEST_SERVERS_OFF","TEST_SERVERS_FULL"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `TEST_SERVERS_OFF`: The key for test servers is not set on the Titan server; `TEST_SERVERS_FULL`: There are as many test servers as the key allows; `TEST_SERVER_NAME_TAKEN`: A server with this name is already there or being made","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","TEST_SERVERS_OFF","TEST_SERVERS_FULL","TEST_SERVER_NAME_TAKEN"]},
 					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
@@ -58920,7 +58952,7 @@
 				"operationId": "post_api_servers_sponsored_id_power",
 				"responses": {
 					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true},"pending":{"type":"boolean"}},"required":["ok","pending"],"additionalProperties":false}}},"description":"Success"},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_READ_ONLY`: Changes to this server's machine are switched off; `HOST_REFUSED`: The panel of the server's machine refused the request; `PLAYERS_ONLINE`: Players are on the server: stopping needs `force` and a reason","x-error-codes":["HOST_NOT_CONNECTED","HOST_READ_ONLY","HOST_REFUSED","PLAYERS_ONLINE"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_READ_ONLY`: Changes to this server's machine are switched off; `HOST_REFUSED`: The panel of the server's machine refused the request; `PLAYERS_ONLINE`: Players are on the server, or their number is not known: this needs `force` and a reason","x-error-codes":["HOST_NOT_CONNECTED","HOST_READ_ONLY","HOST_REFUSED","PLAYERS_ONLINE"]},
 					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
