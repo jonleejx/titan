@@ -107,6 +107,17 @@ describe("itemWays", () => {
 		}
 	});
 
+	test("a head names the mode it was kept from (#4163, #4593)", () => {
+		const from = (weaponKey: string) =>
+			itemWays(doc({ price: 0, type: "Robot Head", weaponKey }), NOW).ways.map(
+				(way) => way.label
+			);
+		expect(from("head:giant:3")).toEqual(["Kept from Mann vs. Machine"]);
+		expect(from("head:buster")).toEqual(["Kept from Mann vs. Machine"]);
+		expect(from("head:ff2:saxtonhale")).toEqual(["Kept from Freak Fortress"]);
+		expect(from("head:sf:scp096")).toEqual(["Kept from Slender Fortress"]);
+	});
+
 	test("a pet comes from an egg or its parents, never from a chest (#3608)", () => {
 		const pet = itemWays(doc({ type: "Pet" }), NOW).ways;
 		expect(pet.map((way) => way.label)).toEqual(["Pet Eggs", "Pet breeding"]);

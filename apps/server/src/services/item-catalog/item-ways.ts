@@ -59,6 +59,7 @@ import type { StaffItemDoc } from "../inventory/staff-items/dto";
 import { poolRewards } from "../inventory/staff-items/facts";
 import { isCraftedVariant, isNeverDropped } from "../inventory/variants";
 import { artWays, eggWays, enchantWays, petWays } from "./found-ways";
+import { keptWay } from "./kept-ways";
 import type { CatalogDoc } from "./view";
 import { makeWay } from "./ways";
 
@@ -284,10 +285,8 @@ function fixedWays(doc: CatalogDoc): CatalogWay[] {
 	return ways;
 }
 
-/** "…, kept from a giant robot in Mann vs. Machine." (keptWeaponDescription) */
 /** How the `weaponKey` of a weapon with random stats starts (#1838). */
 const RANDOM_WEAPON_KEY = "random:";
-const KEPT_FROM = /kept from (.+?) in Mann vs\. Machine/i;
 
 /** Items given with something a player earned, by the key they carry. */
 function earnedWays(doc: CatalogDoc, page: string | null): CatalogWay[] {
@@ -318,13 +317,7 @@ function earnedWays(doc: CatalogDoc, page: string | null): CatalogWay[] {
 			makeWay("chest", "Unboxed from any plain chest", { detail, href: page })
 		);
 	} else if (doc.weaponKey) {
-		const from = KEPT_FROM.exec(doc.description ?? "")?.[1];
-		ways.push(
-			makeWay("drop", "Kept from Mann vs. Machine", {
-				detail: from ? `From ${from}` : "",
-				href: page ?? "/drops",
-			})
-		);
+		ways.push(keptWay(doc.weaponKey, doc.description, page));
 	}
 	return ways;
 }
