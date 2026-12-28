@@ -359,7 +359,7 @@ export async function applyChallengeCounters(
 		if (
 			!(
 				target &&
-				countsAtTime(target.code, ctx.occurredAt) &&
+				countsAtTime(target.code, ctx.occurredAt, window.from) &&
 				// The step for the next day (#2089): nothing counts before it opens.
 				opensAtOf(target.r) <= ctx.occurredAt.getTime()
 			)
