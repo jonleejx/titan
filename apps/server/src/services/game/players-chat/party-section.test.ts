@@ -31,7 +31,9 @@ async function serverWith(
 	for (const steamId of steamIds) {
 		sim.connect(steamId);
 	}
-	await sim.flush();
+	// Players who join at once can get "retry": send it again, as the plugin does.
+	await sim.drain();
+	expect(sim.state.outbox).toEqual([]);
 	return sim;
 }
 
