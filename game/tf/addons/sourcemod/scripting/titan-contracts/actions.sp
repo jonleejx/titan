@@ -395,7 +395,7 @@ void Actions_OnAbandonResult(const char[] steamId64, TitanEventStatus status, co
 		cents = result.GetInt("chargedCents");
 	}
 	Titan_FormatCredits(cents, charge, sizeof(charge));
-	PrintHintText(client, "You have cancelled the contract and was charged %s.", charge);
+	PrintHintText(client, "You have cancelled the contract and were charged %s.", charge);
 	Objective_ChatName(client, who, sizeof(who));
 	Titan_PrintNamed(0, "%s has cancelled their '%s %s' contract from %s and was charged %s", who, name, stars, author, charge);
 	EmitSoundToClient(client, Objective_IsHalloween() ? SND_CANCEL_HALLOWEEN : SND_CANCEL);
