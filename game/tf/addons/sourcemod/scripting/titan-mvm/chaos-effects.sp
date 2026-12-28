@@ -167,6 +167,22 @@ static void ChaosFx_Heal(int client, float share)
 	}
 }
 
+/** A new tank (entities.sp): Power Surge counts against it too (#3939). */
+void ChaosFx_HookTank(int tank)
+{
+	SDKHook(tank, SDKHook_OnTakeDamage, ChaosFx_OnTankDamage);
+}
+
+public Action ChaosFx_OnTankDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype)
+{
+	if (!g_bChaosOn || g_iChaosSurge == 0 || attacker < 1 || attacker > MaxClients || !ChaosFx_IsDefender(attacker))
+	{
+		return Plugin_Continue;
+	}
+	damage *= Chaos_BoostFactor(g_iChaosSurge);
+	return Plugin_Changed;
+}
+
 public Action ChaosFx_OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype)
 {
 	if (!g_bChaosOn || attacker < 1 || attacker > MaxClients || attacker == victim || !IsClientInGame(attacker) || !IsClientInGame(victim))
