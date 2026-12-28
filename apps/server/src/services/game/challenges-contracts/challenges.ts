@@ -56,22 +56,29 @@ const GAME_NAME_BYTES = 63;
 
 /* --------------------------------- section --------------------------------- */
 
+/** The rows of the list, with what the game shows of each step. */
+async function sectionRows(ctx: SectionLoadCtx, userId: Id) {
+	const map = await snapshotMap(ctx.server._id, ctx.steamId);
+	const { modules, rows } = await activeRows(userId, new Date(), {
+		id: ctx.server._id,
+		map,
+		tags: ctx.server.tags,
+	});
+	return { modules, rows, stepTexts: await stepViews(rows) };
+}
+
 export async function loadChallengesSection(
 	ctx: SectionLoadCtx
 ): Promise<ChallengesSection> {
 	if (!ctx.userId) {
 		return { items: [] };
 	}
-	const map = await snapshotMap(ctx.server._id, ctx.steamId);
-	const now = new Date();
-	const { modules, rows } = await activeRows(ctx.userId, now, {
-		id: ctx.server._id,
-		map,
-		tags: ctx.server.tags,
-	});
-	const stepTexts = await stepViews(rows);
+	const [{ modules, rows, stepTexts }, limit] = await Promise.all([
+		sectionRows(ctx, ctx.userId),
+		sectionRewardLimit(ctx.userId, new Date()),
+	]);
 	return {
-		...(await sectionRewardLimit(ctx.userId, now)),
+		...limit,
 		items: rows.map(({ challenge, row, set }) => {
 			const module = modules.get(String(challenge.lawModuleId)) ?? "";
 			const law = challengeLaw(challenge, module, GAME_NAME_BYTES);
