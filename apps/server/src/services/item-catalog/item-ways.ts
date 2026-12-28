@@ -49,6 +49,7 @@ import {
 } from "../commerce/items";
 import { givesRandomItem } from "../commerce/random-items";
 import { isOnSaleNow, saleStateOf } from "../commerce/sale-window";
+import { LOOKALIKE_FUNCTION } from "../commerce/unsold-looks";
 import { isFarmCosmetic } from "../farm/rolls";
 import {
 	DROP_EXCLUDED_FUNCTION_RE,
@@ -57,7 +58,7 @@ import {
 import type { StaffItemDoc } from "../inventory/staff-items/dto";
 import { poolRewards } from "../inventory/staff-items/facts";
 import { isCraftedVariant, isNeverDropped } from "../inventory/variants";
-import { artWays, eggWays, petWays } from "./found-ways";
+import { artWays, eggWays, enchantWays, petWays } from "./found-ways";
 import type { CatalogDoc } from "./view";
 import { makeWay } from "./ways";
 
@@ -111,7 +112,9 @@ function shopWays(doc: CatalogDoc): CatalogWay[] {
 		return [onSaleWay(doc, href)];
 	}
 	const price = doc.price ?? 0;
-	const over = doc.retiredAt || saleStateOf(doc) === "ended";
+	// Priced, but not sold since #1968.
+	const lookalike = LOOKALIKE_FUNCTION.test(doc.function ?? "");
+	const over = doc.retiredAt || lookalike || saleStateOf(doc) === "ended";
 	const priced = price > 0 || otherCurrencyOf(doc) !== null;
 	const wasSold = (doc.sold ?? 0) > 0 || (over && priced);
 	if (!wasSold) {
@@ -121,6 +124,7 @@ function shopWays(doc: CatalogDoc): CatalogWay[] {
 	// The items no shop sells any more (#1770) were on the item shop's shelf.
 	const inShop =
 		givesRandomItem(doc) ||
+		lookalike ||
 		isSoldInShop({ ...doc, price: price || 1, retiredAt: null });
 	return [
 		makeWay(
@@ -474,6 +478,7 @@ export function itemWays(
 		ways: [
 			...shopWays(doc),
 			...chemistryWays(doc),
+			...enchantWays(doc),
 			...dropWays(doc),
 			...(doc.retiredAt ? byKey.map(retiredWay) : byKey),
 			...look.ways,
