@@ -241,3 +241,11 @@ mvm_mannhattan_int_mechanic_metropolis:933	deflector	scoutdeflector
 // A weapon name without its quotes, and a setting under a name the game does not have (titantf/titan#3993)
 mvm_rottenburg_int_wrath_of_the_robotic_mega_lamb:4028	ItemName blood botkiller rocket launcher mk.i	ItemName "blood botkiller rocket launcher mk.i"
 robot_herp_giant_new	"ubercharge duration bonus"	"uber duration bonus"
+
+// Groups that name several robots without RandomChoice around them, so only the last one came, and Snipers without an
+// Objective, whom the game never sends (titantf/titan#4194)
+mvm_coaltown_int_highlander:802	TotalCurrency 100	TotalCurrency "100" RandomChoice {
+mvm_coaltown_int_highlander:811	Template T_TFBot_Demoman_LochnLoad	Template "T_TFBot_Demoman_LochnLoad" }
+mvm_mannhattan_int_gate_invaders:945	Support 1	Support "1" RandomChoice {
+mvm_mannhattan_int_gate_invaders:974	Skill Hard	Skill "Hard" }
+mvm_mannhattan_adv_circuit_crunch:157	DesiredCount 3	Objective Sniper DesiredCount "3"
