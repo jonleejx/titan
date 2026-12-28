@@ -69,8 +69,8 @@ vendored `.smx` too: their `__ext_*` / `__pl_*` public variables (with the
 `required` flag SourceMod checks) come straight from the bytecode
 (`scripts/game/smx.ts`), and libraries resolve by name against the Titan
 plugins, the `libraries` of enabled `plugins.json` entries and the stock
-`adminmenu`. That is why `auto_steam_update`, `discord`,
-`workshopbrowserstrip` (SteamWorks) live in `plugins/disabled/`, because
+`adminmenu`. That is why `auto_steam_update` and `discord`
+(SteamWorks) live in `plugins/disabled/`, because
 the SteamWorks extension is not pinned. To bring one back, pin the
 extension in `lock.json` + `vendor.sh install` first. Optional extras are
 included with the symbol undefined and checked at runtime — e.g.

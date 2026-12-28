@@ -271,7 +271,8 @@ void Edicts_OnEntityDestroyed(int entity)
 static void Edicts_Publish(int locked)
 {
 	g_iEdPublished = locked;
-	if (g_cvEdLocked != null)
+	// Not again when it says that already: a new value goes to everything that watches settings (#3971).
+	if (g_cvEdLocked != null && g_cvEdLocked.IntValue != locked)
 	{
 		g_cvEdLocked.IntValue = locked;
 	}

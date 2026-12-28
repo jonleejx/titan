@@ -1875,6 +1875,10 @@ public Action Timer_EnableBuilding(Handle timer, any buildingRef)
 public Action OnWeaponSwitch(int client, int weapon)
 {
 	int activeWeapon = GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon");
+	if (weapon == activeWeapon)  //TF2's bots do this in every frame: nothing is put away, so a katana costs nothing (#3970)
+	{
+		return Plugin_Continue;
+	}
 	if (cvarEnabled.BoolValue && IsValidClient(client) && IsValidEntity(activeWeapon))
 	{
 		char classname[64];

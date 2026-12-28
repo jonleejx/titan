@@ -20,7 +20,7 @@ export const LOCKED_PLUGINS = words(`
 	buildinghats cash change-class-on-kill customvotes deathrun-rebalance
 	default-dance engipads extendmap ffa gamevoting headshots infection
 	ma-weapon-bans map-downloads mvm_classwars mvm_headshots mvm_jumptowave
-	mvm_restart_wave mvm_speedmode pets_tf2 pose preventnsfwsprays resize-mod
+	mvm_restart_wave mvm_speedmode pets_tf2 pose preventnsfwsprays qswf resize-mod
 	resize-projectiles respawn rockthevote sandbox-limits sandbox-noupdater server-refresh sf2
 	sm_dev_cmds smugdance steamtools-noop sudden-death teleport-on-kill tf2_drivablevehicles
 	tf2attributes tf2x10 tf2x100 tf2x1000 tf2x10_redonly totalmayhem tradechat

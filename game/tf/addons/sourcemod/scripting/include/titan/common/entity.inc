@@ -48,18 +48,13 @@ stock bool Titan_IsValidServerEnt(int entity)
 	return (entity > MaxClients || entity < -1) && IsValidEntity(entity);
 }
 
+/**
+ * Edicts in use besides the world and the player slots. The engine keeps the number itself: a look at every
+ * edict costs 0.13 ms, and this runs before every loot and cosmetic spawn (#3971).
+ */
 stock int Titan_GetEntityCount()
 {
-	int count = 0;
-	int max = GetMaxEntities();
-	for (int i = MaxClients + 1; i < max; i++)
-	{
-		if (IsValidEdict(i))
-		{
-			count++;
-		}
-	}
-	return count;
+	return GetEntityCount() - MaxClients - 1;
 }
 
 /**
