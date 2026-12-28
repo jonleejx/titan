@@ -218,7 +218,7 @@ public void TitanAPI_OnPlayerSectionUpdated(int client, const char[] section)
 	}
 	else if (StrEqual(section, "settings"))
 	{
-		Effects_LoadSettings(client);
+		Effects_OnSettings(client);
 	}
 }
 

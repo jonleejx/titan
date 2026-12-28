@@ -313,17 +313,10 @@ void Lost_Spawn(int client)
 		{
 			strcopy(particle, sizeof(particle), g_sLost[client][i]);
 		}
-		int entity = Lost_Create(client, particle);
-		if (entity == -1)
+		if (Lost_Attach(client, i, particle))
 		{
-			continue;
+			shown++;
 		}
-		SetVariantString(g_sLostAttachments[i]);
-		AcceptEntityInput(entity, "SetParentAttachment", entity, entity, 0);
-		g_iLostEntity[client][i] = EntIndexToEntRef(entity);
-		Effects_SetFlags(entity);
-		SDKHook(entity, SDKHook_SetTransmit, Hook_EffectTransmit);
-		shown++;
 	}
 	char special[LOST_VALUE_MAX];
 	strcopy(special, sizeof(special), g_sLost[client][LOST_POINTS - 1]);
@@ -339,6 +332,46 @@ void Lost_Spawn(int client)
 			TF2Attrib_SetByName(client, "attach particle effect", StringToFloat(special));
 			g_bLostSpecial[client] = true;
 			strcopy(g_sLostPicked[client][LOST_POINTS - 1], LOST_VALUE_MAX, special);
+		}
+	}
+}
+
+/** `particle` at particle point `point` of `client`; false when there is no room for it. */
+static bool Lost_Attach(int client, int point, const char[] particle)
+{
+	int entity = Lost_Create(client, particle);
+	if (entity == -1)
+	{
+		return false;
+	}
+	SetVariantString(g_sLostAttachments[point]);
+	AcceptEntityInput(entity, "SetParentAttachment", entity, entity, 0);
+	g_iLostEntity[client][point] = EntIndexToEntRef(entity);
+	Effects_SetFlags(entity);
+	SDKHook(entity, SDKHook_SetTransmit, Hook_EffectTransmit);
+	return true;
+}
+
+/** Every lost trail that shows ends, with its sparks, and the same one starts in its place. */
+void Lost_Renew()
+{
+	char particle[LOST_VALUE_MAX];
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		for (int i = 0; i < LOST_POINTS - 1; i++)
+		{
+			int old = EntRefToEntIndex(g_iLostEntity[client][i]);
+			if (old <= MaxClients || !IsClientInGame(client))
+			{
+				continue;
+			}
+			GetEntPropString(old, Prop_Data, "m_iszEffectName", particle, sizeof(particle)); // not a new "Random" one
+			if (!Lost_Attach(client, i, particle))
+			{
+				return; // few entities are left: the old ones stay
+			}
+			SDKUnhook(old, SDKHook_SetTransmit, Hook_EffectTransmit);
+			Titan_EndEffect(old);
 		}
 	}
 }

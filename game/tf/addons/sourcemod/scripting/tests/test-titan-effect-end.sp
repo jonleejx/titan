@@ -103,6 +103,10 @@ void Test_Hidden()
 	}
 	AssertEq("effects of the test", Effects(), s_iBefore + MANY + 4);
 
+	char name[64];
+	GetEntPropString(other, Prop_Data, "m_iszEffectName", name, sizeof(name));
+	AssertTrue("an effect knows its particle (Lost_Renew)", StrEqual(name, EFFECT));
+
 	Titan_EndEffect(worn);
 	Titan_EndEffect(worn); // twice is once
 	Titan_EndEffectsUnder(hat);

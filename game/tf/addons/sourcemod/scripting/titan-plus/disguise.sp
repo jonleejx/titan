@@ -270,6 +270,18 @@ static void Disguise_RemoveLost(int spy, int point)
 	s_iLostCopy[spy][point] = INVALID_ENT_REFERENCE;
 }
 
+/** Like Lost_Renew: every lost trail copy ends with its sparks, and Timer_Disguise draws it again. */
+void Disguise_RenewLost()
+{
+	for (int spy = 1; spy <= MaxClients; spy++)
+	{
+		for (int i = 0; i < LOST_POINTS; i++)
+		{
+			Disguise_RemoveLost(spy, i);
+		}
+	}
+}
+
 static void Disguise_Kill(int ref)
 {
 	int entity = EntRefToEntIndex(ref);

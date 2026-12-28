@@ -104,7 +104,7 @@ describe("titan-plus lost trails (#1817)", () => {
 		expectOrder(
 			spawn,
 			"if (!Lost_MayWear(client, i, g_sLost[client][i]))",
-			"Lost_Create(client, particle)"
+			"Lost_Attach(client, i, particle)"
 		);
 		expect(spawn).toContain("Lost_MayWear(client, LOST_POINTS - 1, special)");
 		expect(spawn).toContain("g_sLostParticles[Lost_Roll(client)]");
