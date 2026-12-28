@@ -18,6 +18,10 @@
 // §4.1 caps
 #define OUTBOX_MAX_ROWS 50000
 #define OUTBOX_COMPACT_ABOVE 10000
+/** Compaction, once started, goes on down to this many rows. */
+#define OUTBOX_COMPACT_TO 5000
+/** Rows one tick merges or drops: all at once stopped the server for seconds. */
+#define COMPACT_ROWS 25
 #define DEFAULT_MAX_AGE 604800
 #define DEAD_LETTER_DAYS 7
 

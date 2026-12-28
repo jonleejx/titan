@@ -1,6 +1,7 @@
 // Tests of the pure parts of titan-supply: how often supplies come
-// (titan-supply/rate_pure.sp, #381) and the searchable containers
-// (titan-supply/containers_pure.sp, #339, #179).
+// (titan-supply/rate_pure.sp, #381), the searchable containers
+// (titan-supply/containers_pure.sp, #339, #179) and which glows need an aim
+// trace (titan-supply/outline_pure.sp).
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -10,6 +11,7 @@
 #include "harness.sp"
 #include "../titan-supply/rate_pure.sp"
 #include "../titan-supply/containers_pure.sp"
+#include "../titan-supply/outline_pure.sp"
 
 public Plugin myinfo =
 {
@@ -28,6 +30,7 @@ public void OnPluginStart()
 	Tests_Run("Rate_Advance", Test_Advance);
 	Tests_Run("Container_Comes", Test_ContainerComes);
 	Tests_Run("Container_FindText", Test_FindText);
+	Tests_Run("Outline_InReach", Test_OutlineInReach);
 	Tests_End();
 }
 
@@ -100,4 +103,24 @@ void Test_FindText()
 	AssertStrEq("all of them", text, "2 gems, 2 lucky coins, 100 XP");
 	Container_FindText(0, 0, 0, text, sizeof(text));
 	AssertStrEq("nothing", text, "");
+}
+
+/** A player with the eyes 64 units over the floor and a prop `away` units from them. 2.5 and 15.0 are the loot distances of globals.sp. */
+static bool InReach(float away, float height, float distance)
+{
+	float eye[3], pos[3];
+	eye[2] = 64.0;
+	pos[0] = away;
+	pos[2] = height;
+	return Outline_InReach(eye, pos, distance);
+}
+
+void Test_OutlineInReach()
+{
+	AssertTrue("an oddity at the feet", InReach(30.0, 0.0, 2.5));
+	AssertTrue("an oddity at the loot distance", InReach(125.0, 0.0, 2.5));
+	AssertFalse("an oddity across the map", InReach(1000.0, 0.0, 2.5));
+	AssertTrue("a supply drop at its aim distance", InReach(750.0, 0.0, 15.0));
+	AssertTrue("the top of the Christmas tree, its foot 387 lower", InReach(750.0, 64.0 - 387.0, 15.0));
+	AssertFalse("a supply drop farther than its glow is seen", InReach(1501.0, 0.0, 15.0));
 }

@@ -237,8 +237,8 @@ Caps and overflow:
 - `outbox` holds at most **50 000 rows**. At ~2 rows/s per busy server that is only ~7 h, so
   the cap is defended by **compaction first, then dropping**:
   1. While not `Online` (Degraded, Misconfigured, Starting) and above 10 000 rows,
-     **never-sent** rows (`attempts = 0`) are compacted every minute: all never-sent
-     `counters.delta` rows of one **session** merge into its **newest** one (deltas summed per
+     **never-sent** rows (`attempts = 0`) are compacted to 5 000, 25 a second (#4719):
+     `counters.delta` rows of one **session**, each in turn, merge into its **newest** one (deltas summed per
      key, `from` = min, `to` = max; the newest row's `occurredAt` covers every merged window,
      so the server credits the whole span). Rows that may have reached the server
      (`attempts > 0`) are never merged, because their id may already be applied. The merged
@@ -251,7 +251,7 @@ Caps and overflow:
      those remain, new emits of classes `social`, `settings` and `debug` fail fast and the
      server logs `LogError` once per minute.
   3. Every drop relinks the per-player chain in the same SQLite transaction
-     (`UPDATE outbox SET prev_seq = :dropped.prev_seq WHERE prev_seq = :dropped.seq`), copies
+     (`UPDATE outbox SET prev_seq = ? WHERE chain = ? AND prev_seq = ?`, by the index), copies
      the row to `dead_letter` and fires `TitanAPI_OnEventResult(..., TitanEvent_Dropped)`.
 - With time rewards derived from `playtime:*` counters (§6) there is no `economy.tick` and
   no `playtime.tick` event any more, so the row rate is dominated by one `counters.delta` per

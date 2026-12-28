@@ -64,6 +64,7 @@
 
 #include "titan-supply/rate_pure.sp"
 #include "titan-supply/containers_pure.sp"
+#include "titan-supply/outline_pure.sp"
 #include "titan-supply/globals.sp"
 #include "titan-supply/util.sp"
 #include "titan-supply/outline.sp"
