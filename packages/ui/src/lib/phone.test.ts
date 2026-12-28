@@ -4,6 +4,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { Glob } from "bun";
 
 import { PHONE_QUERY, PHONE_WIDTH_REM } from "./phone";
 
@@ -53,6 +54,20 @@ describe("the phone width", () => {
 		const dialog = read("packages/ui/src/components/dialog.tsx");
 		expect(dialog).toContain('drawer && "max-md:hidden"');
 	});
+});
+
+// The Titan 3 player card floated in the middle of a phone. Only a window that
+// fills the whole screen has its own layout there.
+test("every dialog is a drawer on a phone, but for the item inspector", () => {
+	const own = ["apps/web/src", "packages/site/src", "packages/ui/src"].flatMap(
+		(folder) =>
+			[...new Glob("**/*.tsx").scanSync({ cwd: join(ROOT, folder) })]
+				.map((file) => `${folder}/${file.replaceAll("\\", "/")}`)
+				.filter((file) => read(file).includes('phone="own"'))
+	);
+	expect(own).toEqual([
+		"apps/web/src/components/items/inspect/item-inspect-window.tsx",
+	]);
 });
 
 // "Ban" and "Place bid" were below the drawer's edge: those dialogs keep the
