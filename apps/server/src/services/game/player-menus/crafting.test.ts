@@ -312,6 +312,25 @@ describe("items that stay safe", () => {
 		]);
 	});
 
+	test("one the player named is never picked, however worn it is", async () => {
+		await giveBlueprint();
+		const named = await giveWeapon("Named Gun", 1);
+		await InventoryItemModel.updateOne(
+			{ _id: named },
+			{ $set: { customName: { at: new Date(), text: "Old Friend" } } }
+		);
+		await giveWeapons(2);
+		expect((await read("r:weapon-repair-kit")).text).toContain(
+			"1 more kept safe"
+		);
+		await giveWeapon("Gun 3", 100);
+		expect(textsOf(await read("c:weapon-repair-kit")).slice(1, 4)).toEqual([
+			"5% Gun 1",
+			"10% Gun 2",
+			"100% Gun 3",
+		]);
+	});
+
 	test("a Shiny one goes in last, and says so", async () => {
 		await giveBlueprint();
 		const shiny = await giveWeapon("Star Gun", 5);
