@@ -114,10 +114,12 @@ export async function checkParty(
 ): Promise<PartyState> {
 	await noteSeen({ userId }, now);
 	const party = await findPartyOf(userId);
-	if (party) {
-		await settleParty(party, await loadPlaying(now), now);
+	if (!party) {
+		return await readPartyState(userId, now);
 	}
-	return await readPartyState(userId, now);
+	const playing = await loadPlaying(now);
+	await settleParty(party, playing, now);
+	return await readPartyState(userId, now, playing);
 }
 
 /** The name of what they want to play; it has to be there to be played. */
