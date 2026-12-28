@@ -3,7 +3,7 @@
 // and paging, the catalogue search, the staff close and the one-line summary
 // the game server prints for `!wts`.
 //   bun test apps/server/src/services/market/trade-post-board.test.ts
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import {
 	InventoryItemModel,
 	mongoose,
@@ -36,7 +36,7 @@ import {
 	expirePosts,
 	staffClosePost,
 } from "./trade-post-sweep";
-import { bumpPost, closePost, createPost } from "./trade-post-write";
+import { bumpPost, closePost, createPost, editPost } from "./trade-post-write";
 
 setupTradePostDatabase();
 
@@ -112,6 +112,42 @@ describe("the sweep", () => {
 			closedReason: "items_gone",
 			status: "closed",
 		});
+	});
+
+	test("a post its owner changes while the sweep looks stays open", async () => {
+		const poster = await makeUser("poster", { gems: 50 });
+		const posts: string[] = [];
+		for (const name of ["Left Hat", "Swapped Hat", "Gem Hat"]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one post after the other
+			const { inv } = await ownItem(poster, name);
+			const post = await createPost(poster, input({ hasItems: [inv] }));
+			await InventoryItemModel.deleteOne({ _id: inv });
+			posts.push(post.id);
+		}
+		const [left = "", swapped = "", gems = ""] = posts;
+		const fresh = await ownItem(poster, "Fresh Hat");
+		// The owner saves both posts right after the sweep read the inventory.
+		const find = InventoryItemModel.find.bind(InventoryItemModel);
+		const spy = spyOn(InventoryItemModel, "find").mockImplementationOnce(((
+			...args: Parameters<typeof find>
+		) => ({
+			lean: async () => {
+				const rows = await find(...args).lean();
+				await editPost(poster, swapped, input({ hasItems: [fresh.inv] }));
+				await editPost(poster, gems, input({ hasGems: 50 }));
+				return rows;
+			},
+		})) as never);
+		try {
+			expect(await closeEmptyPosts()).toEqual({ closed: 1 });
+		} finally {
+			spy.mockRestore();
+		}
+		const status = async (id: string) =>
+			(await TradePostModel.findById(id).lean())?.status;
+		expect(await status(left)).toBe("closed");
+		expect(await status(swapped)).toBe("open");
+		expect(await status(gems)).toBe("open");
 	});
 
 	test("a post with only credits or gems is not closed for having no items", async () => {

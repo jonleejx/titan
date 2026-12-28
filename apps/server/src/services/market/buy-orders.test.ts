@@ -27,6 +27,7 @@ import {
 	setupMarketDb,
 } from "./exchange-test-helpers";
 import { createListing, resolveStoreItem } from "./listings";
+import { giveWeapon } from "./market.fixtures";
 import { itemSummary } from "./sales";
 
 setupMarketDb();
@@ -296,6 +297,28 @@ describe("selling into a buy order", () => {
 		});
 		expect(await creditsOf(thief)).toBe(0);
 		expect(await MarketSaleModel.countDocuments({})).toBe(0);
+	});
+
+	test("a weapon that broke meanwhile: the seller reads why, nothing moves", async () => {
+		const buyer = await makeUser("buyer", 5000);
+		const seller = await makeUser("seller");
+		const item = await makeItem(1000);
+		const order = await placeBuyOrder(buyer, {
+			itemId: item._id,
+			priceCents: 400,
+			quantity: 1,
+		});
+		const { _id } = await giveWeapon(seller, item._id, { broken: true });
+		await expect(sellToBuyOrder(seller, _id, 1)).rejects.toMatchObject({
+			code: "ITEM_BROKEN",
+			message: "A broken weapon cannot be sold.",
+		});
+		expect(await copiesOf(seller, item._id)).toBe(1);
+		expect(await creditsOf(seller)).toBe(0);
+		expect(await MarketBuyOrderModel.findById(order.id).lean()).toMatchObject({
+			remaining: 1,
+			status: "open",
+		});
 	});
 
 	test("20 sellers at once on an order for 3: exactly 3 sales", async () => {

@@ -88,9 +88,28 @@ export async function closeEmptyPosts(now = new Date(), batch = 200) {
 		const gone = await goneItems(posts);
 		const empty = posts.filter((p) => everyItemGone(p, gone));
 		if (empty.length > 0) {
-			const res = await TradePostModel.updateMany(
-				{ _id: { $in: empty.map((p) => p._id) }, status: "open" },
-				closeUpdate("items_gone", now)
+			// Only while the post still offers nothing but the items found gone:
+			// its owner may have put other items (or only credits) in meanwhile.
+			const res = await TradePostModel.bulkWrite(
+				empty.map((p) => ({
+					updateOne: {
+						filter: {
+							_id: p._id,
+							has: {
+								$not: {
+									$elemMatch: {
+										inventoryItemId: {
+											$nin: p.has.map((h) => h.inventoryItemId),
+										},
+									},
+								},
+							},
+							"has.0": { $exists: true },
+							status: "open",
+						},
+						update: closeUpdate("items_gone", now),
+					},
+				}))
 			);
 			closed += res.modifiedCount;
 		}
