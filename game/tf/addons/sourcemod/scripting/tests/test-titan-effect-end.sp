@@ -18,6 +18,7 @@
 #define MANY 40
 
 int s_iBot, s_iBefore;
+bool s_bRunning;
 int s_iWorn = INVALID_ENT_REFERENCE, s_iOnHat = INVALID_ENT_REFERENCE, s_iOther = INVALID_ENT_REFERENCE;
 int s_iTimed = INVALID_ENT_REFERENCE, s_iLast = INVALID_ENT_REFERENCE;
 
@@ -31,16 +32,31 @@ public Plugin myinfo =
 
 public void OnPluginStart()
 {
+	Tests_Begin("titan-effect-end");
+	HookEvent("teamplay_round_start", Event_RoundStart);
 	s_iBot = CreateFakeClient("effect end");
 	ChangeClientTeam(s_iBot, view_as<int>(TFTeam_Red));
 	TF2_SetPlayerClass(s_iBot, TFClass_Scout);
+	// The first player starts a new round, and the game removes every effect for it. So the test comes after that.
+	ServerCommand("mp_waitingforplayers_cancel 1");
+	CreateTimer(12.0, Timer_Start);
+}
+
+public void Event_RoundStart(Event event, const char[] name, bool dontBroadcast)
+{
+	PrintToServer("a round starts%s", s_bRunning ? " DURING THE TEST: the game removed the effects" : "");
+}
+
+Action Timer_Start(Handle timer)
+{
+	s_bRunning = true;
 	TF2_RespawnPlayer(s_iBot);
-	Tests_Begin("titan-effect-end");
 	Tests_Run("hidden first", Test_Hidden);
 	CreateTimer(0.25, Timer_Hidden);
 	CreateTimer(0.75, Timer_Stopped);
 	CreateTimer(2.0, Timer_Gone);
 	CreateTimer(3.5, Timer_Done);
+	return Plugin_Stop;
 }
 
 Action Timer_Hidden(Handle timer)

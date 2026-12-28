@@ -145,7 +145,7 @@ void Read(int who)
 	{
 		g_hParts.GetArray(i, part);
 		int entity = EntRefToEntIndex(part.ref);
-		if (!InSnapshot(who, entity))
+		if (!InSnapshot(who, entity) || Ended(entity))
 		{
 			continue;
 		}
@@ -210,6 +210,14 @@ bool Edge(int who, const char[] name)
 		LogMessage("DSG info %s still sent to %s, %d ticks after the switch %s a disguise", name, g_sWho[who], g_iSince[who], g_bWas[who] ? "to" : "from");
 	}
 	return true;
+}
+
+/** An effect in the second half of its end (titan/effect-end.inc): it is sent stopped to everybody, so its sparks go. */
+bool Ended(int entity)
+{
+	char name[32];
+	GetEntPropString(entity, Prop_Data, "m_iName", name, sizeof(name));
+	return StrEqual(name, EFFECT_END_NAME) && GetEntProp(entity, Prop_Send, "m_bActive") == 0;
 }
 
 /** A light that is off, or an entity that no client draws. */
