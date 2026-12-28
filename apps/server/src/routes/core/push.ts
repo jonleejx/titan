@@ -88,14 +88,19 @@ export const pushTokenRoutes = new Hono<AppEnv>()
 			})
 	)
 	/**
-	 * POST /api/core/push-tokens { token, platform, deviceName? } — register
-	 * (upsert) this device. Call on every app start / token change; at most 10
-	 * devices per user (least recently used dropped).
+	 * POST /api/core/push-tokens { token, platform, deviceName?, turnOn? } —
+	 * register (upsert) this device. Call on every app start / token change; at
+	 * most 10 devices per user (least recently used dropped). `removed`: the
+	 * player removed this phone from another device, and it stays removed.
 	 */
 	.post(
 		"/",
 		describe({
-			response: z.object({ device: deviceSchema, evicted: z.number().int() }),
+			response: z.object({
+				device: deviceSchema,
+				evicted: z.number().int(),
+				removed: z.boolean().optional(),
+			}),
 			summary: "Register a push device",
 		}),
 		requireUser,
@@ -135,7 +140,10 @@ export const pushTokenRoutes = new Hono<AppEnv>()
 		async (c) =>
 			c.json({
 				removed: await removePushToken(
-					currentUser(c).id,
+					{
+						sessionId: c.get("session")?.id ?? null,
+						userId: currentUser(c).id,
+					},
 					c.req.valid("param").token
 				),
 			})

@@ -10,6 +10,7 @@ import {
 	makeUser,
 	newToken,
 	registerPushSuite,
+	signIn,
 } from "./push.fixtures";
 
 const { MAX_PUSH_TOKENS_PER_USER, PUSH_CATEGORIES } = await import(
@@ -201,6 +202,76 @@ describe("POST/DELETE /api/core/push-tokens", () => {
 		);
 		expect(twice.status).toBe(200);
 		expect(((await twice.json()) as { removed: boolean }).removed).toBe(false);
+	});
+});
+
+describe("a phone removed from another device (#4902)", () => {
+	type Phone = Awaited<ReturnType<typeof makeUser>>;
+	const register = async (phone: Phone, token: string, turnOn?: boolean) => {
+		const res = await call("POST", "/api/core/push-tokens", phone, {
+			platform: "android",
+			token,
+			turnOn,
+		});
+		expect(res.status).toBe(200);
+		return (await res.json()) as { device: { id: string }; removed?: boolean };
+	};
+	const listed = async (phone: Phone) => {
+		const res = await call("GET", "/api/core/push-tokens", phone);
+		const { items } = (await res.json()) as { items: { id: string }[] };
+		return items.map((item) => item.id);
+	};
+	const remove = async (phone: Phone, id: string) => {
+		const res = await call("DELETE", `/api/core/push-tokens/${id}`, phone);
+		return ((await res.json()) as { removed: boolean }).removed;
+	};
+	/** A phone of a player, removed by the player's other phone. */
+	const removedPhone = async () => {
+		const phone = await makeUser();
+		const other = await signIn(phone);
+		const token = newToken();
+		const { device } = await register(phone, token, true);
+		expect(await remove(other, device.id)).toBe(true);
+		expect(await remove(other, device.id)).toBe(false);
+		return { other, phone, token };
+	};
+
+	test("stays removed when its app starts, also with a new token", async () => {
+		const { other, phone, token } = await removedPhone();
+		expect((await register(phone, token, false)).removed).toBe(true);
+		expect((await register(phone, newToken(), false)).removed).toBe(true);
+		expect(await listed(other)).toEqual([]);
+	});
+
+	test("comes back when the player turns push on there", async () => {
+		const { other, phone } = await removedPhone();
+		const token = newToken();
+		const { device, removed } = await register(phone, token, true);
+		expect(removed).toBeUndefined();
+		expect(await listed(other)).toEqual([device.id]);
+		expect((await register(phone, token, false)).removed).toBeUndefined();
+	});
+
+	test("comes back when the player signs in there again", async () => {
+		const { phone, token } = await removedPhone();
+		const again = await signIn(phone);
+		const { device, removed } = await register(again, token, false);
+		expect(removed).toBeUndefined();
+		expect(await listed(again)).toEqual([device.id]);
+	});
+
+	test("an app that does not say who asked registers as before", async () => {
+		const { phone, token } = await removedPhone();
+		const { device } = await register(phone, token);
+		expect(await listed(phone)).toEqual([device.id]);
+	});
+
+	test("a phone that removes itself leaves nothing behind", async () => {
+		const phone = await makeUser();
+		const token = newToken();
+		const { device } = await register(phone, token, true);
+		expect(await remove(phone, device.id)).toBe(true);
+		expect(await PushTokenModel.countDocuments({ token })).toBe(0);
 	});
 });
 

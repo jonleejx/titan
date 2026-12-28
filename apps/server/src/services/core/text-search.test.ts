@@ -3,7 +3,13 @@
 // use phrase $text, and the number of concurrent searches is capped.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
-import { ForumThreadModel, mongoose, PostModel, ProfileModel } from "@hype/db";
+import {
+	BlockModel,
+	ForumThreadModel,
+	mongoose,
+	PostModel,
+	ProfileModel,
+} from "@hype/db";
 
 import { commonPrefixMatches, globalSearch, searchUsers } from "./search";
 import "./search-providers";
@@ -21,6 +27,9 @@ const DB_URL =
 	process.env.CORE_SEARCH_TEST_DATABASE_URL ?? testDatabaseUrl("core_search");
 
 const FILLER = 4000;
+
+/** Wrote every thread and post here. */
+const authorId = new mongoose.Types.ObjectId();
 
 beforeAll(async () => {
 	await mongoose.connect(DB_URL, { autoIndex: true });
@@ -66,7 +75,6 @@ beforeAll(async () => {
 			username: "ZebraFan",
 		},
 	]);
-	const authorId = new mongoose.Types.ObjectId();
 	await ProfileModel.create({
 		name: "<#ef8141>Quill Man",
 		score: 1,
@@ -236,6 +244,20 @@ describe("globalSearch", () => {
 				expect(op.docsExamined ?? 0).toBeLessThan(10);
 			}
 		}
+	});
+
+	test("posts and threads of a player the viewer blocked are left out", async () => {
+		const viewer = new mongoose.Types.ObjectId();
+		const found = async (viewerId: string | null) => {
+			const sections = await globalSearch("sandvich shop", viewerId);
+			return ["activity", "forum"].map(
+				(key) => sections.find((s) => s.key === key)?.items.length
+			);
+		};
+		expect(await found(String(viewer))).toEqual([1, 2]);
+		await BlockModel.create({ blockedId: authorId, blockerId: viewer });
+		expect(await found(String(viewer))).toEqual([0, 0]);
+		expect(await found(null)).toEqual([1, 2]);
 	});
 
 	test("a missed phrase examines nothing", async () => {

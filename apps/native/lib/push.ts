@@ -135,8 +135,8 @@ interface RegistrationOptions {
  * Register this device's Expo push token with the API. The endpoint is an
  * upsert, so it is called on every start, whenever the token rotates and
  * when permission is granted. Returns null when push is unavailable, not
- * permitted, or turned off for this phone (removed from the device list) —
- * `force` (the user turning push on here) clears that.
+ * permitted, or turned off for this phone (removed from the device list, here
+ * or on another device) — `force` (the user turning push on here) clears that.
  *
  * `deviceToken`: the token a rotation event came with. Asking iOS for it
  * again raises the next event, without end (#2468).
@@ -175,6 +175,7 @@ async function registerDevice({
 		deviceName: Device.deviceName?.slice(0, 100) ?? undefined,
 		platform: (Platform.OS === "ios" ? "ios" : "android") as PushPlatform,
 		token,
+		turnOn: force,
 	};
 	// The server refuses this phone while an account that signed out here
 	// offline still has its session.
@@ -183,6 +184,10 @@ async function registerDevice({
 		body,
 		method: "POST",
 	});
+	if (result.removed) {
+		await optOutThisDevice();
+		return null;
+	}
 	await AsyncStorage.multiSet([
 		[TOKEN_KEY, token],
 		[DEVICE_ID_KEY, result.device.id],

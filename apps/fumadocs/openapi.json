@@ -18239,11 +18239,11 @@
 			},
 			"post": {
 				"operationId": "post_api_core_push_tokens",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"device":{"type":"object","properties":{"createdAt":{"type":"string"},"deviceName":{"type":"string"},"id":{"type":"string"},"lastUsedAt":{"type":"string"},"platform":{"type":"string","enum":["ios","android"]}},"required":["createdAt","deviceName","id","lastUsedAt","platform"],"additionalProperties":false},"evicted":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["device","evicted"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"device":{"type":"object","properties":{"createdAt":{"type":"string"},"deviceName":{"type":"string"},"id":{"type":"string"},"lastUsedAt":{"type":"string"},"platform":{"type":"string","enum":["ios","android"]}},"required":["createdAt","deviceName","id","lastUsedAt","platform"],"additionalProperties":false},"evicted":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"removed":{"type":"boolean"}},"required":["device","evicted"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["core"],
 				"summary": "Register a push device",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":false,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"deviceName":{"type":"string","maxLength":100},"platform":{"type":"string","enum":["ios","android"]},"token":{"type":"string","maxLength":256,"pattern":"^Expo(?:nent)?PushToken\\[[A-Za-z0-9_-]{8,200}\\]$"}},"required":["platform","token"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"deviceName":{"type":"string","maxLength":100},"platform":{"type":"string","enum":["ios","android"]},"token":{"type":"string","maxLength":256,"pattern":"^Expo(?:nent)?PushToken\\[[A-Za-z0-9_-]{8,200}\\]$"},"turnOn":{"type":"boolean"}},"required":["platform","token"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}

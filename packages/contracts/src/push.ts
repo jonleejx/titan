@@ -74,6 +74,12 @@ export const registerPushTokenSchema = z.object({
 	deviceName: z.string().trim().max(100).optional(),
 	platform: z.enum(PUSH_PLATFORMS),
 	token: expoPushTokenSchema,
+	/**
+	 * True when the player turned push on on this phone, false when the app
+	 * registers by itself: a phone removed from another device then stays
+	 * removed. Missing (older apps, which cannot tell) counts as true.
+	 */
+	turnOn: z.boolean().optional(),
 });
 export type RegisterPushTokenRequest = z.infer<typeof registerPushTokenSchema>;
 
@@ -91,6 +97,8 @@ export interface RegisterPushTokenResponse {
 	device: PushTokenDto;
 	/** Devices removed to stay within {@link MAX_PUSH_TOKENS_PER_USER}. */
 	evicted: number;
+	/** The player removed this phone from another device: it was not registered. */
+	removed?: boolean;
 }
 
 /** `GET /api/core/push-tokens` → 200 (bounded: `nextCursor` is always null). */
