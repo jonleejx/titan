@@ -15,6 +15,7 @@ import {
 	itemExplanation,
 	TITLE_EXPLANATION,
 	TYPE_MODE_LINES,
+	UNUSABLE_EXPLANATION,
 } from "./item-mode-lines";
 import { deliverableItems } from "./released-items";
 
@@ -95,12 +96,11 @@ describe("the rules of the consumables", () => {
 		expect(new Set(listed).size).toBe(listed.length);
 		const without = CONSUMABLE_FUNCTIONS.filter((fn) => !ruleOf(fn));
 		// The cash packs, the Tour Ticket, the spells and the Fireworks Show need no
-		// running round (Slots_IgnoresRound); a Dodgeball server never waits for one.
+		// running round (Slots_IgnoresRound).
 		const free = (fn: string) =>
 			fn.startsWith("Item_MvM") ||
 			fn.startsWith("Item_Spell") ||
-			fn === "Item_FireworksShow" ||
-			fn === "Item_JuggernautDisc";
+			fn === "Item_FireworksShow";
 		expect(without.filter((fn) => !free(fn))).toEqual([]);
 		const ignores = body("slots_rules", "bool Slots_IgnoresRound(");
 		for (const part of [
@@ -199,6 +199,15 @@ describe("the text of a consumable", () => {
 		).toBe(base);
 		expect(text("Item_FireworksShow")).toBe(base);
 		expect(text("Item_MvMCashPack")).toBe(base);
+	});
+
+	test("does not say how to use an item no live server can use", () => {
+		expect(text("Item_SSfSS")).toBe(UNUSABLE_EXPLANATION);
+		expect(text("Item_JuggernautDisc")).toBe(UNUSABLE_EXPLANATION);
+		const sold = deliverableItems().filter((item) =>
+			(CONSUMABLE_MODE_RULES.none as readonly string[]).includes(item.function)
+		);
+		expect(sold).toEqual([]);
 	});
 
 	test("every item we sell says that Slender Fortress refuses it", () => {

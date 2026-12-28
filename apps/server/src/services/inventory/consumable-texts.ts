@@ -1,4 +1,4 @@
-// Shop texts of listed consumables that did not say what the item does (#2455, #2458, #2459, #3740).
+// Shop texts of listed consumables that did not say what the item does (#2455, #2458, #2459, #3539, #3740).
 import { StoreItemModel } from "@hype/db";
 
 import { cleanDescription } from "./catalog";
@@ -42,6 +42,16 @@ export const CONSUMABLE_TEXT_FIXES: readonly TextFix[] = [
 		from: "Adds 25 queue points to self. Only works in Freak Fortress 2 and Deathrun.",
 		function: "Item_QueueCutter",
 		to: "Adds 25 queue points to self.\n\nOnly works in Freak Fortress 2 and Versus Saxton Hale.",
+	},
+	{
+		from: "An eternal symbol of affection and commitment and approximately two months salary. Gift wrap this and give it to someone dear, giving them the opportunity to accept your proposal and announce your happiness to the whole world.",
+		function: "Item_SSfSS",
+		to: "An eternal symbol of affection and commitment and approximately two months salary.\n\nMade to be gift wrapped and given to someone dear, to accept your proposal and announce your happiness to the whole world.\n\nNo live server can use it now.",
+	},
+	{
+		from: "You will become the next juggernaut upon flipping this coin. Only works in Dodgeball.",
+		function: "Item_JuggernautDisc",
+		to: "You will become the next juggernaut upon flipping this coin.\n\nOnly works in Dodgeball, and no live server can use it now.",
 	},
 ];
 

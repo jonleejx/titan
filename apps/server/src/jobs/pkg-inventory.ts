@@ -59,6 +59,7 @@ import {
 import { ensureSpellItems } from "../services/inventory/spell-items";
 import { invalidateItemCaches } from "../services/inventory/staff-items/audit";
 import { retireDuplicateTagOnce } from "../services/inventory/staff-items/retire-duplicate";
+import { retireUnusableItemsOnce } from "../services/inventory/staff-items/retire-unusable";
 import {
 	fixUnusableTexts,
 	openableStocking,
@@ -158,7 +159,8 @@ export const ensureCardSeriesJob = defineJob({
  * prizes of The Hunt (#2027, never sold). The
  * Pet Egg and the pet foods (#1608) go on sale once, with the pets, and the
  * pet titles (#1949) come with them. Every music item gets its song's cover
- * once (#1736), and the Gift Stuffed Stocking opens like a chest; what nothing uses says so (#1766). The second "Name Tag: Chief" is retired once (#235).
+ * once (#1736), and the Gift Stuffed Stocking opens like a chest; what nothing uses says so (#1766). The second "Name Tag: Chief" is retired once (#235),
+ * and so are the consumables no live server can use (#3539).
  */
 export const ensureReleasedItemsJob = defineJob({
 	name: "ensure-released-items",
@@ -288,6 +290,7 @@ export const ensureReleasedItemsJob = defineJob({
 		if (await retireDuplicateTagOnce()) {
 			ctx.log("retired the second Name Tag: Chief");
 		}
+		const retired = await retireUnusableItemsOnce();
 		return {
 			added,
 			cashNames,
@@ -300,6 +303,7 @@ export const ensureReleasedItemsJob = defineJob({
 			megaHulks,
 			pinatas,
 			renamed,
+			retired,
 			spectatorTags,
 			stockings,
 			unusable,

@@ -12,6 +12,7 @@ export type ConsumableModeRule =
 	| "ghost"
 	| "mvm"
 	| "neither"
+	| "none"
 	| "own"
 	| "round"
 	| "size"
@@ -81,6 +82,8 @@ export const CONSUMABLE_MODE_RULES: Readonly<
 		"Item_TriviaBlitz",
 		"Item_WeatherMachine",
 	],
+	/** No live server can use them (#3539), which their descriptions say. */
+	none: ["Item_JuggernautDisc", "Item_SSfSS"],
 	/** One other mode only, which their descriptions say. */
 	own: [
 		"Item_DrTrager",
@@ -98,7 +101,6 @@ export const CONSUMABLE_MODE_RULES: Readonly<
 		"Item_LuckyRTD",
 		"Item_PocketRTD",
 		"Item_QuestAlter",
-		"Item_SSfSS",
 		"Item_Saxxy",
 		"Item_StackOfChests",
 		"Item_TheDesigner",
@@ -169,6 +171,10 @@ export const TYPE_MODE_LINES: Readonly<Record<string, string>> = {
 export const TITLE_EXPLANATION =
 	"Equip it to show it above your head in game, except in Slender Fortress, where it would give you away.";
 
+/** Instead of how to use it, for a consumable no live server can use. */
+export const UNUSABLE_EXPLANATION =
+	"A consumable you can keep, but not use for now.";
+
 const NAMES_MVM = /MvM/u;
 const NAMES_SLENDER = /Slender/u;
 const NAMES_WAVE = /\bwaves?\b/iu;
@@ -221,6 +227,9 @@ export function itemExplanation(item: {
 		return null;
 	}
 	const rule = RULE_OF.get(item.function ?? "");
+	if (rule === "none") {
+		return UNUSABLE_EXPLANATION;
+	}
 	const worn = Object.hasOwn(TYPE_MODE_LINES, type)
 		? TYPE_MODE_LINES[type]
 		: "";
