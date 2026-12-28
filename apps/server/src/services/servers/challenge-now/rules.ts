@@ -19,7 +19,7 @@ export interface ChallengeServer {
 	/** An event or raid runs on it or starts soon: it is left alone. */
 	busy: boolean;
 	connectUrl: string;
-	/** Nobody is on it or on the way to it. */
+	/** Nobody is on it or on the way to it, from the server queue neither. */
 	empty: boolean;
 	/** Seats nobody holds. */
 	free: number;

@@ -21,7 +21,11 @@ export interface QueueServer {
 	connectUrl: string;
 	/** Seats nobody holds: people, joiners and Titan+ seats taken off. */
 	free: number;
+	/** Kept for somebody's "Challenge now" until they are on it. */
+	held: boolean;
 	id: string;
+	/** Seats kept for people who come by "Challenge now". */
+	kept: number;
 	map: string;
 	name: string;
 	/** People that make a game there. */
@@ -91,12 +95,20 @@ function seatsOf(
 ): Map<string, Seats> {
 	const seats = new Map<string, Seats>();
 	for (const server of servers.values()) {
-		seats.set(server.id, { free: server.free, people: server.people, server });
+		const { connecting, free, held, kept, people } = server;
+		seats.set(server.id, {
+			free: held ? 0 : free - Math.max(0, kept - connecting),
+			people: people + kept,
+			server,
+		});
 	}
 	// `free` is without the seats of people who load in. Kept places come off
 	// after those: a matched player who loads in takes one seat, not two.
 	const loading = new Map(
-		[...servers.values()].map((server) => [server.id, server.connecting])
+		[...servers.values()].map((server) => [
+			server.id,
+			Math.max(0, server.connecting - server.kept),
+		])
 	);
 	for (const row of rows) {
 		const seat = seats.get(row.serverId ?? "");

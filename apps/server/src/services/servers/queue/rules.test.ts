@@ -27,7 +27,9 @@ const server = (
 	connecting,
 	connectUrl: `steam://connect/${id}`,
 	free: slots - people - connecting,
+	held: false,
 	id,
+	kept: 0,
 	map: "Dustbowl",
 	name: `Server ${id}`,
 	need: 5,
@@ -91,6 +93,26 @@ describe("planMatches", () => {
 		expect(planMatches(world, waiting, NOW)).toEqual([
 			{ serverId: "a", steamIds: ["p1"] },
 		]);
+	});
+	test("seats kept by Challenge now are not given out again (#4041)", () => {
+		const two = [row(1), row(2)];
+		const seated = (over: Partial<QueueServer>) =>
+			planMatches(worldOf(server("a", { people: 22, ...over })), two, NOW);
+		expect(seated({})).toHaveLength(2);
+		expect(seated({ kept: 1 })).toEqual([{ serverId: "a", steamIds: ["p1"] }]);
+		// The one who comes loads in: one seat, not two.
+		expect(seated({ connecting: 1, kept: 1 })).toEqual([
+			{ serverId: "a", steamIds: ["p1"] },
+		]);
+		expect(seated({ held: true, kept: 1, people: 0 })).toEqual([]);
+		expect(
+			waitingInfo(
+				worldOf(server("a", { held: true, kept: 1 })),
+				[row(1)],
+				"p1",
+				NOW
+			)
+		).toEqual({ needed: 0, party: 1, waitingFor: "seat" });
 	});
 	test("a matched player who loads in takes one seat, not two", () => {
 		const places = Array.from({ length: 6 }, (_, n) => kept(n, "a"));
