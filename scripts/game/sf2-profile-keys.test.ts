@@ -422,6 +422,17 @@ describe("Slender Fortress boss settings the plugin reads (#43)", () => {
 		expect(bad).toEqual([]);
 	});
 
+	test("a boss that stuns on a hit has a kind of stun (#4482)", () => {
+		// Without player_stun_type the plugin shows the effect, but does not slow the player.
+		const bad = faults((nodes) =>
+			text(nodes, "player_stun_on_hit") === "1" &&
+			Number(text(nodes, "player_stun_type")) < 1
+				? ["player_stun_on_hit without player_stun_type"]
+				: []
+		);
+		expect(bad).toEqual([]);
+	});
+
 	test("companions are groups of bosses", () => {
 		const groups = BOSSES.flatMap(({ nodes }) =>
 			inner(find(nodes, "companions"))
