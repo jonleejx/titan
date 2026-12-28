@@ -149,7 +149,7 @@ From titantf/titan#3577, all as on the x1000 servers:
 - **Bunny hop:** `fc.smx`, with `sv_airaccelerate 150`. `!bhop` turns it off or on for the player, kept on the account.
 - **Building hats:** `buildinghats.smx`, `!buildinghats` and `!rerollhat`.
 - **Dances:** `!smug` and `!defaultdance`. A player downloads them at the next map change after somebody asks for one.
-- `setup-addons.sh` (`addons_idle`) adds `fc` and `buildinghats` with `TITAN_IDLE=1`, also when the settings file is older.
+- `setup-addons.sh` (`addons_idle`) adds `fc` and `buildinghats` with `TITAN_IDLE=1`, also when the settings file is older. `buildinghats` goes with `pets_tf2` on the other servers too.
 - **`sm_fly`** is for staff only (admin flag `b`), as everywhere: flying through walls is not for players.
 
 ## What pays

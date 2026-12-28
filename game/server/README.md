@@ -424,7 +424,7 @@ and `clientprefs adminhelp` in `TITAN_SM_STOCK` (players still get the titan-pla
 then `plugins/disabled/`, then `plugins/disabled/archive/multi-mod/`, `archive/aot/`,
 `archive/hub-aot/` and `archive/hub-dev/`. `!mm` and `!skin` belong to titan-cosmetics (#1486). `trailgun` needs
 the VPhysics extension: setup-addons.sh installs the pinned build (gaejuck/vphysics v1.0.0-r100) when the
-list names it. `GiveBotsMoreWeapons` stays always-on: some mode configs, Slender Fortress too, unload it for their map.
+list names it. `GiveBotsMoreWeapons` stays always-on: some mode configs, Slender Fortress too, unload it for their map. `buildinghats` goes with `pets_tf2` on every server, also when the list does not name it (`addons_idle`, titantf/titan#1998); in MvM it shows equipped hats only, no random ones.
 
 ### Edict guard
 

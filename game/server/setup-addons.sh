@@ -45,8 +45,10 @@ addons_hire() {
 }
 
 # Bunny hopping (fc, the x1000 servers' own) and hats on buildings go with every idle server too (titantf/titan#3577).
+# Hats on buildings also go with pets, on every server: they are one item, and the Loadout has slots for both (titantf/titan#1998).
 addons_idle() {
 	local p
+	if [[ " $TITAN_HUB_PLUGINS " == *" pets_tf2 "* && " $TITAN_HUB_PLUGINS " != *" buildinghats "* ]]; then TITAN_HUB_PLUGINS+=" buildinghats"; fi
 	[[ ${TITAN_IDLE:-0} == 1 ]] || return 0
 	for p in fc buildinghats; do
 		if [[ " $TITAN_HUB_PLUGINS " != *" $p "* ]]; then TITAN_HUB_PLUGINS+=" $p"; fi
