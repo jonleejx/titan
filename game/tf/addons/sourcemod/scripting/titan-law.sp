@@ -40,6 +40,7 @@
 #include <titan/lawextra>
 #include <titan/afk>
 #include <titan/autoplay>
+#include <titan/legends>
 #include <titan/modes>
 #include <titan/seasonal>
 #include <titan/slender>
