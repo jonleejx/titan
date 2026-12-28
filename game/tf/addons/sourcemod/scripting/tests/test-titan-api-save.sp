@@ -16,6 +16,7 @@
 #define CLIENT 1
 #define SECTIONS 25
 #define VALUES 120 // in each section: 3,000 in all, like the players with the most
+#define ROUNDS 9 // of each measured answer; the fastest counts, the machine does other work too
 
 // Not static: the files under test use these.
 Database g_DB;
@@ -103,6 +104,10 @@ public void OnPluginStart()
 	AssertTrue("the test database opens", g_DB != null);
 	if (g_DB != null)
 	{
+		// As in store.sp and wal.sp. Without them every save waits until the disk has it, which a save of the plugin does not do.
+		SQL_FastQuery(g_DB, "PRAGMA journal_mode=WAL");
+		SQL_FastQuery(g_DB, "PRAGMA synchronous=NORMAL");
+		SQL_FastQuery(g_DB, "PRAGMA wal_autocheckpoint=0");
 		SQL_FastQuery(g_DB, "DROP TABLE IF EXISTS snapshot_values");
 		SQL_FastQuery(g_DB, "CREATE TABLE snapshot_values (steamid TEXT NOT NULL, path TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (steamid, path)) WITHOUT ROWID");
 		SQL_FastQuery(g_DB, "DROP TABLE IF EXISTS snapshot_cache");
@@ -356,10 +361,20 @@ void Test_Time()
 	int calls = s_iCalls;
 	float same = SaveTime(flat);
 	AssertEq("the same answer sends only the versions to SQLite", s_iCalls - calls, SECTIONS);
-	Players_FileForget(CLIENT);
-	float read = SaveTime(flat);
-	PrintToServer("%d values in %d sections: the first save %.1f ms, the same answer %.1f ms, with a read of the file %.1f ms",
-		SECTIONS * VALUES, SECTIONS, first, same, read);
+	float read, slowSame = same, slowRead;
+	for (int i = 0; i < ROUNDS; i++)
+	{
+		Players_FileForget(CLIENT);
+		float ms = SaveTime(flat);
+		read = i == 0 || ms < read ? ms : read;
+		slowRead = ms > slowRead ? ms : slowRead;
+		Players_FileKnown(CLIENT);
+		ms = SaveTime(flat);
+		same = ms < same ? ms : same;
+		slowSame = ms > slowSame ? ms : slowSame;
+	}
+	PrintToServer("%d values in %d sections: the first save %.1f ms, the same answer %.1f to %.1f ms, with a read of the file %.1f to %.1f ms",
+		SECTIONS * VALUES, SECTIONS, first, same, slowSame, read, slowRead);
 	AssertTrue("it is faster than with a read of the file", same < read);
 	delete flat;
 	delete g_Flat[CLIENT];
