@@ -81,13 +81,14 @@ const kualaLumpurMove = defineJob({
 });
 
 /**
- * What the game servers cost a month, priced daily (and at each deploy) from
- * the public Azure Retail Prices API for each machine's VM size, disk and
- * region, for the Play page card and the Titan+ goal (titantf/titan#954).
+ * What the game servers cost a month, priced daily from the public Azure
+ * Retail Prices API for each machine's VM size, disk and region, for the Play
+ * page card and the Titan+ goal (titantf/titan#954). A deploy uses the day's
+ * prices again: Azure refuses a caller that asks too often (#3820).
  */
 const serverCostSync = defineJob({
 	name: "server-cost-sync",
-	run: () => syncServerCosts(),
+	run: (ctx) => syncServerCosts({ reuse: ctx.trigger === "start" }),
 	runOnStart: true,
 	schedule: "23 3 * * *",
 	timeoutMs: 5 * 60_000,
