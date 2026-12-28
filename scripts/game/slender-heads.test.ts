@@ -14,7 +14,7 @@ import {
 	SLENDER_HEADS,
 	slenderHeadOf,
 } from "../../packages/contracts/src/slender-heads";
-import { packBossIds } from "./docs-gen-slender";
+import { bossesThatStayAway, packBossIds } from "./docs-gen-slender";
 
 const ROOT = join(import.meta.dir, "../..");
 const DOCS = "apps/fumadocs/content/docs";
@@ -53,6 +53,24 @@ test("every head has a picture and a model on the site", () => {
 	for (const { model } of SLENDER_HEAD_LOOKS) {
 		expect(served).toContain(`"${ROBOT_HEAD_MODEL_DIR}${model}"`);
 	}
+});
+
+test("the guide names every head whose boss does not come by itself (#4909)", () => {
+	const away = new Set(bossesThatStayAway());
+	const heads = new Set(
+		packBossIds()
+			.filter((boss) => !away.has(boss))
+			.map((boss) => slenderHeadOf(boss)?.key)
+	);
+	const names = SLENDER_HEADS.filter(({ key }) => !heads.has(key)).map(
+		({ name }) => name
+	);
+	const guide = read(`${DOCS}/servers/game-modes.mdx`);
+	const start = guide.indexOf("Some of these bosses do not come by themselves");
+	expect(start).toBeGreaterThan(-1);
+	const part = guide.slice(start, guide.indexOf("\n\n", start));
+	const named = [...part.matchAll(/\*\*(.+?)\*\*/gu)].map(([, name]) => name);
+	expect(named.sort()).toEqual(names.sort());
 });
 
 test("the guide has the bosses, the chances and the limits", () => {

@@ -144,6 +144,37 @@ function packsOfMaps(): Set<string> {
 	);
 }
 
+/**
+ * The profile names that sf2.smx never picks by itself: not at random, not on a boxing map and not as a companion, in any pack that
+ * a vote or a map loads. Staff, a map or a special round can still call them (titantf/titan#4909).
+ */
+export function bossesThatStayAway(): string[] {
+	const [, file] = blocks(
+		keyValues(readFileSync(join(SF2, "profiles_packs.cfg"), "utf8"))
+	)[0] ?? ["", new Map()];
+	const loaded = packsOfMaps();
+	const come = new Set<string>();
+	for (const [id, pack] of blocks(file.get("packs"))) {
+		const alone =
+			words(pack, "autoload") !== "1" && words(pack, "show_in_vote") === "0";
+		if (alone && !loaded.has(id)) {
+			continue;
+		}
+		for (const [boss, profile] of bossesOf(words(pack, "file"))) {
+			if (
+				words(profile, "enable_random_selection") !== "0" ||
+				words(profile, "enable_random_selection_boxing") === "1"
+			) {
+				come.add(boss);
+				for (const helper of companionsOf(profile)) {
+					come.add(helper);
+				}
+			}
+		}
+	}
+	return packBossIds().filter((boss) => !come.has(boss));
+}
+
 export interface BossPack {
 	bosses: string[];
 	name: string;
