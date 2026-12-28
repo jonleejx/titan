@@ -49,6 +49,7 @@ import {
 } from "./bred-pets";
 import { breedingRefused, petPair, petParentOf } from "./breeding-rules";
 import { bredEggView } from "./breeding-views";
+import { earnedAtHatch } from "./first-mythic";
 import { ownPet } from "./list";
 import { ensurePetDef } from "./pet-def";
 import { PET_ROW_FIELDS, type PetRow } from "./views";
@@ -236,14 +237,16 @@ export async function hatchBredEgg(
 			throw await notHatched(userId, eggId, session);
 		}
 		const { pet, species, unusual } = youngOf(egg.parents, now);
-		const def = await ensurePetDef(species, petRarity(pet.genes), session);
+		const rarity = petRarity(pet.genes);
+		const def = await ensurePetDef(species, rarity, session);
+		const earned = await earnedAtHatch(userId, rarity, session);
 		const ids = await grantItems(owner, def._id, 1, session, {
 			cause: {
 				activity: "pet-breeding",
 				origin: "craft",
 				ref: { id: String(egg._id), type: "PetBreeding" },
 			},
-			pet,
+			pet: { ...pet, ...earned },
 			unusual,
 		});
 		await recordUnboxed(owner, itemRefs(ids, def._id), "web", session);
