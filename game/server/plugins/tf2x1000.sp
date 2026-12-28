@@ -843,6 +843,7 @@ public void OnClientPutInServer(int client)
 	hasBaseHealth[client] = false;
 	weaponHealth[client] = 0.0;
 	Crits_Reset(client);
+	buildingsDestroyed[client] = 0;
 	if(cvarEnabled.BoolValue)
 	{
 		ResetVariables(client);
@@ -1430,16 +1431,22 @@ public Action OnObjectRemoved(Handle event, const char[] name, bool dontBroadcas
 		return Plugin_Continue;
 	}
 
+	int crits;
+	if(view_as<TFObjectType>(GetEventInt(event, "objecttype")) == TFObject_Sentry)
+	{
+		crits = buildingsDestroyed[client];
+		buildingsDestroyed[client] = 0;  //They go with the sentry, whatever its Engineer holds now
+	}
+
 	int weapon = GetPlayerWeaponSlot(client, TFWeaponSlot_Primary);
 	if(!IsValidEntity(weapon))
 	{
 		return Plugin_Continue;
 	}
 
-	if(WeaponHasAttribute(client, weapon, "mod sentry killed revenge") && view_as<TFObjectType>(GetEventInt(event, "objecttype")) == TFObject_Sentry)
+	if(crits != 0 && WeaponHasAttribute(client, weapon, "mod sentry killed revenge"))
 	{
-		Crits_Give(client, buildingsDestroyed[client]);
-		buildingsDestroyed[client] = 0;
+		Crits_Give(client, crits);
 	}
 
 	SDKUnhook(GetEventInt(event, "index"), SDKHook_OnTakeDamage, OnTakeDamage_Object);
