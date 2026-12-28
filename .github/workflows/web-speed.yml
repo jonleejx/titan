@@ -37,7 +37,7 @@ on:
         required: false
         default: ""
       taps:
-        description: "Measure a tap to the next page on a slow phone instead (the pages above are left out)"
+        description: "Measure a tap to the next page on a slow phone instead (pages and style are left out)"
         required: false
         type: boolean
         default: false

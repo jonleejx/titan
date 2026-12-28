@@ -6,6 +6,8 @@
 // `SPEED_RUNS` fresh sessions per page, the table has the median. No player or
 // topic is named in it. `SPEED_WHY=1` adds, per page, when its answer and its
 // scripts were in, how long the processor was busy, and what was downloaded.
+// `SPEED_MODES` and `SPEED_WITHOUT` are those of web-speed.mjs: with "auto" the
+// site itself leaves the 3D out on a weak phone, as on a player's first visit.
 import { appendFileSync } from "node:fs";
 // biome-ignore lint/correctness/noUndeclaredDependencies: the workflow installs playwright-core next to this script in the Playwright image; the repo never does
 import { chromium } from "playwright-core";
@@ -15,6 +17,9 @@ import { slowLine } from "./web-speed-line.mjs";
 const SITE = "https://titan.tf";
 const PHONE = { cpu: 6, down: 200_000, height: 844, latency: 150, width: 390 };
 const runs = Number(process.env.SPEED_RUNS || 3);
+const wordsOf = (text) => (text ?? "").split(" ").filter(Boolean);
+const modes = wordsOf(process.env.SPEED_MODES || "auto");
+const without = wordsOf(process.env.SPEED_WITHOUT);
 /** The page before the tap keeps loading things ahead for about this long. */
 const SETTLE_MS = 8000;
 const LONGEST_MS = 45_000;
@@ -120,7 +125,7 @@ function countLoads(cdp) {
 	return loads;
 }
 
-async function tap(browser, { from, link, to }) {
+async function tap(browser, { from, link, to }, mode) {
 	const line = await slowLine(PHONE);
 	let context;
 	try {
@@ -133,12 +138,19 @@ async function tap(browser, { from, link, to }) {
 			viewport: { height: PHONE.height, width: PHONE.width },
 		});
 		await context.addCookies([
-			{ name: "titan-look", url: SITE, value: "accent%3Dtitan%26lite%3Doff" },
+			{
+				name: "titan-look",
+				url: SITE,
+				value: `accent%3Dtitan%26lite%3D${mode}`,
+			},
 		]);
 		const page = await context.newPage();
 		await page.addInitScript(`window.__watchTap = ${watchTap}`);
 		const cdp = await context.newCDPSession(page);
 		await cdp.send("Network.enable");
+		if (without.length > 0) {
+			await cdp.send("Network.setBlockedURLs", { urls: without });
+		}
 		await cdp.send("Emulation.setCPUThrottlingRate", { rate: PHONE.cpu });
 		await page.goto(`${SITE}${from}`, { timeout: 120_000, waitUntil: "load" });
 		await page.waitForTimeout(SETTLE_MS);
@@ -222,18 +234,22 @@ function whyOf({ busy, files, ready }) {
 }
 
 const lines = [
-	`| Tap to | ${COLUMNS.map(([title]) => title).join(" | ")} | Content of each tap |`,
-	`| --- | ${COLUMNS.map(() => "---").join(" | ")} | --- |`,
+	...(without.length > 0 ? [`Without: \`${without.join(" ")}\``, ""] : []),
+	`| Tap to | Low performance mode | ${COLUMNS.map(([title]) => title).join(" | ")} | Content of each tap |`,
+	`| --- | --- | ${COLUMNS.map(() => "---").join(" | ")} | --- |`,
 ];
 let failed = 0;
 const chrome = await chromium.launch({
 	args: ["--enable-unsafe-swiftshader"],
 });
-for (const step of TAPS) {
+const steps = TAPS.flatMap((page) =>
+	modes.map((lite) => ({ mode: lite, step: page }))
+);
+for (const { mode, step } of steps) {
 	const results = [];
 	for (let run = 0; run < runs; run += 1) {
 		try {
-			results.push(await tap(chrome, step));
+			results.push(await tap(chrome, step, mode));
 		} catch (error) {
 			console.error(`${step.name}: ${String(error).slice(0, 200)}`);
 		}
@@ -246,7 +262,7 @@ for (const step of TAPS) {
 		show(median(results.map((result) => result[key])))
 	);
 	const each = results.map(({ ready }) => seconds(ready)).join(", ");
-	const line = `| ${step.name} | ${cells.join(" | ")} | ${each} |`;
+	const line = `| ${step.name} | ${mode} | ${cells.join(" | ")} | ${each} |`;
 	console.log(line);
 	lines.push(line);
 	if (process.env.SPEED_WHY === "1") {
