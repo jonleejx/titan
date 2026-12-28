@@ -216,6 +216,36 @@ test("every page change shows at once on a slow phone and ends with the page", a
 	}
 });
 
+test("a profile opens before the code of the cards below it is there", async ({
+	browser,
+}) => {
+	test.setTimeout(120_000);
+	const { page } = await openPhone(browser, CAREER);
+	// The file of the Medals card stays away until the page has been seen.
+	let held = 0;
+	let release: () => void = () => undefined;
+	const seen = new Promise<void>((done) => {
+		release = done;
+	});
+	await page.route("**/_next/static/**/*.js*", async (route) => {
+		const response = await route.fetch();
+		if ((await response.text()).includes("profile-medals-")) {
+			held += 1;
+			await seen;
+		}
+		await route.fulfill({ response });
+	});
+	const link = page.locator(PLAYER).filter({ visible: true }).first();
+	const path = await pathOf(link);
+	await link.tap();
+	await expectArrived(page, path);
+	const tabs = page.getByRole("navigation", { exact: true, name: "Profile" });
+	await expect(tabs).toBeVisible();
+	await expect.poll(() => held, ARRIVES).toBeGreaterThan(0);
+	release();
+	await page.unrouteAll({ behavior: "wait" });
+});
+
 test("the line ends when a page does not load, and when another tap takes over", async ({
 	browser,
 }) => {
