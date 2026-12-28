@@ -26,9 +26,12 @@ int HeldAt(const char[] map)
 	strcopy(name, sizeof(name), map);
 	ReplaceString(name, sizeof(name), "maps/", "", false);
 	ReplaceString(name, sizeof(name), ".bsp", "", false);
+	// A map on disk under exactly this name is no part of another name: comparing the names is enough. For
+	// any other name the engine looks through the whole maps folder, for every line of the list.
+	bool exact = MapHasFile(name);
 	for (int i = 0; i < sizeof(HELD); i++)
 	{
-		if (BreakString(HELD[i], held, sizeof(held)) != -1 && SameMap(name, held) && !Titan_OnMapTrial(held))
+		if (BreakString(HELD[i], held, sizeof(held)) != -1 && (exact ? StrEqual(name, held, false) : SameMap(name, held)) && !Titan_OnMapTrial(held))
 		{
 			return i;
 		}

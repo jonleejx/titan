@@ -88,7 +88,7 @@ public void OnPluginStart()
 	g_hCycle = new ArrayList(ByteCountToCells(MAP_LEN));
 	g_cvNextmap = FindConVar("sm_nextmap");
 	g_cvNextmap.GetString(g_sNext, sizeof(g_sNext));
-	g_cvNextmap.AddChangeHook(OnNextmapChanged);
+	g_cvNextmap.AddChangeHook(Timed_NextmapChanged);
 	GetCurrentMap(g_sCurrent, sizeof(g_sCurrent));
 	RestoreLeave();
 	AddCommandListener(Listen_Changelevel, "changelevel");
@@ -207,9 +207,17 @@ static bool MapOnDisk(const char[] map)
 	return FindMap(map, found, sizeof(found)) != FindMap_NotFound;
 }
 
+// True when the map is on disk under exactly this name.
+bool MapHasFile(const char[] map)
+{
+	char found[PLATFORM_MAX_PATH];
+	return FindMap(map, found, sizeof(found)) == FindMap_Found;
+}
+
+// The file first: it answers for nearly every map, and Workshop_Known reads UMC's whole map list.
 bool NeedsFetch(const char[] map)
 {
-	return ValidName(map) && !Workshop_Known(map) && !MapOnDisk(map);
+	return ValidName(map) && !MapHasFile(map) && !Workshop_Known(map) && !MapOnDisk(map);
 }
 
 void ReportPlayed()

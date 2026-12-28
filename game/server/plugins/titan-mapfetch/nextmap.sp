@@ -35,6 +35,19 @@ static void Label(NextWhy why, const char[] by)
 	SaveState();
 }
 
+#define NEXTMAP_SLOW 0.02 // seconds; a longer check of the next map is worth a log line (titantf/titan#2834)
+
+public void Timed_NextmapChanged(ConVar convar, const char[] oldValue, const char[] newValue)
+{
+	float start = GetEngineTime();
+	OnNextmapChanged(convar, oldValue, newValue);
+	float took = GetEngineTime() - start;
+	if (took >= NEXTMAP_SLOW)
+	{
+		LogMessage("the check of the next map took %d ms", RoundToNearest(took * 1000.0));
+	}
+}
+
 public void OnNextmapChanged(ConVar convar, const char[] oldValue, const char[] newValue)
 {
 	if (newValue[0] == '\0')
