@@ -12,7 +12,9 @@ import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { ProfileDirectoryList } from "@/components/social/profile-directory-list";
 import { ProfileLookup } from "@/components/social/profile-lookup";
 import type { ProfileDirectory } from "@/components/social/types";
+import { pageParam } from "@/components/support/page-links";
 import { apiGet } from "@/lib/api";
+import { type PageSearchParams, searchQueryOf } from "@/lib/search-query";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -23,19 +25,21 @@ export const metadata: Metadata = pageMetadata({
 });
 
 interface Props {
-	searchParams: Promise<{ page?: string; q?: string }>;
+	searchParams: Promise<PageSearchParams>;
 }
 
 const PAGE_SIZE = 30;
+/** The longest name the search box and the API take. */
+const MAX_QUERY = 64;
 
 /** Legacy profiles.php search form + a player directory. */
 export default async function ProfilesPage({ searchParams }: Props) {
 	// The list scrolls on by itself; a ?page= link (no script) starts there.
-	const { q = "", page = "1" } = await searchParams;
-	const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
+	const params = await searchParams;
+	const q = searchQueryOf(params).slice(0, MAX_QUERY);
 	const data = await apiGet<ProfileDirectory>("/api/social/profiles", {
 		limit: PAGE_SIZE,
-		page: pageNum,
+		page: pageParam(params.page),
 		q: q || undefined,
 	});
 	return (
@@ -53,7 +57,7 @@ export default async function ProfilesPage({ searchParams }: Props) {
 						<Input
 							aria-label="Search players"
 							defaultValue={q}
-							maxLength={64}
+							maxLength={MAX_QUERY}
 							name="q"
 							placeholder="Search by name"
 						/>
