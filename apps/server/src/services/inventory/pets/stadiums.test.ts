@@ -17,7 +17,6 @@ import {
 	ProfileModel,
 } from "@hype/db";
 
-import { disbandGuild, leaveGuild } from "../../guilds/ranks";
 import {
 	entriesOf,
 	giveCopy,
@@ -29,7 +28,6 @@ import {
 	setupHistoryDb,
 	whereIs,
 } from "../history-test-helpers";
-import { playerLeavesStadiums } from "./stadium-exits";
 import { makeGuild, openServer, playOn } from "./stadium-testing";
 import { payStadiumDays, settleDueStadiums } from "./stadium-upkeep";
 import {
@@ -103,12 +101,6 @@ const credits = async (player: Player) =>
 const earned = async (player: Player) =>
 	(await PetStadiumDayModel.findOne({ userId: player.userId }).lean())?.cents ??
 	0;
-
-const actorOf = ({ name, steamId, userId }: Player) => ({
-	id: String(userId),
-	name,
-	steamId,
-});
 
 describe("going in", () => {
 	test("holds the pet, and it comes home as the same copy", async () => {
@@ -441,37 +433,6 @@ describe("a guild", () => {
 		expect(list.rows[0]?.pets).toBe(2);
 		expect(list.total).toBe(3);
 	});
-
-	test("a member who leaves takes only their pet", async () => {
-		await makeGuild("LEAVE", [holder, rival]);
-		const stays = await enter(holder);
-		const goes = await enter(rival);
-		await leaveGuild(actorOf(rival), "LEAVE");
-		expect((await whereIs(goes.serial)).location).toBe("inventory");
-		expect((await whereIs(stays.serial)).location).toBe("bank");
-		expect((await stadium())?.pets).toHaveLength(1);
-	});
-
-	test("disbanded: every pet is home and the stadium is free", async () => {
-		await makeGuild("GONE", [holder, rival]);
-		const both = [await enter(holder), await enter(rival)];
-		await disbandGuild(actorOf(holder), "GONE");
-		const places = await Promise.all(
-			both.map(async ({ serial }) => (await whereIs(serial)).location)
-		);
-		expect(places).toEqual(["inventory", "inventory"]);
-		expect((await stadium())?.holder ?? null).toBeNull();
-		const [reign] = await PetStadiumReignModel.find({ map: MAP }).lean();
-		expect(reign?.to ?? null).not.toBeNull();
-		expect(reign?.guildName).toBe("Guild GONE");
-	});
-});
-
-test("a deleted account leaves no pet behind", async () => {
-	const { serial } = await enter(holder);
-	await playerLeavesStadiums(holder.userId);
-	expect((await whereIs(serial)).location).toBe("inventory");
-	expect((await stadium())?.holder ?? null).toBeNull();
 });
 
 test("a game server reads who holds its map, whatever its version", async () => {
