@@ -6,10 +6,15 @@
 // Content intent is on in the Developer Portal; without it the post still
 // shows the author, the picture and the link.
 //
+// Only a message that everybody who can see the starboard can see anyway is
+// copied (channel-access.ts). When Discord does not say so, nothing is posted
+// or edited.
+//
 // A burst of reactions on one message is read once (READ_DELAY_MS). After a
 // restart the posts are found again among the bot's own recent posts in the
 // channel by the message id in their footer, so a message never gets two.
 // A post staff delete stays deleted. Log lines hold no ids and no text.
+import { everybodySees } from "./channel-access";
 import type { DiscordSend } from "./discord-queue";
 import { field, snowflake } from "./dm-reply";
 import { clip, type Embed, jumpLink, type Post, userName } from "./guild-logs";
@@ -140,6 +145,7 @@ export function createStarboard(deps: StarboardDeps) {
 	const running = new Map<string, Promise<void>>();
 	let foundOwn = false;
 	let problem = 0;
+	let lastOpen: boolean | null = true;
 
 	const ok = (status: number) => status >= 200 && status < 300;
 
@@ -150,6 +156,25 @@ export function createStarboard(deps: StarboardDeps) {
 			);
 		}
 		problem = status;
+	}
+
+	/** Whether a message of this channel may be shown to all who see the starboard. */
+	async function isOpen(channelId: string): Promise<boolean> {
+		const open = await everybodySees(deps.send, {
+			boardId: deps.channelId,
+			botId: deps.botId(),
+			channelId,
+			guildId: deps.guildId,
+		});
+		if (open !== lastOpen && !open) {
+			deps.log(
+				open === null
+					? "presence: warning: starboard: Discord did not say who can see a channel; nothing posted"
+					: "presence: starboard: a starred message is in a channel that not everybody can see; not posted"
+			);
+		}
+		lastOpen = open;
+		return open === true;
 	}
 
 	function track(messageId: string, entry: Tracked) {
@@ -190,6 +215,25 @@ export function createStarboard(deps: StarboardDeps) {
 		}
 	}
 
+	async function edit(
+		messageId: string,
+		post: Tracked,
+		body: ReturnType<typeof starPost>
+	): Promise<void> {
+		const answer = await deps.send({
+			body: { ...body, allowed_mentions: { parse: [] } },
+			method: "PATCH",
+			path: `/channels/${deps.channelId}/messages/${post.postId}`,
+		});
+		if (answer.status === 404) {
+			track(messageId, { ...post, postId: null });
+		} else if (ok(answer.status)) {
+			track(messageId, post);
+		} else {
+			warn(answer.status, "editing a starboard post");
+		}
+	}
+
 	async function refresh(channelId: string, messageId: string): Promise<void> {
 		const answer = await deps.send({
 			method: "GET",
@@ -205,7 +249,10 @@ export function createStarboard(deps: StarboardDeps) {
 		const count = starCount(answer.json);
 		await findOwn();
 		const known = tracked.get(messageId);
-		if (known && (known.count === count || !known.postId)) {
+		const nothingToDo = known
+			? known.count === count || !known.postId
+			: count < deps.min;
+		if (nothingToDo || !(await isOpen(channelId))) {
 			return;
 		}
 		const body = starPost(
@@ -216,21 +263,7 @@ export function createStarboard(deps: StarboardDeps) {
 			count
 		);
 		if (known?.postId) {
-			const edit = await deps.send({
-				body: { ...body, allowed_mentions: { parse: [] } },
-				method: "PATCH",
-				path: `/channels/${deps.channelId}/messages/${known.postId}`,
-			});
-			if (edit.status === 404) {
-				track(messageId, { count, postId: null });
-			} else if (ok(edit.status)) {
-				track(messageId, { count, postId: known.postId });
-			} else {
-				warn(edit.status, "editing a starboard post");
-			}
-			return;
-		}
-		if (count < deps.min) {
+			await edit(messageId, { count, postId: known.postId }, body);
 			return;
 		}
 		const postId = await deps.post("starboard", deps.channelId, body);

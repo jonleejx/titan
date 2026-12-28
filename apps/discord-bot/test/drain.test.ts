@@ -18,6 +18,7 @@ import {
 	flush,
 	GUILD,
 	MOD,
+	openServer,
 	STARS,
 	USER,
 } from "./guild-fixtures";
@@ -99,17 +100,20 @@ test("a starred message that still waits is read and posted", async () => {
 		if (call.method !== "GET") {
 			return { json: { id: "200000000000000099" }, status: 200 };
 		}
-		return call.path.startsWith(`/channels/${STARS}/`)
-			? { json: [], status: 200 }
-			: {
-					json: {
-						author: { id: USER, username: "pyro" },
-						content: "a great play",
-						id: message,
-						reactions: [{ count: 3, emoji: { id: null, name: STAR } }],
-					},
-					status: 200,
-				};
+		if (call.path.startsWith(`/channels/${STARS}/`)) {
+			return { json: [], status: 200 };
+		}
+		return (
+			openServer(call) ?? {
+				json: {
+					author: { id: USER, username: "pyro" },
+					content: "a great play",
+					id: message,
+					reactions: [{ count: 3, emoji: { id: null, name: STAR } }],
+				},
+				status: 200,
+			}
+		);
 	});
 	const features = createGuildFeatures(
 		{
