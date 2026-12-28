@@ -14,6 +14,7 @@ import { templateOfServer, templateRef } from "../templates/lookup";
 import { poolOf } from "../templates/resolve";
 import { isMultimod } from "./content";
 import { missionsNow } from "./renames";
+import { workshopVoteName } from "./workshop-names";
 
 type Id = mongoose.Types.ObjectId;
 
@@ -82,13 +83,22 @@ function gameId({ _id }: PoolDoc, left: readonly { map: string }[] | null) {
 
 const HASH_LENGTH = 16;
 
+/** A map of the pool with the vote name it has now. */
+const withVoteName = (entry: PoolDoc["maps"][number]) => ({
+	...entry,
+	options: entry.options?.map(({ key, value }) => ({
+		key,
+		value: key === "display" ? workshopVoteName(entry.map, value) : value,
+	})),
+});
+
 /** umc_mapcycle.txt of a Multi-Mod pool, with maps on hold commented out. */
 function umcFile({ categories, maps }: PoolDoc) {
 	const lines = poolUmcLines({
 		categories,
-		maps: maps.map((entry) =>
-			heldMap(entry.map) ? { ...entry, off: true } : entry
-		),
+		maps: maps
+			.map(withVoteName)
+			.map((entry) => (heldMap(entry.map) ? { ...entry, off: true } : entry)),
 	});
 	const hash = createHash("sha256")
 		.update(lines.join("\n"))

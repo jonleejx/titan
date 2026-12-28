@@ -151,6 +151,11 @@ describe("GET /maps/pool", () => {
 				{ group: "Payload", map: "pl_upward" },
 				{ group: "Payload", map: "pl_old", note: "it crashes", off: true },
 				{ group: "Payload", map: "pl_badwater" },
+				{
+					group: "Payload",
+					map: "workshop_2703770791",
+					options: [{ key: "display", value: "arena_carfall" }],
+				},
 				{ group: "Roleplay", map: "rp_a" },
 				{ map: "cp_dustbowl" },
 			],
@@ -169,6 +174,7 @@ describe("GET /maps/pool", () => {
 			'        "pl_upward" {}',
 			'        // "pl_old" {}  // it crashes',
 			'        "pl_badwater" {}',
+			'        "workshop_2703770791" { "display" "car_fall" }',
 			"    }",
 			"",
 			'    // "Roleplay"',
@@ -181,6 +187,7 @@ describe("GET /maps/pool", () => {
 		expect(before.pool?.entries.map((e) => [e.group, e.map])).toEqual([
 			["Payload", "pl_upward"],
 			["Payload", "pl_badwater"],
+			["Payload", "workshop_2703770791"],
 			[null, "cp_dustbowl"],
 		]);
 		expect(before.pool?.maps).toEqual(["cp_dustbowl"]);
