@@ -136,6 +136,13 @@ describe("titan-admin player calls", () => {
 		);
 	});
 
+	test("a word from the middle of a name reports nobody", () => {
+		const command = fn(call, "public Action Command_Call(");
+		const asks = command.indexOf("!StaffCall_StartsName(targets[0], pattern)");
+		expect(asks).toBeGreaterThan(-1);
+		expect(asks).toBeLessThan(command.indexOf("StaffCall_Send("));
+	});
+
 	test("a call that was refused tells no staff in game", () => {
 		const told = finish.indexOf("StaffCall_TellStaff(");
 		expect(finish.indexOf('"wait"')).toBeLessThan(told);

@@ -48,6 +48,7 @@ void Give_Forget(int client)
 	Worn_ForgetTell(client);
 	Worn_Forget(client);
 	Weapons_Forget(client);
+	Wrench_Forget(client);
 	Hats_Forget(client);
 	Late_Set(client, false);
 	Refused_Forget(client);
@@ -113,6 +114,12 @@ static void Give_Schedule(int client, bool own)
 	s_hTimer[client] = CreateTimer(TF2L_GIVE_DELAY, Timer_Give, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
 }
 
+/** The loadout comes in a moment. */
+bool Give_IsDue(int client)
+{
+	return s_hTimer[client] != null;
+}
+
 public Action Timer_Give(Handle timer, any userId)
 {
 	// By handle: TF2 can give a leaving player their items after OnClientDisconnect,
@@ -125,31 +132,36 @@ public Action Timer_Give(Handle timer, any userId)
 		}
 	}
 	int client = GetClientOfUserId(userId);
-	if (client == 0)
+	if (client != 0)
 	{
-		return Plugin_Stop;
+		Give_Now(client);
+		Wrench_After(client, WRENCH_SLOT);
 	}
+	return Plugin_Stop;
+}
+
+static void Give_Now(int client)
+{
 	Late_Set(client, !Fetch_HasAnswer(client));
 	Random_CheckClock();
 	if (Random_Runs())
 	{
 		Give_Random(client);
-		return Plugin_Stop;
+		return;
 	}
 	Tf2Loadout loadout;
 	PvpOff off = Tf2L_Off();
 	if (!Give_Fits(client, off)
 		|| !Fetch_Loadout(client, view_as<int>(TF2_GetPlayerClass(client)), loadout))
 	{
-		return Plugin_Stop;
+		return;
 	}
 	if (!Tf2L_Ready())
 	{
 		Give_TellMissing();
-		return Plugin_Stop;
+		return;
 	}
 	Give_Loadout(client, loadout, off);
-	return Plugin_Stop;
 }
 
 /** The loadout of the class they play, over what TF2 gave them (Weapons_Remember). Also from late.sp. */

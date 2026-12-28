@@ -33,6 +33,7 @@ enum struct Vote
 ArrayList g_hVotes;
 int g_iCurrent = -1;            // the running vote
 bool g_bYes[MAXPLAYERS + 1];
+bool g_bAsked[MAXPLAYERS + 1];  // had the menu of the running or last vote: who joins later can not vote
 
 public Plugin myinfo =
 {
@@ -61,6 +62,7 @@ public void OnMapStart()
 public void OnClientDisconnect(int client)
 {
 	g_bYes[client] = false;
+	g_bAsked[client] = false;
 }
 
 void Config_Load()
@@ -197,6 +199,12 @@ void StartVote(int client, int index)
 		PrintToChat(client, "%s%t", TITAN_TAG, "Vote in Progress");
 		return;
 	}
+	int wait = CheckVoteDelay();
+	if (wait > 0)
+	{
+		PrintToChat(client, "%s%t", TITAN_TAG, "Vote Delay", wait);
+		return;
+	}
 	Vote vote;
 	g_hVotes.GetArray(index, vote);
 	int players[MAXPLAYERS + 1];
@@ -204,7 +212,8 @@ void StartVote(int client, int index)
 	for (int i = 1; i <= MaxClients; i++)
 	{
 		g_bYes[i] = false;
-		if (IsClientInGame(i) && !IsFakeClient(i))
+		g_bAsked[i] = IsClientInGame(i) && !IsFakeClient(i);
+		if (g_bAsked[i])
 		{
 			players[total++] = i;
 		}
@@ -336,10 +345,18 @@ int CountYes()
 	return count;
 }
 
+/** Of the active players who got the vote. */
 int VotesNeeded(Vote vote)
 {
-	int afk;
-	int needed = TitanAfk_Needed(TitanAfk_Count(afk), vote.ratio);
+	int active = 0;
+	for (int i = 1; i <= MaxClients; i++)
+	{
+		if (g_bAsked[i] && IsClientInGame(i) && !TitanFarmTarget_Is(i) && !TitanAfk_Is(i))
+		{
+			active++;
+		}
+	}
+	int needed = TitanAfk_Needed(active, vote.ratio);
 	if (needed < vote.minimum)
 	{
 		needed = vote.minimum;

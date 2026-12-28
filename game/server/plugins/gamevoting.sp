@@ -61,6 +61,12 @@ public void OnPluginStart()
 	AutoExecConfig(true, "gamevoting");
 	g_KickedUntil = new StringMap();
 	HoldFile_Load(g_KickedUntil, "votekick", 1, 0);
+	for (int kind = 0; kind < VOTE_KINDS; kind++)
+	{
+		char command[16];
+		Format(command, sizeof(command), "sm_vote%s", KINDS[kind]);
+		AddCommandListener(Command_StaffVote, command);
+	}
 	LogMessage("Loaded: AFK players do not count in vote ban, kick and mute.");
 }
 
@@ -101,7 +107,7 @@ public void TitanAfk_OnChanged(int client, bool afk)
 	Recount();
 }
 
-/** "votekick", "!votekick" or "/votekick" in chat. No console command: basevotes owns those names. */
+/** "votekick", "!votekick" or "/votekick" in chat. Its console command is a staff vote: Command_StaffVote. */
 public Action OnClientSayCommand(int client, const char[] command, const char[] sArgs)
 {
 	int start = sArgs[0] == '!' || sArgs[0] == '/' ? 1 : 0;
@@ -115,6 +121,31 @@ public Action OnClientSayCommand(int client, const char[] command, const char[] 
 		{
 			OpenVote(client, kind);
 		}
+	}
+	return Plugin_Continue;
+}
+
+/**
+ * "sm_votekick" is the staff vote of basevotes, and "!votekick" in chat runs it too: a player read that they have no
+ * access, next to the menu. They get only the menu, also with a name behind it or from the console.
+ */
+public Action Command_StaffVote(int client, const char[] command, int args)
+{
+	if (client < 1 || !IsClientInGame(client) || !g_cvEnable.BoolValue || CheckCommandAccess(client, command, ADMFLAG_VOTE))
+	{
+		return Plugin_Continue;
+	}
+	for (int kind = 0; kind < VOTE_KINDS; kind++)
+	{
+		if (!StrEqual(command[7], KINDS[kind], false) || !g_cvOn[kind].BoolValue)
+		{
+			continue;
+		}
+		if (args > 0 || GetCmdReplySource() != SM_REPLY_TO_CHAT) // the bare word in chat: OnClientSayCommand
+		{
+			OpenVote(client, kind);
+		}
+		return Plugin_Stop;
 	}
 	return Plugin_Continue;
 }

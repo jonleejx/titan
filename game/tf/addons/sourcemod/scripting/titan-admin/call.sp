@@ -117,6 +117,14 @@ public Action Command_Call(int client, int args)
 		StaffCall_ShowReasons(client);
 		return Plugin_Handled;
 	}
+	// "!call the sniper cheats" also finds "Matthew": a word from the middle of a name reports nobody.
+	if (pattern[0] != '#' && pattern[0] != '@' && !StaffCall_StartsName(targets[0], pattern))
+	{
+		PrintToChat(client, "%sNot sent yet: who is it about?", TITAN_CHAT_TAG);
+		StaffCall_HowTo(client, targets[0]);
+		StaffCall_ShowPlayers(client);
+		return Plugin_Handled;
+	}
 	char reason[CALL_REASON_LEN];
 	strcopy(reason, sizeof(reason), line[rest]);
 	StripQuotes(reason);

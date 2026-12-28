@@ -113,6 +113,14 @@ describe("votes without AFK players (#1408)", () => {
 		}
 	});
 
+	test("a Yes/No vote counts only who got its menu", () => {
+		const votes = read("server/plugins/customvotes.sp");
+		const start = votes.indexOf("int VotesNeeded(");
+		const needed = votes.slice(start, votes.indexOf("\n}", start));
+		expect(needed).toContain("if (g_bAsked[i] &&");
+		expect(needed).toContain("!TitanAfk_Is(i)");
+	});
+
 	test("setup builds rockthevote and gamevoting over the stock ones", () => {
 		expect(read("server/setup-addons.sh")).toContain(
 			"for p in rockthevote gamevoting; do"
