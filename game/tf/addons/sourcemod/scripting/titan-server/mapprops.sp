@@ -1,5 +1,5 @@
 // titan-server: props and pickups of a map whose model nobody ever shipped show a big ERROR sign (titantf/titan#3709,
-// titantf/titan#3887).
+// titantf/titan#3887), and a sky that does not exist draws as nothing (titantf/titan#4200).
 // They are changed before the map's entities exist. The lists are in mapprops-pure.sp.
 
 void MapProps_OnMapInit(const char[] map)
@@ -8,7 +8,8 @@ void MapProps_OnMapInit(const char[] map)
 	{
 		return;
 	}
-	char id[16], model[PLATFORM_MAX_PATH];
+	char id[16], model[PLATFORM_MAX_PATH], sky[64];
+	bool newSky = MapProps_Sky(map, sky, sizeof(sky));
 	int changed = 0;
 	for (int i = EntityLump.Length() - 1; i >= 0; i--)
 	{
@@ -34,6 +35,12 @@ void MapProps_OnMapInit(const char[] map)
 				changed++;
 			}
 		}
+		int skyKey = newSky ? entry.FindKey("skyname") : -1;
+		if (skyKey != -1)
+		{
+			entry.Update(skyKey, NULL_STRING, sky);
+			changed++;
+		}
 		delete entry;
 		if (found)
 		{
@@ -44,7 +51,7 @@ void MapProps_OnMapInit(const char[] map)
 			}
 		}
 	}
-	LogMessage("Map props: %d on %s had a model that does not exist", changed, map);
+	LogMessage("Map props: %d on %s had a model or sky that does not exist", changed, map);
 }
 
 void MapProps_OnMapStart()

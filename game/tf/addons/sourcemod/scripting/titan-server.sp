@@ -41,7 +41,7 @@
 // freezes.sp logs each frame of 100 ms or more while people play (#2505).
 // hitloop.sp stops hits that cause each other without end, which fill the stack and crash the server (#2837).
 // mapslots.sp keeps the "force melee" zones of maps from closing menus (#2585).
-// mapprops.sp mends props and pickups of maps whose model nobody ever shipped, and offers files that are missing (#3709, #3887).
+// mapprops.sp mends props, pickups and skies of maps that nobody ever shipped, and offers files that are missing (#3709, #3887, #4200).
 // voicechat.sp switches voice chat between players (#1919).
 // voicelines.sp precaches a listed voice line when it first plays (#1579).
 //

@@ -26,6 +26,8 @@ const LISTS = new Set([
 ]);
 const MATERIAL_EXT = /\.(?:vmt|vtf)$/i;
 const OVERLAYS = new Set(["overlay_player_death", "overlay_jumpscare"]);
+const DEATH_CAM = /^\s*"death_cam"\s+"1"/m;
+const DEATH_CAM_PICTURE = /^\s*"death_cam_overlay"\s+"1"/m;
 /** The overlay of the core Slender Man and Slendyclaws: a material that comes with TF2. */
 const TF2_OVERLAYS = new Set(["effects/tvscreen_noise001a"]);
 const BARE_VTX = /\.dx[89]0$/i;
@@ -242,6 +244,25 @@ describe("Slender Fortress boss profile lists (#43)", () => {
 				)
 			)
 			.map(({ file, value }) => `${relative(PACKS, file)}: ${value}`);
+		expect(bad).toEqual([]);
+	});
+
+	test("a death camera that waits for a picture has one (#3488)", () => {
+		const waiting = BOSS_FILES.filter((file) => {
+			const text = readCfg(file);
+			return DEATH_CAM.test(text) && DEATH_CAM_PICTURE.test(text);
+		});
+		expect(waiting.length).toBeGreaterThan(10);
+		const bad = waiting
+			.filter(
+				(file) =>
+					!lists(file).some(
+						(list) =>
+							list.name === "overlay_player_death" &&
+							list.entries.some(({ value }) => value !== "")
+					)
+			)
+			.map((file) => relative(PACKS, file));
 		expect(bad).toEqual([]);
 	});
 

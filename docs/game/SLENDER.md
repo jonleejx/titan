@@ -46,6 +46,8 @@ The Slender Fortress mode of the x1000 Multi-Mod servers: how it is set up, and 
   `mode-sf2` holds every file the plugin and the boss profiles name, `maps-slender` the `slender_` maps.
 - Three maps have a prop whose model nobody ever shipped, two a wall texture. `titan-server/mapprops.sp` takes the prop out
   (Fright Yard's gets the copy the map packs) and offers the texture (release `content-20261228-slender-pink`, #3709).
+  Five maps name seven more materials that nobody ever shipped (small text files by titan.tf that point to textures of the
+  game or of the map, release `content-20261228-slender-maps`), and Egypt Mansion names a sky that does not exist (#4200).
 
 ## Credits
 

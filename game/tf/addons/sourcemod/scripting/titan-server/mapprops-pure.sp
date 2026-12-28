@@ -19,11 +19,27 @@ static const char MAPPROPS_PICKUPS[][][] =
 	{ "vsh_hakurei_shrine_v3", "models/items/plate_steak.mdl", "models/items/plate.mdl" },
 };
 
+/** Map, and the sky it means: its own setting names one that does not exist (#4200). */
+static const char MAPPROPS_SKIES[][][] =
+{
+	{ "slender_egyptmansion_a3", "sky_nightfall_01" },
+};
+
 /** Map, and a file that it names and does not pack. They are on FastDL only: the server itself does not need them. */
 static const char MAPPROPS_FILES[][][] =
 {
 	{ "slender_turbine_lz_b6b_fix1", "materials/freak_fortress_2/alicedoll/pink.vmt" },
 	{ "slender_assault_final", "materials/freak_fortress_2/alicedoll/pink.vmt" },
+	{ "slender_turbine_lz_b6b_fix1", "materials/models/props_gameplay/ammo_box1_locker.vmt" },
+	{ "slender_turbine_lz_b6b_fix1", "materials/models/props_gameplay/medkit_locker.vmt" },
+	{ "slender_turbine_lz_b6b_fix1", "materials/models/props_gameplay/ammo_box2_locker.vmt" },
+	{ "slender_assault_final", "materials/models/props_gameplay/ammo_box1_locker.vmt" },
+	{ "slender_assault_final", "materials/models/props_gameplay/medkit_locker.vmt" },
+	{ "slender_assault_final", "materials/models/props_gameplay/ammo_box2_locker.vmt" },
+	{ "slender_assault_final", "materials/models/painkiller_76/sf2/jofre_problem/monika/face_misc.vmt" },
+	{ "slender_parish_b2b", "materials/models/props_highway/greygrid.vmt" },
+	{ "slender_skyhigh_vshfit_a1", "materials/concrete/concrete_floor_10.vmt" },
+	{ "slender_fiveroundsatfreddys_b5", "materials/models/i6nis/bonnie/freddy_skeleton.vmt" },
 	{ "vsh_horyuji_v1", "materials/etude/hyane2.vtf" },
 	{ "vsh_horyuji_v1", "materials/etude/hyane3.vtf" },
 	{ "vsh_horyuji_v1", "materials/etude/yanefinal.vtf" },
@@ -47,6 +63,21 @@ bool MapProps_Listed(const char[] map)
 	{
 		if (StrEqual(map, MAPPROPS_PICKUPS[i][0], false))
 		{
+			return true;
+		}
+	}
+	char sky[64];
+	return MapProps_Sky(map, sky, sizeof(sky));
+}
+
+/** True for a map whose own sky does not exist; `sky` is the one it gets. */
+bool MapProps_Sky(const char[] map, char[] sky, int maxlen)
+{
+	for (int i = 0; i < sizeof(MAPPROPS_SKIES); i++)
+	{
+		if (StrEqual(map, MAPPROPS_SKIES[i][0], false))
+		{
+			strcopy(sky, maxlen, MAPPROPS_SKIES[i][1]);
 			return true;
 		}
 	}
