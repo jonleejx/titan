@@ -207,6 +207,7 @@ export function InventoryBrowser({
 				) : (
 					<ItemsView
 						isMine={isMine}
+						leaving={quick.leaving}
 						looks={looks}
 						news={<NewItemsBar items={fresh} />}
 						onEveryItem={() => setFilters((now) => ({ ...now, item: "" }))}
@@ -221,7 +222,6 @@ export function InventoryBrowser({
 								? openItem(row, grouped, copies, fresh)
 								: quick.run(row);
 						}}
-						pendingId={quick.pendingId}
 						query={query}
 						shownId={shown.id}
 						view={view}
@@ -245,17 +245,19 @@ export function InventoryBrowser({
 /** The grid itself, with what it lists above it. */
 function ItemsView({
 	isMine,
+	leaving,
 	looks,
 	news,
 	onEveryItem,
 	onEverything,
 	onPick,
-	pendingId,
 	query,
 	shownId,
 	view,
 }: {
 	isMine: boolean;
+	/** Items being sold or deleted by a click, or just gone that way. */
+	leaving: ReadonlySet<string>;
 	/** The player's own site looks: how they look goes beside the grid. */
 	looks: boolean;
 	/** The "new items" bar. */
@@ -264,8 +266,6 @@ function ItemsView({
 	/** Clears the type, the search and every filter. */
 	onEverything: () => void;
 	onPick: (row: InventoryRow) => void;
-	/** The item a click is changing right now. */
-	pendingId: string | undefined;
 	query: ReturnType<typeof useItemPages>;
 	/** "Show in inventory": this item is marked. */
 	shownId: string;
@@ -327,7 +327,7 @@ function ItemsView({
 						<ItemTile
 							copyId={isMine ? row.id : undefined}
 							count={grouped ? row.count : undefined}
-							disabled={pendingId === row.id}
+							disabled={leaving.has(row.id)}
 							favourite={row.favourite}
 							item={row}
 							key={row.id}

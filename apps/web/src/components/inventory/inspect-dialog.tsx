@@ -71,7 +71,7 @@ import { previewCommand } from "./constants";
 import { EquipAction } from "./equip-action";
 import { EquipPanel } from "./equip-panel";
 import { GiftWrapPanel } from "./gift-wrap";
-import { toastError, useInvalidateWithout } from "./hooks";
+import { useActionError, useInvalidateWithout } from "./hooks";
 import { InspectBadges } from "./inspect-badges";
 import { InspectPending } from "./inspect-pending";
 import { InspectPicture } from "./inspect-picture";
@@ -80,12 +80,14 @@ import { ItemFullName } from "./item-full-name";
 import { ItemEffectPanel, useOwnedItemText } from "./item-text-editor";
 import { ListOnMarket } from "./list-on-market";
 import { medalInspect } from "./medal-inspect-lazy";
+import { isOldList } from "./old-list";
 import { PresentBody } from "./present-body";
 import { PrimaryAction } from "./primary-action";
 import { redeemReveal } from "./redeem-reveal";
 import { SiteLookButton } from "./site-look-link";
 import type { InspectResult, InventoryRow } from "./types";
 import { CraftPanels } from "./upgrade-panel";
+import { useCloseShown } from "./use-close-shown";
 import { useFavourite } from "./use-favourite";
 import { useInspect } from "./use-inspect";
 import { useKindOpening } from "./use-kind-opening";
@@ -127,6 +129,7 @@ export function InspectDialog({
 	}
 	const { data, error, refetch } = useInspect(id ?? last, id !== null);
 	const close = () => onOpenChange(false);
+	const closeShown = useCloseShown(id, close);
 	// Both live here, not in the dialog body, so they outlast it closing.
 	const brandReveal = useBrandReveal();
 	const chests = useKindOpening(close);
@@ -140,14 +143,14 @@ export function InspectDialog({
 				open={Boolean(id)}
 			>
 				<DialogContent className="sm:max-w-lg">
-					{data ? (
+					{data && !isOldList(error) ? (
 						<InspectBody
 							actions={data.actions}
 							chests={chests}
 							details={data.details}
 							item={asKnown(data.item)}
 							key={data.item.id}
-							onDone={close}
+							onDone={() => closeShown(id)}
 							onRedeemed={brandReveal.reveal}
 							owner={data.owner}
 							ownership={data.ownership}
@@ -376,7 +379,7 @@ function ActionBar({
 	const [confirmDelete, setConfirmDelete] = useState(false);
 	const action = useMutation({
 		mutationFn: (kind: ActionKind) => runAction(kind, item, t),
-		onError: toastError,
+		onError: useActionError(),
 		onSuccess: ({ credits, message }, kind) => {
 			const reveal = kind === "use" ? redeemReveal(item, message) : null;
 			if (reveal && onRedeemed) {

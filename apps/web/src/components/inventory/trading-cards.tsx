@@ -50,7 +50,7 @@ import { AutoCraftButton, useAutoCraft } from "./auto-craft";
 import { CardArtTrigger, CardArtViewer } from "./card-art-viewer";
 import { CardSetBadge } from "./card-set-badge";
 import { CardSetReward } from "./card-set-reward";
-import { INVENTORY_KEY, toastError, useInvalidateInventory } from "./hooks";
+import { INVENTORY_KEY, useActionError, useInvalidateInventory } from "./hooks";
 
 import type { CardBaseView, CardSeries, CraftReward } from "./types";
 
@@ -125,7 +125,7 @@ export function TradingCards({ query }: { query: string }) {
 					init
 				)
 			),
-		onError: toastError,
+		onError: useActionError(),
 		onSuccess: (res) => {
 			setRevealed(new Set());
 			setRewards(res.rewards);
