@@ -431,6 +431,16 @@ describe("the 30 Waves milestones against the mission files (#2443, #2444)", () 
 		}
 	});
 
+	test("On Titan's Giant Hunter names its mission, in game and on the website (#3760)", () => {
+		const mission = missionOf("wave30", "on_titan");
+		const text = mission?.challenges.giant_hunter?.desc;
+		expect(text).toContain(mission?.name ?? "no name");
+		const goal = configs
+			.find((c) => c.file === "mvm_on_titan")
+			?.challenges.find(([id]) => id === "giant_hunter")?.[1];
+		expect(goal?.desc).toBe(text);
+	});
+
 	test("a mission has enough waves for each wave goal", () => {
 		const most = Math.max(...missions.map(({ waves }) => waves));
 		for (const [id, block] of goals.filter(([key]) =>
