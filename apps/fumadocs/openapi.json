@@ -42018,6 +42018,7 @@
 											"items": {
 												"type": "object",
 												"properties": {
+													"extraCredits": {"type":"number"},
 													"fee": {"type":"number"},
 													"forItems": {"type":"boolean"},
 													"id": {"type":"string"},
@@ -42118,7 +42119,7 @@
 													"viaAuction": {"type":"boolean"},
 													"viaBuyOrder": {"type":"boolean"}
 												},
-												"required": ["fee","forItems","id","item","price","side","soldAt","viaAuction","viaBuyOrder"],
+												"required": ["extraCredits","fee","forItems","id","item","price","side","soldAt","viaAuction","viaBuyOrder"],
 												"additionalProperties": false
 											}
 										},
