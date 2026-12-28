@@ -65,7 +65,7 @@ const STEAM_ID = "76561198000000042";
 describe("roles with the API down (titan-api SQLite cache)", () => {
 	const held = sql(
 		rows,
-		"SELECT path, value FROM snapshot_values WHERE steamid = ? AND substr("
+		"SELECT path, value FROM snapshot_values WHERE steamid = ? AND path >= ?"
 	);
 	const del = sql(rows, "DELETE FROM snapshot_values WHERE steamid = ?");
 	const ins = sql(rows, "INSERT INTO snapshot_values");
