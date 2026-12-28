@@ -248,6 +248,12 @@ static void Done(Job job, bool ok, const char[] reason)
 	if (!ok)
 	{
 		FormatEx(text, sizeof(text), "Could not fetch %s: %s.", job.maps, reason);
+		if (job.kind == Job_Command && job.announceAll) // all of them read that it downloads
+		{
+			PrintToChatAll("%s%s", TITAN_TAG, text);
+			PrintToServer("[titan-mapfetch] %s", text);
+			return;
+		}
 		Tell(job.userid, text);
 		return;
 	}
