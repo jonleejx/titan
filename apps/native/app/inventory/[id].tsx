@@ -117,10 +117,11 @@ function SellButtons({
 				{ style: "cancel", text: "Cancel" },
 				{
 					onPress: () =>
-						sell.mutate(item.id, {
+						sell.mutate(
+							{ expectedPayout: actions.sellPrice, id: item.id },
 							// Per-call callback: skipped if the user already left.
-							onSuccess: leave,
-						}),
+							{ onSuccess: leave }
+						),
 					style: "destructive",
 					text: "Sell",
 				},

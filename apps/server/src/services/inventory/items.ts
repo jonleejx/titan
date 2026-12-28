@@ -5,9 +5,11 @@
 // Rows are created and removed through the item gateway (./item-gateway.ts),
 // which writes the item history in the same transaction.
 import type { SellResult } from "@hype/contracts/inventory";
+import type { SellItemRequest } from "@hype/contracts/inventory-schemas";
 import type { ItemPaint } from "@hype/contracts/item-paint";
 import { isKeepsakeItem } from "@hype/contracts/item-schema";
 import type { PetCopy } from "@hype/contracts/pets";
+import { shopAmountText } from "@hype/contracts/shop-currency";
 import {
 	InventoryItemModel,
 	type mongoose,
@@ -259,12 +261,21 @@ const inOwnersTurn = <T>(owner: Owner, run: () => Promise<T>): Promise<T> =>
 
 /**
  * sell_item.php: 60% of the current shop price (capped by the price paid),
- * never for favourites/unsellables.
+ * never for favourites/unsellables. Never for less than `expectedPayout`, the
+ * amount the seller was shown: PRICE_CHANGED (#3885).
  */
-export const sellItem = (owner: Owner, inventoryId: Id): Promise<SellResult> =>
-	inOwnersTurn(owner, () => sellNow(owner, inventoryId));
+export const sellItem = (
+	owner: Owner,
+	inventoryId: Id,
+	shown: SellItemRequest = {}
+): Promise<SellResult> =>
+	inOwnersTurn(owner, () => sellNow(owner, inventoryId, shown));
 
-function sellNow(owner: Owner, inventoryId: Id): Promise<SellResult> {
+function sellNow(
+	owner: Owner,
+	inventoryId: Id,
+	{ expectedPayout = 0 }: SellItemRequest
+): Promise<SellResult> {
 	return withTransaction(async (session) => {
 		const { item, row } = await loadOwned(owner, inventoryId, session);
 		if (row.favourite) {
@@ -283,6 +294,13 @@ function sellNow(owner: Owner, inventoryId: Id): Promise<SellResult> {
 				400,
 				"NOT_SELLABLE",
 				"This item cannot be sold back to the shop."
+			);
+		}
+		if (payout < expectedPayout) {
+			throw new InventoryError(
+				409,
+				"PRICE_CHANGED",
+				`The shop now pays ${shopAmountText("credits", payout)} for this item. Nothing was sold.`
 			);
 		}
 		await consumeAndRelease(

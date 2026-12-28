@@ -378,7 +378,8 @@ function ActionBar({
 	const favourite = useFavourite();
 	const [confirmDelete, setConfirmDelete] = useState(false);
 	const action = useMutation({
-		mutationFn: (kind: ActionKind) => runAction(kind, item, t),
+		mutationFn: (kind: ActionKind) =>
+			runAction(kind, item, t, actions.sellPrice),
 		onError: useActionError(),
 		onSuccess: ({ credits, message }, kind) => {
 			const reveal = kind === "use" ? redeemReveal(item, message) : null;

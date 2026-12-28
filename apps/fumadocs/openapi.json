@@ -32458,7 +32458,18 @@
 				"x-required-role": "user"
 			}
 		},
-		"/api/inventory/items/{id}/sell": {"post":{"operationId":"post_api_inventory_items_id_sell","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["inventory"],"summary":"Sell an item back to the shop (60%)","parameters":[{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],"security":[{"session":[]}],"x-required-role":"user"}},
+		"/api/inventory/items/{id}/sell": {
+			"post": {
+				"operationId": "post_api_inventory_items_id_sell",
+				"responses": {"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PRICE_CHANGED`","x-error-codes":["PRICE_CHANGED"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["inventory"],
+				"summary": "Sell an item back to the shop (60%)",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"expectedPayout":{"type":"integer","minimum":0,"maximum":9007199254740991}}}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
 		"/api/inventory/items/{id}/send-gift": {
 			"get": {
 				"operationId": "get_api_inventory_items_id_send_gift",
