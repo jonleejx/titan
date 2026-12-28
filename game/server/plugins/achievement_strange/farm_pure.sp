@@ -127,6 +127,25 @@ stock void Farm_Clock(int seconds, char[] out, int maxlen)
 	}
 }
 
+/** The time on the page of a pool: time for all perks runs first, a perk's own time after it (#4035). */
+stock void Farm_LeftText(int pool, const int left[FARM_POOLS], char[] out, int maxlen)
+{
+	char clock[16];
+	Farm_Clock(left[pool], clock, sizeof(clock));
+	if (pool == FARM_POOL_ALL || left[FARM_POOL_ALL] <= 0)
+	{
+		Format(out, maxlen, "Time left: %s", clock);
+		return;
+	}
+	char all[16];
+	Farm_Clock(left[FARM_POOL_ALL], all, sizeof(all));
+	Format(out, maxlen, "%s: %s left", g_sFarmPoolNames[FARM_POOL_ALL], all);
+	if (left[pool] > 0)
+	{
+		Format(out, maxlen, "%s, then %s", out, clock);
+	}
+}
+
 /** The small line on the screen; empty when no perk works. */
 stock void Farm_Line(int active, bool plus, const int left[FARM_POOLS], char[] out, int maxlen)
 {

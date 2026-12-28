@@ -29,6 +29,7 @@ public void OnPluginStart()
 	Tests_Run("Farm_Effect", Test_Effect);
 	Tests_Run("Farm_Running", Test_Running);
 	Tests_Run("Farm_Line", Test_Line);
+	Tests_Run("Farm_LeftText", Test_LeftText);
 	Tests_Run("Farm_MinutesText", Test_Minutes);
 	Tests_Run("Farm_TargetTeam", Test_TargetTeam);
 	Tests_Run("Farm_TargetText", Test_TargetText);
@@ -100,6 +101,22 @@ void Test_Line()
 	AssertStrEq("Titan+", text, "Farm perks on (Titan+)");
 	Farm_Line(0, true, left, text, sizeof(text));
 	AssertStrEq("no perk works", text, "");
+}
+
+void Test_LeftText()
+{
+	int left[FARM_POOLS];
+	char text[64];
+	left[FarmPerk_God + 1] = 600;
+	Farm_LeftText(FarmPerk_God + 1, left, text, sizeof(text));
+	AssertStrEq("its own time", text, "Time left: 10:00");
+	left[FARM_POOL_ALL] = 545;
+	Farm_LeftText(FarmPerk_God + 1, left, text, sizeof(text));
+	AssertStrEq("time for all runs first", text, "All perks: 9:05 left, then 10:00");
+	Farm_LeftText(FarmPerk_Rate + 1, left, text, sizeof(text));
+	AssertStrEq("only time for all", text, "All perks: 9:05 left");
+	Farm_LeftText(FARM_POOL_ALL, left, text, sizeof(text));
+	AssertStrEq("the page of all perks", text, "Time left: 9:05");
 }
 
 void Test_Minutes()
