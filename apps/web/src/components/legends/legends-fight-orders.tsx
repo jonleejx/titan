@@ -96,7 +96,7 @@ export function FightOrders({ legend }: { legend: Legend }) {
 					{legend.status === "asleep" ? (
 						<WakeLine legend={legend} />
 					) : (
-						"New orders come with the next order day."
+						"Its orders start with its next turn as the target. Robots of it beaten before then count too."
 					)}
 				</p>
 			)}

@@ -30,12 +30,12 @@ import { clearGameDb, setupGameTests } from "../game/testing/setup";
 import { failOnCall } from "../market/testing/failpoint";
 import {
 	ensureLegendOrders,
-	foldLegendOrderTicks,
 	settleLegendOrders,
 	settleLegendVotes,
 	voteOnLegend,
 } from "./fight";
 import { requestLegendFold } from "./fold";
+import { foldLegendOrderTicks } from "./order-ticks";
 import { payLegendTiers } from "./tiers";
 
 setDefaultTimeout(30_000);
@@ -125,7 +125,7 @@ describe("orders", () => {
 		expect(orders.map((o) => o.code).sort()).toEqual([...codes].sort());
 		expect(orders.every((o) => o.day === 1 && o.status === "open")).toBe(true);
 
-		// 100 robot kills (one late tick of a legend without orders is dropped)
+		// 100 robot kills (those of a legend without orders wait a day for them)
 		await LegendOrderTickModel.insertMany([
 			{ amount: 60, bossId: front, code: "robot", day: 1 },
 			{ amount: 40, bossId: front, code: "robot", day: 1 },
@@ -136,8 +136,8 @@ describe("orders", () => {
 				day: 1,
 			},
 		]);
-		expect(await foldLegendOrderTicks()).toBe(3);
-		expect(await LegendOrderTickModel.countDocuments()).toBe(0);
+		expect(await foldLegendOrderTicks(new Date(now))).toBe(2);
+		expect(await LegendOrderTickModel.countDocuments()).toBe(1);
 		expect(await settleLegendOrders(new Date(now))).toEqual({
 			filled: 1,
 			missed: 0,
@@ -153,6 +153,8 @@ describe("orders", () => {
 
 		// The day ends with the other two short of their goals.
 		const later = new Date(now + DAY);
+		expect(await foldLegendOrderTicks(new Date(now + DAY + HOUR))).toBe(1);
+		expect(await LegendOrderTickModel.countDocuments()).toBe(0);
 		expect(await settleLegendOrders(later)).toEqual({ filled: 0, missed: 2 });
 		expect(await poolOf(front)).toBe(0);
 		const statuses = await LegendOrderModel.find({ bossId: front })
@@ -183,6 +185,21 @@ describe("orders", () => {
 		expect(
 			heals.every((t) => t.includes(" healed 10,000 HP: missed order ("))
 		).toBe(true);
+	});
+
+	test("robots beaten before the legend's turn count when its orders come (#4091)", async () => {
+		const now = Date.now();
+		const { nextSlot } = await seed(now);
+		const next = await LegendBossModel.findOne({ slot: nextSlot }).lean();
+		const order = { bossId: next?._id, code: "robot", day: 1 };
+		await LegendOrderTickModel.create({ ...order, amount: 7 });
+		await ensureLegendOrders(new Date(now));
+		expect(await foldLegendOrderTicks(new Date(now))).toBe(0);
+		const endsAt = new Date(now + 23 * HOUR);
+		await LegendOrderModel.create({ ...order, endsAt, goal: 100 });
+		expect(await foldLegendOrderTicks(new Date(now))).toBe(1);
+		const row = await LegendOrderModel.findOne(order).lean();
+		expect(row?.progress).toBe(7);
 	});
 
 	test("an order that came late in its day closes: no heal, no news, no sabotage", async () => {
