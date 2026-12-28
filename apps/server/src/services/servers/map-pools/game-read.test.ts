@@ -120,15 +120,20 @@ describe("GET /maps/pool", () => {
 		const held = { map: "mvm_alps", reason: "it crashes the server" };
 		HELD_MAPS.push(held);
 		try {
-			expect((await poolForServer(server._id)).pool).toMatchObject({
+			const { pool: sent } = await poolForServer(server._id);
+			expect(sent).toMatchObject({
 				entries: [{ group: null, map: "cp_dustbowl", offMissions: [] }],
 				maps: ["cp_dustbowl"],
 				offMissions: [],
 			});
+			// Another id, so the game writes its files again; it keeps 31 characters.
+			expect(sent?.id).toStartWith(`${pool._id}-`);
+			expect(sent?.id).toHaveLength(31);
 		} finally {
 			HELD_MAPS.splice(HELD_MAPS.indexOf(held), 1);
 		}
 		const lifted = await poolForServer(server._id);
+		expect(lifted.pool?.id).toBe(String(pool._id));
 		expect(lifted.pool?.maps).toEqual(["mvm_alps", "cp_dustbowl"]);
 	});
 

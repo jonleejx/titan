@@ -38,9 +38,8 @@ export async function poolForServer(
 		await noteRead(serverId, link, doc, now);
 	}
 	// A map on hold stays in the pool, but no server gets it.
-	const maps = doc
-		? playedMaps(doc).filter((entry) => !heldMap(entry.map))
-		: [];
+	const played = doc ? playedMaps(doc) : [];
+	const maps = played.filter((entry) => !heldMap(entry.map));
 	return {
 		pool: doc
 			? {
@@ -50,7 +49,7 @@ export async function poolForServer(
 						// A mission saved under its old name (#1151) is sent as it is now.
 						offMissions: missionsNow(entry.offMissions),
 					})),
-					id: String(doc._id),
+					id: gameId(doc, maps.length < played.length ? maps : null),
 					maps: cycleMaps(maps),
 					name: doc.name,
 					offMissions: maps.flatMap((entry) => entry.offMissions),
@@ -60,6 +59,25 @@ export async function poolForServer(
 			: null,
 		template: template ? templateRef(template) : null,
 	};
+}
+
+/** The game keeps 31 characters of an id: 24 of the pool, a dash and these. */
+const HOLD_HASH_LENGTH = 6;
+
+/**
+ * The pool's id as the game writes it in the first line of its map files. It
+ * writes them again only when that line changes, and a hold leaves the revision
+ * as it is, so `left` (the maps that still play) is part of the id (#3945).
+ */
+function gameId({ _id }: PoolDoc, left: readonly { map: string }[] | null) {
+	if (!left) {
+		return String(_id);
+	}
+	const hash = createHash("sha256")
+		.update(left.map((entry) => entry.map).join("\n"))
+		.digest("hex")
+		.slice(0, HOLD_HASH_LENGTH);
+	return `${_id}-${hash}`;
 }
 
 const HASH_LENGTH = 16;
