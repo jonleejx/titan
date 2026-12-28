@@ -9,13 +9,15 @@ import { defineJob } from "./types";
 
 export const petStadiumsJob = defineJob({
 	name: "pet-stadiums",
+	partFailed:
+		"Some players did not get their credits for a day of a pet stadium. It tries again every 5 minutes.",
 	async run(ctx) {
 		const settled = await settleDueStadiums(ctx.signal);
-		const paid = await payStadiumDays(ctx.signal);
-		if (settled + paid > 0) {
-			ctx.log("counted and paid pet stadiums", { paid, settled });
+		const { failed, paid } = await payStadiumDays(ctx.signal);
+		if (settled + paid + failed > 0) {
+			ctx.log("counted and paid pet stadiums", { failed, paid, settled });
 		}
-		return { paid, settled };
+		return { failed, paid, settled };
 	},
 	schedule: "*/5 * * * *",
 	timeoutMs: 4 * 60_000,

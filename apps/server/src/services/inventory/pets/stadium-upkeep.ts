@@ -15,6 +15,8 @@ import {
 	takeStadium,
 } from "./stadium-state";
 
+type ObjectId = mongoose.Types.ObjectId;
+
 const BATCH = 500;
 /** A day is paid this long after it ended, when its last hours are counted. */
 const PAY_WAIT_MS = 10 * 60_000;
@@ -54,42 +56,82 @@ export async function settleDueStadiums(
 	return done;
 }
 
-/** Pay every day that is over. The change of `open` pays it once. */
+export interface StadiumPayResult {
+	/** Days that could not be paid; the next run tries them again. */
+	failed: number;
+	paid: number;
+}
+
+/** Pay one player's day. The change of `open` pays it once. */
+const payOne = (_id: ObjectId): Promise<boolean> =>
+	withTransaction(async (session) => {
+		const row = await PetStadiumDayModel.findOneAndUpdate(
+			{ _id, open: true },
+			{ $set: { open: false } },
+			{ session }
+		).lean<{
+			_id: ObjectId;
+			cents: number;
+			day: string;
+			userId: ObjectId;
+		}>();
+		if (!row) {
+			return false;
+		}
+		if (row.cents > 0) {
+			await credit(row.userId, "credits", row.cents, {
+				meta: { day: row.day },
+				reason: "inventory.pet-stadium",
+				ref: { id: row._id, type: "PetStadiumDay" },
+				session,
+			});
+			await tellPaid(row.userId, row.cents, session);
+		}
+		return true;
+	});
+
+/** Pay every day that is over. One that fails does not hold up the others. */
 export async function payStadiumDays(
 	signal: AbortSignal,
 	now = new Date()
-): Promise<number> {
+): Promise<StadiumPayResult> {
 	const today = payDay(new Date(now.getTime() - PAY_WAIT_MS));
-	const payOne = () =>
-		withTransaction(async (session) => {
-			const row = await PetStadiumDayModel.findOneAndUpdate(
-				{ day: { $lt: today }, open: true },
-				{ $set: { open: false } },
-				{ session }
-			).lean<{
-				_id: mongoose.Types.ObjectId;
-				cents: number;
-				day: string;
-				userId: mongoose.Types.ObjectId;
-			}>();
-			if (!row) {
-				return false;
+	const result: StadiumPayResult = { failed: 0, paid: 0 };
+	let after: ObjectId | null = null;
+	for (;;) {
+		// biome-ignore lint/performance/noAwaitInLoops: one batch at a time
+		const due: { _id: ObjectId }[] = await PetStadiumDayModel.find(
+			{
+				day: { $lt: today },
+				open: true,
+				...(after ? { _id: { $gt: after } } : {}),
+			},
+			{ _id: 1 }
+		)
+			.sort({ _id: 1 })
+			.limit(BATCH)
+			.lean<{ _id: ObjectId }[]>();
+		for (const { _id } of due) {
+			if (signal.aborted) {
+				return result;
 			}
-			if (row.cents > 0) {
-				await credit(row.userId, "credits", row.cents, {
-					meta: { day: row.day },
-					reason: "inventory.pet-stadium",
-					ref: { id: row._id, type: "PetStadiumDay" },
-					session,
-				});
-				await tellPaid(row.userId, row.cents, session);
+			try {
+				// biome-ignore lint/performance/noAwaitInLoops: one player's day at a time
+				if (await payOne(_id)) {
+					result.paid += 1;
+				}
+			} catch (error) {
+				result.failed += 1;
+				logEvent(
+					"error",
+					{ action: "pets.stadium_pay_failed", dayId: String(_id) },
+					error
+				);
 			}
-			return true;
-		});
-	let paid = 0;
-	// biome-ignore lint/performance/noAwaitInLoops: one player's day at a time
-	while (!signal.aborted && (await payOne())) {
-		paid += 1;
+		}
+		if (due.length < BATCH) {
+			return result;
+		}
+		after = due.at(-1)?._id ?? null;
 	}
-	return paid;
 }

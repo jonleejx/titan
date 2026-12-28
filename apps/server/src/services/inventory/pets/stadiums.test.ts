@@ -328,15 +328,30 @@ describe("the pay", () => {
 	test("is paid once, after the day", async () => {
 		await enter(holder);
 		await callPetBack(holder, MAP, later(3));
-		expect(await payStadiumDays(live, later(4))).toBe(0);
+		expect((await payStadiumDays(live, later(4))).paid).toBe(0);
 		expect(await credits(holder)).toBe(0);
 		const tomorrow = new Date("2026-12-29T00:30:00Z");
 		await Promise.all([
 			payStadiumDays(live, tomorrow),
 			payStadiumDays(live, tomorrow),
 		]);
-		expect(await payStadiumDays(live, tomorrow)).toBe(0);
+		expect((await payStadiumDays(live, tomorrow)).paid).toBe(0);
 		expect(await credits(holder)).toBe(36);
+	});
+
+	test("that fails for one player does not hold up the others", async () => {
+		const gone = await makePlayer("gone");
+		for (const { userId } of [gone, holder]) {
+			// biome-ignore lint/performance/noAwaitInLoops: the one that fails is first
+			await PetStadiumDayModel.create({ cents: 36, day: "2026-12-28", userId });
+		}
+		await ProfileModel.deleteOne({ userId: gone.userId });
+		const tomorrow = new Date("2026-12-29T00:30:00Z");
+		const first = await payStadiumDays(live, tomorrow);
+		expect(first).toEqual({ failed: 1, paid: 1 });
+		expect(await credits(holder)).toBe(36);
+		const again = await payStadiumDays(live, tomorrow);
+		expect(again).toEqual({ failed: 1, paid: 0 });
 	});
 
 	test("stops at the most a day can bring", async () => {
