@@ -146,6 +146,7 @@ export async function loadBattlepassSection(
 }
 
 export interface BattlepassGrantResult {
+	/** False when the XP counts for nothing: no pass runs, or it is full. */
 	applied: boolean;
 	campaign: string | null;
 	from: number;
@@ -269,7 +270,7 @@ export const grantBattlepassXp: RewardHandler = async (
 	}
 	ctx.touch(steamId, "battlepass");
 	return {
-		applied: true,
+		applied: from < campaign.maxLevel,
 		campaign: campaign.slug,
 		from,
 		items,

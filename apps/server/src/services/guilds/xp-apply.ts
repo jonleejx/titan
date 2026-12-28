@@ -161,13 +161,21 @@ async function payMember(
 		{ session }
 	);
 	const amount = due.reduce((sum, l) => sum + l.passXp, 0);
-	await ctx.rewards.grant(userId, [{ amount, kind: "battlepassXp" }], {
-		reason: "guild.levelReward",
-	});
+	const { extra } = await ctx.rewards.grant(
+		userId,
+		[{ amount, kind: "battlepassXp" }],
+		{ reason: "guild.levelReward" }
+	);
+	const added = extra.some(
+		({ result }) => (result as { applied?: boolean } | null)?.applied === true
+	);
+	const got = added
+		? `You got ${amount} battle pass XP.`
+		: "Your battle pass is full, so there is no XP to add.";
 	await notifyAll(
 		[
 			{
-				message: `[${guild.tag}] ${guild.name} is now guild level ${guild.level}. You got ${amount} battle pass XP.`,
+				message: `[${guild.tag}] ${guild.name} is now guild level ${guild.level}. ${got}`,
 				recipientId: userId,
 				tag: guild.tag,
 				title: "Guild level up",

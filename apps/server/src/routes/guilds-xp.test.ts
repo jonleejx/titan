@@ -34,6 +34,7 @@ const {
 	GuildModel,
 	GuildXpModel,
 	mongoose,
+	NotificationModel,
 } = db;
 
 registerGuildTestDb();
@@ -233,6 +234,45 @@ describe("level rewards", () => {
 		);
 		expect((await payGuildLevels(NOON)).members).toBe(0);
 		expect(await passXpOf(member)).toBe(50);
+	});
+
+	test("a member with a full pass is not told they got XP (#3966)", async () => {
+		const { guild, member, owner } = await crew();
+		await settled(guild.id);
+		await GuildModel.updateOne(
+			{ _id: guild.id },
+			{ $set: { level: 6, xp: 15_000 } }
+		);
+		await GuildMemberModel.updateMany(
+			{ userId: { $in: [member.id, owner.id] } },
+			{ $set: { xp: 500 } }
+		);
+		await CampaignModel.updateMany({}, { $set: { enabled: false } });
+		const pass = await CampaignModel.create({
+			enabled: true,
+			endsAt: new Date(NOON.getTime() + 10 * DAY),
+			name: "Full Pass",
+			slug: "guildfullpass",
+			startsAt: new Date(NOON.getTime() - 10 * DAY),
+		});
+		// No rewards on the track: the last level is 101.
+		await BattlepassProgressModel.create({
+			campaignId: pass._id,
+			level: 101,
+			userId: member.id,
+			xp: 100,
+		});
+		expect((await payGuildLevels(NOON)).members).toBe(2);
+		const messageTo = async (user: TestUser) =>
+			(
+				await NotificationModel.findOne({
+					recipientId: user.id,
+					type: "guild.level",
+				}).lean()
+			)?.message;
+		expect(await messageTo(owner)).toContain("You got 50 battle pass XP.");
+		expect(await messageTo(member)).toContain("Your battle pass is full");
+		expect(await passXpOf(member)).toBe(100);
 	});
 
 	test("the owner picks a banner pattern the level has", async () => {
