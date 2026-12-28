@@ -275,7 +275,7 @@ static int SideQuestPumpkin_Place(int want, TitanSpotSide side)
 /** Tops the pumpkins up to the target, half on each side, the rest anywhere; returns how many were placed. */
 static int SideQuestPumpkin_Fill()
 {
-	if (GetEntityCount() > GetMaxEntities() - SQ_PUMPKIN_ENTITY_MARGIN)
+	if (!Titan_EntityRoom(SQ_PUMPKIN_ENTITY_MARGIN))
 	{
 		return 0;
 	}
@@ -296,7 +296,7 @@ static int SideQuestPumpkin_Fill()
 
 bool SideQuestPumpkin_Setup(char[] why, int maxlen)
 {
-	if (GetEntityCount() > GetMaxEntities() - SQ_PUMPKIN_ENTITY_MARGIN)
+	if (!Titan_EntityRoom(SQ_PUMPKIN_ENTITY_MARGIN))
 	{
 		strcopy(why, maxlen, "the map is near the entity limit");
 		return false;

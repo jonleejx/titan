@@ -61,6 +61,8 @@ int g_iEdUsed;
 int g_iEdLocked;
 int g_iEdLockedNow;
 int g_iEdPublished;
+// Edicts in use that the engine's own number misses: RemoveEdict() takes an edict off it twice (#4087).
+int g_iEdMissed;
 // Off from map end to map start: the teardown frees every edict at once.
 bool g_bEdLive;
 bool g_bEdBlock;
@@ -156,7 +158,7 @@ static void Edicts_HookCreate()
 public MRESReturn Detour_EdictsAlloc(DHookReturn result, DHookParam params)
 {
 	if (!g_bEdLive || g_iEdLockedNow <= 0
-		|| GetMaxEntities() - GetEntityCount() - g_iEdLockedNow >= EDICTS_REUSE_FREE)
+		|| GetMaxEntities() - GetEntityCount() - g_iEdMissed - g_iEdLockedNow >= EDICTS_REUSE_FREE)
 	{
 		return MRES_Ignored;
 	}
@@ -173,7 +175,7 @@ public MRESReturn Detour_EdictsAlloc(DHookReturn result, DHookParam params)
 
 public MRESReturn Detour_EdictsCreate(DHookReturn result, DHookParam params)
 {
-	if (!g_bEdLive || GetMaxEntities() - GetEntityCount() - g_iEdLockedNow >= EDICTS_BLOCK_MARGIN)
+	if (!g_bEdLive || GetMaxEntities() - GetEntityCount() - g_iEdMissed - g_iEdLockedNow >= EDICTS_BLOCK_MARGIN)
 	{
 		return MRES_Ignored;
 	}
@@ -217,7 +219,7 @@ void Edicts_OnMapStart()
 		g_iEdFreed[i] = 0;
 	}
 	g_iEdPeak = g_iEdPeakUsed = g_iEdPeakLocked = g_iEdMaxUsed = g_iEdSwept = g_iEdRefused = g_iEdTightTicks = g_iEdReuses = 0;
-	g_iEdLockedNow = 0;
+	g_iEdLockedNow = g_iEdMissed = 0;
 	Edicts_Publish(0);
 	g_bEdLive = true;
 	CreateTimer(EDICTS_TICK, Timer_Edicts, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
@@ -229,8 +231,8 @@ void Edicts_OnMapEnd()
 	Edicts_Publish(0);
 	// The recently freed count is an upper bound: round restarts free and
 	// refill hundreds of edicts at once, so the busiest moment can pass the limit.
-	LogMessage("Edicts on this map: up to %d of %d in use; busiest moment %d in use + %d recently freed; %d s near the limit, %d drops cleared, %d spawns refused, %d early reuses",
-		g_iEdMaxUsed, GetMaxEntities(), g_iEdPeakUsed, g_iEdPeakLocked, g_iEdTightTicks / 10, g_iEdSwept, g_iEdRefused, g_iEdReuses);
+	LogMessage("Edicts on this map: up to %d of %d in use; busiest moment %d in use + %d recently freed; %d s near the limit, %d drops cleared, %d spawns refused, %d early reuses, %d missed by the engine",
+		g_iEdMaxUsed, GetMaxEntities(), g_iEdPeakUsed, g_iEdPeakLocked, g_iEdTightTicks / 10, g_iEdSwept, g_iEdRefused, g_iEdReuses, g_iEdMissed);
 }
 
 void Edicts_OnPluginEnd()
@@ -292,6 +294,7 @@ public Action Timer_Edicts(Handle timer)
 
 	g_iEdLocked = locked;
 	g_iEdUsed = Edicts_InUse();
+	g_iEdMissed = g_iEdUsed - GetEntityCount();
 	if (g_iEdUsed > g_iEdBeatUsed)
 	{
 		g_iEdBeatUsed = g_iEdUsed;
