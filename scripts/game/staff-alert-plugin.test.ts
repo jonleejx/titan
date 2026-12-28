@@ -36,7 +36,7 @@ describe("staff alerts of the plugins", () => {
 	const sources = [
 		stall,
 		read("titan-admin/bans.sp"),
-		read("titan-admin/roles.sp"),
+		read("titan-admin/late.sp"),
 	];
 
 	test("a stalled wave is sent whatever the server may do and whoever is on", () => {

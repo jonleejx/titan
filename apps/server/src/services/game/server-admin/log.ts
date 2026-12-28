@@ -1,8 +1,9 @@
 // server-admin: `admin.log` — staff actions logged in game (legacy
 // titan/event.sp `OnLogAction` → `INSERT INTO serverlogs`) and fail-open
-// checks while the API was degraded (§7.5: every such join is reviewable):
-// `banCheckSkipped` (joined without a ban check) and `rolesCheckSkipped` (the
-// roles section failed: the player kept the last cached flags, or none).
+// checks (§7.5: every such join is reviewable): `banCheckSkipped` (joined
+// without a ban check) and `rolesCheckSkipped` (no live roles answer: the player
+// kept the last cached flags, or none). The plugin waits for an answer that is
+// only late (#4174), so the reason it sends says what was wrong.
 // A fail-open join also opens (or bumps) the server's alert of that kind,
 // shown with the other alerts on the staff game API page; a new alert is
 // posted to the staff Discord channel. An alert quiet for 24 h is closed by
@@ -43,10 +44,10 @@ const SKIPS: Record<
 > = {
 	banCheckSkipped: {
 		alert:
-			"Players joined without a ban check (game API degraded or the bans section missing): bans were not enforced for them.",
+			"Players joined without a ban check: the server got no ban answer from the API (see the reason), so bans were not enforced for them until it came.",
 		discord:
-			"players are joining without a ban check (%s). Bans are not enforced until the API answers.",
-		log: "joined without a ban check (game API degraded)",
+			"a player joined without a ban check (%s). Bans are not enforced for players like this until the API answers.",
+		log: "joined without a ban check",
 		title: "Ban checks skipped",
 	},
 	mvmStalled: {
@@ -60,10 +61,10 @@ const SKIPS: Record<
 	},
 	rolesCheckSkipped: {
 		alert:
-			"Players joined while the roles section failed (game API degraded): they kept their last cached admin flags, so recent staff changes did not reach them.",
+			"Players joined and the server got no live staff rights from the API (see the reason): they keep their last known rights, so a recent staff change may not have reached them.",
 		discord:
-			"admin flags could not be refreshed (%s). Players keep their last cached flags until the API answers.",
-		log: "joined without a roles check (game API degraded, cached flags kept)",
+			"a player's staff rights could not be refreshed (%s). They change as soon as the API answers.",
+		log: "joined without a live roles check",
 		title: "Roles checks skipped",
 	},
 };
