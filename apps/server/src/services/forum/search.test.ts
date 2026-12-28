@@ -2,6 +2,7 @@
 // Run: cd apps/server && bun test src/services/forum/search.test.ts
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import {
+	BlockModel,
 	createDb,
 	ForumCategoryModel,
 	ForumCommentModel,
@@ -185,6 +186,45 @@ describe("forum search", () => {
 			q: "sticky trimping",
 		});
 		expect(ids(afterDelete.items)).not.toContain(byReply.id);
+	});
+
+	test("leaves out replies under a hidden comment", async () => {
+		const [author, commenter, replier, reader] = [
+			await makeUser(),
+			await makeUser(),
+			await makeUser(),
+			await makeUser(),
+		];
+		const thread = await createThread(author, {
+			message: "which map next",
+			tagIds: [],
+			title: "Map vote",
+		});
+		const { comment } = await createComment(commenter, thread.id, {
+			content: "not this one",
+		});
+		await createComment(replier, thread.id, {
+			content: "hidden bunker strategy",
+			replyTo: comment.id,
+		});
+		const search = async (viewer: Viewer | null) => {
+			const found = await listThreads({
+				feed: "search",
+				q: "hidden bunker",
+				viewer,
+			});
+			return ids(found.items);
+		};
+		expect(await search(reader)).toEqual([thread.id]);
+
+		// The reader blocked who wrote the comment above it.
+		await BlockModel.create({ blockedId: commenter.id, blockerId: reader.id });
+		expect(await search(reader)).toEqual([]);
+		expect(await search(null)).toEqual([thread.id]);
+
+		// The comment above it is deleted.
+		await ForumCommentModel.updateOne({ _id: comment.id }, { deleted: 1 });
+		expect(await search(null)).toEqual([]);
 	});
 
 	test("pages through results by offset", async () => {

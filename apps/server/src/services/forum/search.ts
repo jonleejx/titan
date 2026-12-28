@@ -35,6 +35,7 @@ import { isLegacyComment } from "./comment-html";
 import { ForumError } from "./errors";
 import { buildRenderContext, forumExcerpt } from "./format";
 import { type ObjectId, Types } from "./mongo";
+import { hiddenParents } from "./read-state";
 import {
 	type CategoryDoc,
 	type ThreadDoc,
@@ -192,6 +193,18 @@ async function toMatches(
 	);
 }
 
+/** The replies the thread page shows: not those under a hidden comment. */
+async function shownReplies(
+	replies: CommentDoc[],
+	blocked: ObjectId[]
+): Promise<CommentDoc[]> {
+	const hidden = await hiddenParents(
+		replies.flatMap((r) => r.parentId ?? []),
+		blocked
+	);
+	return replies.filter((r) => !(r.parentId && hidden.has(String(r.parentId))));
+}
+
 /** One hit per thread: its own match, else its best reply's. */
 async function mergeHits(
 	threads: ScoredThread[],
@@ -259,10 +272,8 @@ export async function searchForum(
 	const offset = searchOffset(query.cursor);
 	const text = phraseSearch(term);
 	const dates = dateRange(query.from, query.to);
-	const notBlocked = notByBlocked(
-		"authorId",
-		await blockedIdsOf(query.viewer?.id)
-	);
+	const blocked = await blockedIdsOf(query.viewer?.id);
+	const notBlocked = notByBlocked("authorId", blocked);
 	const shown = {
 		...(query.category ? { tagIds: query.category._id } : {}),
 		...notBlocked,
@@ -297,7 +308,11 @@ export async function searchForum(
 				.maxTimeMS(SEARCH_TIME_MS)
 				.lean<CommentDoc[]>(),
 		]);
-		const merged = await mergeHits(threads, replies, shown);
+		const merged = await mergeHits(
+			threads,
+			await shownReplies(replies, blocked),
+			shown
+		);
 		return rankHits(merged, sort);
 	});
 
