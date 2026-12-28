@@ -14,6 +14,7 @@ import { firstLoadError, QueryState } from "@/components/site/query-state";
 import { RememberedList } from "@/components/site/remembered-list";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useMe } from "@/hooks/use-me";
+import { useNow } from "@/hooks/use-now";
 import { useViewerZone } from "@/hooks/use-viewer-zone";
 import { scrollBehavior } from "@/lib/a11y";
 import { api } from "@/lib/api-client";
@@ -35,13 +36,11 @@ import {
 	isOver,
 	listedOn,
 	QUARTERS,
-	type QuarterId,
-	quarterRange,
+	type RangeId,
+	rangeFor,
 	startOfDay,
 	weekStrip,
 } from "./utils";
-
-type RangeId = "week" | QuarterId;
 
 const isRange = (v: string | null): v is RangeId =>
 	v === "week" || QUARTERS.some((q) => q.id === v);
@@ -57,14 +56,6 @@ interface Group {
 	day: Date;
 	events: EventItem[];
 	key: string;
-}
-
-function rangeFor(id: RangeId, zone: string) {
-	if (id === "week") {
-		const from = startOfDay(new Date(), zone);
-		return { from, to: new Date(addDays(from, 7, zone).getTime() - 1) };
-	}
-	return quarterRange(id, new Date(), zone);
 }
 
 /** Week: 7 day buckets, each event in one of them. Quarter: one bucket per distinct start date. */
@@ -106,7 +97,13 @@ export function Upcoming() {
 	const asked = filters.param("range");
 	const range: RangeId = isRange(asked) ? asked : "week";
 	const zone = useViewerZone();
-	const { from, to } = useMemo(() => rangeFor(range, zone), [range, zone]);
+	// A page left open past midnight goes on to the new day.
+	const now = useNow(30_000);
+	const today = startOfDay(new Date(now), zone).getTime();
+	const { from, to } = useMemo(
+		() => rangeFor(range, new Date(today), zone),
+		[range, today, zone]
+	);
 	const { data, error, isPending, refetch } = useQuery({
 		queryFn: () =>
 			api.get<{ items: EventItem[] }>("/api/events/range", {
@@ -120,9 +117,8 @@ export function Upcoming() {
 	// The API sends the whole quarter; what is over in it is under Past (#4502).
 	const events = useMemo(() => {
 		const items = data?.items ?? [];
-		const now = Date.now();
 		return range === "week" ? items : items.filter((e) => !isOver(e, now));
-	}, [data, range]);
+	}, [data, now, range]);
 	const types = useMemo(() => eventTypes(events), [events]);
 	const shown = applyFilters(events, filters);
 	const groups = groupEvents(range, from, shown, zone);
