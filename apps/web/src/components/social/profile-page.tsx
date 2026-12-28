@@ -30,6 +30,7 @@ import { breadcrumbList, JsonLd } from "@/components/seo/json-ld";
 import { ActivityGraph } from "@/components/social/activity-graph/activity-graph";
 import { buildGraph } from "@/components/social/activity-graph/graph-model";
 import { CollectorWindowHost } from "@/components/social/collector-window-host";
+import { PROFILE_READ } from "@/components/social/feed-posts";
 import { ProfileDeathrun } from "@/components/social/profile-deathrun";
 import type { ProfileFirst } from "@/components/social/profile-first";
 import { inTheme, ProfileFrame } from "@/components/social/profile-frame";
@@ -70,9 +71,6 @@ import {
 } from "@/lib/seo-schema-social";
 import { getMe } from "@/lib/session";
 import { roleOf } from "@/lib/staff-role";
-
-/** Same first page the client feed asks for (`FIRST_PAGE` in social/feed.tsx). */
-const FEED_FIRST_PAGE = 25;
 
 /** Request-cached so generateMetadata and the page share one profile build. */
 const load = cache((steamId: string) =>
@@ -249,7 +247,7 @@ function loadProfilePage(steamId: string, place: ProfilePlace) {
 		place === "activity" && STEAMID64_RE.test(steamId)
 			? apiGet<FeedPage>("/api/social/feed", {
 					author: steamId,
-					limit: FEED_FIRST_PAGE,
+					limit: PROFILE_READ,
 					scope: "all",
 				}).catch(() => undefined)
 			: undefined,
