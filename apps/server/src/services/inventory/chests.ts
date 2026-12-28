@@ -18,6 +18,7 @@ import {
 	madeFrom,
 } from "../market/item-hold";
 import { shareCardSet } from "../social/moment-events-more";
+import { tradedCopies } from "./auto-slot-rules";
 import { betterRoll } from "./better-roll";
 import {
 	CARD_SERIES,
@@ -360,6 +361,37 @@ export async function seriesCards(
 }
 
 /**
+ * Uses up one copy of a card, or null without one: a plain copy that is in no
+ * trade offer or trade post when there is one, so a craft does not break a
+ * trade. Then the others, a plain one before a Shiny one, favourites last.
+ */
+async function consumeCard(
+	owner: Owner,
+	itemId: Id,
+	traded: ReadonlySet<string>,
+	session: ClientSession
+) {
+	// Never a wrapped present (#1351).
+	const mine = { itemId, userId: owner.userId, ...NOT_WRAPPED };
+	const end = { event: "used", via: "craft" } as const;
+	const spare = {
+		...mine,
+		_id: { $nin: [...traded] },
+		favourite: { $ne: true },
+		shiny: { $ne: true },
+	};
+	return (
+		(await endCopy(spare, end, session, sortSpec(["_id", 1]))) ??
+		(await endCopy(
+			mine,
+			end,
+			session,
+			sortSpec(["favourite", 1], ["shiny", 1], ["_id", 1])
+		))
+	);
+}
+
+/**
  * Use up one copy of every card (unfavourited duplicates first, legacy
  * DELETE ... LIMIT 1), or INCOMPLETE_SET. Returns the hold of what is made
  * from them (#483).
@@ -369,16 +401,11 @@ export async function consumeSet(
 	cards: readonly Pick<StoreItemDoc, "_id">[],
 	session: ClientSession
 ): Promise<Date | undefined> {
+	const traded = await tradedCopies(owner.userId, session);
 	const used: HoldCopy[] = [];
 	for (const card of cards) {
 		// biome-ignore lint/performance/noAwaitInLoops: sequential writes on one transaction session
-		const removed = await endCopy(
-			// Never a wrapped present (#1351).
-			{ itemId: card._id, userId: owner.userId, ...NOT_WRAPPED },
-			{ event: "used", via: "craft" },
-			session,
-			sortSpec(["favourite", 1], ["shiny", 1], ["_id", 1])
-		);
+		const removed = await consumeCard(owner, card._id, traded, session);
 		if (!removed) {
 			throw new InventoryError(
 				400,

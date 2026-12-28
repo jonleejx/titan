@@ -126,7 +126,7 @@ async function addSeconds(
 }
 
 /** The TFClassType number of a class name, or null when it is not known. */
-const classTypeOf = (name: string | null | undefined): number | null =>
+export const classTypeOf = (name: string | null | undefined): number | null =>
 	WEAPON_CLASSES.find(({ id }) => id === name)?.classType ?? null;
 
 /** Playtime listener: the XP of the items the player wears. */

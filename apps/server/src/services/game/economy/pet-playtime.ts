@@ -21,6 +21,7 @@ import type { PetRow } from "../../inventory/pets/views";
 import { activeSecondsOf } from "../../welcome-boost/start";
 import type { EventCtx } from "../core/registry";
 import type { PlaytimeSeconds } from "../players-chat/playtime";
+import { classTypeOf } from "./item-play";
 import { perkOf, wornPet } from "./pet-perks";
 import { petPresent } from "./pet-present";
 import { countPlay } from "./play-clock";
@@ -133,15 +134,17 @@ async function growPet(
 /** Playtime listener: XP, hunger and presents of the worn pet. */
 export async function countPetPlay(
 	ctx: EventCtx,
-	{ afk, team, window }: PlaytimeSeconds & { window: { from: Date; to: Date } }
+	played: PlaytimeSeconds & { window: { from: Date; to: Date } }
 ): Promise<void> {
+	const { afk, className, team, window } = played;
 	const { steamId, userId } = ctx;
 	// As for the player's own XP: nothing on a developer's test server.
 	if (!(steamId && userId) || ctx.server.trust === "dev") {
 		return;
 	}
 	const active = activeSecondsOf({ ...team, afk });
-	const row = active > 0 ? await wornPet(ctx, userId) : null;
+	const row =
+		active > 0 ? await wornPet(ctx, userId, classTypeOf(className)) : null;
 	if (!row) {
 		await stopPerks(ctx, steamId);
 		return;

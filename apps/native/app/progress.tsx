@@ -33,7 +33,7 @@ import { useApiMutation } from "@/hooks/use-api-mutation";
 import { useUserId } from "@/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
 import {
-	taskReopened,
+	resetPassed,
 	weeklyClaimPath,
 	weeklyTierView,
 	withWeeklyClaimed,
@@ -168,13 +168,12 @@ function Dailies({ state }: { state: DailiesState }) {
 	const claimWeekly = useClaimWeekly();
 	const queryClient = useQueryClient();
 	const now = useNow();
-	const { tasks } = state;
 	// The screen stayed open past a reset: the button comes with the answer.
 	useEffect(() => {
-		if (taskReopened(tasks, now)) {
+		if (resetPassed(state, now)) {
 			queryClient.invalidateQueries({ queryKey: keys.dailies() });
 		}
-	}, [now, queryClient, tasks]);
+	}, [now, queryClient, state]);
 	return (
 		<View>
 			<SectionTitle
@@ -193,7 +192,7 @@ function Dailies({ state }: { state: DailiesState }) {
 				/>
 			</View>
 			<View className="border-border border-t">
-				{tasks.map((task) => (
+				{state.tasks.map((task) => (
 					<DailyTaskRow
 						claiming={claim.isPending && claim.variables === task.key}
 						key={task.key}

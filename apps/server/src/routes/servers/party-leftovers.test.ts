@@ -1,7 +1,12 @@
 // What a party leaves behind when somebody goes: places in the server queue,
 // invites and questions to join. The rest: party.test.ts.
 import { beforeEach, describe, expect, test } from "bun:test";
-import { PARTY_AWAY_MS, type PartyState } from "@hype/contracts/party";
+import {
+	type OpenParties,
+	PARTY_ASK_MS,
+	PARTY_AWAY_MS,
+	type PartyState,
+} from "@hype/contracts/party";
 import type { ServerQueueState } from "@hype/contracts/server-queue";
 
 import {
@@ -137,6 +142,26 @@ test("a removed member's invites open nothing any more", async () => {
 	// The leader may still invite them.
 	await ok("/invites", leader, { steamId: other.steamId });
 	expect((await ok("/join", other, { id })).party?.members).toHaveLength(2);
+});
+
+test("a question to join that lapsed can be asked again", async () => {
+	const { id } = await start({ joinMode: "ask" });
+	const asked = async () => {
+		const res = await call("GET", "/servers/party/open", { user: friend });
+		return ((await res.json()) as OpenParties).items.map((one) => one.asked);
+	};
+	await ok("/join", friend, { id });
+	expect(await asked()).toEqual([true]);
+	// Nobody opened the party since: the question is still stored.
+	const longAgo = new Date(Date.now() - PARTY_ASK_MS - 1000);
+	await PartyModel.updateOne(
+		{ "requests.steamId": friend.steamId },
+		{ $set: { "requests.$.sentAt": longAgo } }
+	);
+	expect(await asked()).toEqual([false]);
+	await ok("/join", friend, { id });
+	expect(await asked()).toEqual([true]);
+	expect((await read(leader)).party?.requests).toHaveLength(1);
 });
 
 describe("a block", () => {
