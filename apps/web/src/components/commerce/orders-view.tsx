@@ -161,7 +161,7 @@ export function OrdersView({ query = "" }: { query?: string }) {
 				<div className="mb-4 max-w-xl space-y-2">
 					<ListSearch
 						label="Search your orders"
-						placeholder="Search orders by type, status or number"
+						placeholder="Search type, status or number"
 					/>
 					<SearchSummary
 						clearHref="/orders"
