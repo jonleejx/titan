@@ -177,10 +177,10 @@ addons_fetch() {
 		P_NAMES=$(pinned "$u/prop_common.txt" 18d35f39f344d5d956a9ddc60b483c76745190fa92d9babe48e5794048c9990b) || exit 1
 		P_CFG=$(pinned "$u/prophunt_config.cfg" a8e70eb7b8bbcc28982d829e8f9e9af15043e107c9c8c914afa74a1a90420226) || exit 1
 	fi
-	# TITAN_GAMEMODES=1 on x1000: Deathrun Rebalance for dr_ maps (titantf/Deathrun-Rebalance v1.0.2, release of
+	# TITAN_GAMEMODES=1 on x1000: Deathrun Rebalance for dr_ maps (titantf/Deathrun-Rebalance v1.0.3, release of
 	# 28 Dec 2026, titantf/titan#1117): plugin, attribute limits and its cvars, all from the release zip.
 	if [[ $TITAN_MODE == x1000 && $TITAN_GAMEMODES == 1 ]]; then
-		D_ZIP=$(pinned https://github.com/titantf/Deathrun-Rebalance/releases/download/v1.0.2/deathrun-rebalance.zip 5ca78493ea733353db787ffef9a21871b18171ab4f434478ff19853d4cdc7927) || exit 1
+		D_ZIP=$(pinned https://github.com/titantf/Deathrun-Rebalance/releases/download/v1.0.3/deathrun-rebalance.zip c363fba727b72f61625b66d38e0a15eaa8304a6cc18cff08836fe47730b59281) || exit 1
 	fi
 	# TITAN_GAMEMODES=1 on x1000: Zombie Mod (titantf/Zombie-Mod v1.0.20, release of 24 Dec 2026, titantf/titan#110):
 	# plugin, class and weapon stats, gamedata and texts, all from the release zip.
@@ -392,6 +392,8 @@ addons_install() {
 			|| { say "JSE Tracker compile FAILED (see $LOG)"; exit 1; }
 		chmod a+r "$x/jse_tracker.smx"
 		tf2_install "$x/jse_tracker.smx" "$SM/plugins/disabled/jump/"
+		# jse_core makes data/jse with mode 0x775, not 0775: tf2 can't write there, no jump bot recordings (#4143). chmod repairs it.
+		as_tf2 mkdir -p "$SM/data/jse"; as_tf2 chmod 755 "$SM/data/jse"; as_tf2 mkdir -p "$SM/data/jse/jumpbot/.cache"
 		tf2_install "$M_GG" "$SM/plugins/disabled/gungame/"
 		tf2_install "$M_GG_DATA" "$SM/data/"; tf2_install "$M_GG_GD" "$SM/gamedata/"
 		s=$BUILD/sm/addons/sourcemod/scripting
@@ -411,14 +413,14 @@ addons_install() {
 		tf2_install "$x/addons/sourcemod/translations/bowling.phrases.txt" "$SM/translations/"
 		tf2_install "$B_HIT" "$B_ROLL" "$TF/sound/bowling/"
 	fi
-	# Dodgeball: the archive's plugin sends rockets only on a map whose name starts with tfdb_, never on a Workshop map (#4086).
-	# Fort Wars turns itself off the same way without fw_: ctf_minetest (#4096).
-	for x in dodgeball/tf2_dodgeball fortwars/fortwars; do
+	# Archive plugins corrected by dodgeball_maps.py, which says how: Dodgeball and Fort Wars on Workshop maps (#4086, #4096),
+	# MGE's error on the map after an MGE map (#4142), Deathrun's count of runners at the round end (#4144).
+	for x in dodgeball/tf2_dodgeball fortwars/fortwars mge/mgemod deathrun/saxtonhale_saxton; do
 		[[ -f $SM/plugins/disabled/$x.smx ]] || continue
 		n=${x#*/}.smx
 		if python3 -I "$G/server/dodgeball_maps.py" "$SM/plugins/disabled/$x.smx" "$BUILD/$n" >>"$LOG" 2>&1; then
 			chmod a+r "$BUILD/$n"; tf2_install "$BUILD/$n" "$SM/plugins/disabled/${x%/*}/"
-		elif [[ $? != 3 ]]; then say "WARNING: $n is not the file #4086 and #4096 correct, it does nothing on Workshop maps"; fi
+		elif [[ $? != 3 ]]; then say "WARNING: $n is not the file dodgeball_maps.py corrects (#4086, #4096, #4142, #4144)"; fi
 	done
 	# Prop Hunt (P_CFG): map-cfg/prophunt/ph_.cfg loads the archive's disabled/prophunt/prophunt, which turns itself off
 	# on a map without data/prophunt/maps/<first two parts of the map name>.cfg (data/prophunt/README.md).
