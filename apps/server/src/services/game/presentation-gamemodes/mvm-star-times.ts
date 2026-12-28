@@ -217,6 +217,35 @@ interface ClearedField {
 	clears: number[];
 }
 
+const fieldId = (field: TimeField) =>
+	JSON.stringify([
+		field.map,
+		field.popfile,
+		field.teamSize,
+		Boolean(field.x1000),
+		Boolean(field.extendedUpgrades),
+	]);
+
+/**
+ * Missions whose few clears count no more, such as a run that staff called
+ * invalid, lose the times of them (#4034). With enough clears they keep them.
+ */
+async function dropEmptied(fields: readonly ClearedField[]): Promise<number> {
+	const cleared = new Set(fields.map(({ _id }) => fieldId(_id)));
+	const rows = await NovusStarTimesModel.find(
+		{ clears: { $gt: 0, $lt: MVM_RATING.clearsNeeded } },
+		{ extendedUpgrades: 1, map: 1, popfile: 1, teamSize: 1, x1000: 1 }
+	).lean<(TimeField & { _id: mongoose.Types.ObjectId })[]>();
+	const emptied = rows.filter((row) => !cleared.has(fieldId(row)));
+	if (emptied.length > 0) {
+		await NovusStarTimesModel.updateMany(
+			{ _id: { $in: emptied.map(({ _id }) => _id) } },
+			{ $set: { clears: 0, day: "", times: [] } }
+		);
+	}
+	return emptied.length;
+}
+
 /**
  * Works out again what the recorded ranked clears ask for. A run counts once,
  * however many players it had. With enough clears the times change at most once
@@ -254,7 +283,7 @@ export async function updateStarTimes(
 			},
 		},
 	]).allowDiskUse(true);
-	let updated = 0;
+	let updated = await dropEmptied(fields);
 	for (const { _id, clears } of fields) {
 		const target = clearedStarTimes(clears);
 		if (!target) {
@@ -264,7 +293,10 @@ export async function updateStarTimes(
 		const before = await readStored(_id);
 		const known =
 			(before?.clears ?? 0) >= MVM_RATING.clearsNeeded ? asTimes(before) : null;
-		const same = before?.clears === clears.length && !known;
+		const same =
+			!known &&
+			before?.clears === clears.length &&
+			target.every((time, i) => time === before.times[i]);
 		if (same || (known && before && before.day >= day)) {
 			continue;
 		}
