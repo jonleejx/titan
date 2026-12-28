@@ -2,7 +2,8 @@
 // commerce-item-sales job, so no page counts orders. A sold copy is one a
 // player paid for (credits or gems, also as a present for somebody else);
 // staff grants, rewards and drops are no shop purchases and never count. The
-// shop has no refunds. Sales between players are counted apart.
+// shop has no refunds, but a supply order that was cancelled or refunded before
+// it arrived sold nothing. Sales between players are counted apart.
 import {
 	ITEM_SALES_DAYS,
 	type ItemNumbers,
@@ -14,6 +15,7 @@ import {
 	MarketSaleModel,
 	mongoose,
 	ShopPurchaseModel,
+	SupplyOrderModel,
 } from "@hype/db";
 
 import { ownedOf } from "../inventory/staff-items/facts";
@@ -57,7 +59,12 @@ export async function countItemSales(
 ): Promise<{ items: number }> {
 	const weekStart = new Date(now.getTime() - WEEK_MS);
 	const firstDay = new Date(`${chartStart(now)}T00:00:00.000Z`);
+	// The purchases of the supply orders whose price went back.
+	const undone = await SupplyOrderModel.distinct("purchaseId", {
+		status: { $in: ["cancelled", "refunded"] },
+	});
 	const rows = await ShopPurchaseModel.aggregate<CountedItem>([
+		...(undone.length > 0 ? [{ $match: { _id: { $nin: undone } } }] : []),
 		{ $project: { createdAt: 1, "items.itemId": 1, "items.price": 1 } },
 		{ $unwind: "$items" },
 		{
