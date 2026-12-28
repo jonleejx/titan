@@ -47,7 +47,6 @@
 #include <titan/lowperf>
 #include <titan/events/presentation-gamemodes>
 #undef REQUIRE_PLUGIN
-#include <tf2attributes>
 #include <titan/chat>
 #include <titan/modes>
 #define REQUIRE_PLUGIN
@@ -67,6 +66,7 @@
 #include "titan-plus/lost_data.sp"
 #include "titan-plus/lost_pure.sp"
 #include "titan-plus/lost.sp"
+#include "titan-plus/lost_room.sp"
 #include "titan-plus/lost_presets_pure.sp"
 #include "titan-plus/lost_menu.sp"
 #include "titan-plus/lost_search.sp"
@@ -106,7 +106,6 @@ public void OnPluginStart()
 
 	g_bApi = LibraryExists(TITAN_API_LIBRARY);
 	g_bChat = LibraryExists("titan-chat");
-	g_bAttrib = LibraryExists("tf2attributes");
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		Plus_ResetClient(client);
@@ -172,10 +171,6 @@ public void OnLibraryAdded(const char[] name)
 	{
 		g_bChat = true;
 	}
-	else if (StrEqual(name, "tf2attributes"))
-	{
-		g_bAttrib = true;
-	}
 }
 
 public void OnLibraryRemoved(const char[] name)
@@ -187,10 +182,6 @@ public void OnLibraryRemoved(const char[] name)
 	else if (StrEqual(name, "titan-chat"))
 	{
 		g_bChat = false;
-	}
-	else if (StrEqual(name, "tf2attributes"))
-	{
-		g_bAttrib = false;
 	}
 }
 

@@ -97,7 +97,7 @@ describe("a setting changed in game reaches every plugin (#4499)", () => {
 
 	test("the answer of !effects says what stays", () => {
 		expect(read("titan-cosmetics/effects.sp")).toContain(
-			"Unusual hats and the special point of Lost Trails stay"
+			"Unusual hats and weapons stay"
 		);
 	});
 });

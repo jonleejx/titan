@@ -2,7 +2,7 @@
 // Hook_Effects). The particles are hidden from viewers with `hideEffects`, from their owner in
 // first person, and while the owner is dead or hidden (titan/hidden.inc). The viewer's
 // settings are cached (no getter on the SetTransmit hot path), and so is the owner's
-// state for one tick: a full server asks for up to 32 x 6 points x 32 viewers (#1817).
+// state for one tick: a full server asks for up to 32 x 7 points x 32 viewers (#1817).
 
 bool g_bHideEffects[MAXPLAYERS + 1];
 bool g_bLowPerformance[MAXPLAYERS + 1];
@@ -68,7 +68,7 @@ void Effects_SetFlags(int edict)
  * setting) set m_nForceTauntCam, taunts use the taunt camera. A cached copy of
  * the setting was used before; it was read once per connect and !tp / !fp do not
  * refresh it, so a player who turned third person on never saw their own lost
- * trails (the special point, an attribute drawn by the game, still showed).
+ * trails.
  */
 bool Effects_InThirdPerson(int client)
 {

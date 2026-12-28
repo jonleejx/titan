@@ -1815,6 +1815,14 @@
 			"plugin": "titan-plus"
 		},
 		{
+			"default": "8",
+			"description": "Unusual effects that one player can show at once: their Unusual hats and weapon, then as many of their lost trail points as still fit (0 = no limit)",
+			"max": null,
+			"min": "0",
+			"name": "titan_effects_player_max",
+			"plugin": "titan-plus"
+		},
+		{
 			"default": "1",
 			"description": "Trail gun (#376): Titan+ players launch a random prop with right click and a melee weapon (0 off)",
 			"max": "1",

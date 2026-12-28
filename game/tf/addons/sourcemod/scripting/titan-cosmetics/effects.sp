@@ -49,9 +49,9 @@ public Action Command_ToggleEffects(int client, int args)
 	{
 		TitanAPI_SetSetting(client, "hideEffects", g_bHideEffects[client] ? 1 : 0);
 	}
-	// TF2 draws those two for everybody at once: no plugin can keep them from one player (#4499).
+	// TF2 draws those for everybody at once: no plugin can keep them from one player (#4499).
 	Cosmetics_Reply(client, g_bHideEffects[client]
-		? "Now hiding effects. Unusual hats and the special point of Lost Trails stay: TF2 draws those itself."
+		? "Now hiding effects. Unusual hats and weapons stay: TF2 draws those itself."
 		: "No longer hiding effects.");
 	return Plugin_Handled;
 }
