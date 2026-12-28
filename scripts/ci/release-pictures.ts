@@ -10,10 +10,13 @@
 // (apps/server/src/services/updates/release-pictures.ts).
 //
 // Only a picture with its own alt text is used, by someone who can push here,
-// never one of a staff page, and never one of work players cannot see. Text
-// outside the two marks is left as it is.
+// never one of a staff page, and never one of work players cannot see. The
+// comment has to say that the names of players are blurred, or that there are no
+// player names, or release-pictures.json has the picture as looked at: true shows
+// it, false never does. Text outside the two marks is left as it is.
 
 import { spawnSync } from "bun";
+import lookedAt from "./release-pictures.json";
 
 const REPO = "titantf/titan";
 const API = "https://api.github.com";
@@ -37,7 +40,19 @@ const FILE_RE = /\.(?:png|jpe?g|webp|gif)(?:\?|$)/i;
 
 /** Not for players, by the words of a title or an alt text. */
 const INSIDE_RE =
-	/\b(?:admins?|staff|root|moderat\w*|owner|before|old|logs?|database|terminal|console output|workflows?|ci|github|runners?|sentry|grafana|billing|invoices?|e-?mails?|ip|address\w*|tokens?|secrets?|exploit\w*|vulnerab\w*|security|bans?|banned|reports?)\b/i;
+	/\b(?:admins?|staff|root|moderat\w*|owner|before|old|logs?|database|terminal|console output|workflows?|ci|github|runners?|sentry|grafana|billing|invoices?|e-?mails?|ip|address\w*|tokens?|secrets?|exploit\w*|vulnerab\w*|security|bans?|banned|reports?|editor|designer|portal|dashboard)\b/i;
+/** Staff pages in the proof itself: which picture is theirs is not known. */
+const STAFF_PAGE_RE = /\/admin\b|\badmin\b|\bstaff\b/i;
+/** Two states in one picture: without its comment nobody can read it. */
+const PAIR_RE = /\bbefore\b[^\n]{0,30}\b(?:left|right|top|above)\b/i;
+/**
+ * Nearly every page can show a player's name, so the proof has to say that they
+ * are blurred. A test account is not enough: it stands between real names.
+ */
+const NAMES_HIDDEN_RE =
+	/\bno player names?\b|\bnames?\b(?![^.\n]{0,40}\bnot\b)[^.\n|]{0,40}\b(?:blurred|pixelated)\b/i;
+/** Pictures that were looked at one by one: may players see it? */
+const LOOKED_AT = new Map<string, boolean>(Object.entries(lookedAt));
 const INSIDE_LABELS = new Set([
 	"area:docs",
 	"area:infra",
@@ -55,8 +70,8 @@ const INSIDE_LABELS = new Set([
 const DEVICE_RE =
 	/\b(?:desktop|computer|phone|ipad|tablet|mobile|light|dark|theme|mode|wide|small|after|now|live|with|screenshot|picture|first|second|titan\.tf|\d+(?:x\d+|px)?)\b/gi;
 const WORD_RE = /[a-z]{3,}/gi;
-/** One word is enough when it is a name: `Collection, desktop`. */
-const NAME_RE = /\b[A-Z][a-z]{3,}/;
+/** A caption, not a note: `storage zero` is one. */
+const CAPTION_RE = /^[A-Z0-9]/;
 /** A title's own marks: `[Launcher]`, `Pets:` stays. */
 const TITLE_MARK_RE = /^(?:\s*(?:\[[^\]]*\]|\([^)]*\)))+\s*/;
 const SMALL_RE = /\b(?:phone|mobile)\b/i;
@@ -108,7 +123,7 @@ export const refsIn = (message: string): number[] => [
  */
 function altOf(alt: string, issue: Issue): string | null {
 	const words = alt.replace(DEVICE_RE, " ");
-	if (NAME_RE.test(words) || (words.match(WORD_RE)?.length ?? 0) > 1) {
+	if (CAPTION_RE.test(alt) && (words.match(WORD_RE)?.length ?? 0) > 1) {
 		return alt.slice(0, ALT_MAX);
 	}
 	return issue.labels.includes("type:feature")
@@ -126,6 +141,9 @@ const size = (alt: string): number => {
 
 /** The pictures of a comment that may be shown to players. */
 function picturesOf(comment: Comment): Picture[] {
+	if (STAFF_PAGE_RE.test(comment.body) || PAIR_RE.test(comment.body)) {
+		return [];
+	}
 	return [...comment.body.matchAll(PICTURE_RE)].flatMap((match) => {
 		const alt = plain(match[1] ?? "");
 		const url = match[2] ?? "";
@@ -151,7 +169,10 @@ export function proofOf(
 		return null;
 	}
 	for (const comment of issue.comments.toReversed()) {
-		const pictures = trusted(comment.author) ? picturesOf(comment) : [];
+		const hidden = NAMES_HIDDEN_RE.test(comment.body);
+		const pictures = (
+			trusted(comment.author) ? picturesOf(comment) : []
+		).filter(({ url }) => LOOKED_AT.get(url) ?? hidden);
 		const [picture] = pictures
 			.toSorted((a, b) => size(a.alt) - size(b.alt))
 			.flatMap(({ alt, url }) => {
@@ -185,6 +206,7 @@ export function assign(
 	const found = new Map<string, Picture[]>(
 		releases.map((release) => [release.tag, []])
 	);
+	const used = new Set<string>();
 	const best = issues.toSorted(
 		(a, b) => rank(b) - rank(a) || b.number - a.number
 	);
@@ -197,7 +219,13 @@ export function assign(
 					publishedAt < proof.at && named.includes(issue.number)
 			);
 		const pictures = release && found.get(release.tag);
-		if (proof && pictures && pictures.length < MAX_PICTURES) {
+		if (
+			proof &&
+			pictures &&
+			pictures.length < MAX_PICTURES &&
+			!used.has(proof.picture.url)
+		) {
+			used.add(proof.picture.url);
 			pictures.push(proof.picture);
 		}
 	}

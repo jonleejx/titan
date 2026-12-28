@@ -10,12 +10,20 @@ import {
 	refsIn,
 	withPictures,
 } from "./release-pictures";
+import lookedAt from "./release-pictures.json";
 
 const HOST = "https://gist.githubusercontent.com/maker/1/raw";
 const PROOF_AT = "2026-12-28T10:00:00Z";
 const pic = (alt: string, file = "after.png") => `![${alt}](${HOST}/${file})`;
-const issue = (body: string, change: Partial<Issue> = {}): Issue => ({
-	comments: [{ author: "maker", body, createdAt: PROOF_AT }],
+const HIDDEN = "Player names are blurred.";
+const issue = (
+	body: string,
+	change: Partial<Issue> = {},
+	names = HIDDEN
+): Issue => ({
+	comments: [
+		{ author: "maker", body: `${names}\n${body}`, createdAt: PROOF_AT },
+	],
 	done: true,
 	labels: ["type:bug"],
 	number: 7,
@@ -30,8 +38,8 @@ const release = (n: number, at: string, issues = [7]): Release => ({
 	tag: `plugins-v3.3.0.${n}`,
 });
 const maker = (login: string) => login === "maker";
-const altIn = (body: string, change: Partial<Issue> = {}) =>
-	proofOf(issue(body, change), maker)?.picture.alt;
+const altIn = (body: string, change: Partial<Issue> = {}, names = HIDDEN) =>
+	proofOf(issue(body, change, names), maker)?.picture.alt;
 
 describe("release pictures", () => {
 	test("a commit names its issues", () => {
@@ -57,6 +65,53 @@ describe("release pictures", () => {
 			altIn(pic("Shop cards"), { labels: ["type:security"] })
 		).toBeUndefined();
 		expect(proofOf(issue(pic("Shop cards")), () => false)).toBeNull();
+	});
+
+	test("no staff page, and no pair of two states", () => {
+		const shop = pic("Shop cards, desktop");
+		expect(altIn(shop)).toBe("Shop cards, desktop");
+		expect(altIn(`On the staff page too.\n${shop}`)).toBeUndefined();
+		expect(altIn(pic("Editor of the shop"))).toBeUndefined();
+		expect(altIn(`Before on the left.\n${shop}`)).toBeUndefined();
+	});
+
+	test("the proof says that no player's name is in the picture", () => {
+		const shop = pic("Shop cards");
+		expect(altIn(shop, {}, "")).toBeUndefined();
+		expect(altIn(shop, {}, "With a test account.")).toBeUndefined();
+		expect(altIn(shop, {}, "One row is blurred.")).toBeUndefined();
+		expect(altIn(shop, {}, "Names are not blurred.")).toBeUndefined();
+		expect(altIn(shop, {}, "| Player | Hidden |")).toBeUndefined();
+		expect(altIn(shop, {}, "Names are covered by tests.")).toBeUndefined();
+		expect(altIn(shop, {}, "Names of players are blurred.")).toBe("Shop cards");
+		expect(altIn(shop, {}, "There are no player names.")).toBe("Shop cards");
+	});
+
+	test("a picture that was looked at needs no line, or is never shown", () => {
+		const picked = (shown: boolean, names: string) => {
+			const url = Object.entries(lookedAt).find(([, ok]) => ok === shown)?.[0];
+			const proof = issue(`![Shop cards](${url})`, {}, names);
+			const [comment] = proof.comments;
+			const author = url?.split("/")[3] ?? "";
+			return proofOf(
+				{ ...proof, comments: comment ? [{ ...comment, author }] : [] },
+				(login) => login === author
+			)?.picture.url;
+		};
+		expect(picked(true, "")).toBeString();
+		expect(picked(false, HIDDEN)).toBeUndefined();
+	});
+
+	test("a caption has words of its own, and a picture is shown once", () => {
+		expect(altIn(pic("storage zero"))).toBeUndefined();
+		expect(altIn(pic("Questions"))).toBeUndefined();
+		const body = pic("Shop cards");
+		const found = assign(
+			[release(1, "07:00", [7, 8]), release(2, "08:00", [8])],
+			[issue(body), issue(body, { number: 8 })],
+			maker
+		);
+		expect([...found.values()].flat()).toHaveLength(1);
 	});
 
 	test("a picture without words of its own has a feature's name, not a bug's", () => {
