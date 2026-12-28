@@ -33,6 +33,7 @@ enum struct Part
 	int kind;
 	int plugin;
 	int part;
+	bool ended;
 }
 
 char g_sWho[Who_Count][] = { "target", "spy", "enemy", "friend" };

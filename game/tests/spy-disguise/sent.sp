@@ -73,9 +73,14 @@ public void OnGameFrame()
 	}
 	for (int i = g_hParts.Length - 1; i >= 0; i--)
 	{
-		if (EntRefToEntIndex(g_hParts.Get(i, Part::ref)) <= MaxClients)
+		int entity = EntRefToEntIndex(g_hParts.Get(i, Part::ref));
+		if (entity <= MaxClients)
 		{
 			g_hParts.Erase(i);
+		}
+		else if (Ended(entity))
+		{
+			g_hParts.Set(i, true, Part::ended);
 		}
 	}
 	for (int plugin = 0; plugin < PLUGINS; plugin++)
@@ -128,6 +133,7 @@ void Know(int ref, int kind, int plugin, int part)
 	known.kind = kind;
 	known.plugin = plugin;
 	known.part = part < 7 ? part : 6;
+	known.ended = false;
 	g_hParts.PushArray(known);
 }
 
@@ -145,13 +151,22 @@ void Read(int who)
 	{
 		g_hParts.GetArray(i, part);
 		int entity = EntRefToEntIndex(part.ref);
-		if (!InSnapshot(who, entity) || Ended(entity))
+		if (!InSnapshot(who, entity))
 		{
 			continue;
 		}
-		g_iSent[who][part.kind][part.plugin][part.part]++;
 		char name[64];
 		FormatEx(name, sizeof(name), "%s %s", g_sPlugins[part.plugin], g_sParts[part.plugin][part.part]);
+		if (part.ended || Ended(entity))
+		{
+			// The game takes the name away when the effect is removed, one tick before the entity goes.
+			if (!Ended(entity) && g_hTold.SetValue("removed", 1, false))
+			{
+				LogMessage("DSG info %s had just been removed when this snapshot was read", name);
+			}
+			continue;
+		}
+		g_iSent[who][part.kind][part.plugin][part.part]++;
 		if (part.kind == Kind_Own && (g_bNothing || g_bWas[who]) && Undrawn(entity))
 		{
 			if (g_hTold.SetValue(name, 1, false))
