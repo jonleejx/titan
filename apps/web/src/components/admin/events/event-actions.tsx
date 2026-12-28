@@ -47,6 +47,8 @@ export function EventActions({ row }: { row: StaffEventRow }) {
 	};
 	const base = `/api/events/${row.id}`;
 	const dates = row.series?.dates ?? 1;
+	/** Then there is no first date to remove alone: the rest goes together. */
+	const firstCancelled = row.series?.firstCancelled ?? false;
 	const told = row.host ? " The host was told why." : "";
 
 	const approve = useMutation({
@@ -141,7 +143,9 @@ export function EventActions({ row }: { row: StaffEventRow }) {
 					{canApprove ? (
 						<DropdownMenuItem onClick={() => approve.mutate()}>
 							<CheckIcon aria-hidden />
-							{dates > 1 ? `Approve all ${dates} dates` : "Approve"}
+							{dates > 1 && !firstCancelled
+								? `Approve all ${dates} dates`
+								: "Approve"}
 						</DropdownMenuItem>
 					) : null}
 					{row.deleted ? (
@@ -183,8 +187,10 @@ export function EventActions({ row }: { row: StaffEventRow }) {
 				</DropdownMenuContent>
 			</DropdownMenu>
 			<RejectEventDialog
-				dates={dates}
-				onConfirm={(reason, all) => reject.mutate({ all, reason })}
+				dates={firstCancelled ? 1 : dates}
+				onConfirm={(reason, all) =>
+					reject.mutate({ all: all || firstCancelled, reason })
+				}
 				onOpenChange={setRejecting}
 				open={rejecting}
 				pending={row.pending}
