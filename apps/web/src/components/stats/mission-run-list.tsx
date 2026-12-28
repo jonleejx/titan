@@ -117,14 +117,22 @@ function Run({
 			/>
 			<div className="min-w-0 flex-1 space-y-1.5">
 				<div className="flex items-start justify-between gap-3 max-[19rem]:flex-wrap">
-					<h2 className="min-w-0 break-words font-display font-extrabold text-[15px] uppercase leading-tight sm:text-lg">
-						<Link
-							className="outline-none after:absolute after:inset-0 focus-visible:underline"
-							href={missionRunHref(run.id)}
-						>
-							{mission.name}
-						</Link>
-					</h2>
+					<div className="min-w-0 space-y-1.5">
+						<h2 className="min-w-0 break-words font-display font-extrabold text-[15px] uppercase leading-tight sm:text-lg">
+							<Link
+								className="outline-none after:absolute after:inset-0 focus-visible:underline"
+								href={missionRunHref(run.id)}
+							>
+								{mission.name}
+							</Link>
+						</h2>
+						<p className="text-muted-foreground text-xs">
+							{facts.join(", ")}
+							{" · "}
+							<RelativeTime date={run.completedAt} withTitle />
+							{why ? ` · ${why}` : null}
+						</p>
+					</div>
 					<span className="shrink-0 text-right text-sm">
 						{seconds === null ? null : (
 							<b className="block tabular-nums">
@@ -135,16 +143,10 @@ function Run({
 						<RunMarks personalBest={run.personalBest} rank={run.rank} />
 					</span>
 				</div>
-				<p className="text-muted-foreground text-xs">
-					{facts.join(", ")}
-					{" · "}
-					<RelativeTime date={run.completedAt} withTitle />
-					{why ? ` · ${why}` : null}
-				</p>
 				{status === "invalid" ? <RunInvalid invalid={run.invalid} /> : null}
 				<Earned rewards={run.rewards} />
 				{/* Over the link of the whole row, so the names open their profiles. */}
-				<div className="relative z-10 w-fit max-w-full text-[13px]">
+				<div className="relative z-10 w-fit max-w-full pt-1 text-[13px]">
 					<Team me={me} players={players} waves={run.waves} />
 				</div>
 			</div>
