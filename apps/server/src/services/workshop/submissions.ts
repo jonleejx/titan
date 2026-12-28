@@ -34,6 +34,7 @@ import {
 import { planEditedDesign, saveDesign, withDesign } from "./designer";
 import { missionOf, pageEdit } from "./mission-rules";
 import { requestRemoval } from "./publish/request";
+import { tellRemoved } from "./removal-notice";
 import { logIfStaff } from "./staff-log";
 import {
 	fieldsOf,
@@ -402,11 +403,16 @@ export async function deleteSubmission(
 	}
 	const doc = await findVisibleSubmission(id, actor);
 	await withTransaction(async (session) => {
-		await WorkshopSubmissionModel.updateOne(
-			{ _id: doc._id },
+		const { modifiedCount } = await WorkshopSubmissionModel.updateOne(
+			{ _id: doc._id, deleted: { $ne: true } },
 			{ $set: { deleted: true, remarks: reason } },
 			{ session }
 		);
+		// The same delete sent twice tells the creator once.
+		if (modifiedCount === 1) {
+			const about = { label: workshopLabel(doc), userId: doc.userId };
+			await tellRemoved(actor, "submission", about, reason, session);
+		}
 		await reverseWorkshopTickets(actor, doc, reason, session);
 		await requestRemoval(session, doc._id);
 		await withdrawPost(doc, session);

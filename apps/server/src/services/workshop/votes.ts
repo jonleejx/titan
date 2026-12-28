@@ -31,6 +31,7 @@ import {
 	toObjectId,
 	WorkshopError,
 } from "./common";
+import { tellRemoved } from "./removal-notice";
 import { logIfStaff, logVoteEdit } from "./staff-log";
 import { consumeVotingTickets } from "./tickets";
 import { keepBetTerms } from "./vote-bet-lock";
@@ -278,11 +279,15 @@ export async function deleteVote(
 	}
 	const series = await withTransaction(async (session) => {
 		const now = new Date();
-		await VoteModel.updateOne(
-			{ _id: vote._id },
+		const { modifiedCount } = await VoteModel.updateOne(
+			{ _id: vote._id, deleted: { $ne: true } },
 			{ $set: { deleted: true, remarks: reason } },
 			{ session }
 		);
+		if (modifiedCount === 1) {
+			const about = { label: `Your vote "${vote.title}"`, userId: vote.userId };
+			await tellRemoved(actor, "vote", about, reason, session);
+		}
 		await endVoteBets(vote._id, now, session, "deleted");
 		await endQuiz(vote._id, now, session, "deleted");
 		const why = ` (${all ? "whole series; " : ""}reason: ${reason || "none"})`;
