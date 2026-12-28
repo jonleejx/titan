@@ -1,5 +1,6 @@
 "use client";
 
+import { playedDodgeballS2 } from "@hype/contracts/dodgeball-rating";
 import type {
 	ActivityRow,
 	CasinoRow,
@@ -422,9 +423,6 @@ export function CasinoTable({ rows, where = "" }: BoardProps<CasinoRow>) {
 
 const mph = (v: number | null) => (v === null ? "—" : `${fmt(v)} MPH`);
 
-/** Everybody starts season 2 with it, also who never plays it. */
-const START_RATING = 1600;
-
 /** 0 is what a player has who never played: no result. */
 const played = (v: number): number | null => (v === 0 ? null : v);
 
@@ -436,9 +434,9 @@ export function DodgeballTable({ rows, where = "" }: BoardProps<DodgeballRow>) {
 		num("sr1", "Skill rating (S1)", (r) => played(r.s1.skillRating)),
 		num("speed1", "Top speed (S1)", (r) => played(r.s1.topSpeed), mph),
 		num("sr2", "Skill rating (S2)", (r) =>
-			r.s2.seasonHigh === 0 && r.s2.skillRating === START_RATING
-				? null
-				: r.s2.skillRating
+			playedDodgeballS2(r.s2.skillRating, r.s2.seasonHigh)
+				? r.s2.skillRating
+				: null
 		),
 		num("high2", "Season high (S2)", (r) => played(r.s2.seasonHigh)),
 		num("speed2", "Top speed (S2)", (r) => played(r.s2.topSpeed), mph),
