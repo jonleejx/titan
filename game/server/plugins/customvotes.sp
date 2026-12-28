@@ -1,13 +1,13 @@
 // Custom Votes: Yes/No votes that switch a cvar, one per section of configs/customvotes.cfg, called with their
 // chat word (!votemoneyregen on the MvM servers) or from !votemenu.
 // Written for titan (#1729) in place of ReFlexPoison's Custom Votes 1.9.3 binary, whose chat lines titan-chattag
-// could not see: they had no name loadout. Same commands, phrases and config keys for the "simple" votes with
-// "vote" "1", the only kind our config has; votes on players, maps and lists are not here.
+// could not see. Same commands, phrases and config keys for the "simple" votes with "vote" "1", the only kind here.
 #pragma semicolon 1
 #pragma newdecls required
 
 #include <sourcemod>
 #include <titan/common/tag>
+#include <titan/menu>
 #undef REQUIRE_PLUGIN
 #include <titan/afk>
 #define REQUIRE_PLUGIN
@@ -228,11 +228,8 @@ void StartVote(int client, int index)
 	Fill_OnOff(vote, name, sizeof(name));
 	Menu menu = new Menu(Menu_YesNo);
 	menu.SetTitle("%s", name);
+	Titan_MenuOffWeapons(menu); // nobody votes with a weapon key
 	menu.ExitButton = false;
-	// Yes and No are 4 and 5, so nobody votes with a weapon key.
-	menu.AddItem("", " ", ITEMDRAW_NOTEXT);
-	menu.AddItem("", " ", ITEMDRAW_NOTEXT);
-	menu.AddItem("", " ", ITEMDRAW_NOTEXT);
 	menu.AddItem("yes", "Yes");
 	menu.AddItem("no", "No");
 	if (!menu.DisplayVote(players, total, VOTE_SECONDS))

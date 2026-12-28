@@ -1,14 +1,14 @@
 // Vote Mute: staff start a Yes/No vote to mute (voice), gag (chat) or silence (both) one player:
 // sm_votemute, sm_votegag, sm_votesilence [player], or "Voting Commands" in the admin menu.
 // myst's Titan.TF plugin (1.0) from the old Hub, written again for #1729: its chat lines showed the names of the
-// phrases ("Vote Successful") and never the player's name, and a silence only muted. Players' own !votemute
-// is GameVoting (gamevoting.sp).
+// phrases ("Vote Successful") and no name, and a silence only muted. Players' own !votemute: gamevoting.sp.
 #pragma semicolon 1
 #pragma newdecls required
 
 #include <sourcemod>
 #include <titan/common/tag>
 #include <titan/common/hold-file>
+#include <titan/menu>
 #undef REQUIRE_PLUGIN
 #include <adminmenu>
 #include <basecomm>
@@ -221,6 +221,7 @@ void StartVote(int client, int target, int kind)
 	Menu menu = new Menu(Menu_Vote);
 	GetClientName(target, g_sTarget, sizeof(g_sTarget));
 	menu.SetTitle("%s: %s?", TITLES[kind], g_sTarget);
+	Titan_MenuOffWeapons(menu);
 	menu.AddItem("yes", "Yes");
 	menu.AddItem("no", "No");
 	menu.ExitButton = false;
@@ -254,9 +255,10 @@ public int Menu_Vote(Menu menu, MenuAction action, int param1, int param2)
 		int votes;
 		int total;
 		GetMenuVoteInfo(param2, votes, total);
-		int yes = param1 == 0 ? votes : total - votes;
+		bool won = param1 == TITAN_MENU_OFF_KEYS; // Yes is the first item after the blank keys
+		int yes = won ? votes : total - votes;
 		float share = total > 0 ? float(yes) / float(total) : 0.0;
-		EndVote(param1 == 0 && share >= g_cvLimit.FloatValue, RoundToNearest(share * 100.0), total);
+		EndVote(won && share >= g_cvLimit.FloatValue, RoundToNearest(share * 100.0), total);
 	}
 	return 0;
 }
