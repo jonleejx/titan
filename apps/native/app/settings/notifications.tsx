@@ -160,9 +160,12 @@ function useOptedOut() {
 }
 
 function PermissionCard({
+	noDevices,
 	onOptedIn,
 	optedOut,
 }: {
+	/** No phone gets pushes, so this one is not registered either. */
+	noDevices: boolean;
 	onOptedIn: () => void;
 	optedOut: boolean;
 }) {
@@ -197,11 +200,13 @@ function PermissionCard({
 		}
 	};
 
-	if (permission === "granted" && optedOut) {
+	if (permission === "granted" && (optedOut || noDevices)) {
 		return (
 			<View className="mx-4 mt-4 gap-3 rounded-lg border border-border bg-surface p-4">
 				<Text className="text-foreground text-sm">
-					This phone was removed from your devices and gets no pushes.
+					{optedOut
+						? "This phone was removed from your devices and gets no pushes."
+						: "This phone gets no pushes yet."}
 				</Text>
 				<Button isDisabled={busy} onPress={enable}>
 					<Button.Label>Turn on push on this phone</Button.Label>
@@ -348,6 +353,7 @@ export default function NotificationSettingsScreen() {
 			}
 		>
 			<PermissionCard
+				noDevices={devices.data?.items.length === 0}
 				onOptedIn={() => setOptedOut(false)}
 				optedOut={optedOut}
 			/>

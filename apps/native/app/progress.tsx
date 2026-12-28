@@ -58,9 +58,14 @@ function useClaimDaily() {
 		DailyClaimResponse,
 		Awaited<ReturnType<typeof snapshot>>
 	>({
-		// Refused for a player who left the group: that is asked again.
-		invalidate: (task) =>
-			task === "steamGroup" ? [keys.me(), keys.steamGroup()] : [keys.me()],
+		invalidate: (task, result) => [
+			keys.me(),
+			// Refused for a player who left the group: that is asked again.
+			...(task === "steamGroup" ? [keys.steamGroup()] : []),
+			// After a failure the rolled back list can be wrong (already claimed,
+			// or an earlier failed claim still in it): ask the server.
+			...(result ? [] : [keys.dailies()]),
+		],
 		onError: (_error, _task, saved) => rollback(queryClient, saved),
 		onMutate: async (task) => {
 			const saved = await snapshot(queryClient, [keys.dailies()]);
