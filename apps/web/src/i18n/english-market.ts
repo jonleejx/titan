@@ -196,6 +196,7 @@ export const MARKET_MESSAGES: readonly string[] = [
 	"Not for sale any more",
 	"Not for sale right now",
 	"Not for sale yet: buyers now see every item before they pay. Show what is in it, or take the items back.",
+	"Not in the item list: {count}. Take them out if the offer cannot be sent.",
 	"Nothing added yet.",
 	"Nothing is for sale yet",
 	"Nothing is held. Place a buy order on an item page to wait for your price.",
