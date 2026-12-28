@@ -42,7 +42,7 @@ test("a Quest Alter with no replace wait to reset is refused and kept", async ()
 	const ids = await seedCatalog();
 	const sim = await createSimServer(app);
 	await join(sim, A, 0, sim.now() - 60);
-	const t0 = sim.now() - 20;
+	const t0 = sim.now() - 10; // an immediate event is refused when it is much older
 	const [first] = await give(A, ids.get(QUEST_ALTER));
 	const [second] = await give(A, ids.get(QUEST_ALTER));
 	const use = async (inventoryId: string | undefined, at: number) => {
