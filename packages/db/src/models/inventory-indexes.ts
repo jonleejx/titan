@@ -51,6 +51,17 @@ export function indexMarkedCopies(schema: Schema): void {
 		{ userId: 1, styles: 1 },
 		{ partialFilterExpression: { "styles.0": { $exists: true } } }
 	);
+	// The copies they named or described (#1358). With the Strange ones
+	// (./item-tags.ts), each has a row of its own in the backpack in game, which
+	// counts all others from an index (services/game/items/backpack-rows.ts).
+	schema.index(
+		{ userId: 1, "customName.at": 1 },
+		{ partialFilterExpression: { "customName.at": { $exists: true } } }
+	);
+	schema.index(
+		{ userId: 1, "customText.at": 1 },
+		{ partialFilterExpression: { "customText.at": { $exists: true } } }
+	);
 	// Their pets, whose species is a number (services/inventory/pets/worn.ts).
 	schema.index(
 		{ userId: 1, "pet.species": 1 },

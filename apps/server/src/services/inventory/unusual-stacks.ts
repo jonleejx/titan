@@ -6,22 +6,13 @@
 //
 // A list that counts from an index (./queries.ts) reads the few marked copies
 // first (`unusualStacks`) and leaves them out of the plain count by `_id`
-// (`withoutStacks`), as it does with presents (./present-view.ts). A pipeline
-// that reads its documents anyway groups by `UNUSUAL_KEY` and `SHINY_KEY`.
+// (`withoutStacks`), as it does with presents (./present-view.ts).
 import type { UnusualCopies } from "@hype/contracts/item-places";
 import type { ShinyFilter } from "@hype/contracts/shiny";
 import { unusualView } from "@hype/contracts/unusual-effect-list";
 import { InventoryItemModel, type mongoose } from "@hype/db";
 
 type ObjectId = mongoose.Types.ObjectId;
-
-/** `$group` part next to the item: the copy's effect, null for a plain one. */
-export const UNUSUAL_KEY = {
-	$cond: [{ $gt: ["$unusual", 0] }, "$unusual", null],
-};
-
-/** `$group` part next to the item: whether the copy is Shiny (#313). */
-export const SHINY_KEY = { $eq: ["$shiny", true] };
 
 /** Filter part: the copies in the same stack as one with these marks. */
 export const sameStack = (
