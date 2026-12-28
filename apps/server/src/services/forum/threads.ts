@@ -38,6 +38,7 @@ import {
 	forumDeleteAction,
 	forumDeletedFields,
 	removalXp,
+	tellRemoved,
 	threadUpdateLog,
 } from "./removal";
 import { claimDailyForumReward } from "./rewards";
@@ -414,6 +415,15 @@ export async function deleteThread(
 					on: { target: `thread:${id}`, undo: { id, kind: "thread" } },
 					session,
 				}
+			);
+			await tellRemoved(
+				viewer,
+				{
+					authorId: thread.authorId,
+					threadId: thread._id,
+					threadTitle: thread.title,
+				},
+				session
 			);
 		}
 	});

@@ -19,6 +19,7 @@ const {
 	ForumTagModel,
 	ForumThreadModel,
 	mongoose,
+	NotificationModel,
 	ProfileModel,
 } = await import("@hype/db");
 const { createApp } = await import("../app");
@@ -262,5 +263,46 @@ describe("DELETE /threads/:id", () => {
 		expect((await threadOf(id))?.deleted).toBe(FORUM_DELETED.admin);
 		// Already deleted: a second delete finds nothing.
 		expect((await call("DELETE", `/threads/${id}`, mod)).status).toBe(404);
+	});
+
+	test("the author hears that staff removed their thread or reply (#4229)", async () => {
+		const told = async (user: TestUser) => {
+			const rows = await NotificationModel.find({
+				recipientId: user.id,
+				type: "forum.removed",
+			}).lean();
+			return rows.map(({ message, payload }) => [message, payload?.href]);
+		};
+		const { author, id } = await makeThread();
+		const replier = await makeUser();
+		const reply = async (user: TestUser) => {
+			const res = await call("POST", `/threads/${id}/comments`, user, {
+				content: "spam",
+			});
+			expect(res.status).toBe(201);
+			return ((await res.json()) as { comment: { id: string } }).comment.id;
+		};
+		const removed = await reply(replier);
+		const own = await reply(author);
+		expect((await call("DELETE", `/comments/${own}`, author)).status).toBe(200);
+		expect(await told(author)).toEqual([]);
+
+		expect((await call("DELETE", `/comments/${removed}`, mod)).status).toBe(
+			200
+		);
+		expect(await told(replier)).toEqual([
+			[
+				'Your reply in "thread" was removed by a moderator.',
+				`/forum/thread/${id}#comment-${removed}`,
+			],
+		]);
+
+		expect((await call("DELETE", `/threads/${id}`, mod)).status).toBe(200);
+		expect(await told(author)).toEqual([
+			[
+				'Your thread "thread" was removed by a moderator.',
+				`/forum/thread/${id}`,
+			],
+		]);
 	});
 });
