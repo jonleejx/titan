@@ -26,6 +26,8 @@ export interface SubNavItem {
 	 * switched in place, another guild's HQ). Leave it out to follow the URL.
 	 */
 	active?: boolean;
+	/** One more address that shows this tab's page (`/leaderboards`: Seasons). */
+	alsoAt?: string;
 	/** Exact match only (for index routes). */
 	exact?: boolean;
 	/**
@@ -151,9 +153,9 @@ function SubNavBar({
 	const barRef = useRef<HTMLDivElement>(null);
 	const navRef = useRef<HTMLElement>(null);
 	const onPath = (item: SubNavItem, path: string) =>
-		item.exact
-			? pathname === path
-			: pathname === path || pathname.startsWith(`${path}/`);
+		pathname === path ||
+		pathname === item.alsoAt ||
+		(!item.exact && pathname.startsWith(`${path}/`));
 	// A tab inside a page (href with a query) that the URL is on.
 	const queryTab = items.find((item) => {
 		const { path, query } = splitHref(item.href);

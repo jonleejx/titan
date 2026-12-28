@@ -22,6 +22,9 @@ export interface LeaderboardPage extends NavChild {
 	plain?: true;
 }
 
+/** The seasons; `/leaderboards` draws the running one (#1459). */
+export const SEASONS_HREF = "/leaderboards/seasons";
+
 /** The all-time board (#2051): countries, regions and ranks link to it. */
 export const CAREER_HREF = "/leaderboards/career";
 
@@ -37,7 +40,7 @@ export const COUPLES_HREF = "/leaderboards/couples";
  */
 export const LEADERBOARD_PAGES: readonly LeaderboardPage[] = [
 	{
-		href: "/leaderboards/seasons",
+		href: SEASONS_HREF,
 		icon: CalendarRangeIcon,
 		keywords: ["season", "season xp", "season level"],
 		title: "Seasons",
