@@ -24,6 +24,7 @@ import { VOTES_PAGES } from "@/config/workshop-pages";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useInvalidateMe, useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api-client";
+import { countLabel } from "@/lib/format";
 import { roleOf } from "@/lib/staff-role";
 import { toast } from "@/lib/toast";
 import { fromViewerInput, toViewerInput } from "@/lib/utc";
@@ -441,7 +442,9 @@ export function VoteForm({
 			<div className="flex flex-wrap items-center justify-between gap-2 pt-4">
 				{v && !v.deleted ? <DeleteVoteButton vote={v} /> : <span />}
 				<Button busy={save.isPending} disabled={!hydrated} type="submit">
-					{editing ? "Save" : `Create (1 / ${ticketCount} tickets)`}
+					{editing
+						? "Save"
+						: `Create (1 / ${countLabel(ticketCount, "ticket")})`}
 				</Button>
 			</div>
 		</form>

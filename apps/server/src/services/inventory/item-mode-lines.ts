@@ -1,4 +1,5 @@
-// What the text of an item says about MvM and Slender Fortress: the shared
+// What the text of an item says about MvM, Slender Fortress and the other modes
+// that refuse it (boss modes, Prop Hunt, Deathrun): the shared
 // explanation of its type (@hype/contracts/item-schema) with one more line when
 // the game refuses the item there, or shows and plays nothing. The description
 // of an item often names some modes already, so a line only adds what is
@@ -33,7 +34,7 @@ export const CONSUMABLE_MODE_RULES: Readonly<
 		"Item_PandorasCamp",
 	],
 	mvm: ["Item_AbyssBreak"],
-	/** Not in MvM and not in Slender Fortress. */
+	/** Not in MvM and not in the modes of REFUSING_MODES. */
 	neither: [
 		"Item_BeHorsemann",
 		"Item_BeLegend1",
@@ -94,21 +95,17 @@ export const CONSUMABLE_MODE_RULES: Readonly<
 	],
 	/** Every mode that has what the item needs. */
 	round: [
-		"Item_BasketOfEggs",
 		"Item_EncoreTicket",
-		"Item_GoldenKey",
 		"Item_KickYourself",
 		"Item_LuckyRTD",
 		"Item_PocketRTD",
-		"Item_QuestAlter",
 		"Item_Saxxy",
-		"Item_StackOfChests",
 		"Item_TheDesigner",
 	],
 	/** MvM too, in Slender Fortress only for who waits: the round undoes a size. */
 	size: ["Item_InflatableHands", "Item_InflatableHead", "Item_InflatableTorso"],
 	warp: ["Item_SpaceWarp"],
-	/** MvM too, but not Slender Fortress. */
+	/** MvM too, but not the modes of REFUSING_MODES. */
 	wave: [
 		"Item_AirDive",
 		"Item_Armageddon",
@@ -176,24 +173,57 @@ export const UNUSABLE_EXPLANATION =
 	"A consumable you can keep, but not use for now.";
 
 const NAMES_MVM = /MvM/u;
-const NAMES_SLENDER = /Slender/u;
 const NAMES_WAVE = /\bwaves?\b/iu;
 
 const EVERY_ROUND = "Only usable while a round runs, in MvM during a wave.";
 
-function consumableLine(rule: ConsumableModeRule, description: string): string {
-	const slender = NAMES_SLENDER.test(description)
-		? ""
-		: "Not usable in Slender Fortress.";
+/** The modes Gamemode_IsNormalMode leaves out, and how a description names them. */
+const REFUSING_MODES: readonly (readonly [string, RegExp])[] = [
+	["boss modes", /boss modes/iu],
+	["Prop Hunt", /Prop Hunt/u],
+	["Deathrun", /Deathrun/u],
+	["Slender Fortress", /Slender/u],
+];
+
+/**
+ * Their gate does not ask for a normal mode: the RTD items work where RTD runs,
+ * and the Reanimator wherever a round runs.
+ */
+const OWN_GATE: ReadonlySet<string> = new Set<ConsumableFunction>([
+	"Item_ChaosRTD",
+	"Item_GrandFinale",
+	"Item_NecroSmashAll",
+	"Item_Reanimate",
+	"Item_SameRTD",
+]);
+
+/** "Not usable in A, B or C.", nothing for no modes. */
+function notUsableIn(modes: readonly string[]): string {
+	const list = [modes.slice(0, -1).join(", "), ...modes.slice(-1)]
+		.filter(Boolean)
+		.join(" or ");
+	return list && `Not usable in ${list}.`;
+}
+
+function consumableLine(
+	rule: ConsumableModeRule,
+	fn: string,
+	description: string
+): string {
+	const refusing = REFUSING_MODES.filter(
+		([mode, named]) =>
+			!named.test(description) &&
+			(mode === "Slender Fortress" || !OWN_GATE.has(fn))
+	).map(([mode]) => mode);
 	switch (rule) {
 		case "neither":
-			return slender && !NAMES_MVM.test(description)
-				? "Not usable in MvM or Slender Fortress."
-				: slender;
+			return notUsableIn(
+				NAMES_MVM.test(description) ? refusing : ["MvM", ...refusing]
+			);
 		case "wave":
 			return [
 				NAMES_WAVE.test(description) ? "" : "In MvM only usable during a wave.",
-				slender,
+				notUsableIn(refusing),
 			]
 				.filter(Boolean)
 				.join(" ");
@@ -212,7 +242,7 @@ function consumableLine(rule: ConsumableModeRule, description: string): string {
 	}
 }
 
-/** The explanation of an item's type, with what MvM and Slender Fortress change. */
+/** The explanation of an item's type, with what the game modes change. */
 export function itemExplanation(item: {
 	description?: string | null;
 	function?: string | null;
@@ -233,6 +263,8 @@ export function itemExplanation(item: {
 	const worn = Object.hasOwn(TYPE_MODE_LINES, type)
 		? TYPE_MODE_LINES[type]
 		: "";
-	const line = rule ? consumableLine(rule, item.description ?? "") : worn;
+	const line = rule
+		? consumableLine(rule, item.function ?? "", item.description ?? "")
+		: worn;
 	return line ? `${text} ${line}` : text;
 }

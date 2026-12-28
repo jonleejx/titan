@@ -100,7 +100,11 @@ export function OfferInventory({
 			return;
 		}
 		const n = Number(autoCount);
-		toast.success(t("Adding {count} items…", { count: n }));
+		toast.success(
+			n === 1
+				? t("Adding {count} item…", { count: n })
+				: t("Adding {count} items…", { count: n })
+		);
 		onAdd(available.slice(0, n).map((e) => e.inventoryItemId));
 		setAutoCount("");
 	};

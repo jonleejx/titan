@@ -95,12 +95,15 @@ describe("the rules of the consumables", () => {
 		const listed = Object.values(CONSUMABLE_MODE_RULES).flat();
 		expect(new Set(listed).size).toBe(listed.length);
 		const without = CONSUMABLE_FUNCTIONS.filter((fn) => !ruleOf(fn));
-		// The cash packs, the Tour Ticket, the spells and the Fireworks Show need no
-		// running round (Slots_IgnoresRound).
+		// The cash packs, the Tour Ticket, the spells, the Fireworks Show and the
+		// items that only give something to the account need no running round
+		// (Slots_IgnoresRound).
+		const account = named(body("results", "bool Results_IsServerSide("));
 		const free = (fn: string) =>
 			fn.startsWith("Item_MvM") ||
 			fn.startsWith("Item_Spell") ||
-			fn === "Item_FireworksShow";
+			fn === "Item_FireworksShow" ||
+			account.includes(fn);
 		expect(without.filter((fn) => !free(fn))).toEqual([]);
 		const ignores = body("slots_rules", "bool Slots_IgnoresRound(");
 		for (const part of [
@@ -108,6 +111,7 @@ describe("the rules of the consumables", () => {
 			"TOURTICKET_FUNCTION",
 			"TitanSpell_Index(fn)",
 			"FIREWORKS_FUNCTION",
+			"Results_IsServerSide(fn)",
 		]) {
 			expect(ignores).toContain(part);
 		}
@@ -174,16 +178,18 @@ describe("the rules of the consumables", () => {
 describe("the text of a consumable", () => {
 	test("names the modes its description leaves out", () => {
 		expect(text("Item_ThanosSnap", "The Snap.")).toBe(
-			`${base} Not usable in MvM or Slender Fortress.`
+			`${base} Not usable in MvM, boss modes, Prop Hunt, Deathrun or Slender Fortress.`
 		);
 		expect(
 			text(
 				"Item_MapBallot",
 				"Not usable in MvM, Attack on Teufort or Dodgeball."
 			)
-		).toBe(`${base} Not usable in Slender Fortress.`);
+		).toBe(
+			`${base} Not usable in boss modes, Prop Hunt, Deathrun or Slender Fortress.`
+		);
 		expect(text("Item_Nuke", "This was made to cause destruction.")).toBe(
-			`${base} In MvM only usable during a wave. Not usable in Slender Fortress.`
+			`${base} In MvM only usable during a wave. Not usable in boss modes, Prop Hunt, Deathrun or Slender Fortress.`
 		);
 		expect(text("Item_GrandFinale", "Refused between MvM waves.")).toBe(
 			`${base} Not usable in Slender Fortress.`
@@ -195,10 +201,17 @@ describe("the text of a consumable", () => {
 
 	test("says nothing twice", () => {
 		expect(
-			text("Item_MoonBoots", "Refused in MvM, boss modes and Slender.")
+			text(
+				"Item_MoonBoots",
+				"Refused in MvM, boss modes, Prop Hunt, Deathrun and Slender."
+			)
 		).toBe(base);
+		expect(
+			text("Item_MoonBoots", "Refused in MvM, boss modes and Slender.")
+		).toBe(`${base} Not usable in Prop Hunt or Deathrun.`);
 		expect(text("Item_FireworksShow")).toBe(base);
 		expect(text("Item_MvMCashPack")).toBe(base);
+		expect(text("Item_GoldenKey")).toBe(base);
 	});
 
 	test("does not say how to use an item no live server can use", () => {
@@ -208,6 +221,17 @@ describe("the text of a consumable", () => {
 			(CONSUMABLE_MODE_RULES.none as readonly string[]).includes(item.function)
 		);
 		expect(sold).toEqual([]);
+	});
+
+	test("the modes it names are the ones the plugin leaves out", () => {
+		const normal = body("gamemode", "bool Gamemode_IsNormalMode(");
+		for (const part of [
+			"Gamemode_IsVSH() || Gamemode_IsFF2() || Gamemode_IsSF2()",
+			'!Gamemode_TypeContains("Deathrun")',
+			'!Gamemode_TypeContains("Prop Hunt")',
+		]) {
+			expect(normal).toContain(part);
+		}
 	});
 
 	test("every item we sell says that Slender Fortress refuses it", () => {
