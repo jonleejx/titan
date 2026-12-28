@@ -130,7 +130,8 @@ bool Reanimate_IsHeld(int client)
 
 static bool Reanimate_CanTarget(int target)
 {
-	return Cons_IsValid(target) && !IsPlayerAlive(target) && GetClientTeam(target) >= 2 && g_iReanimatorUsed[target] == 0 && g_hReanimateTimer[target] == null;
+	return Cons_IsValid(target) && !IsPlayerAlive(target) && GetClientTeam(target) >= 2 && g_iReanimatorUsed[target] == 0 && g_hReanimateTimer[target] == null
+		&& GetEntProp(target, Prop_Send, "m_iDesiredPlayerClass") != 0; // no class yet: the game would not respawn them
 }
 
 /**
