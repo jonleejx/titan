@@ -360,7 +360,7 @@ The old Titan Hub ran every game mode on one server: on each map, a loader ran t
   out (below); `plugins/sandbox-noupdater.sp`, built with `TITAN_GAMEMODES=1` into
   `plugins/disabled/` (like `tf2x10`), registers the library `updater` and its natives as no-ops, and updates
   nothing. `map-cfg/sandbox/gm_.cfg` loads it just before `TF2Sandbox-AIO`; `unload_gamemodes.cfg`
-  unloads it after. `plugins/sandbox-limits.sp` (built the same way, loaded after `TF2Sandbox-Core`) keeps the prop counts and limits right (titantf/titan#3500, #3501, #3502; its header says how).
+  unloads it after. `plugins/sandbox-limits.sp` (built the same way, loaded after `TF2Sandbox-Core`) keeps the prop counts and limits right (titantf/titan#3500, #3501, #3502, #3797; its header says how) and takes the place of `tf2items_giveweapon` on these maps, so that `/g` gives the physics gun (#3796).
 
 - Freak Fortress 2 (`vsh_` and `ff2_` maps, titantf/titan#626) is FF2 Rewrite 1.3.319 (Batfoxkid) with
   its Blitzkrieg, Epic Scout and Gray Mann packs, pinned releases replaced on every run with

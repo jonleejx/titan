@@ -1,4 +1,4 @@
-// Sandbox: prop limits and leftovers (titantf/titan#3500, titantf/titan#3502).
+// Sandbox: prop limits and leftovers (titantf/titan#3500, titantf/titan#3502), /g (titantf/titan#3796).
 //
 // TF2Sandbox-Core (server archive, not this repo) keeps the owner of every prop by entity number and a
 // count per player. It never notices that an entity is gone, and it lets a server build 2,000 props of
@@ -6,15 +6,20 @@
 // - an entity that goes away loses its owner, so the next one with that number is nobody's;
 // - every second each player's count becomes what that player really has;
 // - everything a player owns goes with /delall and when they leave (TF2Sandbox-AIO leaves dispensers);
-// - the server limit follows the free entities and leaves TITAN_ENTITY_RESERVE of them.
+// - the server limit follows the free entities and leaves TITAN_ENTITY_RESERVE of them;
+// - what the duplicator of /toolgun leaves behind with each shot goes (titantf/titan#3797).
 //
 // A value of sbox_maxprops set by hand does not last: this plugin sets it again each second.
 //
 // /physgun is the archive's TF2Sandbox-PhysicsGun, which knows whose prop it is. The older TF2_PhysicsGun
 // moved and copied everybody's props without a limit (titantf/titan#3501): do not load it again.
 //
-// Runs only on Sandbox maps: map-cfg/sandbox/gm_.cfg loads it after TF2Sandbox-Core and
-// unload_gamemodes.cfg unloads it before. Built by game/server/setup.sh with TITAN_GAMEMODES=1.
+// TF2Sandbox-AIO's /g and Equip > Physics Gun ask the plugin tf2items_giveweapon for a weapon that it does
+// not have. This plugin takes its place and runs /physgun instead, so both must not load together.
+//
+// Runs only on Sandbox maps: map-cfg/sandbox/gm_.cfg loads it after TF2Sandbox-Core and before
+// TF2Sandbox-AIO, which stops without it; unload_gamemodes.cfg unloads it between the two.
+// Built by game/server/setup.sh with TITAN_GAMEMODES=1.
 
 #include <sourcemod>
 #include <sdktools>
@@ -45,6 +50,17 @@ public Plugin myinfo = {
 	url = "https://github.com/titantf/titan"
 };
 
+public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max)
+{
+	// A second plugin with this native does not load at all: the limits matter more than /g.
+	if (GetFeatureStatus(FeatureType_Native, "TF2Items_GiveWeapon") == FeatureStatus_Unknown)
+	{
+		RegPluginLibrary("tf2items_giveweapon");
+		CreateNative("TF2Items_GiveWeapon", Native_GiveWeapon);
+	}
+	return APLRes_Success;
+}
+
 public void OnPluginStart()
 {
 	g_serverLimit = FindConVar("sbox_maxprops");
@@ -69,6 +85,17 @@ public void OnPluginEnd()
 	{
 		g_serverLimit.IntValue = CORE_SERVER_LIMIT;
 	}
+}
+
+/** TF2Sandbox-AIO asks for one weapon only, the physics gun. */
+public any Native_GiveWeapon(Handle plugin, int numParams)
+{
+	int client = GetNativeCell(1);
+	if (Titan_IsValidClient(client))
+	{
+		FakeClientCommand(client, "sm_physgun");
+	}
+	return 0;
 }
 
 public void OnEntityDestroyed(int entity)
@@ -101,6 +128,8 @@ public void OnClientDisconnect_Post(int client)
 
 public Action Timer_Count(Handle timer)
 {
+	RemoveUnfinished();
+
 	static int owners[TITAN_ENTITY_SLOTS];
 	int built = 0;
 	int end = Titan_EntityEnd();
@@ -194,6 +223,24 @@ public Action Listen_Door(int client, const char[] command, int argc)
 		return Plugin_Stop;
 	}
 	return Plugin_Continue;
+}
+
+/**
+ * The duplicator of /toolgun makes a prop for every shot, also when it only copies, and then forgets it.
+ * Every other plugin gives its prop a model in the same step, so one without a model is such a leftover.
+ */
+void RemoveUnfinished()
+{
+	char model[4];
+	int entity = -1;
+	while ((entity = FindEntityByClassname(entity, "prop_dynamic_override")) != -1)
+	{
+		GetEntPropString(entity, Prop_Data, "m_ModelName", model, sizeof(model));
+		if (model[0] == '\0')
+		{
+			RemoveEntity(entity);
+		}
+	}
 }
 
 /** The player in game who owns `entity`, else 0. */

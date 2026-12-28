@@ -2,8 +2,11 @@
 // `bun run game:test`.
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+
+import { GAME_MODES } from "../../packages/contracts/src/game-modes";
 import {
 	CYCLE_RE,
+	cycleMaps,
 	DODGEBALL,
 	LINE_RE,
 	lines,
@@ -13,6 +16,7 @@ import {
 	X1000,
 } from "./map-cfg-loader";
 
+const NO_ROUNDS_RE = /^(?:bowl|mge)_/u;
 const LIST_RE = /^\s*"(?<list>[^"]+)"\s*$/u;
 
 describe("hub map-cfg: no team limit where two teams do not fight (issue #1529)", () => {
@@ -99,12 +103,49 @@ describe("hub map-cfg: no team limit where two teams do not fight (issue #1529)"
 });
 
 describe("hub map-cfg: Jump maps", () => {
-	test("one player's finish does not change the map for everybody (jumpmode jm_time)", () => {
-		expect(play("jump_beef").cvars.get("jm_time")).toBe("0");
-		// the plugin makes the cvar, so an earlier line would do nothing
-		const cfg = lines("jump/jump_.cfg").map((line) => line.trim());
-		const load = cfg.indexOf("sm plugins load disabled/jump/jumpmode");
+	test("jumpmode stays off: it ends the map after one finish and turns the resupply areas off", () => {
+		const s = play("jump_beef");
+		expect(s.plugins.has("disabled/jump/jse_core")).toBe(true);
+		expect(s.plugins.has("disabled/jump/jumpmode")).toBe(false);
+	});
+});
+
+describe("hub map-cfg: Bowling and MGE maps", () => {
+	test("they end at the time limit, as they have no round that ends", () => {
+		const maps = cycleMaps().filter((map) => NO_ROUNDS_RE.test(map));
+		expect(maps.length).toBeGreaterThan(3);
+		const endless = maps.filter(
+			(map) => play(X1000, map).cvars.get("mp_match_end_at_timelimit") !== "1"
+		);
+		expect(endless).toEqual([]);
+	});
+
+	test("MGE allows every class from its first map on", () => {
+		// mgemod makes the cvar when it loads and reads it only then
+		const cfg = lines("mge/mge_.cfg").map((line) => line.trim());
+		const load = cfg.indexOf("sm plugins load disabled/mge/mgemod");
+		const set = cfg.findIndex((l) => l.startsWith("mgemod_allowed_classes"));
+		const reload = cfg.indexOf("sm plugins reload disabled/mge/mgemod");
 		expect(load).toBeGreaterThan(-1);
-		expect(cfg.indexOf("sm_cvar jm_time 0")).toBeGreaterThan(load);
+		expect(set).toBeGreaterThan(load);
+		expect(reload).toBeGreaterThan(set);
+	});
+});
+
+describe("hub map-cfg: racing maps", () => {
+	test("the site knows the mode of each by its name, so its goals count there", () => {
+		const modeOf = (map: string) => play(map).cvars.get("sm_servertype");
+		const races = cycleMaps().filter((map) =>
+			["Kart Racing", "Team Racing"].includes(modeOf(map) ?? "")
+		);
+		expect(races.length).toBeGreaterThan(3);
+		const unknown = races.filter(
+			(map) =>
+				!GAME_MODES.some(
+					({ maps, name }) =>
+						name === modeOf(map) && maps.some((start) => map.startsWith(start))
+				)
+		);
+		expect(unknown).toEqual([]);
 	});
 });

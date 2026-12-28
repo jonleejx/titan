@@ -188,7 +188,7 @@ Config file: `cfg/sourcemod/titan-missions.cfg`.
 | `titan_sidequests_chance` | `50` | 0 … 100 | Percent chance that a random draw starts a team contract. |
 | `titan_sidequests_min_players` | `2` | 1 … ∞ | Humans on RED or BLU needed for a random team contract. |
 | `titan_sidequests_weights` | `""` |  | How often the random draws pick each team contract kind: kind=weight, comma-separated, such as quiz=200,math=0. 0 turns the kind off; a kind not named keeps its default (100, the quick kinds 25, crits 0). |
-| `titan_sidequests_blocked` | `deathrun,dr_,vsh_,saxton,ff2,freak,ph_,prop hunt,jb_,jail,slender,zombie,zf_,ze_,zs_,ware,mge,jump,rj_,surf,trade_,tfdb_,dodgeball,idle_,arena_,dm_,jump_,surf_` |  | Game modes (part of the mode name) and map prefixes (ending in _) where team contracts never run. |
+| `titan_sidequests_blocked` | `deathrun,dr_,vsh_,saxton,ff2,freak,ph_,prop hunt,jb_,jail,slender,zombie,zf_,ze_,zs_,ware,mge,jump,rj_,surf,trade_,tfdb_,dodgeball,idle_,arena_,dm_,jump_,surf_,bhop_,slide,racing` |  | Game modes (part of the mode name) and map prefixes (ending in _) where team contracts never run. |
 | `titan_sidequests_seconds` | `240` | 30 … 1800 | Seconds on a team contract's clock (a kind's own titan_sidequests_<kind>_seconds wins). |
 | `titan_sidequests_civilian_model` | `models/player/civilian/civilian_engineer.mdl` |  | Model of the escorted Civilian. Without this file on the server the escort quest does not run. |
 | `titan_sidequests_escort_seconds` | `0` | 0 … 1800 | Seconds on the escort team contract's clock (0: titan_sidequests_seconds). |

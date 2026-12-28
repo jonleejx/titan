@@ -5,7 +5,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
 	ALL,
-	CYCLE_RE,
 	configsFor,
 	cycleMaps,
 	DB_PLUGIN,
@@ -14,8 +13,8 @@ import {
 	exec,
 	FF2,
 	FF2_PLUGIN,
+	groupMaps,
 	isEngineCvar,
-	LINE_RE,
 	lines,
 	play,
 	ROOT,
@@ -30,23 +29,10 @@ import {
 const CLASSIC_ZOMBIE = /^zo?m_/u;
 
 /** Minigames maps in arena mode: a round ends when a whole team is dead. */
-const ARENA_MINIGAMES = ["arena_carfall", "arena_nuketown", "arena_tankwar"];
+const ARENA_MINIGAMES = ["arena_tankwar", "car_fall", "oitc_nuketown"];
 
 /** Minigames maps where players hit balls. */
 const BALL_MAPS = /^(?:billiards|pipeball_)/u;
-
-/** The maps of one group of the map rotation. */
-function groupMaps(group: string): string[] {
-	const cycle = readFileSync(
-		join(ROOT, "game/custom/hub/umc_mapcycle.txt"),
-		"utf8"
-	);
-	const body = cycle.split(`\n    "${group}"`)[1]?.split("\n    }")[0] ?? "";
-	return body.split(LINE_RE).flatMap((line) => {
-		const { map, display } = CYCLE_RE.exec(line)?.groups ?? {};
-		return map ? [display ?? map] : [];
-	});
-}
 
 describe("hub map-cfg: x1000, Freak Fortress and Dodgeball (issue #40)", () => {
 	test("each mode is found from its map prefix", () => {
@@ -409,9 +395,9 @@ describe("hub map-cfg: a map's own file ends what the mode before it left on (#2
 
 	test("the arena maps of Minigames and MW2 do not run Class Wars (#2363)", () => {
 		for (const [map, mode] of [
-			["arena_carfall", "Minigames"],
-			["arena_nuketown", "Minigames"],
 			["arena_tankwar", "Minigames"],
+			["car_fall", "Minigames"],
+			["oitc_nuketown", "Minigames"],
 			["arena_mw2_highrise", "MW2"],
 		] as const) {
 			const real = cycleMaps().find((name) => name.startsWith(map));

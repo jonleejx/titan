@@ -67,8 +67,8 @@ describe("Workshop maps in the Hub map cycle", () => {
 
 	test("the SZF maps with a newer Workshop version run from there (#1927)", () => {
 		for (const [name, id, old] of [
-			["szf_turtle_attack", "2936066992", "szf_turtle_attack_v6e"],
-			["szf_turtle_defense", "2880167405", "szf_turtle_defense_v2c"],
+			["szf_turtle_attack_v13", "2936066992", "szf_turtle_attack_v6e"],
+			["szf_turtle_defense_v9", "2880167405", "szf_turtle_defense_v2c"],
 			["szf_isaac", "3380093008", "szf_isaac_v2_2"],
 		] as const) {
 			expect([...(table.get(name) ?? [])]).toEqual([id]);
