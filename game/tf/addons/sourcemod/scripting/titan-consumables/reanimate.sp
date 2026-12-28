@@ -290,7 +290,7 @@ public Action Timer_Reanimate(Handle timer, int userid)
 /** Countdown HUD; cancel when the player respawned or the round ended. */
 public Action Timer_ReanimateHud(Handle timer)
 {
-	bool active = Gamemode_IsRoundActive() || Gamemode_IsDodgeball();
+	bool active = Gamemode_IsRoundActive();
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		if (!Cons_IsHuman(client) || g_flReanimateTime[client] <= 0.0)

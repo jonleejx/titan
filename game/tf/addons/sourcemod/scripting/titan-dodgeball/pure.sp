@@ -36,3 +36,9 @@ bool Db_IsRocket(const char[] inflictor)
 {
 	return StrEqual(inflictor, "tf_projectile_rocket") || StrEqual(inflictor, "tf_projectile_sentryrocket");
 }
+
+/** Somebody sent this rocket back and left the server before it hit: the kill line names no killer then. */
+bool Db_SenderLeft(bool attackerInGame, int deflections)
+{
+	return !attackerInGame && deflections > 0;
+}

@@ -24,6 +24,7 @@ public void OnPluginStart()
 	Tests_Run("uneven teams", Test_Uneven);
 	Tests_Run("bots don't count", Test_Bots);
 	Tests_Run("only rockets count", Test_Rockets);
+	Tests_Run("the sender left", Test_SenderLeft);
 	Tests_End();
 }
 
@@ -74,4 +75,11 @@ void Test_Rockets()
 	AssertFalse("the bomb of a Nuke", Db_IsRocket("tf_generic_bomb"));
 	AssertFalse("a Thanos Snap", Db_IsRocket("player"));
 	AssertFalse("nothing", Db_IsRocket(""));
+}
+
+void Test_SenderLeft()
+{
+	AssertTrue("sent back by somebody who left", Db_SenderLeft(false, 1));
+	AssertFalse("sent back by somebody who is here", Db_SenderLeft(true, 3));
+	AssertFalse("a spawn rocket has no sender", Db_SenderLeft(false, 0));
 }
