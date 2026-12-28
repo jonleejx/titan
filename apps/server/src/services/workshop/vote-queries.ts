@@ -354,15 +354,17 @@ export async function getVoteDetail(
 	const responded = myNormal.length > 0;
 	const expired = isExpired(vote);
 	const betsOpen = pool?.status === "open";
-	// While players can win with a bet, nobody reads the results signed out.
-	const resultsHidden = !(responded || expired) && (Boolean(actor) || betsOpen);
+	const votingOpen = isVotingOpen(vote);
+	// Everybody reads the results once voting is over, also when it was closed
+	// early (#4233). While players can win with a bet, nobody reads them signed out.
+	const resultsHidden =
+		votingOpen && !responded && (Boolean(actor) || betsOpen);
 	const byText = [...opts].sort((a, b) => a.text.localeCompare(b.text));
 	const textOf = new Map(opts.map((o) => [o.id, o.text]));
 	const shown = asShown(actor);
 	const mod = isModerator(shown?.role);
 	const owner = Boolean(actor && String(vote.userId) === actor.id);
 	const result = (vote.result ?? "pending") as ReviewResult;
-	const votingOpen = isVotingOpen(vote);
 	return {
 		bets: await voteBetsView(pool, {
 			id: actor?.id ?? null,

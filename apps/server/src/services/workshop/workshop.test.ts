@@ -466,5 +466,17 @@ describe("tallies (aggregated in MongoDB)", () => {
 		});
 		expect(hidden.resultsHidden).toBe(true);
 		expect(hidden.results).toBeNull();
+
+		// Voting is over before the end date: everybody sees them (#4233).
+		for (const result of ["closed_mod", "accepted"]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one result after the other
+			await VoteModel.updateOne({ _id: vote._id }, { $set: { result } });
+			const over = await getVoteDetail(String(vote._id), voters[2] as Actor, {
+				countView: false,
+			});
+			expect(over.votingOpen).toBe(false);
+			expect(over.resultsHidden).toBe(false);
+			expect(over.results).toHaveLength(options.length);
+		}
 	});
 });
