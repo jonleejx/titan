@@ -165,6 +165,43 @@ describe("create / moderation", () => {
 	});
 });
 
+test("a series that moves keeps its sign-ups and its cancelled dates (#4045)", async () => {
+	const admin = user("admin");
+	const from = Date.now() + 2 * 3_600_000;
+	const iso = (days: number, minutes = 0) =>
+		new Date(from + days * 86_400_000 + minutes * 60_000).toISOString();
+	const weekly = (minutes: number, days: number) =>
+		input({
+			endAt: iso(0, minutes + 60),
+			repeatEnd: iso(days),
+			repeatInterval: "week",
+			startAt: iso(0, minutes),
+		});
+	const { event } = await createEvent(admin, weekly(0, 22));
+	const dates = () =>
+		EventModel.find({ parentId: event._id }).sort({ startAt: 1 }).lean();
+	const before = await dates();
+	expect(before).toHaveLength(3);
+	await setRsvp(user(), String(before[0]?._id), "yes");
+	const cancel = { all: false, reason: "No host" };
+	await deleteEvent(admin, String(before[1]?._id), cancel);
+	await deleteEvent(admin, String(event._id), cancel);
+
+	await updateEvent(admin, String(event._id), weekly(30, 29));
+	const after = await dates();
+	expect(after.slice(0, 3).map((d) => String(d._id))).toEqual(
+		before.map((d) => String(d._id))
+	);
+	expect(after.map((d) => d.deleted)).toEqual([false, true, false, false]);
+	expect(after.map((d) => d.startAt.toISOString())).toEqual(
+		[7, 14, 21, 28].map((days) => iso(days, 30))
+	);
+	expect(after[0]?.rsvpCounts).toMatchObject({ yes: 1 });
+	expect(
+		await EventRegistrationModel.countDocuments({ eventId: after[0]?._id })
+	).toBe(1);
+});
+
 describe("RSVP", () => {
 	test("refused when registration is disabled or event pending", async () => {
 		const { event } = await createEvent(
