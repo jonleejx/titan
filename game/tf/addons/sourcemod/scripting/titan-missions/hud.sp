@@ -84,6 +84,7 @@ void Hud_ShowStartPanel()
 	Contract_RewardText(CONTRACT_GOAL, reward, sizeof(reward));
 	Format(reward, sizeof(reward), "Reward: %s\n \n", reward);
 	panel.DrawText(reward);
+	panel.CurrentKey = TITAN_MENU_KEY_EXIT; // it opens by itself: 1 to 6 are weapon keys
 	panel.DrawItem("Continue", ITEMDRAW_CONTROL);
 	for (int client = 1; client <= MaxClients; client++)
 	{
