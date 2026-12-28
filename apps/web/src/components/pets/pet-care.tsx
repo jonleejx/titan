@@ -135,9 +135,12 @@ const ownOf = (pets: PetsResponse, id: string): OwnPet | null =>
 export function PetCare({
 	item,
 	pet,
+	stays,
 }: {
 	item: InventoryRow;
 	pet: PetCopyView;
+	/** It can't leave its owner (now), so it can't be released either. */
+	stays: boolean;
 }) {
 	const pets = useOwnPets();
 	const minor = useIsMinor();
@@ -197,7 +200,7 @@ export function PetCare({
 					<MapIcon />
 					Send out
 				</Button>
-				{worn ? null : (
+				{worn || stays ? null : (
 					<Button
 						onClick={() => setReleasing(true)}
 						size="sm"

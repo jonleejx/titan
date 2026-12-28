@@ -285,7 +285,7 @@ function ItemBody({
 			{actions ? <CraftPanels item={item} /> : null}
 			{actions ? <ArtPieceLink item={item} /> : null}
 			<ItemEffectPanel item={item} owned={Boolean(actions)} />
-			<ToolPanels item={item} onDone={onDone} owned={Boolean(actions)} />
+			<ToolPanels actions={actions} item={item} onDone={onDone} />
 			<StylePicker item={item} owned={Boolean(actions)} />
 			{actions ? (
 				<GiftWrapPanel item={item} onDone={onDone} present={present} />
