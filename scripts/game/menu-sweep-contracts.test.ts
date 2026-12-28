@@ -30,8 +30,12 @@ describe("contracts", () => {
 		expect(fn(actions, "Actions_ShowTaken")).toMatch(
 			/MenuSource_None\)\s*\{\s*Actions_OpenHeld\(client, runId\);/u
 		);
+		// On key 7 of a panel: 1 to 6 are weapon keys.
 		expect(fn(actions, "Actions_OnCompleted")).toContain(
-			"Actions_OpenHeld(client, runId);"
+			"Actions_ShowDone(client, runId, name);"
+		);
+		expect(fn(turnin, "Actions_DoneHandler")).toContain(
+			"Actions_OpenHeld(client, s_sDoneRun[client]);"
 		);
 	});
 
