@@ -53214,9 +53214,10 @@
 											}
 										},
 										"storageReady": {"type":"boolean"},
+										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"uploadsReady": {"type":"boolean"}
 									},
-									"required": ["items","storageReady","uploadsReady"],
+									"required": ["items","storageReady","total","uploadsReady"],
 									"additionalProperties": false
 								}
 							}
@@ -53941,12 +53942,13 @@
 						},
 						"description": "Success"
 					},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`MAP_WEEK_CHANGED`: The map of the week is not the one in `was` any more","x-error-codes":["MAP_WEEK_CHANGED"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["servers"],
 				"summary": "Pick the map of a week (null: the list picks)",
 				"parameters": [{"in":"path","name":"week","required":true,"schema":{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"map":{"anyOf":[{"type":"string","minLength":1,"maxLength":63},{"type":"null"}]}},"required":["map"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"map":{"anyOf":[{"type":"string","minLength":1,"maxLength":63},{"type":"null"}]},"was":{"anyOf":[{"type":"string","maxLength":63},{"type":"null"}]}},"required":["map"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}

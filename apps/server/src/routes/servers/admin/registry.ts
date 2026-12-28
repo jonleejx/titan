@@ -4,7 +4,6 @@
 
 import {
 	GameServerModel,
-	RconCommandModel,
 	SERVERS_CONFIG_KEY,
 	ServersConfigModel,
 } from "@hype/db";
@@ -44,6 +43,7 @@ import {
 import { serverLabel } from "../../../services/servers/live";
 import { toLiveStatusDto } from "../../../services/servers/live-state/admin";
 import { loadLive } from "../../../services/servers/live-state/store";
+import { removeServer } from "../../../services/servers/remove-server";
 import { registrySponsors } from "../../../services/servers/sponsored/admin";
 import {
 	configSchema,
@@ -208,19 +208,7 @@ export const registryRoutes = new Hono<AppEnv>()
 		idempotent(),
 		validate("param", idParam),
 		async (c) => {
-			const doc = await GameServerModel.findOneAndDelete({
-				_id: c.req.valid("param").id,
-			}).lean();
-			if (!doc) {
-				throw notFound("Server not found");
-			}
-			forgetServerTokens(doc._id);
-			// Nobody will ever claim them (#826).
-			await RconCommandModel.deleteMany({ issued: false, serverId: doc._id });
-			await logStaffAction(
-				staffActorOf(c),
-				`deleted game server ${serverLabel(doc)} (${doc.address}, ${String(doc._id)})`
-			);
+			await removeServer(c.req.valid("param").id, staffActorOf(c));
 			return c.json({ ok: true });
 		}
 	)
