@@ -154,6 +154,7 @@ static void PerksMenu_Show(int client)
 {
 	Menu menu = new Menu(PerksMenu_OnPick);
 	Titan_MenuTitle(menu, "Pick a perk (rest of the mission)");
+	Titan_MenuOffWeapons(menu);
 	bool excluded[PERKS_COUNT];
 	PerksEffects_Excluded(excluded);
 	for (int slot = 0; slot < g_iPerkOffers[client]; slot++)
