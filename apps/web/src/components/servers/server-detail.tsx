@@ -33,6 +33,7 @@ import { StaleNote } from "@/components/site/stale-note";
 import { PlayerLink } from "@/components/social/profile-hover";
 import { missionMapHref } from "@/components/stats/mission-path";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api-client";
 import { isTfClass } from "@/lib/class-avatar";
 import { serverDetailKey } from "@/lib/live/query-keys";
@@ -42,15 +43,18 @@ import { ServerBoostPanel } from "./boosts/server-boost-panel";
 import { WantBlock } from "./interested/want-later";
 import { ConnectButton, CopyAddressButton } from "./server-actions";
 import { NowAndNext } from "./server-now-next";
+import { nobodyText, noWayIn } from "./server-status";
 import { LineChart } from "./sparkline-chart";
 import { chartTimeLabel } from "./sparkline-geometry";
 import { SponsorChip } from "./sponsor-chip";
 import type { ServerView, StatsResponse } from "./types";
-import { titleCase } from "./utils";
+import { serverName, titleCase } from "./utils";
 
 export interface ServerDetailResponse {
 	server: ServerView;
 	stats: StatsResponse;
+	/** False: the status check stopped, so a null `state` means unknown. */
+	statusKnown?: boolean;
 }
 
 /** "RED", "BLU" or "Spectating". */
@@ -103,10 +107,10 @@ function ServerFacts({ server }: { server: ServerView }) {
 						value={
 							s
 								? `${s.players}${s.connecting ? ` (+${s.connecting})` : ""} / ${s.slots}`
-								: "0 / 0"
+								: "-"
 						}
 					/>
-					<Fact label="Bots" value={s?.bots ?? 0} />
+					<Fact label="Bots" value={s?.bots ?? "-"} />
 					<Fact
 						label="Wave"
 						value={
@@ -149,6 +153,14 @@ function ServerFacts({ server }: { server: ServerView }) {
 	);
 }
 
+/** The badge next to the name. */
+function onlineWord(server: ServerView, statusKnown = true): string {
+	if (server.live) {
+		return "Online";
+	}
+	return statusKnown ? "Offline" : "Status unknown";
+}
+
 export function ServerDetail({ initial }: { initial: ServerDetailResponse }) {
 	const detail = useQuery({
 		initialData: initial,
@@ -158,7 +170,8 @@ export function ServerDetail({ initial }: { initial: ServerDetailResponse }) {
 		refetchInterval: livePoll(10_000),
 		retry: false,
 	});
-	const { server, stats } = detail.data;
+	const { server, stats, statusKnown } = detail.data;
+	const { data: viewer } = useMe();
 	const s = server.state;
 	const hydrated = useHydrated();
 	return (
@@ -169,14 +182,18 @@ export function ServerDetail({ initial }: { initial: ServerDetailResponse }) {
 						<CopyAddressButton address={server.address} />
 						<ConnectButton
 							href={server.connectUrl}
-							label={server.alias || server.address}
+							label={serverName(server)}
+							noWay={noWayIn(server, {
+								statusKnown: statusKnown === true,
+								steamId: viewer?.profile?.steamId,
+							})}
 							size="sm"
 						/>
 					</>
 				}
 				badge={
 					<Badge variant={server.live ? "secondary" : "outline"}>
-						{server.live ? "Online" : "Offline"}
+						{onlineWord(server, statusKnown)}
 					</Badge>
 				}
 				description={
@@ -192,7 +209,7 @@ export function ServerDetail({ initial }: { initial: ServerDetailResponse }) {
 						{server.boost ? <BoostBadge boost={server.boost} /> : null}
 					</span>
 				}
-				title={s?.hostname ?? server.address}
+				title={serverName(server)}
 			/>
 			<StaleNote query={detail} what="The state of this server" />
 			{s ? (
@@ -213,7 +230,7 @@ export function ServerDetail({ initial }: { initial: ServerDetailResponse }) {
 				<CardContent className="px-0">
 					{server.players.length === 0 ? (
 						<p className="px-4 py-6 text-center text-muted-foreground text-sm">
-							No registered players on this server right now.
+							{nobodyText(server.state, statusKnown !== false)}
 						</p>
 					) : (
 						<Table>

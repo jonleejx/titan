@@ -328,7 +328,7 @@ export function ServerRow({
 			<div className="@3xl:order-5 flex items-center justify-end gap-1">
 				<ConnectButton
 					href={server.connectUrl}
-					label={server.alias || server.address}
+					label={serverName(server)}
 					noWay={noWayIn(server, {
 						statusKnown,
 						steamId: viewer?.profile?.steamId,

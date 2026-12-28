@@ -62,6 +62,21 @@ export function noWayIn(
 	return isFull(server.state) && !here ? "Full" : null;
 }
 
+/** Why a server's own page lists no player. */
+export function nobodyText(
+	state: Pick<ServerState, "players"> | null,
+	statusKnown: boolean
+): string {
+	if (!state) {
+		return statusKnown
+			? "This server is offline."
+			: "The status of this server is not known right now.";
+	}
+	return state.players > 0
+		? "No registered players on this server right now."
+		: "Nobody is on this server right now.";
+}
+
 /** Free seats when all of them are kept for Titan+ and staff (#1479), else 0. */
 export function plusSeats(
 	row: Pick<Row, "connecting" | "humans" | "server" | "slots">

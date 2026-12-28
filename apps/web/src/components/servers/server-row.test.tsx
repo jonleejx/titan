@@ -8,7 +8,7 @@ import { renderWithSwitches } from "@/lib/testing/render-with-switches";
 import { toRows } from "./browser-model";
 import { player, type ServerOptions, server } from "./server-fixtures";
 import { ServerRow } from "./server-row";
-import { noWayIn } from "./server-status";
+import { nobodyText, noWayIn } from "./server-status";
 
 const FULL: ServerOptions = { people: 24, slots: 24 };
 
@@ -74,6 +74,15 @@ describe("noWayIn", () => {
 		const mine = server(1, { ...FULL, players: [player("7")] });
 		expect(noWayIn(mine, { statusKnown: true, steamId: "7" })).toBeNull();
 		expect(noWayIn(mine, { statusKnown: true, steamId: "8" })).toBe("Full");
+	});
+});
+
+describe("the empty player table of a server's page", () => {
+	test("says why it is empty", () => {
+		expect(nobodyText(null, true)).toBe("This server is offline.");
+		expect(nobodyText(null, false)).toContain("not known");
+		expect(nobodyText({ players: 0 }, true)).toContain("Nobody is on");
+		expect(nobodyText({ players: 2 }, true)).toContain("No registered");
 	});
 });
 
