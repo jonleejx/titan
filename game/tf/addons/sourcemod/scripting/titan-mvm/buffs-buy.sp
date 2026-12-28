@@ -67,7 +67,7 @@ bool Buffs_Allowed(int client, int item, char[] why, int maxlen)
 	}
 	else if (Buffs_IsTeam(item) && Buffs_TeamWait() > 0)
 	{
-		FormatEx(why, maxlen, "The next team buff can be bought in %d seconds.", Buffs_TeamWait());
+		FormatEx(why, maxlen, "The next team buff can be bought in %d %s.", Buffs_TeamWait(), Buffs_TeamWait() == 1 ? "second" : "seconds");
 	}
 	else
 	{

@@ -185,7 +185,7 @@ static bool StaffCall_MayCall(int client)
 	int left = StaffCall_Wait("by", GetSteamAccountID(client));
 	if (left > 0)
 	{
-		PrintToChat(client, "%sYou just called staff. You can call again in %d seconds.", TITAN_CHAT_TAG, left);
+		PrintToChat(client, "%sYou just called staff. You can call again in %d %s.", TITAN_CHAT_TAG, left, left == 1 ? "second" : "seconds");
 		return false;
 	}
 	return true;

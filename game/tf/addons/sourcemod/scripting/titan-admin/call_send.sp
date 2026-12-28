@@ -177,7 +177,7 @@ static void StaffCall_Finish(DataPack pack, const char[] result, int report, int
 	{
 		if (here)
 		{
-			PrintToChat(client, "%sYou just called staff. You can call again in %d seconds.", TITAN_CHAT_TAG, wait);
+			PrintToChat(client, "%sYou just called staff. You can call again in %d %s.", TITAN_CHAT_TAG, wait, wait == 1 ? "second" : "seconds");
 		}
 		return;
 	}

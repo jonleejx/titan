@@ -161,7 +161,7 @@ bool Showdown_CheckUsable(int client)
 	}
 	else if (!s_bDownAccepting && wait > 0.0)
 	{
-		Titan_PrintPlain(client, "\x07FF4040You can send the next challenge in %d seconds. The item was not consumed.", RoundToCeil(wait));
+		Titan_PrintPlain(client, "\x07FF4040You can send the next challenge in %d %s. The item was not consumed.", RoundToCeil(wait), RoundToCeil(wait) == 1 ? "second" : "seconds");
 	}
 	else if (ShowGuard_OnObjective(client))
 	{
