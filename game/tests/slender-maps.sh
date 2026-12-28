@@ -6,6 +6,7 @@
 #
 #   slender-maps.sh maps <part>/<parts> <out dir> ["<map> <map>"]     the maps of the vote, or only these
 #   slender-maps.sh special <first>-<last> <out dir> [<map>]          the special rounds, by number (sf2.inc)
+#   slender-maps.sh rewards 1 <out dir> [<map>]                       what two rounds pay and count for (slender-rewards-test.sp)
 #
 # The bots stand still and the test takes the pages and the exit for them, so this does not show how a map plays, looks
 # or sounds, or whether a player can walk to every page.
@@ -38,7 +39,11 @@ special)
 	FROM=${BASH_REMATCH[1]} TO=${BASH_REMATCH[2]}
 	MAPS=("${ONLY:-slender_mansion_b3b}")
 	;;
-*) die "maps or special" ;;
+rewards)
+	FROM=0 TO=0
+	MAPS=("${ONLY:-slender_mansion_b3b}")
+	;;
+*) die "maps, special or rewards" ;;
 esac
 ((${#MAPS[@]} > 0)) || die "no maps"
 for m in "${MAPS[@]}"; do [[ $m =~ ^slender_[a-z0-9_]+$ ]] || die "not a map name: $m"; done
@@ -66,6 +71,24 @@ git -C /tmp/nativevotes checkout -q FETCH_HEAD
 for p in game/tests/slender-maps-test game/server/plugins/tf2attributes game/server/plugins/titan-mapconfigs; do
 	(cd /tmp && $SPCOMP "$ROOT/$p.sp" -i/tmp/sm/addons/sourcemod/scripting/include -i"$ROOT/game/tf/addons/sourcemod/scripting/include" -o"/tmp/smx/$(basename $p).smx") || die "$p does not compile"
 done
+if [[ $KIND == rewards ]]; then
+	# A bot named "Person..." is a player here, and what it is paid goes into the log, as there is no website to pay it to.
+	S=$ROOT/game/tf/addons/sourcemod/scripting
+	for_test() { # file, text, what stands there in the test
+		grep -qF "$2" "$S/$1" || die "$1 has no \"$2\" any more"
+		python3 -c 'import sys; f, a, b = sys.argv[1:]; t = open(f, encoding="utf-8").read(); open(f, "w", encoding="utf-8").write(t.replace(a, b))' "$S/$1" "$2" "$3"
+	}
+	for_test titan-economy/globals.sp 'return Titan_IsValidClient(client, false);' \
+		'char testName[8]; return Titan_IsValidClient(client, false) || (Titan_IsValidClient(client) && GetClientName(client, testName, sizeof(testName)) && strncmp(testName, "Person", 6) == 0);'
+	# TF2 has no connection time for a bot, and asking for it stops the payment half way.
+	for_test titan-economy/supercharge.sp 'float connected = GetClientTime(client);' 'float connected = 60.0;'
+	for_test titan-economy/boosts.sp 'TitanSupercharge_Seconds(GetClientTime(client),' 'TitanSupercharge_Seconds(60.0,'
+	for_test titan-economy/awards.sp 'TitanAPI_AddCounter(client, key, baseMilli);' 'LogMessage("Slender maps test: rewards: paid %N %s %d", client, key, baseMilli);'
+	export SPCOMP SM_INCLUDE=/tmp/sm/addons/sourcemod/scripting/include
+	bash "$ROOT/game/scripts/compile.sh" --out /tmp/smx titan-modes.sp titan-api.sp titan-economy.sp >/tmp/compile.log 2>&1 &&
+		bash "$ROOT/game/scripts/compile.sh" --out /tmp/smx --define TITAN_BOTTEST titan-law.sp >>/tmp/compile.log 2>&1 || { tail -n 60 /tmp/compile.log; die "the plugins do not compile"; }
+	(cd /tmp && $SPCOMP "$ROOT/game/tests/slender-rewards-test.sp" -i$SM_INCLUDE -o/tmp/smx/slender-rewards-test.smx) || die "slender-rewards-test does not compile"
+fi
 pinned https://github.com/titantf/CBaseNPC/releases/download/1.15.4.130/cbasenpc1.15.4.130_linux.tar.gz \
 	1ebab01c44e800902466c086f2ad82c20194416dc86e43a20a913833ace26f62 /tmp/extensions
 pinned https://github.com/voided/CollisionHook/releases/download/v1.4.0.102/collisionhook-1.4.0.102-sm1.12-linux.tar.gz \
@@ -114,6 +137,15 @@ sm plugins load disabled/slender/slender-maps-test
 slender_maps_special_from $FROM
 slender_maps_special_to $TO
 END
+if [[ $KIND == rewards ]]; then
+	bash "$ROOT/game/scripts/vendor.sh" fetch ripext $TF
+	cp -r "$ROOT/game/tf/addons/sourcemod/gamedata/." $SM/gamedata/
+	mkdir -p $SM/configs/titan
+	cp -r "$ROOT/game/tf/addons/sourcemod/configs/titan/modes" $SM/configs/titan/
+	cp /tmp/smx/{titan-modes,titan-api,titan-economy,titan-law}.smx $SM/plugins/
+	cp /tmp/smx/slender-rewards-test.smx $SM/plugins/disabled/slender/
+	sed -i -e 's#slender/slender-maps-test#slender/slender-rewards-test#' -e '/^slender_maps_special_/d' -e 's/^tf_bot_quota 8$/tf_bot_quota 0/' $C/slender/slender_.cfg
+fi
 sed -i '1i sm plugins unload disabled/slender/slender-maps-test' $C/unload_gamemodes.cfg
 
 say "the boss files and the maps"
@@ -159,7 +191,16 @@ for m in "${MAPS[@]}"; do
 	rm -f $SM/logs/*.log
 	LINE=$(wc -l <$LOG) BEGIN=$SECONDS
 	if alive; then echo "changelevel $m" >&9; else start "$m"; fi
-	if [[ $KIND == maps ]]; then LIMIT=360 LAST=$m; else LIMIT=$(((TO - FROM + 1) * 150 + 180)) LAST=special_$TO; fi
+	case $KIND in
+	maps) LIMIT=360 LAST=$m ;;
+	special) LIMIT=$(((TO - FROM + 1) * 150 + 180)) LAST=special_$TO ;;
+	rewards)
+		LIMIT=400 LAST=rewards
+		for _ in {1..240}; do smlog | grep -F 'Slender maps test: rewards: ready' >/dev/null && break; sleep 1; done
+		sleep 5
+		for who in "soldier PersonA" "pyro PersonB" "sniper PersonC" "medic BotOne"; do echo "tf_bot_add 1 ${who% *} red normal ${who#* } noquota" >&9; sleep 1; done
+		;;
+	esac
 	RESULT=done
 	wait_done $LIMIT "$LAST" || { [[ $? == 2 ]] && RESULT=stopped || RESULT=late; }
 	if [[ $RESULT == late ]]; then printf 'status\nsm plugins list\n' >&9; sleep 3; fi
@@ -173,4 +214,9 @@ done
 stop
 
 say "result"
+if [[ $KIND == rewards ]]; then
+	grep 'Exception reported' "$OUT/${MAPS[0]}.errors.txt" | cut -c1-200 | sort | uniq -c || true
+	python3 "$ROOT/game/tests/slender-rewards.py" "$OUT/${MAPS[0]}.txt"
+	exit
+fi
 python3 "$ROOT/game/tests/slender-maps.py" "$OUT" "$KIND" "$PART" "$(sed -n 's/^PatchVersion=//p' $TF/steam.inf | tr -d '\r')"

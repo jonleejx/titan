@@ -1,7 +1,8 @@
 # A round on every Slender Fortress map of the vote, and a round of every special round, on a real TF2 server with the
 # live map settings, boss packs and boss files (titantf/titan#43). The runners are the servers: no players, gone when the
 # job ends. Each downloads the whole game (about 14 GB) and its maps, so it runs only by hand: after a change to the
-# plugin, the maps or their settings. Steps: game/tests/slender-maps.sh.
+# plugin, the maps or their settings. One more job plays two rounds and checks what they pay and count for.
+# Steps: game/tests/slender-maps.sh.
 #
 # `patch` tests a change that is not pushed yet (scripts/ci/apply-patch.sh): -f patch=<base commit>:<blob>
 name: Slender maps on a server
@@ -9,6 +10,10 @@ name: Slender maps on a server
 on:
   workflow_dispatch:
     inputs:
+      only:
+        description: 'Only these parts: [{"kind":"rewards","part":"1","slot":"3"}]'
+        default: ""
+        type: string
       maps:
         description: Only these maps, with a space between them (empty is all of the vote, and the special rounds)
         default: ""
@@ -28,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.maps && '[{"kind":"maps","part":"1/1","slot":"3"}]' || '[{"kind":"maps","part":"1/5","slot":"3"},{"kind":"maps","part":"2/5","slot":"4"},{"kind":"maps","part":"3/5","slot":"long-2"},{"kind":"maps","part":"4/5","slot":"3"},{"kind":"maps","part":"5/5","slot":"4"},{"kind":"special","part":"1-37","slot":"long-2"}]') }}
+        include: ${{ fromJSON(inputs.only || inputs.maps && '[{"kind":"maps","part":"1/1","slot":"3"}]' || '[{"kind":"maps","part":"1/5","slot":"3"},{"kind":"maps","part":"2/5","slot":"4"},{"kind":"maps","part":"3/5","slot":"long-2"},{"kind":"maps","part":"4/5","slot":"3"},{"kind":"maps","part":"5/5","slot":"4"},{"kind":"special","part":"1-37","slot":"long-2"},{"kind":"rewards","part":"1","slot":"3"}]') }}
     name: ${{ matrix.kind }} ${{ matrix.part }}
     runs-on: ubuntu-22.04 # the i386 packages of game/server/setup.sh
     timeout-minutes: 120
