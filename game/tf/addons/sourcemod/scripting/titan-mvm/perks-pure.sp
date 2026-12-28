@@ -71,7 +71,7 @@ stock void Perks_Line(int perk, int level, char[] out, int maxlen)
 		case PERKS_SCAVENGER: FormatEx(out, maxlen, "%d%% of your kills drop ammo", PERKS_SCAVENGER_PERCENT * level);
 		case PERKS_GLASS_CANNON: strcopy(out, maxlen, "+35% damage, -30% max health");
 		case PERKS_KILLING_SPREE: strcopy(out, maxlen, "3 quick kills give mini-crits");
-		case PERKS_PHOENIX: strcopy(out, maxlen, "Explode on death, back in 10 s");
+		case PERKS_PHOENIX: strcopy(out, maxlen, "Explode, back in 10 s, 1x a wave");
 		default: out[0] = '\0';
 	}
 }

@@ -60,6 +60,8 @@ void Test_Texts()
 	AssertStrEq("one hit", text, "Survive 1 deadly hit a wave");
 	Perks_Line(PERKS_SECOND_WIND, 2, text, sizeof(text));
 	AssertStrEq("two hits", text, "Survive 2 deadly hits a wave");
+	Perks_Line(PERKS_PHOENIX, 1, text, sizeof(text));
+	AssertStrEq("once a wave (#3778)", text, "Explode, back in 10 s, 1x a wave");
 	Perks_Name(-1, text, sizeof(text));
 	AssertStrEq("no perk", text, "");
 }
