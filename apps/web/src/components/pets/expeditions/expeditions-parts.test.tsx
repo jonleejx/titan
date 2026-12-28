@@ -2,6 +2,7 @@
 // Pet expeditions (#3612): what a trip can bring before it leaves, who stays
 // home, and what the page shows of a trip that is out or back.
 import { describe, expect, test } from "bun:test";
+import { petPower } from "@hype/contracts/pets/battle";
 import { expeditionPlace } from "@hype/contracts/pets/expeditions";
 import type { Expedition } from "@hype/contracts/pets/expeditions-api";
 
@@ -10,7 +11,7 @@ import {
 	renderWithSwitches,
 } from "@/lib/testing/render-with-switches";
 
-import { chanceText, staysHome, tripPlan } from "./expedition-words";
+import { chanceText, staysHome, tripFacts, tripPlan } from "./expedition-words";
 import { MapPicker } from "./map-picker";
 import { TripCard, TripResult } from "./trip-card";
 import { TripOutlook } from "./trip-outlook";
@@ -69,6 +70,15 @@ describe("before a trip", () => {
 		expect(page).toContain("Goes well");
 		expect(page).toContain("Does not");
 		expect(page).toContain("Pet Egg");
+	});
+
+	test("the picker says how strong each pet is", () => {
+		const stats = { attack: 60, defence: 48, health: 92 };
+		const facts = { level: 1, mood: "playful", stats } as const;
+		expect(tripFacts({ ...facts, name: "Rex" })).toBe(
+			`Rex, Strength ${petPower(stats)}, Playful, Level 1`
+		);
+		expect(tripFacts({ ...facts, name: "" })).toStartWith("Strength ");
 	});
 
 	test("a baby stays home", () => {

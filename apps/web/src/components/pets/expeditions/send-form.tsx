@@ -10,7 +10,6 @@ import {
 	type ExpeditionPlaceKey,
 	expeditionPlace,
 } from "@hype/contracts/pets/expeditions";
-import { PET_MOOD_NAMES } from "@hype/contracts/pets/words";
 import { Button } from "@hype/ui/components/button";
 import { Skeleton } from "@hype/ui/components/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@hype/ui/components/toggle-group";
@@ -21,18 +20,18 @@ import { useInvalidateInventory } from "@/components/inventory/hooks";
 import { ItemPickerDialog } from "@/components/items/picker/item-picker";
 import { QueryError } from "@/components/site/query-state";
 
-import { useOwnPets } from "../pet-api";
-import { NoPetYet, type PetChoice, petChoices } from "../pet-choice";
-import { hoursText, staysHome, tripPlan } from "./expedition-words";
+import { useEveryOwnPet } from "../pet-api";
+import {
+	NoPetYet,
+	type PetChoice,
+	petChoices,
+	pickedLine,
+} from "../pet-choice";
+import { hoursText, staysHome, tripFacts, tripPlan } from "./expedition-words";
 import { useSendPets } from "./expeditions-api";
 import { MapPicker } from "./map-picker";
 import { TeamSlots } from "./team-slots";
 import { TripOutlook } from "./trip-outlook";
-
-const factsOf = ({ own }: PetChoice): string =>
-	[own.name, `Level ${own.level}`, PET_MOOD_NAMES[own.mood]]
-		.filter(Boolean)
-		.join(", ");
 
 function HoursPicker({
 	hours,
@@ -79,7 +78,16 @@ const teamOf = (
 ): OwnPet[] =>
 	ids.flatMap((id) => choices.find((one) => one.id === id)?.own ?? []);
 
-function Form({ petId, pets }: { petId: string | null; pets: PetsResponse }) {
+function Form({
+	note,
+	petId,
+	pets,
+}: {
+	/** Which pets the list lacks. */
+	note: string | null;
+	petId: string | null;
+	pets: PetsResponse;
+}) {
 	const [placeKey, setPlaceKey] = useState<ExpeditionPlaceKey>("ctf_2fort");
 	const [hours, setHours] = useState<ExpeditionHours>(1);
 	const now = new Date();
@@ -141,10 +149,10 @@ function Form({ petId, pets }: { petId: string | null; pets: PetsResponse }) {
 			</div>
 			<ItemPickerDialog
 				defaultSort="given"
-				footer={`${team.length} of ${EXPEDITION_MAX_PETS} picked`}
+				footer={pickedLine(team.length, EXPEDITION_MAX_PETS, note)}
 				items={choices}
 				loading={false}
-				meta={factsOf}
+				meta={({ own }) => tripFacts(own)}
 				onOpenChange={setPicking}
 				onToggle={({ id }) => toggle(id)}
 				open={picking}
@@ -156,8 +164,14 @@ function Form({ petId, pets }: { petId: string | null; pets: PetsResponse }) {
 }
 
 export function SendForm({ petId }: { petId: string | null }) {
-	const pets = useOwnPets();
-	if (!pets.data) {
+	const pets = useEveryOwnPet();
+	const choices = pets.data ? petChoices(pets.data) : [];
+	// The pet to start with can be on a page that is still on its way.
+	const waits =
+		petId !== null &&
+		pets.loadingRest &&
+		!choices.some(({ id }) => id === petId);
+	if (!pets.data || waits) {
 		return pets.error ? (
 			<QueryError
 				error={pets.error}
@@ -168,8 +182,8 @@ export function SendForm({ petId }: { petId: string | null }) {
 			<Skeleton className="h-96 w-full" />
 		);
 	}
-	return pets.data.pets.length > 0 || pets.data.worn ? (
-		<Form petId={petId} pets={pets.data} />
+	return choices.length > 0 ? (
+		<Form note={pets.note} petId={petId} pets={pets.data} />
 	) : (
 		<NoPetYet />
 	);

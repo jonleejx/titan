@@ -45,7 +45,8 @@ export function PromiseLedger() {
 			<p className="t2-ledger__head">
 				<span>Promised in the 2017 trailer</span>
 				<span>
-					{seen.size} of {PROMISES.length} checked
+					{promises.filter((p) => p.now === "live").length} of {promises.length}{" "}
+					live now
 				</span>
 			</p>
 			<ol>

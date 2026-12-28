@@ -108,6 +108,13 @@ export const isProfileTab = (value: unknown): value is ProfileTab =>
 export const profileHref = (steamId: string, place: ProfilePlace): string =>
 	place === "activity" ? `/u/${steamId}` : `/u/${steamId}/${place}`;
 
+/**
+ * A tab as the place to go to: the page opens with the tabs in view, not at
+ * the profile's header, which can be taller than the screen.
+ */
+export const profileTabHref = (steamId: string, tab: ProfileTab): string =>
+	`${profileHref(steamId, tab)}#${PROFILE_TABS_ID}`;
+
 /** The tab a profile's address is on; Activity for the profile itself. */
 export function profileTabOf(pathname: string): ProfileTab {
 	const [, , , tab] = pathname.split("/");

@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { StadiumView } from "@/components/pets/stadiums/stadium-view";
 import { stadiumMode } from "@/components/pets/stadiums/stadium-words";
+import { BackLink } from "@/components/site/back-link";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { apiGetForPage } from "@/lib/api";
 import { orNotFound } from "@/lib/page-read";
@@ -35,6 +36,7 @@ export default async function PetStadiumPage({ params }: Props) {
 	const stadium = await load((await params).map);
 	return (
 		<PageContainer>
+			<BackLink href="/pets/stadiums">All stadiums</BackLink>
 			<PageHeader
 				description={stadiumMode(stadium.map)}
 				title={`${stadium.name} stadium`}

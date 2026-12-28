@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
+import { PROFILE_TABS_ID } from "@/config/profile-pages";
 import { apiGetOrNull } from "@/lib/api";
 
 export type OldPlayerSearch = Promise<
@@ -42,5 +43,7 @@ export async function toPlayerTab(
 	if (!player) {
 		notFound();
 	}
-	permanentRedirect(`/u/${player.steamId}/${page}${query}` as Route);
+	permanentRedirect(
+		`/u/${player.steamId}/${page}${query}#${PROFILE_TABS_ID}` as Route
+	);
 }

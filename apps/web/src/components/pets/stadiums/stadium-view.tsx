@@ -12,6 +12,7 @@ import { useState } from "react";
 
 import { MapPicture } from "@/components/servers/map-picture";
 import { RelativeTime } from "@/components/site/relative-time";
+import { SteamSignInButton } from "@/components/site/steam-sign-in-button";
 import { PlayerCell } from "@/components/stats/player-cell";
 import { TimeLeft } from "@/components/supply/time-left";
 import { countLabel, formatCreditsFull } from "@/lib/format";
@@ -20,7 +21,14 @@ import { GuardActions } from "./stadium-guard";
 import { HolderName, StadiumPetPicture } from "./stadium-holder";
 import { Battles, History, Rounds } from "./stadium-log";
 import { StadiumTeam } from "./stadium-team";
-import { familyName, fightLine, stadiumMove } from "./stadium-words";
+import {
+	BATTLE_TERMS,
+	familyName,
+	fightLine,
+	STADIUM_TERMS,
+	type StadiumHelp,
+	stadiumMove,
+} from "./stadium-words";
 import { useChallenge, usePlacePet, useStadium } from "./stadiums-api";
 
 function Guard({
@@ -71,6 +79,24 @@ function Outcome({ fight, name }: { fight: StadiumFight; name: string }) {
 	);
 }
 
+/** The way on for a player who can't take part yet. */
+function Help({ help, map }: { help: StadiumHelp; map: string }) {
+	return help === "sign-in" ? (
+		<SteamSignInButton
+			callbackURL={`/pets/stadiums/${encodeURIComponent(map)}`}
+		/>
+	) : (
+		<Button
+			nativeButton={false}
+			render={<Link href="/servers" />}
+			size="sm"
+			variant="outline"
+		>
+			See the servers
+		</Button>
+	);
+}
+
 /** What the player can do here, or why not now. */
 function Moves({
 	onChange,
@@ -99,15 +125,8 @@ function Moves({
 				</p>
 			) : null}
 			{move.kind === "no" ? <p className="text-sm">{move.text}</p> : null}
-			{you && !you.here && move.kind === "no" ? (
-				<Button
-					nativeButton={false}
-					render={<Link href="/servers" />}
-					size="sm"
-					variant="outline"
-				>
-					See the servers
-				</Button>
+			{move.kind === "no" && move.help ? (
+				<Help help={move.help} map={map} />
 			) : null}
 			{fights || move.kind === "enter" ? (
 				<StadiumTeam
@@ -124,10 +143,11 @@ function Moves({
 					}}
 				/>
 			) : null}
+			{fights ? <p className="text-sm">{BATTLE_TERMS}</p> : null}
+			<p className="text-sm">{STADIUM_TERMS}</p>
 			<p className="text-muted-foreground text-xs">
-				{fights
-					? `A battle costs each pet that fights ${STADIUM.foodPerFight}% food. When you win, your pets that are left guard the stadium.`
-					: "While a pet guards a stadium you can't wear, trade, sell, breed or release it. No pet is ever lost."}{" "}
+				While a pet guards a stadium you can't wear, trade, sell, breed or
+				release it. No pet is ever lost.{" "}
 				<Link
 					className="underline underline-offset-2"
 					href="/docs/economy/pet-stadiums"

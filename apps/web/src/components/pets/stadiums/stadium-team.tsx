@@ -12,8 +12,13 @@ import { useState } from "react";
 import { ItemPickerDialog } from "@/components/items/picker/item-picker";
 import { QueryError } from "@/components/site/query-state";
 
-import { useOwnPets } from "../pet-api";
-import { NoPetYet, type PetChoice, petChoices } from "../pet-choice";
+import { useEveryOwnPet } from "../pet-api";
+import {
+	NoPetYet,
+	type PetChoice,
+	petChoices,
+	pickedLine,
+} from "../pet-choice";
 import { cannotFight } from "./stadium-words";
 
 const factsOf = ({ own }: PetChoice): string =>
@@ -33,7 +38,7 @@ export function StadiumTeam({
 }) {
 	const [ids, setIds] = useState<string[]>([]);
 	const [picking, setPicking] = useState(false);
-	const pets = useOwnPets();
+	const pets = useEveryOwnPet();
 	if (!pets.data) {
 		return pets.error ? (
 			<QueryError
@@ -102,7 +107,7 @@ export function StadiumTeam({
 			</div>
 			<ItemPickerDialog
 				defaultSort="given"
-				footer={`${team.length} of ${most} picked`}
+				footer={pickedLine(team.length, most, pets.note)}
 				items={choices}
 				loading={false}
 				meta={factsOf}

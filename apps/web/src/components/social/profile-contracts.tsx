@@ -24,6 +24,7 @@ import {
 	contractTitle,
 } from "@/components/contracts-hub/contract-card";
 import { ContractCards } from "@/components/contracts-hub/contract-cards";
+import { FirstContracts } from "@/components/contracts-hub/first-contracts";
 import { GroupContracts } from "@/components/contracts-hub/group-contracts";
 import { useHubClock } from "@/components/contracts-hub/hub-clock";
 import { ms } from "@/components/contracts-hub/hub-model";
@@ -44,6 +45,8 @@ import { HiddenTab } from "./hidden-tab";
 import { contractParts } from "./profile-contract-parts";
 
 const SEASON_STALE_MS = 5 * 60_000;
+/** Campaigns shown before "Show all": each card lists its steps. */
+const CAMPAIGNS_SHOWN = 4;
 const CARD_KEYS = ["a", "b", "c", "d"];
 
 /** A profile only shows the cards: nothing on them asks for anything. */
@@ -184,7 +187,9 @@ function ContractsView({
 			{campaigns.length > 0 ? (
 				<section aria-labelledby="zone-campaigns">
 					<ZoneHeading id="zone-campaigns" title="Campaigns" />
-					{cards("Campaigns", campaigns)}
+					<FirstContracts first={CAMPAIGNS_SHOWN} list={campaigns}>
+						{(list) => cards("Campaigns", list)}
+					</FirstContracts>
 				</section>
 			) : null}
 			<GroupContracts groups={data.groups} nowMs={nowMs} publicView />

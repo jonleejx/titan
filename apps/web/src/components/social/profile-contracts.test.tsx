@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { ContractCards } from "@/components/contracts-hub/contract-cards";
+import { FirstContracts } from "@/components/contracts-hub/first-contracts";
 import { GroupContracts } from "@/components/contracts-hub/group-contracts";
 import { sampleHub } from "@/components/contracts-hub/sample-hub";
 import type { HubContract, HubGroup } from "@/components/contracts-hub/types";
@@ -97,7 +98,42 @@ describe("a team contract on a profile", () => {
 	});
 });
 
+describe("a long list of contracts", () => {
+	const names = (first: number) =>
+		renderToStaticMarkup(
+			<FirstContracts first={first} list={shown}>
+				{(list) => <p>{list.map(({ id }) => id).join(" ")}</p>}
+			</FirstContracts>
+		);
+
+	test("shows the first ones, and a button for all of them", () => {
+		expect(names(2)).toContain(`<p>${shown[0]?.id} ${shown[1]?.id}</p>`);
+		expect(names(2)).toContain(`Show all ${shown.length}`);
+	});
+
+	test("has no button when everything is there", () => {
+		expect(names(shown.length)).not.toContain("Show all");
+	});
+});
+
 describe("contractParts", () => {
+	test("the campaign nearest to done comes first", () => {
+		const campaign = shown.find(({ kind }) => kind === "challenge");
+		const task = campaign?.tasks[0];
+		if (!(campaign && task)) {
+			throw new Error("the sample hub has no campaign");
+		}
+		const at = (id: string, progress: number): HubContract => ({
+			...campaign,
+			id,
+			mode: "tasks",
+			status: "active",
+			tasks: [{ ...task, goal: 10, progress }],
+		});
+		const { campaigns } = contractParts([at("a", 1), at("b", 9)], NOW);
+		expect(campaigns.map(({ id }) => id)).toEqual(["b", "a"]);
+	});
+
 	test("campaigns stand on their own, and what is done comes last first", () => {
 		const { active, campaigns, finished } = contractParts(shown, NOW);
 		expect(active.length + campaigns.length + finished.length).toBe(

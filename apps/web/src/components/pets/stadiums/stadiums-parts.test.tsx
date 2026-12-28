@@ -10,7 +10,13 @@ import {
 } from "@/lib/testing/render-with-switches";
 
 import { Battles, History } from "./stadium-log";
-import { cannotFight, stadiumMove } from "./stadium-words";
+import { StadiumView } from "./stadium-view";
+import {
+	BATTLE_TERMS,
+	cannotFight,
+	STADIUM_TERMS,
+	stadiumMove,
+} from "./stadium-words";
 import { GuildRanking, StadiumCard } from "./stadiums-view";
 
 const NOW = "2026-12-28T12:00:00.000Z";
@@ -99,6 +105,7 @@ describe("what a player can do", () => {
 	test("nothing signed out, off the map, or with a pet in there", () => {
 		expect(stadiumMove({ ...HELD, you: null }).kind).toBe("no");
 		expect(stadiumMove({ ...HELD, you: { ...YOU, here: false } })).toEqual({
+			help: "servers",
 			kind: "no",
 			text: "Join a Titan server that plays Upward to take part.",
 		});
@@ -129,6 +136,37 @@ describe("what a player can do", () => {
 		expect(
 			cannotFight({ food: 80, grownAt: "2026-12-30T12:00:00.000Z" }, now)
 		).toContain("A baby until");
+	});
+});
+
+describe("the box to take part", () => {
+	const page = (you: StadiumDetail["you"], over?: Partial<StadiumDetail>) =>
+		html(<StadiumView initial={{ ...FREE, ...over, you }} />);
+
+	test("says what a pet earns and what it needs", () => {
+		expect(STADIUM_TERMS).toContain("$0.10 for its first full hour");
+		expect(STADIUM_TERMS).toContain("$0.02 more");
+		expect(STADIUM_TERMS).toContain("up to $0.30 an hour");
+		expect(STADIUM_TERMS).toContain("30% food");
+		expect(page({ ...YOU, here: false })).toContain(STADIUM_TERMS);
+	});
+
+	test("says that one pet stays after a won battle", () => {
+		expect(BATTLE_TERMS).toContain("15% food");
+		expect(BATTLE_TERMS).toContain("the strongest of your pets");
+	});
+
+	test("shows the servers only where joining one helps", () => {
+		expect(page({ ...YOU, here: false })).toContain("See the servers");
+		expect(page({ ...YOU, here: false }, { inRotation: false })).not.toContain(
+			"See the servers"
+		);
+	});
+
+	test("has a sign-in button for a player who is signed out", () => {
+		const out = page(null);
+		expect(out).toContain("Sign in with Steam");
+		expect(out).not.toContain("See the servers");
 	});
 });
 

@@ -8,6 +8,7 @@ import {
 	PROFILE_TABS_ID,
 	type ProfileTab,
 	profileHref,
+	profileTabHref,
 } from "@/config/profile-pages";
 import { isPlainClick } from "@/lib/plain-click";
 
@@ -28,8 +29,7 @@ export function ProfileTabLink({
 	steamId: string;
 	tab: ProfileTab;
 }) {
-	const path = profileHref(steamId, tab);
-	const href = jump ? `${path}#${PROFILE_TABS_ID}` : path;
+	const href = jump ? profileTabHref(steamId, tab) : profileHref(steamId, tab);
 	const open = (event: MouseEvent<HTMLAnchorElement>) => {
 		onClick?.(event);
 		const tabs = document.getElementById(PROFILE_TABS_ID);
