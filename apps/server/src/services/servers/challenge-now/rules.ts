@@ -23,6 +23,8 @@ export interface ChallengeServer {
 	empty: boolean;
 	/** Seats nobody holds. */
 	free: number;
+	/** No seat is left, and nobody loads in who may be the player. */
+	full: boolean;
 	id: string;
 	/** The map on now, as the server says it. */
 	map: string;
@@ -376,9 +378,7 @@ export function readyStep(
 	if (!reservedUntil || reservedUntil.getTime() <= now.getTime()) {
 		return "expired";
 	}
-	return server && server.free > 0 && isOn(server, map, mission)
-		? "wait"
-		: "lost";
+	return server && !server.full && isOn(server, map, mission) ? "wait" : "lost";
 }
 
 /** The server where the player plays what they asked for already. */

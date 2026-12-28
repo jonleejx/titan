@@ -161,6 +161,8 @@ export async function loadWorld(now: Date): Promise<World> {
 			continue;
 		}
 		const own = ownSteamIds(doc, now);
+		const free =
+			state.slots - state.players - state.connecting - (state.reserved ?? 0);
 		const its = plays.get(serverId);
 		const pool = rotations
 			.get(serverId)
@@ -185,8 +187,8 @@ export async function loadWorld(now: Date): Promise<World> {
 				state.players === 0 &&
 				state.connecting === 0 &&
 				own.steamIds.length === 0,
-			free:
-				state.slots - state.players - state.connecting - (state.reserved ?? 0),
+			free,
+			full: free <= 0 && state.connecting === 0,
 			id: serverId,
 			map: state.map,
 			maps,

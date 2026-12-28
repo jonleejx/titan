@@ -249,6 +249,22 @@ describe("from the press to the game", () => {
 		expect(await told()).toEqual([]);
 	});
 
+	test("the last seat: kept while they load in, given up when it is taken (#4040)", async () => {
+		const id = await makeServer();
+		const nine = Array.from({ length: 9 }, (_, n) =>
+			String(BigInt(STRANGER) + BigInt(n))
+		);
+		await live(id, { ...LOADED, steamIds: nine });
+		const [user] = users as [TestUser];
+		const ready = await start(user);
+		expect(ready.state).toBe("ready");
+		await live(id, { ...LOADED, connecting: 1, steamIds: nine });
+		expect(await check(user)).toEqual(ready);
+		const ten = [...nine, String(BigInt(STRANGER) + 9n)];
+		await live(id, { ...LOADED, steamIds: ten });
+		expect((await check(user)).state).toBe("waiting");
+	});
+
 	test("pressed twice at once it is one request", async () => {
 		await makeServer();
 		await makeServer();
