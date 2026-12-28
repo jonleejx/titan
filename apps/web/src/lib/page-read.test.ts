@@ -35,6 +35,16 @@ describe("page reads", () => {
 		});
 	});
 
+	test("a malformed id and a made-up cursor are a not found", async () => {
+		const digest = expect.stringContaining("404");
+		const malformed = new ApiError(400, "VALIDATION_ERROR", "Bad id");
+		await expect(orNotFound(refused(malformed))).rejects.toMatchObject({
+			digest,
+		});
+		const madeUp = new ApiError(400, "INVALID_CURSOR", "Bad cursor");
+		await expect(orNotFound(refused(madeUp))).rejects.toMatchObject({ digest });
+	});
+
 	test("orNull leaves both out", async () => {
 		expect(await orNull(refused(new FullSignInError()))).toBeNull();
 		expect(await orNull(refused(forbidden()))).toBeNull();

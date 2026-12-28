@@ -15,10 +15,12 @@ import { needsFullSignIn } from "@/lib/full-sign-in";
 /**
  * A 400 `VALIDATION_ERROR` on a page-data GET: the URL's id/slug is not even
  * well-formed (`/blog/abc` where the API wants an ObjectId), so nothing can
- * exist there. Pages treat it like a 404 instead of a 500.
+ * exist there. Pages treat it like a 404 instead of a 500. So is a place in a
+ * list (`?cursor=`) that the API did not hand out.
  */
 export const isMalformedRef = (error: ApiError) =>
-	error.status === 400 && error.code === "VALIDATION_ERROR";
+	error.status === 400 &&
+	(error.code === "VALIDATION_ERROR" || error.code === "INVALID_CURSOR");
 
 const isMissing = (error: unknown) =>
 	error instanceof ApiError &&
