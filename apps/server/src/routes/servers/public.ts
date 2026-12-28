@@ -37,6 +37,7 @@ import {
 import { idempotent } from "../../lib/idempotency";
 import { describe } from "../../lib/route-meta";
 import { cleanText } from "../../lib/sanitize";
+import { successLimit } from "../../lib/success-limit";
 import {
 	buildSections,
 	countryCounts,
@@ -332,7 +333,7 @@ export const publicRoutes = new Hono<AppEnv>()
 		"/maps/requests",
 		describe({ status: 201 }),
 		requireUser,
-		rateLimit({ key: "servers.maprequest", max: 3, windowMs: 3_600_000 }),
+		successLimit({ key: "servers.maprequest", max: 3, windowMs: 3_600_000 }),
 		idempotent(),
 		validate(
 			"json",
