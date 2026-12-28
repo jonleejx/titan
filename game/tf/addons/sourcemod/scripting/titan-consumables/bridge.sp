@@ -38,7 +38,9 @@ bool Bridge_Command(const char[] fn, char[] command, int maxlen)
 	command[0] = '\0';
 	if (StrEqual(fn, "Item_QueueCutter"))
 	{
-		strcopy(command, maxlen, Gamemode_IsFF2() ? "ff2_addpoints" : Gamemode_IsVSHPlugin() ? "hale_addpoints" : "");
+		// The Saxton Hale plugin, which also picks Death on Deathrun maps, has its command only with the sm_
+		// in front: without it the item was refused there as if no such plugin ran.
+		strcopy(command, maxlen, Gamemode_IsFF2() ? "ff2_addpoints" : Gamemode_IsVSHPlugin() ? "sm_hale_addpoints" : "");
 	}
 	else if (StrEqual(fn, "Item_SSfSS"))
 	{

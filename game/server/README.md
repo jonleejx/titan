@@ -374,7 +374,7 @@ The old Titan Hub ran every game mode on one server: on each map, a loader ran t
   player weapon rebalance (`loadout.cfg`, `weapons_*.cfg`) stays out: x10 is the only one. tf2x10 builds
   its FF2 code with `plugins/include/freak_fortress_2.inc`, so it leaves the boss team's weapons alone; Snipers climb walls there (`plugins/tf2x10/climb.sp`). `plugins/titan-ff2-abilities.sp` has FF2's slow motion abilities at normal speed: theirs turn achievements off (#3580).
   `plugins/vshbots_move.sp` (the bots' walking, built into `freakfortress/` and `deathrun/`) finds
-  `vshbots_logic` in its subfolder; the archive's build never did. Valve's own `vsh_maul` and
+  `vshbots_logic` in its subfolder; the archive's build never did; `freerun.sp` goes into `deathrun/`. Valve's own `vsh_maul` and
   `vsh_outburst` run as official VS Saxton Hale (`map-cfg/vsh/`), without FF2.
 - Slender Fortress (`slender_` maps, titantf/titan#43): built and installed by `setup-addons.sh`, see `plugins/slender/README.md`.
 

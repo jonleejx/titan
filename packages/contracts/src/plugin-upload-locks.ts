@@ -18,7 +18,7 @@ const words = (text: string): ReadonlySet<string> =>
 export const LOCKED_PLUGINS = words(`
 	achievement_strange addcond amplifier arena_classwars bowling brofist
 	buildinghats cash change-class-on-kill customvotes deathrun-rebalance
-	default-dance engipads extendmap ffa gamevoting headshots infection
+	default-dance engipads extendmap ffa freerun gamevoting headshots infection
 	ma-weapon-bans map-downloads mvm_classwars mvm_headshots mvm_jumptowave
 	mvm_restart_wave mvm_speedmode pets_tf2 pose preventnsfwsprays qswf resize-mod
 	resize-projectiles respawn rockthevote sandbox-limits sandbox-noupdater server-refresh sf2

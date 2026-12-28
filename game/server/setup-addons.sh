@@ -177,10 +177,10 @@ addons_fetch() {
 		P_NAMES=$(pinned "$u/prop_common.txt" 18d35f39f344d5d956a9ddc60b483c76745190fa92d9babe48e5794048c9990b) || exit 1
 		P_CFG=$(pinned "$u/prophunt_config.cfg" a8e70eb7b8bbcc28982d829e8f9e9af15043e107c9c8c914afa74a1a90420226) || exit 1
 	fi
-	# TITAN_GAMEMODES=1 on x1000: Deathrun Rebalance for dr_ maps (titantf/Deathrun-Rebalance v1.0.1, release of
-	# 20 Dec 2026, titantf/titan#1117): plugin, attribute limits and its cvars, all from the release zip.
+	# TITAN_GAMEMODES=1 on x1000: Deathrun Rebalance for dr_ maps (titantf/Deathrun-Rebalance v1.0.2, release of
+	# 28 Dec 2026, titantf/titan#1117): plugin, attribute limits and its cvars, all from the release zip.
 	if [[ $TITAN_MODE == x1000 && $TITAN_GAMEMODES == 1 ]]; then
-		D_ZIP=$(pinned https://github.com/titantf/Deathrun-Rebalance/releases/download/v1.0.1/deathrun-rebalance.zip 47ee2119e3c281c49adbf4b4f6df8f8c6d49541555a0a20c67d1da7df85b9557) || exit 1
+		D_ZIP=$(pinned https://github.com/titantf/Deathrun-Rebalance/releases/download/v1.0.2/deathrun-rebalance.zip 5ca78493ea733353db787ffef9a21871b18171ab4f434478ff19853d4cdc7927) || exit 1
 	fi
 	# TITAN_GAMEMODES=1 on x1000: Zombie Mod (titantf/Zombie-Mod v1.0.20, release of 24 Dec 2026, titantf/titan#110):
 	# plugin, class and weapon stats, gamedata and texts, all from the release zip.
@@ -323,6 +323,10 @@ addons_install() {
 			tf2_install "$f/$x.smx" "$d/freakfortress/"
 		done
 		tf2_install "$f/vshbots_move.smx" "$d/deathrun/"
+		# Deathrun's !freerun (plugins/freerun.sp, #4070): the archive's build left the traps on.
+		"$s/spcomp64" "$G/server/plugins/freerun.sp" -i"$s/include" -i"$G/tf/addons/sourcemod/scripting/include" -E -O2 -v0 -o"$f/freerun.smx" >>"$LOG" 2>&1 \
+			|| { say "freerun compile FAILED (see $LOG)"; exit 1; }
+		tf2_install "$f/freerun.smx" "$d/deathrun/"
 	fi
 	# TF2 Utils (U_SMX): map-cfg/load_base.cfg, freakfortress, mannvsmann and scp load plugins/disabled/tf2utils.
 	if [[ -n ${U_SMX:-} ]]; then

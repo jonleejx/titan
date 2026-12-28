@@ -49,6 +49,20 @@ describe("hub map-cfg: x1000, Freak Fortress and Dodgeball (issue #40)", () => {
 		expect(s.plugins.has("disabled/deathrun/deathrun")).toBe(true);
 	});
 
+	test("Deathrun: !freerun also keeps Death off the buttons of the traps (#4070)", () => {
+		expect(
+			play("dr_airbase_v4a").plugins.has("disabled/deathrun/freerun")
+		).toBe(true);
+		const plugin = readFileSync(
+			join(ROOT, "game/server/plugins/freerun.sp"),
+			"utf8"
+		);
+		expect(plugin).toContain("buttons &= ~(IN_USE | IN_ATTACK);");
+		expect(
+			readFileSync(join(ROOT, "game/server/setup-addons.sh"), "utf8")
+		).toContain('tf2_install "$f/freerun.smx" "$d/deathrun/"');
+	});
+
 	test("x1000 -> Freak Fortress: x1000 off, its cvars back, FF2 on", () => {
 		const s = play(X1000, FF2);
 		expect(s.plugins.has(X1000_PLUGIN)).toBe(false);

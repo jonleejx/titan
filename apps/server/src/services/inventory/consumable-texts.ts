@@ -12,6 +12,9 @@ export interface TextFix {
 	to: string;
 }
 
+const QUEUE_CUTTER_TEXT =
+	"Adds 25 queue points to self.\n\nOnly works in Freak Fortress 2, Versus Saxton Hale and Deathrun.";
+
 export const CONSUMABLE_TEXT_FIXES: readonly TextFix[] = [
 	{
 		from: "Switch class on the spot, mid-round or mid-wave, without dying: pick the class from a menu and you respawn right where you stand, facing the same way, with the same share of health. Class limits still apply, and MvM handles your upgrades as with any class change. Refused and not spent while dead. Normal servers and MvM; not usable in Dodgeball, boss modes, Prop Hunt, Deathrun or Slender Fortress. In MvM on RED only.",
@@ -41,7 +44,12 @@ export const CONSUMABLE_TEXT_FIXES: readonly TextFix[] = [
 	{
 		from: "Adds 25 queue points to self. Only works in Freak Fortress 2 and Deathrun.",
 		function: "Item_QueueCutter",
-		to: "Adds 25 queue points to self.\n\nOnly works in Freak Fortress 2 and Versus Saxton Hale.",
+		to: QUEUE_CUTTER_TEXT,
+	},
+	{
+		from: "Adds 25 queue points to self. Only works in Freak Fortress 2 and Versus Saxton Hale.",
+		function: "Item_QueueCutter",
+		to: QUEUE_CUTTER_TEXT,
 	},
 	{
 		from: "An eternal symbol of affection and commitment and approximately two months salary. Gift wrap this and give it to someone dear, giving them the opportunity to accept your proposal and announce your happiness to the whole world.",
