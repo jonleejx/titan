@@ -9,13 +9,13 @@
 # lists (a long filter list, a long chat), behind (TF2 in front) and hidden (what
 # it asks titan.tf while minimized or in the tray, and the slowest answers). Those of
 # launcher-packs.ps1: mvm, slender, disk, playing, many and update. Those of
-# launcher-repair.ps1: damaged and uninstall.
+# launcher-repair.ps1: damaged and uninstall. That of launcher-idle.ps1: idle.
 #
 #   pwsh scripts/release/launcher-network.ps1 -Setup <setup.exe> -Version <x.y.z> -Part home -Out <folder>
 param(
 	[Parameter(Mandatory)] [string] $Setup,
 	[Parameter(Mandatory)] [string] $Version,
-	[Parameter(Mandatory)] [ValidateSet('home', 'pack', 'outage', 'slow', 'lists', 'behind', 'hidden', 'mvm', 'slender', 'disk', 'playing', 'damaged', 'uninstall', 'many', 'update')] [string] $Part,
+	[Parameter(Mandatory)] [ValidateSet('home', 'pack', 'outage', 'slow', 'lists', 'behind', 'hidden', 'mvm', 'slender', 'disk', 'playing', 'damaged', 'uninstall', 'many', 'update', 'idle')] [string] $Part,
 	[string] $Out = 'out'
 )
 $ErrorActionPreference = 'Stop'
@@ -436,6 +436,7 @@ public static class Hide {
 
 . "$PSScriptRoot/launcher-packs.ps1"
 . "$PSScriptRoot/launcher-repair.ps1"
+. "$PSScriptRoot/launcher-idle.ps1"
 
 Stop-Launcher
 Stop-Process $proxy -Force
@@ -445,5 +446,5 @@ if ($env:GITHUB_STEP_SUMMARY) {
 	@("### Titan Launcher $Version, network: $Part", '') + ($Notes | ForEach-Object { "- $_" }) + @('') | Add-Content $env:GITHUB_STEP_SUMMARY
 }
 $got = (Get-Item $Exe).VersionInfo.ProductVersion
-if ($got -ne $Version) { throw "measured $got, not $Version" }
+if ($got -ne $Version -and $Part -ne 'idle') { throw "measured $got, not $Version" }
 if ($Failed.Count) { throw "not right: $($Failed -join ', ')" }
