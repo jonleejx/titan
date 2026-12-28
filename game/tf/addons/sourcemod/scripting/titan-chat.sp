@@ -243,6 +243,7 @@ public void OnClientConnected(int client)
 
 public void OnClientPutInServer(int client)
 {
+	Dm_OnPutInServer(client);
 	ItemMessages_OnPutInServer(client);
 	Bubbles_OnPutInServer(client);
 	Couples_Reset(client);
