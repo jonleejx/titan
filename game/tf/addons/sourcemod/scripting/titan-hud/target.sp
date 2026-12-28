@@ -69,7 +69,9 @@ public Action Timer_TargetHud(Handle timer)
 		int target = Target_Find(client, aimed);
 		g_iTarget[client] = target;
 		if (botMode || target <= 0 || target > MaxClients || !Hud_IsHuman(target) || !IsPlayerAlive(target)
-			|| !g_Cache[target].loaded || Target_IsInvisible(target) || Target_Unseen(alone, client, aimed))
+			|| !g_Cache[target].loaded || Target_IsInvisible(target)
+			|| Target_IsInvisible(aimed) // a disguised Spy who cloaks: `target` is who they copy (#3946)
+			|| Target_Unseen(alone, client, aimed))
 		{
 			continue;
 		}
