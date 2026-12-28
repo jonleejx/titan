@@ -19,6 +19,7 @@ import {
 	mvmRewardLines,
 } from "@hype/game-contract";
 
+import { Failures } from "../../../lib/failures";
 import { notify } from "../../core/notifications";
 import { missionNow } from "../../servers/map-pools/renames";
 import {
@@ -272,7 +273,10 @@ async function mapChestsOwed(
 	};
 }
 
-/** Pays the stars nobody was rewarded for yet; none of a mission that is too short (#1993). */
+/**
+ * Pays the stars nobody was rewarded for yet; none of a mission that is too short
+ * (#1993). A run that fails is passed over, and the next hour tries it again (#4065).
+ */
 export async function payOwedStars(): Promise<{ starRewards: number }> {
 	const rows = await bestStars();
 	const paid = await NovusStarRewardModel.aggregate<{
@@ -294,6 +298,7 @@ export async function payOwedStars(): Promise<{ starRewards: number }> {
 	}
 	const short = await shortMissions();
 	const mapChestOwed = await mapChestsOwed(most);
+	const failures = new Failures();
 	let starRewards = 0;
 	for (const row of rows) {
 		// biome-ignore lint/performance/noAwaitInLoops: one run after the other, off the request path
@@ -305,8 +310,14 @@ export async function payOwedStars(): Promise<{ starRewards: number }> {
 			(most.get(`${row.steamId}:${id}`) ?? 0) < row.stars ||
 			(await mapChestOwed(row))
 		) {
-			starRewards += (await payOwed(row)).length;
+			const { steamId } = row;
+			const given = await failures.run(
+				{ action: "mvm.stars_failed", run: String(row._id), steamId },
+				() => payOwed(row)
+			);
+			starRewards += given?.length ?? 0;
 		}
 	}
+	failures.throwIfAny("runs did not get the chests for their stars");
 	return { starRewards };
 }

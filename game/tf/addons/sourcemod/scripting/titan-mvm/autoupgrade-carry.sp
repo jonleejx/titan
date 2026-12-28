@@ -169,16 +169,12 @@ void AutoCarry_BeforeCommand(int client, const char[] command)
 	AutoKnown_BeforeCommand(client);
 	s_iCarryBefore = -1;
 	s_iCarryCash = -1;
-	if (!AutoCarry_CanPlay(client))
-	{
-		return;
-	}
-	if (StrEqual(command, "MVM_Upgrade", false))
+	if (StrEqual(command, "MVM_Upgrade", false) && AutoCarry_CanPlay(client))
 	{
 		s_iCarryBefore = AutoCarry_Count(client);
 		s_iCarryCash = AutoUpgrade_Cash(client);
 	}
-	else if (StrEqual(command, "MVM_Respec", false))
+	else if (StrEqual(command, "MVM_Respec", false) && AutoCarry_CanRefund(client))
 	{
 		s_iCarryBefore = AutoUpgrade_Cash(client);
 		s_iCarryHad = AutoCarry_Count(client);
@@ -195,7 +191,7 @@ void AutoCarry_AfterCommand(int client, const char[] command)
 	{
 		ScaleSpend_OnRefund(client, s_iCarryCash, AutoUpgrade_Cash(client)); // sold more than bought
 	}
-	if (before < 0 || !AutoCarry_CanPlay(client))
+	if (before < 0 || !AutoCarry_CanRefund(client))
 	{
 		return;
 	}
@@ -447,10 +443,17 @@ static bool AutoCarry_Fits(int client, int slot, int index)
 
 /* --------------------------------- players -------------------------------- */
 
-static bool AutoCarry_CanPlay(int client)
+/** The station's refund: on the players' team, which is BLU on Attack on Teufort (#4066). */
+static bool AutoCarry_CanRefund(int client)
 {
 	return client > 0 && client <= MaxClients && IsClientInGame(client) && !IsFakeClient(client) && Mvm_Playing()
-		&& IsPlayerAlive(client) && TF2_GetClientTeam(client) == TFTeam_Red;
+		&& IsPlayerAlive(client) && GetClientTeam(client) == Mvm_HumanTeam();
+}
+
+/** Upgrades that follow the weapons: on RED only, as auto-upgrade. */
+static bool AutoCarry_CanPlay(int client)
+{
+	return AutoCarry_CanRefund(client) && TF2_GetClientTeam(client) == TFTeam_Red;
 }
 
 /** The weapon or worn item with this number that the player has now, -1 for none. */

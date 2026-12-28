@@ -54,9 +54,9 @@ public any Native_GetManualAfkTime(Handle plugin, int numParams)
 public any Native_SetClientActive(Handle plugin, int numParams)
 {
 	int client = GetNativeCell(1);
-	if (client > 0 && client <= MaxClients && Players_IsHuman(client) && Idle_IsIdle(client))
+	if (client > 0 && client <= MaxClients && Players_IsHuman(client))
 	{
-		Idle_MarkActive(client);
+		Idle_MarkActive(client); // also before they are AFK: else idlesystem marks them seconds after the vote (#4063)
 	}
 	return 0;
 }
@@ -183,6 +183,10 @@ public void IdleSys_OnClientIdle(int client)
 	{
 		SpecAfk_OnIdleSystem(client);
 		return;
+	}
+	if (GetEngineTime() < g_flActiveUntil[client])
+	{
+		return; // they voted a moment ago: Timer_IdleRecheck marks them when they do nothing after it (#4063)
 	}
 	Idle_SetAway(client);
 }

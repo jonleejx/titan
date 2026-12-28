@@ -257,6 +257,43 @@ describe("server contracts", () => {
 		expect(await gemsOf(B)).toBe(before.b);
 	});
 
+	test("points earned in time count when they arrive late (#4068)", async () => {
+		const id = await groupQuest("server", 100);
+		const sim = await createSimServer(app);
+		// Every event is sent half a minute after it happened.
+		sim.clockOffset = -30;
+		await joined(sim, A, B);
+		await Promise.all([A, B].map(noDrop));
+		const ago = (seconds: number) => new Date(Date.now() - seconds * 1000);
+		const { key } = serverRun(id, sim.serverId, ago(30));
+		const fullSince = (seconds: number) =>
+			GameGroupQuestRunModel.updateOne(
+				{ key },
+				{ $set: { completedAt: ago(seconds) } }
+			);
+		await add(sim, A, String(id), 1);
+		await add(sim, B, String(id), 50);
+		await add(sim, B, String(id), 49);
+		await payRun(key, new Date(Date.now() + DAY));
+		expect((await partOf(A, key))?.outcome).toBe("below");
+
+		const before = await gemsOf(A);
+		await fullSince(70);
+		await add(sim, A, String(id), 1);
+		expect(await partOf(A, key)).toMatchObject({ outcome: "paid", points: 2 });
+		expect((await gemsOf(A)) - before).toBe(GEMS);
+		// Open again until the job finds nothing left to pay.
+		expect((await runAt(key))?.settledAt).toBeNull();
+		await payRun(key, new Date(Date.now() + DAY));
+		expect((await runAt(key))?.settledAt).toBeInstanceOf(Date);
+
+		// Earned more than a minute after it was full.
+		await fullSince(100);
+		await add(sim, A, String(id), 1);
+		expect((await partOf(A, key))?.points).toBe(2);
+		expect((await gemsOf(A)) - before).toBe(GEMS);
+	});
+
 	test("who left before the end is paid as well", async () => {
 		const id = await groupQuest("server", 10);
 		const sim = await serverWith(A, B);

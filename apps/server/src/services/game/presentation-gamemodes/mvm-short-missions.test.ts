@@ -22,6 +22,7 @@ import type { MvmLoad, MvmStarTimesResponse } from "@hype/game-contract";
 
 import type { App } from "../../../app";
 import { setRunValid } from "../../admin/mission-runs";
+import { failOnCall } from "../../market/testing/failpoint";
 import { clearCache } from "../../stats/cache";
 import { missionRecords, missionsOfMap } from "../../stats/mission-records";
 import {
@@ -217,6 +218,27 @@ describe("what is paid later", () => {
 			await NovusStarRewardModel.distinct("mission", { steamId: A })
 		).toEqual(["mvm_ma_test_other"]);
 		expect(await payOwedStars()).toEqual({ starRewards: 0 });
+	});
+
+	test("a run whose stars fail does not keep back the next one (#4065)", async () => {
+		await mvmServer(app);
+		await NovusMissionCompletionModel.insertMany([
+			older(),
+			older({ popfile: "mvm_ma_test_other", sessionId: "d".repeat(24) }),
+		]);
+		const armed = failOnCall(NovusStarRewardModel, "create");
+		try {
+			await expect(payOwedStars()).rejects.toThrow(
+				"1 runs did not get the chests for their stars"
+			);
+		} finally {
+			armed.restore();
+		}
+		const missions = () =>
+			NovusStarRewardModel.distinct("mission", { steamId: A });
+		expect(await missions()).toHaveLength(1);
+		expect(await payOwedStars()).toEqual({ starRewards: 4 });
+		expect(await missions()).toHaveLength(2);
 	});
 
 	test("a run that counts again pays the little XP only", async () => {

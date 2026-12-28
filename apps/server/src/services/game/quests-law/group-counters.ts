@@ -101,6 +101,27 @@ async function addPoints(
 	ctx.afterCommit(() => foldSoon(run.key));
 }
 
+/**
+ * Points that were earned in time but arrived late (#4068): the player's part
+ * can be closed as too small already, so it is looked at once more.
+ */
+async function openPartAgain(
+	{ session }: EventCtx,
+	steamId: string,
+	runKey: string
+): Promise<void> {
+	await GameGroupQuestPartModel.updateOne(
+		{ outcome: "below", runKey, steamId },
+		{ $set: { outcome: null, settledAt: null } },
+		{ session }
+	);
+	await GameGroupQuestRunModel.updateOne(
+		{ key: runKey },
+		{ $set: { settledAt: null } },
+		{ session }
+	);
+}
+
 /** `groupquest:` prefix handler. */
 export async function applyGroupQuestCounters(
 	ctx: EventCtx,
@@ -140,19 +161,20 @@ export async function applyGroupQuestCounters(
 		const run = def && runOf(ctx, def, entry.parts, party);
 		return def && run ? [{ def, entry, run }] : [];
 	});
-	const full = new Set(
-		(
-			await GameGroupQuestRunModel.find(
-				{
-					completedAt: { $lte: new Date(Date.now() - GROUP_GRACE_MS) },
-					key: { $in: wanted.map(({ run }) => run.key) },
-					status: "complete",
-				},
-				{ key: 1 },
-				{ session: ctx.session }
-			).lean()
-		).map((run) => run.key)
-	);
+	// Full for longer than the grace, by the time the points came in here and by
+	// the time they were earned: a slow website costs nobody their points.
+	const late = await GameGroupQuestRunModel.find(
+		{
+			completedAt: { $lte: new Date(Date.now() - GROUP_GRACE_MS) },
+			key: { $in: wanted.map(({ run }) => run.key) },
+			status: "complete",
+		},
+		{ completedAt: 1, key: 1 },
+		{ session: ctx.session }
+	).lean();
+	const inTime = ctx.occurredAt.getTime() - GROUP_GRACE_MS;
+	const isFull = (run?: (typeof late)[number]) =>
+		(run?.completedAt?.getTime() ?? Number.POSITIVE_INFINITY) <= inTime;
 	const done = new Set<string>();
 	let clamped = false;
 	for (const { def, entry, run } of wanted) {
@@ -161,9 +183,13 @@ export async function applyGroupQuestCounters(
 			clamped = true;
 			ctx.audit({ clamped: true, groupQuestClamped: true });
 		}
-		if (points > 0 && !full.has(run.key)) {
+		const closed = late.find(({ key }) => key === run.key);
+		if (points > 0 && !isFull(closed)) {
 			// biome-ignore lint/performance/noAwaitInLoops: one transaction, ordered writes
 			await addPoints(ctx, { steamId, userId }, def, run, points);
+			if (closed) {
+				await openPartAgain(ctx, steamId, run.key);
+			}
 			done.add(entry.key);
 		}
 	}
