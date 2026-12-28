@@ -5,7 +5,7 @@
 //! are downloaded into `<folder>/.titan-download` and then moved into place
 //! one by one. Only files listed in the pack's `.titan-pack.json` are ever
 //! removed, and only while their size is unchanged: pictures the player adds
-//! or edits stay. The folder is remembered in `settings.picture_packs`.
+//! or edits stay, until a repair brings the pack's own back. The folder is remembered in `settings.picture_packs`.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -173,6 +173,25 @@ async fn still_there(dir: &Path, files: &[LocalFile]) -> AppResult<Vec<LocalFile
     Ok(kept)
 }
 
+/// Recorded files the player changed: on disk with another size.
+async fn edited(dir: &Path, files: &[LocalFile]) -> AppResult<HashSet<String>> {
+    let (dir, files) = (dir.to_path_buf(), files.to_vec());
+    let changed = tokio::task::spawn_blocking(move || {
+        files
+            .into_iter()
+            .filter(|f| {
+                join_safe(&dir, &f.path)
+                    .ok()
+                    .and_then(|p| std::fs::metadata(p).ok())
+                    .is_some_and(|m| m.is_file() && m.len() != f.size)
+            })
+            .map(|f| f.path)
+            .collect()
+    })
+    .await?;
+    Ok(changed)
+}
+
 /// Hashes the manifest's files that are on disk (repair, or no recorded
 /// state). Other files in the folder are never read.
 async fn hash_present<R: Runtime>(
@@ -264,7 +283,11 @@ pub async fn install<R: Runtime>(
         (Some(local), InstallMode::Install) => still_there(&dir, &local.files).await?,
         _ => hash_present(app, key, &dir, &manifest.files, cancel).await?,
     };
-    let plan = manifest::plan(manifest, &on_disk);
+    let mut plan = manifest::plan(manifest, &on_disk);
+    if let (Some(local), InstallMode::Install) = (&recorded, mode) {
+        let edited = edited(&dir, &local.files).await?;
+        plan.download.retain(|f| !edited.contains(&f.path));
+    }
     let wanted: HashSet<&str> = manifest.files.iter().map(|f| f.path.as_str()).collect();
     let leaving: Vec<LocalFile> = recorded
         .iter()

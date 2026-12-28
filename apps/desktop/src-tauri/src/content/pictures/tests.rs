@@ -98,6 +98,26 @@ async fn edited_pictures_are_not_removed() {
 }
 
 #[tokio::test]
+async fn an_update_keeps_edited_pictures_until_a_repair() {
+    let site = Site::start().await;
+    let player = Player::new(&site);
+    publish(&site, "1", &[OLD, KEPT]);
+    player.install(InstallMode::Install).await.expect("install");
+    let mine = player.folder().join(KEPT.0);
+    write(&mine, "edited by the player");
+
+    publish(&site, "2", &[OLD, (KEPT.0, "a better scan"), NEW]);
+    let report = player.install(InstallMode::Install).await.expect("update");
+    assert_eq!(report.downloaded_files, 1);
+    assert_eq!(std::fs::read_to_string(&mine).expect("read"), "edited by the player");
+    assert!(player.has(NEW.0));
+    assert!(player.install(InstallMode::Install).await.expect("again").up_to_date);
+
+    player.install(InstallMode::Repair).await.expect("repair");
+    assert_eq!(std::fs::read_to_string(&mine).expect("read"), "a better scan");
+}
+
+#[tokio::test]
 async fn repair_fetches_only_what_is_missing_or_broken() {
     let site = Site::start().await;
     let player = Player::new(&site);
