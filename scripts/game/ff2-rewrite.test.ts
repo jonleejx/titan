@@ -314,6 +314,18 @@ describe("FF2 Rewrite 1.3.319 (titantf/titan#626)", () => {
 		}
 	});
 
+	test("a Medic's revive against Blitzkrieg counts: setup corrects the release's plugin (#4540)", () => {
+		const helper = read("server/dodgeball_maps.py");
+		expect(helper).toContain('(b"m_hHealingTarget\\0", 29,');
+		expect(helper).toContain("33, (EQ,), (NEQ,)),");
+		const release = addons.indexOf(
+			'tf2_install "$p"/plugins/*.smx "$d/freakfortress/"'
+		);
+		const fix = addons.indexOf(" freakfortress/ff2r_danmaku_abilities; do");
+		expect(release).toBeGreaterThan(0);
+		expect(fix).toBeGreaterThan(release);
+	});
+
 	test("tf2items is the vendored build only: WarioWare no longer installs limetech's hg279", () => {
 		expect(addons).not.toContain("builds.limetech.io");
 		expect(addons).not.toContain("tf2items.ext");
