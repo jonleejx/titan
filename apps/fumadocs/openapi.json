@@ -19163,11 +19163,12 @@
 														"goal": {"type":"number"},
 														"name": {"type":"string"},
 														"number": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+														"overtime": {"anyOf":[{"type":"object","properties":{"goal":{"type":"number"},"points":{"type":"number"},"stage":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"stages":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["goal","points","stage","stages"],"additionalProperties":false},{"type":"null"}]},
 														"participants": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 														"progress": {"type":"number"},
 														"status": {"type":"string","enum":["active","completed"]}
 													},
-													"required": ["completedAt","endsAt","goal","name","number","participants","progress","status"],
+													"required": ["completedAt","endsAt","goal","name","number","overtime","participants","progress","status"],
 													"additionalProperties": false
 												},
 												{"type":"null"}
@@ -19779,6 +19780,18 @@
 				"tags": ["discord"],
 				"summary": "Live game servers for the Discord bot",
 				"description": "Server-to-server (the Discord bot service): `Authorization: Bearer <token>` whose sha256 is in DISCORD_BOT_API_TOKEN_SHA256. Listed game servers that are up, fullest first, at most 25. Join links are GET /api/servers/{id}/connect.",
+				"security": [{"bearer":[]}],
+				"x-required-role": "discord-bot"
+			}
+		},
+		"/api/discord/bot/starboard/post": {
+			"post": {
+				"operationId": "post_api_discord_bot_starboard_post",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"posted":{"type":"boolean"},"postId":{"type":["string","null"]}},"required":["posted","postId"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["discord"],
+				"summary": "The starboard post of a Discord message",
+				"description": "Server-to-server (the Discord bot service): `Authorization: Bearer <token>` whose sha256 is in DISCORD_BOT_API_TOKEN_SHA256. Which starboard post a message got. With postId it is written down first: the id of the new post, or null once staff deleted it. posted is false for a message that never got one.",
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"messageId":{"type":"string","pattern":"^\\d{15,22}$"},"postId":{"anyOf":[{"type":"string","pattern":"^\\d{15,22}$"},{"type":"null"}]}},"required":["messageId"]}}},"required":true},
 				"security": [{"bearer":[]}],
 				"x-required-role": "discord-bot"
 			}
