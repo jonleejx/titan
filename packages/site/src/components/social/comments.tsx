@@ -32,6 +32,7 @@ import {
 	type CommentsData,
 	commentsPath,
 	commentsQuery,
+	readListsAgain,
 } from "./comment-query";
 import { COMMENT_MAX_LENGTH, SOCIAL_COMMENTS } from "./comment-source";
 import {
@@ -245,6 +246,7 @@ export function Comments({
 				);
 				return [...rest, comment];
 			});
+			readListsAgain(queryClient, postId);
 			setMine((s) => new Set(s).add(comment.id));
 			bar?.dispatch({ type: "sent" });
 			heldNotice(comment, onCountChange);
@@ -370,11 +372,13 @@ export function Comments({
 			marked={marked === `comment-${c.id}`}
 			onApproved={(approved) => {
 				setItems((prev) => [...prev.filter((x) => x.id !== c.id), approved]);
+				readListsAgain(queryClient, postId);
 				readCountsAgain(queryClient, [postId, c.inReplyTo ?? c.replyTo]);
 				onCountChange?.(1);
 			}}
 			onDeleted={() => {
 				setItems((prev) => prev.filter((x) => x.id !== c.id));
+				readListsAgain(queryClient, postId);
 				readCountsAgain(queryClient, [postId, c.inReplyTo ?? c.replyTo]);
 				// A held reply was never on the count.
 				onCountChange?.(c.awaitingApproval ? 0 : -1);
@@ -383,6 +387,7 @@ export function Comments({
 				setItems((prev) =>
 					prev.map((x) => (x.id === c.id ? { ...x, ...edited } : x))
 				);
+				readListsAgain(queryClient, postId);
 			}}
 			onOpen={keep}
 			onReply={replyTo}

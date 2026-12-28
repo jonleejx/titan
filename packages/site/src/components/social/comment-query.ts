@@ -3,6 +3,7 @@
 // counts, so they share a request.
 import type { CommentPageType } from "@hype/contracts/comment-pages";
 import type { ReplyRules } from "@hype/contracts/social";
+import type { QueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
 import { pageCommentsKey } from "@/lib/live/query-keys";
 import { livePoll } from "@/lib/query-policy";
@@ -31,6 +32,16 @@ export const commentsPath = (thread: string) =>
 /** `id`: the post, the page's thread, or the comment whose page it is. */
 export const commentsKey = (id: string) =>
 	isPageThread(id) ? pageCommentsKey(id) : ([...COMMENTS_KEY, id] as const);
+
+/**
+ * A comment is in its post's list and in the one of every comment above it:
+ * after a change in one of them, each is read again the next time it opens.
+ */
+export function readListsAgain(queryClient: QueryClient, postId: string) {
+	for (const queryKey of [COMMENTS_KEY, commentsKey(postId)]) {
+		queryClient.invalidateQueries({ queryKey, refetchType: "none" });
+	}
+}
 
 export interface CommentsData {
 	/** Whom of the writers the viewer follows. */
