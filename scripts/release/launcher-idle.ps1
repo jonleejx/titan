@@ -53,7 +53,7 @@ public static class Speed {
 	Add-Note "the update: $($update | ConvertTo-Json -Compress) $took"
 	if ($update.phase -ne 'ready') { throw 'there is no update to install' }
 
-	$server = Invoke-RestMethod 'https://titan.tf/api/servers' | ForEach-Object { $_ } |
+	$server = (Invoke-RestMethod 'https://titan.tf/api/servers').servers |
 		Where-Object { $_.live -and -not $_.state.locked -and $_.state.players -lt $_.state.slots } | Select-Object -First 1
 	if (-not $server) { throw 'no server to idle on' }
 	$tf2 = Start-Process "$folder\tf_win64.exe" -PassThru
