@@ -96,9 +96,12 @@ const DEVICES = [
 const PRESSES = 3;
 /** How long the page is watched after its load: once still, once scrolled. */
 const WATCH_MS = 5000;
+const NO_PAINT = { at: 0, what: "" };
 
 /**
- * In the page, before its own code: the largest paint, the long tasks, the
+ * In the page, before its own code: every paint that was the largest so far
+ * (`spoken`: inside a live region, such as a merchant's remark seconds after
+ * the page is there, which is not the page's own load), the long tasks, the
  * layout shift (CLS: the worst burst of shifts, at most 5 s long with less
  * than 1 s between two) and the slowest answer to a key press. Shifts from the
  * first key on (`pressAt`) count apart: Tab opens the rail and the page gives
@@ -108,23 +111,27 @@ const WATCH_MS = 5000;
 function recordPaints() {
 	const seen = {
 		blocked: 0,
-		lcp: 0,
+		paints: [],
 		press: 0,
 		pressAt: Number.MAX_VALUE,
 		pressShift: 0,
 		shift: 0,
-		what: "",
 	};
 	const burst = { last: 0, part: "shift", start: 0, sum: 0 };
 	window.__speed = seen;
 	new PerformanceObserver((list) => {
 		for (const entry of list.getEntries()) {
-			const { className, localName } = entry.element ?? {};
+			const { localName, textContent } = entry.element ?? {};
+			// Not className: an SVG element has an object there.
+			const [name] = (entry.element?.getAttribute("class") ?? "").split(" ");
 			const file = entry.url.split("?")[0].split("/").at(-1);
-			seen.lcp = entry.startTime;
-			seen.what = [localName, String(className ?? "").split(" ")[0], file]
-				.filter(Boolean)
-				.join(" ");
+			seen.paints.push({
+				at: entry.startTime,
+				size: entry.size,
+				spoken: Boolean(entry.element?.closest("[role=status], [aria-live]")),
+				text: file ? "" : (textContent ?? "").trim().slice(0, 40),
+				what: [localName, name, file].filter(Boolean).join(" "),
+			});
 		}
 	}).observe({ buffered: true, type: "largest-contentful-paint" });
 	new PerformanceObserver((list) => {
@@ -233,15 +240,14 @@ async function visit(page, path) {
 		ms: WATCH_MS,
 		scroll: false,
 	});
-	const { lcp, what } = await page.evaluate(() => ({
-		lcp: window.__speed?.lcp ?? 0,
-		what: window.__speed?.what ?? "",
-	}));
+	const paints = await page.evaluate(() => window.__speed?.paints ?? []);
+	const largest =
+		paints.findLast(({ spoken }) => !spoken) ?? paints.at(-1) ?? NO_PAINT;
 	const scrolled = await page.evaluate(countFrames, {
 		ms: WATCH_MS,
 		scroll: true,
 	});
-	return { lcp, scrolled, still, what };
+	return { lcp: largest.at, paints, scrolled, still, what: largest.what };
 }
 
 /**
@@ -281,7 +287,13 @@ const load = (browser, device, path, mode, extra) =>
 			bytes += event.encodedDataLength;
 			requests += 1;
 		});
-		const { lcp, scrolled, still, what } = await visit(page, path);
+		const {
+			lcp,
+			paints: steps,
+			scrolled,
+			still,
+			what,
+		} = await visit(page, path);
 		await pressKeys(page);
 		const paints = await page.evaluate(() => ({
 			...window.__speed,
@@ -301,6 +313,7 @@ const load = (browser, device, path, mode, extra) =>
 			scrolled,
 			shift: paints.shift,
 			size: bytes / 1_048_576,
+			steps,
 			still,
 			what,
 		};
@@ -347,6 +360,14 @@ const paintsOf = (results) =>
 		.map(({ lcp, what }) => `${(lcp / 1000).toFixed(1)} s ${what}`)
 		.join(", ")
 		.replaceAll("|", "\\|");
+/** For the log: how one load got to its largest paint, step by step. */
+const stepsOf = ({ steps }) =>
+	steps
+		.map(
+			({ at, size, spoken, text, what }) =>
+				`${(at / 1000).toFixed(1)} s ${what} ${size} px${text ? ` "${text}"` : ""}${spoken ? " (spoken, left out)" : ""}`
+		)
+		.join(" > ");
 
 const lines = [
 	...(without.length > 0 ? [`Without: \`${without.join(" ")}\``, ""] : []),
@@ -385,6 +406,9 @@ for (const device of DEVICES) {
 				const name = extra ? `${mode} + style` : mode;
 				const line = `| ${device.name} | \`${path}\` | ${name} | ${cells.join(" | ")} | ${paintsOf(results[index])} |`;
 				console.log(line);
+				for (const result of results[index]) {
+					console.log(`  ${stepsOf(result)}`);
+				}
 				lines.push(line);
 			}
 			if (process.env.SPEED_WHY === "1") {

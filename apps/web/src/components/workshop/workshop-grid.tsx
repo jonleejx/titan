@@ -57,6 +57,8 @@ export function WorkshopGrid({
 								<img
 									alt=""
 									className="size-full object-cover"
+									// Next to loading="eager": without it they wait behind the scripts.
+									fetchPriority={index < FIRST_SCREEN ? "high" : undefined}
 									height={200}
 									loading={index < FIRST_SCREEN ? "eager" : "lazy"}
 									src={item.thumbnail}
