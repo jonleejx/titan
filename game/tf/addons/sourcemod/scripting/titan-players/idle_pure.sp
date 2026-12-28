@@ -2,7 +2,7 @@
 // has done nothing since the spawn, or is AFK, takes no damage in the spawn room;
 // any key or a turn of the view ends it, so nobody fights while protected.
 // Used by spawn_protect.sp, tested by tests/test-titan-players.sp. And what counts as
-// input in spectator, for spec_afk.sp (#3174).
+// input in spectator, for spec_afk.sp (#3174), and the arena maps for arena_afk.sp.
 
 /**
  * May this player be protected now?
@@ -47,6 +47,20 @@ bool SpecAfk_IsInput(int buttons, int before, bool mouse)
 bool SpecAfk_Returns(bool spectated, bool away, bool manual)
 {
 	return spectated && away && !manual;
+}
+
+/**
+ * One life a round, on an arena map of a mode that has other maps too. An AFK player takes no damage in the
+ * spawn room and these maps have no round time, so the round would wait for them. Not on every arena map: an
+ * idle server keeps its AFK players.
+ *
+ * @param arena   The map plays by TF2's arena rules.
+ * @param mode    `sm_servertype`.
+ */
+bool ArenaAfk_OneLife(bool arena, const char[] mode)
+{
+	return arena && (StrContains(mode, "Class Wars", false) != -1 || StrContains(mode, "Minigames", false) != -1
+		|| StrContains(mode, "MW2", false) != -1);
 }
 
 /** A chat line, not a command such as `!afk`. */

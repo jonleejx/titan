@@ -1,7 +1,8 @@
 // titan-players: AFK players sit out arena modes (#1210). On Slender Fortress,
 // VS Saxton Hale / Freak Fortress, Deathrun, Dodgeball, Prop Hunt and The Hidden
-// (#3844: it picks the Hidden from RED and BLU) a player marked AFK (idle
-// system or !afk) moves to spectator. The mode plugins only spawn, queue and
+// (#3844: it picks the Hidden from RED and BLU), and on the arena maps of Class
+// Wars, Minigames and MW2, a player marked AFK (idle system or !afk) moves to
+// spectator. The mode plugins only spawn, queue and
 // count players on RED/BLU (SF2 IsClientParticipating and its queue, the
 // FF2/VSH boss queue, the Deathrun activator pick, Dodgeball and
 // arena last-player checks), so an AFK player no longer spawns, can't be
@@ -23,6 +24,7 @@ native int FF2R_CreateBoss(int client); // without a config it removes the boss
 
 /** After the round's end, when everybody has their XP for it. */
 #define ARENA_AFK_ROUND_OVER 1.0
+#define ARENA_AFK_GAMETYPE 4 // m_nGameType: TF_GAMETYPE_ARENA
 
 static bool g_bArenaBenched[MAXPLAYERS + 1];
 static bool g_bArenaAnnounced;
@@ -55,7 +57,13 @@ void ArenaAfk_OnClientReset(int client)
 /** Arena-style modes: no late spawns, one boss or activator, last-player rules. */
 static bool ArenaAfk_IsArena()
 {
-	return !Players_IsNormalMode() || Players_ServerTypeContains("Dodgeball") || Players_ServerTypeContains("The Hidden");
+	if (!Players_IsNormalMode() || Players_ServerTypeContains("Dodgeball") || Players_ServerTypeContains("The Hidden"))
+	{
+		return true;
+	}
+	char mode[64];
+	ArenaAfk_Mode(mode, sizeof(mode));
+	return ArenaAfk_OneLife(GameRules_GetProp("m_nGameType") == ARENA_AFK_GAMETYPE, mode);
 }
 
 static void ArenaAfk_Mode(char[] mode, int maxlen)
