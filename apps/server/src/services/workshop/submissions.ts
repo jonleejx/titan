@@ -143,9 +143,9 @@ const isPending = (doc: { result?: string | null }) =>
 	(doc.result ?? "pending") === "pending";
 
 /**
- * POST /submissions/:id/close. Its creator takes back one that is not
- * accepted, which ends the staff vote on it. A moderator takes down an
- * accepted one. One that waits for staff is declined by their vote only.
+ * POST /submissions/:id/close. Its creator takes back one that is still open,
+ * which ends the staff vote on it. A moderator takes down an accepted one. One
+ * that waits for staff is declined by their vote only.
  */
 export async function closeSubmission(
 	actor: Actor,
@@ -184,16 +184,27 @@ async function takeBack(_id: ObjectId, reason: string) {
 	const result: ReviewResult = "closed";
 	await withTransaction(async (session) => {
 		const res = await WorkshopSubmissionModel.updateOne(
-			{ _id, result: { $ne: "accepted" } },
+			// A closed one keeps who closed it and why (#4183).
+			{ _id, result: { $nin: ["accepted", "closed", "closed_mod"] } },
 			{ $set: { remarks: reason, result } },
 			{ session }
 		);
 		if (res.matchedCount === 0) {
-			throw new WorkshopError(
-				409,
-				"ALREADY_ACCEPTED",
-				"Staff just accepted this one."
-			);
+			const accepted = await WorkshopSubmissionModel.exists({
+				_id,
+				result: "accepted",
+			}).session(session);
+			throw accepted
+				? new WorkshopError(
+						409,
+						"ALREADY_ACCEPTED",
+						"Staff just accepted this one."
+					)
+				: new WorkshopError(
+						409,
+						"ALREADY_CLOSED",
+						"This one is already closed."
+					);
 		}
 		await endMissionTest(
 			{ submissionId: String(_id), why: "its maker took it back" },
