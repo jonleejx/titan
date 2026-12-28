@@ -55,14 +55,25 @@ export function EmoteCell({
 	);
 }
 
-export function Submitter({ emote }: { emote: EmoteItem }) {
+export function Submitter({
+	emote,
+	marks = true,
+}: {
+	emote: EmoteItem;
+	/** The badges beside the name; off where they would push it out. */
+	marks?: boolean;
+}) {
 	return (
 		<span className="flex min-w-0 items-center gap-2">
 			<AuthorAvatar author={emote.creator} size="sm" />
 			<AuthorName author={emote.creator} className="truncate" />
-			<RoleMarks player={emote.creator} />
-			<LevelPill author={emote.creator} />
-			<PlayerMarks player={emote.creator} />
+			{marks ? (
+				<>
+					<RoleMarks player={emote.creator} />
+					<LevelPill author={emote.creator} />
+					<PlayerMarks player={emote.creator} />
+				</>
+			) : null}
 		</span>
 	);
 }

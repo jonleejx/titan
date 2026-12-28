@@ -38,7 +38,7 @@ const REST = "w-full max-w-0 @3xl:w-auto @3xl:max-w-none";
 /** Who made the emote and when, under it where the columns do not fit. */
 const Made = ({ emote }: { emote: EmoteItem }) => (
 	<div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs @3xl:hidden">
-		<Submitter emote={emote} />
+		<Submitter emote={emote} marks={false} />
 		<When iso={emote.createdAt} />
 	</div>
 );
