@@ -11472,6 +11472,7 @@
 					},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`COUPON_UNLIMITED`","x-error-codes":["COUPON_UNLIMITED"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`COUPON_NOT_FOUND`","x-error-codes":["COUPON_NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`COUPON_CHANGED`","x-error-codes":["COUPON_CHANGED"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["commerce"],
@@ -11487,6 +11488,7 @@
 										"anyOf": [{"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},{"type":"null"}]
 									},
 									"reason": {"type":"string","minLength":3,"maxLength":500},
+									"seenUsesRemaining": {"type":"integer","minimum":0,"maximum":9007199254740991},
 									"usesRemaining": {"type":"integer","minimum":0,"maximum":1000000}
 								},
 								"required": ["reason"]
@@ -14333,7 +14335,11 @@
 		"/api/commerce/checkouts/{checkoutId}": {
 			"get": {
 				"operationId": "get_api_commerce_checkouts_checkoutId",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"slug":{"type":"string","enum":["titan-plus","giftcard","exp-pack","gem-pack","exchange"]},"state":{"type":"string","enum":["waiting","paid","delivered","failed","refunded"]}},"required":["slug","state"],"additionalProperties":false}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CHECKOUT_NOT_FOUND`","x-error-codes":["CHECKOUT_NOT_FOUND"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"friend":{"type":"object","properties":{"name":{"type":"string"},"sent":{"type":"boolean"}},"required":["name","sent"],"additionalProperties":false},"slug":{"type":"string","enum":["titan-plus","giftcard","exp-pack","gem-pack","exchange"]},"state":{"type":"string","enum":["waiting","paid","delivered","failed","refunded"]}},"required":["slug","state"],"additionalProperties":false}}},"description":"Success"},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CHECKOUT_NOT_FOUND`","x-error-codes":["CHECKOUT_NOT_FOUND"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
 				"tags": ["commerce"],
 				"summary": "Status of your card checkout",
 				"description": "Where one of your own card checkouts stands, by the checkout id in the return address. waiting: the payment has not reached us yet. paid: a TF2 order is paid and staff still send the items. delivered, failed and refunded are final.",
