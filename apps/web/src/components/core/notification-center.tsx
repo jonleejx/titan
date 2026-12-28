@@ -79,6 +79,7 @@ export function NotificationCenter({
 	view,
 	initialPage,
 	initialSummary,
+	readAt,
 }: {
 	view: NotificationView;
 	/**
@@ -87,6 +88,11 @@ export function NotificationCenter({
 	 */
 	initialPage?: CursorPage<CoreNotification>;
 	initialSummary?: NotificationSummary;
+	/**
+	 * When the server read them. Back brings the page as it was first sent, so
+	 * after a long time away the list is old and has to be read again.
+	 */
+	readAt: number;
 }) {
 	const invalidateMe = useInvalidateMe();
 	const { data: me } = useMe();
@@ -120,6 +126,7 @@ export function NotificationCenter({
 		initialData: initialPage
 			? { pageParams: [undefined], pages: [initialPage] }
 			: undefined,
+		initialDataUpdatedAt: readAt,
 		initialPageParam: undefined as string | undefined,
 		placeholderData: (previous) => previous,
 		queryFn: ({ pageParam }) =>
@@ -132,6 +139,7 @@ export function NotificationCenter({
 	}) as UseInfiniteQueryResult<InfiniteData<CursorPage<CoreNotification>>>;
 	const summary = useQuery({
 		initialData: initialSummary,
+		initialDataUpdatedAt: readAt,
 		placeholderData: (previous) => previous,
 		queryFn: () =>
 			api.get<NotificationSummary>("/api/core/notifications/summary", sq),
@@ -279,20 +287,23 @@ export function NotificationCenter({
  * the box that scrolls the list (the window when none does), so the margin
  * counts there. A reader already past the end, in the footer, gets no page
  * on their own: the list would keep growing above them. "Load more" stays.
+ * A page that failed waits for "Retry", or it would be asked for on and on.
  */
 function useLoadMoreOnView({
 	fetchNextPage,
 	hasNextPage,
 	isFetchingNextPage,
+	isFetchNextPageError,
 }: {
 	fetchNextPage: () => unknown;
 	hasNextPage: boolean;
 	isFetchingNextPage: boolean;
+	isFetchNextPageError: boolean;
 }) {
 	const endRef = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		const node = endRef.current;
-		if (!(node && hasNextPage)) {
+		if (!(node && hasNextPage) || isFetchNextPageError) {
 			return;
 		}
 		return watchEnd(node, "400px 0px", () => {
@@ -300,7 +311,7 @@ function useLoadMoreOnView({
 				fetchNextPage();
 			}
 		});
-	}, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+	}, [fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError]);
 	return endRef;
 }
 

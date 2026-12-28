@@ -2,6 +2,7 @@
 
 import type { PetBookResponse } from "@hype/contracts/pets/api";
 import { PET_EGG_KEYS, petEggName } from "@hype/contracts/pets/eggs";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -111,16 +112,19 @@ function filterMenus(
 export function Petdex({
 	book,
 	cards,
-	initialFilters,
 	signedIn,
 }: {
 	/** The viewer's own pet book, when the server could read it. */
 	book?: PetBookResponse;
 	cards: readonly DexCard[];
-	initialFilters: DexFilters;
 	signedIn: boolean;
 }) {
-	const [filters, setFilters] = useState(initialFilters);
+	// Not from the server: Back brings the page as it was first sent, while
+	// the address has the choices made since.
+	const params = useSearchParams();
+	const [filters, setFilters] = useState(() =>
+		parseDexFilters(Object.fromEntries(params))
+	);
 	const own = usePetBook("me", { enabled: signedIn, initial: book });
 	const species = signedIn ? own.data?.species : undefined;
 	const mine = useMemo(

@@ -10,7 +10,7 @@ import { Tabs, TabsList, TabsTrigger } from "@hype/ui/components/tabs";
 import { cn } from "@hype/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { QueryState } from "@/components/site/query-state";
+import { firstLoadError, QueryState } from "@/components/site/query-state";
 import { RememberedList } from "@/components/site/remembered-list";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useMe } from "@/hooks/use-me";
@@ -218,7 +218,7 @@ export function Upcoming() {
 							</EmptyHeader>
 						</Empty>
 					}
-					error={error}
+					error={firstLoadError({ data, error })}
 					errorTitle="Couldn't load upcoming events"
 					isEmpty={nonEmpty.length === 0}
 					loading={isPending}
