@@ -260,6 +260,12 @@ static bool Gamemode_WaitsForPlayers()
 	return GameRules_GetProp("m_bInWaitingForPlayers") != 0 && !Gamemode_PlayingMvM();
 }
 
+/** TF2's Arena: its rounds run in RoundState_Stalemate, as sudden death does elsewhere. */
+bool Gamemode_IsArena()
+{
+	return GameRules_GetProp("m_nGameType") == 4 || FindEntityByClassname(-1, "tf_logic_arena") != -1; // 4: TF_GAMETYPE_ARENA
+}
+
 /** Legacy g_bIsRoundActive(). */
 bool Gamemode_IsRoundActive()
 {
