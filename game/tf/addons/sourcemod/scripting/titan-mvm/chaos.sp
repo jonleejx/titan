@@ -343,7 +343,7 @@ public void Event_ChaosSpawn(Event event, const char[] name, bool dontBroadcast)
 		return;
 	}
 	ChaosFx_Hook(client);
-	if (g_bChaosTold[client] || IsFakeClient(client) || GetClientTeam(client) != view_as<int>(TFTeam_Red) || !Chaos_Here())
+	if (g_bChaosTold[client] || IsFakeClient(client) || GetClientTeam(client) != Mvm_HumanTeam() || !Chaos_Here())
 	{
 		return;
 	}

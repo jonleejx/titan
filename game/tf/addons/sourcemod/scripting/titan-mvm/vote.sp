@@ -144,13 +144,13 @@ bool Vote_IsVoter(int client)
 #endif
 }
 
-/** A voter on RED. Only they vote on Chaos, Fast mode and the run modifiers; a mission vote takes everyone (#3259). */
+/** A voter on the team that fights the wave. Only they vote on Chaos, Fast mode and the run modifiers; a mission vote takes everyone (#3259). */
 bool Vote_IsDefender(int client)
 {
-	return Vote_IsVoter(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red);
+	return Vote_IsVoter(client) && GetClientTeam(client) == Mvm_HumanTeam();
 }
 
-/** Voters whose votes count: the AFK ones do not (#1408). `afk` gets how many those are. `defenders`: only those on RED. */
+/** Voters whose votes count: the AFK ones do not (#1408). `afk` gets how many those are. `defenders`: only those of Vote_IsDefender. */
 int Vote_Active(int &afk, bool defenders = false)
 {
 	int active;

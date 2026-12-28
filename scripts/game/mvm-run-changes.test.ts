@@ -85,7 +85,9 @@ describe("votes", () => {
 	});
 
 	test("only defenders vote on a mode, and AFK ones do not count (#3259)", () => {
-		expect(body("vote.sp", "bool Vote_IsDefender(")).toContain("TFTeam_Red");
+		expect(body("vote.sp", "bool Vote_IsDefender(")).toContain(
+			"Mvm_HumanTeam()"
+		);
 		const places: [file: string, head: string][] = [
 			["chaos.sp", "public Action Command_Chaos("],
 			["chaos.sp", "static int Chaos_Voters("],

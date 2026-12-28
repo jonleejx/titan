@@ -52,12 +52,12 @@ void ChaosFx_HookAll()
 
 static bool ChaosFx_IsDefender(int client)
 {
-	return IsClientInGame(client) && !IsFakeClient(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red);
+	return IsClientInGame(client) && !IsFakeClient(client) && GetClientTeam(client) == Mvm_HumanTeam();
 }
 
 static bool ChaosFx_IsRobot(int client)
 {
-	return IsClientInGame(client) && IsFakeClient(client) && GetClientTeam(client) == view_as<int>(TFTeam_Blue);
+	return IsClientInGame(client) && IsFakeClient(client) && GetClientTeam(client) == Mvm_RobotTeam();
 }
 
 /** Effects that stay on the player end with Chaos (conditions run out on their own), also on who is a spectator by now. */
