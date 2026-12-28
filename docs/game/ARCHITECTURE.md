@@ -1003,7 +1003,7 @@ sections). Headers: `If-None-Match`.
   the older rev and is refetched. `players:revs` lists every readable section (`ZERO_REV`
   when it never changed), so a section the plugin never received is always fetched.
 - Rate limit: 600 requests/min per server.
-- The plugin caches each section in SQLite `snapshot_cache` together with its rev. One snapshot GET runs per player: a `TitanAPI_RefreshPlayer` asked meanwhile runs right after it, also after a 304. A 304 counts only while the plugin still holds the complete live answer it stands for; otherwise (a map change freed it) it fetches everything again.
+- The plugin caches each section in SQLite `snapshot_cache` together with its rev. An answer is compared with the values in memory, and only changed ones are written; the file is read at the join, and again only after a save failed or for a player without that first read (`snapshot_save.sp`, #2834). One snapshot GET runs per player: a `TitanAPI_RefreshPlayer` asked meanwhile runs right after it, also after a 304. A 304 counts only while the plugin still holds the complete live answer it stands for; otherwise (a map change freed it) it fetches everything again.
 
 ### 7.2 Invalidation (hot values and revs)
 
