@@ -30,7 +30,7 @@ import { listBlueprints } from "../../blueprints/recipes";
 import type { MenuPlayer, MenuRow, MenuScreen, PlayerMenu } from "./types";
 
 const SITE = "/blueprints";
-const TITLE = "Crafting";
+const TITLE = "Blueprints";
 
 /** The website's limit (routes/blueprints.ts), on the same counter. */
 const CRAFT_LIMIT = { key: "blueprints.craft", max: 30, windowMs: 60_000 };

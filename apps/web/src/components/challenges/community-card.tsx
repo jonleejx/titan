@@ -321,7 +321,7 @@ function ThisWeek({
 				/>
 			</section>
 
-			<div className="grid gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+			<div className="grid gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-start">
 				<YourPart
 					byPlace={byPlace}
 					done={done}

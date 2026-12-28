@@ -187,7 +187,7 @@ async function offer(id: string) {
 describe("the pages", () => {
 	test("without parts: every recipe in the website's order", async () => {
 		const screen = await read();
-		expect(screen).toMatchObject({ site: "/blueprints", title: "Crafting" });
+		expect(screen).toMatchObject({ site: "/blueprints", title: "Blueprints" });
 		expect(textsOf(screen)).toEqual([
 			"0 of 4: Repair Kit",
 			"0 of 6: Reinforcement Kit",
@@ -234,7 +234,7 @@ describe("the pages", () => {
 		const screen = await read("r:weapon-repair-kit");
 		expect(screen).toMatchObject({
 			site: "/blueprints/weapon-repair-kit",
-			title: "Crafting -> Repair Kit",
+			title: "Blueprints -> Repair Kit",
 		});
 		expect(screen.text).toContain("You get 1 Weapon Repair Kit.");
 		expect(screen.text).toContain("The blueprint drops while you play");

@@ -274,7 +274,7 @@ export default async function PlayerJobPage({ params }: Props) {
 										["Pool paid in", job.ledger.poolCents],
 										["Paid to players", job.ledger.paidCents],
 										["In escrow", job.ledger.escrowCents],
-										["Refunded to you", job.ledger.refundedCents],
+										["Refunded", job.ledger.refundedCents],
 										["Listing fee", job.ledger.feeCents],
 									] as const
 								).map(([label, cents]) => (
@@ -290,7 +290,7 @@ export default async function PlayerJobPage({ params }: Props) {
 											[
 												["Items held", job.ledger.itemsHeld],
 												["Items paid to players", job.ledger.itemsPaid],
-												["Items returned to you", job.ledger.itemsReturned],
+												["Items returned", job.ledger.itemsReturned],
 											] as const
 										).map(([label, count]) => (
 											<div className="flex justify-between" key={label}>
