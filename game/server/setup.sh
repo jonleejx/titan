@@ -361,12 +361,12 @@ as_tf2 rm -f "$SM/configs/titan-mvm-autoupgrade.txt"   # the auto-upgrade plans 
 as_tf2 cp -rn "$BUILD/sm/addons/sourcemod/translations/." "$SM/translations/" 2>/dev/null || true
 as_tf2 cp -rn "$BUILD/sm/addons/sourcemod/configs/." "$SM/configs/" 2>/dev/null || true   # stock defaults only where missing
 # SourceMod's gamedata updater stays off, forced on every run: it put git7265 gamedata on the git7255 x1000
-# server on 13 Dec 2026 and the teleporter detour crashed it (docs/game/VENDOR.md).
+# server on 13 Dec 2026 and the teleporter detour crashed it (docs/game/VENDOR.md). JITMetadata none: the game's main loop writes no /tmp/perf-<pid>.map (#2834).
 CORE=$SM/configs/core.cfg
 if ! as_tf2 grep -Eq '^[[:space:]]*"DisableAutoUpdate"[[:space:]]+"yes"' "$CORE"; then
 	as_tf2 grep -Eq '^[[:space:]]*"DisableAutoUpdate"' "$CORE" || { say "STOP: no DisableAutoUpdate key in $CORE"; exit 3; }
 	as_tf2 sed -E 's/^([[:space:]]*"DisableAutoUpdate"[[:space:]]+)"[^"]*"/\1"yes"/' "$CORE" | tf2_write "$CORE" 644; say "SourceMod gamedata auto-update turned off in $CORE"
-fi
+fi; if as_tf2 grep -Eq '^[[:space:]]*"JITMetadata"[[:space:]]+"default"' "$CORE"; then as_tf2 sed -E 's/^([[:space:]]*"JITMetadata"[[:space:]]+)"[^"]*"/\1"none"/' "$CORE" | tf2_write "$CORE" 644; say "SourceMod's perf map turned off in $CORE"; fi
 as_tf2 cp -rn "$BUILD/sm/cfg/sourcemod" "$TF/cfg/" 2>/dev/null || true
 # TITAN_GAMEMODES=1: the Hub's per-map configs (game/custom/hub/map-cfg); mvm: game/custom/mvm/map-cfg
 # and its cfg/ (cash regen), map script guards (setup-mvm-vscripts.sh, #905), subtitles, talk timing (setup-ma-talk.sh, #715), challenges (setup-mvm-challenges.sh, #934). map-cfg is replaced as a whole.
