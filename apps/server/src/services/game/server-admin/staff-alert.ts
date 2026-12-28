@@ -40,6 +40,10 @@ const CARDS: Record<
 	diskFull: { color: RED, title: "The disk of a game server is nearly full" },
 	files: { color: RED, title: "A game server has old files" },
 	gamedata: { color: RED, title: "TF2 update: gamedata check failed" },
+	helperFailed: {
+		color: RED,
+		title: "A helper job of a game server keeps failing",
+	},
 	stacBack: { color: GREEN, title: "StAC anti-cheat is back" },
 	stacOff: { color: RED, title: "StAC anti-cheat is OFF" },
 	stacReloaded: { color: RED, title: "StAC anti-cheat was off" },
