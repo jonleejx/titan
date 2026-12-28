@@ -65,6 +65,7 @@ import {
 import { levelTag } from "../../services/core/shown-level";
 import { cleanPersonaName, fetchSteamSummary } from "../../services/core/steam";
 import { normalizeAddress } from "../../services/email/outbox";
+import { getOrCreateSecret } from "../../services/market/trade-partner";
 import {
 	switchedOff,
 	withdrawMoments,
@@ -117,13 +118,7 @@ export const settingsRoutes = new Hono<AppEnv>()
 	.get("/", requireUser, async (c) => {
 		const user = currentUser(c);
 		const p = await loadSettings(user.id);
-		if (!p.secretKey) {
-			p.secretKey = generateSecretKey();
-			await ProfileModel.updateOne(
-				{ _id: p._id, secretKey: { $exists: false } },
-				{ $set: { secretKey: p.secretKey } }
-			);
-		}
+		p.secretKey ||= await getOrCreateSecret(user.id);
 		const publicId = typeof p.legacyId === "number" ? p.legacyId : null;
 		// Not for a session signed in from the game (#1561): blank there.
 		const steamOnly = (value: string) => (isInGame(c) ? "" : value);

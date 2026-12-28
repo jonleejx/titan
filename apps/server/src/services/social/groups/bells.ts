@@ -5,6 +5,7 @@ import { type mongoose, NotificationModel, ProfileModel } from "@hype/db";
 
 import { logEvent } from "../../../lib/request-log";
 import type { StoredMention } from "../../chat/mentions";
+import { markSeenElsewhere } from "../../core/notifications-read";
 import { blockersAmong } from "../block-checks";
 import { notify, type SocialNotification } from "../notify";
 import type { OpenChat } from "./access";
@@ -163,24 +164,18 @@ export const ringForInvites = (
 		);
 	});
 
-const markSeen = (filter: Record<string, unknown>) =>
-	bestEffort(async () => {
-		await NotificationModel.updateMany(
-			{ ...filter, read: false },
-			{ $set: { read: true, viewed: true } }
-		);
-	});
+const markSeen = (recipientId: ObjectId, filter: Record<string, unknown>) =>
+	bestEffort(() => markSeenElsewhere(recipientId, filter));
 
 /** The player read the chat to its end, or is no longer in it. */
 export const clearChatBells = (
 	chat: Pick<OpenChat, "_id" | "kind">,
 	recipientId: ObjectId
-) => markSeen({ ...chatBells(chat), recipientId });
+) => markSeen(recipientId, chatBells(chat));
 
 /** The invite was answered. */
 export const clearInviteBell = (chatId: ObjectId, recipientId: ObjectId) =>
-	markSeen({
+	markSeen(recipientId, {
 		"payload.chatId": String(chatId),
-		recipientId,
 		type: GROUP_INVITE_NOTICE,
 	});

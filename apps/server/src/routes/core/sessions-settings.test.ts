@@ -287,6 +287,18 @@ describe("/api/core/settings", () => {
 		expect(await shown(untouched)).toBe(false);
 	});
 
+	test("the trade link has the saved key, also after an empty one (#4370)", async () => {
+		const user = await makeUser({ secretKey: "" });
+		const res = await call("GET", "/api/core/settings", user);
+		expect(res.status).toBe(200);
+		const body = (await res.json()) as { privacy: { tradeSecret: string } };
+		const saved = await ProfileModel.findOne({ userId: user.id })
+			.select("+secretKey")
+			.lean<{ secretKey?: string }>();
+		expect(body.privacy.tradeSecret).toHaveLength(8);
+		expect(saved?.secretKey).toBe(body.privacy.tradeSecret);
+	});
+
 	test("PATCH /plus without Titan+ → 403 and nothing written", async () => {
 		const a = await makeUser();
 		const expired = await makeUser({ plusUntil: new Date(Date.now() - 1000) });
