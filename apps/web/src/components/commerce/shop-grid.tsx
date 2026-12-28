@@ -58,6 +58,7 @@ export function TileFooter({
 	return (
 		<div className="grid gap-1.5">
 			<EquipButton
+				brief="always"
 				className="w-full"
 				item={toEquipItem(item)}
 				onEquip={onEquip}

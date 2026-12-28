@@ -277,13 +277,14 @@ export function CatalogItemView({ detail }: { detail: CatalogDetail }) {
 		<article className="space-y-6">
 			<BackLink href="/items">Item catalog</BackLink>
 			<div className="grid gap-6 md:grid-cols-[minmax(0,320px)_1fr] md:gap-8">
+				{/* Small where the page opens in a bottom drawer: its name shows too. */}
 				<ItemTile
-					className="sm:max-w-[320px]"
+					className="max-w-40 md:max-w-[320px]"
 					item={preview}
 					preview={false}
 					priority
 					size="fill"
-					sizes="(min-width: 640px) 320px, 100vw"
+					sizes="(min-width: 768px) 320px, 160px"
 					tooltip={false}
 					turning
 				/>

@@ -81,7 +81,12 @@ function poolTitle(pool: ChestContentsPool, t: Translate): string {
 function ItemRow({ chancePct, item }: { chancePct: number; item: ItemDef }) {
 	return (
 		<li className="flex items-center gap-2 px-3 py-1.5 text-sm">
-			<RewardItem className="flex-1 gap-2" item={shownItem(item)} size={32} />
+			<RewardItem
+				className="flex-1 gap-2"
+				item={shownItem(item)}
+				size={32}
+				wrap
+			/>
 			<span
 				className="shrink-0 text-xs"
 				style={{ color: qualityTextColor(item.quality) }}
