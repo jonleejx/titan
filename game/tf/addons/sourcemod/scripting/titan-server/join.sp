@@ -1,9 +1,9 @@
 // titan-server: legacy connect flow of core.sp that is not player data.
 // - Team auto-assign + class panel (core.sp:1348-1391, Client_ShowClassSelection):
 //   MvM / boss modes (VSH, Deathrun, FF2, SF2) put the first human on BLU and
-//   everyone else on RED; other modes balance RED/BLU (random on a tie). The
-//   class menu of the new team opens one second later. `titan_join_autoteam 0`
-//   turns it off.
+//   everyone else on RED; in The Hidden everyone joins RED (join-pure.sp); other
+//   modes balance RED/BLU (random on a tie). The class menu of the new
+//   team opens one second later. `titan_join_autoteam 0` turns it off.
 // - Empty-server reload (core.sp:1580-1584 → titan/update.sp Timer_RestartMap):
 //   30 s after the last human left (not on a map change), an empty server
 //   changes to the next map (or reloads the current one, as an idle server
@@ -158,12 +158,17 @@ void Join_OnClientPutInServer(int client)
 			}
 		}
 	}
-	char forced[16];
+	char forced[16], type[64];
 	FindConVar("mp_humans_must_join_team").GetString(forced, sizeof(forced));
+	Server_GetType(type, sizeof(type));
 	TFTeam team = view_as<TFTeam>(Join_ForcedTeam(forced));
+	if (team == TFTeam_Unassigned)
+	{
+		team = view_as<TFTeam>(Join_ModeTeam(type));
+	}
 	if (team != TFTeam_Unassigned)
 	{
-		// Boss and raid maps: the other side has no room. TF2 checks this cvar only in "jointeam", not in ChangeClientTeam.
+		// Boss and raid maps, The Hidden: the other side has no room. TF2 checks this cvar only in "jointeam", not in ChangeClientTeam.
 	}
 	else if (Join_IsBossOrMvM())
 	{

@@ -1,4 +1,4 @@
-// titan-dodgeball: who counts for the skill rating. No game state, so
+// titan-dodgeball: who and what counts for the skill rating. No game state, so
 // tests/test-titan-dodgeball.sp runs it inside SourceMod.
 
 /** Below this many players in the round no kill changes the skill rating (the server refuses it too). */
@@ -26,4 +26,13 @@ int Db_CountPlayers(const bool[] human, const int[] team, int slots)
 bool Db_IsRated(int players)
 {
 	return players >= DB_MIN_PLAYERS;
+}
+
+/**
+ * Was it a rocket that killed? `inflictor` is the class of the entity that did the damage. A Nuke or a Thanos
+ * Snap kills in the name of its user too, and that is no dodgeball kill (#3899).
+ */
+bool Db_IsRocket(const char[] inflictor)
+{
+	return StrEqual(inflictor, "tf_projectile_rocket") || StrEqual(inflictor, "tf_projectile_sentryrocket");
 }

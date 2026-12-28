@@ -1,4 +1,4 @@
-// Tests of titan-dodgeball's pure logic (titan-dodgeball/pure.sp): who counts for the skill rating (#3248).
+// Tests of titan-dodgeball's pure logic (titan-dodgeball/pure.sp): who and what counts for the skill rating (#3248, #3899).
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -23,6 +23,7 @@ public void OnPluginStart()
 	Tests_Run("spectators don't count", Test_Spectators);
 	Tests_Run("uneven teams", Test_Uneven);
 	Tests_Run("bots don't count", Test_Bots);
+	Tests_Run("only rockets count", Test_Rockets);
 	Tests_End();
 }
 
@@ -64,4 +65,13 @@ void Test_Bots()
 	int players = Db_CountPlayers(human, team, sizeof(team));
 	AssertEq("three humans and two bots", players, 3);
 	AssertFalse("isn't rated", Db_IsRated(players));
+}
+
+void Test_Rockets()
+{
+	AssertTrue("a rocket", Db_IsRocket("tf_projectile_rocket"));
+	AssertTrue("a sentry rocket", Db_IsRocket("tf_projectile_sentryrocket"));
+	AssertFalse("the bomb of a Nuke", Db_IsRocket("tf_generic_bomb"));
+	AssertFalse("a Thanos Snap", Db_IsRocket("player"));
+	AssertFalse("nothing", Db_IsRocket(""));
 }

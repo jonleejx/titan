@@ -38,7 +38,7 @@ bool Bridge_Command(const char[] fn, char[] command, int maxlen)
 	command[0] = '\0';
 	if (StrEqual(fn, "Item_QueueCutter"))
 	{
-		strcopy(command, maxlen, Gamemode_IsFF2() ? "ff2_addpoints" : Gamemode_IsVSH() ? "hale_addpoints" : "");
+		strcopy(command, maxlen, Gamemode_IsFF2() ? "ff2_addpoints" : Gamemode_IsVSHPlugin() ? "hale_addpoints" : "");
 	}
 	else if (StrEqual(fn, "Item_SSfSS"))
 	{

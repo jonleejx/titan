@@ -1,8 +1,9 @@
 // titan-players: AFK players sit out arena modes (#1210). On Slender Fortress,
-// VS Saxton Hale / Freak Fortress, Deathrun, Dodgeball and Prop Hunt a player
-// marked AFK (idle system or !afk) moves to spectator. The mode plugins only
-// spawn, queue and count players on RED/BLU (SF2 IsClientParticipating and its
-// queue, the FF2/VSH boss queue, the Deathrun activator pick, Dodgeball and
+// VS Saxton Hale / Freak Fortress, Deathrun, Dodgeball, Prop Hunt and The Hidden
+// (#3844: it picks the Hidden from RED and BLU) a player marked AFK (idle
+// system or !afk) moves to spectator. The mode plugins only spawn, queue and
+// count players on RED/BLU (SF2 IsClientParticipating and its queue, the
+// FF2/VSH boss queue, the Deathrun activator pick, Dodgeball and
 // arena last-player checks), so an AFK player no longer spawns, can't be
 // picked as boss or activator and doesn't count as a team's last player.
 // Moving, `!afk` again or picking a team brings them back with
@@ -54,7 +55,7 @@ void ArenaAfk_OnClientReset(int client)
 /** Arena-style modes: no late spawns, one boss or activator, last-player rules. */
 static bool ArenaAfk_IsArena()
 {
-	return !Players_IsNormalMode() || Players_ServerTypeContains("Dodgeball");
+	return !Players_IsNormalMode() || Players_ServerTypeContains("Dodgeball") || Players_ServerTypeContains("The Hidden");
 }
 
 static void ArenaAfk_Mode(char[] mode, int maxlen)

@@ -11,6 +11,7 @@
 
 #include "harness.sp"
 #include "../titan-server/pure.sp"
+#include "../titan-server/join-pure.sp"
 #include "../titan-server/reserved-pure.sp"
 #include "../titan-server/names.sp"
 
@@ -33,6 +34,7 @@ public void OnPluginStart()
 	Tests_Run("Join_ShouldWelcome turned off", Test_WelcomeOff);
 	Tests_Run("Join_WaveRuns only in a wave", Test_WelcomeNotInWave);
 	Tests_Run("Join_ForcedTeam only red or blue", Test_ForcedTeam);
+	Tests_Run("Join_ModeTeam The Hidden joins RED", Test_ModeTeam);
 	Tests_Run("Fixes_IsOrphanWeapon left in the world", Test_OrphanWeapon);
 	Tests_Run("Fixes_IsOrphanWeapon held or a disguise", Test_OrphanWeaponNot);
 	Tests_Run("Fixes_RoundAllows before a round and between waves", Test_FixRound);
@@ -361,6 +363,13 @@ void Test_ForcedTeam()
 	AssertEq("blue", Join_ForcedTeam("blue"), JOIN_TEAM_BLUE);
 	AssertEq("TF2's default", Join_ForcedTeam("any"), 0);
 	AssertEq("empty", Join_ForcedTeam(""), 0);
+}
+
+void Test_ModeTeam()
+{
+	AssertEq("The Hidden", Join_ModeTeam("The Hidden"), JOIN_TEAM_RED);
+	AssertEq("The Hunted", Join_ModeTeam("The Hunted"), 0);
+	AssertEq("no server type", Join_ModeTeam(""), 0);
 }
 
 void Test_WelcomeOff()

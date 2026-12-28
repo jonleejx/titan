@@ -119,6 +119,7 @@
 #include "titan-server/fixes.sp"
 #include "titan-server/broadcast.sp"
 #include "titan-server/sponsor.sp"
+#include "titan-server/join-pure.sp"
 #include "titan-server/join.sp"
 #include "titan-server/contentoff.sp"
 #include "titan-server/packwarn.sp"
