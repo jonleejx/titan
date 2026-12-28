@@ -12,6 +12,7 @@ import type {
 } from "@hype/contracts/progression";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "heroui-native/button";
+import { useEffect } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 import { ContractRow } from "@/components/contract-row";
@@ -32,6 +33,7 @@ import { useApiMutation } from "@/hooks/use-api-mutation";
 import { useUserId } from "@/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
 import {
+	taskReopened,
 	weeklyClaimPath,
 	weeklyTierView,
 	withWeeklyClaimed,
@@ -164,7 +166,15 @@ function WeeklyTier({
 function Dailies({ state }: { state: DailiesState }) {
 	const claim = useClaimDaily();
 	const claimWeekly = useClaimWeekly();
+	const queryClient = useQueryClient();
 	const now = useNow();
+	const { tasks } = state;
+	// The screen stayed open past a reset: the button comes with the answer.
+	useEffect(() => {
+		if (taskReopened(tasks, now)) {
+			queryClient.invalidateQueries({ queryKey: keys.dailies() });
+		}
+	}, [now, queryClient, tasks]);
 	return (
 		<View>
 			<SectionTitle
@@ -183,7 +193,7 @@ function Dailies({ state }: { state: DailiesState }) {
 				/>
 			</View>
 			<View className="border-border border-t">
-				{state.tasks.map((task) => (
+				{tasks.map((task) => (
 					<DailyTaskRow
 						claiming={claim.isPending && claim.variables === task.key}
 						key={task.key}

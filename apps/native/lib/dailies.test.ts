@@ -8,6 +8,7 @@ import {
 	dailyTaskAction,
 	doneOnWebsite,
 	steamGroupBlock,
+	taskReopened,
 	weeklyClaimPath,
 	weeklyTierView,
 	withWeeklyClaimed,
@@ -24,6 +25,16 @@ describe("dailyTaskAction", () => {
 		expect(dailyTaskAction({ available: false, manual: true })).toBe("done");
 		expect(dailyTaskAction({ available: false, manual: false })).toBe("done");
 	});
+});
+
+test("a claimed task whose wait is over needs a new answer", () => {
+	const resetsAt = "2026-12-28T10:00:00.000Z";
+	const at = Date.parse(resetsAt);
+	const claimed = { available: false, resetsAt };
+	expect(taskReopened([claimed], at - 1)).toBe(false);
+	expect(taskReopened([claimed], at)).toBe(true);
+	expect(taskReopened([{ available: true, resetsAt: null }], at)).toBe(false);
+	expect(taskReopened([{ available: false, resetsAt: null }], at)).toBe(false);
 });
 
 test("a reaction is given on the website, a comment in the app", () => {

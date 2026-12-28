@@ -61,6 +61,16 @@ export function dailyRewardLabel(gems: DailyTask["gems"]): string {
 	return `${gems} ${gems === 1 ? "gem" : "gems"}`;
 }
 
+/** The wait of a claimed task is over, so the loaded state is out of date. */
+export const taskReopened = (
+	tasks: readonly Pick<DailyTask, "available" | "resetsAt">[],
+	now: number
+): boolean =>
+	tasks.some(
+		({ available, resetsAt }) =>
+			!available && resetsAt !== null && Date.parse(resetsAt) <= now
+	);
+
 /** Claims a weekly playtime reward (once per tier per week). */
 export const weeklyClaimPath = (tier: WeeklyPlaytimeTier["key"]): string =>
 	`/api/progression/dailies/weekly/${encodeURIComponent(tier)}/claim`;
