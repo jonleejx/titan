@@ -9,7 +9,7 @@ import { NOT_AFK } from "../game/presentation-gamemodes/mvm-times";
 import { cached, STALE_MS } from "./cache";
 import { PLAYED, whoPlayed } from "./mission-played";
 import { mapKey, missionId, RANKED } from "./mission-records";
-import { runMissions, WITH_PAGE } from "./mission-run-item";
+import { runMissions, savedKey, WITH_PAGE } from "./mission-run-item";
 
 type Id = mongoose.Types.ObjectId;
 
@@ -162,7 +162,7 @@ export const playerRuns = (steamId: string): Promise<PlayerRuns> =>
 		const mapsOf = (runs: readonly OwnRun[]) => [
 			...new Set(
 				runs.map(
-					(run) => missions.get(missionOf(run))?.mission.map ?? mapKey(run.map)
+					(run) => missions.get(savedKey(run))?.mission.map ?? mapKey(run.map)
 				)
 			),
 		];

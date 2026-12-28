@@ -62,6 +62,29 @@ describe("the round status", () => {
 	});
 });
 
+describe("the mission", () => {
+	const playing = (mapName: string, missionName: string) => {
+		const { state } = server(1);
+		return html({
+			state: state && {
+				...state,
+				mapName,
+				mission: "adv_default",
+				missionName,
+			},
+		});
+	};
+
+	test("follows the map", () => {
+		expect(playing("Decoy", "Ambush")).toContain(" · Ambush");
+	});
+
+	test("does not repeat the name of the map", () => {
+		const name = "Machine Attacks Episode 5";
+		expect(playing(name, name)).not.toContain(` · ${name}`);
+	});
+});
+
 describe("noWayIn", () => {
 	const known = { statusKnown: true, steamId: null };
 

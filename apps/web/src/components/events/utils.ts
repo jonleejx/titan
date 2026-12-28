@@ -180,6 +180,14 @@ export const joinLine = (e: { startAt: string }, now = Date.now()): string =>
 		? "No sign-up needed. Join when it starts."
 		: "No sign-up needed. Join now.";
 
+/**
+ * Whether a live event runs on every server: titan.tf's own (a season, an XP
+ * bonus) with no server, link or sign-up. Any server is the way to join it.
+ */
+export const onEveryServer = (
+	e: Pick<EventItem, "canRegister" | "host" | "link" | "live" | "serverIp">
+): boolean => e.live && !(e.canRegister || e.host || e.link || e.serverIp);
+
 export const RSVP_LABELS: Record<RsvpResponse, string> = {
 	maybe: "Interested",
 	no: "Can't go",

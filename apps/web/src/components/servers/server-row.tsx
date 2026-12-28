@@ -179,7 +179,8 @@ function MapLine({ className, row }: { className: string; row: Row }) {
 		s.currentWave !== 0 || s.totalWaves !== 0
 			? `Wave ${s.currentWave} / ${s.totalWaves}`
 			: "";
-	const mission = s.mission ? s.missionName : "";
+	// A map's own mission has the map's name, which is said already.
+	const mission = s.mission && s.missionName !== s.mapName ? s.missionName : "";
 	const status = row.mode.key === "idle" ? "" : s.status;
 	return (
 		<p

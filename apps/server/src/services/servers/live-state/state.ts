@@ -160,6 +160,36 @@ export function clearRound(doc: LiveState, until: Date): void {
 	doc.stamps.round = a2sStamp(new Date(until));
 }
 
+/** The server browser cuts a name to this. */
+const BROWSER_NAME_LENGTH = 31;
+
+/** Whether a server with this map and mission plays MvM. */
+export const playsMvm = (map: string, mission: string) =>
+	mission !== "" || map.toLowerCase().startsWith("mvm_");
+
+/**
+ * Whether `seen` is a mission of `map`, not another map. TF2 tells the server
+ * browser (A2S) the name of an MvM server's mission file in place of its map:
+ * "mvm_decoy_adv_ambush", cut to 31 letters. A file without the map in its name
+ * is known by `mission`, as the plugin reports it.
+ */
+export function namesMission(
+	seen: string,
+	map: string,
+	mission: string
+): boolean {
+	const name = seen.toLowerCase();
+	const own = map.toLowerCase();
+	if (own === "" || name === own || !playsMvm(own, mission)) {
+		return false;
+	}
+	return (
+		name.startsWith(`${own}_`.slice(0, BROWSER_NAME_LENGTH)) ||
+		(mission !== "" &&
+			name === mission.toLowerCase().slice(0, BROWSER_NAME_LENGTH))
+	);
+}
+
 /** A plugin event this recent proves the server alive (same window as 3 polls). */
 export const pluginProvesLife = (at: Date, now: Date) =>
 	ageMs(at, now) < A2S_FRESH_MS;

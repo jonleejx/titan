@@ -299,6 +299,10 @@ const readRuns = () =>
 		{ $limit: MAX_PAIRS },
 	]);
 
+/** Most runs first, then by map: always the same one of a mission's maps. */
+const byRuns = (a: RunsRow, b: RunsRow) =>
+	b.runs - a.runs || a._id.map.localeCompare(b._id.map);
+
 /** Missions with a won wave: one nobody finished has wave records already. */
 const readWaveMissions = () =>
 	NovusWaveModel.aggregate<{ _id: SavedAs }>([
@@ -366,7 +370,7 @@ export const playedMissions = (): Promise<Map<string, Played>> =>
 				}
 				return found;
 			};
-			for (const row of runs) {
+			for (const row of runs.toSorted(byRuns)) {
 				const mission = played(row._id);
 				mission.runs += row.runs;
 				mission.waves = Math.max(

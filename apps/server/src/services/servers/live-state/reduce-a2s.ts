@@ -12,6 +12,7 @@ import { dropGonePlayers } from "./players";
 import {
 	a2sStamp,
 	clearRound,
+	namesMission,
 	pluginListComplete,
 	pluginListFresh,
 	pluginProvesLife,
@@ -80,9 +81,11 @@ export function applyA2sAnswer(
 		doc.online = true;
 		doc.since = now;
 	}
-	dropOldRound(doc, info.map, lastAnswer ?? now, now);
+	// The plugin named the map; A2S has its mission there, which is no new map.
+	const map = namesMission(info.map, doc.map, doc.mission) ? doc.map : info.map;
+	dropOldRound(doc, map, lastAnswer ?? now, now);
 	doc.hostname = info.name;
-	doc.map = info.map;
+	doc.map = map;
 	if (answer.nextMap !== undefined) {
 		doc.nextMap = answer.nextMap;
 	}

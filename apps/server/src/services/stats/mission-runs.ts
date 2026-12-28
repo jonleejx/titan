@@ -172,7 +172,7 @@ async function matchOf(
 				(!map || mission.map === bareMap(map).toLowerCase()) &&
 				(!tier || shownTier(mission) === tier)
 		);
-		either.push({ $or: missionIn(picked.flatMap((m) => m.savedAs)) });
+		either.push({ $or: missionIn(picked.map(({ saved }) => saved)) });
 	}
 	if (q) {
 		const steamIds = await playersNamed(q);
@@ -180,7 +180,7 @@ async function matchOf(
 		const found = missions.filter((mission) => isNamed(mission, words));
 		either.push({
 			$or: [
-				...missionIn(found.flatMap((mission) => mission.savedAs)),
+				...missionIn(found.map(({ saved }) => saved)),
 				...(steamIds.length > 0
 					? [{ ...PLAYED, steamId: { $in: steamIds } }]
 					: []),

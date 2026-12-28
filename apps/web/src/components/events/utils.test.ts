@@ -11,6 +11,7 @@ import {
 	joinLine,
 	listedOn,
 	onDay,
+	onEveryServer,
 	quarterRange,
 	weekStrip,
 	whenLines,
@@ -102,6 +103,34 @@ describe("an event without sign-up", () => {
 		const allDay = event(midnight(25), null, true);
 		expect(joinLine(allDay, start + 3_600_000)).toBe(
 			"No sign-up needed. Join now."
+		);
+	});
+});
+
+describe("onEveryServer", () => {
+	const own = {
+		canRegister: false,
+		host: null,
+		link: "",
+		live: true,
+		serverIp: "",
+	};
+
+	test("titan.tf's own live event without a server or link", () => {
+		expect(onEveryServer(own)).toBe(true);
+	});
+
+	test("not before or after it, and not with a place or sign-up", () => {
+		expect(onEveryServer({ ...own, live: false })).toBe(false);
+		expect(onEveryServer({ ...own, canRegister: true })).toBe(false);
+		expect(onEveryServer({ ...own, link: "https://discord.gg/x" })).toBe(false);
+		expect(onEveryServer({ ...own, serverIp: "10.0.0.1:27015" })).toBe(false);
+	});
+
+	test("not a player's event: only its host knows where it is", () => {
+		const host = { avatar: "", name: "Scout", nameColor: "", steamId: "1" };
+		expect(onEveryServer({ ...own, host: { ...host, userId: "1" } })).toBe(
+			false
 		);
 	});
 });
