@@ -135,7 +135,7 @@ static void Pump()
 	{
 		g_hJobs.GetArray(0, job);
 		int count = ExplodeString(job.maps, " ", maps, JOB_MAPS, MAP_LEN);
-		while (g_iPos < count && !NeedsFetch(maps[g_iPos]))
+		while (g_iPos < count && !Missing(job, maps[g_iPos]))
 		{
 			g_iPos++; // already there (an earlier job fetched it)
 		}
@@ -216,7 +216,7 @@ public void OnEnsureResponse(HTTPResponse response, any value, const char[] erro
 		return;
 	}
 	PrintToServer("[titan-mapfetch] %s: %s", map, status);
-	if (NeedsFetch(map))
+	if (Missing(job, map))
 	{
 		// The helper has the file but the game does not see it: asking again would never end.
 		Done(job, false, "the game does not see the downloaded file");

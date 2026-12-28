@@ -220,6 +220,25 @@ bool NeedsFetch(const char[] map)
 	return ValidName(map) && !MapHasFile(map) && !Workshop_Known(map) && !MapOnDisk(map);
 }
 
+// The same without the engine's fuzzy name: another version of the map (cp_foo_rc3 for cp_foo) is not
+// the map that sm_fetchmap asks for (#4047).
+static bool NeedsFile(const char[] map)
+{
+	char found[PLATFORM_MAX_PATH];
+	if (!ValidName(map) || Workshop_Known(map))
+	{
+		return false;
+	}
+	FindMapResult result = FindMap(map, found, sizeof(found));
+	return result == FindMap_NotFound || (result == FindMap_FuzzyMatch && !StrEqual(found, map, false));
+}
+
+// What a job still has to download: a command that takes a short name is happy with the engine's match.
+bool Missing(const Job job, const char[] map)
+{
+	return job.kind == Job_Prefetch ? NeedsFile(map) : NeedsFetch(map);
+}
+
 void ReportPlayed()
 {
 	char url[256];
@@ -455,7 +474,7 @@ public Action Command_FetchMap(int client, int args)
 	{
 		return Plugin_Handled;
 	}
-	if (!NeedsFetch(map))
+	if (!NeedsFile(map))
 	{
 		ReplyToCommand(client, "%s%s is already on the server (or not a valid map name).", TITAN_TAG_PLAIN, map);
 		return Plugin_Handled;
