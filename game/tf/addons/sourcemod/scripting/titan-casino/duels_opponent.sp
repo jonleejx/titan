@@ -232,6 +232,7 @@ public int Duels_OpponentHandler(Menu menu, MenuAction action, int client, int p
 	char challengerSteamId[32];
 	if (!TitanAPI_GetSteamId64(challenger, challengerSteamId, sizeof(challengerSteamId)) || !Casino_RequireOnline(client))
 	{
+		Duels_ShowChallenge(client);
 		return 0;
 	}
 	JSONObject payload = new JSONObject();
@@ -246,8 +247,24 @@ public int Duels_OpponentHandler(Menu menu, MenuAction action, int client, int p
 		// Instant feedback; the server settles the duel and the result shows who won.
 		Casino_Reply(client, "Accepting the battle…");
 	}
+	else
+	{
+		Duels_ShowChallenge(client);
+	}
 	delete payload;
 	return 0;
+}
+
+/** The server refused the answer: the player may answer again, or the challenge ends when its time ran out meanwhile. */
+void Duels_OnAnswerRefused(int client)
+{
+	int challenger = Duels_ChallengerOf(client);
+	if (challenger > 0 && g_Duel[challenger].expireTimer == null)
+	{
+		Duels_EmitCancel(challenger, "expired");
+		return;
+	}
+	Duels_ShowChallenge(client);
 }
 
 public Action Timer_DuelExpire(Handle timer, int userId)
