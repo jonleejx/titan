@@ -52,6 +52,7 @@
 #define TITAN_AFK_WATCH
 #include <titan/afk>
 #include <titan/autoplay>
+#include <titan/slender>
 #include <titan/legends>
 #include <titan/hud>
 #include <titan/law>
