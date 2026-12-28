@@ -33,6 +33,8 @@ interface Seen {
 	from: number;
 	/** How long after `from` the page got the tap. */
 	heard: number;
+	/** The page was marked as being left, for its 3D figures to wait. */
+	left: boolean;
 	said: string[];
 	/** How long after `from` the first sign came; -1 while there is none. */
 	sign: number;
@@ -41,20 +43,28 @@ type Watched = Window & { __seen: Seen };
 
 /** Runs in the page from its first moment. */
 function watchSigns() {
-	const seen: Seen = { from: 0, heard: 0, said: [], sign: -1 };
+	const seen: Seen = {
+		from: 0,
+		heard: 0,
+		left: false,
+		said: [],
+		sign: -1,
+	};
 	(window as unknown as Watched).__seen = seen;
 	document.addEventListener(
 		"click",
 		(event) => {
 			seen.from = event.timeStamp;
 			seen.heard = performance.now() - event.timeStamp;
+			seen.left = false;
 			seen.sign = -1;
 		},
 		true
 	);
 	let said = "";
 	new MutationObserver(() => {
-		const { navigating } = document.documentElement.dataset;
+		const { leaving, navigating } = document.documentElement.dataset;
+		seen.left ||= leaving !== undefined;
 		if (navigating === "run" && seen.sign < 0) {
 			seen.sign = performance.now() - seen.from;
 		}
@@ -64,7 +74,7 @@ function watchSigns() {
 		}
 		said = words ?? "";
 	}).observe(document, {
-		attributeFilter: ["data-navigating"],
+		attributeFilter: ["data-leaving", "data-navigating"],
 		attributes: true,
 		characterData: true,
 		childList: true,
@@ -126,6 +136,7 @@ async function expectArrived(page: Page, path: string) {
 	await expect.poll(() => new URL(page.url()).pathname, ARRIVES).toBe(path);
 	await expect(page.locator("html[data-navigating]")).toHaveCount(0, ARRIVES);
 	await expect(page.locator("[data-nav-pending]")).toHaveCount(0);
+	await expect(page.locator("html[data-leaving]")).toHaveCount(0);
 	await expect(page.locator(LINE)).toHaveCSS("opacity", "0");
 }
 
@@ -170,6 +181,7 @@ test("every page change shows at once on a slow phone and ends with the page", a
 	await expectSign(page, "a tab of the bar");
 	await expect(search).toHaveAttribute("data-nav-pending", "");
 	await page.screenshot({ path: info.outputPath("bar-light.png") });
+	expect((await seenOf(page)).left, "3D waits for the next page").toBe(true);
 	await expectArrived(page, "/search");
 
 	// Back and Forward.

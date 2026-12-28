@@ -4,7 +4,12 @@
 // team skins, bodygroups, cosmetics bound to the player's bones, paint, the
 // game's own character shading and the standing animation.
 
-import { createPace, dropFlyaways } from "@hype/tf-stage";
+import {
+	createPace,
+	dropFlyaways,
+	isLeaving,
+	untilStaying,
+} from "@hype/tf-stage";
 import {
 	AnimationMixer,
 	Group,
@@ -382,6 +387,7 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
 	};
 
 	try {
+		await untilStaying();
 		const { anchor, group, player } = await loadFigure(options, owned);
 		framed = group;
 		scene.add(group);
@@ -423,6 +429,11 @@ export async function createViewer(options: ViewerOptions): Promise<Viewer> {
 		let time = 0;
 		let frames = 0;
 		const frame = (ms: number) => {
+			if (isLeaving()) {
+				// The wait is not a slow frame.
+				last = 0;
+				return;
+			}
 			const gap = last === 0 ? 0 : (ms - last) / 1000;
 			last = ms;
 			const dt = pace ? pace.step(gap, turn.busy()) : Math.min(0.05, gap);

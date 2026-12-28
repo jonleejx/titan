@@ -81,6 +81,15 @@ describe("which loads of the browser itself show", () => {
 	});
 });
 
+test("the 3D figures wait for the mark that is set here", () => {
+	const read = (path: string) =>
+		readFileSync(join(import.meta.dir, path), "utf8");
+	expect(read("../../../../packages/tf-stage/src/leaving.ts")).toContain(
+		'"data-leaving"'
+	);
+	expect(read("navigation-watch.ts")).toContain("root.dataset.leaving = ");
+});
+
 test("the browser entry sends the event that is listened to", () => {
 	const entry = readFileSync(
 		join(import.meta.dir, "../instrumentation-client.ts"),
