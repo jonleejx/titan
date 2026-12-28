@@ -13,6 +13,7 @@
 # x1000-cosmetics-scenes  what the items cost that players wear, one kind after another (plugin-cost/cosmetics.sh)
 # x1000-people-scenes  the bots pass as players: their HUD, chat, say sounds and menus (people.sh)
 # modes-scenes    a Multi-Mod server goes from mode to mode (plugin-cost/modes.sh)
+# contracts-scenes     team contracts, their helper bots, driven cars and special robots (contracts.sh)
 # and in each but ff2-scenes and modes-scenes  TF2 works out its navigation data again (titantf/titan#3443); the start of the map: a change to the same map
 #
 # After each but the last, what goes out to players is counted for NET seconds (net.inc), as that would add to the times.
@@ -118,6 +119,7 @@ scenes() {
 	x1000-cosmetics-scenes)
 		cosmetics_scenes || return 1 ;;
 	x1000-people-scenes) people_scenes || return 1 ;;
+	contracts-scenes) contracts_scenes || return 1 ;;
 	esac
 	scene_nav || return 1
 	sleep 5

@@ -17,6 +17,7 @@
 # x1000-people-scenes  ctf_2fort where the 24 bots pass as players with a profile, for the HUD, the chat, the say sounds and
 #          the menus, which leave bots out (plugin-cost/people.sh)
 # modes-scenes  a Multi-Mod server that goes from mode to mode: each change, then a minute in the new mode (plugin-cost/modes.sh)
+# contracts-scenes  koth_viaduct with team contracts, their helper bots, driven cars and special robots (plugin-cost/contracts.sh)
 # slender-rounds  the frame in which a Slender Fortress round starts, before and after a change (#2632). Machines differ by
 #          more than a change gives, so both builds run on this one: a round has one session with each, in turn first, and
 #          in a session one round start follows the other. After: the plugins of this checkout. Before: those of the given
@@ -35,7 +36,7 @@
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(id -u) == 0 && ! -e /srv/tf2 ]] || { echo "only as root on a fresh GitHub-hosted runner"; exit 2; }
 CASE=$1 ROUNDS=$2 WINDOW=$3 OUT=$4 BEFORE=${5:-HEAD}
-[[ $CASE =~ ^((mvm|x1000|slender)(-scenes)?|(ma|modes)-scenes|idle-farm-scenes|ff2-scenes|x1000-(cosmetics|people)-scenes|aot|slender-rounds)$ && $BEFORE =~ ^(HEAD|[0-9a-f]{40})$ && $ROUNDS =~ ^[1-9]$ && $WINDOW =~ ^[1-9][0-9]{1,2}$ ]] || { echo "usage: plugin-cost.sh <mvm | x1000 | slender | aot | {mvm,ma,x1000,slender,x1000-cosmetics,x1000-people,idle-farm,ff2,modes}-scenes | slender-rounds> <1-9 rounds> <10-999 seconds> <out dir> [<commit>]"; exit 2; }
+[[ $CASE =~ ^((mvm|x1000|slender)(-scenes)?|(ma|modes|contracts)-scenes|idle-farm-scenes|ff2-scenes|x1000-(cosmetics|people)-scenes|aot|slender-rounds)$ && $BEFORE =~ ^(HEAD|[0-9a-f]{40})$ && $ROUNDS =~ ^[1-9]$ && $WINDOW =~ ^[1-9][0-9]{1,2}$ ]] || { echo "usage: plugin-cost.sh <mvm | x1000 | slender | aot | {mvm,ma,x1000,slender,x1000-cosmetics,x1000-people,idle-farm,ff2,modes,contracts}-scenes | slender-rounds> <1-9 rounds> <10-999 seconds> <out dir> [<commit>]"; exit 2; }
 # The report compares rounds, so with one the job would fail at its end (#4294).
 [[ $CASE == *-* || $ROUNDS != 1 ]] || { echo "$CASE needs at least 2 rounds"; exit 2; }
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -75,6 +76,7 @@ die() {
 . "$ROOT/game/tests/tf2-server.sh"
 . "$HERE/scenes.sh"
 . "$HERE/people.sh"
+. "$HERE/contracts.sh"
 SM=$TF/addons/sourcemod
 
 # The settings of the live servers (game/server/README.md). setup.sh names what it cannot install: the closed and archived
@@ -98,6 +100,7 @@ CLASSES=(scout soldier pyro demoman heavyweapons engineer medic sniper spy soldi
 [[ $CASE != idle-farm-scenes ]] || farm_server
 [[ $CASE != ff2-scenes ]] || ff2_server
 [[ $CASE != modes-scenes ]] || modes_server
+[[ $CASE != contracts-scenes ]] || contracts_server
 
 say "the timing extension and the test plugin" # first, as TF2 takes minutes to download
 dpkg --add-architecture i386
@@ -174,6 +177,7 @@ echo "gs_$(tr -dc a-f0-9 </proc/sys/kernel/random/uuid)" >$R/secrets/api-token #
 echo $MAP >/etc/titan/mapcycle.txt
 [[ $CASE != idle-farm-scenes ]] || farm_sources
 [[ $CASE != modes-scenes ]] || modes_maps
+[[ $CASE != contracts-scenes ]] || contracts_sources
 PATH=$WORK/bin:$PATH TITAN_SETUP_INNER=1 timeout -k 30 2400 bash $R/src/game/server/setup.sh --no-restart || die "setup.sh did not finish"
 rm -rf /etc/cron.d/titan-* /etc/systemd/system/titan-* # one of them is a folder (.service.d)
 cp $R/setup.log "$OUT/setup.log"
@@ -190,6 +194,7 @@ cp $WORK/{nativevotes,plugin-cost}.smx $SM/plugins/
 [[ $CASE != x1000-people-scenes ]] || cp $WORK/people.smx $SM/plugins/
 [[ $CASE != ff2-scenes ]] || ff2_files
 [[ $CASE != modes-scenes ]] || modes_files
+[[ $CASE != contracts-scenes ]] || contracts_install
 cp $WORK/titan_cost.ext.so $SM/extensions/
 if [[ $CASE == slender-rounds ]]; then
 	for file in $WORK/before/*.smx; do # only what this server has: setup.sh built and installed the other side
@@ -309,9 +314,9 @@ session() { # number, with | without | timed | autoplay | scenes | before | afte
 		# The game adds no bots by itself while nobody is on (nav-mesh.sh), whatever the quota is: each one goes in by hand.
 		send 'sm_cvar tf_bot_quota_mode normal'; send 'sm_cvar tf_bot_quota 0'
 		send 'sm_cvar tf_bot_reevaluate_class_in_spawnroom 0'; send 'sm_cvar tf_bot_keep_class_after_death 1'
-		for ((i = 0; i < SLOTS; i++)); do
+		for ((i = 0; i < ${BOTS:-$SLOTS}; i++)); do
 			if ((i % 2)); then side=blue; else side=red; fi
-			send "tf_bot_add 1 ${CLASSES[i / 2 % 9]} $side noquota$(people_name $i)"
+			send "tf_bot_add 1 ${CLASSES[i / 2 % 9]} $side noquota$(people_name $i)$(contracts_name $i)"
 		done
 		if [[ $CASE == slender* && $mode != without ]]; then ready='on=1 boss=[1-9]'; else ready='alive=([6-9]|[12][0-9]) on=1'; send 'sm_cvar mp_waitingforplayers_cancel 1'; fi
 		[[ $CASE != ff2-scenes ]] || ready='alive=(2[0-9]|3[0-2]) ' # an arena round is no RoundRunning
