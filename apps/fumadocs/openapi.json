@@ -59717,11 +59717,12 @@
 										"ancestors": {"type":"array","items":{"type":"object","properties":{"comment":{"type":"object","properties":{"createdAt":{"type":"string"},"html":{"type":"string"},"id":{"type":"string"},"message":{"type":"string"},"postId":{"type":"string"}},"required":["createdAt","html","id","message","postId"],"additionalProperties":{}},"id":{"type":"string"}},"required":["id"],"additionalProperties":false}},
 										"comment": {"type":"object","properties":{"createdAt":{"type":"string"},"html":{"type":"string"},"id":{"type":"string"},"message":{"type":"string"},"postId":{"type":"string"}},"required":["createdAt","html","id","message","postId"],"additionalProperties":{}},
 										"following": {"type":"array","items":{"type":"string"}},
+										"nextCursor": {"type":["string","null"]},
 										"post": {"type":"object","properties":{"createdAt":{"type":"string"},"id":{"type":"string"}},"required":["createdAt","id"],"additionalProperties":{}},
 										"replies": {"type":"array","items":{"type":"object","properties":{"createdAt":{"type":"string"},"html":{"type":"string"},"id":{"type":"string"},"message":{"type":"string"},"postId":{"type":"string"}},"required":["createdAt","html","id","message","postId"],"additionalProperties":{}}},
 										"rules": {"type":"object","properties":{"canReply":{"type":"boolean"}},"required":["canReply"],"additionalProperties":{}}
 									},
-									"required": ["ancestors","comment","following","post","replies","rules"],
+									"required": ["ancestors","comment","following","nextCursor","post","replies","rules"],
 									"additionalProperties": false
 								}
 							}
@@ -59733,7 +59734,7 @@
 				},
 				"tags": ["social"],
 				"summary": "One comment with its post, what it answers and its replies",
-				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}]
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":512}}]
 			},
 			"patch": {
 				"operationId": "patch_api_social_comments_id",
@@ -61061,10 +61062,13 @@
 		"/api/social/pages/{type}/{id}/comments": {
 			"get": {
 				"operationId": "get_api_social_pages_type_id_comments",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"following":{"type":"array","items":{"type":"string"}},"items":{"type":"array","items":{"type":"object","properties":{"createdAt":{"type":"string"},"html":{"type":"string"},"id":{"type":"string"},"message":{"type":"string"},"postId":{"type":"string"}},"required":["createdAt","html","id","message","postId"],"additionalProperties":{}}},"rules":{"type":"object","properties":{"canReply":{"type":"boolean"}},"required":["canReply"],"additionalProperties":{}}},"required":["following","items","rules"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"following":{"type":"array","items":{"type":"string"}},"items":{"type":"array","items":{"type":"object","properties":{"createdAt":{"type":"string"},"html":{"type":"string"},"id":{"type":"string"},"message":{"type":"string"},"postId":{"type":"string"}},"required":["createdAt","html","id","message","postId"],"additionalProperties":{}}},"nextCursor":{"type":["string","null"]},"rules":{"type":"object","properties":{"canReply":{"type":"boolean"}},"required":["canReply"],"additionalProperties":{}}},"required":["following","items","nextCursor","rules"],"additionalProperties":false}}},"description":"Success"},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
 				"tags": ["social"],
 				"summary": "Comments of a page",
-				"parameters": [{"in":"path","name":"type","required":true,"schema":{"type":"string","enum":["trade","event","vote","workshop","collection","contract","coinflip","jackpot","lottery","map","item","balance","topic"]}},{"in":"path","name":"id","required":true,"schema":{"type":"string","minLength":1,"maxLength":100}}]
+				"parameters": [{"in":"path","name":"type","required":true,"schema":{"type":"string","enum":["trade","event","vote","workshop","collection","contract","coinflip","jackpot","lottery","map","item","balance","topic"]}},{"in":"path","name":"id","required":true,"schema":{"type":"string","minLength":1,"maxLength":100}},{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":512}}]
 			},
 			"post": {
 				"operationId": "post_api_social_pages_type_id_comments",
@@ -61222,7 +61226,7 @@
 			}
 		},
 		"/api/social/posts/{id}/comments": {
-			"get": {"operationId":"get_api_social_posts_id_comments","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["social"],"parameters":[{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}]},
+			"get": {"operationId":"get_api_social_posts_id_comments","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["social"],"parameters":[{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":512}}]},
 			"post": {
 				"operationId": "post_api_social_posts_id_comments",
 				"responses": {"201":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},

@@ -50,14 +50,19 @@ const PageSubject = ({ href, title }: { href: Route; title: string }) => (
  */
 export function ReplyDetail({ data: sent }: { data: ReplyThread }) {
 	const data = useOwnLikes(sent);
-	const { ancestors, following, post, replies, rules } = data;
+	const { ancestors, following, nextCursor, post, replies, rules } = data;
 	const router = useRouter();
 	const queryClient = useQueryClient();
 	const me = useMe();
 	const [comment, setComment] = useState(data.comment);
 	const [above, setAbove] = useState(ancestors);
 	const [postCount, setPostCount] = useState(post.commentCount);
-	const initialData: CommentsData = { following, items: replies, rules };
+	const initialData: CommentsData = {
+		following,
+		items: replies,
+		nextCursor,
+		rules,
+	};
 	// The same query as the replies under it: one request.
 	const below = useQuery({
 		...commentsQuery(post.id, comment.id),
