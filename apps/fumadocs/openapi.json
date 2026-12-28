@@ -31637,7 +31637,7 @@
 				"x-required-role": "user"
 			}
 		},
-		"/api/inventory/collection/{user}": {"get":{"operationId":"get_api_inventory_collection_user","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["inventory"],"parameters":[{"in":"path","name":"user","required":true,"schema":{"type":"string"}},{"in":"query","name":"view","required":false,"schema":{"default":"book","type":"string","enum":["book","checklist"]}}]}},
+		"/api/inventory/collection/{user}": {"get":{"operationId":"get_api_inventory_collection_user","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["inventory"],"parameters":[{"in":"path","name":"user","required":true,"schema":{"type":"string"}},{"in":"query","name":"counts","required":false,"schema":{"type":"string","enum":["0","1"]}},{"in":"query","name":"view","required":false,"schema":{"default":"book","type":"string","enum":["book","checklist"]}}]}},
 		"/api/inventory/collection/auto-slot/jobs": {
 			"post": {
 				"operationId": "post_api_inventory_collection_auto_slot_jobs",
