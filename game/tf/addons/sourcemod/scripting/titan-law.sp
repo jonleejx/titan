@@ -159,4 +159,5 @@ public void OnClientPutInServer(int client)
 public void OnClientDisconnect(int client)
 {
 	Globals_ResetClient(client);
+	g_bDebug[client] = false;
 }
