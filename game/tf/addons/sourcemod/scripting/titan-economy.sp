@@ -178,6 +178,7 @@ public void OnMapEnd()
 public void OnClientPutInServer(int client)
 {
 	Player_Reset(client);
+	Boosts_JoinReset(client);
 	Rebirth_Reset(client);
 	BotLevel_Reset(client);
 	MultiKill_Reset(client);

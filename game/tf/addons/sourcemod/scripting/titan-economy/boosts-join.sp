@@ -5,6 +5,12 @@
 #define BOOSTS_JOIN_HINT_DELAY 12.0
 
 static bool s_bJoinHint[MAXPLAYERS + 1]; // joined, and has no class yet
+static bool s_bJoinShown[MAXPLAYERS + 1]; // the lines of this join were shown
+
+void Boosts_JoinReset(int client)
+{
+	s_bJoinShown[client] = false;
+}
 
 /** The player is in the game and can read it (#3423): with a class, and not in the first seconds, which have the welcome page. */
 static void Boosts_HintSoon(int client)
@@ -36,8 +42,14 @@ public Action Timer_BoostsJoinHint(Handle timer, int userId)
 	return Plugin_Stop;
 }
 
+/** Player data loaded. On a slow website that comes twice, the saved copy first (#3888). */
 void Boosts_ShowOnJoin(int client)
 {
+	if (s_bJoinShown[client])
+	{
+		return;
+	}
+	s_bJoinShown[client] = true;
 	if (Economy_IsHuman(client))
 	{
 		Boosts_HintSoon(client);
