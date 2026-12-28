@@ -109,8 +109,9 @@ elif [ "$group" = 0 ]; then
   start "Server tests: shop and trades ($COMMERCE)" "$script" "$COMMERCE"
   part "Query plans" bun run test:query-plans
   part "Security regressions" bun run test:security
+  # Before the other packages, not after them: at the end it held this job up on its own (#991).
+  start "Server tests: bulk openings ($BULK_JOBS)" "$script" "$BULK_JOBS"
   part "Tests (other packages)" bunx turbo run test --filter=!server
-  start "Server tests: bulk openings ($BULK_JOBS)" test "$BULK_JOBS"
 else
   apart=()
   for path in "${APART[@]}"; do
