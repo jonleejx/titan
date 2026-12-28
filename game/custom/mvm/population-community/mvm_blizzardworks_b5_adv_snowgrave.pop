@@ -964,10 +964,6 @@ WaveSchedule
 		{
 			Target bombpath_arrows_clear_relay_ironman
 			Action Trigger
-			Target mvm_mission_fog_relay_start
-            Action Trigger
-			Target ironman_mode_intel 
-			Action enable
 		}
 		DoneOutput					
 		{

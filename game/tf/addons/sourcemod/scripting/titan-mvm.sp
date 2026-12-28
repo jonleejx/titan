@@ -316,6 +316,11 @@ public void OnLibraryRemoved(const char[] name)
 	}
 }
 
+public void OnMapInit(const char[] mapName)
+{
+	NavFix_OnMapInit(mapName);
+}
+
 public void OnMapStart()
 {
 	Novus_OnMapStart();
