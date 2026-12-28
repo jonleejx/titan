@@ -13,6 +13,8 @@ import {
 	ProfileModel,
 } from "@hype/db";
 
+import { buildAccountExport } from "../../core/account-data/export";
+import { accountPlans } from "../../core/account-data/policy";
 import { createListing } from "../../market/listings";
 import { cancelOffer } from "../../market/trades";
 import {
@@ -113,6 +115,34 @@ describe("a trip", () => {
 		);
 		const back = await myExpeditions(player.userId, after(1));
 		expect(back.trips[0]?.result).not.toBeNull();
+	});
+
+	test("is in the player's data file, its result once the pets are back", async () => {
+		const { trip } = await send(await pets(1));
+		const { name, steamId, userId } = player;
+		const rowIn = async (returnsAt: Date) => {
+			await PetExpeditionModel.updateOne({ _id: trip.id }, { returnsAt });
+			const file = await buildAccountExport(
+				{
+					createdAt: null,
+					name,
+					role: "user",
+					steamId,
+					userId: String(userId),
+				},
+				accountPlans().filter(
+					({ collection }) => collection === "pet_expeditions"
+				)
+			);
+			return Object.keys(file.collections.pet_expeditions?.rows[0] ?? {});
+		};
+		const result = ["log", "rewards", "success"];
+		const out = await rowIn(new Date(Date.now() + 3_600_000));
+		expect(out).toContain("place");
+		expect(out.filter((field) => result.includes(field))).toEqual([]);
+		expect(await rowIn(new Date(Date.now() - 1000))).toEqual(
+			expect.arrayContaining(result)
+		);
 	});
 
 	test("is only for its owner", async () => {
