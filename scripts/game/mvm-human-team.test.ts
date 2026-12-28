@@ -84,18 +84,26 @@ describe("the players' side on Attack on Teufort", () => {
 			plugin("Amplifier.sp"),
 			plugin("mvm_jumptowave.sp"),
 			plugin("mvm_restart_wave.sp"),
+			plugin("mvm_speedmode.sp"),
 		];
 		for (const source of users) {
 			expect(source).toContain("\tTitan_MarkAotOptional();");
 		}
 	});
 
-	test("can call the wave votes, build an Amplifier and use the MvM items", () => {
+	test("can call the wave and ready votes, build an Amplifier and use the MvM items", () => {
 		for (const vote of ["mvm_jumptowave.sp", "mvm_restart_wave.sp"]) {
 			expect(plugin(vote)).toContain(
 				"if (GetClientTeam(iClient) != Titan_HumanTeam())"
 			);
 		}
+		const ready = plugin("mvm_speedmode.sp");
+		expect(body(ready, "static bool Player_OnSide(int client)")).toContain(
+			"GetClientTeam(client) == Titan_HumanTeam()"
+		);
+		expect(body(ready, "bool Player_IsDefender(int client)")).toContain(
+			"Player_OnSide(client)"
+		);
 		expect(body(plugin("Amplifier.sp"), "bool MayBuild(int client)")).toContain(
 			"GetClientTeam(client) == Titan_HumanTeam()"
 		);

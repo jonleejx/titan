@@ -18,6 +18,7 @@
 #include <titan/version>
 #include <sdktools>
 #include <nativevotes>
+#include <titan/common/aot-side>
 #include <titan/common/tag>
 #include <titan/menu>
 #include <titan/readyvote>
@@ -25,7 +26,6 @@
 #include <titan/afk>
 #define REQUIRE_PLUGIN
 
-#define TEAM_DEFENDERS 2
 /** Seconds before a player TF2 did not ready up is tried again. */
 #define RETRY_WAIT 5.0
 
@@ -60,6 +60,12 @@ public void OnPluginStart()
 	HookEvent("mvm_begin_wave", Event_WaveBegin, EventHookMode_PostNoCopy);
 	HookEvent("mvm_wave_complete", Event_WaveWon, EventHookMode_PostNoCopy);
 	CreateTimer(1.0, Timer_Ready, _, TIMER_REPEAT);
+}
+
+public APLRes AskPluginLoad2(Handle self, bool late, char[] error, int maxlen)
+{
+	Titan_MarkAotOptional();
+	return APLRes_Success;
 }
 
 public void OnMapStart()
@@ -127,15 +133,16 @@ static bool Game_SameMission()
 	return StrEqual(mission, g_sMission);
 }
 
-static bool Player_OnRed(int client)
+/** On the side the players fight on: RED, or BLU when Attack on Teufort has them there. Bots too. */
+static bool Player_OnSide(int client)
 {
 	return IsClientInGame(client) && !IsClientSourceTV(client) && !IsClientReplay(client)
-		&& GetClientTeam(client) == TEAM_DEFENDERS;
+		&& GetClientTeam(client) == Titan_HumanTeam();
 }
 
 bool Player_IsDefender(int client)
 {
-	return Player_OnRed(client) && !IsFakeClient(client);
+	return Player_OnSide(client) && !IsFakeClient(client);
 }
 
 static bool Player_IsReady(int client)
@@ -170,7 +177,7 @@ bool Defenders_AllReady()
 }
 
 /**
- * Readies up everyone on RED who is not ready, bots too: TF2 waits for all of them. Returns how
+ * Readies up everyone on that side who is not ready, bots too: TF2 waits for all of them. Returns how
  * many it readied; `refused` gets how many TF2 did not take, each logged once a setup.
  */
 int Defenders_Ready(int &refused)
@@ -179,7 +186,7 @@ int Defenders_Ready(int &refused)
 	refused = 0;
 	for (int client = 1; client <= MaxClients; client++)
 	{
-		if (!Player_OnRed(client) || Player_IsReady(client))
+		if (!Player_OnSide(client) || Player_IsReady(client))
 		{
 			continue;
 		}
