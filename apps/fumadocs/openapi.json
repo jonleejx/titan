@@ -58960,6 +58960,18 @@
 				"x-required-role": "user"
 			}
 		},
+		"/api/servers/sponsored/{id}/plugins/{uploadId}/remove": {
+			"post": {
+				"operationId": "post_api_servers_sponsored_id_plugins_uploadId_remove",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true}},"required":["ok"],"additionalProperties":false}}},"description":"Success"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`SPONSORED_PLUGIN_NOT_IN_USE`: The server does not use this version of the plugin","x-error-codes":["SPONSORED_PLUGIN_NOT_IN_USE"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["servers"],
+				"summary": "Take an approved plugin off my sponsored server",
+				"description": "The server stops loading it at the next map change. To use it again, upload it again.",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"in":"path","name":"uploadId","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
 		"/api/servers/sponsored/{id}/power": {
 			"post": {
 				"operationId": "post_api_servers_sponsored_id_power",
