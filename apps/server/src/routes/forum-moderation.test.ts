@@ -181,6 +181,31 @@ describe("PATCH /threads/:id (edit)", () => {
 		expect(doc?.pinned).toBe(true);
 	});
 
+	test("only an admin edits a locked thread (#4219)", async () => {
+		const { author, id } = await makeThread();
+		const canEdit = async (user: TestUser) => {
+			const res = await call("GET", `/threads/${id}`, user);
+			return ((await res.json()) as { viewer: { canEdit: boolean } }).viewer
+				.canEdit;
+		};
+		expect(await canEdit(author)).toBe(true);
+		const lock = await call("PATCH", `/threads/${id}/moderation`, admin, {
+			locked: true,
+		});
+		expect(lock.status).toBe(200);
+
+		expect(await canEdit(author)).toBe(false);
+		const refused = await call("PATCH", `/threads/${id}`, author, edit());
+		expect(refused.status).toBe(403);
+		expect(await codeOf(refused)).toBe("THREAD_LOCKED");
+		expect((await threadOf(id))?.title).toBe("thread");
+
+		expect(await canEdit(admin)).toBe(true);
+		const byAdmin = await call("PATCH", `/threads/${id}`, admin, edit());
+		expect(byAdmin.status).toBe(200);
+		expect((await threadOf(id))?.title).toBe("edited");
+	});
+
 	test("editing a deleted thread → 404", async () => {
 		const { author, id } = await makeThread();
 		expect((await call("DELETE", `/threads/${id}`, author)).status).toBe(200);
