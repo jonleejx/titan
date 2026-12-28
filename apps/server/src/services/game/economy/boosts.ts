@@ -37,6 +37,7 @@ import {
 	isWeekend,
 	type LocalTime,
 	localTime,
+	regionClock,
 } from "./clock";
 import { activeEventBoosts } from "./event-boosts";
 import {
@@ -459,11 +460,7 @@ export async function buildBoostsSection(
 		rates: TIME_RATES,
 		sponsorSteamId: state.sponsor?.steamId ?? "",
 		supercharge: [...SUPERCHARGE_TIERS].reverse(),
-		time: {
-			hour: local.hour,
-			timeZone: local.timeZone,
-			weekday: local.weekday,
-		},
+		time: regionClock(now, server.region),
 		xp: {
 			dailyRaid: flag(state.raid.active, XP_BONUS_PCT.dailyRaid, "Daily Raids"),
 			event: eventFlag(state),
