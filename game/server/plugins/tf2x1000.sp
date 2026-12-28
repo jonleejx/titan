@@ -2162,12 +2162,35 @@ public Action OnPlayerShieldBlocked(UserMsg msg_id, Handle bf, const int[] playe
 	return Plugin_Continue;
 }
 
+/** Takes every Razorback off. TF2's own is a class of its own, GetPlayerWeaponSlot_Wearable does not see it. */
+void Razorback_Remove(int client)
+{
+	static const char worn[][] = { "tf_wearable", "tf_wearable_razorback" };
+	for(int i = 0; i < sizeof(worn); i++)
+	{
+		int entity = MaxClients + 1;
+		while((entity = FindEntityByClassname2(entity, worn[i])) != -1)
+		{
+			if(GetEntProp(entity, Prop_Send, "m_iItemDefinitionIndex") == 57 && GetEntPropEnt(entity, Prop_Send, "m_hOwnerEntity") == client
+				&& !GetEntProp(entity, Prop_Send, "m_bDisguiseWearable"))
+			{
+				TF2_RemoveWearable(client, entity);
+			}
+		}
+	}
+}
+
 public Action Timer_RegenRazorback(Handle timer, any userid)
 {
 	int client = GetClientOfUserId(userid);
-	if(!IsValidClient(client))
+	if(!IsValidClient(client) || !IsPlayerAlive(client) || TF2_GetPlayerClass(client) != TFClass_Sniper)
 	{
 		return Plugin_Continue;
+	}
+	Razorback_Remove(client);
+	if(IsValidEntity(GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary)) || GetPlayerWeaponSlot_Wearable(client, TFWeaponSlot_Secondary) != -1)
+	{
+		return Plugin_Continue;  //Another weapon has its place now
 	}
 
 	int entity = CreateEntityByName("tf_wearable_razorback");
