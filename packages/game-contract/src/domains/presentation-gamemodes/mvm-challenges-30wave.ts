@@ -96,7 +96,7 @@ export const WAVE30_MISSIONS = {
 		name: "Milestones",
 		popfile: "30wave",
 	},
-	// mvm_on_titan with its 30-wave popfile only (mvm_on_titan_30wave).
+	// mvm_on_titan with its 30-wave popfile only (mvm_on_titan_adv_30wave).
 	on_titan: {
 		challenges: {
 			...missionChallenges,

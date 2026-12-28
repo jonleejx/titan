@@ -6,6 +6,7 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { Glob } from "bun";
 
 import {
 	MVM_CHALLENGE_PACKS,
@@ -109,6 +110,25 @@ describe("titan-mvm-challenges (#934, #950, #1856)", () => {
 		expect(shared.length).toBeGreaterThan(0);
 		for (const c of shared) {
 			expect(c.popfile, c.file).toBeTruthy();
+		}
+	});
+
+	// A map with no mission in play is out of the rotation, so nobody sees its goals.
+	test("a map in play has the mission its goals count on (#4456)", () => {
+		const missions: Record<string, string> = JSON.parse(
+			read("../apps/server/src/services/servers/map-pools/missions.json")
+		);
+		const bound = configs.filter((c) => c.popfile && missions[c.file]);
+		expect(bound.length).toBeGreaterThan(0);
+		for (const c of bound) {
+			const names = (missions[c.file] ?? "")
+				.split("; ")
+				.map((row) => row.split("|")[0] ?? "");
+			const glob = new Glob(c.popfile ?? "");
+			expect(
+				names.some((name) => glob.match(name)),
+				`${c.file}: ${c.popfile}`
+			).toBe(true);
 		}
 	});
 
