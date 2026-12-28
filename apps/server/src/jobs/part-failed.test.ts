@@ -37,6 +37,7 @@ const PART_JOBS = [
 	"guild-contract-weeks",
 	"legends-loot",
 	"medals-catch-up",
+	"partner-xp-held",
 	"pet-stadiums",
 	"player-contracts-lifecycle",
 	"push-dispatch",

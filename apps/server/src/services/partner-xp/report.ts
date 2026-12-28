@@ -13,7 +13,7 @@
 // - players with a titan profile are paid through the reward kernel as a site
 //   action (ledger reason `site:partner.xp`, ref the report), so the XP also
 //   counts as season XP and raises levels; the others are `held` on the
-//   report (claimed once they sign up, a follow-up).
+//   report, and paid once they have an account (./held.ts).
 import { DomainError } from "@hype/contracts/errors";
 import {
 	PARTNER_PLAYER_HOURLY_CAP,
@@ -44,7 +44,7 @@ import { baseXpOf, shareOf } from "./rules";
 type Session = mongoose.ClientSession;
 
 /** Ledger reason family: written as `site:partner.xp` (@hype/contracts/ledger). */
-const PARTNER_XP_REASON = "partner.xp";
+export const PARTNER_XP_REASON = "partner.xp";
 const AUTO_PAUSE_REASON = "Over the hourly XP limit (automatic)";
 const HOUR_MS = 3_600_000;
 
