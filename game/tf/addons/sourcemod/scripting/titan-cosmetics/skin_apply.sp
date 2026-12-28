@@ -452,6 +452,10 @@ void SkinApply_OnCondition(int client, TFCond condition, bool added)
 		{
 			SkinCopy_RemoveFor(client, SKIN_END_HIDE);
 		}
+		if (condition == TFCond_Disguised)
+		{
+			Skin_OnDisguise(client, added);
+		}
 		SkinApply_Refresh(client, false);
 	}
 	else if (condition == TFCond_Taunting)
