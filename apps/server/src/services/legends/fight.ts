@@ -24,6 +24,7 @@ import {
 	legendOrderCodes,
 	legendOrderDay,
 	legendOrderDayEnd,
+	legendOrderIsLate,
 	legendStatusAt,
 	legendVoteClosesAt,
 	legendVoteResult,
@@ -59,11 +60,6 @@ type Id = mongoose.Types.ObjectId;
 const DAY_MS = 86_400_000;
 /** Ticks folded per run (a backlog drains over several runs). */
 export const LEGEND_TICK_BATCH = 20_000;
-/**
- * An order made this long after its day began (the legend before fell
- * mid-day) closes without a heal when it misses: a short day is no fair miss.
- */
-const LATE_ORDER_MS = 6 * 3_600_000;
 
 export interface BossLite {
 	_id: Id;
@@ -140,7 +136,10 @@ export async function ensureLegendOrders(
 		})),
 		{ ordered: false }
 	);
-	await announceSabotage(front, day, now);
+	// A late order and one of the last day do nothing when missed: no threat.
+	if (!legendOrderIsLate(now, endsAt) && hunt.endsAt > endsAt) {
+		await announceSabotage(front, { day, endsAt }, now);
+	}
 	return codes.length;
 }
 
@@ -286,8 +285,7 @@ function orderOutcome(
 	if (order.endsAt > now) {
 		return null;
 	}
-	const dayStart = order.endsAt.getTime() - DAY_MS;
-	const late = order.createdAt.getTime() - dayStart > LATE_ORDER_MS;
+	const late = legendOrderIsLate(order.createdAt, order.endsAt);
 	const over = Boolean(boss.beatenAt) || hunt.endsAt <= order.endsAt;
 	return late || over ? "closed" : "missed";
 }

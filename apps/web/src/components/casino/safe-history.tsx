@@ -135,7 +135,8 @@ function SafeRow({ safe }: { safe: SafeHistoryItem }) {
 				</span>
 				<span className="text-muted-foreground text-xs">
 					{formatDuration(safe.durationSec ?? 0)} ·{" "}
-					<Num value={safe.attemptCount} /> attempts
+					<Num value={safe.attemptCount} />{" "}
+					{safe.attemptCount === 1 ? "attempt" : "attempts"}
 				</span>
 				<span className="ml-auto text-sm">
 					{unlocked ? (

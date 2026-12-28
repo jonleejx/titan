@@ -66,13 +66,14 @@ beforeEach(async () => {
 });
 
 /**
- * A hunt launched a day and an hour ago: the rotation's target now (#871) and
- * the legend of the slot after it.
+ * A hunt launched a day and an hour (or `into`) ago: the rotation's target
+ * now (#871) and the legend of the slot after it.
  */
 async function seed(
-	now: number
+	now: number,
+	into = HOUR
 ): Promise<{ front: Id; launchAt: Date; nextSlot: number; slot: number }> {
-	const launchAt = new Date(now - DAY - HOUR);
+	const launchAt = new Date(now - DAY - into);
 	const hunt = await LegendHuntModel.create({
 		endsAt: new Date(now + 10 * DAY),
 		launchAt,
@@ -181,6 +182,21 @@ describe("orders", () => {
 		expect(
 			heals.every((t) => t.includes(" healed 10,000 HP: missed order ("))
 		).toBe(true);
+	});
+
+	test("an order that came late in its day closes: no heal, no news, no sabotage", async () => {
+		const now = Date.now();
+		const { front } = await seed(now, 7 * HOUR);
+		expect(await ensureLegendOrders(new Date(now))).toBe(3);
+		expect(await settleLegendOrders(new Date(now + DAY))).toEqual({
+			filled: 0,
+			missed: 0,
+		});
+		expect(
+			await LegendOrderModel.countDocuments({ bossId: front, status: "closed" })
+		).toBe(3);
+		expect(await LegendNewsModel.countDocuments()).toBe(0);
+		expect(await poolOf(front)).toBe(0);
 	});
 
 	test("an order of a legend that fell closes without a heal", async () => {

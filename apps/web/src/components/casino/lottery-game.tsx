@@ -74,7 +74,7 @@ function ContributeDialog({
 		onError: (error) => toast.error(error.message),
 		onSuccess: (res) => {
 			toast.success("Thank you!", {
-				description: `${res.items} items (${formatCredits(res.sum, { unit: true })}) were contributed into this lottery.`,
+				description: `${countLabel(res.items, "item", "items")} (${formatCredits(res.sum, { unit: true })}) ${res.items === 1 ? "was" : "were"} contributed into this lottery.`,
 				icon: creditsToastIcon,
 			});
 			setSelected([]);
@@ -167,7 +167,7 @@ export function LotteryGame({ initial }: { initial: LotteryView | null }) {
 				}
 			} else {
 				toast.success(
-					`${formatNumber(res.purchased.length)} lottery tickets purchased (${formatNumber(res.taken.length)} failed)`
+					`${formatNumber(res.purchased.length)} lottery ${res.purchased.length === 1 ? "ticket" : "tickets"} purchased (${formatNumber(res.taken.length)} failed)`
 				);
 				setAutoOpen(false);
 			}
@@ -206,7 +206,8 @@ export function LotteryGame({ initial }: { initial: LotteryView | null }) {
 							Lottery #<Num value={view.lottery.number} />
 						</CardTitle>
 						<CardDescription>
-							<Num value={view.lottery.itemCount} /> items · draws on{" "}
+							<Num value={view.lottery.itemCount} />{" "}
+							{view.lottery.itemCount === 1 ? "item" : "items"} · draws on{" "}
 							<ViewerDate at={view.lottery.drawAt} format="time" /> (in{" "}
 							<Countdown endedLabel="drawing…" to={view.lottery.drawAt} />)
 						</CardDescription>
@@ -282,7 +283,10 @@ export function LotteryGame({ initial }: { initial: LotteryView | null }) {
 						</p>
 						<p className="text-muted-foreground">
 							<Num value={view.myTickets} /> of{" "}
-							<Num value={view.lottery.ticketCount} /> tickets are yours.
+							<Num value={view.lottery.ticketCount} />{" "}
+							{view.lottery.ticketCount === 1
+								? "ticket is yours."
+								: "tickets are yours."}
 						</p>
 						<p className="text-muted-foreground text-xs">
 							Lucky coins reset to zero after every draw.

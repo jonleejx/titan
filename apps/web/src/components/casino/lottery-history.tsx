@@ -10,7 +10,7 @@ import { RememberedList } from "@/components/site/remembered-list";
 import { NewHere, SectionVisit } from "@/components/site/section-visit";
 import { useMe } from "@/hooks/use-me";
 import { CursorList, useCursorList } from "./cursor-list";
-import { formatDateTime, padTicket } from "./format";
+import { countLabel, formatDateTime, padTicket } from "./format";
 import {
 	HistoryControls,
 	type HistoryFilter,
@@ -82,7 +82,7 @@ export function LotteryHistory() {
 												</span>
 												<span className="text-muted-foreground text-xs">
 													{l.endedAt ? formatDateTime(l.endedAt) : ""} ·{" "}
-													<Num value={l.ticketCount} /> tickets
+													{countLabel(l.ticketCount, "ticket", "tickets")}
 												</span>
 												<span className="ml-auto flex items-center gap-2 text-sm">
 													{l.winner ? (
