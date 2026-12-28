@@ -5,6 +5,7 @@ import {
 	ClockIcon,
 	CrosshairIcon,
 	FlagIcon,
+	FootprintsIcon,
 	Gamepad2Icon,
 	GemIcon,
 	HeartIcon,
@@ -30,6 +31,9 @@ export const CAREER_HREF = "/leaderboards/career";
 
 /** The Couples board: linked from weddings, profiles and the feed too. */
 export const COUPLES_HREF = "/leaderboards/couples";
+
+/** The Deathrun records (#4164), at an address of their own. */
+export const DEATHRUN_HREF = "/deathrun";
 
 /**
  * The leaderboards, in order (#1334): the one list behind the rows under
@@ -92,6 +96,13 @@ export const LEADERBOARD_PAGES: readonly LeaderboardPage[] = [
 		title: "MvM records",
 	},
 	{
+		href: DEATHRUN_HREF,
+		icon: FootprintsIcon,
+		keywords: ["deathrun", "fastest runners", "run times", "free runs"],
+		plain: true,
+		title: "Deathrun records",
+	},
+	{
 		href: "/leaderboards/titles",
 		icon: TagsIcon,
 		keywords: ["titles leaderboard", "most titles"],
@@ -124,9 +135,10 @@ export const LEADERBOARD_PAGES: readonly LeaderboardPage[] = [
 ];
 
 /**
- * The boards below `/leaderboards` itself: its children in the page catalog.
+ * The boards below `/leaderboards` itself and the Deathrun records: its
+ * children in the page catalog.
  * Guilds and the pet boards have a row of their own in the sidebar.
  */
 export const LEADERBOARD_CHILDREN: NavChild[] = LEADERBOARD_PAGES.filter(
-	(page) => page.href.startsWith("/leaderboards/")
+	({ href }) => href === DEATHRUN_HREF || href.startsWith("/leaderboards/")
 ).map(({ plain: _plain, ...page }) => page);

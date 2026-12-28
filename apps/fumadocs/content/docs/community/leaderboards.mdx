@@ -5,8 +5,8 @@ description: The player leaderboards, the regional and country boards, and how y
 
 The <SiteLink href="/leaderboards">leaderboards</SiteLink> rank players across all of
 titan.tf. They open on **Seasons**, the board of the season that runs now, or on **Career**
-when no season runs. There are eight player boards, one for MvM teams, and one page that
-ranks countries and regions against each other.
+when no season runs. There are eight player boards, one for MvM teams, one for Deathrun
+runners, and one page that ranks countries and regions against each other.
 
 | Board | What it ranks |
 | --- | --- |
@@ -17,6 +17,7 @@ ranks countries and regions against each other.
 | **Casino** | Coinflip, jackpot, safe and lottery records of the top 25 players by score |
 | **Dodgeball League** | The top 25 by season 1 skill rating, with season 2 ratings and top speeds |
 | **MvM records** | The 25 fastest teams on every MvM mission, solo or together, and the best time of each wave |
+| **Deathrun records** | The best time of each runner on every Deathrun map |
 | **Richest** | The top 25 by net worth: credits plus the value of their items |
 | **Pets** | The top 25 by their highest pet, by species found and by their rarest pet |
 | **Countries** | Countries and regions against each other |
@@ -151,10 +152,32 @@ not save theirs and say **Version unknown**.
 
 A player's own best times are on their profile, under **Statistics**, and all their runs under **Runs**.
 
+## Deathrun records
+
+<SiteLink href="/deathrun">Deathrun records</SiteLink> has the best time of each runner on every Deathrun map.
+Pick a map to see its fastest runners, or leave it on all maps for the newest times. Filter by weapons, by
+kind of run and by server, and search a player or a map. When you are signed in, your own best times stand on top.
+The five fastest are on the page of each map too, and yours are on your profile under **Statistics**.
+
+The clock starts when the runners are let go and stops when you reach the end of the course. Only a run you
+made alive from start to end counts, once a round. These end it, and the clock with it:
+
+- you die, or come back to life in the same round
+- you change team or are AFK
+- you use an Engineer teleporter, noclip or a cheat, or a staff command moves or helps you
+
+The teleports of the map itself are part of the course and are fine.
+
+**Runs with a Death** had a player as Death who could use the traps. **Free runs** have a list of their own: rounds
+after `!freerun`, and rounds where Death was a bot, had left or was AFK. Normal weapons, x10 and x1000 have places of
+their own as well. Equal times share a place, and a time that only equals the record does not replace it.
+
+In game, `!drrecords` or `!records` on a Deathrun map shows the best times of the map and your own.
+
 ## Global, region and country
 
 The Career, Activity, Casino and Dodgeball League boards can be narrowed with the chips
-above the table. Time played, MvM records, Richest, Pets and the boards of single arcade games
+above the table. Time played, MvM records, Deathrun records, Richest, Pets and the boards of single arcade games
 always rank everyone.
 
 - **Global** ranks everyone.

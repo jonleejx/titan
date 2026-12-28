@@ -181,6 +181,7 @@ char g_sTips[][] =
 	"{{MVM}}{{AOT}}{{cmd:sm_stuck}}Stuck in spectator? Type `/stuck` to join your team.",
 	"{{not:IDLE}}{{REG}}Two oddities come up on the map every 5 to 7 minutes. Hold [RELOAD] at one to collect it: some contracts ask for them.",
 	"{{map:jump_}}{{cmd:sm_save}}Type `/save` on the ground to keep your position on this Jump map and `/tele` to go back to it, also after you leave.",
+	"{{map:dr_}}{{cmd:sm_drrecords}}Every Deathrun run is timed. Type `/drrecords` to see the fastest runners of this map and your own best, or look at `titan.tf/deathrun`.",
 	"{{map:tfdb_}}{{cmd:sm_dtop}}Type `/dtop` to see the top Dodgeball players.",
 	"{{cmd:battlecall}}Equipped an emote, battle cry or spray? Use it with `em`, `battlecall` or `sprays` in console, or bind a key to it.",
 	"%PLAYERS%",

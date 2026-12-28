@@ -1,6 +1,5 @@
 // The finished MvM runs, newest first, to search and pick from (#1893). Read
 // only, from the recorder's rows (`novus_mission_completions`: one per player).
-import { plainPlayerName } from "@hype/contracts/colour-codes";
 import { playedMapName } from "@hype/contracts/map-names";
 import { shownTier } from "@hype/contracts/mission-difficulty";
 import {
@@ -13,9 +12,8 @@ import { hasAllWords, searchWords } from "@hype/contracts/search-words";
 import { bareMap } from "@hype/contracts/server-rotation";
 import type { MissionTier } from "@hype/contracts/staff-map-pools";
 import type { PlayerRef } from "@hype/contracts/stats";
-import { mongoose, NovusMissionCompletionModel, ProfileModel } from "@hype/db";
+import { mongoose, NovusMissionCompletionModel } from "@hype/db";
 
-import { socialForbidden } from "../social/errors";
 import { cached } from "./cache";
 import { PLAYED } from "./mission-played";
 import { missionIn } from "./mission-records";
@@ -31,6 +29,7 @@ import {
 import { playedServers, runServers } from "./mission-servers";
 import { playerCards } from "./mission-times";
 import { boardPlaces, type PlayerRuns, playerRuns } from "./player-runs";
+import { runnersNamed } from "./runner-search";
 
 type Id = mongoose.Types.ObjectId;
 
@@ -39,8 +38,6 @@ export const MISSION_RUN_ROWS = 25;
 /** The newest completion rows read (one per player of a run). */
 const MAX_ROWS = 5000;
 const LIST_CACHE_MS = 60_000;
-
-const STEAM_ID = /^7656119\d{10}$/;
 
 export interface RunsWanted {
 	/**
@@ -62,74 +59,13 @@ export interface RunsWanted {
 	tier?: MissionTier;
 }
 
-/** Private profiles (Settings, Privacy). */
-const PRIVATE = { "settings.privateProfile": true } as const;
-
-const isPrivate = async (steamId: string): Promise<boolean> =>
-	(await ProfileModel.exists({ ...PRIVATE, steamId })) !== null;
-
-/**
- * For the public list, which never knows who asks: the runs of one player are
- * a part of their profile, so a private one is a 403. In the runs of everybody
- * they are named, as on every board. Their own page reads
- * GET /api/social/profiles/:steamId/missions/runs.
- */
-export async function assertPublicRuns(steamId: string): Promise<void> {
-	if (await isPrivate(steamId)) {
-		throw socialForbidden("This profile is private.");
-	}
-}
-
-/**
- * The names of everybody with a run that has a page, by SteamID64: as the pages
- * write them, without the colour codes some players keep in theirs.
- */
-const runnerNames = (): Promise<Map<string, string>> =>
-	cached("mission-runs:names", LIST_CACHE_MS, async () => {
-		const steamIds = await NovusMissionCompletionModel.distinct(
-			"steamId",
-			WITH_PAGE
-		);
-		const profiles = await ProfileModel.find({ steamId: { $in: steamIds } })
-			.select("name steamId")
-			.lean<{ name?: string; steamId: string }[]>();
-		return new Map(
-			profiles.map(({ name, steamId }) => [steamId, plainPlayerName(name)])
-		);
-	});
-
-/** Case and accents ignored, as FOLDED does in the other searches (#770). */
-const { compare } = new Intl.Collator("en", { sensitivity: "base" });
-
-/** Whether the name starts with the words: U+FFFF comes after every letter. */
-const startsWith = (name: string, q: string) =>
-	compare(name, q) >= 0 && compare(name, `${q}\uFFFF`) < 0;
-
-/**
- * Players with a run whose name starts with the words, or the one with this
- * SteamID. Without private profiles: a search for one would list their runs.
- */
-async function playersNamed(q: string): Promise<string[]> {
-	if (STEAM_ID.test(q)) {
-		return (await isPrivate(q)) ? [] : [q];
-	}
-	// Not a search in all profiles (#3104): thousands start with the same two
-	// letters, so it ran out of time and found nobody.
-	const found = [...(await runnerNames())]
-		.filter(([, name]) => startsWith(name, q))
-		.map(([steamId]) => steamId);
-	if (found.length === 0) {
-		return [];
-	}
-	// Asked each time: who hides their profile is gone from the search at once.
-	const hidden = new Set(
-		await ProfileModel.distinct("steamId", {
-			...PRIVATE,
-			steamId: { $in: found },
-		})
+/** Players with a run that has a page whose name or SteamID a search has. */
+const playersNamed = (q: string): Promise<string[]> =>
+	runnersNamed(
+		"mission-runs",
+		() => NovusMissionCompletionModel.distinct("steamId", WITH_PAGE),
+		q
 	);
-	return found.filter((steamId) => !hidden.has(steamId));
-}
 
 /** What nobody types, or types in another way: "Doe's", "Mann-euvers". */
 const MARKS = /['’-]/g;

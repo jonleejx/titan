@@ -81,6 +81,13 @@ export const PAGE_CARDS = {
 		picture: `${SCENES}/winter-trio.webp`,
 		title: "Art contests",
 	},
+	deathrun: {
+		alt: "Deathrun records on Titan",
+		kind: "Leaderboards",
+		line: "The fastest runners on every Deathrun map, with their own best times.",
+		picture: "/servers/covers/deathrun.webp",
+		title: "Deathrun records",
+	},
 	gifts: {
 		alt: "Titan gift card",
 		kind: "Gifts",

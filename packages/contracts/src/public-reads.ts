@@ -168,6 +168,11 @@ export const PUBLIC_READS: readonly PublicRead[] = [
 		sample: "/api/stats/leaderboards/countries",
 	},
 	{
+		path: "/api/stats/leaderboards/deathrun",
+		revalidate: 60,
+		sample: "/api/stats/leaderboards/deathrun",
+	},
+	{
 		path: "/api/stats/leaderboards/dodgeball",
 		revalidate: 60,
 		sample: "/api/stats/leaderboards/dodgeball",

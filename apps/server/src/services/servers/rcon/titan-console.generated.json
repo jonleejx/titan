@@ -307,6 +307,12 @@
 			"plugin": "titan-mvm"
 		},
 		{
+			"args": "",
+			"description": "Shows, checks and sets the start and the finish of a Deathrun map: sm_drarea",
+			"name": "sm_drarea",
+			"plugin": "titan-deathrun"
+		},
+		{
 			"args": "[start | test | stop | status]",
 			"description": "Spy operation: sm_spyops [start | test | stop | status]",
 			"name": "sm_spyops",
@@ -2847,6 +2853,14 @@
 			"min": "0",
 			"name": "titan_loading_braille",
 			"plugin": "titan-dodgeball"
+		},
+		{
+			"default": "0",
+			"description": "1: loading panels that ask for the braille spinner draw it. 0: they draw / — \\ | (some TF2 menu fonts have no braille).",
+			"max": "1",
+			"min": "0",
+			"name": "titan_loading_braille",
+			"plugin": "titan-deathrun"
 		},
 		{
 			"default": "360",

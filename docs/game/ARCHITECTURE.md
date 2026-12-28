@@ -1375,6 +1375,7 @@ implements the UI):
 | `titan-cosmetics` | presentation-gamemodes | `titan/misc/**` **except `soldierstatue.sp`**, `titan/radio/*`, `titan/spray.sp`, `titan/effect.sp`, `titan/content.sp` (visibility), spawn cosmetics (`Event_PlayerSpawn` in `titan/event.sp`), and **new** the account choices behind the third-party footprints, killstreak, sheens, building hats, say sounds and spray rules plugins (`choices.sp`, #1494, #416) and behind the pets of `pets_tf2` (`pets.sp`, #419; the mini hats on pets and buildings are read by `pets_tf2` and `buildinghats` themselves, with `titan/minihats-worn.inc`, #1998), and the Titan+ sizes and the glow, which the third-party resize and rainbowglow plugins forgot at each map change (`resize.sp`, `glow.sp`, #1376), and trade chat, Engineer pads, Machine Attacks hints, the Amplifier, the zombie skin and the voice pitch (`choices.sp`, `server_choices.sp`, #1828) |
 | `titan-mvm` | presentation-gamemodes | `mvm_helper.sp`, `titan/gamemode/mvm.sp`, MvM currency and runes (from `titan/event.sp`) + **new** Novus stats ingestion |
 | `titan-dodgeball` | presentation-gamemodes | `titan/gamemode/dodgeball/*` |
+| `titan-deathrun` | presentation-gamemodes | **new**, the Deathrun run timer (#4164): start and finish area per map (`GET /deathrun/map`, staff set them with `!drarea`), one run per runner and round (`titan-deathrun/pure.sp` has the rules), `deathrun.run` for a finished one, the clock and the records in the panels, `!drrecords`. The clock and the time texts are shared with `titan-mvm` (`titan/run-clock.inc`, `titan/run-times.inc`), for Jump, Surf and Bhop later |
 | `titan-seasonal` | presentation-gamemodes | `titan/event/**`, `titan/boss/*`, `titan/misc/soldierstatue.sp` (sole owner), `titan/gamemode/{sf2,ff2,ma}.sp`, SF2 page/escape and tribute XP glue (`titan/event.sp:20,32,1129`) |
 | `titan-hunt` | presentation-gamemodes | **new**, The Hunt (#387): asks `GET /hunt` every 30 s while players are here, puts the one card that is hidden on this server at a `<titan/spots>` spot (no collision, no trigger, no hook), reports its place with `hunt.card.placed`, the player who walks into it with `hunt.card.claim`, and prints the hunt's news. No card in Mann vs. Machine (ranked runs), on servers that pay nothing or in modes with their own rules (`titan-hunt/hunt_pure.sp`): the website moves it on after five minutes. No cvars, no commands |
 | `titan-merchants` | none | **new**, the merchants on the map (#340): the Quartermaster, the Broker and the Handler as `prop_dynamic_override` class models without collision, on `<titan/spots>` spots away from the payload's track, one new spot a map. They stand still, so no CBaseNPC. +use or the Medic call from nearby runs `sm_supply`, `sm_market` or `sm_contracts`; their lines come from `packages/contracts/src/merchants.json` (`bun run game:gen-merchants`) and show as an annotation to players nearby. Rarely one calls `TitanSupply_CallDrop` (one a map at most, `titan-supply`'s loot and limits). Not in Mann vs. Machine and only in the modes of `titan_merchants_modes`; the log lines start with `[merchants]` |
@@ -2045,7 +2046,7 @@ They are listed in the structured output that accompanies this doc and summarise
 | challenges-contracts | titan-challenges, titan-contracts | challenge/community/contract counters, completion rewards, contract lifecycle, overdue job |
 | casino | titan-casino, titan-bounty | escrowed duels, jackpot, towers, bounties, map-end/disconnect refunds |
 | server-admin | titan-server, titan-admin | roles/bans sections, admin log/ban events, PreAdminCheck gating, SBPP mirror, welcome/commands/content/sponsor/version sections, heartbeat/rcon v1 |
-| presentation-gamemodes | titan-hud, titan-plus, titan-cosmetics, titan-mvm, titan-dodgeball, titan-seasonal | cosmetics/plus sections and events, dodgeball Elo, Novus MvM ingestion, seasonal boss rewards |
+| presentation-gamemodes | titan-hud, titan-plus, titan-cosmetics, titan-mvm, titan-dodgeball, titan-deathrun, titan-seasonal | cosmetics/plus sections and events, dodgeball Elo, Novus MvM ingestion, seasonal boss rewards |
 
 ## 16. Legacy DB access → replacement (all 281 call sites)
 
@@ -2407,7 +2408,6 @@ so they had no row in revision 1. They are part of the mapping and owned as list
 Change streams, the latency of immediate actions, the cross-package foundation changes,
 the legacy data backfill (`game:backfill`) and the other open points are in
 [ARCHITECTURE-RISKS.md](ARCHITECTURE-RISKS.md).
-
 
 ## Foundation API (implemented)
 

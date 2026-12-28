@@ -13,12 +13,12 @@ import {
 import { describe } from "../../lib/route-meta";
 import { missionTimesList } from "../../services/stats/mission-records";
 import { missionRunDetail } from "../../services/stats/mission-run";
-import { assertPublicRuns } from "../../services/stats/mission-runs";
 import {
 	missionStars,
 	myMissionStars,
 } from "../../services/stats/mission-stars";
 import { missionTimesBoard } from "../../services/stats/mission-times";
+import { assertPublicRuns } from "../../services/stats/runner-search";
 import {
 	missionRunListResponse,
 	missionRunResponse,

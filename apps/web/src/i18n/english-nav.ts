@@ -83,6 +83,7 @@ export const NAV_MESSAGES: readonly string[] = [
 	"Daily contracts",
 	"Daily Games",
 	"Dark",
+	"Deathrun records",
 	"Discord",
 	"Docs",
 	"Dodgeball League",

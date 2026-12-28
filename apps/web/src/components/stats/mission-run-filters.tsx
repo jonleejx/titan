@@ -17,19 +17,10 @@ import {
 	TIER_OPTIONS,
 } from "./mission-runs";
 import { LinkSwitch } from "./mission-select";
+import { withPicked } from "./with-picked";
 
 /** What the filters set in the address; the search box has `q`. */
 const RUN_FILTERS = ["map", "tier", "mode", "server", "class"] as const;
-
-/** A choice of the address that the lists do not have stays to be seen. */
-const withPicked = (
-	options: { label: string; value: string }[],
-	picked: string,
-	label: string
-) =>
-	picked && !options.some(({ value }) => value === picked)
-		? [...options, { label, value: picked }]
-		: options;
 
 /** Search and filters of the finished runs, all kept in the address. */
 export function MissionRunFilters({
