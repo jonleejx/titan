@@ -398,6 +398,13 @@ public Action Command_Civilian(int client, int args)
 	return Plugin_Handled;
 }
 
+/** Gagged by staff or a vote: a new name is a chat line for everyone too. */
+static bool Fun_Gagged(int client)
+{
+	return GetFeatureStatus(FeatureType_Native, "BaseComm_IsClientGagged") == FeatureStatus_Available
+		&& BaseComm_IsClientGagged(client);
+}
+
 public Action Command_ChangeName(int client, int args)
 {
 	if (!Server_IsHuman(client))
@@ -418,7 +425,17 @@ public Action Command_ChangeName(int client, int args)
 		ReplyToCommand(client, "%sYou cannot leave your name empty.", TITAN_TAG_PLAIN);
 		return Plugin_Handled;
 	}
+	if (Fun_Gagged(client))
+	{
+		ReplyToCommand(client, "%sYou cannot change your name while you are gagged.", TITAN_TAG_PLAIN);
+		return Plugin_Handled;
+	}
+	if (!Fun_Ready(client)) // everyone reads the change (#3944)
+	{
+		return Plugin_Handled;
+	}
 	SetClientName(client, name);
+	Fun_Used(client);
 	ReplyToCommand(client, "%sUpdated your name.", TITAN_TAG_PLAIN);
 	return Plugin_Handled;
 }

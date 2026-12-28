@@ -52,6 +52,7 @@
 
 #include <sourcemod>
 #undef REQUIRE_PLUGIN
+#include <basecomm>
 #define TITAN_FARMTARGET_OWNER
 #include <titan/farmtarget>
 #include <titan/chat>
