@@ -129,7 +129,7 @@ void Dm_SetSeen(int client, const char[] partner, int seq)
 
 /* ------------------------------ typed lines -------------------------------- */
 
-/** The line `client` typed in this tick stays private. */
+/** Nobody else sees the line `client` typed in this tick: it is private, or blocked. */
 void Dm_SetHidden(int client)
 {
 	s_iDmHidden[client] = GetGameTickCount();

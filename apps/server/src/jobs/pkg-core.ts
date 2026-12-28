@@ -34,6 +34,7 @@ import { refreshChangedLevels } from "../services/titles/level-refresh";
 import { runManiacTitles } from "../services/titles/maniac";
 import { postWeeklyManiacs } from "../services/titles/maniac-weekly";
 import { runRoleTitleSync } from "../services/titles/role-sync";
+import { referralRewardsJob } from "./referral-rewards";
 import { defineJob, type Job } from "./types";
 
 /**
@@ -476,4 +477,5 @@ export const coreJobs: Job[] = [
 	catchUpMedalsJob,
 	firstLookAtTiersJob,
 	syncAvatarLooksJob,
+	referralRewardsJob,
 ];

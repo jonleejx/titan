@@ -256,6 +256,11 @@ export const DROP_EXCLUDED_FUNCTION_RE =
 /* ------------------------------ trading cards ----------------------------- */
 
 export interface CardSeries {
+	/**
+	 * The cards a set began with, when more were added later: a set crafted
+	 * before that used none of the later ones, and still counts (#4057).
+	 */
+	first?: LegacyIdSet;
 	id: number;
 	set: LegacyIdSet;
 	title: string;
@@ -270,6 +275,7 @@ export const CARD_SERIES: CardSeries[] = [
 	{ id: 2, set: { ranges: [[3801, 3808]] }, title: "Series 2: Titan Maps" },
 	{ id: 3, set: { ranges: [[3821, 3827]] }, title: "Series 3: The Legends" },
 	{
+		first: { ranges: [[3881, 3885]] },
 		id: 4,
 		set: {
 			ranges: [

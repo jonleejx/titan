@@ -61,6 +61,10 @@ function InCart({
 	);
 }
 
+/** How many I own; the birthday gift is no item, so it has no copies. */
+const ownedText = ({ count, gift }: MyVouchers["items"][number]): string =>
+	gift ? "A gift from titan.tf" : countLabel(count, "copy", "copies");
+
 /** Type a code, or use a voucher from the inventory. */
 function AddVoucher({ busy, set }: { busy: boolean; set: SetVoucher }) {
 	const form = useFormErrors();
@@ -121,8 +125,7 @@ function AddVoucher({ busy, set }: { busy: boolean; set: SetVoucher }) {
 									<p className="break-words font-medium">{voucher.name}</p>
 									<p className="text-muted-foreground text-xs">
 										{discountText(voucher)}. {coversText(voucher.items)}. Until{" "}
-										{formatDateTime(voucher.expiresAt)}.{" "}
-										{countLabel(voucher.count, "copy", "copies")}.
+										{formatDateTime(voucher.expiresAt)}. {ownedText(voucher)}.
 									</p>
 								</div>
 								<Button

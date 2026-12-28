@@ -147,7 +147,8 @@ export function TradingCards({ query }: { query: string }) {
 		);
 	}
 	const series = cardsQuery.data?.series ?? [];
-	if (!series.some((s) => s.owned > 0)) {
+	// A craft with the last cards leaves none: its rewards are still to be seen.
+	if (!(rewards || series.some((s) => s.owned > 0))) {
 		return (
 			<Empty className="border border-dashed">
 				<EmptyHeader>

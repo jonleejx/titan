@@ -30,6 +30,7 @@ const PART_JOBS = [
 	"birthday-alerts",
 	"birthday-titan-gift",
 	"challenges-santa-hat-to-pack",
+	"core-referral-rewards",
 	"discord-feed-retry",
 	"draw-lottery",
 	"expire-buy-orders",
