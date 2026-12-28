@@ -9,7 +9,7 @@ import type {
 	MissionBook,
 	MissionBookTotals,
 } from "@hype/contracts/mission-book";
-import { MVM_RECORD_REWARDS } from "@hype/game-contract";
+import { MVM_RECORD_REWARDS } from "@hype/game-contract/domains/presentation-gamemodes/mvm-record-numbers";
 import { ListReset } from "@hype/ui/components/list-reset";
 import { useListMemory } from "@hype/ui/hooks/use-list-memory";
 import { cn } from "@hype/ui/lib/utils";

@@ -16,7 +16,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { BookTabTop, NoBook } from "@/components/inventory/collection-book";
+import { BookTabTop, NoBook } from "@/components/inventory/book-top";
 import {
 	completionPercent,
 	formatPercent,

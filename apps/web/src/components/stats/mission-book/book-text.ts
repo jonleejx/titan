@@ -11,7 +11,7 @@ import {
 	MISSION_TIME_GROUPS,
 	missionTimeGroup,
 } from "@hype/contracts/mission-times";
-import { MVM_RECORD_REWARDS } from "@hype/game-contract";
+import { MVM_RECORD_REWARDS } from "@hype/game-contract/domains/presentation-gamemodes/mvm-record-numbers";
 
 import { countLabel } from "@/lib/format";
 

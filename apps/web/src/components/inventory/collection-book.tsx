@@ -3,13 +3,6 @@
 import { ART_PATH } from "@hype/contracts/art-pieces";
 import { Alert, AlertDescription } from "@hype/ui/components/alert";
 import { Button } from "@hype/ui/components/button";
-import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "@hype/ui/components/empty";
 import { Skeleton } from "@hype/ui/components/skeleton";
 import { cn } from "@hype/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
@@ -20,7 +13,6 @@ import {
 	CheckIcon,
 	InfoIcon,
 	LibraryBigIcon,
-	LockIcon,
 	PawPrintIcon,
 	PuzzleIcon,
 } from "lucide-react";
@@ -44,6 +36,7 @@ import { ApiError, api } from "@/lib/api-client";
 import { AutoSlotButton } from "./auto-slot-button";
 import { type AutoSlotOpening, AutoSlotWindow } from "./auto-slot-window";
 import { BookSections } from "./book-sections";
+import { BookTabTop, NoBook } from "./book-top";
 import { type CollectionTop, collectionTop } from "./collection-top";
 import { formatPercent, percentTone, visibleSections } from "./constants";
 import { INVENTORY_KEY } from "./hooks";
@@ -167,65 +160,6 @@ function BookActions({
 				<LibraryBigIcon />
 				Item Catalog
 			</Button>
-		</div>
-	);
-}
-
-/** A private inventory, or nobody by that name. */
-export function NoBook({
-	message,
-	status,
-}: {
-	message: string;
-	status: number;
-}) {
-	const hidden = status === 403;
-	return (
-		<Empty className="border border-dashed">
-			<EmptyHeader>
-				<EmptyMedia variant="icon">
-					{hidden ? <LockIcon /> : <BookOpenIcon />}
-				</EmptyMedia>
-				<EmptyTitle>{hidden ? "Private inventory" : "Not found"}</EmptyTitle>
-				<EmptyDescription>{message}</EmptyDescription>
-			</EmptyHeader>
-		</Empty>
-	);
-}
-
-/** On a profile (#3638): the switch between the views, and how full it is. */
-export function BookTabTop({
-	about,
-	buttons = null,
-	children,
-	percent,
-}: {
-	about: string;
-	/** What the viewer can do with their own. */
-	buttons?: ReactNode;
-	/** The switch. */
-	children: ReactNode;
-	percent: number | null;
-}) {
-	return (
-		<div className="space-y-2">
-			<div className="flex flex-wrap items-center gap-2">
-				{children}
-				<div className="ml-auto flex flex-wrap items-center gap-2">
-					{buttons}
-				</div>
-			</div>
-			<p className="text-muted-foreground text-sm">
-				{about}
-				{percent === null ? null : (
-					<span
-						className={cn("font-semibold tabular-nums", percentTone(percent))}
-					>
-						{" "}
-						{formatPercent(percent)} complete.
-					</span>
-				)}
-			</p>
 		</div>
 	);
 }

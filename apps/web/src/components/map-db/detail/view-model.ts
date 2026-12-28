@@ -1,10 +1,7 @@
 // Turns a MapDetail into what the map page's panels draw. Pure and zod-free.
 import type { MapDetail, MapShot } from "@hype/contracts/maps";
-import {
-	rotationHas,
-	type ServerRotation,
-	sameMap,
-} from "@hype/contracts/server-rotation";
+import type { ServerRotation } from "@hype/contracts/server-rotation";
+import { rotationHas, sameMap } from "@hype/contracts/server-rotation-rules";
 import type { SeriesPoint } from "@hype/contracts/stats";
 
 import type { ServerView } from "@/components/servers/types";

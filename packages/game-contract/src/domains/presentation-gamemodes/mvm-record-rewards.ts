@@ -1,40 +1,13 @@
 // What a finished MvM run pays on top of its rating (#1980): a new best time of
 // the player (PR), a new best of everyone (WR), players passed on the board,
 // wave bests, and the first time a player gets 2 to 5 stars on a mission. Every
-// number is in MVM_RECORD_REWARDS, the functions below only apply and say it.
+// number is in ./mvm-record-numbers, the functions below only apply and say it.
 // The server gives the rewards (`mvm.mission.complete`); the game, the run's
 // page and the notification show the lines of `mvmRewardLines`.
 import { z } from "zod";
+import { MVM_RECORD_REWARDS } from "./mvm-record-numbers";
 
-export const MVM_RECORD_REWARDS = {
-	/** 5 stars on every mission of a map with at least this many missions. */
-	map: { chest: "Legendary", minMissions: 2 },
-	/** Each player passed on the board: a share of the mission's normal XP, up to `most`. */
-	passed: { most: 0.5, xp: 0.05 },
-	/** A new best time of the player. It must be this much faster than the old one. */
-	pr: { minFaster: 0.01, xp: 0.25 },
-	/** The first time a player gets these stars on a mission. */
-	stars: { 2: "Common", 3: "Uncommon", 4: "Rare", 5: "Epic" },
-	/** Each wave the player had a new best time in, up to `most` in one run. */
-	waves: { most: 0.25, pr: 0.01, wr: 0.05 },
-	/**
-	 * The best places of each board at the end of a week (Monday 00:00 UTC), by
-	 * the ranked runs of that week. A board needs `minPlayers`, and a player is
-	 * paid for their best `most` boards. No week before `firstWeek` pays.
-	 */
-	weekly: {
-		firstWeek: "2026-12-28",
-		minPlayers: 5,
-		most: 5,
-		places: [
-			{ chest: "Epic", to: 1, xp: 1 },
-			{ chest: "Rare", to: 3, xp: 0.5 },
-			{ chest: "Uncommon", to: 10, xp: 0.25 },
-		],
-	},
-	/** A new best time of everyone, which beats the time of other players. */
-	wr: { chest: "Epic", xp: 1 },
-} as const;
+export { MVM_RECORD_REWARDS } from "./mvm-record-numbers";
 
 export const MVM_REWARD_KINDS = [
 	"pr",
