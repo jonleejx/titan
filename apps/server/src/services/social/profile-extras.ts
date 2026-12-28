@@ -259,9 +259,11 @@ export interface CasinoStats {
 export async function casinoStats(userId: ObjectIdT): Promise<CasinoStats> {
 	const [coinflipWins, coinflipTotal, jackpotWins, safesOpened, lotteriesWon] =
 		await Promise.all([
-			CoinflipModel.countDocuments({ winnerId: userId }),
+			CoinflipModel.countDocuments({ ended: true, winnerId: userId }),
+			// An open one is not played yet, so it is no loss (#4317).
 			CoinflipModel.countDocuments({
 				$or: [{ hostId: userId }, { participantId: userId }],
+				ended: true,
 			}),
 			JackpotModel.countDocuments({ ended: true, winnerId: userId }),
 			SafeModel.countDocuments({ winnerId: userId }),
