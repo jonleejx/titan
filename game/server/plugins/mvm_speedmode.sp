@@ -244,7 +244,7 @@ public Action Timer_Ready(Handle timer)
 	return Plugin_Continue;
 }
 
-/** A new setup. A wave that ran and was not won was lost. */
+/** A new setup. A wave that ran, was not won and comes again was lost; another wave is a voted jump. */
 static void Setup_Begin(float now)
 {
 	g_fSetupAt = now;
@@ -256,7 +256,7 @@ static void Setup_Begin(float now)
 	}
 	if (g_iWave > 0)
 	{
-		g_iLost = Game_SameMission() ? g_iWave : 0;
+		g_iLost = Game_SameMission() && Game_Wave() == g_iWave ? g_iWave : 0;
 		g_iWave = 0;
 	}
 	g_bBegan = false;
