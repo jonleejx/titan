@@ -11,6 +11,7 @@ import { sweepPresence } from "../services/game/core/presence";
 import { refreshListedPresence } from "../services/game/core/presence-live";
 import { economyGameJobs } from "../services/game/economy/jobs";
 import { itemsGameJobs } from "../services/game/items/jobs";
+import { mapsGameJobs } from "../services/game/maps/jobs";
 import { presentationGamemodesGameJobs } from "../services/game/presentation-gamemodes/jobs";
 import { questsLawGameJobs } from "../services/game/quests-law/jobs";
 import { serverAdminGameJobs } from "../services/game/server-admin/jobs";
@@ -120,5 +121,6 @@ export const gameJobs: Job[] = [
 	...challengesContractsGameJobs,
 	...casinoGameJobs,
 	...serverAdminGameJobs,
+	...mapsGameJobs,
 	...presentationGamemodesGameJobs,
 ];

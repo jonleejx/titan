@@ -1831,7 +1831,7 @@ is in brackets where it is not obvious.
 - **maps** (map database, `titan-maps`)
   - events: `maps.loaded`, `maps.playtime`, `maps.round.end`, `maps.kills`, `maps.objective`
     [progress; only official servers' reports are counted], `maps.rate` (imm) [social],
-    `maps.rate.prompt` [settings], `maps.feedback` (imm) [social] (`!feedback`, #421)
+    `maps.rate.prompt` [settings], `maps.feedback` (imm) [social] (`!feedback`, #421); job `game-maps-fold` (every 10 min): events only insert a `MapPlayDelta` row for the numbers all players of a map share, the API adds the rows to `MapDay` and `MapEntry` about five seconds later in one short transaction (`services/maps/play-fold.ts`, #4612), and the job counts what a restart left
   - endpoints: `GET /maps/rating?map=&steamId=` (may the rating menu open for this player:
     `canRate` once they have `MAP_RATING_MIN_MINUTES` on the map, their stars and prompt
     choice, the map's average and count), `GET /maps/pool` (the server's rotation from the admin panel, read by titan-server: maps in play order, vote groups for UMC; the missions of a server are `GET /mvm/missions`, a mission file that titan keeps comes in parts from `GET /mvm/missions/file`, and once per map the server says what it plays with `POST /mvm/missions/report`, #1488; `null` = its own files; docs/game/MAP-POOL-AND-PLUGINS.md)
