@@ -44076,7 +44076,7 @@
 										"lifetimeXp": {"type":"integer","minimum":0,"maximum":9007199254740991,"description":"All XP ever earned, never resets"},
 										"next": {"type":"object","properties":{"boost":{"type":"number","minimum":1},"level":{"type":"integer","minimum":1,"maximum":9007199254740991},"number":{"type":"integer","minimum":1,"maximum":9007199254740991},"xp":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["boost","level","number","xp"],"additionalProperties":false},
 										"perks": {"type":"object","properties":{"chestFloor":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary"]},"chestLuckPct":{"type":"integer","minimum":0,"maximum":9007199254740991},"creditPct":{"type":"integer","minimum":0,"maximum":9007199254740991},"levelUpMinCents":{"type":"integer","minimum":0,"maximum":9007199254740991},"milestones":{"type":"array","items":{"type":"integer","minimum":1,"maximum":9007199254740991}}},"required":["chestFloor","chestLuckPct","creditPct","levelUpMinCents","milestones"],"additionalProperties":false},
-										"plan": {"anyOf":[{"type":"object","properties":{"boost":{"type":"number","minimum":1},"chests":{"type":"integer","minimum":0,"maximum":9007199254740991},"levelAfter":{"type":"integer","minimum":1,"maximum":9007199254740991},"spentXp":{"type":"integer","minimum":0,"maximum":9007199254740991},"to":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["boost","chests","levelAfter","spentXp","to"],"additionalProperties":false},{"type":"null"}],"description":"What a confirm does now, null while the level is too low"},
+										"plan": {"anyOf":[{"type":"object","properties":{"boost":{"type":"number","minimum":1},"chests":{"type":"integer","minimum":0,"maximum":9007199254740991},"levelAfter":{"type":"integer","minimum":1,"maximum":9007199254740991},"spentXp":{"type":"integer","minimum":0,"maximum":9007199254740991},"to":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["boost","chests","levelAfter","spentXp","to"],"additionalProperties":false},{"type":"null"}],"description":"The most rebirths the XP pays for now, null while the level is too low"},
 										"xp": {"type":"integer","minimum":0,"maximum":9007199254740991,"description":"XP since the last rebirth"}
 									},
 									"required": ["badges","boost","count","history","level","lifetimeLevel","lifetimeXp","next","perks","plan","xp"],
@@ -44091,7 +44091,7 @@
 				},
 				"tags": ["me"],
 				"summary": "Your rebirth",
-				"description": "Level since the last rebirth, lifetime level, the next rebirth, what a confirm would do now (null while the level is too low), badges and the last confirms.",
+				"description": "Level since the last rebirth, lifetime level, the next rebirth, the most rebirths the XP pays for now (`plan`, null while the level is too low), badges and the last confirms.",
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			},
@@ -44131,7 +44131,7 @@
 												"lifetimeXp": {"type":"integer","minimum":0,"maximum":9007199254740991,"description":"All XP ever earned, never resets"},
 												"next": {"type":"object","properties":{"boost":{"type":"number","minimum":1},"level":{"type":"integer","minimum":1,"maximum":9007199254740991},"number":{"type":"integer","minimum":1,"maximum":9007199254740991},"xp":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["boost","level","number","xp"],"additionalProperties":false},
 												"perks": {"type":"object","properties":{"chestFloor":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary"]},"chestLuckPct":{"type":"integer","minimum":0,"maximum":9007199254740991},"creditPct":{"type":"integer","minimum":0,"maximum":9007199254740991},"levelUpMinCents":{"type":"integer","minimum":0,"maximum":9007199254740991},"milestones":{"type":"array","items":{"type":"integer","minimum":1,"maximum":9007199254740991}}},"required":["chestFloor","chestLuckPct","creditPct","levelUpMinCents","milestones"],"additionalProperties":false},
-												"plan": {"anyOf":[{"type":"object","properties":{"boost":{"type":"number","minimum":1},"chests":{"type":"integer","minimum":0,"maximum":9007199254740991},"levelAfter":{"type":"integer","minimum":1,"maximum":9007199254740991},"spentXp":{"type":"integer","minimum":0,"maximum":9007199254740991},"to":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["boost","chests","levelAfter","spentXp","to"],"additionalProperties":false},{"type":"null"}],"description":"What a confirm does now, null while the level is too low"},
+												"plan": {"anyOf":[{"type":"object","properties":{"boost":{"type":"number","minimum":1},"chests":{"type":"integer","minimum":0,"maximum":9007199254740991},"levelAfter":{"type":"integer","minimum":1,"maximum":9007199254740991},"spentXp":{"type":"integer","minimum":0,"maximum":9007199254740991},"to":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["boost","chests","levelAfter","spentXp","to"],"additionalProperties":false},{"type":"null"}],"description":"The most rebirths the XP pays for now, null while the level is too low"},
 												"xp": {"type":"integer","minimum":0,"maximum":9007199254740991,"description":"XP since the last rebirth"}
 											},
 											"required": ["badges","boost","count","history","level","lifetimeLevel","lifetimeXp","next","perks","plan","xp"],
@@ -44153,9 +44153,9 @@
 				},
 				"tags": ["me"],
 				"summary": "Rebirth",
-				"description": "Does every rebirth the XP since the last one pays for, in one step: the level starts over, career XP is boosted for good, and each rebirth gives one Legendary chest. Lifetime XP, items and currencies stay. `from` is the rebirth count the player saw; a repeat with the same `from` answers with the first result and changes nothing.",
+				"description": "Does `count` rebirths in one step, 1 when it is left out: the level starts over, career XP is boosted for good, and each rebirth gives one Legendary chest. Lifetime XP, items and currencies stay. `from` is the rebirth count the player saw; a repeat with the same `from` answers with the first result and changes nothing. A `count` the XP does not pay for is refused with `REBIRTH_CHANGED` and does nothing.",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":false,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"from":{"type":"integer","minimum":0,"maximum":9007199254740991,"description":"Rebirths the player had when they confirmed; a repeat with the same number changes nothing"}},"required":["from"],"additionalProperties":false}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"count":{"description":"How many rebirths to do, 1 when left out; more than the XP pays for is refused and nothing changes","type":"integer","minimum":1,"maximum":9007199254740991},"from":{"type":"integer","minimum":0,"maximum":9007199254740991,"description":"Rebirths the player had when they confirmed; a repeat with the same number changes nothing"}},"required":["from"],"additionalProperties":false}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
