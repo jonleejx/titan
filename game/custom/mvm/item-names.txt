@@ -137,6 +137,7 @@ rocket launcher	TF_WEAPON_ROCKETLAUNCHER
 runner's warm up	Runner's Warm-Up
 rusty reaper	The Rusty Reaper
 samur-eye	Demo Kabuto
+sand cannon	TF_WEAPON_ROCKETLAUNCHER
 sangu sleeves	The Sangu Sleeves
 scattergun	TF_WEAPON_SCATTERGUN
 scotsman's skullcutter	The Scotsman's Skullcutter

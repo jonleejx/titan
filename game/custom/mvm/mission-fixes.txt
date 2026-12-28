@@ -237,3 +237,7 @@ mvm_winterbridge_rc4c_adv_rusted_retribution:2995	Target botattributes_revertdef
 mvm_coaltown_int_challenge_v6:6668	"spies "	"spies"
 mvm_mannhattan_int_mechanic_metropolis:377	armouredfan	armourefan
 mvm_mannhattan_int_mechanic_metropolis:933	deflector	scoutdeflector
+
+// A weapon name without its quotes, and a setting under a name the game does not have (titantf/titan#3993)
+mvm_rottenburg_int_wrath_of_the_robotic_mega_lamb:4028	ItemName blood botkiller rocket launcher mk.i	ItemName "blood botkiller rocket launcher mk.i"
+robot_herp_giant_new	"ubercharge duration bonus"	"uber duration bonus"
