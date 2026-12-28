@@ -58,13 +58,15 @@ public static class Speed {
 	if (-not $server) { throw 'no server to idle on' }
 	$tf2 = Start-Process "$folder\tf_win64.exe" -PassThru
 	$null = $tf2.Handle
+	# The runner's own low priority is passed on to what it starts.
+	$tf2.PriorityClass = 'Normal'
 	$speed = { $tf2.Refresh(); "priority $($tf2.PriorityClass), power saving $([Speed]::Saves($tf2.Handle))" }
 	Add-Note "TF2 before Idle mode: $(& $speed)"
 	Set-Tf2 $true
 	Add-Note "Idle mode: $(Show (Invoke-Launcher 'start_idle' "{serverId:'$($server.serverId)'}"))"
 	# Signed out nobody says that TF2 is on the server: it rests after 3 minutes.
 	$took = Wait-For 260 { (& $speed) -like 'priority BelowNormal*' }
-	Add-Note "TF2 in Idle mode: $(& $speed), $took"
+	Add-Note "TF2 in Idle mode: $(& $speed), $took; log: $(Get-Log 'idle mode' 6)"
 	if ((& $speed) -notlike 'priority BelowNormal*') { throw 'Idle mode did not slow TF2 down' }
 
 	$old = (Get-Process titan-desktop).Id
