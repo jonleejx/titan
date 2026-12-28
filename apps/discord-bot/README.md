@@ -259,7 +259,9 @@ above, the backend settings, and its own setting in the API:
   profile. A banned player gets none. A Titan+ start, renewal or end, a link, `/unlink`,
   an unlink on the website and a sharing change are looked at within a minute or two, the
   end of Titan+ on time, a Maniac title won or lost after the daily run, everything else
-  again every 6 hours. Each change is logged by the
+  again every 6 hours. Someone who joins the server is looked at within a minute or two while
+  the member log is on (`DISCORD_LOG_MEMBERS_CHANNEL`, the only part that asks Discord for
+  joins), else within 6 hours. Each change is logged by the
   role's name (`presence: roles: added "Titan Plus"`), never a user id. Taking a role out
   of the rules, or switching the part off, leaves the roles already given where they are.
   **Maniac roles** (`src/maniac-roles.ts`): while `DISCORD_ROLE_RULES` is set and an admin has

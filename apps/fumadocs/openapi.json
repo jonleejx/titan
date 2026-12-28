@@ -19732,6 +19732,18 @@
 				"x-required-role": "discord-bot"
 			}
 		},
+		"/api/discord/bot/roles/joined": {
+			"post": {
+				"operationId": "post_api_discord_bot_roles_joined",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"enabled":{"type":"boolean"}},"required":["enabled"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["discord"],
+				"summary": "Check a member's Discord roles after they join",
+				"description": "Server-to-server (the Discord bot service): `Authorization: Bearer <token>` whose sha256 is in DISCORD_BOT_API_TOKEN_SHA256. Someone joined the server: when they are a member whose roles are looked after, they are due at once. Anyone else changes nothing.",
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"discordId":{"type":"string","pattern":"^\\d{15,22}$"}},"required":["discordId"]}}},"required":true},
+				"security": [{"bearer":[]}],
+				"x-required-role": "discord-bot"
+			}
+		},
 		"/api/discord/bot/roles/maniac": {
 			"post": {
 				"operationId": "post_api_discord_bot_roles_maniac",

@@ -4,9 +4,12 @@
 //
 // Env (optional, read at call time; never committed):
 //   GAME_ADMIN_DISCORD_WEBHOOK — Discord webhook URL of the staff/admin channel.
+import { setTimeout as sleep } from "node:timers/promises";
+
 import { type mongoose, NotificationModel } from "@hype/db";
 import { ENV } from "../../../env.server";
-import { postJsonWebhook } from "../../../lib/webhook";
+import { trackPost } from "../../../lib/discord-work";
+import { sendJsonWebhook, type WebhookAnswer } from "../../../lib/webhook";
 
 const WEBHOOK_RE =
 	/^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
@@ -42,7 +45,43 @@ export async function notifyActor(input: ActorNotice): Promise<void> {
 	);
 }
 
-/** Post a plain staff-channel message. Best effort: never throws. */
+/** Waits before the next tries while Discord takes no posts. */
+const AGAIN_AFTER_MS = [2000, 8000] as const;
+/** The longest wait Discord may ask for; a post is dropped past it. */
+const LONGEST_WAIT_MS = 60_000;
+
+/**
+ * Discord said that it did not take the post: too many at once, or an outage.
+ * Without an answer, or with a 504, it may be in the channel already, so that
+ * one is never sent again: staff read an alert once.
+ */
+const notTaken = ({ status }: WebhookAnswer): boolean =>
+	status === 429 || (status !== null && status >= 500 && status !== 504);
+
+/** The next tries of a post Discord did not take. True once it did. */
+export async function sendAgain(
+	first: WebhookAnswer,
+	send: () => Promise<WebhookAnswer>,
+	wait: (ms: number) => Promise<unknown> = sleep
+): Promise<boolean> {
+	let answer = first;
+	for (const pause of AGAIN_AFTER_MS) {
+		const ms = Math.max(pause, answer.retryAfterMs ?? 0);
+		if (!notTaken(answer) || ms > LONGEST_WAIT_MS) {
+			break;
+		}
+		// biome-ignore lint/performance/noAwaitInLoops: one try after the other
+		await wait(ms);
+		answer = await send();
+	}
+	return answer.ok;
+}
+
+/**
+ * Post a plain staff-channel message. Best effort: never throws. Answers after
+ * the first try, so a game event does not wait for Discord; the next tries go
+ * on in the background.
+ */
 export async function postAdminDiscord(
 	title: string,
 	description: string,
@@ -52,13 +91,19 @@ export async function postAdminDiscord(
 	if (!url) {
 		return false;
 	}
-	return await postJsonWebhook(
-		"game.admin.discord",
-		url,
-		{
-			allowed_mentions: { parse: [] },
-			embeds: [{ color: 0xe5_48_4d, description, title }],
-		},
-		{ fetchImpl }
-	);
+	const send = () =>
+		sendJsonWebhook(
+			"game.admin.discord",
+			url,
+			{
+				allowed_mentions: { parse: [] },
+				embeds: [{ color: 0xe5_48_4d, description, title }],
+			},
+			{ fetchImpl }
+		);
+	const first = await send();
+	if (notTaken(first)) {
+		trackPost(sendAgain(first, send)).catch(() => undefined);
+	}
+	return first.ok;
 }
