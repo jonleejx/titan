@@ -43,6 +43,8 @@ pub struct PendingSignIn {
     pub verifier: String,
     /// Site origin the sign-in was started against.
     pub origin: String,
+    /// The page opened in the browser.
+    pub url: url::Url,
     pub started: Instant,
 }
 

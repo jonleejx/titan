@@ -33,6 +33,7 @@ use crate::error::{AppError, AppResult};
 use crate::state::{describe_job, AppState};
 
 pub use install_kind::configure;
+use trouble::{advice, download_step};
 
 /// Every change of [`UpdateStatus`], with the whole status as payload.
 pub const EVENT_UPDATE_STATUS: &str = "updater://status";
@@ -71,6 +72,7 @@ fn updater(app: &AppHandle) -> AppResult<tauri_plugin_updater::Updater> {
     let key = pubkey().ok_or_else(|| AppError::Updater("This launcher can't update itself.".into()))?;
     let leaving = app.clone();
     let mut builder = app.updater_builder().pubkey(key).on_before_exit(move || {
+        leaving.state::<UpdaterSlot>().left.store(true, Ordering::Release);
         crate::leave(&leaving);
         // What the plugin does here when it is not told otherwise.
         leaving.cleanup_before_exit();
@@ -130,6 +132,8 @@ pub struct UpdaterSlot {
     ready: Mutex<Option<Ready>>,
     /// A check or download is running.
     busy: AtomicBool,
+    /// The plugin said goodbye for the installer: no window or tray icon is left.
+    left: AtomicBool,
     /// Steps already reported in this update attempt (#854).
     reported: Mutex<Vec<&'static str>>,
 }
@@ -268,16 +272,6 @@ fn fail_saying<R: Runtime>(app: &AppHandle<R>, step: &'static str, message: Stri
     phase
 }
 
-/// What the app says about a failed step.
-fn advice(step: &str) -> &'static str {
-    match step {
-        "download" => "The update didn't finish downloading. Check your internet and try again.",
-        "signature" => "The update arrived damaged. Try again.",
-        "install" => "The update couldn't be installed. Restart the launcher and try again.",
-        _ => "Couldn't check for updates. Check your internet and try again.",
-    }
-}
-
 /// Steps whose failure is a client error (#854). A failed check is most
 /// often just offline, so it only shows in the app and the log.
 const REPORTED_STEPS: [&str; 3] = ["download", "signature", "install"];
@@ -289,15 +283,6 @@ fn should_report(reported: &mut Vec<&'static str>, step: &'static str) -> bool {
     }
     reported.push(step);
     true
-}
-
-/// Download errors from a bad or missing minisign signature.
-fn download_step(error: &tauri_plugin_updater::Error) -> &'static str {
-    use tauri_plugin_updater::Error;
-    match error {
-        Error::Minisign(_) | Error::Base64(_) | Error::SignatureUtf8(_) => "signature",
-        _ => "download",
-    }
 }
 
 /// Checks unless a check is running already (`None`).
@@ -398,6 +383,11 @@ pub fn install_update(app: AppHandle, state: tauri::State<'_, AppState>) -> AppR
     if let Err((kind, message)) = installed {
         let shown = trouble::install_advice(kind, crate::portable::is_portable()).unwrap_or(advice("install"));
         fail_saying(&app, "install", message, shown);
+        if slot.left.load(Ordering::Acquire) {
+            // The installer never started (#3894): say why, then open again.
+            crate::portable::alert(shown);
+            app.restart();
+        }
         return Err(AppError::Updater(shown.into()));
     }
     crate::leave(&app);
