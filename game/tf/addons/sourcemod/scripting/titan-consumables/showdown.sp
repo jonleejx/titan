@@ -280,6 +280,7 @@ void Showdown_ShowQuestion(int target)
 	Menu menu = new Menu(Showdown_AnswerHandler);
 	Titan_MenuTitle(menu, "Showdown\n \n%N challenges you to a 1v1.\n \nBoth start with full health.\nFor up to %d seconds only you two\ncan hurt each other.\n \nYou cannot lose anything,\nand the winner can get XP.",
 		client, SHOWDOWN_SECONDS);
+	Titan_MenuOffWeapons(menu);
 	char info[24];
 	Format(info, sizeof(info), "%d|y", g_iDownSerial);
 	menu.AddItem(info, "Accept");
@@ -305,7 +306,7 @@ public int Showdown_AnswerHandler(Menu menu, MenuAction action, int client, int 
 		return 0;
 	}
 	char info[24];
-	menu.GetItem(action == MenuAction_Select ? param : 0, info, sizeof(info));
+	menu.GetItem(action == MenuAction_Select ? param : TITAN_MENU_OFF_KEYS, info, sizeof(info));
 	int sep = FindCharInString(info, '|');
 	bool open = g_iDownState == Showdown_Asked && StringToInt(info) == g_iDownSerial && Showdown_Side(client) == 1;
 	if (action == MenuAction_Cancel)
