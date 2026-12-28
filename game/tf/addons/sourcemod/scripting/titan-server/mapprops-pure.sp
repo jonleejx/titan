@@ -8,15 +8,44 @@ static const char MAPPROPS_LIST[][][] =
 	{ "slender_fright_yard_b1f", "793919", "models/props_well_event/pumpkin_01.mdl" },
 };
 
-/** Maps that name the texture freak_fortress_2/alicedoll/pink and do not pack it. */
-static const char MAPPROPS_PINK[][] = { "slender_turbine_lz_b6b_fix1", "slender_assault_final" };
+/** Map, the model that its ammo and health packs ask for and nobody has, and the game's own one (#3887). */
+static const char MAPPROPS_PICKUPS[][][] =
+{
+	{ "vsh_polar_express_public", "models/items/ammopack_small_c.mdl", "models/items/ammopack_small.mdl" },
+	{ "vsh_polar_express_public", "models/items/ammopack_medium_c.mdl", "models/items/ammopack_medium.mdl" },
+	{ "vsh_polar_express_public", "models/items/ammopack_large_c.mdl", "models/items/ammopack_large.mdl" },
+	{ "vsh_polar_express_public", "models/items/healthkit_small_c.mdl", "models/items/medkit_small.mdl" },
+	{ "vsh_polar_express_public", "models/items/medkit_medium_c.mdl", "models/items/medkit_medium.mdl" },
+	{ "vsh_hakurei_shrine_v3", "models/items/plate_steak.mdl", "models/items/plate.mdl" },
+};
 
-/** Whether the list has this map at all, so that other maps are not searched. */
+/** Map, and a file that it names and does not pack. They are on FastDL only: the server itself does not need them. */
+static const char MAPPROPS_FILES[][][] =
+{
+	{ "slender_turbine_lz_b6b_fix1", "materials/freak_fortress_2/alicedoll/pink.vmt" },
+	{ "slender_assault_final", "materials/freak_fortress_2/alicedoll/pink.vmt" },
+	{ "vsh_horyuji_v1", "materials/etude/hyane2.vtf" },
+	{ "vsh_horyuji_v1", "materials/etude/hyane3.vtf" },
+	{ "vsh_horyuji_v1", "materials/etude/yanefinal.vtf" },
+	{ "vsh_arakawa_b1a", "models/props_maritime/lighthouse02_skybox/lighthouse_002_skybox.vvd" },
+	{ "vsh_arakawa_b1a", "models/props_maritime/lighthouse02_skybox/lighthouse_002_skybox.dx90.vtx" },
+	{ "vsh_2fortdesk_v8", "materials/models/max/7e6a3457.vmt" },
+	{ "vsh_polar_express_public", "materials/custom/wastestain003.vmt" },
+};
+
+/** Whether a list of entities has this map at all, so that other maps are not searched. */
 bool MapProps_Listed(const char[] map)
 {
 	for (int i = 0; i < sizeof(MAPPROPS_LIST); i++)
 	{
 		if (StrEqual(map, MAPPROPS_LIST[i][0], false))
+		{
+			return true;
+		}
+	}
+	for (int i = 0; i < sizeof(MAPPROPS_PICKUPS); i++)
+	{
+		if (StrEqual(map, MAPPROPS_PICKUPS[i][0], false))
 		{
 			return true;
 		}
@@ -38,12 +67,29 @@ bool MapProps_Find(const char[] map, const char[] hammerId, char[] model, int ma
 	return false;
 }
 
-bool MapProps_NeedsPink(const char[] map)
+/** True for an ammo or health pack whose model is missing; `model` is the one that it asks for, then the one it gets. */
+bool MapProps_Pickup(const char[] map, char[] model, int maxlen)
 {
-	for (int i = 0; i < sizeof(MAPPROPS_PINK); i++)
+	for (int i = 0; i < sizeof(MAPPROPS_PICKUPS); i++)
 	{
-		if (StrEqual(map, MAPPROPS_PINK[i], false))
+		if (StrEqual(map, MAPPROPS_PICKUPS[i][0], false) && StrEqual(model, MAPPROPS_PICKUPS[i][1], false))
 		{
+			strcopy(model, maxlen, MAPPROPS_PICKUPS[i][2]);
+			return true;
+		}
+	}
+	return false;
+}
+
+/** The next file that players need on this map, from `at` on; `at` then points behind it. */
+bool MapProps_NextFile(const char[] map, int &at, char[] path, int maxlen)
+{
+	while (at < sizeof(MAPPROPS_FILES))
+	{
+		int i = at++;
+		if (StrEqual(map, MAPPROPS_FILES[i][0], false))
+		{
+			strcopy(path, maxlen, MAPPROPS_FILES[i][1]);
 			return true;
 		}
 	}

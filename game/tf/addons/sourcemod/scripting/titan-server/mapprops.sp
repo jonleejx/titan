@@ -1,4 +1,5 @@
-// titan-server: props of a map whose model nobody ever shipped show a big ERROR sign (titantf/titan#3709).
+// titan-server: props and pickups of a map whose model nobody ever shipped show a big ERROR sign (titantf/titan#3709,
+// titantf/titan#3887).
 // They are changed before the map's entities exist. The lists are in mapprops-pure.sp.
 
 void MapProps_OnMapInit(const char[] map)
@@ -12,8 +13,10 @@ void MapProps_OnMapInit(const char[] map)
 	for (int i = EntityLump.Length() - 1; i >= 0; i--)
 	{
 		EntityLumpEntry entry = EntityLump.Get(i);
+		model[0] = '\0';
 		bool found = entry.GetNextKey("hammerid", id, sizeof(id)) != -1 && MapProps_Find(map, id, model, sizeof(model));
-		if (found && model[0] != '\0')
+		bool gone = found && model[0] == '\0';
+		if (found && !gone)
 		{
 			int key = entry.FindKey("model");
 			if (key != -1)
@@ -21,11 +24,21 @@ void MapProps_OnMapInit(const char[] map)
 				entry.Update(key, NULL_STRING, model);
 			}
 		}
+		int pickup = entry.FindKey("powerup_model");
+		if (pickup != -1)
+		{
+			entry.Get(pickup, _, _, model, sizeof(model));
+			if (MapProps_Pickup(map, model, sizeof(model)))
+			{
+				entry.Update(pickup, NULL_STRING, model);
+				changed++;
+			}
+		}
 		delete entry;
 		if (found)
 		{
 			changed++;
-			if (model[0] == '\0')
+			if (gone)
 			{
 				EntityLump.Erase(i);
 			}
@@ -34,13 +47,13 @@ void MapProps_OnMapInit(const char[] map)
 	LogMessage("Map props: %d on %s had a model that does not exist", changed, map);
 }
 
-/** The texture is on FastDL only: the server itself does not need it. */
 void MapProps_OnMapStart()
 {
-	char map[PLATFORM_MAX_PATH];
+	char map[PLATFORM_MAX_PATH], path[PLATFORM_MAX_PATH];
 	GetCurrentMap(map, sizeof(map));
-	if (MapProps_NeedsPink(map))
+	int at = 0;
+	while (MapProps_NextFile(map, at, path, sizeof(path)))
 	{
-		AddFileToDownloadsTable("materials/freak_fortress_2/alicedoll/pink.vmt");
+		AddFileToDownloadsTable(path);
 	}
 }

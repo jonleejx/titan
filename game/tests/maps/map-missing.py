@@ -94,7 +94,8 @@ def unlzma(data):
 
 
 def clean(name):
-    name = re.sub(r"/+", "/", name.strip().lower().replace("\\", "/")).lstrip("/")
+    # Spaces stay: some maps have files with a space at the end of the name, and name them so.
+    name = re.sub(r"/+", "/", name.lower().replace("\\", "/")).lstrip("/")
     while "/../" in name:
         name = re.sub(r"[^/]+/\.\./", "", name, count=1)
     return name
@@ -139,7 +140,14 @@ class Map:
             else:
                 props = self.data[at:at + size]
             count = struct.unpack_from("<i", props)[0]
-            return sorted({clean(props[4 + n * 128:132 + n * 128].split(b"\0")[0].decode("latin-1")) for n in range(count)})
+            names = [clean(props[4 + n * 128:132 + n * 128].split(b"\0")[0].decode("latin-1")) for n in range(count)]
+            at = 4 + count * 128
+            at += 4 + struct.unpack_from("<i", props, at)[0] * 2
+            total = struct.unpack_from("<i", props, at)[0]
+            size = (len(props) - at - 4) // total if total else 0
+            # In every version of the list: 24 bytes of place, the model's number, 6 more bytes, the skin.
+            rows = (struct.unpack_from("<H6xi", props, at + 28 + n * size) for n in range(total))
+            return sorted({(names[model], skin) for model, skin in rows if model < count})
         return []
 
 
@@ -172,29 +180,30 @@ class Check:
         """The pictures that a packed material names. Materials of the game are taken to be whole."""
         source = re.sub(r"//[^\n]*", "", self.map.pak[path].decode("latin-1"))
         source = re.split(r"(?i)\"?proxies\"?\s*\{", source)[0]
+        source = re.sub(r'(?i)"?[<\w]*_?dx[678]\w*"?\s*\{[^{}]*\}', "", source)  # only for graphics cards of 2003
         for key, quoted, plain in re.findall(r'"?([$%\w]+)"?[ \t]+(?:"([^"\n]*)"|([^\s"{}]+))', source):
             key, value = key.lower(), quoted or plain
             if key == "include":
-                self.material(value, f"{who}, through {path}", level)
+                self.material(value.strip(), f"{who}, through {path}", level)
             if key not in MAIN and key not in SMALL:
                 continue
-            picture = clean(value).removeprefix("materials/").removesuffix(".vtf")
+            picture = clean(value.strip()).removeprefix("materials/").removesuffix(".vtf")
             if not picture or picture.startswith(NEVER) or picture.startswith("["):
                 continue
             picture = f"materials/{picture}.vtf"
             if not self.has(picture):
                 self.note(level if key in MAIN else self.small, picture, f"{key} of {path} ({who})")
 
-    def model(self, name, who):
+    def model(self, name, who, skin=0):
         name = clean(name)
         if not name.endswith(".mdl"):
             return
         if not self.has(name):
             self.note(self.bad, name, who)
             return
-        if name not in self.map.pak or name in self.seen:
+        if name not in self.map.pak or (name, skin) in self.seen:
             return
-        self.seen[name] = True
+        self.seen[name, skin] = True
         data = self.map.pak[name]
         for part in (".vvd", ".dx90.vtx"):
             if not self.has(name[:-4] + part):
@@ -202,9 +211,9 @@ class Check:
         textures, first, folders, folder_at = struct.unpack_from("<4i", data, 204)
         refs, families, skins = struct.unpack_from("<3i", data, 220)
         paths = [clean(text(data, struct.unpack_from("<i", data, folder_at + 4 * i)[0])) for i in range(folders)]
-        # The first skin only: many models name pictures for skins that no map uses.
-        used = {struct.unpack_from("<h", data, skins + 2 * i)[0] for i in range(refs)} if families and refs else set(range(textures))
-        for i in sorted(used):
+        row = skin if 0 <= skin < families else 0
+        for ref in sorted(self.drawn(data)):
+            i = struct.unpack_from("<h", data, skins + 2 * (row * refs + ref))[0] if ref < refs else ref
             if not 0 <= i < textures:
                 continue
             at = first + i * 64
@@ -213,11 +222,23 @@ class Check:
             there = next((option for option in options if self.has(f"materials/{option}.vmt")), options[0])
             self.material(there, f"model {name}", self.bad)
 
+    @staticmethod
+    def drawn(data):
+        """The pictures by number that the first choice of each body part draws: models name more than they use."""
+        found = set()
+        parts, part_at = struct.unpack_from("<2i", data, 232)
+        for part in range(part_at, part_at + parts * 16, 16):
+            choices, _base, model = struct.unpack_from("<3i", data, part + 4)
+            if choices:
+                meshes, mesh_at = struct.unpack_from("<2i", data, part + model + 72)
+                found.update(struct.unpack_from("<i", data, part + model + mesh_at + mesh * 116)[0] for mesh in range(meshes))
+        return found
+
     def run(self):
         for wall in self.map.walls:
             self.material(wall, "a wall", self.bad)
-        for prop in self.map.props:
-            self.model(prop, "a prop")
+        for prop, skin in self.map.props:
+            self.model(prop, "a prop", skin)
         teams = collections.Counter()
         for entity in self.map.entities:
             keys = {key.lower(): value for key, value in entity}
@@ -231,12 +252,14 @@ class Check:
                 low = clean(value)
                 who = f"{kind} {keys.get('targetname', '')}".strip()
                 if low.endswith(".mdl") and "," not in low and "\x1b" not in low:
-                    self.model(low, who)
+                    self.model(low, who, int(keys["skin"]) if re.fullmatch(r"\d+", keys.get("skin", "")) else 0)
                 elif low.endswith(".vmt") and "," not in low and "\x1b" not in low:
                     self.material(low, who, self.small)
                 elif key.lower() == "texture" and kind in ("infodecal", "info_overlay", "move_rope", "keyframe_rope"):
                     self.material(low, who, self.small)
-                for sound in re.findall(r"[^\s,\x1b\"';()]+\.(?:wav|mp3)", low):
+                for sound in re.split(r"[,\x1b]", low):
+                    if not sound.endswith((".wav", ".mp3")):
+                        continue
                     sound = "sound/" + re.sub(r"^[*#@<>^)}$!?]+", "", sound).removeprefix("sound/")
                     if not self.has(sound):
                         self.note(self.small, sound, who)
