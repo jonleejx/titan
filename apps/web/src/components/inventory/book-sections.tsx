@@ -22,7 +22,9 @@ import {
 	BOOK_STATES,
 	bookQualities,
 	bookSections,
+	bookStates,
 	bookWeapons,
+	differentItems,
 	isBookFiltered,
 	PROFILE_BOOK_LISTS,
 	WEAPONS_SECTION,
@@ -45,12 +47,6 @@ const STATE_NAMES: Record<CollectionView, Readonly<Record<string, string>>> = {
 
 const sum = <T,>(list: readonly T[], of: (one: T) => number): number =>
 	list.reduce((total, one) => total + of(one), 0);
-
-/** Items in these sections, each once: one item can be in several of them. */
-const countItems = (
-	sections: readonly { items: readonly CollectionItem[] }[]
-): number =>
-	new Set(sections.flatMap((one) => one.items.map((item) => item.itemId))).size;
 
 /** The choices of this page, the search, and what they leave to show. */
 function useBook({
@@ -90,7 +86,7 @@ function useBook({
 		() => bookWeapons(weapons, query),
 		[query, weapons]
 	);
-	const shownItems = useMemo(() => countItems(found), [found]);
+	const shownItems = useMemo(() => differentItems(found).length, [found]);
 	return {
 		changed: changed || search !== "",
 		clear: () => {
@@ -142,15 +138,7 @@ function stateFilter(
 	{ query, set }: Book
 ): ListFilter {
 	const names = STATE_NAMES[view];
-	const owned = sum(sections, (one) => one.count);
-	const counts = {
-		available: sum(
-			sections,
-			(one) => one.items.filter((item) => item.available).length
-		),
-		missing: sum(sections, (one) => one.total) - owned,
-		owned,
-	};
+	const counts = bookStates(sections);
 	const states = BOOK_STATES.filter((one) => canSlot || one !== "available");
 	return {
 		anyLabel: view === "book" ? "Slotted or not" : "Owned or not",
@@ -196,7 +184,7 @@ export function BookSections({
 	const { found, foundWeapons, query, set, shown, shownItems } = book;
 	const qualities = useMemo(() => bookQualities(sections), [sections]);
 	const total = useMemo(
-		() => formatNumberFull(countItems(sections)),
+		() => formatNumberFull(differentItems(sections).length),
 		[sections]
 	);
 	const filtering = isBookFiltered(query);
@@ -229,7 +217,7 @@ export function BookSections({
 						placeholder: "Search name or rarity",
 						value: book.search,
 					}}
-					shown={tiles}
+					shown={shownItems + foundWeapons.length}
 					sort={{
 						labels: BOOK_SORT_LABELS,
 						onChange: (value) =>

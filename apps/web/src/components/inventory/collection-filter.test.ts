@@ -7,7 +7,9 @@ import {
 	type BookQuery,
 	bookQualities,
 	bookSections,
+	bookStates,
 	bookWeapons,
+	differentItems,
 	isBookFiltered,
 	PROFILE_BOOK_LISTS,
 	WEAPONS_SECTION,
@@ -103,6 +105,26 @@ describe("the book", () => {
 			{ count: 2, value: "Rare" },
 			{ count: 1, value: "Common" },
 		]);
+	});
+
+	test("an item in two sections is one item in every count (#4679)", () => {
+		const [trails, hats] = SECTIONS;
+		const both = [
+			...SECTIONS,
+			section("summer-wars", [
+				...(trails?.items ?? []),
+				...(hats?.items ?? []),
+			]),
+		];
+		expect(differentItems(both).map(({ name }) => name)).toEqual([
+			"Blue Trail",
+			"Zap Trail",
+			"Ash Trail",
+			"Party Hat",
+		]);
+		expect(bookStates(both)).toEqual({ available: 1, missing: 3, owned: 1 });
+		expect(bookStates(both)).toEqual(bookStates(SECTIONS));
+		expect(bookQualities(both)).toEqual(bookQualities(SECTIONS));
 	});
 });
 

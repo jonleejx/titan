@@ -126,17 +126,40 @@ export const bookWeapons = (
 		? bookItems(weapons, query)
 		: [];
 
+/** Items in these sections, each once: one item can be in several (#3383). */
+export const differentItems = (
+	sections: readonly { items: readonly CollectionItem[] }[]
+): CollectionItem[] => [
+	...new Map(
+		sections.flatMap(({ items }) =>
+			items.map((item) => [item.itemId, item] as const)
+		)
+	).values(),
+];
+
+/** How many items each choice of "Show" has, as the page counts (#4679). */
+export const bookStates = (
+	sections: readonly CollectionSection[]
+): Record<BookState, number> => {
+	const items = differentItems(sections);
+	const count = (state: BookState) =>
+		items.filter((item) => inState(item, state)).length;
+	return {
+		available: count("available"),
+		missing: count("missing"),
+		owned: count("owned"),
+	};
+};
+
 /** The rarities in the book and how many items have each. */
 export const bookQualities = (
 	sections: readonly CollectionSection[]
 ): Facet[] =>
 	pickerFacets(
-		sections.flatMap(({ items }) =>
-			items.map(({ image, itemId, name, quality }) => ({
-				id: itemId,
-				image,
-				name,
-				quality,
-			}))
-		)
+		differentItems(sections).map(({ image, itemId, name, quality }) => ({
+			id: itemId,
+			image,
+			name,
+			quality,
+		}))
 	).qualities;

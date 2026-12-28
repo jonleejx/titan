@@ -54,6 +54,7 @@ import type { InventoryMode, InventoryPage, InventoryRow } from "./types";
 import { useScrollToShown, useShownItem } from "./use-asked-item";
 import { useFiltersInAddress } from "./use-filters-in-address";
 import { rowsOf, useItemPages } from "./use-item-pages";
+import { useLinkedFilters } from "./use-linked-filters";
 
 /* Opening chests loads when it is needed: only the Chests view of your own backpack. */
 const ChestOpener = dynamic(
@@ -133,6 +134,15 @@ export function InventoryBrowser({
 	};
 	// "Show in inventory" lists every present, whatever was filtered before.
 	const shown = useShownItem(clearFilters);
+	useLinkedFilters(
+		params,
+		{ fresh: fresh.only, item: filters.item },
+		(linked) => {
+			shown.clear();
+			setFilters(linked);
+			fresh.show(linked.fresh);
+		}
+	);
 	const listMode = useListMode(mode, filters.item || shown.id);
 	const grouped = listMode === "group";
 	const view: GridView = {
