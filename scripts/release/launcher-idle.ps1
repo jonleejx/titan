@@ -63,7 +63,10 @@ public static class Speed {
 	$speed = { $tf2.Refresh(); "priority $($tf2.PriorityClass), power saving $([Speed]::Saves($tf2.Handle))" }
 	Add-Note "TF2 before Idle mode: $(& $speed)"
 	Set-Tf2 $true
-	Add-Note "Idle mode: $(Show (Invoke-Launcher 'start_idle' "{serverId:'$($server.serverId)'}"))"
+	# Refused as long as the launcher thinks that titan.tf is out of reach.
+	$took = Wait-For 90 { $script:start = Invoke-Launcher 'start_idle' "{serverId:'$($server.serverId)'}"; $start.ok }
+	Add-Note "Idle mode: $(Show $start), $took"
+	if (-not $start.ok) { throw 'Idle mode did not start' }
 	# Signed out nobody says that TF2 is on the server: it rests after 3 minutes.
 	$took = Wait-For 260 { (& $speed) -like 'priority BelowNormal*' }
 	Add-Note "TF2 in Idle mode: $(& $speed), $took; log: $(Get-Log 'idle mode' 6)"
