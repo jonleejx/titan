@@ -1,7 +1,13 @@
 /// <reference types="bun" />
 import { describe, expect, test } from "bun:test";
 
-import { clearDrafts, draftKey, loadDraft, saveDraft } from "./drafts";
+import {
+	clearDrafts,
+	draftKey,
+	loadDraft,
+	restorePosted,
+	saveDraft,
+} from "./drafts";
 
 const EMPTY = { message: "", tagIds: [] as string[], title: "" };
 
@@ -63,6 +69,33 @@ describe("drafts", () => {
 			...EMPTY,
 			title: "Tonight",
 		});
+	});
+
+	test("a refused thread is back in its box, never over a newer one", async () => {
+		const storage = memoryStorage();
+		const body = { message: "Who is in?", tagIds: ["t1"], title: "Tonight" };
+		const req = { body, method: "POST", path: "/api/forum/threads" };
+		expect(await restorePosted(storage, "u1", req)).toBe(true);
+		expect(await loadDraft(storage, key, EMPTY)).toEqual(body);
+		await saveDraft(storage, key, { ...EMPTY, title: "Newer" });
+		expect(await restorePosted(storage, "u1", req)).toBe(false);
+		expect((await loadDraft(storage, key, EMPTY))?.title).toBe("Newer");
+	});
+
+	test("a refused reply keeps the comment it answers", async () => {
+		const storage = memoryStorage();
+		const path = "/api/forum/threads/t1/comments";
+		const body = { content: "Me too", replyTo: "c1" };
+		await restorePosted(storage, "u1", { body, method: "POST", path });
+		const empty = { replyToId: "", replyToName: "", text: "" };
+		const box = draftKey("u1", "comment.t1");
+		expect(await loadDraft(storage, box, empty)).toEqual({
+			replyToId: "c1",
+			replyToName: "a comment",
+			text: "Me too",
+		});
+		const other = { body: { amount: 1 }, method: "POST", path: "/api/x" };
+		expect(await restorePosted(storage, "u1", other)).toBe(false);
 	});
 
 	test("signing out forgets drafts and nothing else", async () => {

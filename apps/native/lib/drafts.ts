@@ -66,6 +66,70 @@ export async function saveDraft(
 	}
 }
 
+const THREADS = "/api/forum/threads";
+const COMMENTS = /^\/api\/forum\/threads\/([^/]+)\/comments$/;
+
+/** The box a forum post was written in, with its fields (null: no post). */
+function postedDraft(req: {
+	body?: unknown;
+	method: string;
+	path: string;
+}): { box: string; draft: DraftFields } | null {
+	if (req.method !== "POST" || typeof req.body !== "object" || !req.body) {
+		return null;
+	}
+	const sent = req.body as {
+		content?: string;
+		message?: string;
+		replyTo?: string | null;
+		tagIds?: string[];
+		title?: string;
+	};
+	if (req.path === THREADS) {
+		const { message = "", tagIds = [], title = "" } = sent;
+		return { box: "thread", draft: { message, tagIds, title } };
+	}
+	const thread = COMMENTS.exec(req.path)?.[1];
+	if (!thread) {
+		return null;
+	}
+	const { content: text = "", replyTo } = sent;
+	return {
+		box: `comment.${decodeURIComponent(thread)}`,
+		draft: {
+			replyToId: replyTo ?? "",
+			// The post holds no name.
+			replyToName: replyTo ? "a comment" : "",
+			text,
+		},
+	};
+}
+
+/**
+ * A post that waited for a connection and was refused after a restart: its
+ * text goes back into its box, unless something newer is written there.
+ */
+export async function restorePosted(
+	storage: DraftStorage,
+	userId: string,
+	req: { body?: unknown; method: string; path: string }
+): Promise<boolean> {
+	const posted = postedDraft(req);
+	if (!posted) {
+		return false;
+	}
+	const key = draftKey(userId, posted.box);
+	try {
+		if (await storage.getItem(key)) {
+			return false;
+		}
+		await storage.setItem(key, JSON.stringify(posted.draft));
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 /** Forget every draft on this phone (sign-out, another account). */
 export async function clearDrafts(storage: {
 	getAllKeys: () => Promise<readonly string[]>;
