@@ -40196,7 +40196,7 @@
 						},
 						"description": "Success"
 					},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BUMP_COOLDOWN`","x-error-codes":["BUMP_COOLDOWN"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BUMP_COOLDOWN`; `NOT_TRADABLE`","x-error-codes":["BUMP_COOLDOWN","NOT_TRADABLE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["market"],
