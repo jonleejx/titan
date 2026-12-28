@@ -40,6 +40,7 @@ import {
 	targetMember,
 } from "./guards";
 import { afterMembershipChange, GUILD_LIST_CACHE } from "./stats";
+import { keepInEndedWeeks } from "./week-leavers";
 
 const KICK_TEXT: Record<GuildRank, string> = {
 	member: "remove members",
@@ -197,6 +198,7 @@ export async function kickMember(
 			throw rankTooLow(KICK_TEXT[target.rank]);
 		}
 		await removeMember(f, target, session);
+		await keepInEndedWeeks(f._id, target, session);
 		await logGuildEvent(
 			f._id,
 			"kicked",
@@ -237,6 +239,7 @@ export async function leaveGuild(
 			);
 		}
 		await removeMember(f, self, session);
+		await keepInEndedWeeks(f._id, self, session);
 		await logGuildEvent(f._id, "left", { userId: self.userId }, session);
 		await dropInvitesOf(f._id, self.userId, session);
 		return f;

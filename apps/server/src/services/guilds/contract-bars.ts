@@ -3,7 +3,8 @@
 // the DTO the HQ and last week's results draw.
 // - a run counts when it was accepted before the week ends and after the
 //   pick, or before the pick and still open then (`openAtPick`), by someone
-//   who is a member now and had passed the 24 h wait of a new member
+//   who is a member now, or left after the week ended (week-leavers.ts), and
+//   had passed the 24 h wait of a new member
 //   (`countsForGuild`) when they accepted it or at the pick if later;
 // - members take a picked contract without a board offer (guild-picks.ts);
 // - a finished run (complete or rewarded) adds GUILD_RUN_POINTS, an active
@@ -32,6 +33,7 @@ import {
 	NEW_MEMBER_WAIT_MS,
 	qualifies,
 } from "@hype/contracts/guilds-rules";
+import { WEEK_MS } from "@hype/contracts/guilds-week";
 import {
 	ContractRunModel,
 	GuildContractWeekModel,
@@ -46,6 +48,7 @@ import {
 	tasksByOwner,
 } from "../game/challenges-contracts/contract-info";
 import { type ObjectId, oid, opts, type Session } from "./guards";
+import { leaversOf } from "./week-leavers";
 
 /** Run statuses that add to a bar. */
 export const COUNTED_STATUSES = ["active", "complete", "rewarded"] as const;
@@ -161,6 +164,25 @@ export async function rosterOf(
 	}));
 }
 
+/** Who counts in a week: the members, and once it ended who left since. */
+async function weekRoster(
+	week: WeekLean,
+	untilMs: number,
+	session?: Session
+): Promise<RosterEntry[]> {
+	const members = await rosterOf(week.guildId, session);
+	if (untilMs < week.weekStart.getTime() + WEEK_MS) {
+		return members;
+	}
+	// Read after the members, so whoever leaves in between is in one of the two.
+	const left = await leaversOf(week._id, session);
+	const stayed = members.filter((m) => !left.has(m.userId));
+	return [
+		...stayed,
+		...[...left].map(([userId, joinedAt]) => ({ joinedAt, userId })),
+	];
+}
+
 /** The picked contracts as stored: what they are and their own tasks. */
 export interface PickContent {
 	infos: Map<string, ContractInfo>;
@@ -190,7 +212,7 @@ async function countedRuns(
 	roster?: RosterEntry[]
 ): Promise<RunLean[]> {
 	const s = session ? opts(session) : {};
-	const members = roster ?? (await rosterOf(week.guildId, session));
+	const members = roster ?? (await weekRoster(week, untilMs, session));
 	if (members.length === 0) {
 		return [];
 	}

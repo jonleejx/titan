@@ -23,7 +23,7 @@ import { logEvent } from "../../../lib/request-log";
 import { tellAfter } from "../interested/fill";
 import { findPlace } from "../interested/places";
 import { askReadyAgain, partyPlays, partyToPlay } from "../party/play";
-import { WAITING, writePlaces } from "../party/queue-rows";
+import { dropOldPlaces, WAITING, writePlaces } from "../party/queue-rows";
 import { tellReady } from "../party/ready-notice";
 import {
 	alreadyPlaying,
@@ -385,8 +385,11 @@ export async function joinQueue(
 		}
 	}
 	await withTransaction(
-		(session) =>
-			writePlaces(
+		async (session) => {
+			if (party) {
+				await dropOldPlaces(party.id, people, session);
+			}
+			await writePlaces(
 				people,
 				party,
 				{
@@ -397,7 +400,8 @@ export async function joinQueue(
 					title,
 				},
 				session
-			),
+			);
+		},
 		{ maxRetries: 20 }
 	);
 	await partyPlays(party, key, now);

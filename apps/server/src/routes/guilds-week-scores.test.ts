@@ -258,6 +258,41 @@ describe("closing a week", () => {
 		expect(read?.score).toBe(2 * part);
 	});
 
+	test("who leaves or is removed after the week ended still counts for it, once", async () => {
+		const { guild, member, officer, owner } = await crew();
+		const id = await staffContract();
+		const now = Date.now();
+		const start = weekStart(now) - WEEK_MS;
+		await joinedBefore(guild.id, start);
+		await pickedWeek(guild.id, start, id, officer.id, false);
+		// The running week is open too: there a leaver takes their points along.
+		await pickedWeek(guild.id, start + WEEK_MS, id, officer.id, false);
+		await run(member, id, "rewarded", start + 2 * HOUR);
+		await run(officer, id, "rewarded", start + 3 * HOUR);
+
+		const left = await call("POST", `/${guild.tag}/leave`, member);
+		expect(left.ok).toBe(true);
+		const kicked = await call(
+			"DELETE",
+			`/${guild.tag}/members/${officer.id}`,
+			owner
+		);
+		expect(kicked.ok).toBe(true);
+		// Back in the guild before the close: not counted twice, nor as new.
+		expect((await call("POST", `/${guild.tag}/join`, member)).status).toBe(200);
+
+		const weeks = await GuildContractWeekModel.find({ guildId: guild.id })
+			.sort({ weekStart: 1 })
+			.lean();
+		expect(weeks.map((week) => week.left.length)).toEqual([2, 0]);
+		await closeEndedGuildContractWeeks(start + WEEK_MS + GUILD_WEEK_GRACE_MS);
+		const read = await readGuildWeekScore(guild.id, start);
+		expect(read?.members.map((m) => String(m.userId)).sort()).toEqual(
+			[member.id, officer.id].sort()
+		);
+		expect(read?.score).toBe(2 * countedPart(100, pickedGoal(3)));
+	});
+
 	test("a run counts in the week it was finished in, not again when it is claimed later", async () => {
 		const { guild, member, officer } = await crew();
 		const id = await staffContract();
