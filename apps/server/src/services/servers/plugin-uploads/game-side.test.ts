@@ -247,6 +247,44 @@ describe("the result", () => {
 		expect(rows[0]).toContain("went back to version 1");
 	});
 
+	test("a map or game mode that has the plugin off never makes it fail", async () => {
+		const sim = await createSimServer(app);
+		const off = [{ name: "rocket", on: false }];
+		const pack = await ServerConfigModel.create({
+			key: `pack-${new mongoose.Types.ObjectId()}`,
+			kind: "pack",
+			matches: ["cp_*"],
+			name: "Control points",
+			plugins: off,
+		});
+		await ServerTemplateModel.create({
+			name: "Mixed",
+			packIds: [pack._id],
+			serverIds: [sim.serverId],
+		});
+		const id = await upload("1.0", { serverIds: [sim.serverId] });
+		const quiet = async () => {
+			await report(sim, "running", "nextmap.smx");
+			await say(sim, id, 1);
+			expect((await manifest(sim))[0]?.version).toBe(1);
+			expect(await wentBackRows()).toEqual([]);
+		};
+		await quiet();
+		await ServerConfigModel.updateOne(
+			{ _id: pack._id },
+			{
+				maps: [{ map: "cp_dustbowl", plugins: off, settings: [] }],
+				plugins: [],
+			}
+		);
+		await quiet();
+		// On again for this map: now a report without it is a failure.
+		await ServerConfigModel.updateOne({ _id: pack._id }, { maps: [] });
+		await report(sim, "running", "nextmap.smx");
+		await say(sim, id, 1);
+		expect(await wentBackRows()).toHaveLength(1);
+	});
+
 	test("a first version that fails is taken off", async () => {
 		const sim = await createSimServer(app);
 		const id = await upload("1.0", { serverIds: [sim.serverId] });

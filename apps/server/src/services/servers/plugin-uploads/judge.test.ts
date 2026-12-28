@@ -21,6 +21,7 @@ const visit = (more: Partial<Visit> = {}): Visit => ({
 	mapStart: ago(60),
 	mode: "always",
 	now: NOW,
+	outdated: false,
 	report: {
 		plugins: [{ error: "", file: "rocket.smx", status: "running" }],
 		reportedAt: ago(45),
@@ -63,6 +64,10 @@ describe("judge", () => {
 	test("a plugin missing from the report did not load", () => {
 		const report = { plugins: [], reportedAt: ago(45) };
 		expect(judge(ranOne, visit({ report })).failed?.number).toBe(2);
+		// Unless staff switched it on for this map after that report.
+		const later = judge(ranOne, visit({ outdated: true, report }));
+		expect(later.failed).toBeNull();
+		expect(later.next.runs).toBe(1);
 	});
 
 	test("files without a plugin are good once a map started with them", () => {
