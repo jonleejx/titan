@@ -9,6 +9,7 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { SLENDER } from "./slender-source";
 
 const PACKS = join(
 	import.meta.dir,
@@ -85,6 +86,22 @@ const NOT_PLAYED = new Set([
 	"sound_20dollars_music",
 	"sound_player",
 ]);
+
+/** The music of a boss. The plugin starts it once; "repeat" "1" starts it again when the file ends (#4299). */
+const MUSIC = new Set([
+	"sound_chase_music",
+	"sound_chase_visible",
+	"sound_alert_music",
+	"sound_idle_music",
+]);
+/** Music without a loop in the file that is shorter than a chase can be. */
+const SHORT_MUSIC = new Set([
+	"slender/gaster_jp/gaster_chasing.mp3",
+	"slender/gaster_jp/gaster_alert666.mp3",
+	"slender/fiddlesticks/chase.mp3",
+	"titan/sf2/woody/chase.mp3",
+]);
+const READS_REPEAT = /\bkv\.GetNum\("repeat"/;
 
 type Value = string | Setting[];
 interface Setting {
@@ -280,6 +297,44 @@ describe("Slender Fortress boss settings the plugin reads (#43)", () => {
 						? [`${sound.key} without paths`]
 						: [];
 				})
+		);
+		expect(bad).toEqual([]);
+	});
+
+	test("short boss music starts again when it ends (#4299)", () => {
+		const found = new Set<string>();
+		const bad = faults((nodes) =>
+			nodes
+				.filter((node) => MUSIC.has(node.key))
+				.flatMap((sound) => {
+					const files = inner(find(inner(sound), "paths"))
+						.map((node) => String(node.value))
+						.filter((file) => SHORT_MUSIC.has(file));
+					for (const file of files) {
+						found.add(file);
+					}
+					return files.length > 0 && text(inner(sound), "repeat") !== "1"
+						? [`${sound.key} without repeat`]
+						: [];
+				})
+		);
+		expect(bad).toEqual([]);
+		expect(found).toEqual(SHORT_MUSIC);
+	});
+
+	test("the plugin reads repeat, and only music has it", () => {
+		const source = join(
+			import.meta.dir,
+			"../../game",
+			SLENDER,
+			"include/sf2/profiles/profiles.inc"
+		);
+		expect(readFileSync(source, "utf8")).toMatch(READS_REPEAT);
+		const bad = faults((nodes) =>
+			nodes
+				.filter((node) => node.key.toLowerCase().startsWith("sound_"))
+				.filter((node) => !MUSIC.has(node.key) && find(inner(node), "repeat"))
+				.map((node) => `${node.key} has repeat`)
 		);
 		expect(bad).toEqual([]);
 	});
