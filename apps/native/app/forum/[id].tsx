@@ -21,6 +21,9 @@ import type { ForumComment, ForumCommentList, ThreadDetail } from "@/lib/types";
 // A crash in this screen keeps the header / tab bar and offers "Go home".
 export { ErrorFallback as ErrorBoundary } from "@/components/error-fallback";
 
+/** Top-level comments on one page, oldest first (the server's most). */
+const COMMENTS_PER_PAGE = 100;
+
 /** Rows are measured as they are drawn: a far one takes a few steps. */
 const MAX_SCROLL_STEPS = 20;
 const SCROLL_STEP_MS = 100;
@@ -217,8 +220,18 @@ export default function ThreadScreen() {
 					onPosted={(created) => {
 						setReplyTo(null);
 						setPosted(created.id);
-						// A new comment is not part of the one conversation shown.
-						if (focus && !created.parentId) {
+						if (created.parentId) {
+							return;
+						}
+						// The newest one is last: while its page is not loaded, the
+						// thread opens at it, as from a notification.
+						const unseen = focus
+							? (detail.data?.stats.comments ?? 0) >= COMMENTS_PER_PAGE
+							: comments.hasMore;
+						if (unseen) {
+							router.setParams({ comment: created.id });
+						} else if (focus) {
+							// Not part of the one conversation shown.
 							setWholeFor(focus);
 						}
 					}}
