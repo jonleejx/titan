@@ -1,6 +1,7 @@
 // Market listing rules of the sell, item and "My listings" screens: the price
 // limit and the words for a listing that asks for items. Platform-free
 // (bun-tested).
+import { isCraftedQuality } from "@hype/contracts/items";
 import {
 	LISTING_PRICE_MULTIPLIER,
 	type Listing,
@@ -24,8 +25,11 @@ export function listingCap(item: PricedItem): number | null {
 export function capHint(item: PricedItem): string {
 	const cap = listingCap(item);
 	if (cap === null) {
-		// The shop price of a Titanium item is that of the item it was made from,
-		// which this answer does not carry; the server checks it.
+		// The shop price of a Titanium or crafted item is that of the item it was
+		// made from, which this answer does not carry; the server checks it.
+		if (isCraftedQuality(item.quality)) {
+			return `A crafted item can be listed for at most ${LISTING_PRICE_MULTIPLIER} times the shop price of the item it was made from, a Chemistry Set for at most a fixed price set by its rarity.`;
+		}
 		return item.quality === "Titanium"
 			? `A Titanium item can be listed for at most ${LISTING_PRICE_MULTIPLIER} times the shop price of the item it was made from.`
 			: "This item is not sold in the shop, so its price has no upper limit.";

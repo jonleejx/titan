@@ -22,6 +22,7 @@ describe("the most a seller can ask", () => {
 		expect(listingCap(unsold)).toBeNull();
 		expect(capHint(unsold)).toContain("no upper limit");
 		expect(capHint({ ...unsold, quality: "Titanium" })).toContain("Titanium");
+		expect(capHint({ ...unsold, quality: "Divine" })).toContain("crafted");
 	});
 });
 
