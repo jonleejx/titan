@@ -1,5 +1,23 @@
 // titan-mapfetch: the next map and who picked it (see state.sp; included by ../titan-mapfetch.sp).
 
+public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max)
+{
+	CreateNative("TitanMapfetch_Downloading", Native_Downloading);
+	return APLRes_Success;
+}
+
+// bool TitanMapfetch_Downloading(char[] map, int maxlen): the picked next map while it still downloads. sm_nextmap has
+// the one before it until then, so umc-rockthevote asks here first (#4036).
+public any Native_Downloading(Handle plugin, int params)
+{
+	if (g_sVoted[0] == '\0')
+	{
+		return false;
+	}
+	SetNativeString(1, g_sVoted, GetNativeCell(2));
+	return true;
+}
+
 // map was picked: why and by whom. Comes before or after sm_nextmap changes to it.
 void Claim(const char[] map, NextWhy why, const char[] by)
 {

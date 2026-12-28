@@ -11,6 +11,8 @@ The map vote, nominate and rtv of the x1000 Hub (`TITAN_HUB_PLUGINS` with `umc-c
   needed nor in the votes, and the count is made again when somebody goes AFK or comes back (`<titan/afk>`).
 - `umc-rockthevote.sp` waits while a NativeVotes vote is open (titantf/titan#3124): upstream sees only SourceMod's own votes,
   and the map change after a won vote threw the open one away.
+- `umc-rockthevote.sp` goes to the map vote's winner while `titan-mapfetch` still downloads it (titantf/titan#4036): upstream
+  takes `sm_nextmap`, which is the map before it until the download is done.
 - `umc-core.sp` reads a map's own `"weight"` from the map cycle (titantf/titan#110): `"zm_manor" { "weight" "3" }`
   comes up three times as often as a map without one. Upstream needs its `umc-weight` plugin for that.
 - Workshop maps (titantf/titan#2299): `include/umc_workshop.inc` turns the map list's `workshop_<id>` into the game's
