@@ -406,12 +406,14 @@ addons_install() {
 		tf2_install "$B_HIT" "$B_ROLL" "$TF/sound/bowling/"
 	fi
 	# Dodgeball: the archive's plugin sends rockets only on a map whose name starts with tfdb_, never on a Workshop map (#4086).
-	x=$SM/plugins/disabled/dodgeball/tf2_dodgeball.smx
-	if [[ -f $x ]]; then
-		if python3 -I "$G/server/dodgeball_maps.py" "$x" "$BUILD/tf2_dodgeball.smx" >>"$LOG" 2>&1; then
-			chmod a+r "$BUILD/tf2_dodgeball.smx"; tf2_install "$BUILD/tf2_dodgeball.smx" "$SM/plugins/disabled/dodgeball/"
-		elif [[ $? != 3 ]]; then say "WARNING: tf2_dodgeball is not the file #4086 corrects, no rockets on Workshop maps"; fi
-	fi
+	# Fort Wars turns itself off the same way without fw_: ctf_minetest (#4096).
+	for x in dodgeball/tf2_dodgeball fortwars/fortwars; do
+		[[ -f $SM/plugins/disabled/$x.smx ]] || continue
+		n=${x#*/}.smx
+		if python3 -I "$G/server/dodgeball_maps.py" "$SM/plugins/disabled/$x.smx" "$BUILD/$n" >>"$LOG" 2>&1; then
+			chmod a+r "$BUILD/$n"; tf2_install "$BUILD/$n" "$SM/plugins/disabled/${x%/*}/"
+		elif [[ $? != 3 ]]; then say "WARNING: $n is not the file #4086 and #4096 correct, it does nothing on Workshop maps"; fi
+	done
 	# Prop Hunt (P_CFG): map-cfg/prophunt/ph_.cfg loads the archive's disabled/prophunt/prophunt, which turns itself off
 	# on a map without data/prophunt/maps/<first two parts of the map name>.cfg (data/prophunt/README.md).
 	if [[ -n ${P_CFG:-} ]]; then

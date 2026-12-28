@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
-"""Dodgeball on Workshop maps (titantf/titan#4086).
+"""Dodgeball and Fort Wars on Workshop maps (titantf/titan#4086, #4096).
 
-    python3 -I dodgeball_maps.py <tf2_dodgeball.smx> <new file>
+    python3 -I dodgeball_maps.py <tf2_dodgeball.smx or fortwars.smx> <new file>
 
-The plugin has no source here. It sends rockets only when the map's name starts with
-"tfdb_", and TF2 names a Workshop map "workshop/tfdb_x.ugc123", so there it did nothing.
-The check is `StrContains(map, "tfdb_") == 0`; it becomes `StrContains(map, "tfdb_") + 1`,
-which is true wherever "tfdb_" is in the name. Two instructions of the same length change.
+These plugins have no source here. Each works only when the map's name starts with "tfdb_" or
+"fw_", and TF2 names a Workshop map "workshop/tfdb_x.ugc123", so there they did nothing.
+Dodgeball: `StrContains(map, "tfdb_") == 0` becomes `StrContains(map, "tfdb_") + 1`, true
+wherever "tfdb_" is in the name. Fort Wars: `strncmp(map, "fw_", 3)` compares 0 letters, so
+every map passes (ctf_minetest has no "fw_"; only the Fort Wars mode loads the plugin).
 Exit 0: the new file is written. Exit 3: the plugin has the change already. Exit 1: another plugin.
 """
 import struct, sys, zlib
 
 HEAD = "<IHBIIBII"  # magic, version, compression, size on disk, size, sections, names, start of the packed part
 MAGIC = 0x53504646
-PUSH_ADR, SYSREQ_N, ZERO_ALT, EQ, ADD_C = 133, 135, 90, 95, 87
+PUSH_C, PUSH2_C, PUSH_ADR, SYSREQ_N, ZERO_ALT, EQ, ADD_C = 39, 138, 133, 135, 90, 95, 87
+
+# The text, the code around it (first cell counted from the text; None: any), the cell to change, old, new.
+CHECKS = (
+    (b"tfdb_\0", 1, (PUSH_ADR, None, SYSREQ_N, None, 3), 6, (ZERO_ALT, EQ), (ADD_C, 1)),
+    (b"fw_\0", -6, (PUSH2_C, 0, None, PUSH_ADR, None, PUSH_C, None, SYSREQ_N, None, 4, ZERO_ALT, EQ), -4, (3,), (0,)),
+)
 
 
 def unpack(raw):
@@ -35,21 +42,22 @@ def change(data):
     parts = dict(sections(data))
     at = parts[".data"][0]
     at += struct.unpack_from("<I", data, at + 8)[0]
-    text = data.index(b"tfdb_\0", at) - at
+    texts = [data.find(check[0], at) - at for check in CHECKS]
     at = parts[".code"][0]
     size, start = struct.unpack_from("<I", data, at)[0], struct.unpack_from("<I", data, at + 12)[0]
     code = struct.unpack_from(f"<{size // 4}i", data, at + start)
-    found = [i for i in range(len(code) - 8)
-             if code[i] == text and code[i + 1] == PUSH_ADR and code[i + 3] == SYSREQ_N and code[i + 5] == 3]
+    found = [(i + cell, old, new) for text, (_, first, around, cell, old, new) in zip(texts, CHECKS)
+             for i in range(max(0, -first), len(code) - 8)
+             if code[i] == text and all(want in (None, code[i + first + n]) for n, want in enumerate(around))]
     if len(found) != 1:
         raise ValueError("the map check is not in this plugin")
-    cell = found[0] + 6
-    if code[cell:cell + 2] == (ADD_C, 1):
+    cell, old, put = found[0]
+    if code[cell:cell + len(put)] == put:
         return None
-    if code[cell:cell + 2] != (ZERO_ALT, EQ):
+    if code[cell:cell + len(old)] != old:
         raise ValueError("the map check is another one")
     new = bytearray(data)
-    struct.pack_into("<2i", new, at + start + 4 * cell, ADD_C, 1)
+    struct.pack_into(f"<{len(put)}i", new, at + start + 4 * cell, *put)
     return bytes(new)
 
 
