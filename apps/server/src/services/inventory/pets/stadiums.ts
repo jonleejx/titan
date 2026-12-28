@@ -34,7 +34,9 @@ import { announceStadium } from "./stadium-chat";
 import { playersStadium, rotationMaps } from "./stadium-maps";
 import { petName, tellBeaten } from "./stadium-notices";
 import {
+	barredUntil,
 	foodOf,
+	freeSlot,
 	guildKey,
 	playerKey,
 	type StadiumClaimant,
@@ -126,15 +128,11 @@ async function openStadium(owner: Owner, map: string, now: Date) {
 
 /** They lost this stadium just now and have to wait. */
 function checkBarred(
-	{ barred }: StadiumDoc,
+	stadium: StadiumDoc,
 	{ key, userId }: StadiumClaimant,
 	now: Date
 ): void {
-	if (
-		barred &&
-		barred.until > now &&
-		[key, playerKey(userId)].includes(barred.holder)
-	) {
+	if (barredUntil(stadium, [key, playerKey(userId)], now)) {
 		throw refuse(
 			"STADIUM_BARRED",
 			`You lost this stadium. You can come back ${STADIUM.barredHours} hours after that.`
@@ -265,12 +263,15 @@ async function takeOver(
 ): Promise<void> {
 	const lost = stadium.holder;
 	const beaten = await sendHome(stadium, () => true, now, session);
-	stadium.barred = lost
-		? {
+	if (lost) {
+		stadium.losers = [
+			...(stadium.losers ?? []).filter(({ until }) => until > now),
+			{
 				holder: lost,
 				until: new Date(now.getTime() + STADIUM.barredHours * 3_600_000),
-			}
-		: null;
+			},
+		];
+	}
 	await tellBeaten(beaten, stadium.map, by, session);
 	await startReign(stadium, claimant, now, session);
 }
@@ -312,6 +313,7 @@ export async function challengeStadium(
 		async (stadium, session) => {
 			const claimant = await claimantOf(userId, session);
 			checkFight(stadium, claimant, now);
+			await freeSlot(claimant, session);
 			const pets = await readyPets(
 				userId,
 				petIds,

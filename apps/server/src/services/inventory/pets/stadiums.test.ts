@@ -265,6 +265,40 @@ describe("a fight", () => {
 		expect((await stadium())?.holder).toBe(`user:${holder.userId}`);
 	});
 
+	test("everyone who lost it waits, not only the last one", async () => {
+		const third = await makePlayer("third");
+		const all = [holder, rival, third];
+		await enter(holder);
+		await makeDefenders(1);
+		await playOn(server, MAP, all, later(1));
+		await fight(rival, [(await pet(rival)).id], later(1));
+		await makeDefenders(1);
+		await playOn(server, MAP, all, later(2));
+		await fight(third, [(await pet(third)).id], later(2));
+		await makeDefenders(1);
+		const back = await pet(holder);
+		await playOn(server, MAP, all, later(2.75));
+		await refused(fight(holder, [back.id], later(2.75)), "STADIUM_BARRED");
+		const { you } = await stadiumDetail(holder, MAP, later(2.75));
+		expect(you?.barredUntil).toBe(later(3).toISOString());
+	});
+
+	test("is refused before it starts when they hold the most already", async () => {
+		await enter(holder);
+		await playOn(server, "ctf_2fort", [rival], NOW);
+		await enter(rival, NOW, "ctf_2fort");
+		await playOn(server, "koth_harvest_final", [rival], NOW);
+		await enter(rival, NOW, "koth_harvest");
+		// They would lose it, and pay for that with food.
+		await makeDefenders(5000);
+		const { id, serial } = await pet(rival);
+		await playOn(server, MAP, [holder, rival], later(1));
+		await refused(fight(rival, [id], later(1)), "STADIUM_LIMIT");
+		expect(await PetStadiumBattleModel.countDocuments({})).toBe(0);
+		const row = await InventoryItemModel.findOne({ serial }).lean();
+		expect(row?.pet?.food).toBe(80);
+	});
+
 	test("not with yourself, and not for an empty stadium", async () => {
 		const { id } = await pet(holder);
 		await refused(fight(holder, [id], NOW), "STADIUM_EMPTY");
@@ -309,6 +343,31 @@ describe("the pay", () => {
 		});
 		await settleDueStadiums(live, later(3));
 		expect(await earned(holder)).toBe(STADIUM.dayCents);
+	});
+
+	test("an hour counts for the day it ends in, or the next when that is paid", async () => {
+		const evening = new Date("2026-12-28T20:57:00Z");
+		await playOn(server, MAP, [holder, rival], evening);
+		await enter(holder, evening);
+		await settleDueStadiums(live, new Date("2026-12-29T00:02:00Z"));
+		const days = async () =>
+			(
+				await PetStadiumDayModel.find({ userId: holder.userId })
+					.sort({ day: 1 })
+					.lean()
+			).map(({ cents, day }) => [day, cents]);
+		expect(await days()).toEqual([["2026-12-28", 10 + 12 + 14]]);
+
+		await PetStadiumDayModel.updateMany({}, { cents: 0, open: false });
+		await PetStadiumModel.updateOne(
+			{ map: MAP },
+			{ $set: { "pets.$[].paidHours": 0 } }
+		);
+		await callPetBack(holder, MAP, new Date("2026-12-29T00:30:00Z"));
+		expect(await days()).toEqual([
+			["2026-12-28", 0],
+			["2026-12-29", 10 + 12 + 14],
+		]);
 	});
 
 	test("a pet without food goes home and earns no more", async () => {

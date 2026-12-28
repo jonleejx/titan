@@ -35,6 +35,7 @@ import {
 } from "./stadium-maps";
 import { cardsOf, guildsOf } from "./stadium-players";
 import {
+	barredUntil,
 	foodOf,
 	guildKey,
 	payDay,
@@ -293,12 +294,8 @@ async function youIn(
 		keysOf(viewer.userId),
 		todayCents(viewer.userId, now),
 	]);
-	const barred = doc?.barred;
 	return {
-		barredUntil:
-			barred && barred.until > now && keys.includes(barred.holder)
-				? barred.until.toISOString()
-				: null,
+		barredUntil: doc ? iso(barredUntil(doc, keys, now)) : null,
 		here: here === map,
 		inGuild: keys.length > 1,
 		own: held && keys.includes(doc?.holder ?? ""),

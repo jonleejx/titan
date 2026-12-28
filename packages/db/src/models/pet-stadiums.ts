@@ -43,22 +43,24 @@ const defenderSchema = new Schema(
 // change starts with an update of `rev`, so two at once go one after the other.
 const petStadiumSchema = new Schema(
 	{
-		// Who lost it last and cannot come back until then.
-		barred: {
-			default: null,
-			type: new Schema(
-				{
-					holder: { required: true, type: String },
-					until: { required: true, type: Date },
-				},
-				{ _id: false }
-			),
-		},
 		// The next moment a pet earns something or goes home.
 		dueAt: { default: null, type: Date },
 		heldSince: { default: null, type: Date },
 		// "guild:<id>" or "user:<id>"; null: nobody.
 		holder: { default: null, type: String },
+		// Who lost it and cannot come back until then, the last one at the end.
+		losers: {
+			default: [],
+			type: [
+				new Schema(
+					{
+						holder: { required: true, type: String },
+						until: { required: true, type: Date },
+					},
+					{ _id: false }
+				),
+			],
+		},
 		// The map without its version, as splitMapVersion gives it.
 		map: { required: true, type: String },
 		pets: { default: [], type: [defenderSchema] },

@@ -40,9 +40,10 @@ export interface StadiumPetRow extends BredPetRow {
 
 export interface StadiumDoc {
 	_id: ObjectId;
-	barred: { holder: string; until: Date } | null;
 	heldSince: Date | null;
 	holder: string | null;
+	/** Missing in a stadium that nobody lost yet. */
+	losers?: { holder: string; until: Date }[];
 	map: string;
 	pets: StadiumPetRow[];
 	protectedUntil: Date | null;
@@ -66,6 +67,15 @@ export const payDay = (at: Date): string => at.toISOString().slice(0, 10);
 export const foodOf = ({ food, foodAt }: StadiumPetRow, now: Date): number =>
 	stadiumFood(food, foodAt, now);
 
+/** Until when a holder with one of these keys cannot come back, or null. */
+export const barredUntil = (
+	{ losers = [] }: Pick<StadiumDoc, "losers">,
+	keys: readonly string[],
+	now: Date
+): Date | null =>
+	losers.findLast(({ holder, until }) => until > now && keys.includes(holder))
+		?.until ?? null;
+
 /** Take the stadium of `map` for this transaction; null when it has none yet. */
 export const takeStadium = (
 	map: string,
@@ -77,29 +87,50 @@ export const takeStadium = (
 		{ returnDocument: "after", session }
 	).lean<StadiumDoc>();
 
-/** Add what a pet earned to its owner's day, up to what a day can bring. */
+/**
+ * Add what a pet earned to its owner's day, up to what a day can bring. What
+ * comes after that day is paid goes to `today`.
+ */
 async function earn(
 	userId: ObjectId,
-	cents: number,
-	now: Date,
+	{ cents, day }: { cents: number; day: string },
+	today: string,
 	session: ClientSession
 ): Promise<void> {
-	const day = payDay(now);
 	const row = await PetStadiumDayModel.findOne(
 		{ day, userId },
-		{ cents: 1 },
-		{
-			session,
-		}
-	).lean<{ cents: number }>();
-	const total = Math.min(STADIUM.dayCents, (row?.cents ?? 0) + cents);
-	if (total !== row?.cents) {
-		await PetStadiumDayModel.updateOne(
-			{ day, userId },
-			{ $set: { cents: total }, $setOnInsert: { open: true } },
-			{ session, upsert: true }
-		);
+		{ cents: 1, open: 1 },
+		{ session }
+	).lean<{ cents: number; open: boolean }>();
+	const more = Math.min(cents, STADIUM.dayCents - (row?.cents ?? 0));
+	if (more <= 0) {
+		return;
 	}
+	if (row?.open === false && day !== today) {
+		await earn(userId, { cents: more, day: today }, today, session);
+		return;
+	}
+	await PetStadiumDayModel.updateOne(
+		{ day, userId },
+		{ $inc: { cents: more }, $setOnInsert: { open: true } },
+		{ session, upsert: true }
+	);
+}
+
+/** What the hours `from` up to `to` of a pet bring, by the UTC day each ends in. */
+function centsByDay(
+	placedAt: Date,
+	from: number,
+	to: number
+): Map<string, number> {
+	const days = new Map<string, number>();
+	for (let hour = from; hour < to; hour += 1) {
+		const end = placedAt.getTime() + (hour + 1) * STADIUM_HOUR_MS;
+		// An hour that ends at 00:00 is the last one of the day before.
+		const day = payDay(new Date(end - 1));
+		days.set(day, (days.get(day) ?? 0) + stadiumPay(hour, hour + 1));
+	}
+	return days;
 }
 
 /** Count the full hours a pet stayed that are not paid yet. */
@@ -111,7 +142,11 @@ async function payHours(
 	const until = Math.min(now.getTime(), pet.homeAt.getTime());
 	const hours = Math.floor((until - pet.placedAt.getTime()) / STADIUM_HOUR_MS);
 	if (hours > pet.paidHours) {
-		await earn(pet.userId, stadiumPay(pet.paidHours, hours), now, session);
+		const days = centsByDay(pet.placedAt, pet.paidHours, hours);
+		for (const [day, cents] of days) {
+			// biome-ignore lint/performance/noAwaitInLoops: one transaction, one write at a time
+			await earn(pet.userId, { cents, day }, payDay(now), session);
+		}
 		pet.paidHours = hours;
 	}
 }
@@ -191,13 +226,11 @@ const stadiumLimit = (most: number) =>
 		`You hold ${most} stadiums already, and that is the most. Call your pets back from one first.`
 	);
 
-/** Give the empty stadium to `claimant`, who then puts a pet in. */
-export async function startReign(
-	stadium: StadiumDoc,
-	{ guild, key, kind, userId }: StadiumClaimant,
-	now: Date,
+/** A free place for one more stadium of `claimant`; refused when there is none. */
+export async function freeSlot(
+	{ key, kind }: StadiumClaimant,
 	session: ClientSession
-): Promise<void> {
+): Promise<number> {
 	const most = stadiumLimits(kind).stadiums;
 	const held = await PetStadiumModel.find(
 		{ holder: key },
@@ -213,6 +246,18 @@ export async function startReign(
 	if (slot === undefined) {
 		throw stadiumLimit(most);
 	}
+	return slot;
+}
+
+/** Give the empty stadium to `claimant`, who then puts a pet in. */
+export async function startReign(
+	stadium: StadiumDoc,
+	claimant: StadiumClaimant,
+	now: Date,
+	session: ClientSession
+): Promise<void> {
+	const { guild, key, userId } = claimant;
+	const slot = await freeSlot(claimant, session);
 	stadium.heldSince = now;
 	stadium.holder = key;
 	stadium.slot = slot;
@@ -252,15 +297,22 @@ export async function saveStadium(
 	stadium: StadiumDoc,
 	session: ClientSession
 ): Promise<void> {
-	const { barred, heldSince, holder, pets, protectedUntil, slot } = stadium;
+	const {
+		heldSince,
+		holder,
+		losers = [],
+		pets,
+		protectedUntil,
+		slot,
+	} = stadium;
 	await PetStadiumModel.updateOne(
 		{ _id: stadium._id },
 		{
 			$set: {
-				barred,
 				dueAt: dueAtOf(pets),
 				heldSince,
 				holder,
+				losers,
 				pets,
 				protectedUntil,
 				slot,
