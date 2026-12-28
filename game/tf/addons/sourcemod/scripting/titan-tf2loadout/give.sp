@@ -16,6 +16,10 @@ static bool s_bOwn[MAXPLAYERS + 1];
 static char s_sLogged[MAXPLAYERS + 1][GIVE_LOG];
 /* The log said on this map that tf_econ_data is missing. */
 static bool s_bToldEcon;
+/* The charge of our Medi Gun that a resupply took just now, its item number, and until when that counts. */
+static float s_fCharge[MAXPLAYERS + 1];
+static int s_iChargeItem[MAXPLAYERS + 1];
+static float s_fChargeUntil[MAXPLAYERS + 1];
 
 void Give_Start()
 {
@@ -48,6 +52,7 @@ void Give_Forget(int client)
 	Worn_ForgetTell(client);
 	Worn_Forget(client);
 	Weapons_Forget(client);
+	s_fChargeUntil[client] = 0.0;
 	Wrench_Forget(client);
 	Hats_Forget(client);
 	Late_Set(client, false);
@@ -58,7 +63,27 @@ public void Give_OnSpawn(Event event, const char[] name, bool dontBroadcast)
 {
 	int client = GetClientOfUserId(event.GetInt("userid"));
 	s_sLogged[client][0] = '\0';
+	s_fChargeUntil[client] = 0.0; // comes after the items of this spawn: a new life starts without charge
 	Worn_OnSpawn(client);
+}
+
+/** TF2 took this weapon of ours at a resupply, as it is none of the player's own; it is there until the end of the frame. */
+void Charge_Keep(int client, int weapon)
+{
+	if (weapon > MaxClients && HasEntProp(weapon, Prop_Send, "m_flChargeLevel"))
+	{
+		s_fCharge[client] = GetEntPropFloat(weapon, Prop_Send, "m_flChargeLevel");
+		s_iChargeItem[client] = GetEntProp(weapon, Prop_Send, "m_iItemDefinitionIndex");
+		s_fChargeUntil[client] = GetGameTime() + 1.0;
+	}
+}
+
+/** The charge for our new Medi Gun: the kept one when it is the same item (another one starts empty, as in TF2), else `charge`. */
+float Charge_Take(int client, int defindex, float charge)
+{
+	bool kept = GetGameTime() < s_fChargeUntil[client] && s_iChargeItem[client] == defindex && s_fCharge[client] > charge;
+	s_fChargeUntil[client] = 0.0;
+	return kept ? s_fCharge[client] : charge;
 }
 
 public void Give_OnInventory(Event event, const char[] name, bool dontBroadcast)

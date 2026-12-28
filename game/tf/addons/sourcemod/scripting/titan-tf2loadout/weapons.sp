@@ -56,6 +56,7 @@ void Weapons_Remember(int client, bool own)
 		s_iOwnRef[i] = own || (now != 0 && now == s_iGivenRef[i]) ? now : INVALID_ENT_REFERENCE;
 		if (own)
 		{
+			Charge_Keep(client, EntRefToEntIndex(s_iGivenRef[i]));
 			s_iGivenRef[i] = INVALID_ENT_REFERENCE;
 			s_bStreak[i] = false;
 			s_iStrange[i] = -1;
@@ -347,6 +348,10 @@ bool Weapons_Put(int client, int slot, TFClassType cls, const Tf2Item item)
 	if (weapon == -1)
 	{
 		return false;
+	}
+	if (HasEntProp(weapon, Prop_Send, "m_flChargeLevel"))
+	{
+		charge = Charge_Take(client, item.defindex, charge);
 	}
 	Items_SetLook(weapon, item);
 	Wrench_Before(client, slot);
