@@ -63,6 +63,7 @@
 #include <titan/common/campaign>
 #include <titan/common/chat>
 #include <titan/version>
+#include <titan/hidden>
 #include <titan/nopay>
 #include <titan/playerboss>
 #include <titan/common/entity>
