@@ -43,7 +43,7 @@ export function BookTile({
 	wanted = false,
 }: {
 	item: CollectionItem;
-	/** Set when the tile can be slotted. */
+	/** Set in the player's own book: an item in the backpack can go in. */
 	onSlot?: (item: CollectionItem) => void;
 	/** Set in the player's own book: a slotted item can come out again. */
 	onTakeOut?: (item: CollectionItem) => void;
@@ -52,7 +52,9 @@ export function BookTile({
 }) {
 	const { ownership } = item;
 	const past = !item.owned && Boolean(ownership);
-	const press = item.owned ? onTakeOut : onSlot;
+	// Nothing to slot in: a press opens the item's card, with how to get it.
+	const slot = item.available ? onSlot : undefined;
+	const press = item.owned ? onTakeOut : slot;
 	return (
 		<div className="min-w-0" ref={wanted ? showTile : undefined}>
 			<div className="relative">

@@ -245,12 +245,12 @@ export function TradingCards({ query }: { query: string }) {
 											/>
 										</CardArtTrigger>
 									) : (
+										// No art to open: a press shows how to get the card.
 										<ItemTile
 											count={card.count}
 											item={card}
 											missing={card.count === 0}
 											size="fill"
-											tooltip={false}
 										/>
 									)}
 									{card.base ? <SfmBaseChip base={card.base} /> : null}

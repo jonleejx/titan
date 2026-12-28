@@ -287,10 +287,10 @@ function BookTop({
 				<Alert>
 					<InfoIcon />
 					<AlertDescription>
-						Click a missing item to slot it in from your inventory. Items marked
-						with ! are in your backpack, and Auto slot adds many of them at
-						once. Click a slotted item to take it out again. Each item pays its
-						XP once.
+						Click an item marked with ! to slot it in from your backpack, or use
+						Auto slot to add many at once. Click any other missing item to see
+						how to get it. Click a slotted item to take it out again. Each item
+						pays its XP once.
 					</AlertDescription>
 				</Alert>
 			) : null}

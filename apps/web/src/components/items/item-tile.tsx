@@ -293,14 +293,14 @@ export function ItemTile({
 	/** The one large tile of an item's window or page: a coin turns. */
 	turning?: boolean;
 }) {
-	const copy = given ?? GONE;
-	const item = asPresent(shineOf(copy, missing));
+	const copy = shineOf(given ?? GONE, missing);
+	const item = asPresent(copy);
 	const inside = insideOf(copy);
 	// A present someone else wrapped hides what is inside, its card too.
 	const hidden = item !== copy && !inside;
-	// A tile without an action and without a tooltip (e.g. inside a link, or a
-	// missing card) is a picture, not a button: no no-op Tab stop, no
-	// interactive content nested in an <a>.
+	// A tile without an action and without a tooltip (e.g. inside a link) is a
+	// picture, not a button: no no-op Tab stop, no interactive content nested
+	// in an <a>.
 	const interactive = Boolean(onClick) || (tooltip && given !== null);
 	const Tag = interactive ? "button" : "span";
 	const many = count !== undefined && count > 1 ? count : undefined;

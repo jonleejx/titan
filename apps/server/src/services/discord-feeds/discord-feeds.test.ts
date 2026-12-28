@@ -15,6 +15,7 @@ import {
 } from "@hype/db";
 
 import { postsDone } from "../../lib/discord-work";
+import { absoluteSiteUrl } from "../../lib/site";
 import {
 	clearTestDatabase,
 	resetTestDatabase,
@@ -73,6 +74,19 @@ afterAll(async () => {
 });
 
 describe("posting", () => {
+	test("a picture kept on the site goes out with its full address", () => {
+		const pictureOf = (image: string) => {
+			const [embed] = cardMessage({ image, title: "Hello" }).embeds as {
+				image?: { url: string };
+			}[];
+			return embed?.image?.url;
+		};
+		expect(pictureOf("/art/a.webp")).toBe(absoluteSiteUrl("/art/a.webp"));
+		expect(pictureOf("https://media.titan.tf/a.png")).toBe(
+			"https://media.titan.tf/a.png"
+		);
+	});
+
 	test("a feed without a webhook posts and stores nothing", async () => {
 		const { bodies, fetchImpl } = discord();
 		expect(
