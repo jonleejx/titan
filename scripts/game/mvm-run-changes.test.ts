@@ -64,6 +64,17 @@ describe("votes", () => {
 		expect(check).toBeLessThan(result.indexOf("g_cvFast.SetBool("));
 	});
 
+	test("who does not vote on a mode says no (#3773)", () => {
+		const places: [file: string, head: string][] = [
+			["fast.sp", "static bool Fast_VotePassed("],
+			["mods-menu.sp", "static bool Mods_VotePassed("],
+			["chaos.sp", "static void Chaos_CountVoters("],
+		];
+		for (const [file, head] of places) {
+			expect(body(file, head)).toContain("Vote_Active(afk, true)");
+		}
+	});
+
 	test("only defenders vote on a mode, and AFK ones do not count (#3259)", () => {
 		expect(body("vote.sp", "bool Vote_IsDefender(")).toContain("TFTeam_Red");
 		const places: [file: string, head: string][] = [

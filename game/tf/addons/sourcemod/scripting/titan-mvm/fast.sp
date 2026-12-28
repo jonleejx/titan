@@ -18,7 +18,7 @@
 
 #define FAST_CASH 30000
 #define FAST_VOTE_TIME 20
-#define FAST_VOTE_SHARE 0.6
+#define FAST_VOTE_SHARE 0.5                  // more than this share of the defenders: not voting is a no (#3773)
 
 ConVar g_cvFast;
 static ConVar g_cvFastVote;
@@ -444,7 +444,7 @@ public int Fast_OnNative(Handle vote, MenuAction action, int param1, int param2)
 	}
 	else if (action == MenuAction_VoteEnd)
 	{
-		bool passed = Fast_YesShare(param1, param2) >= FAST_VOTE_SHARE;
+		bool passed = Fast_VotePassed(param1, param2);
 		if (passed)
 		{
 			NativeVotes_DisplayPass(vote, g_bFastVoteOn ? "Fast mode on" : "Fast mode off");
@@ -466,17 +466,17 @@ public int Fast_OnMenu(Menu menu, MenuAction action, int param1, int param2)
 	}
 	else if (action == MenuAction_VoteEnd)
 	{
-		Fast_Result(Fast_YesShare(param1, param2) >= FAST_VOTE_SHARE);
+		Fast_Result(Fast_VotePassed(param1, param2));
 	}
 	return 0;
 }
 
-static float Fast_YesShare(int winner, int packed)
+static bool Fast_VotePassed(int winner, int packed)
 {
-	int votes, total;
+	int votes, total, afk;
 	GetMenuVoteInfo(packed, votes, total);
-	float share = total > 0 ? float(votes) / float(total) : 0.0;
-	return winner == 0 ? share : 1.0 - share;
+	int active = Vote_Active(afk, true);
+	return Mods_VotePasses(Mods_YesVotes(winner, votes, total), active > total ? active : total, FAST_VOTE_SHARE);
 }
 
 static void Fast_Result(bool passed)
@@ -484,7 +484,7 @@ static void Fast_Result(bool passed)
 	LogMessage("The Fast mode %s vote %s.", g_bFastVoteOn ? "on" : "off", passed ? "passed" : "failed");
 	if (!passed)
 	{
-		Titan_PrintToChatAll("The Fast mode vote failed.");
+		Titan_PrintToChatAll("The Fast mode vote failed: more than half of the defenders must say yes.");
 		return;
 	}
 	// The vote ran 20 seconds: a wave may have started meanwhile (#3257).
