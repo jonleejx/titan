@@ -5,6 +5,9 @@
 // announces each granted item. The panel lists the notice `label` ("Epic Chest
 // + Supply Drop Fragment") and the chat lines its `items` (name, quality, qty),
 // both from WEEKLY_REWARD_TIERS, so new rewards need no plugin change.
+// The panel opens by itself, so its button is on 0: 1 to 6 are weapon keys (#3935).
+
+#include <titan/menu>
 
 void Weekly_OnReward(int client, JSONObject data)
 {
@@ -32,6 +35,7 @@ void Weekly_OnReward(int client, JSONObject data)
 	Format(text, sizeof(text), "%s\nYou have unlocked the following rewards\nfor having played here %d hours in 7 days.\n \n - %s\n \n", heading, hours, label);
 	Panel panel = new Panel();
 	panel.DrawText(text);
+	panel.CurrentKey = TITAN_MENU_KEY_EXIT;
 	panel.DrawItem("Continue", ITEMDRAW_CONTROL);
 	panel.Send(client, Panel_Nothing, MENU_TIME_FOREVER);
 	delete panel;
