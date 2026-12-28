@@ -461,7 +461,7 @@ bool SideQuestFort_Setup(char[] why, int maxlen)
 	}
 	else if (QL_IsMvM())
 	{
-		strcopy(g_sSqGoal, SQ_GOAL_LEN, "Keep the fort by the bomb hatch standing through the wave");
+		strcopy(g_sSqGoal, SQ_GOAL_LEN, "Keep the fort by the bomb hatch standing until the clock or the wave ends");
 	}
 	else
 	{

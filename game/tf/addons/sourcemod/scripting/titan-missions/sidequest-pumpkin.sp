@@ -307,7 +307,7 @@ bool SideQuestPumpkin_Setup(char[] why, int maxlen)
 	s_iSqPumpkinTarget = SideQuest_PumpkinTarget(SideQuest_CountPlaying());
 	if (SideQuestPumpkin_Fill() == 0)
 	{
-		strcopy(why, maxlen, "no openSlot spots for pumpkins on this map");
+		strcopy(why, maxlen, "no free spots for pumpkins on this map");
 		return false;
 	}
 	s_flSqPumpkinNext = GetGameTime() + SQ_PUMPKIN_REFILL;
