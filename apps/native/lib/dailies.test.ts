@@ -6,6 +6,8 @@ import type { DailiesState } from "@hype/contracts/progression";
 import {
 	dailyRewardLabel,
 	dailyTaskAction,
+	doneOnWebsite,
+	steamGroupBlock,
 	weeklyClaimPath,
 	weeklyTierView,
 	withWeeklyClaimed,
@@ -21,6 +23,28 @@ describe("dailyTaskAction", () => {
 	test("claimed tasks are done either way", () => {
 		expect(dailyTaskAction({ available: false, manual: true })).toBe("done");
 		expect(dailyTaskAction({ available: false, manual: false })).toBe("done");
+	});
+});
+
+test("a reaction is given on the website, a comment in the app", () => {
+	expect(doneOnWebsite({ key: "forumReact" })).toBe(true);
+	expect(doneOnWebsite({ key: "forumComment" })).toBe(false);
+});
+
+describe("the Steam group reward", () => {
+	test("a member can claim it, also before Steam has answered", () => {
+		expect(steamGroupBlock("member")).toBeNull();
+		expect(steamGroupBlock(undefined)).toBeNull();
+	});
+
+	test("anyone else reads why not; only a player outside it can join", () => {
+		expect(steamGroupBlock("not-member")).toEqual({
+			join: true,
+			text: "You are not in the group yet.",
+		});
+		expect(steamGroupBlock("private")?.join).toBe(false);
+		expect(steamGroupBlock("private")?.text).toContain("public");
+		expect(steamGroupBlock("unavailable")?.text).toContain("Try again");
 	});
 });
 

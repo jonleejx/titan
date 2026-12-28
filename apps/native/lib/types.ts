@@ -148,6 +148,8 @@ export interface ServerDetailResponse {
 
 export interface ServersResponse {
 	servers: ServerView[];
+	/** False while the status check stands still: no state is unknown, not down. */
+	statusKnown?: boolean;
 	updatedAt: string;
 }
 

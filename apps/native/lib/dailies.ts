@@ -1,6 +1,7 @@
 import type {
 	DailiesState,
 	DailyTask,
+	SteamGroupState,
 	WeeklyPlaytimeTier,
 } from "@hype/contracts/progression";
 
@@ -16,6 +17,37 @@ export function dailyTaskAction(
 		return "done";
 	}
 	return task.manual ? "claim" : "go";
+}
+
+/**
+ * True for a task that only the website can do: the app shows the forum, but
+ * nobody can react there.
+ */
+export const doneOnWebsite = ({ key }: Pick<DailyTask, "key">): boolean =>
+	key === "forumReact";
+
+export const STEAM_GROUP_URL = "https://steamcommunity.com/groups/titantf";
+
+/** Why the Steam group reward cannot be claimed yet; null when it can. */
+export function steamGroupBlock(
+	state: SteamGroupState | undefined
+): { join: boolean; text: string } | null {
+	switch (state) {
+		case "not-member":
+			return { join: true, text: "You are not in the group yet." };
+		case "private":
+			return {
+				join: false,
+				text: "Your Steam groups are hidden. Set your Steam profile to public, then check again.",
+			};
+		case "unavailable":
+			return {
+				join: false,
+				text: "Steam is not answering right now. Try again in a minute.",
+			};
+		default:
+			return null;
+	}
 }
 
 /**

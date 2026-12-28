@@ -4,11 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 
 import { Byline, CommentRow } from "@/components/forum/comment-row";
-import { ReplyComposer } from "@/components/forum/reply-composer";
+import { ForumText } from "@/components/forum/forum-text";
+import { PollCard } from "@/components/forum/poll-card";
+import {
+	ReplyComposer,
+	type ReplyTarget,
+} from "@/components/forum/reply-composer";
 import { KeyboardScreen } from "@/components/keyboard-screen";
 import { LoadMore, Refresh, StateView } from "@/components/ui";
 import { useApi, useInfiniteApi } from "@/hooks/use-api";
-import { htmlToText, plural } from "@/lib/format";
+import { plural } from "@/lib/format";
 import { type ForumRow, forumRows } from "@/lib/forum";
 import { paths } from "@/lib/query-keys";
 import type { ForumComment, ForumCommentList, ThreadDetail } from "@/lib/types";
@@ -68,18 +73,19 @@ function ThreadHeader({
 	/** Set while only one conversation shows (opened from a notification). */
 	onShowAll?: () => void;
 }) {
-	const { stats, thread } = detail;
+	const { poll, stats, thread, viewer } = detail;
 	return (
 		<View className="gap-3 border-border border-b p-4">
 			<Text className="font-bold text-foreground text-xl">{thread.title}</Text>
 			<Byline author={thread.author} date={thread.createdAt} />
-			<Text
+			<ForumText
 				className="text-foreground leading-6"
+				html={thread.html}
 				numberOfLines={onShowAll ? 3 : undefined}
-				selectable
-			>
-				{htmlToText(thread.html)}
-			</Text>
+			/>
+			{poll && !onShowAll ? (
+				<PollCard poll={poll} signedIn={viewer.signedIn} threadId={thread.id} />
+			) : null}
 			<Text className="text-muted text-xs">
 				{plural(stats.views, "view")} · {plural(stats.comments, "comment")} ·{" "}
 				{plural(stats.reactions, "reaction")}
@@ -120,7 +126,7 @@ export default function ThreadScreen() {
 	}>();
 	// The linked comment whose thread the reader asked to see in full.
 	const [wholeFor, setWholeFor] = useState<string | null>(null);
-	const [replyTo, setReplyTo] = useState<ForumComment | null>(null);
+	const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
 	const [posted, setPosted] = useState<string | null>(null);
 	// Opened at a comment: its conversation only, on whichever page it is.
 	const focus = comment && comment !== wholeFor ? comment : null;
@@ -195,7 +201,12 @@ export default function ThreadScreen() {
 				renderItem={({ item }) => (
 					<CommentRow
 						highlighted={item.id === target}
-						onReply={canReply ? setReplyTo : undefined}
+						onReply={
+							canReply
+								? ({ author, id: commentId }) =>
+										setReplyTo({ id: commentId, name: author.name })
+								: undefined
+						}
 						row={item}
 					/>
 				)}
@@ -211,6 +222,7 @@ export default function ThreadScreen() {
 							setWholeFor(focus);
 						}
 					}}
+					onRestored={(saved) => setReplyTo((current) => current ?? saved)}
 					replyTo={replyTo}
 					threadId={id}
 				/>

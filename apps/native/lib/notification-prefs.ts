@@ -22,7 +22,10 @@ export const CATEGORY_LABELS: Record<
 	market: { description: "Sales and purchases on the market", label: "Market" },
 	store: { description: "Purchases, deliveries and Titan+", label: "Store" },
 	support: { description: "Replies to your support tickets", label: "Support" },
-	system: { description: "Account and security notices", label: "System" },
+	system: {
+		description: "Account, invoice and security notices",
+		label: "Titan",
+	},
 	team: { description: "Party, guild and faction invites", label: "Team" },
 	trading: {
 		description: "Trade offers sent to you and their results",

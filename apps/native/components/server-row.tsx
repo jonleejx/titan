@@ -9,7 +9,11 @@ export interface ServerRowData {
 	address: string;
 	connectUrl: string;
 	dailyRaid?: boolean;
+	/** What it is without a count; "unknown" may still be joined. */
+	down?: "offline" | "unknown";
 	live: boolean;
+	/** Asks for a password. */
+	locked?: boolean;
 	map: string;
 	name: string;
 	/** Under the count: "Full", "Last 2 for Titan+". */
@@ -37,10 +41,14 @@ export function ServerRow({
 	const muted = useThemeColor("muted");
 	const connector = useConnect();
 	const count =
-		server.players === null ? "offline" : `${server.players}/${server.slots}`;
+		server.players === null
+			? (server.down ?? "offline")
+			: `${server.players}/${server.slots}`;
+	const joinable = server.live || server.down === "unknown";
 	const { note, run } = server;
 	const full = note === "Full";
 	const extras = [
+		server.locked ? "Password" : "",
 		server.dailyRaid ? "Daily raid 2X" : "",
 		server.seeding ? "Seeding +50% XP" : "",
 	].filter(Boolean);
@@ -120,14 +128,14 @@ export function ServerRow({
 				accessibilityLabel={`Connect to ${server.name}`}
 				accessibilityRole="button"
 				className="px-4 py-3 active:opacity-60"
-				disabled={!server.live}
+				disabled={!joinable}
 				hitSlop={6}
 				onPress={() => {
 					connector.connect(server.connectUrl).catch(() => undefined);
 				}}
 			>
 				<Ionicons
-					color={server.live ? foreground : muted}
+					color={joinable ? foreground : muted}
 					name="play-circle-outline"
 					size={22}
 				/>

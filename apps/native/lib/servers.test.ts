@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 
 import {
 	byRoom,
+	downWord,
 	placeOf,
 	playerFacts,
 	runLine,
@@ -96,6 +97,12 @@ test("a server that is down keeps its short name", () => {
 	const server = { address: "a:1", alias: "titan.tf HK | x1000", state: null };
 	expect(serverNameOf(server)).toBe("x1000");
 	expect(serverNameOf({ ...server, alias: "" })).toBe("a:1");
+});
+
+test("no state is offline only while the status check runs", () => {
+	expect(downWord(true)).toBe("offline");
+	expect(downWord(undefined)).toBe("offline");
+	expect(downWord(false)).toBe("unknown");
 });
 
 test("a player's line has the class, the rebirths and Away", () => {

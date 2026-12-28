@@ -95,6 +95,13 @@ export const serverNameOf = (
 ): string =>
 	server.state?.hostname || cleanServerName(server.alias) || server.address;
 
+/**
+ * What a server without a state is: down, or not known because the status
+ * check stands still. Then the player may still try to join, as on the website.
+ */
+export const downWord = (statusKnown?: boolean): "offline" | "unknown" =>
+	statusKnown === false ? "unknown" : "offline";
+
 /** The class, level and state of a player: "BLU · Demoman · Lv 12 · Away". */
 export function playerFacts(player: LivePlayer): string[] {
 	const { away, className, level, rebirths = 0, team } = player;

@@ -50,10 +50,8 @@ export const liveTopics: LiveTopicTable<LiveTarget> = {
 	},
 	forum: { targets: () => [exact("/api/forum/threads")] },
 	giveaways: {
-		targets: (id) =>
-			id
-				? [exact(paths.giveaways), exact(paths.giveaway(id))]
-				: [below(paths.giveaways)],
+		// The hint has the giveaway's id, an open page may be read by its number.
+		targets: () => [below(paths.giveaways)],
 	},
 	"group-chats": null,
 	"group-typing": null,
