@@ -6,8 +6,9 @@ import { Label } from "@hype/ui/components/label";
 import { cn } from "@hype/ui/lib/utils";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 
+import { SendError } from "@/components/core/send-error";
 import type { SettingsResponse } from "@/components/core/types";
-import { useSaveSettings } from "@/components/core/use-settings";
+import { errorMessage, useSaveSettings } from "@/components/core/use-settings";
 import { SteamSignInButton } from "@/components/site/steam-sign-in-button";
 import { MarkdownEditor } from "@/components/social/markdown-editor";
 import { useInGame } from "@/hooks/use-in-game";
@@ -135,6 +136,7 @@ export function ProfileForm({
 					value={form.bio}
 				/>
 			</div>
+			<SendError error={save.error} say={errorMessage} />
 			<div className="flex justify-end gap-2">
 				<Button
 					busy={save.isPending}

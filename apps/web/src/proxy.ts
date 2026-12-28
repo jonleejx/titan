@@ -43,6 +43,7 @@ import {
 } from "@/lib/maintenance";
 import { maintenanceStatus } from "@/lib/maintenance-status";
 import { createNetworkLimit } from "@/lib/network-limit";
+import { isPublicFile } from "@/lib/public-file";
 import { hasSessionCookie } from "@/lib/session-cookie";
 import { statusPageHtml } from "@/lib/status-html";
 
@@ -194,8 +195,14 @@ function tooManyPages(
 	);
 }
 
-/** The 429 answer when this visit is over the pace, else null. */
+/**
+ * The 429 answer when this visit is over the pace, else null. The pace is of
+ * pages: one page shows up to a hundred pictures, which would use it up.
+ */
 function overPace(request: NextRequest, requestId: string) {
+	if (isPublicFile(request.nextUrl.pathname)) {
+		return null;
+	}
 	const agent = request.headers.get("user-agent");
 	const visit = {
 		pathname: request.nextUrl.pathname,

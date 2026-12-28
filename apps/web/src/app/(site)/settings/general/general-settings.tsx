@@ -4,7 +4,7 @@ import { Button } from "@hype/ui/components/button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LockIcon, RefreshCwIcon } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { CopyButton } from "@/components/core/copy-button";
 import {
 	OptionSelect,
@@ -25,10 +25,8 @@ import {
 } from "@/components/flair/avatar-change";
 import { PlusProfileSettings } from "@/components/loadout/plus-profile-card";
 import { QueryView } from "@/components/site/query-state";
-import {
-	type ProfileDraft,
-	ProfileForm,
-} from "@/components/social/profile-form";
+import { ProfileForm } from "@/components/social/profile-form";
+import { useProfileDraft } from "@/components/social/use-profile-draft";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useInvalidateMe } from "@/hooks/use-me";
 import { useViewerZone } from "@/hooks/use-viewer-zone";
@@ -105,7 +103,7 @@ export function GeneralSettings({
 
 function ProfileCard({ data }: { data: SettingsResponse }) {
 	const t = useT();
-	const [draft, setDraft] = useState<ProfileDraft | null>(null);
+	const [draft, setDraft] = useProfileDraft();
 	return (
 		<SettingsCard
 			description={t("How you appear across the site and in-game.")}
