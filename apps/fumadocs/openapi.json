@@ -74280,7 +74280,24 @@
 				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"action":{"type":"string","enum":["accept","decline","done"]},"reason":{"type":"string"}},"required":["action"],"additionalProperties":false}}},"description":"Success"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OFFER_ALREADY_PROCESSED`: The offer belongs to an order","x-error-codes":["OFFER_ALREADY_PROCESSED"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["tradebot"],
 				"summary": "Decide on a trade offer that names no order",
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"minItems":1,"maxItems":1000,"type":"array","items":{"type":"object","properties":{"assetId":{"type":"string","pattern":"^\\d{1,20}$"},"kind":{"type":"string","enum":["keys","refined","other"]},"name":{"type":"string","minLength":1,"maxLength":200}},"required":["assetId","kind","name"]}},"message":{"type":"string","maxLength":1000},"partner":{"type":"string"},"tradeOfferId":{"type":"string","pattern":"^\\d{1,20}$"}},"required":["items","message","partner","tradeOfferId"]}}},"required":true},
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"items": {"minItems":1,"maxItems":1000,"type":"array","items":{"type":"object","properties":{"assetId":{"type":"string","pattern":"^\\d{1,20}$"},"kind":{"type":"string","enum":["keys","refined","other"]},"name":{"type":"string","minLength":1,"maxLength":200}},"required":["assetId","kind","name"]}},
+									"message": {"type":"string","maxLength":1000},
+									"partner": {"type":"string"},
+									"sentAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},
+									"tradeOfferId": {"type":"string","pattern":"^\\d{1,20}$"}
+								},
+								"required": ["items","message","partner","tradeOfferId"]
+							}
+						}
+					},
+					"required": true
+				},
 				"security": [{"bearer":[]}],
 				"x-required-role": "tradebot"
 			}
