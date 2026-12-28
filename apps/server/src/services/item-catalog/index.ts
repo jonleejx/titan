@@ -212,6 +212,12 @@ export async function catalogNames(): Promise<
 	}));
 }
 
+/** Every catalog item, the pets too, to look one up by name (the Discord bot). */
+export async function catalogBriefs(): Promise<CatalogBrief[]> {
+	const { all } = await snapshot();
+	return all.map(({ item }) => brief(item));
+}
+
 const NO_MARKET = { listed: 0, lowest: null };
 
 /** One page of the catalog with the filters' values and market numbers. */

@@ -1,5 +1,6 @@
 // What /item and /market show: a catalogue item found by name or id, its
 // shop price and its market numbers. The same data as the public market page.
+import { itemSearchMatcher, itemSearchText } from "@hype/contracts/item-search";
 import { StoreItemModel } from "@hype/db";
 
 import {
@@ -10,9 +11,9 @@ import {
 } from "../commerce/items";
 import { isInShopNow, isOnSaleNow } from "../commerce/sale-window";
 import { itemImageUrl } from "../inventory/catalog";
+import { catalogBriefs } from "../item-catalog";
 import { listingOverview, resolveStoreItem } from "../market/listing-views";
 import { itemSummary } from "../market/sales";
-import { searchWantable } from "../market/want-catalog";
 import type { ItemLookup } from "./world-schemas";
 
 /** Other names that matched, so the asker can narrow the search. */
@@ -27,17 +28,20 @@ async function find(query: string) {
 			return { also: [], item };
 		}
 	}
-	const found = await searchWantable(query, ALSO + 1, true);
+	// All of the public catalog, so what no trade may ask for too (#3898).
+	const matches = itemSearchMatcher(query);
+	const found = (await catalogBriefs())
+		.filter((item) => matches(itemSearchText(item)))
+		.sort((a, b) => a.name.localeCompare(b.name));
 	const wanted = query.toLowerCase();
-	// An exact name wins over the first name that contains the words.
-	const exact = found.find((i) => i.name.toLowerCase() === wanted);
-	const item = exact ?? found[0];
+	// An exact name wins, however many names contain the words (#3897).
+	const best = found.find((i) => i.name.toLowerCase() === wanted) ?? found[0];
 	return {
 		also: found
-			.filter((i) => i !== item)
+			.filter((i) => i !== best)
 			.map((i) => i.name)
 			.slice(0, ALSO),
-		item: item ?? null,
+		item: best ? await resolveStoreItem(best.id) : null,
 	};
 }
 
