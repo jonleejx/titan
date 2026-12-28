@@ -1,7 +1,8 @@
 // Tests of the pure parts of titan-supply: how often supplies come
 // (titan-supply/rate_pure.sp, #381), the searchable containers
-// (titan-supply/containers_pure.sp, #339, #179) and which glows need an aim
-// trace (titan-supply/outline_pure.sp).
+// (titan-supply/containers_pure.sp, #339, #179), which glows need an aim trace
+// (titan-supply/outline_pure.sp) and where a player goes that a supply spawned
+// on (titan-supply/unstick_pure.sp, #4796).
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -12,6 +13,7 @@
 #include "../titan-supply/rate_pure.sp"
 #include "../titan-supply/containers_pure.sp"
 #include "../titan-supply/outline_pure.sp"
+#include "../titan-supply/unstick_pure.sp"
 
 public Plugin myinfo =
 {
@@ -31,6 +33,7 @@ public void OnPluginStart()
 	Tests_Run("Container_Comes", Test_ContainerComes);
 	Tests_Run("Container_FindText", Test_FindText);
 	Tests_Run("Outline_InReach", Test_OutlineInReach);
+	Tests_Run("Unstick_Move", Test_UnstickMove);
 	Tests_End();
 }
 
@@ -123,4 +126,19 @@ void Test_OutlineInReach()
 	AssertTrue("a supply drop at its aim distance", InReach(750.0, 0.0, 15.0));
 	AssertTrue("the top of the Christmas tree, its foot 387 lower", InReach(750.0, 64.0 - 387.0, 15.0));
 	AssertFalse("a supply drop farther than its glow is seen", InReach(1501.0, 0.0, 15.0));
+}
+
+void Test_UnstickMove()
+{
+	float move[3];
+	Unstick_Move(0, move);
+	AssertTrue("the first try is one step to +Y", FloatAbs(move[0]) < 0.01 && FloatAbs(move[1] - UNSTICK_STEP) < 0.01);
+	Unstick_Move(4, move);
+	AssertTrue("the other side comes before a second step", FloatAbs(move[1] + UNSTICK_STEP) < 0.01);
+	Unstick_Move(UNSTICK_WAYS - 1, move);
+	AssertTrue("up is the last way of a step", move[0] == 0.0 && move[1] == 0.0 && move[2] == UNSTICK_STEP);
+	Unstick_Move(UNSTICK_WAYS, move);
+	AssertTrue("then two steps to +Y", FloatAbs(move[1] - 2.0 * UNSTICK_STEP) < 0.01);
+	Unstick_Move(UNSTICK_TRIES - 1, move);
+	AssertTrue("the last try is as far as it goes", move[2] == UNSTICK_STEP * float(UNSTICK_STEPS));
 }
