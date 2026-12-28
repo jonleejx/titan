@@ -76,7 +76,7 @@ public void Stall_OnSpawn(Event event, const char[] name, bool dontBroadcast)
 		return;
 	}
 	int client = GetClientOfUserId(event.GetInt("userid"));
-	if (client > 0 && IsClientInGame(client) && IsFakeClient(client) && TF2_GetClientTeam(client) == TFTeam_Blue)
+	if (client > 0 && IsClientInGame(client) && IsFakeClient(client) && GetClientTeam(client) == Mvm_RobotTeam())
 	{
 		Stall_Seen(GetGameTime());
 	}
@@ -160,12 +160,12 @@ static int Stall_Humans()
 	return count;
 }
 
-/** A living BLU bot or a tank: the wave is not stalled, only slow. */
+/** A living robot or a tank: the wave is not stalled, only slow. */
 static bool Stall_RobotsAlive()
 {
 	for (int client = 1; client <= MaxClients; client++)
 	{
-		if (IsClientInGame(client) && IsFakeClient(client) && IsPlayerAlive(client) && TF2_GetClientTeam(client) == TFTeam_Blue)
+		if (IsClientInGame(client) && IsFakeClient(client) && IsPlayerAlive(client) && GetClientTeam(client) == Mvm_RobotTeam())
 		{
 			return true;
 		}

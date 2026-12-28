@@ -78,6 +78,7 @@ describe("the players' side on Attack on Teufort", () => {
 		const users = [
 			read("titan-chat.sp"),
 			read("titan-consumables/gamemode.sp"),
+			read("titan-economy.sp"),
 			read("titan-law.sp"),
 			read("titan-players.sp"),
 			read("titan-server.sp"),
@@ -112,6 +113,28 @@ describe("the players' side on Attack on Teufort", () => {
 			expect(source).toContain("GetClientTeam(client) != Titan_HumanTeam()");
 			expect(source).not.toContain("TFTeam_Red");
 		}
+	});
+
+	test("has its robots on the other team: Saxton Hale Egg and stall alert", () => {
+		const saxton = read("titan-consumables/saxton_mvm.sp");
+		expect(saxton).toContain("GetClientTeam(robot) == Titan_HumanTeam()");
+		expect(saxton).toContain("GetClientTeam(client) == Titan_HumanTeam()");
+		expect(saxton).not.toContain("TFTeam_Blue");
+		const stall = read("titan-mvm/stall.sp");
+		expect(stall.split("== Mvm_RobotTeam()")).toHaveLength(3);
+		expect(stall).not.toContain("TFTeam_Blue");
+	});
+
+	// AOT ends a lost wave as TF2 does: a round won for BLU, whoever plays there.
+	test("loses the wave when BLU wins the round (#4155)", () => {
+		const quests = read("titan-missions/sidequest-lifecycle.sp");
+		expect(
+			body(quests, "static bool SideQuest_TeamWon(Event event)")
+		).toContain("(Titan_IsMvM() ? SQ_TEAM_RED : g_iSqTeam)");
+		expect(quests.split('event.GetInt("team")')).toHaveLength(2);
+		expect(read("titan-economy/progression.sp")).toContain(
+			"if (mvm && Titan_HumansOnBlu())"
+		);
 	});
 
 	test("buys the buffs and gets them", () => {

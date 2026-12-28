@@ -253,6 +253,11 @@ public void Event_ProgressionRoundWin(Event event, const char[] name, bool dontB
 	}
 	int winner = event.GetInt("team");
 	bool mvm = Gamemode_PlayingMvM();
+	if (mvm && Titan_HumansOnBlu())
+	{
+		// A lost wave is a round won for BLU, also when the players are there themselves (#4155).
+		winner = winner == view_as<int>(TFTeam_Blue) ? view_as<int>(TFTeam_Red) : view_as<int>(TFTeam_Blue);
+	}
 	// Legacy: no win XP when the losing team is empty (Economy_NobodyBeaten).
 	int loser = winner == view_as<int>(TFTeam_Red) ? view_as<int>(TFTeam_Blue) : view_as<int>(TFTeam_Red);
 	bool emptyLoser = (winner == view_as<int>(TFTeam_Red) || winner == view_as<int>(TFTeam_Blue))

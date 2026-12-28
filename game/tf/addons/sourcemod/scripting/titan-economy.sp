@@ -38,6 +38,7 @@
 #include <titan/supercharge>
 #include <titan/version>
 #include <titan/nopay>
+#include <titan/common/aot-side>
 #include <titan/common/contract-hint>
 #include <titan/common/fit>
 #include <titan/common/hudnews>
@@ -93,6 +94,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 	Natives_Register();
 	Progression_MarkOptional();
 	TitanSlender_MarkOptional();
+	Titan_MarkAotOptional();
 	RegPluginLibrary("titan-economy");
 	return APLRes_Success;
 }
