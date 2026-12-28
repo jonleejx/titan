@@ -11,6 +11,7 @@
 #          slow map script calls there, so instead of a session without our plugins it has one in which titan-autoplay
 #          plays the 10 bots, as it does for AFK players
 # mvm-scenes, ma-scenes, slender-scenes, x1000-scenes: the busiest moments of such a server (plugin-cost/scenes.sh)
+# x1000-cosmetics-scenes  the x1000 server with 24 bots that wear pets, skins, titles and Unusual effects (plugin-cost/cosmetics.sh)
 # slender-rounds  the frame in which a Slender Fortress round starts, before and after a change (#2632). Machines differ by
 #          more than a change gives, so both builds run on this one: a round has one session with each, in turn first, and
 #          in a session one round start follows the other. After: the plugins of this checkout. Before: those of the given
@@ -29,7 +30,7 @@
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(id -u) == 0 && ! -e /srv/tf2 ]] || { echo "only as root on a fresh GitHub-hosted runner"; exit 2; }
 CASE=$1 ROUNDS=$2 WINDOW=$3 OUT=$4 BEFORE=${5:-HEAD}
-[[ $CASE =~ ^((mvm|x1000|slender)(-scenes)?|ma-scenes|aot|slender-rounds)$ && $BEFORE =~ ^(HEAD|[0-9a-f]{40})$ && $ROUNDS =~ ^[1-9]$ && $WINDOW =~ ^[1-9][0-9]{1,2}$ ]] || { echo "usage: plugin-cost.sh <mvm | x1000 | slender | aot | {mvm,ma,x1000,slender}-scenes | slender-rounds> <1-9 rounds> <10-999 seconds> <out dir> [<commit>]"; exit 2; }
+[[ $CASE =~ ^((mvm|x1000|slender)(-scenes)?|ma-scenes|x1000-cosmetics-scenes|aot|slender-rounds)$ && $BEFORE =~ ^(HEAD|[0-9a-f]{40})$ && $ROUNDS =~ ^[1-9]$ && $WINDOW =~ ^[1-9][0-9]{1,2}$ ]] || { echo "usage: plugin-cost.sh <mvm | x1000 | slender | aot | {mvm,ma,x1000,slender,x1000-cosmetics}-scenes | slender-rounds> <1-9 rounds> <10-999 seconds> <out dir> [<commit>]"; exit 2; }
 # The report compares rounds, so with one the job would fail at its end (#4294).
 [[ $CASE == *-* || $ROUNDS != 1 ]] || { echo "$CASE needs at least 2 rounds"; exit 2; }
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -145,6 +146,10 @@ mkdir -p $R/secrets /etc/titan $WORK/bin
 printf '#!/bin/sh\nexit 0\n' >$WORK/bin/systemctl # "titan-tf2 runs", so with --no-restart setup starts nothing
 chmod 755 $WORK/bin/systemctl
 cp -a "$ROOT" $R/src; chown -R root:root $R/src
+if [[ $CASE == x1000-cosmetics-scenes ]]; then
+	. "$HERE/cosmetics.sh"
+	bots_wear
+fi
 echo "gs_$(tr -dc a-f0-9 </proc/sys/kernel/random/uuid)" >$R/secrets/api-token # made up, for the stand-in
 {
 	printf 'TITAN_HOSTNAME="plugin cost"\nTITAN_MAP=%s\nTITAN_MAXPLAYERS=%s\nTITAN_MODE=x1000\n%s\n' $MAP $SLOTS "$SETTINGS"
@@ -165,6 +170,7 @@ echo 'exec plugin-cost.cfg' >>$TF/cfg/server.cfg
 printf 'sv_hibernate_when_empty 0\ntf_allow_server_hibernation 0\nmp_timelimit 0\nmp_idledealmethod 0\nmp_autoteambalance 0\ntf_bot_auto_vacate 0\ntf_bot_join_after_player 0\nlog on\nsv_logecho 1\n' >$TF/cfg/plugin-cost.cfg
 cp $WORK/{nativevotes,plugin-cost}.smx $SM/plugins/
 [[ $CASE != *-scenes ]] || cp $WORK/scenes.smx $SM/plugins/
+[[ -z ${WORN:-} ]] || cp $WORK/cosmetics.smx $SM/plugins/
 cp $WORK/titan_cost.ext.so $SM/extensions/
 if [[ $CASE == slender-rounds ]]; then
 	for file in $WORK/before/*.smx; do # only what this server has: setup.sh built and installed the other side
@@ -191,7 +197,7 @@ fi
 chown -R tf2:tf2 $OFF $TF/addons $TF/cfg $TF/scripts
 df -h / | tail -n 1
 
-python3 "$HERE/api.py" $API_PORT $WORK/requests.log >/dev/null 2>&1 &
+python3 "$HERE/api.py" $API_PORT $WORK/requests.log ${WORN:+"$WORN"} >/dev/null 2>&1 &
 (cd / && exec runuser -u tf2 -- python3 $R/bin/mapfetch.py serve) >/dev/null 2>&1 & # the map helper our plugins ask
 for rule in iptables ip6tables; do $rule -A OUTPUT -m owner --uid-owner tf2 ! -o lo -j REJECT; done
 ! as_tf2 curl -s --max-time 5 -o /dev/null https://titan.tf || die "the server's user still reaches the internet"

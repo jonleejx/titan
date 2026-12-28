@@ -8,6 +8,7 @@
 # slender-scenes  one, two and three bosses on the map at once with 24 bots, the New Year show
 # x1000-scenes    the usual fight, a fight in which everybody fires all the time among sentry guns, that fight with the New Year show,
 #                 the end and the start of rounds (titantf/titan#3370)
+# x1000-cosmetics-scenes  what the items cost that players wear, one kind after another (plugin-cost/cosmetics.sh)
 # and in each     TF2 works out its navigation data again (titantf/titan#3443); the start of the map: a change to the same map
 #
 # Each session is a new server that goes through all of them. What the scenes need the plugin plugin-cost/scenes.sp does.
@@ -93,6 +94,8 @@ scenes() {
 		scene_show || return 1
 		send 'pcs_battle 0'; scene rounds 20 'pcs_rounds 1' || return 1
 		send 'pcs_rounds 0' ;;
+	x1000-cosmetics-scenes)
+		cosmetics_scenes || return 1 ;;
 	esac
 	scene_nav || return 1
 	sleep 5

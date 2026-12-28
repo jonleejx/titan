@@ -5,6 +5,8 @@
 # only, and "all" leaves the scenes out: those measure the busiest moments one by one (last waves, purchases, several
 # bosses, a full fight, the New Year show, the start of a map; plugin-cost/scenes.sh, #3370). Each case downloads the
 # whole game (about 14 GB) and takes about 90 minutes.
+# x1000-cosmetics-scenes puts pets, skins, titles and Unusual effects on the bots, which wear nothing in the other cases
+# (plugin-cost/cosmetics.sh); 2 rounds of 60 seconds are enough.
 # slender-rounds, also not in "all", compares two builds on one machine: how long the frame is in which a Slender Fortress
 # round starts, before and after a change (#2632). Give it 4 rounds of 400 seconds, and <patch> or <before>.
 # <patch> measures a change that is not pushed yet, in the form of try.yml. Steps: game/tests/plugin-cost.sh.
@@ -17,7 +19,7 @@ on:
       case:
         description: Which server
         type: choice
-        options: [all, mvm, x1000, slender, aot, mvm-scenes, ma-scenes, slender-scenes, x1000-scenes, slender-rounds]
+        options: [all, mvm, x1000, slender, aot, mvm-scenes, ma-scenes, slender-scenes, x1000-scenes, x1000-cosmetics-scenes, slender-rounds]
         default: all
       rounds:
         description: Rounds, at least 2 without scenes. Of three sessions, or of one with all scenes (with our plugins, without or played by titan-autoplay, with every call timed)
