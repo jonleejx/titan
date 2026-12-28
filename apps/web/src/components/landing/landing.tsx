@@ -327,7 +327,7 @@ function Belong({
 				/>
 				<Print
 					alt="Two mercenaries at a desk with a chessboard, a calculator and a megaphone."
-					caption="Meanwhile at Titan HQ. SFM by Sarah."
+					caption="Meanwhile at Titan HQ. SFM by AstralFaif."
 					className="rotate-[-1deg]"
 					src="/landing/headquarters.webp"
 				/>
