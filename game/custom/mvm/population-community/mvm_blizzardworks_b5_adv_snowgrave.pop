@@ -1005,7 +1005,7 @@ WaveSchedule
 		{							
 			Where spawnbot_left
 			TotalCount 300
-			MaxActive 22
+			MaxActive 15
 			SpawnCount 2
 			WaitBeforeStarting 10
 			WaitBetweenSpawns 1
