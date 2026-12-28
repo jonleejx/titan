@@ -145,10 +145,15 @@ describe("withdraw gems", () => {
 		await processOrders("deliver", { orderId: a.order.id }, admin);
 		await processOrders("fail", { orderId: b.order.id }, admin);
 		expect((await profileOf(userId))?.gems).toBe(1000);
-		const types = (
-			await NotificationModel.find({ recipientId: userId }).lean()
-		).map((n) => n.type);
-		expect(types.sort()).toEqual(["exchange.delivered", "exchange.failed"]);
+		const notes = await NotificationModel.find({ recipientId: userId }).lean();
+		expect(notes.map((n) => n.type).sort()).toEqual([
+			"exchange.delivered",
+			"exchange.failed",
+		]);
+		// The same words go to buyers of keys and metal (#4325).
+		for (const note of notes) {
+			expect(note.message).toStartWith("Your exchange order ");
+		}
 	});
 });
 

@@ -13,6 +13,7 @@ import { CommerceError } from "./errors";
 import { dropUnstartedOrder } from "./exchange-tf2";
 import { isLifetime } from "./plus";
 import type { PolarProductIds } from "./polar";
+import { hasRenewingPlus } from "./staff-perk";
 import type { ObjectId } from "./types";
 import { getProfileByUserId, getRecipient } from "./users";
 
@@ -130,6 +131,13 @@ export async function startCheckout(
 			409,
 			"PLUS_LIFETIME",
 			"You already have lifetime Titan+, so there is nothing to pay for."
+		);
+	}
+	if (input.slug === "titan-plus" && (await hasRenewingPlus(input.userId))) {
+		throw new CommerceError(
+			409,
+			"PLUS_SUBSCRIBED",
+			"You already pay for Titan+ by card every month. See it in Billing."
 		);
 	}
 	return createWithIntent(
