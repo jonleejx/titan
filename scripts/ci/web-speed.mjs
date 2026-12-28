@@ -27,11 +27,21 @@ import { watchLoad, watchStyles } from "./web-speed-why.mjs";
 const WORDS = /[\s,]+/;
 const PAGE = /^(?:https:\/\/ma\.titan\.tf)?\/[\w\-/?=&.%]*$/;
 const PATTERN = /^[\w\-/.*:]+$/;
+const GIT_BASH_ROOT = /(?<!\S)[A-Z]:\/(?:Program Files\/)?Git\//g;
+const GIT_BASH_DRIVE = /(?<!\S)([A-Z]):\//g;
 const SITE = "https://titan.tf";
 const addressOf = (page) => (page.startsWith("/") ? `${SITE}${page}` : page);
 const wordsOf = (text) => (text ?? "").split(WORDS).filter(Boolean);
+/**
+ * Git Bash on Windows rewrites a path before `gh` sends it: `/shop` arrives as
+ * `C:/Program Files/Git/shop` and `/u/1` as `U:/1`. This gives the path back.
+ */
+const sitePaths = (text) =>
+	text
+		.replace(GIT_BASH_ROOT, "/")
+		.replace(GIT_BASH_DRIVE, (_, letter) => `/${letter.toLowerCase()}/`);
 
-const pages = wordsOf(process.env.SPEED_PAGES);
+const pages = wordsOf(sitePaths(process.env.SPEED_PAGES ?? ""));
 const modes = wordsOf(process.env.SPEED_MODES);
 const runs = Number(process.env.SPEED_RUNS || 3);
 const without = wordsOf(process.env.SPEED_WITHOUT);
