@@ -10,6 +10,7 @@ import { PHONE_QUERY, PHONE_WIDTH_REM } from "./phone";
 
 const ROOT = join(import.meta.dir, "../../../..");
 const WIDTHS = /@media \((?:min|max)-width: [^)]*\)/g;
+const FORCED = /^\t+forceRender$/m;
 const PX_WIDTH = /\((?:min|max)-width: [\d.]+px\)/;
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
@@ -166,15 +167,24 @@ describe("a drawer with another one open over it", () => {
 		}
 	});
 
-	// Base UI leaves out the backdrop of a window over another one. On desktop
-	// both show, so a dialog and an alert draw theirs; a phone hides it again.
-	test("a second backdrop is for desktop only", () => {
-		for (const [file, name] of Object.entries(WINDOWS)) {
+	// Base UI leaves out the backdrop of a window over another one, and a tap
+	// outside only closes a window by its own backdrop (#4582). So each draws
+	// one, see-through on a phone: hidden, it could not be tapped.
+	test("has a backdrop of its own to tap, but no second dimming", () => {
+		for (const file of Object.keys(WINDOWS)) {
 			const source = read(`packages/ui/src/components/${file}`);
-			expect(source.includes("forceRender")).toBe(name === "drawer-on-phone");
+			expect(source).toMatch(FORCED);
 		}
-		expect(css).toContain(
-			".motion-backdrop:has(~ .drawer-on-phone[data-nested])"
-		);
+		for (const nested of [
+			".motion-backdrop:has(~ .drawer-on-phone[data-nested]) {",
+			".motion-backdrop:has(~ :is(.motion-sheet, .bottom-sheet)[data-nested]) {",
+		]) {
+			const from = css.indexOf(nested);
+			expect(from).toBeGreaterThan(-1);
+			const rule = css.slice(from, css.indexOf("}", from));
+			expect(rule).toContain("background-color: transparent !important;");
+			expect(rule).not.toContain("display");
+			expect(rule).not.toContain("pointer-events");
+		}
 	});
 });
