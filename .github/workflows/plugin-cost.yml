@@ -12,6 +12,7 @@
 # <patch> measures a change that is not pushed yet, in the form of try.yml. Steps: game/tests/plugin-cost.sh.
 # idle-farm-scenes measures the farm of the idle server (plugin-cost/farm.sh); 2 rounds of 60 seconds are enough.
 # ff2-scenes measures a full Freak Fortress 2 server (plugin-cost/ff2.sh); 2 rounds of 60 seconds are enough.
+# modes-scenes measures how a Multi-Mod server goes from one mode to another (plugin-cost/modes.sh); 2 rounds of 60 seconds.
 name: Cost of plugins on a server
 run-name: "Cost of plugins: ${{ inputs.case }}${{ inputs.patch && format(' with {0}', inputs.patch) || '' }}"
 
@@ -21,7 +22,7 @@ on:
       case:
         description: Which server
         type: choice
-        options: [all, mvm, x1000, slender, aot, mvm-scenes, ma-scenes, slender-scenes, x1000-scenes, x1000-cosmetics-scenes, x1000-people-scenes, idle-farm-scenes, ff2-scenes, slender-rounds]
+        options: [all, mvm, x1000, slender, aot, mvm-scenes, ma-scenes, slender-scenes, x1000-scenes, x1000-cosmetics-scenes, x1000-people-scenes, idle-farm-scenes, ff2-scenes, modes-scenes, slender-rounds]
         default: all
       rounds:
         description: Rounds, at least 2 without scenes. Of three sessions, or of one with all scenes (with our plugins, without or played by titan-autoplay, with every call timed)

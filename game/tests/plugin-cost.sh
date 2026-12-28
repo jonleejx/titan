@@ -16,6 +16,7 @@
 # x1000-cosmetics-scenes  the x1000 server with 24 bots that wear pets, skins, titles and Unusual effects (plugin-cost/cosmetics.sh)
 # x1000-people-scenes  ctf_2fort where the 24 bots pass as players with a profile, for the HUD, the chat, the say sounds and
 #          the menus, which leave bots out (plugin-cost/people.sh)
+# modes-scenes  a Multi-Mod server that goes from mode to mode: each change, then a minute in the new mode (plugin-cost/modes.sh)
 # slender-rounds  the frame in which a Slender Fortress round starts, before and after a change (#2632). Machines differ by
 #          more than a change gives, so both builds run on this one: a round has one session with each, in turn first, and
 #          in a session one round start follows the other. After: the plugins of this checkout. Before: those of the given
@@ -34,7 +35,7 @@
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(id -u) == 0 && ! -e /srv/tf2 ]] || { echo "only as root on a fresh GitHub-hosted runner"; exit 2; }
 CASE=$1 ROUNDS=$2 WINDOW=$3 OUT=$4 BEFORE=${5:-HEAD}
-[[ $CASE =~ ^((mvm|x1000|slender)(-scenes)?|ma-scenes|idle-farm-scenes|ff2-scenes|x1000-(cosmetics|people)-scenes|aot|slender-rounds)$ && $BEFORE =~ ^(HEAD|[0-9a-f]{40})$ && $ROUNDS =~ ^[1-9]$ && $WINDOW =~ ^[1-9][0-9]{1,2}$ ]] || { echo "usage: plugin-cost.sh <mvm | x1000 | slender | aot | {mvm,ma,x1000,slender,x1000-cosmetics,x1000-people,idle-farm,ff2}-scenes | slender-rounds> <1-9 rounds> <10-999 seconds> <out dir> [<commit>]"; exit 2; }
+[[ $CASE =~ ^((mvm|x1000|slender)(-scenes)?|(ma|modes)-scenes|idle-farm-scenes|ff2-scenes|x1000-(cosmetics|people)-scenes|aot|slender-rounds)$ && $BEFORE =~ ^(HEAD|[0-9a-f]{40})$ && $ROUNDS =~ ^[1-9]$ && $WINDOW =~ ^[1-9][0-9]{1,2}$ ]] || { echo "usage: plugin-cost.sh <mvm | x1000 | slender | aot | {mvm,ma,x1000,slender,x1000-cosmetics,x1000-people,idle-farm,ff2,modes}-scenes | slender-rounds> <1-9 rounds> <10-999 seconds> <out dir> [<commit>]"; exit 2; }
 # The report compares rounds, so with one the job would fail at its end (#4294).
 [[ $CASE == *-* || $ROUNDS != 1 ]] || { echo "$CASE needs at least 2 rounds"; exit 2; }
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -55,6 +56,7 @@ collect() {
 	if [[ $CASE == *-scenes ]]; then
 		[[ -s $OUT/scenes.txt ]] || return 1
 		python3 "$HERE/scenes.py" "$OUT" "$CASE" "$WINDOW" "$R/src/game" "$R/src/build/game" >"$OUT/report.md"
+		[[ $CASE != modes-scenes ]] || python3 "$HERE/modes.py" "$OUT" >>"$OUT/report.md" || echo "no tables of the modes"
 		return
 	fi
 	if [[ $CASE == slender-rounds ]]; then
@@ -95,6 +97,7 @@ API=api; [[ $CASE != x1000-people-scenes ]] || API=people-api
 CLASSES=(scout soldier pyro demoman heavyweapons engineer medic sniper spy soldier)
 [[ $CASE != idle-farm-scenes ]] || farm_server
 [[ $CASE != ff2-scenes ]] || ff2_server
+[[ $CASE != modes-scenes ]] || modes_server
 
 say "the timing extension and the test plugin" # first, as TF2 takes minutes to download
 dpkg --add-architecture i386
@@ -134,6 +137,7 @@ if [[ -f $HERE/sf2.patch ]]; then
 fi
 [[ $CASE != x1000-people-scenes ]] || people_sources
 [[ $CASE != ff2-scenes ]] || ff2_sources
+[[ $CASE != modes-scenes ]] || modes_sources
 if [[ $CASE == slender-rounds ]]; then
 	say "our plugins before the change ($BEFORE)"
 	git config --global --add safe.directory "$ROOT"
@@ -169,6 +173,7 @@ echo "gs_$(tr -dc a-f0-9 </proc/sys/kernel/random/uuid)" >$R/secrets/api-token #
 } >/etc/titan/server.env
 echo $MAP >/etc/titan/mapcycle.txt
 [[ $CASE != idle-farm-scenes ]] || farm_sources
+[[ $CASE != modes-scenes ]] || modes_maps
 PATH=$WORK/bin:$PATH TITAN_SETUP_INNER=1 timeout -k 30 2400 bash $R/src/game/server/setup.sh --no-restart || die "setup.sh did not finish"
 rm -rf /etc/cron.d/titan-* /etc/systemd/system/titan-* # one of them is a folder (.service.d)
 cp $R/setup.log "$OUT/setup.log"
@@ -184,6 +189,7 @@ cp $WORK/{nativevotes,plugin-cost}.smx $SM/plugins/
 [[ -z ${WORN:-} ]] || cp $WORK/cosmetics.smx $SM/plugins/
 [[ $CASE != x1000-people-scenes ]] || cp $WORK/people.smx $SM/plugins/
 [[ $CASE != ff2-scenes ]] || ff2_files
+[[ $CASE != modes-scenes ]] || modes_files
 cp $WORK/titan_cost.ext.so $SM/extensions/
 if [[ $CASE == slender-rounds ]]; then
 	for file in $WORK/before/*.smx; do # only what this server has: setup.sh built and installed the other side
