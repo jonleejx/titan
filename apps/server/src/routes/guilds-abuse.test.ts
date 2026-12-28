@@ -24,6 +24,7 @@ import {
 } from "./guilds-test-kit";
 
 const { backfillGuildKeys } = await import("../services/guilds/keys-backfill");
+const { setBlock } = await import("../services/social/blocks");
 
 const {
 	BlockModel,
@@ -191,6 +192,24 @@ describe("invite spam", () => {
 			await NotificationModel.countDocuments({ recipientId: player.id })
 		).toBe(0);
 		expect((await invite(guild.tag, owner, player)).status).toBe(200);
+	});
+
+	test("a block ends the invite between the two, not other invites (#4423)", async () => {
+		const { guild, officer, owner } = await crew();
+		const first = await makeUser();
+		const second = await makeUser();
+		const third = await makeUser();
+		await invite(guild.tag, officer, first);
+		await invite(guild.tag, officer, second);
+		await invite(guild.tag, owner, third);
+		await setBlock(oid(first.id), officer.steamId, true);
+		await setBlock(oid(officer.id), second.steamId, true);
+		await setBlock(oid(third.id), officer.steamId, true);
+		const open = await GuildPendingModel.find({
+			guildId: oid(guild.id),
+			kind: "invite",
+		}).lean();
+		expect(open.map((row) => String(row.userId))).toEqual([third.id]);
 	});
 
 	test("a join request is not told to an officer who blocked the player (#4426)", async () => {

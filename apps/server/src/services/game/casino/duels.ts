@@ -3,7 +3,6 @@
 // duel was settled; here both stakes (Lucky Coins, #1770; 0 is a free game) are
 // held (challenge, accept) and the
 // server settles from its own flip or the sealed choices in one transaction.
-import { BLOCKED_TEXT } from "@hype/contracts/blocks";
 import { GameDuelModel } from "@hype/db";
 import { rollInt } from "@hype/db/lib/fair";
 import {
@@ -22,7 +21,7 @@ import {
 	rpsOutcome,
 } from "@hype/game-contract";
 
-import { eitherBlocked } from "../../social/block-checks";
+import { blockRefusal } from "../../social/block-checks";
 import type { EventCtx } from "../core/registry";
 import type { ObjectId } from "../core/types";
 import {
@@ -96,8 +95,9 @@ export async function applyDuelCreate(
 		ctx.reject("CANNOT_TARGET_SELF", "You cannot duel yourself");
 	}
 	const opponent = await playerBySteamId(ctx, p.opponentSteamId);
-	if (await eitherBlocked(me.userId, opponent.userId)) {
-		ctx.reject("BLOCKED", BLOCKED_TEXT);
+	const refusal = await blockRefusal(me.userId, opponent.userId);
+	if (refusal) {
+		ctx.reject("BLOCKED", refusal);
 	}
 	await cancelStaleDuels(ctx, [me.userId, opponent.userId]);
 	if (await isBusy(ctx, me.userId)) {

@@ -3,7 +3,7 @@
 // lines, and the blocked player may no longer follow, reply to, mention,
 // gift or send trade offers to the blocker. Kept free of the other social
 // services so any of them (and chat, trading, gifts) can import it.
-import { BLOCK_MAX, BLOCKED_TEXT } from "@hype/contracts/blocks";
+import { BLOCK_MAX, BLOCKED_TEXT, BLOCKING_TEXT } from "@hype/contracts/blocks";
 import { BlockModel, mongoose, ProfileModel } from "@hype/db";
 
 import { SocialError } from "./errors";
@@ -121,7 +121,39 @@ export async function eitherBlocked(a: Id, b: Id): Promise<boolean> {
 	return Boolean(found);
 }
 
-export const blockedError = () => new SocialError(403, "BLOCKED", BLOCKED_TEXT);
+/**
+ * Why a block stops `actorId` from reaching `targetId`, in words for the
+ * actor, or null when neither blocked the other. Their own block comes first:
+ * it is the one they can undo.
+ */
+export async function blockRefusal(
+	actorId: Id,
+	targetId: Id
+): Promise<string | null> {
+	if (!(validId(actorId) && validId(targetId))) {
+		return null;
+	}
+	const actor = oid(actorId);
+	const target = oid(targetId);
+	const rows = await BlockModel.find(
+		{
+			$or: [
+				{ blockedId: target, blockerId: actor },
+				{ blockedId: actor, blockerId: target },
+			],
+		},
+		{ blockerId: 1 }
+	).lean<{ blockerId: ObjectId }[]>();
+	if (rows.length === 0) {
+		return null;
+	}
+	return rows.some((r) => r.blockerId.equals(actor))
+		? BLOCKING_TEXT
+		: BLOCKED_TEXT;
+}
+
+export const blockedError = (text: string = BLOCKED_TEXT) =>
+	new SocialError(403, "BLOCKED", text);
 
 /**
  * Refuses an interaction between two players when either blocked the other
@@ -129,8 +161,9 @@ export const blockedError = () => new SocialError(403, "BLOCKED", BLOCKED_TEXT);
  * has to unblock before reaching them.
  */
 export async function assertNotBlocked(actorId: Id, targetId: Id) {
-	if (await eitherBlocked(actorId, targetId)) {
-		throw blockedError();
+	const refusal = await blockRefusal(actorId, targetId);
+	if (refusal) {
+		throw blockedError(refusal);
 	}
 }
 

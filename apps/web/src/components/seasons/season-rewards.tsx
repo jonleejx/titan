@@ -20,12 +20,18 @@ import { CurrencyAmount } from "@/components/core/currency-amount";
 import { ViewerDate } from "@/components/core/viewer-date";
 import { type PlaceMark, placeMark } from "@/components/seasons/reward-place";
 import { SeasonRewardWords } from "@/components/seasons/reward-words";
-import { SeasonRankBadge } from "@/components/seasons/season-rank-badge";
+import {
+	SeasonRankBadge,
+	SeasonRosette,
+} from "@/components/seasons/season-rank-badge";
 import {
 	type SeasonState,
 	seasonState,
 } from "@/components/seasons/season-state";
 import { formatNumberFull } from "@/lib/format";
+
+/** The one engraving that all the badges of the section share. */
+const ROSETTE = "season-rewards-rosette";
 
 /** The mark on the viewer's tier. Only a paid one gets the tick and green. */
 const PLACE_MARK: Record<PlaceMark, { Icon: LucideIcon; text: string }> = {
@@ -149,7 +155,14 @@ function YourPlace({
 	const { rank, text } = placeLine(mine, paid, seasonState(season));
 	return (
 		<div className="flex items-center gap-4 rounded-xl bg-card p-4">
-			{rank ? <SeasonRankBadge rank={rank} season={season} size="md" /> : null}
+			{rank ? (
+				<SeasonRankBadge
+					rank={rank}
+					rosette={ROSETTE}
+					season={season}
+					size="md"
+				/>
+			) : null}
 			<p className="text-sm">
 				<span className="block font-semibold">Your place</span>
 				<span className="text-muted-foreground">{text}</span>
@@ -194,6 +207,7 @@ export function SeasonRewards({
 	}
 	return (
 		<section aria-labelledby="season-rewards" className="space-y-4">
+			<SeasonRosette id={ROSETTE} season={season.number} />
 			<div className="space-y-1">
 				<h2 className="font-bold text-lg" id="season-rewards">
 					Top 100 rewards
@@ -212,7 +226,12 @@ export function SeasonRewards({
 							)}
 							key={t.from}
 						>
-							<SeasonRankBadge rank={t.from} season={season} size="md" />
+							<SeasonRankBadge
+								rank={t.from}
+								rosette={ROSETTE}
+								season={season}
+								size="md"
+							/>
 							<div className="min-w-0 space-y-0.5 text-sm">
 								<p className="flex flex-wrap items-center gap-x-2 font-semibold">
 									{t.name}

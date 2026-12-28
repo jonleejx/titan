@@ -1,6 +1,5 @@
 // Invites to a live trade (#535): who may ask whom, and what has to be true
 // before the invited player sits down.
-import { BLOCKED_TEXT } from "@hype/contracts/blocks";
 import { createTrade } from "@hype/contracts/live-trade-rules";
 import { LiveTradeModel, ProfileModel } from "@hype/db";
 import { Effect } from "effect";
@@ -8,7 +7,7 @@ import { Effect } from "effect";
 import { fromPromise, tryFromPromise } from "../../lib/effect/promise";
 import { runPromise } from "../../lib/effect/runtime";
 import { now } from "../../lib/effect/services";
-import { eitherBlocked } from "../social/block-checks";
+import { blockRefusal } from "../social/block-checks";
 import { resolveProfile } from "../social/profiles";
 
 import {
@@ -78,11 +77,9 @@ const mayMeet = Effect.fnUntraced(function* (
 	steamId: string | null,
 	at: Date
 ) {
-	const blocked = yield* fromPromise(() =>
-		eitherBlocked(actor.userId, otherId)
-	);
+	const blocked = yield* fromPromise(() => blockRefusal(actor.userId, otherId));
 	if (blocked) {
-		return yield* marketFail(403, "BLOCKED", BLOCKED_TEXT);
+		return yield* marketFail(403, "BLOCKED", blocked);
 	}
 	// No transaction: nothing is written yet, and a refusal has to stay one
 	// when the same press is sent again.
