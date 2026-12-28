@@ -348,6 +348,7 @@ pub async fn install<R: Runtime>(
         up_to_date,
         moved: Vec::new(),
         turned_off: Vec::new(),
+        saved_edits: 0,
     })
 }
 

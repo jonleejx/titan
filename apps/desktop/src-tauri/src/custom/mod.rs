@@ -289,13 +289,17 @@ pub async fn list_custom_entries(state: State<'_, AppState>) -> AppResult<Custom
 /// Moves an entry between `custom/` and `custom_disabled/`.
 #[tauri::command]
 pub async fn set_custom_entry_enabled(state: State<'_, AppState>, name: String, enabled: bool) -> AppResult<()> {
-    gamebanana::check_entry(&name, running::tf2_running)?;
+    turn(&state, name, enabled, running::tf2_running).await
+}
+
+async fn turn(state: &AppState, name: String, enabled: bool, running: Running) -> AppResult<()> {
+    gamebanana::check_entry(&name, running)?;
     let tf2 = state.tf2().await?;
     let _guard = state.begin_job(&entry_job_key(&name))?;
     // Currently in the opposite state.
     let (from, to) = dirs_for(&tf2, !enabled);
     tokio::task::spawn_blocking(move || -> AppResult<()> {
-        huds::check_closed(&from, &name, running::tf2_running)?;
+        huds::check_closed(&from, &name, running)?;
         if enabled {
             payload_bar::check_turn_on(&tf2, &name)?;
         }

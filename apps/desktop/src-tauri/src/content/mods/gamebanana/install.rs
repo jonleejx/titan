@@ -376,12 +376,14 @@ async fn install_file<R: Runtime>(
     };
 
     let next = paths.staging.join("files");
+    let mut saved_edits = 0;
     if target.is_dir() {
         let (from, to, new) = (target.clone(), next.clone(), files.clone());
         let old = record.map_or_else(Vec::new, |r| r.files);
         let mode = InstallMode::Install;
         let carried = tokio::task::spawn_blocking(move || edits::carry_over(&from, &old, &to, &new, mode)).await??;
         log::info!("content {key}: {carried:?}");
+        saved_edits = carried.saved;
     }
     let group = group_in(&files);
     let record = Record {
@@ -445,6 +447,7 @@ async fn install_file<R: Runtime>(
         up_to_date: false,
         moved: Vec::new(),
         turned_off,
+        saved_edits,
     }))
 }
 

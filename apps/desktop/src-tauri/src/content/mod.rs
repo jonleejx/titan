@@ -144,6 +144,8 @@ pub struct InstallReport {
     pub moved: Vec<moved::MovedPack>,
     /// HUDs that a newly installed HUD took the place of (see [`mods`]).
     pub turned_off: Vec<String>,
+    /// Edited files that this version replaced, now in `#your-edits`.
+    pub saved_edits: u64,
 }
 
 fn manifest_path(key: &str) -> String {
@@ -272,6 +274,7 @@ async fn install_files<R: Runtime>(
             up_to_date,
             moved,
             turned_off: Vec::new(),
+            saved_edits: 0,
         });
     }
 
@@ -375,6 +378,7 @@ async fn install_files<R: Runtime>(
         up_to_date: false,
         moved,
         turned_off: Vec::new(),
+        saved_edits: 0,
     })
 }
 

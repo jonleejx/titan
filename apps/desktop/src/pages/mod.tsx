@@ -318,6 +318,12 @@ function Details({ mod, onBack }: { mod: Mod; onBack: () => void }) {
 				tabIndex={-1}
 			>
 				<h2>Files</h2>
+				{entry && mod.files.length > 1 ? (
+					<p className="mb-3">
+						One file of a mod is installed at a time. Another one takes its
+						place.
+					</p>
+				) : null}
 				{mod.files.length > 0 ? (
 					<ul className="space-y-2">
 						{mod.files.map((file) => (

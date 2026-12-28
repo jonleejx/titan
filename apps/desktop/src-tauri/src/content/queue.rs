@@ -73,6 +73,8 @@ pub struct Outcome {
     pub auto_name: Option<String>,
     pub ok: bool,
     pub moved: Vec<MovedPack>,
+    /// See [`InstallReport::saved_edits`].
+    pub saved_edits: u64,
     /// The error's code (`CANCELLED`, `GAME_RUNNING`, ...) and words.
     pub code: Option<String>,
     pub message: Option<String>,
@@ -89,6 +91,7 @@ impl Outcome {
             auto_name: item.auto.clone(),
             ok,
             moved,
+            saved_edits: result.as_ref().map_or(0, |report| report.saved_edits),
             code,
             message,
         }

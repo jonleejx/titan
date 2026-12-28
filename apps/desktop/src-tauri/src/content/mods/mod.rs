@@ -288,6 +288,7 @@ async fn install_when<R: Runtime>(
         up_to_date: false,
         moved: Vec::new(),
         turned_off: Vec::new(),
+        saved_edits: 0,
     };
     let Some(offer) = wanted(state, m, recorded.as_ref(), mode).await? else {
         report.version = recorded.map_or_else(String::new, |l| l.version);
@@ -333,6 +334,7 @@ async fn install_when<R: Runtime>(
         let old = recorded.map_or_else(Vec::new, |l| l.files);
         let carried = tokio::task::spawn_blocking(move || edits::carry_over(&from, &old, &to, &new, mode)).await??;
         log::info!("content {key}: {carried:?}");
+        report.saved_edits = carried.saved;
     }
     let local = LocalPack {
         key: key.to_owned(),

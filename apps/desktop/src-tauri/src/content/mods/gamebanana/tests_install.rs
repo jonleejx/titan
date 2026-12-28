@@ -171,6 +171,17 @@ async fn several_looks_and_settings_files_are_asked_about() {
 }
 
 #[tokio::test]
+async fn a_file_with_only_settings_files_asks_after_another_file() {
+    let player = Player::new();
+    installed(player.mod_file(1, &zip(&[("materials/a.vtf", b"a")]), None).await);
+    let archive = zip(&[("cfg/a.cfg", b"bind x")]);
+    let choices = asked(player.mod_file(2, &archive, None).await);
+    assert_eq!(choices.parts[0].configs, 1);
+    installed(player.mod_file(2, &archive, pick(&[choices.parts[0].id.as_str()], true)).await);
+    assert_eq!(player.read("custom/gamebanana-5/cfg/a.cfg").as_deref(), Some("bind x"));
+}
+
+#[tokio::test]
 async fn an_update_takes_the_same_part_and_keeps_the_players_edits() {
     let player = Player::new();
     let look = |blue: &'static [u8], red: &'static [u8]| {
@@ -180,7 +191,8 @@ async fn an_update_takes_the_same_part_and_keeps_the_players_edits() {
     player.write("custom/gamebanana-5/materials/b.vmt", "my b");
     player.write("custom/gamebanana-5/materials/mine.vmt", "mine");
 
-    installed(player.mod_file(2, &look(b"blue 2", b"red 2"), None).await);
+    let report = installed(player.mod_file(2, &look(b"blue 2", b"red 2"), None).await);
+    assert_eq!(report.saved_edits, 0);
     let read = |path: &str| player.read(&format!("custom/gamebanana-5/{path}"));
     assert_eq!(read("materials/a.vmt").as_deref(), Some("red 2"));
     assert_eq!(read("materials/b.vmt").as_deref(), Some("my b"));
@@ -190,7 +202,9 @@ async fn an_update_takes_the_same_part_and_keeps_the_players_edits() {
     // Turned off, it is updated where it is.
     std::fs::create_dir_all(player.tf("custom_disabled")).expect("mkdir");
     std::fs::rename(player.tf("custom/gamebanana-5"), player.tf("custom_disabled/gamebanana-5")).expect("move");
-    installed(player.mod_file(3, &look(b"blue 3", b"red 3"), None).await);
+    player.write("custom_disabled/gamebanana-5/materials/a.vmt", "my a");
+    let report = installed(player.mod_file(3, &look(b"blue 3", b"red 3"), None).await);
+    assert_eq!(report.saved_edits, 1);
     assert!(!player.tf("custom/gamebanana-5").exists());
     assert_eq!(player.read("custom_disabled/gamebanana-5/materials/a.vmt").as_deref(), Some("red 3"));
 }
