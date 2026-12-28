@@ -181,6 +181,9 @@ fn scan_dir(dir: &Path, enabled: bool) -> Vec<Scanned> {
             let is_dir = e.path().is_dir();
             (e.file_name().to_string_lossy().into_owned(), is_dir)
         })
+        // A pack or mod that waits for its update to end or be undone: turned
+        // on by this name, TF2 would load the last version (#3781).
+        .filter(|(name, _)| enabled || !name.starts_with(".titan-old-"))
         .collect();
     names.sort_by_key(|a| a.0.to_ascii_lowercase());
     let files: Vec<String> = names.iter().filter(|(_, d)| !d).map(|(n, _)| n.clone()).collect();

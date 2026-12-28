@@ -361,7 +361,7 @@ async fn install_when<R: Runtime>(
         let incoming = Incoming::Download(pack_dir_name(key));
         Some(Swap::start(state, &tf2, running, &report.turned_off, incoming).await?)
     };
-    let moved = swap_into_place(&next, &target, &paths.old).await;
+    let moved = swap_into_place(&next, &target, &paths.aside(&target)).await;
     match (swap, &moved) {
         (Some(swap), Ok(_)) => swap.finish().await,
         (Some(swap), Err(_)) => swap.undo().await,

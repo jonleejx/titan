@@ -24,6 +24,36 @@ async fn swap_replaces_target_and_cleans_old() {
 }
 
 #[tokio::test]
+async fn a_pack_that_is_turned_off_is_swapped_inside_its_own_folder() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let tf = dir.path().join("tf");
+    let tf2 = Tf2Install {
+        game_dir: dir.path().to_path_buf(),
+        custom_dir: tf.join("custom"),
+        tf_dir: tf.clone(),
+        patch_version: None,
+        source: "manual",
+    };
+    let paths = PackPaths::new(&tf2, "core");
+    let (target, old) = (&paths.disabled, paths.aside(&paths.disabled));
+    assert_eq!(paths.aside(&paths.enabled), paths.old);
+    // The second folder is what an earlier swap could not delete.
+    for folder in [target, &old] {
+        std::fs::create_dir_all(folder).expect("mkdir");
+        std::fs::write(folder.join("a.vtf"), "old").expect("write");
+    }
+    swap_into_place(&paths.staging, target, &old).await.expect_err("no staging");
+    assert_eq!(std::fs::read_to_string(target.join("a.vtf")).expect("restored"), "old");
+    assert!(!old.exists());
+
+    std::fs::create_dir_all(&paths.staging).expect("mkdir");
+    std::fs::write(paths.staging.join("a.vtf"), "new").expect("write");
+    swap_into_place(&paths.staging, target, &old).await.expect("swap");
+    assert_eq!(std::fs::read_to_string(target.join("a.vtf")).expect("read"), "new");
+    assert!(!old.exists() && !paths.staging.exists() && !paths.enabled.exists());
+}
+
+#[tokio::test]
 async fn swap_rolls_back_when_staging_is_missing() {
     let dir = tempfile::tempdir().expect("tempdir");
     let target = dir.path().join("custom/titan-core");
@@ -94,7 +124,8 @@ fn a_pack_comes_off_whole_or_not_at_all() {
         source: "manual",
     };
     let paths = PackPaths::new(&tf2, "core");
-    for folder in [&paths.enabled, &paths.disabled, &paths.staging, &paths.old] {
+    let aside = paths.aside(&paths.disabled);
+    for folder in [&paths.enabled, &paths.disabled, &paths.staging, &paths.old, &aside] {
         std::fs::create_dir_all(folder).expect("mkdir");
         std::fs::write(folder.join("a.vtf"), "a").expect("write");
         std::fs::write(folder.join("b.vtf"), "b").expect("write");
@@ -109,7 +140,7 @@ fn a_pack_comes_off_whole_or_not_at_all() {
         drop(held);
     }
     disk::take_off(&tf2, "core").expect("off");
-    for folder in [&paths.enabled, &paths.disabled, &paths.staging, &paths.old] {
+    for folder in [&paths.enabled, &paths.disabled, &paths.staging, &paths.old, &aside] {
         assert!(!folder.exists(), "{}", folder.display());
     }
     assert!(tf2.custom_dir.is_dir());

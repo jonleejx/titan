@@ -20,6 +20,7 @@ use super::choices::{self, Choice, Choices, Decision, PartView};
 use super::parse::{ModFile, ModPage};
 use super::record::{self, key_of, Record, RECORD_FILE};
 use super::{api, download, is_own_folder, layout, refused};
+use crate::content::auto_update::names_beside;
 use crate::content::disk::free_if_full;
 use crate::content::manifest::{InstallMode, LocalFile};
 use crate::content::mods::catalog::Group;
@@ -125,19 +126,24 @@ pub async fn sweep(state: &AppState) {
 }
 
 /// Puts back mods and sounds whose update stopped between its two renames:
-/// they are missing from `tf/custom`, and nothing shows them there. Drops the
+/// they are missing from `tf/custom` or, when they are turned off, from
+/// `tf/custom_disabled`, and nothing shows them there. Drops the
 /// set-aside copy of one that is in place, or it would come back after the
 /// player removed it.
 pub async fn put_back(state: &AppState) {
     let Ok(tf2) = state.tf2().await else { return };
     let staging = tf2.packs_staging_dir();
+    let dirs = [tf2.custom_dir.clone(), tf2.disabled_dir()];
     let look = move || -> Vec<String> {
-        let Ok(entries) = std::fs::read_dir(staging) else { return Vec::new() };
-        entries
-            .filter_map(Result::ok)
+        let aside = std::fs::read_dir(staging).into_iter().flatten().filter_map(Result::ok);
+        let mut names: Vec<String> = aside
             .filter_map(|entry| Some(entry.file_name().to_str()?.strip_suffix(".old")?.to_owned()))
+            .chain(dirs.iter().flat_map(|dir| names_beside(dir)))
             .filter(|name| is_own_folder(name))
-            .collect()
+            .collect();
+        names.sort();
+        names.dedup();
+        names
     };
     for key in tokio::task::spawn_blocking(look).await.unwrap_or_default() {
         // Busy: an update is swapping it right now. Jobs have the name in lowercase.
@@ -419,7 +425,7 @@ async fn install_file<R: Runtime>(
     } else {
         Some(Swap::start(state, &tf2, running, &turned_off, Incoming::Download(key.clone())).await?)
     };
-    let moved = swap_into_place(&next, &target, &paths.old).await;
+    let moved = swap_into_place(&next, &target, &paths.aside(&target)).await;
     match (swap, &moved) {
         (Some(swap), Ok(_)) => swap.finish().await,
         (Some(swap), Err(_)) => swap.undo().await,

@@ -8,8 +8,10 @@
 //! pack already has ([`shared`]), hard-linked or copied and re-hashed; the rest
 //! downloaded in parallel with resume/retry and sha256 verification) → atomic
 //! swap (rename current → `.old`, staging → target, delete `.old`; an
-//! interrupted swap is recovered at the next job or auto-update look). Files
-//! TF2 may have open are swapped once it has closed.
+//! interrupted swap is recovered at the next job or auto-update look). A pack
+//! that is turned off waits in `tf/custom_disabled` instead
+//! ([`PackPaths::aside`]). Files TF2 may have open are swapped once it has
+//! closed.
 
 mod auto_update;
 pub mod before_play;
@@ -32,6 +34,7 @@ mod report;
 pub mod shared;
 pub mod speed;
 mod staged;
+mod uninstall;
 mod verify;
 
 use std::collections::HashSet;
@@ -360,7 +363,7 @@ async fn install_files<R: Runtime>(
     // What was downloaded waits in staging, so the next try only swaps.
     let dir = target.to_path_buf();
     tokio::task::spawn_blocking(move || check_replace(&dir, disabled || off, tf2_running)).await??;
-    swap_into_place(&paths.staging, target, &paths.old).await?;
+    swap_into_place(&paths.staging, target, &paths.aside(target)).await?;
 
     Ok(InstallReport {
         key: key.to_owned(),
@@ -478,20 +481,11 @@ pub async fn verify_content_pack(
 }
 
 #[tauri::command]
-pub async fn uninstall_content_pack(state: State<'_, AppState>, key: String) -> AppResult<()> {
+pub async fn uninstall_content_pack(app: AppHandle, state: State<'_, AppState>, key: String) -> AppResult<()> {
     if !is_valid_key(&key) {
         return Err(AppError::invalid("invalid pack key"));
     }
-    let _guard = state.begin_job(&job_key(&key))?;
-    if pictures::is_recorded(&state, &key).await {
-        return pictures::uninstall(&state, &key).await;
-    }
-    let tf2 = crate::custom::huds::to_uninstall(&state, &key).await?;
-    let pack = key.clone();
-    tokio::task::spawn_blocking(move || disk::take_off(&tf2, &pack)).await??;
-    moved::set_uninstalled(&state, &key, true).await?;
-    log::info!("content {key}: uninstalled");
-    Ok(())
+    uninstall::uninstall(&app, &state, &key).await
 }
 
 #[cfg(test)]

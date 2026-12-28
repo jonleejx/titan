@@ -66,18 +66,24 @@ pub(super) fn set_aside(staging: &Path) -> Vec<String> {
         .collect()
 }
 
-/// Packs that a move to another drive left a folder of in `dir`.
-pub(super) fn left_beside(dir: &Path) -> Vec<String> {
+/// Folders of `dir` that a stopped swap, or a move to another drive, left
+/// something beside (`fsutil::beside`).
+pub(super) fn names_beside(dir: &Path) -> Vec<String> {
     let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
     entries
         .filter_map(Result::ok)
         .filter_map(|entry| {
             let name = entry.file_name().into_string().ok()?;
-            let pack = name.strip_prefix(".titan-old-").or_else(|| name.strip_prefix(".titan-new-"))?;
-            Some(pack.strip_prefix(PACK_PREFIX)?.to_owned())
+            let folder = name.strip_prefix(".titan-old-").or_else(|| name.strip_prefix(".titan-new-"))?;
+            Some(folder.to_owned())
         })
-        .filter(|key| is_valid_key(key))
         .collect()
+}
+
+/// Packs among [`names_beside`].
+pub(super) fn left_beside(dir: &Path) -> Vec<String> {
+    let packs = names_beside(dir).into_iter().filter_map(|name| Some(name.strip_prefix(PACK_PREFIX)?.to_owned()));
+    packs.filter(|key| is_valid_key(key)).collect()
 }
 
 /// Packs whose install was stopped more than [`KEPT`] ago. GameBanana's look
@@ -268,6 +274,27 @@ mod tests {
         std::fs::write(dir.path().join("maps-cp/maps/a.bsp.part"), b"xy").expect("write");
         assert_eq!(unfinished(dir.path()), ["core"]);
         assert!(unfinished(&dir.path().join("missing")).is_empty());
+    }
+
+    /// The PC went out between the two renames of an update (#3781).
+    #[tokio::test]
+    async fn a_pack_that_is_turned_off_comes_back_turned_off() {
+        let site = Site::start().await;
+        let player = Player::new(&site);
+        let tf2 = player.state.tf2().await.expect("tf2");
+        let paths = PackPaths::new(&tf2, "core");
+        let old = paths.aside(&paths.disabled);
+        assert!(old.starts_with(tf2.disabled_dir()), "TF2 doesn't load it there");
+        std::fs::create_dir_all(&old).expect("mkdir");
+        std::fs::write(old.join("a.vtf"), "good").expect("write");
+        // What an older update left doesn't win from it.
+        std::fs::create_dir_all(&paths.old).expect("mkdir");
+        std::fs::write(paths.old.join("a.vtf"), "older").expect("write");
+
+        put_back(&player.state).await;
+        assert_eq!(std::fs::read_to_string(paths.disabled.join("a.vtf")).expect("read"), "good");
+        assert!(!paths.enabled.exists() && !old.exists() && !paths.old.exists());
+        assert_eq!(std::fs::read_dir(tf2.disabled_dir()).expect("read").count(), 1);
     }
 
     #[test]

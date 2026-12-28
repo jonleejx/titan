@@ -292,6 +292,24 @@ async fn a_mod_set_aside_comes_back() {
     assert!(!old.exists());
 }
 
+/// The same with a mod that is turned off (#3781).
+#[tokio::test]
+async fn a_mod_that_is_turned_off_comes_back_turned_off() {
+    let player = Player::new();
+    let archive = zip(&[("materials/a.vtf", b"a")]);
+    installed(player.mod_file(1, &archive, None).await);
+    let tf2 = player.state.tf2().await.expect("tf2");
+    let paths = install::paths(&tf2, "gamebanana-5");
+    let old = paths.aside(&paths.disabled);
+    assert!(old.starts_with(tf2.disabled_dir()), "TF2 doesn't load it there");
+    std::fs::create_dir_all(tf2.disabled_dir()).expect("mkdir");
+    std::fs::rename(&paths.enabled, &old).expect("aside");
+    install::put_back(&player.state).await;
+    assert_eq!(player.read("custom_disabled/gamebanana-5/materials/a.vtf").as_deref(), Some("a"));
+    assert!(record::read(&paths.disabled).is_some() && !paths.enabled.exists());
+    assert!(!old.exists() && !paths.old.exists());
+}
+
 #[tokio::test]
 async fn a_sound_set_aside_comes_back_under_its_own_name() {
     let player = Player::new();
