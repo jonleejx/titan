@@ -137,6 +137,7 @@ export const NAV_MESSAGES: readonly string[] = [
 	"Light",
 	"Lights out",
 	"Listings",
+	"Loading the page",
 	"Loading your account",
 	"Loadout",
 	"Lottery",
