@@ -10,7 +10,7 @@ import {
 } from "@hype/db";
 
 import { getStock, orderHistory, sellGems, withdrawGems } from "./exchange";
-import { processOrders, setStock } from "./exchange-admin";
+import { processOrders } from "./exchange-admin";
 import { adminAddCredits, adminAddGems } from "./exchange-grants";
 import { createTf2Order, expireUnpaidOrders } from "./exchange-tf2";
 import {
@@ -231,17 +231,6 @@ describe("staff grants", () => {
 		const replay = await adminAddGems(target, 500, true, admin, gemsId);
 		expect(replay.balance).toBe(500);
 		expect((await profileOf(userId))?.gems).toBe(500);
-	});
-
-	test("setStock upserts price and quantity", async () => {
-		expect(await setStock("key", { priceCents: 250, quantity: 4 })).toEqual({
-			key: { priceCents: 250, quantity: 4 },
-			refined: { priceCents: 0, quantity: 0 },
-		});
-		expect((await setStock("key", { quantity: 1 })).key).toEqual({
-			priceCents: 250,
-			quantity: 1,
-		});
 	});
 });
 

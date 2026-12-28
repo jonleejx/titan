@@ -98,6 +98,22 @@ async function assertStaffOutranksHost(
 	}
 }
 
+/** Refuses a decision on an event that no longer waits for review. */
+function assertWaiting(event: LoadedEvent): void {
+	if (event.deleted) {
+		throw new EventError(
+			"INVALID_STATE",
+			"This event was already rejected or deleted. It no longer waits for review."
+		);
+	}
+	if (!event.pending) {
+		throw new EventError(
+			"INVALID_STATE",
+			"This event was already approved. It no longer waits for review."
+		);
+	}
+}
+
 /** The gems given back: only for a whole event that still waited for review. */
 async function refundRejected(
 	root: LoadedEvent,
@@ -134,10 +150,39 @@ async function reportStaffRemoval(
 	);
 }
 
+/** What must hold before staff remove an event of somebody else. */
+async function assertStaffMayRemove(
+	actor: Actor,
+	{ event, root }: { event: LoadedEvent; root: LoadedEvent },
+	{ waiting, why }: { waiting: boolean; why: string },
+	session: Session
+): Promise<void> {
+	if (!isStaff(actor)) {
+		throw new EventError("FORBIDDEN", "You cannot delete this event");
+	}
+	await assertStaffOutranksHost(actor, root, session);
+	if (why.length < STAFF_REASON_MIN) {
+		throw new EventError(
+			"REASON_REQUIRED",
+			`Give a reason of at least ${STAFF_REASON_MIN} characters. The host is told why.`
+		);
+	}
+	if (waiting) {
+		assertWaiting(event);
+	}
+}
+
+interface Removal {
+	all: boolean;
+	reason: string;
+	/** Staff reject an event that waited for review on their page. */
+	waiting?: boolean;
+}
+
 export async function deleteEvent(
 	actor: Actor,
 	id: string,
-	{ reason, all }: { reason: string; all: boolean }
+	{ all, reason, waiting = false }: Removal
 ) {
 	return await withTransaction(async (session) => {
 		const event = await mustLoad(id, session);
@@ -145,22 +190,22 @@ export async function deleteEvent(
 			? await mustLoad(String(event.parentId), session)
 			: event;
 		const owner = isHost(actor, root);
-		if (!(owner || isStaff(actor))) {
-			throw new EventError("FORBIDDEN", "You cannot delete this event");
-		}
-		if (!owner) {
-			await assertStaffOutranksHost(actor, root, session);
-		}
 		const why = reason.trim();
-		if (!owner && why.length < STAFF_REASON_MIN) {
-			throw new EventError(
-				"REASON_REQUIRED",
-				`Give a reason of at least ${STAFF_REASON_MIN} characters. The host is told why.`
+		if (!owner) {
+			await assertStaffMayRemove(
+				actor,
+				{ event, root },
+				{ waiting, why },
+				session
 			);
 		}
-		const filter = all
-			? { $or: [{ _id: root._id }, { parentId: root._id }] }
-			: { _id: event._id };
+		const filter = {
+			...(all
+				? { $or: [{ _id: root._id }, { parentId: root._id }] }
+				: { _id: event._id }),
+			// What is gone already keeps its reason and who removed it.
+			...(owner ? {} : { deleted: false }),
+		};
 		const res = await EventModel.updateMany(
 			filter,
 			{
@@ -172,6 +217,9 @@ export async function deleteEvent(
 			},
 			{ session }
 		);
+		if (!owner && res.matchedCount === 0) {
+			throw new EventError("INVALID_STATE", "This event was already removed.");
+		}
 		await syncEventPack(root._id, { session });
 		if (!owner) {
 			const whole = all || !event.parentId;
@@ -227,17 +275,25 @@ export async function restoreEvent(
 	});
 }
 
-/** Staff: approve a pending event and its series, notifying the host. */
+/**
+ * Staff: approve a pending event and its series, notifying the host. Dates
+ * that were cancelled stay cancelled: `restoreEvent` brings one back.
+ */
 export async function approveEvent(actor: Actor, id: string) {
 	if (!isStaff(actor)) {
 		throw new EventError("FORBIDDEN");
 	}
 	return await withTransaction(async (session) => {
 		const event = await mustLoad(id, session);
+		assertWaiting(event);
 		const rootId = event.parentId ?? event._id;
 		const res = await EventModel.updateMany(
-			{ $or: [{ _id: rootId }, { parentId: rootId }] },
-			{ $set: { deleted: false, pending: false, ...reviewed(actor) } },
+			{
+				$or: [{ _id: rootId }, { parentId: rootId }],
+				deleted: false,
+				pending: true,
+			},
+			{ $set: { pending: false, ...reviewed(actor) } },
 			{ session }
 		);
 		await syncEventPack(rootId, { session });
