@@ -2735,6 +2735,30 @@
 			"plugin": "titan-mvm"
 		},
 		{
+			"default": "10",
+			"description": "Slender Fortress boss heads (#4593): percent of the time a player who got out or outlasted the round gets the head of one of its bosses (0 off)",
+			"max": "100",
+			"min": "0",
+			"name": "titan_mvm_heads_sf",
+			"plugin": "titan-mvm"
+		},
+		{
+			"default": "20",
+			"description": "Slender Fortress boxing maps: percent of the time a boss leaves its head when it goes down the first time in a round (0 off)",
+			"max": "100",
+			"min": "0",
+			"name": "titan_mvm_heads_sf_boxing",
+			"plugin": "titan-mvm"
+		},
+		{
+			"default": "4",
+			"description": "Fewest real players at the start of a Slender Fortress round for a boss head; AFK players and bots do not count",
+			"max": "32",
+			"min": "1",
+			"name": "titan_mvm_heads_sf_players",
+			"plugin": "titan-mvm"
+		},
+		{
 			"default": "1",
 			"description": "Spell drops (#883): robots of a wave on mvm_ maps drop a spell book now and then, cast with the action key or !spell (0 off)",
 			"max": "1",
