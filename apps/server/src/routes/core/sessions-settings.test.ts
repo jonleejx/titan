@@ -197,6 +197,36 @@ describe("/api/core/sessions", () => {
 		expect((await countries(phone, "NL")).get(phone.sessionId)).toBe("FR");
 	});
 
+	test("the game's browser and the launcher go by their own names", async () => {
+		const a = await makeUser();
+		const ctx = await auth.$context;
+		const open = async (fields: Record<string, unknown>) =>
+			String(
+				(await ctx.internalAdapter.createSession(a.id, true, fields, true)).id
+			);
+		const inGame = await open({
+			expiresAt: new Date(Date.now() + 2 * 3600 * 1000),
+			scope: "game-motd",
+			userAgent:
+				"Mozilla/5.0 (Windows; U; Windows NT 10.0; en-US; Valve Source Client/0; ) AppleWebKit/537.36 Chrome/126.0.6478.183 Safari/537.36",
+		});
+		const launcher = await open({ userAgent: "TitanDesktop/1.4.0" });
+		// A row from before the launcher had a name.
+		await DeviceSessionModel.create({
+			browser: "Unknown Browser",
+			os: "Unknown OS",
+			sessionId: launcher,
+			userId: a.id,
+		});
+		const res = await call("GET", "/api/core/sessions", a);
+		const { items } = (await res.json()) as {
+			items: { browser: string; id: string; os: string }[];
+		};
+		const named = new Map(items.map((s) => [s.id, `${s.browser}|${s.os}`]));
+		expect(named.get(inGame)).toBe("Steam MOTD|Windows 10");
+		expect(named.get(launcher)).toBe("Titan Launcher|desktop");
+	});
+
 	test("revoking my own session signs that device out", async () => {
 		const a = await makeUser();
 		const phone = await login(a.id);
