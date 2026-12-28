@@ -248,7 +248,7 @@ def stage(a, sources, fetch, delay=0):
 def pull(a):
     sm = os.path.dirname(a.plugins_dir)
     for d in (a.plugins_dir, os.path.join(a.plugins_dir, "disabled"),
-              *(os.path.join(a.plugins_dir, "disabled", mode) for mode in ("slender", "randomizer", "jump")), os.path.join(sm, "gamedata"),
+              *(os.path.join(a.plugins_dir, "disabled", mode) for mode in github.MODES), os.path.join(sm, "gamedata"),
               os.path.join(sm, "translations"), *glob.glob(os.path.join(sm, "translations", "*", "")),
               os.path.join(sm, github.GOALS), *(d for d, _, _ in os.walk(os.path.join(sm, github.BOSSES)))):  # left by a killed run
         for name in os.listdir(d) if os.path.isdir(d) else []:
