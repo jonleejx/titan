@@ -59,6 +59,15 @@ export function changesOf({ stats }: Pick<OverviewWeapon, "stats">): string {
 	return `${good ? `${good}. ` : ""}**Downsides:** ${bad}`;
 }
 
+/** A shotgun is a primary for the Engineer and a secondary for others: its ammo follows the slot (#4028). */
+const changesIn = (weapon: OverviewWeapon, slot: string) => {
+	const changes = changesOf(weapon);
+	return slot === "Primary" &&
+		weapon.fits.some((fit) => fit.endsWith(" secondary"))
+		? changes.replace("max secondary ammo", "max primary ammo")
+		: changes;
+};
+
 /** The tables, one a class: its weapons by slot, then by name. */
 export function weaponTables(weapons: readonly OverviewWeapon[]): string {
 	return CLASSES.map((name) => {
@@ -68,7 +77,7 @@ export function weaponTables(weapons: readonly OverviewWeapon[]): string {
 				.sort((a, b) => a.name.localeCompare(b.name, "en"))
 				.map(
 					(weapon) =>
-						`| ${cell(weapon.name)} | ${slot} | ${changesOf(weapon)} |`
+						`| ${cell(weapon.name)} | ${slot} | ${changesIn(weapon, slot)} |`
 				)
 		);
 		return [

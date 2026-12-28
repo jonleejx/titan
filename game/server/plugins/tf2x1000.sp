@@ -2351,7 +2351,7 @@ void ApplyItemStats(int client, int entityIndex)
 
 	int size = 0;
 
-	char attribName[64];
+	char attribName[64], listedName[64];
 	char attribValue[8];
 	char modToUse[16];
 
@@ -2373,11 +2373,11 @@ void ApplyItemStats(int client, int entityIndex)
 			TF2Attrib_SetByName(entityIndex, attribName, StringToFloat(attribValue));
 		}
 
-		//Engineer has the Panic Attack in the primary slot
-		if(itemDefinitionIndex==1153 && TF2_GetPlayerClass(client)==TFClass_Engineer && StrEqual(attribName, "maxammo secondary increased"))
+		// A shotgun is an Engineer's primary and a secondary of the others; a list has one of the two (#4028)
+		if(Limits_ShotgunAmmo(classname, TF2_GetPlayerClass(client) == TFClass_Engineer, attribName, listedName, sizeof(listedName)))
 		{
-			TF2Attrib_RemoveByName(entityIndex, "maxammo secondary increased");
-			TF2Attrib_SetByName(entityIndex, "maxammo primary increased", StringToFloat(attribValue));
+			TF2Attrib_RemoveByName(entityIndex, listedName);
+			TF2Attrib_SetByName(entityIndex, attribName, StringToFloat(attribValue));
 		}
 	}
 }
@@ -2518,11 +2518,8 @@ bool BoostWeapon(int client, int weapon)
 			}
 		}
 
-		//Engineer has the Panic Attack in the primary slot
-		if(itemDefinitionIndex == 1153 && TF2_GetPlayerClass(client) == TFClass_Engineer && StrEqual(attribName, "maxammo secondary increased"))
-		{
-			strcopy(attribName, sizeof(attribName), "maxammo primary increased");
-		}
+		char listedName[64];
+		Limits_ShotgunAmmo(classname, TF2_GetPlayerClass(client) == TFClass_Engineer, attribName, listedName, sizeof(listedName));
 
 		BoostStat stat = Boost_StatOf(attribName);
 		float normal;

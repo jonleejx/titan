@@ -40,3 +40,19 @@ stock int Limits_Clip(int clip, float was, float now)
 	int fitted = RoundToNearest(float(normal < 1 ? 1 : normal) * now);
 	return fitted < 1 ? 1 : fitted;
 }
+
+/**
+ * The ammo stat of a shotgun for the class that holds it: an Engineer's uses primary ammo, that of the others secondary
+ * ammo, and the lists have one of the two for each item (#4028). True when `name` was the wrong one: `listed` has it then.
+ */
+stock bool Limits_ShotgunAmmo(const char[] classname, bool engineer, char name[64], char[] listed, int maxlen)
+{
+	if (StrContains(classname, "tf_weapon_shotgun") != 0
+		|| !StrEqual(name, engineer ? "maxammo secondary increased" : "maxammo primary increased"))
+	{
+		return false;
+	}
+	strcopy(listed, maxlen, name);
+	strcopy(name, sizeof(name), engineer ? "maxammo primary increased" : "maxammo secondary increased");
+	return true;
+}

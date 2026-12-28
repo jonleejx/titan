@@ -24,6 +24,7 @@ public void OnPluginStart()
 	Tests_Run("Limits_CritsShown", Test_Crits);
 	Tests_Run("Limits_EventNumber", Test_Events);
 	Tests_Run("Limits_Clip", Test_Clips);
+	Tests_Run("Limits_ShotgunAmmo", Test_ShotgunAmmo);
 	Tests_End();
 }
 
@@ -54,4 +55,19 @@ void Test_Clips()
 	AssertEq("loaded while firing", Limits_Clip(0, 1.0, 75.0), 0);
 	AssertEq("no clip", Limits_Clip(-1, 1.0, 10.0), -1);
 	AssertEq("a stat of 0 changes nothing", Limits_Clip(6, 1.0, 0.0), 6);
+}
+
+void Test_ShotgunAmmo()
+{
+	char name[64] = "maxammo secondary increased";
+	char listed[64];
+	AssertFalse("a Soldier's shotgun", Limits_ShotgunAmmo("tf_weapon_shotgun", false, name, listed, sizeof(listed)));
+	AssertFalse("an Engineer's Pistol", Limits_ShotgunAmmo("tf_weapon_pistol", true, name, listed, sizeof(listed)));
+	AssertTrue("an Engineer's shotgun", Limits_ShotgunAmmo("tf_weapon_shotgun_primary", true, name, listed, sizeof(listed)));
+	AssertTrue("gives primary ammo", StrEqual(name, "maxammo primary increased"));
+	AssertTrue("instead of secondary ammo", StrEqual(listed, "maxammo secondary increased"));
+	AssertTrue("a Soldier's Strange one", Limits_ShotgunAmmo("tf_weapon_shotgun", false, name, listed, sizeof(listed)));
+	AssertTrue("gives secondary ammo", StrEqual(name, "maxammo secondary increased"));
+	name = "damage bonus";
+	AssertFalse("no other stat", Limits_ShotgunAmmo("tf_weapon_shotgun", true, name, listed, sizeof(listed)));
 }
