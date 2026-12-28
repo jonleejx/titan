@@ -75874,6 +75874,183 @@
 				"x-required-role": "user"
 			}
 		},
+		"/api/weapons": {
+			"get": {
+				"operationId": "get_api_weapons",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"weapons": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {"type":"number"},
+													"name": {"type":"string"},
+													"obtainable": {"type":"boolean"},
+													"places": {"type":"array","items":{"type":"object","properties":{"cls":{"type":"string","enum":["scout","soldier","pyro","demoman","heavy","engineer","medic","sniper","spy"]},"slot":{"type":"string","enum":["primary","secondary","melee","building","pda","pda2"]}},"required":["cls","slot"],"additionalProperties":false}},
+													"robots": {"anyOf":[{"type":"object","properties":{"custom":{"type":"number"},"maps":{"type":"number"},"missions":{"type":"number"},"robots":{"type":"number"}},"required":["custom","maps","missions","robots"],"additionalProperties":false},{"type":"null"}]},
+													"slug": {"type":"string"},
+													"sources": {"type":"array","items":{"type":"string","enum":["finds","robots"]}},
+													"tiers": {"type":"array","items":{"type":"string","enum":["base","mythic","exotic"]}}
+												},
+												"required": ["id","name","obtainable","places","robots","slug","sources","tiers"],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": ["weapons"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "The Weapondex",
+				"description": "Every weapon that can be found, unboxed or that a robot of a mission in play carries, once each, by TF2's number of it. `obtainable` is false for a weapon that only robots have and none can drop."
+			}
+		},
+		"/api/weapons/{slug}": {
+			"get": {
+				"operationId": "get_api_weapons_slug",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"id": {"type":"number"},
+										"name": {"type":"string"},
+										"obtainable": {"type":"boolean"},
+										"places": {"type":"array","items":{"type":"object","properties":{"cls":{"type":"string","enum":["scout","soldier","pyro","demoman","heavy","engineer","medic","sniper","spy"]},"slot":{"type":"string","enum":["primary","secondary","melee","building","pda","pda2"]}},"required":["cls","slot"],"additionalProperties":false}},
+										"robots": {"anyOf":[{"type":"object","properties":{"custom":{"type":"number"},"maps":{"type":"number"},"missions":{"type":"number"},"robots":{"type":"number"}},"required":["custom","maps","missions","robots"],"additionalProperties":false},{"type":"null"}]},
+										"slug": {"type":"string"},
+										"sources": {"type":"array","items":{"type":"string","enum":["finds","robots"]}},
+										"tiers": {"type":"array","items":{"type":"string","enum":["base","mythic","exotic"]}},
+										"chests": {"type":"array","items":{"type":"object","properties":{"chancePct":{"type":"number"},"href":{"type":"string"},"name":{"type":"string"},"picture":{"type":["string","null"]},"quality":{"type":"string"},"tiers":{"type":"array","items":{"type":"object","properties":{"chancePct":{"type":"number"},"tier":{"type":"string","enum":["base","mythic","exotic"]}},"required":["chancePct","tier"],"additionalProperties":false}}},"required":["chancePct","href","name","picture","quality","tiers"],"additionalProperties":false}},
+										"find": {"anyOf":[{"type":"object","properties":{"chancePct":{"type":"number"},"everySeconds":{"type":"number"},"perDay":{"type":"number"},"tiers":{"type":"array","items":{"type":"object","properties":{"chancePct":{"type":"number"},"tier":{"type":"string","enum":["base","mythic","exotic"]}},"required":["chancePct","tier"],"additionalProperties":false}}},"required":["chancePct","everySeconds","perDay","tiers"],"additionalProperties":false},{"type":"null"}]},
+										"forSale": {"type":"array","items":{"type":"object","properties":{"itemId":{"type":"string"},"listed":{"type":"number"},"lowest":{"type":"number"},"name":{"type":"string"},"rarity":{"type":"string"}},"required":["itemId","listed","lowest","name","rarity"],"additionalProperties":false}},
+										"mvm": {"type":"array","items":{"type":"object","properties":{"chancePct":{"type":"number"},"giantChancePct":{"type":"number"},"mode":{"type":"string","enum":["normal","overclocked","australium","cursed"]},"tiers":{"type":"array","items":{"type":"object","properties":{"chancePct":{"type":"number"},"tier":{"type":"string","enum":["base","mythic","exotic"]}},"required":["chancePct","tier"],"additionalProperties":false}}},"required":["chancePct","giantChancePct","mode","tiers"],"additionalProperties":false}},
+										"random": {
+											"anyOf": [
+												{"type":"object","properties":{"badChancePct":{"type":"number"},"stats":{"type":"array","items":{"type":"object","properties":{"good":{"type":"boolean"},"key":{"type":"string"},"special":{"type":"boolean"},"text":{"type":"string"}},"required":["good","key","special","text"],"additionalProperties":false}},"tiers":{"type":"array","items":{"type":"object","properties":{"goodStats":{"type":"object","properties":{"max":{"type":"number"},"min":{"type":"number"}},"required":["max","min"],"additionalProperties":false},"robots":{"type":"array","items":{"type":"string"}},"tier":{"type":"string","enum":["base","mythic","exotic"]}},"required":["goodStats","robots","tier"],"additionalProperties":false}}},"required":["badChancePct","stats","tiers"],"additionalProperties":false},
+												{"type":"null"}
+											]
+										},
+										"stats": {"type":"array","items":{"type":"object","properties":{"text":{"type":"string"},"tone":{"type":"string","enum":["good","bad","plain"]}},"required":["text","tone"],"additionalProperties":false}}
+									},
+									"required": ["id","name","obtainable","places","robots","slug","sources","tiers","chests","find","forSale","mvm","random","stats"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "One weapon of the Weapondex",
+				"description": "One weapon: its stats, the random stats it can have with their ranges, every way to get it with its chance, and what the Market has. `slug` is its name in small letters with dashes.",
+				"parameters": [{"in":"path","name":"slug","required":true,"schema":{"type":"string","minLength":1,"maxLength":64}}]
+			}
+		},
+		"/api/weapons/{slug}/mine": {
+			"get": {
+				"operationId": "get_api_weapons_slug_mine",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"total":{"type":"number"},"weapons":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"image":{"type":["string","null"]},"rarity":{"type":"string"},"serial":{"type":["number","null"]},"tier":{"anyOf":[{"type":"string","enum":["base","mythic","exotic"]},{"type":"null"}]},"title":{"type":"string"}},"required":["id","image","rarity","serial","tier","title"],"additionalProperties":false}}},"required":["total","weapons"],"additionalProperties":false}}},"description":"Success"},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "Your copies of a weapon",
+				"description": "Your own copies of a weapon, the newest first, at most 60.",
+				"parameters": [{"in":"path","name":"slug","required":true,"schema":{"type":"string","minLength":1,"maxLength":64}}],
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/weapons/{slug}/robots": {
+			"get": {
+				"operationId": "get_api_weapons_slug_robots",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"page": {"type":"number"},
+										"pages": {"type":"number"},
+										"robots": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"chancePct": {"type":["number","null"]},
+													"cls": {"type":"string","enum":["scout","soldier","pyro","demoman","heavy","engineer","medic","sniper","spy"]},
+													"giant": {"type":"boolean"},
+													"map": {"type":"object","properties":{"id":{"type":"string"},"name":{"type":["string","null"]},"title":{"type":"string"}},"required":["id","name","title"],"additionalProperties":false},
+													"mission": {"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},
+													"name": {"type":"string"},
+													"noDrop": {"anyOf":[{"type":"string","enum":["buster","use","weapon"]},{"type":"null"}]},
+													"stats": {"type":"array","items":{"type":"object","properties":{"text":{"type":"string"},"tone":{"type":"string","enum":["good","bad","plain"]}},"required":["text","tone"],"additionalProperties":false}},
+													"title": {"type":["string","null"]},
+													"use": {"type":"string","enum":["main","beside","later"]},
+													"waves": {"type":"string"}
+												},
+												"required": ["chancePct","cls","giant","map","mission","name","noDrop","stats","title","use","waves"],
+												"additionalProperties": false
+											}
+										},
+										"total": {"type":"number"}
+									},
+									"required": ["page","pages","robots","total"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["inventory"],
+				"summary": "Mission robots with a weapon",
+				"description": "The robots of the missions in play that carry a weapon, 24 on a page, with its stats on them, the waves they come in and the chance that they drop it. `drops=yes` leaves out the ones that never do.",
+				"parameters": [{"in":"path","name":"slug","required":true,"schema":{"type":"string","minLength":1,"maxLength":64}},{"in":"query","name":"map","required":false,"schema":{"type":"string","maxLength":128}},{"in":"query","name":"mission","required":false,"schema":{"type":"string","maxLength":128}},{"in":"query","name":"robot","required":false,"schema":{"type":"string","maxLength":128}},{"in":"query","name":"drops","required":false,"schema":{"type":"string","const":"yes"}},{"in":"query","name":"page","required":false,"schema":{"default":1,"type":"integer","minimum":1,"maximum":10000}}]
+			}
+		},
+		"/api/weapons/carried": {
+			"get": {
+				"operationId": "get_api_weapons_carried",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"ids":{"type":"array","items":{"type":"number"}}},"required":["ids"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["inventory"],
+				"summary": "Weapons some mission robots carry",
+				"description": "The numbers of the weapons carried by the robots of a `map` or `mission` (their `id` in /api/weapons/missions), or by the robots with a name. More than one of them: robots that match all.",
+				"parameters": [{"in":"query","name":"map","required":false,"schema":{"type":"string","maxLength":128}},{"in":"query","name":"mission","required":false,"schema":{"type":"string","maxLength":128}},{"in":"query","name":"robot","required":false,"schema":{"type":"string","maxLength":128}}]
+			}
+		},
+		"/api/weapons/found": {"get":{"operationId":"get_api_weapons_found","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"ids":{"type":"array","items":{"type":"number"}}},"required":["ids"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["inventory"],"summary":"Weapons you have found","description":"The numbers of the weapons you have had at some time, sold or traded away or not.","security":[{"session":[]}],"x-required-role":"user"}},
+		"/api/weapons/missions": {
+			"get": {
+				"operationId": "get_api_weapons_missions",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"maps":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"title":{"type":"string"}},"required":["id","title"],"additionalProperties":false}},"missions":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"map":{"type":"string"},"name":{"type":"string"}},"required":["id","map","name"],"additionalProperties":false}}},"required":["maps","missions"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["inventory"],
+				"summary": "Missions of the Weapondex",
+				"description": "The missions in play whose robots the Weapondex knows, and their maps. Missions the servers do not play are left out."
+			}
+		},
+		"/api/weapons/robots": {"get":{"operationId":"get_api_weapons_robots","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"names":{"type":"array","items":{"type":"string"}}},"required":["names"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["inventory"],"summary":"Find a mission robot by name","description":"Names of mission robots with `q` in them, at most 30; those that start with it come first.","parameters":[{"in":"query","name":"q","required":false,"schema":{"default":"","type":"string","maxLength":64}}]}},
 		"/api/win-run": {
 			"get": {
 				"operationId": "get_api_win_run",

@@ -1,12 +1,7 @@
 import { expect, test } from "bun:test";
-import { balanceBase } from "@hype/contracts/balance/base";
-import {
-	BALANCE_LIST_IDS,
-	BAN,
-	isTextList,
-	LINE_TEXT,
-} from "@hype/contracts/balance/lists";
 
+import { balanceBase } from "./base";
+import { BALANCE_LIST_IDS, BAN, isTextList, LINE_TEXT } from "./lists";
 import { changeLine, statLine, statLines, statWords } from "./stat-words";
 
 /** "−100%", "+299900%", or four digits in a row. */

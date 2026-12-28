@@ -265,6 +265,7 @@ export const NAV_MESSAGES: readonly string[] = [
 	"We are Titan",
 	"Weapon balance votes",
 	"Weapon votes",
+	"Weapondex",
 	"Win run",
 	"Withdraw items",
 	"Workshop",

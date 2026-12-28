@@ -3,24 +3,16 @@
 // balance lists and the Mission Maker. What TF2 hides has the words of the
 // attribute catalogue; this adds what the lists need on top of both.
 // The catalogue is large: a page's client part loads this lazily.
-import {
-	type AttributeDiff,
-	diffText,
-	isChanged,
-} from "@hype/contracts/balance/changes";
-import {
-	BAN,
-	type BalanceAttribute,
-	LINE_TEXT,
-} from "@hype/contracts/balance/lists";
-import type { ItemStat } from "@hype/contracts/item-details";
+import type { ItemStat } from "../item-details";
 import {
 	type AttributeInfo,
 	attributeInfo,
 	attributeSays,
-} from "@hype/contracts/mvm/catalog/attributes";
-import { sortedStats } from "@hype/contracts/stats/item-stats";
-import { hiddenTone, namedStat } from "@hype/contracts/stats/named-stats";
+} from "../mvm/catalog/attributes";
+import { sortedStats } from "../stats/item-stats";
+import { hiddenTone, namedStat } from "../stats/named-stats";
+import { type AttributeDiff, diffText, isChanged } from "./changes";
+import { BAN, type BalanceAttribute, LINE_TEXT } from "./lists";
 
 /** Its number picks a mode of the game: what it does says more than "2". */
 const MODE =
