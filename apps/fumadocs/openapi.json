@@ -44650,7 +44650,7 @@
 						},
 						"description": "Success"
 					},
-					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PRIVATE_INVENTORY`","x-error-codes":["PRIVATE_INVENTORY"]},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PRIVATE_INVENTORY`; `PRIVATE_PROFILE`","x-error-codes":["PRIVATE_INVENTORY","PRIVATE_PROFILE"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
