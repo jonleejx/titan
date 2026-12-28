@@ -66,6 +66,20 @@ describe("oddities on a timer", () => {
 		expect(timer).toContain("if (Util_IsFarmMode() || Util_IsDodgeball())");
 	});
 
+	test("a collected one stays gone until the next round (#3952)", () => {
+		const main = read("titan-supply.sp");
+		const body = (name: string) => {
+			const start = main.indexOf(`public void ${name}(`);
+			expect(start).toBeGreaterThan(-1);
+			return main.slice(start, main.indexOf("\n}", start));
+		};
+		expect(body("Event_SupplyRoundStart")).toContain("Oddity_ForgetPicked();");
+		expect(body("Event_SupplyRoundEnd")).not.toContain("Oddity_");
+		expect(body("OnClientPutInServer")).toContain(
+			"Oddity_RestorePicked(client);"
+		);
+	});
+
 	test("a pair is gone before the next one comes", () => {
 		const seconds = (name: string) =>
 			Number(new RegExp(`#define ${name} ([\\d.]+)`, "u").exec(timer)?.[1]);

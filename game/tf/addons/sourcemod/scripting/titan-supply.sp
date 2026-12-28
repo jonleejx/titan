@@ -227,12 +227,17 @@ public void OnMapEnd()
 	Supply_RemoveAll();
 }
 
+public void OnClientPutInServer(int client)
+{
+	Oddity_RestorePicked(client);
+}
+
 public void OnClientDisconnect(int client)
 {
 	Looting_Reset(client);
 	Loot_ResetClient(client);
 	Radar_ResetClient(client);
-	Oddity_ClearPicked(client);
+	g_hOddityPicked[client].Clear();
 	g_bInSpawn[client] = false;
 	g_bThirdPerson[client] = false;
 }
@@ -258,6 +263,7 @@ void Supply_CacheSettings(int client)
 
 public void Event_SupplyRoundStart(Event event, const char[] name, bool dontBroadcast)
 {
+	Oddity_ForgetPicked();
 	Oddity_LoadMapSpawns();
 }
 
@@ -268,10 +274,6 @@ public void Event_SupplyRoundEnd(Event event, const char[] name, bool dontBroadc
 	// The round restart removes them anyway; gone now, they leave nothing behind (#1042).
 	SupplyDrop_RemoveAll();
 	Containers_RemoveAll();
-	for (int client = 1; client <= MaxClients; client++)
-	{
-		Oddity_ClearPicked(client);
-	}
 }
 
 /** The saved spawn points belong to one map. */
