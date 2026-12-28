@@ -38,15 +38,26 @@ const no = (text: string): StadiumMove => ({ kind: "no", text });
 export function stadiumMove(
 	stadium: Pick<
 		StadiumDetail,
-		"defenders" | "holder" | "name" | "now" | "protectedUntil" | "you"
+		| "defenders"
+		| "holder"
+		| "inRotation"
+		| "name"
+		| "now"
+		| "protectedUntil"
+		| "you"
 	>
 ): StadiumMove {
-	const { defenders, holder, name, protectedUntil, you } = stadium;
+	const { defenders, holder, inRotation, name, protectedUntil, you } = stadium;
 	if (!you) {
 		return no("Sign in to put a pet in or to challenge the holder.");
 	}
 	if (defenders.some(({ mine }) => mine)) {
 		return no("Your pet guards this stadium.");
+	}
+	if (!inRotation) {
+		return no(
+			`No Titan server plays ${name} any more, so nobody can take part.`
+		);
 	}
 	const room = holder?.guild ? STADIUM.guildPets : STADIUM.soloPets;
 	if (you.own && defenders.length >= room) {

@@ -354,6 +354,7 @@ export async function stadiumDetail(
 		battles: battles.map((battle) => fightView(battle, cards)),
 		defenders: pets.flatMap((pet) => defenderView(pet, cards, viewer, now)),
 		history: reigns.map((reign) => reignView(reign, guilds, cards)),
+		inRotation: rotation.has(map),
 		now: now.toISOString(),
 		you,
 	};

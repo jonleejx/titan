@@ -102,6 +102,7 @@ export const stadiumDetailSchema = rowSchema.extend({
 			to: z.string().nullable(),
 		})
 	),
+	inRotation: z.boolean(),
 	now: z.string(),
 	you: z
 		.object({

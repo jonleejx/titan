@@ -64,6 +64,7 @@ const HELD: StadiumDetail = {
 	heldSince: "2026-12-28T09:00:00.000Z",
 	history: [],
 	holder: { guild: GUILD, player: null },
+	inRotation: true,
 	lead: PET,
 	map: "pl_upward",
 	name: "Upward",
@@ -100,6 +101,10 @@ describe("what a player can do", () => {
 		expect(stadiumMove({ ...HELD, you: { ...YOU, here: false } })).toEqual({
 			kind: "no",
 			text: "Join a Titan server that plays Upward to take part.",
+		});
+		expect(stadiumMove({ ...HELD, inRotation: false })).toEqual({
+			kind: "no",
+			text: "No Titan server plays Upward any more, so nobody can take part.",
 		});
 		const defenders = HELD.defenders.map((one) => ({ ...one, mine: true }));
 		expect(

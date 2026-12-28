@@ -105,6 +105,8 @@ export interface StadiumDetail extends StadiumRow {
 	battles: StadiumFight[];
 	defenders: StadiumPet[];
 	history: StadiumReign[];
+	/** A Titan server has the map in its rotation: only then can it be taken. */
+	inRotation: boolean;
 	now: string;
 	/** Null when signed out. */
 	you: StadiumYou | null;

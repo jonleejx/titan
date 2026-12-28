@@ -139,6 +139,11 @@ describe("going in", () => {
 		const { id } = await pet(holder);
 		await refused(placePet(holder, "ctf_2fort", id, NOW), "NOT_ON_MAP");
 		await refused(placePet(holder, "pl_nowhere", id, NOW), "STADIUM_NOT_FOUND");
+		expect((await stadiumDetail(null, MAP, NOW)).inRotation).toBe(true);
+		await PetStadiumModel.create({ map: "pl_nowhere" });
+		expect((await stadiumDetail(null, "pl_nowhere", NOW)).inRotation).toBe(
+			false
+		);
 		await playOn(server, MAP, [rival], NOW);
 		await refused(placePet(holder, MAP, id, NOW), "NOT_ON_MAP");
 	});
