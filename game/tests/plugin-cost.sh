@@ -12,6 +12,8 @@
 #          plays the 10 bots, as it does for AFK players
 # mvm-scenes, ma-scenes, slender-scenes, x1000-scenes: the busiest moments of such a server (plugin-cost/scenes.sh)
 # x1000-cosmetics-scenes  the x1000 server with 24 bots that wear pets, skins, titles and Unusual effects (plugin-cost/cosmetics.sh)
+# x1000-people-scenes  ctf_2fort where the 24 bots pass as players with a profile, for the HUD, the chat, the say sounds and
+#          the menus, which leave bots out (plugin-cost/people.sh)
 # slender-rounds  the frame in which a Slender Fortress round starts, before and after a change (#2632). Machines differ by
 #          more than a change gives, so both builds run on this one: a round has one session with each, in turn first, and
 #          in a session one round start follows the other. After: the plugins of this checkout. Before: those of the given
@@ -30,7 +32,7 @@
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && $(id -u) == 0 && ! -e /srv/tf2 ]] || { echo "only as root on a fresh GitHub-hosted runner"; exit 2; }
 CASE=$1 ROUNDS=$2 WINDOW=$3 OUT=$4 BEFORE=${5:-HEAD}
-[[ $CASE =~ ^((mvm|x1000|slender)(-scenes)?|ma-scenes|x1000-cosmetics-scenes|aot|slender-rounds)$ && $BEFORE =~ ^(HEAD|[0-9a-f]{40})$ && $ROUNDS =~ ^[1-9]$ && $WINDOW =~ ^[1-9][0-9]{1,2}$ ]] || { echo "usage: plugin-cost.sh <mvm | x1000 | slender | aot | {mvm,ma,x1000,slender,x1000-cosmetics}-scenes | slender-rounds> <1-9 rounds> <10-999 seconds> <out dir> [<commit>]"; exit 2; }
+[[ $CASE =~ ^((mvm|x1000|slender)(-scenes)?|ma-scenes|x1000-(cosmetics|people)-scenes|aot|slender-rounds)$ && $BEFORE =~ ^(HEAD|[0-9a-f]{40})$ && $ROUNDS =~ ^[1-9]$ && $WINDOW =~ ^[1-9][0-9]{1,2}$ ]] || { echo "usage: plugin-cost.sh <mvm | x1000 | slender | aot | {mvm,ma,x1000,slender,x1000-cosmetics,x1000-people}-scenes | slender-rounds> <1-9 rounds> <10-999 seconds> <out dir> [<commit>]"; exit 2; }
 # The report compares rounds, so with one the job would fail at its end (#4294).
 [[ $CASE == *-* || $ROUNDS != 1 ]] || { echo "$CASE needs at least 2 rounds"; exit 2; }
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -68,6 +70,7 @@ die() {
 }
 . "$ROOT/game/tests/tf2-server.sh"
 . "$HERE/scenes.sh"
+. "$HERE/people.sh"
 SM=$TF/addons/sourcemod
 
 # The settings of the live servers (game/server/README.md). setup.sh names what it cannot install: the closed and archived
@@ -86,6 +89,7 @@ else
 TITAN_CBASENPC=1'
 	HUB="unrestricted_fov umc-core umc-nominate umc-rockthevote umc-endvote umc-endvote-warnings umc-echonextmap umc-mapcommands umc-timelimits umc-votecommand umc-adminmenu killstreak sheens footprints pets_tf2 engipads EdictLimiter extendmap votemute voicepitch spec list_disconnections adminsmite tf2spafixer tf_botclassfix GiveBotsMoreCosmetics workshopbrowserstrip setspawn SetSpell GiveItem tf_tauntem default-dance smugdance idlesystem gamevoting nativevotes supersprayhandler preventnsfwsprays trailgun GiveBotsMoreWeapons TF2_DrivableVehicles tfforceholidays destroybuildings necromash balls BeMerasmus wheelofdoom dynamictargeting pose rainbowglow noisemaker buildinghats win-panel tradechat bot_crash_fix csrd_bot_swap SendFileExploitFixV2 tf2-comp-fixes voiceannounce_ex voice_amount downloadtable_statistics listcmd nuke addcond"
 fi
+API=api; [[ $CASE != x1000-people-scenes ]] || API=people-api
 CLASSES=(scout soldier pyro demoman heavyweapons engineer medic sniper spy soldier)
 
 say "the timing extension and the test plugin" # first, as TF2 takes minutes to download
@@ -124,6 +128,7 @@ if [[ -f $HERE/sf2.patch ]]; then
 	# fetch-sf2.sh, which setup.sh runs again, keeps a source that fits its sums
 	(cd "$SOURCE" && find . -type f ! -name .sha256 ! -name .commit -print0 | sort -z | xargs -0 sha256sum >$WORK/sums && mv $WORK/sums .sha256)
 fi
+[[ $CASE != x1000-people-scenes ]] || people_sources
 if [[ $CASE == slender-rounds ]]; then
 	say "our plugins before the change ($BEFORE)"
 	git config --global --add safe.directory "$ROOT"
@@ -171,6 +176,7 @@ printf 'sv_hibernate_when_empty 0\ntf_allow_server_hibernation 0\nmp_timelimit 0
 cp $WORK/{nativevotes,plugin-cost}.smx $SM/plugins/
 [[ $CASE != *-scenes ]] || cp $WORK/scenes.smx $SM/plugins/
 [[ -z ${WORN:-} ]] || cp $WORK/cosmetics.smx $SM/plugins/
+[[ $CASE != x1000-people-scenes ]] || cp $WORK/people.smx $SM/plugins/
 cp $WORK/titan_cost.ext.so $SM/extensions/
 if [[ $CASE == slender-rounds ]]; then
 	for file in $WORK/before/*.smx; do # only what this server has: setup.sh built and installed the other side
@@ -197,7 +203,7 @@ fi
 chown -R tf2:tf2 $OFF $TF/addons $TF/cfg $TF/scripts
 df -h / | tail -n 1
 
-python3 "$HERE/api.py" $API_PORT $WORK/requests.log ${WORN:+"$WORN"} >/dev/null 2>&1 &
+python3 "$HERE/$API.py" $API_PORT $WORK/requests.log ${WORN:+"$WORN"} >/dev/null 2>&1 &
 (cd / && exec runuser -u tf2 -- python3 $R/bin/mapfetch.py serve) >/dev/null 2>&1 & # the map helper our plugins ask
 for rule in iptables ip6tables; do $rule -A OUTPUT -m owner --uid-owner tf2 ! -o lo -j REJECT; done
 ! as_tf2 curl -s --max-time 5 -o /dev/null https://titan.tf || die "the server's user still reaches the internet"
@@ -292,7 +298,7 @@ session() { # number, with | without | timed | autoplay | scenes | before | afte
 		send 'sm_cvar tf_bot_reevaluate_class_in_spawnroom 0'; send 'sm_cvar tf_bot_keep_class_after_death 1'
 		for ((i = 0; i < SLOTS; i++)); do
 			if ((i % 2)); then side=blue; else side=red; fi
-			send "tf_bot_add 1 ${CLASSES[i / 2 % 9]} $side noquota"
+			send "tf_bot_add 1 ${CLASSES[i / 2 % 9]} $side noquota$(people_name $i)"
 		done
 		if [[ $CASE == slender* && $mode != without ]]; then ready='on=1 boss=[1-9]'; else ready='alive=([6-9]|[12][0-9]) on=1'; send 'sm_cvar mp_waitingforplayers_cancel 1'; fi
 	fi

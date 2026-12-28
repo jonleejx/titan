@@ -19,7 +19,7 @@ on:
       case:
         description: Which server
         type: choice
-        options: [all, mvm, x1000, slender, aot, mvm-scenes, ma-scenes, slender-scenes, x1000-scenes, x1000-cosmetics-scenes, slender-rounds]
+        options: [all, mvm, x1000, slender, aot, mvm-scenes, ma-scenes, slender-scenes, x1000-scenes, x1000-cosmetics-scenes, x1000-people-scenes, slender-rounds]
         default: all
       rounds:
         description: Rounds, at least 2 without scenes. Of three sessions, or of one with all scenes (with our plugins, without or played by titan-autoplay, with every call timed)
