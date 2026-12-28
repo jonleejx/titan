@@ -14,6 +14,14 @@ if (spawn && !dest && Pushed(spawn))
 	while (!dest && (other = Entities.FindByClassname(other, "info_player_teamspawn")))
 		if (!Pushed(other)) dest = other.GetOrigin()
 }
+// The second try (StartTeam, nav-mesh.sh): from this team's first spawn point, whose way down the first one cannot climb.
+if ("StartTeam" in getroottable())
+{
+	local other = null
+	dest = null
+	while (!dest && (other = Entities.FindByClassname(other, "info_player_teamspawn")))
+		if (other.GetTeam() == StartTeam && !Pushed(other)) dest = other.GetOrigin()
+}
 foreach (name in ["info_player_teamspawn", "info_player_start"])
 {
 	local first = Entities.FindByClassname(null, name)

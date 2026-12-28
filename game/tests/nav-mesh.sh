@@ -12,6 +12,8 @@
 # The mesh covers what can be walked to from the first spawn point. Where the only way out of the spawn room is a teleport
 # (achievement_engineer), it starts at the other end of that teleport instead: a mesh of the spawn room alone is no use.
 # Where that spawn point only pushes its player off a ledge (vsh_manncohq_v14), it starts at the next one that does not.
+# Where one team stands off the mesh, a second try starts at that team's spawn: a boss who drops down into the arena from
+# a room that nobody can climb up to (titantf/titan#3707).
 #
 # The second part runs titan-server with `titan_idle 1`, built with TITAN_LIVETEST: a bot named "AFK dummy" that does not
 # count toward the quota stands in for a player who is AFK. It passes when the match fills to 8 over both teams, a bot
@@ -84,10 +86,11 @@ fetch_map() {
 	fi
 	rm -f "$TF/maps/$MAP.nav"
 }
+TEAM= # the team whose spawn the mesh starts at, empty for the first spawn point
 make_mesh() {
 	say "make the mesh of $MAP"
 	echo 'tf_bot_quota 0' | start
-	send "sv_cheats 1"; send "script_execute navstart"; sleep 2; send "nav_quicksave 0"; send "nav_generate"
+	send "sv_cheats 1"; [[ -z $TEAM ]] || send "script ::StartTeam <- $TEAM"; send "script_execute navstart"; sleep 2; send "nav_quicksave 0"; send "nav_generate"
 	end=$((SECONDS + 1500))
 	while [[ ! -s $TF/maps/$MAP.nav ]] && ((SECONDS < end)); do alive || die "the server stopped while it made the mesh"; sleep 3; done
 	[[ -s $TF/maps/$MAP.nav ]] || die "no mesh after 25 minutes"
@@ -131,12 +134,24 @@ if [[ $ONLY == mesh ]]; then
 	mkdir -p "$OUT"
 	BAD=() ROWS=
 	for MAP in "${MAPS[@]}"; do
-		set +e # a map that fails must not end the loop
-		(set -e; fetch_map; make_mesh; check_mesh)
-		RC=$?
-		set -e
-		stop
-		cp $LOG "$OUT/$MAP.log"
+		for TEAM in "" again; do
+			if [[ $TEAM == again ]]; then
+				((RC != 0)) || break
+				TEAM= # the first try failed: is it that one team stands off the mesh?
+				for t in 2 3; do [[ $(reach $t) != "0 of "* ]] || TEAM=$t; done
+				[[ -n $TEAM ]] || break
+				mkdir -p "$OUT/failed"
+				cp $LOG "$OUT/failed/$MAP-first.log"; cp "$TF/maps/$MAP.nav" "$OUT/failed/$MAP-first.nav" 2>/dev/null || true
+				: >$LOG
+				say "$MAP again, from the spawn of team $TEAM"
+			fi
+			set +e # a map that fails must not end the loop
+			(set -e; fetch_map; make_mesh; check_mesh)
+			RC=$?
+			set -e
+			stop
+			cp $LOG "$OUT/$MAP.log"
+		done
 		if ((RC == 0)); then
 			cp "$TF/maps/$MAP.nav" "$OUT/"
 			ROWS+="| $MAP | passed | $(reach 2) | $(reach 3) | \`$(sha256sum "$OUT/$MAP.nav" | cut -d' ' -f1)\` |"$'\n'
