@@ -17,17 +17,12 @@
     "type": "new"
   },
   {
-    "body": "Titles show next to your name and above your head in game.\n\n- Some titles now have moving or pulsing colour blends.\n- [Titles of the day](/titles) go to whoever topped that day, and you hold one for the whole of the next day.\n- Paint Cans colour your name tags and titles with TF2 paints, Titan paints or your own colour. You can remove the paint again.\n- The Title Resizer makes a title smaller or bigger, from 75% to 150%. Resetting it is free.\n\n![The Titles of the Day page with colourful titles](pic:1)\n\n![Paint cans in the shop](pic:2)",
+    "body": "Titles show next to your name and above your head in game.\n\n- Some titles now have moving or pulsing colour blends.\n- [Titles of the day](/titles) go to whoever topped that day, and you hold one for the whole of the next day.\n- Paint Cans colour your name tags and titles with TF2 paints, Titan paints or your own colour. You can remove the paint again.\n- The Title Resizer makes a title smaller or bigger, from 75% to 150%. Resetting it is free.\n\n![Paint cans in the shop](pic:1)",
     "date": "2026-12-23T17:20:00Z",
     "id": "titles-and-paint",
     "link": "/titles",
     "major": false,
     "pictures": [
-      {
-        "alt": "The Titles of the Day page with colourful titles",
-        "sha256": "52b6c93a925419ec91fee5671336c320fb9f579f47d82348d1175232bdcc4ef0",
-        "url": "https://gist.githubusercontent.com/jiaweing/9901f3834be2d944885a21bb21c32567/raw/1343-desktop.png"
-      },
       {
         "alt": "Paint cans in the shop",
         "sha256": "086a49dcb7ceadde6818333a90fff4051003fb66c2a16f564b409accd08ce191",
@@ -213,8 +208,8 @@
       },
       {
         "alt": "The Lantern Creek Camp bundle shown on a profile and a player card",
-        "sha256": "3c22da595d478c24fec7a1b5e5816a459a8471857467c9aa421df7d58cd49726",
-        "url": "https://gist.githubusercontent.com/jiaweing/da045d4e15fe0316dffb49a14c5e6cdb/raw/lantern-creek-shop-1440-dark.png"
+        "sha256": "90c5a651df1d96c9473cd27e227479e2e75e8b1a5982a58a3317996df7287cbb",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/profile-themes-blurred.png"
       }
     ],
     "summary": "One theme restyles your whole profile. Some are moving scenes, and Titan+ members can design their own.",

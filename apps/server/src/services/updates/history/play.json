@@ -25,8 +25,8 @@
     "pictures": [
       {
         "alt": "The season leaderboard with its list of stats to rank by and a podium of the top three",
-        "sha256": "b98e6243b7ed060c2a1893a50ffb3ab37d777e3b24372adcf218e01b03be181e",
-        "url": "https://gist.githubusercontent.com/jiaweing/0a9bbc2a1998e5c90e78c53d3b410750/raw/472-picker-1440-dark.png"
+        "sha256": "dbb5b7ad58ba9407bcff8fe72aba817885414326182b00d986884729c149c729",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/leaderboards-blurred.png"
       }
     ],
     "summary": "See who leads in kills, robots destroyed, healing, captures, time played and more, worldwide or in your country.",
@@ -156,7 +156,7 @@
     "type": "new"
   },
   {
-    "body": "Everything that pays you for playing is on the [Contracts page](/contracts), with one set of names: Daily, Campaign, Community, Team and Market.\n\n- Hold up to 3 contracts at once, or 5 with Titan+. They sit in **Your contracts** at the top of the page. Daily contracts keep their own places.\n- The [Community goal](/contracts/community) has its own page, with the reward for each place and the results of past weeks.\n- When the weekly goal is reached, **Overtime** starts. It has five more stages with Uncommon to Legendary chests. One point in Overtime is enough to get every stage that is reached.\n- Press **Challenge now** to start a contract or mission on an empty server.\n\n![The weekly Community goal reached at 100%, with the Overtime bar below it](pic:1)\n\n![Community goal rewards by place, with chests and gems, and the results of past weeks](pic:2)",
+    "body": "Everything that pays you for playing is on the [Contracts page](/contracts), with one set of names: Daily, Campaign, Community, Team and Market.\n\n- Hold up to 3 contracts at once, or 5 with Titan+. They sit in **Your contracts** at the top of the page. Daily contracts keep their own places.\n- The [Community goal](/contracts/community) has its own page, with the reward for each place and the results of past weeks.\n- When the weekly goal is reached, **Overtime** starts. It has five more stages with Uncommon to Legendary chests. One point in Overtime is enough to get every stage that is reached.\n- Press **Challenge now** to start a contract or mission on an empty server.\n\n![The weekly Community goal reached at 100%, with the Overtime bar below it](pic:1)",
     "date": "2026-12-24T10:56:00Z",
     "id": "contracts",
     "link": "/contracts",
@@ -166,11 +166,6 @@
         "alt": "The weekly Community goal reached at 100%, with the Overtime bar below it",
         "sha256": "31b5d656d572efb1ed3ad4c836a08e6513db8f3630672b00db44974e0b9ee785",
         "url": "https://gist.githubusercontent.com/jiaweing/f655d2b4cb3160205975e6833cc1508d/raw/overtime-desktop-dark.png"
-      },
-      {
-        "alt": "Community goal rewards by place, with chests and gems, and the results of past weeks",
-        "sha256": "f361ac076294434c8986a2e92b06b68fa29e1c706f51bd2d577422e65a6409b5",
-        "url": "https://gist.githubusercontent.com/jiaweing/73a69c39009f209576a5f98f146ffae8/raw/desktop.png"
       }
     ],
     "summary": "Hold 3 contracts at once (5 with Titan+), follow them at the top of the page and join the weekly Community goal.",
@@ -191,8 +186,8 @@
       },
       {
         "alt": "A finished run with its stars and the rewards of each player",
-        "sha256": "3d83f83d1cbcf29d94981f49b22081be820ef71ad6d47a4d1896851b2b342d7d",
-        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/mvm-records-rewards-2.png"
+        "sha256": "730f7f751ca3a35ba8e87a0c14ea2355bf444289ee44ad25fb7dd62536b7386a",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/mvm-records-rewards-blurred.png"
       }
     ],
     "summary": "Your won waves are timed and rated from 1 to 5 stars. Beat your best, pass other players or take the world record.",

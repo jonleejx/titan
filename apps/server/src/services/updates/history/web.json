@@ -25,8 +25,8 @@
     "pictures": [
       {
         "alt": "Home side panel open on a phone, with chat and Legend Hunt cards",
-        "sha256": "ac8343181b51a0f4da655db2541714987ba26784de6ef186778e3d1d8e442e71",
-        "url": "https://gist.githubusercontent.com/jiaweing/9f83b3ccc6db812655b209667da3b39e/raw/1383-phone-dark-drawer.png"
+        "sha256": "e97440efe25a6e436a2e44499a91e506f259f80b8d5a2b2cefdd257321ace577",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/home-side-panel-blurred.png"
       }
     ],
     "summary": "Show, hide and reorder the Home widgets. On phones and iPad, open them from the button at the bottom right.",
@@ -34,7 +34,7 @@
     "type": "update"
   },
   {
-    "body": "[Titles](/titles) has Daily and Weekly tabs.\n\n- See who holds each title now, who held it most, the race for next time and when it changes hands.\n- Seven regions have their own weekly owner title. The owner gets 15% more XP in game, after at least 5 hours of play.\n\n![Titles page with daily titles and the players holding earned titles](pic:1)\n\n![Title holders card with player names](pic:2)",
+    "body": "[Titles](/titles) has Daily and Weekly tabs.\n\n- See who holds each title now, who held it most, the race for next time and when it changes hands.\n- Seven regions have their own weekly owner title. The owner gets 15% more XP in game, after at least 5 hours of play.\n\n![Titles page with daily titles and the players holding earned titles](pic:1)",
     "date": "2026-12-22T19:46:00Z",
     "id": "titles-page",
     "link": "/titles",
@@ -42,13 +42,8 @@
     "pictures": [
       {
         "alt": "Titles page with daily titles and the players holding earned titles",
-        "sha256": "5044b1317e2cc40bf21f6d962f935ff010a11771817f4af7e4e810a8cca13bd0",
-        "url": "https://gist.githubusercontent.com/jiaweing/b6fee5fddfe63e6e45717a8780494c83/raw/titles-1440-light-after.png"
-      },
-      {
-        "alt": "Title holders card with player names",
-        "sha256": "7edb2d692ff12ebfdcd7a1b7de0c3e6b4f1fb619a3c7da910498520f72915e49",
-        "url": "https://gist.githubusercontent.com/jiaweing/379fbb185e06c8c4afbaac5424f3c042/raw/8e98f35b46cd3736d1d863d77af9cc15d7f31e0a/744-desktop-1440-dark.png"
+        "sha256": "7dac524b489e51a5afcd21c20ff6cef5e798a9e26af07d20c08544f367af7e8d",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/titles-page-blurred.png"
       }
     ],
     "summary": "The Titles page shows who holds each daily and weekly title, who held it most and when it changes hands.",
@@ -64,8 +59,8 @@
     "pictures": [
       {
         "alt": "A profile with featured stats and a graph of the days played",
-        "sha256": "9aee72768127548c29afdc3c3197d745fde7b96df0ab12a00d669d0299f6a673",
-        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/profiles.png"
+        "sha256": "718e7240b0f55bf7c5bdbc33fd27ddf626461c45196be9b11ac800ac58011af8",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/profiles-blurred.png"
       }
     ],
     "summary": "Feature up to 6 stats, show your activity graph and replies, and see your profile views on the new Insights page.",
@@ -176,8 +171,8 @@
       },
       {
         "alt": "Bingo page with the countdown to the next draw and a free card button",
-        "sha256": "c1d956e87d1360b9bf82c93c31fb81a0a4452b15ce90287f4817b275cd9a0f62",
-        "url": "https://gist.githubusercontent.com/jiaweing/57494aa4cb5ac7343de740d7b9e2647f/raw/bingo-desktop.png"
+        "sha256": "6479ca7b6bc0c8e31ff9f92cbf1b82f2ac89ab0b2c4ce3359f57af615e4de36e",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/mine-and-bingo-blurred.png"
       }
     ],
     "summary": "Dig for Australium with helpers that work while you are away, or join a free bingo draw every half hour.",

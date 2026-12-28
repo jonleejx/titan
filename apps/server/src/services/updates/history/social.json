@@ -42,8 +42,8 @@
     "pictures": [
       {
         "alt": "The home feed with its filter menu open, with a switch for each kind of post",
-        "sha256": "d674ad521e5b2f090eed4b298906cd2905fea3b22cbd66c5f57912d0dff0161b",
-        "url": "https://gist.githubusercontent.com/jiaweing/5b8c156f47d0a995263dcf63bcba2259/raw/in-desktop-light.png"
+        "sha256": "d386cc4319a4b898c44cafe48562efaa5e40be26c74b0dfec2bda7bbb7a7767e",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/home-feed-blurred.png"
       }
     ],
     "summary": "See For You, Trending, Recent and Guild posts, add photos, and pick exactly which kinds of posts you want to see.",
@@ -93,8 +93,8 @@
     "pictures": [
       {
         "alt": "Forum with the newest threads",
-        "sha256": "74022ac9542a27af1955f07f2acb0e818a23c1608b075f2cf0eba33d4adb7733",
-        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/forum.png"
+        "sha256": "5efe8ea3a69fd27cd2881d4233ccfa2885bd53a8598e791ffd1587ea7d72b920",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/forum-blurred.png"
       }
     ],
     "summary": "Mark answers, quote and react to replies, watch threads, jump to unread replies and search inside replies.",
@@ -200,8 +200,8 @@
     "pictures": [
       {
         "alt": "A guild page with its members, rank and activity",
-        "sha256": "894cc8a4c2f035fa4e47e719957b1f8630cbd6c8494aaa25748726941898e0aa",
-        "url": "https://gist.githubusercontent.com/jiaweing/00d8c544356573e2a1899efab310eddf/raw/guild-RNOWN-1440-dark.png"
+        "sha256": "cbbbbcd40a60f4a46a3f63decf6ce372f470e215f0c58df1c9b0e3ad4eb3b836",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/guilds-social-blurred.png"
       }
     ],
     "summary": "Invite players by name or link, post to your guild, follow its log, and see who is online with !guild.",

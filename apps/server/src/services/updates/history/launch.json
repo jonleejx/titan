@@ -25,8 +25,8 @@
     "pictures": [
       {
         "alt": "Arcade page with Titan Farm and the other games",
-        "sha256": "ce6d4d5e9da82bac7046e157e7894cb2c7058768be17bf59529a34a5d226e81e",
-        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/arcade.png"
+        "sha256": "ffc5556f15c5dea7e453544e298b0a2edd41885c8b900b80416171f8e0207cff",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/arcade-blurred.png"
       }
     ],
     "summary": "Coinflips, Super Jackpot, lottery, Break the Safe, giveaways, chests and Titan Farm, in one place. Gambling games are 18+.",
@@ -81,8 +81,8 @@
     "pictures": [
       {
         "alt": "The feed with giveaways, finds and a new guild",
-        "sha256": "ab0e16b3f4bce1e36850fdb10446794d70b51999159c1dc5fb182f3299d00b26",
-        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/feed-and-forum.png"
+        "sha256": "920640021c668601fd4fe342449126dcf28903141f387ae5d0287fa73ec92f73",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/feed-and-forum-blurred.png"
       }
     ],
     "summary": "Post updates, like and comment, and follow threads. Old forum threads came over to the new forum.",
@@ -166,8 +166,8 @@
     "pictures": [
       {
         "alt": "Profiles page with players who are online",
-        "sha256": "a948f88f6d7f9582313d163a18378753d2b869ca1a82e3870733f041a846dd26",
-        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/profiles-and-follows.png"
+        "sha256": "dcb5a5803f0bea92495d266c65eeb91b3cf1840a6699653a0cd3ada85842f981",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/profiles-and-follows-blurred.png"
       }
     ],
     "summary": "Every player has a new profile with stats and ranks. Follow people, see their posts and become friends.",
@@ -200,8 +200,8 @@
     "pictures": [
       {
         "alt": "The Christmas Season leaderboard on the new titan.tf",
-        "sha256": "610afe33e4a510aec375620f1fabd20d3e444558e377d01a59ebb2c92e2010e3",
-        "url": "https://gist.githubusercontent.com/jiaweing/e6da1e5c78e06b40aba19d28934ece86/raw/seasons-top-1440-light.png"
+        "sha256": "8f7db98bf0c61104730e848a4e0870cca5677f6b9bf63d6c35a6c843201b9a80",
+        "url": "https://gist.githubusercontent.com/jiaweing/2c8dbc7e79ce5fd923634d9c865c6e9f/raw/titan3-live-blurred.png"
       }
     ],
     "summary": "The new titan.tf is here. Sign in with Steam and find a rebuilt site: servers, market, forum, leaderboards, arcade and much more.",
