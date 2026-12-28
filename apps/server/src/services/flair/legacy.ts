@@ -51,24 +51,27 @@ export async function legacyRosterEntry(
 		: null;
 }
 
+/** `rosterJoinDate` of a roster entry that is read already. */
+export const joinDateOfEntry = (row: RosterEntry | null): Date | null =>
+	row ? (row.joinedAt ?? row.firstActivityAt ?? TITAN2_FIRST_JOIN) : null;
+
 /**
  * The day a roster player was first there, or null when they were not on
  * Titan 2. Titan 1 players have no join date: the first thing the old site
  * recorded of them, else the day before which they were there.
  */
 export async function rosterJoinDate(steamId: string): Promise<Date | null> {
-	const row = await legacyRosterEntry(steamId);
-	return row
-		? (row.joinedAt ?? row.firstActivityAt ?? TITAN2_FIRST_JOIN)
-		: null;
+	return joinDateOfEntry(await legacyRosterEntry(steamId));
 }
+
+const badgeOfEntry = (row: RosterEntry | null): LegacyBadge | null =>
+	row ? legacyBadgeOf(row.joinedAt) : null;
 
 /** The player's own medal from the roster, or null when they were not on Titan 2. */
 export async function heldLegacyBadge(
 	steamId: string
 ): Promise<LegacyBadge | null> {
-	const row = await legacyRosterEntry(steamId);
-	return row ? legacyBadgeOf(row.joinedAt) : null;
+	return badgeOfEntry(await legacyRosterEntry(steamId));
 }
 
 /** Whether the player is on Titan 3: they have a Titan 3 number (from 1). */
@@ -80,15 +83,15 @@ const onTitan3 = async (steamId: string): Promise<boolean> =>
 /**
  * Every legacy medal the player may wear, the roster entry's own first: with
  * it the Titan 2 Legacy medal (no year) for a Titan 1 veteran, then the
- * Titan 3 medal.
+ * Titan 3 medal. A caller that needs the roster entry too gives its read
+ * (`entry`), so that it is read once.
  */
 export async function heldLegacyBadges(
-	steamId: string
+	steamId: string,
+	entry: Promise<RosterEntry | null> = legacyRosterEntry(steamId)
 ): Promise<LegacyBadge[]> {
-	const [own, titan3] = await Promise.all([
-		heldLegacyBadge(steamId),
-		onTitan3(steamId),
-	]);
+	const [row, titan3] = await Promise.all([entry, onTitan3(steamId)]);
+	const own = badgeOfEntry(row);
 	const held: LegacyBadge[] = own ? [own] : [];
 	if (own?.id === LEGACY_BADGE_TITAN1) {
 		held.push({ id: LEGACY_BADGE_TITAN2, year: null });
