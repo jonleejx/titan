@@ -13,6 +13,7 @@
 # x1000-people-scenes  the bots pass as players: their HUD, chat, say sounds and menus (people.sh)
 # and in each     TF2 works out its navigation data again (titantf/titan#3443); the start of the map: a change to the same map
 #
+# After each but the last, what goes out to players is counted for NET seconds (net.inc), as that would add to the times.
 # Each session is a new server that goes through all of them. What the scenes need the plugin plugin-cost/scenes.sp does.
 
 scene_wave() { # the wave runs, with everybody on RED: the round of a lost or won one starts again by itself
@@ -21,6 +22,14 @@ scene_wave() { # the wave runs, with everybody on RED: the round of a lost or wo
 	WAVES=$(tail -n +$((MARK + 1)) "$LOG" | tr -d '\r' | sed -nE 's/^PCS wave [0-9]+ of ([0-9]+).*/\1/p' | tail -n 1)
 	sleep 5; mark
 	wait_new 150 'PC state red=10 .*on=1'
+}
+
+NET=15
+count_net() { # scene, its command: the New Year show is over by now, so it starts again
+	[[ $1 != map-start ]] || return 0 # the map has changed: that fight is over
+	if [[ $1 == new-year-show ]]; then send 'sm_newyear stop'; sleep 1; send "$2"; sleep 14; fi
+	send "pcs_net $NET"
+	sleep $((NET + 2))
 }
 
 scene() { # name, seconds before it is measured, a command for the moment it starts
@@ -48,6 +57,7 @@ scene() { # name, seconds before it is measured, a command for the moment it sta
 	send 'pc_say end'
 	for i in {1..60}; do [[ ! -s $TF/plugin-cost.prof ]] || break; sleep 1; done # a map change holds the frames up
 	sleep 2
+	count_net "$name" "$at"
 	tail -n +$((from + 1)) "$LOG" >"$folder/$NAME.log"
 	cp $TF/plugin-cost.prof "$folder/$NAME.prof" || { echo "$name: the plugins were not timed"; rm -f "$folder/$NAME.json"; return 1; }
 	i=-; [[ ! -s $WORK/perf.data ]] || i=$WORK/perf.data
