@@ -126,6 +126,20 @@ describe("/api/tradebot/bot request schemas", () => {
 	});
 });
 
+describe("POST /api/tradebot/bot/donations/decide", () => {
+	test("a gift offer of 1000 items is not too large to answer", async () => {
+		const res = await signed("POST", "/api/tradebot/bot/donations/decide", {
+			filler: "x".repeat(200_000),
+			items: [],
+			message: "",
+			partner: "76561198000000002",
+			tradeOfferId: "7000000009",
+		});
+		// Read and refused for its empty list, not for its size (413).
+		expect(res.status).toBe(400);
+	});
+});
+
 describe("POST /api/tradebot/bot/stock", () => {
 	const path = "/api/tradebot/bot/stock";
 	const item = { assetId: "123", name: "Mann Co. Supply Crate Key" };
