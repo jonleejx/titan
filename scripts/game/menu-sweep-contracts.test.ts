@@ -137,6 +137,13 @@ describe("MvM and raids", () => {
 		expect(handler).toContain("Records_OtherGroup(client)");
 	});
 
+	test("the raid line waits until a player is in the game (#4046)", () => {
+		const raids = read("titan-legends/raids.sp");
+		expect(raids).toContain('HookEvent("player_spawn", Raids_OnPlayerSpawn);');
+		expect(fn(raids, "Raids_Tell")).toContain("GetClientTeam(client) <= 0");
+		expect(fn(raids, "Raids_Update")).not.toContain("is on this server");
+	});
+
 	test("a raid with nothing to join can not be picked", () => {
 		expect(fn(read("titan-legends/raids.sp"), "Command_Raids")).toContain(
 			"stay ? ITEMDRAW_DISABLED : ITEMDRAW_DEFAULT"
