@@ -58,10 +58,10 @@ describe("the sweep", () => {
 		// One second before the 14 days are over: nothing.
 		expect(
 			await expirePosts(new Date(start.getTime() + 14 * DAY - 1000))
-		).toEqual({ expired: 0 });
+		).toEqual({ expired: 0, failed: [] });
 		const due = new Date(start.getTime() + 14 * DAY);
-		expect(await expirePosts(due)).toEqual({ expired: 1 });
-		expect(await expirePosts(due)).toEqual({ expired: 0 });
+		expect(await expirePosts(due)).toEqual({ expired: 1, failed: [] });
+		expect(await expirePosts(due)).toEqual({ expired: 0, failed: [] });
 		const doc = await TradePostModel.findById(old.id).lean();
 		expect(doc).toMatchObject({ closedReason: "expired", status: "closed" });
 		expect(doc?.slot).toBeUndefined();
@@ -79,6 +79,38 @@ describe("the sweep", () => {
 		expect(notes[0]?.payload).toMatchObject({
 			href: `/market/posts/${old.code}`,
 		});
+	});
+
+	test("a post that cannot be closed does not hold up the others", async () => {
+		const poster = await makeUser("poster");
+		const start = new Date("2026-11-01T00:00:00Z");
+		const due = new Date(start.getTime() + 14 * DAY);
+		const first = await createPost(
+			poster,
+			input({ hasItems: [(await ownItem(poster, "First Hat")).inv] }),
+			start
+		);
+		await createPost(
+			poster,
+			input({ hasItems: [(await ownItem(poster, "Second Hat")).inv] }),
+			start
+		);
+		const spy = spyOn(NotificationModel, "insertMany").mockImplementationOnce(
+			(() => Promise.reject(new Error("no notice"))) as never
+		);
+		try {
+			// One post at a time: the failed one is not read again in this run.
+			expect(await expirePosts(due, 1)).toEqual({
+				expired: 1,
+				failed: [{ error: "no notice", id: first.id }],
+			});
+		} finally {
+			spy.mockRestore();
+		}
+		expect((await TradePostModel.findById(first.id).lean())?.status).toBe(
+			"open"
+		);
+		expect(await expirePosts(due)).toEqual({ expired: 1, failed: [] });
 	});
 
 	test("marks items that left the inventory and closes a post once every item is gone", async () => {
