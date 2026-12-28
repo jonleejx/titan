@@ -95,9 +95,7 @@ export function register(): void {
 		applyBreakthrough(ctx, payload)
 	);
 	registerEvent(economyLoot, (ctx, payload) => applyLoot(ctx, payload));
-	registerEvent(economyRebirth, (ctx, payload) =>
-		rebirthInGame(ctx, payload.from)
-	);
+	registerEvent(economyRebirth, (ctx, payload) => rebirthInGame(ctx, payload));
 	// Before the rewards below: it decides whether the pet's perks count (#1608).
 	onPlaytimeCount(countPetPlay);
 	// A chance of a pet egg, with the luck of the pet they wear (#2001).
