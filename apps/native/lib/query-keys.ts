@@ -56,6 +56,7 @@ export const paths = {
 	favoriteServers: "/api/servers/favorites",
 	forumCategories: "/api/forum/categories",
 	forumComments: (id: string) => `/api/forum/threads/${enc(id)}/comments`,
+	forumPinned: "/api/forum/threads/pinned",
 	forumPollVote: (id: string) => `/api/forum/threads/${enc(id)}/poll/vote`,
 	forumThread: (id: string) => `/api/forum/threads/${enc(id)}`,
 	forumThreads: "/api/forum/threads",

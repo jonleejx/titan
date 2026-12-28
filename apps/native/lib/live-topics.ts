@@ -48,7 +48,9 @@ export const liveTopics: LiveTopicTable<LiveTarget> = {
 					]
 				: [below(paths.events)],
 	},
-	forum: { targets: () => [exact("/api/forum/threads")] },
+	forum: {
+		targets: () => [exact(paths.forumThreads), exact(paths.forumPinned)],
+	},
 	giveaways: {
 		// The hint has the giveaway's id, an open page may be read by its number.
 		targets: () => [below(paths.giveaways)],
