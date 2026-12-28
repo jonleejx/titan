@@ -49,12 +49,22 @@ stock bool Titan_IsValidServerEnt(int entity)
 }
 
 /**
- * Edicts in use besides the world and the player slots. The engine keeps the number itself: a look at every
- * edict costs 0.13 ms, and this runs before every loot and cosmetic spawn (#3971).
+ * Edicts in use besides the world and the player slots. Counted one by one (0.13 ms): the engine's own
+ * GetEntityCount() no longer agreed with this after RemoveEdict() in test-titan-server-net (#3971), and the
+ * limits that keep a server alive hang on it.
  */
 stock int Titan_GetEntityCount()
 {
-	return GetEntityCount() - MaxClients - 1;
+	int count = 0;
+	int max = GetMaxEntities();
+	for (int i = MaxClients + 1; i < max; i++)
+	{
+		if (IsValidEdict(i))
+		{
+			count++;
+		}
+	}
+	return count;
 }
 
 /**

@@ -37,7 +37,7 @@ public void OnPluginStart()
 	Tests_Run("NetLimits_OnPostThinkPost turns 359 degrees into -1", Test_Pitch);
 	Tests_Run("NetLimits_OnPostThinkPost caps the speed of the hands", Test_Hands);
 	Tests_Run("NetLimits_OnGiantTransmit and RestoreEyes", Test_GiantEyes);
-	Tests_Run("the engine's entity count is ours", Test_EntityCount);
+	Tests_Run("the entity count follows what is made and removed", Test_EntityCount);
 	Tests_End();
 	if (s_iBot > 0 && IsClientInGame(s_iBot))
 	{
@@ -185,36 +185,30 @@ void Test_Hands()
 	AssertTrue("1.5 stays", GetEntPropFloat(hands, Prop_Send, "m_flPlaybackRate") == 1.5);
 }
 
-/** One by one, as Titan_GetEntityCount() did before #3971. */
-int CountEdicts()
+/** The engine's own number, printed next to ours: it was wrong after RemoveEdict() (#3971). */
+void PrintCounts(const char[] when)
 {
-	int count = 0;
-	for (int i = MaxClients + 1; i < GetMaxEntities(); i++)
-	{
-		if (IsValidEdict(i))
-		{
-			count++;
-		}
-	}
-	return count;
+	PrintToServer("entities %s: ours %d, the engine's %d", when, Titan_GetEntityCount(), GetEntityCount() - MaxClients - 1);
 }
 
 void Test_EntityCount()
 {
-	int before = CountEdicts();
+	int before = Titan_GetEntityCount();
 	AssertTrue("the map has entities", before > 20);
-	AssertTrue("the same number", Titan_GetEntityCount() == before);
+	PrintCounts("before");
 	int made[20];
 	for (int i = 0; i < sizeof(made); i++)
 	{
 		made[i] = CreateEntityByName("prop_dynamic_override");
 	}
-	AssertTrue("20 more", CountEdicts() == before + 20 && Titan_GetEntityCount() == before + 20);
+	PrintCounts("with 20 more");
+	AssertTrue("20 more", Titan_GetEntityCount() == before + 20);
 	for (int i = 0; i < sizeof(made); i++)
 	{
 		RemoveEdict(made[i]);   // at once, not at the end of the frame
 	}
-	AssertTrue("and gone again", CountEdicts() == before && Titan_GetEntityCount() == before);
+	PrintCounts("with the 20 gone");
+	AssertTrue("and gone again", Titan_GetEntityCount() == before);
 }
 
 void Test_GiantEyes()
