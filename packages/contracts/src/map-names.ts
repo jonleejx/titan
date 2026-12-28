@@ -118,6 +118,10 @@ const NAME_PARTS: Record<string, string> = {
 	vsh: "VSH",
 	wip: "WIP",
 };
+/** Maps with a name that is not in their file. */
+const OWN_NAMES: Record<string, string> = { koth_king: "Kong King" };
+/** The II of "chapter_ii". A single letter is a capital already. */
+const ROMAN = /^(?:i{2,3}|iv|vi{1,3}|ix)$/;
 const SMALL_WORDS = new Set([
 	"and",
 	"at",
@@ -132,6 +136,9 @@ const SMALL_WORDS = new Set([
 /** One word of a name; the first one always has its capital. */
 export const nameWord = (word: string, first: boolean): string => {
 	const small = word.toLowerCase();
+	if (ROMAN.test(small)) {
+		return small.toUpperCase();
+	}
 	return SMALL_WORDS.has(small) && !first
 		? small
 		: word.charAt(0).toUpperCase() + word.slice(1);
@@ -180,16 +187,23 @@ function inWords(name: string): string {
 }
 
 /** A map's own name in players' words: "mvm_decoy" is "Decoy". */
-export const mapName = (map: string): string =>
-	inWords(withoutVersion(map).replace(MODE_PREFIX, "")) || map;
+export const mapName = (map: string): string => {
+	const file = withoutVersion(map);
+	return (
+		OWN_NAMES[file.toLowerCase()] ??
+		(inWords(file.replace(MODE_PREFIX, "")) || map)
+	);
+};
 
 /** The map of a server or a run: no mode, no Workshop folder, no version. */
-export const playedMapName = (map: string): string =>
-	inWords(
-		withoutVersion(bareMap(map))
-			.replace(VSH_DEATHRUN, "dr_$1_vsh")
-			.replace(ANY_PREFIX, "")
-	) || map;
+export const playedMapName = (map: string): string => {
+	const file = withoutVersion(bareMap(map));
+	return (
+		OWN_NAMES[file.toLowerCase()] ??
+		(inWords(file.replace(VSH_DEATHRUN, "dr_$1_vsh").replace(ANY_PREFIX, "")) ||
+			map)
+	);
+};
 
 /**
  * A mission with its map, "Expert (Decoy)": many maps have a mission called

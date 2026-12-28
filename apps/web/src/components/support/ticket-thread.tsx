@@ -1,6 +1,7 @@
 import {
 	TICKET_SOURCE_LABELS,
 	type TicketThread,
+	ticketCategoryLabel,
 } from "@hype/contracts/support";
 import { Card, CardContent } from "@hype/ui/components/card";
 import type { ReactNode } from "react";
@@ -37,7 +38,7 @@ export function TicketThreadView({
 							#{ticket.number}
 						</span>
 					</span>
-					<span>{ticket.category}</span>
+					<span>{ticketCategoryLabel(ticket.category)}</span>
 					<span>Source: {TICKET_SOURCE_LABELS[ticket.source]}</span>
 					<span>
 						Created <ViewerDate at={ticket.createdAt} format="time" />

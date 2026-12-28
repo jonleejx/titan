@@ -108,7 +108,7 @@ function Play({
 			<div
 				className={cn(
 					PAPER,
-					"tl-settle mt-8 grid @4xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-center gap-x-8 gap-y-3"
+					"tl-settle mt-8 grid grid-cols-1 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-center gap-x-8 gap-y-3"
 				)}
 			>
 				<LandingPhoto name="servers" sizes="(min-width: 1024px) 40vw, 92vw" />
