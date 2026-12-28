@@ -54,7 +54,12 @@ import {
 	SUBMISSION_LIMITS,
 	toBody,
 } from "./submission-form-state";
-import { MissionNote, MissionPicker, TypeField } from "./submission-mission";
+import {
+	AcceptedNote,
+	MissionNote,
+	MissionPicker,
+	TypeField,
+} from "./submission-mission";
 import { PlacementSection, placementBody } from "./submission-placement";
 import type { WorkshopDetail, WorkshopFilters } from "./types";
 
@@ -88,7 +93,8 @@ function DetailsSections({
 	set,
 	edited,
 	designed,
-}: SectionProps & { designed: boolean; edited: boolean }) {
+	pageOnly,
+}: SectionProps & { designed: boolean; edited: boolean; pageOnly: boolean }) {
 	// A row nobody filled in makes way for a clip.
 	const shots = form.screenshots.filter((row) =>
 		Object.values(row).some((value) => value.trim())
@@ -127,7 +133,7 @@ function DetailsSections({
 				<Field label="Tags">
 					<TagsInput onChange={(v) => set("tags", v)} value={form.tags} />
 				</Field>
-				{form.type === "Mission" ? null : (
+				{pageOnly ? null : (
 					<div className="flex items-start justify-between gap-4 rounded-lg bg-tint p-3">
 						<div className="space-y-0.5">
 							<Label htmlFor="ws-creator">I am the creator</Label>
@@ -188,6 +194,7 @@ const names = (rows: { name: string }[] | undefined) =>
 	(rows ?? []).map((r) => r.name);
 
 function TypeSections({
+	accepted,
 	form,
 	set,
 	filters,
@@ -197,15 +204,18 @@ function TypeSections({
 	storedFunction,
 	storedType,
 }: SectionProps & {
+	accepted: boolean;
 	designed: boolean;
 	filters: WorkshopFilters | undefined;
 	missionSlug: string | null;
 	placed: boolean;
-	/** The item function of the submission being edited. */
+	/** The item function and type of the submission being edited. */
 	storedFunction: string | undefined;
-	/** The item type of the submission being edited. */
 	storedType: string | undefined;
 }) {
+	if (accepted && form.type !== "Mission") {
+		return <AcceptedNote />;
+	}
 	switch (form.type) {
 		case "Weapon":
 			return <WeaponSections form={form} set={set} />;
@@ -358,6 +368,8 @@ export function SubmissionForm({ initial }: { initial?: WorkshopDetail }) {
 	const placed = !editId && form.type === "Item";
 	// The form ends at the link to the Item Designer: nothing to send here.
 	const elsewhere = placed && isMadeInDesigner(form.itemType);
+	const accepted = initial?.submission.result === "accepted";
+	const pageOnly = accepted || form.type === "Mission";
 
 	const errors = useFormErrors();
 	const queryClient = useQueryClient();
@@ -437,12 +449,14 @@ export function SubmissionForm({ initial }: { initial?: WorkshopDetail }) {
 			)}
 		>
 			<DetailsSections
-				designed={designed}
+				designed={designed || pageOnly}
 				edited={Boolean(editId)}
 				form={form}
+				pageOnly={pageOnly}
 				set={set}
 			/>
 			<TypeSections
+				accepted={accepted}
 				designed={designed}
 				filters={filters.data}
 				form={form}
@@ -455,7 +469,7 @@ export function SubmissionForm({ initial }: { initial?: WorkshopDetail }) {
 			{placed && !elsewhere ? (
 				<PlacementSection onChange={setPlacement} value={placement} />
 			) : null}
-			{form.type === "Mission" || elsewhere ? null : (
+			{pageOnly || elsewhere ? null : (
 				<FilesSection form={form} placed={placed} set={set} />
 			)}
 			{editId ? <ChangelogSection form={form} set={set} /> : null}

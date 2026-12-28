@@ -32,7 +32,7 @@ import {
 	WorkshopError,
 } from "./common";
 import { planEditedDesign, saveDesign, withDesign } from "./designer";
-import { missionEdit, missionOf } from "./mission-rules";
+import { missionOf, pageEdit } from "./mission-rules";
 import { requestRemoval } from "./publish/request";
 import { logIfStaff } from "./staff-log";
 import {
@@ -53,7 +53,8 @@ import { setSubmissionVote } from "./submission-votes";
  * PATCH /submissions/:id — owner or moderator. Replaces fields, screenshots
  * and stats, and appends a changelog entry (legacy linked to a missing
  * /workshop/edit page; changelogs were only ever "Submission Created"). Of a
- * mission only title, description, pictures and tags change here.
+ * mission, and of one staff accepted, only title, description, pictures and
+ * tags change here.
  */
 export async function updateSubmission(
 	actor: Actor,
@@ -69,17 +70,24 @@ export async function updateSubmission(
 	if (input.type === "Mission" && !mission) {
 		throw pickAMissionError();
 	}
+	const pageOnly = mission || doc.result === "accepted";
 	// A designed item keeps its design: the form edits everything around it.
-	const design = mission ? null : await planEditedDesign(doc._id, input);
-	const set = mission
-		? missionEdit(input)
-		: withDesign(fieldsOf(input), design);
+	const design = pageOnly ? null : await planEditedDesign(doc._id, input);
+	const set = pageOnly ? pageEdit(input) : withDesign(fieldsOf(input), design);
 	await withTransaction(async (session) => {
-		await WorkshopSubmissionModel.updateOne(
-			{ _id: doc._id },
+		const res = await WorkshopSubmissionModel.updateOne(
+			// Staff may decide on it while its creator saves.
+			{ _id: doc._id, result: doc.result ?? null },
 			{ $set: set },
 			{ session }
 		);
+		if (res.matchedCount === 0) {
+			throw new WorkshopError(
+				409,
+				"SUBMISSION_CHANGED",
+				"Staff just decided on this one. Reload the page and try again."
+			);
+		}
 		await logIfStaff(
 			actor,
 			"edited workshop submission",
@@ -89,8 +97,14 @@ export async function updateSubmission(
 		);
 		await saveDesign(session, actor, doc._id, design);
 		await WorkshopImageModel.deleteMany({ workshopId: doc._id }, { session });
-		await WorkshopStatModel.deleteMany({ workshopId: doc._id }, { session });
-		await insertParts(session, doc._id, input);
+		if (!pageOnly) {
+			await WorkshopStatModel.deleteMany({ workshopId: doc._id }, { session });
+		}
+		await insertParts(
+			session,
+			doc._id,
+			pageOnly ? { ...input, weaponStats: [] } : input
+		);
 		await WorkshopChangelogModel.create(
 			[
 				{
