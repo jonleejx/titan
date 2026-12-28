@@ -53,6 +53,7 @@ import {
 	generalSettingsSchema,
 	generateSecretKey,
 	isPlus,
+	isReservedAddress,
 	plusSettingsSchema,
 	privacySettingsSchema,
 	updateProfileUnique,
@@ -400,6 +401,14 @@ export const settingsRoutes = new Hono<AppEnv>()
 				}
 			}
 			if (body.customUrl !== undefined) {
+				if (
+					changes(body.customUrl, profile.customUrl) &&
+					isReservedAddress(body.customUrl)
+				) {
+					throw badRequest(
+						'A profile URL needs a letter, and can\'t be an ID or "me"'
+					);
+				}
 				if (body.customUrl) {
 					$set.customUrl = body.customUrl;
 				} else {

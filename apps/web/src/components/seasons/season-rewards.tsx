@@ -21,10 +21,15 @@ import { ViewerDate } from "@/components/core/viewer-date";
 import { type PlaceMark, placeMark } from "@/components/seasons/reward-place";
 import { SeasonRewardWords } from "@/components/seasons/reward-words";
 import { SeasonRankBadge } from "@/components/seasons/season-rank-badge";
+import {
+	type SeasonState,
+	seasonState,
+} from "@/components/seasons/season-state";
 import { formatNumberFull } from "@/lib/format";
 
 /** The mark on the viewer's tier. Only a paid one gets the tick and green. */
 const PLACE_MARK: Record<PlaceMark, { Icon: LucideIcon; text: string }> = {
+	counting: { Icon: ClockIcon, text: "Your place so far" },
 	final: { Icon: ClockIcon, text: "Your final place" },
 	now: { Icon: MapPinIcon, text: "Your place now" },
 	paid: { Icon: CheckIcon, text: "Paid to you" },
@@ -71,7 +76,7 @@ function totals() {
 function placeLine(
 	mine: SeasonStandingDto | null,
 	paid: SeasonRankDto | null,
-	season: SeasonDto
+	state: SeasonState
 ): { rank: number | null; text: ReactNode } {
 	if (paid) {
 		return {
@@ -92,7 +97,15 @@ function placeLine(
 		};
 	}
 	const inTop = mine !== null && mine.rank <= SEASON_REWARD_TOP;
-	if (season.status === "frozen") {
+	if (state === "counting") {
+		return mine
+			? {
+					rank: inTop ? mine.rank : null,
+					text: `You were ${placeText(mine.rank)} at the last count. The final results are being counted.`,
+				}
+			: { rank: null, text: "You earned no season XP in this season." };
+	}
+	if (state === "final") {
 		return inTop
 			? { rank: mine.rank, text: `You finished ${placeText(mine.rank)}.` }
 			: {
@@ -133,7 +146,7 @@ function YourPlace({
 	paid: SeasonRankDto | null;
 	season: SeasonDto;
 }) {
-	const { rank, text } = placeLine(mine, paid, season);
+	const { rank, text } = placeLine(mine, paid, seasonState(season));
 	return (
 		<div className="flex items-center gap-4 rounded-xl bg-card p-4">
 			{rank ? <SeasonRankBadge rank={rank} season={season} size="md" /> : null}
@@ -163,15 +176,17 @@ export function SeasonRewards({
 	season: SeasonDto;
 	signedIn: boolean;
 }) {
-	const frozen = season.status === "frozen";
-	const place = placeMark(season, mine, paid);
+	const { rewardsPaidAt } = season;
+	const state = seasonState(season);
+	const place = placeMark({ rewardsPaidAt, state }, mine, paid);
 	let intro: ReactNode = `When Season ${season.number} ends, the final top 100 of the global board are paid once, by place, and keep a rank badge with their exact place. Tied players share the place and its reward.`;
-	if (frozen) {
-		intro = season.rewardsPaidAt ? (
+	if (state === "counting") {
+		intro = `Season ${season.number} is over and its results are being counted. The final top 100 are paid by place soon after, and keep a rank badge with their exact place.`;
+	} else if (state === "final") {
+		intro = rewardsPaidAt ? (
 			<>
-				Paid on <ViewerDate at={season.rewardsPaidAt} /> to the final top 100 of
-				Season {season.number}. Each of them keeps a rank badge with their exact
-				place.
+				Paid on <ViewerDate at={rewardsPaidAt} /> to the final top 100 of Season{" "}
+				{season.number}. Each of them keeps a rank badge with their exact place.
 			</>
 		) : (
 			`The final top 100 of Season ${season.number} are paid by place a few minutes after the end, and keep a rank badge with their exact place.`

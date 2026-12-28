@@ -398,6 +398,20 @@ describe("/api/core/settings", () => {
 		).toBe(200);
 	});
 
+	test("a customUrl that reads as an id → 400, one saved before stays (#4348)", async () => {
+		const a = await makeUser({ plusUntil: plusUntil() });
+		const save = async (customUrl: string) =>
+			(await call("PATCH", "/api/core/settings/plus", a, { customUrl })).status;
+		for (const url of ["123", a.steamId, a.id, "me", "ME"]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one save at a time
+			expect(await save(url)).toBe(400);
+		}
+		expect((await profileOf(a.id))?.customUrl ?? null).toBeNull();
+		await ProfileModel.updateOne({ userId: a.id }, { customUrl: "4242" });
+		expect(await save("4242")).toBe(200);
+		expect(await save(`4242x${seq}`)).toBe(200);
+	});
+
 	test("PATCH /privacy writes only the given flags; a bad trade URL → 400", async () => {
 		const a = await makeUser();
 		const res = await call("PATCH", "/api/core/settings/privacy", a, {

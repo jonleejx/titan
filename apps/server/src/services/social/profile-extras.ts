@@ -111,7 +111,7 @@ async function toThreadCards(
 	}));
 }
 
-/** load_user_threads.php: non-pinned, non-deleted threads by the user, newest first. */
+/** load_user_threads.php: non-deleted threads by the user, newest first. */
 export async function listUserThreads(
 	userId: ObjectIdT,
 	{ page, limit, category }: { page: number; limit: number; category?: string },
@@ -122,7 +122,6 @@ export async function listUserThreads(
 		$and: [notByBlocked("authorId", await blockedIdsOf(viewer?.id))],
 		authorId: userId,
 		deleted: 0,
-		pinned: false,
 	};
 	if (category && mongoose.Types.ObjectId.isValid(category)) {
 		filter.tagIds = new mongoose.Types.ObjectId(category);
