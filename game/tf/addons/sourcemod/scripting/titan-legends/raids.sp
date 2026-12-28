@@ -202,8 +202,10 @@ static void Raids_Update()
 	char kind[24], left[32];
 	Raids_Format(s_Raids[index], kind, sizeof(kind));
 	Raids_FormatSpan(s_Raids[index].endsAt - Raids_Now(), left, sizeof(left));
-	PrintToChatAll("\x07FFD700[Raid]\x01 %s%s is on this server for %s: legends keep coming. Type \x07FFD700!raids\x01 for every raid.",
-		kind, s_Raids[index].title, left);
+	Legend legend;
+	// None standing: no wave and no server brings one any more (#3788).
+	PrintToChatAll("\x07FFD700[Raid]\x01 %s%s is on this server for %s%s. Type \x07FFD700!raids\x01 for every raid.",
+		kind, s_Raids[index].title, left, Poll_Pick(legend) ? ": legends keep coming" : "");
 	LogMessage("Raid on this server: %s (event %s, %s left)", s_Raids[index].title, s_Raids[index].id, left);
 }
 
