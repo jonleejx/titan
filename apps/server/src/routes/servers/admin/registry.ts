@@ -27,6 +27,7 @@ import {
 	assertServersWithinScope,
 	staffServerScope,
 } from "../../../services/admin/server-scope";
+import { assertRulesUnchanged } from "../../../services/servers/config-rules";
 import { assertDevTrustAllowed } from "../../../services/servers/dev-trust";
 import {
 	getServersConfig,
@@ -274,7 +275,7 @@ export const registryRoutes = new Hono<AppEnv>()
 		idempotent(),
 		validate("json", configSchema),
 		async (c) => {
-			const body = c.req.valid("json");
+			const { was, ...body } = c.req.valid("json");
 			for (const key of [
 				"seedWebhookUrl",
 				"mapRequestWebhookUrl",
@@ -285,6 +286,7 @@ export const registryRoutes = new Hono<AppEnv>()
 					throw badRequest(`${key} must be a Discord webhook URL`);
 				}
 			}
+			await assertRulesUnchanged(was);
 			const before = await ServersConfigModel.findOneAndUpdate(
 				{ key: SERVERS_CONFIG_KEY },
 				{ $set: body },

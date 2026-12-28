@@ -52442,6 +52442,13 @@
 									"seedRoleId": {"type":"string","maxLength":32,"pattern":"^\\d*$"},
 									"seedWebhookUrl": {"type":"string","maxLength":300},
 									"siteUrl": {"type":"string","format":"uri"},
+									"was": {
+										"type": "object",
+										"properties": {
+											"autoSeed": {"type":"object","properties":{"boostDailyXp":{"default":3000,"type":"integer","minimum":0,"maximum":50000},"boostMaxPercent":{"default":100,"type":"integer","minimum":0,"maximum":1000},"busyPercent":{"default":50,"type":"integer","minimum":10,"maximum":100},"enabled":{"default":true,"type":"boolean"},"maxMovesPerHour":{"default":2,"type":"integer","minimum":1,"maximum":20},"maxPingMs":{"default":120,"type":"integer","minimum":20,"maximum":1000},"maxSeedersPerServer":{"default":6,"type":"integer","minimum":1,"maximum":50},"minStayMinutes":{"default":20,"type":"integer","minimum":1,"maximum":240},"reserveSeconds":{"default":180,"type":"integer","minimum":60,"maximum":900}}},
+											"welcomeBoost": {"type":"object","properties":{"breakDays":{"default":365,"type":"integer","minimum":30,"maximum":3650},"creditsOn":{"default":false,"type":"boolean"},"enabled":{"default":false,"type":"boolean"},"newCreditPercent":{"default":50,"type":"integer","minimum":0,"maximum":1000},"newDays":{"default":7,"type":"integer","minimum":1,"maximum":30},"newPercent":{"default":50,"type":"integer","minimum":0,"maximum":1000},"returningDays":{"default":7,"type":"integer","minimum":1,"maximum":30},"returningPercent":{"default":50,"type":"integer","minimum":0,"maximum":1000},"startCredits":{"default":1000,"type":"integer","minimum":0,"maximum":10000},"startMinutes":{"default":10,"type":"integer","minimum":1,"maximum":600}}}
+										}
+									},
 									"weeklyDrops": {"type":"integer","minimum":0,"maximum":21},
 									"welcomeBoost": {"type":"object","properties":{"breakDays":{"default":365,"type":"integer","minimum":30,"maximum":3650},"creditsOn":{"default":false,"type":"boolean"},"enabled":{"default":false,"type":"boolean"},"newCreditPercent":{"default":50,"type":"integer","minimum":0,"maximum":1000},"newDays":{"default":7,"type":"integer","minimum":1,"maximum":30},"newPercent":{"default":50,"type":"integer","minimum":0,"maximum":1000},"returningDays":{"default":7,"type":"integer","minimum":1,"maximum":30},"returningPercent":{"default":50,"type":"integer","minimum":0,"maximum":1000},"startCredits":{"default":1000,"type":"integer","minimum":0,"maximum":10000},"startMinutes":{"default":10,"type":"integer","minimum":1,"maximum":600}}}
 								}
@@ -55309,6 +55316,16 @@
 				"tags": ["servers"],
 				"summary": "Remove the sponsor of a registry server",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "root"
+			},
+			"patch": {
+				"operationId": "patch_api_servers_admin_registry_id_sponsor",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"note":{"type":"string"},"ownerAvatar":{"type":"string"},"ownerId":{"type":"string"},"ownerName":{"type":"string"},"ownerSteamId":{"type":"string"},"paidUntil":{"type":["string","null"]},"plan":{"type":"string","enum":["Monthly","Biannually","Annually"]},"source":{"type":"string","enum":["order","adopted"]},"startedAt":{"type":"string"}},"required":["note","ownerAvatar","ownerId","ownerName","ownerSteamId","paidUntil","plan","source","startedAt"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["servers"],
+				"summary": "Change the staff note of a server's sponsor",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"note":{"type":"string","maxLength":200},"ownerId":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"required":["note","ownerId"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "root"
 			},
