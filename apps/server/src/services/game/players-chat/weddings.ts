@@ -22,6 +22,7 @@ import {
 	type WeddingPlayer,
 	weddingPlayer,
 } from "../../chat/weddings";
+import { blockRefusal } from "../../social/block-checks";
 import {
 	type CounterEntryInput,
 	type EventCtx,
@@ -59,6 +60,20 @@ async function partnerOf(
 	return partner ?? ctx.reject("NOT_PRESENT", "Partner unknown");
 }
 
+/** Two players cannot propose or marry while one of them blocks the other. */
+async function requireNoBlock(
+	ctx: EventCtx,
+	partner: WeddingPlayer
+): Promise<void> {
+	const refusal =
+		ctx.userId && partner.userId
+			? await blockRefusal(ctx.userId, partner.userId)
+			: null;
+	if (refusal) {
+		ctx.reject("BLOCKED", refusal);
+	}
+}
+
 async function handleCouple(
 	ctx: EventCtx,
 	entries: CounterEntryInput[]
@@ -90,6 +105,7 @@ export function registerWeddings(): void {
 		if (!syncsMarriages(ctx)) {
 			return result("unofficial");
 		}
+		await requireNoBlock(ctx, partner);
 		return result(
 			await proposeMarriage({
 				at: ctx.occurredAt,
@@ -106,6 +122,7 @@ export function registerWeddings(): void {
 		if (!syncsMarriages(ctx)) {
 			return result("unofficial");
 		}
+		await requireNoBlock(ctx, proposer);
 		return result(
 			await acceptProposal({
 				accepter: actorOf(ctx),

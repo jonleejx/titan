@@ -28,6 +28,7 @@ import { tellReady } from "../party/ready-notice";
 import {
 	alreadyPlaying,
 	matchEnd,
+	mayLeave,
 	planMatches,
 	type QueueRow,
 	type QueueServer,
@@ -229,6 +230,7 @@ function stateOf(
 	return {
 		...base,
 		...waitingInfo(servers, everyone, steamId, now),
+		mayLeave: mayLeave(row, rows),
 		state: "waiting",
 	};
 }
@@ -411,7 +413,8 @@ export async function joinQueue(
 
 /**
  * Leaves the queue, or gives a kept place back ("Not now"). A party waits
- * together: its leader takes everybody out.
+ * together: its leader takes everybody out. When the leader does not wait any
+ * more (they are on a server, or said "Not now"), each leaves on their own.
  */
 export async function leaveQueue({
 	steamId,
@@ -419,7 +422,16 @@ export async function leaveQueue({
 }: QueuePlayer): Promise<void> {
 	const own = await ServerQueueModel.findOne({ userId }).lean();
 	const waitsInParty = own?.partyId && !own.matchId;
-	if (waitsInParty && own.partyLeader !== steamId) {
+	const leading = own?.partyLeader === steamId;
+	if (
+		waitsInParty &&
+		!leading &&
+		(await ServerQueueModel.exists({
+			matchId: null,
+			partyId: own.partyId,
+			steamId: own.partyLeader ?? "",
+		}))
+	) {
 		throw new HttpError(
 			409,
 			"PARTY_LEADER_PICKS",
@@ -427,7 +439,7 @@ export async function leaveQueue({
 		);
 	}
 	const row = await ServerQueueModel.findOneAndDelete({ userId }).lean();
-	if (waitsInParty) {
+	if (waitsInParty && leading) {
 		await ServerQueueModel.deleteMany({ matchId: null, partyId: own.partyId });
 	}
 	if (row) {

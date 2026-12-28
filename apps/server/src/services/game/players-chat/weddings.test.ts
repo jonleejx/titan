@@ -5,9 +5,11 @@ import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 
 import {
 	ActivityModel,
+	BlockModel,
 	MarriageModel,
 	MarriageProposalModel,
 	mongoose,
+	ProfileModel,
 } from "@hype/db";
 
 import type { App } from "../../../app";
@@ -43,6 +45,14 @@ async function threePlayers() {
 	await sim.heartbeat();
 	await sim.flush();
 	return sim;
+}
+
+async function userIdOf(steamId: string) {
+	const profile = await ProfileModel.findOne({ steamId }).lean();
+	if (!profile?.userId) {
+		throw new Error(`no account for ${steamId}`);
+	}
+	return profile.userId;
 }
 
 describe("built-in weddings", () => {
@@ -177,6 +187,52 @@ describe("built-in weddings", () => {
 		}).lean<{ payload: Record<string, { steamId: string }> }>();
 		expect(entry?.payload.player?.steamId).toBe(B);
 		expect(entry?.payload.partner?.steamId).toBe(A);
+	});
+
+	test("a block ends the proposals between the two, and no others", async () => {
+		// Loaded once the test environment is set.
+		const { setBlock } = await import("../../social/blocks");
+		const sim = await threePlayers();
+		sim.emit("social.propose", B, { partnerSteamId: A });
+		sim.emit("social.propose", C, { partnerSteamId: A });
+		await sim.flush();
+		expect((await playerCouple(A)).incoming).toHaveLength(2);
+
+		await setBlock(await userIdOf(A), B, true);
+		const { incoming } = await playerCouple(A);
+		expect(incoming.map((x) => x.steamId)).toEqual([C]);
+		expect((await playerCouple(B)).outgoing).toBeNull();
+	});
+
+	test("no proposal and no wedding between two players when one blocked the other", async () => {
+		const sim = await threePlayers();
+		await BlockModel.create({
+			blockedId: await userIdOf(B),
+			blockerId: await userIdOf(A),
+		});
+		const toBlocker = sim.emit("social.propose", B, { partnerSteamId: A });
+		const toBlocked = sim.emit("social.propose", A, { partnerSteamId: B });
+		let flush = await sim.flush();
+		for (const row of [toBlocker, toBlocked]) {
+			expect(resultOf(sim, flush, row)).toMatchObject({
+				code: "BLOCKED",
+				status: "rejected",
+			});
+		}
+		expect(await MarriageProposalModel.countDocuments({})).toBe(0);
+
+		// Left over from a block made before blocks ended proposals.
+		await MarriageProposalModel.create({ sourceSteamId: A, targetSteamId: B });
+		const accept = sim.emit("social.accept", B, { partnerSteamId: A });
+		flush = await sim.flush();
+		expect(resultOf(sim, flush, accept)).toMatchObject({
+			code: "BLOCKED",
+			status: "rejected",
+		});
+		expect(await MarriageModel.countDocuments({})).toBe(0);
+		const decline = sim.emit("social.decline", B, { partnerSteamId: A });
+		flush = await sim.flush();
+		expect(resultOf(sim, flush, decline).result).toEqual({ outcome: "ok" });
 	});
 
 	test("community servers record nothing", async () => {

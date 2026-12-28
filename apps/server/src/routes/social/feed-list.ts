@@ -65,12 +65,13 @@ export const feedListRoutes = new Hono<AppEnv>()
 			authorId = String(ref.userId);
 		}
 		if (q.after) {
-			const items = await listFeedAfter(
-				q.after,
-				{ authorId, choice, scope: q.scope },
-				viewer
+			return c.json(
+				await listFeedAfter(
+					q.after,
+					{ authorId, choice, scope: q.scope },
+					viewer
+				)
 			);
-			return c.json({ items, nextCursor: null });
 		}
 		return c.json(
 			await listFeed(

@@ -125,16 +125,27 @@ function seatsOf(
 	return seats;
 }
 
-/** Where the party of `row` is: with a matched member, else with its leader. */
+/** They are on the server that was kept for them, or still on the way. */
+const isGoing = (row: QueueRow, servers: Servers, now: Date) =>
+	holdsSeat(row, servers, now) ||
+	Boolean(servers.get(row.serverId ?? "")?.playing.has(row.steamId));
+
+/**
+ * Where the party of `row` is: with a matched member, else with its leader.
+ * The place of a member who never came is over, though their row may stay.
+ */
 function partyServerOf(
 	row: QueueRow,
 	rows: readonly QueueRow[],
-	servers: Servers
+	servers: Servers,
+	now: Date
 ): string | null {
 	if (row.partyId === null) {
 		return null;
 	}
-	const matched = rows.find((r) => r.partyId === row.partyId && r.serverId);
+	const matched = rows.find(
+		(r) => r.partyId === row.partyId && isGoing(r, servers, now)
+	);
 	if (matched?.serverId) {
 		return matched.serverId;
 	}
@@ -179,7 +190,7 @@ function unitsOf(
 		parties.set(key, units);
 		joinUnit(units, {
 			joinedAt: row.joinedAt.getTime(),
-			partyServer: partyServerOf(row, rows, servers),
+			partyServer: partyServerOf(row, rows, servers, now),
 			seated: row.serverIds.some((id) =>
 				servers.get(id)?.playing.has(row.steamId)
 			),
@@ -303,6 +314,20 @@ export function planMatches(
 	}
 	return matches;
 }
+
+/**
+ * Whether a player who waits may leave on their own. A party waits together
+ * while its leader does: they take everybody out.
+ */
+export const mayLeave = (row: QueueRow, rows: readonly QueueRow[]): boolean =>
+	row.partyId === null ||
+	row.partyLeader === row.steamId ||
+	!rows.some(
+		(one) =>
+			one.matchId === null &&
+			one.partyId === row.partyId &&
+			one.steamId === row.partyLeader
+	);
 
 /** What somebody who waits is told. */
 export function waitingInfo(

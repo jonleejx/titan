@@ -29,6 +29,8 @@ const { ObjectId } = mongoose.Types;
 
 /** Pages read in a row while every one of them shows nothing. */
 const EMPTY_PAGES_MAX = 5;
+/** New posts in one answer to `?after=`. */
+const AFTER_MAX = 50;
 
 export interface FeedQuery {
 	/** Only posts by this user (profile timeline). */
@@ -151,18 +153,19 @@ async function listFeedPage(
 
 /**
  * Polling (`?after=<postId>`): posts created after the given post, or after
- * the repost a post shows for (`repost.id`), newest first (max 50). Replaces
- * get_latest_postid + load_new_posts. Nothing for a ranked scope: a new post
- * has no place in it until it is opened again.
+ * the repost a post shows for (`repost.id`), newest first (max 50; with a
+ * `nextCursor` there are more of them, so the reader loads the feed again).
+ * Replaces get_latest_postid + load_new_posts. Nothing for a ranked scope: a
+ * new post has no place in it until it is opened again.
  */
 export async function listFeedAfter(
 	afterId: string,
 	q: Pick<FeedQuery, "authorId" | "choice" | "scope">,
 	viewer: Viewer | null
-): Promise<FeedPost[]> {
+): Promise<Omit<FeedPageResult, "threads">> {
 	const ranked = isRanked(q.scope) && !q.authorId;
 	if (ranked || !ObjectId.isValid(afterId)) {
-		return [];
+		return { items: [], nextCursor: null };
 	}
 	// Only its date is read, so any post the reader has may be the anchor. A
 	// repost that was taken back since still has its row.
@@ -172,7 +175,7 @@ export async function listFeedAfter(
 		...WITH_REPOSTS,
 	}).lean();
 	if (!anchor) {
-		return [];
+		return { items: [], nextCursor: null };
 	}
 	const { filter, options, originals } = await feedFilter(q, viewer);
 	const docs = await PostModel.find(
@@ -187,9 +190,17 @@ export async function listFeedAfter(
 		options
 	)
 		.sort("-createdAt -_id")
-		.limit(50)
+		.limit(AFTER_MAX + 1)
 		.lean<PostLean[]>();
-	return serializeRows(await resolveReposts(docs, originals), viewer);
+	const page = cursorPage(docs, AFTER_MAX, (d) => ({
+		id: d._id,
+		v: d.createdAt,
+	}));
+	const rows = await resolveReposts(page.items, originals);
+	return {
+		items: await serializeRows(rows, viewer),
+		nextCursor: page.nextCursor,
+	};
 }
 
 /** get_latest_postid.php equivalent. */

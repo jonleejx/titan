@@ -79,7 +79,7 @@ export const OPTIONS_MESSAGES: readonly string[] = [
 	"Entrance Themes",
 	"Events and Challenges",
 	"Everyone",
-	"Everyone and Friends only show Send trade offer on your profile. Unlisted and Private: we show your Steam link to nobody. A link someone already has keeps working until you make a new one on Steam.",
+	"Everyone and Friends only show Send trade offer on your profile. Unlisted: only players whose trade request you accept in game get your Steam link. Private: nobody. A link someone already has keeps working until you make a new one on Steam.",
 	"Everyone and Friends only show Send trade offer on your profile. Unlisted: only players with your Titan trade URL. Private: nobody.",
 	"Falling snow over the site from 1 December to 15 January. Never shown with the quiet look or reduced motion.",
 	"Field of View",
