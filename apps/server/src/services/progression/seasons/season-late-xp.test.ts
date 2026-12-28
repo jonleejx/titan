@@ -4,6 +4,7 @@ import { describe, expect, test } from "bun:test";
 import { SeasonPlayerModel } from "@hype/db";
 
 import { grantSeasonXp } from "../../game/core/xp-settle";
+import { addSeasonPlaytime } from "../../game/economy/progress";
 import { FREEZE_GRACE_MS } from "./freeze";
 import { makePlayer, S1_END, setupSeasonsDatabase } from "./seasons.fixtures";
 import { LATE_XP_MS, seasonXpTime } from "./xp";
@@ -35,6 +36,49 @@ const xpBySeason = async (p: Awaited<ReturnType<typeof makePlayer>>) =>
 			.sort({ season: 1 })
 			.lean<{ season: number; xp: number }[]>()
 	).map((r) => [r.season, r.xp]);
+
+/** Report a minute on a team the way the playtime handler does. */
+const playMinute = (
+	p: Awaited<ReturnType<typeof makePlayer>>,
+	earnedAt: Date,
+	receivedAt: Date
+) =>
+	addSeasonPlaytime(
+		{
+			occurredAt: earnedAt,
+			receivedAt,
+			server: { trust: "official" },
+			session: undefined,
+			steamId: p.steamId,
+			userId: p.userId,
+		} as unknown as Parameters<typeof addSeasonPlaytime>[0],
+		{ blu: 60, red: 0 }
+	);
+
+const playedBySeason = async (p: Awaited<ReturnType<typeof makePlayer>>) =>
+	(
+		await SeasonPlayerModel.find({ userId: p.userId })
+			.sort({ season: 1 })
+			.lean<{ season: number; stats?: { timePlayed?: number } }[]>()
+	).map((r) => [r.season, r.stats?.timePlayed]);
+
+describe("stats that arrive after the season ended", () => {
+	test("a few seconds late still counts for the old season", async () => {
+		const p = await makePlayer();
+		await playMinute(p, at(-5000), at(15_000));
+		expect(await playedBySeason(p)).toEqual([[1, 60]]);
+	});
+
+	test("a report from a long outage does not change the finished season", async () => {
+		const p = await makePlayer();
+		await playMinute(p, at(-60_000), at(-55_000));
+		await playMinute(p, at(-5000), at(LATE_XP_MS));
+		expect(await playedBySeason(p)).toEqual([
+			[1, 60],
+			[2, 60],
+		]);
+	});
+});
 
 describe("XP that arrives after the season ended", () => {
 	test("counts for the season it was earned in, and leaves the new level alone", async () => {
