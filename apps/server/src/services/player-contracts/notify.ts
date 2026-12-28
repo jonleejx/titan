@@ -120,6 +120,10 @@ export function playerContractCopy(
 	}
 }
 
+/** A taken down contract has no page for its players: they get their own list. */
+const hrefOf = (id: Id, kind: PlayerContractEvent["kind"]) =>
+	kind === "runClosed" ? "/contracts" : `/workshop/contracts/${String(id)}`;
+
 /** Notify `recipientId` about the player contract `pc`. */
 export async function notifyPlayerContract(
 	recipientId: Id,
@@ -130,7 +134,7 @@ export async function notifyPlayerContract(
 	await notify(
 		{
 			category: "system",
-			href: `/workshop/contracts/${String(pc._id)}`,
+			href: hrefOf(pc._id, event.kind),
 			...playerContractCopy(pc.name, event),
 			payload: { playerContractId: String(pc._id) },
 			recipientId,

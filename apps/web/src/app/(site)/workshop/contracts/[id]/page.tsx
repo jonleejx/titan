@@ -26,6 +26,7 @@ import {
 	rewardText,
 	runLimitLabel,
 	STATUS_LABEL,
+	takeText,
 } from "@/components/player-contracts/format";
 import { RewardChips } from "@/components/player-contracts/reward-chips";
 import { TaskText } from "@/components/player-contracts/task-text";
@@ -139,13 +140,10 @@ function TakePanel({ job }: { job: PlayerContractDetail }) {
 		) : null;
 	}
 	if (eligibility.ok) {
+		const { text, title } = takeText(job);
 		return (
-			<Panel title="You can take this contract">
-				<p className="text-muted-foreground text-sm">
-					Join any server, open the ConTracker and pick it from the limited
-					contracts. Finish within {runLimitLabel(job.runLimitHours)} and turn
-					it in.
-				</p>
+			<Panel title={title}>
+				<p className="text-muted-foreground text-sm">{text}</p>
 			</Panel>
 		);
 	}
