@@ -17,7 +17,8 @@ import { cleanString, UnixSeconds } from "../common";
  * - `gamedata`: the gamedata check failed after a TF2 update;
  * - `diskFull`: the disk of the machine is nearly full (health-check.sh, #2422);
  * - `updateFailed`: a TF2 update does not install (tf2-update.sh, #3188);
- * - `files`: missions or plugins on it stay behind main (files-check.py, #3160).
+ * - `files`: missions or plugins on it stay behind main (files-check.py, #3160);
+ * - `helperFailed`: a helper job on it keeps failing (health-check.sh, #4169).
  *
  * From the plugins, one post per incident; `message` is the cause:
  * - `mvmStalled`: the robots of an MvM wave stopped coming (titan-mvm, #411);
@@ -32,6 +33,7 @@ export const STAFF_ALERT_KINDS = [
 	"diskFull",
 	"updateFailed",
 	"files",
+	"helperFailed",
 	"mvmStalled",
 	"banCheckSkipped",
 	"rolesCheckSkipped",
