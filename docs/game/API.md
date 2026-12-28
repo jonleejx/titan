@@ -104,6 +104,7 @@ Base path `/api/game/v1`, `Authorization: Bearer <server token>`. Design and rul
 | `mvm.challenge.complete` | [presentation-gamemodes](./api/presentation-gamemodes.md) | `value` | no |
 | `mvm.mission.complete` | [presentation-gamemodes](./api/presentation-gamemodes.md) | `progress` | no |
 | `mvm.wave` | [presentation-gamemodes](./api/presentation-gamemodes.md) | `progress` | no |
+| `mvm.wave.cash` | [presentation-gamemodes](./api/presentation-gamemodes.md) | `progress` | no |
 | `player.settings.seen` | [players-chat](./api/players-chat.md) | `settings` | no |
 | `player.settings.set` | [foundation](#foundation) | `settings` | no |
 | `players.contentInstalled` | [players-chat](./api/players-chat.md) | `social` | no |

@@ -214,7 +214,7 @@ CREATE TABLE IF NOT EXISTS dead_letter (            -- rejected/expired/dropped 
   seq INTEGER PRIMARY KEY, type TEXT, steamid TEXT, payload TEXT, status TEXT, code TEXT, at INTEGER
 );
 -- schema v2: ordering chains by `chain` (the steamid, or '#<type>' for server-scoped rows,
--- so a retrying heartbeat never blocks a jackpot draw; an MvM mission's end is in '#mvm.wave' with its waves); player_chain.steamid holds that key.
+-- so a retrying heartbeat never blocks a jackpot draw; an MvM mission's end and the money after a wave are in '#mvm.wave' with the waves); player_chain.steamid holds that key.
 ALTER TABLE outbox ADD COLUMN chain TEXT NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS outbox_chain ON outbox(chain, seq);
 CREATE INDEX IF NOT EXISTS outbox_chain_ready ON outbox(chain, immediate, attempts);  -- index-only ready queries
@@ -1816,7 +1816,7 @@ is in brackets where it is not obvious.
     into `admin.ban` so both stay in sync.
 - **presentation-gamemodes**
   - events: `cosmetics.set`, `plus.set`, `plus.lostTrails.copy`, `dodgeball.kill`,
-    `dodgeball.speed`, `mvm.wave {sessionKey, popfile, map, wave, players[stats]}`,
+    `dodgeball.speed`, `mvm.wave {sessionKey, popfile, map, wave, players[stats]}`, `mvm.wave.cash {sessionKey, wave, startTick, players[{steamId, cash}]}` (money picked up after a won wave, added to its `NovusWave` rows, #4723),
     `mvm.mission.complete {…, creditsAcquired, creditsDropped}` (→ `NovusSession`/`NovusWave`/`NovusMissionCompletion`; both also send the mission's robots as `load`, the run modifiers as `mods` and `extendedUpgrades` while the extended upgrade list is on (#1640); the answers add `stars` and `times`, the mission also `creditGrade` and the paid `bonus`, #1483),
     `seasonal.boss.defeated {boss, participants[]}` [value] (boss XP computed server-side
     through the kernel instead of `Client_AddXP(…, 300.0, sBoss)`), `hunt.card.placed {placement, side, cover, near}` (imm, server-scoped: the card is out, the clues start) and `hunt.card.claim {placement}` (imm) [value]: the first player who touches a card gets its one copy (#387)
