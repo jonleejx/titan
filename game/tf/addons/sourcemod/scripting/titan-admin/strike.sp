@@ -271,7 +271,9 @@ static void Strike_Give(int actor, int target, const char[] reason)
 		return;
 	}
 	// The website may be down: without a word the strike is given again, and both count later.
-	Titan_PrintToChat(actor, "Strike for %s sent. You read here when the website has it, so do not give it again.", targetName);
+	char styled[TITAN_CHAT_NAME_BYTES];
+	TitanChat_StyledName(target, styled, sizeof(styled));
+	Titan_PrintNamed(actor, "%sStrike for %s sent. You read here when the website has it, so do not give it again.", TITAN_CHAT_TAG, styled);
 	LogMessage("\"%L\" sent a strike for \"%L\" (reason \"%s\")", actor, target, text);
 }
 

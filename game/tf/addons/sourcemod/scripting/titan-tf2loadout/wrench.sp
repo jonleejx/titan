@@ -11,6 +11,7 @@
 #define WRENCH_DETACH "CTFWrench::Detach"
 #define WRENCH_SLOT 2
 #define WRENCH_SENTRIES 4
+#define WRENCH_KILLME 1 // EFL_KILLME: gone at the end of the frame
 
 static DynamicDetour s_hEquip;
 static DynamicDetour s_hDetach;
@@ -88,7 +89,8 @@ static int Wrench_NextSentry(int client, int sentry)
 {
 	while ((sentry = FindEntityByClassname(sentry, "obj_sentrygun")) != -1)
 	{
-		if (GetEntPropEnt(sentry, Prop_Send, "m_hBuilder") == client && !GetEntProp(sentry, Prop_Send, "m_bDisposableBuilding"))
+		if (GetEntPropEnt(sentry, Prop_Send, "m_hBuilder") == client && !GetEntProp(sentry, Prop_Send, "m_bDisposableBuilding")
+			&& !(GetEntProp(sentry, Prop_Data, "m_iEFlags") & WRENCH_KILLME))
 		{
 			return sentry;
 		}
