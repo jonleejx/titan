@@ -15,14 +15,24 @@ import {
 import { getBalances } from "@hype/db/lib/wallet";
 
 import { handOver } from "../inventory";
-import { NOT_BROKEN } from "../inventory/broken";
+import {
+	brokenMessage,
+	ITEM_BROKEN,
+	isBroken,
+	NOT_BROKEN,
+} from "../inventory/broken";
 import {
 	COPY_FIELDS,
 	copyViews,
 	type StoredCopy,
 } from "../inventory/item-copies";
 import { wornCopyIds } from "../inventory/worn-now";
-import { NOT_WRAPPED } from "../inventory/wrapped";
+import {
+	ITEM_WRAPPED,
+	isWrapped,
+	NOT_WRAPPED,
+	wrappedMessage,
+} from "../inventory/wrapped";
 
 import {
 	type Actor,
@@ -125,6 +135,12 @@ interface CopyLean {
 	shiny?: boolean | null;
 	unusual?: number | null;
 }
+
+/** A copy the buyer chose, with what can keep it from being given. */
+type GivenRow = CopyLean & {
+	weapon?: { brokenAt?: Date | null } | null;
+	wrap?: unknown;
+};
 
 /** A copy the buyer can pick, with all it has (#1621). */
 type OwnedCopy = CopyLean & StoredCopy;
@@ -251,7 +267,8 @@ const missing = (message: string, details?: unknown) =>
 /**
  * The inventory copies the buyer gives for `wants`: the ones they chose
  * (`give`, which must be theirs and match the wants exactly), or the
- * plainest ones. Throws `409 MISSING_ITEMS` when they do not cover a want.
+ * plainest ones. Throws `409 MISSING_ITEMS` when they do not cover a want. The
+ * rules of every other sale (#1351) come first, before the match with the wants.
  */
 export async function resolveGiven(
 	actor: Actor,
@@ -284,9 +301,15 @@ export async function resolveGiven(
 	}
 	const rows = await InventoryItemModel.find(
 		{ _id: { $in: give.map(toObjectId) }, userId: toObjectId(actor.userId) },
-		{ favourite: 1, itemId: 1 },
+		{ favourite: 1, itemId: 1, "weapon.brokenAt": 1, wrap: 1 },
 		{ session }
-	).lean<CopyLean[]>();
+	).lean<GivenRow[]>();
+	if (rows.some(isWrapped)) {
+		throw new MarketError(409, ITEM_WRAPPED, wrappedMessage("given here"));
+	}
+	if (rows.some(isBroken)) {
+		throw new MarketError(409, ITEM_BROKEN, brokenMessage("traded"));
+	}
 	if (rows.length !== give.length) {
 		throw missing("One of the picked items is no longer in your inventory.");
 	}
