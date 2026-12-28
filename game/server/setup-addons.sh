@@ -405,6 +405,13 @@ addons_install() {
 		tf2_install "$x/addons/sourcemod/translations/bowling.phrases.txt" "$SM/translations/"
 		tf2_install "$B_HIT" "$B_ROLL" "$TF/sound/bowling/"
 	fi
+	# Dodgeball: the archive's plugin sends rockets only on a map whose name starts with tfdb_, never on a Workshop map (#4086).
+	x=$SM/plugins/disabled/dodgeball/tf2_dodgeball.smx
+	if [[ -f $x ]]; then
+		if python3 -I "$G/server/dodgeball_maps.py" "$x" "$BUILD/tf2_dodgeball.smx" >>"$LOG" 2>&1; then
+			chmod a+r "$BUILD/tf2_dodgeball.smx"; tf2_install "$BUILD/tf2_dodgeball.smx" "$SM/plugins/disabled/dodgeball/"
+		elif [[ $? != 3 ]]; then say "WARNING: tf2_dodgeball is not the file #4086 corrects, no rockets on Workshop maps"; fi
+	fi
 	# Prop Hunt (P_CFG): map-cfg/prophunt/ph_.cfg loads the archive's disabled/prophunt/prophunt, which turns itself off
 	# on a map without data/prophunt/maps/<first two parts of the map name>.cfg (data/prophunt/README.md).
 	if [[ -n ${P_CFG:-} ]]; then
