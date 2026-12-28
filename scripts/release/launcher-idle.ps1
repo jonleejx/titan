@@ -72,6 +72,9 @@ public static class Speed {
 	Add-Note "TF2 in Idle mode: $(& $speed), $took; log: $(Get-Log 'idle mode' 6)"
 	if ((& $speed) -notlike 'priority BelowNormal*') { throw 'Idle mode did not slow TF2 down' }
 
+	# The launcher lets its window go while TF2 is open: open it, as a player does.
+	Start-Launcher
+	Add-Note "the window is open again: $(& $speed)"
 	$old = (Get-Process titan-desktop).Id
 	try { $null = Invoke-Launcher 'install_update' } catch { Write-Host "the page left: $($_.Exception.Message)" }
 	$took = Wait-For 180 {
