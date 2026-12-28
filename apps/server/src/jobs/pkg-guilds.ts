@@ -9,6 +9,7 @@
 // sale, after a reminder (services/farm/guild-plots.ts), and robots raid the
 // rest once a day (services/farm/raids.ts).
 
+import { Failures } from "../lib/failures";
 import { runGuildLandUpkeep } from "../services/farm/guild-plots";
 import { runFarmRaids } from "../services/farm/raids";
 import { closeEndedGuildContractWeeks } from "../services/guilds/contract-weeks";
@@ -64,12 +65,20 @@ const guildXp = defineJob({
 	name: "guild-xp",
 	async run(ctx) {
 		const now = new Date();
-		const { guilds, levels } = await applyGuildXp(now, ctx.signal);
+		// A guild whose XP fails does not hold back the rewards of the others.
+		const failures = new Failures();
+		const { guilds, levels } = (await failures.run(
+			{ action: "guilds.xp_run_failed" },
+			() => applyGuildXp(now, ctx.signal)
+		)) ?? { guilds: 0, levels: 0 };
 		const { members } = await payGuildLevels(now, ctx.signal);
 		const counts = { guilds, levels, paid: members };
 		if (guilds > 0 || members > 0) {
 			ctx.log("added guild XP", counts);
 		}
+		failures.throwIfAny(
+			"step of the guild XP failed: see the log for the guilds"
+		);
 		return counts;
 	},
 	schedule: "* * * * *",

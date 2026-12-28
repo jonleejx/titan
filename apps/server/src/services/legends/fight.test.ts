@@ -27,6 +27,7 @@ import {
 } from "@hype/db";
 
 import { clearGameDb, setupGameTests } from "../game/testing/setup";
+import { failOnCall } from "../market/testing/failpoint";
 import {
 	ensureLegendOrders,
 	foldLegendOrderTicks,
@@ -279,5 +280,36 @@ describe("contributor tiers", () => {
 		expect(
 			await NotificationModel.countDocuments({ recipientId: silver })
 		).toBe(1);
+	});
+
+	test("a player who cannot be paid does not keep back the XP of the next (#4033)", async () => {
+		const now = new Date();
+		const { front } = await seed(now.getTime());
+		await LegendDamageModel.insertMany(
+			[1, 2].map((n) => ({
+				bossId: front,
+				damage: 12_000,
+				steamId: `7656119800000030${n}`,
+				userId: new mongoose.Types.ObjectId(),
+			}))
+		);
+		await LegendBossModel.updateOne(
+			{ _id: front },
+			{ $set: { beatenAt: now } }
+		);
+		const unpaid = () => LegendDamageModel.countDocuments({ tierPaidAt: null });
+		const armed = failOnCall(NotificationModel, "create");
+		try {
+			await expect(payLegendTiers(now)).rejects.toThrow(
+				"1 legends are not fully paid"
+			);
+		} finally {
+			armed.restore();
+		}
+		expect(await unpaid()).toBe(1);
+		// The legend is not marked as paid, so the next run pays the rest.
+		expect(await payLegendTiers(now)).toBe(1);
+		expect(await unpaid()).toBe(0);
+		expect(await payLegendTiers(now)).toBe(0);
 	});
 });

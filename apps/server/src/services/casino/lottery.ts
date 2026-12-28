@@ -21,7 +21,7 @@ import { formatUtcDateTime } from "@hype/db/lib/utc-week";
 import { applyDeltas } from "@hype/db/lib/wallet";
 
 import { logEvent } from "../../lib/request-log";
-import { returnHeldCoins } from "../coinflip/return-held-coins";
+import { tryReturnHeldCoins } from "../coinflip/return-held-coins";
 import {
 	ACTIVITY_TYPES,
 	announce,
@@ -396,19 +396,24 @@ async function beginReset(
  * the wallets were being emptied. The lottery is marked `luckyCoinsResetAt`
  * only when every profile was reset; otherwise the next job run retries, takes
  * only the coins from before the first try, and ends no games a second time.
+ * A game that could not be ended counts as failed and goes on by its own rules.
  */
 export async function resetLuckyCoins(
 	lotteryId: ObjectId
 ): Promise<LuckyCoinReset> {
 	const { returned, since } = await beginReset(lotteryId);
 	if (!returned) {
-		await returnHeldCoins();
+		await tryReturnHeldCoins();
 	}
 	let { failed, reset } = await emptyWallets(lotteryId, since);
-	if (!returned && (await returnHeldCoins()) > 0) {
+	const ended = returned ? 0 : await tryReturnHeldCoins();
+	if (ended !== 0) {
 		const again = await emptyWallets(lotteryId, since);
 		failed += again.failed;
 		reset += again.reset;
+	}
+	if (ended === null) {
+		failed += 1;
 	}
 	const now = new Date();
 	await LotteryModel.updateOne(

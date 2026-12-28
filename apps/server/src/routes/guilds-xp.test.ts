@@ -7,6 +7,7 @@ import type { GuildDetail } from "@hype/contracts/guilds";
 import type { GuildXpSource } from "@hype/contracts/guilds-rules";
 import { withTransaction } from "@hype/db/lib/tx";
 
+import { failOnCall } from "../services/market/testing/failpoint";
 import {
 	call,
 	createGuild,
@@ -167,6 +168,33 @@ describe("the guild's level", () => {
 		expect(log.items.filter((i) => i.kind === "level")).toMatchObject([
 			{ level: 3, player: null },
 		]);
+	});
+
+	test("a guild whose XP fails does not keep back the XP of the next (#4033)", async () => {
+		const crews = [await crew(), await crew()];
+		for (const { guild, member } of crews) {
+			// biome-ignore lint/performance/noAwaitInLoops: one after another by design
+			await settled(guild.id);
+			await earn(member, "contract");
+		}
+		const waiting = () => GuildXpModel.countDocuments({ pending: true });
+		expect(await waiting()).toBe(2);
+		const armed = failOnCall(GuildXpModel, "updateMany");
+		try {
+			await expect(applyGuildXp(NOON)).rejects.toThrow(
+				"1 guilds did not get their guild XP"
+			);
+		} finally {
+			armed.restore();
+		}
+		expect(await waiting()).toBe(1);
+		expect((await applyGuildXp(NOON)).guilds).toBe(1);
+		for (const { guild } of crews) {
+			// biome-ignore lint/performance/noAwaitInLoops: test assertions
+			expect((await GuildModel.findById(guild.id).lean())?.xp).toBe(
+				GUILD_XP_PER.contract
+			);
+		}
 	});
 
 	test("a disbanded guild takes its rows with it", async () => {
