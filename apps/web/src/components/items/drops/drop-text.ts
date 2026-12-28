@@ -7,11 +7,7 @@ import {
 	DROPS_PAGE_SIZE,
 	type DropHow,
 } from "@hype/contracts/item-history-limits";
-import type {
-	ItemGiftVia,
-	ItemGiftView,
-	ItemGiver,
-} from "@hype/contracts/item-origin";
+import type { ItemGiftView, ItemGiver } from "@hype/contracts/item-origin";
 import { sourceKindOf, sourceLine } from "@hype/contracts/item-source";
 import {
 	ITEM_QUALITIES,
@@ -20,6 +16,7 @@ import {
 } from "@hype/contracts/items";
 import { playedMapName } from "@hype/contracts/map-names";
 
+import { GIFT_FOR } from "../gift-for";
 import type { Part } from "../history/event-text";
 
 /** The verb of each kind of row, when nothing says what the player did. */
@@ -61,18 +58,6 @@ export function dropParts(row: DropRow): Part[] {
 	}
 	return parts;
 }
-
-/** The occasion of a gift parcel, or how the gift was given (#1106). */
-const GIFT_FOR: Partial<Record<ItemGiftVia, string>> = {
-	"basket-of-eggs": " from a Basket of Eggs",
-	birthday: " for their birthday",
-	gift_wrap: " in Gift Wrap",
-	giftapult: " with a Giftapult",
-	"secret-santa": " for Secret Santa",
-	"stack-of-chests": " from a Stack of Chests",
-	supply: " with a supply order",
-	trade: " in a trade",
-};
 
 /** A giver as a sentence part: the API only names a giver who is public. */
 const giverPart = (giver: ItemGiver): Part => ({
