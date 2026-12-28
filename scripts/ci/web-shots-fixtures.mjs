@@ -19,7 +19,7 @@ import { CHEST_PULLS, chestOpen } from "./web-shots-chest.mjs";
 import { climbHat } from "./web-shots-climb.mjs";
 import { coinflipSettles } from "./web-shots-coinflip.mjs";
 import { consumables } from "./web-shots-consumables.mjs";
-import { contractsEmpty } from "./web-shots-contracts.mjs";
+import { contractSets } from "./web-shots-contracts.mjs";
 import { equipSets } from "./web-shots-equip.mjs";
 import { eventHost } from "./web-shots-event-host.mjs";
 import { petTripSets } from "./web-shots-expeditions.mjs";
@@ -394,7 +394,7 @@ export const FIXTURES = {
 	"coinflip-settles": coinflipSettles,
 	consumables: consumables(TEST_VIEWER),
 	"contract-item": contractItem,
-	"contracts-empty": contractsEmpty(TEST_VIEWER),
+	...contractSets(TEST_VIEWER),
 	...equipSets(TEST_VIEWER),
 	"event-host": eventHost,
 	"farm-defence": farmDefence(TEST_VIEWER),
