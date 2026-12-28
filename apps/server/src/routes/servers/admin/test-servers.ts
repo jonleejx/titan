@@ -36,6 +36,7 @@ import {
 	setTestServerAutoStop,
 	setUpTestServer,
 	TEST_SERVER_ASLEEP,
+	TEST_SERVER_NAME_TAKEN,
 	TEST_SERVERS_FULL,
 } from "../../../services/servers/test-servers";
 import {
@@ -49,6 +50,11 @@ import { okResponse } from "./staff-content";
 const ERRORS = [...PANEL_ERRORS, TEST_SERVERS_OFF];
 const ONE_ERRORS = [...ERRORS, NOT_A_TEST_SERVER];
 const DONE = { ok: true as const };
+/**
+ * Longer than the panel's list, its create and a second look at the list
+ * together: a press of the same key never starts a second create.
+ */
+const CREATE_LEASE_MS = 3 * 60_000;
 
 const forAllServers = createMiddleware<AppEnv>(async (c, next) => {
 	await assertEveryServerScope(staffActorOf(c));
@@ -89,7 +95,7 @@ export const testServerRoutes = new Hono<AppEnv>()
 	.post(
 		"/test-servers",
 		describe({
-			errors: [...ERRORS, TEST_SERVERS_FULL],
+			errors: [...ERRORS, TEST_SERVERS_FULL, TEST_SERVER_NAME_TAKEN],
 			response: z.object({ id: z.string(), ok: z.literal(true) }),
 			status: 201,
 			summary: "Make a test server; the Titan plugins follow by themselves",
@@ -97,7 +103,7 @@ export const testServerRoutes = new Hono<AppEnv>()
 		requireRole("admin"),
 		forAllServers,
 		rateLimit({ key: "servers.test-create", max: 5, windowMs: 10 * 60_000 }),
-		idempotent(),
+		idempotent({ leaseMs: CREATE_LEASE_MS }),
 		validate(
 			"json",
 			z.object({

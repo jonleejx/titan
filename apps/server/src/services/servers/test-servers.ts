@@ -18,12 +18,19 @@ import {
 } from "@hype/contracts/staff-test-servers";
 import { TestServerModel, type TestServerRow } from "@hype/db";
 
-import { HttpError } from "../../lib/errors";
+import { HttpError, isDomainError } from "../../lib/errors";
 import type { LogHost } from "./hosts";
 import { runChange, runLogged } from "./hosts/change";
-import { hostCall, panelCall, panelCode } from "./hosts/client";
+import {
+	HOST_UNREACHABLE,
+	hostCall,
+	panelCall,
+	panelCode,
+} from "./hosts/client";
 import { startSettings } from "./test-servers/pack";
 import {
+	allPanelServers,
+	isTestServer,
 	needPanel,
 	needTestServer,
 	type PanelServer,
@@ -36,6 +43,11 @@ export const TEST_SERVERS_FULL = {
 	description: "There are as many test servers as the key allows",
 	status: 409,
 };
+export const TEST_SERVER_NAME_TAKEN = {
+	code: "TEST_SERVER_NAME_TAKEN",
+	description: "A server with this name is already there or being made",
+	status: 409,
+};
 export const TEST_SERVER_ASLEEP = {
 	code: "TEST_SERVER_ASLEEP",
 	description: "The test server must be on for this",
@@ -44,7 +56,8 @@ export const TEST_SERVER_ASLEEP = {
 
 /** Alchemy's machine for one: enough for TF2 with bots. */
 const SIZE = "Standard_B2als_v2";
-const CREATE_TIMEOUT_MS = 60_000;
+/** How long a create waits for Alchemy; the tests wait less. */
+export const createWait = { ms: 60_000 };
 const POWER_TIMEOUT_MS = 150_000;
 const FULL_CODES = new Set(["admin_servers_max", "api_key_servers_max"]);
 
@@ -105,47 +118,129 @@ const askSetup = (
 		{ runValidators: true, upsert: true }
 	);
 
+/** Two names that differ in spaces or letter case only are one name. */
+const nameKey = (name: string): string =>
+	name.trim().replace(/\s+/g, " ").toLowerCase();
+
+const nameTaken = (message: string) =>
+	new HttpError(409, TEST_SERVER_NAME_TAKEN.code, message);
+
+/**
+ * A server of this name that a create without an answer left behind: a closed
+ * test server Titan never asked a setup for. Null when the name is free. Any
+ * other server of the name is refused: it is somebody's, or not ours to change.
+ */
+async function leftBehind(name: string): Promise<PanelServer | null> {
+	const key = nameKey(name);
+	const found = (await allPanelServers()).filter(
+		(server) => nameKey(server.name ?? "") === key
+	);
+	if (found.length === 0) {
+		return null;
+	}
+	if (!found.every(isTestServer)) {
+		throw nameTaken(
+			`A server named ${name} is already there and is no test server. Pick another name.`
+		);
+	}
+	if (found.some((server) => server.status === "deleting")) {
+		throw nameTaken(
+			`A test server named ${name} is being deleted. Pick another name, or wait.`
+		);
+	}
+	const known = await TestServerModel.exists({
+		serverId: { $in: found.map((server) => server.id) },
+	});
+	if (known) {
+		throw nameTaken(
+			`A test server named ${name} is already there. Pick another name.`
+		);
+	}
+	return found[0] ?? null;
+}
+
+/** No answer from Alchemy: the server may be there all the same. */
+async function madeAnyway(name: string, error: unknown): Promise<PanelServer> {
+	if (isDomainError(error) && error.code === HOST_UNREACHABLE.code) {
+		const server = await leftBehind(name).catch(() => null);
+		if (server) {
+			return server;
+		}
+	}
+	throw error;
+}
+
+function askAlchemy(
+	name: string,
+	region: TestServerRegion
+): Promise<PanelServer> {
+	return panelCall<{ server: PanelServer }>(
+		needPanel(),
+		"POST",
+		"/admin/servers",
+		{
+			json: {
+				gameId: "tf2",
+				inbound: "closed",
+				name,
+				provider: "azure",
+				region,
+				size: SIZE,
+				variables: startSettings(),
+			},
+			timeoutMs: createWait.ms,
+		}
+	).then(
+		({ server }) => server,
+		(error: unknown) => {
+			if (FULL_CODES.has(panelCode(error))) {
+				throw new HttpError(
+					409,
+					TEST_SERVERS_FULL.code,
+					"There are as many test servers as allowed. Delete a test server first."
+				);
+			}
+			return madeAnyway(name, error);
+		}
+	);
+}
+
+async function createOrAdopt(
+	name: string,
+	region: TestServerRegion,
+	log: LogHost
+): Promise<string> {
+	// Throws when the list cannot be read: a second machine costs money.
+	const left = await leftBehind(name);
+	const action = left
+		? `set up test server ${name}, which was already there`
+		: `made test server ${name} in ${testServerRegionLabel(region)}`;
+	return await runLogged(log, action, async () => {
+		const server = left ?? (await askAlchemy(name, region));
+		await askSetup({ id: server.id, name }, "waiting");
+		return server.id;
+	});
+}
+
+/** Names being made now: Alchemy lists a server only after a while. */
+const making = new Set<string>();
+
 export async function createTestServer(
 	input: { name: string; region: TestServerRegion },
 	log: LogHost
 ): Promise<TestServerCreated> {
-	const panel = needPanel();
+	needPanel();
 	const name = testServerName(input.name);
-	const where = testServerRegionLabel(input.region);
-	const id = await runLogged(
-		log,
-		`made test server ${name} in ${where}`,
-		async () => {
-			const { server } = await panelCall<{ server: PanelServer }>(
-				panel,
-				"POST",
-				"/admin/servers",
-				{
-					json: {
-						gameId: "tf2",
-						inbound: "closed",
-						name,
-						provider: "azure",
-						region: input.region,
-						size: SIZE,
-						variables: startSettings(),
-					},
-					timeoutMs: CREATE_TIMEOUT_MS,
-				}
-			).catch((error: unknown) => {
-				throw FULL_CODES.has(panelCode(error))
-					? new HttpError(
-							409,
-							TEST_SERVERS_FULL.code,
-							"There are as many test servers as allowed. Delete a test server first."
-						)
-					: error;
-			});
-			await askSetup({ id: server.id, name }, "waiting");
-			return server.id;
-		}
-	);
-	return { id, ok: true };
+	const key = nameKey(name);
+	if (making.has(key)) {
+		throw nameTaken(`${name} is being made right now. Wait for it.`);
+	}
+	making.add(key);
+	try {
+		return { id: await createOrAdopt(name, input.region, log), ok: true };
+	} finally {
+		making.delete(key);
+	}
 }
 
 const nameOf = (server: PanelServer) => server.name ?? server.id;

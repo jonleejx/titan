@@ -57,17 +57,19 @@ export const isTestServer = (server: PanelServer): boolean =>
 	server.complimentary?.inbound === "closed" &&
 	isTestServerName(server.name ?? "");
 
-/** The test servers there are, newest first. */
-export async function panelServers(): Promise<PanelServer[]> {
+/** Every server the account has, also the ones that are no test servers. */
+export async function allPanelServers(): Promise<PanelServer[]> {
 	const { servers } = await panelCall<{ servers?: PanelServer[] }>(
 		needPanel(),
 		"GET",
 		"/servers"
 	);
-	return (servers ?? []).filter(
-		(server) => isTestServer(server) && server.status !== "deleted"
-	);
+	return (servers ?? []).filter((server) => server.status !== "deleted");
 }
+
+/** The test servers there are, newest first. */
+export const panelServers = async (): Promise<PanelServer[]> =>
+	(await allPanelServers()).filter(isTestServer);
 
 /** One test server as Alchemy has it now; refused when it is not one. */
 export async function needTestServer(
