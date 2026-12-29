@@ -1,5 +1,5 @@
-// While the next page is on its way (titan#4584), the figures of the page the
-// player leaves stand still and load nothing more. On a phone they kept the
+// While the next page is on its way (titan#4584), the figures and effects of the
+// page the player leaves stand still and load nothing more. On a phone they kept the
 // processor so busy that the next page, long there, could not be drawn. The
 // site marks <html> with `data-leaving` from the tap until that page is there
 // (apps/web/src/lib/navigation-watch.ts), so a figure on it is never held up.
