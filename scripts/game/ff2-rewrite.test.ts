@@ -378,6 +378,18 @@ describe("FF2 Rewrite 1.3.319 (titantf/titan#626)", () => {
 		expect(fix).toBeGreaterThan(release);
 	});
 
+	test("Gray Mann's bomb returns without an error: setup corrects the release's plugin (#4750)", () => {
+		expect(read("server/dodgeball_maps.py")).toContain(
+			'(b"TLK_MVM_BOMB_DROPPED\\0", 61,'
+		);
+		const release = addons.indexOf(
+			'tf2_install "$p"/plugins/*.smx "$d/freakfortress/"'
+		);
+		const fix = addons.indexOf(" freakfortress/ff2r_gray_abilities ");
+		expect(release).toBeGreaterThan(0);
+		expect(fix).toBeGreaterThan(release);
+	});
+
 	test("tf2items is the vendored build only: WarioWare no longer installs limetech's hg279", () => {
 		expect(addons).not.toContain("builds.limetech.io");
 		expect(addons).not.toContain("tf2items.ext");
