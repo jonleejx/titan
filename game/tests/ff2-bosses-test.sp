@@ -3,8 +3,8 @@
 //
 // One bot outside the quota stands for the player, tf_bot_quota adds the other one, as on the live server. Both stand
 // still. In each round the boss gets a full rage and uses it with the voice command that players use; what changes in
-// the next seconds is written down. The boss must be open to damage again after it. Then one of the two dies, in turns,
-// and the round must end. The Gentle Spy must stun the player, and Seeman, who uses a second rage in the middle of the
+// the next seconds is written down. The boss must be open to damage again after it. Then the boss, the player or both in
+// the same moment die, in turns, and the round must end with the right winner: the players when the boss is dead (#5360). The Gentle Spy must stun the player, and Seeman, who uses a second rage in the middle of the
 // first one, must walk again after it. The Blitzkrieg's damage settings and
 // rocket pattern must work. Epic Scout first takes out his shield a few times (ff2-bosses-weapons.sp). It logs
 // "BO ok: <check>", "BO FAILED: <check>" and "BO look: <fact>", and "BO done" at the end.
@@ -29,6 +29,7 @@
 #define VOICE_WAIT 2.5
 #define OPEN_WAIT 15.0    // the longest rage that protects a boss takes 10 seconds
 #define HIT 100000.0      // more than any boss has
+#define LIVES 10          // more than any boss has
 #define CONDITIONS 131
 
 native int FF2_GetBossIndex(int client);
@@ -63,6 +64,8 @@ int g_iWeapon;
 int g_iEntities;
 int g_iMost;
 int g_iHurt;
+int g_iWinner;    // the team that won the round, 0 for a draw, -1 before its end
+bool g_bHit;      // both lived until the test killed one or both
 int g_iVoice;     // how often the voice command was used
 int g_iMaps;
 bool g_bSecond;   // Seeman has used his second rage
@@ -91,6 +94,12 @@ public void OnPluginStart()
 {
 	g_cvMaps = CreateConVar("bo_maps", "0", "One round on each map instead of one round with each boss");
 	Conditions_Start();
+	HookEvent("teamplay_round_win", Event_Win);
+}
+
+void Event_Win(Event event, const char[] name, bool dontBroadcast)
+{
+	g_iWinner = event.GetInt("team");
 }
 
 public void OnMapStart()
@@ -340,25 +349,40 @@ Action Timer_Step(Handle timer)
 		}
 		case Phase_End:
 		{
-			bool bossDies = g_iNumber % 2 == 0;
+			static const char who[][] = { "boss", "lone player", "boss and the lone player" };
+			int dies = g_iNumber % 3;
 			if (FF2_GetRoundState() != FF2_RUNS)
 			{
-				Check(true, "%s: the round ends when the %s dies", g_sName, bossDies ? "boss" : "lone player");
+				Check(true, "%s: the round ends when the %s dies", g_sName, who[dies]);
+				int team = dies == 1 ? 3 : 2;
+				Check(!g_bHit || g_iWinner == team, "%s: team %d wins when the %s dies (winner %d)", g_sName, team, who[dies], g_iWinner);
 				Next(g_iNumber + 1);
 			}
 			else if (Waited() > 20.0)
 			{
-				Check(false, "%s: the round ends when the %s dies", g_sName, bossDies ? "boss" : "lone player");
+				Check(false, "%s: the round ends when the %s dies", g_sName, who[dies]);
 				ForcePlayerSuicide(boss != 0 ? boss : player);
 				Next(g_iNumber + 1);
 			}
 			else if (Waited() > 1.0 && boss != 0 && player != 0)
 			{
-				int victim = bossDies ? boss : player;
+				g_bHit = g_bHit || (IsPlayerAlive(boss) && IsPlayerAlive(player));
 				// One hit that is enough, and none that a rage takes away: each hit fills the rage of a boss again.
-				if (IsPlayerAlive(victim) && !Protected(victim))
+				if (dies != 1)
 				{
-					SDKHooks_TakeDamage(victim, bossDies ? player : boss, bossDies ? player : boss, HIT, DMG_BULLET);
+					// All his lives at once, so that both can die in the same moment.
+					for (int hit = 0; hit < LIVES && IsPlayerAlive(boss) && !Protected(boss); hit++)
+					{
+						SDKHooks_TakeDamage(boss, player, player, HIT, DMG_BULLET);
+					}
+				}
+				if (dies == 2 && !IsPlayerAlive(boss) && IsPlayerAlive(player))
+				{
+					ForcePlayerSuicide(player);
+				}
+				else if (dies == 1 && IsPlayerAlive(player) && !Protected(player))
+				{
+					SDKHooks_TakeDamage(player, boss, boss, HIT, DMG_BULLET);
 				}
 			}
 		}
@@ -382,6 +406,8 @@ void Begin(int boss, int player)
 {
 	g_iBoss = GetClientUserId(boss);
 	g_iPlayer = GetClientUserId(player);
+	g_iWinner = -1;
+	g_bHit = false;
 	if (g_cvMaps.BoolValue)
 	{
 		float a[3], b[3];

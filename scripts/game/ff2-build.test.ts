@@ -1,6 +1,6 @@
 // Our build of Freak Fortress 2's main plugin (#5209): upstream's 1.3.319 commit
-// with the patch that lets a round start respawn nobody twice, built the same
-// way by CI, setup.sh, the plugin releases and the tests that play the mode.
+// with the patch that lets a round start respawn nobody twice and gives the
+// players the round when they and the boss die together (#5360), built the same way by CI, setup.sh, the plugin releases and the tests that play the mode.
 // Source pins; the build itself is a step of game.yml. `bun run game:test`.
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
@@ -9,6 +9,7 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "..", "..");
 const FF2 = "game/server/plugins/freakfortress";
 const IN_REPOS = /^REPOS = [\s\S]*?"titan": \{[^}]*"freak_fortress_2"[^}]*\}/mu;
+const BOT_CLASS = /^sm_cvar tf_bot_reevaluate_class_in_spawnroom\s+"([01])"$/mu;
 const NEEDED = /include\/\{([^}]+)\}\.inc/gu;
 const RELEASE = /Freak-Fortress-2-Rewrite\/releases\/download\/1\.3\.(\d+)/gu;
 const read = (rel: string) =>
@@ -40,12 +41,22 @@ describe("Freak Fortress 2 build (#5209)", () => {
 		}
 	});
 
-	test("the patch only leaves out who is on the right team already", () => {
+	test("the patch only leaves out who is on the right team already, and gives the players a round that nobody survived", () => {
 		expect(lines("-")).toEqual([]);
 		expect(lines("+").filter((line) => line.startsWith("if("))).toEqual([
+			"if((reason == WINREASON_OPPONENTS_DEAD || reason == WINREASON_STALEMATE) && !Cvar[BossVsBoss].BoolValue)",
+			"if(TotalPlayersAlive() == 0)",
 			"if(GetClientTeam(players[b]) == MercTeam)",
 			"if(GetClientTeam(players[i]) == MercTeam)",
 		]);
+	});
+
+	test("a robot boss keeps his class where he spawns (#5358)", () => {
+		const dir = "game/custom/hub/map-cfg";
+		expect(read(`${dir}/freakfortress/vsh_.cfg`).match(BOT_CLASS)?.[1]).toBe(
+			"0"
+		);
+		expect(read(`${dir}/unload_gamemodes.cfg`).match(BOT_CLASS)?.[1]).toBe("1");
 	});
 
 	test("ff2_version stays the release's, or FF2 writes its config anew", () => {

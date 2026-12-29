@@ -8,7 +8,7 @@ plugin, `freak_fortress_2.smx` (titantf/titan#5209). Its abilities, bosses and c
 | File | What it is |
 |---|---|
 | `pin.env` | Upstream's repository, commit and build number |
-| `respawn.patch` | The change: a round start respawns nobody twice |
+| `respawn.patch` | The changes: a round start respawns nobody twice, and the players win when they and the boss die together |
 | `include/` | What upstream builds against, as it was on the day of the release (below), without spaces at line ends |
 
 `tf2attributes.inc` and `tf_econ_data.inc` are the same files as Randomizer's: the build takes them from `../randomizer/include`.
@@ -21,6 +21,10 @@ respawns in one frame, with everything our plugins do for a respawn. That frame 
 
 Now it leaves those alone who are on the right team already, and the game's own respawn is the only one they get. A player who
 does change team, such as the boss of the round before, is moved and respawned as before.
+
+When the last player and the boss died in the same moment, FF2 found no team with somebody alive and ended the round in a draw
+(titantf/titan#5360). The boss is dead then, so the players win now. A round whose time is up still is a draw, and so is one with
+bosses on both sides.
 
 ## Change the plugin
 
