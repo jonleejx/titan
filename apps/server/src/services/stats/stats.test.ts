@@ -139,6 +139,19 @@ describe("formulas", () => {
 		expect(countryName("SG")).toBe("Singapore");
 	});
 
+	test("the old code of the Netherlands Antilles is Curaçao", () => {
+		for (const stored of ["AN", "an", "CW", "Netherlands Antilles"]) {
+			expect(countryCode(stored)).toBe("CW");
+			expect(countryName(stored)).toBe("Curaçao");
+		}
+		expect(countryStoredValues("CW").sort()).toEqual([
+			"AN",
+			"CW",
+			"Curaçao",
+			"Netherlands Antilles",
+		]);
+	});
+
 	test("country normalisation: every spelling the legacy site stored", () => {
 		// The values of real profiles that had no code before (30 Nov 2026).
 		const stored: [string, string][] = [
