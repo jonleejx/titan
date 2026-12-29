@@ -19,7 +19,8 @@ row without an answer (10 minutes) staff read it in the tickets channel, by the 
 works again. Choose that server with `sudo touch /srv/titan/site-watch`. Only one, or staff get every message twice.
 
 - What it decided: `journalctl -t titan-health`.
-- Keep a stopped server down: `sudo touch /srv/titan/health-hold`, and remove the file afterwards.
+- Keep a stopped server down: `sudo touch /srv/titan/health-hold`, and remove the file afterwards. A TF2 update
+  leaves it down too (`tf2-update.sh`).
 - Install or update it alone, without a restart: `sudo sh game/server/health-check-install.sh`.
 
 Do not go back to the query alone: a server that bans its own address (failed rcon logins) stops answering it for an
