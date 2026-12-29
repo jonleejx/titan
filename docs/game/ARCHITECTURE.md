@@ -295,7 +295,7 @@ applies an in-game effect (consumable, purchase, casino animation) does so from
 `TitanAPI_OnEventResult`, using only data in the event's `result` (which carries everything
 needed: `itemRef`, slot, outcome). If the player is no longer in the same session when an
 `applied` consume arrives, the plugin emits `store.consume.undelivered {consumeEventId}` and
-the server refunds once (§13).
+the server refunds once (§13). A use that is not finished is also in a file (`data/titan-consumables-open-<port>.txt`): after a crash or restart it is refunded when the player is back.
 
 ### 4.3 Sync worker
 

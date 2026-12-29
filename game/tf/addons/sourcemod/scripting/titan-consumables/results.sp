@@ -272,6 +272,11 @@ void Results_OnConsume(const char[] eventId, const char[] steamId64, TitanEventS
 	ConsumePending pending;
 	bool known = g_Pending.GetArray(eventId, pending, sizeof(pending));
 	g_Pending.Remove(eventId);
+	if (!known && Keep_IsLeft(eventId))
+	{
+		return; // used before a restart: Results_RefundLeft gives it back when the player is loaded
+	}
+	Keep_Drop(eventId);
 	int client = g_bApi ? TitanAPI_FindClientBySteamId64(steamId64) : 0;
 	if (client == 0)
 	{

@@ -90,6 +90,46 @@ describe("Prop Hunt, where no round ever counts as running (#4748)", () => {
 	});
 });
 
+// The file itself: tests/test-titan-consumables-keep.sp.
+describe("a restart of the server in the middle of a use", () => {
+	const refund = read("results_refund.sp");
+
+	test("both kinds of unfinished use are written down", () => {
+		const keep = "Results_KeepWaiting(client, eventId, pending.func);";
+		expect(read("slots_emit.sp")).toContain(keep);
+		expect(read("nextdeath.sp")).toContain(keep);
+		expect(body(refund, "void Results_Hold(")).toContain(
+			"Results_Keep(client, eventId, fn);"
+		);
+		const waiting = body(refund, "void Results_KeepWaiting(");
+		expect(waiting).toContain("!Results_IsServerSide(fn)");
+	});
+
+	test("the player gets it back when loaded, and a late answer runs no effect", () => {
+		const main = read("../titan-consumables.sp");
+		expect(body(main, "public void TitanAPI_OnPlayerLoaded(")).toContain(
+			"Results_RefundLeft(client);"
+		);
+		expect(body(refund, "void Results_RefundLeft(")).toContain(
+			"pending.state = CONSUME_REFUNDING;"
+		);
+		const answer = body(read("results.sp"), "void Results_OnConsume(");
+		const left = answer.indexOf("if (!known && Keep_IsLeft(eventId))");
+		expect(left).toBeGreaterThan(-1);
+		expect(left).toBeLessThan(answer.indexOf("Keep_Drop(eventId);"));
+	});
+
+	test("what happened, or ended with the player's own leave, is not given back", () => {
+		for (const end of [
+			"public Action Timer_HeldHappened(",
+			"static void Results_RefundHeld(",
+			"void Results_Undelivered(",
+		]) {
+			expect(body(refund, end)).toContain("Keep_Drop(");
+		}
+	});
+});
+
 describe("the Queue Cutter Disc", () => {
 	test("uses the commands the boss plugins register", () => {
 		const command = body(read("bridge.sp"), "bool Bridge_Command(");
