@@ -14,7 +14,7 @@ the server. For a change to `titan-api.smx` (other plugins depend on it) a resta
 - Pull (server, as `tf2`): `plugin-pull.py --target titan --plugins-dir <tf>/addons/sourcemod/plugins`
   downloads only changed files, checks size and sha256, swaps them in by rename and keeps the previous
   files in `<tf>/addons/sourcemod/plugin-pull-backup/<time>/` (last 5). `--dry-run`, `--status`,
-  `--rollback` (puts back the files the last pull replaced). It never deletes a plugin.
+  `--rollback` (puts back the files from before the last release). It never deletes a plugin.
 - Install (timer OFF): `sudo sh game/server/plugin-pull-install.sh <instance> <target> <plugins dir>`.
   Turn on with `sudo systemctl enable --now plugin-pull@<instance>.timer` (every 5 min), off with
   `disable --now`. Logs: `journalctl -u plugin-pull@<instance>`.
@@ -134,7 +134,8 @@ betherobot, ...) keep the 1.0 or 2.0 they were compiled with.
   does need `tuf-repo.github.com` and `tuf-repo-cdn.sigstore.dev`. No gh, no attestation, a wrong one or no network:
   that line is refused, the other lines go on. A repo that renames its default branch needs a change in `MAIN`.
 - Roll back one server: `sudo plugin-pull-rollback <instance>`, then change the map (or wait for the next one).
-  It undoes the last pull (all repos in it). Those releases are not pulled again (`held.json` in the backup folder).
+  It undoes the last pull (all repos in it), and the pulls right before it that took a part of the same release: a file
+  that was repaired later, or files that only a newer updater takes. Those releases are not pulled again (`held.json` in the backup folder).
   To see it work on a real, empty TF2 server: run the workflow `plugin-rollback-test.yml` by hand.
 - Never back by itself: right after a release GitHub can serve the previous `plugins-stable` manifest again for a minute
   or two. A line with `stable` takes nothing when the offered release is older than the one last installed from that

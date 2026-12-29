@@ -2,7 +2,7 @@
 """Pull SourceMod plugin updates (.smx) from the plugin update host, or from GitHub, into a server's plugins folder.
 
     plugin-pull.py --target <name> --plugins-dir <tf/addons/sourcemod/plugins> [--dry-run]
-    plugin-pull.py --target <name> --plugins-dir <dir> --rollback       put back the files the last pull replaced
+    plugin-pull.py --target <name> --plugins-dir <dir> --rollback       put back the files from before the last release
     plugin-pull.py --target <name> --plugins-dir <dir> --status         what the last pull did, loaded or still staged
     plugin-pull.py --target github --sources <file> --plugins-dir <dir> GitHub Releases of the titantf plugin repos
 
@@ -119,7 +119,17 @@ def runs(backup_dir):
 
 def prune(backup_dir, keep):
     for run in runs(backup_dir)[:-keep] if keep > 0 else runs(backup_dir):
-        shutil.rmtree(run, ignore_errors=True)
+        try:
+            drop(run)
+        except OSError as e:
+            log(f"{run} stays for now: {e}")
+
+
+def drop(run):
+    """Deletes the kept files of a pull, its record first: with it but without the files, a rollback turns plugins off."""
+    if os.path.isfile(os.path.join(run, "pull.json")):
+        os.unlink(os.path.join(run, "pull.json"))
+    shutil.rmtree(run)
 
 
 def dest_of(a, name):
@@ -282,9 +292,13 @@ def pull(a):
                  github.get, delay)
 
 
+def recorded(backup_dir):
+    """Every pull that can be undone, the newest first."""
+    return [run for run in reversed(runs(backup_dir)) if os.path.isfile(os.path.join(run, "pull.json"))]
+
+
 def last_run(backup_dir):
-    done = [run for run in runs(backup_dir) if os.path.isfile(os.path.join(run, "pull.json"))]
-    return done[-1] if done else None
+    return next(iter(recorded(backup_dir)), None)
 
 
 def undo(a):
@@ -295,27 +309,43 @@ def undo(a):
         if not os.path.isfile(os.path.join(run, "pull.json")):
             shutil.rmtree(run)
             log(f"removed {run}: that pull was cut off before it swapped a file")
-    run = last_run(a.backup_dir)
-    info = read_json(os.path.join(run, "pull.json")) if run else {}
-    if info.get("unfinished"):
+    for run in recorded(a.backup_dir):  # more than one after a rollback of a release that came in parts
+        info = read_json(os.path.join(run, "pull.json"))
+        if not info.get("unfinished"):
+            break
         log(f"the pull or rollback of {info.get('time')} ({info.get('version')}) was cut off, undone:")
         put_back(a, run, info)
 
 
+def last_release(backup_dir):
+    """The last pull, and the ones right before it that took a part of the same release, the newest first. A release comes
+    in parts when a file of it was changed here later, or when a new version of this script takes more of its files."""
+    todo = []
+    for run in recorded(backup_dir):
+        with open(os.path.join(run, "pull.json")) as f:
+            info = json.load(f)
+        if todo and not info.get("manifests", {}).items() & todo[-1][1].get("manifests", {}).items():
+            break
+        todo.append((run, info))
+    return todo
+
+
 def rollback(a):
-    run = last_run(a.backup_dir)
-    if not run:
+    todo = last_release(a.backup_dir)
+    if not todo:
         log("no pull to roll back")
         return 1
-    info = json.load(open(os.path.join(run, "pull.json")))
     held_path = os.path.join(a.backup_dir, "held.json")
     held = read_json(held_path)
-    for key, sha in info.get("manifests", {}).items():
-        held[key] = [s for s in held.get(key, []) if s != sha][-19:] + [sha]
+    for _, info in todo:
+        for key, sha in info.get("manifests", {}).items():
+            held[key] = [s for s in held.get(key, []) if s != sha][-19:] + [sha]
     write_json(held_path, held)  # first, or the timer would pull the same version again
-    write_json(os.path.join(run, "pull.json"), {**info, "unfinished": True})  # cut off from here on: undo() does the rest
-    put_back(a, run, info)
-    log(f"rolled back the pull of {info.get('time')} ({info.get('version')})")
+    for run, info in reversed(todo):  # the newest last: undo() starts there, so it does all of them or none
+        write_json(os.path.join(run, "pull.json"), {**info, "unfinished": True})
+    for run, info in todo:
+        put_back(a, run, info)
+        log(f"rolled back the pull of {info.get('time')} ({info.get('version')})")
     return 0
 
 
@@ -343,8 +373,7 @@ def put_back(a, run, info):
             os.makedirs(os.path.join(a.plugins_dir, "disabled"), exist_ok=True)
             os.replace(dest, os.path.join(a.plugins_dir, "disabled", name))
             log(f"  {name} was new in that pull: moved to plugins/disabled")
-    os.unlink(os.path.join(run, "pull.json"))  # first: with it but without the old files, undo() would turn plugins off
-    shutil.rmtree(run)
+    drop(run)
 
 
 def announced(a):

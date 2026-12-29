@@ -14,6 +14,7 @@ import plugin_github_test as base  # noqa: E402  the local https server in place
 pull = base.pull
 TITAN = "updates on\ntitan stable\n"
 NAMES = ("titan-api.smx", "titan-hop.smx", "titan-quests.smx")
+DEATHRUN = "disabled/deathrun/titan-hop.smx"
 
 
 class Killed(BaseException):
@@ -137,6 +138,63 @@ class CutOffTest(base.TitanZip, unittest.TestCase):
         self.assertEqual(self.files(), b"111")
         self.run_pull(TITAN)
         self.assertEqual((self.files(), self.runs()), (b"111", []))
+        self.assertFalse(os.path.exists(os.path.join(self.plugins, "disabled")), "no plugin is turned off")
+
+    def in_two_pulls(self):
+        """The updater of before #4282 takes the release without the Deathrun folder, the one of now the rest of it."""
+        os.makedirs(os.path.join(self.plugins, "disabled", "deathrun"))
+        self.write(DEATHRUN, b"1")
+        with mock.patch.object(base.github, "MODES", ()):
+            self.run_pull(TITAN)
+        self.assertEqual((self.files(), self.read(DEATHRUN)), (b"222", b"1"))
+        time.sleep(1.1)
+        self.run_pull(TITAN)
+        self.assertEqual((self.files(), self.read(DEATHRUN), len(self.runs())), (b"222", b"2", 2))
+
+    def assert_all_old(self, out):
+        self.assertEqual((self.files(), self.read(DEATHRUN), self.runs(), self.installed()), (b"111", b"1", [], {}), out)
+
+    def test_one_rollback_for_a_release_that_came_in_two_pulls(self):
+        self.in_two_pulls()
+        code, out = self.run_pull(TITAN, "--rollback")
+        self.assertEqual(code, 0, out)
+        self.assert_all_old(out)
+        self.assertIn("rolled back here before", self.run_pull(TITAN)[1])
+        self.assert_all_old(out)
+
+    def test_that_rollback_stops_at_the_release_before(self):
+        self.run_pull(TITAN)
+        self.offer(3)
+        for data in (b"2", b"changed by hand"):  # release 3, then the repair of one file of it
+            time.sleep(1.1)
+            self.write(NAMES[0], data)
+            self.run_pull(TITAN)
+        self.assertEqual((self.files(), len(self.runs())), (b"333", 3))
+        code, out = self.run_pull(TITAN, "--rollback")
+        self.assertEqual((code, self.files(), len(self.runs())), (0, b"222", 1), out)
+        self.assertEqual(self.installed(), {"github/titan": "plugins-v3.1.0.2"})
+
+    def test_that_rollback_cut_between_the_two_pulls_is_finished(self):
+        self.in_two_pulls()
+        self.cut(pull.os, "replace", 2, plugin, "--rollback")
+        self.assertEqual((self.files(), self.read(DEATHRUN), len(self.runs())), (b"222", b"1", 1))
+        self.assert_all_old(self.run_pull(TITAN)[1])
+
+    def test_that_rollback_cut_before_the_first_file_leaves_the_release_whole(self):
+        self.in_two_pulls()
+        self.cut(pull, "write_json", 2, lambda path, _: path.endswith("pull.json"), "--rollback")
+        self.run_pull(TITAN)
+        self.assertEqual((self.files(), self.read(DEATHRUN), len(self.runs())), (b"222", b"2", 2))
+        self.assert_all_old(self.run_pull(TITAN, "--rollback")[1])
+
+    def test_the_clean_up_deletes_the_record_first(self):
+        self.run_pull(TITAN)
+        time.sleep(1.1)
+        self.offer(3)
+        self.cut(pull.shutil, "rmtree", 1, lambda path, *_: path.startswith(self.backup), "--keep", "1")
+        self.assertEqual((self.files(), len(self.runs()), len(pull.recorded(self.backup))), (b"333", 2, 1))
+        self.run_pull(TITAN, "--keep", "1")
+        self.assertEqual((self.run_pull(TITAN, "--rollback")[0], self.files(), self.runs()), (0, b"222", []))
         self.assertFalse(os.path.exists(os.path.join(self.plugins, "disabled")), "no plugin is turned off")
 
 
