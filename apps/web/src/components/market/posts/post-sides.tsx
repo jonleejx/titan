@@ -114,7 +114,7 @@ export function PostItemTile({
 					sizes="5rem"
 				/>
 				{off ? (
-					<span className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-md bg-background/85 py-0.5 text-center font-medium text-[10px] text-muted-foreground uppercase">
+					<span className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-md bg-background/85 py-0.5 text-center font-medium text-[10px] text-muted-foreground">
 						{off.tag}
 					</span>
 				) : null}

@@ -69,7 +69,7 @@ function ItemFilter({
 			onOpenChange={setOpen}
 			open={open}
 			title={`${label} an item`}
-			trigger={<Button size="sm" type="button" variant="secondary" />}
+			trigger={<Button type="button" variant="secondary" />}
 		>
 			{(sheet) =>
 				sheet ? <SheetBody className="px-4 pb-4">{search}</SheetBody> : search

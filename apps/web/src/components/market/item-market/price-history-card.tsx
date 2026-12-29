@@ -115,6 +115,7 @@ export function PriceHistoryCard({
 				</div>
 				<ToggleGroup
 					aria-label={t("Range")}
+					className="-mt-1"
 					onValueChange={(value) => {
 						if (isRange(value[0])) {
 							setActive(null);

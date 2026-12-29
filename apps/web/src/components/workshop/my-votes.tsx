@@ -229,7 +229,7 @@ export function MyVotesTable({ initial }: { initial: MyVotesPage | null }) {
 						</EmptyHeader>
 						<EmptyContent>
 							<Link className={cn(buttonVariants())} href="/forum/votes/new">
-								New Vote
+								New vote
 							</Link>
 						</EmptyContent>
 					</Empty>
