@@ -11,6 +11,7 @@
 //            list: a weapon on either counts.
 //   robot    any bot, in every mode (a bot on an x1000 server is one too)
 //   human    a real player
+//   Uber     condition 5 is a Medic's or a canteen's (Law_HasCondition)
 //   alive    not dead and not the player whose death this event is; who is out
 //            of the round is not counted (law/round.inc, titantf/titan#1747)
 //   the boss, a robot or a proxy counts only for a rule on exactly their team
@@ -135,6 +136,13 @@ stock LawSide Law_SideOf(int client)
 	return GetFeatureStatus(FeatureType_Native, "Law_GetSide") == FeatureStatus_Available ? Law_GetSide(client) : LawSide_Round;
 }
 
+/** Is `client` in this condition? A rule's condition 5 (UberCharged) is also the one a canteen or a team buff gives. */
+stock static bool Law_HasCondition(int client, int condition)
+{
+	return TF2_IsPlayerInCondition(client, view_as<TFCond>(condition))
+		|| (view_as<TFCond>(condition) == TFCond_Ubercharged && TF2_IsPlayerInCondition(client, TFCond_UberchargedCanteen));
+}
+
 stock static LawMiss Law_PlayerMiss(LawPlayerFilter p, int client)
 {
 	if (!p.present)
@@ -160,14 +168,14 @@ stock static LawMiss Law_PlayerMiss(LawPlayerFilter p, int client)
 	}
 	for (int i = 0; i < p.condAllCount; i++)
 	{
-		if (!TF2_IsPlayerInCondition(client, view_as<TFCond>(p.condAll[i])))
+		if (!Law_HasCondition(client, p.condAll[i]))
 		{
 			return LawMiss_Condition;
 		}
 	}
 	for (int i = 0; i < p.condNoneCount; i++)
 	{
-		if (TF2_IsPlayerInCondition(client, view_as<TFCond>(p.condNone[i])))
+		if (Law_HasCondition(client, p.condNone[i]))
 		{
 			return LawMiss_Condition;
 		}
