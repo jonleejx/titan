@@ -81,6 +81,7 @@ void Reanimate_OnLeaving(int client, bool mapChange)
 		else if (s_iReanimateUser[target] == client)
 		{
 			s_iReanimateUser[target] = 0;
+			Keep_Drop(s_sReanimateEvent[target]);
 		}
 	}
 }
@@ -244,6 +245,7 @@ bool Reanimate_Apply(int client, int targetUserId, const char[] quality, const c
 	}
 	s_iReanimateUser[target] = client;
 	strcopy(s_sReanimateEvent[target], sizeof(s_sReanimateEvent[]), eventId);
+	Results_Keep(client, eventId, "Item_Reanimate");
 	s_iReanimateTeam[target] = GetClientTeam(target);
 	g_flReanimateTime[target] = delay;
 	g_hReanimateTimer[target] = CreateTimer(delay, Timer_Reanimate, GetClientUserId(target), TIMER_FLAG_NO_MAPCHANGE);
@@ -273,6 +275,7 @@ public Action Timer_Reanimate(Handle timer, int userid)
 		return Plugin_Stop;
 	}
 	s_iReanimateUser[client] = 0; // delivered
+	Keep_Drop(s_sReanimateEvent[client]);
 	if ((Gamemode_IsFF2() || Gamemode_IsVSH()) && TF2_GetClientTeam(client) == TFTeam_Blue)
 	{
 		ChangeClientTeam(client, view_as<int>(TFTeam_Red));

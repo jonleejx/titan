@@ -58,7 +58,8 @@ void Results_KeepWaiting(int client, const char[] eventId, const char[] fn)
 	}
 }
 
-static void Results_Keep(int client, const char[] eventId, const char[] fn)
+/** The use `eventId` is paid and its effect is still to come. Whoever starts it calls Keep_Drop when it came. */
+void Results_Keep(int client, const char[] eventId, const char[] fn)
 {
 	char steamId[24];
 	if (g_bApi && TitanAPI_GetSteamId64(client, steamId, sizeof(steamId)))

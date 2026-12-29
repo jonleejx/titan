@@ -138,6 +138,54 @@ describe("a restart of the server in the middle of a use", () => {
 	});
 });
 
+describe("a restart while an item waits for a line, a respawn or the next round (#5015)", () => {
+	const drops = "Keep_Drop(";
+
+	test("each of these uses is written down when it starts", () => {
+		for (const [file, start] of [
+			["reanimate.sp", "bool Reanimate_Apply("],
+			["megaphone.sp", "bool Megaphone_Apply("],
+			["designer.sp", "bool Designer_Apply("],
+			["bridge.sp", "void Bridge_WatchNextRound("],
+		] as const) {
+			expect(body(read(file), start)).toContain(
+				"Results_Keep(client, eventId, "
+			);
+		}
+	});
+
+	test("one that happened, or whose user left, is not given back", () => {
+		for (const [file, end] of [
+			["reanimate.sp", "public Action Timer_Reanimate("],
+			["reanimate.sp", "void Reanimate_OnLeaving("],
+			["megaphone.sp", "static void Megaphone_Show("],
+			["megaphone.sp", "public void Frame_MegaphoneEmpty("],
+			["designer.sp", "public void Designer_OnInput("],
+			["bridge.sp", "static void Bridge_SettleNextRound("],
+		] as const) {
+			expect(body(read(file), end)).toContain(drops);
+		}
+		const bridge = read("bridge.sp");
+		for (const end of [
+			"public void Bridge_OnNextRoundChanged(",
+			"void Bridge_OnLeaving(",
+		]) {
+			expect(body(bridge, end)).toContain("Bridge_SettleNextRound(i);");
+		}
+	});
+
+	test("a reload of the plugin gives the item back or the round, not both", () => {
+		const end = body(read("bridge.sp"), "void Bridge_OnPluginEnd(");
+		const forget = end.indexOf("s_iNextRoundUser[i] = 0;");
+		expect(forget).toBeGreaterThan(-1);
+		expect(forget).toBeLessThan(end.indexOf(".RestoreDefault();"));
+		expect(end).not.toContain(drops);
+		expect(
+			body(read("partyitems.sp"), "void PartyItems_OnPluginEnd(")
+		).toContain("Bridge_OnPluginEnd();");
+	});
+});
+
 describe("the Queue Cutter Disc", () => {
 	test("uses the commands the boss plugins register", () => {
 		const command = body(read("bridge.sp"), "bool Bridge_Command(");
