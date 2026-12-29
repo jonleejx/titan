@@ -10,7 +10,12 @@ import { MapEntryModel, MapShotModel } from "@hype/db";
 import { S3Client } from "bun";
 import type { Types } from "mongoose";
 
-import { type CoverShot, coverAfterScrape, STILL_WIDTH } from "./rules";
+import {
+	type CoverShot,
+	type Crop,
+	coverAfterScrape,
+	STILL_WIDTH,
+} from "./rules";
 
 const QUALITY = 86;
 const WEBP_EFFORT = 6;
@@ -18,6 +23,7 @@ const HEX = 16;
 const KEY_HASH_LENGTH = 12;
 
 interface SharpChain {
+	extract: (part: Crop) => SharpChain;
 	metadata: () => Promise<{ height?: number; width?: number }>;
 	raw: () => SharpChain;
 	removeAlpha: () => SharpChain;
@@ -56,10 +62,14 @@ export interface Still {
 	width: number;
 }
 
-/** A source picture as the map's still: WebP, at most STILL_WIDTH wide. */
-export async function encodeStill(source: Uint8Array): Promise<Still> {
+/** A source picture, or a part of it, as the map's still: WebP, at most STILL_WIDTH wide. */
+export async function encodeStill(
+	source: Uint8Array,
+	crop?: Crop
+): Promise<Still> {
+	const picture = crop ? sharp(source).extract(crop) : sharp(source);
 	const webp = new Uint8Array(
-		await sharp(source)
+		await picture
 			.resize(STILL_WIDTH, undefined, { withoutEnlargement: true })
 			.webp({ effort: WEBP_EFFORT, quality: QUALITY })
 			.toBuffer()

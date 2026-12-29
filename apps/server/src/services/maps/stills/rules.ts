@@ -22,6 +22,14 @@ export const MAX_ASPECT = 2.4;
 /** The Wiki also has 4:3 pictures of the older maps. */
 export const MIN_WIKI_ASPECT = 1.3;
 
+/** The part of a picture that is kept, in its own pixels. */
+export interface Crop {
+	height: number;
+	left: number;
+	top: number;
+	width: number;
+}
+
 /** What an entry of ./picks.ts asks for. */
 export type StillPick =
 	/** The widest screen-shaped Workshop screenshot, else the Wiki picture. */
@@ -33,7 +41,7 @@ export type StillPick =
 	/** A file of the TF2 Wiki, by its file name. */
 	| { file: string; kind: "wiki" }
 	/** A screenshot of the map's GameBanana page, by its file name. */
-	| { file: string; kind: "gamebanana"; mod: string }
+	| { crop?: Crop; file: string; kind: "gamebanana"; mod: string }
 	/** The repo's own in-game capture (CAPTURES_DIR/<map>.webp, #803). */
 	| { kind: "capture" }
 	/** No scraped picture: every source shows a logo, text or the wrong map. */
@@ -44,7 +52,8 @@ export type PickValue = number | string | readonly string[];
 
 const PICTURE_FILE = /\.(jpe?g|png)$/i;
 const WORKSHOP_PICK = /^workshop:(\d{1,20})(?:#(\d{1,3}))?$/u;
-const GAMEBANANA_PICK = /^gamebanana:(\d{1,12})#([0-9a-z]+\.(?:jpe?g|png))$/iu;
+const GAMEBANANA_PICK =
+	/^gamebanana:(\d{1,12})#([0-9a-z]+\.(?:jpe?g|png))(?:@([1-9]\d{0,4})x([1-9]\d{0,4})\+(\d{1,5})\+(\d{1,5}))?$/iu;
 /** A BSP name (`MAP_NAME_RE` of @hype/contracts/maps-limits). */
 const MAP_NAME = /^\w[\w.-]{0,127}$/u;
 /** `workshop/<name>.ugc<id>`, as servers name a Workshop map. */
@@ -87,11 +96,17 @@ export function parsePick(
 	}
 	const gamebanana = GAMEBANANA_PICK.exec(value);
 	if (gamebanana) {
-		return {
-			file: gamebanana[2] ?? "",
-			kind: "gamebanana",
-			mod: gamebanana[1] ?? "",
-		};
+		const [, mod = "", file = "", width, height, left, top] = gamebanana;
+		const pick: StillPick = { file, kind: "gamebanana", mod };
+		if (width) {
+			pick.crop = {
+				height: Number(height),
+				left: Number(left),
+				top: Number(top),
+				width: Number(width),
+			};
+		}
+		return pick;
 	}
 	if (value.startsWith("wiki:")) {
 		const file = value.slice("wiki:".length).trim();
@@ -101,7 +116,7 @@ export function parsePick(
 		return { file, kind: "wiki" };
 	}
 	throw new Error(
-		`${mapName}: a pick is a screenshot number, "workshop:<id>[#<n>]", "wiki:<file>", "gamebanana:<mod>#<file>", "capture" or "skip"`
+		`${mapName}: a pick is a screenshot number, "workshop:<id>[#<n>]", "wiki:<file>", "gamebanana:<mod>#<file>[@<w>x<h>+<x>+<y>]", "capture" or "skip"`
 	);
 }
 

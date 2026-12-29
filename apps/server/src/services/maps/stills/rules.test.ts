@@ -35,6 +35,12 @@ describe("parsePick", () => {
 			kind: "gamebanana",
 			mod: "347594",
 		});
+		expect(parsePick("m", "gamebanana:7#a1.jpg@1650x928+0+52")).toEqual({
+			crop: { height: 928, left: 0, top: 52, width: 1650 },
+			file: "a1.jpg",
+			kind: "gamebanana",
+			mod: "7",
+		});
 		expect(parsePick("m", "wiki:Badlands2.png")).toEqual({
 			file: "Badlands2.png",
 			kind: "wiki",
@@ -46,6 +52,7 @@ describe("parsePick", () => {
 		expect(() => parsePick("m", "wiki:notes.txt")).toThrow();
 		expect(() => parsePick("m", "render")).toThrow();
 		expect(() => parsePick("m", "gamebanana:1#../a.jpg")).toThrow();
+		expect(() => parsePick("m", "gamebanana:1#a.jpg@0x9+0+0")).toThrow();
 		expect(() => parsePicks("m", [])).toThrow();
 		expect(() => parsePicks("m", ["capture"])).toThrow();
 	});

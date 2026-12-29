@@ -8,6 +8,8 @@
 // - "capture": titan's own in-game capture, scripts/game/mapshot/covers/<map>.webp
 //   (the mapshot rig, #803), for maps with no Workshop or Wiki picture
 // - "gamebanana:<mod>#<file>": that screenshot of the map's GameBanana page
+//   With "@<width>x<height>+<left>+<top>" at the end only that part of it, to
+//   cut off a pop-up or a warning at the edge (#5232).
 // - a list of "gamebanana:" picks: all of them, the first one is the cover. The
 //   Machine Attacks maps have two, so an episode's pack and its Hard pack show
 //   different views (#1557).
@@ -65,7 +67,7 @@ export const STILL_PICKS: Readonly<Record<string, PickValue>> = {
 	mvm_decooooooooooooooy_vs: "capture",
 	mvm_decoyxma: "gamebanana:74414#56dc9c7f6c083.jpg",
 	mvm_desert_fort: [
-		"gamebanana:74416#5175769599638.jpg",
+		"gamebanana:74416#5175769599638.jpg@1650x928+0+52",
 		"gamebanana:74416#51757696e1717.jpg",
 	],
 	mvm_dragons_peak_a7: "capture",
