@@ -185,10 +185,16 @@ class MissionPull(unittest.TestCase):
         self.write("tf/addons/sourcemod/configs/map-downloads.txt", "old list\n")
         # the file is there already, with the id git gives it: nothing is downloaded
         self.write("tf/custom/potato-memes/models/x.mdl", "")
-        row = "\t".join(("mvm_meme", "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391", "0", "x-mvm-map-files", "models/x.mdl"))
-        self.live(self.commit({"potato-memes/content.txt": row + "\n"}))
+        self.write("tf/custom/titan-mvm-additions/materials/y.vtf", "")
+        self.write("tf/custom/titan-mvm-additions/materials/left_the_list.vtf", "")
+        empty = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        self.live(self.commit({
+            "potato-memes/content.txt": "\t".join(("mvm_meme", empty, "0", "x-mvm-map-files", "models/x.mdl")) + "\n",
+            "mode-mvm-additions.txt": "\t".join((empty, "0", "x", "x", "materials/y.vtf")) + "\n"}))
         self.assertIn("Memes vs Machines files: 1 of 1", self.run_it())
         self.assertEqual(self.read("tf/addons/sourcemod/configs/map-downloads.txt"), "mvm_meme\tmap\tmodels/x.mdl\n")
+        self.assertTrue(self.there("tf/custom/titan-mvm-additions/materials/y.vtf"))
+        self.assertFalse(self.there("tf/custom/titan-mvm-additions/materials/left_the_list.vtf"))
 
 
 if __name__ == "__main__":
