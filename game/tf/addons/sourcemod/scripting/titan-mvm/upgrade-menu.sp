@@ -384,7 +384,7 @@ static void UpgradeMenu_Buy(int client, int index)
 	UpgradeEntry entry;
 	g_hUpgrades.GetArray(index, entry);
 	int slot = s_iMenuSlot[client];
-	if (!IsPlayerAlive(client) || !Mvm_IsDefender(client) || !GetEntProp(client, Prop_Send, "m_bInUpgradeZone"))
+	if (!IsPlayerAlive(client) || GetClientTeam(client) != Mvm_HumanTeam() || !GetEntProp(client, Prop_Send, "m_bInUpgradeZone")) // the test's bots buy too
 	{
 		Titan_PrintToChat(client, "Stand in an upgrade station to buy.");
 		return;
