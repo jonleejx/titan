@@ -17,6 +17,7 @@ import { ListMemoryScript } from "@/components/site/list-memory-script";
 import { NavigationWatch } from "@/components/site/navigation-watch";
 import { PageThemeScript } from "@/components/site/page-theme-script";
 import { StaffConsoleMark } from "@/components/site/staff-console-mark";
+import { StreamedPartsScript } from "@/components/site/streamed-parts-script";
 import { WornSiteTheme } from "@/components/site-themes/worn-site-theme";
 import { ENV } from "@/env";
 import { I18nProvider } from "@/i18n/provider";
@@ -209,6 +210,7 @@ export default async function RootLayout({
 				) : (
 					<>
 						<PageThemeScript nonce={nonce} />
+						<StreamedPartsScript nonce={nonce} />
 						<ListMemoryScript nonce={nonce} />
 						<EarlyLiteScript look={look} nonce={nonce} />
 					</>
