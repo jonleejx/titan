@@ -6,7 +6,7 @@
 // inventory `consumeAndRelease`, which also unequips the definition when the
 // last copy is gone (`pruneLoadout`).
 import { expPackMessage } from "@hype/contracts/exp-pack";
-import type { ChestResult } from "@hype/contracts/inventory";
+import type { ChestResult, ItemDef } from "@hype/contracts/inventory";
 import { unusualName } from "@hype/contracts/unusual-effects";
 import {
 	GameEventModel,
@@ -181,6 +181,22 @@ const openedName = ({
 }: Pick<ChestResult, "item" | "unusual">) =>
 	unusual ? `${unusualName(unusual, item.name)} (${unusual.name})` : item.name;
 
+/** The copy of the bonus Chemistry Set this opening just gave (#5277). */
+async function bonusSetCopy(
+	ctx: EventCtx,
+	userId: ObjectId,
+	item: ItemDef
+): Promise<Pick<ChestResult, "inventoryId" | "item">[]> {
+	const copy = await InventoryItemModel.findOne(
+		{ itemId: item.itemId, userId },
+		{ _id: 1 },
+		{ session: ctx.session }
+	)
+		.sort({ _id: -1 })
+		.lean();
+	return copy ? [{ inventoryId: String(copy._id), item }] : [];
+}
+
 async function openChestUse(
 	ctx: EventCtx,
 	item: StoreItemDoc,
@@ -192,7 +208,12 @@ async function openChestUse(
 		surface: "game",
 	});
 	// A Time Capsule gives two items (#935).
-	const gave = opened.bonus ? [opened, opened.bonus] : [opened];
+	const rolled = opened.bonus ? [opened, opened.bonus] : [opened];
+	const set = opened.chemistrySet;
+	const gave = [
+		...rolled,
+		...(set ? await bonusSetCopy(ctx, owner.userId, set) : []),
+	];
 	ctx.budget("itemsOut", gave.length);
 	ctx.touch(owner.steamId, "inventory", "loadout");
 	const items: GrantedItem[] = [];
@@ -206,13 +227,14 @@ async function openChestUse(
 		}
 	}
 	const kept = openedName(opened);
+	const message = opened.goldenKey
+		? `Golden Key: rolled ${kept} and ${opened.goldenKey.other.name}, kept ${kept}`
+		: `You have unboxed: ${rolled.map(openedName).join(" and ")}`;
 	return {
 		...emptyResult(
 			item,
 			"chest",
-			opened.goldenKey
-				? `Golden Key: rolled ${kept} and ${opened.goldenKey.other.name}, kept ${kept}`
-				: `You have unboxed: ${gave.map(openedName).join(" and ")}`
+			set ? `${message} and a bonus ${set.name}` : message
 		),
 		items,
 		upgraded: opened.upgraded,
