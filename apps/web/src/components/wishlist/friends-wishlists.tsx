@@ -37,7 +37,7 @@ function Wishes({ friend }: { friend: Friend }) {
 			{friend.canGive > 0 ? (
 				<>
 					,{" "}
-					<span className="font-semibold text-success">
+					<span className="whitespace-nowrap font-semibold text-success">
 						you have {friend.canGive}
 					</span>
 				</>
@@ -84,7 +84,8 @@ function BirthdayCard({ friend }: { friend: Friend }) {
 	const { birthday, player } = friend;
 	return (
 		<li className="flex flex-col gap-4 rounded-xl bg-amber-500/15 p-4 md:col-span-2 md:flex-row md:flex-wrap md:items-center lg:flex-nowrap">
-			<div className="flex min-w-0 flex-1 items-center gap-4">
+			{/* Room for a name of one long word; the pictures take what is left. */}
+			<div className="flex min-w-0 flex-1 items-center gap-4 md:min-w-85">
 				<PlayerPicture className="size-19" player={player} />
 				<div className="min-w-0 space-y-1">
 					<span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-500 px-2 py-0.5 font-medium text-black text-xs">
@@ -98,7 +99,10 @@ function BirthdayCard({ friend }: { friend: Friend }) {
 					<Wishes friend={friend} />
 				</div>
 			</div>
-			<Pictures className="md:w-72 md:shrink-0 lg:w-118" friend={friend} />
+			<Pictures
+				className="md:min-w-0 md:max-w-118 md:grow md:basis-48"
+				friend={friend}
+			/>
 			<Button
 				className="max-lg:w-full max-md:h-11"
 				nativeButton={false}
