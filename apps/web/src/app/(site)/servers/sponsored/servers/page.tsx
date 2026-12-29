@@ -30,8 +30,13 @@ import { CopyButton } from "@/components/support/server-actions";
 import { load } from "@/components/support/server-api";
 import { ServerStatusBadge } from "@/components/support/status-badge";
 import { SupportTabs } from "@/components/support/support-tabs";
+import { privateMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "My sponsored servers" };
+export const metadata: Metadata = privateMetadata({
+	description: "The Titan servers you sponsor and that have been set up.",
+	path: "/servers/sponsored/servers",
+	title: "My sponsored servers",
+});
 
 export default async function MyServersPage() {
 	const [res, mine] = await Promise.all([

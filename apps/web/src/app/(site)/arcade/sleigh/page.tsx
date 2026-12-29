@@ -16,7 +16,7 @@ const NAME = "Smissmas Sleigh Run";
 
 export const metadata: Metadata = pageMetadata({
 	description:
-		"Smissmas Sleigh Run: fly a sleigh over snowy TF2 rooftops, drop presents down the chimneys and dodge sentry rockets. A new route every day in December, the same for everyone, and a leaderboard.",
+		"Smissmas Sleigh Run: fly over snowy TF2 rooftops, drop presents down the chimneys and dodge sentry rockets. A new route every day in December.",
 	path: PATH,
 	title: NAME,
 });

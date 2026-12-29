@@ -172,7 +172,7 @@ export function ItemHero({
 							</Button>
 						) : null}
 						{copyId ? (
-							<SellCopyButton copyId={copyId} variant="ghost">
+							<SellCopyButton copyId={copyId} variant="outline">
 								<TagIcon data-icon="inline-start" />
 								{t("List yours")}
 							</SellCopyButton>
@@ -181,7 +181,6 @@ export function ItemHero({
 							name={item.name}
 							size="default"
 							target={{ place: "market", ref: item.id }}
-							variant="ghost"
 						/>
 					</div>
 				</div>

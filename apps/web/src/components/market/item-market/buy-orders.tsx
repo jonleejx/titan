@@ -156,7 +156,7 @@ export function BuyOrders({
 			<div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-2 text-muted-foreground text-xs">
 				{signedIn ? (
 					<Link
-						className="underline-offset-2 hover:text-foreground hover:underline"
+						className={buttonVariants({ size: "sm", variant: "outline" })}
 						href="/market/orders"
 					>
 						{t("All your orders and held credits")}

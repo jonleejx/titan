@@ -8,7 +8,10 @@ import { MaintenanceScreen } from "@/components/core/maintenance-screen";
 import { maintenanceCopy } from "@/lib/maintenance";
 import { maintenanceStatus } from "@/lib/maintenance-status";
 
-export const metadata: Metadata = { title: "Maintenance" };
+export const metadata: Metadata = {
+	description: "titan.tf is closed for a short while for work on the site.",
+	title: "Maintenance",
+};
 
 /**
  * The maintenance switch's page, shell-styled (the proxy answers every other

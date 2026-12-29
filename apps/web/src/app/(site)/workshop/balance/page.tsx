@@ -58,7 +58,7 @@ const RULES = `A vote runs ${BALANCE_VOTE_DAYS} days and passes with ${BALANCE_V
 
 export const metadata: Metadata = pageMetadata({
 	description:
-		"Suggest new weapon stats for Titan's x1000, x1000 MvM and Freak Fortress servers or weapon bans and subtitles for Machine Attacks, vote on what other players suggest, and see everything as it is now. Changes that pass go to staff and then into the game.",
+		"Suggest new weapon stats for Titan's x1000, MvM, Freak Fortress and Machine Attacks servers and vote on what others suggest. Staff decide on what passes.",
 	path: PATH,
 	title: "Weapon balance votes",
 });

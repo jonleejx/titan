@@ -218,7 +218,6 @@ export const MARKET_MESSAGES: readonly string[] = [
 	"Pause",
 	"Pause the sales tape",
 	"Paused",
-	"Pays {price}",
 	"Pending",
 	"Pick a longer range to see older sales.",
 	"Pick an item to list.",
