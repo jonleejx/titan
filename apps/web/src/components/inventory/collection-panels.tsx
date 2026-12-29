@@ -20,6 +20,12 @@ import {
 	ownershipParts,
 	ownershipText,
 } from "@/components/items/ownership-line";
+import {
+	AddMissing,
+	TileHeart,
+	TileLine,
+} from "@/components/wishlist/book-wish-parts";
+import { FillGaps } from "@/components/wishlist/fill-gaps";
 import { formatNumber } from "@/lib/format";
 
 import { AutoSlotButton } from "./auto-slot-button";
@@ -75,8 +81,11 @@ export function BookTile({
 					>
 						!
 					</span>
-				) : null}
+				) : (
+					<TileHeart item={item} />
+				)}
 			</div>
+			<TileLine item={item} />
 			{ownership ? (
 				// The tile's own label says the same to a screen reader.
 				<p
@@ -103,7 +112,7 @@ function BookPanel({
 	subtitle,
 	title,
 }: {
-	/** A button above the items. */
+	/** What stands above the items. */
 	action?: ReactNode;
 	/** The counts at the end of the heading. */
 	aside: ReactNode;
@@ -176,9 +185,15 @@ export function SectionPanel({
 	return (
 		<BookPanel
 			action={
-				ready ? (
-					<AutoSlotButton onClick={onAutoSlot} section={section.title} />
-				) : null
+				<>
+					<div className="flex flex-wrap gap-2 empty:hidden">
+						{ready ? (
+							<AutoSlotButton onClick={onAutoSlot} section={section.title} />
+						) : null}
+						<AddMissing items={section.items} section={section.key} />
+					</div>
+					<FillGaps items={section.items} />
+				</>
 			}
 			aside={
 				<>

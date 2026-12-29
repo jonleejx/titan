@@ -12,6 +12,8 @@ import {
 	ListLine,
 	NoMatch,
 } from "@/components/items/picker/list-bar";
+import { WishFilterChip } from "@/components/wishlist/book-wish-parts";
+import { useBookWishes } from "@/components/wishlist/book-wishes-provider";
 import type { CollectionView } from "@/config/collection-views";
 import { formatNumberFull } from "@/lib/format";
 
@@ -45,8 +47,22 @@ const STATE_NAMES: Record<CollectionView, Readonly<Record<string, string>>> = {
 	checklist: { missing: "Missing", owned: "Owned" },
 };
 
+const NO_FILTERS = { quality: "", section: "", state: "", wished: "" } as const;
+
 const sum = <T,>(list: readonly T[], of: (one: T) => number): number =>
 	list.reduce((total, one) => total + of(one), 0);
+
+/** What of the book is on your wishlist; `ids` is null when none of it is. */
+function useWished(sections: readonly CollectionSection[]) {
+	const wishes = useBookWishes();
+	const ids = wishes?.kind === "own" ? wishes.ids : null;
+	return useMemo(() => {
+		const count = ids
+			? differentItems(sections).filter((item) => ids.has(item.itemId)).length
+			: 0;
+		return { count, ids: count > 0 ? ids : null };
+	}, [ids, sections]);
+}
 
 /** The choices of this page, the search, and what they leave to show. */
 function useBook({
@@ -77,9 +93,11 @@ function useBook({
 			? weapons.length > 0
 			: sections.some((one) => one.key === kept);
 	const section = known ? kept : "";
+	const onList = useWished(sections);
+	const wished = values.wished === "yes" ? onList.ids : null;
 	const query = useMemo(
-		() => ({ quality, search: typed, section, sort, state }),
-		[quality, section, sort, state, typed]
+		() => ({ quality, search: typed, section, sort, state, wished }),
+		[quality, section, sort, state, typed, wished]
 	);
 	const found = useMemo(() => bookSections(sections, query), [query, sections]);
 	const foundWeapons = useMemo(
@@ -91,10 +109,11 @@ function useBook({
 		changed: changed || search !== "",
 		clear: () => {
 			setSearch("");
-			set({ quality: "", section: "", state: "" });
+			set(NO_FILTERS);
 		},
 		found,
 		foundWeapons,
+		onList: onList.count,
 		pending,
 		query,
 		reset: () => {
@@ -210,7 +229,7 @@ export function BookSections({
 							value: query.quality,
 						},
 					]}
-					onClear={() => set({ quality: "", section: "", state: "" })}
+					onClear={() => set(NO_FILTERS)}
 					search={{
 						label: "Search items",
 						onChange: book.setSearch,
@@ -229,7 +248,16 @@ export function BookSections({
 					}}
 				/>
 				<ListLine
-					action={<ListReset changed={book.changed} onReset={book.reset} />}
+					action={
+						<>
+							<ListReset changed={book.changed} onReset={book.reset} />
+							<WishFilterChip
+								count={book.onList}
+								onChange={(on) => set({ wished: on ? "yes" : "" })}
+								pressed={Boolean(query.wished)}
+							/>
+						</>
+					}
 					status={
 						filtering
 							? `${formatNumberFull(shownItems)} of ${total} items`

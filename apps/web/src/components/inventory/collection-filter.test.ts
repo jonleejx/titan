@@ -77,6 +77,14 @@ describe("the book", () => {
 		expect(show({ state: "available" })).toEqual([["trails", "Zap Trail"]]);
 	});
 
+	test("filters to what is on your wishlist (#4987)", () => {
+		const wished = new Set(["Ash Trail", "Robot Knife"]);
+		expect(show({ wished })).toEqual([["trails", "Ash Trail"]]);
+		expect(isBookFiltered({ ...ALL, wished })).toBe(true);
+		const knife = [item("Robot Knife", "Rare", { owned: true })];
+		expect(bookWeapons(knife, { ...ALL, wished })).toEqual([]);
+	});
+
 	test("sorts inside a section, and keeps the section's own totals", () => {
 		expect(show({ section: "trails", sort: "rarity" })).toEqual([
 			["trails", "Ash Trail", "Zap Trail", "Blue Trail"],
