@@ -110,6 +110,10 @@ addons_fetch() {
 		bash "$G/scripts/fetch-rtd.sh" >>"$LOG" 2>&1 || { say "RTD source FAILED (see $LOG)"; exit 1; }
 		X_RTD=$G/../build/game/rtd
 	fi
+	# titan-tf2loadout: the custom weapons (#886), the files at the commit in game/server/plugins/custom-weapons/fork.env.
+	if [[ " $TITAN_PLUGINS " == *" titan-tf2loadout "* ]]; then
+		bash "$G/scripts/fetch-custom-weapons.sh" >>"$LOG" 2>&1 || { say "custom weapons FAILED (see $LOG)"; exit 1; }
+	fi
 	# TITAN_GAMEMODES=1 on x1000: WarioWare (gemidyne MicroTF2 v6.0.0, map warioware_redux_v6rc, last
 	# upstream release) and tf_econ_data 0.19.1.10 (nosoop, release of 16 Dec 2026: gamedata for TF2 11345174, whose
 	# CEconItemSchema offsets moved; the archive's and 0.19.1.8's are outdated), which it requires. Its TF2Items extension is the one game/vendor/lock.json pins (vendor.sh installs it): the
@@ -272,6 +276,15 @@ addons_install() {
 		tf2_install "$BUILD"/rtd/translations/rtd2*.phrases.txt "$SM/translations/"
 		tf2_install "$G/custom/hub/cfg/plugin.rtd.cfg" "$TF/cfg/sourcemod/"
 		if [[ $TITAN_GAMEMODES != 1 ]]; then tf2_install "$BUILD/rtd/plugins/rtd.smx" "$SM/plugins/"; want+="rtd.smx "; fi
+	fi
+	# The custom weapons (#886): titan-tf2loadout reads them only with titan_custom_weapons 1.
+	if [[ " $TITAN_PLUGINS " == *" titan-tf2loadout "* ]]; then
+		w=$BUILD/custom-weapons; rm -rf "$w"; cp -R "$G/../build/game/custom-weapons/weapons" "$w"; chmod -R a+rX "$w"
+		for d in "$w"/*/; do
+			d=$(basename "$d")
+			as_tf2 mkdir -p "$SM/configs/titan/custom-weapons/$d"
+			tf2_install "$w/$d"/*.txt "$SM/configs/titan/custom-weapons/$d/"
+		done
 	fi
 	# WarioWare (W_ZIP): game/custom/hub/map-cfg/minigame/warioware loads disabled/tf_econ_data and
 	# disabled/warioware/AS-MicroTF2 on warioware_redux_ maps; AS-MicroTF2 loads the tf2items extension.

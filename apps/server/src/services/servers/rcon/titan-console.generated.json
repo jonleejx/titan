@@ -3807,6 +3807,14 @@
 			"plugin": "titan-tf2loadout"
 		},
 		{
+			"default": "0",
+			"description": "Custom weapons (#886): 1 lets players pick one per class and slot in !tf2loadout, 0 off; needs titan_tf2loadout_enabled",
+			"max": "1",
+			"min": "0",
+			"name": "titan_custom_weapons",
+			"plugin": "titan-tf2loadout"
+		},
+		{
 			"default": "600",
 			"description": "Health of a tank in tank battles (sm_tanks)",
 			"max": "5000",
