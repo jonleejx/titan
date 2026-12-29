@@ -96,6 +96,18 @@ void Keep_Drop(const char[] eventId)
 	}
 }
 
+/**
+ * The website answered. A use whose effect `started` when it was queued stays when it is `applied`: a Nuke
+ * still falls then, and Timer_HeldHappened drops it. A refused one took no item, so there is nothing to give back.
+ */
+void Keep_OnAnswer(const char[] eventId, bool started, bool applied)
+{
+	if (!started || !applied)
+	{
+		Keep_Drop(eventId);
+	}
+}
+
 /** The use `eventId` is from before this start, and its player was not back yet. */
 bool Keep_IsLeft(const char[] eventId)
 {

@@ -28,6 +28,7 @@ public void OnPluginStart()
 	Tests_Begin("titan-consumables-keep");
 	Tests_Run("A use of this run is not refunded", Test_ThisRun);
 	Tests_Run("A restart leaves the unfinished uses", Test_Restart);
+	Tests_Run("The website's answer", Test_Answer);
 	Tests_Run("Old and broken lines", Test_Lines);
 	DeleteFile(s_sPath);
 	Tests_End();
@@ -68,6 +69,30 @@ void Test_Restart()
 	AssertFalse("not again after the next restart", Keep_NextLeft(PLAYER_A, use));
 	AssertTrue("the other player's use waits", Keep_NextLeft(PLAYER_B, use));
 	AssertStrEq("with its item", use.fn, "Item_CashPack");
+}
+
+void Test_Answer()
+{
+	DeleteFile(s_sPath);
+	Keep_Load(s_sPath);
+	Keep_Add("server:1", PLAYER_A, "Item_Nuke");
+	Keep_Add("server:2", PLAYER_A, "Item_Nuke");
+	Keep_Add("server:3", PLAYER_A, "Item_CashPack");
+	Keep_Add("server:4", PLAYER_A, "Item_CashPack");
+	Keep_Add("server:5", PLAYER_A, "Item_EncoreTicket");
+	Keep_OnAnswer("server:1", true, true);
+	Keep_OnAnswer("server:2", true, false);
+	Keep_OnAnswer("server:3", false, true);
+	Keep_OnAnswer("server:4", false, false);
+	Keep_OnAnswer("server:5", true, true);
+	Keep_Drop("server:5"); // it happened
+
+	Keep_Load(s_sPath);
+	AssertTrue("paid, and still falling: left", Keep_IsLeft("server:1"));
+	AssertFalse("started, but refused: nothing was paid", Keep_IsLeft("server:2"));
+	AssertFalse("waited, and its effect runs now", Keep_IsLeft("server:3"));
+	AssertFalse("waited, and refused", Keep_IsLeft("server:4"));
+	AssertFalse("paid, and it happened", Keep_IsLeft("server:5"));
 }
 
 void Test_Lines()

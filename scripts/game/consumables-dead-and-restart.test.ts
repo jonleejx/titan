@@ -116,7 +116,15 @@ describe("a restart of the server in the middle of a use", () => {
 		const answer = body(read("results.sp"), "void Results_OnConsume(");
 		const left = answer.indexOf("if (!known && Keep_IsLeft(eventId))");
 		expect(left).toBeGreaterThan(-1);
-		expect(left).toBeLessThan(answer.indexOf("Keep_Drop(eventId);"));
+		expect(left).toBeLessThan(answer.indexOf("Keep_OnAnswer("));
+	});
+
+	test("the website's yes leaves a use in the file whose effect is still to come", () => {
+		const answer = body(read("results.sp"), "void Results_OnConsume(");
+		expect(answer).toContain(
+			"Keep_OnAnswer(eventId, known && pending.state == CONSUME_APPLIED, applied);"
+		);
+		expect(answer).not.toContain("Keep_Drop(");
 	});
 
 	test("what happened, or ended with the player's own leave, is not given back", () => {

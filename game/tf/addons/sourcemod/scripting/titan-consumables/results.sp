@@ -276,7 +276,8 @@ void Results_OnConsume(const char[] eventId, const char[] steamId64, TitanEventS
 	{
 		return; // used before a restart: Results_RefundLeft gives it back when the player is loaded
 	}
-	Keep_Drop(eventId);
+	bool applied = status == TitanEvent_Applied || status == TitanEvent_Duplicate;
+	Keep_OnAnswer(eventId, known && pending.state == CONSUME_APPLIED, applied);
 	int client = g_bApi ? TitanAPI_FindClientBySteamId64(steamId64) : 0;
 	if (client == 0)
 	{
@@ -284,7 +285,6 @@ void Results_OnConsume(const char[] eventId, const char[] steamId64, TitanEventS
 		// not run had its refund queued with the consume, while it was here.
 		return;
 	}
-	bool applied = status == TitanEvent_Applied || status == TitanEvent_Duplicate;
 	if (known)
 	{
 		TitanPerf_Log("c", "api", pending.queuedAt);
