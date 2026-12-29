@@ -37,6 +37,7 @@
 #include <titan/common/number>
 #include <titan/common/format>
 #include <titan/common/string>
+#include <titan/common/hudplace>
 #include <titan/casino>
 #include <titan/arcade>
 #include <titan/perf>
