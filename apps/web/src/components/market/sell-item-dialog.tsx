@@ -16,6 +16,7 @@ import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api-client";
 import { useAttemptKey } from "@/lib/attempt-keys";
 
+import { copyRefusal } from "./copy-refusal";
 import { entryPickerItem, shopPrice } from "./market-picker";
 import {
 	ListButton,
@@ -39,11 +40,9 @@ import type {
 import { MARKET_KEY, useMarketAction } from "./use-market-action";
 import { useShelves } from "./use-shelves";
 
-const FAVOURITE = "Favourited items cannot be listed. Unfavourite it first.";
-
 /** Why a copy cannot be listed, or null. */
 const listRefusal = (entry: InventoryEntry): string | null =>
-	entry.favourite ? FAVOURITE : (entry.refusals?.market ?? null);
+	copyRefusal(entry, "listed");
 
 function NothingToSell() {
 	const t = useT();

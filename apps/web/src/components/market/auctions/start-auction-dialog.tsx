@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ItemPicker } from "@/components/items/picker/item-picker";
+import { copyRefusal } from "@/components/market/copy-refusal";
 import { entryPickerItem, shopPrice } from "@/components/market/market-picker";
 import { SellShelfLine, ShelfGate } from "@/components/market/sell/shelf-gate";
 import type { InventoryEntry, Items } from "@/components/market/types";
@@ -25,11 +26,9 @@ import { AuctionForm } from "./auction-form";
 import type { Auction, StartAuctionBody } from "./types";
 import { AUCTIONS_API, auctionHref } from "./views";
 
-const FAVOURITE = "Favourited items cannot be auctioned. Unfavourite it first.";
-
 /** Why a copy cannot be auctioned, or null. */
 const refusal = (entry: InventoryEntry): string | null =>
-	entry.favourite ? FAVOURITE : (entry.refusals?.market ?? null);
+	copyRefusal(entry, "auctioned");
 
 function NothingToAuction() {
 	return (
