@@ -8,11 +8,27 @@ const SMOOTH_FPS = 50;
 
 /**
  * In the page, before its own code: the pictures of each second since the
- * page was asked for, and when low performance mode came on.
+ * page was asked for, when low performance mode came on, and when the site
+ * asked a worker what draws 3D (renderer-name.ts, the only one it makes of
+ * its own text) and had its answer.
  */
 export function recordFrames() {
-	const seen = { counts: [], lite: null };
+	const seen = { answered: null, asked: null, counts: [], lite: null };
 	window.__frames = seen;
+	const PageWorker = window.Worker;
+	window.Worker = class extends PageWorker {
+		constructor(address, options) {
+			super(address, options);
+			if (seen.asked === null && String(address).startsWith("blob:")) {
+				seen.asked = performance.now();
+				const answer = () => {
+					seen.answered ??= performance.now();
+				};
+				this.addEventListener("message", answer, { once: true });
+				this.addEventListener("error", answer, { once: true });
+			}
+		}
+	};
 	const step = (now) => {
 		const second = Math.floor(now / 1000);
 		seen.counts[second] = (seen.counts[second] ?? 0) + 1;
@@ -29,9 +45,11 @@ export function recordFrames() {
 
 /** In the page, before it is scrolled: what was seen until now. */
 export function framesUntilNow() {
-	const { counts, lite } = window.__frames;
+	const { answered, asked, counts, lite } = window.__frames;
 	const seconds = Math.floor(performance.now() / 1000);
 	return {
+		answered,
+		asked,
 		counts: Array.from({ length: seconds }, (_, at) => counts[at] ?? 0),
 		lite,
 	};
@@ -48,6 +66,12 @@ export function smoothFrom(counts) {
 		: (lastSlow + 1) * 1000;
 }
 
-/** For the log: "0 12 60 60, low performance mode from 9.8 s". */
-export const framesLine = ({ counts, lite }) =>
-	`${counts.join(" ")}, ${lite === null ? "low performance mode never on" : `low performance mode from ${(lite / 1000).toFixed(1)} s`}`;
+const secondsOf = (ms) =>
+	ms === null ? "never" : `${(ms / 1000).toFixed(1)} s`;
+
+/**
+ * For the log: "0 12 60 60, low performance mode from 9.8 s, graphics card
+ * asked 3.1 s, answered 9.7 s".
+ */
+export const framesLine = ({ answered, asked, counts, lite }) =>
+	`${counts.join(" ")}, low performance mode from ${secondsOf(lite)}, graphics card asked ${secondsOf(asked)}, answered ${secondsOf(answered)}`;

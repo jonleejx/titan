@@ -12,14 +12,19 @@ import { optionalPart } from "@/lib/optional-part";
 import { readSide } from "./profile-side";
 import type { LateSection, SidePlayer } from "./profile-side-cards";
 
-/** The cards' place until the answers and their code are here. */
+/**
+ * The cards' place until the answers and their code are here. On a phone it is
+ * a whole screen high: the cards are taller than that, and a reader who was
+ * quicker than they had the page's foot under them pushed off the screen (a
+ * layout shift of 0.88, #5182).
+ */
 function SectionsPlace() {
 	return (
-		<div aria-busy="true" className="space-y-3">
+		<div aria-busy="true" className="flex flex-col gap-3 max-lg:min-h-svh">
 			<span className="sr-only">Loading more of this profile</span>
-			<Skeleton className="h-32 rounded-xl" />
-			<Skeleton className="h-32 rounded-xl" />
-			<Skeleton className="h-32 rounded-xl" />
+			<Skeleton className="min-h-32 flex-1 rounded-xl" />
+			<Skeleton className="min-h-32 flex-1 rounded-xl" />
+			<Skeleton className="min-h-32 flex-1 rounded-xl" />
 		</div>
 	);
 }
@@ -55,8 +60,7 @@ function useScrolled(): boolean {
  * The lower part of a profile's left column on a signed-out first visit
  * (#4196): read once it is near the screen or the visitor scrolls, then shown
  * all at once. A crawler does not scroll. On a phone the column is under the
- * open tab: read only when near, it came after the reader and moved the whole
- * screen (a layout shift of 0.88).
+ * open tab, so what is read only when near comes after the reader.
  */
 export function LateSections({
 	player,

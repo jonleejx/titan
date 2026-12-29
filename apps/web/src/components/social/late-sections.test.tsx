@@ -18,6 +18,8 @@ test("the server sends the place of the late sections and reads nothing (#4196)"
 		</QueryClientProvider>
 	);
 	expect(html).toContain('aria-busy="true"');
+	// Less than a screen on a phone, and the cards push away what is under it.
+	expect(html).toContain("max-lg:min-h-svh");
 	// Shown now, it would be pushed down when the card above it comes.
 	expect(html).not.toContain("The badges");
 	expect(client.isFetching()).toBe(0);
