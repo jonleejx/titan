@@ -3,6 +3,8 @@
 import { cn } from "@hype/ui/lib/utils";
 import type { ReactNode } from "react";
 
+import { Stepper } from "@/components/steps/stepper";
+
 import { artOf, CampaignThumb } from "./campaign-art";
 import { LaneMark } from "./campaign-list";
 import { CampaignLockLine } from "./campaign-lock-line";
@@ -12,7 +14,6 @@ import {
 	segmentsOf,
 	stepsWords,
 } from "./campaign-model";
-import { SegmentBar } from "./segment-bar";
 
 /** The look of the bar at the top of the screen. */
 export const BAR_LOOK =
@@ -69,7 +70,7 @@ export function BarRow({
 						set={set}
 					/>
 				) : (
-					<SegmentBar label="" segments={segmentsOf(campaign)} thin />
+					<Stepper segments={segmentsOf(campaign)} thin />
 				)}
 			</span>
 			{children}

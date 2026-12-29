@@ -17,6 +17,7 @@ import { LockPanel } from "@/components/contract-lock/lock-panel";
 import { useJustUnlocked } from "@/components/contract-lock/use-just-unlocked";
 import { LocalTime } from "@/components/contracts-hub/hub-clock";
 import { CurrencyText } from "@/components/core/currency-amount";
+import { Stepper } from "@/components/steps/stepper";
 
 import { startsAt, waitsForEvent } from "../hub-search";
 import { formatDateTime } from "../utils";
@@ -34,7 +35,6 @@ import {
 	unlockPrice,
 } from "./campaign-model";
 import { LaterRewardTile, LaterUserChip } from "./later-pictures";
-import { SegmentBar } from "./segment-bar";
 import { UnlockBar } from "./unlock-bar";
 
 /** A campaign has one colour everywhere: the brand's. */
@@ -98,7 +98,7 @@ function Glance({ campaign }: { campaign: Campaign }) {
 			</p>
 			<div className="flex min-w-48 flex-1 items-center gap-3">
 				{idle ? null : (
-					<SegmentBar
+					<Stepper
 						className="flex-1"
 						label={`${campaign.done} of ${total} steps done`}
 						segments={segmentsOf(campaign)}

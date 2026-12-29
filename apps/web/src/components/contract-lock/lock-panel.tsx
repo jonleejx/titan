@@ -4,12 +4,17 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
-import { Count, FillBar } from "@/components/contracts-hub/task-bar";
+import { Count } from "@/components/contracts-hub/task-bar";
 import { CurrencyText } from "@/components/core/currency-amount";
+import { CountStepper, DoneStepper, Stepper } from "@/components/steps/stepper";
+import { partSegments } from "@/components/steps/stepper-model";
 import { TAP_LINE } from "@/lib/tap-area";
 
 import { Padlock } from "./lock-art";
 import { type LockStep, nextStep } from "./lock-model";
+
+const segmentsOf = (steps: readonly LockStep[]) =>
+	partSegments(steps.map(({ count, done, key }) => ({ count, done, id: key })));
 
 /** Done or still to do, in front of a line of the checklist. */
 function Mark({ done }: { done: boolean }) {
@@ -29,7 +34,10 @@ function Mark({ done }: { done: boolean }) {
 	);
 }
 
-/** One requirement: its words, a link to what counts for it, and how far. */
+/**
+ * One requirement: its words, a link to what counts for it, and how far. One
+ * of a list is `marked`, with its count on its line and a thin bar.
+ */
 function Need({ marked, step }: { marked: boolean; step: LockStep }) {
 	const { count, done, href, text } = step;
 	const words = <CurrencyText>{text}</CurrencyText>;
@@ -60,16 +68,22 @@ function Need({ marked, step }: { marked: boolean; step: LockStep }) {
 						{words}
 					</span>
 				)}
+				{marked && count && !done ? (
+					<span className="ml-auto pl-1">
+						<Count max={count.need} value={count.have} />
+					</span>
+				) : null}
 			</div>
 			{count && !done ? (
 				<div className={cn("flex items-center gap-3", marked && "pl-7")}>
-					<FillBar
+					<CountStepper
 						className="flex-1"
 						label={text}
 						max={count.need}
+						thin={marked}
 						value={count.have}
 					/>
-					<Count max={count.need} value={count.have} />
+					{marked ? null : <Count max={count.need} value={count.have} />}
 				</div>
 			) : null}
 		</>
@@ -79,7 +93,8 @@ function Need({ marked, step }: { marked: boolean; step: LockStep }) {
 /**
  * The panel of a locked contract, where the button sits on an open one: the
  * padlock, "Locked", and what opens it with the player's progress and a link
- * to where to earn it. More than one requirement is a checklist. The one
+ * to where to earn it. More than one requirement is a checklist under a bar
+ * with a segment for each, in any order, so without numbers (#5177). The one
  * locked look of the site (#4896): every Contracts tab uses it. It takes
  * its colour from `--kind`.
  */
@@ -111,24 +126,20 @@ export function LockPanel({
 			<div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
 				<Padlock className="size-10" />
 				<div className="min-w-0 flex-1 space-y-1.5">
-					<p className="flex items-baseline justify-between gap-3">
-						<span className="font-display font-extrabold text-lg uppercase leading-none">
-							Locked
-						</span>
-						{list ? (
-							<span className="shrink-0 text-muted-foreground text-xs tabular-nums">
-								{steps.filter((s) => s.done).length} of {steps.length} done
-							</span>
-						) : null}
+					<p className="font-display font-extrabold text-lg uppercase leading-none">
+						Locked
 					</p>
 					{list ? (
-						<ul className="space-y-2.5 pt-1">
-							{steps.map((step) => (
-								<li className="space-y-1.5" key={step.key}>
-									<Need marked step={step} />
-								</li>
-							))}
-						</ul>
+						<>
+							<DoneStepper segments={segmentsOf(steps)} />
+							<ul className="space-y-2.5 pt-1.5">
+								{steps.map((step) => (
+									<li className="space-y-1.5" key={step.key}>
+										<Need marked step={step} />
+									</li>
+								))}
+							</ul>
+						</>
 					) : (
 						steps.map((step) => (
 							<Need key={step.key} marked={false} step={step} />
@@ -142,6 +153,24 @@ export function LockPanel({
 			{action}
 		</div>
 	);
+}
+
+/** The bar of a lock line. The words next to it say the same. */
+function LineBar({ steps }: { steps: readonly LockStep[] }) {
+	const [first] = steps;
+	if (steps.length > 1) {
+		return (
+			<Stepper className="w-16 shrink-0" segments={segmentsOf(steps)} thin />
+		);
+	}
+	return first?.count ? (
+		<CountStepper
+			className="w-16 shrink-0"
+			max={first.count.need}
+			thin
+			value={first.count.have}
+		/>
+	) : null;
 }
 
 /**
@@ -170,6 +199,7 @@ export function LockLine({
 				<span className="sr-only">Locked: </span>
 				<CurrencyText>{step.text}</CurrencyText>
 			</span>
+			<LineBar steps={steps} />
 			{step.count ? (
 				<Count max={step.count.need} value={step.count.have} />
 			) : null}
