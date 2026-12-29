@@ -122,8 +122,13 @@ void Test_Off()
 	AssertTrue("faster", after < before);
 	Search(gun);
 	AssertEq("nothing left out when it is off", g_iNavGunsWorst, SEARCHES - 1);
-	// A sentry gun that nobody asked about yet gets its area with the hook on.
-	int other = Gun(0.0);
+	// TF2 looks for the area of a new sentry gun when it spawns. One that comes onto the map after that has none yet, and
+	// gets it from the first search with the hook on.
+	int other = Gun(300.0);
+	float where[3];
+	GetEntPropVector(FindEntityByClassname(-1, "info_player_teamspawn"), Prop_Data, "m_vecAbsOrigin", where);
+	TeleportEntity(other, where, NULL_VECTOR, NULL_VECTOR);
+	AssertEq("the other has no area yet", SDKCall(g_hNavGunsLast, other), 0);
 	NavGuns_Look();
 	AssertEq("both listed", g_iNavGunsCount, 2);
 	NavGuns_Switch(true);
