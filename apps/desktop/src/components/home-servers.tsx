@@ -147,9 +147,10 @@ function ServerRow({
 						</>
 					) : null}
 					<span className="truncate" title={map}>
-						{map} · {placeOf(server)}
+						{map}
 					</span>
-					<span className="@lg:hidden shrink-0 tabular-nums">
+					<span className="shrink-0">· {placeOf(server)}</span>
+					<span className="@xl:hidden shrink-0 tabular-nums">
 						· {players}/{slots}
 					</span>
 				</div>
@@ -158,12 +159,12 @@ function ServerRow({
 				) : null}
 				{quiet ? (
 					<ServerWant
-						className="mt-1 flex @lg:hidden flex-wrap items-center gap-x-2"
+						className="mt-1 flex @xl:hidden flex-wrap items-center gap-x-2"
 						serverId={server.serverId}
 					/>
 				) : null}
 			</div>
-			<div className="@max-lg:hidden w-36 shrink-0">
+			<div className="@max-xl:hidden w-36 shrink-0">
 				<p className="text-muted-foreground text-xs">
 					<span className="font-semibold text-foreground tabular-nums">
 						{players}

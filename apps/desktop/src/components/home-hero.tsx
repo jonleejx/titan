@@ -152,8 +152,9 @@ function HeroPlay({
  * group shot with TF2's state, PLAY (PLAYING and Stop while TF2 runs) and
  * Quick connect to the busiest server with a free seat. Without TF2: Choose
  * TF2 folder and Look again. The photo credit sits in the bottom corner,
- * with room kept for it beside the buttons; in a narrow header (under 32rem)
- * it goes under them instead, so it never covers one (#736).
+ * with room kept for it beside the buttons; in a narrow header (under 36rem,
+ * as in the smallest window) it goes under them instead, so it never covers
+ * one (#736).
  */
 export function HomeHero() {
 	const game = useGame();
@@ -212,7 +213,7 @@ export function HomeHero() {
 			<h1 className="mt-2 font-display font-extrabold text-[2.6rem] uppercase leading-none tracking-tight">
 				{headline}
 			</h1>
-			<div className="mt-5 flex flex-wrap items-center gap-2 @lg:pr-56">
+			<div className="mt-5 flex flex-wrap items-center gap-2 @xl:pr-56">
 				{missing ? (
 					<>
 						<Button
@@ -251,8 +252,11 @@ export function HomeHero() {
 								title={blocked ?? "Join the busiest server with a free seat"}
 							>
 								Quick connect{" "}
-								<span className="truncate font-normal text-white/80">
-									{serverName(best)} · {best.state.players} / {best.state.slots}
+								<span className="flex min-w-0 font-normal text-white/80">
+									<span className="truncate">{serverName(best)}</span>
+									<span className="shrink-0 whitespace-pre">
+										{` · ${best.state.players} / ${best.state.slots}`}
+									</span>
 								</span>
 							</Button>
 						) : null}
@@ -261,7 +265,7 @@ export function HomeHero() {
 			</div>
 			{SCENE ? (
 				<Button
-					className="@lg:absolute @lg:right-4 @lg:bottom-4 @max-lg:mt-4 h-8 @lg:max-w-56 max-w-full @max-lg:self-start rounded-full bg-black/55 px-3 font-semibold text-white text-xs backdrop-blur hover:bg-black/70 hover:text-white has-data-[icon=inline-start]:pl-3"
+					className="@xl:absolute @xl:right-4 @xl:bottom-4 @max-xl:mt-4 h-8 @xl:max-w-56 max-w-full @max-xl:self-start rounded-full bg-black/55 px-3 font-semibold text-white text-xs backdrop-blur hover:bg-black/70 hover:text-white has-data-[icon=inline-start]:pl-3"
 					onClick={() => openSitePage("/weare")}
 					title="See the whole picture wall on titan.tf"
 					variant="ghost"
