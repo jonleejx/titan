@@ -57,6 +57,9 @@ The Slender Fortress mode of the x1000 Multi-Mod servers: how it is set up, and 
   Atomics and Toy Fort name a sound and a picture that other maps pack (release `content-20261229-slender-sounds`). The
   wall pictures of Zombie Mall and the flowers of Krusty Krab that nobody has go, and two sounds that nobody has become
   one of the game (`titan-server/mapsounds.sp`, #5370).
+- The same lists serve the Zombie Mod and Super Zombie Fortress maps (#5377, #5378): the props of `zm_goneship` and the
+  textures of ten maps come as files that other maps pack, or as small stand-ins by titan.tf (release
+  `content-20261229-zombie-maps`). Two pistols, coloured packs, one sky and twelve sounds become ones of the game or the map.
 
 ## Credits
 

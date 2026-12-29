@@ -1,4 +1,4 @@
-// Tests of titan-server/mapsounds-pure.sp (#5370, #5371): which sounds of a map get another name.
+// Tests of titan-server/mapsounds-pure.sp (#5370, #5371, #5377, #5378): which sounds of a map get another name.
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -31,6 +31,10 @@ void Test_Find()
 	AssertTrue("the game's music", StrEqual(other, "music/hl2_song29.mp3"));
 	AssertFalse("another map", MapSounds_Find("slender_forest", "slender/zombi_ambience10.wav", other, sizeof(other)));
 	AssertFalse("another sound", MapSounds_Find("slender_egyptmansion_a3", "slender/intro.mp3", other, sizeof(other)));
+	AssertTrue("a name with a long dash", MapSounds_Find("szf_cavestory_reloaded_12", "cave story/terraria_o.s.t._—_11._boss__2.wav", other, sizeof(other)));
+	AssertTrue("boss music", StrEqual(other, "music/hl2_song4.mp3"));
+	AssertTrue("a song of the map", MapSounds_Find("szf_bossrush_b4a", "#szf_turtle_attack/remake/two steps from hell - archangel.mp3", other, sizeof(other)));
+	AssertTrue("still a stream", other[0] == '#');
 }
 
 void Test_Voice()
