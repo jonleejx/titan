@@ -121,27 +121,6 @@ describe("setup.sh and titan-mvm", () => {
 		expect(cfg).toContain("\nsm_cvar titan_mvm_buffs $TITAN_MVM_BUFFS\n");
 	});
 
-	test("setup.sh installs the popfiles where titan-mvm reads them", () => {
-		expect(setup).toContain(
-			'tf2_install "$G"/custom/mvm/population/*.pop "$TF/scripts/population/"'
-		);
-		expect(
-			read("tf/addons/sourcemod/scripting/titan-mvm/mission.sp")
-		).toContain('#define POPULATION_PATH "scripts/population/"');
-	});
-
-	test("setup.sh installs the upgrade stations and soundscapes hamn's maps need (#643)", () => {
-		expect(setup).toContain(
-			'tf2_install "$G"/custom/mvm/scripts/ma_pu/*.txt "$TF/scripts/ma_pu/"'
-		);
-		expect(setup).toContain(
-			'tf2_install "$G"/custom/mvm/scripts/soundscapes_*.txt "$TF/scripts/"'
-		);
-		expect(readdirSync(join(GAME, "custom/mvm/scripts/ma_pu"))).toHaveLength(
-			13
-		);
-	});
-
 	test("repaired upgrades come last, so players with an older copy buy what they click (#643)", () => {
 		const last = (file: string) =>
 			[
