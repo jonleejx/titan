@@ -305,7 +305,8 @@ class Check:
                 for sound in re.split(r"[,\x1b]", low):
                     if not sound.endswith((".wav", ".mp3")):
                         continue
-                    self.sound(re.sub(r"^play(gamesound)? ", "", sound), who)  # "play": a map that has the console play it
+                    # "play": a map that has the console play it, "message": AddOutput gives a speaker another sound (#5403).
+                    self.sound(re.sub(r"^(play(gamesound)?|message) ", "", sound), who)
         self.scripts()
         # Team 0 spawn points are for both.
         for team, colour in (("2", "RED"), ("3", "BLU")):

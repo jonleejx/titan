@@ -162,6 +162,7 @@
 #include "titan-server/mapslots-pure.sp"
 #include "titan-server/mapslots.sp"
 #include "titan-server/mapprops-pure.sp"
+#include "titan-server/mapfiles-pure.sp"
 #include "titan-server/mapprops.sp"
 #include "titan-server/mapsounds-pure.sp"
 #include "titan-server/mapsounds.sp"

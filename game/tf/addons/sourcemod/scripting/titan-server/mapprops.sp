@@ -1,7 +1,7 @@
 // titan-server: props and pickups of a map whose model nobody ever shipped show a big ERROR sign (titantf/titan#3709,
 // titantf/titan#3887, titantf/titan#4696), and a sky that does not exist draws as nothing (titantf/titan#4200). A teleporter to a point that
 // the map does not have moves nobody (titantf/titan#4344).
-// They are changed before the map's entities exist. The lists are in mapprops-pure.sp.
+// They are changed before the map's entities exist. The lists are in mapprops-pure.sp and mapfiles-pure.sp.
 
 void MapProps_OnMapInit(const char[] map)
 {

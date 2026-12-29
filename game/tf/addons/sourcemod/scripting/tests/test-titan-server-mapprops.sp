@@ -1,4 +1,4 @@
-// Tests of titan-server/mapprops-pure.sp (#3709, #3887, #4200, #4344, #4696, #5377, #5378): which props, pickups, skies and points of a map change, and which files players get.
+// Tests of titan-server/mapprops-pure.sp and mapfiles-pure.sp (#3709, #3887, #4200, #4344, #4696, #5377, #5378, #5401, #5402, #5403): which props, pickups, skies and points of a map change, and which files players get.
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -6,6 +6,7 @@
 
 #include "harness.sp"
 #include "../titan-server/mapprops-pure.sp"
+#include "../titan-server/mapfiles-pure.sp"
 
 public Plugin myinfo =
 {
@@ -64,6 +65,10 @@ void Test_Model()
 	AssertTrue("zombie map", MapProps_Listed("zm_nomercy"));
 	AssertTrue("missing pistol", MapProps_Model("zm_nomercy", model, sizeof(model), scale, sizeof(scale)));
 	AssertTrue("the game's pistol", StrEqual(model, "models/weapons/c_models/c_pistol/c_pistol.mdl"));
+	strcopy(model, sizeof(model), "models/player/items/all_class/pumkin_hat.mdl");
+	AssertTrue("renamed hat", MapProps_Model("trade_center_b1", model, sizeof(model), scale, sizeof(scale)));
+	AssertTrue("its name now", StrEqual(model, "models/player/items/all_class/pumpkin_hat_demo.mdl"));
+	AssertTrue("keeps its size", scale[0] == '\0');
 }
 
 void Test_Decal()
@@ -73,6 +78,7 @@ void Test_Decal()
 	AssertTrue("missing picture", MapProps_Decal("slender_zombie_mall_a2_demonhamster", "decals/parkingw"));
 	AssertFalse("a picture that is there", MapProps_Decal("slender_zombie_mall_a2_demonhamster", "decals/decalstain001a"));
 	AssertTrue("zombie map", MapProps_Decal("zom_floating_city_v1", "decals/decalgraffiti050a_cs"));
+	AssertTrue("orange map", MapProps_Decal("cp_orange_x3_8cp", "tfcustoms/whitewolfx"));
 	AssertFalse("another map", MapProps_Decal("slender_forest", "decals/parkingw"));
 	AssertTrue("missing sprite", MapProps_Model("slender_krusty_krab_b1", model, sizeof(model), scale, sizeof(scale)));
 	AssertTrue("sprite goes", model[0] == '\0');
@@ -89,6 +95,9 @@ void Test_Pickup()
 	strcopy(model, sizeof(model), "models/items/medred_large.mdl");
 	AssertTrue("coloured pack", MapProps_Pickup("zm_boatescape_xy", model, sizeof(model)));
 	AssertTrue("the plain one", StrEqual(model, "models/items/medkit_large.mdl"));
+	strcopy(model, sizeof(model), "models/minecraft/bread.mdl");
+	AssertTrue("bread", MapProps_Pickup("trade_minecraftworld_a7", model, sizeof(model)));
+	AssertTrue("the bread players get", StrEqual(model, "models/items/minecraft/bread.mdl"));
 }
 
 void Test_Sky()
@@ -137,5 +146,8 @@ void Test_Files()
 	AssertTrue("goneship", CountFiles("zm_goneship") == 153);
 	AssertTrue("lego plaza", CountFiles("szf_legoplaza_alpha4") == 9);
 	AssertTrue("boat escape", CountFiles("zm_boatescape_xy") == 3);
+	AssertTrue("chill cabin", CountFiles("chill_cabin_final") == 34);
+	AssertTrue("playstation", CountFiles("dr_playstation") == 26);
+	AssertTrue("minecraft world", CountFiles("trade_minecraftworld_a7") == 27);
 	AssertTrue("midas", CountFiles("slender_midas_v5") == 0);
 }

@@ -60,6 +60,9 @@ The Slender Fortress mode of the x1000 Multi-Mod servers: how it is set up, and 
 - The same lists serve the Zombie Mod and Super Zombie Fortress maps (#5377, #5378): the props of `zm_goneship` and the
   textures of ten maps come as files that other maps pack, or as small stand-ins by titan.tf (release
   `content-20261229-zombie-maps`). Two pistols, coloured packs, one sky and twelve sounds become ones of the game or the map.
+- And the trade, deathrun, prop hunt, jailbreak, orange and deathmatch maps (#5401, #5402, #5403): 192 files for 48 maps (release
+  `content-20261230-other-maps`), hats and tools that the game renamed get their name of today, and sprites and wall
+  stickers that nobody has go.
 
 ## Credits
 
