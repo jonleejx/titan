@@ -102,8 +102,8 @@ function AddCopiesForm({
 						: ""}
 					. The set takes {room} more.
 					{canBeUnusual(run.target.type)
-						? " Copies that are Unusual, Shiny, painted, renamed, in an open trade or count kills are never added."
-						: " Copies that are Shiny, painted, renamed, in an open trade or count kills are never added."}
+						? " Copies that are Unusual, Shiny, painted, renamed, styled, resized or worn on a pet, in an open trade or count kills are never added."
+						: " Copies that are Shiny, painted, renamed, styled, resized or worn on a pet, in an open trade or count kills are never added."}
 				</DialogDescription>
 			</DialogHeader>
 			<div className="space-y-4">
