@@ -16267,9 +16267,10 @@
 												"additionalProperties": false
 											}
 										},
-										"own": {"type":"boolean"}
+										"own": {"type":"boolean"},
+										"playerId": {"type":"string"}
 									},
-									"required": ["items","own"],
+									"required": ["items","own","playerId"],
 									"additionalProperties": false
 								}
 							}
@@ -16317,9 +16318,10 @@
 												"required": ["itemId","mine","shop"],
 												"additionalProperties": false
 											}
-										}
+										},
+										"playerId": {"type":"string"}
 									},
-									"required": ["gaps"],
+									"required": ["gaps","playerId"],
 									"additionalProperties": false
 								}
 							}
@@ -17685,6 +17687,7 @@
 												"privateInventory": {"type":"boolean","description":"Private Inventory. Used by: site."},
 												"privateContracts": {"type":"boolean","description":"Private Contracts. Used by: site."},
 												"friendsList": {"type":"string","enum":["everyone","friends","private"],"description":"Who can see my friends and follows. Your friends, followers and following lists. A private profile hides them from everyone but you. Used by: site."},
+												"wishlist": {"type":"string","enum":["everyone","friends","private"],"description":"Who can see my wishlist. A private profile hides your wishlist from everyone but you, and players you blocked never see it. Used by: site."},
 												"privateMessages": {"type":"string","enum":["everyone","friends","nobody"],"description":"Who can send me private messages. Players you blocked can never message you. Conversations you already have stay readable. Used by: site."},
 												"privateMessagesInGame": {"type":"boolean","description":"Show private messages in game. A private message shows in your own chat while you play on Titan. Off, only the website tells you. Used by: site."},
 												"readTicks": {"type":"boolean","description":"Read ticks. Two ticks under a private message: it was read. Turning this off hides yours from others, and theirs from you. Used by: site."},
@@ -17870,6 +17873,7 @@
 												"privateInventory",
 												"privateContracts",
 												"friendsList",
+												"wishlist",
 												"privateMessages",
 												"privateMessagesInGame",
 												"readTicks",
@@ -18089,6 +18093,7 @@
 												"privateInventory": {"type":"boolean","description":"Private Inventory. Used by: site."},
 												"privateContracts": {"type":"boolean","description":"Private Contracts. Used by: site."},
 												"friendsList": {"type":"string","enum":["everyone","friends","private"],"description":"Who can see my friends and follows. Your friends, followers and following lists. A private profile hides them from everyone but you. Used by: site."},
+												"wishlist": {"type":"string","enum":["everyone","friends","private"],"description":"Who can see my wishlist. A private profile hides your wishlist from everyone but you, and players you blocked never see it. Used by: site."},
 												"privateMessages": {"type":"string","enum":["everyone","friends","nobody"],"description":"Who can send me private messages. Players you blocked can never message you. Conversations you already have stay readable. Used by: site."},
 												"privateMessagesInGame": {"type":"boolean","description":"Show private messages in game. A private message shows in your own chat while you play on Titan. Off, only the website tells you. Used by: site."},
 												"readTicks": {"type":"boolean","description":"Read ticks. Two ticks under a private message: it was read. Turning this off hides yours from others, and theirs from you. Used by: site."},
@@ -18274,6 +18279,7 @@
 												"privateInventory",
 												"privateContracts",
 												"friendsList",
+												"wishlist",
 												"privateMessages",
 												"privateMessagesInGame",
 												"readTicks",
@@ -18482,6 +18488,7 @@
 									"privateInventory": {"type":"boolean","description":"Private Inventory. Used by: site."},
 									"privateContracts": {"type":"boolean","description":"Private Contracts. Used by: site."},
 									"friendsList": {"type":"string","enum":["everyone","friends","private"],"description":"Who can see my friends and follows. Your friends, followers and following lists. A private profile hides them from everyone but you. Used by: site."},
+									"wishlist": {"type":"string","enum":["everyone","friends","private"],"description":"Who can see my wishlist. A private profile hides your wishlist from everyone but you, and players you blocked never see it. Used by: site."},
 									"privateMessages": {"type":"string","enum":["everyone","friends","nobody"],"description":"Who can send me private messages. Players you blocked can never message you. Conversations you already have stay readable. Used by: site."},
 									"privateMessagesInGame": {"type":"boolean","description":"Show private messages in game. A private message shows in your own chat while you play on Titan. Off, only the website tells you. Used by: site."},
 									"readTicks": {"type":"boolean","description":"Read ticks. Two ticks under a private message: it was read. Turning this off hides yours from others, and theirs from you. Used by: site."},
@@ -18936,8 +18943,8 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"categories":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"boolean"}},"eventReminders":{"type":"boolean"},"launcher":{"type":"boolean"},"launcherQuietInGame":{"type":"boolean"},"newVotes":{"type":"boolean"},"push":{"type":"boolean"},"quietHours":{"type":"object","properties":{"enabled":{"type":"boolean"},"end":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"start":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"timezone":{"type":"string"}},"required":["enabled","end","start","timezone"],"additionalProperties":false},"showPrivateText":{"type":"boolean"},"stormReminders":{"type":"boolean"},"voteResults":{"type":"boolean"}},
-									"required": ["categories","eventReminders","launcher","launcherQuietInGame","newVotes","push","quietHours","showPrivateText","stormReminders","voteResults"],
+									"properties": {"categories":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"boolean"}},"eventReminders":{"type":"boolean"},"launcher":{"type":"boolean"},"launcherQuietInGame":{"type":"boolean"},"newVotes":{"type":"boolean"},"push":{"type":"boolean"},"quietHours":{"type":"object","properties":{"enabled":{"type":"boolean"},"end":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"start":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"timezone":{"type":"string"}},"required":["enabled","end","start","timezone"],"additionalProperties":false},"showPrivateText":{"type":"boolean"},"stormReminders":{"type":"boolean"},"voteResults":{"type":"boolean"},"wishlistBack":{"type":"boolean"},"wishlistSale":{"type":"boolean"}},
+									"required": ["categories","eventReminders","launcher","launcherQuietInGame","newVotes","push","quietHours","showPrivateText","stormReminders","voteResults","wishlistBack","wishlistSale"],
 									"additionalProperties": false
 								}
 							}
@@ -18959,8 +18966,8 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"categories":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"boolean"}},"eventReminders":{"type":"boolean"},"launcher":{"type":"boolean"},"launcherQuietInGame":{"type":"boolean"},"newVotes":{"type":"boolean"},"push":{"type":"boolean"},"quietHours":{"type":"object","properties":{"enabled":{"type":"boolean"},"end":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"start":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"timezone":{"type":"string"}},"required":["enabled","end","start","timezone"],"additionalProperties":false},"showPrivateText":{"type":"boolean"},"stormReminders":{"type":"boolean"},"voteResults":{"type":"boolean"}},
-									"required": ["categories","eventReminders","launcher","launcherQuietInGame","newVotes","push","quietHours","showPrivateText","stormReminders","voteResults"],
+									"properties": {"categories":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"boolean"}},"eventReminders":{"type":"boolean"},"launcher":{"type":"boolean"},"launcherQuietInGame":{"type":"boolean"},"newVotes":{"type":"boolean"},"push":{"type":"boolean"},"quietHours":{"type":"object","properties":{"enabled":{"type":"boolean"},"end":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"start":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"timezone":{"type":"string"}},"required":["enabled","end","start","timezone"],"additionalProperties":false},"showPrivateText":{"type":"boolean"},"stormReminders":{"type":"boolean"},"voteResults":{"type":"boolean"},"wishlistBack":{"type":"boolean"},"wishlistSale":{"type":"boolean"}},
+									"required": ["categories","eventReminders","launcher","launcherQuietInGame","newVotes","push","quietHours","showPrivateText","stormReminders","voteResults","wishlistBack","wishlistSale"],
 									"additionalProperties": false
 								}
 							}
@@ -18971,7 +18978,17 @@
 				},
 				"tags": ["core"],
 				"summary": "Update notification preferences",
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"categories":{"type":"object","propertyNames":{"type":"string","enum":["activity","store","forum","support","system","team","market","trading","casino","items"]},"additionalProperties":{"type":"boolean"}},"eventReminders":{"type":"boolean"},"launcher":{"type":"boolean"},"launcherQuietInGame":{"type":"boolean"},"newVotes":{"type":"boolean"},"push":{"type":"boolean"},"quietHours":{"type":"object","properties":{"enabled":{"type":"boolean"},"end":{"type":"integer","minimum":0,"maximum":1439},"start":{"type":"integer","minimum":0,"maximum":1439},"timezone":{"type":"string","maxLength":64}}},"showPrivateText":{"type":"boolean"},"stormReminders":{"type":"boolean"},"voteResults":{"type":"boolean"}}}}},"required":true},
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {"categories":{"type":"object","propertyNames":{"type":"string","enum":["activity","store","forum","support","system","team","market","trading","casino","items"]},"additionalProperties":{"type":"boolean"}},"eventReminders":{"type":"boolean"},"launcher":{"type":"boolean"},"launcherQuietInGame":{"type":"boolean"},"newVotes":{"type":"boolean"},"push":{"type":"boolean"},"quietHours":{"type":"object","properties":{"enabled":{"type":"boolean"},"end":{"type":"integer","minimum":0,"maximum":1439},"start":{"type":"integer","minimum":0,"maximum":1439},"timezone":{"type":"string","maxLength":64}}},"showPrivateText":{"type":"boolean"},"stormReminders":{"type":"boolean"},"voteResults":{"type":"boolean"},"wishlistBack":{"type":"boolean"},"wishlistSale":{"type":"boolean"}}
+							}
+						}
+					},
+					"required": true
+				},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
