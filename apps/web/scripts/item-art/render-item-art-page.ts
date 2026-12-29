@@ -27,6 +27,7 @@ import { contractBooster } from "./contract-booster-scene.js";
 import { crumpkinPatch } from "./crumpkin-patch-scene.js";
 import { deflator } from "./deflator-scene.js";
 import { chaosRtd, sameRtd } from "./dice-scene.js";
+import { discoMusic } from "./disco-music-scene.js";
 import { duckRain } from "./duck-rain-scene.js";
 import { dudNuke } from "./dud-nuke-scene.js";
 import { emoteSpray } from "./emote-spray-scene.js";
@@ -121,6 +122,7 @@ import {
 	meteorShower,
 	spellCaller,
 } from "./spell-items-scene.js";
+import { tauntMusic } from "./taunt-music-scene.js";
 import { tauntDancers } from "./taunt-scene.js";
 import { randomTeleport } from "./teleport-scene.js";
 import {
@@ -283,6 +285,8 @@ const items: Record<string, ItemArt> = {
 	...robotHeads,
 	...halloweenSpells,
 	...tauntDancers,
+	...tauntMusic,
+	...discoMusic,
 };
 /**
  * The props of the text items (titan#1497), without their words: these belong
