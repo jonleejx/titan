@@ -23,6 +23,7 @@ import {
 	SleighCard,
 } from "@/components/arcade/hub/game-cards";
 import { ArcadeOverviewProvider } from "@/components/arcade/hub/overview-provider";
+import { WinningsNote } from "@/components/arcade/winnings-note";
 import type { CasinoLeaderboardRow } from "@/components/casino/types";
 import { breadcrumbList, JsonLd } from "@/components/seo/json-ld";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
@@ -93,6 +94,7 @@ export default async function ArcadePage() {
 				description="Grow a crop on Titan Farm, spend lucky coins earned on the servers and host giveaways. Every game that picks a winner is provably fair."
 				title="Arcade"
 			/>
+			<WinningsNote />
 			{view === "sign-in" ? <ArcadeSignInCard /> : null}
 			{view === "question" ? <ArcadeConfirmCard /> : null}
 			<FarmTeaser />
