@@ -28,6 +28,7 @@ const OWN: Record<string, unknown>[] = [
 	{ customName: { at, text: "Old Faithful" } },
 	{ customText: { at, text: "Mine since day one" } },
 	{ strange: { at, kills: 12 } },
+	{ titleSize: { at, percent: 150 } },
 	{ shiny: true },
 ];
 
@@ -39,10 +40,12 @@ test("only the copies with nothing of their own are counted and poured in", asyn
 	const owner = await makeOwner();
 	const target = await makeItem();
 	const run = await startSet(owner, await giveSet(owner, target));
-	await giveCopies(owner, target._id, OWN.length + 2);
+	await giveCopies(owner, target._id, OWN.length + 3);
 	const rows = await InventoryItemModel.find().sort({ _id: 1 }).lean();
+	// On a pet: one the player has, or the title comes off by itself.
+	const own = [...OWN, { onPet: rows[0]?._id }];
 	await Promise.all(
-		OWN.map((fields, i) =>
+		own.map((fields, i) =>
 			InventoryItemModel.collection.updateOne(
 				{ _id: rows[i]?._id },
 				{ $set: fields }
@@ -61,7 +64,7 @@ test("only the copies with nothing of their own are counted and poured in", asyn
 	});
 	const left = await InventoryItemModel.find().sort({ _id: 1 }).lean();
 	expect(left.map((row) => String(row._id))).toEqual(
-		rows.slice(0, OWN.length).map((row) => String(row._id))
+		rows.slice(0, own.length).map((row) => String(row._id))
 	);
 });
 
