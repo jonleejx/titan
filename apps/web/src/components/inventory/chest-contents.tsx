@@ -40,7 +40,7 @@ import { type Translate, translate } from "@/i18n/translate";
 import { api } from "@/lib/api-client";
 import { formatDayUtc } from "@/lib/format";
 import { qualityTextColor } from "@/lib/name-color";
-import { chestLabel } from "./chest-kinds";
+import { chestLabel } from "./chest-label";
 
 /** Chests whose contents the server can list ("Chest", "Chest_<season>"). */
 const CHEST_FN_RE = /^Chest(_|$)/;
