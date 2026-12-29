@@ -145,7 +145,13 @@ export function GuildComposer({
 				}}
 				size="lg"
 			/>
-			<div className="min-w-0 flex-1" data-picture-box ref={box}>
+			<div
+				className="min-w-0 flex-1"
+				data-picture-box
+				// On its way: words typed now would be gone when the box empties.
+				inert={create.isPending}
+				ref={box}
+			>
 				<MarkdownEditor
 					actions={
 						<>

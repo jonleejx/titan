@@ -53,20 +53,23 @@ function ReplyForm({ number }: { number: number }) {
 				() => ({ [id]: message.trim() ? null : "Write a reply first." })
 			)}
 		>
-			<MarkdownEditor
-				aria-label="Reply to the player"
-				describedBy={form.invalid(id)["aria-describedby"]}
-				id={id}
-				invalid={form.invalid(id)["aria-invalid"]}
-				maxLength={BAN_APPEAL_TEXT_MAX}
-				onChange={(next) => {
-					setMessage(next);
-					form.clear(id);
-				}}
-				placeholder="Reply to the player"
-				rows={4}
-				value={message}
-			/>
+			{/* On its way: words typed now would be gone when the box empties. */}
+			<div className="min-w-0" inert={reply.isPending}>
+				<MarkdownEditor
+					aria-label="Reply to the player"
+					describedBy={form.invalid(id)["aria-describedby"]}
+					id={id}
+					invalid={form.invalid(id)["aria-invalid"]}
+					maxLength={BAN_APPEAL_TEXT_MAX}
+					onChange={(next) => {
+						setMessage(next);
+						form.clear(id);
+					}}
+					placeholder="Reply to the player"
+					rows={4}
+					value={message}
+				/>
+			</div>
 			{form.error(id)}
 			<div className="flex justify-end gap-2">
 				<Button onClick={() => setOpen(false)} variant="ghost">
@@ -143,6 +146,8 @@ export function StaffNotes({ appeal }: { appeal: AdminBanAppealDetail }) {
 						form.clear(id);
 					}}
 					placeholder="Add a note for staff"
+					// Words typed while it is sent would be gone with it.
+					readOnly={add.isPending}
 					rows={3}
 					value={text}
 					{...form.invalid(id)}

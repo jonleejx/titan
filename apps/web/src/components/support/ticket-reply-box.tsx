@@ -92,15 +92,18 @@ export function TicketReplyBox({
 
 	return (
 		<div className="space-y-3" data-picture-box ref={box}>
-			<MarkdownEditor
-				maxLength={8000}
-				onChange={(next) => setDraft({ message: next })}
-				placeholder={
-					status === 0 ? `Reply to reopen this ${name}…` : "Leave a reply…"
-				}
-				rows={5}
-				value={message}
-			/>
+			{/* On its way: words typed now would be gone when the box empties. */}
+			<div inert={reply.isPending}>
+				<MarkdownEditor
+					maxLength={8000}
+					onChange={(next) => setDraft({ message: next })}
+					placeholder={
+						status === 0 ? `Reply to reopen this ${name}…` : "Leave a reply…"
+					}
+					rows={5}
+					value={message}
+				/>
+			</div>
 			<div className="flex flex-wrap items-center justify-end gap-2">
 				{status === 0 ? null : (
 					<CloseTicketButton

@@ -27,7 +27,7 @@ const WORKSHOP_ID = /^\d{1,20}$/;
 /** Why there is no Join: the servers on this map now, null when unknown. */
 function noJoinText(servers: ServerView[] | null): string {
 	if (!servers) {
-		return "The server list did not answer. Try again in a moment.";
+		return "We cannot tell which servers run this map right now. Try again in a moment.";
 	}
 	return servers.length > 0
 		? "Full right now."

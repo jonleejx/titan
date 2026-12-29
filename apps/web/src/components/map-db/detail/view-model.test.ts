@@ -12,6 +12,7 @@ import {
 	hasPlayStats,
 	heroShots,
 	hourSeries,
+	knownOnMap,
 	missionsMapOf,
 	mvmServers,
 	pickJoinServer,
@@ -92,6 +93,14 @@ describe("serversOnMap", () => {
 			"koth_lakeside_final"
 		);
 		expect(picked.map((s) => s.serverId)).toEqual(["a", "b", "d"]);
+	});
+
+	test("nobody knows while the status check is stopped (#5412)", () => {
+		const dead = [on("a", null)];
+		const map = "cp_badlands";
+		expect(knownOnMap({ servers: dead, statusKnown: false }, map)).toBeNull();
+		expect(knownOnMap({ servers: dead, statusKnown: true }, map)).toEqual([]);
+		expect(knownOnMap(null, map)).toBeNull();
 	});
 });
 

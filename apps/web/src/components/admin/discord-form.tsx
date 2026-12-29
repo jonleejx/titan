@@ -82,7 +82,11 @@ export function DiscordForm({
 	return (
 		<div className="grid gap-6 lg:grid-cols-[1fr_360px]">
 			<div className="space-y-4 rounded-xl bg-card p-4">
-				<div className="grid gap-4 md:grid-cols-2">
+				<div
+					className="grid gap-4 md:grid-cols-2"
+					// On its way: words typed now would be gone when the form empties.
+					inert={post.isPending}
+				>
 					<Field>
 						<FieldLabel htmlFor="dc-channel">Channel *</FieldLabel>
 						<SimpleSelect

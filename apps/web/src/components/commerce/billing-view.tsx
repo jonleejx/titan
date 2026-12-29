@@ -155,7 +155,7 @@ export function BillingView({ initial }: { initial: BillingHistory | null }) {
 							) : null}
 						</BillingSection>
 						<BillingSection
-							empty="You haven't bought anything with gems yet."
+							empty="You haven't bought any gems yet."
 							title="Gems"
 						>
 							{billing.gems.length ? (

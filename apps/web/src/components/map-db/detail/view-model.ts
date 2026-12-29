@@ -173,6 +173,21 @@ export function serversOnMap(
 }
 
 /**
+ * `serversOnMap` of the server list's answer. Null, "not known": the list did
+ * not answer, or its status check has stopped and it names no server here.
+ */
+export function knownOnMap(
+	list: { servers: readonly ServerView[]; statusKnown?: boolean } | null,
+	name: string
+): ServerView[] | null {
+	if (!list) {
+		return null;
+	}
+	const servers = serversOnMap(list.servers, name);
+	return servers.length === 0 && list.statusKnown === false ? null : servers;
+}
+
+/**
  * The servers with `name` in their rotation (titantf/titan#425), in the
  * server list's order.
  */

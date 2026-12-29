@@ -16,8 +16,9 @@ import {
 	useInfiniteQuery,
 	useQuery,
 } from "@tanstack/react-query";
+import type { Route } from "next";
 import Link from "next/link";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
 	InfiniteEnd,
 	nextPageParam,
@@ -37,6 +38,7 @@ import type { KeyOrder } from "@/components/tradebot/types";
 import { api } from "@/lib/api-client";
 import { EXCHANGE_ORDERS_KEY, KEY_ORDER_KEY } from "@/lib/live/query-keys";
 import { livePoll } from "@/lib/query-policy";
+import { listHref } from "@/lib/search-query";
 
 import { SAMPLE_ORDER_HISTORY } from "./commerce-sample";
 import { emptyWords } from "./order-empty";
@@ -78,12 +80,20 @@ function OpenTrade({ order }: { order: KeyOrder }) {
 	);
 }
 
+type View = "history" | "pending";
+
+/** A tab's address; History is the plain page. */
+const viewHref = (view: View, q = ""): Route =>
+	listHref("/orders", { q, view: view === "pending" ? view : null });
+
 /**
  * history.php / history_pending.php / gems.php Orders tab. `query` is the
- * page's `?q=` search, run inside the current tab.
+ * page's `?q=` search, run inside the current tab. The tab is in the address
+ * too, so Back and a refresh keep it.
  */
 export function OrdersView({ query = "" }: { query?: string }) {
-	const [view, setView] = useState<"history" | "pending">("history");
+	const view: View =
+		useSearchParams().get("view") === "pending" ? "pending" : "history";
 	const trade = useOpenTrade();
 	const none = emptyWords(view, trade !== null);
 	const words = searchWords(query);
@@ -140,7 +150,9 @@ export function OrdersView({ query = "" }: { query?: string }) {
 			/>
 			<Tabs
 				className="mb-4"
-				onValueChange={(v) => setView(v as "history" | "pending")}
+				onValueChange={(v) =>
+					window.history.pushState(null, "", viewHref(v as View, query))
+				}
 				value={view}
 			>
 				<TabsList>
@@ -164,7 +176,7 @@ export function OrdersView({ query = "" }: { query?: string }) {
 						placeholder="Search type, status or number"
 					/>
 					<SearchSummary
-						clearHref="/orders"
+						clearHref={viewHref(view)}
 						count={data?.total ?? 0}
 						noun={["order", "orders"]}
 						query={searching && data ? query : ""}
@@ -175,7 +187,7 @@ export function OrdersView({ query = "" }: { query?: string }) {
 				data={data}
 				empty={
 					searching ? (
-						<NoMatches clearHref="/orders" query={query} what="orders" />
+						<NoMatches clearHref={viewHref(view)} query={query} what="orders" />
 					) : (
 						<Empty className="border border-dashed">
 							<EmptyHeader>
