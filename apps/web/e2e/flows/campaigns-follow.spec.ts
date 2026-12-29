@@ -18,8 +18,12 @@ const PATH = "/contracts/campaign?show=all";
 /** Draws the 3D merchant without a graphics card first, which takes seconds. */
 const OPEN = { timeout: 25_000 };
 
+/**
+ * In `main`: while the page still loads, the server's copy of the campaigns can
+ * wait hidden at the end of the document, beside the ones on the screen.
+ */
 const slot = (page: Page, id: string) =>
-	page.locator(`[data-campaign="${id}"]`);
+	page.locator(`main [data-campaign="${id}"]`);
 const bar = (page: Page, id: string) =>
 	slot(page, id).locator("[data-campaign-bar]");
 /** The phone's bar, which opens the list. */
@@ -33,7 +37,7 @@ const named = (page: Page) => new URL(page.url()).searchParams.get("set");
 
 /** The campaigns, without the two samples of the page that still loads. */
 const listed = (page: Page) =>
-	page.locator('[data-campaign]:not([data-campaign^="sample-"])');
+	page.locator('main [data-campaign]:not([data-campaign^="sample-"])');
 
 /** The campaign the list marks (the wide list, or the strip of phones). */
 const marked = (page: Page) =>
