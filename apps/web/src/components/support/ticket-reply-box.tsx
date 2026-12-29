@@ -12,6 +12,7 @@ import {
 	ticketPath,
 } from "@/components/support/close-ticket";
 import { useSubmit } from "@/components/support/use-submit";
+import { useKeptAttempt } from "@/hooks/use-kept-attempt";
 import { useMe } from "@/hooks/use-me";
 import { useSessionDraft } from "@/hooks/use-session-draft";
 import { api } from "@/lib/api-client";
@@ -52,6 +53,10 @@ export function TicketReplyBox({
 		`titan:ticket-reply:${userId}:${number}`,
 		EMPTY
 	);
+	// The same reply after a lost answer is posted once.
+	const attempt = useKeptAttempt(
+		`titan:ticket-reply-sent:${mode}:${userId}:${number}`
+	);
 	const changed = () => {
 		onChanged?.();
 		if (staleKey) {
@@ -60,11 +65,15 @@ export function TicketReplyBox({
 		router.refresh();
 	};
 	const reply = useSubmit(
-		(body: { close?: boolean }) =>
-			api.post(`${ticketPath(mode, number)}/replies`, {
+		({ close }: { close?: boolean }) => {
+			const body = {
 				message,
-				...(mode === "staff" && body.close ? { close: true } : {}),
-			}),
+				...(mode === "staff" && close ? { close: true } : {}),
+			};
+			return attempt.send(body, (init) =>
+				api.post(`${ticketPath(mode, number)}/replies`, body, init)
+			);
+		},
 		{
 			onSuccess: () => {
 				// Both: the box may close now, before an empty draft is saved.

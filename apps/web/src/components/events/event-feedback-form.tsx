@@ -45,9 +45,12 @@ export function EventFeedbackForm({
 			toastError(error);
 			queryClient.invalidateQueries({ queryKey: feedbackKey(eventId) });
 		},
-		onSuccess: (view) => {
+		onSuccess: (view, sent) => {
 			attempt.reset();
-			setComment(view.mine?.comment ?? "");
+			// What was typed while the save ran stays.
+			setComment((now) =>
+				now.trim() === sent.comment ? (view.mine?.comment ?? "") : now
+			);
 			queryClient.setQueryData(feedbackKey(eventId), view);
 			toast.success(mine ? "Rating saved" : "Thanks for your rating");
 		},

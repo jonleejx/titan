@@ -19,6 +19,10 @@ import {
 	errorMessage,
 	SETTINGS_QUERY_KEY,
 } from "@/components/core/use-settings";
+import {
+	CODE_LENGTH,
+	cleanCode,
+} from "@/components/security/two-step/code-input";
 import { NewBadge } from "@/components/site/new-badge";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api-client";
@@ -188,13 +192,13 @@ export function EmailCard() {
 							className="w-32 font-mono tracking-widest"
 							id="email-code"
 							inputMode="numeric"
-							maxLength={6}
-							onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+							// No maxLength: the browser would cut a pasted "123 456".
+							onChange={(e) => setCode(cleanCode(e.target.value))}
 							value={code}
 						/>
 						<Button
 							busy={confirm.isPending}
-							disabled={code.length !== 6}
+							disabled={code.length !== CODE_LENGTH}
 							size="sm"
 							type="submit"
 						>

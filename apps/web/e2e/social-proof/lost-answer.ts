@@ -25,7 +25,7 @@ export const noAnswer = (route: Route) =>
 export async function loseNextAnswer(
 	page: Page,
 	path: string,
-	method: "DELETE" | "PATCH" | "POST" = "POST"
+	method: "DELETE" | "PATCH" | "POST" | "PUT" = "POST"
 ): Promise<void> {
 	let lost = false;
 	await page.route(

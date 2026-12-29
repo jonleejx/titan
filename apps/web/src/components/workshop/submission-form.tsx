@@ -23,6 +23,7 @@ import { useFormErrors } from "@/hooks/use-form-errors";
 import { useMe } from "@/hooks/use-me";
 import { useKeptDraft } from "@/hooks/use-session-draft";
 import { api, newIdempotencyKey } from "@/lib/api-client";
+import { sendAttempt, useAttemptKeys } from "@/lib/attempt-keys";
 import { draftKey, draftVersion } from "@/lib/form-draft";
 import { toast } from "@/lib/toast";
 import { youtubeIdOfLink } from "@/lib/video-embeds";
@@ -53,6 +54,7 @@ import {
 	type SetField,
 	SUBMISSION_LIMITS,
 	toBody,
+	toEditBody,
 } from "./submission-form-state";
 import {
 	AcceptedNote,
@@ -380,16 +382,18 @@ export function SubmissionForm({ initial }: { initial?: WorkshopDetail }) {
 		router.push(`/workshop/${id}`);
 		router.refresh();
 	};
+	// The same edit after a lost answer is one line in the changelog.
+	const edits = useAttemptKeys();
+	const sendEdit = (id: string) => {
+		const body = toEditBody(form);
+		return sendAttempt(edits, body, (init) =>
+			api.patch<{ id: string }>(`/api/workshop/submissions/${id}`, body, init)
+		);
+	};
 	const save = useMutation({
 		mutationFn: () =>
 			editId
-				? api.patch<{ id: string }>(`/api/workshop/submissions/${editId}`, {
-						...toBody(form),
-						changelog: {
-							description: form.changeDescription,
-							title: form.changeTitle,
-						},
-					})
+				? sendEdit(editId)
 				: api.post<{ id: string }>("/api/workshop/submissions", {
 						...toBody(form),
 						attemptId,

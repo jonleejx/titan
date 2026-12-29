@@ -175,3 +175,12 @@ export function toBody(f: FormState) {
 		weaponStats: f.stats.filter((r) => r.description.trim()),
 	};
 }
+
+/** What saving an edit sends: the submission, and its line in the changelog. */
+export const toEditBody = (form: FormState) => ({
+	...toBody(form),
+	changelog: {
+		description: form.changeDescription,
+		title: form.changeTitle,
+	},
+});
