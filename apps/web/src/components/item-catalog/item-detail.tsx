@@ -39,6 +39,7 @@ import { ShareToFeedButton } from "@/components/items/share/share-to-feed";
 import { HowToGetList } from "@/components/items/ways/how-to-get-list";
 import { BackLink } from "@/components/site/back-link";
 import { PageThread } from "@/components/social/page-thread";
+import { WishButton } from "@/components/wishlist/wish-button";
 import { formatDayUtc } from "@/lib/format";
 import { normalizeQuality } from "@/lib/items";
 
@@ -183,6 +184,7 @@ function ItemLinks({ item }: { item: CatalogRow }) {
 				<BookOpenIcon />
 				Collection book
 			</Link>
+			<WishButton itemId={item.id} withLabel />
 			<ShareToFeedButton
 				name={item.name}
 				target={{ place: "catalog", ref: item.id }}

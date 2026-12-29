@@ -192,7 +192,7 @@ export function ShopBrowse({
 
 	const chipProps = {
 		category,
-		favouriteCount: favourites.data?.itemIds.length ?? null,
+		favouriteCount: favourites.data?.items.length ?? null,
 		favouritesOnly,
 		onCategory: (c: string) => {
 			onChange({
