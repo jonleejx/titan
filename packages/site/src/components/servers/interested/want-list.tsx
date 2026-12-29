@@ -189,14 +189,14 @@ function PartyButton() {
 	const { busy, label, press } = useGoToParty();
 	const icon = <UsersIcon aria-hidden="true" />;
 	return me ? (
-		<Button busy={busy} onClick={press} size="sm" variant="ghost">
+		<Button busy={busy} onClick={press} size="sm" variant="secondary">
 			{icon}
 			{label}
 		</Button>
 	) : (
 		<SignInLink
 			callbackURL="/servers"
-			className={buttonVariants({ size: "sm", variant: "ghost" })}
+			className={buttonVariants({ size: "sm", variant: "secondary" })}
 		>
 			{icon}
 			Start a party
