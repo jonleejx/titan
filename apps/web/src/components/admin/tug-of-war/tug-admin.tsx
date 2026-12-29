@@ -44,7 +44,7 @@ function LiveEvent({ event }: { event: TugAdminEvent }) {
 								confirmLabel="End it now"
 								description="XP earned until now still counts. The side in front wins and gets the reward about two minutes later."
 								onConfirm={(reason) =>
-									end.mutate({ eventId: event.id, reason })
+									end.mutateAsync({ eventId: event.id, reason })
 								}
 								title={`End ${event.name}?`}
 								trigger={<Button busy={isBusy} size="sm" variant="secondary" />}
@@ -57,7 +57,7 @@ function LiveEvent({ event }: { event: TugAdminEvent }) {
 							description="Nobody wins and nobody gets the reward. This cannot be undone."
 							destructive
 							onConfirm={(reason) =>
-								cancel.mutate({ eventId: event.id, reason })
+								cancel.mutateAsync({ eventId: event.id, reason })
 							}
 							title={`Call off ${event.name}?`}
 							trigger={<Button busy={isBusy} size="sm" variant="destructive" />}

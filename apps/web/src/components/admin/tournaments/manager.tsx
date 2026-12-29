@@ -175,7 +175,7 @@ export function TournamentsManager({ isRoot }: { isRoot: boolean }) {
 								busy={change.isPending}
 								key={id}
 								onCancel={(reason) =>
-									change.mutate({ do: "cancel", id, reason })
+									change.mutateAsync({ do: "cancel", id, reason })
 								}
 								onDelete={() => change.mutate({ do: "delete", id })}
 								onEdit={() =>

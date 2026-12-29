@@ -142,7 +142,9 @@ function StaffList({
 							confirmLabel="Reject"
 							description="The player reads this reason, and the emote is deleted."
 							destructive
-							onConfirm={(reason) => decide.mutate({ id: emote.id, reason })}
+							onConfirm={(reason) =>
+								decide.mutateAsync({ id: emote.id, reason })
+							}
 							title={`Reject :${emote.name}:?`}
 							trigger={
 								<Button

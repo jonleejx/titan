@@ -24,7 +24,11 @@ import {
 	useNothingHidden,
 	useUrlFilters,
 } from "@/components/admin/kit/use-url-filters";
-import { QueryState, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 import { api } from "@/lib/api-client";
 
 import { BAN_REVIEWS_KEY } from "./review-bits";
@@ -131,7 +135,7 @@ export function BanReviewList({ root }: { root: boolean }) {
 						title={emptyTitle(status, filtered)}
 					/>
 				}
-				error={query.error}
+				error={firstLoadError(query)}
 				isEmpty={items.length === 0}
 				loading={
 					query.isPending || (query.isPlaceholderData && items.length === 0)

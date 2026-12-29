@@ -3,7 +3,11 @@
 import { Badge } from "@hype/ui/components/badge";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Num } from "@/components/core/num";
-import { QueryState, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 import { RelativeTime } from "@/components/site/relative-time";
 import { api } from "@/lib/api-client";
 import { formatNumber } from "@/lib/format";
@@ -46,7 +50,7 @@ export function SyncCard({
 		>
 			<QueryState
 				empty={null}
-				error={sync.error}
+				error={firstLoadError(sync)}
 				errorTitle="Couldn't load the sync view"
 				isEmpty={!view}
 				loading={sync.isPending}

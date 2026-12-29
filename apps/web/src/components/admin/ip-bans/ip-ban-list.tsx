@@ -31,7 +31,11 @@ import { useUrlFilters } from "@/components/admin/kit/use-url-filters";
 import { toastError } from "@/components/commerce/use-api-error";
 import { ReasonDialog } from "@/components/core/reason-dialog";
 import { InfiniteEnd } from "@/components/site/infinite-list";
-import { QueryState, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 import { RelativeTime } from "@/components/site/relative-time";
 import { api } from "@/lib/api-client";
 import { useAttemptKey } from "@/lib/attempt-keys";
@@ -127,7 +131,7 @@ export function IpBanList({
 						title={q ? "No IP ban matches" : emptyTitle}
 					/>
 				}
-				error={query.error}
+				error={firstLoadError(query)}
 				isEmpty={items.length === 0}
 				loading={
 					query.isPending || (query.isPlaceholderData && items.length === 0)
@@ -245,7 +249,7 @@ function LiftButton({ row }: { row: IpBanRow }) {
 					? "The address may join again. The player's account stays banned: lift that ban on their page, which frees the address too."
 					: "The address may join again."
 			}
-			onConfirm={(reason) => lift.mutate({ reason })}
+			onConfirm={(reason) => lift.mutateAsync({ reason })}
 			title="Lift this IP ban?"
 			trigger={
 				<Button

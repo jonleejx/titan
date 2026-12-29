@@ -57,7 +57,9 @@ export function ContractMarketAdmin({ data }: { data: AdminOverview }) {
 				<ReasonDialog
 					confirmLabel="Restock now"
 					description="Replaces every player's contract offer and announces it in game."
-					onConfirm={(reason) => restock.mutate({ onlyEmpty: false, reason })}
+					onConfirm={(reason) =>
+						restock.mutateAsync({ onlyEmpty: false, reason })
+					}
 					title="Restock all contracts?"
 					trigger={<Button busy={restock.isPending} size="sm" />}
 				>
@@ -66,7 +68,9 @@ export function ContractMarketAdmin({ data }: { data: AdminOverview }) {
 				<ReasonDialog
 					confirmLabel="Restock empty"
 					description="Fills only players whose contract board is empty."
-					onConfirm={(reason) => restock.mutate({ onlyEmpty: true, reason })}
+					onConfirm={(reason) =>
+						restock.mutateAsync({ onlyEmpty: true, reason })
+					}
 					title="Restock empty contract boards?"
 					trigger={
 						<Button busy={restock.isPending} size="sm" variant="outline" />

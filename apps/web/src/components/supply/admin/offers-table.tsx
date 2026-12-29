@@ -86,7 +86,7 @@ function OfferActions({
 	isRoot: boolean;
 	onEdit: () => void;
 	onRestock: () => void;
-	onEnd: (reason: string) => void;
+	onEnd: (reason: string) => unknown;
 	onBuyers: () => void;
 	busy: boolean;
 }) {
@@ -299,7 +299,9 @@ export function OffersTable({
 											offer={offer}
 											onBuyers={() => onBuyers(offer)}
 											onEdit={() => setEditing(offer)}
-											onEnd={(reason) => end.mutate({ id: offer.id, reason })}
+											onEnd={(reason) =>
+												end.mutateAsync({ id: offer.id, reason })
+											}
 											onRestock={() => setRestocking(offer)}
 										/>
 									}

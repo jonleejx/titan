@@ -20,7 +20,7 @@ import { useState } from "react";
 import { StatusPill } from "@/components/admin/kit/status-pill";
 import { ConfirmButton } from "@/components/core/confirm-button";
 import { ReasonDialog } from "@/components/core/reason-dialog";
-import { QueryState } from "@/components/site/query-state";
+import { firstLoadError, QueryState } from "@/components/site/query-state";
 import { useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api-client";
 import { errorMessage } from "@/lib/error-message";
@@ -49,7 +49,7 @@ function LineRow({
 	line: StaffSponsorLine;
 	onApprove: () => void;
 	onEdit: () => void;
-	onRemove: (reason: string) => void;
+	onRemove: (reason: string) => unknown;
 }) {
 	const { label, tone } = SPONSOR_STATES[line.state];
 	return (
@@ -206,7 +206,7 @@ export function SponsorLinesManager() {
 						</EmptyHeader>
 					</Empty>
 				}
-				error={query.error}
+				error={firstLoadError(query)}
 				errorTitle="Couldn't load the sponsor lines"
 				isEmpty={items.length === 0}
 				loading={query.isPending}
@@ -222,7 +222,7 @@ export function SponsorLinesManager() {
 							line={line}
 							onApprove={() => approve.mutate(line)}
 							onEdit={() => setOpen(line)}
-							onRemove={(reason) => remove.mutate({ id: line.id, reason })}
+							onRemove={(reason) => remove.mutateAsync({ id: line.id, reason })}
 						/>
 					))}
 				</ul>

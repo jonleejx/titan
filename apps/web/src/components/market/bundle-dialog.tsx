@@ -20,7 +20,11 @@ import { ItemFullName } from "@/components/inventory/item-full-name";
 import { ItemTile } from "@/components/items/item-tile";
 import { MvmOnlyBadge } from "@/components/items/mvm-only";
 import { PetBrief } from "@/components/pets/pet-brief";
-import { QueryState, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api-client";
 import { countLabel } from "@/lib/format";
@@ -109,7 +113,7 @@ export function BundleDialog({
 										{t("This bundle is not for sale any more.")}
 									</p>
 								}
-								error={query.error}
+								error={firstLoadError(query)}
 								errorTitle={t("Couldn't load the items")}
 								isEmpty={query.isSuccess && contents.length === 0}
 								loading={query.isPending}

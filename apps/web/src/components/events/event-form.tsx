@@ -49,6 +49,7 @@ import {
 	MAX_EVENT_TAGS,
 	newEventValues,
 	REPEAT_OPTIONS,
+	repeatEndZone,
 	saveErrorMessage,
 	withDiscordEvent,
 } from "./event-form-values";
@@ -83,6 +84,18 @@ function maxRewardOf(role: string | null | undefined): number {
 		return 1_000_000;
 	}
 	return hasRole(role, "mod") ? 5 : 0;
+}
+
+/** Names the zone of the last day when it is not the editor's own (#5340). */
+function repeatEndNote(
+	lastDayZone: string,
+	zone: string,
+	hydrated: boolean
+): string {
+	const note = "Ignored if no repeat is selected. Max 200 occurrences.";
+	return hydrated && lastDayZone !== zone
+		? `${note} The last day in ${zonePlace(lastDayZone)}, where the event repeats.`
+		: note;
 }
 
 /** Tells players that staff look at their event first. */
@@ -172,7 +185,7 @@ export function EventForm({
 		);
 	// Players pay to create an event (#396); staff and edits are free.
 	const fee = useEventFee({ editing: !!eventId, staff });
-	const save = useSaveEvent(eventId, zone, initial?.coHostIds, fee.price);
+	const save = useSaveEvent(eventId, zone, initial, fee.price);
 
 	/** A validated text input: edits `key`, clears its error, marks it invalid. */
 	const textInput = (key: TextKey, id: string = key) => ({
@@ -431,7 +444,11 @@ export function EventForm({
 					<FieldBox
 						htmlFor="repeat-end"
 						label="End repeat"
-						note="Ignored if no repeat is selected. Max 200 occurrences."
+						note={repeatEndNote(
+							repeatEndZone(values, zone, initial),
+							zone,
+							hydrated
+						)}
 					>
 						<Input
 							disabled={values.repeatInterval === "none"}

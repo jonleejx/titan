@@ -274,7 +274,7 @@ export function StaffDisband({ detail }: { detail: Detail }) {
 			confirmLabel="Disband"
 			description="Every member is removed and told the reason. The guild's farm land goes too, with the crop still growing on it. This cannot be undone."
 			destructive
-			onConfirm={(reason) => disband.mutate(reason)}
+			onConfirm={(reason) => disband.mutateAsync(reason)}
 			title="Disband guild (staff)"
 			trigger={
 				<Button busy={disband.isPending} size="sm" variant="destructive" />

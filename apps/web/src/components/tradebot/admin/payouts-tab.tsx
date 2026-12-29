@@ -146,7 +146,7 @@ export function PayoutsTab() {
 						busy={busy}
 						enabled={data.enabled}
 						key={row.id}
-						onApprove={(lookup) => approve.mutate({ id: row.id, lookup })}
+						onApprove={(lookup) => approve.mutateAsync({ id: row.id, lookup })}
 						onTakeBack={() => takeBack.mutate(row.id)}
 						row={row}
 					/>

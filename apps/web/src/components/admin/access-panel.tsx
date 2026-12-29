@@ -280,11 +280,9 @@ export function StaffAccessPanel({ owner }: { owner: boolean }) {
 						? `${ROLE_WORDS[picked.role]} can use it from now on. The reason goes in the staff audit log.`
 						: undefined
 				}
-				onConfirm={(reason) => {
-					if (picked) {
-						save.mutate({ ...picked, reason });
-					}
-				}}
+				onConfirm={(reason) =>
+					picked ? save.mutateAsync({ ...picked, reason }) : undefined
+				}
 				onOpenChange={setAsking}
 				open={asking}
 				title={

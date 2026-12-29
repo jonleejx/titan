@@ -287,7 +287,7 @@ export function OrdersQueue({ opened }: { opened: OrdersOfferFilter | null }) {
 														destructive={action !== "deliver"}
 														key={action}
 														onConfirm={(reason) =>
-															act.mutate({ action, order, reason })
+															act.mutateAsync({ action, order, reason })
 														}
 														title={`${ACTIONS[action].label}: ${order.title}`}
 														trigger={

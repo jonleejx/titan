@@ -168,7 +168,7 @@ function ToggleButton({ coupon }: { coupon: AdminCoupon }) {
 					: `Nobody can redeem ${coupon.code} until it is enabled again. What players already received from it stays with them.`
 			}
 			destructive={!off}
-			onConfirm={(reason) => toggle.mutate(reason)}
+			onConfirm={(reason) => toggle.mutateAsync(reason)}
 			title={off ? `Enable ${coupon.code}?` : `Disable ${coupon.code}?`}
 			trigger={<Button busy={toggle.isPending} size="sm" variant="outline" />}
 		>

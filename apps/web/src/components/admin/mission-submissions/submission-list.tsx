@@ -17,7 +17,11 @@ import {
 	useUrlFilters,
 } from "@/components/admin/kit/use-url-filters";
 import { InfiniteEnd } from "@/components/site/infinite-list";
-import { QueryState, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 
 import { MissionHead, MissionMaker } from "./mission-head";
 import { PendingMission } from "./pending-mission";
@@ -127,7 +131,7 @@ export function SubmissionList() {
 				/>
 			</FilterBar>
 			<SubmissionRows
-				error={query.error}
+				error={firstLoadError(query)}
 				items={items}
 				loading={query.isPending}
 				onRetry={query.refetch}

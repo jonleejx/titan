@@ -21,7 +21,7 @@ import { useState } from "react";
 import { ConfirmButton } from "@/components/core/confirm-button";
 import { seasonalDates } from "@/components/events/seasonal-dates";
 import { SeasonalArt } from "@/components/events/seasonal-events";
-import { QueryState } from "@/components/site/query-state";
+import { firstLoadError, QueryState } from "@/components/site/query-state";
 import { api } from "@/lib/api-client";
 import { errorMessage } from "@/lib/error-message";
 import { changeLists } from "@/lib/instant-save";
@@ -154,7 +154,7 @@ export function SeasonalEventsManager() {
 						</EmptyHeader>
 					</Empty>
 				}
-				error={query.error}
+				error={firstLoadError(query)}
 				errorTitle="Couldn't load the events"
 				isEmpty={items.length === 0}
 				loading={query.isPending}

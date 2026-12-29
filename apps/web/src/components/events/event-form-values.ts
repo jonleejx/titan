@@ -59,9 +59,9 @@ export function newEventValues(
 }
 
 /**
- * The saved event as input values (`datetime-local` and `date` in `zone`,
- * the viewer's). Run it in the browser: the server doesn't know the viewer's
- * time zone.
+ * The saved event as input values (`datetime-local` in `zone`, the viewer's;
+ * the last day of a series in the zone it repeats in). Run it in the browser:
+ * the server doesn't know the viewer's time zone.
  */
 export function editEventValues(
 	initial: Omit<EventFormValues, "campaign">,
@@ -74,29 +74,70 @@ export function editEventValues(
 		hostId: initial.hostId ?? null,
 		endAt: toViewerInput(initial.endAt, zone),
 		repeatEnd: initial.repeatEnd
-			? toViewerInput(initial.repeatEnd, zone).slice(0, 10)
+			? toViewerInput(initial.repeatEnd, initial.timeZone ?? zone).slice(0, 10)
 			: null,
 		startAt: toViewerInput(initial.startAt, zone),
 	};
+}
+
+/** What a series was saved with: as the server sent it, times as ISO strings. */
+type SavedTimes = Pick<EventFormValues, "repeatEnd" | "startAt" | "timeZone">;
+
+/** The start is the saved one, to the minute the form shows. */
+const sameStart = (values: EventFormValues, zone: string, saved: SavedTimes) =>
+	values.startAt === toViewerInput(saved.startAt, zone);
+
+/**
+ * The zone whose calendar the last day of a series is on: the one the series
+ * repeats in. The server moves it to the editor's zone with a new start.
+ */
+export const repeatEndZone = (
+	values: EventFormValues,
+	zone: string,
+	saved?: SavedTimes
+): string =>
+	saved?.timeZone && sameStart(values, zone, saved) ? saved.timeZone : zone;
+
+/**
+ * The end of the last day of a series, null without one. Not touched, it is
+ * sent as it was saved: worked out again from its day by an editor in another
+ * zone, it moved by hours and took the last date of the series with it.
+ */
+function repeatEndOf(
+	values: EventFormValues,
+	zone: string,
+	saved?: SavedTimes
+): string | null {
+	const { repeatEnd, repeatInterval } = values;
+	if (repeatInterval === "none" || !repeatEnd) {
+		return null;
+	}
+	const lastDayZone = repeatEndZone(values, zone, saved);
+	if (saved?.repeatEnd && sameStart(values, zone, saved)) {
+		const day = toViewerInput(saved.repeatEnd, lastDayZone).slice(0, 10);
+		if (day === repeatEnd) {
+			return saved.repeatEnd;
+		}
+	}
+	return fromViewerInput(`${repeatEnd}T23:59:59`, lastDayZone);
 }
 
 /**
  * The request body: times typed in `zone` as ISO strings and the zone itself
  * (a repeating event keeps its local time there), the repeat end as
  * the last second of its day, and no repeat end when the event does not
- * repeat. A start or end that is no date is sent empty, and the API refuses it.
+ * repeat. `saved` is the event an edit started from. A start or end that is no
+ * date is sent empty, and the API refuses it.
  */
 export function eventRequestBody(
 	values: EventFormValues,
-	zone = viewerZone()
+	zone = viewerZone(),
+	saved?: SavedTimes
 ): EventFormValues {
 	return {
 		...values,
 		endAt: fromViewerInput(values.endAt, zone) ?? "",
-		repeatEnd:
-			values.repeatInterval !== "none" && values.repeatEnd
-				? fromViewerInput(`${values.repeatEnd}T23:59:59`, zone)
-				: null,
+		repeatEnd: repeatEndOf(values, zone, saved),
 		startAt: fromViewerInput(values.startAt, zone) ?? "",
 		timeZone: zone,
 	};

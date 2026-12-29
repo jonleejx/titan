@@ -189,7 +189,7 @@ export function EventActions({ row }: { row: StaffEventRow }) {
 			<RejectEventDialog
 				dates={firstCancelled ? 1 : dates}
 				onConfirm={(reason, all) =>
-					reject.mutate({ all: all || firstCancelled, reason })
+					reject.mutateAsync({ all: all || firstCancelled, reason })
 				}
 				onOpenChange={setRejecting}
 				open={rejecting}

@@ -29,7 +29,11 @@ import { EmptyState } from "@/components/admin/kit/surface";
 import { useOpenedOnce } from "@/components/core/lazy-dialog";
 import { FiltersButton } from "@/components/site/filters-button";
 import { InfiniteEnd } from "@/components/site/infinite-list";
-import { QueryState, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 
 import {
 	REQUEST_SECTIONS,
@@ -163,7 +167,7 @@ export function RequestList({ section }: { section: RequestSection }) {
 						title={filtered ? `No ${one} matches` : `No open ${noun}`}
 					/>
 				}
-				error={query.error}
+				error={firstLoadError(query)}
 				isEmpty={items.length === 0}
 				loading={query.isPending}
 				onRetry={query.refetch}

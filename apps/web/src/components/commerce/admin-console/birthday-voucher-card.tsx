@@ -31,7 +31,11 @@ import { type FormEvent, useState } from "react";
 import { FilterChips } from "@/components/admin/kit/controls";
 import { AmountPicker } from "@/components/admin/pickers/amount-picker";
 import { MIN_REASON_LENGTH } from "@/components/core/reason-dialog";
-import { QueryState, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 import { api } from "@/lib/api-client";
 import { useAttemptKey } from "@/lib/attempt-keys";
 import { changedFields } from "@/lib/changed-fields";
@@ -230,7 +234,7 @@ export function BirthdayVoucherCard() {
 			<CardContent>
 				<QueryState
 					empty={null}
-					error={query.error}
+					error={firstLoadError(query)}
 					errorTitle="Couldn't load the birthday gift"
 					isEmpty={false}
 					loading={query.isPending}

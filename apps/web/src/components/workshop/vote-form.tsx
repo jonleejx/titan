@@ -78,7 +78,7 @@ function DeleteVoteButton({ vote }: { vote: VoteDetail["vote"] }) {
 						}
 					: undefined
 			}
-			onConfirm={(reason) => remove.mutate({ all: false, reason })}
+			onConfirm={(reason) => remove.mutateAsync({ all: false, reason })}
 			pending={remove.isPending}
 			title="Delete vote"
 			trigger={

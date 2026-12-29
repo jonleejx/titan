@@ -18,7 +18,7 @@ import { useState } from "react";
 
 import { StatusPill } from "@/components/admin/kit/status-pill";
 import { ConfirmButton } from "@/components/core/confirm-button";
-import { QueryState } from "@/components/site/query-state";
+import { firstLoadError, QueryState } from "@/components/site/query-state";
 import { api } from "@/lib/api-client";
 import { errorMessage } from "@/lib/error-message";
 import { formatDayUtc } from "@/lib/format";
@@ -208,7 +208,7 @@ export function DailyQuotesManager() {
 						</EmptyHeader>
 					</Empty>
 				}
-				error={query.error}
+				error={firstLoadError(query)}
 				errorTitle="Couldn't load the quotes"
 				isEmpty={items.length === 0}
 				loading={query.isPending}

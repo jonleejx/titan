@@ -117,7 +117,7 @@ function EndButton({ row }: { row: AdminVoucher }) {
 			confirmLabel="End voucher"
 			description="Nobody can use it from now on, and it cannot be started again. Purchases already made keep their discount."
 			destructive
-			onConfirm={(reason) => end.mutate(reason)}
+			onConfirm={(reason) => end.mutateAsync(reason)}
 			title={`End ${row.name}?`}
 			trigger={<Button busy={end.isPending} size="sm" variant="secondary" />}
 		>

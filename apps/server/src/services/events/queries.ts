@@ -416,6 +416,7 @@ export async function eventForEdit(root: EventLean, editor: Actor) {
 		startAt: root.startAt.toISOString(),
 		system: !root.hostId,
 		tags: root.tags,
+		timeZone: root.timeZone || undefined,
 		title: root.title,
 	};
 }

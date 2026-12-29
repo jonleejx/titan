@@ -36,7 +36,7 @@ export function MarkRun({ id, valid }: { id: string; valid: boolean }) {
 					: "It stays saved, but no longer counts for the records, best times and star times. XP the players got for it stays theirs."
 			}
 			destructive={!valid}
-			onConfirm={(reason) => mark.mutate(reason)}
+			onConfirm={(reason) => mark.mutateAsync(reason)}
 			title={valid ? "Count this run again?" : "Invalidate this run?"}
 			trigger={
 				// The line round it: some rows have a tint of their own.

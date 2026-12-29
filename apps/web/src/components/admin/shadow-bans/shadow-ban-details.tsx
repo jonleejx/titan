@@ -100,7 +100,7 @@ function LiftButton({ banId, onDone }: { banId: string; onDone: () => void }) {
 		<ReasonDialog
 			confirmLabel="Lift shadow ban"
 			description="The player deals and takes normal damage again at once. They aren't told, and the reason is for staff only."
-			onConfirm={(reason) => lift.mutate(reason)}
+			onConfirm={(reason) => lift.mutateAsync(reason)}
 			title="Lift this shadow ban?"
 			trigger={<Button busy={lift.isPending} size="sm" variant="outline" />}
 		>

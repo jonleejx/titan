@@ -26,7 +26,11 @@ import { CurrencyAmount } from "@/components/core/currency-amount";
 import { useOpenedOnce } from "@/components/core/lazy-dialog";
 import { FiltersButton } from "@/components/site/filters-button";
 import { InfiniteEnd } from "@/components/site/infinite-list";
-import { QueryState, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 
 import { SponsorshipCard } from "./sponsorship-card";
 import { periodText, STATUS_TONE } from "./sponsorship-text";
@@ -227,7 +231,7 @@ export function SponsorshipList() {
 						title={filtered ? "No sponsorship matches" : "No sponsorships yet"}
 					/>
 				}
-				error={query.error}
+				error={firstLoadError(query)}
 				isEmpty={items.length === 0}
 				loading={query.isPending}
 				onRetry={query.refetch}

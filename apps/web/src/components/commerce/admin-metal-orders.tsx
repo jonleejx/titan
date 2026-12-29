@@ -167,7 +167,7 @@ function QueueRow({
 					confirmLabel="Reject order"
 					description="The order is closed and nothing is credited. The player is told the reason."
 					destructive
-					onConfirm={(reason) => reject.mutate(reason)}
+					onConfirm={(reason) => reject.mutateAsync(reason)}
 					title={`Reject the order of ${order.user.name}?`}
 					trigger={<Button busy={busy} size="sm" variant="outline" />}
 				>

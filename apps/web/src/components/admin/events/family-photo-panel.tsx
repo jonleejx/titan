@@ -17,7 +17,11 @@ import { type FormEvent, useState } from "react";
 import { toastError } from "@/components/commerce/use-api-error";
 import { ReasonDialog } from "@/components/core/reason-dialog";
 import { EventServerField } from "@/components/events/event-server-field";
-import { QueryState, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 import { api } from "@/lib/api-client";
 import { useAttemptKey } from "@/lib/attempt-keys";
 import { countLabel, formatDateTime } from "@/lib/format";
@@ -223,7 +227,7 @@ function PhotoCard({ photo }: { photo: FamilyPhoto }) {
 						confirmLabel="Cancel weekend"
 						description="Takes the sessions still to come off the calendar and closes the map vote. This can't be undone."
 						destructive
-						onConfirm={(reason) => cancel.mutate({ reason })}
+						onConfirm={(reason) => cancel.mutateAsync({ reason })}
 						title={`Cancel the weekend of ${photo.day}?`}
 						trigger={
 							<Button busy={cancel.isPending} size="sm" variant="destructive">
@@ -268,7 +272,7 @@ export function FamilyPhotoPanel() {
 	return (
 		<QueryState
 			empty={null}
-			error={query.error}
+			error={firstLoadError(query)}
 			errorTitle="Couldn't load the family photo"
 			isEmpty={false}
 			loading={query.isPending}

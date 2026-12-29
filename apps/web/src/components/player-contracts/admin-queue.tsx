@@ -84,7 +84,7 @@ function ActionButton({ action, id }: { action: Action; id: string }) {
 		<ReasonDialog
 			confirmLabel={ACTION[action].label}
 			destructive={action !== "approve"}
-			onConfirm={(reason) => run.mutate(reason)}
+			onConfirm={(reason) => run.mutateAsync(reason)}
 			title={ACTION[action].title}
 			trigger={
 				<Button

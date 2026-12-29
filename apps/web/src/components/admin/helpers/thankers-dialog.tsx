@@ -11,7 +11,11 @@ import {
 import { useQuery } from "@tanstack/react-query";
 
 import { Person } from "@/components/admin/kit/person";
-import { QueryState, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 import { api } from "@/lib/api-client";
 import { formatDate } from "@/lib/format";
 
@@ -47,7 +51,7 @@ export function ThankersDialog({
 							Nobody yet: staff set this level by hand.
 						</p>
 					}
-					error={error}
+					error={firstLoadError({ data, error })}
 					isEmpty={!data?.items.length}
 					loading={isPending}
 					onRetry={() => refetch()}

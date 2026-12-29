@@ -139,7 +139,7 @@ export function ContractRanksAdmin() {
 				<ReasonDialog
 					confirmLabel="Save ranks"
 					description="Level and finished-contract rules apply from the next accept. A new time limit also moves the deadline of running contracts that use their rank's limit."
-					onConfirm={(reason) => save.mutate({ reason, rules: draft })}
+					onConfirm={(reason) => save.mutateAsync({ reason, rules: draft })}
 					title="Save the contract ranks?"
 					trigger={
 						<Button

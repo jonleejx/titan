@@ -24,7 +24,11 @@ import { toastError } from "@/components/commerce/use-api-error";
 import { CurrencyAmount } from "@/components/core/currency-amount";
 import { ReasonDialog } from "@/components/core/reason-dialog";
 import { InfiniteEnd } from "@/components/site/infinite-list";
-import { QueryState, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 import { RelativeTime } from "@/components/site/relative-time";
 import { api } from "@/lib/api-client";
 import { useAttemptKey } from "@/lib/attempt-keys";
@@ -72,7 +76,7 @@ function EndButton({ job }: { job: HireJobView }) {
 			confirmLabel="End job"
 			description="Every full minute worked is paid to the target, minus the fee. The rest goes back to the hirer."
 			destructive
-			onConfirm={(reason) => end.mutate(reason)}
+			onConfirm={(reason) => end.mutateAsync(reason)}
 			title="End this job?"
 			trigger={<Button busy={end.isPending} size="sm" variant="secondary" />}
 		>
@@ -167,7 +171,7 @@ export function HireAdminList() {
 						title={tab === "open" ? "No open jobs" : "No ended jobs"}
 					/>
 				}
-				error={query.error}
+				error={firstLoadError(query)}
 				isEmpty={jobs.length === 0}
 				loading={query.isPending}
 				onRetry={query.refetch}

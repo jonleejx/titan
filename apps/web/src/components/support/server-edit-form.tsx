@@ -233,7 +233,7 @@ export function ServerEditForm({
 						<ReasonDialog
 							confirmLabel="Advance"
 							description="Pushes the next payment by one billing period. Note the payment this covers."
-							onConfirm={(reason) => advance.mutate(reason)}
+							onConfirm={(reason) => advance.mutateAsync(reason)}
 							title="Advance to the next billing cycle?"
 							trigger={
 								<Button

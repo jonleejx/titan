@@ -121,12 +121,15 @@ function useItemAction() {
 		reason: string
 	) => {
 		if (kind === "thread") {
-			forum.moderateThread({ action, id, reason }, { onSettled });
-		} else if (kind === "reply") {
-			forum.moderateReply({ action, id, reason }, { onSettled });
-		} else {
-			social.mutate({ action, reason, row: { id, kind } }, { onSettled });
+			return forum.moderateThread({ action, id, reason }, { onSettled });
 		}
+		if (kind === "reply") {
+			return forum.moderateReply({ action, id, reason }, { onSettled });
+		}
+		return social.mutateAsync(
+			{ action, reason, row: { id, kind } },
+			{ onSettled }
+		);
 	};
 	return { act, busy: forum.busy || social.isPending };
 }

@@ -144,7 +144,7 @@ function TradeBanActions({
 				<ReasonDialog
 					confirmLabel="Lift trade ban"
 					description="The player can trade again at once and gets a notification. The reason is for staff only."
-					onConfirm={(reason) => lift.mutate(reason)}
+					onConfirm={(reason) => lift.mutateAsync(reason)}
 					title="Lift this trade ban?"
 					trigger={<Button busy={lift.isPending} size="sm" variant="outline" />}
 				>

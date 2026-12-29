@@ -59,11 +59,11 @@ export function TrustSelect({
 			<ReasonDialog
 				confirmLabel="Change trust"
 				description="Trust sets which events this server may send and its value budgets."
-				onConfirm={(reason) => {
-					if (pendingTrust) {
-						setTrust.mutate({ reason, trust: pendingTrust });
-					}
-				}}
+				onConfirm={(reason) =>
+					pendingTrust
+						? setTrust.mutateAsync({ reason, trust: pendingTrust })
+						: undefined
+				}
 				onOpenChange={(open) => {
 					if (!open) {
 						setPendingTrust(null);

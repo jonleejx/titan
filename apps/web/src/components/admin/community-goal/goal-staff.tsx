@@ -23,7 +23,11 @@ import {
 	PanelTitle,
 	StatTile,
 } from "@/components/admin/kit/surface";
-import { QueryState, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 import { api } from "@/lib/api-client";
 import { formatDateTime, formatNumberFull } from "@/lib/format";
 
@@ -191,7 +195,7 @@ export function CommunityGoalStaff() {
 			empty={
 				<EmptyState icon={UsersIcon} title="No community contracts so far" />
 			}
-			error={query.error}
+			error={firstLoadError(query)}
 			isEmpty={query.data?.pool.length === 0}
 			loading={query.isPending}
 			onRetry={query.refetch}
