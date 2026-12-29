@@ -26,6 +26,12 @@ import {
 	copyViews,
 	type StoredCopy,
 } from "../inventory/item-copies";
+import {
+	ITEM_STACK,
+	isStack,
+	NOT_STACK,
+	stackMessage,
+} from "../inventory/old-stack";
 import { plainCopiesFirst } from "../inventory/plain-copies";
 import { wornCopyIds } from "../inventory/worn-now";
 import {
@@ -133,6 +139,7 @@ interface CopyLean {
 	favourite?: boolean | null;
 	heldUntil?: Date | null;
 	itemId: ObjectId;
+	quantity?: number | null;
 	shiny?: boolean | null;
 	unusual?: number | null;
 }
@@ -151,7 +158,8 @@ const COPY_SCAN = 50;
 
 /**
  * The buyer's copies of every wanted item: plain ones first, oldest first. A
- * present (#1351) is none of them: naming it would tell what is inside.
+ * present (#1351) is none of them: naming it would tell what is inside. Nor is
+ * an old stack: a want counts single copies.
  */
 async function copiesOf(
 	userId: Id,
@@ -164,6 +172,7 @@ async function copiesOf(
 		const rows = await plainCopiesFirst<OwnedCopy>(
 			{
 				...NOT_BROKEN,
+				...NOT_STACK,
 				...NOT_WRAPPED,
 				itemId: want.itemId,
 				userId: toObjectId(userId),
@@ -299,7 +308,7 @@ export async function resolveGiven(
 	}
 	const rows = await InventoryItemModel.find(
 		{ _id: { $in: give.map(toObjectId) }, userId: toObjectId(actor.userId) },
-		{ favourite: 1, itemId: 1, "weapon.brokenAt": 1, wrap: 1 },
+		{ favourite: 1, itemId: 1, quantity: 1, "weapon.brokenAt": 1, wrap: 1 },
 		{ session }
 	).lean<GivenRow[]>();
 	if (rows.some(isWrapped)) {
@@ -310,6 +319,10 @@ export async function resolveGiven(
 	}
 	if (rows.length !== give.length) {
 		throw missing("One of the picked items is no longer in your inventory.");
+	}
+	const stack = rows.find(isStack);
+	if (stack) {
+		throw new MarketError(409, ITEM_STACK, stackMessage(stack, "traded"));
 	}
 	const counts = new Map<string, number>();
 	for (const row of rows) {

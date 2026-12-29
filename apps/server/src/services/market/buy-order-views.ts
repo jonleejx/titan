@@ -17,6 +17,7 @@ import { createdIsoOf } from "@hype/db/lib/created-at";
 import { cursorFilter, cursorPage } from "@hype/db/lib/pagination";
 
 import { NOT_BROKEN } from "../inventory/broken";
+import { NOT_STACK } from "../inventory/old-stack";
 import { plainCopiesFirst } from "../inventory/plain-copies";
 import { wornCopyIds } from "../inventory/worn-now";
 import { NOT_WRAPPED } from "../inventory/wrapped";
@@ -176,7 +177,7 @@ export function bestOrderFor(
 	return pickOrder({ itemId, minPrice, now, sellerId, session }, 0);
 }
 
-/** Copies of an item the viewer could sell: never a favourited or wrapped one. */
+/** Copies the viewer could sell: never a favourited or wrapped one or a stack. */
 const SELLABLE_SCAN = 50;
 
 interface SellCopy {
@@ -221,6 +222,7 @@ export async function itemViewerState(
 		plainCopiesFirst<SellCopy>(
 			{
 				...NOT_BROKEN,
+				...NOT_STACK,
 				...NOT_WRAPPED,
 				favourite: { $ne: true },
 				itemId,
