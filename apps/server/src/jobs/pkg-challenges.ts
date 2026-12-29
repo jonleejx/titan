@@ -32,6 +32,7 @@ import { repairTourStepsOnce } from "../services/challenges/tour-repair";
 import { unlockPastPacksOnce } from "../services/challenges/unlock-past";
 import { resetSidePanelsOnce } from "../services/game/challenges-contracts/side-panel-backfill";
 import { repairSleighCampaignOnce } from "../services/sleigh/campaign-repair";
+import { bonusRecheckJob } from "./challenge-bonus-recheck";
 import { defineJob, type Job } from "./types";
 
 /**
@@ -481,5 +482,6 @@ export const challengesJobs: Job[] = [
 	sleighCampaignJob,
 	tourStepsJob,
 	mapChangeJob,
+	bonusRecheckJob,
 	autoStartJob,
 ];
