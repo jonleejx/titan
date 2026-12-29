@@ -1,8 +1,8 @@
-// titan-mvm: ways of the nav mesh that no robot can walk, as rows for each map (#5106 to #5110).
+// titan-mvm: ways of the nav mesh that no robot can walk, as rows for each map (#5106 to #5110, #5268).
 //
 // Robots stopped at the same places again and again on these maps. The nav mesh leads them through a wall, under
-// a slope or a stair that is too low, up an edge too high to jump on, or against an ambulance that it does
-// not know. Every way here was measured against the map: no robot of size 1 fits, or it leads only into a
+// a slope or a stair that is too low, up an edge too high to jump on, or against an ambulance or a shut gate
+// that it does not know. Every way here was measured against the map: no robot of size 1 fits, or it leads only into a
 // place with no way out. Those ways go. Each row also names a way out of the same area that stays; where that
 // one is missing nothing changes, so another version of a map with another nav stays as it is.
 //
@@ -11,6 +11,7 @@
 // - Airdrop (#5108): the drop off a steep piece of ground onto a closed-off floor.
 // - Bigrock (#5109): two corners behind invisible walls.
 // - Machine Attacks episode 8 (#5110): the space under a stair.
+// - Canyon Push (#5268): the gate at RED's spawn that never opens; the doors beside it stay.
 //
 // To add a map: a line in NAVFIX_ROW_MAPS and its rows at the same place in NAVFIX_ROWS.
 // navfix.sp calls NavFix_RowsOnMapStart.
@@ -24,6 +25,7 @@ static const char NAVFIX_ROW_MAPS[][][] = {
 	{ "mvm_airdrop", "Airdrop", "#5108" },
 	{ "mvm_bigrock", "Bigrock", "#5109" },
 	{ "mvm_ma_ep8", "Machine Attacks episode 8", "#5110" },
+	{ "mvm_canyonpush", "Canyon Push", "#5268" },
 };
 
 // Each row: from, to, the way that stays. All are points on the nav areas.
@@ -99,6 +101,23 @@ static const char NAVFIX_ROWS[][] = {
 ... "[-7450,-138,626,-7438,-25,662,-7300,-138,626],"
 ... "[-7450,-138,626,-7562,-138,626,-7300,-138,626],"
 ... "[-7300,-138,626,-7450,-138,626,-7275,-38,626]",
+	// Canyon Push
+	"[1688,-1562,-102,1712,-1738,-110,1688,-1300,-98],"
+... "[1788,-1662,-102,1838,-1738,-108,1875,-1650,-93],"
+... "[1788,-1662,-102,1775,-1812,-122,1875,-1650,-93],"
+... "[1788,-1662,-102,1712,-1738,-110,1875,-1650,-93],"
+... "[1838,-1738,-108,1788,-1662,-102,1862,-1962,-127],"
+... "[1838,-1738,-108,1875,-1650,-93,1862,-1962,-127],"
+... "[1775,-1812,-122,1788,-1662,-102,1862,-1962,-127],"
+... "[1875,-1650,-93,1838,-1738,-108,1862,-1525,-92],"
+... "[1738,-1650,-101,1712,-1738,-110,1688,-1562,-102],"
+... "[1712,-1738,-110,1688,-1562,-102,1775,-1812,-122],"
+... "[1712,-1738,-110,1788,-1662,-102,1775,-1812,-122],"
+... "[1712,-1738,-110,1738,-1650,-101,1775,-1812,-122],"
+... "[1712,-1738,-110,1662,-1700,-105,1775,-1812,-122],"
+... "[1662,-1750,-109,1662,-1700,-105,1712,-1738,-110],"
+... "[1662,-1700,-105,1712,-1738,-110,1562,-1575,-102],"
+... "[1662,-1700,-105,1662,-1750,-109,1562,-1575,-102]",
 };
 
 // "tsn <ways that are gone>", -1 when none of the places is there.

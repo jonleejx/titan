@@ -39,7 +39,7 @@
 // giants and there is no other way, so there the stuck watch still helps them.
 //
 // navfix-doors.sp puts the doors of RED's spawn right (#4211), navfix-giants.sp keeps giants out of a low
-// tunnel (#4581). navfix-rows.sp has five more maps, as rows (#5106 to #5110).
+// tunnel (#4581). navfix-rows.sp has six more maps, as rows (#5106 to #5110, #5268).
 //
 // titan-mvm.sp calls NavFix_OnMapInit (navfix-doors.sp) and NavFix_OnMapStart.
 

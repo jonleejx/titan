@@ -274,7 +274,7 @@ describe("stuck MvM robots (#1543)", () => {
 		expect(script).toContain("!from.IsConnected(stays, 4)");
 	});
 
-	test("robots of five more maps are not sent into dead ends (#5106 to #5110)", () => {
+	test("robots of six more maps are not sent into dead ends (#5106 to #5110, #5268)", () => {
 		expect(body(navfix, "void NavFix_OnMapStart(")).toContain(
 			"NavFix_RowsOnMapStart();"
 		);
@@ -287,11 +287,12 @@ describe("stuck MvM robots (#1543)", () => {
 			["mvm_airdrop", "#5108"],
 			["mvm_bigrock", "#5109"],
 			["mvm_ma_ep8", "#5110"],
+			["mvm_canyonpush", "#5268"],
 		]);
 		// One block of rows for each map, in the same order: from, to, the way that stays.
 		const blocks = slice(rows, "NAVFIX_ROWS[][] =").split("\t// ").slice(1);
 		const counts = blocks.map((block) => block.match(NAV_ROW)?.length);
-		expect(counts).toEqual([32, 17, 1, 12, 4]);
+		expect(counts).toEqual([32, 17, 1, 12, 4, 16]);
 		for (const block of blocks) {
 			// VScript reads one list: a comma between rows, none after the last.
 			const list = [...block.matchAll(QUOTED)].map((m) => m[1]).join("");
