@@ -13,7 +13,7 @@ import {
 	underSearchCap,
 } from "../core/list-search";
 import { peopleByWord } from "../core/list-search-people";
-import { cached } from "../stats/cache";
+import { cached, clearCache } from "../stats/cache";
 import { type ChatAuthor, loadAuthors } from "./authors";
 import type { ObjectId } from "./db";
 
@@ -121,7 +121,10 @@ export async function listCouples(
 	});
 }
 
-/** How long a new couple can miss on its partners' profile pages. */
+/**
+ * How long a new couple can miss on its partners' profile pages: only on
+ * another API process than the one the wedding came in on.
+ */
 const PARTNERS_TTL_MS = 30_000;
 const PARTNERS_CACHE = "chat:couple-partners";
 
@@ -140,6 +143,9 @@ const marriedPlayers = (): Promise<Set<string>> =>
 				).flat()
 			)
 	);
+
+/** After a wedding: both profiles show the couple at once. */
+export const forgetMarriedPlayers = (): void => clearCache(PARTNERS_CACHE);
 
 /**
  * `coupleOf` for a profile page. Every opened profile asks, and nearly nobody

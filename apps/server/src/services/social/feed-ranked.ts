@@ -19,6 +19,7 @@ import {
 import { type FeedFilter, feedFilter } from "./feed-filter";
 import { rankForYou, rankTrending } from "./feed-ranking";
 import {
+	amongIds,
 	readableOriginals,
 	resolveReposts,
 	serializeRows,
@@ -133,7 +134,7 @@ async function nextShown(
 	{ postIds }: Ranking,
 	from: number,
 	wanted: number,
-	{ filter, options, originals }: FeedFilter
+	visible: FeedFilter
 ): Promise<Placed[]> {
 	const shown: Placed[] = [];
 	let start = from;
@@ -142,13 +143,13 @@ async function nextShown(
 		const ids = postIds.slice(start, start + size);
 		// biome-ignore lint/performance/noAwaitInLoops: more ids are read only when these did not fill the page
 		const docs = await PostModel.find(
-			{ ...filter, _id: { $in: ids } },
+			amongIds(visible, ids),
 			POST_FIELDS,
-			options
+			visible.options
 		).lean<PostLean[]>();
 		// A repost has a place on the page only with the post behind it.
 		const behind = await readableOriginals(
-			originals,
+			visible.originals,
 			docs.flatMap((doc) => doc.repostOfId ?? [])
 		);
 		const byId = new Map(
