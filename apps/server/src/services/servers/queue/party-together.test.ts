@@ -103,6 +103,26 @@ describe("some of the party arrived and the server is full", () => {
 	});
 });
 
+describe("the leader waits on a full server, a member left the queue", () => {
+	const rows = [row("boss"), row("p1")];
+	const world = (first: number, second: number) =>
+		worldOf(server("a", first, "boss"), server("b", second, "p2"));
+
+	test("the rest get the next seat next to the leader", () => {
+		// p2 left alone and plays on another server of the list.
+		expect(planMatches(world(24, 24), rows, NOW)).toEqual([]);
+		expect(planMatches(world(23, 24), rows, NOW)).toEqual([
+			{ serverId: "a", steamIds: ["boss", "p1"] },
+		]);
+	});
+
+	test("with seats on both servers the leader stays where they are", () => {
+		expect(planMatches(world(23, 9), rows, NOW)).toEqual([
+			{ serverId: "a", steamIds: ["boss", "p1"] },
+		]);
+	});
+});
+
 describe("a member who plays there already", () => {
 	const world = worldOf(server("a", 23, "p1"), server("b", 9));
 	const [a] = [...world.values()] as [QueueServer];

@@ -9,7 +9,8 @@
 // - A party with somebody on one of the servers already follows them there: its
 //   leader at once, another member when that makes a game.
 // - Once some of a party arrived, or have a place kept, the others go there or
-//   wait for a seat there: never to another server.
+//   wait for a seat there: never to another server. Unless the leader plays on
+//   one of the servers and waits with them: that one is their first choice.
 import type { ServerQueueState } from "@hype/contracts/server-queue";
 
 /** Somebody whose page was not heard from this long does not start a game. */
@@ -153,8 +154,16 @@ function fixedServerOf(
 	if (goes) {
 		return goes.id;
 	}
+	// A leader who waits on one of them comes first, wherever a member went.
+	const leader = row.partyLeader ?? "";
+	const leaderWaits = theirs.some(
+		(one) => one.matchId === null && one.steamId === leader
+	);
+	if (leaderWaits && mine.some((server) => server.playing.has(leader))) {
+		return null;
+	}
 	const queued = new Set(theirs.map((one) => one.steamId));
-	const arrived = [row.partyLeader ?? "", ...(row.partyMembers ?? [])].filter(
+	const arrived = [leader, ...(row.partyMembers ?? [])].filter(
 		(steamId) => !queued.has(steamId)
 	);
 	for (const steamId of arrived) {
