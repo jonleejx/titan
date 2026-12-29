@@ -324,7 +324,9 @@ export function EventDetailView({ detail: loaded }: { detail: EventDetail }) {
 		<div className="space-y-5">
 			<ViewTracker eventId={event.id} />
 			<div className="flex flex-wrap items-center justify-between gap-3">
-				<BackLink href="/events">Events</BackLink>
+				<BackLink className="mb-0" href="/events">
+					Events
+				</BackLink>
 				<ModerationToolbar detail={detail} />
 			</div>
 

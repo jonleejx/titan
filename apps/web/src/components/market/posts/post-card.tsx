@@ -154,10 +154,10 @@ export function PostCard({
 								) : null}
 								<Link
 									aria-label={`View the trade post by ${post.user.name}`}
-									className={buttonVariants({
-										size: "sm",
-										variant: "secondary",
-									})}
+									className={cn(
+										buttonVariants({ size: "sm", variant: "outline" }),
+										"text-foreground"
+									)}
 									href={postHref(post)}
 									prefetch={false}
 								>

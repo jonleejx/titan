@@ -53,7 +53,14 @@ export function MarkRun({ id, valid }: { id: string; valid: boolean }) {
 			) : (
 				<BanIcon data-icon="inline-start" />
 			)}
-			{label}
+			{/* A phone has room for one word beside the waves (#5384). */}
+			{valid ? (
+				label
+			) : (
+				<span>
+					Invalidate<span className="max-sm:sr-only"> run</span>
+				</span>
+			)}
 		</ReasonDialog>
 	);
 }

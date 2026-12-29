@@ -45,7 +45,9 @@ export function ItemHistoryView({ initial }: { initial: ItemHistory }) {
 	return (
 		<PageContainer className="space-y-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
-				<BackLink href="/drops">Recent drops</BackLink>
+				<BackLink className="mb-0" href="/drops">
+					Recent drops
+				</BackLink>
 				{/* This copy's item in the catalog: how to get one, its value (#1078). */}
 				<div className="flex flex-wrap items-center gap-2">
 					<ShareHistoryButton history={initial} />

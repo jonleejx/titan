@@ -49,11 +49,11 @@ export function RunNotes({
 		return null;
 	}
 	return (
-		<div className="mt-1.5 flex flex-wrap items-start gap-x-4 gap-y-2 whitespace-normal text-muted-foreground text-xs">
+		<div className="mt-1.5 flex flex-wrap items-start gap-2 whitespace-normal text-muted-foreground text-xs sm:gap-x-4">
 			{noted || children ? (
 				<div
 					className={cn(
-						"min-w-0 flex-1 space-y-1",
+						"min-w-16 flex-1 space-y-1",
 						noted && "max-sm:basis-full"
 					)}
 				>

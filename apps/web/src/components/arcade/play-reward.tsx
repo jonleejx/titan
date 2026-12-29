@@ -57,9 +57,7 @@ export function playRewardText(
 		parts.push(`+${formatNumber(play.battlepassXp)} battle pass XP`);
 	}
 	if (play.dailyGems > 0) {
-		parts.push(
-			`+${countLabel(play.dailyGems, "gem")} for today's Play the Arcade task`
-		);
+		parts.push(`+${countLabel(play.dailyGems, "gem")} for today's arcade task`);
 	}
 	if (parts.length > 0) {
 		return `${parts.join(", ")}.`;

@@ -1,3 +1,4 @@
+import { fullNumber } from "@hype/contracts/number-format";
 import type {
 	Eligibility,
 	EligibilityCheck,
@@ -11,10 +12,10 @@ import { partSegments } from "@/components/steps/stepper-model";
 import { LinkDiscordButton } from "./link-discord-button";
 
 const UNIT: Record<EligibilityCheck["unit"], (n: number) => string> = {
-	cases: (n) => String(n),
-	days: (n) => `${n} ${n === 1 ? "day" : "days"}`,
-	hours: (n) => `${n} h`,
-	level: (n) => `Lv ${n}`,
+	cases: fullNumber,
+	days: (n) => `${fullNumber(n)} ${n === 1 ? "day" : "days"}`,
+	hours: (n) => `${fullNumber(n)} h`,
+	level: (n) => `Lv ${fullNumber(n)}`,
 	yes: (n) => (n > 0 ? "Done" : "Not yet"),
 };
 
