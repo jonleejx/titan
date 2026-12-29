@@ -69,10 +69,13 @@ function TradeBody({
 export function WishTradeDialog({
 	copyId,
 	onClose,
+	onSent,
 	player,
 }: {
 	copyId: string;
 	onClose: () => void;
+	/** The offer went out: this window can be closed by then. */
+	onSent: () => void;
 	player: WishPlayer;
 }) {
 	const t = useT();
@@ -99,7 +102,7 @@ export function WishTradeDialog({
 				<TradeBody
 					copyId={copyId}
 					onSent={() => {
-						onClose();
+						onSent();
 						invalidate();
 					}}
 					player={player}

@@ -13,7 +13,8 @@ import { GiftWishDialog } from "./gift-wish-dialog";
 import { GiveWishDialog } from "./give-wish-dialog";
 import { JustGotDialog } from "./just-got-dialog";
 import { useGiftWish } from "./use-gift-wish";
-import type { WishOption, WishPlayer } from "./wish-list";
+import { useGiveWish } from "./use-give-wish";
+import { afterOffer, type WishOption, type WishPlayer } from "./wish-list";
 import { WishTradeDialog } from "./wish-trade-dialog";
 
 /** The open window, with the item as it was when it was pressed. */
@@ -51,6 +52,10 @@ export function WishWindows({
 		},
 		player,
 	});
+	const give = useGiveWish({
+		onSent: (itemId) => onAct((now) => afterOffer(now, "give", itemId)),
+		player,
+	});
 	const close = () => onAct(null);
 	const mine = act?.wish.mine;
 	return (
@@ -66,6 +71,7 @@ export function WishWindows({
 			) : null}
 			{act?.kind === "give" && mine ? (
 				<GiveWishDialog
+					give={give}
 					mine={mine}
 					onClose={close}
 					onTrade={() => onAct({ kind: "trade", wish: act.wish })}
@@ -74,7 +80,14 @@ export function WishWindows({
 				/>
 			) : null}
 			{act?.kind === "trade" && mine ? (
-				<WishTradeDialog copyId={mine.copyId} onClose={close} player={player} />
+				<WishTradeDialog
+					copyId={mine.copyId}
+					onClose={close}
+					onSent={() =>
+						onAct((now) => afterOffer(now, "trade", act.wish.item.id))
+					}
+					player={player}
+				/>
 			) : null}
 			{act?.kind === "gone" ? (
 				<JustGotDialog onClose={close} player={player} wish={act.wish} />

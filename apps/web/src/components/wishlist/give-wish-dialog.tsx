@@ -15,15 +15,7 @@ import { Textarea } from "@hype/ui/components/textarea";
 import { ArrowLeftRightIcon } from "lucide-react";
 import { useId, useState } from "react";
 
-import { useInvalidateCommerce } from "@/components/commerce/hooks";
-import {
-	EMPTY_DRAFT,
-	sendOfferBody,
-} from "@/components/market/offer-builder/offer-draft";
-import { sendOfferRequest } from "@/components/market/offer-source";
-import type { SendOfferBody } from "@/components/market/types";
-import { useMarketAction } from "@/components/market/use-market-action";
-
+import type { useGiveWish } from "./use-give-wish";
 import type { WishOption, WishPlayer } from "./wish-list";
 import { WishWindowTop } from "./wish-window";
 
@@ -33,12 +25,14 @@ const copiesLine = (spare: number, name: string) =>
 		: `You have ${spare} to spare. One of them goes to ${name} for free.`;
 
 export function GiveWishDialog({
+	give,
 	mine,
 	onClose,
 	onTrade,
 	player,
 	wish,
 }: {
+	give: ReturnType<typeof useGiveWish>;
 	mine: WishMine;
 	onClose: () => void;
 	/** Ask for something back: the full offer window. */
@@ -48,19 +42,6 @@ export function GiveWishDialog({
 }) {
 	const [message, setMessage] = useState("");
 	const id = useId();
-	const invalidate = useInvalidateCommerce();
-	const send = useMarketAction(
-		(body: SendOfferBody, { idempotencyKey }) =>
-			sendOfferRequest(body, idempotencyKey),
-		{
-			onSuccess: () => {
-				onClose();
-				invalidate();
-			},
-			success: () =>
-				`Offer sent. ${player.name} has to accept it before anything moves.`,
-		}
-	);
 	return (
 		<Dialog onOpenChange={(open) => (open ? undefined : onClose())} open>
 			<DialogContent>
@@ -83,7 +64,7 @@ export function GiveWishDialog({
 					{mine.canTrade ? (
 						<Button
 							className="max-md:h-11"
-							disabled={send.isPending}
+							disabled={give.busy}
 							onClick={onTrade}
 							variant="secondary"
 						>
@@ -92,22 +73,9 @@ export function GiveWishDialog({
 						</Button>
 					) : null}
 					<Button
-						busy={send.isPending}
+						busy={give.busy}
 						className="max-md:h-11"
-						onClick={() =>
-							send.mutate(
-								sendOfferBody(
-									{
-										...EMPTY_DRAFT,
-										mine: { ...EMPTY_DRAFT.mine, items: [mine.copyId] },
-									},
-									message,
-									player.id,
-									"",
-									true
-								)
-							)
-						}
+						onClick={() => give.send(wish.item.id, mine.copyId, message)}
 					>
 						Send offer
 					</Button>

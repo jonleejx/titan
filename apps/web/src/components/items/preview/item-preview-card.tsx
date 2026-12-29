@@ -130,7 +130,8 @@ function CardWish({
 }) {
 	return !itemId || (copy && places?.owned) ? null : (
 		<WishButton
-			className="dark absolute top-2 right-2 z-10 bg-[#776b5f]/35 hover:bg-[#8c7f71] max-md:size-11"
+			// On a phone below the drawer's handle and its close button.
+			className="dark absolute top-2 right-2 z-10 bg-[#776b5f]/35 hover:bg-[#8c7f71] max-md:top-12 max-md:size-11"
 			itemId={itemId}
 		/>
 	);

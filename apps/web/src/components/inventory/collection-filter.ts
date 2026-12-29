@@ -84,6 +84,16 @@ export const isBookFiltered = (query: BookQuery): boolean =>
 			query.wished
 	);
 
+/**
+ * Whether the kept "On my wishlist" has nothing left to show. Its chip is gone
+ * by then, so a choice left on would hide the book at the next heart (#4987).
+ * `count` is null while the wishlist is not read.
+ */
+export const isWishedOver = (
+	wished: "" | "yes",
+	count: number | null
+): boolean => wished === "yes" && count === 0;
+
 const inState = (item: CollectionItem, state: BookQuery["state"]): boolean => {
 	if (state === "") {
 		return true;

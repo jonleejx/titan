@@ -17,6 +17,9 @@ import { toggledIds } from "./wish-ids";
 export const WISHLIST_KEY = ["commerce", "wishlist"] as const;
 export const WISH_IDS_KEY = [...WISHLIST_KEY, "ids"] as const;
 
+/** One after another: the last press on a heart is the one that stays. */
+const HEART_KEY = ["wishlist-heart"] as const;
+
 const IDS_STALE_MS = 60_000;
 
 /** The items on the signed-in player's wishlist (nothing when signed out). */
@@ -45,38 +48,35 @@ interface ToggleVars {
 	on: boolean;
 }
 
-/** What onMutate saved, so onError can put the hearts back. */
-interface ToggleContext {
-	previous: WishIds | undefined;
-}
-
 /** Put an item on the list or take it off; the heart changes at once. */
 export function useToggleWish() {
 	const queryClient = useQueryClient();
 	const refresh = useRefreshWishlist();
-	return useMutation<WishResult, Error, ToggleVars, ToggleContext>({
+	const show = ({ itemId, on }: ToggleVars) =>
+		queryClient.setQueryData<WishIds>(WISH_IDS_KEY, (list) =>
+			list ? { ...list, ids: toggledIds(list.ids, itemId, on) } : list
+		);
+	return useMutation<WishResult, Error, ToggleVars>({
 		meta: { refreshed: true },
 		mutationFn: ({ itemId, on }) => {
 			const path = `/api/commerce/wishlist/items/${itemId}`;
 			return on ? api.put<WishResult>(path) : api.delete<WishResult>(path);
 		},
-		onError: (error, _vars, context) => {
-			if (context?.previous) {
-				queryClient.setQueryData(WISH_IDS_KEY, context.previous);
-			}
+		mutationKey: HEART_KEY,
+		onError: (error, { itemId, on }) => {
+			// Only this heart: another one may have changed since.
+			show({ itemId, on: !on });
 			toastError(error);
 		},
-		onMutate: async ({ itemId, on }) => {
+		onMutate: async (press) => {
 			await queryClient.cancelQueries({ queryKey: WISH_IDS_KEY });
-			const previous = queryClient.getQueryData<WishIds>(WISH_IDS_KEY);
-			if (previous) {
-				queryClient.setQueryData<WishIds>(WISH_IDS_KEY, {
-					...previous,
-					ids: toggledIds(previous.ids, itemId, on),
-				});
-			}
-			return { previous };
+			show(press);
 		},
-		onSettled: refresh,
+		// A list read before the last press is saved would undo that heart.
+		onSettled: () =>
+			queryClient.isMutating({ mutationKey: HEART_KEY }) > 1
+				? undefined
+				: refresh(),
+		scope: { id: "wishlist-heart" },
 	});
 }

@@ -77,7 +77,7 @@ export function OwnWishRows({ items }: { items: readonly Wish[] }) {
 		setSaid(`${items[from]?.item.name} moved to ${to + 1} of ${ids.length}`);
 		return next;
 	};
-	const { drag, start } = useRowDrag(list, ids, move);
+	const { drag, start } = useRowDrag(list, ids, move, true);
 	const onKey = (event: KeyboardEvent, id: string, at: number) => {
 		const to = keyPlace(event.key, at, ids.length);
 		if (to === null) {
@@ -147,6 +147,8 @@ export function OwnWishRows({ items }: { items: readonly Wish[] }) {
 										id={gripId(id)}
 										onKeyDown={(event) => onKey(event, id, i)}
 										onPointerDown={start(id)}
+										// Else the first row pulled down refreshes the page too.
+										onTouchStart={(event) => event.stopPropagation()}
 										type="button"
 									>
 										<GripVerticalIcon className="size-4" />

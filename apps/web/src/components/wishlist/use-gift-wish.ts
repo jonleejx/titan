@@ -50,9 +50,9 @@ export function useGiftWish({
 	const attempts = useAttemptKeys();
 	const invalidate = useInvalidateCommerce();
 	// The price a refusal named, until the list on the page has it too.
-	const [named, setNamed] = useState<(WishPrice & { itemId: string }) | null>(
-		null
-	);
+	const [named, setNamed] = useState<
+		(WishPrice & { itemId: string; listed?: number }) | null
+	>(null);
 	const send = useMutation({
 		meta: { refreshed: true },
 		mutationFn: (sent: SentWish) => {
@@ -76,6 +76,7 @@ export function useGiftWish({
 					amount,
 					currency: changedCurrency(error),
 					itemId: sent.wish.item.id,
+					listed: sent.wish.shop?.salePrice,
 				});
 			}
 			if (error instanceof ApiError && error.code === "WISH_GONE") {
@@ -92,7 +93,7 @@ export function useGiftWish({
 	});
 	/** What the shop asks for it, as far as this page knows. */
 	const priceOf = ({ item, shop }: WishOption): WishPrice | null => {
-		if (named?.itemId === item.id) {
+		if (named?.itemId === item.id && named.listed === shop?.salePrice) {
 			return named;
 		}
 		return shop && { amount: shop.salePrice, currency: shop.currency };

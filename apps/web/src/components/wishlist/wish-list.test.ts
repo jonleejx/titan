@@ -1,11 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+	afterOffer,
 	filterCounts,
 	giveLine,
 	inOrder,
 	type PlayerWish,
+	putBack,
 	saleLabel,
+	sendLast,
 	underFilter,
 } from "./wish-list";
 
@@ -91,6 +94,59 @@ test("a new order keeps a row that came in meanwhile, at the end", () => {
 		"a",
 		"new",
 	]);
+});
+
+describe("an item put back with Undo", () => {
+	const before = ["a", "b", "c", "d"];
+
+	test("goes back to its place", () => {
+		expect(putBack(["a", "c", "d"], "b", before)).toEqual(before);
+		expect(putBack(["b", "c", "d"], "a", before)).toEqual(before);
+		expect(putBack(["a", "b", "c"], "d", before)).toEqual(before);
+		expect(putBack([], "a", ["a"])).toEqual(["a"]);
+	});
+
+	test("keeps a move and a new item made since then", () => {
+		expect(putBack(["d", "a", "c"], "b", before)).toEqual(["d", "a", "b", "c"]);
+		expect(putBack(["new", "b", "c", "d"], "a", before)).toEqual([
+			"new",
+			...before,
+		]);
+	});
+
+	test("twice changes nothing, and so does its neighbour coming back", () => {
+		expect(putBack(before, "b", before)).toEqual(before);
+		// "b" went first, then "c"; "c" comes back first.
+		const one = putBack(["a", "d"], "c", ["a", "c", "d"]);
+		expect(putBack(one, "b", before)).toEqual(before);
+	});
+});
+
+test("of many orders in a row only the last one is sent", async () => {
+	let latest = 0;
+	const sent: number[] = [];
+	const order = (n: number) => {
+		latest = n;
+		return sendLast(
+			() => Promise.resolve(sent.push(n)),
+			() => latest !== n,
+			1
+		);
+	};
+	await Promise.all([order(1), order(2), order(3)]);
+	expect(sent).toEqual([3]);
+	await order(4);
+	expect(sent).toEqual([3, 4]);
+});
+
+test("a sent offer closes its own window, never another one", () => {
+	const give = { kind: "give", wish: wish("a") };
+	expect(afterOffer(give, "give", "a")).toBeNull();
+	expect(afterOffer(null, "give", "a")).toBeNull();
+	const other = { kind: "give", wish: wish("b") };
+	expect(afterOffer(other, "give", "a")).toBe(other);
+	const trade = { kind: "trade", wish: wish("a") };
+	expect(afterOffer(trade, "give", "a")).toBe(trade);
 });
 
 test("the sale is a part of the price", () => {

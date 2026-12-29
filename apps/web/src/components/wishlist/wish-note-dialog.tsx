@@ -29,6 +29,13 @@ export function WishNoteDialog({
 }) {
 	const [note, setNote] = useState(wish.note);
 	const save = useWishNote();
+	const keep = () => {
+		const text = note.trim();
+		if (text !== wish.note) {
+			save.mutate({ itemId: wish.item.id, note: text });
+		}
+		onClose();
+	};
 	return (
 		<Dialog onOpenChange={(open) => (open ? undefined : onClose())} open>
 			<DialogContent>
@@ -42,11 +49,7 @@ export function WishNoteDialog({
 					className="space-y-4"
 					onSubmit={(event) => {
 						event.preventDefault();
-						const text = note.trim();
-						if (text !== wish.note) {
-							save.mutate({ itemId: wish.item.id, note: text });
-						}
-						onClose();
+						keep();
 					}}
 				>
 					<Input
@@ -64,7 +67,7 @@ export function WishNoteDialog({
 								className="max-md:h-11"
 								onClick={() => {
 									onTop();
-									onClose();
+									keep();
 								}}
 								variant="secondary"
 							>

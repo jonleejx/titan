@@ -37,7 +37,7 @@ import { type WishAct, WishWindows } from "./wish-windows";
 
 /** The player does not show their list to the viewer: nothing to try again. */
 const isRefusal = (error: unknown): error is ApiError =>
-	error instanceof ApiError && error.status < 500;
+	error instanceof ApiError && (error.status === 403 || error.status === 404);
 
 function Filters({
 	items,
@@ -50,7 +50,7 @@ function Filters({
 }) {
 	const counts = filterCounts(items);
 	return counts.length > 1 ? (
-		<div className="-mx-4 -my-1 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
+		<div className="-mx-4 -mt-1 mb-3 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
 			{counts.map(({ count, filter }) => (
 				<FilterChip
 					count={count}
@@ -118,7 +118,6 @@ export function PlayerWishlist({
 		queryFn: () =>
 			api.get<PlayerWishes>(`/api/commerce/wishlist/players/${steamId}`),
 		queryKey: [...WISHLIST_KEY, "player", steamId],
-		retry: (count, failure) => !isRefusal(failure) && count < 2,
 	});
 	if (isRefusal(error)) {
 		return <HiddenTab message={error.message} />;

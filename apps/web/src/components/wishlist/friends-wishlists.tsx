@@ -83,7 +83,7 @@ function Pictures({
 function BirthdayCard({ friend }: { friend: Friend }) {
 	const { birthday, player } = friend;
 	return (
-		<li className="flex flex-col gap-4 rounded-xl bg-amber-500/15 p-4 md:col-span-2 md:flex-row md:items-center">
+		<li className="flex flex-col gap-4 rounded-xl bg-amber-500/15 p-4 md:col-span-2 md:flex-row md:flex-wrap md:items-center lg:flex-nowrap">
 			<div className="flex min-w-0 flex-1 items-center gap-4">
 				<PlayerPicture className="size-19" player={player} />
 				<div className="min-w-0 space-y-1">
@@ -100,7 +100,7 @@ function BirthdayCard({ friend }: { friend: Friend }) {
 			</div>
 			<Pictures className="md:w-72 md:shrink-0 lg:w-118" friend={friend} />
 			<Button
-				className="max-md:h-11"
+				className="max-lg:w-full max-md:h-11"
 				nativeButton={false}
 				render={<Link href={listHref(friend)} />}
 			>

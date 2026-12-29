@@ -103,6 +103,58 @@ export function inOrder<T extends Pick<Wish, "item">>(
 	return [...items].sort((a, b) => at(a) - at(b));
 }
 
+/**
+ * `ids` with an item back on the list: after the nearest one that was above it
+ * in `before`, else over the nearest one below it. Moves made since then stay.
+ */
+export function putBack(
+	ids: readonly string[],
+	id: string,
+	before: readonly string[]
+): string[] {
+	const rest = ids.filter((one) => one !== id);
+	const was = before.indexOf(id);
+	const above = before.slice(0, was).findLast((one) => rest.includes(one));
+	const below = before.slice(was + 1).find((one) => rest.includes(one));
+	let at = 0;
+	if (above !== undefined) {
+		at = rest.indexOf(above) + 1;
+	} else if (below !== undefined) {
+		at = rest.indexOf(below);
+	}
+	return [...rest.slice(0, at), id, ...rest.slice(at)];
+}
+
+/**
+ * Sends an order, unless a later one takes its place now or within a moment: a
+ * held arrow key makes thirty a second, the server takes sixty a minute.
+ */
+export async function sendLast<T>(
+	send: () => Promise<T>,
+	replaced: () => boolean,
+	waitMs = 250
+): Promise<T | null> {
+	if (!replaced()) {
+		await new Promise((done) => {
+			setTimeout(done, waitMs);
+		});
+	}
+	return replaced() ? null : send();
+}
+
+/**
+ * The window to show once an offer is sent: the one it came from closes.
+ * Another one can be open by the time the answer is here, and it stays.
+ */
+export function afterOffer<
+	T extends { kind: string; wish: Pick<WishOption, "item"> },
+>(now: T | null, kind: T["kind"], itemId: string): T | null {
+	if (now === null) {
+		return null;
+	}
+	return now.kind === kind && now.wish.item.id === itemId ? null : now;
+}
+
 /** "-20%", or null while the shop asks the full price. */
 export function saleLabel(
 	shop: Pick<NonNullable<Wish["shop"]>, "sale"> | null

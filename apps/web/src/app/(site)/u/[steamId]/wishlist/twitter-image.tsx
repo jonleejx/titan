@@ -22,5 +22,5 @@ export default async function Image({
 	params: Promise<{ steamId: string }>;
 }) {
 	const { steamId } = await params;
-	return cardImage(loadWishlist(steamId), drawDetail, CARD_CACHE.inventory);
+	return cardImage(loadWishlist(steamId), drawDetail, CARD_CACHE.wishlist);
 }

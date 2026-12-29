@@ -54,7 +54,9 @@ export function WishWindowTop({
 		<div className="flex items-center gap-4">
 			<WishPicture item={item} />
 			<DialogHeader className="min-w-0 flex-1 gap-2 text-left">
-				<DialogTitle>{title}</DialogTitle>
+				<DialogTitle className="break-words leading-tight md:pr-6">
+					{title}
+				</DialogTitle>
 				<DialogDescription className="space-y-2" render={<div />}>
 					<p className="font-medium text-foreground">
 						<ColouredText text={shownName(item)} />

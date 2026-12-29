@@ -5,11 +5,11 @@
 import type { InventoryOwner } from "@hype/contracts/inventory";
 import type { BookGaps } from "@hype/contracts/wishlist";
 import { useQuery } from "@tanstack/react-query";
-import dynamic from "next/dynamic";
 import {
 	createContext,
 	type ReactNode,
 	useContext,
+	useEffect,
 	useMemo,
 	useState,
 } from "react";
@@ -17,18 +17,10 @@ import {
 import { useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api-client";
 
+import { BookWishWindows, preloadWishWindows } from "./book-wish-windows";
 import type { BookWishes } from "./book-wishes";
 import { useWishIds, WISHLIST_KEY } from "./use-wishlist";
 import type { WishAct } from "./wish-windows";
-
-/*
- * The gift and trade windows, in a chunk of their own: with the offer builder
- * in them they would otherwise be first-load JS of every collection book
- * (bundle budget). Only a friend's book asks for them.
- */
-const WishWindows = dynamic(() =>
-	import("./wish-windows").then((m) => m.WishWindows)
-);
 
 const BookWishesContext = createContext<BookWishes | null>(null);
 
@@ -79,11 +71,16 @@ function OtherBook({
 				: null,
 		[data]
 	);
+	useEffect(() => {
+		if (wishes) {
+			preloadWishWindows();
+		}
+	}, [wishes]);
 	return (
 		<BookWishesContext value={wishes}>
 			{children}
 			{data ? (
-				<WishWindows
+				<BookWishWindows
 					act={act}
 					onAct={setAct}
 					player={{ avatar, id: data.playerId, name, steamId }}

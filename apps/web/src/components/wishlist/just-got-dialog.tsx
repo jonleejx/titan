@@ -29,7 +29,7 @@ export function JustGotDialog({
 				<div className="flex items-center gap-4">
 					<WishPicture item={wish.item} />
 					<DialogHeader className="min-w-0 flex-1 text-left">
-						<DialogTitle className="break-words font-display font-extrabold text-xl uppercase leading-tight">
+						<DialogTitle className="break-words font-display font-extrabold text-xl uppercase leading-tight md:pr-6">
 							{player.name} no longer needs this
 						</DialogTitle>
 						<DialogDescription>

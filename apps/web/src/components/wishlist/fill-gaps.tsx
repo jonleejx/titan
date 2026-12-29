@@ -85,7 +85,7 @@ export function FillGaps({ items }: { items: readonly CollectionItem[] }) {
 				<strong className="font-semibold">{title}</strong>
 				<span className="text-muted-foreground">{line}</span>
 			</p>
-			<ul className="grid grid-cols-1 gap-2 md:grid-cols-3">
+			<ul className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
 				{(all ? options : options.slice(0, SHOWN)).map((wish) => (
 					<GapCard key={wish.item.id} onAct={wishes.onAct} wish={wish} />
 				))}

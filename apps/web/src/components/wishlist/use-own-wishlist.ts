@@ -17,12 +17,15 @@ import { api } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
 
 import { useRefreshWishlist, WISHLIST_KEY } from "./use-wishlist";
-import { inOrder } from "./wish-list";
+import { inOrder, putBack, sendLast } from "./wish-list";
 
 const URL = "/api/commerce/wishlist";
 const OWN_KEY = [...WISHLIST_KEY, "own"] as const;
 /** One after another: the last order the player made is the one that stays. */
 const CHANGE_KEY = ["wishlist-change"] as const;
+const ORDER_KEY = [...CHANGE_KEY, "order"] as const;
+/** Time enough to read the message and take a mistake back. */
+const UNDO_MS = 10_000;
 
 export const useOwnWishlist = () =>
 	useQuery({
@@ -64,11 +67,17 @@ const CHANGE = {
 
 /** Puts the list in the order of these item ids. */
 export function useOrderWishes() {
+	const queryClient = useQueryClient();
 	const show = useShow();
 	const onSettled = useSettled();
 	return useMutation({
 		...CHANGE,
-		mutationFn: saveOrder,
+		mutationFn: (ids: string[]) =>
+			sendLast(
+				() => saveOrder(ids),
+				() => queryClient.isMutating({ mutationKey: ORDER_KEY }) > 1
+			),
+		mutationKey: ORDER_KEY,
 		onMutate: (ids: string[]) =>
 			show((list) => ({ ...list, items: inOrder(list.items, ids) })),
 		onSettled,
@@ -95,13 +104,14 @@ export function useWishNote() {
 }
 
 interface Removed {
-	/** The list before it was taken off. */
+	/** The list before it was taken off; for Undo, the list with it back. */
 	ids: string[];
 	wish: Wish;
 }
 
 /** Takes an item off the list, with a message to put it back where it was. */
 export function useRemoveWish() {
+	const queryClient = useQueryClient();
 	const show = useShow();
 	const onSettled = useSettled();
 	const undo = useMutation({
@@ -132,9 +142,15 @@ export function useRemoveWish() {
 				items: list.items.filter(({ item }) => item.id !== wish.item.id),
 			})),
 		onSettled,
-		onSuccess: (_answer, removed) => {
-			toast(`${removed.wish.item.name} is off your wishlist`, {
-				action: { label: "Undo", onClick: () => undo.mutate(removed) },
+		onSuccess: (_answer, { ids, wish }) => {
+			const putItBack = () => {
+				const list = queryClient.getQueryData<OwnWishlist>(OWN_KEY);
+				const now = list?.items.map(({ item }) => item.id) ?? ids;
+				undo.mutate({ ids: putBack(now, wish.item.id, ids), wish });
+			};
+			toast(`${wish.item.name} is off your wishlist`, {
+				action: { label: "Undo", onClick: putItBack },
+				duration: UNDO_MS,
 			});
 		},
 	});
