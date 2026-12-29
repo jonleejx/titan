@@ -275,6 +275,7 @@ export const NO_PREVIEW: Readonly<Record<string, string>> = {
 	"titan-trade-url": ADDRESS,
 	tradeOffersSteam: WHO_SENDS,
 	tradeOffersTitan: WHO_SENDS,
+	wishlist: WHO_SEES,
 	// Customization
 	menu: "Opens the editor of the menu, which shows the menu itself.",
 	// Game

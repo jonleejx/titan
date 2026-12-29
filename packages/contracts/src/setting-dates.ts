@@ -132,6 +132,7 @@ export const SETTING_DATES = {
 			"readTicks",
 		],
 		"2026-12-27": ["privateContracts"],
+		"2026-12-29": ["wishlist"],
 	},
 	right: {
 		"2026-12-22": ["sidePanel", "panelMode", "panelInterval"],
