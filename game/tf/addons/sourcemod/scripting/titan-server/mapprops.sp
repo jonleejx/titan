@@ -24,6 +24,13 @@ void MapProps_OnMapInit(const char[] map)
 			entry.Get(key, _, _, model, sizeof(model));
 			found = MapProps_Model(map, model, sizeof(model), scale, sizeof(scale));
 		}
+		int texture = found ? -1 : entry.FindKey("texture");
+		if (texture != -1)
+		{
+			entry.Get(texture, _, _, model, sizeof(model));
+			found = MapProps_Decal(map, model);
+			model[0] = '\0';
+		}
 		bool gone = found && model[0] == '\0';
 		if (found && !gone && key != -1)
 		{
@@ -79,7 +86,7 @@ void MapProps_OnMapInit(const char[] map)
 		delete point;
 		changed++;
 	}
-	LogMessage("Map props: %d on %s had a model, sky or point that does not exist", changed, map);
+	LogMessage("Map props: %d on %s had a model, picture, sky or point that does not exist", changed, map);
 }
 
 void MapProps_OnMapStart()

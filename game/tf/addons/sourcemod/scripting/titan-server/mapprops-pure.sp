@@ -20,6 +20,13 @@ static const char MAPPROPS_MODELS[][][] =
 	{ "mvm_decoyinvasion", "models/props_facemovie/gun_bracket/gun_bracket.mdl", "", "" },
 	{ "mvm_wizardry", "models/player/items/all_class/xms_soldier_beard.mdl", "", "" },
 	{ "mvm_winter_b5", "models/custom/player/gaben/pyro.mdl", "", "" },
+	{ "slender_krusty_krab_b1", "spongebob/flower1.vmt", "", "" },
+	{ "slender_krusty_krab_b1", "spongebob/flower2.vmt", "", "" },
+	{ "slender_krusty_krab_b1", "spongebob/flower3.vmt", "", "" },
+	{ "slender_krusty_krab_b1", "spongebob/flower4.vmt", "", "" },
+	{ "slender_krusty_krab_b1", "spongebob/flower5.vmt", "", "" },
+	{ "slender_krusty_krab_b1", "spongebob/flower6.vmt", "", "" },
+	{ "slender_krusty_krab_b1", "spongebob/flower7.vmt", "", "" },
 };
 
 /** Map, the model that its ammo and health packs ask for and nobody has, and the game's own one (#3887). */
@@ -31,6 +38,15 @@ static const char MAPPROPS_PICKUPS[][][] =
 	{ "vsh_polar_express_public", "models/items/healthkit_small_c.mdl", "models/items/medkit_small.mdl" },
 	{ "vsh_polar_express_public", "models/items/medkit_medium_c.mdl", "models/items/medkit_medium.mdl" },
 	{ "vsh_hakurei_shrine_v3", "models/items/plate_steak.mdl", "models/items/plate.mdl" },
+};
+
+/** Map, and a picture on its walls that nobody has: it goes, else players see a purple square (#5370). */
+static const char MAPPROPS_DECALS[][][] =
+{
+	{ "slender_zombie_mall_a2_demonhamster", "decals/offwllvent" },
+	{ "slender_zombie_mall_a2_demonhamster", "decals/miloutlet001" },
+	{ "slender_zombie_mall_a2_demonhamster", "decals/parkingw" },
+	{ "slender_zombie_mall_a2_demonhamster", "decals/parkingn" },
 };
 
 /** Map, and the sky it means: its own setting names one that does not exist (#4200). */
@@ -64,6 +80,9 @@ static const char MAPPROPS_FILES[][][] =
 	{ "slender_skyhigh_vshfit_a1", "materials/concrete/concrete_floor_10.vmt" },
 	{ "slender_fiveroundsatfreddys_b5", "materials/models/i6nis/bonnie/freddy_skeleton.vmt" },
 	{ "slender_containmentbreach_v2a", "materials/effects/invulnfx_red.vmt" },
+	{ "slender_atomics_b5", "sound/slender/gift_pickup.wav" },
+	{ "slender_toy_fort_b3_fix1", "materials/jofre_stuff/monika_disappointed.vmt" },
+	{ "slender_toy_fort_b3_fix1", "materials/jofre_stuff/monika_disappointed.vtf" },
 	{ "vsh_horyuji_v1", "materials/etude/hyane2.vtf" },
 	{ "vsh_horyuji_v1", "materials/etude/hyane3.vtf" },
 	{ "vsh_horyuji_v1", "materials/etude/yanefinal.vtf" },
@@ -93,6 +112,13 @@ bool MapProps_Listed(const char[] map)
 	for (int i = 0; i < sizeof(MAPPROPS_PICKUPS); i++)
 	{
 		if (StrEqual(map, MAPPROPS_PICKUPS[i][0], false))
+		{
+			return true;
+		}
+	}
+	for (int i = 0; i < sizeof(MAPPROPS_DECALS); i++)
+	{
+		if (StrEqual(map, MAPPROPS_DECALS[i][0], false))
 		{
 			return true;
 		}
@@ -157,6 +183,19 @@ bool MapProps_Model(const char[] map, char[] model, int maxlen, char[] scale, in
 		{
 			strcopy(model, maxlen, MAPPROPS_MODELS[i][2]);
 			strcopy(scale, scaleLen, MAPPROPS_MODELS[i][3]);
+			return true;
+		}
+	}
+	return false;
+}
+
+/** True for a picture on a wall that nobody has. */
+bool MapProps_Decal(const char[] map, const char[] texture)
+{
+	for (int i = 0; i < sizeof(MAPPROPS_DECALS); i++)
+	{
+		if (StrEqual(map, MAPPROPS_DECALS[i][0], false) && StrEqual(texture, MAPPROPS_DECALS[i][1], false))
+		{
 			return true;
 		}
 	}

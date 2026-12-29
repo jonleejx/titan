@@ -46,6 +46,7 @@
 // hitloop.sp stops hits that cause each other without end, which fill the stack and crash the server (#2837).
 // mapslots.sp keeps the "force melee" zones of maps from closing menus (#2585).
 // mapprops.sp mends props, pickups and skies of maps that nobody ever shipped, and offers files that are missing (#3709, #3887, #4200).
+// mapsounds.sp gives sounds of maps that nobody has a sound of the game, and old voice lines their mp3 (#5370, #5371).
 // voicechat.sp switches voice chat between players (#1919).
 // voicelines.sp precaches a listed voice line when it first plays (#1579).
 //
@@ -162,6 +163,8 @@
 #include "titan-server/mapslots.sp"
 #include "titan-server/mapprops-pure.sp"
 #include "titan-server/mapprops.sp"
+#include "titan-server/mapsounds-pure.sp"
+#include "titan-server/mapsounds.sp"
 #include "titan-server/freezes-pure.sp"
 #include "titan-server/freezes.sp"
 #include "titan-server/hitloop-pure.sp"
@@ -296,6 +299,7 @@ public void OnMapInit(const char[] mapName)
 {
 	MapSlots_OnMapInit(mapName);
 	MapProps_OnMapInit(mapName);
+	MapSounds_OnMapInit(mapName);
 }
 
 public void OnMapStart()

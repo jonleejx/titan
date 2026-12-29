@@ -22,6 +22,7 @@ public void OnPluginStart()
 	Tests_Run("MapProps_Find takes a prop out or gives it a model", Test_Find);
 	Tests_Run("MapProps_Find leaves other props and maps", Test_Other);
 	Tests_Run("MapProps_Model swaps or drops a model nobody has", Test_Model);
+	Tests_Run("MapProps_Decal knows the pictures nobody has", Test_Decal);
 	Tests_Run("MapProps_Pickup gives a pack the game's model", Test_Pickup);
 	Tests_Run("MapProps_Sky names the sky a map means", Test_Sky);
 	Tests_Run("MapProps_NextPoint gives a teleporter its way out", Test_Points);
@@ -59,6 +60,17 @@ void Test_Model()
 	strcopy(model, sizeof(model), "models/custom/player/gaben/pyro.mdl");
 	AssertTrue("missing figure", MapProps_Model("mvm_winter_b5", model, sizeof(model), scale, sizeof(scale)));
 	AssertTrue("goes", model[0] == '\0' && scale[0] == '\0');
+}
+
+void Test_Decal()
+{
+	char model[PLATFORM_MAX_PATH] = "spongebob/flower7.vmt", scale[8];
+	AssertTrue("listed map", MapProps_Listed("slender_zombie_mall_a2_demonhamster"));
+	AssertTrue("missing picture", MapProps_Decal("slender_zombie_mall_a2_demonhamster", "decals/parkingw"));
+	AssertFalse("a picture that is there", MapProps_Decal("slender_zombie_mall_a2_demonhamster", "decals/decalstain001a"));
+	AssertFalse("another map", MapProps_Decal("slender_forest", "decals/parkingw"));
+	AssertTrue("missing sprite", MapProps_Model("slender_krusty_krab_b1", model, sizeof(model), scale, sizeof(scale)));
+	AssertTrue("sprite goes", model[0] == '\0');
 }
 
 void Test_Pickup()
@@ -110,5 +122,7 @@ void Test_Files()
 	AssertTrue("assault", CountFiles("slender_assault_final") == 5);
 	AssertTrue("containment breach", CountFiles("slender_containmentbreach_v2a") == 1);
 	AssertTrue("horyuji", CountFiles("vsh_horyuji_v1") == 3);
+	AssertTrue("atomics", CountFiles("slender_atomics_b5") == 1);
+	AssertTrue("toy fort", CountFiles("slender_toy_fort_b3_fix1") == 2);
 	AssertTrue("midas", CountFiles("slender_midas_v5") == 0);
 }

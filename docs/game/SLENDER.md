@@ -54,6 +54,9 @@ The Slender Fortress mode of the x1000 Multi-Mod servers: how it is set up, and 
   Five maps name seven more materials that nobody ever shipped (small text files by titan.tf that point to textures of the
   game or of the map, release `content-20261228-slender-maps`), and Egypt Mansion names a sky that does not exist (#4200).
   Atomics has no target for the exit pads of its arena; `mapprops.sp` adds it (#4344).
+  Atomics and Toy Fort name a sound and a picture that other maps pack (release `content-20261229-slender-sounds`). The
+  wall pictures of Zombie Mall and the flowers of Krusty Krab that nobody has go, and two sounds that nobody has become
+  one of the game (`titan-server/mapsounds.sp`, #5370).
 
 ## Credits
 

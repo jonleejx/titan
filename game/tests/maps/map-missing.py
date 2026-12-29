@@ -346,24 +346,25 @@ def load(name):
     return bz2.decompress(data) if data[:3] == b"BZh" else data
 
 
-def find(maps, parts, out):
-    """Which maps pack a file with one of these parts in its path; the files go to a folder, each content once."""
-    for name in maps:
-        try:
-            packed = Map(load(name)).pak
-        except (ValueError, OSError, EOFError, struct.error, zipfile.BadZipFile, lzma.LZMAError) as error:
-            print(f"- {name}: cannot be read: {error}", flush=True)
+def find(job):
+    """What this map packs with one of these parts in its path; the files go to a folder, each content once."""
+    name, parts, out = job
+    try:
+        packed = Map(load(name)).pak
+    except (ValueError, OSError, EOFError, IndexError, struct.error, zipfile.BadZipFile, lzma.LZMAError) as error:
+        return f"- {name}: cannot be read: {error}"
+    lines = []
+    for path, data in packed.items():
+        if not any(part in path for part in parts):
             continue
-        for path, data in packed.items():
-            if not any(part in path for part in parts):
-                continue
-            digest = hashlib.sha1(data).hexdigest()
-            print(f"- {name}: `{path}` {len(data)} bytes, {digest}", flush=True)
-            if out:
-                target = os.path.join(out, digest[:10], *[re.sub(r"[^\w. ()-]", "_", step) for step in path.split("/") if step not in ("", ".", "..")])
-                os.makedirs(os.path.dirname(target), exist_ok=True)
-                with open(target, "wb") as handle:
-                    handle.write(data)
+        digest = hashlib.sha1(data).hexdigest()
+        lines.append(f"- {name}: `{path}` {len(data)} bytes, {digest}")
+        if out:
+            target = os.path.join(out, digest[:10], *[re.sub(r"[^\w. ()-]", "_", step) for step in path.split("/") if step not in ("", ".", "..")])
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "wb") as handle:
+                handle.write(data)
+    return "\n".join(lines)
 
 
 GAME = set()
@@ -400,7 +401,10 @@ def main():
         parser.error("no map")
     parts = [part.strip().lower() for part in args.find.split(",") if part.strip()]
     if parts:
-        find(maps, parts, args.out)
+        with concurrent.futures.ProcessPoolExecutor(min(4, len(maps))) as pool:
+            for lines in pool.map(find, [(name, parts, args.out) for name in maps]):
+                if lines:
+                    print(lines, flush=True)
         return
     game_files(args.lists)
     broken = 0
