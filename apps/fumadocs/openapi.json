@@ -8589,6 +8589,7 @@
 																	"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
 																	"key": {"type":"string"},
 																	"level": {"type":["number","null"]},
+																	"paint": {"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},
 																	"pet": {
 																		"type": "object",
 																		"properties": {
@@ -8847,6 +8848,7 @@
 																"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
 																"key": {"type":"string"},
 																"level": {"type":["number","null"]},
+																"paint": {"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},
 																"pet": {
 																	"type": "object",
 																	"properties": {
@@ -8942,6 +8944,7 @@
 													"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
 													"key": {"type":"string"},
 													"level": {"type":["number","null"]},
+													"paint": {"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},
 													"pet": {
 														"type": "object",
 														"properties": {
@@ -9023,6 +9026,7 @@
 														"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
 														"key": {"type":"string"},
 														"level": {"type":["number","null"]},
+														"paint": {"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},
 														"pet": {
 															"type": "object",
 															"properties": {
@@ -9116,6 +9120,7 @@
 														"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
 														"key": {"type":"string"},
 														"level": {"type":["number","null"]},
+														"paint": {"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},
 														"pet": {
 															"type": "object",
 															"properties": {
@@ -31621,6 +31626,7 @@
 																"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
 																"key": {"type":"string"},
 																"level": {"type":["number","null"]},
+																"paint": {"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},
 																"pet": {
 																	"type": "object",
 																	"properties": {
@@ -31802,6 +31808,7 @@
 																"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
 																"key": {"type":"string"},
 																"level": {"type":["number","null"]},
+																"paint": {"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},
 																"pet": {
 																	"type": "object",
 																	"properties": {
@@ -32148,6 +32155,7 @@
 																"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
 																"key": {"type":"string"},
 																"level": {"type":["number","null"]},
+																"paint": {"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},
 																"pet": {
 																	"type": "object",
 																	"properties": {
@@ -32380,6 +32388,7 @@
 																"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
 																"key": {"type":"string"},
 																"level": {"type":["number","null"]},
+																"paint": {"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},
 																"pet": {
 																	"type": "object",
 																	"properties": {
@@ -46214,6 +46223,7 @@
 																"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
 																"key": {"type":"string"},
 																"level": {"type":["number","null"]},
+																"paint": {"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},
 																"pet": {
 																	"type": "object",
 																	"properties": {
@@ -46490,6 +46500,7 @@
 																"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
 																"key": {"type":"string"},
 																"level": {"type":["number","null"]},
+																"paint": {"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},
 																"pet": {
 																	"type": "object",
 																	"properties": {
@@ -46590,6 +46601,7 @@
 																"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
 																"key": {"type":"string"},
 																"level": {"type":["number","null"]},
+																"paint": {"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},
 																"pet": {
 																	"type": "object",
 																	"properties": {
@@ -50483,6 +50495,7 @@
 																"item": {"type":"object","properties":{"colouredName":{"type":"string"},"description":{"type":"string"},"function":{"type":"string"},"image":{"type":"string"},"itemId":{"type":"string"},"legacyId":{"type":["number","null"]},"limited":{"type":"boolean"},"name":{"type":"string"},"price":{"type":"number"},"quality":{"type":"string"},"sale":{"type":"number"},"type":{"type":"string"}},"required":["description","function","image","itemId","legacyId","limited","name","price","quality","sale","type"],"additionalProperties":false},
 																"key": {"type":"string"},
 																"level": {"type":["number","null"]},
+																"paint": {"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},
 																"pet": {
 																	"type": "object",
 																	"properties": {
