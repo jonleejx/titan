@@ -38596,11 +38596,13 @@
 						},
 						"description": "Success"
 					},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`LISTING_CHANGED`; `SOLD`","x-error-codes":["LISTING_CHANGED","SOLD"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["market"],
 				"summary": "Buy a bundle: all its items for its price",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"wear":{"default":[],"maxItems":2000,"type":"array","items":{"type":"object","properties":{"id":{"type":"string","pattern":"^[a-f0-9]{24}$"},"percent":{"type":"integer","minimum":0,"maximum":200}},"required":["id","percent"]}}}}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}

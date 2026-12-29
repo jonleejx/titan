@@ -71,6 +71,24 @@ export const createMysteryboxSchema = z.object({
 });
 export type CreateMysteryboxBody = z.input<typeof createMysteryboxSchema>;
 
+/** `POST /api/market/mysteryboxes/:id/buy`. */
+export const buyMysteryboxSchema = z.object({
+	/**
+	 * `item.wear.percent` of each weapon in the bundle as the buyer saw it, by
+	 * the `id` of its content. With one that lost much since, nothing is sold.
+	 */
+	wear: z
+		.array(
+			z.object({
+				id: marketId,
+				percent: z.number().int().min(0).max(200),
+			})
+		)
+		.max(ITEM_IDS_MAX)
+		.default([]),
+});
+export type BuyMysteryboxBody = z.input<typeof buyMysteryboxSchema>;
+
 /** `POST /api/market/listings/:id/buy`. */
 export const buyListingQuerySchema = z.object({
 	/**

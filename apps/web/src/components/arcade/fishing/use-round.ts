@@ -15,8 +15,9 @@ import type {
 import type { ReelSetup } from "@hype/contracts/fishing-reel";
 import { strikeWindow } from "@hype/contracts/fishing-rules";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, api, newIdempotencyKey } from "@/lib/api-client";
+import { ApiError, api } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
+import { type ReplayOptions, withReplay } from "../fortune/fortune-replay";
 import type { Miss } from "./fishing-text";
 
 export type Phase =
@@ -66,23 +67,21 @@ async function floatUnder(
 	return floatUnder(line, signal, left - 1);
 }
 
-/** The key makes a second try the same request, so it can not pay twice. */
-async function sendFight(
+/**
+ * Sends the fight, and again while the server is restarting or busy. Every try
+ * has the same key, so it can not pay twice.
+ */
+export const sendFight = (
 	body: { line: string; toggles: number[] },
-	key = newIdempotencyKey(),
-	again = true
-): Promise<FishingReelResult> {
-	try {
-		return await api.post<FishingReelResult>("/api/fishing/reel", body, {
-			idempotencyKey: key,
-		});
-	} catch (error) {
-		if (again && !(error instanceof ApiError)) {
-			return sendFight(body, key, false);
-		}
-		throw error;
-	}
-}
+	options?: ReplayOptions
+): Promise<FishingReelResult> =>
+	withReplay(
+		(idempotencyKey) =>
+			api.post<FishingReelResult>("/api/fishing/reel", body, {
+				idempotencyKey,
+			}),
+		options
+	);
 
 function firstPhase({ line }: FishingState): Phase {
 	if (!line) {

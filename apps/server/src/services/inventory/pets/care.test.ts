@@ -9,7 +9,12 @@ import {
 	type PetFoodKey,
 	petFoodFunction,
 } from "@hype/contracts/pets/care";
-import { InventoryItemModel } from "@hype/db";
+import {
+	InventoryItemModel,
+	mongoose,
+	TradeItemModel,
+	TradeOfferModel,
+} from "@hype/db";
 
 import {
 	entriesOf,
@@ -153,6 +158,37 @@ describe("feeding", () => {
 		expect([await owned(hearted), await owned(plain)]).toEqual([true, false]);
 		await feed(pet.id, "bread");
 		expect(await owned(hearted)).toBe(false);
+	});
+
+	test("a food offered in a trade is eaten after the others, before a heart", async () => {
+		const pet = await givePet(player, { food: 0 });
+		const [hearted = "", offered = "", plain = ""] = await giveFood("bread", 3);
+		await InventoryItemModel.updateOne(
+			{ _id: hearted },
+			{ $set: { favourite: true } }
+		);
+		const trade = await TradeOfferModel.create({
+			partnerId: new mongoose.Types.ObjectId(),
+			partnerSteamId: "76561197960265730",
+			senderId: player.userId,
+			senderSteamId: player.steamId,
+			status: "pending",
+		});
+		await TradeItemModel.create({
+			inventoryItemId: offered,
+			itemId: (await InventoryItemModel.findById(offered).lean())?.itemId,
+			ownerId: player.userId,
+			tradeId: trade._id,
+		});
+		const left = async () => [
+			await owned(hearted),
+			await owned(offered),
+			await owned(plain),
+		];
+		await feed(pet.id, "bread");
+		expect(await left()).toEqual([true, true, false]);
+		await feed(pet.id, "bread");
+		expect(await left()).toEqual([true, false, false]);
 	});
 });
 
