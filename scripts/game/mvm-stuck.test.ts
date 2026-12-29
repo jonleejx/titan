@@ -243,6 +243,13 @@ describe("stuck MvM robots (#1543)", () => {
 		expect(navfix).toContain("ledge.IsConnected(middle, 4)");
 	});
 
+	test("Skullcove's robots are not sent over the railing or up the rock step (#5093)", () => {
+		expect(navfix).toContain("Timer_NavFixSkullcoveSteps, _,");
+		expect(navfix).toContain("from.Disconnect(to)");
+		// Only where the other way is there to take instead.
+		expect(navfix).toContain("!from.IsConnected(stays, 4)");
+	});
+
 	test("Hellburg's giants are not sent through the window of the tower (#4182)", () => {
 		expect(navfix).toContain('Mvm_MapContains("mvm_hellburg")');
 		expect(navfix).toContain("tower.Disconnect(window)");

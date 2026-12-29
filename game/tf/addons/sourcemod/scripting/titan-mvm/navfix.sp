@@ -8,6 +8,11 @@
 // against the wall at 691 3768, short of it. Two more ways off the ledge have no room for a big robot
 // to drop. Those three ways go; the way in the middle fits every size and leads to the same place.
 //
+// Two more places there (#5093). The high platform in the middle has a railing of 32 units, and the nav
+// leads straight over it: Engineers walked against it for 20 seconds. Below, the nav leads up a rock step of
+// about 60 units, close to the most a robot can jump: Heavies stopped in front of it. Both ways go; robots
+// take the ramp beside the platform and the slope beside the rock. The way down from the rock stays.
+//
 // On Hellburg the tower at the pit has a way out through its small west window (#4182). The window is
 // 64 units wide and a giant 84, so a giant that was in the tower stopped there. That way goes; the
 // tower keeps its other ways out.
@@ -77,6 +82,29 @@ static const char NAVFIX_SKULLCOVE[] =
 ... "	self.KeyValueFromString(\"targetname\", \"tsn \" + cut)\n"
 ... "}\n"
 ... "TitanNavFix_Skullcove()\n";
+
+// "tsn <ways that are gone>", -1 when neither place is there. Each row: from, to, the way that stays.
+static const char NAVFIX_SKULLCOVE_STEPS[] =
+	"function TitanNavFix_SkullcoveSteps() {\n"
+... "	local cut = -1\n"
+... "	foreach (w in [[Vector(962, 2500, 330), Vector(962, 2337, 266), Vector(1000, 2700, 330)],\n"
+... "		[Vector(-62, 3237, 74), Vector(150, 3250, 135), Vector(-62, 3100, 74)]]) {\n"
+... "		local from = NavMesh.GetNavArea(w[0], 64.0), to = NavMesh.GetNavArea(w[1], 64.0), stays = NavMesh.GetNavArea(w[2], 64.0)\n"
+... "		if (from == null || to == null || stays == null || from == to || from == stays || to == stays)\n"
+... "			continue\n"
+... "		if (from.GetSizeX() > 230 || from.GetSizeY() > 180 || !from.IsConnected(stays, 4))\n"
+... "			continue\n"
+... "		if (cut < 0)\n"
+... "			cut = 0\n"
+... "		if (from.IsConnected(to, 4)) {\n"
+... "			from.Disconnect(to)\n"
+... "			if (!from.IsConnected(to, 4))\n"
+... "				cut++\n"
+... "		}\n"
+... "	}\n"
+... "	self.KeyValueFromString(\"targetname\", \"tsn \" + cut)\n"
+... "}\n"
+... "TitanNavFix_SkullcoveSteps()\n";
 
 // "tsn <ways that are gone>", -1 when the tower and its window are not there.
 static const char NAVFIX_HELLBURG[] =
@@ -191,6 +219,7 @@ void NavFix_OnMapStart()
 	else if (Mvm_MapContains("mvm_skullcove"))
 	{
 		CreateTimer(NAVFIX_DELAY, Timer_NavFixSkullcove, _, TIMER_FLAG_NO_MAPCHANGE);
+		CreateTimer(NAVFIX_DELAY, Timer_NavFixSkullcoveSteps, _, TIMER_FLAG_NO_MAPCHANGE);
 	}
 	else if (Mvm_MapContains("mvm_hellburg"))
 	{
@@ -247,6 +276,24 @@ public Action Timer_NavFixSkullcove(Handle timer)
 		return Plugin_Stop;
 	}
 	LogMessage("titan-mvm: Skullcove ledge corner closed to robots, %d ways in removed (#4173)", cut);
+	return Plugin_Stop;
+}
+
+public Action Timer_NavFixSkullcoveSteps(Handle timer)
+{
+	char reply[32];
+	if (!TitanSpots_PathAsk(NAVFIX_SKULLCOVE_STEPS, reply, sizeof(reply)) || strncmp(reply, "tsn ", 4) != 0)
+	{
+		LogMessage("titan-mvm: Skullcove railing and rock step not checked, the map script did not answer (#5093)");
+		return Plugin_Stop;
+	}
+	int cut = StringToInt(reply[4]);
+	if (cut < 0)
+	{
+		LogMessage("titan-mvm: Skullcove railing and rock step not found in this map's nav, nothing changed (#5093)");
+		return Plugin_Stop;
+	}
+	LogMessage("titan-mvm: Skullcove railing and rock step closed to robots, %d ways removed (#5093)", cut);
 	return Plugin_Stop;
 }
 
