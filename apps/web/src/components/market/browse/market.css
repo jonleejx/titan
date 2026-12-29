@@ -36,6 +36,8 @@
 	}
 	.market-tape-view {
 		overflow-x: auto;
+		/* A bar inside the 40px pill pushed the names up. It still scrolls. */
+		scrollbar-width: none;
 	}
 	.market-tape-copy {
 		display: none;
