@@ -51,7 +51,7 @@ export interface OwnerReads {
 }
 
 /** A player's name without colour codes, for titles and cards. */
-export const ownerName = (owner: InventoryOwner): string =>
+export const ownerName = (owner: Pick<InventoryOwner, "name">): string =>
 	plainPlayerName(owner.name) || "A player";
 
 /**
@@ -61,7 +61,7 @@ export const ownerName = (owner: InventoryOwner): string =>
  * from before it had one).
  */
 export function isOpenOwner(
-	owner: InventoryOwner,
+	owner: Pick<InventoryOwner, "privateInventory" | "privateProfile">,
 	{ bans }: OwnerReads
 ): boolean {
 	if (owner.privateInventory || owner.privateProfile !== false || !bans) {
@@ -72,7 +72,7 @@ export function isOpenOwner(
 
 export async function readOwner({
 	steamId,
-}: InventoryOwner): Promise<OwnerReads> {
+}: Pick<InventoryOwner, "steamId">): Promise<OwnerReads> {
 	const bans = await cardRead<PlayerBanHistory>(
 		`/api/social/profiles/${encodeURIComponent(steamId)}/bans`,
 		PRIVACY_REVALIDATE
@@ -151,7 +151,8 @@ export function bestCollected({
 
 type Pictured = Pick<InventoryRow, "image" | "name" | "quality">;
 
-const tileOf = ({ image, name, quality }: Pictured): DetailItem => ({
+/** An item on its quality colour. */
+export const tileOf = ({ image, name, quality }: Pictured): DetailItem => ({
 	color: qualityColor(quality),
 	src: brandCardStill(image, name) ?? image,
 });
