@@ -16,11 +16,12 @@ export const banAppealError = (error: unknown): string =>
 /**
  * Sends an appeal or a reply from the ban page, then reads the page again so
  * it shows the conversation. The same text sent again after a lost answer has
- * the same key, so it is not posted twice (#5332).
+ * the same key, so it is not posted twice (#5332). An appeal that staff closed
+ * in the meantime is read again too: the page then shows it as decided.
  */
 export function useBanAppealSubmit<TBody, TResult>(
 	path: string,
-	onSent: (result: TResult) => void
+	onSent: (result: TResult, sent: TBody) => void
 ) {
 	const router = useRouter();
 	const keys = useAttemptKeys();
@@ -29,9 +30,12 @@ export function useBanAppealSubmit<TBody, TResult>(
 			sendAttempt(keys, body, (init) => api.post<TResult>(path, body, init)),
 		onError: (error) => {
 			toast.error(banAppealError(error));
+			if (error instanceof ApiError && error.code === "APPEAL_CLOSED") {
+				router.refresh();
+			}
 		},
-		onSuccess: (result) => {
-			onSent(result);
+		onSuccess: (result, sent) => {
+			onSent(result, sent);
 			router.refresh();
 		},
 	});

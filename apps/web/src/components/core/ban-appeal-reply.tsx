@@ -29,10 +29,13 @@ export function BanAppealReply({
 	const reply = useBanAppealSubmit<
 		{ message: string; number: number; token?: string },
 		{ number: number }
-	>("/api/core/bans/appeal/replies", () => {
-		// Both: the box may close now, before an empty draft is saved.
-		clearDraft();
-		setDraft(EMPTY);
+	>("/api/core/bans/appeal/replies", (_result, sent) => {
+		// What was typed while the reply was sent stays, for the next one.
+		if (sent.message === message) {
+			// Both: the box may close now, before an empty draft is saved.
+			clearDraft();
+			setDraft(EMPTY);
+		}
 		toast.success("Your reply has been sent.");
 	});
 
