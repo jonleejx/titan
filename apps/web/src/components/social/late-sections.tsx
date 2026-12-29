@@ -3,7 +3,7 @@
 import { Skeleton } from "@hype/ui/components/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
-import { Fragment, useRef } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import { useReached } from "@/components/worn-look/use-reached";
 import { api } from "@/lib/api-client";
@@ -29,18 +29,34 @@ function ReadySections({ sections }: { sections: LateSection[] }) {
 	return sections.map(({ card, id }) => <Fragment key={id}>{card}</Fragment>);
 }
 
+const loadList = () => import("./late-section-list");
+
 const LateSectionList = dynamic(
 	() =>
 		optionalPart(
-			import("./late-section-list").then((m) => m.LateSectionList),
+			loadList().then((m) => m.LateSectionList),
 			ReadySections
 		),
 	{ loading: SectionsPlace }
 );
 
+/** True from the first scroll of the page on. */
+function useScrolled(): boolean {
+	const [scrolled, setScrolled] = useState(false);
+	useEffect(() => {
+		const onScroll = () => setScrolled(true);
+		window.addEventListener("scroll", onScroll, { once: true, passive: true });
+		return () => window.removeEventListener("scroll", onScroll);
+	}, []);
+	return scrolled;
+}
+
 /**
  * The lower part of a profile's left column on a signed-out first visit
- * (#4196): read once it is near the screen, then shown all at once.
+ * (#4196): read once it is near the screen or the visitor scrolls, then shown
+ * all at once. A crawler does not scroll. On a phone the column is under the
+ * open tab: read only when near, it came after the reader and moved the whole
+ * screen (a layout shift of 0.88).
  */
 export function LateSections({
 	player,
@@ -51,10 +67,15 @@ export function LateSections({
 }) {
 	const { steamId } = player;
 	const box = useRef<HTMLDivElement>(null);
-	const near = useReached(box);
+	const reached = useReached(box);
+	const scrolled = useScrolled();
 	const { data } = useQuery({
-		enabled: near,
-		queryFn: () => readSide(steamId, api.get),
+		enabled: reached || scrolled,
+		queryFn: () => {
+			// Their code at the same time; when it fails, the list says so itself.
+			loadList().catch(() => undefined);
+			return readSide(steamId, api.get);
+		},
 		queryKey: ["social", "profile-side", steamId],
 		staleTime: Number.POSITIVE_INFINITY,
 	});
