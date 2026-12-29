@@ -5,6 +5,7 @@ import {
 	countSegments,
 	type Part,
 	partSegments,
+	percentOf,
 	SEGMENTS_MAX,
 } from "./stepper-model";
 
@@ -12,6 +13,13 @@ const part = (id: string, have: number, need: number): Part => ({
 	count: { have, need },
 	done: have >= need,
 	id,
+});
+
+test("a percent reads 100 only when all of it is there", () => {
+	expect(percentOf(3120, 5000)).toBe(62);
+	expect(percentOf(4999, 5000)).toBe(99);
+	expect(percentOf(9000, 5000)).toBe(100);
+	expect(percentOf(1, 0)).toBe(0);
 });
 
 describe("several things to do", () => {

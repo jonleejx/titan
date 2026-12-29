@@ -32,28 +32,52 @@ function progressOf({ mode, score, scoreGoal, tasks }: Counted): {
 		: { max: tasks.length, value: tasks.filter(isDone).length };
 }
 
+const inTasks = ({ mode, tasks }: Counted) =>
+	mode !== "score" && tasks.length > 1;
+
+/** The thin bar of a running contract, read out as `label`. */
+export function ContractBar({
+	className,
+	contract,
+	label,
+}: {
+	className?: string;
+	contract: Counted;
+	label: string;
+}) {
+	if (inTasks(contract)) {
+		return (
+			<Stepper
+				className={className}
+				label={label}
+				segments={taskSegments(contract.tasks)}
+				thin
+			/>
+		);
+	}
+	const { max, value } = progressOf(contract);
+	return (
+		<CountStepper
+			className={className}
+			label={label}
+			max={max}
+			thin
+			value={value}
+		/>
+	);
+}
+
 /** How far a running contract is, in one line: a thin bar and its count. */
 export function ContractStepper({ contract }: { contract: Counted }) {
 	const { max, value } = progressOf(contract);
-	const several = contract.mode !== "score" && contract.tasks.length > 1;
+	const several = inTasks(contract);
 	return (
 		<div className="flex items-center gap-2">
-			{several ? (
-				<Stepper
-					className="flex-1"
-					label="Progress by task"
-					segments={taskSegments(contract.tasks)}
-					thin
-				/>
-			) : (
-				<CountStepper
-					className="flex-1"
-					label="Progress"
-					max={max}
-					thin
-					value={value}
-				/>
-			)}
+			<ContractBar
+				className="flex-1"
+				contract={contract}
+				label={several ? "Progress by task" : "Progress"}
+			/>
 			<Count max={max} unit={several ? "tasks" : undefined} value={value} />
 		</div>
 	);

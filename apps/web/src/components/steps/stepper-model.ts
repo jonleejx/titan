@@ -21,6 +21,10 @@ export interface Part {
 export const shareOf = (have: number, need: number): number =>
 	need > 0 ? Math.min(1, Math.max(0, have / need)) : 0;
 
+/** The same in words: 0 to 100, and 100 only when it is all there. */
+export const percentOf = (have: number, need: number): number =>
+	need > 0 ? Math.floor(Math.min(100, Math.max(0, (have * 100) / need))) : 0;
+
 /**
  * One segment for each part, in their own order. Every open part with some
  * progress shows it; when none has any, the first open one is up next.
