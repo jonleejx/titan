@@ -24,6 +24,8 @@ import {
 import { ROOT } from "./plugin-deps";
 
 const FASTDL = "https://fastdl.titan.tf/tf/";
+/** The FastDL's firewall lets game clients through (game/server/README.md). */
+const USER_AGENT = "Half-Life 2";
 const TRIES = 3;
 const AT_ONCE = 12;
 const TIMEOUT_MS = 30_000;
@@ -118,6 +120,7 @@ async function fromFastDl(
 ): Promise<Uint8Array | null> {
 	try {
 		const res = await fetch(`${FASTDL}${encodeURI(path)}.bz2`, {
+			headers: { "User-Agent": USER_AGENT },
 			signal: AbortSignal.timeout(TIMEOUT_MS),
 		});
 		if (res.status === 404) {
