@@ -164,6 +164,14 @@ const levelsOf = async (itemId: string) =>
 		({ level }) => level
 	);
 
+/** A player who is on `level` of the pass. */
+const playerOn = (campaignId: string, level: number) =>
+	db.BattlepassProgressModel.create({
+		campaignId,
+		level,
+		userId: new db.mongoose.Types.ObjectId(),
+	});
+
 /** What the Supply Store shows players of the item's offers. */
 async function onOffer(itemId: string): Promise<string[]> {
 	const own = await db.SupplyOfferModel.find({ "items.itemId": itemId }).lean();
@@ -219,6 +227,42 @@ describe("the battle pass reward of a Workshop item", () => {
 
 		await acceptAgain(id);
 		expect(await levelsOf(itemId)).toEqual([4]);
+	});
+
+	test("goes to the end when a player reached its level meanwhile (#5054)", async () => {
+		const campaignId = await pass();
+		const id = await nameTag(`battlepass:${campaignId}`);
+		const itemId = await accept(id);
+		await runJob();
+		expect(await levelsOf(itemId)).toEqual([4]);
+		await playerOn(campaignId, 2);
+		await playerOn(campaignId, 4);
+		await takeOut(id);
+		await acceptAgain(id);
+		expect(await levelsOf(itemId)).toEqual([5]);
+		// The game asks who had it before.
+		expect(
+			await db.BattlepassRewardModel.countDocuments({ itemId, returned: true })
+		).toBe(1);
+	});
+
+	test("a new item goes behind every player (#5054)", async () => {
+		const campaignId = await pass();
+		await playerOn(campaignId, 6);
+		const itemId = await accept(await nameTag(`battlepass:${campaignId}`));
+		await runJob();
+		expect(await levelsOf(itemId)).toEqual([7]);
+	});
+
+	test("goes to the end when a player reached its level before the files were out (#5054)", async () => {
+		filesCanGo = false;
+		const campaignId = await pass();
+		const itemId = await accept(await medicCry(`battlepass:${campaignId}`));
+		await runJob();
+		await playerOn(campaignId, 5);
+		filesCanGo = true;
+		await runJob();
+		expect(await levelsOf(itemId)).toEqual([6]);
 	});
 
 	test("stays on a pass that is over", async () => {

@@ -4,7 +4,8 @@
 //   chest pool    the same, with the chest's rarity, so the chest drops it;
 //   Supply Store  a store item not sold in the Shop, and its own offer at
 //                 the placement's price in credits or gems;
-//   battle pass   a store item not sold, rewarded on the season's next level.
+//   battle pass   a store item not sold, rewarded behind the season's last
+//                 reward and behind every player's level (#5054).
 // An item with an uploaded sound or picture waits: its offer is closed, and
 // its reward is not on the pass, until its files are out (#679).
 // The pick itself: ../../workshop/destinations.
@@ -21,7 +22,7 @@ import {
 	SupplyOfferModel,
 	WorkshopPlacementModel,
 } from "@hype/db";
-
+import { endOfPass } from "../../progression/pass-levels";
 import {
 	placementOf,
 	type ResolvedDestination,
@@ -161,20 +162,11 @@ export async function placeItem(
 		}
 	}
 	if (destination.kind === "battlepass") {
-		const [, campaignId] = destination.id.split(":");
-		const last = await BattlepassRewardModel.findOne(
-			{ campaignId },
-			{ level: 1 }
-		)
-			.sort({ level: -1 })
-			.session(session)
-			.lean<{ level?: number }>();
-		const level = (last?.level ?? 0) + 1;
+		const [, passId] = destination.id.split(":");
+		const campaignId = new mongoose.Types.ObjectId(passId);
+		const level = await endOfPass(campaignId, session);
 		if (waits) {
-			held.endedReward = {
-				campaignId: new mongoose.Types.ObjectId(campaignId),
-				level,
-			};
+			held.endedReward = { campaignId, level };
 		} else {
 			await BattlepassRewardModel.create([{ campaignId, itemId, level }], {
 				session,

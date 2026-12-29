@@ -2,7 +2,8 @@
 // (../../inventory/staff-items/workshop-place): it leaves the pass when the
 // item is taken out again (./undo), and the shop step (./steps) puts it on the
 // pass once the files are out, or after another accept. The row keeps its
-// level meanwhile. A pass that is over stays as it was.
+// level meanwhile; a level that a player reached by then is not used again
+// (#5054). A pass that is over stays as it was.
 import {
 	destinationKindOf,
 	destinationRefOf,
@@ -19,6 +20,7 @@ import { withTransaction } from "@hype/db/lib/tx";
 import { logStaffAction } from "../../admin/logs";
 import type { ItemActor } from "../../inventory/staff-items/audit";
 import { assertNoGemPrices } from "../../inventory/staff-items/gem-reward-guard";
+import { endOfPass, reachedLevel } from "../../progression/pass-levels";
 import type { PublishRun } from "./steps";
 
 type ActorOf = () => Promise<ItemActor>;
@@ -83,7 +85,11 @@ export async function takeOwnReward(
 	});
 }
 
-/** The level it had, or the pass's next one when another reward is there now. */
+/**
+ * The level it had, or the end of the pass when another reward is there now or
+ * a player reached it: rewards are given at a level-up only, so that player
+ * would never get the item (#5054).
+ */
 async function freeLevel(
 	campaignId: mongoose.Types.ObjectId,
 	level: number,
@@ -93,14 +99,10 @@ async function freeLevel(
 		campaignId,
 		level,
 	}).session(session);
-	if (!taken) {
+	if (!taken && (await reachedLevel(campaignId, session)) < level) {
 		return level;
 	}
-	const last = await BattlepassRewardModel.findOne({ campaignId }, { level: 1 })
-		.sort({ level: -1 })
-		.session(session)
-		.lean<{ level: number }>();
-	return (last?.level ?? level) + 1;
+	return await endOfPass(campaignId, session);
 }
 
 /** Back on the pass, unless staff put it there themselves. */
@@ -126,9 +128,10 @@ export async function returnOwnReward(
 			}
 			await assertNoGemPrices([String(itemId)], session);
 			const level = await freeLevel(campaignId, endedReward.level, session);
-			await BattlepassRewardModel.create([{ campaignId, itemId, level }], {
-				session,
-			});
+			await BattlepassRewardModel.create(
+				[{ campaignId, itemId, level, returned: true }],
+				{ session }
+			);
 			await logStaffAction(
 				actor,
 				`put item ${String(itemId)} on level ${level} of the battle pass "${name}"; reason: it is published in the Workshop`,
