@@ -64,7 +64,7 @@ export const STATUS_LABEL: Record<ReviewResult, string> = {
 	accepted: "Accepted",
 	changes: "Needs changes",
 	closed: "Closed",
-	closed_mod: "Closed by Mod",
+	closed_mod: "Closed by mod",
 	pending: "Pending",
 };
 

@@ -167,7 +167,7 @@ for (const size of SIZES) {
 		await page.goto("/forum/new");
 		await expect(page.getByLabel("Title")).toHaveValue(title, SIGNED_IN);
 		await page.goto("/");
-		await form.getByRole("button", { name: "Create Thread" }).click();
+		await form.getByRole("button", { name: "Create thread" }).click();
 		await page.waitForURL(/\/forum\/thread\/[a-f0-9]{24}/u);
 		await expect.poll(() => boxTexts(api)).not.toContain(words);
 		await page.goto("/");
@@ -273,7 +273,7 @@ for (const size of SIZES) {
 		await expect(content).toContainText(words);
 
 		// Created, it is no draft any more.
-		await page.getByRole("button", { name: "Create Thread" }).click();
+		await page.getByRole("button", { name: "Create thread" }).click();
 		await page.waitForURL(/\/forum\/thread\/[a-f0-9]{24}/u);
 		await expect
 			.poll(async () =>

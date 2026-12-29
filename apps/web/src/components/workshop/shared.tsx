@@ -69,7 +69,7 @@ const STATUS: Record<ReviewResult, { label: string; className: string }> = {
 	closed: { className: "text-muted-foreground", label: "Closed" },
 	closed_mod: {
 		className: "border-destructive/40 text-destructive",
-		label: "Closed by Mod",
+		label: "Closed by mod",
 	},
 	pending: { className: "text-muted-foreground", label: "Pending" },
 };

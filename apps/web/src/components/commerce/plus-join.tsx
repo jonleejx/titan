@@ -62,7 +62,7 @@ function SubscribedCard() {
 					variant="plus"
 				>
 					<CreditCardIcon />
-					Open Billing
+					Open billing
 				</Button>
 			</CardFooter>
 		</Card>

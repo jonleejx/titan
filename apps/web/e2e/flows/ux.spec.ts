@@ -224,7 +224,7 @@ test("forms explain an empty submission inline (aria-invalid, focus, enabled sub
 
 	await page.goto("/forum/new");
 	await settle(page);
-	const create = page.getByRole("button", { name: "Create Thread" });
+	const create = page.getByRole("button", { name: "Create thread" });
 	await expect(create).toBeEnabled();
 	await create.click();
 	await expect(page.locator("#thread-title")).toHaveAttribute(

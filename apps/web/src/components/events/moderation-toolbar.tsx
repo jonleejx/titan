@@ -125,7 +125,7 @@ function ReasonDialog({
 							onClick={() => submit(true)}
 							variant="destructive"
 						>
-							Delete All
+							Delete all
 						</Button>
 					) : null}
 					<Button

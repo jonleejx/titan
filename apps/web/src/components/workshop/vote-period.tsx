@@ -36,7 +36,7 @@ export function VotingPeriod({
 				<div className="flex flex-wrap items-end gap-2">
 					<div className="grid gap-2">
 						<Label htmlFor="vote-ends">
-							{hydrated ? `Ends On (${zonePlace(zone)})` : "Ends On"}
+							{hydrated ? `Ends on (${zonePlace(zone)})` : "Ends on"}
 						</Label>
 						<Input
 							disabled={!hydrated}

@@ -159,7 +159,7 @@ function ThreadFields({
 		thread,
 	});
 	const form = useFormErrors();
-	const submitLabel = editing ? "Save changes" : "Create Thread";
+	const submitLabel = editing ? "Save changes" : "Create thread";
 	const buttonLabel = mutation.isPending ? "Saving…" : submitLabel;
 
 	return (

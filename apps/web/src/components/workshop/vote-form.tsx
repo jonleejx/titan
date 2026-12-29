@@ -73,7 +73,7 @@ function DeleteVoteButton({ vote }: { vote: VoteDetail["vote"] }) {
 			extraAction={
 				isRepeating
 					? {
-							label: "Delete All (including repeats)",
+							label: "Delete all (including repeats)",
 							onConfirm: (reason) => remove.mutate({ all: true, reason }),
 						}
 					: undefined

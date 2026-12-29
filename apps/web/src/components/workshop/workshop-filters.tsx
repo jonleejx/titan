@@ -56,7 +56,7 @@ const picked = (params: URLSearchParams, key: ListKey) =>
 	(params.get(key) ?? "").split(",").filter(Boolean);
 
 /**
- * Filter state lives in the URL ("By Me" in its path). The page passes its parsed query string
+ * Filter state lives in the URL ("By me" in its path). The page passes its parsed query string
  * (`query`) instead of the components reading `useSearchParams()`: that hook
  * needs a Suspense boundary, and React reveals such a boundary late in the
  * stream, which pushed the grid down after first paint (CLS).
@@ -200,8 +200,8 @@ export function WorkshopSidebar({
 				<CheckGroup
 					listKey="scope"
 					options={[
-						{ label: "By Me", mark: MINE_MARK, value: "mine" },
-						{ label: "By Others", value: "others" },
+						{ label: "By me", mark: MINE_MARK, value: "mine" },
+						{ label: "By others", value: "others" },
 						{ label: "My favourites", value: "favourites" },
 					]}
 					query={query}
@@ -248,8 +248,8 @@ export function WorkshopSidebar({
 
 const LABELS: Record<string, string> = {
 	favourites: "My favourites",
-	mine: "By Me",
-	others: "By Others",
+	mine: "By me",
+	others: "By others",
 	...Object.fromEntries(STATUS_OPTIONS.map((s) => [s.value, s.label])),
 };
 

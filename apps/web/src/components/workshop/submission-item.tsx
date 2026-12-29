@@ -110,7 +110,7 @@ export function ItemSections({
 						<div className="grid grid-cols-2 gap-3">
 							<Field
 								htmlFor="ws-itype"
-								label={placed ? "Item Type *" : "Item Type"}
+								label={placed ? "Item type *" : "Item type"}
 							>
 								<Choice
 									disabled={designed}

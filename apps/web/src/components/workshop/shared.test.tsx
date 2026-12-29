@@ -41,7 +41,7 @@ describe("vote status", () => {
 
 	test("a reviewed vote keeps its result", () => {
 		expect(voteStatusLabel("accepted", true)).toBe("Accepted");
-		expect(voteStatusLabel("closed_mod", false)).toBe("Closed by Mod");
+		expect(voteStatusLabel("closed_mod", false)).toBe("Closed by mod");
 	});
 
 	test("the badge shows the same label", () => {
