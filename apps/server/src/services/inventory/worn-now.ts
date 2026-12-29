@@ -3,11 +3,12 @@
 // next equip goes to, and it stays when the copy is taken off. So every "is
 // this copy equipped?" (a gift, a swap, a reward, the item page) asks here.
 import { weaponOfSlotId } from "@hype/contracts/weapon-loadout";
-import { InventoryItemModel, LoadoutSlotModel, mongoose } from "@hype/db";
+import { LoadoutSlotModel, mongoose } from "@hype/db";
 
 import type { ClientSession, Id } from "./items";
+import { wornCandidates } from "./marked-copies";
 import { wornInSlot } from "./pets/pet-slot";
-import { type WornCandidate, wornCandidates } from "./worn-copy";
+import type { WornCandidate } from "./worn-copy";
 import { NOT_WRAPPED } from "./wrapped";
 
 type ObjectId = mongoose.Types.ObjectId;
@@ -77,20 +78,16 @@ export async function wornCopyIds(
 		...oldest.map(({ copy }) => copy),
 		...worn.flatMap(({ inventoryId }) => (inventoryId ? [inventoryId] : [])),
 	];
-	const copies = await InventoryItemModel.find(
-		wornCandidates(
-			{
-				itemId: { $in: worn.map(({ itemId }) => itemId) },
-				userId,
-				...NOT_WRAPPED,
-			},
-			ids
-		),
-		{ itemId: 1, paint: 1, styles: 1, titleSize: 1, unusual: 1 }
-	)
-		.sort({ _id: 1 })
-		.session(session ?? null)
-		.lean<HeldCopy[]>();
+	const copies = await wornCandidates<HeldCopy>(
+		{
+			itemId: { $in: worn.map(({ itemId }) => itemId) },
+			userId,
+			...NOT_WRAPPED,
+		},
+		ids,
+		{ itemId: 1, paint: 1, styles: 1, titleSize: 1, unusual: 1 },
+		session
+	);
 	const copiesOf = Map.groupBy(copies, ({ itemId }) => String(itemId));
 	return new Set(
 		worn.flatMap(({ inventoryId, itemId, slot }) => {

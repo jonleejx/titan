@@ -17,6 +17,7 @@ import {
 import { equipItem } from "./loadout";
 import { ownCopy } from "./own-copy";
 import { plainCopiesFirst } from "./plain-copies";
+import { unusualStacks } from "./unusual-stacks";
 import { wornCopyIds } from "./worn-now";
 import { wornStacks } from "./worn-stacks";
 
@@ -100,6 +101,32 @@ describe("a player with thousands of copies of one item", () => {
 		const stacks = await counted(() => wornStacks(dana.userId, 0, [itemId]));
 		expect(stacks.result.map(({ slot }) => slot)).toEqual([TRAIL_SLOT]);
 		expect(stacks.docs).toBeLessThan(FEW);
+	});
+
+	// For one Unusual copy the index by item is as good as the small one. MongoDB
+	// keeps that choice, and goes on with it for the next player.
+	test("nor after the same reads for a player with one copy (#5017)", async () => {
+		await equipItem(dana, first, 0, TRAIL_SLOT);
+		const copy = { _id: new mongoose.Types.ObjectId(first) };
+		await InventoryItemModel.updateOne(copy, { $set: { unusual: 13 } });
+		const reads = [
+			() => wornCopyIds(dana.userId),
+			() => wornStacks(dana.userId, 0, [itemId]),
+			() => unusualStacks({ itemId, userId: dana.userId }, dana.userId),
+			() => unusualStacks({ userId: dana.userId }, dana.userId),
+		];
+		for (const read of [...reads, ...reads, ...reads]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one read after the other
+			await read();
+		}
+		await InventoryItemModel.updateOne(copy, { $unset: { unusual: 1 } });
+		await stack(STACK);
+		const docs: number[] = [];
+		for (const read of reads) {
+			// biome-ignore lint/performance/noAwaitInLoops: the profiler takes one read at a time
+			docs.push((await counted<unknown>(read)).docs);
+		}
+		expect(docs.filter((count) => count >= FEW)).toEqual([]);
 	});
 
 	test("Sell and Open take the newest plain one", async () => {
