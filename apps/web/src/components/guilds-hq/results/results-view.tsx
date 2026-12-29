@@ -3,6 +3,7 @@ import type { GuildWeekStanding } from "@hype/contracts/guild-week-scores";
 import { WEEK_MS, weekNumber } from "@hype/contracts/guilds-week";
 import type { Route } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { Num } from "@/components/core/num";
 import { PageContainer } from "@/components/site/page-header";
@@ -117,18 +118,22 @@ export function ResultsView({
 	flag,
 	links,
 	members,
+	notice,
 	results,
 	viewerId,
 }: {
 	flag: GuildFlag;
 	links: GuildLinks;
 	members: number;
+	/** Above the page: root reads it without being a member. */
+	notice?: ReactNode;
 	results: GuildContractLastWeek;
 	viewerId: string | null;
 }) {
 	const counting = isCounting(results);
 	return (
 		<PageContainer className="max-w-4xl space-y-6">
+			{notice}
 			<GuildsNav current="results" links={links} />
 			<div className="space-y-4" style={guildVars(flag.color)}>
 				<Reveal step={0}>

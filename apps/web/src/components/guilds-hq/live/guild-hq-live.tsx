@@ -58,13 +58,13 @@ export function GuildHqLive({
 	activity?: GuildActivity | null;
 	/** Guilds on the board, for "#3 of 24"; null when it was not read. */
 	boardTotal?: number | null;
-	/** This week's picked contracts; null for a viewer who is not a member. */
+	/** This week's picked contracts; null for a viewer who may not read them. */
 	contracts?: GuildContractWeek | null;
 	detail: GuildDetail;
 	nowMs: number;
 	/** The newest guild posts; null when they were not read. */
 	posts?: GuildPostsPage | null;
-	/** This week's rival and the shelf; null for a viewer who is not a member. */
+	/** This week's rival and the shelf; null for a viewer who may not read them. */
 	rivalTrophies?: GuildRivalTrophies | null;
 }) {
 	const { guild, viewer } = detail;
@@ -91,44 +91,44 @@ export function GuildHqLive({
 	};
 	const own = viewer.guildTag === guild.tag;
 	// Members go to their chat (#1964) and the manage page (members, invites,
-	// leave); everyone else gets the core's join, sign-in and staff buttons.
-	const header = viewer.rank ? (
-		<>
-			{own ? (
+	// leave), root to the manage page of every guild; everyone else gets the core's join, sign-in and staff buttons.
+	const header =
+		viewer.rank || viewer.staff.manage ? (
+			<>
+				{own ? (
+					<Button
+						nativeButton={false}
+						render={<Link href="/messages/guild" />}
+						size="sm"
+						variant="secondary"
+					>
+						<MessagesSquareIcon />
+						Chat
+					</Button>
+				) : null}
 				<Button
 					nativeButton={false}
-					render={<Link href="/messages/guild" />}
+					render={<Link href={links.manage as Route} />}
 					size="sm"
 					variant="secondary"
 				>
-					<MessagesSquareIcon />
-					Chat
+					Members and settings
+					{own ? <TodoMark kinds={["guild-request"]} /> : null}
 				</Button>
-			) : null}
-			<Button
-				nativeButton={false}
-				render={<Link href={links.manage as Route} />}
-				size="sm"
-				variant="secondary"
-			>
-				Members and settings
-				{own ? <TodoMark kinds={["guild-request"]} /> : null}
-			</Button>
-		</>
-	) : (
-		<GuildActions detail={detail} />
-	);
-	const contractsSlot =
-		viewer.rank && contracts ? (
-			<SectionVisit section="guild-contracts">
-				<MyGuildContracts
-					members={guild.memberCount}
-					nowMs={nowMs}
-					tag={guild.tag}
-					week={contracts}
-				/>
-			</SectionVisit>
-		) : null;
+			</>
+		) : (
+			<GuildActions detail={detail} />
+		);
+	const contractsSlot = contracts ? (
+		<SectionVisit section={viewer.rank ? "guild-contracts" : null}>
+			<MyGuildContracts
+				members={guild.memberCount}
+				nowMs={nowMs}
+				tag={guild.tag}
+				week={contracts}
+			/>
+		</SectionVisit>
+	) : null;
 	return (
 		<HqView
 			contractsSlot={contractsSlot}

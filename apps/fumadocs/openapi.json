@@ -28440,7 +28440,7 @@
 												{"type":"null"}
 											]
 										},
-										"viewer": {"type":"object","properties":{"canJoin":{"type":"boolean"},"guildTag":{"type":["string","null"]},"pending":{"anyOf":[{"type":"string","enum":["invite","request"]},{"type":"null"}]},"rank":{"anyOf":[{"type":"string","enum":["owner","officer","member"],"description":"Stored rank. Shown as Guildmaster (owner), Officer (officer), Member (member)."},{"type":"null"}]},"signedIn":{"type":"boolean"},"staff":{"type":"object","properties":{"disband":{"type":"boolean"},"rename":{"type":"boolean"}},"required":["disband","rename"],"additionalProperties":false},"userId":{"type":["string","null"]}},"required":["canJoin","guildTag","pending","rank","signedIn","staff","userId"],"additionalProperties":false}
+										"viewer": {"type":"object","properties":{"canJoin":{"type":"boolean"},"guildTag":{"type":["string","null"]},"pending":{"anyOf":[{"type":"string","enum":["invite","request"]},{"type":"null"}]},"rank":{"anyOf":[{"type":"string","enum":["owner","officer","member"],"description":"Stored rank. Shown as Guildmaster (owner), Officer (officer), Member (member)."},{"type":"null"}]},"signedIn":{"type":"boolean"},"staff":{"type":"object","properties":{"disband":{"type":"boolean"},"manage":{"type":"boolean"},"rename":{"type":"boolean"}},"required":["disband","manage","rename"],"additionalProperties":false},"userId":{"type":["string","null"]}},"required":["canJoin","guildTag","pending","rank","signedIn","staff","userId"],"additionalProperties":false}
 									},
 									"required": ["guild","members","pending","viewer"],
 									"additionalProperties": false
