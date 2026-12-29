@@ -55,7 +55,10 @@ const SORTS: Record<
 	slots: (a, b) => b.slotsLeft - a.slotsLeft,
 };
 
-/** Contract ids with a task of `code`, or whose tasks all allow `cls`. */
+/**
+ * Contract ids with a task of `code`, or that `class` can finish: a bonus for
+ * another class is not needed (#5336).
+ */
 async function taskMatches(
 	query: PlayerContractBoardQuery,
 	ids: mongoose.Types.ObjectId[]
@@ -70,12 +73,16 @@ async function taskMatches(
 	const keep = new Set<string>();
 	const drop = new Set<string>();
 	for (const t of tasks) {
-		const data = (t.data ?? {}) as { classes?: string[]; code?: string };
+		const data = (t.data ?? {}) as {
+			bonus?: boolean;
+			classes?: string[];
+			code?: string;
+		};
 		const id = String(t.contractId);
 		if (!query.code || data.code === query.code) {
 			keep.add(id);
 		}
-		const classes = data.classes ?? [];
+		const classes = data.bonus === true ? [] : (data.classes ?? []);
 		if (query.class && classes.length > 0 && !classes.includes(query.class)) {
 			drop.add(id);
 		}
