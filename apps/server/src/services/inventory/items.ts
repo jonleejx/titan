@@ -30,6 +30,7 @@ import { endUnit } from "./item-gateway-unit";
 import type { ItemCause, ItemEnd } from "./item-history";
 import { notDeletableMessage } from "./keepsakes";
 import { pruneLoadout } from "./loadout";
+import { poolIds } from "./pool-ids";
 import { sameStack } from "./unusual-stacks";
 import { assertNotWrapped, NOT_WRAPPED, refuseIfWrapped } from "./wrapped";
 
@@ -118,14 +119,13 @@ export async function pickRandomItem(
 	session?: ClientSession
 ): Promise<StoreItemDoc | null> {
 	const filter = dropCandidates(candidates);
-	const total = await StoreItemModel.countDocuments(filter, { session });
-	if (total === 0) {
+	const ids = await poolIds(filter, session);
+	if (ids.length === 0) {
 		return null;
 	}
-	return StoreItemModel.findOne(filter, null, { session })
-		.sort({ _id: 1 })
-		.skip(randomInt(0, total))
-		.lean<StoreItemDoc>();
+	return StoreItemModel.findById(ids[randomInt(0, ids.length)], null, {
+		session,
+	}).lean<StoreItemDoc>();
 }
 
 export interface GrantOptions {
