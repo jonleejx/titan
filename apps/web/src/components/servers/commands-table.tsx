@@ -16,7 +16,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@hype/ui/components/table";
-import { useMemo } from "react";
+import { type ComponentProps, useMemo } from "react";
 
 import { Highlight } from "@/components/site/highlight";
 import { ListSearch } from "@/components/site/list-search";
@@ -28,6 +28,36 @@ import { listHref } from "@/lib/search-query";
 import { CommandsTypeFilter } from "./commands-type-filter";
 
 import type { CommandItem } from "./types";
+
+/**
+ * A search that found nothing. When the chosen type (it is remembered) is why,
+ * the button leads to the matches of the other types.
+ */
+function NoCommands({
+	clearHref,
+	elsewhere,
+	ofType,
+	query,
+}: {
+	clearHref: ComponentProps<typeof NoMatches>["clearHref"];
+	/** Matches in every type together. */
+	elsewhere: number;
+	/** Whether one type is chosen. */
+	ofType: boolean;
+	query: string;
+}) {
+	const what = ofType ? "commands of this type" : "commands";
+	return elsewhere > 0 ? (
+		<NoMatches
+			clearHref={listHref("/commands", { q: query })}
+			clearLabel={`Show ${elsewhere} in all types`}
+			query={query}
+			what={what}
+		/>
+	) : (
+		<NoMatches clearHref={clearHref} query={query} what={what} />
+	);
+}
 
 /**
  * Legacy commands.php DataTable (Type / Command / Alias / Description). The
@@ -54,10 +84,13 @@ export function CommandsTable({
 		type: category === "all" ? null : category,
 	});
 	const words = searchWords(query);
-	const filtered = filterByWords(
-		items.filter((i) => category === "all" || i.category === category),
+	const matches = filterByWords(
+		items,
 		query,
 		(i) => `${i.command} ${i.alias} ${i.description}`
+	);
+	const filtered = matches.filter(
+		(i) => category === "all" || i.category === category
 	);
 	return (
 		<div className="space-y-3">
@@ -69,7 +102,11 @@ export function CommandsTable({
 				<SearchSummary
 					clearHref={clearHref}
 					count={filtered.length}
-					noun={["command", "commands"]}
+					noun={
+						category === "all"
+							? ["command", "commands"]
+							: ["command of this type", "commands of this type"]
+					}
 					query={words.length > 0 ? query : ""}
 				/>
 			</div>
@@ -87,7 +124,12 @@ export function CommandsTable({
 				</div>
 			) : null}
 			{filtered.length === 0 && words.length > 0 ? (
-				<NoMatches clearHref={clearHref} query={query} what="commands" />
+				<NoCommands
+					clearHref={clearHref}
+					elsewhere={matches.length}
+					ofType={category !== "all"}
+					query={query}
+				/>
 			) : null}
 			{filtered.length === 0 && words.length === 0 ? (
 				<Empty className="border border-dashed">

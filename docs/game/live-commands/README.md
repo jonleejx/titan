@@ -13,7 +13,7 @@ generated output. For `main`, the generated references are
   third-party plugins, one row per command, with where each was read. A player command
   shows on the website's commands page once its row has a description.
 - [server-plugins.md](server-plugins.md): the same table for votes, MvM waves, the Amplifier,
-  freerun and the Idle server.
+  freerun, the Idle server and Bowling.
 - [fight-plugins.md](fight-plugins.md): the staff commands of plugins that are only on the servers
   and change a fight, such as rate of fire and a forced RTD effect.
 

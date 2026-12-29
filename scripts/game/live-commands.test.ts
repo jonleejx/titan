@@ -63,7 +63,7 @@ describe("commands of the live servers on the commands page", () => {
 	});
 
 	// Players type these on our servers, and only staff can spawn a vehicle.
-	test("has the pets, votes, trade chat and Idle server commands", () => {
+	test("has the pets, votes, trade chat, Idle server and Bowling commands", () => {
 		const listed = liveOnlyCommands(new Set());
 		const player = new Set(
 			listed.filter((c) => c.admin === null).flatMap((c) => c.names)
@@ -87,6 +87,11 @@ describe("commands of the live servers on the commands page", () => {
 			"sm_giveall",
 			"sm_strangehud",
 			"sm_vehmenu",
+			"sm_bowl",
+			"sm_leave",
+			"sm_btop",
+			"sm_bscore",
+			"sm_bhelp",
 		].filter((name) => !player.has(name));
 		expect(missing).toEqual([]);
 		const staff = listed.find((c) => c.names.includes("sm_veh"));

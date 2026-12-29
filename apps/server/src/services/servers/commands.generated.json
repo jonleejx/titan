@@ -2862,6 +2862,36 @@
 		"description": "Show or hide the rank and kills of your strange weapon, on the Idle server"
 	},
 	{
+		"alias": "!lane, !lanes, !join",
+		"category": "More server plugins",
+		"command": "!bowl",
+		"description": "Bowling: join a lane"
+	},
+	{
+		"alias": "",
+		"category": "More server plugins",
+		"command": "!leave",
+		"description": "Bowling: leave your lane"
+	},
+	{
+		"alias": "",
+		"category": "More server plugins",
+		"command": "!btop",
+		"description": "Bowling: the best scores of the server"
+	},
+	{
+		"alias": "",
+		"category": "More server plugins",
+		"command": "!bscore",
+		"description": "Bowling: your own scores"
+	},
+	{
+		"alias": "",
+		"category": "More server plugins",
+		"command": "!bhelp",
+		"description": "Bowling: how to play"
+	},
+	{
 		"alias": "",
 		"category": "Staff",
 		"command": "sm_forcertd <target> [perk] [seconds]",
