@@ -29,6 +29,7 @@ import { draftKey, draftVersion } from "@/lib/form-draft";
 import { toast } from "@/lib/toast";
 
 import { DeleteDraftButton } from "./draft-buttons";
+import { keptText } from "./kept-text";
 
 const FIELDS = ["banner", "content", "patchNumber", "title"] as const;
 
@@ -56,11 +57,7 @@ export function DraftEditor({ draft }: { draft?: BlogDraft }) {
 	const clearKept = useKeptDraft(
 		draftKey("blog-draft", me?.user.id, draft?.id ?? ""),
 		{ over, values },
-		(kept) => {
-			if (kept.over === over) {
-				setValues(kept.values);
-			}
-		}
+		(kept) => setValues(keptText(kept, saved))
 	);
 	const filled = Boolean(values.title.trim() && values.content.trim());
 
@@ -75,7 +72,11 @@ export function DraftEditor({ draft }: { draft?: BlogDraft }) {
 		// Kept even when sending fails after this: trying again changes this
 		// draft and does not start a second one.
 		setId(row.id);
-		setSaved(values);
+		// The server trims the text. What is typed next is kept over its version,
+		// which is the one a refresh compares it with.
+		const stored = textOf(row);
+		setSaved(stored);
+		setValues((now) => (now === values ? stored : now));
 		return row.id;
 	};
 	const open = (savedId: string) => {
