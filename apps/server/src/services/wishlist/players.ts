@@ -54,6 +54,7 @@ export async function playerWishlist(
 			mine: mineFor(spare.get(wish.item.id), takes),
 		})),
 		own,
+		playerId: String(owner.userId),
 	};
 }
 

@@ -57,7 +57,7 @@ export type WishGiftBody = z.infer<typeof wishGiftBodySchema>;
 export const wishPriceSchema = z.object({
 	currency: z.enum(SHOP_CURRENCIES),
 	price: z.number().int(),
-	/** The part of the price that is off: 0.2 for 20%. */
+	/** The part of the price that is off: 0.2 is 20% off, 0 no sale. */
 	sale: z.number(),
 	salePrice: z.number().int(),
 	saleRules: saleRulesSchema.optional(),
@@ -132,6 +132,8 @@ export const playerWishlistSchema = z.object({
 	items: z.array(wishSchema.extend({ mine: wishMineSchema.nullable() })),
 	/** The viewer's own list. */
 	own: z.boolean(),
+	/** Whom a trade offer goes to. */
+	playerId: z.string(),
 });
 export type PlayerWishlist = z.infer<typeof playerWishlistSchema>;
 
@@ -145,6 +147,8 @@ export const bookGapsSchema = z.object({
 			shop: wishPriceSchema.nullable(),
 		})
 	),
+	/** Whom a trade offer goes to. */
+	playerId: z.string(),
 });
 export type BookGaps = z.infer<typeof bookGapsSchema>;
 

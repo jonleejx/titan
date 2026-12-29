@@ -63,8 +63,9 @@ export async function bookGapsOf(
 	viewerId: string
 ): Promise<BookGaps> {
 	const owner = await loadWishlistOwner({ steamId });
+	const playerId = String(owner.userId);
 	if (!(await seesBook(owner, viewerId))) {
-		return { gaps: [] };
+		return { gaps: [], playerId };
 	}
 	const ids = [...(await missingInBook(owner.userId, viewerId))].map(oid);
 	const [shop, spare, profile] = await Promise.all([
@@ -90,5 +91,6 @@ export async function bookGapsOf(
 		gaps: gaps.sort(
 			(a, b) => Number(b.mine !== null) - Number(a.mine !== null)
 		),
+		playerId,
 	};
 }
