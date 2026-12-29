@@ -295,7 +295,8 @@ PKCE code exchange (RFC 7636 / RFC 8252), so the session never travels in a URL:
    `packages/auth` trusts only `titan-desktop://auth`, refuses `titan-desktop:`
    callbacks without a code challenge and never appends the cookie for them.
 3. Single-instance forwards the URL to the running app, which ignores links
-   whose `state` doesn't match the sign-in it started (10 min), then POSTs
+   whose `state` doesn't match the sign-in it started, and says so for one that
+   comes too late (10 min after the browser was last opened), then POSTs
    `{code, codeVerifier}` to `/api/auth/steam/desktop/exchange`. Only the
    `*.session_token` / `*.session_data` pairs of the response are kept, in the
    keyring, with the site origin. Any previous session is revoked first.

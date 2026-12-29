@@ -55,11 +55,11 @@ import {
 	useContentProgressListener,
 	useEvent,
 } from "./lib/queries";
-import { signInErrorText } from "./lib/sign-in-error";
+import { signInFromPage, stopWaiting, useSignInErrors } from "./lib/sign-in";
 import { useSearchKey } from "./lib/site-search";
 import { useSiteTheme } from "./lib/site-theme";
 import { dismissSplash } from "./lib/splash";
-import { call, errorMessage } from "./lib/tauri";
+import { call } from "./lib/tauri";
 import { useTwoStepWatch } from "./lib/two-step-watch";
 import type { CaptionMode } from "./lib/types";
 import { useCaptionMode, useWindowChromeSync } from "./lib/window-chrome";
@@ -191,6 +191,7 @@ export function App() {
 	useFolderLists();
 	useNavLayoutSync();
 	useNoticePage();
+	useSignInErrors();
 	useTwoStepWatch();
 	const ban = useBanWatch();
 	const customising = useCustomising() && !ban;
@@ -219,15 +220,11 @@ export function App() {
 		return () => window.removeEventListener("hashchange", onHash);
 	}, []);
 
-	const onAuthError = useCallback((code: string) => {
-		toast.error(signInErrorText(code));
-	}, []);
-	useEvent("auth://error", onAuthError);
-
 	// Signing in or out changes everything account-bound (chat included).
 	const client = useQueryClient();
 	const onAuthChanged = useCallback(
 		(signedIn: boolean) => {
+			stopWaiting();
 			// A message that was not sent belongs to the account that wrote it.
 			failedMessages.clear();
 			client.resetQueries({ queryKey: keys.notifications });
@@ -253,12 +250,7 @@ export function App() {
 	useEvent("auth://changed", onAuthChanged);
 
 	// "Sign in" on a titan.tf page inside the launcher: one sign-in for both.
-	const onSiteSignIn = useCallback(() => {
-		call("start_sign_in")
-			.then(() => toast.info("Continue signing in in your browser"))
-			.catch((error: unknown) => toast.error(errorMessage(error)));
-	}, []);
-	useEvent("site://sign-in", onSiteSignIn);
+	useEvent("site://sign-in", signInFromPage);
 
 	return (
 		<InstallProvider>

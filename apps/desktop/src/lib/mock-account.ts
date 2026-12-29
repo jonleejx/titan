@@ -2,7 +2,8 @@
 // `notifications-error`, `chat-error`, `chat-offline`, `chat-send-fails`,
 // `chat-empty`, `chat-no-channels`, `emotes-error`, `caption-custom` (the UI
 // draws the window buttons over the page, Windows), `caption-overlay`
-// (macOS), `big-balances`.
+// (macOS), `big-balances`, `sign-in-waits` (the browser never comes back),
+// `sign-in-late` (the window opens for a link that came too late).
 import type { ChatAuthor, ChatMessage } from "@hype/contracts/chat";
 import type { SessionItem } from "@hype/contracts/core";
 
@@ -28,6 +29,7 @@ type Names =
 	| "sign_out"
 	| "snap_layouts"
 	| "start_sign_in"
+	| "take_sign_in_error"
 	| "window_chrome";
 
 type AccountCommands = {
@@ -244,6 +246,8 @@ export function createAccountMock(
 	};
 	syncUnread();
 
+	let signInError = scenarios.has("sign-in-late") ? "expired" : null;
+
 	const commands: AccountCommands = {
 		cancel_sign_in: () => null,
 		chat_channels: () => {
@@ -459,6 +463,11 @@ export function createAccountMock(
 				setTimeout(session.signIn, 800);
 			}
 			return null;
+		},
+		take_sign_in_error: () => {
+			const taken = signInError;
+			signInError = null;
+			return taken;
 		},
 		window_chrome: () => {
 			if (scenarios.has("caption-custom")) {

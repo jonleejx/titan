@@ -37,7 +37,7 @@ function SignedOut() {
 				<Button
 					className="rounded-full"
 					disabled={signIn.pending}
-					onClick={signIn.waiting ? signIn.reopen : signIn.start}
+					onClick={signIn.open}
 					variant="secondary"
 				>
 					{signIn.waiting ? (

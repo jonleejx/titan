@@ -463,6 +463,7 @@ export interface Commands
 	sign_out: { args: undefined; result: null };
 	snap_layouts: { args: undefined; result: boolean };
 	start_sign_in: { args: undefined; result: null };
+	take_sign_in_error: { args: undefined; result: string | null };
 	toggle_favorite: {
 		args: { address: string; name: string; serverId?: string };
 		result: FavoriteServer[];
@@ -484,7 +485,8 @@ export interface Events
 		QueueEvents,
 		SiteEvents {
 	"auth://changed": boolean;
-	"auth://error": string;
+	/** A sign-in didn't work: `take_sign_in_error` has the reason. */
+	"auth://error": null;
 	"content://progress": ProgressEvent;
 	"custom://backup": BackupProgress;
 	/** Saved favourites changed outside a toggle (repaired from the server list). */

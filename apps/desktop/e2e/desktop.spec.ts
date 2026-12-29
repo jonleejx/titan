@@ -204,6 +204,32 @@ test.describe("account", () => {
 		).toBeVisible();
 	});
 
+	test("opening the browser again gives a sign-in its time again", async ({
+		page,
+	}) => {
+		await page.clock.install();
+		await open(page, "account", ["no-auto-update", "sign-in-waits"]);
+		const signIn = page.getByRole("button", { name: "Sign in with titan" });
+		const waits = page.getByRole("heading", { name: "Finish in your browser" });
+		await signIn.click();
+		await expect(waits).toBeVisible();
+		await page.clock.fastForward("09:00");
+		await page.getByRole("button", { name: "Open browser again" }).click();
+		await page.clock.fastForward("02:00");
+		await expect(waits).toBeVisible();
+		await page.clock.fastForward("09:00");
+		await expect(page.getByText("Sign-in timed out. Try again.")).toBeVisible();
+		await expect(signIn).toBeVisible();
+	});
+
+	test("a sign-in link that comes too late says so", async ({ page }) => {
+		await open(page, "account", ["no-auto-update", "sign-in-late"]);
+		await expect(page.getByText("Sign-in timed out. Try again.")).toBeVisible();
+		await expect(
+			page.getByRole("button", { name: "Sign in with titan" })
+		).toBeVisible();
+	});
+
 	test("signing in toasts the account name", async ({ page }) => {
 		await open(page, "account", ["no-auto-update"]);
 		await page.getByRole("button", { name: "Sign in with titan" }).click();

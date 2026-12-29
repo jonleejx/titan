@@ -137,6 +137,20 @@ test("Sign in on the page starts the launcher's own sign-in", async ({
 	).toBeVisible();
 });
 
+test("Sign in on the page that is never finished says so", async ({ page }) => {
+	await page.clock.install();
+	await open(page, "site/activity", [
+		"no-auto-update",
+		"site-sign-in",
+		"sign-in-waits",
+	]);
+	await expect(
+		page.getByText("Continue signing in in your browser")
+	).toBeVisible();
+	await page.clock.fastForward("10:01");
+	await expect(page.getByText("Sign-in timed out. Try again.")).toBeVisible();
+});
+
 test("Connect on the page joins a listed server at once", async ({ page }) => {
 	await open(page, "site/activity", ["no-auto-update", "site-join"]);
 	const root = page.locator("html");
