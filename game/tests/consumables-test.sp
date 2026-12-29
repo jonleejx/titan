@@ -68,7 +68,6 @@ int g_iBad;
 GlobalForward g_hUse;
 StringMap g_spent; // "<p> <item>" the plugin says it spent, and gave back
 StringMap g_back;
-StringMap g_law;       // "<p> <code>" contract progress sent
 bool g_bHide;      // sentry guns do not see the people
 char g_sWatch[48]; // what "watch" looks at
 int g_iWatch;      // the person
@@ -89,7 +88,6 @@ public void OnPluginStart()
 	g_uses = new ArrayList(sizeof(Use));
 	g_spent = new StringMap();
 	g_back = new StringMap();
-	g_law = new StringMap();
 	RegServerCmd("ct_start", Command_Start);
 	RegServerCmd("ct_people", Command_People);
 	HookEvent("player_changename", Event_Rename);

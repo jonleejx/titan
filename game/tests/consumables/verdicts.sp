@@ -1,4 +1,7 @@
-// consumables-test.sp: what the plugin said about each use, and whether the website heard the same.
+// consumables-test.sp and slender-items-test.sp: what the plugin said about each use, and whether the website heard the same.
+
+/** "<p> <code>": the contract progress the plugin sent; null while there was none. */
+static StringMap s_law;
 
 void Result(bool good, const char[] format, any ...)
 {
@@ -23,7 +26,11 @@ public void CTest_OnLog(int client, const char[] fn, const char[] what)
 	FormatEx(key, sizeof(key), "%d %s", number, fn);
 	if (StrEqual(what, "progress")) // the test's copy of Cons_LawProgress
 	{
-		Add(g_law, key, 1);
+		if (s_law == null)
+		{
+			s_law = new StringMap();
+		}
+		Add(s_law, key, 1);
 		return;
 	}
 	if (strncmp(what, "use path=", 9) == 0 && !StrEqual(what, "use path=menu"))
@@ -51,12 +58,15 @@ public void CTest_OnLog(int client, const char[] fn, const char[] what)
 	}
 }
 
-void Counted(int number, const char[] code, int wanted)
+stock void Counted(int number, const char[] code, int wanted)
 {
 	char key[64];
 	int count = 0;
 	FormatEx(key, sizeof(key), "%d %s", number, code);
-	g_law.GetValue(key, count);
+	if (s_law != null)
+	{
+		s_law.GetValue(key, count);
+	}
 	Result(count == wanted, "Person %d: %s counted %d times, %d wanted", number, code, count, wanted);
 }
 
