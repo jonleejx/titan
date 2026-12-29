@@ -225,6 +225,19 @@ describe("stuck MvM robots (#1543)", () => {
 		);
 	});
 
+	test("a robot is never moved into a spawn room of the defenders (#5383)", () => {
+		expect(body(spot, "bool Stuck_FindSpot(")).toContain(
+			"&& !Stuck_InRedRoom(spot, mins, maxs)"
+		);
+		const room = body(spot, "static bool Stuck_InRedRoom(");
+		// The robots' own rooms stay allowed: a robot can be stuck in there.
+		expect(room).toContain("!= view_as<int>(TFTeam_Red)");
+		// Behind the gate of Canyon Push the floor lies under the box of the room.
+		expect(spot).toContain("#define STUCK_ROOM_RISE 32.0 ");
+		expect(room).toContain("low[2] -= STUCK_ROOM_RISE;");
+		expect(room).toContain("high[2] += STUCK_ROOM_RISE;");
+	});
+
 	test("a charged giant is no bigger than TF2's biggest and only grows where it has room", () => {
 		expect(chargePure).toContain("#define CHARGE_MAX_GIANT_SCALE 1.9\n");
 		expect(body(charge, "void Charge_Apply(")).toContain(
