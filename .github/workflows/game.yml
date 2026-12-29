@@ -113,6 +113,8 @@ jobs:
         run: python3 game/server/database_disk_test.py && bash -n game/server/database-disk.sh && sh -n game/server/database-disk-install.sh
       - name: Health check (health-check.sh)
         run: python3 game/server/health_check_test.py && bash -n game/server/health-check.sh && sh -n game/server/health-check-install.sh
+      - name: Missions follow the live site (mission-pull.sh)
+        run: python3 game/server/mission_pull_test.py && bash -n game/server/mission-pull.sh && bash -n game/server/setup-missions.sh && sh -n game/server/mission-pull-install.sh
       - name: Files behind main (files-check.py)
         run: python3 game/server/files_check_test.py
       - name: Console feed (console-feed.py)
