@@ -10,6 +10,7 @@ import { isOfferedTo, offerChoice } from "../market/offer-rules";
 import { moveRefusal, type TradableDef } from "../market/tradable";
 import { checkPartner } from "../market/trade-partner";
 import { oid } from "./list";
+import { type OfferSettings, takesWishGifts, wishGiftsOpen } from "./offers";
 
 type ObjectId = mongoose.Types.ObjectId;
 
@@ -28,13 +29,6 @@ export interface Takes {
 	/** Offers that ask for nothing. */
 	gifts: boolean;
 	trades: boolean;
-}
-
-/** The settings that decide who may send a player offers. */
-export interface OfferSettings {
-	openGifts?: boolean | null;
-	privateInventory?: boolean | null;
-	tradeOffersTitan?: string | null;
 }
 
 /** The viewer's spare copies of the items of `ids`, by item id. */
@@ -94,7 +88,10 @@ export async function takesFrom(
 	const check = await checkPartner(String(ownerId), "", viewerId);
 	const trades = check?.status === "ok";
 	return {
-		gifts: trades || check?.profile.settings?.openGifts === true,
+		gifts:
+			trades ||
+			check?.profile.settings?.openGifts === true ||
+			(await takesWishGifts(ownerId, viewerId)),
 		trades,
 	};
 }
@@ -104,7 +101,10 @@ export function friendTakes(settings: OfferSettings | null | undefined): Takes {
 	const trades =
 		!settings?.privateInventory &&
 		isOfferedTo(offerChoice(settings?.tradeOffersTitan), "friend");
-	return { gifts: trades || settings?.openGifts === true, trades };
+	return {
+		gifts: trades || settings?.openGifts === true || wishGiftsOpen(settings),
+		trades,
+	};
 }
 
 /** The viewer's side of one wish, or null when they have nothing to give. */

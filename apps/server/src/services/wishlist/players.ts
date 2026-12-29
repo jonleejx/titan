@@ -16,14 +16,8 @@ import { mutualFriends } from "../social/follows";
 import type { Viewer } from "../social/viewer";
 import { assertCanView, loadWishlistOwner } from "./audience";
 import { oid, type WishRow, wishesOf, wishRows } from "./list";
-import {
-	friendTakes,
-	mineFor,
-	type OfferSettings,
-	type Spare,
-	spareOf,
-	takesFrom,
-} from "./spare";
+import type { OfferSettings } from "./offers";
+import { friendTakes, mineFor, type Spare, spareOf, takesFrom } from "./spare";
 
 type ObjectId = mongoose.Types.ObjectId;
 

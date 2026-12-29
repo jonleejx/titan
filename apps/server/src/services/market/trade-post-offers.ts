@@ -55,6 +55,9 @@ import { type OfferLean, tradeRef } from "./trade-views";
 
 /** The part of a send-offer input that decides the partner. */
 interface OfferPartnerInput {
+	myCredits: number;
+	myGems: number;
+	myItems: string[];
 	partner: string;
 	/** Set only by `POST /market/posts/:id/offers`. */
 	postId?: string;
