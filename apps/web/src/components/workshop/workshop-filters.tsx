@@ -153,13 +153,13 @@ function MissionGroups({
 					id ? [{ label: name, value: id }] : []
 				)}
 				query={query}
-				title="Mission Difficulty"
+				title="Mission difficulty"
 			/>
 			<CheckGroup
 				listKey="waves"
 				options={LENGTH_OPTIONS}
 				query={query}
-				title="Mission Waves"
+				title="Mission waves"
 			/>
 			<CheckGroup
 				listKey="rafmod"
@@ -174,7 +174,7 @@ function MissionGroups({
 					value: map,
 				}))}
 				query={query}
-				title="Mission Maps"
+				title="Mission maps"
 			/>
 		</>
 	);
@@ -228,7 +228,7 @@ export function WorkshopSidebar({
 						value: r.name,
 					}))}
 					query={query}
-					title="Item Types"
+					title="Item types"
 				/>
 			) : null}
 			{showsFiltersOf(types, "Map") ? (
@@ -236,7 +236,7 @@ export function WorkshopSidebar({
 					listKey="maps"
 					options={filters.map.map((r) => ({ label: r.name, value: r.name }))}
 					query={query}
-					title="Map Types"
+					title="Map types"
 				/>
 			) : null}
 			{showsFiltersOf(types, "Mission") ? (

@@ -103,7 +103,7 @@ function DetailsSections({
 	);
 	return (
 		<>
-			<FormSection step={1} title="Workshop Details">
+			<FormSection step={1} title="Workshop details">
 				<TypeField designed={designed} edited={edited} form={form} set={set} />
 				<Field htmlFor="ws-title" label="Title *">
 					<TextField
@@ -131,7 +131,7 @@ function DetailsSections({
 					/>
 				</Field>
 			</FormSection>
-			<FormSection step={2} title="Additional Details">
+			<FormSection step={2} title="Additional details">
 				<Field label="Tags">
 					<TagsInput onChange={(v) => set("tags", v)} value={form.tags} />
 				</Field>
@@ -234,8 +234,8 @@ function TypeSections({
 			);
 		case "Map":
 			return (
-				<FormSection step={4} title="Map Details">
-					<Field label="Map Types">
+				<FormSection step={4} title="Map details">
+					<Field label="Map types">
 						<MultiCheck
 							empty="No map types configured."
 							onChange={(v) => set("mapTypes", v)}
@@ -423,7 +423,7 @@ export function SubmissionForm({ initial }: { initial?: WorkshopDetail }) {
 			<Empty className="border">
 				<EmptyHeader>
 					<GemIcon className="mx-auto size-8 text-muted-foreground" />
-					<EmptyTitle>No Gems</EmptyTitle>
+					<EmptyTitle>No gems</EmptyTitle>
 					<EmptyDescription>
 						You need <CurrencyAmount amount={GEMS_REQUIRED} currency="gems" />{" "}
 						to submit a workshop item.
@@ -436,7 +436,7 @@ export function SubmissionForm({ initial }: { initial?: WorkshopDetail }) {
 	if (!editId && form.type === "Mission") {
 		return (
 			<>
-				<FormSection step={1} title="Submission Type">
+				<FormSection step={1} title="Submission type">
 					<TypeField designed={false} edited={false} form={form} set={set} />
 				</FormSection>
 				<MissionPicker />

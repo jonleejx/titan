@@ -99,7 +99,7 @@ export async function BannedScreen({
 				<BanDetails ban={ban} canAppeal={canAppeal} locked={ownBan} />
 			}
 			icon={<GavelIcon />}
-			title="You Are Banned From this Website"
+			title="You are banned from this website"
 		>
 			{me ? <BanSignOut /> : null}
 			{canAppeal || me ? null : <SteamSignInButton callbackURL={here} />}

@@ -35,7 +35,7 @@ export function Distribution({
 	segments: NonNullable<VoteCardData["distribution"]>;
 }) {
 	if (segments.length === 0) {
-		return <p className="text-muted-foreground text-xs">No Votes Yet</p>;
+		return <p className="text-muted-foreground text-xs">No votes yet</p>;
 	}
 	// Percentages share one total, so equal counts rank equal here too.
 	const places = podiumPlaces(

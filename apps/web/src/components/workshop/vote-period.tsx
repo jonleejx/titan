@@ -24,12 +24,12 @@ export function VotingPeriod({
 	zone: string;
 }) {
 	return (
-		<FormSection step={4} title="Voting Period">
+		<FormSection step={4} title="Voting period">
 			<SwitchRow
 				checked={noEnd}
 				description="Keep the vote open until it is closed manually."
 				id="vote-noend"
-				label="No End"
+				label="No end"
 				onChange={(on) => onChange({ noEnd: on })}
 			/>
 			{noEnd ? null : (

@@ -114,7 +114,7 @@ function QuizRows({
 		<>
 			<SwitchRow
 				checked={quiz.on}
-				description="One option is the correct answer. It shows when the vote is over. Needs an end date, and cannot be Multiple Choice."
+				description="One option is the correct answer. It shows when the vote is over. Needs an end date, and cannot be multiple choice."
 				id="vote-quiz"
 				label="Quiz"
 				onChange={(on) => onChange({ ...quiz, on })}
@@ -198,7 +198,7 @@ export function VoteForm({
 		banner: banner.trim(),
 		category,
 		description,
-		// Never null by accident (that is "No End"): the API refuses "".
+		// Never null by accident (that is "No end"): the API refuses "".
 		endsAt: noEnd ? null : (fromViewerInput(endsAt, zone) ?? ""),
 		...(isMaster
 			? { maxReward: toCents(maxReward), minReward: toCents(minReward) }
@@ -248,7 +248,7 @@ export function VoteForm({
 			<Empty className="bg-tint">
 				<EmptyHeader>
 					<TicketIcon className="mx-auto size-8 text-muted-foreground" />
-					<EmptyTitle>No Voting Tickets</EmptyTitle>
+					<EmptyTitle>No voting tickets</EmptyTitle>
 					<EmptyDescription>
 						You need 1 voting ticket to create a vote. Get these from the item
 						shop or from opening chests and supplies.
@@ -270,7 +270,7 @@ export function VoteForm({
 				}
 			}}
 		>
-			<FormSection step={1} title="Vote Details">
+			<FormSection step={1} title="Vote details">
 				<div className="grid gap-2">
 					<Label htmlFor="vote-title">Question *</Label>
 					<Input
@@ -303,11 +303,11 @@ export function VoteForm({
 					/>
 				</div>
 			</FormSection>
-			<FormSection step={2} title="Additional Details">
+			<FormSection step={2} title="Additional details">
 				{isMaster ? (
 					<div className="grid grid-cols-2 gap-3">
 						<div className="grid gap-2">
-							<Label htmlFor="vote-min">Min Reward ($)</Label>
+							<Label htmlFor="vote-min">Min reward ($)</Label>
 							<Input
 								id="vote-min"
 								min="0"
@@ -318,7 +318,7 @@ export function VoteForm({
 							/>
 						</div>
 						<div className="grid gap-2">
-							<Label htmlFor="vote-max">Max Reward ($)</Label>
+							<Label htmlFor="vote-max">Max reward ($)</Label>
 							<Input
 								id="vote-max"
 								min="0"
@@ -346,14 +346,14 @@ export function VoteForm({
 					checked={allowMultiple}
 					description="Voters may pick more than one option."
 					id="vote-multiple"
-					label="Multiple Choice"
+					label="Multiple choice"
 					onChange={(on) => set({ allowMultiple: on })}
 				/>
 				<SwitchRow
 					checked={allowTickets}
 					description="Voters can spend voting tickets for extra votes."
 					id="vote-tickets"
-					label="Allow Voting Tickets"
+					label="Allow voting tickets"
 					onChange={(on) => set({ allowTickets: on })}
 				/>
 				{isMod ? (

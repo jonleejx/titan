@@ -104,7 +104,7 @@ export function ItemSections({
 	const studio = needs ? STUDIO[form.itemType] : undefined;
 	return (
 		<>
-			<FormSection step={4} title="Item Details">
+			<FormSection step={4} title="Item details">
 				<div className="grid gap-4 md:grid-cols-[1fr_auto]">
 					<div className="grid gap-3">
 						<div className="grid grid-cols-2 gap-3">

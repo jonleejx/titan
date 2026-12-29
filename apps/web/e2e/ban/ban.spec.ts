@@ -42,7 +42,7 @@ const NEXT_REPLY = "One more thing: my friend watched the round with me.";
 const REPLIES = "/api/core/bans/appeal/replies";
 const STRANGER_APPEAL =
 	"My brother played on this account that evening, I was not at home.";
-const TITLE = "You Are Banned From this Website";
+const TITLE = "You are banned from this website";
 const APPEAL_TITLE = /^Your appeal #\d+$/;
 const BANNED_URL = /\/banned$/;
 /** Pages a banned player tries: each one has to end on the ban page. */
