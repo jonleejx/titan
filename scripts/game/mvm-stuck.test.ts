@@ -28,6 +28,7 @@ const charge = read("titan-mvm/charge.sp");
 const chargePure = read("titan-mvm/charge-pure.sp");
 const navfix = read("titan-mvm/navfix.sp");
 const doors = read("titan-mvm/navfix-doors.sp");
+const rows = read("titan-mvm/navfix-rows.sp");
 const giants = read("titan-mvm/navfix-giants.sp");
 const guide = read("titan-mvm/guide.sp");
 
@@ -67,6 +68,13 @@ function loadRules(): Rules {
 	)() as Rules;
 }
 
+/** A table or a script of a plugin source, from `head` up to the blank line behind it. */
+function slice(source: string, head: string) {
+	const start = source.indexOf(head);
+	expect(start).toBeGreaterThanOrEqual(0);
+	return source.slice(start, source.indexOf("\n\n", start));
+}
+
 /** The body of the function whose head is `head`, up to its closing brace. */
 function body(source: string, head: string) {
 	const start = source.indexOf(head);
@@ -75,6 +83,9 @@ function body(source: string, head: string) {
 }
 
 const GORGE_ROW = /\t\t\[-?\d+(, -?\d+){8}\],/g;
+const NAV_ROW = /\[-?\d+(,-?\d+){8}\]/g;
+const ROW_MAP = /\t\{ "(\w+)", "[^"]+", "(#\d+)" \},/g;
+const QUOTED = /"([^"]*)"/g;
 const BOMB_TAG = /NAVFIX_GIANT_BOMB_TAG "\w*bomb_carrier"/;
 
 describe("stuck MvM robots (#1543)", () => {
@@ -261,6 +272,44 @@ describe("stuck MvM robots (#1543)", () => {
 		expect(script).toContain("from.Disconnect(to)");
 		// Only where the other way is there to take instead.
 		expect(script).toContain("!from.IsConnected(stays, 4)");
+	});
+
+	test("robots of five more maps are not sent into dead ends (#5106 to #5110)", () => {
+		expect(body(navfix, "void NavFix_OnMapStart(")).toContain(
+			"NavFix_RowsOnMapStart();"
+		);
+		const maps = [
+			...slice(rows, "NAVFIX_ROW_MAPS[][][] =").matchAll(ROW_MAP),
+		].map((m) => m.slice(1));
+		expect(maps).toEqual([
+			["mvm_adventure_of_30wave_ep2", "#5106"],
+			["mvm_adventure_of_30wave_ep4", "#5107"],
+			["mvm_airdrop", "#5108"],
+			["mvm_bigrock", "#5109"],
+			["mvm_ma_ep8", "#5110"],
+		]);
+		// One block of rows for each map, in the same order: from, to, the way that stays.
+		const blocks = slice(rows, "NAVFIX_ROWS[][] =").split("\t// ").slice(1);
+		const counts = blocks.map((block) => block.match(NAV_ROW)?.length);
+		expect(counts).toEqual([32, 17, 1, 12, 4]);
+		for (const block of blocks) {
+			// VScript reads one list: a comma between rows, none after the last.
+			const list = [...block.matchAll(QUOTED)].map((m) => m[1]).join("");
+			const parsed = JSON.parse(`[${list}]`) as number[][];
+			expect(parsed).toHaveLength(block.match(NAV_ROW)?.length ?? 0);
+			// The function and the rows fit into the buffer.
+			expect(list.length).toBeLessThan(2800);
+			for (const row of parsed) {
+				const points = [0, 3, 6].map((i) => row.slice(i, i + 3).join(" "));
+				expect(new Set(points).size).toBe(3);
+			}
+		}
+		const run = slice(rows, "NAVFIX_ROWS_RUN[] =");
+		expect(run).toContain("from.Disconnect(to)");
+		// Only where the other way is there to take instead.
+		expect(run).toContain("!from.IsConnected(stays, 4)");
+		expect(run.length).toBeLessThan(1200);
+		expect(rows).toContain("#define NAVFIX_ROWS_SCRIPT 4096");
 	});
 
 	test("5Gorge's giants keep out of the low side ways of the robot spawn (#5095)", () => {

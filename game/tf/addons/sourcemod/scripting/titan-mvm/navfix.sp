@@ -39,7 +39,7 @@
 // giants and there is no other way, so there the stuck watch still helps them.
 //
 // navfix-doors.sp puts the doors of RED's spawn right (#4211), navfix-giants.sp keeps giants out of a low
-// tunnel (#4581).
+// tunnel (#4581). navfix-rows.sp has five more maps, as rows (#5106 to #5110).
 //
 // titan-mvm.sp calls NavFix_OnMapInit (navfix-doors.sp) and NavFix_OnMapStart.
 
@@ -47,6 +47,8 @@
 #include "titan-mvm/navfix-doors.sp"
 
 #define NAVFIX_DELAY 5.0 // the nav mesh and the map's entities are in by then
+
+#include "titan-mvm/navfix-rows.sp"
 
 // The corner is found by its place and its size, so another version of the map with another nav is
 // left as it is. "tsn <ways into the corner that are gone>", -1 when the corner is not there.
@@ -258,6 +260,7 @@ static const char NAVFIX_5GORGE[] =
 void NavFix_OnMapStart()
 {
 	NavFix_GiantsOnMapStart();
+	NavFix_RowsOnMapStart();
 	if (Mvm_MapContains("mvm_estate"))
 	{
 		CreateTimer(NAVFIX_DELAY, Timer_NavFix, _, TIMER_FLAG_NO_MAPCHANGE);
