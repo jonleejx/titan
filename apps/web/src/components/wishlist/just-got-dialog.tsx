@@ -1,7 +1,7 @@
 "use client";
 
-// Two friends pay for the same wish at once (#4987): the second one reads
-// this before anything is charged.
+// Two friends pay for the same wish at once (#4987), or the player took it off
+// the list meanwhile: the buyer reads this before anything is charged.
 import { Button } from "@hype/ui/components/button";
 import {
 	Dialog,
@@ -30,10 +30,10 @@ export function JustGotDialog({
 					<WishPicture item={wish.item} />
 					<DialogHeader className="min-w-0 flex-1 text-left">
 						<DialogTitle className="break-words font-display font-extrabold text-xl uppercase leading-tight">
-							{player.name} just got this
+							{player.name} no longer needs this
 						</DialogTitle>
 						<DialogDescription>
-							Somebody was faster. You were not charged.
+							They just got it or took it off the list. You were not charged.
 						</DialogDescription>
 					</DialogHeader>
 				</div>

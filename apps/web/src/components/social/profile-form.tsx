@@ -148,7 +148,8 @@ export function ProfileForm({
 				<Button
 					busy={save.isPending}
 					disabled={!dirty}
-					onClick={() => onDraft(null)}
+					// Clears what shows here: an address typed in Settings stays there.
+					onClick={() => onDraft((now) => draftBeside(now, changed))}
 					type="button"
 					variant="ghost"
 				>

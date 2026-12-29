@@ -12,7 +12,12 @@ import { applicationProblems } from "./application-checks";
 /** Every line ticked and every question answered. */
 const full = (position: StaffPosition): Record<string, string> => ({
 	pitch: "I play every evening.",
-	...Object.fromEntries(questionsOf(position).map((q) => [q.key, "answer"])),
+	...Object.fromEntries(
+		questionsOf(position).map((q) => [
+			q.key,
+			q.kind === "email" ? "scout@example.com" : "answer",
+		])
+	),
 	...Object.fromEntries(
 		APPLICATION_REQUIREMENTS[position].map(([key]) => [`req:${key}`, "yes"])
 	),
@@ -54,6 +59,20 @@ describe("what is missing from a staff application", () => {
 		expect(applicationProblems("card-designer", values)).toEqual({
 			"app-concept": "This field is required.",
 		});
+	});
+
+	test("an email address that the server turns down is named", () => {
+		const problem = (email: string) =>
+			applicationProblems("moderator", { ...full("moderator"), email })[
+				"app-email"
+			];
+		expect(problem("scout@example")).toBe(
+			"Enter a full email address (name@example.com)."
+		);
+		expect(problem(`${"s".repeat(190)}@example.com`)).toBe(
+			"Use at most 200 characters."
+		);
+		expect(problem("scout.main+titan@mail.example.co")).toBeUndefined();
 	});
 
 	test("the pitch is needed only when it goes on the board", () => {

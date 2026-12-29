@@ -14,7 +14,7 @@ export const OPTIONS_MESSAGES: readonly string[] = [
 	"8 seconds",
 	"A Mention Sound item in your loadout plays instead.",
 	"A private message shows in your own chat while you play on Titan. Off, only the website tells you.",
-	"A private profile hides your wishlist from everyone but you, and players you blocked never see it.",
+	"A private profile hides your wishlist from everyone but you and moderators, and players you blocked never see it.",
 	"A rainbow outline around you, on servers that have it. In game: !glow.",
 	"AFK Autoplay",
 	"AFK Server Offers",

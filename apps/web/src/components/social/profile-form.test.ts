@@ -34,7 +34,7 @@ describe("the profile form", () => {
 		const typed = { contactEmail: "half@", statusText: "Hi" };
 		const sent = draftBeside(typed, SAVED, "contactEmail");
 		expect(sent).toEqual({ statusText: "Hi" });
-		// It is still there for Settings after the save.
+		// It is still there for Settings after the save, and after a reset.
 		expect(draftBeside(typed, sent)).toEqual({ contactEmail: "half@" });
 	});
 

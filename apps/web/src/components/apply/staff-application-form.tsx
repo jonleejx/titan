@@ -115,19 +115,22 @@ export function StaffApplicationForm({
 		position,
 		knownAnswers(position, eligibility?.known)
 	);
+	const form = useFormErrors();
 	const english = Number(values.english ?? 50);
 	const setEnglish = (n: number) =>
 		setValues((s) => ({ ...s, english: String(n) }));
 	const listed = values.listed !== "no";
-	const setListed = (v: boolean) =>
+	const setListed = (v: boolean) => {
 		setValues((s) => ({ ...s, listed: v ? "yes" : "no" }));
+		// The pitch goes with it, so nothing may still ask for it.
+		form.clear("app-pitch");
+	};
 	const pitch = values.pitch ?? "";
 	const setPitch = (v: string) => setValues((s) => ({ ...s, pitch: v }));
 	const requirements = APPLICATION_REQUIREMENTS[position];
 	const set = (k: string, v: string) => setValues((s) => ({ ...s, [k]: v }));
 	/** Ticks are kept in the draft too; `answers` never sends them. */
 	const ticked = (k: string) => values[`req:${k}`] === "yes";
-	const form = useFormErrors();
 	/** Unknown (checklist failed to load) counts as eligible: the server decides. */
 	const eligible = eligibility?.eligible ?? true;
 	const availability = asksAvailability(position);

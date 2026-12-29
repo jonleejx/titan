@@ -463,7 +463,7 @@ export const PRIVACY_SETTINGS = [
 	{
 		default: "friends",
 		description:
-			"A private profile hides your wishlist from everyone but you, and players you blocked never see it.",
+			"A private profile hides your wishlist from everyone but you and moderators, and players you blocked never see it.",
 		key: "wishlist" as const,
 		label: "Who can see my wishlist",
 		options: [
