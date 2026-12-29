@@ -161,6 +161,30 @@ for (const [scenario, label, note] of [
 	});
 }
 
+test("while Steam holds Idle mode's start, Home starts nothing beside it", async ({
+	page,
+}) => {
+	await open(page, "home", ["no-auto-update", "signed-in", "idle-late"]);
+	const hero = page.getByRole("region", { exact: true, name: "Play" });
+	const servers = page.getByRole("region", { name: "Live servers" });
+	const starts = [
+		hero.getByRole("button", { exact: true, name: "Play" }),
+		hero.getByRole("button", { name: /^Quick connect/u }),
+		servers.getByRole("button", { name: /^Connect to/u }).first(),
+	];
+	for (const button of starts) {
+		await expect(button).toBeDisabled();
+		await expect(button).toHaveAttribute("title", "Stop Idle mode first");
+	}
+	await idling(page).click();
+	await playMenu(page)
+		.getByRole("button", { exact: true, name: "Stop Idle mode" })
+		.click();
+	for (const button of starts) {
+		await expect(button).toBeEnabled();
+	}
+});
+
 test("a join that failed is one click to try again", async ({ page }) => {
 	await open(page, "downloads", [
 		"no-auto-update",

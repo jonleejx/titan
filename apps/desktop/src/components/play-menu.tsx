@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import type { usePlay } from "../lib/game-run";
+import { STOP_IDLE_FIRST, type usePlay } from "../lib/game-run";
 import { AUTO, autoNote, type IdleRow, idleRows } from "../lib/idle-mode";
 import { useIdleMode } from "../lib/use-idle-mode";
 import { Dot } from "./page";
@@ -66,7 +66,7 @@ function MenuRow({
 function playNote(play: Play): string {
 	const { idle, launching, running, status, updating } = play;
 	if (idle) {
-		return "Stop Idle mode first";
+		return STOP_IDLE_FIRST;
 	}
 	if (running) {
 		return "TF2 is running";

@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { FolderIcon, ImageIcon, PlayIcon, SquareIcon } from "lucide-react";
 
 import { useFavorites } from "../lib/favorites";
-import { stopTip, usePlay } from "../lib/game-run";
+import { idleBlock, stopTip, usePlay } from "../lib/game-run";
 import { bestServer, heroScene } from "../lib/home";
 import { SCENES } from "../lib/home-assets";
 import { updateTip, useUpdateLine } from "../lib/play-update";
@@ -58,6 +58,7 @@ function GameLine({
 /** The pack updated before TF2 starts (#1442), and Play now to skip it. */
 function HeroUpdate({ play }: { play: ReturnType<typeof usePlay> }) {
 	const line = useUpdateLine(play.updating);
+	const blocked = idleBlock(play.idle);
 	return (
 		<>
 			<span
@@ -77,9 +78,9 @@ function HeroUpdate({ play }: { play: ReturnType<typeof usePlay> }) {
 			<Button
 				className={cn(PILL, "bg-white text-black hover:bg-white/85")}
 				data-hold-tip=""
-				disabled={play.launching}
+				disabled={play.launching || Boolean(blocked)}
 				onClick={play.launch}
-				title="Skips the update"
+				title={blocked ?? "Skips the update"}
 			>
 				<PlayIcon className="fill-current" data-icon="inline-start" />
 				Play now
@@ -99,6 +100,7 @@ function HeroPlay({
 	if (!play.running && play.updating.length > 0) {
 		return <HeroUpdate play={play} />;
 	}
+	const blocked = idleBlock(play.idle);
 	if (!play.running) {
 		return (
 			<Button
@@ -107,9 +109,9 @@ function HeroPlay({
 					"bg-brand text-brand-foreground uppercase hover:bg-brand/90"
 				)}
 				data-hold-tip=""
-				disabled={!found || play.launching}
+				disabled={!found || play.launching || Boolean(blocked)}
 				onClick={play.launch}
-				title={play.status}
+				title={blocked ?? play.status}
 			>
 				<PlayIcon className="fill-current" data-icon="inline-start" />
 				Play
@@ -158,6 +160,7 @@ export function HomeHero() {
 	const servers = useServers();
 	const { favorites } = useFavorites();
 	const play = usePlay();
+	const blocked = idleBlock(play.idle);
 	const connect = useCommand("connect_server");
 	const folder = useTf2Folder();
 	const install = game.data?.install;
@@ -243,9 +246,9 @@ export function HomeHero() {
 									PILL,
 									"max-w-full bg-white/15 text-white backdrop-blur hover:bg-white/25"
 								)}
-								disabled={!install || connect.isPending}
+								disabled={!install || connect.isPending || Boolean(blocked)}
 								onClick={() => connect.mutate({ address: connectTarget(best) })}
-								title="Join the busiest server with a free seat"
+								title={blocked ?? "Join the busiest server with a free seat"}
 							>
 								Quick connect{" "}
 								<span className="truncate font-normal text-white/80">

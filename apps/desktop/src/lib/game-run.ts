@@ -89,6 +89,17 @@ const readRun = () => call("tf2_state");
 
 const NONE: UpdatingPack[] = [];
 
+export const STOP_IDLE_FIRST = "Stop Idle mode first";
+
+/**
+ * Why Play and every Join are off, for their tooltip: Steam still holds Idle
+ * mode's start, so TF2 would open on top of it (join.rs refuses it too).
+ */
+export const idleBlock = (
+	idle: IdlePhase | null | undefined
+): string | undefined =>
+	idle === "starting" || idle === "late" ? STOP_IDLE_FIRST : undefined;
+
 /** PLAY's tooltip: where TF2 stands on this PC. */
 export function gameStatusText(
 	game: Pick<GameStatus, "install"> | undefined
@@ -158,6 +169,16 @@ export const useTf2Open = () =>
 		queryKey: keys.gameRun,
 		staleTime: Number.POSITIVE_INFINITY,
 	}).data?.running ?? false;
+
+/** `idleBlock` for a Join button, as the poll above last saw it. */
+export const useIdleBlock = () =>
+	idleBlock(
+		useQuery({
+			queryFn: readRun,
+			queryKey: keys.gameRun,
+			staleTime: Number.POSITIVE_INFINITY,
+		}).data?.idle
+	);
 
 /** Everything the PLAY button needs, shared by the sidebar and Home. */
 export function usePlay() {
