@@ -8,7 +8,7 @@
 # Check:   journalctl -t titan-database-disk -n 5; findmnt /srv/tf2/server/tf/addons/sourcemod/data/sqlite
 # Remove:  sudo rm /etc/systemd/system/titan-tf2.service.d/save-database.conf && sudo systemctl daemon-reload
 #          Then stop the game, run "/srv/titan/bin/database-disk.sh save", umount the databases' folder and
-#          /srv/titan/database-on-disk, and delete /srv/titan/database.img before you start it.
+#          /srv/titan/database/on-disk, and delete /srv/titan/database/image before you start it.
 set -eu
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd)

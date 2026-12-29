@@ -16,7 +16,7 @@ class DatabaseDisk(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.t = tmp.name
         self.sql, self.root = self.path("tf/addons/sourcemod/data/sqlite"), self.path("root")
-        self.img, self.disk = self.path("root/database.img"), self.path("root/database-on-disk")
+        self.img, self.disk = self.path("root/database/image"), self.path("root/database/on-disk")
         for d in (self.path("path"), self.sql, self.root):
             os.makedirs(d)
         for name, body in STUBS.items():
@@ -81,6 +81,7 @@ class DatabaseDisk(unittest.TestCase):
         self.assertTrue(self.mounted(self.sql) and self.mounted(self.disk), self.log())
         self.assertNotEqual(os.stat(self.sql).st_dev, os.stat(self.disk).st_dev)
         self.assertEqual((os.stat(self.sql).st_uid, os.stat(self.sql).st_gid), (1001, 1001))
+        self.assertEqual(stat.S_IMODE(os.stat(os.path.dirname(self.img)).st_mode), 0o700, "only root reads the copy")
         self.assertGreaterEqual(os.stat(self.img).st_blocks * 512, 32 << 20, "all of its space is taken")
         self.assertEqual(self.rows(), ["before the move"])
         self.add("after the move")
@@ -127,7 +128,7 @@ class DatabaseDisk(unittest.TestCase):
     def test_no_space_leaves_the_folder_alone(self):
         self.run_it("start", mb=50_000_000)
         self.assertFalse(self.mounted(self.sql))
-        self.assertEqual(os.listdir(self.root), [])
+        self.assertEqual(os.listdir(os.path.dirname(self.img)), [])
         self.assertIn("MB free", self.log())
         self.assertEqual(self.rows(), ["before the move"])
 

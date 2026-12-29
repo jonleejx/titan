@@ -8,21 +8,21 @@
 #   database-disk.sh start   before the game starts (drop-in of titan-tf2.service)
 #   database-disk.sh save    after the game stops: copy to the folder on the big disk
 #
-# The path stays the same. The file system is in /srv/titan/database.img, and the folder below it on the big disk
-# shows at /srv/titan/database-on-disk. When anything fails, the game uses that folder, as it did before, with the
+# The path stays the same. The file system is in /srv/titan/database/image, and the folder below it on the big disk
+# shows at /srv/titan/database/on-disk; only root can open /srv/titan/database. When anything fails, the game uses that folder, as it did before, with the
 # files from its last stop. A crash of the whole machine loses as much as before: the image has a journal too.
 set -u
-R=${TITAN_ROOT:-/srv/titan}
+R=${TITAN_ROOT:-/srv/titan}/database
 DIR=${TITAN_TF:-/srv/tf2/server/tf}/addons/sourcemod/data/sqlite
-IMG=$R/database.img
-DISK=$R/database-on-disk
+IMG=$R/image
+DISK=$R/on-disk
 MIN_MB=${TITAN_DATABASE_MB:-1024}   # and at least 4 times the files: 25 to 110 MB each, and a log of up to 64 MB
 SPARE_MB=2048                       # stays free on the big disk
 
 say() { echo "$*"; logger -t titan-database-disk -- "$*"; }
 
 make() { # a new image with the files of $DIR; returns 1 and leaves none when a step fails
-	local mb free new=$IMG.new at=$R/database.new ok=
+	local mb free new=$IMG.new at=$R/new ok=
 	mb=$(($(du -sm "$DIR" | cut -f1) * 4)); [ "$mb" -ge "$MIN_MB" ] || mb=$MIN_MB
 	free=$(df --output=avail -BM "$R" | tail -n 1 | tr -dc 0-9)
 	[ "${free:-0}" -ge $((mb + SPARE_MB)) ] || { say "only ${free:-0} MB free"; return 1; }
@@ -46,6 +46,7 @@ start() {
 	[ "${pid:-0}" = 0 ] || { say "the game is running: its databases move at its next start"; return 0; }
 	[ -d "$DIR" ] || return 0
 	mountpoint -q "$DIR" && return 0
+	install -d -m 700 "$R"
 	[ -e "$IMG" ] || make || { say "FAILED: the databases stay on the big disk"; return 0; }
 	mkdir -p "$DISK"
 	# The bind mount shows the folder on the big disk after the image covers it. Private, or it would be covered too.
