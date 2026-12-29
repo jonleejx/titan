@@ -480,6 +480,8 @@ const storeFavouriteSchema = new Schema(
 // One star per player and item: a repeated favourite is a no-op upsert.
 storeFavouriteSchema.index({ userId: 1, itemId: 1 }, { unique: true });
 storeFavouriteSchema.index({ userId: 1, createdAt: -1 });
+// Who wishes for an item the shop has news about (#4987).
+storeFavouriteSchema.index({ itemId: 1 });
 export const StoreFavouriteModel = defineModel(
 	"StoreFavourite",
 	storeFavouriteSchema

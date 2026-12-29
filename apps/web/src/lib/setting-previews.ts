@@ -260,6 +260,8 @@ export const NO_PREVIEW: Readonly<Record<string, string>> = {
 	"user-id": FACT,
 	username: TYPED,
 	"vote-results": MESSAGES,
+	"wishlist-back": MESSAGES,
+	"wishlist-sale": MESSAGES,
 	// Privacy
 	"Blocked players": ACCOUNT,
 	friendsList: WHO_SEES,
