@@ -6,7 +6,7 @@
 import { FOLLOW_MAX, type FollowStatus } from "@hype/contracts/follows";
 import {
 	FollowModel,
-	type mongoose,
+	mongoose,
 	NotificationModel,
 	ProfileModel,
 } from "@hype/db";
@@ -113,6 +113,24 @@ export async function followeeIds(userId: ObjectId): Promise<ObjectId[]> {
 		.limit(FOLLOW_MAX)
 		.lean<{ followeeId: ObjectId }[]>();
 	return rows.map((r) => r.followeeId);
+}
+
+/** Those of `userIds` the viewer follows; nobody without a viewer. */
+export async function followedAmong(
+	viewer: { id: string } | null,
+	userIds: readonly ObjectId[]
+): Promise<Set<string>> {
+	if (!viewer || userIds.length === 0) {
+		return new Set();
+	}
+	const rows = await FollowModel.find(
+		{
+			followeeId: { $in: [...userIds] },
+			followerId: new mongoose.Types.ObjectId(viewer.id),
+		},
+		{ followeeId: 1 }
+	).lean<{ followeeId: ObjectId }[]>();
+	return new Set(rows.map((r) => String(r.followeeId)));
 }
 
 export async function followStatus(
