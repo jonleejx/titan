@@ -25,7 +25,8 @@ import { queuePerKey } from "../../lib/queue-per-key";
 import { assertNotBroken, refuseIfBroken } from "./broken";
 import { sellPrice, toItemDefView } from "./catalog";
 import { InventoryError, itemNotFound } from "./errors";
-import { createCopies, endCopy } from "./item-gateway";
+import { createCopies } from "./item-gateway";
+import { endUnit } from "./item-gateway-unit";
 import type { ItemCause, ItemEnd } from "./item-history";
 import { notDeletableMessage } from "./keepsakes";
 import { pruneLoadout } from "./loadout";
@@ -68,7 +69,8 @@ export async function loadOwned(
 }
 
 /**
- * Atomically remove an owned row for good (fails for the loser of a race).
+ * Atomically remove an owned copy for good (fails for the loser of a race). An
+ * old stack loses one unit and keeps the rest (#5051).
  * `end` says how it ended; the item gateway writes it to the item history.
  * A wrapped present (#1351) is never consumed: ITEM_WRAPPED. Nor is a broken
  * weapon (#1599): ITEM_BROKEN.
@@ -80,7 +82,7 @@ export async function consume(
 	end: ItemEnd,
 	extra: Record<string, unknown> = {}
 ) {
-	const removed = await endCopy(
+	const removed = await endUnit(
 		{ _id: inventoryId, userId: owner.userId, ...NOT_WRAPPED, ...extra },
 		end,
 		session
@@ -233,7 +235,7 @@ export async function grantItemToMany(
 	});
 }
 
-/** Consume one owned row and unequip its definition when it was the last copy. */
+/** Consume one owned copy and unequip its definition when it was the last one. */
 export async function consumeAndRelease(
 	owner: Owner,
 	inventoryId: Id,
