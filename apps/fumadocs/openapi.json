@@ -1370,7 +1370,7 @@
 		"/api/admin/daily-quotes": {
 			"get": {
 				"operationId": "get_api_admin_daily_quotes",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"speaker":{"type":"string"},"text":{"type":"string"},"enabled":{"type":"boolean"},"id":{"type":"string"},"lastShownOn":{"type":["string","null"]},"today":{"type":"boolean"}},"required":["speaker","text","enabled","id","lastShownOn","today"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"speaker":{"type":"string"},"text":{"type":"string"},"enabled":{"type":"boolean"},"id":{"type":"string"},"lastShownOn":{"type":["string","null"]},"today":{"type":"boolean"},"version":{"type":["string","null"]}},"required":["speaker","text","enabled","id","lastShownOn","today","version"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["admin"],
 				"summary": "Every quote of the day, by speaker",
 				"security": [{"session":[]}],
@@ -1378,7 +1378,7 @@
 			},
 			"post": {
 				"operationId": "post_api_admin_daily_quotes",
-				"responses": {"201":{"content":{"application/json":{"schema":{"type":"object","properties":{"speaker":{"type":"string"},"text":{"type":"string"},"enabled":{"type":"boolean"},"id":{"type":"string"},"lastShownOn":{"type":["string","null"]},"today":{"type":"boolean"}},"required":["speaker","text","enabled","id","lastShownOn","today"],"additionalProperties":false}}},"description":"Success"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CONFLICT`","x-error-codes":["CONFLICT"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"201":{"content":{"application/json":{"schema":{"type":"object","properties":{"speaker":{"type":"string"},"text":{"type":"string"},"enabled":{"type":"boolean"},"id":{"type":"string"},"lastShownOn":{"type":["string","null"]},"today":{"type":"boolean"},"version":{"type":["string","null"]}},"required":["speaker","text","enabled","id","lastShownOn","today","version"],"additionalProperties":false}}},"description":"Success"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CONFLICT`","x-error-codes":["CONFLICT"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["admin"],
 				"summary": "Add a quote of the day",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
@@ -1400,15 +1400,33 @@
 			"put": {
 				"operationId": "put_api_admin_daily_quotes_id",
 				"responses": {
-					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"speaker":{"type":"string"},"text":{"type":"string"},"enabled":{"type":"boolean"},"id":{"type":"string"},"lastShownOn":{"type":["string","null"]},"today":{"type":"boolean"}},"required":["speaker","text","enabled","id","lastShownOn","today"],"additionalProperties":false}}},"description":"Success"},
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"speaker":{"type":"string"},"text":{"type":"string"},"enabled":{"type":"boolean"},"id":{"type":"string"},"lastShownOn":{"type":["string","null"]},"today":{"type":"boolean"},"version":{"type":["string","null"]}},"required":["speaker","text","enabled","id","lastShownOn","today","version"],"additionalProperties":false}}},"description":"Success"},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
 					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CONFLICT`","x-error-codes":["CONFLICT"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["admin"],
 				"summary": "Change a quote of the day, or switch it on or off",
+				"description": "Only what is sent changes. With `version` a quote that somebody changed since is left alone.",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"enabled":{"type":"boolean"},"speaker":{"type":"string","minLength":1,"maxLength":24},"text":{"type":"string","minLength":1,"maxLength":64}},"required":["enabled","speaker","text"]}}},"required":true},
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"enabled": {"type":"boolean"},
+									"speaker": {"type":"string","minLength":1,"maxLength":24},
+									"text": {"type":"string","minLength":1,"maxLength":64},
+									"version": {
+										"anyOf": [{"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},{"type":"null"}]
+									}
+								}
+							}
+						}
+					},
+					"required": true
+				},
 				"security": [{"session":[]}],
 				"x-required-role": "mod"
 			}
@@ -3726,7 +3744,17 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"items":{"type":"array","items":{"type":"object","properties":{"banner":{"type":"string"},"endsAt":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string","enum":["halloween","smissmas","lunar-new-year","anniversary","other"]},"links":{"type":"array","items":{"type":"object","properties":{"href":{"type":"string"},"label":{"type":"string"}},"required":["href","label"],"additionalProperties":false}},"rewards":{"type":"array","items":{"type":"string"}},"startsAt":{"type":"string"},"status":{"type":"string","enum":["current","upcoming","past"]},"summary":{"type":"string"},"title":{"type":"string"},"published":{"type":"boolean"}},"required":["banner","endsAt","id","kind","links","rewards","startsAt","status","summary","title","published"],"additionalProperties":false}}},
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {"banner":{"type":"string"},"endsAt":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string","enum":["halloween","smissmas","lunar-new-year","anniversary","other"]},"links":{"type":"array","items":{"type":"object","properties":{"href":{"type":"string"},"label":{"type":"string"}},"required":["href","label"],"additionalProperties":false}},"rewards":{"type":"array","items":{"type":"string"}},"startsAt":{"type":"string"},"status":{"type":"string","enum":["current","upcoming","past"]},"summary":{"type":"string"},"title":{"type":"string"},"published":{"type":"boolean"},"version":{"type":["string","null"]}},
+												"required": ["banner","endsAt","id","kind","links","rewards","startsAt","status","summary","title","published","version"],
+												"additionalProperties": false
+											}
+										}
+									},
 									"required": ["items"],
 									"additionalProperties": false
 								}
@@ -3745,7 +3773,16 @@
 				"operationId": "post_api_admin_seasonal_events",
 				"responses": {
 					"201": {
-						"content": {"application/json":{"schema":{"type":"object","properties":{"banner":{"type":"string"},"endsAt":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string","enum":["halloween","smissmas","lunar-new-year","anniversary","other"]},"links":{"type":"array","items":{"type":"object","properties":{"href":{"type":"string"},"label":{"type":"string"}},"required":["href","label"],"additionalProperties":false}},"rewards":{"type":"array","items":{"type":"string"}},"startsAt":{"type":"string"},"status":{"type":"string","enum":["current","upcoming","past"]},"summary":{"type":"string"},"title":{"type":"string"},"published":{"type":"boolean"}},"required":["banner","endsAt","id","kind","links","rewards","startsAt","status","summary","title","published"],"additionalProperties":false}}},
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {"banner":{"type":"string"},"endsAt":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string","enum":["halloween","smissmas","lunar-new-year","anniversary","other"]},"links":{"type":"array","items":{"type":"object","properties":{"href":{"type":"string"},"label":{"type":"string"}},"required":["href","label"],"additionalProperties":false}},"rewards":{"type":"array","items":{"type":"string"}},"startsAt":{"type":"string"},"status":{"type":"string","enum":["current","upcoming","past"]},"summary":{"type":"string"},"title":{"type":"string"},"published":{"type":"boolean"},"version":{"type":["string","null"]}},
+									"required": ["banner","endsAt","id","kind","links","rewards","startsAt","status","summary","title","published","version"],
+									"additionalProperties": false
+								}
+							}
+						},
 						"description": "Success"
 					},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
@@ -3767,7 +3804,10 @@
 									"rewards": {"maxItems":12,"type":"array","items":{"type":"string","minLength":1,"maxLength":200}},
 									"startsAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},
 									"summary": {"type":"string","minLength":1,"maxLength":600},
-									"title": {"type":"string","minLength":1,"maxLength":80}
+									"title": {"type":"string","minLength":1,"maxLength":80},
+									"version": {
+										"anyOf": [{"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},{"type":"null"}]
+									}
 								},
 								"required": ["banner","endsAt","kind","links","published","rewards","startsAt","summary","title"]
 							}
@@ -3793,14 +3833,25 @@
 				"operationId": "put_api_admin_seasonal_events_id",
 				"responses": {
 					"200": {
-						"content": {"application/json":{"schema":{"type":"object","properties":{"banner":{"type":"string"},"endsAt":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string","enum":["halloween","smissmas","lunar-new-year","anniversary","other"]},"links":{"type":"array","items":{"type":"object","properties":{"href":{"type":"string"},"label":{"type":"string"}},"required":["href","label"],"additionalProperties":false}},"rewards":{"type":"array","items":{"type":"string"}},"startsAt":{"type":"string"},"status":{"type":"string","enum":["current","upcoming","past"]},"summary":{"type":"string"},"title":{"type":"string"},"published":{"type":"boolean"}},"required":["banner","endsAt","id","kind","links","rewards","startsAt","status","summary","title","published"],"additionalProperties":false}}},
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {"banner":{"type":"string"},"endsAt":{"type":"string"},"id":{"type":"string"},"kind":{"type":"string","enum":["halloween","smissmas","lunar-new-year","anniversary","other"]},"links":{"type":"array","items":{"type":"object","properties":{"href":{"type":"string"},"label":{"type":"string"}},"required":["href","label"],"additionalProperties":false}},"rewards":{"type":"array","items":{"type":"string"}},"startsAt":{"type":"string"},"status":{"type":"string","enum":["current","upcoming","past"]},"summary":{"type":"string"},"title":{"type":"string"},"published":{"type":"boolean"},"version":{"type":["string","null"]}},
+									"required": ["banner","endsAt","id","kind","links","rewards","startsAt","status","summary","title","published","version"],
+									"additionalProperties": false
+								}
+							}
+						},
 						"description": "Success"
 					},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CONFLICT`","x-error-codes":["CONFLICT"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["admin"],
 				"summary": "Change a seasonal event",
+				"description": "With `version` an event that somebody changed since is left alone.",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"requestBody": {
 					"content": {
@@ -3816,7 +3867,10 @@
 									"rewards": {"maxItems":12,"type":"array","items":{"type":"string","minLength":1,"maxLength":200}},
 									"startsAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},
 									"summary": {"type":"string","minLength":1,"maxLength":600},
-									"title": {"type":"string","minLength":1,"maxLength":80}
+									"title": {"type":"string","minLength":1,"maxLength":80},
+									"version": {
+										"anyOf": [{"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},{"type":"null"}]
+									}
 								},
 								"required": ["banner","endsAt","kind","links","published","rewards","startsAt","summary","title"]
 							}
@@ -3880,6 +3934,7 @@
 									"href": {"type":"string","maxLength":72},
 									"note": {"type":"string","maxLength":500},
 									"price": {"type":"string","minLength":1,"maxLength":100},
+									"revision": {"type":"integer","minimum":1,"maximum":9007199254740991},
 									"sponsor": {"type":"string","minLength":1,"maxLength":32},
 									"startsAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},
 									"surfaces": {"minItems":1,"maxItems":2,"type":"array","items":{"type":"string","enum":["game","site"]}},
@@ -3917,6 +3972,7 @@
 									"href": {"type":"string","maxLength":72},
 									"note": {"type":"string","maxLength":500},
 									"price": {"type":"string","minLength":1,"maxLength":100},
+									"revision": {"type":"integer","minimum":1,"maximum":9007199254740991},
 									"sponsor": {"type":"string","minLength":1,"maxLength":32},
 									"startsAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},
 									"surfaces": {"minItems":1,"maxItems":2,"type":"array","items":{"type":"string","enum":["game","site"]}},
@@ -16444,6 +16500,7 @@
 													"submissionsStartAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 													"title": {"type":"string"},
 													"type": {"type":"string","enum":["banner","avatarFrame"]},
+													"version": {"type":["string","null"]},
 													"votingEndsAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 													"votingStartsAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 													"winner": {
@@ -16467,7 +16524,7 @@
 														]
 													}
 												},
-												"required": ["description","entries","id","phase","submissionsStartAt","title","type","votingEndsAt","votingStartsAt","winner"],
+												"required": ["description","entries","id","phase","submissionsStartAt","title","type","version","votingEndsAt","votingStartsAt","winner"],
 												"additionalProperties": false
 											}
 										},
@@ -16508,6 +16565,7 @@
 										"submissionsStartAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 										"title": {"type":"string"},
 										"type": {"type":"string","enum":["banner","avatarFrame"]},
+										"version": {"type":["string","null"]},
 										"votingEndsAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 										"votingStartsAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 										"winner": {
@@ -16533,7 +16591,7 @@
 										"myEntry": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"removedReason":{"type":["string","null"]},"title":{"type":"string"},"uploadId":{"type":"string"},"url":{"type":"string"}},"required":["id","removedReason","title","uploadId","url"],"additionalProperties":false},{"type":"null"}]},
 										"myVote": {"type":["string","null"]}
 									},
-									"required": ["description","entries","id","phase","submissionsStartAt","title","type","votingEndsAt","votingStartsAt","winner","myEntry","myVote"],
+									"required": ["description","entries","id","phase","submissionsStartAt","title","type","version","votingEndsAt","votingStartsAt","winner","myEntry","myVote"],
 									"additionalProperties": false
 								}
 							}
@@ -16678,6 +16736,7 @@
 										"submissionsStartAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 										"title": {"type":"string"},
 										"type": {"type":"string","enum":["banner","avatarFrame"]},
+										"version": {"type":["string","null"]},
 										"votingEndsAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 										"votingStartsAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 										"winner": {
@@ -16703,7 +16762,7 @@
 										"myEntry": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"removedReason":{"type":["string","null"]},"title":{"type":"string"},"uploadId":{"type":"string"},"url":{"type":"string"}},"required":["id","removedReason","title","uploadId","url"],"additionalProperties":false},{"type":"null"}]},
 										"myVote": {"type":["string","null"]}
 									},
-									"required": ["description","entries","id","phase","submissionsStartAt","title","type","votingEndsAt","votingStartsAt","winner","myEntry","myVote"],
+									"required": ["description","entries","id","phase","submissionsStartAt","title","type","version","votingEndsAt","votingStartsAt","winner","myEntry","myVote"],
 									"additionalProperties": false
 								}
 							}
@@ -16727,6 +16786,9 @@
 									"submissionsStartAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},
 									"title": {"type":"string","minLength":1,"maxLength":100},
 									"type": {"type":"string","enum":["banner","avatarFrame"]},
+									"version": {
+										"anyOf": [{"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},{"type":"null"}]
+									},
 									"votingEndsAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},
 									"votingStartsAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]}
 								},
@@ -16773,6 +16835,7 @@
 										"submissionsStartAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 										"title": {"type":"string"},
 										"type": {"type":"string","enum":["banner","avatarFrame"]},
+										"version": {"type":["string","null"]},
 										"votingEndsAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 										"votingStartsAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 										"winner": {
@@ -16798,7 +16861,7 @@
 										"myEntry": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"removedReason":{"type":["string","null"]},"title":{"type":"string"},"uploadId":{"type":"string"},"url":{"type":"string"}},"required":["id","removedReason","title","uploadId","url"],"additionalProperties":false},{"type":"null"}]},
 										"myVote": {"type":["string","null"]}
 									},
-									"required": ["description","entries","id","phase","submissionsStartAt","title","type","votingEndsAt","votingStartsAt","winner","myEntry","myVote"],
+									"required": ["description","entries","id","phase","submissionsStartAt","title","type","version","votingEndsAt","votingStartsAt","winner","myEntry","myVote"],
 									"additionalProperties": false
 								}
 							}
@@ -16807,12 +16870,12 @@
 					},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`VALIDATION_ERROR`","x-error-codes":["VALIDATION_ERROR"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CONTEST_NOT_FOUND`","x-error-codes":["CONTEST_NOT_FOUND"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CONTEST_HAS_ENTRIES`; `CONTEST_OVER`; `CONTEST_VOTING_STARTED`","x-error-codes":["CONTEST_HAS_ENTRIES","CONTEST_OVER","CONTEST_VOTING_STARTED"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CONTEST_HAS_ENTRIES`; `CONTEST_OVER`; `CONTEST_VOTING_STARTED`; `CONFLICT`","x-error-codes":["CONTEST_HAS_ENTRIES","CONTEST_OVER","CONTEST_VOTING_STARTED","CONFLICT"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["contests"],
 				"summary": "Change an art contest that is not finished",
-				"description": "Once voting has started only its end and the texts can change. The type is fixed as soon as somebody entered. A finished contest stays as it is.",
+				"description": "Once voting has started only its end and the texts can change. The type is fixed as soon as somebody entered. A finished contest stays as it is. With `version` a contest that somebody changed since is left alone.",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"requestBody": {
 					"content": {
@@ -16824,6 +16887,9 @@
 									"submissionsStartAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},
 									"title": {"type":"string","minLength":1,"maxLength":100},
 									"type": {"type":"string","enum":["banner","avatarFrame"]},
+									"version": {
+										"anyOf": [{"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},{"type":"null"}]
+									},
 									"votingEndsAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},
 									"votingStartsAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]}
 								},
@@ -16855,6 +16921,7 @@
 										"submissionsStartAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 										"title": {"type":"string"},
 										"type": {"type":"string","enum":["banner","avatarFrame"]},
+										"version": {"type":["string","null"]},
 										"votingEndsAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 										"votingStartsAt": {"type":"string","description":"ISO 8601 time (UTC)"},
 										"winner": {
@@ -16880,7 +16947,7 @@
 										"myEntry": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"removedReason":{"type":["string","null"]},"title":{"type":"string"},"uploadId":{"type":"string"},"url":{"type":"string"}},"required":["id","removedReason","title","uploadId","url"],"additionalProperties":false},{"type":"null"}]},
 										"myVote": {"type":["string","null"]}
 									},
-									"required": ["description","entries","id","phase","submissionsStartAt","title","type","votingEndsAt","votingStartsAt","winner","myEntry","myVote"],
+									"required": ["description","entries","id","phase","submissionsStartAt","title","type","version","votingEndsAt","votingStartsAt","winner","myEntry","myVote"],
 									"additionalProperties": false
 								}
 							}
@@ -73929,9 +73996,10 @@
 										},
 										"skipped": {"type":"number"},
 										"status": {"type":"string","enum":["draft","scheduled","running","ended","cancelled"]},
+										"version": {"type":"string"},
 										"winner": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"level":{"type":"number"},"name":{"type":"string"},"nameColor":{"type":"string"},"rebirths":{"type":"number"},"steamId":{"type":["string","null"]}},"required":["avatar","id","level","name","nameColor","steamId"],"additionalProperties":false},{"type":"null"}]}
 									},
-									"required": ["description","id","name","paid","players","rewards","rewardsPaid","rounds","skipped","status","winner"],
+									"required": ["description","id","name","paid","players","rewards","rewardsPaid","rounds","skipped","status","version","winner"],
 									"additionalProperties": false
 								}
 							}
@@ -74047,7 +74115,8 @@
 											"required": ["endsAt","keep","name","startsAt","task"],
 											"additionalProperties": false
 										}
-									}
+									},
+									"version": {"type":"string","maxLength":64}
 								},
 								"required": ["name","rewards","rounds"],
 								"additionalProperties": false
@@ -74186,9 +74255,10 @@
 										},
 										"skipped": {"type":"number"},
 										"status": {"type":"string","enum":["draft","scheduled","running","ended","cancelled"]},
+										"version": {"type":"string"},
 										"winner": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"level":{"type":"number"},"name":{"type":"string"},"nameColor":{"type":"string"},"rebirths":{"type":"number"},"steamId":{"type":["string","null"]}},"required":["avatar","id","level","name","nameColor","steamId"],"additionalProperties":false},{"type":"null"}]}
 									},
-									"required": ["description","id","name","paid","players","rewards","rewardsPaid","rounds","skipped","status","winner"],
+									"required": ["description","id","name","paid","players","rewards","rewardsPaid","rounds","skipped","status","version","winner"],
 									"additionalProperties": false
 								}
 							}
@@ -74197,12 +74267,12 @@
 					},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`INVALID_BODY`","x-error-codes":["INVALID_BODY"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`TOURNAMENT_NOT_FOUND`","x-error-codes":["TOURNAMENT_NOT_FOUND"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`TOURNAMENT_NOT_NOW`; `TOURNAMENT_OVERLAP`; `TOURNAMENT_START_PASSED`; `TOURNAMENT_ROUND_OPENED`","x-error-codes":["TOURNAMENT_NOT_NOW","TOURNAMENT_OVERLAP","TOURNAMENT_START_PASSED","TOURNAMENT_ROUND_OPENED"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`TOURNAMENT_NOT_NOW`; `TOURNAMENT_OVERLAP`; `TOURNAMENT_START_PASSED`; `TOURNAMENT_ROUND_OPENED`; `CONFLICT`","x-error-codes":["TOURNAMENT_NOT_NOW","TOURNAMENT_OVERLAP","TOURNAMENT_START_PASSED","TOURNAMENT_ROUND_OPENED","CONFLICT"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["tournaments"],
 				"summary": "Change a tournament that is not over",
-				"description": "Rounds that opened stay as they are stored, whatever the body has for them. The rewards can change until the tournament ends.",
+				"description": "Rounds that opened stay as they are stored, whatever the body has for them. The rewards can change until the tournament ends. With `version` a tournament that somebody changed since is left alone.",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"requestBody": {
 					"content": {
@@ -74306,7 +74376,8 @@
 											"required": ["endsAt","keep","name","startsAt","task"],
 											"additionalProperties": false
 										}
-									}
+									},
+									"version": {"type":"string","maxLength":64}
 								},
 								"required": ["name","rewards","rounds"],
 								"additionalProperties": false
@@ -74436,9 +74507,10 @@
 										},
 										"skipped": {"type":"number"},
 										"status": {"type":"string","enum":["draft","scheduled","running","ended","cancelled"]},
+										"version": {"type":"string"},
 										"winner": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"level":{"type":"number"},"name":{"type":"string"},"nameColor":{"type":"string"},"rebirths":{"type":"number"},"steamId":{"type":["string","null"]}},"required":["avatar","id","level","name","nameColor","steamId"],"additionalProperties":false},{"type":"null"}]}
 									},
-									"required": ["description","id","name","paid","players","rewards","rewardsPaid","rounds","skipped","status","winner"],
+									"required": ["description","id","name","paid","players","rewards","rewardsPaid","rounds","skipped","status","version","winner"],
 									"additionalProperties": false
 								}
 							}
@@ -74576,9 +74648,10 @@
 										},
 										"skipped": {"type":"number"},
 										"status": {"type":"string","enum":["draft","scheduled","running","ended","cancelled"]},
+										"version": {"type":"string"},
 										"winner": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"level":{"type":"number"},"name":{"type":"string"},"nameColor":{"type":"string"},"rebirths":{"type":"number"},"steamId":{"type":["string","null"]}},"required":["avatar","id","level","name","nameColor","steamId"],"additionalProperties":false},{"type":"null"}]}
 									},
-									"required": ["description","id","name","paid","players","rewards","rewardsPaid","rounds","skipped","status","winner"],
+									"required": ["description","id","name","paid","players","rewards","rewardsPaid","rounds","skipped","status","version","winner"],
 									"additionalProperties": false
 								}
 							}
@@ -74719,9 +74792,10 @@
 													},
 													"skipped": {"type":"number"},
 													"status": {"type":"string","enum":["draft","scheduled","running","ended","cancelled"]},
+													"version": {"type":"string"},
 													"winner": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"level":{"type":"number"},"name":{"type":"string"},"nameColor":{"type":"string"},"rebirths":{"type":"number"},"steamId":{"type":["string","null"]}},"required":["avatar","id","level","name","nameColor","steamId"],"additionalProperties":false},{"type":"null"}]}
 												},
-												"required": ["description","id","name","paid","players","rewards","rewardsPaid","rounds","skipped","status","winner"],
+												"required": ["description","id","name","paid","players","rewards","rewardsPaid","rounds","skipped","status","version","winner"],
 												"additionalProperties": false
 											}
 										},

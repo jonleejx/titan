@@ -233,7 +233,12 @@ export function SponsorLinesManager() {
 					key={editing?.id ?? "new"}
 					line={editing}
 					onClose={() => setOpen(null)}
-					onSave={(input) => save.mutate({ id: editing?.id, input })}
+					onSave={(input) =>
+						save.mutate({
+							id: editing?.id,
+							input: { ...input, revision: editing?.revision },
+						})
+					}
 				/>
 			) : null}
 		</Section>

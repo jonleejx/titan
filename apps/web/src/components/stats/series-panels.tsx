@@ -8,7 +8,10 @@ import {
 	EmptyTitle,
 } from "@hype/ui/components/empty";
 import { ToggleGroup, ToggleGroupItem } from "@hype/ui/components/toggle-group";
-import { useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+
+import { listHref } from "@/lib/search-query";
+
 import { BarChart } from "./charts";
 import { hasPoints, RANGE_LABELS, rangeNames, seriesKeys } from "./series-data";
 
@@ -42,7 +45,10 @@ export function EmptyPanel({ title, description }: EmptyCopy) {
 	);
 }
 
-/** Bar charts per bucket with a range picker; `empty` when nothing is recorded. */
+/**
+ * Bar charts per bucket with a range picker; `empty` when nothing is recorded.
+ * The range is in the address (`?range=1w`), so Back and a refresh keep it.
+ */
 export function RangePanels({
 	ranges,
 	empty,
@@ -51,7 +57,9 @@ export function RangePanels({
 	empty: EmptyCopy;
 }) {
 	const names = rangeNames(ranges);
-	const [range, setRange] = useState(names[0] ?? "24h");
+	const pathname = usePathname();
+	const asked = useSearchParams().get("range");
+	const range = names.find((name) => name === asked) ?? names[0] ?? "24h";
 	if (!hasPoints(ranges)) {
 		return <EmptyPanel {...empty} />;
 	}
@@ -62,8 +70,13 @@ export function RangePanels({
 				aria-label="Range"
 				className="flex-wrap"
 				onValueChange={(v) => {
-					if (v[0]) {
-						setRange(String(v[0]));
+					const [next] = v;
+					if (next) {
+						window.history.pushState(
+							null,
+							"",
+							listHref(pathname, { range: next === names[0] ? "" : next })
+						);
 					}
 				}}
 				size="sm"

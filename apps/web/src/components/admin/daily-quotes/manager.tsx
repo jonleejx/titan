@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+	DailyQuoteChange,
 	DailyQuoteInput,
 	StaffDailyQuote,
 	StaffDailyQuotes,
@@ -31,7 +32,6 @@ import {
 import { toast } from "@/lib/toast";
 
 import { Section, TableSkeleton } from "../shared";
-import { quoteDraftOf } from "./draft";
 import { DailyQuoteForm } from "./form";
 
 const KEY = ["admin", "daily-quotes"] as const;
@@ -39,6 +39,12 @@ const PATH = "/api/admin/daily-quotes";
 
 const savedText = (quote: StaffDailyQuote) =>
 	quote.today ? "Saved. Players see the change from the next day." : "Saved.";
+
+/** The form's quote, and the one it was opened with. */
+interface Save {
+	input: DailyQuoteInput;
+	quote?: StaffDailyQuote;
+}
 
 interface Switch {
 	enabled: boolean;
@@ -133,10 +139,12 @@ export function DailyQuotesManager() {
 		refresh();
 	};
 	const save = useMutation({
-		mutationFn: ({ id, input }: { id?: string; input: DailyQuoteInput }) =>
-			id
-				? api.put<StaffDailyQuote>(`${PATH}/${id}`, input)
-				: api.post<StaffDailyQuote>(PATH, input),
+		mutationFn: ({ input, quote }: Save) => {
+			const change: DailyQuoteChange = { ...input, version: quote?.version };
+			return quote
+				? api.put<StaffDailyQuote>(`${PATH}/${quote.id}`, change)
+				: api.post<StaffDailyQuote>(PATH, input);
+		},
 		onError: failed,
 		onSuccess: (quote) => {
 			setOpen(null);
@@ -149,10 +157,10 @@ export function DailyQuotesManager() {
 		onSaved: (quote) => toast.success(savedText(quote)),
 		refresh,
 		save: ({ enabled, quote }) =>
+			// Only the switch: other staff may have changed the words since.
 			api.put<StaffDailyQuote>(`${PATH}/${quote.id}`, {
-				...quoteDraftOf(quote),
 				enabled,
-			}),
+			} satisfies DailyQuoteChange),
 		scope: KEY,
 		views: [
 			instantView<StaffDailyQuotes, Switch, StaffDailyQuote>({
@@ -234,7 +242,7 @@ export function DailyQuotesManager() {
 					busy={save.isPending || toggle.isPending}
 					key={editing?.id ?? "new"}
 					onClose={() => setOpen(null)}
-					onSave={(input) => save.mutate({ id: editing?.id, input })}
+					onSave={(input) => save.mutate({ input, quote: editing })}
 					quote={editing}
 				/>
 			) : null}

@@ -46,6 +46,7 @@ const saved = (draft: TournamentDraft): StaffTournament => {
 		})),
 		skipped: 0,
 		status: "ended",
+		version: "a".repeat(64),
 		winner: null,
 	};
 };

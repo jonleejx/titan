@@ -70,12 +70,15 @@ function ActionButton({ action, id }: { action: Action; id: string }) {
 			attempt.settle(error);
 			toast.error(errorMessage(error));
 		},
+		onSettled: () => {
+			// Also after a refusal: other staff may have decided it first. The
+			// rows live in the query cache, the tab counts on the page.
+			queryClient.invalidateQueries({ queryKey: QUEUE_KEY });
+			router.refresh();
+		},
 		onSuccess: () => {
 			attempt.reset();
 			toast.success(ACTION[action].done);
-			// The rows live in the query cache, the tab counts on the page.
-			queryClient.invalidateQueries({ queryKey: QUEUE_KEY });
-			router.refresh();
 		},
 	});
 	return (

@@ -120,6 +120,7 @@ export const SECTION_EXTRAS: Readonly<Record<string, readonly string[]>> = {
 	"/market": ["/market/bundles"],
 	"/pets": EGG_SPECIES.map(petPagePath),
 	"/shop": [SHOP_SEASONAL_PATH],
+	"/stats": ["/stats/games", "/stats/servers", "/stats/players", "/stats/chat"],
 	"/supply": ["/supply/exclusives", "/supply/stock"],
 	"/updates": ["/blog"],
 };

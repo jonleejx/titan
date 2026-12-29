@@ -73,11 +73,14 @@ function ActionButton({ action, id }: { action: Action; id: string }) {
 			api.post(`/api/player-contracts/admin/${id}/${action}`, { reason }),
 		onError: (error) =>
 			toast.error(error instanceof ApiError ? error.message : "Request failed"),
-		onSuccess: () => {
-			toast.success(ACTION[action].done);
-			// The rows live in the query cache, the tab counts on the page.
+		onSettled: () => {
+			// Also after a refusal: other staff may have decided it first. The
+			// rows live in the query cache, the tab counts on the page.
 			queryClient.invalidateQueries({ queryKey: QUEUE_KEY });
 			router.refresh();
+		},
+		onSuccess: () => {
+			toast.success(ACTION[action].done);
 		},
 	});
 	return (

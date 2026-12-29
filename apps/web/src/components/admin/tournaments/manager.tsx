@@ -61,6 +61,8 @@ interface OpenForm {
 	seen: boolean;
 	start: TournamentDraft;
 	title: string;
+	/** What the tournament was when the form opened. */
+	version?: string;
 }
 
 type Change =
@@ -184,6 +186,7 @@ export function TournamentsManager({ isRoot }: { isRoot: boolean }) {
 										seen: status !== "draft",
 										start: savedTournamentDraft(tournament),
 										title: `Edit ${name}`,
+										version: tournament.version,
 									})
 								}
 								onRepeat={() =>
@@ -211,7 +214,12 @@ export function TournamentsManager({ isRoot }: { isRoot: boolean }) {
 					key={open.id ?? "new"}
 					maxQuantity={isRoot ? ROOT_MAX_QUANTITY : STAFF_MAX_QUANTITY}
 					onClose={() => setOpen(null)}
-					onSave={(input) => save.mutate({ id: open.id, input })}
+					onSave={(input) =>
+						save.mutate({
+							id: open.id,
+							input: { ...input, version: open.version },
+						})
+					}
 					seen={open.seen}
 					start={open.start}
 					title={open.title}

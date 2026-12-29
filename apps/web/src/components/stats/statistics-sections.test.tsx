@@ -8,6 +8,7 @@ import type {
 	ServerSessionRow,
 	StatisticsData,
 } from "@hype/contracts/stats";
+import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
 	hasPlayerCounts,
@@ -102,24 +103,36 @@ describe("series data", () => {
 	});
 });
 
+const drawPanels = (ranges: RangeSeries, query = "") =>
+	renderToStaticMarkup(
+		<SearchParamsContext.Provider value={new URLSearchParams(query)}>
+			<RangePanels empty={EMPTY} ranges={ranges} />
+		</SearchParamsContext.Provider>
+	);
+
 describe("RangePanels", () => {
 	test("nothing recorded shows the empty state, not empty charts", () => {
-		const html = renderToStaticMarkup(
-			<RangePanels empty={EMPTY} ranges={NO_SESSIONS} />
-		);
+		const html = drawPanels(NO_SESSIONS);
 		expect(html).toContain("Nothing yet");
 		expect(html).toContain("Shown once players join.");
 		expect(html).not.toContain("Last month");
 	});
 
 	test("recorded points render the range picker and one chart per bucket", () => {
-		const html = renderToStaticMarkup(
-			<RangePanels empty={EMPTY} ranges={SOME_SESSIONS} />
-		);
+		const html = drawPanels(SOME_SESSIONS);
 		expect(html).not.toContain("Nothing yet");
 		expect(html).toContain("All time");
 		expect(html).toContain("Last month, by hour");
 		expect(html).toContain("Last month, by day of the week");
+	});
+
+	test("the range of the address is open, an unknown one is the first", () => {
+		expect(drawPanels(SOME_SESSIONS, "range=all")).toContain(
+			"All time, by hour"
+		);
+		expect(drawPanels(SOME_SESSIONS, "range=never")).toContain(
+			"Last month, by hour"
+		);
 	});
 });
 

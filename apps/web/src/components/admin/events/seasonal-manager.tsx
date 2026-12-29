@@ -107,12 +107,17 @@ export function SeasonalEventsManager() {
 		toast.success(message);
 		queryClient.invalidateQueries({ queryKey: KEY });
 	};
+	const failed = (error: unknown) => {
+		toast.error(errorMessage(error));
+		// Other staff may have changed or deleted the event.
+		queryClient.invalidateQueries({ queryKey: KEY });
+	};
 	const save = useMutation({
 		mutationFn: ({ id, input }: { id?: string; input: SeasonalEventInput }) =>
 			id
 				? api.put<StaffSeasonalEvent>(`${PATH}/${id}`, input)
 				: api.post<StaffSeasonalEvent>(PATH, input),
-		onError: (e) => toast.error(errorMessage(e)),
+		onError: failed,
 		onSuccess: () => {
 			setOpen(null);
 			done("Saved. Players see it within a couple of minutes.");
@@ -120,7 +125,7 @@ export function SeasonalEventsManager() {
 	});
 	const remove = useMutation({
 		mutationFn: (id: string) => api.delete<{ ok: true }>(`${PATH}/${id}`),
-		onError: (e) => toast.error(errorMessage(e)),
+		onError: failed,
 		onSuccess: (_answer, id) => {
 			changeLists<StaffSeasonalEvent>(
 				queryClient,
@@ -178,7 +183,12 @@ export function SeasonalEventsManager() {
 					busy={save.isPending}
 					event={editing}
 					onClose={() => setOpen(null)}
-					onSave={(input) => save.mutate({ id: editing?.id, input })}
+					onSave={(input) =>
+						save.mutate({
+							id: editing?.id,
+							input: { ...input, version: editing?.version },
+						})
+					}
 				/>
 			) : null}
 		</Section>

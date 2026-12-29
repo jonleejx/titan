@@ -16,7 +16,9 @@ import {
 import { CurrencyAmount } from "@/components/core/currency-amount";
 import type { Currency } from "@/components/core/currency-icon";
 import type { StatGlyphName } from "@/components/stats/stat-glyphs";
+import { STATS_PAGES, type StatsTab } from "@/config/stats-pages";
 import { useMe } from "@/hooks/use-me";
+import { usePageTab } from "@/hooks/use-page-tab";
 import { roleOf } from "@/lib/staff-role";
 import { AreaChart } from "./charts";
 import { fmt, fmt2, formatDateTime } from "./format";
@@ -245,20 +247,27 @@ function Players({ p }: { p: StatisticsData["players"] }) {
 
 /* --------------------------------- shell ---------------------------------- */
 
-/** Tabbed statistics dashboard (legacy load_statistics.php). */
+const TABS = Object.keys(STATS_PAGES) as StatsTab[];
+
+/**
+ * Tabbed statistics dashboard (legacy load_statistics.php). The open tab is
+ * the page in the address bar, so Back and a refresh keep it.
+ */
 export function StatisticsDashboard({ data }: { data: StatisticsData }) {
 	const { data: me } = useMe();
 	const isMod = me ? hasRole(roleOf(me), "mod") : false;
+	const [page, select] = usePageTab(STATS_PAGES, "overview");
+	// Research is for staff: anyone else who opens its address gets the overview.
+	const tab = page === "research" && !isMod ? "overview" : page;
 	return (
-		<Tabs defaultValue="overview">
+		<Tabs onValueChange={(next) => select(next as StatsTab)} value={tab}>
 			<TabsScroller className="mb-2">
 				<TabsList variant="line">
-					<TabsTrigger value="overview">Overview</TabsTrigger>
-					<TabsTrigger value="games">Games</TabsTrigger>
-					<TabsTrigger value="servers">Servers</TabsTrigger>
-					<TabsTrigger value="players">Players</TabsTrigger>
-					<TabsTrigger value="chat">Chat</TabsTrigger>
-					{isMod ? <TabsTrigger value="research">Research</TabsTrigger> : null}
+					{TABS.filter((name) => isMod || name !== "research").map((name) => (
+						<TabsTrigger key={name} value={name}>
+							{STATS_PAGES[name].label}
+						</TabsTrigger>
+					))}
 				</TabsList>
 			</TabsScroller>
 			<TabsContent value="overview">
