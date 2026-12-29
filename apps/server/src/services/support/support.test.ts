@@ -189,7 +189,15 @@ describe("sponsored server orders", () => {
 			status: 404,
 		});
 		const master = await getInvoice(res.invoiceNumber, actor("root"));
-		expect(master.canEdit).toBe(true);
+		// Root reads it at the same address; only the owner pays it (#5077).
+		expect(master).toMatchObject({ access: "root", canEdit: true, pay: null });
+		expect(view.access).toBe("owner");
+		for (const role of ["mod", "admin"]) {
+			// biome-ignore lint/performance/noAwaitInLoops: sequential sweep
+			await expect(
+				getInvoice(res.invoiceNumber, actor(role))
+			).rejects.toMatchObject({ status: 404 });
+		}
 	});
 });
 
@@ -362,6 +370,29 @@ describe("billing jobs", () => {
 		expect((await getServer(live.number, owner)).server.number).toBe(
 			live.number
 		);
+	});
+
+	test("root opens the server of somebody else, and cannot pay or cancel it", async () => {
+		const order = await activeOrder(5);
+		const owner: Actor = { ...actor(), userId: String(order.userId) };
+		const own = await getServer(order.number, owner);
+		expect(own).toMatchObject({ access: "owner", canCancel: true });
+		expect(own.billing?.pay).not.toBeNull();
+		const seen = await getServer(order.number, actor("root"));
+		expect(seen).toMatchObject({
+			access: "root",
+			billing: { dueSoon: true, pay: null },
+			canCancel: false,
+		});
+		await expect(
+			setCancellation(order.number, actor("root"), true)
+		).rejects.toMatchObject({ status: 404 });
+		for (const role of ["user", "mod", "admin"]) {
+			// biome-ignore lint/performance/noAwaitInLoops: sequential sweep
+			await expect(getServer(order.number, actor(role))).rejects.toMatchObject({
+				status: 404,
+			});
+		}
 	});
 
 	test("owner can request and withdraw cancellation", async () => {

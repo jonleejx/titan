@@ -1,5 +1,4 @@
 // Shared building blocks for sponsored servers (docs, row mappers, live status).
-import { hasRole } from "@hype/auth";
 import {
 	GameServerModel,
 	nextSupportNumber,
@@ -10,6 +9,7 @@ import {
 	type StartupTxGateway,
 } from "@hype/db";
 
+import { opensEveryPage } from "../../../lib/owner-or-root";
 import { isLive } from "../../servers/live-state/state";
 import { loadLive } from "../../servers/live-state/store";
 import { INVOICE_WINDOW_MS, payOptions } from "../constants";
@@ -20,8 +20,7 @@ import type { Actor } from "../tickets";
 export const DAY_MS = 86_400_000;
 
 /** Site owner ("master" in legacy) — sees every sponsored server / invoice. */
-export const isMaster = (role: string | null | undefined) =>
-	hasRole(role, "root");
+export const isMaster = opensEveryPage;
 
 export const serverHref = (n: number) => `/servers/sponsored/servers/${n}`;
 export const invoiceHref = (n: number) => `/servers/sponsored/invoices/${n}`;

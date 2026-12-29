@@ -56070,7 +56070,7 @@
 													"server": {"anyOf":[{"type":"object","properties":{"address":{"type":"string"},"countryId":{"type":"string"},"flagId":{"type":"string"},"name":{"type":"string"},"region":{"type":"string"},"id":{"type":"string"}},"required":["address","countryId","flagId","name","region","id"],"additionalProperties":false},{"type":"null"}]},
 													"state": {"type":"string","enum":["uploading","checking","waiting","approved","refused","expired"]},
 													"submittedAt": {"type":["string","null"]},
-													"uploadedBy": {"type":"object","properties":{"name":{"type":"string"},"role":{"type":"string","enum":["owner","co-admin"]},"steamId":{"type":"string"}},"required":["name","role","steamId"],"additionalProperties":false}
+													"uploadedBy": {"type":"object","properties":{"name":{"type":"string"},"role":{"type":"string","enum":["owner","co-admin","root"]},"steamId":{"type":"string"}},"required":["name","role","steamId"],"additionalProperties":false}
 												},
 												"required": ["decidedAt","decidedBy","files","id","map","reason","server","state","submittedAt","uploadedBy"],
 												"additionalProperties": false
@@ -56111,7 +56111,7 @@
 										"server": {"anyOf":[{"type":"object","properties":{"address":{"type":"string"},"countryId":{"type":"string"},"flagId":{"type":"string"},"name":{"type":"string"},"region":{"type":"string"},"id":{"type":"string"}},"required":["address","countryId","flagId","name","region","id"],"additionalProperties":false},{"type":"null"}]},
 										"state": {"type":"string","enum":["uploading","checking","waiting","approved","refused","expired"]},
 										"submittedAt": {"type":["string","null"]},
-										"uploadedBy": {"type":"object","properties":{"name":{"type":"string"},"role":{"type":"string","enum":["owner","co-admin"]},"steamId":{"type":"string"}},"required":["name","role","steamId"],"additionalProperties":false}
+										"uploadedBy": {"type":"object","properties":{"name":{"type":"string"},"role":{"type":"string","enum":["owner","co-admin","root"]},"steamId":{"type":"string"}},"required":["name","role","steamId"],"additionalProperties":false}
 									},
 									"required": ["decidedAt","decidedBy","files","id","map","reason","server","state","submittedAt","uploadedBy"],
 									"additionalProperties": false
@@ -56164,7 +56164,7 @@
 										"server": {"anyOf":[{"type":"object","properties":{"address":{"type":"string"},"countryId":{"type":"string"},"flagId":{"type":"string"},"name":{"type":"string"},"region":{"type":"string"},"id":{"type":"string"}},"required":["address","countryId","flagId","name","region","id"],"additionalProperties":false},{"type":"null"}]},
 										"state": {"type":"string","enum":["uploading","checking","waiting","approved","refused","expired"]},
 										"submittedAt": {"type":["string","null"]},
-										"uploadedBy": {"type":"object","properties":{"name":{"type":"string"},"role":{"type":"string","enum":["owner","co-admin"]},"steamId":{"type":"string"}},"required":["name","role","steamId"],"additionalProperties":false}
+										"uploadedBy": {"type":"object","properties":{"name":{"type":"string"},"role":{"type":"string","enum":["owner","co-admin","root"]},"steamId":{"type":"string"}},"required":["name","role","steamId"],"additionalProperties":false}
 									},
 									"required": ["decidedAt","decidedBy","files","id","map","reason","server","state","submittedAt","uploadedBy"],
 									"additionalProperties": false
@@ -56210,7 +56210,7 @@
 													"reason": {"type":"string"},
 													"server": {"anyOf":[{"type":"object","properties":{"address":{"type":"string"},"countryId":{"type":"string"},"flagId":{"type":"string"},"name":{"type":"string"},"region":{"type":"string"},"id":{"type":"string"}},"required":["address","countryId","flagId","name","region","id"],"additionalProperties":false},{"type":"null"}]},
 													"state": {"type":"string","enum":["waiting","approved","refused"]},
-													"uploadedBy": {"type":"object","properties":{"name":{"type":"string"},"role":{"type":"string","enum":["owner","co-admin"]},"steamId":{"type":"string"}},"required":["name","role","steamId"],"additionalProperties":false},
+													"uploadedBy": {"type":"object","properties":{"name":{"type":"string"},"role":{"type":"string","enum":["owner","co-admin","root"]},"steamId":{"type":"string"}},"required":["name","role","steamId"],"additionalProperties":false},
 													"uploadId": {"type":["string","null"]},
 													"version": {"type":"string"},
 													"warnings": {"type":"array","items":{"type":"string"}}
@@ -56256,7 +56256,7 @@
 										"reason": {"type":"string"},
 										"server": {"anyOf":[{"type":"object","properties":{"address":{"type":"string"},"countryId":{"type":"string"},"flagId":{"type":"string"},"name":{"type":"string"},"region":{"type":"string"},"id":{"type":"string"}},"required":["address","countryId","flagId","name","region","id"],"additionalProperties":false},{"type":"null"}]},
 										"state": {"type":"string","enum":["waiting","approved","refused"]},
-										"uploadedBy": {"type":"object","properties":{"name":{"type":"string"},"role":{"type":"string","enum":["owner","co-admin"]},"steamId":{"type":"string"}},"required":["name","role","steamId"],"additionalProperties":false},
+										"uploadedBy": {"type":"object","properties":{"name":{"type":"string"},"role":{"type":"string","enum":["owner","co-admin","root"]},"steamId":{"type":"string"}},"required":["name","role","steamId"],"additionalProperties":false},
 										"uploadId": {"type":["string","null"]},
 										"version": {"type":"string"},
 										"warnings": {"type":"array","items":{"type":"string"}}
@@ -56302,7 +56302,7 @@
 										"reason": {"type":"string"},
 										"server": {"anyOf":[{"type":"object","properties":{"address":{"type":"string"},"countryId":{"type":"string"},"flagId":{"type":"string"},"name":{"type":"string"},"region":{"type":"string"},"id":{"type":"string"}},"required":["address","countryId","flagId","name","region","id"],"additionalProperties":false},{"type":"null"}]},
 										"state": {"type":"string","enum":["waiting","approved","refused"]},
-										"uploadedBy": {"type":"object","properties":{"name":{"type":"string"},"role":{"type":"string","enum":["owner","co-admin"]},"steamId":{"type":"string"}},"required":["name","role","steamId"],"additionalProperties":false},
+										"uploadedBy": {"type":"object","properties":{"name":{"type":"string"},"role":{"type":"string","enum":["owner","co-admin","root"]},"steamId":{"type":"string"}},"required":["name","role","steamId"],"additionalProperties":false},
 										"uploadId": {"type":["string","null"]},
 										"version": {"type":"string"},
 										"warnings": {"type":"array","items":{"type":"string"}}
@@ -59516,7 +59516,7 @@
 										"id": {"type":"string"},
 										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","name","steamId"],"additionalProperties":false},
 										"paidUntil": {"type":["string","null"]},
-										"role": {"type":"string","enum":["owner","co-admin"]},
+										"role": {"type":"string","enum":["owner","co-admin","root"]},
 										"settings": {"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"own":{"type":["string","null"]},"standard":{"type":["string","null"]}},"required":["name","own","standard"],"additionalProperties":false}},
 										"settingsRevision": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"template": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
@@ -59558,7 +59558,7 @@
 										"id": {"type":"string"},
 										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","name","steamId"],"additionalProperties":false},
 										"paidUntil": {"type":["string","null"]},
-										"role": {"type":"string","enum":["owner","co-admin"]},
+										"role": {"type":"string","enum":["owner","co-admin","root"]},
 										"settings": {"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"own":{"type":["string","null"]},"standard":{"type":["string","null"]}},"required":["name","own","standard"],"additionalProperties":false}},
 										"settingsRevision": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"template": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
@@ -59842,7 +59842,7 @@
 										"id": {"type":"string"},
 										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","name","steamId"],"additionalProperties":false},
 										"paidUntil": {"type":["string","null"]},
-										"role": {"type":"string","enum":["owner","co-admin"]},
+										"role": {"type":"string","enum":["owner","co-admin","root"]},
 										"settings": {"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"own":{"type":["string","null"]},"standard":{"type":["string","null"]}},"required":["name","own","standard"],"additionalProperties":false}},
 										"settingsRevision": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"template": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
@@ -59886,7 +59886,7 @@
 										"id": {"type":"string"},
 										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","name","steamId"],"additionalProperties":false},
 										"paidUntil": {"type":["string","null"]},
-										"role": {"type":"string","enum":["owner","co-admin"]},
+										"role": {"type":"string","enum":["owner","co-admin","root"]},
 										"settings": {"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"own":{"type":["string","null"]},"standard":{"type":["string","null"]}},"required":["name","own","standard"],"additionalProperties":false}},
 										"settingsRevision": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"template": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
@@ -59936,7 +59936,7 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"items":{"type":"array","items":{"type":"object","properties":{"address":{"type":"string"},"countryId":{"type":"string"},"flagId":{"type":"string"},"name":{"type":"string"},"region":{"type":"string"},"id":{"type":"string"},"live":{"anyOf":[{"type":"object","properties":{"map":{"type":"string"},"players":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"slots":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["map","players","slots"],"additionalProperties":false},{"type":"null"}]},"role":{"type":"string","enum":["owner","co-admin"]},"templateName":{"type":["string","null"]}},"required":["address","countryId","flagId","name","region","id","live","role","templateName"],"additionalProperties":false}}},
+									"properties": {"items":{"type":"array","items":{"type":"object","properties":{"address":{"type":"string"},"countryId":{"type":"string"},"flagId":{"type":"string"},"name":{"type":"string"},"region":{"type":"string"},"id":{"type":"string"},"live":{"anyOf":[{"type":"object","properties":{"map":{"type":"string"},"players":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"slots":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["map","players","slots"],"additionalProperties":false},{"type":"null"}]},"role":{"type":"string","enum":["owner","co-admin","root"]},"templateName":{"type":["string","null"]}},"required":["address","countryId","flagId","name","region","id","live","role","templateName"],"additionalProperties":false}}},
 									"required": ["items"],
 									"additionalProperties": false
 								}
@@ -59997,10 +59997,7 @@
 			"post": {
 				"operationId": "post_api_servers_version_ci",
 				"responses": {
-					"200": {
-						"content": {"application/json":{"schema":{"type":"object","properties":{"build":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"buildName":{"type":"string"},"commit":{"type":"string"},"major":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"minor":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"releasedAt":{"type":["string","null"]},"required":{"type":"boolean"},"revision":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"updatedAt":{"type":["string","null"]}},"required":["build","buildName","commit","major","minor","releasedAt","required","revision","updatedAt"],"additionalProperties":false}}},
-						"description": "Success"
-					},
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"build":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"buildName":{"type":"string"},"commit":{"type":"string"},"major":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"minor":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"releasedAt":{"type":["string","null"]},"required":{"type":"boolean"},"revision":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"updatedAt":{"type":["string","null"]}},"required":["build","buildName","commit","major","minor","releasedAt","required","revision","updatedAt"],"additionalProperties":false}}},"description":"Success"},
 					"401": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`UNAUTHORIZED`","x-error-codes":["UNAUTHORIZED"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
