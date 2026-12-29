@@ -364,7 +364,7 @@ The old Titan Hub ran every game mode on one server: on each map, a loader ran t
 
 - Freak Fortress 2 (`vsh_` and `ff2_` maps, titantf/titan#626) is FF2 Rewrite 1.3.319 (Batfoxkid) with
   its Blitzkrieg, Epic Scout and Gray Mann packs, pinned releases replaced on every run with
-  `TITAN_MODE=x1000` into `plugins/disabled/freakfortress/`. The boss list is
+  `TITAN_MODE=x1000` into `plugins/disabled/freakfortress/`. `freak_fortress_2.smx` itself is our build of that release, [plugins/freakfortress](plugins/freakfortress/README.md) (titantf/titan#5209). The boss list is
   `data/freak_fortress_2/characters.cfg` (all 12 on every map, Gray Mann is out for now, #4710) and Titan's boss balance `configs/freak_fortress_2/*.cfg`,
   both from this repo (the release's configs with Titan's values, marked `// titan`). The three packs
   get Titan's health and rage curves times their own ratio to the release's standard boss, so Blitzkrieg
