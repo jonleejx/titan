@@ -73,8 +73,7 @@ const watched = () =>
  * Calls `onSlow` once: for a weak device at once, while its page still loads
  * (every second before that is one at 10 to 30 pictures a second), or later for
  * a page that stays slow. Heavy 3D waits for this look (when-judged.ts). The
- * website (components/site/lite-watch.tsx) and the launcher (its lib/lite.ts)
- * use it.
+ * website (lib/lite-watch.ts) and the launcher (its lib/lite.ts) use it.
  */
 export function watchSpeed(onSlow: () => void): () => void {
 	const looks: number[] = [];
