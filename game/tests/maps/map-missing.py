@@ -12,12 +12,14 @@ them), so it needs no game. Only Python, nothing to install. .github/workflows/m
 What it says of a map:
   bad     players see it: a wall or a prop without its material, a material without its main picture, a prop without its
           model, a sky without sides, a team without a spawn point
-  small   hardly seen or only heard: bump maps, sprites, sounds that the map plays by file name
+  small   hardly seen or only heard: bump maps, sprites, sounds that the map plays by file name, sounds of its
+          soundscapes and sound lists, its own particle effects and their materials
 A file that only our FastDL has is named as such: players get it only on a server that tells them to download it.
 """
 import argparse
 import bz2
 import collections
+import concurrent.futures
 import hashlib
 import http.client
 import io
@@ -37,6 +39,9 @@ LIST_NAMES = ["tf/tf2_misc_dir", "tf/tf2_textures_dir", "tf/tf2_sound_misc_dir",
               "hl2/hl2_textures_dir", "hl2/hl2_sound_misc_dir", "hl2/hl2_sound_vo_english_dir", "platform/platform_misc_dir"]
 CYCLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../custom/hub/umc_mapcycle.txt")
 LUMP_ENTITIES, LUMP_GAME, LUMP_PAK, LUMP_TEXSTRINGS, LUMP_TEXTABLE = 0, 35, 40, 43, 44
+LUMP_TEXDATA, LUMP_TEXINFO = 2, 6
+# Lumps whose rows name a texinfo: number, size of a row, where the texinfo is. Walls, walls in HDR, overlays, water overlays.
+DRAWN = ((7, 56, 10), (58, 56, 10), (45, 352, 4), (50, 1120, 4))
 MAIN = {"$basetexture", "$basetexture2"}
 SMALL = {"$bumpmap", "$bumpmap2", "$normalmap", "$detail", "$envmapmask", "$phongexponenttexture", "$selfillummask", "$blendmodulatetexture", "$lightwarptexture"}
 # Drawn by the game itself, or never.
@@ -119,9 +124,7 @@ class Map:
         with zipfile.ZipFile(io.BytesIO(self.raw(LUMP_PAK))) as pak:
             for info in pak.infolist():
                 self.pak[clean(info.filename)] = pak.read(info)
-        strings = unlzma(self.raw(LUMP_TEXSTRINGS))
-        table = unlzma(self.raw(LUMP_TEXTABLE))
-        self.walls = sorted({clean(text(strings, at)) for (at,) in struct.iter_unpack("<i", table)})
+        self.walls = self.drawn_walls()
         blob = unlzma(self.raw(LUMP_ENTITIES)).decode("latin-1")
         self.entities = [re.findall(r'"([^"]*)"\s+"([^"]*)"', block) for block in re.split(r"\n\}", blob)]
         self.entities = [entity for entity in self.entities if entity]
@@ -130,6 +133,19 @@ class Map:
     def raw(self, lump):
         at, size = struct.unpack_from("<ii", self.data, 8 + lump * 16)
         return self.data[at:at + size]
+
+    def drawn_walls(self):
+        """The materials on a surface. The list of names has more: a map keeps the name of a material that it draws nowhere."""
+        strings = unlzma(self.raw(LUMP_TEXSTRINGS))
+        names = [clean(text(strings, at)) for (at,) in struct.iter_unpack("<i", unlzma(self.raw(LUMP_TEXTABLE)))]
+        data = unlzma(self.raw(LUMP_TEXDATA))
+        info = unlzma(self.raw(LUMP_TEXINFO))
+        used = set()
+        for lump, size, at in DRAWN:
+            rows = unlzma(self.raw(lump))
+            used.update(struct.unpack_from("<h", rows, row + at)[0] for row in range(0, len(rows) - size + 1, size))
+        found = {struct.unpack_from("<i", info, number * 72 + 68)[0] for number in used if 0 <= number < len(info) // 72}
+        return sorted({names[struct.unpack_from("<i", data, number * 32 + 12)[0]] for number in found if number >= 0})
 
     def static_props(self):
         lump = self.raw(LUMP_GAME)
@@ -243,6 +259,26 @@ class Check:
                 found.update(struct.unpack_from("<i", data, part + model + mesh_at + mesh * 116)[0] for mesh in range(meshes))
         return found
 
+    def sound(self, name, who):
+        sound = "sound/" + re.sub(r"^[*#@<>^)}$!?]+", "", clean(name)).removeprefix("sound/")
+        if not self.has(sound):
+            self.note(self.small, sound, who)
+
+    def scripts(self):
+        """The map's own soundscapes and sound lists, and the particle effects that it brings."""
+        for path, data in self.map.pak.items():
+            if re.fullmatch(r"(scripts/soundscapes?_.*|scripts/game_sounds.*|maps/.*_level_sounds)\.txt", path):
+                lines = re.sub(r"//[^\n]*", "", data.decode("latin-1"))
+                for name in re.findall(r'(?i)"?\bwave"?[ \t]+"?([^"\n]+\.(?:wav|mp3))', lines):
+                    self.sound(name, path)
+            elif re.fullmatch(r"maps/.*_particles\.txt", path):
+                for name in re.findall(r'(?i)"file"\s+"!?([^"]+\.pcf)"', data.decode("latin-1")):
+                    if not self.has(clean(name)):
+                        self.note(self.small, clean(name), path)
+            elif path.endswith(".pcf"):
+                for name in sorted(set(re.findall(rb"(?i)[\w /\\.()-]+\.vmt(?=\0)", data))):
+                    self.material(name.decode("latin-1"), path, self.small)
+
     def run(self):
         for wall in self.map.walls:
             self.material(wall, "a wall", self.bad)
@@ -269,10 +305,8 @@ class Check:
                 for sound in re.split(r"[,\x1b]", low):
                     if not sound.endswith((".wav", ".mp3")):
                         continue
-                    sound = re.sub(r"^play ", "", sound)  # a map that has the console play it
-                    sound = "sound/" + re.sub(r"^[*#@<>^)}$!?]+", "", sound).removeprefix("sound/")
-                    if not self.has(sound):
-                        self.note(self.small, sound, who)
+                    self.sound(re.sub(r"^play(gamesound)? ", "", sound), who)  # "play": a map that has the console play it
+        self.scripts()
         # Team 0 spawn points are for both.
         for team, colour in (("2", "RED"), ("3", "BLU")):
             if not teams[team] and not teams["0"]:
@@ -332,6 +366,27 @@ def find(maps, parts, out):
                     handle.write(data)
 
 
+GAME = set()
+
+
+def ready(lists):
+    GAME.update(game_files(lists))
+
+
+def look(name):
+    """The report of one map, and whether something bad is in it."""
+    short = re.sub(r"\.bsp(\.bz2)?$", "", os.path.basename(name))
+    try:
+        check = Check(GAME, Map(load(name)), short).run()
+    except (ValueError, OSError, EOFError, IndexError, struct.error, zipfile.BadZipFile, lzma.LZMAError) as error:
+        return f"## {short}\n- bad: cannot be read: {error}\n", True
+    lines = [f"## {short}", f"{len(check.map.walls)} wall materials, {len(check.map.props)} props, {len(check.map.pak)} packed files: "
+             f"{len(check.bad)} bad, {len(check.small)} small"]
+    for level, where in (("bad", check.bad), ("small", check.small)):
+        lines += [f"- {level}: `{path}`: {who}" for path, who in where.items()]
+    return "\n".join(lines) + "\n", bool(check.bad)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("maps", nargs="*")
@@ -347,23 +402,13 @@ def main():
     if parts:
         find(maps, parts, args.out)
         return
-    game = game_files(args.lists)
+    game_files(args.lists)
     broken = 0
-    for name in maps:
-        short = re.sub(r"\.bsp(\.bz2)?$", "", os.path.basename(name))
-        try:
-            check = Check(game, Map(load(name)), short).run()
-        except (ValueError, OSError, EOFError, struct.error, zipfile.BadZipFile, lzma.LZMAError) as error:
-            print(f"## {short}\n- bad: cannot be read: {error}\n", flush=True)
-            broken += 1
-            continue
-        broken += bool(check.bad)
-        print(f"## {short}\n{len(check.map.walls)} wall materials, {len(check.map.props)} props, {len(check.map.pak)} packed files: "
-              f"{len(check.bad)} bad, {len(check.small)} small")
-        for level, where in (("bad", check.bad), ("small", check.small)):
-            for path, who in where.items():
-                print(f"- {level}: `{path}`: {who}")
-        print(flush=True)
+    # A few maps at a time: each worker reads the game's lists once.
+    with concurrent.futures.ProcessPoolExecutor(min(4, len(maps)), initializer=ready, initargs=(args.lists,)) as pool:
+        for report, bad in pool.map(look, maps):
+            print(report, flush=True)
+            broken += bad
     print(f"{len(maps)} maps, {broken} with something bad")
 
 
