@@ -19,6 +19,7 @@ export function recordFrames() {
 		asked: null,
 		counts: [],
 		jumps: [],
+		length: 0,
 		lite: null,
 	};
 	window.__frames = seen;
@@ -38,7 +39,7 @@ export function recordFrames() {
 					`${nameOf(node)} (top ${was.y.toFixed(0)} to ${now.y.toFixed(0)}, height ${was.height.toFixed(0)} to ${now.height.toFixed(0)})`
 			);
 			seen.jumps.push(
-				`${(entry.startTime / 1000).toFixed(1)} s, ${entry.value.toFixed(3)}, scrolled to about ${window.scrollY.toFixed(0)}: ${moved.join("; ")}`
+				`${(entry.startTime / 1000).toFixed(1)} s, ${entry.value.toFixed(3)}, scrolled to about ${window.scrollY.toFixed(0)}, page ${seen.length} to ${document.documentElement.scrollHeight} px long: ${moved.join("; ")}`
 			);
 		}
 	}).observe({ buffered: true, type: "layout-shift" });
@@ -59,6 +60,7 @@ export function recordFrames() {
 	const step = (now) => {
 		const second = Math.floor(now / 1000);
 		seen.counts[second] = (seen.counts[second] ?? 0) + 1;
+		seen.length = document.documentElement?.scrollHeight ?? 0;
 		if (
 			seen.lite === null &&
 			document.documentElement?.hasAttribute("data-lite")

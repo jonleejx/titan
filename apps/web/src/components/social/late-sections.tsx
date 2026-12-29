@@ -9,14 +9,14 @@ import { useReached } from "@/components/worn-look/use-reached";
 import { api } from "@/lib/api-client";
 import { optionalPart } from "@/lib/optional-part";
 
+import { loadMedals } from "./profile-medals-lazy";
 import { readSide } from "./profile-side";
 import type { LateSection, SidePlayer } from "./profile-side-cards";
 
 /**
  * The cards' place until the answers and their code are here. On a phone it is
- * a whole screen high: the cards are taller than that, and a reader who was
- * quicker than they had the page's foot under them pushed off the screen (a
- * layout shift of 0.88, #5182).
+ * a whole screen high: the cards are taller than that, and would push the
+ * page's foot off the screen of a reader who was quicker than they (#5182).
  */
 function SectionsPlace() {
 	return (
@@ -76,8 +76,10 @@ export function LateSections({
 	const { data } = useQuery({
 		enabled: reached || scrolled,
 		queryFn: () => {
-			// Their code at the same time; when it fails, the list says so itself.
+			// Their code at the same time, with that of the largest card; when it
+			// fails, each says so itself.
 			loadList().catch(() => undefined);
+			loadMedals().catch(() => undefined);
 			return readSide(steamId, api.get);
 		},
 		queryKey: ["social", "profile-side", steamId],
