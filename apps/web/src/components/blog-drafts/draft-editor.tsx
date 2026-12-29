@@ -12,7 +12,7 @@ import { useMutation } from "@tanstack/react-query";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import {
 	BlogEditorLayout,
@@ -26,6 +26,7 @@ import { useMe } from "@/hooks/use-me";
 import { useKeptDraft } from "@/hooks/use-session-draft";
 import { api } from "@/lib/api-client";
 import { draftKey, draftVersion } from "@/lib/form-draft";
+import { sendWithPictures } from "@/lib/picture-hold";
 import { toast } from "@/lib/toast";
 
 import { DeleteDraftButton } from "./draft-buttons";
@@ -106,6 +107,7 @@ export function DraftEditor({ draft }: { draft?: BlogDraft }) {
 			open(savedId);
 		},
 	});
+	const box = useRef<HTMLDivElement>(null);
 	const busy = save.isPending || send.isPending;
 	useLeaveWarning(changed && !busy);
 
@@ -113,7 +115,7 @@ export function DraftEditor({ draft }: { draft?: BlogDraft }) {
 		<BlogEditorLayout
 			content={values.content}
 			form={
-				<FieldGroup>
+				<FieldGroup data-picture-box ref={box}>
 					<BlogTextFields
 						onChange={(patch) => setValues((v) => ({ ...v, ...patch }))}
 						values={values}
@@ -141,7 +143,7 @@ export function DraftEditor({ draft }: { draft?: BlogDraft }) {
 							busy={save.isPending}
 							className="pointer-coarse:h-11 max-sm:h-11"
 							disabled={!(filled && changed) || send.isPending}
-							onClick={() => save.mutate()}
+							onClick={() => sendWithPictures(box.current, () => save.mutate())}
 							type="button"
 							variant="secondary"
 						>
@@ -151,7 +153,7 @@ export function DraftEditor({ draft }: { draft?: BlogDraft }) {
 							busy={send.isPending}
 							className="pointer-coarse:h-11 max-sm:h-11"
 							disabled={!filled || save.isPending}
-							onClick={() => send.mutate()}
+							onClick={() => sendWithPictures(box.current, () => send.mutate())}
 							type="button"
 						>
 							Send for review
