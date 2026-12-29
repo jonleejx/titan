@@ -84,8 +84,8 @@ export const voteRoutes = new Hono<AppEnv>()
 			summary: "Create a vote",
 		}),
 		requireUser,
-		successLimit({ key: "workshop.vote.create", max: 10, windowMs: 3_600_000 }),
 		idempotent(),
+		successLimit({ key: "workshop.vote.create", max: 10, windowMs: 3_600_000 }),
 		validate("json", voteBody),
 		async (c) => {
 			const result = await createVote(

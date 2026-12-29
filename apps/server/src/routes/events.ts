@@ -202,8 +202,8 @@ export const eventsRoutes = new Hono<AppEnv>()
 			summary: "Create an event",
 		}),
 		requireUser,
-		successLimit({ key: "events.create", max: 5, windowMs: 60 * 60_000 }),
 		idempotent(),
+		successLimit({ key: "events.create", max: 5, windowMs: 60 * 60_000 }),
 		validate("json", eventInputSchema),
 		async (c) => {
 			const { event, childCount } = await createEvent(

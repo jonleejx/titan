@@ -443,7 +443,8 @@ async function settle(
 
 /**
  * Opt a mutation route into idempotency (see module docs). Place it after
- * `requireUser`/`requireRole`/`rateLimit` and before `validate`.
+ * `requireUser`/`requireRole`/`rateLimit` and before `successLimit` and
+ * `validate`.
  */
 export const idempotent = (
 	options: IdempotentOptions = {}

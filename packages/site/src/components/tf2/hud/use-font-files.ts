@@ -11,6 +11,7 @@ import type { FontUpload } from "@/lib/tf2/hud/api";
 import {
 	dropFontFile,
 	type FontFile,
+	fileOfFont,
 	keepFontFile,
 	keptFontFiles,
 } from "@/lib/tf2/hud/font-files";
@@ -69,7 +70,7 @@ export function useFontFiles(): FontFiles {
 	const missing = useCallback(
 		(layout: HudLayout) =>
 			layout.fonts.filter(
-				(font) => font.kind === "upload" && !files.has(font.id)
+				(font) => font.kind === "upload" && !fileOfFont(files, font)
 			),
 		[files]
 	);
@@ -77,7 +78,7 @@ export function useFontFiles(): FontFiles {
 	const uploads = useCallback(
 		(layout: HudLayout) =>
 			layout.fonts.flatMap((font) => {
-				const file = font.kind === "upload" ? files.get(font.id) : undefined;
+				const file = fileOfFont(files, font);
 				return file
 					? [{ file: new Blob([file.bytes]), id: font.id, name: file.name }]
 					: [];

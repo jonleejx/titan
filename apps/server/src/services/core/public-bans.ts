@@ -29,17 +29,10 @@ import { isSteamId64 } from "@hype/db/lib/steamid";
 import type { PipelineStage, Types } from "mongoose";
 
 import { serverLabel } from "../servers/live";
-import {
-	caseInsensitivePrefix,
-	SEARCH_MAX_TIME_MS,
-	withSearchSlot,
-} from "./text-search";
+import { escapeText, SEARCH_MAX_TIME_MS, withSearchSlot } from "./text-search";
 
 /** Bans listed on a profile's "Ban history" card (the board has the rest). */
 export const HISTORY_LIMIT = 10;
-
-/** Players a name search can match (the board filters bans by their ids). */
-const NAME_MATCH_LIMIT = 200;
 
 /** The only ban fields read: the public ones. */
 const PUBLIC_FIELDS = {
@@ -203,11 +196,25 @@ async function toPublicBans(rows: BanRow[], now: Date): Promise<PublicBan[]> {
 	});
 }
 
+/** Everybody with a row of this type: about a thousand, read from an index. */
+async function listedSteamIds(type: PublicBanTypeFilter): Promise<string[]> {
+	const [bans, comms] = await Promise.all([
+		type === "all" || type === "ban" ? BanModel.distinct("steamId") : [],
+		type === "ban" ? [] : SourceBansCommModel.distinct("steamId"),
+	]);
+	return [...new Set([...bans, ...comms])];
+}
+
 /**
  * SteamIDs a board search matches: a SteamID64 is itself, anything else is
- * the start of a player name (null when the search is empty).
+ * the start of a player name (null when the search is empty). Names are looked
+ * up only among the players on the board: the first few of all players whose
+ * name starts with "a" are seldom the banned ones (#5344).
  */
-async function searchedSteamIds(q: string): Promise<string[] | null> {
+async function searchedSteamIds(
+	q: string,
+	type: PublicBanTypeFilter
+): Promise<string[] | null> {
 	const term = q.trim();
 	if (!term) {
 		return null;
@@ -215,10 +222,12 @@ async function searchedSteamIds(q: string): Promise<string[] | null> {
 	if (isSteamId64(term)) {
 		return [term];
 	}
-	const profiles = await withSearchSlot(() =>
-		ProfileModel.find(caseInsensitivePrefix("name", term))
+	const profiles = await withSearchSlot(async () =>
+		ProfileModel.find({
+			name: { $options: "i", $regex: `^${escapeText(term)}` },
+			steamId: { $in: await listedSteamIds(type) },
+		})
 			.select({ steamId: 1 })
-			.limit(NAME_MATCH_LIMIT)
 			.maxTimeMS(SEARCH_MAX_TIME_MS)
 			.lean()
 			.exec()
@@ -302,7 +311,7 @@ export async function banBoard(query: BanBoardQuery): Promise<PublicBanPage> {
 	const { limit, page } = query;
 	const matched = query.steamId
 		? [query.steamId]
-		: await searchedSteamIds(query.q ?? "");
+		: await searchedSteamIds(query.q ?? "", query.type);
 	if (matched && matched.length === 0) {
 		return pageResult([], 0, { limit, page });
 	}

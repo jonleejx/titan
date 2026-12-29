@@ -11,7 +11,11 @@ import { Button } from "@hype/ui/components/button";
 import { TrashIcon, UploadIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { newUploadId, readFontFile } from "@/lib/tf2/hud/font-files";
+import {
+	fileOfFont,
+	newUploadId,
+	readFontFile,
+} from "@/lib/tf2/hud/font-files";
 import { removeFont, withFont } from "@/lib/tf2/hud/layout";
 import { fontName, fontStack } from "@/lib/tf2/hud/look";
 
@@ -34,7 +38,7 @@ function FontRow({
 	font: Upload;
 	onRemove: () => void;
 }) {
-	const file = files.files.get(font.id);
+	const file = fileOfFont(files.files, font);
 	return (
 		<li className="flex items-center gap-2 rounded-lg bg-card py-1.5 pr-1.5 pl-3">
 			<span className="min-w-0 flex-1">
@@ -86,7 +90,7 @@ export function FontUploads({
 				setProblem(read.error);
 				return;
 			}
-			const id = newUploadId(layout);
+			const id = newUploadId();
 			const name = safeText(file.name).slice(-NAME_MAX) || `${id}.ttf`;
 			await files.add(id, { ...read, name });
 			edit((current) => withFont(current, { file: name, id, kind: "upload" }));

@@ -333,8 +333,8 @@ export const publicRoutes = new Hono<AppEnv>()
 		"/maps/requests",
 		describe({ status: 201 }),
 		requireUser,
-		successLimit({ key: "servers.maprequest", max: 3, windowMs: 3_600_000 }),
 		idempotent(),
+		successLimit({ key: "servers.maprequest", max: 3, windowMs: 3_600_000 }),
 		validate(
 			"json",
 			z.object({

@@ -167,8 +167,8 @@ export const guildsRoutes = new Hono<AppEnv>()
 			tags: ["guilds"],
 		}),
 		requireUser,
-		successLimit({ key: "guilds.create", max: 5, windowMs: 3_600_000 }),
 		idempotent(),
+		successLimit({ key: "guilds.create", max: 5, windowMs: 3_600_000 }),
 		validate("json", createGuildSchema),
 		async (c) => {
 			const guild = await createGuild(actorOf(c), c.req.valid("json"));
