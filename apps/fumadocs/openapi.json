@@ -1423,7 +1423,7 @@
 				"x-required-role": "mod"
 			}
 		},
-		"/api/admin/discord/channels": {"get":{"operationId":"get_api_admin_discord_channels","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"channels":{"type":"array","items":{"type":"object","properties":{"configured":{"type":"boolean"},"key":{"type":"string"},"label":{"type":"string"}},"required":["configured","key","label"],"additionalProperties":false}},"defaultColor":{"type":"string"}},"required":["channels","defaultColor"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["admin"],"summary":"Discord announcement channels (configured webhooks)","security":[{"session":[]}],"x-required-role":"mod"}},
+		"/api/admin/discord/channels": {"get":{"operationId":"get_api_admin_discord_channels","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"channels":{"type":"array","items":{"type":"object","properties":{"configured":{"type":"boolean"},"key":{"type":"string"},"label":{"type":"string"}},"required":["configured","key","label"],"additionalProperties":false}},"defaultColor":{"type":"string"}},"required":["channels","defaultColor"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["admin"],"summary":"Discord announcement channels and whether each is set up","security":[{"session":[]}],"x-required-role":"mod"}},
 		"/api/admin/discord/updates": {
 			"post": {
 				"operationId": "post_api_admin_discord_updates",
@@ -53111,7 +53111,6 @@
 									"autoSeed": {"type":"object","properties":{"boostDailyXp":{"default":3000,"type":"integer","minimum":0,"maximum":50000},"boostMaxPercent":{"default":100,"type":"integer","minimum":0,"maximum":1000},"busyPercent":{"default":50,"type":"integer","minimum":10,"maximum":100},"enabled":{"default":true,"type":"boolean"},"maxMovesPerHour":{"default":2,"type":"integer","minimum":1,"maximum":20},"maxPingMs":{"default":120,"type":"integer","minimum":20,"maximum":1000},"maxSeedersPerServer":{"default":6,"type":"integer","minimum":1,"maximum":50},"minStayMinutes":{"default":20,"type":"integer","minimum":1,"maximum":240},"reserveSeconds":{"default":180,"type":"integer","minimum":60,"maximum":900}}},
 									"fastDlBaseUrl": {"anyOf":[{"type":"string","format":"uri"},{"type":"string","const":""}]},
 									"mapRequestWebhookUrl": {"type":"string","maxLength":300},
-									"patchWebhookUrl": {"type":"string","maxLength":300},
 									"playerAlertAbove": {"type":"integer","minimum":0,"maximum":100},
 									"referralClaimDays": {"type":"integer","minimum":1,"maximum":30},
 									"seedRoleId": {"type":"string","maxLength":32,"pattern":"^\\d*$"},
@@ -57134,7 +57133,7 @@
 		},
 		"/api/servers/admin/version": {
 			"get": {"operationId":"get_api_servers_admin_version","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"security":[{"session":[]}],"x-required-role":"root"},
-			"put": {"operationId":"put_api_servers_admin_version","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"parameters":[{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"announce":{"default":false,"type":"boolean"},"required":{"type":"boolean"}},"required":["required"]}}},"required":true},"security":[{"session":[]}],"x-required-role":"root"}
+			"put": {"operationId":"put_api_servers_admin_version","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"parameters":[{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"required":{"type":"boolean"}},"required":["required"]}}},"required":true},"security":[{"session":[]}],"x-required-role":"root"}
 		},
 		"/api/servers/auto-seed/next": {
 			"post": {
@@ -59999,7 +59998,7 @@
 				"operationId": "post_api_servers_version_ci",
 				"responses": {
 					"200": {
-						"content": {"application/json":{"schema":{"type":"object","properties":{"announced":{"type":"boolean","description":"Posted to the patch Discord webhook"},"build":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"buildName":{"type":"string"},"commit":{"type":"string"},"major":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"minor":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"releasedAt":{"type":["string","null"]},"required":{"type":"boolean"},"revision":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"updatedAt":{"type":["string","null"]}},"required":["announced","build","buildName","commit","major","minor","releasedAt","required","revision","updatedAt"],"additionalProperties":false}}},
+						"content": {"application/json":{"schema":{"type":"object","properties":{"build":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"buildName":{"type":"string"},"commit":{"type":"string"},"major":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"minor":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"releasedAt":{"type":["string","null"]},"required":{"type":"boolean"},"revision":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"updatedAt":{"type":["string","null"]}},"required":["build","buildName","commit","major","minor","releasedAt","required","revision","updatedAt"],"additionalProperties":false}}},
 						"description": "Success"
 					},
 					"401": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`UNAUTHORIZED`","x-error-codes":["UNAUTHORIZED"]},
