@@ -3,6 +3,8 @@
 // friends in the gift shop, and gifts that are paid once.
 import { beforeEach, describe, expect, test } from "bun:test";
 import {
+	type BookGaps,
+	bookGapsSchema,
 	friendWishlistsSchema,
 	type OwnWishlist,
 	ownWishlistSchema,
@@ -329,6 +331,80 @@ describe("a friend's wishlist", () => {
 		]);
 		expect(friends[0]?.birthday?.today).toBe(true);
 		expect(friends[1]).toMatchObject({ birthday: null, canGive: 0, count: 2 });
+	});
+});
+
+describe("a friend's collection book", () => {
+	const emote = (name: string) =>
+		makeItem({ name: `Emote ${name}`, price: PRICE, type: "Emote" });
+	const gapsOf = async (owner: Oid, as: Oid) =>
+		bookGapsSchema.parse(
+			await json<BookGaps>(
+				await call("GET", `/wishlist/players/${await steamIdOf(owner)}/gaps`, {
+					as,
+				})
+			)
+		).gaps;
+
+	test("spare copies come first, for friends and an open book only", async () => {
+		const [ana, ben, stranger] = await Promise.all([
+			makeUser(),
+			makeUser(),
+			makeUser(),
+		]);
+		await befriend(ana, ben);
+		const [sold, spare, has] = [
+			await emote("A"),
+			await emote("B"),
+			await emote("C"),
+		];
+		freshCatalog();
+		await copy(ben, spare);
+		await copy(ben, has);
+		await copy(ana, has);
+
+		const gaps = await gapsOf(ana, ben);
+		expect(gaps[0]).toMatchObject({
+			itemId: spare,
+			mine: { canGive: true, canTrade: false, spare: 1 },
+		});
+		const ids = gaps.map((gap) => gap.itemId);
+		expect(ids).toContain(sold);
+		expect(ids).not.toContain(has);
+		expect(await gapsOf(ana, stranger)).toEqual([]);
+		await ProfileModel.updateOne(
+			{ userId: ana },
+			{ $set: { "settings.privateInventory": true } }
+		);
+		expect(await gapsOf(ana, ben)).toEqual([]);
+	});
+
+	test("of two friends who fill the same place one pays", async () => {
+		const [ana, ben, cas] = await Promise.all([
+			makeUser(),
+			makeUser({ credits: 2000 }),
+			makeUser({ credits: 2000 }),
+		]);
+		await befriend(ana, ben);
+		await befriend(ana, cas);
+		const sold = await emote("D");
+		freshCatalog();
+		const both = await Promise.all([
+			gift(ana, ben, sold),
+			gift(ana, cas, sold),
+		]);
+		expect(both.map((res) => res.status).sort()).toEqual([200, 409]);
+		const left = await Promise.all([profileOf(ben), profileOf(cas)]);
+		const credits = left.reduce((sum, one) => sum + (one?.credits ?? 0), 0);
+		expect(credits).toBe(4000 - PRICE);
+		expect(await copiesOf(ana, sold)).toBe(1);
+		// Too late is told the same way, before anything is paid.
+		expect(await errorCode(await gift(ana, ben, sold))).toBe("WISH_GONE");
+		const notice = await NotificationModel.findOne({
+			recipientId: ana,
+			type: "shop.gift.item",
+		}).lean();
+		expect(notice?.message).toContain("collection book");
 	});
 });
 

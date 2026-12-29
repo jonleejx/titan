@@ -99,6 +99,7 @@ export const READS_ALLOWED: readonly string[] = [
 	"GET /api/commerce/wishlist/friends",
 	"GET /api/commerce/wishlist/ids",
 	"GET /api/commerce/wishlist/players/:steamId",
+	"GET /api/commerce/wishlist/players/:steamId/gaps",
 	"GET /api/content/packs",
 	"GET /api/content/packs/:key/manifest",
 	"GET /api/contests",

@@ -42,7 +42,7 @@ export const wishRows = (userId: ObjectId): Promise<WishRow[]> =>
 		.exec();
 
 /** What the shop asks now for the items of `ids` it sells. */
-async function shopPrices(
+export async function shopPrices(
 	ids: readonly ObjectId[]
 ): Promise<Map<string, NonNullable<Wish["shop"]>>> {
 	const docs = await StoreItemModel.find({

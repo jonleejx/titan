@@ -2,6 +2,7 @@
 // safe to send twice by themselves; the gift pays, so it needs a key.
 import { purchaseResultSchema } from "@hype/contracts/commerce";
 import {
+	bookGapsSchema,
 	friendWishlistsSchema,
 	ownWishlistSchema,
 	playerWishlistSchema,
@@ -25,6 +26,7 @@ import {
 } from "../../lib/http";
 import { idempotent } from "../../lib/idempotency";
 import { describe } from "../../lib/route-meta";
+import { bookGapsOf } from "../../services/wishlist/gaps";
 import { giftWish } from "../../services/wishlist/gift";
 import {
 	addWish,
@@ -102,6 +104,22 @@ export const wishlistRoutes = new Hono<AppEnv>()
 		async (c) =>
 			c.json(await playerWishlist(c.req.valid("param").steamId, viewerOf(c)))
 	)
+	/** GET /wishlist/players/:steamId/gaps: a friend's collection book. */
+	.get(
+		"/wishlist/players/:steamId/gaps",
+		describe({
+			description:
+				"The items a friend misses in the collection book that I have a spare copy of or the shop sells. Empty when we are no friends or the book is private.",
+			errors: [NO_PLAYER],
+			response: bookGapsSchema,
+			summary: "What I can give for a friend's collection book",
+			tags,
+		}),
+		requireUser,
+		validate("param", playerParam),
+		async (c) =>
+			c.json(await bookGapsOf(c.req.valid("param").steamId, currentUser(c).id))
+	)
 	/** POST /wishlist/players/:steamId/gifts: buy an item for its player. */
 	.post(
 		"/wishlist/players/:steamId/gifts",
@@ -124,7 +142,7 @@ export const wishlistRoutes = new Hono<AppEnv>()
 				},
 			],
 			response: purchaseResultSchema,
-			summary: "Buy an item off a player's wishlist for them",
+			summary: "Buy an item a player wishes for, or a friend misses, for them",
 			tags,
 		}),
 		requireUser,

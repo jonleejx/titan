@@ -1,7 +1,8 @@
-// Buying an item off somebody's wishlist (#4987): the shop's own purchase at
-// today's price, delivered to the player whose list it is on. No discount, no
-// reward. The item leaves the list in the transaction that pays, so when two
-// friends buy it at the same moment the second one is told and pays nothing.
+// Buying an item off somebody's wishlist, or one a friend misses in the
+// collection book (#4987): the shop's own purchase at today's price, delivered
+// to that player. No discount, no reward. The item leaves the list in the
+// transaction that pays, so when two friends buy it at the same moment the
+// second one is told and pays nothing.
 import type { WishGiftBody } from "@hype/contracts/wishlist";
 import { StoreFavouriteModel } from "@hype/db";
 
@@ -22,6 +23,7 @@ import { withArticle } from "../commerce/shop";
 import { getProfileByUserId } from "../commerce/users";
 import type { Viewer } from "../social/viewer";
 import { assertCanView, loadWishlistOwner } from "./audience";
+import { seesBook, stillMissing } from "./gaps";
 
 /** POST /wishlist/players/:steamId/gifts: one press is one gift. */
 export async function giftWish(
@@ -48,7 +50,10 @@ export async function giftWish(
 				"This is your own wishlist. Buy the item in the shop."
 			);
 		}
-		await assertCanView(owner, viewer);
+		const forBook = await seesBook(owner, viewer.id);
+		if (!forBook) {
+			await assertCanView(owner, viewer);
+		}
 		const [buyer, item, recipient] = await Promise.all([
 			getProfileByUserId(viewer.id),
 			getStoreItem(itemId),
@@ -66,10 +71,11 @@ export async function giftWish(
 		const gift = [item.quality, cleanItemName(item.name)]
 			.filter(Boolean)
 			.join(" ");
+		let place = "wishlist";
 		return executePurchase(buyer, req, {
 			currency,
 			giftNotice: () => ({
-				message: `${buyer.name ?? "Someone"} has gifted you ${withArticle(gift)} from your wishlist.`,
+				message: `${buyer.name ?? "Someone"} has gifted you ${withArticle(gift)} ${place === "wishlist" ? "from your wishlist" : "you miss in your collection book"}.`,
 				payload: { from: String(buyer.userId), itemId: String(item._id) },
 				title: "New Gift",
 				type: "shop.gift.item",
@@ -82,7 +88,13 @@ export async function giftWish(
 					{ itemId: item._id, userId: recipient.userId },
 					{ session }
 				);
-				if (deletedCount === 0) {
+				place = deletedCount > 0 ? "wishlist" : "book";
+				if (
+					deletedCount === 0 &&
+					!(
+						forBook && (await stillMissing(recipient.userId, item._id, session))
+					)
+				) {
 					throw new CommerceError(
 						409,
 						"WISH_GONE",

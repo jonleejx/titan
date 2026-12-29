@@ -53,6 +53,16 @@ export const wishGiftBodySchema = z.object({
 });
 export type WishGiftBody = z.infer<typeof wishGiftBodySchema>;
 
+/** What the shop asks for an item now. */
+export const wishPriceSchema = z.object({
+	currency: z.enum(SHOP_CURRENCIES),
+	price: z.number().int(),
+	/** The part of the price that is off: 0.2 for 20%. */
+	sale: z.number(),
+	salePrice: z.number().int(),
+	saleRules: saleRulesSchema.optional(),
+});
+
 /** One item on a wishlist. */
 export const wishSchema = z.object({
 	addedAt: z.string(),
@@ -67,16 +77,7 @@ export const wishSchema = z.object({
 	}),
 	note: z.string(),
 	/** What the shop asks for it now, null while the shop does not sell it. */
-	shop: z
-		.object({
-			currency: z.enum(SHOP_CURRENCIES),
-			price: z.number().int(),
-			/** The part of the price that is off: 0.2 for 20%. */
-			sale: z.number(),
-			salePrice: z.number().int(),
-			saleRules: saleRulesSchema.optional(),
-		})
-		.nullable(),
+	shop: wishPriceSchema.nullable(),
 });
 export type Wish = z.infer<typeof wishSchema>;
 
@@ -133,6 +134,19 @@ export const playerWishlistSchema = z.object({
 	own: z.boolean(),
 });
 export type PlayerWishlist = z.infer<typeof playerWishlistSchema>;
+
+/** GET /wishlist/players/:steamId/gaps: spare copies first. */
+export const bookGapsSchema = z.object({
+	/** Items a friend misses that the viewer can give or buy. */
+	gaps: z.array(
+		z.object({
+			itemId: z.string(),
+			mine: wishMineSchema.nullable(),
+			shop: wishPriceSchema.nullable(),
+		})
+	),
+});
+export type BookGaps = z.infer<typeof bookGapsSchema>;
 
 /** GET /wishlist/friends: friends with something on their list. */
 export const friendWishlistsSchema = z.object({
