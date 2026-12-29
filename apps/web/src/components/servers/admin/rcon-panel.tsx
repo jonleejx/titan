@@ -134,7 +134,7 @@ export function RconPanel() {
 				</CardHeader>
 				<CardContent>
 					<form
-						className="grid gap-3 md:grid-cols-[minmax(0,320px)_1fr_auto] md:items-end"
+						className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,320px)_1fr_auto] md:items-end"
 						onSubmit={(e) => {
 							e.preventDefault();
 							if (serverId && command.trim() && !run.isPending) {

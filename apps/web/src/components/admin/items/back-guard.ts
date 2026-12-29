@@ -1,3 +1,5 @@
+import { type HistoryStep, hearBackFirst } from "@/lib/back-first";
+
 /** What this needs of `window`. */
 interface GuardedTab extends EventTarget {
 	readonly history: Pick<History, "go">;
@@ -10,9 +12,6 @@ interface GuardedTab extends EventTarget {
 
 const placeOf = (tab: GuardedTab) =>
 	tab.navigation?.currentEntry?.index ?? null;
-
-/** An entry without a state is one Next leaves the page alone on. */
-const hasState = (event: Event) => "state" in event && Boolean(event.state);
 
 /**
  * Asks before Back or Forward leaves the page that is open now. The address
@@ -30,36 +29,35 @@ export function askOnBack(
 	let place = placeOf(tab);
 	let isReturning = false;
 
-	const onPop = (event: Event) => {
+	const takes = ({ state }: HistoryStep) => {
 		const now = placeOf(tab);
 		const hasMoved = now === null || now !== place;
-		if (tab.location.pathname === page || !hasMoved || !hasState(event)) {
-			if (isReturning) {
-				event.stopImmediatePropagation();
-			}
+		// An entry without a state is one Next leaves the page alone on.
+		if (tab.location.pathname === page || !hasMoved || !state) {
+			const wasReturning = isReturning;
 			isReturning = false;
 			place = now;
-			return;
+			return wasReturning;
 		}
-		event.stopImmediatePropagation();
 		isReturning = true;
 		// Without a place to compare it is Back, by far the most common.
 		const steps = now === null || place === null ? -1 : now - place;
 		tab.history.go(-steps);
 		ask(steps);
+		return true;
 	};
-	// A drawer or a dialog over the page adds an entry of its own.
+	// A drawer or a dialog over the page adds an entry of its own. A rewritten
+	// address ("replace") is the same place, also when the router does it.
 	const onEntry = (event: Event) => {
-		if ("navigationType" in event && event.navigationType !== "traverse") {
+		if ("navigationType" in event && event.navigationType === "push") {
 			place = placeOf(tab);
 		}
 	};
 
-	// Before the router, which hears it on the window too.
-	tab.addEventListener("popstate", onPop, true);
+	const stopHearing = hearBackFirst(tab, takes);
 	tab.navigation?.addEventListener("currententrychange", onEntry);
 	return () => {
-		tab.removeEventListener("popstate", onPop, true);
+		stopHearing();
 		tab.navigation?.removeEventListener("currententrychange", onEntry);
 	};
 }

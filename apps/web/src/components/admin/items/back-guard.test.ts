@@ -2,12 +2,17 @@
 
 import { describe, expect, test } from "bun:test";
 
+import { startBackFirst } from "@/lib/back-first";
+
 import { askOnBack } from "./back-guard";
 
 const LIST = "/admin/items";
 const EDITOR = "/admin/items/1";
 
-/** A tab at the last of `opened`, with a router that listens to it. */
+/**
+ * A tab at the last of `opened`. As on the site, its router listens long before
+ * the page has something to lose, and writes the entry again when it draws it.
+ */
 function openTab(opened: string[], { knowsPlace = true } = {}) {
 	const entries = [...opened];
 	let at = entries.length - 1;
@@ -30,8 +35,16 @@ function openTab(opened: string[], { knowsPlace = true } = {}) {
 	});
 	const asked: number[] = [];
 	const routed: string[] = [];
+	startBackFirst(tab);
+	tab.addEventListener("popstate", () => {
+		routed.push(entries[at] ?? "");
+		navigation.dispatchEvent(
+			Object.assign(new Event("currententrychange"), {
+				navigationType: "replace",
+			})
+		);
+	});
 	const stop = askOnBack(tab, (steps) => asked.push(steps));
-	tab.addEventListener("popstate", () => routed.push(entries[at] ?? ""));
 
 	/** One step lands; what it asks for lands after it, as in a browser. */
 	const go = (steps: number) => {

@@ -122,7 +122,7 @@ export const toStaffMapRequestDto = (
 	createdAt: isoOrNull(r.createdAt),
 	id: String(r._id),
 	link: r.link ?? "",
-	mapName: r.mapName,
+	mapName: unescapeLegacyQuotes(r.mapName),
 	needsReply,
 	number,
 	reason: unescapeLegacyQuotes(r.reason),
@@ -153,7 +153,7 @@ export const toOwnMapRequestDto = (
 	...ids(r),
 	createdAt: isoOrNull(r.createdAt),
 	link: r.link ?? "",
-	mapName: r.mapName,
+	mapName: unescapeLegacyQuotes(r.mapName),
 	/** Of its conversation: /tickets/<number>. */
 	number,
 	reason: unescapeLegacyQuotes(r.reason),
