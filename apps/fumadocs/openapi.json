@@ -60352,14 +60352,17 @@
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PATCH_NOT_FOUND`","x-error-codes":["PATCH_NOT_FOUND"]},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FORBIDDEN`; `NOT_A_WRITER`","x-error-codes":["FORBIDDEN","NOT_A_WRITER"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`DRAFT_IN_REVIEW`; `DRAFT_PUBLISHED`","x-error-codes":["DRAFT_IN_REVIEW","DRAFT_PUBLISHED"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`DRAFT_IN_REVIEW`; `DRAFT_PUBLISHED`; `DRAFT_CHANGED`","x-error-codes":["DRAFT_IN_REVIEW","DRAFT_PUBLISHED","DRAFT_CHANGED"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["social"],
 				"summary": "Change your blog draft",
-				"description": "Refused while the post is in review and once it is published, so what staff read and what is on the blog cannot change.",
+				"description": "Refused while the post is in review and once it is published, so what staff read and what is on the blog cannot change. With the `updatedAt` of the version that was changed, it is also refused when the draft was saved again since.",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"banner":{"default":"","type":"string","maxLength":2048},"content":{"type":"string","minLength":1,"maxLength":100000},"title":{"type":"string","minLength":1,"maxLength":200},"patchNumber":{"default":"","anyOf":[{"type":"string","minLength":1,"maxLength":32,"pattern":"^[\\w.-]+$"},{"type":"string","const":""}]}},"required":["content","title"],"additionalProperties":false}}},"required":true},
+				"requestBody": {
+					"content": {"application/json":{"schema":{"type":"object","properties":{"banner":{"default":"","type":"string","maxLength":2048},"content":{"type":"string","minLength":1,"maxLength":100000},"title":{"type":"string","minLength":1,"maxLength":200},"patchNumber":{"default":"","anyOf":[{"type":"string","minLength":1,"maxLength":32,"pattern":"^[\\w.-]+$"},{"type":"string","const":""}]},"updatedAt":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}},"required":["content","title"],"additionalProperties":false}}},
+					"required": true
+				},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}

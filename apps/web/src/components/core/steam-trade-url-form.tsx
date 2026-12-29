@@ -39,7 +39,9 @@ export function SteamTradeUrlForm({
 	const fieldId = id ?? ownId;
 	const queryClient = useQueryClient();
 	const inGame = useInGame();
-	const [tradeUrl, setTradeUrl] = useState(saved);
+	// Null until the player types: the field then follows what is saved.
+	const [draft, setDraft] = useState<string | null>(null);
+	const tradeUrl = draft ?? saved;
 	const [reveal, setReveal] = useState(false);
 	const [asking, setAsking] = useState(false);
 	const save = useSaveSettings("privacy");
@@ -91,6 +93,7 @@ export function SteamTradeUrlForm({
 						{
 							// The question first: the Bank's notice goes with its refresh.
 							onSuccess: () => {
+								setDraft((now) => (now === tradeUrl ? null : now));
 								if (asks && saved === "" && typed !== "") {
 									setAsking(true);
 								} else {
@@ -121,14 +124,14 @@ export function SteamTradeUrlForm({
 					id={fieldId}
 					onChange={(e) => {
 						const { value } = e.target;
-						setTradeUrl(covered ? value.replace(COVER, token) : value);
+						setDraft(covered ? value.replace(COVER, token) : value);
 					}}
 					placeholder="https://steamcommunity.com/tradeoffer/new/?partner=…&token=…"
 					value={covered ? saved.replace(token, COVER) : tradeUrl}
 				/>
 				<Button
 					busy={save.isPending}
-					disabled={!valid || tradeUrl === saved}
+					disabled={!valid || typed === saved}
 					type="submit"
 				>
 					{t("Save")}
