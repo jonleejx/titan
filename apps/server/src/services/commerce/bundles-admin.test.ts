@@ -112,6 +112,28 @@ describe("making one", () => {
 		expect(bundleSlug("帽子")).toBe("set-bundle");
 	});
 
+	test("only a name in use is refused; a taken address gets a number (#5323)", async () => {
+		const items = [{ itemId: await makeItem(), quantity: 2 }];
+		const [first] = await createBundle(actor, input(items));
+		await updateBundle(actor, first?.id ?? "", { name: "Better Pack" });
+		await expect(
+			createBundle(actor, input(items, { name: "better pack" }))
+		).rejects.toMatchObject({ code: "BUNDLE_EXISTS" });
+		await createBundle(actor, input(items));
+		await createBundle(actor, input(items, { name: "帽子" }));
+		await createBundle(actor, input(items, { name: "鞋子" }));
+		const made = (await listAdminBundles()).map(({ name, slug }) => [
+			name,
+			slug,
+		]);
+		expect(Object.fromEntries(made)).toEqual({
+			"Better Pack": "starter-pack",
+			"Starter Pack": "starter-pack-2",
+			帽子: "set-bundle",
+			鞋子: "set-bundle-2",
+		});
+	});
+
 	test("search finds only what the shop sells", async () => {
 		await makeItem({ name: "Quartz Sold" });
 		await makeItem({ name: "Quartz Hidden", price: 0 });

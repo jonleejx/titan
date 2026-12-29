@@ -161,6 +161,36 @@ export function bundleSlug(name: string): string {
 		: slug;
 }
 
+const nameTaken = (cause?: unknown) =>
+	new CommerceError(
+		409,
+		"BUNDLE_EXISTS",
+		"There is a bundle with this name. Pick another name.",
+		{ cause }
+	);
+
+/**
+ * The address for a new bundle called `name`. Refused only when a bundle has
+ * that name now: an address can be taken by another name too, of a bundle that
+ * was renamed or has no Latin letter (#5323), and then it gets a number.
+ */
+async function freeSlug(name: string): Promise<string> {
+	const bundles = await ShopBundleModel.find({}, { name: 1, slug: 1 }).lean<
+		{ name: string; slug: string }[]
+	>();
+	const wanted = name.toLowerCase();
+	if (bundles.some((bundle) => bundle.name.toLowerCase() === wanted)) {
+		throw nameTaken();
+	}
+	const taken = new Set(bundles.map((bundle) => bundle.slug));
+	const first = bundleSlug(name);
+	let slug = first;
+	for (let n = 2; taken.has(slug); n += 1) {
+		slug = `${first}-${n}`;
+	}
+	return slug;
+}
+
 const contentsOf = (items: LoadedBundle["items"]) =>
 	items
 		.map(({ item, quantity }) => `${quantity}× ${cleanItemName(item.name)}`)
@@ -183,7 +213,7 @@ export async function createBundle(
 ): Promise<AdminBundle[]> {
 	const items = await checkedItems(input.items);
 	assertSaves(input.price, items);
-	const slug = bundleSlug(input.name);
+	const slug = await freeSlug(input.name);
 	try {
 		await withTransaction(async (session) => {
 			await ShopBundleModel.create(
@@ -197,14 +227,9 @@ export async function createBundle(
 			);
 		});
 	} catch (error) {
+		// Somebody saved the same new bundle in this moment.
 		if (isDuplicateKey(error)) {
-			// biome-ignore lint/style/useErrorCause: `cause` is passed in the options argument
-			throw new CommerceError(
-				409,
-				"BUNDLE_EXISTS",
-				"There is a bundle with this name. Pick another name.",
-				{ cause: error }
-			);
+			throw nameTaken(error);
 		}
 		throw error;
 	}

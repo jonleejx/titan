@@ -326,7 +326,7 @@ export function BundleForm({
 						/>
 						<p className="text-muted-foreground text-xs">
 							One by one it costs <Credits cents={draftFullPrice(draft)} />{" "}
-							today. The bundle must cost less.
+							today. The bundle must cost less than its items without a sale.
 						</p>
 					</div>
 					<ShelfSwitch
