@@ -308,6 +308,7 @@ export const NO_PREVIEW: Readonly<Record<string, string>> = {
 	mvmUpgradeOrder: PLAY,
 	radioVolume: SOUND,
 	reloadConsumable: PLAY,
+	roundEndMusic: SOUND,
 	roundStartMusic: SOUND,
 	saySounds: SOUND,
 	seasonalMusic: SOUND,

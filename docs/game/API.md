@@ -1222,6 +1222,36 @@ Payload:
             }
           ]
         },
+        "roundEndMusic": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "number",
+              "const": 0
+            },
+            {
+              "type": "number",
+              "const": 1
+            }
+          ]
+        },
+        "roundEndMusicTold": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "number",
+              "const": 0
+            },
+            {
+              "type": "number",
+              "const": 1
+            }
+          ]
+        },
         "roundNotifications": {
           "anyOf": [
             {
@@ -2431,6 +2461,12 @@ Hot paths: none
     "respawnEffectUntilDeath": {
       "type": "boolean"
     },
+    "roundEndMusic": {
+      "type": "boolean"
+    },
+    "roundEndMusicTold": {
+      "type": "boolean"
+    },
     "roundNotifications": {
       "type": "boolean"
     },
@@ -2611,6 +2647,8 @@ Hot paths: none
     "reanimators",
     "reloadConsumable",
     "respawnEffectUntilDeath",
+    "roundEndMusic",
+    "roundEndMusicTold",
     "roundNotifications",
     "roundStartMusic",
     "saySounds",
