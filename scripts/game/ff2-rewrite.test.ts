@@ -350,11 +350,9 @@ describe("FF2 Rewrite 1.3.319 (titantf/titan#626)", () => {
 				'tf2_install "$p"/plugins/*.smx "$d/freakfortress/"'
 			);
 		}
-		for (const plugin of [
-			"afkff2bossslayer",
-			"vshbots_logic",
-			"vshbots_move",
-		]) {
+		// It failed when an AFK boss left; titan-ff2-abilities does its work (#5304).
+		expect(vsh).not.toContain("afkff2bossslayer");
+		for (const plugin of ["vshbots_logic", "vshbots_move"]) {
 			expect(loads.indexOf(`disabled/freakfortress/${plugin}`)).toBeGreaterThan(
 				ff2
 			);
