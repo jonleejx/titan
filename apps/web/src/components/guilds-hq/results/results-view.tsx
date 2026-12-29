@@ -44,9 +44,12 @@ const isCounting = ({ contracts, scores }: GuildContractLastWeek): boolean =>
 /** The top of the recap: the place in big type, the score, the move since the week before. */
 export function Placing({
 	flag,
+	own,
 	results,
 }: {
 	flag: GuildFlag;
+	/** The viewer is in this guild. */
+	own: boolean;
 	results: GuildContractLastWeek;
 }) {
 	const start = new Date(results.weekStart).getTime();
@@ -97,7 +100,11 @@ export function Placing({
 			) : (
 				<p className="mt-2 text-muted-foreground text-sm">{line}</p>
 			)}
-			<NewTrophies flag={flag} trophies={results.trophies.map(trophyFrom)} />
+			<NewTrophies
+				flag={flag}
+				own={own}
+				trophies={results.trophies.map(trophyFrom)}
+			/>
 			<p className="mt-3 text-muted-foreground text-xs">
 				{formatDayUtc(start)} to {formatDayUtc(start + WEEK_MS - 1)} (UTC)
 				{before ? ` · ${before}` : ""}
@@ -128,6 +135,7 @@ export function ResultsView({
 	/** Above the page: root reads it without being a member. */
 	notice?: ReactNode;
 	results: GuildContractLastWeek;
+	/** The member who reads it; null for root in a guild they are not in. */
 	viewerId: string | null;
 }) {
 	const counting = isCounting(results);
@@ -137,7 +145,7 @@ export function ResultsView({
 			<GuildsNav current="results" links={links} />
 			<div className="space-y-4" style={guildVars(flag.color)}>
 				<Reveal step={0}>
-					<Placing flag={flag} results={results} />
+					<Placing flag={flag} own={viewerId !== null} results={results} />
 				</Reveal>
 
 				{counting ? (

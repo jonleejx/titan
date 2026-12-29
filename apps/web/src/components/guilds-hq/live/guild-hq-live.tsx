@@ -21,6 +21,7 @@ import { activityFrom } from "./activity-from";
 import { GuildPosts, type GuildPostsPage } from "./guild-posts";
 import { hqFromDetail } from "./hq-from-detail";
 import { hqRivalParts } from "./rival-trophies";
+import { withoutViewer } from "./without-viewer";
 
 /*
  * A viewer gets one or the other: the week's contracts as a member, join and
@@ -32,6 +33,10 @@ const GuildActions = dynamic(() =>
 );
 const MyGuildContracts = dynamic(() =>
 	import("./my-guild-contracts").then((m) => m.MyGuildContracts)
+);
+/* Root in a guild they are not in: the same cards, nothing to take. */
+const GuildContractsLive = dynamic(() =>
+	import("./guild-contracts-live").then((m) => m.GuildContractsLive)
 );
 
 const guildHref = (tag: string) => `/guilds/${encodeURIComponent(tag)}`;
@@ -121,12 +126,22 @@ export function GuildHqLive({
 		);
 	const contractsSlot = contracts ? (
 		<SectionVisit section={viewer.rank ? "guild-contracts" : null}>
-			<MyGuildContracts
-				members={guild.memberCount}
-				nowMs={nowMs}
-				tag={guild.tag}
-				week={contracts}
-			/>
+			{viewer.rank ? (
+				<MyGuildContracts
+					members={guild.memberCount}
+					nowMs={nowMs}
+					tag={guild.tag}
+					week={contracts}
+				/>
+			) : (
+				<GuildContractsLive
+					members={guild.memberCount}
+					nowMs={nowMs}
+					own={false}
+					tag={guild.tag}
+					week={withoutViewer(contracts)}
+				/>
+			)}
 		</SectionVisit>
 	) : null;
 	return (

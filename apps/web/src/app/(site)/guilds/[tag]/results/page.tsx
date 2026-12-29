@@ -70,6 +70,7 @@ export default async function GuildResultsPage({ params }: Props) {
 				}}
 				links={{
 					board: "/guilds",
+					foreign: !viewer.rank,
 					hq,
 					manage: `${hq}/manage`,
 					results: `${hq}/results`,
@@ -81,7 +82,7 @@ export default async function GuildResultsPage({ params }: Props) {
 					) : null
 				}
 				results={results}
-				viewerId={viewer.userId ?? null}
+				viewerId={viewer.rank ? viewer.userId : null}
 			/>
 		</SectionVisit>
 	);
