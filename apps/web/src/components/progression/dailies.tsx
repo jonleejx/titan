@@ -362,7 +362,7 @@ export function Dailies({
 					</Section>
 				) : null}
 				<Section
-					description={`Post once a day to climb the ${data.streak.maxDay}-day streak. Day N pays N×10 gems, and day ${data.streak.maxDay} also gives an Uncommon Chest.`}
+					description={`Post once a day to climb the ${data.streak.maxDay}-day streak. Day 1 pays 10 gems and each day after it 10 more. Day ${data.streak.maxDay} also gives an Uncommon Chest.`}
 					title="Posting streak"
 				>
 					<StreakPearls state={data} />

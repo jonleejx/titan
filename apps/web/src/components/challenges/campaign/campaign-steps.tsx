@@ -256,43 +256,52 @@ function BonusRow({ campaign }: { campaign: Campaign }) {
 	const earned = bonusEarned(campaign);
 	const { rewards, plusMonths } = campaign.set;
 	return (
-		<div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl px-1 py-2 @md:flex-nowrap">
-			<TrophyMark earned={earned} quality={rewards[0]?.quality ?? null} />
-			<div className="min-w-0 flex-1">
-				<p className="font-display font-semibold text-[11px] text-muted-foreground uppercase tracking-wider">
-					Bonus
-				</p>
-				<p className="font-semibold text-[15px] leading-5">
-					{bonusGoal(campaign)}
-				</p>
-				<p
-					className={cn(
-						"text-[13px]",
-						earned ? "font-medium text-success" : "text-muted-foreground"
-					)}
-				>
-					{leftWords(campaign)}
-				</p>
+		<div className={cn(STEP_ROW, "mt-6 py-2")}>
+			<div className={cn(STEP_MARK, "pt-3.5 @md:justify-center @md:pt-0")}>
+				<TrophyMark earned={earned} quality={rewards[0]?.quality ?? null} />
 			</div>
-			<ul
-				aria-label="Bonus rewards"
-				className="flex w-full flex-wrap items-start gap-x-1 gap-y-3 pl-10 @md:w-auto @md:max-w-[60%] @md:justify-end @md:gap-2 @md:pl-0"
+			<div
+				className={cn(
+					STEP_INNER,
+					"flex min-w-0 flex-1 flex-wrap items-center gap-3 @md:flex-nowrap"
+				)}
 			>
-				{rewards.map((r) => (
-					<li className={BONUS_REWARD} key={`${r.itemId}:${r.quantity}`}>
-						<LaterRewardTile reward={r} size={44} />
-						<span className="text-xs leading-4">
-							<RewardAmount reward={r} />
-						</span>
-					</li>
-				))}
-				{plusMonths > 0 ? (
-					<li className={BONUS_REWARD}>
-						<PlusTile />
-						<span className="text-xs leading-4">{plusWords(plusMonths)}</span>
-					</li>
-				) : null}
-			</ul>
+				<div className="min-w-0 flex-1">
+					<p className="font-display font-semibold text-[11px] text-muted-foreground uppercase tracking-wider">
+						Bonus
+					</p>
+					<p className="font-semibold text-[15px] leading-5">
+						{bonusGoal(campaign)}
+					</p>
+					<p
+						className={cn(
+							"text-[13px]",
+							earned ? "font-medium text-success" : "text-muted-foreground"
+						)}
+					>
+						{leftWords(campaign)}
+					</p>
+				</div>
+				<ul
+					aria-label="Bonus rewards"
+					className="flex w-full flex-wrap items-start gap-x-1 gap-y-3 @md:w-auto @md:max-w-[60%] @md:justify-end @md:gap-2"
+				>
+					{rewards.map((r) => (
+						<li className={BONUS_REWARD} key={`${r.itemId}:${r.quantity}`}>
+							<LaterRewardTile reward={r} size={44} />
+							<span className="text-xs leading-4">
+								<RewardAmount reward={r} />
+							</span>
+						</li>
+					))}
+					{plusMonths > 0 ? (
+						<li className={BONUS_REWARD}>
+							<PlusTile />
+							<span className="text-xs leading-4">{plusWords(plusMonths)}</span>
+						</li>
+					) : null}
+				</ul>
+			</div>
 		</div>
 	);
 }
@@ -328,7 +337,7 @@ export function CampaignSteps({
 		<div style={ACCENT}>
 			{folded > 0 ? (
 				<button
-					className="mb-2 ml-10 rounded-md px-1 py-1 text-muted-foreground text-sm underline-offset-4 hover:text-foreground hover:underline"
+					className="mb-2 ml-10 rounded-md px-3 py-1 text-muted-foreground text-sm underline-offset-4 hover:text-foreground hover:underline"
 					onClick={() => setAll(true)}
 					type="button"
 				>
@@ -356,7 +365,7 @@ export function CampaignSteps({
 			</ol>
 			{to < steps.length ? (
 				<Button
-					className="mt-1 ml-8 text-muted-foreground"
+					className="mt-1 ml-10 px-3 text-muted-foreground"
 					onClick={() => setAll(true)}
 					size="sm"
 					variant="ghost"

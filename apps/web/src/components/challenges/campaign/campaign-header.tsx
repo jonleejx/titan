@@ -240,7 +240,7 @@ export function CampaignHeader({
 					className="ml-auto"
 					onClick={onLeaderboard}
 					size="sm"
-					variant="ghost"
+					variant="outline"
 				>
 					<TrophyIcon aria-hidden="true" />
 					Leaderboard

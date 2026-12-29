@@ -24,7 +24,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
 	description:
-		"Today's Daily Raid on Titan: one TF2 gamemode gets 2x gems and experience for the day. See the current raid, the previous raids and the gamemode rotation.",
+		"Today's Daily Raid on Titan: one TF2 game mode gives double gems and XP for the day. See the current raid, the previous raids and the game modes it can be on.",
 	path: "/raids",
 	title: "Daily Raid",
 });
@@ -45,7 +45,7 @@ export default async function RaidsPage() {
 			/>
 			<EventsNav />
 			<PageHeader
-				description="A new raid starts every day. Play on the raid gamemode for a boost in gems and experience points."
+				description="A new raid starts every day. Play on its game mode for double gems and XP."
 				title="Daily Raid"
 			/>
 			<div className="grid gap-8 lg:grid-cols-[1fr_300px]">
@@ -116,7 +116,7 @@ export default async function RaidsPage() {
 					<h2 className={HEADING}>Raid rotation</h2>
 					<RaidRotation current={data.current?.gamemode} pool={data.pool} />
 					<p className="mt-3 text-pretty text-muted-foreground text-sm">
-						A random gamemode is picked daily; the same mode never runs twice in
+						A random game mode is picked daily; the same one never runs twice in
 						a row.
 					</p>
 				</aside>

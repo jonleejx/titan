@@ -10,6 +10,7 @@
 import { slugSchema } from "@hype/contracts/tf2-creations/common";
 import { Button } from "@hype/ui/components/button";
 import { OptionSelect } from "@hype/ui/components/option-select";
+import { cn } from "@hype/ui/lib/utils";
 import {
 	CopyPlusIcon,
 	FileUpIcon,
@@ -45,7 +46,7 @@ import {
 	openDraftStore,
 	saveActiveId,
 } from "./mission-drafts";
-import { TOUCH_ROW } from "./touch";
+import { TOUCH_PICK, TOUCH_ROW } from "./touch";
 import { useMissionCopy } from "./use-mission-copy";
 
 /** As tall as the screen, so the note under the page stays put meanwhile. */
@@ -79,10 +80,10 @@ function DeleteDraft({ onDelete }: { onDelete: () => void }) {
 	if (!asking) {
 		return (
 			<Button
-				className={TOUCH_ROW}
+				className={cn("col-span-3", TOUCH_ROW)}
 				onClick={() => setAsking(true)}
 				size="sm"
-				variant="ghost"
+				variant="outline"
 			>
 				<Trash2Icon data-icon="inline-start" />
 				Delete
@@ -92,7 +93,7 @@ function DeleteDraft({ onDelete }: { onDelete: () => void }) {
 	return (
 		<>
 			<Button
-				className={TOUCH_ROW}
+				className={cn("col-span-3", TOUCH_ROW)}
 				onClick={onDelete}
 				size="sm"
 				variant="destructive"
@@ -100,10 +101,10 @@ function DeleteDraft({ onDelete }: { onDelete: () => void }) {
 				Delete this draft
 			</Button>
 			<Button
-				className={TOUCH_ROW}
+				className={cn("col-span-3 col-start-4", TOUCH_ROW)}
 				onClick={() => setAsking(false)}
 				size="sm"
-				variant="ghost"
+				variant="outline"
 			>
 				Keep it
 			</Button>
@@ -334,16 +335,22 @@ export function MissionMaker() {
 	return (
 		<div className="grid gap-6">
 			<div className="grid grid-cols-1 gap-3">
-				<div className="flex flex-wrap items-center gap-2">
-					<OptionSelect
-						aria-label="Draft"
-						className="pointer-coarse:h-11! w-full max-sm:h-11! sm:w-72"
-						onValueChange={select}
-						options={drafts.map((d) => ({ label: draftLabel(d), value: d.id }))}
-						value={active.id}
-					/>
+				{/* On a phone: the draft and New, then two rows of two. */}
+				<div className="grid grid-cols-6 gap-2 sm:flex sm:flex-wrap sm:items-center">
+					<div className="col-span-4 min-w-0">
+						<OptionSelect
+							aria-label="Draft"
+							className={cn(TOUCH_PICK, "sm:w-72")}
+							onValueChange={select}
+							options={drafts.map((d) => ({
+								label: draftLabel(d),
+								value: d.id,
+							}))}
+							value={active.id}
+						/>
+					</div>
 					<Button
-						className={TOUCH_ROW}
+						className={cn("col-span-2", TOUCH_ROW)}
 						onClick={() => setStarting(true)}
 						size="sm"
 						variant="outline"
@@ -352,7 +359,7 @@ export function MissionMaker() {
 						New
 					</Button>
 					<Button
-						className={TOUCH_ROW}
+						className={cn("col-span-3", TOUCH_ROW)}
 						onClick={() =>
 							add({
 								...withNewIds(active.mission),
@@ -367,7 +374,7 @@ export function MissionMaker() {
 					</Button>
 					<Button
 						aria-expanded={importing}
-						className={TOUCH_ROW}
+						className={cn("col-span-3", TOUCH_ROW)}
 						onClick={() => setImporting((open) => !open)}
 						size="sm"
 						variant={importing ? "secondary" : "outline"}
@@ -376,7 +383,7 @@ export function MissionMaker() {
 						Import .pop
 					</Button>
 					<Button
-						className={TOUCH_ROW}
+						className={cn("col-span-3", TOUCH_ROW)}
 						onClick={() => setBrowsing(true)}
 						size="sm"
 						variant="outline"
