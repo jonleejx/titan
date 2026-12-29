@@ -2,6 +2,8 @@
 
 #define DRIVE_TURN 9.0        // most degrees of turn per tick
 #define DRIVE_SPEED 450.0
+#define DRIVE_LEAP 200.0      // units in one tick that nobody runs: a teleport
+#define STUCK_RANGE 200.0     // a sidestep stays within this, so it does not count as free
 #define STAY_SECONDS 15.0     // this long in one place, away from the goal, goes to the log
 #define STAY_RANGE 100.0      // units around the first spot that are still one place
 
@@ -10,7 +12,9 @@ enum struct Walk
 	float aim[3];       // view angles the bot has now
 	float checkAt;      // when progress is measured next
 	float checkPos[3];
-	int stuck;          // measurements in a row without progress
+	int stuck;          // measurements without progress since stuckPos
+	float stuckPos[3];  // where it hung first
+	float lastPos[3];   // where it was a tick ago
 	float dodgeUntil;   // walks sideways until then
 	float dodgeDir;
 	float jumpUntil;
@@ -179,8 +183,16 @@ static void Drive_Unstick(int client, const float origin[3], bool walking)
 	g_Walk[client].checkPos = origin;
 	if (!still)
 	{
-		g_Walk[client].stuck = 0;
+		// A sidestep out of a corner and back into it is no way out: count on, or it never asks for a new route (#1417).
+		if (!walking || GetVectorDistance(origin, g_Walk[client].stuckPos) > STUCK_RANGE)
+		{
+			g_Walk[client].stuck = 0;
+		}
 		return;
+	}
+	if (g_Walk[client].stuck == 0)
+	{
+		g_Walk[client].stuckPos = origin;
 	}
 	g_iStuckCount++;
 	g_Walk[client].stuck++;
@@ -210,6 +222,13 @@ void Drive_Tick(int client, int &buttons, int &impulse, float vel[3], float angl
 	float origin[3], eye[3];
 	GetClientAbsOrigin(client, origin);
 	GetClientEyePosition(client, eye);
+	if (GetVectorDistance(origin, g_Walk[client].lastPos) > DRIVE_LEAP)
+	{
+		// Teleported: the old route starts somewhere else and leads into a wall here.
+		Nav_Forget(client);
+		g_Walk[client].stuck = 0;
+	}
+	g_Walk[client].lastPos = origin;
 
 	Act act;
 	if (g_ModeOwn == ModeOwn_Dodgeball)
