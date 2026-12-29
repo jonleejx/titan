@@ -268,6 +268,7 @@ export const NAV_MESSAGES: readonly string[] = [
 	"Weapon votes",
 	"Weapondex",
 	"Win run",
+	"Wishlist",
 	"Withdraw items",
 	"Workshop",
 	"Workshop collections",
