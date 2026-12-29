@@ -353,6 +353,7 @@ public int Menu_SetEffect(Menu menu, MenuAction action, int param1, int param2)
 	menu.GetItem(param2, info, sizeof(info));
 
 	int building = -1;
+	bool changed;
 	while ((building = FindEntityByClassname(building, "obj_*")) != -1)
 	{
 		HatKind kind = GetHatKind(building);
@@ -360,12 +361,17 @@ public int Menu_SetEffect(Menu menu, MenuAction action, int param1, int param2)
 		{
 			continue;
 		}
+		changed = true;
 		KillParticle(building);
 		g_particleEnt[building] = SpawnParticle(building, kind, info);
 		if (g_particleEnt[building] != INVALID_ENT_REFERENCE)
 		{
 			strcopy(g_strParticle[building], sizeof(g_strParticle[]), info);
 		}
+	}
+	if (!changed)
+	{
+		PrintToChat(param1, TITAN_TAG ... "You have no building that can take an effect.");
 	}
 	menu.DisplayAt(param1, menu.Selection, MENU_TIME_FOREVER);
 	return 0;

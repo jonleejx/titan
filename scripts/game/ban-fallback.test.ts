@@ -109,7 +109,7 @@ describe("titan-admin local ban fallback", () => {
 		const failed = fn(words, "static void Bans_TellFailed(");
 		expect(failed).toContain('"NOT banned"');
 		expect(failed).toContain("To ban on every server, use %s.");
-		const texts = fn(words, "static void Bans_RefusalText(");
+		const texts = fn(words, "void Bans_RefusalText(");
 		const website = readdirSync(SERVER_ADMIN)
 			.filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"))
 			.map((f) => readFileSync(join(SERVER_ADMIN, f), "utf8"))

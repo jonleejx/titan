@@ -212,7 +212,8 @@ static void Menu_Save(int client, const char[] slug)
 	char steamId[32];
 	if (Fetch_IsPicking(client))
 	{
-		return; // the last pick is on its way
+		Titan_PrintToChat(client, "Your last pick is still being saved. Try again in a moment.");
+		return;
 	}
 	if (!g_bApi || GetFeatureStatus(FeatureType_Native, "TitanAPI_Post") != FeatureStatus_Available
 		|| !TitanAPI_GetSteamId64(client, steamId, sizeof(steamId)))
