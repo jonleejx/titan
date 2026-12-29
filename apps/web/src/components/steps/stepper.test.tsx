@@ -7,6 +7,8 @@ import { partSegments } from "./stepper-model";
 
 const TICK = /lucide-check/g;
 const DONE = /bg-success/g;
+/** The tint and the edge of the segment that counts now. */
+const CURRENT = /color-mix|box-shadow/;
 
 const segments = partSegments([
 	{ count: null, done: true, id: "a" },
@@ -26,6 +28,12 @@ describe("Stepper", () => {
 		expect(html).toContain("motion-reduce:transition-none");
 	});
 
+	test("of several segments, the one that counts now stands out", () => {
+		expect(renderToStaticMarkup(<Stepper segments={segments} />)).toMatch(
+			CURRENT
+		);
+	});
+
 	test("the words next to it are read out, not the bar", () => {
 		const html = renderToStaticMarkup(<DoneStepper segments={segments} />);
 		expect(html).toContain('aria-hidden="true"');
@@ -40,6 +48,15 @@ describe("CountStepper", () => {
 	test("a small count is cut in its units", () => {
 		expect(html(3, 10).match(DONE)).toHaveLength(3);
 		expect(html(3, 10)).toContain('aria-valuenow="3"');
+	});
+
+	test("one bar has a plain track, so it does not look full at 0", () => {
+		for (const max of [1, 1381]) {
+			expect(html(0, max)).not.toMatch(CURRENT);
+			expect(html(0, max)).toContain("bg-tint-strong");
+			expect(html(0, max)).toContain("width:0%");
+		}
+		expect(html(0, 3)).toMatch(CURRENT);
 	});
 
 	test("a large one is one bar, green with a tick when it is full", () => {

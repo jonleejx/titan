@@ -18,13 +18,22 @@ interface Look {
 	thin?: boolean;
 }
 
-/** Done is green with a tick, what counts now has an edge and fills, the rest is a tint. */
+/**
+ * Done is green with a tick, what counts now has an edge and fills, the rest is
+ * a tint. A bar of one piece (`alone`) has no edge and no colour but its fill:
+ * with them it looks full at 0.
+ */
 function Piece({
+	alone,
 	done,
 	share,
 	thin,
 	tick,
-}: Pick<Segment, "done" | "share"> & { thin: boolean; tick: boolean }) {
+}: Pick<Segment, "done" | "share"> & {
+	alone: boolean;
+	thin: boolean;
+	tick: boolean;
+}) {
 	const height = thin ? "h-1.5" : "h-3";
 	if (done) {
 		return (
@@ -58,12 +67,17 @@ function Piece({
 		<span
 			className={cn(
 				"block min-w-0 flex-1 overflow-hidden rounded-full",
+				alone && "bg-tint-strong",
 				height
 			)}
-			style={{
-				background: `color-mix(in oklab, ${COLOUR} 22%, transparent)`,
-				boxShadow: thin ? undefined : `inset 0 0 0 1.5px ${COLOUR}`,
-			}}
+			style={
+				alone
+					? undefined
+					: {
+							background: `color-mix(in oklab, ${COLOUR} 22%, transparent)`,
+							boxShadow: thin ? undefined : `inset 0 0 0 1.5px ${COLOUR}`,
+						}
+			}
 		>
 			<span
 				className="block h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none"
@@ -82,6 +96,7 @@ function Pieces({
 }) {
 	return segments.map(({ done, id, share }) => (
 		<Piece
+			alone={segments.length === 1}
 			done={done}
 			key={id}
 			share={share}
@@ -126,7 +141,7 @@ export function CountStepper({
 	const pieces = segments ? (
 		<Pieces segments={segments} thin={thin} />
 	) : (
-		<Piece done={share >= 1} share={share} thin={thin} tick />
+		<Piece alone done={share >= 1} share={share} thin={thin} tick />
 	);
 	return label ? (
 		<span

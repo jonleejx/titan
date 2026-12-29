@@ -52,7 +52,7 @@ function Need({ marked, step }: { marked: boolean; step: LockStep }) {
 					</span>
 				)}
 				{marked && count && !done ? (
-					<span className="ml-auto pl-1">
+					<span className="ml-auto shrink-0 pl-1">
 						<Count max={count.need} value={count.have} />
 					</span>
 				) : null}

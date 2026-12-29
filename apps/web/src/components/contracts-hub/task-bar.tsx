@@ -20,7 +20,7 @@ export function Count({
 }) {
 	const done = max > 0 && value >= max;
 	return (
-		<span className="inline-flex shrink-0 items-center gap-1 font-semibold text-xs tabular-nums">
+		<span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-semibold text-xs tabular-nums">
 			{done ? (
 				<>
 					<CheckIcon aria-hidden="true" className="size-3.5 text-success" />
