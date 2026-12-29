@@ -165,12 +165,16 @@ class Check:
     def has(self, path):
         return path in self.map.pak or path in self.game
 
+    def below(self, name, ending):
+        """The name below materials/. Some maps have a folder materials/ in there, and mean that one (#5258)."""
+        return name if self.has(f"materials/{name}{ending}") else name.removeprefix("materials/")
+
     def note(self, where, path, what):
         where.setdefault(path, what)
 
     def material(self, name, who, level):
         """A material by name, without materials/ and .vmt."""
-        name = clean(name).removeprefix("materials/").removesuffix(".vmt")
+        name = self.below(clean(name).removesuffix(".vmt"), ".vmt")
         if not name or name.startswith(NEVER):
             return
         path = f"materials/{name}.vmt"
@@ -192,7 +196,7 @@ class Check:
                 self.material(value.strip(), f"{who}, through {path}", level)
             if key not in MAIN and key not in SMALL:
                 continue
-            picture = clean(value.strip()).removeprefix("materials/").removesuffix(".vtf")
+            picture = self.below(clean(value.strip()).removesuffix(".vtf"), ".vtf")
             if not picture or picture.startswith(NEVER) or picture.startswith("["):
                 continue
             picture = f"materials/{picture}.vtf"
