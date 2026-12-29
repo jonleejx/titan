@@ -4623,7 +4623,7 @@
 				"tags": ["admin"],
 				"summary": "Change the reward ticket settings",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"perReport":{"type":"integer","minimum":0,"maximum":100},"perWorkshop":{"type":"integer","minimum":0,"maximum":100},"redeemCost":{"type":"integer","minimum":1,"maximum":10000},"redeemDays":{"type":"integer","minimum":1,"maximum":365},"reason":{"type":"string","minLength":3,"maxLength":500}},"required":["perReport","perWorkshop","redeemCost","redeemDays","reason"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"perReport":{"type":"integer","minimum":0,"maximum":100},"perWorkshop":{"type":"integer","minimum":0,"maximum":100},"redeemCost":{"type":"integer","minimum":1,"maximum":10000},"redeemDays":{"type":"integer","minimum":1,"maximum":365},"reason":{"type":"string","minLength":3,"maxLength":500}},"required":["reason"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -5401,7 +5401,7 @@
 				"tags": ["admin"],
 				"summary": "Change the withdrawal requirements",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"dailyMax":{"type":"integer","minimum":0,"maximum":1000},"dailyPerLevel":{"type":"integer","minimum":0,"maximum":100},"dailyPerReputation":{"type":"integer","minimum":0,"maximum":100},"dailyRefined":{"type":"integer","minimum":0,"maximum":1000},"minAccountDays":{"type":"integer","minimum":0,"maximum":3650},"minLevel":{"type":"integer","minimum":0,"maximum":500},"minPlayHours":{"type":"integer","minimum":0,"maximum":10000},"minReputation":{"type":"integer","minimum":-1000,"maximum":1000},"reason":{"type":"string","minLength":3,"maxLength":500}},"required":["dailyMax","dailyPerLevel","dailyPerReputation","dailyRefined","minAccountDays","minLevel","minPlayHours","minReputation","reason"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"dailyMax":{"type":"integer","minimum":0,"maximum":1000},"dailyPerLevel":{"type":"integer","minimum":0,"maximum":100},"dailyPerReputation":{"type":"integer","minimum":0,"maximum":100},"dailyRefined":{"type":"integer","minimum":0,"maximum":1000},"minAccountDays":{"type":"integer","minimum":0,"maximum":3650},"minLevel":{"type":"integer","minimum":0,"maximum":500},"minPlayHours":{"type":"integer","minimum":0,"maximum":10000},"minReputation":{"type":"integer","minimum":-1000,"maximum":1000},"reason":{"type":"string","minLength":3,"maxLength":500}},"required":["reason"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -11392,7 +11392,7 @@
 				"tags": ["commerce"],
 				"summary": "Change a shop bundle, or switch it on or off",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"active":{"type":"boolean"},"description":{"type":"string","maxLength":300},"items":{"minItems":1,"maxItems":20,"type":"array","items":{"type":"object","properties":{"itemId":{"type":"string","pattern":"^([a-f0-9]{24}|\\d{1,9})$"},"quantity":{"type":"integer","minimum":1,"maximum":100}},"required":["itemId","quantity"]}},"name":{"type":"string","minLength":3,"maxLength":60},"price":{"type":"integer","exclusiveMinimum":0,"maximum":100000000}},"required":["active","description","items","name","price"],"additionalProperties":false}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"active":{"type":"boolean"},"description":{"type":"string","maxLength":300},"items":{"minItems":1,"maxItems":20,"type":"array","items":{"type":"object","properties":{"itemId":{"type":"string","pattern":"^([a-f0-9]{24}|\\d{1,9})$"},"quantity":{"type":"integer","minimum":1,"maximum":100}},"required":["itemId","quantity"]}},"name":{"type":"string","minLength":3,"maxLength":60},"price":{"type":"integer","exclusiveMinimum":0,"maximum":100000000}},"additionalProperties":false}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "root"
 			}
@@ -11667,7 +11667,7 @@
 				"tags": ["commerce"],
 				"summary": "Change the percent and month limit of a creator code (root)",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"reason":{"type":"string","minLength":3,"maxLength":500},"monthMaxCents":{"type":"integer","minimum":1,"maximum":100000},"percent":{"type":"integer","minimum":1,"maximum":10}},"required":["reason","monthMaxCents","percent"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"reason":{"type":"string","minLength":3,"maxLength":500},"monthMaxCents":{"type":"integer","minimum":1,"maximum":100000},"percent":{"type":"integer","minimum":1,"maximum":10}},"required":["reason"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "root"
 			}
@@ -13872,7 +13872,7 @@
 				"summary": "Change the yearly birthday gift from titan.tf (root)",
 				"description": "What players get on their birthday, or nothing when it is off. Vouchers already given do not change. The reason goes in the staff log.",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"enabled":{"type":"boolean"},"kind":{"type":"string","enum":["percent","fixed"]},"validDays":{"type":"integer","minimum":1,"maximum":365},"value":{"type":"integer","minimum":1,"maximum":9007199254740991},"reason":{"type":"string","minLength":3,"maxLength":500}},"required":["enabled","kind","validDays","value","reason"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"enabled":{"type":"boolean"},"kind":{"type":"string","enum":["percent","fixed"]},"validDays":{"type":"integer","minimum":1,"maximum":365},"value":{"type":"integer","minimum":1,"maximum":9007199254740991},"reason":{"type":"string","minLength":3,"maxLength":500}},"required":["reason"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "root"
 			}
@@ -47908,7 +47908,7 @@
 				"responses": {"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["progression"],
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"rewards":{"maxItems":2000,"type":"array","items":{"type":"object","properties":{"itemId":{"type":"string","pattern":"^[a-f0-9]{24}$"},"level":{"type":"integer","minimum":0,"maximum":1000}},"required":["itemId","level"]}}},"required":["rewards"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"rewards":{"maxItems":2000,"type":"array","items":{"type":"object","properties":{"itemId":{"type":"string","pattern":"^[a-f0-9]{24}$"},"level":{"type":"integer","minimum":0,"maximum":1000}},"required":["itemId","level"]}},"version":{"type":"string","minLength":1,"maxLength":64}},"required":["rewards","version"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
