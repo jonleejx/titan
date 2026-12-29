@@ -353,6 +353,33 @@ describe("billing jobs", () => {
 		);
 	});
 
+	test("a new order is billed on the day of its order (#4867)", async () => {
+		const { number } = await placeOrder(actor(), {
+			files: "x",
+			gamemode: "Surf",
+			plan: "Monthly",
+			region: "Tokyo, Japan",
+			slots: 32,
+		});
+		const root = actor("root", "Owner");
+		const due = async () => {
+			const order = await StartupOrderModel.findOne({ number }).lean();
+			if (!order?.billedFrom) {
+				throw new Error("the order has no billing day");
+			}
+			return { from: order.billedFrom, next: order.nextPaymentAt };
+		};
+		const first = await due();
+		await adminAdvanceBillingCycle(number, root, first.next);
+		const second = await due();
+		const months = (d: Date) => d.getUTCFullYear() * 12 + d.getUTCMonth();
+		expect(months(second.next) - months(first.from)).toBe(1);
+		await adminAdvanceBillingCycle(number, root, second.next);
+		const third = await due();
+		expect(months(third.next) - months(first.from)).toBe(2);
+		expect(third.from).toEqual(first.from);
+	});
+
 	test("the list has only servers that also open", async () => {
 		for (const status of ["pending_payment", "pending_setup"] as const) {
 			// biome-ignore lint/performance/noAwaitInLoops: one order at a time

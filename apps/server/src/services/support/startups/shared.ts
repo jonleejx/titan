@@ -70,6 +70,7 @@ export async function createInvoiceDoc(
 export interface OrderDoc {
 	_id: ObjectIdType;
 	amountCents: number;
+	billedFrom?: Date | null;
 	customIp?: string;
 	endedAt?: Date | null;
 	gamemode: string;
@@ -219,13 +220,4 @@ export const assertMaster = (actor: Actor) => {
 	if (!isMaster(actor.role)) {
 		throw supportForbidden();
 	}
-};
-
-/* ------------------------- admin: edit server ------------------------------ */
-
-/** _edit_server.php "Next Billing Cycle" increments (seconds) per plan. */
-export const BILLING_CYCLE_SECONDS: Record<StartupPlan, number> = {
-	Annually: 31_556_952,
-	Biannually: 15_778_476,
-	Monthly: 2_629_746,
 };
