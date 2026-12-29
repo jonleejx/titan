@@ -19,7 +19,9 @@ type Kind = keyof typeof LINES;
 const FOLDER = ".github/workflows";
 const CHOOSES = "uses: ./.github/workflows/server-lines.yml";
 const NAMED = /, (?:line )?(long-2|long|[1-4])\)?$/;
-const FIXED = /game-server-tests-(long-2|long|[1-4])\b/;
+// Not a comment: that of ci.yml names all lines, and all its jobs counted in line 1.
+const IN_LINE = /^ *concurrency: .*game-server-tests-/m;
+const FIXED = /^ *concurrency: .*game-server-tests-(long-2|long|[1-4])\b/m;
 const COUNT = /^ +with: \{ jobs: (\d+) \}/m;
 const LONG = /^ +with: \{.*\blong: true\b.*\}/m;
 const OPEN = ["in_progress", "queued", "pending"];
@@ -47,7 +49,7 @@ export const asksFor = (workflow: string): Ask | undefined =>
 
 /** The workflows with a job in one of these lines. */
 export const inLines = (workflow: string): boolean =>
-	workflow.includes(CHOOSES) || workflow.includes("game-server-tests-");
+	workflow.includes(CHOOSES) || IN_LINE.test(workflow);
 
 /**
  * The lines for the jobs of run `own`. A push starts several tests at once, which do

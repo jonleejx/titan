@@ -16,6 +16,7 @@ const SHOWS =
 const FIXED = /game-server-tests-[1-4]\b/;
 const CHOOSES = "    uses: ./.github/workflows/server-lines.yml\n";
 const WORKFLOWS = new Map([
+	["ci.yml", "#   game-server-tests-1 to -4   the tests on a server"],
 	["fixed-1.yml", "concurrency: { group: game-server-tests-1, queue: max }"],
 	["fixed-2.yml", "concurrency: { group: game-server-tests-2, queue: max }"],
 	["long.yml", "concurrency: { group: game-server-tests-long-2, queue: max }"],
@@ -67,6 +68,12 @@ describe("the line of a game server test", () => {
 				run(100, "one.yml", "Items, line 1"),
 			])
 		).toEqual(["1"]);
+	});
+
+	test("does not count a workflow that only names the lines in a comment", () => {
+		expect(choose([run(1, "ci.yml", "Build: in_progress")])).toEqual(["1"]);
+		expect(inLines(WORKFLOWS.get("ci.yml") ?? "")).toBe(false);
+		expect(inLines(WORKFLOWS.get("long.yml") ?? "")).toBe(true);
 	});
 
 	test("differs for the tests that one push starts together", () => {
