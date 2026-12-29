@@ -142,6 +142,10 @@ betherobot, ...) keep the 1.0 or 2.0 they were compiled with.
   than <tag> installed here, not taken`. A tag that cannot be compared is not taken either and the run fails. A server
   without a record takes what is offered, as before, and has one from then on. `plugin-pull-rollback` and a line with a
   release tag still go back.
+- Cut off halfway (#5031): a pull or rollback that a reboot, a kill or a full disk stops goes back to the previous files at
+  the next run, a minute later, and the release is then taken again as a whole. So old and new plugins do not stay
+  together, and one rollback undoes all of it. The journal says `was cut off, undone`. A server installed before this
+  needs `plugin-pull-install.sh` once more.
 - Roll back every server, one command from a PC with the Azure CLI (`plugins-back.sh`, #3251), about a minute:
   `GROUP=<resource group> SERVERS="<machine> <machine> ..." game/server/plugins-back.sh titan plugins-v3.1.0.<n>`.
   It puts that release in place of `stable` in `/etc/plugin-pull/<instance>.sources` on each server and updates at once,
@@ -159,7 +163,8 @@ The sha256 shows that a download is whole. The attestation shows that the shared
 branch, so a release made or edited by hand is refused. It does not stop somebody who can push to that branch. An older
 attested release is refused only by a server that recorded a newer one. A plugin can do anything the game server's user can. So
 keep 2FA and branch protection on the repos, keep the delay, and pin the repos that rarely change.
-Tests: `python3 game/server/plugin_github_test.py`, `plugin_github_files_test.py`, `plugin_events_test.py`,
+Tests: `python3 game/server/plugin_github_test.py`, `plugin_github_files_test.py`, `plugin_cutoff_test.py`,
+`plugin_events_test.py`,
 `plugin_pause_test.py` and `python3 game/server/plugin_load_test.py`.
 
 ## Plugins admins upload in the portal (#1749)
