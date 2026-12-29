@@ -325,7 +325,6 @@ public void OnMapStart()
 
 public void OnMapEnd()
 {
-	Status_OnMapEnd();
 	Edicts_OnMapEnd();
 	Plugins_OnMapEnd();
 	Template_OnMapEnd();
@@ -381,6 +380,7 @@ public bool OnClientConnect(int client, char[] rejectmsg, int maxlen)
 
 public void OnClientConnected(int client)
 {
+	Status_OnClientConnected(client);
 	DropWatch_OnClientConnected(client);
 	TeamGuard_OnClientConnected(client);
 	LauncherLog_OnClientConnected(client);
@@ -421,7 +421,6 @@ public void OnClientDisconnect(int client)
 	Fun_OnClientDisconnect(client);
 	Commands_OnClientDisconnect(client);
 	Join_OnClientDisconnect(client);
-	Status_OnClientDisconnect(client);
 	Version_OnClientDisconnect(client);
 	Setspawn_OnClientDisconnect(client);
 	TeamGuard_OnClientDisconnect(client);
@@ -431,6 +430,11 @@ public void OnClientDisconnect(int client)
 	ContentOff_OnClientDisconnect(client);
 	FarmTarget_OnClientDisconnect(client);
 	AfkVotes_OnClientDisconnect(client); // last: an error in NativeVotes would stop the rest
+}
+
+public void TitanAPI_OnPlayerUnloading(int client, bool mapChange)
+{
+	Status_OnPlayerUnloading(client, mapChange);
 }
 
 public void TitanAPI_OnBootstrap()
