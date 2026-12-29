@@ -1,8 +1,9 @@
 // XP outside the reward kernel (Titan Farm harvests, Fort Fortune maps, Daily
-// Games, legends tiers): career XP inside the caller's transaction, written to
-// the XP ledger with what caused it. A level it reaches pays its credits and
-// its chest like any other. A game event also reports it to the game API
-// (server budget and hot snapshot values).
+// Games, legends tiers, season rewards, the collection book, finished
+// artworks): career XP inside the caller's transaction, written to the XP
+// ledger with what caused it. A level it reaches pays its credits and its
+// chest like any other. A game event also reports it to the game API (server
+// budget and hot snapshot values).
 import { mongoose } from "@hype/db";
 
 import type { EventCtx } from "../game/core/registry";
