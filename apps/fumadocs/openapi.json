@@ -513,12 +513,13 @@
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_A_CANDIDACY`","x-error-codes":["NOT_A_CANDIDACY"]},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OWN_APPLICATION`","x-error-codes":["OWN_APPLICATION"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ALREADY_DECIDED`","x-error-codes":["ALREADY_DECIDED"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["admin"],
 				"summary": "Edit a staff application (logged)",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"listed":{"type":"boolean"},"pitch":{"type":"string","maxLength":600},"position":{"type":"string","enum":["moderator","admin","hero","card-designer"]},"status":{"type":"string","enum":["new","reviewing","accepted","rejected"]}}}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"listed":{"type":"boolean"},"pitch":{"type":"string","maxLength":600},"position":{"type":"string","enum":["moderator","admin","hero","card-designer"]},"status":{"type":"string","enum":["new","reviewing","accepted","rejected"]},"undecided":{"type":"boolean"}}}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "mod"
 			}
@@ -57158,7 +57159,7 @@
 						"description": "Success"
 					},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`THEME_LOOK_UNKNOWN`: A sky or a set of colours that is not in the list","x-error-codes":["THEME_LOOK_UNKNOWN"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`THEME_PRESET_TITLE_TAKEN`: Another theme or preset has this name","x-error-codes":["THEME_PRESET_TITLE_TAKEN"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`THEME_PRESET_TITLE_TAKEN`: Another theme or preset has this name; `THEME_PRESET_CHANGED`: Somebody else changed the preset since it was opened","x-error-codes":["THEME_PRESET_TITLE_TAKEN","THEME_PRESET_CHANGED"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["servers"],
@@ -57182,6 +57183,7 @@
 										},
 										"required": ["colors","fog","light","sky","strength","weather"]
 									},
+									"seen": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
 									"title": {"type":"string","minLength":2,"maxLength":24,"pattern":"^[\\p{L}\\p{N} '&!.,+-]+$"}
 								}
 							}
@@ -60887,7 +60889,11 @@
 		"/api/social/friends/{steamId}/status": {
 			"get": {
 				"operationId": "get_api_social_friends_steamId_status",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"notifyPosts":{"type":"boolean"},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","notifyPosts","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAYER_NOT_FOUND`","x-error-codes":["PLAYER_NOT_FOUND"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"notifyPosts":{"type":"boolean"},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","notifyPosts","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAYER_NOT_FOUND`","x-error-codes":["PLAYER_NOT_FOUND"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
 				"tags": ["social"],
 				"summary": "Whether you and a player are friends, or which request is open between you",
 				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^\\d{17}$"}}],
@@ -66168,7 +66174,20 @@
 				"requestBody": {
 					"content": {
 						"application/json": {
-							"schema": {"type":"object","properties":{"description":{"type":"string"},"itemId":{"type":"string"},"paidAt":{"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"null"}]},"price":{"type":"number","minimum":0,"maximum":100000},"status":{"type":"string","enum":["pending_payment","paid","pending_setup","expired","cancelled"]},"txAmount":{"type":"string","maxLength":200},"txGateway":{"type":"string","enum":["-","Steam","Paypal"]},"txId":{"type":"string","maxLength":200}}}
+							"schema": {
+								"type": "object",
+								"properties": {
+									"description": {"type":"string"},
+									"itemId": {"type":"string"},
+									"paidAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"null"}]},
+									"price": {"type":"number","minimum":0,"maximum":100000},
+									"status": {"type":"string","enum":["pending_payment","paid","pending_setup","expired","cancelled"]},
+									"txAmount": {"type":"string","maxLength":200},
+									"txGateway": {"type":"string","enum":["-","Steam","Paypal"]},
+									"txId": {"type":"string","maxLength":200},
+									"statusWas": {"type":"string","enum":["pending_payment","paid","pending_setup","expired","cancelled"]}
+								}
+							}
 						}
 					},
 					"required": true
@@ -66195,7 +66214,7 @@
 				"responses": {"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["support"],
 				"parameters": [{"in":"path","name":"number","required":true,"schema":{"type":"integer","exclusiveMinimum":0,"maximum":2147483647}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"customIp":{"type":"string","maxLength":200},"gamemode":{"type":"string"},"hostname":{"type":"string","maxLength":100},"ip":{"type":"string","maxLength":100},"region":{"type":"string"},"slots":{"type":"integer","minimum":1,"maximum":100},"status":{"type":"string","enum":["pending_payment","pending_setup","active","pending_cancellation","cancelled","expired"]}}}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"customIp":{"type":"string","maxLength":200},"gamemode":{"type":"string"},"hostname":{"type":"string","maxLength":100},"ip":{"type":"string","maxLength":100},"region":{"type":"string"},"slots":{"type":"integer","minimum":1,"maximum":100},"status":{"type":"string","enum":["pending_payment","pending_setup","active","pending_cancellation","cancelled","expired"]},"statusWas":{"type":"string","enum":["pending_payment","pending_setup","active","pending_cancellation","cancelled","expired"]}}}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "root"
 			}
