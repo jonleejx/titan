@@ -1,6 +1,6 @@
 // What is typed in a long form is still there after a refresh, after Back and
 // after signing in again, and another account in the same tab does not see it
-// (#3395, #3396, #3397, #3399, #4764). The two ban appeals (#3394) are in the
+// (#3395, #3396, #3397, #3399, #4764, #5082). The two ban appeals (#3394) are in the
 // ban and the trade-trust suites. Nothing is sent.
 import { readFileSync } from "node:fs";
 
@@ -343,5 +343,47 @@ test("kept forms: a saved blog draft keeps what is typed over it, never over a n
 	await expect(title).toHaveValue(newer, kept);
 	await expect.poll(() => savedText(page, key)).toBe("");
 	await expect(title).toHaveValue(newer);
+	await api.send("DELETE", `${DRAFTS}/${id}`);
+});
+
+test("kept forms: what is typed during the first save of a blog post is still there after it (#5082)", async ({
+	browser,
+}) => {
+	test.setTimeout(90_000);
+	makeWriter("mod");
+	const { api, page } = await openSession(browser, "mod");
+	const DRAFTS = "/api/social/blog-drafts";
+	const title = page.locator("#title");
+	const first = `First save ${runId()}`;
+	const typed = `${first} and more`;
+
+	await page.goto("/blog/drafts/new");
+	await quietNetwork(page, 6000);
+	await title.fill(first);
+	await page.locator("#content").fill("Two medics, one plan.");
+
+	// The save takes as long as the writer needs to type on.
+	const slow = Promise.withResolvers<void>();
+	await page.route(`**${DRAFTS}`, async (route) => {
+		if (route.request().method() === "POST") {
+			await slow.promise;
+		}
+		await route.continue();
+	});
+	const sent = page.waitForRequest(
+		(request) => request.method() === "POST" && request.url().endsWith(DRAFTS)
+	);
+	await page.getByRole("button", { exact: true, name: "Save draft" }).click();
+	expect((await sent).postDataJSON()).toMatchObject({ title: first });
+	await title.fill(typed);
+	slow.resolve();
+
+	await page.waitForURL(/\/blog\/drafts\/(?!new)[^/]+$/);
+	await expect(page.getByRole("button", { name: "Delete" })).toBeVisible();
+	await expect(title).toHaveValue(typed, { timeout: 20_000 });
+	// Only the text of the first save is on the server; the rest is not lost.
+	await page.reload();
+	await expect(title).toHaveValue(typed, { timeout: 20_000 });
+	const id = new URL(page.url()).pathname.split("/").pop();
 	await api.send("DELETE", `${DRAFTS}/${id}`);
 });

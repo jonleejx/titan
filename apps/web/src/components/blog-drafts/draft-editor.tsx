@@ -23,7 +23,7 @@ import {
 import { errorToast } from "@/components/social/feedback";
 import { useLeaveWarning } from "@/hooks/use-leave-warning";
 import { useMe } from "@/hooks/use-me";
-import { useKeptDraft } from "@/hooks/use-session-draft";
+import { useHandedDraft, useKeptDraft } from "@/hooks/use-session-draft";
 import { api } from "@/lib/api-client";
 import { draftKey, draftVersion } from "@/lib/form-draft";
 import { sendWithPictures } from "@/lib/picture-hold";
@@ -59,6 +59,12 @@ export function DraftEditor({ draft }: { draft?: BlogDraft }) {
 		draftKey("blog-draft", me?.user.id, draft?.id ?? ""),
 		{ over, values },
 		(kept) => setValues(keptText(kept, saved))
+	);
+	// The first save of a new post opens the draft's own page. What is typed until
+	// that page shows waits for it there (#5082).
+	useHandedDraft(
+		!draft && id ? draftKey("blog-draft", me?.user.id, id) : null,
+		changed ? { over, values } : null
 	);
 	const filled = Boolean(values.title.trim() && values.content.trim());
 
