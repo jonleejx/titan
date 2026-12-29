@@ -197,13 +197,12 @@ export function SectionPanel({
 			}
 			aside={
 				<>
-					{filtering ? (
-						<span className="shrink-0 text-xs tabular-nums">
-							{formatNumber(items.length)} found
+					{/* One above the other on a phone, so the name keeps its room. */}
+					<span className="flex shrink-0 flex-col items-end gap-x-3 text-xs tabular-nums sm:flex-row sm:items-center">
+						{filtering ? <span>{formatNumber(items.length)} found</span> : null}
+						<span className="font-mono text-muted-foreground">
+							{section.count}/{section.total}
 						</span>
-					) : null}
-					<span className="font-mono text-muted-foreground text-xs tabular-nums">
-						{section.count}/{section.total}
 					</span>
 					<Tooltip>
 						<TooltipTrigger
