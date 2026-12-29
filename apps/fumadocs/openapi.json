@@ -64393,7 +64393,7 @@
 				},
 				"tags": ["stats"],
 				"summary": "Best players of one arcade game (top 100)",
-				"description": "Everybody ranks, of all time: Titan Farm by crops collected, The Climb by best floor, Fort Fortune by stars, coinflips by finished flips won, and the Super Jackpot, the lottery and Break the Safe by rounds won. Only results the server worked out itself count. The arcade records of the top players by XP together: /api/stats/leaderboards/casino.",
+				"description": "Everybody ranks, of all time: Titan Farm by crops collected, The Climb by best floor, Fort Fortune by stars, coinflips by finished flips won, and the Super Jackpot, the lottery and Break the Safe by rounds won. Only results the server worked out itself count. The players with the most arcade wins of all chance games together: /api/stats/leaderboards/casino.",
 				"parameters": [{"in":"path","name":"game","required":true,"schema":{"type":"string","enum":["farm","climb","fortune","coinflips","jackpot","lottery","breakthesafe"]}}]
 			}
 		},
@@ -64496,8 +64496,8 @@
 								"schema": {
 									"type": "object",
 									"properties": {
-										"items": {"type":"array","items":{"type":"object","properties":{"coinflipLosses":{"type":["number","null"]},"coinflipWins":{"type":["number","null"]},"jackpotWins":{"type":["number","null"]},"lotteriesWon":{"type":["number","null"]},"player":{"$ref":"#/components/schemas/PlayerRef"},"rank":{"type":"number"},"safesOpened":{"type":["number","null"]}},"required":["coinflipLosses","coinflipWins","jackpotWins","lotteriesWon","player","rank","safesOpened"],"additionalProperties":false}},
-										"rows": {"type":"array","items":{"type":"object","properties":{"coinflipLosses":{"type":["number","null"]},"coinflipWins":{"type":["number","null"]},"jackpotWins":{"type":["number","null"]},"lotteriesWon":{"type":["number","null"]},"player":{"$ref":"#/components/schemas/PlayerRef"},"rank":{"type":"number"},"safesOpened":{"type":["number","null"]}},"required":["coinflipLosses","coinflipWins","jackpotWins","lotteriesWon","player","rank","safesOpened"],"additionalProperties":false}},
+										"items": {"type":"array","items":{"type":"object","properties":{"coinflipLosses":{"type":["number","null"]},"coinflipWins":{"type":["number","null"]},"jackpotWins":{"type":["number","null"]},"lotteriesWon":{"type":["number","null"]},"player":{"$ref":"#/components/schemas/PlayerRef"},"rank":{"type":"number"},"safesOpened":{"type":["number","null"]},"wins":{"type":"number"}},"required":["coinflipLosses","coinflipWins","jackpotWins","lotteriesWon","player","rank","safesOpened","wins"],"additionalProperties":false}},
+										"rows": {"type":"array","items":{"type":"object","properties":{"coinflipLosses":{"type":["number","null"]},"coinflipWins":{"type":["number","null"]},"jackpotWins":{"type":["number","null"]},"lotteriesWon":{"type":["number","null"]},"player":{"$ref":"#/components/schemas/PlayerRef"},"rank":{"type":"number"},"safesOpened":{"type":["number","null"]},"wins":{"type":"number"}},"required":["coinflipLosses","coinflipWins","jackpotWins","lotteriesWon","player","rank","safesOpened","wins"],"additionalProperties":false}},
 										"scope": {
 											"oneOf": [
 												{"type":"object","properties":{"kind":{"type":"string","const":"global"},"players":{"type":"number"}},"required":["kind","players"],"additionalProperties":false},
@@ -64518,7 +64518,7 @@
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["stats"],
-				"summary": "Casino records of the top 25 players by XP",
+				"summary": "Casino records of the top 25 players by arcade wins",
 				"parameters": [{"in":"query","name":"country","required":false,"schema":{"description":"ISO 3166-1 alpha-2 code: rank only this country's players","type":"string"}},{"in":"query","name":"region","required":false,"schema":{"description":"Player region id: rank only this region's players","type":"string","enum":["sea","eu","na","sa","oce","asia","mea"]}}]
 			}
 		},

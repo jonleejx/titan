@@ -378,6 +378,12 @@ export function CasinoTable({ rows, where = "" }: BoardProps<CasinoRow>) {
 		rank(),
 		player(me),
 		num(
+			"total",
+			"Wins",
+			(r) => r.wins,
+			(v) => <b>{numCell(v)}</b>
+		),
+		num(
 			"wins",
 			"Coinflip wins",
 			(r) => r.coinflipWins,
@@ -397,8 +403,8 @@ export function CasinoTable({ rows, where = "" }: BoardProps<CasinoRow>) {
 		<DataTable
 			caption={`Arcade leaderboard${where}`}
 			columns={columns}
-			defaultSort={{ desc: true, id: "wins" }}
-			empty={`No players${where} yet.`}
+			defaultSort={{ desc: true, id: "total" }}
+			empty={`No arcade wins${where} yet.`}
 			name="arcade"
 			pageSize={100}
 			rowClassName={mine(me)}

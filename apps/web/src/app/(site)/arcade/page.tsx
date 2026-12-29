@@ -111,13 +111,13 @@ export default async function ArcadePage() {
 				<CardHeader>
 					<CardTitle>Arcade leaderboards</CardTitle>
 					<CardDescription>
-						Top players by score and their arcade record.
+						Top players by arcade wins, with their record.
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="px-0">
 					{leaderboard.items.length === 0 ? (
 						<p className="px-6 py-8 text-center text-muted-foreground text-sm">
-							No players yet.
+							No wins yet.
 						</p>
 					) : (
 						<ArcadeLeaders rows={leaderboard.items} />
