@@ -37,14 +37,17 @@ NAME_RE = re.compile(r"^[A-Za-z0-9._+-]{1,96}\.smx$")
 # Where a plugin may go: plugins/<name>.smx, or the copy in plugins/disabled/ that map configs load by hand (#1144)
 DEST_RE = re.compile(r"^(disabled/((slender|randomizer|jump|deathrun|freakfortress)/)?)?[A-Za-z0-9._+-]{1,96}\.smx$")
 # next to plugins/ (github): gamedata, translations, the language folders of titan's phrase files (#2055) and the goal
-# files of the MvM challenges (#1551), the boss files of Slender Fortress (#2726), and the lists titan's plugins read (#2590)
+# files of the MvM challenges (#1551), and the lists titan's plugins read (#2590)
 EXTRA_RE = re.compile(r"^((gamedata|translations)/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.txt"
                       r"|translations/[a-z]{2,3}(_[a-z])?/titan-[a-z0-9-]{1,60}\.phrases\.txt"
                       r"|configs/mvm-challenges/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.cfg"
                       r"|configs/pets\.cfg|configs/titan/(precache\.default|content-defaults)\.txt"
                       r"|configs/titan/bootstrap\.default\.json|configs/titan/modes/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.ini)$")
-# Slender Fortress loads every file of these folders, so a rollback takes a new one away again
-BOSS_RE = re.compile(r"^configs/sf2/([A-Za-z0-9][A-Za-z0-9._-]{0,63}/){0,5}[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.cfg$")
+# The boss files of Slender Fortress (#2726) and Freak Fortress (#5070). Slender Fortress loads every file of its
+# folders, so a rollback takes a new one away again
+BOSS_RE = re.compile(r"^(configs/sf2/([A-Za-z0-9][A-Za-z0-9._-]{0,63}/){0,5}[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.cfg"
+                     r"|configs/freak_fortress_2/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.cfg"
+                     r"|data/freak_fortress_2/(characters|loadout|modifiers)\.cfg)$")
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 MAX_FILE = 32 * 1024 * 1024
 MAX_MANIFEST = 1024 * 1024
@@ -272,7 +275,7 @@ def pull(a):
     for d in (a.plugins_dir, os.path.join(a.plugins_dir, "disabled"),
               *(os.path.join(a.plugins_dir, "disabled", mode) for mode in github.MODES), os.path.join(sm, "gamedata"),
               os.path.join(sm, "translations"), *glob.glob(os.path.join(sm, "translations", "*", "")),
-              os.path.join(sm, github.GOALS), *(d for d, _, _ in os.walk(os.path.join(sm, github.BOSSES)))):  # left by a killed run
+              os.path.join(sm, github.GOALS), *(d for top in github.BOSSES for d, _, _ in os.walk(os.path.join(sm, top)))):  # left by a killed run
         for name in os.listdir(d) if os.path.isdir(d) else []:
             if name.startswith(".plugin-pull.") and name.endswith(".part"):
                 os.unlink(os.path.join(d, name))

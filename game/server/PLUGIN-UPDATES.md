@@ -83,6 +83,10 @@ betherobot, ...) keep the 1.0 or 2.0 they were compiled with.
   that changes only these files makes a release too. A boss that left the repo stays until it is deleted by hand, and new
   models and sounds still come with `setup-slender.sh` and FastDL: put those in place before the boss file. A server
   installed before this needs `plugin-pull-install.sh` once more.
+- The same goes for the boss files of Freak Fortress (#5070): every `.cfg` of `configs/freak_fortress_2`, and
+  `characters.cfg` (the boss list), `modifiers.cfg` (the difficulties) and `loadout.cfg` of `data/freak_fortress_2`. The
+  boss files of the Freak Fortress release that this repo does not have still come with `setup-addons.sh`, and so do new
+  models and sounds. A server installed before this needs `plugin-pull-install.sh` once more.
 - The `titan` line also replaces the lists its plugins read (#2590): `configs/pets.cfg`,
   `configs/titan/precache.default.txt`, `content-defaults.txt`, `bootstrap.default.json` and `configs/titan/modes/*.ini`,
   from the same checked zip, with the same backup and rollback, and only where the server has the file. Do not edit these
