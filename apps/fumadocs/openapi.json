@@ -16072,6 +16072,321 @@
 				"x-required-role": "user"
 			}
 		},
+		"/api/commerce/wishlist": {
+			"get": {
+				"operationId": "get_api_commerce_wishlist",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ask": {"type":"boolean"},
+										"audience": {"type":"string","enum":["everyone","friends","private"]},
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"addedAt": {"type":"string"},
+													"fillsBook": {"type":"boolean"},
+													"howToGet": {
+														"anyOf": [
+															{
+																"type": "object",
+																"properties": {
+																	"more": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+																	"status": {"type":"string","enum":["now","gone","unknown"]},
+																	"way": {"anyOf":[{"type":"object","properties":{"chance":{"type":["number","null"]},"detail":{"type":"string"},"href":{"type":["string","null"]},"label":{"type":"string"},"price":{"anyOf":[{"type":"object","properties":{"amount":{"type":"number"},"currency":{"type":"string","enum":["credits","gems"]}},"required":["amount","currency"],"additionalProperties":false},{"type":"null"}]},"source":{"type":"string","enum":["shop","supply","giftShop","battlePass","campaign","contract","craft","chest","event","drop","reward","title","staff","market","workshop"]},"state":{"type":"string","enum":["now","past","info"]}},"required":["chance","detail","href","label","price","source","state"],"additionalProperties":false},{"type":"null"}]}
+																},
+																"required": ["more","status","way"],
+																"additionalProperties": false
+															},
+															{"type":"null"}
+														]
+													},
+													"item": {"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"slug":{"type":"string"},"type":{"type":"string"},"colouredName":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","slug","type","effect"],"additionalProperties":false},
+													"note": {"type":"string"},
+													"shop": {
+														"anyOf": [
+															{
+																"type": "object",
+																"properties": {"currency":{"type":"string","enum":["credits","gems"]},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"sale":{"type":"number"},"salePrice":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"saleRules":{"type":"object","properties":{"endsAt":{"type":["string","null"]},"left":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"limit":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"plusOnly":{"type":"boolean"},"startsAt":{"type":["string","null"]}},"required":["endsAt","left","limit","plusOnly","startsAt"],"additionalProperties":false}},
+																"required": ["currency","price","sale","salePrice"],
+																"additionalProperties": false
+															},
+															{"type":"null"}
+														]
+													}
+												},
+												"required": ["addedAt","fillsBook","howToGet","item","note","shop"],
+												"additionalProperties": false
+											}
+										},
+										"max": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+									},
+									"required": ["ask","audience","items","max"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["commerce"],
+				"summary": "My wishlist, and who may see it",
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/commerce/wishlist/friends": {
+			"get": {
+				"operationId": "get_api_commerce_wishlist_friends",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"friends": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"birthday": {"anyOf":[{"type":"object","properties":{"daysLeft":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"today":{"type":"boolean"}},"required":["daysLeft","today"],"additionalProperties":false},{"type":"null"}]},
+													"canGive": {"type":"integer","minimum":0,"maximum":9007199254740991},
+													"count": {"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},
+													"items": {"maxItems":4,"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"slug":{"type":"string"},"type":{"type":"string"}},"required":["id","image","name","quality","slug","type"],"additionalProperties":false}},
+													"player": {"type":"object","properties":{"avatar":{"type":"string"},"level":{"type":"number"},"name":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","level","name","steamId"],"additionalProperties":{}}
+												},
+												"required": ["birthday","canGive","count","items","player"],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": ["friends"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["commerce"],
+				"summary": "Friends with something on their wishlist",
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/commerce/wishlist/ids": {"get":{"operationId":"get_api_commerce_wishlist_ids","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"ids":{"type":"array","items":{"type":"string"}},"max":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["ids","max"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["commerce"],"summary":"The ids of the items on my wishlist","security":[{"session":[]}],"x-required-role":"user"}},
+		"/api/commerce/wishlist/items/{id}": {
+			"delete": {"operationId":"delete_api_commerce_wishlist_items_id","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"itemId":{"type":"string"},"wished":{"type":"boolean"}},"required":["itemId","wished"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["commerce"],"summary":"Take an item off my wishlist","parameters":[{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],"security":[{"session":[]}],"x-required-role":"user"},
+			"patch": {
+				"operationId": "patch_api_commerce_wishlist_items_id",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"itemId":{"type":"string"},"wished":{"type":"boolean"}},"required":["itemId","wished"],"additionalProperties":false}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`WISH_NOT_FOUND`","x-error-codes":["WISH_NOT_FOUND"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["commerce"],
+				"summary": "Save the note of an item on my wishlist",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"note":{"type":"string","maxLength":160}},"required":["note"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			},
+			"put": {
+				"operationId": "put_api_commerce_wishlist_items_id",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"itemId":{"type":"string"},"wished":{"type":"boolean"}},"required":["itemId","wished"],"additionalProperties":false}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ITEM_NOT_FOUND`","x-error-codes":["ITEM_NOT_FOUND"]},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`WISHLIST_FULL`","x-error-codes":["WISHLIST_FULL"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["commerce"],
+				"summary": "Put an item on my wishlist",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/commerce/wishlist/order": {
+			"put": {
+				"operationId": "put_api_commerce_wishlist_order",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"ids":{"type":"array","items":{"type":"string"}},"max":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["ids","max"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["commerce"],
+				"summary": "Save the order of my wishlist",
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"itemIds":{"maxItems":200,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["itemIds"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/commerce/wishlist/players/{steamId}": {
+			"get": {
+				"operationId": "get_api_commerce_wishlist_players_steamId",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"addedAt": {"type":"string"},
+													"fillsBook": {"type":"boolean"},
+													"howToGet": {
+														"anyOf": [
+															{
+																"type": "object",
+																"properties": {
+																	"more": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+																	"status": {"type":"string","enum":["now","gone","unknown"]},
+																	"way": {"anyOf":[{"type":"object","properties":{"chance":{"type":["number","null"]},"detail":{"type":"string"},"href":{"type":["string","null"]},"label":{"type":"string"},"price":{"anyOf":[{"type":"object","properties":{"amount":{"type":"number"},"currency":{"type":"string","enum":["credits","gems"]}},"required":["amount","currency"],"additionalProperties":false},{"type":"null"}]},"source":{"type":"string","enum":["shop","supply","giftShop","battlePass","campaign","contract","craft","chest","event","drop","reward","title","staff","market","workshop"]},"state":{"type":"string","enum":["now","past","info"]}},"required":["chance","detail","href","label","price","source","state"],"additionalProperties":false},{"type":"null"}]}
+																},
+																"required": ["more","status","way"],
+																"additionalProperties": false
+															},
+															{"type":"null"}
+														]
+													},
+													"item": {"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"slug":{"type":"string"},"type":{"type":"string"},"colouredName":{"type":"string"},"effect":{"type":["string","null"]}},"required":["id","image","name","quality","slug","type","effect"],"additionalProperties":false},
+													"note": {"type":"string"},
+													"shop": {
+														"anyOf": [
+															{
+																"type": "object",
+																"properties": {"currency":{"type":"string","enum":["credits","gems"]},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"sale":{"type":"number"},"salePrice":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"saleRules":{"type":"object","properties":{"endsAt":{"type":["string","null"]},"left":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"limit":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"plusOnly":{"type":"boolean"},"startsAt":{"type":["string","null"]}},"required":["endsAt","left","limit","plusOnly","startsAt"],"additionalProperties":false}},
+																"required": ["currency","price","sale","salePrice"],
+																"additionalProperties": false
+															},
+															{"type":"null"}
+														]
+													},
+													"mine": {"anyOf":[{"type":"object","properties":{"canGive":{"type":"boolean"},"canTrade":{"type":"boolean"},"copyId":{"type":"string"},"spare":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}},"required":["canGive","canTrade","copyId","spare"],"additionalProperties":false},{"type":"null"}]}
+												},
+												"required": ["addedAt","fillsBook","howToGet","item","note","shop","mine"],
+												"additionalProperties": false
+											}
+										},
+										"own": {"type":"boolean"}
+									},
+									"required": ["items","own"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FORBIDDEN`","x-error-codes":["FORBIDDEN"]},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["commerce"],
+				"summary": "A player's wishlist, when I may see it",
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^\\d{17}$"}}]
+			}
+		},
+		"/api/commerce/wishlist/players/{steamId}/gaps": {
+			"get": {
+				"operationId": "get_api_commerce_wishlist_players_steamId_gaps",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"gaps": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"itemId": {"type":"string"},
+													"mine": {"anyOf":[{"type":"object","properties":{"canGive":{"type":"boolean"},"canTrade":{"type":"boolean"},"copyId":{"type":"string"},"spare":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}},"required":["canGive","canTrade","copyId","spare"],"additionalProperties":false},{"type":"null"}]},
+													"shop": {
+														"anyOf": [
+															{
+																"type": "object",
+																"properties": {"currency":{"type":"string","enum":["credits","gems"]},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"sale":{"type":"number"},"salePrice":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"saleRules":{"type":"object","properties":{"endsAt":{"type":["string","null"]},"left":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"limit":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"plusOnly":{"type":"boolean"},"startsAt":{"type":["string","null"]}},"required":["endsAt","left","limit","plusOnly","startsAt"],"additionalProperties":false}},
+																"required": ["currency","price","sale","salePrice"],
+																"additionalProperties": false
+															},
+															{"type":"null"}
+														]
+													}
+												},
+												"required": ["itemId","mine","shop"],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": ["gaps"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["commerce"],
+				"summary": "What I can give for a friend's collection book",
+				"description": "The items a friend misses in the collection book that I have a spare copy of or the shop sells. Empty when we are no friends or the book is private.",
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^\\d{17}$"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/commerce/wishlist/players/{steamId}/gifts": {
+			"post": {
+				"operationId": "post_api_commerce_wishlist_players_steamId_gifts",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"currency": {"type":"string","enum":["credits","gems"]},
+										"items": {"type":"array","items":{"type":"object","properties":{"currency":{"type":"string","enum":["credits","gems"]},"id":{"type":"string"},"level":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"quality":{"type":"string"}},"required":["id","name","price","quality"],"additionalProperties":false}},
+										"otherTotals": {"type":"array","items":{"type":"object","properties":{"amount":{"type":"integer","minimum":0,"maximum":9007199254740991},"currency":{"type":"string","enum":["gems"]}},"required":["amount","currency"],"additionalProperties":false}},
+										"purchaseId": {"type":"string"},
+										"recipient": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+										"replayed": {"type":"boolean"},
+										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+									},
+									"required": ["currency","items","purchaseId","recipient","replayed","total"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_PURCHASABLE`; `OWN_WISHLIST`","x-error-codes":["NOT_PURCHASABLE","OWN_WISHLIST"]},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FORBIDDEN`; `BLOCKED`; `PLUS_REQUIRED`","x-error-codes":["FORBIDDEN","BLOCKED","PLUS_REQUIRED"]},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PRICE_CHANGED`; `SALE_ENDED`; `SALE_NOT_STARTED`; `SOLD_OUT`; `WISH_GONE`: The player just got it. Nothing was charged.","x-error-codes":["PRICE_CHANGED","SALE_ENDED","SALE_NOT_STARTED","SOLD_OUT","WISH_GONE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["commerce"],
+				"summary": "Buy an item a player wishes for, or a friend misses, for them",
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^\\d{17}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"currency":{"type":"string","enum":["credits","gems"]},"expectedPrice":{"type":"integer","minimum":0,"maximum":9007199254740991},"itemId":{"type":"string","pattern":"^[a-f0-9]{24}$"},"offFeed":{"default":false,"type":"boolean"}},"required":["currency","expectedPrice","itemId"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/commerce/wishlist/sections/{key}": {
+			"put": {
+				"operationId": "put_api_commerce_wishlist_sections_key",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"added":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"left":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["added","left"],"additionalProperties":false}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`SECTION_NOT_FOUND`","x-error-codes":["SECTION_NOT_FOUND"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["commerce"],
+				"summary": "Add the missing items of a collection section",
+				"parameters": [{"in":"path","name":"key","required":true,"schema":{"type":"string","minLength":1,"maxLength":60}}],
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
 		"/api/content/packs": {
 			"get": {"operationId":"get_api_content_packs","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["content"],"parameters":[{"in":"query","name":"targets","required":false,"schema":{"description":"Install targets to list, comma-separated (tf, pictures); default tf","type":"string","maxLength":100}}]},
 			"post": {
