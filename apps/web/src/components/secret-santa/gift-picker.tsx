@@ -148,7 +148,9 @@ export function GiftPicker({
 		error: list.error,
 		items,
 		loading: list.isPending,
-		meta: (item: SantaGiftableItem) => <Credits cents={item.valueCents} />,
+		// A present somebody else wrapped has no item id, and no value to show.
+		meta: (item: SantaGiftableItem) =>
+			item.itemId ? <Credits cents={item.valueCents} /> : null,
 		onRetry: () => list.refetch(),
 		onToggle: toggle,
 		picked: ids,
@@ -162,8 +164,8 @@ export function GiftPicker({
 			</div>
 			<p className="mb-3 text-muted-foreground text-sm">
 				Each item must be worth more than <Credits cents={minimum} />. Gift Shop
-				items count too. Favourited items and refund tickets cannot be given;
-				they show greyed out with the reason.
+				items count too. Favourited items, items on hold and refund tickets
+				cannot be given; they show greyed out with the reason.
 			</p>
 			<Tray
 				onAdd={mobile ? () => setOpen(true) : undefined}
