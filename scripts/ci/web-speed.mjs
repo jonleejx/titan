@@ -30,6 +30,7 @@ import { chromium } from "playwright-core";
 import {
 	framesLine,
 	framesUntilNow,
+	jumpsUntilNow,
 	recordFrames,
 	smoothFrom,
 } from "./web-speed-frames.mjs";
@@ -345,6 +346,7 @@ const load = (browser, device, path, mode, extra) =>
 			blocked: paints.blocked,
 			frames,
 			heap: usedSize / 1_048_576,
+			jumps: await page.evaluate(jumpsUntilNow),
 			lcp,
 			loaded: paints.loaded,
 			press: paints.press,
@@ -457,6 +459,9 @@ for (const device of DEVICES) {
 				for (const result of results[index]) {
 					console.log(`  ${stepsOf(result)}`);
 					console.log(`  Frames each second: ${framesLine(result.frames)}`);
+					for (const jump of result.jumps) {
+						console.log(`  Jump at ${jump}`);
+					}
 				}
 				lines.push(line);
 			}
