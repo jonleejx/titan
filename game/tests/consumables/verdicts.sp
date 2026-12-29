@@ -21,6 +21,11 @@ public void CTest_OnLog(int client, const char[] fn, const char[] what)
 	}
 	char key[64];
 	FormatEx(key, sizeof(key), "%d %s", number, fn);
+	if (StrEqual(what, "progress")) // the test's copy of Cons_LawProgress
+	{
+		Add(g_law, key, 1);
+		return;
+	}
 	if (strncmp(what, "use path=", 9) == 0 && !StrEqual(what, "use path=menu"))
 	{
 		Add(g_spent, key, 1);
@@ -44,6 +49,15 @@ public void CTest_OnLog(int client, const char[] fn, const char[] what)
 			return;
 		}
 	}
+}
+
+void Counted(int number, const char[] code, int wanted)
+{
+	char key[64];
+	int count = 0;
+	FormatEx(key, sizeof(key), "%d %s", number, code);
+	g_law.GetValue(key, count);
+	Result(count == wanted, "Person %d: %s counted %d times, %d wanted", number, code, count, wanted);
 }
 
 void Add(StringMap map, const char[] key, int by)
