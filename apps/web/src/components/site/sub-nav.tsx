@@ -214,10 +214,10 @@ function SubNavBar({
 		<nav
 			aria-label={label}
 			className={cn(
-				"flex gap-1 overflow-x-auto",
-				// Every tab is also under the button, so the bar shows no scrollbar:
-				// its height pushed the button below the tabs (#5257).
-				More ? "min-w-0 flex-1 [scrollbar-width:none] md:flex-initial" : place
+				// No scrollbar: it lay thick under the tabs in a narrow window
+				// (#5276) and pushed the More button below them (#5257).
+				"flex gap-1 overflow-x-auto [scrollbar-width:none]",
+				More ? "min-w-0 flex-1 md:flex-initial" : place
 			)}
 			ref={navRef}
 		>
