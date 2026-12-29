@@ -11,7 +11,7 @@ import { PROFILE_READ } from "@/components/social/feed-posts";
 import type { FeedPage } from "@/components/social/types";
 import { api } from "@/lib/api-client";
 
-import { ActivityFeedChunk, FeedLoading } from "./feed-chunk";
+import { ActivityFeedChunk, FeedLoading, warmFeed } from "./feed-chunk";
 import { useScrolled } from "./use-scrolled";
 
 /**
@@ -50,8 +50,7 @@ export function LateFeed({
 	const { data, error } = useQuery({
 		enabled: near || scrolled,
 		queryFn: () => {
-			// When it fails, the feed's own place says so.
-			import("@/components/social/feed").catch(() => undefined);
+			warmFeed();
 			return api.get<FeedPage>("/api/social/feed", {
 				author: steamId,
 				limit: PROFILE_READ,

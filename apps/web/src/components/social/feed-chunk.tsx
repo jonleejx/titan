@@ -28,6 +28,11 @@ export const ActivityFeedChunk = dynamic(
 	{ loading: FeedLoading }
 );
 
+/** Loads the chunk ahead of the posts; when it fails, the feed says so. */
+export const warmFeed = () => {
+	import("@/components/social/feed").catch(() => undefined);
+};
+
 /**
  * The same chunk for a page that is the feed (./timeline: `/`, `/activity` and
  * `/feed/<tab>`), with no loading state on purpose. A loading state puts a
