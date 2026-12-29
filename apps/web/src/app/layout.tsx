@@ -12,6 +12,7 @@ import { GeistMono, Hanken, HankenRest, MonaSans, MonaSansRest } from "./fonts";
 import "../index.css";
 import { IngameLinks } from "@/components/ingame/ingame-links";
 import Providers from "@/components/providers";
+import { EarlyLiteScript } from "@/components/site/early-lite-script";
 import { ListMemoryScript } from "@/components/site/list-memory-script";
 import { NavigationWatch } from "@/components/site/navigation-watch";
 import { PageThemeScript } from "@/components/site/page-theme-script";
@@ -209,6 +210,7 @@ export default async function RootLayout({
 					<>
 						<PageThemeScript nonce={nonce} />
 						<ListMemoryScript nonce={nonce} />
+						<EarlyLiteScript look={look} nonce={nonce} />
 					</>
 				)}
 				{process.env.NODE_ENV === "production" && !bare && (
