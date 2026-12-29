@@ -68,6 +68,33 @@ async fn a_waiting_pack_that_is_uninstalled_is_not_installed() {
     assert_eq!(state.settings.read().await.uninstalled_packs, ["hud"]);
 }
 
+/// Update all, then a backup before the first pack began (#5282).
+#[tokio::test]
+async fn packs_the_player_queued_wait_for_a_backup() {
+    let site = Site::start().await;
+    let Player { dir, state, .. } = Player::new(&site);
+    let app = tauri::test::mock_app();
+    app.manage(state);
+    app.manage(Queue::default());
+    let app = app.handle();
+    let (state, queue) = (app.state::<AppState>(), app.state::<Queue>());
+    site.publish_as(&[("core", "1", &[("a.txt", "a")])], "tf");
+    let file = dir.path().join("tf/custom/titan-core/a.txt");
+
+    let backup = state.begin_job(JOB_BACKUP).expect("backup");
+    queue.lane().push([Item { key: "core".into(), auto: Some("Core".into()), repair: false }]);
+    drain(app.clone()).await;
+    assert!(!file.exists() && queue.lane().view().queued.is_empty(), "auto-update comes again by itself");
+
+    queue.lane().push([item("core")]);
+    let waits = tokio::time::timeout(Duration::from_millis(200), drain(app.clone())).await;
+    assert!(waits.is_err(), "the drain waits");
+    assert_eq!(queue.lane().view(), QueueView { queued: vec!["core".into()], running: None });
+    drop(backup);
+    drain(app.clone()).await;
+    assert!(file.is_file());
+}
+
 /// Auto-update looked at the packs before the uninstall and queues them after.
 #[tokio::test]
 async fn auto_update_leaves_a_pack_uninstalled_meanwhile() {

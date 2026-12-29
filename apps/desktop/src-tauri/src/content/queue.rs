@@ -11,6 +11,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Mutex;
+use std::time::Duration;
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, Runtime, State};
@@ -21,7 +22,7 @@ use super::moved::MovedPack;
 pub use super::report::spawn_report;
 use super::{install_pack, InstallReport, PackPaths, Phase, ProgressEvent, VerifyReport, EVENT_PROGRESS};
 use crate::error::{AppError, AppResult};
-use crate::state::AppState;
+use crate::state::{AppState, JOB_BACKUP};
 
 /// The packs waiting and the one installing ([`QueueView`]).
 pub const EVENT_QUEUE: &str = "content://queue";
@@ -29,6 +30,8 @@ pub const EVENT_QUEUE: &str = "content://queue";
 pub const EVENT_INSTALLED: &str = "content://installed";
 /// Results kept for a page that is not loaded; older ones are dropped.
 const MISSED_MAX: usize = 20;
+/// How often the queue looks whether a backup or restore is done.
+const BACKUP_LOOK: Duration = Duration::from_secs(1);
 
 /// Latest progress of each pack whose job is running.
 static BOARD: Mutex<BTreeMap<String, ProgressEvent>> = Mutex::new(BTreeMap::new());
@@ -195,6 +198,13 @@ impl Lane {
             .partition(|item| keys.is_none_or(|keys| keys.contains(&item.key)));
         self.waiting = kept;
         self.declined.extend(dropped.into_iter().map(|item| item.key));
+    }
+
+    /// A backup or restore has the same files, so no pack installs beside it.
+    /// Those the player asked for wait for it (#5282); auto-update's own come
+    /// again by themselves, and TF2 may be waiting for them.
+    fn waits_for(&self, jobs: &[String]) -> bool {
+        self.waiting.front().is_some_and(|item| item.auto.is_none()) && jobs.iter().any(|job| job == JOB_BACKUP)
     }
 
     /// The next pack to install; `None` ends the drain.
@@ -375,6 +385,9 @@ async fn drain<R: Runtime>(app: AppHandle<R>) {
     let queue = app.state::<Queue>();
     let state = app.state::<AppState>();
     loop {
+        while queue.lane().waits_for(&state.running_jobs()) {
+            tokio::time::sleep(BACKUP_LOOK).await;
+        }
         let (item, view) = {
             let mut lane = queue.lane();
             (lane.next(), lane.view())

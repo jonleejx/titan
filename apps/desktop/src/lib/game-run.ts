@@ -91,14 +91,17 @@ const NONE: UpdatingPack[] = [];
 
 export const STOP_IDLE_FIRST = "Stop Idle mode first";
 
+/** Steam still holds Idle mode's start: TF2 isn't open yet, Stop ends the wait. */
+export const idleWaits = (idle: IdlePhase | null | undefined): boolean =>
+	idle === "starting" || idle === "late";
+
 /**
  * Why Play and every Join are off, for their tooltip: Steam still holds Idle
  * mode's start, so TF2 would open on top of it (join.rs refuses it too).
  */
 export const idleBlock = (
 	idle: IdlePhase | null | undefined
-): string | undefined =>
-	idle === "starting" || idle === "late" ? STOP_IDLE_FIRST : undefined;
+): string | undefined => (idleWaits(idle) ? STOP_IDLE_FIRST : undefined);
 
 /** PLAY's tooltip: where TF2 stands on this PC. */
 export function gameStatusText(

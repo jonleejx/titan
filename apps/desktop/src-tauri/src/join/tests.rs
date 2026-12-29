@@ -105,6 +105,15 @@ fn a_later_play_takes_the_join_over() {
 }
 
 #[test]
+fn a_start_that_a_newer_click_replaced_is_over() {
+    // Not `forget`: another test looks at the join it would clear.
+    let click = next_click();
+    assert!(still_newest(click).is_ok());
+    next_click();
+    assert!(matches!(still_newest(click), Err(AppError::Cancelled)));
+}
+
+#[test]
 fn the_sites_join_link_names_the_address() {
     let link = |text: &str| asked_address(&Url::parse(text).expect("link"));
     assert_eq!(link("https://titan.tf/api/servers/join?address=mvm.titan.tf%3A27015"), "mvm.titan.tf:27015");

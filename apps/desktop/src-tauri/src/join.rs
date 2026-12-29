@@ -11,6 +11,7 @@
 //! - Outdated Titan packs are updated before TF2 starts (`before_play.rs`,
 //!   #1442): the click is answered and TF2 starts after them.
 //! - TF2 isn't started for a server that went offline meanwhile (`gone.rs`).
+//! - A TF2 that stops by itself soon after a join is noticed (`ended.rs`).
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -31,6 +32,7 @@ use crate::state::AppState;
 use crate::steam::running::tf2_running;
 use crate::window_chrome::main_window;
 
+mod ended;
 mod gone;
 
 /// A sentence about a join or start that went wrong after the click was
@@ -118,10 +120,23 @@ fn end_join(click: u32) {
     }
 }
 
-/// Idle mode starts TF2: a click that still waits for updates is over.
-pub fn forget() {
-    next_click();
+/// Idle mode starts TF2, or Stop closes it: the click before is over, also one
+/// that still waits for updates. Returns the number to ask [`still_newest`].
+pub fn forget() -> u32 {
+    let click = next_click();
     *locked(&WAITING) = None;
+    click
+}
+
+/// An error once a click came after `click`: what the player asked for last
+/// counts (#5279).
+pub fn still_newest(click: u32) -> AppResult<()> {
+    if newest() == click {
+        Ok(())
+    } else {
+        log::info!("#{click}: click #{} replaced it", newest());
+        Err(AppError::Cancelled)
+    }
 }
 
 /// Host and port of a checked address; no port for one that names none, and
@@ -272,7 +287,7 @@ async fn updates_first(app: &AppHandle, state: &AppState, click: u32, from: Plac
         let state = app.state::<AppState>();
         let done = match &address {
             Some(address) => join(&app, &state, address, click, from).await,
-            None => play(&app, &state, click).await,
+            None => play(&app, &state, click, from).await,
         };
         if let Err(e) = done {
             log::error!("#{click} stopped before Steam: {e}");
@@ -312,9 +327,13 @@ async fn join(app: &AppHandle, state: &AppState, address: &str, click: u32, from
         crate::idle::forget();
     }
     if running == Some(false) {
-        watch(app, click, Some(target));
+        watch(app, click, Some(target), from);
     } else {
         end_join(click);
+        if running == Some(true) && from.is_click() {
+            let app = app.clone();
+            tauri::async_runtime::spawn(async move { ended::look_after(&app, click, target).await });
+        }
     }
     Ok(())
 }
@@ -329,7 +348,7 @@ pub async fn launch(app: &AppHandle, state: &AppState, from: Place) -> AppResult
     if !before_play::skip(app, state).await && updates_first(app, state, click, from, None).await {
         return Ok(());
     }
-    let done = play(app, state, click).await;
+    let done = play(app, state, click, from).await;
     if let Err(e) = &done {
         log::error!("play #{click} stopped before Steam: {e}");
         end_join(click);
@@ -337,7 +356,7 @@ pub async fn launch(app: &AppHandle, state: &AppState, from: Place) -> AppResult
     done
 }
 
-async fn play(app: &AppHandle, state: &AppState, click: u32) -> AppResult<()> {
+async fn play(app: &AppHandle, state: &AppState, click: u32, from: Place) -> AppResult<()> {
     let running = is_running().await;
     // An open TF2 takes no options, so there is no join left to carry.
     let waiting = match running {
@@ -370,7 +389,7 @@ async fn play(app: &AppHandle, state: &AppState, click: u32) -> AppResult<()> {
     open(app, state, ask).await?;
     log::info!("play #{click}: handed to Steam; {}", told(running));
     if running == Some(false) {
-        watch(app, click, join);
+        watch(app, click, join, from);
     } else {
         end_join(click);
     }
@@ -379,32 +398,38 @@ async fn play(app: &AppHandle, state: &AppState, click: u32) -> AppResult<()> {
 
 /// Follows a start until TF2 runs, a newer click replaces it or time is up.
 /// `join`: the server it is for; a PLAY in the meantime joins it too.
-fn watch(app: &AppHandle, click: u32, join: Option<String>) {
+/// Once TF2 runs, the join of a player's click is looked after ([`ended`]).
+fn watch(app: &AppHandle, click: u32, join: Option<String>, from: Place) {
+    let joined = join.clone().filter(|_| from.is_click());
     *locked(&WAITING) = join.map(|address| (click, address));
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        follow(&app, click).await;
+        let started = follow(&app, click).await;
         end_join(click);
+        if let Some(address) = joined.filter(|_| started) {
+            ended::look_after(&app, click, address).await;
+        }
     });
 }
 
-async fn follow(app: &AppHandle, click: u32) {
+/// Whether TF2 started.
+async fn follow(app: &AppHandle, click: u32) -> bool {
     let start = Instant::now();
     let mut warned = false;
     loop {
         tokio::time::sleep(LOOK_EVERY).await;
         if newest() != click {
             log::info!("#{click}: click #{} replaced it", newest());
-            return;
+            return false;
         }
         let waited = start.elapsed();
         if is_running().await == Some(true) {
             log::info!("#{click}: TF2 started after {} s", waited.as_secs());
-            return;
+            return true;
         }
         if waited >= GIVE_UP_AFTER {
             log::warn!("#{click}: still no TF2 after {} s", waited.as_secs());
-            return;
+            return false;
         }
         if waited >= TELL_AFTER && !warned {
             warned = true;
