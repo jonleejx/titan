@@ -5,6 +5,10 @@
 //   steps-part   the same, each partly done
 //   steps-done   all of it done: contracts to claim, no class contract locked
 //                and every campaign finished
+//   withdraw-none, withdraw-part, withdraw-done
+//                what a withdrawal needs, on /bank/withdraw
+// A mission's page has none, two or all four of its chests in the steps sets.
+import { bank } from "./web-shots-bank.mjs";
 
 const HOUR_MS = 3_600_000;
 const ago = (hours) => new Date(Date.now() - hours * HOUR_MS).toISOString();
@@ -120,6 +124,11 @@ function campaignsIn(categories, state) {
 	}));
 }
 
+/** The star counts whose chest the player has. */
+const PAID = { done: [2, 3, 4, 5], none: [], part: [2, 3] };
+/** The missions that are in the pictures. */
+const MISSIONS = ["mvm_ma_ep13_3_v3_nor_default"];
+
 const steps = (viewer, state) => () => ({
 	reads: {
 		"/api/challenges/hub": (live) => ({
@@ -136,13 +145,56 @@ const steps = (viewer, state) => () => ({
 				userId: viewer.user.id,
 			},
 		}),
+		"/api/stats/leaderboards/missions/mine": () => ({
+			items: MISSIONS.map((id) => {
+				const paid = PAID[state];
+				return { id, paid, stars: { best: paid.at(-1) ?? 0 } };
+			}),
+		}),
 	},
 	writes: [],
 });
+
+/** What a withdrawal needs: the key, what they have of it and the need. */
+const WITHDRAWAL = [
+	["steam", null, null],
+	["level", 30, 30],
+	["playtime", 10, 10],
+	["accountAge", 30, 30],
+	["titanBan", null, null],
+	["tradeBan", null, null],
+];
+
+const requirementIn = (state, [key, full, need], i) => {
+	const share = need === null && state === "part" ? 1 : shareAt(state, i % 3);
+	return {
+		have: full === null ? null : Math.floor(full * share),
+		key,
+		need,
+		state: share === 1 ? "met" : "missing",
+	};
+};
+
+const withdraw = (viewer, state) => () => {
+	const set = bank(viewer)();
+	return {
+		...set,
+		reads: {
+			...set.reads,
+			"/api/commerce/exchange/requirements": () => ({
+				allowed: state === "done",
+				requirements: WITHDRAWAL.map((row, i) => requirementIn(state, row, i)),
+			}),
+		},
+	};
+};
 
 /** The sets for a made-up player. */
 export const stepperSets = (viewer) => ({
 	"steps-done": steps(viewer, "done"),
 	"steps-none": steps(viewer, "none"),
 	"steps-part": steps(viewer, "part"),
+	"withdraw-done": withdraw(viewer, "done"),
+	"withdraw-none": withdraw(viewer, "none"),
+	"withdraw-part": withdraw(viewer, "part"),
 });
