@@ -39,6 +39,7 @@
 // robotitems.sp gives robots their items without a search through all of TF2's items, else a big wave stops the server (#3473).
 // navlookouts.sp spreads a slow step of TF2's navigation data over many frames, else each door can freeze the server (#3443).
 // navspawns.sp has TF2 look at each spawn room once at a round start, not once for every spawn point in it (#2834).
+// navguns.sp has a Spy bot that looks for a way ask once a frame where a sentry gun stands, else it can freeze the server (#5172).
 // hookkeep.sp keeps hooks on weapons in place between rounds, else each round start freezes the server (#2632).
 // freezes.sp logs each frame of 100 ms or more while people play (#2505).
 // hitloop.sp stops hits that cause each other without end, which fill the stack and crash the server (#2837).
@@ -153,6 +154,7 @@
 #include "titan-server/robotitems.sp"
 #include "titan-server/navlookouts.sp"
 #include "titan-server/navspawns.sp"
+#include "titan-server/navguns.sp"
 #include "titan-server/hookkeep.sp"
 #include "titan-server/mapslots-pure.sp"
 #include "titan-server/mapslots.sp"
@@ -238,6 +240,7 @@ public void OnPluginStart()
 	RobotItems_Init();
 	NavLookouts_Init();
 	NavSpawns_Init();
+	NavGuns_Init();
 	HookKeep_Init();
 	Freezes_Init();
 	HitLoop_Init();
@@ -338,6 +341,7 @@ public void OnMapEnd()
 	Trains_OnMapEnd();
 	NavLookouts_OnMapEnd();
 	NavSpawns_OnMapEnd();
+	NavGuns_OnMapEnd();
 	Freezes_OnMapEnd();
 }
 
