@@ -19,6 +19,13 @@ import {
 export const BAR_LOOK =
 	"rounded-b-2xl bg-card pt-[env(safe-area-inset-top)] shadow-md transition-opacity duration-150 motion-reduce:transition-none";
 
+/**
+ * Puts the bar of `BarRow` right over the bars of the steps (#5267): the card's
+ * place on the page, its padding and the steps' columns (step-grid.ts).
+ */
+const OVER_STEPS =
+	"gap-4 pr-[calc(2.75rem+var(--page-side,0rem))] pl-[calc(2rem+var(--page-side,0rem))] md:pr-7 md:pl-4 lg:pr-9 lg:pl-6";
+
 /** A campaign in one line: its picture, its name and how far it is. */
 export function BarRow({
 	campaign,
@@ -27,7 +34,7 @@ export function BarRow({
 	nowMs,
 }: {
 	campaign: Campaign;
-	/** At the end of the line. */
+	/** At the end of the name's line. */
 	children?: ReactNode;
 	lane: Show;
 	nowMs: number;
@@ -36,7 +43,7 @@ export function BarRow({
 	const total = steps.length;
 	const idle = locked && done === 0;
 	return (
-		<span className="flex h-14 items-center gap-3 px-4 lg:px-6">
+		<span className={cn("flex h-14 items-center", OVER_STEPS)}>
 			<CampaignThumb
 				className="size-9"
 				locked={locked}
@@ -61,6 +68,7 @@ export function BarRow({
 							</span>
 						</span>
 					) : null}
+					{children}
 				</span>
 				{locked ? (
 					<CampaignLockLine
@@ -73,7 +81,6 @@ export function BarRow({
 					<Stepper segments={segmentsOf(campaign)} thin />
 				)}
 			</span>
-			{children}
 		</span>
 	);
 }

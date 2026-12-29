@@ -86,6 +86,35 @@ async function expectPinned(page: Page, id: string) {
 	}).toPass({ timeout: 5000 });
 }
 
+/**
+ * The bar over all steps, the one that stays at the top and the bar of each step
+ * begin and end at the same place, whatever words and rewards are there (#5267).
+ */
+async function expectOneEdge(page: Page) {
+	const all = await listed(page).evaluateAll((cards) =>
+		cards.map((card) =>
+			[
+				'header [role="img"]',
+				'[data-campaign-bar] span[aria-hidden="true"]',
+				'ol button > span[aria-hidden="true"]',
+			].flatMap((bars) =>
+				[...card.querySelectorAll(bars)]
+					.map((el) => el.getBoundingClientRect())
+					.filter(({ width }) => width > 100)
+					.map(({ left, right }) => ({ left, right }))
+			)
+		)
+	);
+	const several = all.filter((bars) => bars.length > 1);
+	expect(several.length).toBeGreaterThan(0);
+	for (const [first, ...others] of several) {
+		for (const { left, right } of others) {
+			expect(Math.abs(left - (first?.left ?? 0))).toBeLessThanOrEqual(1);
+			expect(Math.abs(right - (first?.right ?? 0))).toBeLessThanOrEqual(1);
+		}
+	}
+}
+
 const drawer = (page: Page) => page.getByRole("dialog", { name: "Campaigns" });
 
 /** The page is at its very end. */
@@ -171,6 +200,7 @@ for (const size of SIZES) {
 		// At the top: the full head, no bar, a plain address.
 		await expect(bar(page, one)).toHaveAttribute("data-campaign-bar", "hidden");
 		expect(named(page)).toBeNull();
+		await expectOneEdge(page);
 
 		// Mid-list its bar is pinned.
 		await wheelTo(page, one, () => pastHead(page, one));

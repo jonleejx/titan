@@ -49,36 +49,39 @@ export function CheckRow({
 	check: EligibilityCheck;
 }) {
 	return (
-		<li className="flex gap-3 py-3 first:pt-0 last:pb-0">
-			<span className="flex pt-0.5">
-				<DoneMark done={c.met} />
-			</span>
-			<div className="min-w-0 flex-1 space-y-1.5">
-				<div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-					<p className="font-medium">{c.label}</p>
-					{c.unit === "yes" ? (
-						<span
-							className={cn(
-								"text-xs",
-								c.met ? "text-success" : "text-muted-foreground"
-							)}
-						>
-							{UNIT.yes(c.have)}
-						</span>
-					) : (
-						<span className="font-mono text-muted-foreground text-xs tabular-nums">
-							{UNIT[c.unit](c.have)} / {UNIT[c.unit](c.need)}
-						</span>
+		<li className="space-y-2 py-3 first:pt-0 last:pb-0">
+			<div className="flex gap-3">
+				<span className="flex pt-0.5">
+					<DoneMark done={c.met} />
+				</span>
+				<div className="min-w-0 flex-1 space-y-1.5">
+					<div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+						<p className="font-medium">{c.label}</p>
+						{c.unit === "yes" ? (
+							<span
+								className={cn(
+									"text-xs",
+									c.met ? "text-success" : "text-muted-foreground"
+								)}
+							>
+								{UNIT.yes(c.have)}
+							</span>
+						) : (
+							<span className="font-mono text-muted-foreground text-xs tabular-nums">
+								{UNIT[c.unit](c.have)} / {UNIT[c.unit](c.need)}
+							</span>
+						)}
+					</div>
+					{brief ? null : (
+						<p className="text-muted-foreground text-sm">{c.detail}</p>
 					)}
+					{c.key === "discord" && !c.met ? <LinkDiscordButton /> : null}
 				</div>
-				{c.unit === "yes" ? null : (
-					<CountStepper label={c.label} max={c.need} thin value={c.have} />
-				)}
-				{brief ? null : (
-					<p className="text-muted-foreground text-sm">{c.detail}</p>
-				)}
-				{c.key === "discord" && !c.met ? <LinkDiscordButton /> : null}
 			</div>
+			{/* As wide as the bar over the list (#5267). */}
+			{c.unit === "yes" ? null : (
+				<CountStepper label={c.label} max={c.need} thin value={c.have} />
+			)}
 		</li>
 	);
 }

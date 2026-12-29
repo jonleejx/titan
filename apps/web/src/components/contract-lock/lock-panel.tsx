@@ -58,7 +58,7 @@ function Need({ marked, step }: { marked: boolean; step: LockStep }) {
 				) : null}
 			</div>
 			{count && !done ? (
-				<div className={cn("flex items-center gap-3", marked && "pl-7")}>
+				<div className="flex items-center gap-3">
 					<CountStepper
 						className="flex-1"
 						label={text}

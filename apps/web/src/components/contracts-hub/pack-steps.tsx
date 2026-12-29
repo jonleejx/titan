@@ -15,6 +15,7 @@ import {
 } from "@/components/steps/step-model";
 import { CountStepper, DoneStepper } from "@/components/steps/stepper";
 import { shareOf } from "@/components/steps/stepper-model";
+import { TotalMark } from "@/components/steps/total-mark";
 
 import { LocalTime } from "./hub-clock";
 import { describeRule } from "./law-words";
@@ -239,13 +240,18 @@ export function PackSteps({
 					{steps.length === 1 ? "1 step" : `${steps.length} steps`}
 				</p>
 			) : (
-				<DoneStepper
-					segments={steps.map(({ goal, progress, step }, i) => ({
-						done: states[i] === "done",
-						id: keyOf(step, i),
-						share: states[i] === "current" ? shareOf(progress, goal) : null,
-					}))}
-				/>
+				// The columns of the steps, so its bar is as wide as theirs (#5267).
+				<div className="flex items-center gap-2.5">
+					<TotalMark done={done === steps.length} />
+					<DoneStepper
+						className="flex-1"
+						segments={steps.map(({ goal, progress, step }, i) => ({
+							done: states[i] === "done",
+							id: keyOf(step, i),
+							share: states[i] === "current" ? shareOf(progress, goal) : null,
+						}))}
+					/>
+				</div>
 			)}
 			<ol style={RING}>
 				{steps.slice(from, to).map(({ step, task }, i) => (

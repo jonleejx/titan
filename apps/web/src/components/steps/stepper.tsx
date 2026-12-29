@@ -161,7 +161,10 @@ export function CountStepper({
 	);
 }
 
-/** Several things to do, with "1 of 3 done" next to the bar. */
+/**
+ * Several things to do, with "1 of 3 done" over the bar: beside it, the words
+ * would end it before the bars under it (#5267).
+ */
 export function DoneStepper({
 	className,
 	segments,
@@ -171,15 +174,15 @@ export function DoneStepper({
 }) {
 	const done = segments.filter((s) => s.done).length;
 	return (
-		<div className={cn("flex items-center gap-3", className)}>
-			<Stepper className="flex-1" segments={segments} />
-			<span className="shrink-0 font-semibold text-xs tabular-nums">
+		<div className={cn("min-w-0 space-y-1.5", className)}>
+			<p className="font-semibold text-xs tabular-nums">
 				{done}
 				<span className="font-normal text-muted-foreground">
 					{" "}
 					of {segments.length} done
 				</span>
-			</span>
+			</p>
+			<Stepper segments={segments} />
 		</div>
 	);
 }

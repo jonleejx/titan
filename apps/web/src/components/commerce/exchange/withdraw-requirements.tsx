@@ -57,21 +57,18 @@ function RequirementRow({
 	const { detail, title } = withdrawalRequirementText(requirement);
 	const count = countOf(requirement);
 	return (
-		<li className="flex gap-2.5">
-			<DoneMark done={met} />
-			<div className="min-w-0 flex-1">
-				<p className="font-medium">{title}</p>
-				<p className="text-muted-foreground text-xs">{detail}</p>
-				{count ? (
-					<CountStepper
-						className="mt-1.5"
-						label={title}
-						max={count.need}
-						thin
-						value={count.have}
-					/>
-				) : null}
+		<li className="space-y-2">
+			<div className="flex gap-2.5">
+				<DoneMark done={met} />
+				<div className="min-w-0 flex-1">
+					<p className="font-medium">{title}</p>
+					<p className="text-muted-foreground text-xs">{detail}</p>
+				</div>
 			</div>
+			{/* As wide as its column, like the bar over the list (#5267). */}
+			{count ? (
+				<CountStepper label={title} max={count.need} thin value={count.have} />
+			) : null}
 		</li>
 	);
 }
