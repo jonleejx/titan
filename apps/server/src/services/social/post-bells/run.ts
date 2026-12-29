@@ -91,15 +91,20 @@ async function findPost(
 		return null;
 	}
 	const { authorId } = post;
-	const [audience, authors, [banned]] = await Promise.all([
+	const [audience, authors] = await Promise.all([
 		guildPostAudience(post),
 		loadAuthors([authorId]),
-		bannedAmong([{ userId: authorId }], now),
 	]);
+	const author = authors.get(String(authorId));
+	// The SteamID of the profile too: a ban is stored under it.
+	const [banned] = await bannedAmong(
+		[{ steamId: author?.steamId, userId: authorId }],
+		now
+	);
 	if (banned) {
 		return null;
 	}
-	const name = authors.get(String(authorId))?.name || "A player";
+	const name = author?.name || "A player";
 	const words = snippet(post.message ?? "");
 	return {
 		audience,
