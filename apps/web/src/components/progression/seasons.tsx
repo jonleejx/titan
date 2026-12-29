@@ -258,7 +258,7 @@ export function SeasonTable({
 									<span className="truncate">{r.country.name}</span>
 								</span>
 							) : (
-								<span className="text-muted-foreground">-</span>
+								<span className="text-muted-foreground">None</span>
 							),
 						header: "Country",
 						id: "country",
