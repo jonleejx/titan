@@ -161,6 +161,7 @@ export const NAV_MESSAGES: readonly string[] = [
 	"MvM missions",
 	"My events",
 	"My market",
+	"My pets",
 	"My requests",
 	"My servers",
 	"My votes",

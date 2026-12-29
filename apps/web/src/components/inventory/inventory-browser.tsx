@@ -18,6 +18,7 @@ import {
 	ItemGridSkeleton,
 	ItemTile,
 } from "@/components/items/item-tile";
+import { MyPetsLink } from "@/components/pets/mine/my-pets-link";
 import { firstLoadError, QueryState } from "@/components/site/query-state";
 import { RememberedList } from "@/components/site/remembered-list";
 import { useFlags } from "@/hooks/use-flags";
@@ -296,6 +297,9 @@ function ItemsView({
 		<>
 			{isMine && looking && EGG_LISTS.has(type) ? (
 				<EggKinds className="mb-4" />
+			) : null}
+			{isMine && type === PET_ITEM_TYPE ? (
+				<MyPetsLink className="mb-4" />
 			) : null}
 			<div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
 				<span className="text-muted-foreground text-xs">

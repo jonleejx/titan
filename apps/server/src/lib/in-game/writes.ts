@@ -268,6 +268,8 @@ export const WRITES_ALLOWED: readonly string[] = [
 	"POST /api/pets/expeditions/:id/collect",
 	"POST /api/pets/hatch",
 	"POST /api/pets/hatch/jobs",
+	"POST /api/pets/mine/favourite",
+	"POST /api/pets/mine/feed-jobs",
 	"PUT /api/pets/look",
 	"POST /api/pets/stadiums/:map/call-back",
 	"POST /api/pets/stadiums/:map/challenge",

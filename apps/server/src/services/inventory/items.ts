@@ -384,6 +384,19 @@ export async function setFavourite(
 	return { favourite };
 }
 
+/** The heart on the owner's copies that match `only`; says how many match. */
+export async function setFavouriteForCopies(
+	owner: Owner,
+	only: Record<string, unknown>,
+	favourite: boolean
+): Promise<number> {
+	const { matchedCount } = await InventoryItemModel.updateMany(
+		{ ...only, userId: owner.userId },
+		{ $set: { favourite } }
+	);
+	return matchedCount;
+}
+
 function favouritePresents(owner: Owner, wrapped?: boolean) {
 	if (wrapped === undefined) {
 		return { "wrap.by": { $in: [null, owner.userId] } };

@@ -7,7 +7,6 @@ import {
 	CirclePlusIcon,
 	CrosshairIcon,
 	CrownIcon,
-	EggIcon,
 	FlagIcon,
 	FlameIcon,
 	FlaskConicalIcon,
@@ -19,7 +18,6 @@ import {
 	LandmarkIcon,
 	LibraryBigIcon,
 	LibraryIcon,
-	MapIcon,
 	MedalIcon,
 	MilestoneIcon,
 	PackageIcon,
@@ -49,6 +47,7 @@ import {
 import { ARCADE_CHILDREN } from "./arcade-pages";
 import { MARKET_CHILDREN } from "./market-pages";
 import type { NavGroup } from "./nav-types";
+import { PET_PAGES } from "./pet-pages";
 
 /** The Economy group of the menu (#1635): trades, games, items and gems. */
 export const economyNavGroup: NavGroup = {
@@ -279,43 +278,7 @@ export const economyNavGroup: NavGroup = {
 			title: "Inventory",
 		},
 		{
-			// Everything about pets (#3608). Its pages keep the ids of their first
-			// addresses, so menus players arranged themselves stay as they were.
-			children: [
-				{
-					// What comes out is random and paid, as with an egg (#2017).
-					adultOnly: true,
-					auth: true,
-					href: "/pets/breeding",
-					icon: EggIcon,
-					id: "inventory.breeding",
-					keywords: ["breed pets", "pet eggs", "family tree"],
-					title: "Pet breeding",
-				},
-				{
-					auth: true,
-					href: "/pets/expeditions",
-					icon: MapIcon,
-					id: "pets.expeditions",
-					keywords: ["pet trips", "send pets out"],
-					title: "Expeditions",
-				},
-				{
-					href: "/pets/stadiums",
-					icon: SwordsIcon,
-					id: "pets.stadiums",
-					keywords: ["pet battles", "pet stadium", "gym"],
-					title: "Stadiums",
-				},
-				{
-					href: "/pets/leaderboards",
-					icon: TrophyIcon,
-					id: "leaderboards.pets",
-					keywords: ["pets leaderboard", "rarest pets", "pet levels"],
-					longTitle: "Pet leaderboards",
-					title: "Leaderboards",
-				},
-			],
+			children: PET_PAGES,
 			href: "/pets",
 			icon: PawPrintIcon,
 			keywords: ["pets", "pet book", "species", "pet eggs", "new pets"],

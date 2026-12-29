@@ -86,6 +86,7 @@ export const WRITES_NEED_STEAM: readonly string[] = [
 	"PATCH /api/oauth-apps/:clientId",
 	"POST /api/oauth-apps/:clientId/secret",
 	"DELETE /api/oauth-apps/connected/:clientId",
+	"POST /api/pets/mine/sell-jobs",
 	"POST /api/player-contracts",
 	"POST /api/player-contracts/:id/cancel",
 	"DELETE /api/secret-santa/gift",
