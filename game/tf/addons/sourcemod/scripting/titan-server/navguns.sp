@@ -74,6 +74,7 @@ void NavGuns_OnMapEnd()
 {
 	NavGuns_Switch(false);
 	g_iNavGunsCount = 0;
+	g_iNavGunsRepeats = 0;
 	g_iNavGunsWorst = 0;
 	g_bNavGunsLogged = false;
 }
