@@ -467,10 +467,12 @@ loadoutSlotSchema.plugin(legacyPlugin);
 export const LoadoutSlotModel = defineModel("LoadoutSlot", loadoutSlotSchema);
 export type LoadoutSlot = InferSchemaType<typeof loadoutSlotSchema>;
 
-/* store_favourites → StoreFavourite (shop items a player starred) --------- */
+/* store_favourites → StoreFavourite (the wishlist; was shop favourites) ---- */
 const storeFavouriteSchema = new Schema(
 	{
 		itemId: { ref: "StoreItem", required: true, type: ObjectId },
+		note: { type: String }, // (new) the player's short note, such as "any level" (#4987)
+		position: { type: Number }, // (new) place in the player's own order; without one it is on top (#4987)
 		userId: { ref: "User", required: true, type: ObjectId },
 	},
 	{ collection: "store_favourites", timestamps: true }
