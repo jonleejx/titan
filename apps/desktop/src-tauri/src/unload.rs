@@ -373,9 +373,7 @@ async fn rebuild<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     let monitors = window.available_monitors().unwrap_or_default();
     let screens: Vec<Screen> = monitors.iter().map(|m| (*m.position(), *m.size())).collect();
     if let Some((size, position)) = frame.reachable(&screens) {
-        // The place first: a screen with another scale changes the size.
-        let _ = window.set_position(position);
-        let _ = window.set_size(size);
+        put_back(&window, size, position);
         if !frame.maximized {
             keep_size(&window, size);
         }
@@ -393,7 +391,7 @@ async fn rebuild<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
 fn keep_size<R: Runtime>(window: &Window<R>, size: PhysicalSize<u32>) {
     let window = window.clone();
     tauri::async_runtime::spawn(async move {
-        let hidden = window.scale_factor().ok();
+        let hidden = window.scale();
         // The page shows it, or `window_chrome` after five seconds.
         for _ in 0..200 {
             if window.is_visible().unwrap_or(true) {
@@ -401,10 +399,43 @@ fn keep_size<R: Runtime>(window: &Window<R>, size: PhysicalSize<u32>) {
             }
             tokio::time::sleep(Duration::from_millis(50)).await;
         }
-        if window.scale_factor().ok() != hidden {
-            let _ = window.set_size(size);
-        }
+        size_after_shown(&window, size, hidden);
     });
+}
+
+/// What a window that opens again needs. Moved to a screen with another scale,
+/// it is resized by Windows, at once or when it is shown.
+trait Placed {
+    fn place(&self, position: PhysicalPosition<i32>);
+    fn resize(&self, size: PhysicalSize<u32>);
+    fn scale(&self) -> Option<f64>;
+}
+
+impl<R: Runtime> Placed for Window<R> {
+    fn place(&self, position: PhysicalPosition<i32>) {
+        let _ = self.set_position(position);
+    }
+
+    fn resize(&self, size: PhysicalSize<u32>) {
+        let _ = self.set_size(size);
+    }
+
+    fn scale(&self) -> Option<f64> {
+        self.scale_factor().ok()
+    }
+}
+
+/// The place first: a screen with another scale changes the size.
+fn put_back(window: &impl Placed, size: PhysicalSize<u32>, position: PhysicalPosition<i32>) {
+    window.place(position);
+    window.resize(size);
+}
+
+/// The size once more when the window got another scale since it was `hidden`.
+fn size_after_shown(window: &impl Placed, size: PhysicalSize<u32>, hidden: Option<f64>) {
+    if window.scale() != hidden {
+        window.resize(size);
+    }
 }
 
 /// Watches TF2 (and the tray icon's theme) every few seconds.
