@@ -60688,7 +60688,7 @@
 		"/api/social/follows/{steamId}": {
 			"get": {
 				"operationId": "get_api_social_follows_steamId",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"steamId":{"type":"string"}},"required":["followedBy","following","mutualSince","steamId"],"additionalProperties":false}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAYER_NOT_FOUND`","x-error-codes":["PLAYER_NOT_FOUND"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"notifyPosts":{"type":"boolean"},"steamId":{"type":"string"}},"required":["followedBy","following","mutualSince","notifyPosts","steamId"],"additionalProperties":false}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAYER_NOT_FOUND`","x-error-codes":["PLAYER_NOT_FOUND"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["social"],
 				"summary": "Whether you follow a player and whether they follow you",
 				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^\\d{17}$"}}],
@@ -60698,7 +60698,7 @@
 			"put": {
 				"operationId": "put_api_social_follows_steamId",
 				"responses": {
-					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"steamId":{"type":"string"}},"required":["followedBy","following","mutualSince","steamId"],"additionalProperties":false}}},"description":"Success"},
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"notifyPosts":{"type":"boolean"},"steamId":{"type":"string"}},"required":["followedBy","following","mutualSince","notifyPosts","steamId"],"additionalProperties":false}}},"description":"Success"},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CANNOT_FOLLOW_SELF`","x-error-codes":["CANNOT_FOLLOW_SELF"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAYER_NOT_FOUND`","x-error-codes":["PLAYER_NOT_FOUND"]},
 					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FOLLOW_LIMIT`","x-error-codes":["FOLLOW_LIMIT"]},
@@ -60707,7 +60707,7 @@
 				"tags": ["social"],
 				"summary": "Follow or unfollow a player (explicit state, safe to retry)",
 				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^\\d{17}$"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"following":{"type":"boolean"},"viaPostId":{"type":"string","pattern":"^[a-f\\d]{24}$"}},"required":["following"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"following":{"type":"boolean"},"notifyPosts":{"type":"boolean"},"viaPostId":{"type":"string","pattern":"^[a-f\\d]{24}$"}},"required":["following"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -60739,7 +60739,7 @@
 			"delete": {
 				"operationId": "delete_api_social_friends_steamId",
 				"responses": {
-					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"notifyPosts":{"type":"boolean"},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","notifyPosts","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CANNOT_FRIEND_SELF`","x-error-codes":["CANNOT_FRIEND_SELF"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAYER_NOT_FOUND`","x-error-codes":["PLAYER_NOT_FOUND"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
@@ -60770,7 +60770,7 @@
 			"post": {
 				"operationId": "post_api_social_friends_steamId_accept",
 				"responses": {
-					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"notifyPosts":{"type":"boolean"},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","notifyPosts","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CANNOT_FRIEND_SELF`","x-error-codes":["CANNOT_FRIEND_SELF"]},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BLOCKED`","x-error-codes":["BLOCKED"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAYER_NOT_FOUND`","x-error-codes":["PLAYER_NOT_FOUND"]},
@@ -60788,7 +60788,7 @@
 			"post": {
 				"operationId": "post_api_social_friends_steamId_decline",
 				"responses": {
-					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"notifyPosts":{"type":"boolean"},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","notifyPosts","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CANNOT_FRIEND_SELF`","x-error-codes":["CANNOT_FRIEND_SELF"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAYER_NOT_FOUND`","x-error-codes":["PLAYER_NOT_FOUND"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
@@ -60804,7 +60804,7 @@
 			"delete": {
 				"operationId": "delete_api_social_friends_steamId_request",
 				"responses": {
-					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"notifyPosts":{"type":"boolean"},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","notifyPosts","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CANNOT_FRIEND_SELF`","x-error-codes":["CANNOT_FRIEND_SELF"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAYER_NOT_FOUND`","x-error-codes":["PLAYER_NOT_FOUND"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
@@ -60818,7 +60818,7 @@
 			"put": {
 				"operationId": "put_api_social_friends_steamId_request",
 				"responses": {
-					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"notifyPosts":{"type":"boolean"},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","notifyPosts","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CANNOT_FRIEND_SELF`","x-error-codes":["CANNOT_FRIEND_SELF"]},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BLOCKED`","x-error-codes":["BLOCKED"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAYER_NOT_FOUND`","x-error-codes":["PLAYER_NOT_FOUND"]},
@@ -60835,7 +60835,7 @@
 		"/api/social/friends/{steamId}/status": {
 			"get": {
 				"operationId": "get_api_social_friends_steamId_status",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAYER_NOT_FOUND`","x-error-codes":["PLAYER_NOT_FOUND"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"followedBy":{"type":"boolean"},"following":{"type":"boolean"},"mutualSince":{"type":["string","null"]},"notifyPosts":{"type":"boolean"},"steamId":{"type":"string"},"askedAt":{"type":["string","null"]},"state":{"type":"string","enum":["friends","none","received","sent"]}},"required":["followedBy","following","mutualSince","notifyPosts","steamId","askedAt","state"],"additionalProperties":false}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAYER_NOT_FOUND`","x-error-codes":["PLAYER_NOT_FOUND"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["social"],
 				"summary": "Whether you and a player are friends, or which request is open between you",
 				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^\\d{17}$"}}],

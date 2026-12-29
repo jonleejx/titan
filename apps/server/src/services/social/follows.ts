@@ -127,8 +127,8 @@ export async function followStatus(
 				{ followeeId: viewerId, followerId: target.userId },
 			],
 		},
-		{ createdAt: 1, followerId: 1 }
-	).lean<{ createdAt: Date; followerId: ObjectId }[]>();
+		{ createdAt: 1, followerId: 1, postBellAt: 1 }
+	).lean<{ createdAt: Date; followerId: ObjectId; postBellAt?: Date }[]>();
 	const following = rows.find((r) => r.followerId.equals(viewerId));
 	const followedBy = rows.find((r) => r.followerId.equals(target.userId));
 	return {
@@ -143,6 +143,7 @@ export async function followStatus(
 						)
 					).toISOString()
 				: null,
+		notifyPosts: Boolean(following?.postBellAt),
 		steamId: target.steamId,
 	};
 }
@@ -274,13 +275,36 @@ export async function removeFollow(
 }
 
 /**
+ * Turns the bell for new posts on or off on a follow that exists (#5094). On
+ * again keeps its first date, and `postToldAt` stays when it goes off, so
+ * pressing it again and again does not get around the hourly limit.
+ */
+async function setPostBell(
+	followerId: ObjectId,
+	followeeId: ObjectId,
+	on: boolean
+): Promise<void> {
+	const pair = { followeeId, followerId };
+	if (on) {
+		await FollowModel.updateOne(
+			{ ...pair, postBellAt: { $exists: false } },
+			{ $set: { postBellAt: new Date() } }
+		);
+	} else {
+		await FollowModel.updateOne(pair, { $unset: { postBellAt: 1 } });
+	}
+}
+
+/**
  * Follow (`following: true`) or unfollow a player. Idempotent: following
  * twice keeps the first follow and its date, and tells them only once.
+ * `notifyPosts` sets the bell of the follow; left out, it stays as it is.
  */
 export async function setFollow(
 	viewerId: ObjectId,
 	steamId: string,
-	following: boolean
+	following: boolean,
+	notifyPosts?: boolean
 ): Promise<FollowStatus> {
 	const target = await userBySteamId(steamId);
 	if (target.userId.equals(viewerId)) {
@@ -301,6 +325,9 @@ export async function setFollow(
 			await notice(viewerId, target.userId).catch((error: unknown) => {
 				logEvent("warn", { action: "social.follow.notice_failed" }, error);
 			});
+		}
+		if (notifyPosts !== undefined) {
+			await setPostBell(viewerId, target.userId, notifyPosts);
 		}
 	} else {
 		await removeFollow(viewerId, target.userId);
