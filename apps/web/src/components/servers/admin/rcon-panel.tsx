@@ -73,6 +73,10 @@ interface RconData {
  */
 const FILTERS = { host: "" };
 
+/** A server in the menu, and in the closed box once chosen. */
+const serverLine = (s: RconData["online"][number]) =>
+	`${s.countryId} - ${s.hostname} - ${s.map} - ${s.address}`;
+
 /** Legacy /admin/rcon: queue a console command for a live server. */
 export function RconPanel() {
 	const queryClient = useQueryClient();
@@ -83,8 +87,8 @@ export function RconPanel() {
 	});
 	const [filters, setFilters] = useUrlFilters(FILTERS, IN_PLACE);
 	// A server that went offline is not in the menu: none is chosen then.
-	const serverId =
-		data?.online.find((server) => server.id === filters.host)?.id ?? "";
+	const chosen = data?.online.find((server) => server.id === filters.host);
+	const serverId = chosen?.id ?? "";
 	const [command, setCommand] = useState("");
 	const run = useMutation({
 		mutationFn: (line: string) =>
@@ -103,7 +107,10 @@ export function RconPanel() {
 		},
 	});
 
-	const { ask, dialog } = useRconConfirm(run.mutate);
+	const { ask, dialog } = useRconConfirm(
+		run.mutate,
+		chosen ? `${chosen.hostname} (${chosen.address})` : undefined
+	);
 
 	if (isPending) {
 		return <Skeleton className="h-64 w-full" />;
@@ -138,6 +145,10 @@ export function RconPanel() {
 						<Field>
 							<FieldLabel>Server</FieldLabel>
 							<Select
+								items={(data?.online ?? []).map((s) => ({
+									label: serverLine(s),
+									value: s.id,
+								}))}
 								onValueChange={(v) => setFilters({ host: String(v ?? "") })}
 								value={serverId}
 							>
@@ -147,7 +158,7 @@ export function RconPanel() {
 								<SelectContent>
 									{(data?.online ?? []).map((s) => (
 										<SelectItem key={s.id} value={s.id}>
-											{s.countryId} - {s.hostname} - {s.map} - {s.address}
+											{serverLine(s)}
 										</SelectItem>
 									))}
 								</SelectContent>

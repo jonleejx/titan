@@ -112,7 +112,7 @@ describe("notification copy", () => {
 	});
 
 	test("the support sender carries the current brand", () => {
-		expect(SUPPORT_SENDER).toBe("Hype Support");
+		expect(SUPPORT_SENDER).toBe("Titan Support");
 	});
 
 	test("no service writes the legacy 'Titan.TF Support' sender into copy", () => {

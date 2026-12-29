@@ -5,14 +5,17 @@ import { Input } from "@hype/ui/components/input";
 import { cn } from "@hype/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2Icon } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { ConfirmDialog } from "@/components/core/confirm-button";
 import { hexColor } from "@/components/forum/author-chip";
 import type { Category } from "@/components/forum/types";
+import { useFormErrors } from "@/hooks/use-form-errors";
 import { api } from "@/lib/api-client";
 import { errorMessage } from "@/lib/error-message";
 import { changeLists } from "@/lib/instant-save";
 import { toast } from "@/lib/toast";
+
+import { cleanColor, colorError } from "./category-form";
 
 const KEY = ["forum", "categories"] as const;
 
@@ -71,28 +74,36 @@ function Row({
 }: {
 	deleting?: boolean;
 	initial?: Category;
-	onSave: (draft: Draft) => void;
+	/** `onSaved` once it is stored: a refused tag keeps its text. */
+	onSave: (draft: Draft, onSaved: () => void) => void;
 	onDelete?: () => void;
 	saving: boolean;
 }) {
+	const id = useId();
+	const field = { color: `${id}-color`, priority: `${id}-priority` };
+	const form = useFormErrors();
 	const [draft, setDraft] = useState<Draft>(toDraft(initial));
 	const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
 		setDraft((d) => ({ ...d, [key]: value }));
 	// Every row has the same fields: their names say which tag they are for.
 	const tag = initial?.name ?? "the new tag";
+	const onSaved = () => {
+		if (!initial) {
+			// What was typed during the save stays.
+			setDraft((now) => (now === draft ? toDraft() : now));
+		}
+	};
 	return (
 		<form
 			className={cn(
 				"grid grid-cols-2 items-center gap-2 max-sm:rounded-xl max-sm:bg-tint max-sm:p-3 sm:px-3 sm:py-1",
 				COLUMNS
 			)}
-			onSubmit={(e) => {
-				e.preventDefault();
-				onSave(draft);
-				if (!initial) {
-					setDraft(toDraft());
-				}
-			}}
+			noValidate
+			onSubmit={form.onSubmit(
+				() => onSave(draft, onSaved),
+				() => ({ [field.color]: colorError(draft.color) })
+			)}
 		>
 			<Dot className="max-sm:hidden" color={draft.color} />
 			<Cell className="max-sm:col-span-2" name="Name">
@@ -121,19 +132,34 @@ function Row({
 			>
 				<Input
 					aria-label={`Colour of ${tag} (hex, no #)`}
-					onChange={(e) => set("color", e.target.value.replace("#", ""))}
+					id={field.color}
+					onChange={(e) => {
+						set("color", e.target.value.replace("#", ""));
+						form.clear(field.color);
+					}}
 					placeholder="None"
 					value={draft.color}
+					{...form.invalid(field.color)}
 				/>
 			</Cell>
 			<Cell name="Priority">
 				<Input
 					aria-label={`Priority of ${tag}`}
-					onChange={(e) => set("priority", Number(e.target.value) || 0)}
+					id={field.priority}
+					onChange={(e) => {
+						set("priority", Number(e.target.value) || 0);
+						form.clear(field.priority);
+					}}
 					type="number"
 					value={draft.priority}
+					{...form.invalid(field.priority)}
 				/>
 			</Cell>
+			{/* The columns are narrow: a line of its own, from the colour on. */}
+			<div className="col-span-2 empty:hidden sm:order-last sm:col-span-3 sm:col-start-4">
+				{form.error(field.color)}
+				{form.error(field.priority)}
+			</div>
 			<div className="flex gap-1 max-sm:col-span-2">
 				<Button
 					aria-label={`${initial ? "Save" : "Add"} ${tag}`}
@@ -182,7 +208,7 @@ export function TagManager({ initial }: { initial: Category[] }) {
 		queryClient.invalidateQueries({ queryKey: KEY });
 	};
 	const payload = (d: Draft) => ({
-		...(d.color ? { color: d.color } : {}),
+		color: cleanColor(d.color),
 		description: d.description,
 		name: d.name,
 		priority: d.priority,
@@ -232,7 +258,12 @@ export function TagManager({ initial }: { initial: Category[] }) {
 					saving={save.isPending}
 				/>
 			))}
-			<Row onSave={(draft) => save.mutate({ draft })} saving={save.isPending} />
+			<Row
+				onSave={(draft, onSaved) =>
+					save.mutate({ draft }, { onSuccess: onSaved })
+				}
+				saving={save.isPending}
+			/>
 		</div>
 	);
 }

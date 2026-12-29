@@ -21,7 +21,14 @@ import type { SyncView } from "./types";
  * budget counters for the last hour, plugin installs and recent alerts.
  * Live hints refresh it; polls every 30 s while the live stream is down.
  */
-export function SyncCard({ serverId }: { serverId: string }) {
+export function SyncCard({
+	name,
+	serverId,
+}: {
+	/** The server's name, once the list is here. */
+	name?: string;
+	serverId: string;
+}) {
 	const qc = useQueryClient();
 	const sync = useQuery({
 		queryFn: () =>
@@ -33,7 +40,10 @@ export function SyncCard({ serverId }: { serverId: string }) {
 		qc.invalidateQueries({ queryKey: adminGameSyncKey(serverId) });
 	const view = sync.data;
 	return (
-		<PanelCard contentClassName="space-y-4 p-4" title="Sync status">
+		<PanelCard
+			contentClassName="space-y-4 p-4"
+			title={name ? `Sync status: ${name}` : "Sync status"}
+		>
 			<QueryState
 				empty={null}
 				error={sync.error}

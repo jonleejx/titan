@@ -253,7 +253,7 @@ describe("who a ticket and its replies show as", () => {
 			"Unknown",
 			"Unknown",
 			"Unknown",
-			"Hype Support",
+			"Titan Support",
 		]);
 		expect(thread.replies.at(-1)?.author).toMatchObject({
 			id: String(SITE_AUTHOR_ID),

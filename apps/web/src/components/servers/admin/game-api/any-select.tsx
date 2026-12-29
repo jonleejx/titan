@@ -32,7 +32,11 @@ export function AnySelect({
 	value: string;
 }) {
 	return (
-		<Select onValueChange={(v) => onChange(String(v))} value={value}>
+		<Select
+			items={[{ label: anyLabel, value: ANY }, ...options]}
+			onValueChange={(v) => onChange(String(v))}
+			value={value}
+		>
 			<SelectTrigger aria-label={label} className={className}>
 				<SelectValue />
 			</SelectTrigger>

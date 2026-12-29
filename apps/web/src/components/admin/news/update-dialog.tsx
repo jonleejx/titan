@@ -32,6 +32,7 @@ import { PictureField } from "@/components/core/picture-field";
 import { MarkdownEditor } from "@/components/social/markdown-editor";
 import { useFormErrors } from "@/hooks/use-form-errors";
 import { ApiError, api } from "@/lib/api-client";
+import { changeLists } from "@/lib/instant-save";
 import { toast } from "@/lib/toast";
 import { toViewerInput } from "@/lib/utc";
 import { shiftInput } from "@/lib/zoned-input";
@@ -145,17 +146,27 @@ function UpdateForm({
 				throw new Error("Enter the dates.");
 			}
 			return stored
-				? api.put(`/api/updates/admin/${stored.id}`, input)
-				: api.post("/api/updates/admin", input);
+				? api.put<StaffUpdateRow>(`/api/updates/admin/${stored.id}`, input)
+				: api.post<StaffUpdateRow>("/api/updates/admin", input);
 		},
-		onError: (error) =>
+		onError: (error) => {
 			toast.error(
 				error instanceof ApiError || error instanceof Error
 					? error.message
 					: "Could not save the update"
-			),
-		onSuccess: () => {
+			);
+			// Somebody else may have changed it: the list then shows theirs.
+			queryClient.invalidateQueries({ queryKey: STAFF_UPDATES_KEY });
+		},
+		onSuccess: (saved) => {
 			toast.success(stored ? "Update saved" : "Update created");
+			// Opened again before the list is back, it has the new version.
+			changeLists<StaffUpdateRow>(
+				queryClient,
+				STAFF_UPDATES_KEY,
+				({ id }) => id === saved.id,
+				() => saved
+			);
 			queryClient.invalidateQueries({ queryKey: STAFF_UPDATES_KEY });
 			onDone();
 		},

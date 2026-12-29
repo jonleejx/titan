@@ -14,7 +14,7 @@ import { ANY, AnySelect } from "./game-api/any-select";
 import { EVENT_VIEW, eventInput } from "./game-api/event-view";
 import { EventsCard } from "./game-api/events-card";
 import { SyncCard } from "./game-api/sync-card";
-import type { RegistryServer } from "./game-api/types";
+import { type RegistryServer, serverTitle } from "./game-api/types";
 
 // Staff view of the game API v1 (`/api/game/v1/admin/*`, docs/game/ARCHITECTURE.md §8).
 
@@ -31,17 +31,19 @@ export function GameApiPanel() {
 	});
 	const [view, setView] = useUrlFilters(EVENT_VIEW, IN_PLACE);
 	const { serverId } = eventInput(view);
+	const items = servers.data?.items ?? [];
+	const server = items.find((s) => s.id === serverId);
 	return (
 		<div className="space-y-4">
 			<div className="flex flex-wrap items-center gap-2">
 				<span className="text-muted-foreground text-sm">Server</span>
 				<AnySelect
 					anyLabel="All servers"
-					className="w-72"
+					className="w-72 max-w-full"
 					label="Server"
-					onChange={(server) => setView({ server })}
-					options={(servers.data?.items ?? []).map((s) => ({
-						label: s.label || s.address,
+					onChange={(next) => setView({ server: next })}
+					options={items.map((s) => ({
+						label: serverTitle(s),
 						value: s.id,
 					}))}
 					value={serverId ?? ANY}
@@ -53,7 +55,12 @@ export function GameApiPanel() {
 					</Button>
 				) : null}
 			</div>
-			{serverId ? <SyncCard serverId={serverId} /> : null}
+			{serverId ? (
+				<SyncCard
+					name={server ? serverTitle(server) : undefined}
+					serverId={serverId}
+				/>
+			) : null}
 			<EventsCard onView={setView} view={view} />
 		</div>
 	);

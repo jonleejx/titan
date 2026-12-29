@@ -13,6 +13,7 @@ import {
 	useUrlFilters,
 } from "@/components/admin/kit/use-url-filters";
 import { FilterChip } from "@/components/site/filter-chip";
+import { QueryError } from "@/components/site/query-state";
 import { RelativeTime } from "@/components/site/relative-time";
 import { PlayerLink } from "@/components/social/profile-hover";
 import { api } from "@/lib/api-client";
@@ -200,17 +201,19 @@ export function TradeCasesTab() {
 				))}
 				<span className="text-muted-foreground text-sm">{hint}</span>
 			</div>
-			{cases.isPending ? (
-				<Skeleton className="h-64 w-full" />
-			) : (
+			{cases.isPending ? <Skeleton className="h-64 w-full" /> : null}
+			{cases.isError && !cases.data ? (
+				<QueryError error={cases.error} onRetry={() => cases.refetch()} />
+			) : null}
+			{cases.data ? (
 				<AdminTable
 					columns={COLUMNS}
 					empty="No trades in this view."
-					rows={(cases.data?.cases ?? []).map((row) => (
+					rows={cases.data.cases.map((row) => (
 						<CaseRow key={row.id} row={row} />
 					))}
 				/>
-			)}
+			) : null}
 		</div>
 	);
 }
