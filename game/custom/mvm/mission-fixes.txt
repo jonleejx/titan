@@ -63,6 +63,9 @@ mvm_coaltown_adv_metalslug	robot_standard	robot_standard.pop
 mvm_canyonpush_b1b_adv_advanced2	robot_canyonpush.pop	robot_derelict.pop
 mvm_canyonpush_b1b_adv_advanced2	T_TFBot_Chief_Soldier_noHUD	T_TFBot_Chief_Soldier
 
+// A spawn point that the map does not have: the game drops it and the group comes from one side only (#5389)
+mvm_canyonpush_b1b_adv_advanced2	spawnbot1w	spawnbot1
+
 // Robots whose template no file defines: they joined with no class and no weapons
 mvm_mannworks_adv_meltdown	T_TFBot_Hookshot	T_TFBot_Hooskshot
 mvm_mannworks_adv_meltdown	T_TFBot_Soldier_Extended_Conch	T_TFBot_Soldier_Extended_Concheror
