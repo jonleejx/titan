@@ -47,6 +47,6 @@ describe("activity feed docs quote the follow rules", () => {
 		for (const scope of ["following", "users", "news"] as const) {
 			expect(FEED_SCOPES).toContain(scope);
 		}
-		expect(page).toContain("**Following**, **Players** or **News**");
+		expect(page).toContain("**Everyone**, **Following** or **My Guild**");
 	});
 });
