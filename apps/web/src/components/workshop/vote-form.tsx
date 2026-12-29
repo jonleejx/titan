@@ -300,11 +300,14 @@ export function VoteForm({
 				<div className="grid gap-2">
 					<Label htmlFor="vote-banner">Banner</Label>
 					<PictureField
+						aria-describedby="vote-banner-hint"
 						id="vote-banner"
 						onChange={(next) => set({ banner: next })}
-						placeholder="https://… (leave empty for a default)"
 						value={banner}
 					/>
+					<p className="text-muted-foreground text-xs" id="vote-banner-hint">
+						Leave it empty for a default picture.
+					</p>
 				</div>
 				<div className="grid gap-2">
 					<Label htmlFor="vote-description">Details</Label>
