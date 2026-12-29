@@ -15,6 +15,7 @@ import { forceTheme, routeDemoCdn } from "../fixtures";
 import { type Api, me, openSession } from "../flows/helpers";
 import { quietNetwork } from "../quiet-network";
 import { loadSeedIds } from "../routes";
+import { loseNextAnswer, UNKNOWN } from "../social-proof/lost-answer";
 
 const SHOTS = join(SCREENSHOT_DIR, "ban");
 const WALKS = [
@@ -231,10 +232,19 @@ for (const { name, role, size, stranger } of WALKS) {
 		await expect(page.getByText(QUESTION)).toBeVisible({ timeout: 30_000 });
 		await fillKept(page, "Reply to staff", REPLY);
 		await shoot("05-reply-kept-after-a-refresh");
+		// The first answer is lost: once more sends the same reply (#5332).
+		await loseNextAnswer(page, "/api/core/bans/appeal/replies");
 		await press(page.getByRole("button", { name: "Send reply" }));
-		// The box empties, and the answer stands in the conversation.
+		await expect(page.getByText(UNKNOWN).first()).toBeVisible({
+			timeout: 30_000,
+		});
+		await press(page.getByRole("button", { name: "Send reply" }));
+		// The box empties, and the answer stands in the conversation, once.
+		await expect(page.getByLabel("Reply to staff")).toHaveValue("", {
+			timeout: 30_000,
+		});
 		const answered = page.getByRole("listitem").filter({ hasText: REPLY });
-		await expect(answered).toBeVisible({ timeout: 30_000 });
+		await expect(answered).toHaveCount(1, { timeout: 30_000 });
 		await answered.scrollIntoViewIfNeeded();
 		await shoot("05-player-answered");
 		await shootLight(page, `05-player-answered-${name}-light.png`, (tab) =>

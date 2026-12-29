@@ -1,7 +1,7 @@
 import { ApiError, api } from "./api-client";
 
 /** The API itself says that there is no such thing, not a proxy. */
-const isGone = (error: unknown) =>
+export const isGone = (error: unknown) =>
 	error instanceof ApiError &&
 	error.status === 404 &&
 	!error.code.startsWith("HTTP_");
