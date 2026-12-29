@@ -182,10 +182,12 @@ export function LockLine({
 				<span className="sr-only">Locked: </span>
 				<CurrencyText>{step.text}</CurrencyText>
 			</span>
-			<LineBar steps={steps} />
-			{step.count ? (
-				<Count max={step.count.need} value={step.count.have} />
-			) : null}
+			<span className="flex shrink-0 items-center gap-2 empty:hidden">
+				<LineBar steps={steps} />
+				{step.count ? (
+					<Count max={step.count.need} value={step.count.have} />
+				) : null}
+			</span>
 			{more > 0 ? <span className="shrink-0">+{more} more</span> : null}
 		</span>
 	);
