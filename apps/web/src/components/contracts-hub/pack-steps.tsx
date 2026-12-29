@@ -6,7 +6,11 @@ import { CheckIcon, LockIcon } from "lucide-react";
 import { type CSSProperties, type ReactNode, useState } from "react";
 
 import { ClassIcon } from "@/components/core/class-icon";
-import { StepLink, StepMarker } from "@/components/steps/step-marker";
+import {
+	StepLink,
+	StepMarker,
+	TotalMark,
+} from "@/components/steps/step-marker";
 import {
 	foldWindow,
 	STATE_WORDS,
@@ -15,7 +19,6 @@ import {
 } from "@/components/steps/step-model";
 import { CountStepper, DoneStepper } from "@/components/steps/stepper";
 import { shareOf } from "@/components/steps/stepper-model";
-import { TotalMark } from "@/components/steps/total-mark";
 
 import { LocalTime } from "./hub-clock";
 import { describeRule } from "./law-words";

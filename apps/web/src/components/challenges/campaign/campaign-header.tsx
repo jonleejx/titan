@@ -17,8 +17,8 @@ import { LockPanel } from "@/components/contract-lock/lock-panel";
 import { useJustUnlocked } from "@/components/contract-lock/use-just-unlocked";
 import { LocalTime } from "@/components/contracts-hub/hub-clock";
 import { CurrencyText } from "@/components/core/currency-amount";
+import { TotalMark } from "@/components/steps/step-marker";
 import { Stepper } from "@/components/steps/stepper";
-import { TotalMark } from "@/components/steps/total-mark";
 
 import { startsAt, waitsForEvent } from "../hub-search";
 import { formatDateTime } from "../utils";
