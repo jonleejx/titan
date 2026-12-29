@@ -1,5 +1,4 @@
 // titan-mvm: the upgrade menu of custom upgrade stations (titantf/titan#787).
-//
 //   sm_upgrades   players: every upgrade of the station's current list, by item, bought from a menu
 //
 // Machine Attacks switches the station to long lists (scripts/ma_pu, SetCustomUpgradesFile) that TF2's stock station
@@ -381,6 +380,7 @@ static void UpgradeMenu_Choose(int client, const char[] info)
 
 static void UpgradeMenu_Buy(int client, int index)
 {
+	WaveAfk_Touch(client);
 	UpgradeEntry entry;
 	g_hUpgrades.GetArray(index, entry);
 	int slot = s_iMenuSlot[client];

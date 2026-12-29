@@ -116,6 +116,17 @@ describe("the players' side on Attack on Teufort", () => {
 		}
 	});
 
+	test("alone votes on a wave jump or restart, spectators do not (#4794)", () => {
+		for (const vote of ["mvm_jumptowave.sp", "mvm_restart_wave.sp"]) {
+			const source = plugin(vote);
+			expect(source).not.toContain("NativeVotes_DisplayToAll(");
+			expect(source).toContain("int iCount = GetDefenders(iVoters);");
+			const defenders = body(source, "int GetDefenders(int[] iPlayers)");
+			expect(defenders).toContain("int iTeam = Titan_HumanTeam();");
+			expect(defenders).toContain("GetClientTeam(i) == iTeam");
+		}
+	});
+
 	test("has its robots on the other team: Saxton Hale Egg and stall alert", () => {
 		const saxton = read("titan-consumables/saxton_mvm.sp");
 		expect(saxton).toContain("GetClientTeam(robot) == Titan_HumanTeam()");

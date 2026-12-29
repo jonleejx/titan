@@ -77,7 +77,7 @@ The `sm_` commands of the stock SourceMod, Ultimate Mapchooser and third-party p
 
 | Command | Type | Flag | Description | Source |
 | --- | --- | --- | --- | --- |
-| `sm_admin` | admin | `b` |  | alliedmodders/sourcemod 1.12 |
+| `sm_admin` | admin | `o` |  | configs/admin_overrides.cfg |
 
 ## Fun Votes
 

@@ -47,6 +47,7 @@
 #include <titan/lowperf>
 #include <titan/events/presentation-gamemodes>
 #undef REQUIRE_PLUGIN
+#include <basecomm>
 #include <titan/chat>
 #include <titan/modes>
 #define REQUIRE_PLUGIN
