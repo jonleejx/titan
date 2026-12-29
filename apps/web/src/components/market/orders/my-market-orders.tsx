@@ -315,9 +315,11 @@ function SaleRows({ side }: { side: "bought" | "sold" }) {
 		<Rows
 			empty={
 				side === "bought"
-					? t("You have not bought anything on the Market yet.")
+					? t(
+							"You have not bought anything on the Market yet. Bundles are not listed here."
+						)
 					: t(
-							"You have not sold anything on the Market yet. List an item from your inventory to start."
+							"You have not sold anything on the Market yet. List an item from your inventory to start. Bundles are not listed here."
 						)
 			}
 			errorTitle={
