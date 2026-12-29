@@ -188,6 +188,33 @@ describe("searchUsers", () => {
 		]);
 	});
 
+	test("the owner of a username comes before many players of that name", async () => {
+		const base = 76_561_198_100_095_000n;
+		await ProfileModel.insertMany([
+			...Array.from({ length: 12 }, (_, i) => ({
+				name: "Quillon",
+				score: 500 + i,
+				steamId: String(base + BigInt(i)),
+				userId: new mongoose.Types.ObjectId(),
+			})),
+			{
+				name: "Someone else",
+				score: 1,
+				steamId: String(base + 100n),
+				userId: new mongoose.Types.ObjectId(),
+				username: "Quillon",
+			},
+		]);
+		const names = (await searchUsers("quillon", 5)).map((h) => h.name);
+		expect(names).toEqual([
+			"Someone else",
+			"Quillon",
+			"Quillon",
+			"Quillon",
+			"Quillon",
+		]);
+	});
+
 	test("reads only matching index keys, never the whole collection", async () => {
 		const { ops } = await profiled(() => searchUsers("zeb", 5));
 		const reads = ops.filter((op) => String(op.ns).endsWith(".profiles"));

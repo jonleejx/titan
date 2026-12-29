@@ -256,17 +256,18 @@ export async function searchUsers(
 		return true;
 	});
 	const exactIds = new Set(exact.map((p) => p.steamId));
-	// Best matches first (#1224): the SteamID64 typed, then a name or username
-	// that is exactly what was typed, then the rest by score.
+	// Best matches first (#1224): the SteamID64 typed, then the one player whose
+	// username it is (many can share a name, and would push that player off the
+	// list, #4689), then the players of exactly that name, then the rest by score.
 	const typed = foldName(term);
 	const rank = (p: (typeof merged)[number]) => {
 		if (exactIds.has(p.steamId)) {
 			return 0;
 		}
-		return foldName(p.name ?? "") === typed ||
-			foldName(p.username ?? "") === typed
-			? 1
-			: 2;
+		if (foldName(p.username ?? "") === typed) {
+			return 1;
+		}
+		return foldName(p.name ?? "") === typed ? 2 : 3;
 	};
 	merged.sort(
 		(a, b) =>
