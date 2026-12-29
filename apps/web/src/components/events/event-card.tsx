@@ -159,6 +159,7 @@ export function EventCard({
 			<Link href={href} prefetch={false} tabIndex={-1}>
 				<EventCover className="aspect-[2/1] w-full" event={event}>
 					<DateTile
+						allDay={event.allDay}
 						at={event.startAt}
 						className="absolute top-3 left-3 bg-background text-foreground shadow-sm"
 					/>

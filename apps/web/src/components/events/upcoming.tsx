@@ -38,6 +38,7 @@ import {
 	QUARTERS,
 	type RangeId,
 	rangeFor,
+	shownStart,
 	startOfDay,
 	weekStrip,
 } from "./utils";
@@ -77,7 +78,7 @@ function groupEvents(
 	}
 	const byDay = new Map<string, Group>();
 	for (const e of events) {
-		const day = startOfDay(new Date(e.startAt), zone);
+		const day = startOfDay(shownStart(e, zone), zone);
 		const key = day.toISOString();
 		const group = byDay.get(key) ?? { day, events: [], key };
 		group.events.push(e);

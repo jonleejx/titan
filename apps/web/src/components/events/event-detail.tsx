@@ -46,7 +46,14 @@ import { WhenRow, WhereRow } from "./event-when-where";
 import { ModerationToolbar } from "./moderation-toolbar";
 import { RsvpButtons } from "./rsvp-buttons";
 import type { EventDetail } from "./types";
-import { countdown, dateTile, eventAt, joinLine, onEveryServer } from "./utils";
+import {
+	countdown,
+	dateTile,
+	eventAt,
+	joinLine,
+	onEveryServer,
+	shownStart,
+} from "./utils";
 import { ViewTracker } from "./view-tracker";
 
 type Detail = EventDetail["event"];
@@ -68,10 +75,10 @@ function Cover({ event }: { event: Detail }) {
 			{event.banner ? null : (
 				<div className="absolute inset-x-5 bottom-4 text-white">
 					<ZoneText className="block font-semibold text-sm text-white/75 uppercase tracking-widest">
-						{() => dateTile(event.startAt).month}
+						{() => dateTile(shownStart(event)).month}
 					</ZoneText>
 					<ZoneText className="block font-display font-extrabold text-7xl tabular-nums leading-none">
-						{() => dateTile(event.startAt).day}
+						{() => dateTile(shownStart(event)).day}
 					</ZoneText>
 				</div>
 			)}

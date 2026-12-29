@@ -6,6 +6,7 @@ import type { EventItem } from "./types";
 import {
 	addDays,
 	countdown,
+	dateTile,
 	eventAt,
 	formatDate,
 	formatEventRange,
@@ -18,6 +19,7 @@ import {
 	onEveryServer,
 	quarterRange,
 	rangeFor,
+	shownStart,
 	startOfDay,
 	weekStrip,
 	whenLines,
@@ -109,6 +111,53 @@ describe("whole days", () => {
 			day: formatLongDay(midnight(25)),
 			hours: "All day",
 		});
+	});
+});
+
+// Its maker picked a date, not a moment (#4255).
+describe("an all-day event made in another zone", () => {
+	/** 1 January at midnight in Singapore and in New York. */
+	const singapore = event(new Date("2026-12-31T16:00:00.000Z"), null, true);
+	const newYork = event(new Date("2027-01-01T05:00:00.000Z"), null, true);
+	const zones = ["America/Los_Angeles", "UTC", "Asia/Tokyo"];
+
+	test("starts on that date for every viewer", () => {
+		for (const e of [singapore, newYork]) {
+			expect(zones.map((zone) => shownStart(e, zone).toISOString())).toEqual([
+				"2027-01-01T08:00:00.000Z",
+				"2027-01-01T00:00:00.000Z",
+				"2026-12-31T15:00:00.000Z",
+			]);
+		}
+	});
+
+	test("is listed under that date and no other", () => {
+		for (const e of [singapore, newYork]) {
+			for (const zone of zones) {
+				const from = startOfDay(new Date("2026-12-30T12:00:00.000Z"), zone);
+				const days = weekStrip(from, zone).filter((_, i) =>
+					listedOn(e, addDays(from, i, zone), from, zone)
+				);
+				expect(days).toEqual([{ day: 1, weekday: "Fri" }]);
+			}
+		}
+	});
+
+	test("says that date on its page, its tile and in the table", () => {
+		const now = new Date(2027, 0, 1).getTime();
+		for (const e of [singapore, newYork]) {
+			expect(whenLines(e, now)).toEqual({
+				day: "Friday 1 January",
+				hours: "All day",
+			});
+			expect(formatEventRange(e)).toBe("1 Jan 2027");
+			expect(dateTile(shownStart(e))).toEqual({ day: "1", month: "Jan" });
+		}
+	});
+
+	test("an event with hours keeps its moment", () => {
+		const timed = event(new Date("2026-12-31T16:00:00.000Z"), null);
+		expect(shownStart(timed, "Asia/Tokyo").toISOString()).toBe(timed.startAt);
 	});
 });
 

@@ -1,3 +1,5 @@
+import { wholeDayNoon } from "@hype/contracts/utc-day";
+
 import { timeAgo } from "@/lib/format";
 import { safeDateFormat } from "@/lib/utc";
 import {
@@ -91,7 +93,7 @@ export function formatEventRange(e: {
 	endAt: string | null;
 	startAt: string;
 }): string {
-	const start = new Date(e.startAt);
+	const start = shownStart(e);
 	if (e.allDay || !e.endAt) {
 		return e.allDay ? formatDate(start) : formatDateTime(start);
 	}
@@ -128,7 +130,7 @@ export function whenLines(
 	},
 	now = Date.now()
 ): { day: string; hours: string } {
-	const start = new Date(e.startAt);
+	const start = shownStart(e);
 	const startDay = dayIn(formatLongDay, start, now);
 	const zone = zoneLabel(start);
 	const inZone = zone ? ` ${zone}` : "";
@@ -283,6 +285,27 @@ export function addDays(d: Date, n: number, zone = viewerZone()): Date {
 	);
 }
 
+/**
+ * When an event starts, for the day it is shown on. An all-day event keeps the
+ * date its maker picked in every zone (#4255): the start of that day where the
+ * viewer is. Its countdown still runs to the real start.
+ */
+export function shownStart(
+	e: Pick<EventItem, "allDay" | "startAt">,
+	zone = viewerZone()
+): Date {
+	if (!e.allDay) {
+		return new Date(e.startAt);
+	}
+	const noon = wholeDayNoon(e.startAt);
+	return dayStart(
+		noon.getUTCFullYear(),
+		noon.getUTCMonth(),
+		noon.getUTCDate(),
+		zone
+	);
+}
+
 /** Start of the viewer's day. */
 export const startOfDay = (d: Date, zone = viewerZone()): Date =>
 	addDays(d, 0, zone);
@@ -318,10 +341,11 @@ export function weekStrip(now: Date, zone = viewerZone()) {
 export function onDay(e: EventItem, day: Date, zone = viewerZone()): boolean {
 	const from = day.getTime();
 	const to = addDays(day, 1, zone).getTime();
-	const start = new Date(e.startAt).getTime();
+	const first = shownStart(e, zone);
+	const start = first.getTime();
 	let end = e.endAt ? new Date(e.endAt).getTime() : start;
 	if (e.allDay) {
-		end = start + DAY_MS - 1;
+		end = addDays(first, 1, zone).getTime() - 1;
 	}
 	return start < to && (end > from || start >= from);
 }
@@ -339,7 +363,7 @@ export const listedOn = (
 ): boolean =>
 	onDay(e, day, zone) &&
 	(day.getTime() <= from.getTime() ||
-		new Date(e.startAt).getTime() >= day.getTime());
+		shownStart(e, zone).getTime() >= day.getTime());
 
 export const QUARTERS = [
 	{ id: "Q1", label: "Q1", months: "Jan – Mar", start: 0 },
