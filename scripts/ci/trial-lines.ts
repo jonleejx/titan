@@ -153,7 +153,7 @@ export function chooseLines(
 
 let requestsLeft = Number.POSITIVE_INFINITY;
 
-async function api<T>(path: string): Promise<T> {
+export async function api<T>(path: string): Promise<T> {
 	const { GH_TOKEN, GITHUB_REPOSITORY } = process.env;
 	const answer = await fetch(
 		`https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/${path}`,

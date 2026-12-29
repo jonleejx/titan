@@ -244,13 +244,12 @@ jobs:
       - name: Lint plugins
         if: ${{ !cancelled() }}
         run: scripts/game/lint.sh
-      # game.yml runs these one by one, next to the plugins.
+      # game.yml runs these one by one, next to the plugins; here four at once, for the longest takes 12 of their 28 seconds (#2980).
       - name: Tests of the game server scripts
         if: ${{ !cancelled() }}
         run: |
-          failed=0
-          for test in game/server/*_test.py; do echo "== $test"; python3 "$test" || failed=1; done
-          exit $failed
+          printf '%s\n' game/server/*_test.py |
+            xargs -P 4 -I {} sh -c 'said=$(python3 {} 2>&1); code=$?; printf "== %s\n%s\n" {} "$said"; exit $code'
       - name: MongoDB replica set
         run: scripts/ci/mongo-replset.sh
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
