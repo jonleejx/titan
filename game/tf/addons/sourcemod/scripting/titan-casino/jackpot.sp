@@ -37,7 +37,7 @@ void Jackpot_Init()
 	static const char aliases[][] = { "sm_dep", "sm_deposit", "sm_jp", "sm_jack", "sm_pot", "sm_jackpot" };
 	for (int i = 0; i < sizeof(aliases); i++)
 	{
-		RegConsoleCmd(aliases[i], Command_Jackpot, "Enter the jackpot with Lucky Coins: !jackpot <coins>");
+		RegConsoleCmd(aliases[i], Command_Jackpot, "Enter the jackpot with Lucky Coins: !jackpot [coins]");
 	}
 	s_Deposits = new StringMap();
 	s_hHud = CreateHudSynchronizer();

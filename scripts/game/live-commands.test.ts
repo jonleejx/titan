@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { chatCommands } from "./commands-site";
+import { chatCommands, siteCommands } from "./commands-site";
 import { allCommands } from "./docs-gen";
+import { usage } from "./docs-gen-tables";
 import { liveOnlyCommands, parseLiveCommands } from "./live-commands";
 
 const HEAD = [
@@ -96,5 +97,21 @@ describe("commands of the live servers on the commands page", () => {
 		expect(missing).toEqual([]);
 		const staff = listed.find((c) => c.names.includes("sm_veh"));
 		expect(staff?.admin).toBe("b");
+	});
+
+	// Titan+ members have the flag of these, so they are not "Staff only".
+	test("Titan+ perks are listed for Titan+ members", () => {
+		const rows = siteCommands(
+			[...allCommands(), ...liveOnlyCommands(new Set())],
+			usage
+		);
+		const plus = (start: string) =>
+			rows.find((r) => r.command.split(" ")[0] === start);
+		for (const name of ["!resizeme", "!resetme", "!fakeitem"]) {
+			expect(plus(name)?.category).toBe("Titan+");
+			expect(plus(name)?.description).toEndWith("Titan+ only.");
+		}
+		expect(plus("sm_resizeme")).toBeUndefined();
+		expect(plus("sm_resize")?.category).toBe("Staff");
 	});
 });
