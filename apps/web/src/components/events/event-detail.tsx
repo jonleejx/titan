@@ -406,7 +406,12 @@ export function EventDetailView({ detail: loaded }: { detail: EventDetail }) {
 						)}
 					</Section>
 
-					{challenge ? <EventPack pack={challenge} times={event} /> : null}
+					{challenge ? (
+						<EventPack
+							pack={challenge}
+							times={{ ...event, series: detail.series }}
+						/>
+					) : null}
 
 					{contracts.length > 0 ? (
 						<EventContracts contracts={contracts} />
