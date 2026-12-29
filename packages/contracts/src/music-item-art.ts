@@ -1,7 +1,7 @@
-// The picture of every Taunt Music track (#5173), by item name: files in
+// The picture of every Taunt Music and Ubercharge Music track (#5173), by item name: files in
 // apps/web/public/art/items, drawn by apps/web/scripts/item-art
-// (taunt-music-scene.js, disco-music-scene.js). On the old site all of them
-// shared one picture of a magician's hat. The server swaps that picture for
+// (taunt-music-scene.js, disco-music-scene.js, uber-music-scene.js). On the old
+// site all tracks of a kind shared one picture. The server swaps that one for
 // the track's own (services/commerce/item-gaps.ts), and the item editor
 // refuses a new track without one (services/inventory/staff-items/rules.ts).
 import { chemistrySetOf } from "./item-art";
@@ -48,14 +48,66 @@ export const MUSIC_ITEM_ART: Readonly<Record<string, string>> = {
 	"Shred Alert: Seven Nation Army":
 		"art/items/taunt-music-seven-nation-army.webp",
 	"Shred Alert: Skolldir": "art/items/taunt-music-skolldir.webp",
+	"Ubercharge Music: Bonkumiru": "art/items/uber-music-bonkumiru.webp",
+	"Ubercharge Music: Brave Heart": "art/items/uber-music-brave-heart.webp",
+	"Ubercharge Music: Brave Heart Tri":
+		"art/items/uber-music-brave-heart-tri.webp",
+	"Ubercharge Music: Call on Me": "art/items/uber-music-call-on-me.webp",
+	"Ubercharge Music: Chau Chau": "art/items/uber-music-chau-chau.webp",
+	"Ubercharge Music: Dark Chest of Wonder":
+		"art/items/uber-music-dark-chest-of-wonder.webp",
+	"Ubercharge Music: Dark Matter": "art/items/uber-music-dark-matter.webp",
+	"Ubercharge Music: Darude Sandstorm":
+		"art/items/uber-music-darude-sandstorm.webp",
+	"Ubercharge Music: Dream a Dream": "art/items/uber-music-dream-a-dream.webp",
+	"Ubercharge Music: Dream an Über": "art/items/uber-music-dream-an-uber.webp",
+	"Ubercharge Music: Ducktales": "art/items/uber-music-ducktales.webp",
+	"Ubercharge Music: Everything Will Freeze":
+		"art/items/uber-music-everything-will-freeze.webp",
+	"Ubercharge Music: HEYYEYAAEYAAAEYAEYAA":
+		"art/items/uber-music-heyyeyaaeyaaaeyaeyaa.webp",
+	"Ubercharge Music: Here Comes the Money":
+		"art/items/uber-music-here-comes-the-money.webp",
+	"Ubercharge Music: Hymn of Weekend":
+		"art/items/uber-music-hymn-of-weekend.webp",
+	"Ubercharge Music: Jet Set Radio": "art/items/uber-music-jet-set-radio.webp",
+	"Ubercharge Music: Leeroy Jenkins":
+		"art/items/uber-music-leeroy-jenkins.webp",
+	"Ubercharge Music: Lol, Internet": "art/items/uber-music-lol-internet.webp",
+	"Ubercharge Music: Madeon": "art/items/uber-music-madeon.webp",
+	"Ubercharge Music: Mario Kart 64": "art/items/uber-music-mario-kart-64.webp",
+	"Ubercharge Music: Metal Sonic": "art/items/uber-music-metal-sonic.webp",
+	"Ubercharge Music: Overwatch": "art/items/uber-music-overwatch.webp",
+	"Ubercharge Music: Pendulum": "art/items/uber-music-pendulum.webp",
+	"Ubercharge Music: Puyo Tetris Fever Theme":
+		"art/items/uber-music-puyo-tetris-fever.webp",
+	"Ubercharge Music: Puyo2 Fever Theme":
+		"art/items/uber-music-puyo2-fever.webp",
+	"Ubercharge Music: Seven Nation Army":
+		"art/items/uber-music-seven-nation-army.webp",
+	"Ubercharge Music: Show Me Your Bba Sae":
+		"art/items/uber-music-show-me-your-bba-sae.webp",
+	"Ubercharge Music: Sonic 3": "art/items/uber-music-sonic-3.webp",
+	"Ubercharge Music: SpaceStar": "art/items/uber-music-spacestar.webp",
+	"Ubercharge Music: Steins;Gate Okarin":
+		"art/items/uber-music-steins-gate-okarin.webp",
+	"Ubercharge Music: Super Mario Galaxy":
+		"art/items/uber-music-super-mario-galaxy.webp",
+	"Ubercharge Music: TF2 Theme": "art/items/uber-music-tf2-theme.webp",
+	"Ubercharge Music: Ubercharge Remix":
+		"art/items/uber-music-ubercharge-remix.webp",
+	"Ubercharge Music: Wubububub": "art/items/uber-music-wubububub.webp",
 };
 
 /** The item types whose every item has a picture of its own. */
-const OWN_PICTURE_TYPES: ReadonlySet<string> = new Set(["Taunt Reaction"]);
+const OWN_PICTURE_TYPES: ReadonlySet<string> = new Set([
+	"Taunt Reaction",
+	"Ubercharge Reaction",
+]);
 
-/** The pictures the tracks shared: taunt_effect.png, taunt_effect_3.png... */
+/** The pictures the tracks shared: taunt_effect_3.png, ubercharge_effect.png... */
 export const SHARED_MUSIC_PICTURE =
-	/^\/*(?:assets\/)?images\/items\/taunt_effect(?:_\d+)?\.png$/;
+	/^\/*(?:assets\/)?images\/items\/(?:taunt|ubercharge)_effect(?:_\d+)?\.png$/;
 
 interface MusicItem {
 	image?: string | null;

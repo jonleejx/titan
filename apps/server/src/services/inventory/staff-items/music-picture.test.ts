@@ -18,6 +18,9 @@ describe("the picture of a new music track", () => {
 		for (const image of ["", "images/items/taunt_effect_3.png"]) {
 			expect(make(image)).toBe("400 ITEM_MUSIC_PICTURE");
 		}
+		expect(
+			make("images/items/ubercharge_effect.png", "Ubercharge Reaction")
+		).toBe("400 ITEM_MUSIC_PICTURE");
 	});
 
 	test("one of its own is fine", () => {

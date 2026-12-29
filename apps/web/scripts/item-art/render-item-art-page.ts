@@ -148,6 +148,7 @@ import {
 	timeController,
 } from "./trick-items-scene.js";
 import { triviaBlitz } from "./trivia-blitz-scene.js";
+import { uberMusic } from "./uber-music-scene.js";
 import { upgradeMusicLostTune } from "./upgrade-music-scene.js";
 import {
 	weaponReinforcementKitBlueprint,
@@ -287,6 +288,7 @@ const items: Record<string, ItemArt> = {
 	...tauntDancers,
 	...tauntMusic,
 	...discoMusic,
+	...uberMusic,
 };
 /**
  * The props of the text items (titan#1497), without their words: these belong

@@ -49,6 +49,12 @@ export function sized(group, size) {
 	return group;
 }
 
+/** Where `share` of the group's height is, from its foot (0) to its top (1). */
+function heightAt(group, share) {
+	const box = new Box3().setFromObject(group, true);
+	return box.min.y + (box.max.y - box.min.y) * share;
+}
+
 /** Leaves the triangles of `group` whose centre passes `keep`. */
 function cut(group, keep) {
 	for (const mesh of group.children) {
@@ -132,12 +138,19 @@ export async function worn(path, wearer, paint) {
 /**
  * A TF2 item as a prop, upright and facing the front as its class (`by`)
  * wears it, `size` along its longest side. `half` keeps one of a pair (one
- * shoe, one ball); `paint` colours it.
+ * shoe, one ball), `above` only what is higher than that share of its height
+ * (the hat without the scarf); `paint` colours it.
  */
-export async function prop(path, { by, half = false, paint, size }) {
+export async function prop(path, { above = 0, by, half = false, paint, size }) {
 	const { scene } = await loadAsset(`classes/${by}`);
 	const group = await worn(path, scene, paint);
-	return sized(half ? cut(group, (at) => at.x > 0) : group, size);
+	const foot = heightAt(group, above);
+	return sized(
+		half || above
+			? cut(group, (at) => at.y >= foot && !(half && at.x <= 0))
+			: group,
+		size
+	);
 }
 
 /** `material` with every pixel of its picture changed by `paint(px, i, u, v)`. */

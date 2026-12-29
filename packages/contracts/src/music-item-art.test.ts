@@ -33,6 +33,21 @@ describe("music item pictures (#5173)", () => {
 		).toBe(picture);
 	});
 
+	test("an Ubercharge Music track has its own too", () => {
+		const item = {
+			image: "images/items/ubercharge_effect.png",
+			name: "Ubercharge Music: Dream an Über",
+			type: "Ubercharge Reaction",
+		};
+		expect(musicItemPicture(item)).toBe(
+			"art/items/uber-music-dream-an-uber.webp"
+		);
+		expect(lacksOwnMusicPicture(item)).toBe(false);
+		expect(
+			lacksOwnMusicPicture({ ...item, name: "Ubercharge Music: New" })
+		).toBe(true);
+	});
+
 	test("a track not in the list, or another kind of item, has none", () => {
 		expect(musicItemPicture(track("Shred Alert: No Name 99", HAT))).toBeNull();
 		expect(
