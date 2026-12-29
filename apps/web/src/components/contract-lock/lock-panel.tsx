@@ -46,10 +46,14 @@ function Need({ marked, step }: { marked: boolean; step: LockStep }) {
 						href={href as Route}
 					>
 						{words}
-						<ArrowRightIcon
-							aria-hidden="true"
-							className="ml-1 inline size-3.5 align-[-0.125em]"
-						/>
+						{/* The word joiner keeps the arrow on the line of the last word. */}
+						<span className="whitespace-nowrap">
+							{"\u2060"}
+							<ArrowRightIcon
+								aria-hidden="true"
+								className="ml-1 inline size-3.5 align-[-0.125em]"
+							/>
+						</span>
 					</Link>
 				) : (
 					<span className={cn("min-w-0", done && "text-muted-foreground")}>
