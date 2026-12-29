@@ -47,7 +47,7 @@ function RunWaves({
 	const files = versions ? filesText(versions) : "";
 	return (
 		<details>
-			<summary className="w-fit cursor-pointer whitespace-nowrap rounded-sm py-1 pointer-coarse:py-3.5 text-muted-foreground text-xs outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+			<summary className="w-fit cursor-pointer whitespace-nowrap rounded-sm py-1.5 pointer-coarse:py-3.5 text-muted-foreground text-xs outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
 				{countLabel(waves.length, "wave")}
 			</summary>
 			<ol className="mt-1 mb-2 grid max-w-xl grid-cols-1 gap-x-6 gap-y-1 text-foreground text-xs sm:grid-cols-2 lg:grid-cols-3">
