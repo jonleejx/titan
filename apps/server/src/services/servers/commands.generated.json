@@ -2187,7 +2187,7 @@
 		"alias": "sm_setplayerspawn, sm_clearspawn, sm_clearplayerspawn",
 		"category": "Staff",
 		"command": "sm_setspawn",
-		"description": "Save or clear a spawn point. Staff only."
+		"description": "Save or clear a spawn point. Staff only (admin flag b)."
 	},
 	{
 		"alias": "sm_body, sm_big, sm_resizemyhead, sm_head, sm_heads, sm_resizemytorso, sm_torso, sm_resizemyhands, sm_hands, sm_hand, sm_resetme",
@@ -2860,5 +2860,203 @@
 		"category": "More server plugins",
 		"command": "!strangehud",
 		"description": "Show or hide the rank and kills of your strange weapon, on the Idle server"
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_forcertd <target> [perk] [seconds]",
+		"description": "<target> [perk] [seconds] Give a random effect. Staff only (admin flag f)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_removertd <target> [reason]",
+		"description": "<target> [reason] End a random effect. Staff only (admin flag f)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_timertd <target> [seconds]",
+		"description": "<target> [seconds] Show or change how long a random effect lasts. Staff only (admin flag f)."
+	},
+	{
+		"alias": "sm_rtdsearch",
+		"category": "Staff",
+		"command": "sm_rtds",
+		"description": "Search the random effects. Staff only (admin flag f)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_reloadrtd",
+		"description": "Read the RTD settings again. Staff only (admin flag i)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_rof [#userid or name] <1.0 - 10.0>",
+		"description": "[#userid or name] <1.0 - 10.0> Shoot faster. Staff only (admin flag d)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_ps [target] <ratio>",
+		"description": "[target] <ratio> Change the size of projectiles. Staff only (admin flag b)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_stop",
+		"description": "Turn on or off that projectiles stop in the air. Staff only (admin flag b)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_stop_on",
+		"description": "Projectiles stop in the air. Staff only (admin flag b)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_stop_off",
+		"description": "Projectiles fly on again. Staff only (admin flag b)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_stop_boom",
+		"description": "Turn on or off a big explosion where a projectile ends. Staff only (admin flag b)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_stop_boom_on",
+		"description": "A big explosion where a projectile ends. Staff only (admin flag b)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_stop_boom_off",
+		"description": "No big explosion where a projectile ends. Staff only (admin flag b)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_stop_menu",
+		"description": "Menu of the stopped projectiles. Staff only (admin flag m)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_stop_add <name> <classname>",
+		"description": "<name> <classname> Add a kind of projectile that can stop. Staff only (admin flag m)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_proj",
+		"description": "Menu of projectile models and effects. Staff only (admin flag t)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_setspell <target> <spell number> <uses>",
+		"description": "<target> <spell number> <uses> Give a spell. Staff only (admin flag f)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_setspelluses <target> <uses>",
+		"description": "<target> <uses> Set how often a spell can be cast. Staff only (admin flag f)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_bhop_enabled <#userid or name> <0 or 1>",
+		"description": "<#userid or name> <0 or 1> Bunny hopping off or on for a player. Staff only (admin flag f)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_bhop_lazymode <#userid or name> <0 or 1>",
+		"description": "<#userid or name> <0 or 1> Bunny hop by holding jump. Staff only (admin flag f)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_bhop_mult <#userid or name> <amount>",
+		"description": "<#userid or name> <amount> Speed of a bunny hop. Staff only (admin flag f)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_bhop_zmult <#userid or name> <amount>",
+		"description": "<#userid or name> <amount> Height of a bunny hop. Staff only (admin flag f)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_airstrafe_mult <#userid or name> <amount>",
+		"description": "<#userid or name> <amount> Control in the air. Staff only (admin flag f)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_bounce_enabled <#userid or name> <0 or 1>",
+		"description": "<#userid or name> <0 or 1> Bouncing off or on for a player. Staff only (admin flag f)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_bounce_mult <#userid or name> <amount>",
+		"description": "<#userid or name> <amount> Speed of a bounce. Staff only (admin flag f)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_fc_reload",
+		"description": "Read the bunny hop settings again. Staff only (admin flag f)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_aot_maps",
+		"description": "List the Attack on Teufort map files and their missions. Staff only (admin flag b)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_aot_check [map]",
+		"description": "[map] What is wrong with a map file. Staff only (admin flag b)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_aot_tank_route",
+		"description": "Show the Tank route of this map. Staff only (admin flag b)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_aot_mission <name>",
+		"description": "<name> Switch this map to a mission now. Staff only (admin flag g)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_aot_restart_wave",
+		"description": "Fail the running wave, so it starts again. Staff only (admin flag g)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_aot_side [red or blu]",
+		"description": "[red or blu] Switch the side all players play. Staff only (admin flag g)."
+	},
+	{
+		"alias": "",
+		"category": "Staff",
+		"command": "sm_aot_spawn [name]",
+		"description": "[name] Save a robot spawn point where you stand. Staff only (admin flag i)."
 	}
 ]

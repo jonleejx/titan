@@ -253,10 +253,10 @@ The `sm_` commands of the stock SourceMod, Ultimate Mapchooser and third-party p
 
 | Command | Type | Flag | Description | Source |
 | --- | --- | --- | --- | --- |
-| `sm_setspawn` | ? | unknown | Save or clear a spawn point | titan-server/setspawn.sp (its guard) |
-| `sm_setplayerspawn` | ? | unknown | Save or clear a spawn point | titan-server/setspawn.sp (its guard) |
-| `sm_clearspawn` | ? | unknown | Save or clear a spawn point | titan-server/setspawn.sp (its guard) |
-| `sm_clearplayerspawn` | ? | unknown | Save or clear a spawn point | titan-server/setspawn.sp (its guard) |
+| `sm_setspawn` | admin | `b` | Save or clear a spawn point | titan-server/setspawn.sp (its guard), inferred from the plugin file on the servers, 2026-12-29 |
+| `sm_setplayerspawn` | admin | `b` | Save or clear a spawn point | titan-server/setspawn.sp (its guard), inferred from the plugin file on the servers, 2026-12-29 |
+| `sm_clearspawn` | admin | `b` | Save or clear a spawn point | titan-server/setspawn.sp (its guard), inferred from the plugin file on the servers, 2026-12-29 |
+| `sm_clearplayerspawn` | admin | `b` | Save or clear a spawn point | titan-server/setspawn.sp (its guard), inferred from the plugin file on the servers, 2026-12-29 |
 
 ## Titan.TF - Resize
 
