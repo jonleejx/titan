@@ -10,6 +10,7 @@ import type { AwayPet } from "@hype/contracts/pets/mine";
 import { Button } from "@hype/ui/components/button";
 import { EggIcon } from "lucide-react";
 import type { Route } from "next";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
@@ -63,7 +64,14 @@ import {
 	severalActions,
 } from "./my-pets-actions";
 import { MyPetsSkeleton, PETS_GRID } from "./my-pets-skeleton";
-import { MyPetsWindows, type PetWindow } from "./my-pets-windows";
+import type { PetWindow } from "./my-pets-windows";
+
+/* The windows are a chunk of their own, loaded on first open
+   (scripts/webperf/bundle-budget.ts). */
+const MyPetsWindows = dynamic(
+	() => import("./my-pets-windows").then((m) => m.MyPetsWindows),
+	{ ssr: false }
+);
 
 /** Cards whose picture loads first: the phone's first row. */
 const PRIORITY_CARDS = 2;
@@ -354,13 +362,15 @@ function PetList({
 					/>
 				</section>
 			</div>
-			<MyPetsWindows
-				foods={foods}
-				onClose={() => setOpen(null)}
-				onStarted={selection.clear}
-				pets={atHome}
-				window={open}
-			/>
+			{open ? (
+				<MyPetsWindows
+					foods={foods}
+					onClose={() => setOpen(null)}
+					onStarted={selection.clear}
+					pets={atHome}
+					window={open}
+				/>
+			) : null}
 		</RememberedList>
 	);
 }

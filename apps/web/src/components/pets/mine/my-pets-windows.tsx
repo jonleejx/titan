@@ -50,7 +50,7 @@ export function MyPetsWindows({
 	onStarted: () => void;
 	/** The pets at home, as they are now. */
 	pets: readonly OwnPet[];
-	window: PetWindow | null;
+	window: PetWindow;
 }) {
 	const refresh = useInvalidateInventory();
 	const onOpenChange = (next: boolean) => {
@@ -58,9 +58,6 @@ export function MyPetsWindows({
 			onClose();
 		}
 	};
-	if (!open) {
-		return null;
-	}
 	if (open.act === "sellSeveral") {
 		return (
 			<SellPetsDialog
