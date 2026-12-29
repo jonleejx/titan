@@ -167,10 +167,10 @@ Therefore **all `titan-api` SQLite access is synchronous on the main thread**: p
 is needed. The file is opened once in `OnPluginStart` with
 `SQLite_UseDatabase("titan_local", err)`, then
 `PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=50;`. A small
-transaction costs tens of microseconds. `synchronous=NORMAL` in WAL mode survives a process
-crash (the realistic failure); a power loss can lose the last few commits, which is
-acceptable. "Written before sent" is now literally true, and the async read-then-delete races
-of revision 1 disappear.
+transaction costs tens of microseconds, but waits while ext4 writes its journal for other files
+(50 to 300 ms), so our servers give `data/sqlite` its own small file system
+(`game/server/database-disk.sh`, #2834). `synchronous=NORMAL` in WAL mode survives a process
+crash; a power loss can lose the last few commits, which is acceptable.
 
 ```sql
 CREATE TABLE IF NOT EXISTS outbox (
