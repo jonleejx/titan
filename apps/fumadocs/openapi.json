@@ -13318,6 +13318,7 @@
 													"limitPeriod": {"type":"string","enum":["offer","day"]},
 													"perPlayerLimit": {"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},
 													"pitch": {"type":"string"},
+													"plusOnly": {"type":"boolean"},
 													"price": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 													"rotation": {"anyOf":[{"type":"string","enum":["drop","deal"]},{"type":"null"}]},
 													"soldOutAt": {"type":["string","null"]},
@@ -13374,6 +13375,7 @@
 										"limitPeriod": {"type":"string","enum":["offer","day"]},
 										"perPlayerLimit": {"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},
 										"pitch": {"type":"string"},
+										"plusOnly": {"type":"boolean"},
 										"price": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"rotation": {"anyOf":[{"type":"string","enum":["drop","deal"]},{"type":"null"}]},
 										"soldOutAt": {"type":["string","null"]},
@@ -13455,6 +13457,7 @@
 										"limitPeriod": {"type":"string","enum":["offer","day"]},
 										"perPlayerLimit": {"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},
 										"pitch": {"type":"string"},
+										"plusOnly": {"type":"boolean"},
 										"price": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"rotation": {"anyOf":[{"type":"string","enum":["drop","deal"]},{"type":"null"}]},
 										"soldOutAt": {"type":["string","null"]},
@@ -13530,6 +13533,7 @@
 										"limitPeriod": {"type":"string","enum":["offer","day"]},
 										"perPlayerLimit": {"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},
 										"pitch": {"type":"string"},
+										"plusOnly": {"type":"boolean"},
 										"price": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"rotation": {"anyOf":[{"type":"string","enum":["drop","deal"]},{"type":"null"}]},
 										"soldOutAt": {"type":["string","null"]},
@@ -13581,6 +13585,7 @@
 										"limitPeriod": {"type":"string","enum":["offer","day"]},
 										"perPlayerLimit": {"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},
 										"pitch": {"type":"string"},
+										"plusOnly": {"type":"boolean"},
 										"price": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"rotation": {"anyOf":[{"type":"string","enum":["drop","deal"]},{"type":"null"}]},
 										"soldOutAt": {"type":["string","null"]},
@@ -15822,6 +15827,7 @@
 													"limitPeriod": {"type":"string","enum":["offer","day"]},
 													"perPlayerLimit": {"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},
 													"pitch": {"type":"string"},
+													"plusOnly": {"type":"boolean"},
 													"price": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 													"rotation": {"anyOf":[{"type":"string","enum":["drop","deal"]},{"type":"null"}]},
 													"soldOutAt": {"type":["string","null"]},
@@ -39275,7 +39281,7 @@
 												"type": "object",
 												"properties": {
 													"allowOffers": {"type":"boolean"},
-													"autoBump": {"type":"string","enum":["on","paused"]},
+													"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 													"bumpedAt": {"type":"string"},
 													"closedAt": {"type":["string","null"]},
 													"closedReason": {"anyOf":[{"type":"string","enum":["owner","expired","items_gone","staff"]},{"type":"null"}]},
@@ -39548,7 +39554,7 @@
 									"type": "object",
 									"properties": {
 										"allowOffers": {"type":"boolean"},
-										"autoBump": {"type":"string","enum":["on","paused"]},
+										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"bumpedAt": {"type":"string"},
 										"closedAt": {"type":["string","null"]},
 										"closedReason": {"anyOf":[{"type":"string","enum":["owner","expired","items_gone","staff"]},{"type":"null"}]},
@@ -39828,7 +39834,7 @@
 									"type": "object",
 									"properties": {
 										"allowOffers": {"type":"boolean"},
-										"autoBump": {"type":"string","enum":["on","paused"]},
+										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"bumpedAt": {"type":"string"},
 										"closedAt": {"type":["string","null"]},
 										"closedReason": {"anyOf":[{"type":"string","enum":["owner","expired","items_gone","staff"]},{"type":"null"}]},
@@ -40108,7 +40114,7 @@
 									"type": "object",
 									"properties": {
 										"allowOffers": {"type":"boolean"},
-										"autoBump": {"type":"string","enum":["on","paused"]},
+										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"bumpedAt": {"type":"string"},
 										"closedAt": {"type":["string","null"]},
 										"closedReason": {"anyOf":[{"type":"string","enum":["owner","expired","items_gone","staff"]},{"type":"null"}]},
@@ -40371,7 +40377,7 @@
 									"type": "object",
 									"properties": {
 										"allowOffers": {"type":"boolean"},
-										"autoBump": {"type":"string","enum":["on","paused"]},
+										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"bumpedAt": {"type":"string"},
 										"closedAt": {"type":["string","null"]},
 										"closedReason": {"anyOf":[{"type":"string","enum":["owner","expired","items_gone","staff"]},{"type":"null"}]},
@@ -40632,7 +40638,7 @@
 									"type": "object",
 									"properties": {
 										"allowOffers": {"type":"boolean"},
-										"autoBump": {"type":"string","enum":["on","paused"]},
+										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"bumpedAt": {"type":"string"},
 										"closedAt": {"type":["string","null"]},
 										"closedReason": {"anyOf":[{"type":"string","enum":["owner","expired","items_gone","staff"]},{"type":"null"}]},
@@ -41045,7 +41051,7 @@
 											"type": "object",
 											"properties": {
 												"allowOffers": {"type":"boolean"},
-												"autoBump": {"type":"string","enum":["on","paused"]},
+												"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 												"bumpedAt": {"type":"string"},
 												"closedAt": {"type":["string","null"]},
 												"closedReason": {"anyOf":[{"type":"string","enum":["owner","expired","items_gone","staff"]},{"type":"null"}]},
@@ -41308,7 +41314,7 @@
 									"type": "object",
 									"properties": {
 										"allowOffers": {"type":"boolean"},
-										"autoBump": {"type":"string","enum":["on","paused"]},
+										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"bumpedAt": {"type":"string"},
 										"closedAt": {"type":["string","null"]},
 										"closedReason": {"anyOf":[{"type":"string","enum":["owner","expired","items_gone","staff"]},{"type":"null"}]},
@@ -41689,7 +41695,7 @@
 												"type": "object",
 												"properties": {
 													"allowOffers": {"type":"boolean"},
-													"autoBump": {"type":"string","enum":["on","paused"]},
+													"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 													"bumpedAt": {"type":"string"},
 													"closedAt": {"type":["string","null"]},
 													"closedReason": {"anyOf":[{"type":"string","enum":["owner","expired","items_gone","staff"]},{"type":"null"}]},
@@ -71139,7 +71145,7 @@
 																			"note": {"type":"string"},
 																			"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 																			"status": {"type":"string","enum":["open","bumped","closed"]},
-																			"autoBump": {"type":"string","enum":["on","paused"]},
+																			"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 																			"haves": {
 																				"type": "array",
 																				"items": {
@@ -72118,7 +72124,7 @@
 													"note": {"type":"string"},
 													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 													"status": {"type":"string","enum":["open","bumped","closed"]},
-													"autoBump": {"type":"string","enum":["on","paused"]},
+													"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 													"haves": {
 														"type": "array",
 														"items": {
@@ -72238,7 +72244,7 @@
 										"note": {"type":"string"},
 										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 										"status": {"type":"string","enum":["open","bumped","closed"]},
-										"autoBump": {"type":"string","enum":["on","paused"]},
+										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"haves": {
 											"type": "array",
 											"items": {
@@ -72385,7 +72391,7 @@
 										"note": {"type":"string"},
 										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 										"status": {"type":"string","enum":["open","bumped","closed"]},
-										"autoBump": {"type":"string","enum":["on","paused"]},
+										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"haves": {
 											"type": "array",
 											"items": {
@@ -72478,7 +72484,7 @@
 										"note": {"type":"string"},
 										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 										"status": {"type":"string","enum":["open","bumped","closed"]},
-										"autoBump": {"type":"string","enum":["on","paused"]},
+										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"haves": {
 											"type": "array",
 											"items": {
@@ -72614,7 +72620,7 @@
 										"note": {"type":"string"},
 										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 										"status": {"type":"string","enum":["open","bumped","closed"]},
-										"autoBump": {"type":"string","enum":["on","paused"]},
+										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"haves": {
 											"type": "array",
 											"items": {
@@ -72747,7 +72753,7 @@
 										"note": {"type":"string"},
 										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 										"status": {"type":"string","enum":["open","bumped","closed"]},
-										"autoBump": {"type":"string","enum":["on","paused"]},
+										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"haves": {
 											"type": "array",
 											"items": {
@@ -72890,7 +72896,7 @@
 													"note": {"type":"string"},
 													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 													"status": {"type":"string","enum":["open","bumped","closed"]},
-													"autoBump": {"type":"string","enum":["on","paused"]},
+													"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 													"haves": {
 														"type": "array",
 														"items": {
