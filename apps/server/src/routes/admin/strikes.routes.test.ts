@@ -3,6 +3,8 @@
 // strike back, staff whose role covers only some servers, and who sees what.
 import { beforeAll, describe, expect, spyOn, test } from "bun:test";
 import {
+	BanAppealMessageModel,
+	BanAppealModel,
 	BanModel,
 	BanReviewModel,
 	NotificationModel,
@@ -24,6 +26,7 @@ const { isBanOpenPath } = await import("../../lib/ban-gate");
 const { sweepStrikeBans } = await import("../../services/admin/strike-ban");
 const { recordStrike } = await import("../../services/admin/strikes");
 const { withTransaction } = await import("@hype/db/lib/tx");
+const { createBanAppeal } = await import("../../services/support/ban-appeals");
 
 const REASON = "Spawn camping after a warning";
 
@@ -326,6 +329,45 @@ describe("taking a strike back", () => {
 				message: TOOK_BACK,
 			})
 		).toBe(1);
+	});
+
+	test("answers the open appeal, unless another ban is left", async () => {
+		const appealAfter = async (otherBan: boolean) => {
+			const player = await makeUser("user");
+			await given(staff.mod, player);
+			await given(staff.mod, player);
+			const third = await given(staff.mod, player);
+			expect(third.banned).toBe(true);
+			const { number } = await createBanAppeal(
+				{
+					name: player.name,
+					role: "user",
+					steamId: player.steamId,
+					userId: player.id,
+				},
+				"The third strike was not me, please check the demo."
+			);
+			if (otherBan) {
+				await BanModel.create({
+					bannedById: staff.admin.id,
+					permanent: true,
+					reason: "Aimbot",
+					steamId: player.steamId,
+					userId: player.id,
+				});
+			}
+			expect((await remove(staff.admin, third.id)).status).toBe(200);
+			const appeal = await BanAppealModel.findOne({ number }).lean();
+			const answers = await BanAppealMessageModel.find({
+				appealId: appeal?._id,
+			}).lean();
+			return { answers: answers.map((a) => a.message), status: appeal?.status };
+		};
+		expect(await appealAfter(false)).toEqual({
+			answers: ["Staff took back a strike, and that lifted your ban."],
+			status: "accepted",
+		});
+		expect(await appealAfter(true)).toEqual({ answers: [], status: "new" });
 	});
 });
 
