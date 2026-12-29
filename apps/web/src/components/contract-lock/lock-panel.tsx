@@ -1,11 +1,12 @@
 import { cn } from "@hype/ui/lib/utils";
-import { ArrowRightIcon, CheckIcon, LockIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
 import { Count } from "@/components/contracts-hub/task-bar";
 import { CurrencyText } from "@/components/core/currency-amount";
+import { DoneMark } from "@/components/steps/done-mark";
 import { CountStepper, DoneStepper, Stepper } from "@/components/steps/stepper";
 import { partSegments } from "@/components/steps/stepper-model";
 import { TAP_LINE } from "@/lib/tap-area";
@@ -15,24 +16,6 @@ import { type LockStep, nextStep } from "./lock-model";
 
 const segmentsOf = (steps: readonly LockStep[]) =>
 	partSegments(steps.map(({ count, done, key }) => ({ count, done, id: key })));
-
-/** Done or still to do, in front of a line of the checklist. */
-function Mark({ done }: { done: boolean }) {
-	const Icon = done ? CheckIcon : LockIcon;
-	return (
-		<span
-			className={cn(
-				"inline-flex size-5 shrink-0 items-center justify-center rounded-full",
-				done
-					? "bg-success text-background"
-					: "bg-tint-strong text-muted-foreground"
-			)}
-		>
-			<Icon aria-hidden="true" className="size-3" />
-			<span className="sr-only">{done ? "Done: " : "Still to do: "}</span>
-		</span>
-	);
-}
 
 /**
  * One requirement: its words, a link to what counts for it, and how far. One
@@ -44,7 +27,7 @@ function Need({ marked, step }: { marked: boolean; step: LockStep }) {
 	return (
 		<>
 			<div className="flex items-start gap-2 font-medium text-sm leading-5">
-				{marked ? <Mark done={done} /> : null}
+				{marked ? <DoneMark done={done} /> : null}
 				{href && !done ? (
 					<Link
 						className={cn(
