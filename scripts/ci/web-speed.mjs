@@ -7,7 +7,8 @@
 // install.
 //
 // `SPEED_PAGES`: paths on titan.tf or full ma.titan.tf addresses, split by
-// spaces. `SPEED_MODES`: the low performance modes to load them in (#1646):
+// spaces; `/u/first` is the profile of the first player on the leaderboards,
+// whose name and number are in no log or table. `SPEED_MODES`: the low performance modes to load them in (#1646):
 // "auto" is a player's first visit, where the site itself turns it on for a
 // weak device; "off" and "on" are a player's own pick. With "off" the 3D is
 // drawn in software, which no real phone does. Each number is the median of
@@ -33,7 +34,15 @@ const PATTERN = /^[\w\-/.*:]+$/;
 const GIT_BASH_ROOT = /(?<!\S)[A-Z]:\/(?:Program Files\/)?Git\//g;
 const GIT_BASH_DRIVE = /(?<!\S)([A-Z]):\//g;
 const SITE = "https://titan.tf";
-const addressOf = (page) => (page.startsWith("/") ? `${SITE}${page}` : page);
+const FIRST_PROFILE = "/u/first";
+const PROFILE_LINK = /href="(\/u\/\d+)"/;
+const PLAYER_NUMBER = /\d{17}/g;
+let firstProfile = "";
+const addressOf = (page) => {
+	const path = page === FIRST_PROFILE ? firstProfile : page;
+	return path.startsWith("/") ? `${SITE}${path}` : path;
+};
+const withoutPlayers = (text) => text.replaceAll(PLAYER_NUMBER, "(player)");
 const wordsOf = (text) => (text ?? "").split(WORDS).filter(Boolean);
 /**
  * Git Bash on Windows rewrites a path before `gh` sends it: `/shop` arrives as
@@ -69,6 +78,15 @@ if (
 if (!without.every((pattern) => PATTERN.test(pattern))) {
 	console.error("SPEED_WITHOUT must be patterns such as *.woff2 */art/drawn/*");
 	process.exit(64);
+}
+
+if (pages.includes(FIRST_PROFILE)) {
+	const boards = await (await fetch(`${SITE}/leaderboards`)).text();
+	firstProfile = PROFILE_LINK.exec(boards)?.[1] ?? "";
+	if (!firstProfile) {
+		console.error("The leaderboards show no player to measure a profile of");
+		process.exit(1);
+	}
 }
 
 const MBIT = 125_000;
@@ -365,7 +383,7 @@ const stepsOf = ({ steps }) =>
 	steps
 		.map(
 			({ at, size, spoken, text, what }) =>
-				`${(at / 1000).toFixed(1)} s ${what} ${size} px${text ? ` "${text}"` : ""}${spoken ? " (spoken, left out)" : ""}`
+				`${(at / 1000).toFixed(1)} s ${what} ${size} px${text && !firstProfile ? ` "${text}"` : ""}${spoken ? " (spoken, left out)" : ""}`
 		)
 		.join(" > ");
 
@@ -390,7 +408,9 @@ for (const device of DEVICES) {
 						results[index].push(await load(chrome, device, path, mode, extra));
 					} catch (error) {
 						console.error(
-							`${device.name} ${path} ${mode}: ${String(error).slice(0, 200)}`
+							withoutPlayers(
+								`${device.name} ${path} ${mode}: ${String(error).slice(0, 200)}`
+							)
 						);
 					}
 				}
@@ -413,11 +433,15 @@ for (const device of DEVICES) {
 			}
 			if (process.env.SPEED_WHY === "1") {
 				try {
-					reasons.push(...(await why(chrome, device, path, mode)));
+					reasons.push(
+						...(await why(chrome, device, path, mode)).map(withoutPlayers)
+					);
 				} catch (error) {
 					failed += 1;
 					console.error(
-						`why ${device.name} ${path}: ${String(error).slice(0, 200)}`
+						withoutPlayers(
+							`why ${device.name} ${path}: ${String(error).slice(0, 200)}`
+						)
 					);
 				}
 			}

@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       pages:
-        description: "Paths on titan.tf or full https://ma.titan.tf/ addresses, split by spaces"
+        description: "Paths on titan.tf or full https://ma.titan.tf/ addresses, split by spaces; /u/first is a profile, no name in the log"
         required: true
         default: "/ /shop"
       modes:
