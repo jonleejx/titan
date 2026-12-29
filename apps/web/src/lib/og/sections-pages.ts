@@ -24,6 +24,8 @@ export interface SectionCard {
 const SCENES = "/landing/scenes";
 /** Pictures put together from the site's own item art, 1120 x 1260. */
 const PANELS = "/og/panels";
+/** Photos of the pages themselves (scripts/ci/section-shots.mjs). */
+const STAGES = "/og/sections";
 
 /** Keys are paths without the leading slash. */
 export const PAGE_CARDS = {
@@ -215,7 +217,8 @@ export const PAGE_CARDS = {
 		alt: "The theme maker on titan.tf",
 		kind: "Themes",
 		line: "Your scene, your colors, your fonts and a moving effect, for your profile and the whole website.",
-		picture: `${SCENES}/kitchen.webp`,
+		picture: `${STAGES}/theme.webp`,
+		stage: true,
 		title: "Design your theme",
 	},
 	"titan-2": {
@@ -236,7 +239,8 @@ export const PAGE_CARDS = {
 		alt: "The Weapondex: every weapon on titan.tf",
 		kind: "Weapondex",
 		line: "Every weapon on Titan: who carries it, where it comes from and the tiers it can have.",
-		picture: "/landing/x1000.webp",
+		picture: `${STAGES}/weapons.webp`,
+		stage: true,
 		title: "Weapondex",
 	},
 	"win-run": {

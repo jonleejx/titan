@@ -18,6 +18,13 @@ const UNIT: Record<EligibilityCheck["unit"], (n: number) => string> = {
 	yes: (n) => (n > 0 ? "Done" : "Not yet"),
 };
 
+/** The word of a yes or no check. A ban is not something still to come (#5376). */
+function answerOf(check: EligibilityCheck): string {
+	return check.key === "cleanRecord" && !check.met
+		? "Banned"
+		: UNIT.yes(check.have);
+}
+
 /** One segment for each requirement, with how many are met. */
 export function ChecksStepper({
 	checks,
@@ -64,7 +71,7 @@ export function CheckRow({
 									c.met ? "text-success" : "text-muted-foreground"
 								)}
 							>
-								{UNIT.yes(c.have)}
+								{answerOf(c)}
 							</span>
 						) : (
 							<span className="font-mono text-muted-foreground text-xs tabular-nums">

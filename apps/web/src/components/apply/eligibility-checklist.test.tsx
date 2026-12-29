@@ -40,3 +40,10 @@ describe("CheckRow: Discord", () => {
 		expect(row({ have: 1, met: true })).not.toContain("<button");
 	});
 });
+
+test("CheckRow: an active ban reads Banned, not Not yet (#5376)", () => {
+	const out = row({ key: "cleanRecord", label: "No bans in the last 90 days" });
+	expect(out).toContain("Banned");
+	expect(out).not.toContain("Not yet");
+	expect(row({})).toContain("Not yet");
+});
