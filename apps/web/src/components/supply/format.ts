@@ -7,7 +7,7 @@ import type {
 	SupplyOrder,
 } from "@hype/contracts/supply";
 
-import { formatCredits, formatNumber } from "@/lib/format";
+import { countLabel, formatCredits, formatNumber } from "@/lib/format";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -19,7 +19,7 @@ const DAY = 24 * HOUR;
  */
 export const chargeLabel = (currency: string, price: number): string =>
 	currency === "gems"
-		? `${formatNumber(price)} gems`
+		? countLabel(price, "gem")
 		: formatCredits(price, { unit: true });
 
 /**
