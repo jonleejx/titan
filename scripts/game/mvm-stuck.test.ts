@@ -74,6 +74,7 @@ function body(source: string, head: string) {
 	return source.slice(start, source.indexOf("\n}\n", start));
 }
 
+const GORGE_ROW = /\t\t\[-?\d+(, -?\d+){8}\],/g;
 const BOMB_TAG = /NAVFIX_GIANT_BOMB_TAG "\w*bomb_carrier"/;
 
 describe("stuck MvM robots (#1543)", () => {
@@ -248,6 +249,32 @@ describe("stuck MvM robots (#1543)", () => {
 		expect(navfix).toContain("from.Disconnect(to)");
 		// Only where the other way is there to take instead.
 		expect(navfix).toContain("!from.IsConnected(stays, 4)");
+	});
+
+	test("5Gorge's robots are not sent into the dead ends (#5095)", () => {
+		expect(navfix).toContain('Mvm_MapContains("mvm_5gorge")');
+		const script = navfix.slice(
+			navfix.indexOf("NAVFIX_5GORGE[] ="),
+			navfix.indexOf('TitanNavFix_5Gorge()\\n";')
+		);
+		expect(script.match(GORGE_ROW)).toHaveLength(16);
+		expect(script).toContain("from.Disconnect(to)");
+		// Only where the other way is there to take instead.
+		expect(script).toContain("!from.IsConnected(stays, 4)");
+	});
+
+	test("5Gorge's giants keep out of the low side ways of the robot spawn (#5095)", () => {
+		expect(body(giants, "void NavFix_GiantsOnMapInit(")).toContain(
+			"NavFix_Giants5Gorge();"
+		);
+		const own = body(giants, "static void NavFix_Giants5Gorge(");
+		expect(own).toContain('avoid.Append("classname", "func_nav_avoid");');
+		expect(own).toContain('avoid.Append("tags", NAVFIX_GIANT_BOMB_TAG);');
+		// Another version of the map without that trigger stays as it is.
+		expect(own).toContain("if (model[0] != '*')");
+		expect(body(giants, "void NavFix_GiantsOnMapStart(")).toContain(
+			"Mvm_MapContains(NAVFIX_GIANT_MAP_5GORGE)"
+		);
 	});
 
 	test("Hellburg's giants are not sent through the window of the tower (#4182)", () => {

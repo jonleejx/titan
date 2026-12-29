@@ -32,6 +32,12 @@
 // the way out of it (#4580). Robots of every size aim for a point behind the crate and stop. That way goes, in
 // both directions; the open way beside the crate leads to the same place.
 //
+// On 5Gorge robots stopped at eight places (#5095). Five go here: the corner of the way out of the robot spawn,
+// a gap of 29 units behind a crate, the low space under slanted posts, a window sill too high to jump on, and
+// a closed-off corner under stairs. No robot fits into or onto those, and each has an open way beside it.
+// Giants also stopped at two low side ways of the spawn: navfix-giants.sp. The two main gates are too low for
+// giants and there is no other way, so there the stuck watch still helps them.
+//
 // navfix-doors.sp puts the doors of RED's spawn right (#4211), navfix-giants.sp keeps giants out of a low
 // tunnel (#4581).
 //
@@ -209,6 +215,46 @@ static const char NAVFIX_UPROAR[] =
 ... "}\n"
 ... "TitanNavFix_Uproar()\n";
 
+// "tsn <ways that are gone>", -1 when none of the places is there. Each row: from, to, the way that stays.
+static const char NAVFIX_5GORGE[] =
+	"function TitanNavFix_5Gorge() {\n"
+... "	local cut = -1\n"
+... "	foreach (w in [\n"
+... "		[-6975, -4925, -182, -7150, -5075, -182, -6750, -4988, -182],\n"
+... "		[-5538, 2112, 106, -5650, 2062, 106, -5562, 2275, 106],\n"
+... "		[-5738, 2088, 106, -5700, 2062, 106, -5738, 2138, 106],\n"
+... "		[-6688, -1100, 74, -6712, -1162, 74, -6850, -862, 42],\n"
+... "		[-6688, -1100, 74, -6688, -1162, 78, -6850, -862, 42],\n"
+... "		[-6688, -1100, 74, -6638, -1138, 78, -6850, -862, 42],\n"
+... "		[-6825, -1125, 74, -6712, -1162, 74, -6688, -1100, 74],\n"
+... "		[-6638, -1088, 74, -6638, -1138, 78, -6688, -1100, 74],\n"
+... "		[-6625, -1188, 43, -6638, -1138, 78, -6550, -1300, -44],\n"
+... "		[-6400, -2025, -19, -6475, -2112, 42, -6238, -2025, 9],\n"
+... "		[-6400, -2025, -19, -6375, -2088, 79, -6238, -2025, 9],\n"
+... "		[-6012, -2388, -86, -5812, -2375, -86, -5962, -2612, -86],\n"
+... "		[-5650, -2600, -86, -5788, -2438, -86, -5575, -2375, -86],\n"
+... "		[-5650, -2600, -86, -5812, -2450, -86, -5575, -2375, -86],\n"
+... "		[-5812, -2500, -86, -5812, -2450, -86, -5962, -2612, -86],\n"
+... "		[-5750, -2375, -16, -5788, -2312, -86, -5650, -2600, -86],\n"
+... "	]) {\n"
+... "		local from = NavMesh.GetNavArea(Vector(w[0], w[1], w[2]), 40.0), to = NavMesh.GetNavArea(Vector(w[3], w[4], w[5]), 40.0)\n"
+... "		local stays = NavMesh.GetNavArea(Vector(w[6], w[7], w[8]), 40.0)\n"
+... "		if (from == null || to == null || stays == null || from == to || from == stays || to == stays)\n"
+... "			continue\n"
+... "		if (!from.IsConnected(stays, 4))\n"
+... "			continue\n"
+... "		if (cut < 0)\n"
+... "			cut = 0\n"
+... "		if (from.IsConnected(to, 4)) {\n"
+... "			from.Disconnect(to)\n"
+... "			if (!from.IsConnected(to, 4))\n"
+... "				cut++\n"
+... "		}\n"
+... "	}\n"
+... "	self.KeyValueFromString(\"targetname\", \"tsn \" + cut)\n"
+... "}\n"
+... "TitanNavFix_5Gorge()\n";
+
 void NavFix_OnMapStart()
 {
 	NavFix_GiantsOnMapStart();
@@ -240,6 +286,10 @@ void NavFix_OnMapStart()
 	else if (Mvm_MapContains("mvm_uproar"))
 	{
 		CreateTimer(NAVFIX_DELAY, Timer_NavFixUproar, _, TIMER_FLAG_NO_MAPCHANGE);
+	}
+	else if (Mvm_MapContains("mvm_5gorge"))
+	{
+		CreateTimer(NAVFIX_DELAY, Timer_NavFix5Gorge, _, TIMER_FLAG_NO_MAPCHANGE);
 	}
 }
 
@@ -384,5 +434,23 @@ public Action Timer_NavFixUproar(Handle timer)
 		return Plugin_Stop;
 	}
 	LogMessage("titan-mvm: Uproar crate no longer in the way, %d ways removed (#4580)", cut);
+	return Plugin_Stop;
+}
+
+public Action Timer_NavFix5Gorge(Handle timer)
+{
+	char reply[32];
+	if (!TitanSpots_PathAsk(NAVFIX_5GORGE, reply, sizeof(reply)) || strncmp(reply, "tsn ", 4) != 0)
+	{
+		LogMessage("titan-mvm: 5Gorge's dead ends not checked, the map script did not answer (#5095)");
+		return Plugin_Stop;
+	}
+	int cut = StringToInt(reply[4]);
+	if (cut < 0)
+	{
+		LogMessage("titan-mvm: 5Gorge's dead ends not found in this map's nav, nothing changed (#5095)");
+		return Plugin_Stop;
+	}
+	LogMessage("titan-mvm: 5Gorge's dead ends closed to robots, %d ways removed (#5095)", cut);
 	return Plugin_Stop;
 }
