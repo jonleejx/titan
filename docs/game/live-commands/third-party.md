@@ -157,7 +157,7 @@ The `sm_` commands of the stock SourceMod, Ultimate Mapchooser and third-party p
 | --- | --- | --- | --- | --- |
 | `sm_trail` | player |  | Trail menu | Nickelony/Trails-Chroma (2.4-era commit) |
 | `sm_trails` | player |  | Trail menu | Nickelony/Trails-Chroma (2.4-era commit) |
-| `sm_hide` | player |  | Hide other players' trails | Nickelony/Trails-Chroma (2.4-era commit) |
+| `sm_hide` | player |  | Hide other players' trails, and on Surf, Bunny Hop and Jump maps the players too | Nickelony/Trails-Chroma (2.4-era commit) |
 
 ## Super Spray Handler
 

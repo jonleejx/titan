@@ -177,7 +177,7 @@ export const OPTIONS_MESSAGES: readonly string[] = [
 	"On the Idle server, shows the rank, the kills and the next rank of the strange weapon you hold. In game: !strangehud.",
 	"One calm column: a menu of words, your device's own font, thin lines instead of cards, and no side panels.",
 	"Only me",
-	"Only you and moderators can see your inventory. Item history and the drops feed show you as a private player, and you cannot receive trade offers.",
+	"Only you and moderators can see your inventory and collection. Item history and the drops feed show you as a private player, and you cannot receive trade offers.",
 	"Only you and moderators can see your profile.",
 	"Onyx",
 	"Opacity",

@@ -31,7 +31,7 @@ export interface XpGameHooks {
 async function payLevels(
 	userId: mongoose.Types.ObjectId,
 	{ from, level }: CareerXp,
-	{ ref }: XpLedgerLine,
+	{ reason, ref }: XpLedgerLine,
 	session: mongoose.ClientSession,
 	event?: EventCtx
 ): Promise<void> {
@@ -45,7 +45,9 @@ async function payLevels(
 							type: ref.type,
 						}
 					: { id: userId, type: "User" },
-				type: "site.levelUp",
+				// What gave the XP: levels from the arcade and the farm get no bonus
+				// credits (../game/core/play-credits.ts).
+				type: `site.${reason}`,
 				userId,
 			},
 			session

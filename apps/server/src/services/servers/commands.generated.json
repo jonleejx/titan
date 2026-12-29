@@ -2115,7 +2115,7 @@
 		"alias": "",
 		"category": "More server plugins",
 		"command": "!hide",
-		"description": "Hide other players' trails"
+		"description": "Hide other players' trails, and on Surf, Bunny Hop and Jump maps the players too"
 	},
 	{
 		"alias": "!pads",

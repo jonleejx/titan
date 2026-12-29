@@ -78,6 +78,8 @@ describe("grantProfileXp", () => {
 			["credits", "site:levelUp", "FarmHarvest"],
 		]);
 		expect(String(rows[0]?.refId)).toBe(String(line.ref.id));
+		// The bonus credits for play look at this (../game/core/play-credits.ts).
+		expect(rows[0]?.meta).toMatchObject({ type: "site.farm.harvest" });
 		const credits = (await profileOf(A))?.credits ?? 0;
 		expect(credits).toBeGreaterThanOrEqual(100);
 
