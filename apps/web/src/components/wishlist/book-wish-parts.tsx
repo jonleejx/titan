@@ -22,6 +22,7 @@ import {
 	tileLine,
 } from "./book-wishes";
 import { useBookWishes } from "./book-wishes-provider";
+import { useViewWishlist } from "./use-view-wishlist";
 import { useRefreshWishlist } from "./use-wishlist";
 import { WishButton } from "./wish-button";
 
@@ -90,6 +91,7 @@ export function AddMissing({
 }) {
 	const wishes = useBookWishes();
 	const refresh = useRefreshWishlist();
+	const viewList = useViewWishlist();
 	const add = useMutation({
 		meta: { refreshed: true },
 		mutationFn: () =>
@@ -98,7 +100,8 @@ export function AddMissing({
 			),
 		onError: toastError,
 		onSettled: refresh,
-		onSuccess: ({ added }) => toast.success(addedLine(added)),
+		onSuccess: ({ added }) =>
+			toast.success(addedLine(added), { action: viewList }),
 	});
 	if (wishes?.kind !== "own") {
 		return null;

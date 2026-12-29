@@ -52,6 +52,8 @@ const FILTER_CHIP = /^On my wishlist/;
 const FILL_LINE = /^You can fill \d+ gaps?$/;
 const BIRTHDAY = /^Birthday (today|this week)$/;
 const PLAYER_LIST = /\/u\/\d+\/wishlist$/;
+const OWN_LIST = /\/u\/\d+\/wishlist#profile-tabs$/;
+const SHOP_CHIP = /^Wishlist/;
 const CART = /\/cart$/;
 
 const RENAME = `
@@ -249,6 +251,37 @@ test("wishlist (#4987): the heart in the shop, also after Back", async ({
 	await closeWindow(page, dialog);
 	await expect(heart).toHaveAttribute("aria-pressed", "false");
 	await expect.poll(() => savedIds(api), SLOW).toEqual([]);
+
+	// Every way to your own list ends on the one page of it.
+	await heart.click();
+	await page.getByRole("button", { name: "View wishlist" }).click(SLOW);
+	await expect(page).toHaveURL(OWN_LIST, SLOW);
+	await expect(rowOf(page, trail)).toBeVisible(SLOW);
+	await page.goto("/collection");
+	await page
+		.getByRole("navigation", { name: "Inventory pages" })
+		.getByRole("link", { name: "Wishlist" })
+		.click(SLOW);
+	await expect(page).toHaveURL(OWN_LIST, SLOW);
+	await page.goto("/shop");
+	await page.getByRole("button", { name: SHOP_CHIP }).first().click(SLOW);
+	const whole = page.getByRole("link", { name: "See your whole wishlist (1)" });
+	await expect(whole).toBeVisible(SLOW);
+	await picture(page, "shop-chip", whole);
+	await expectFits(page);
+	await whole.click();
+	await expect(page).toHaveURL(OWN_LIST, SLOW);
+});
+
+test("wishlist (#4987): /wishlist asks a stranger to sign in", async ({
+	browser,
+}) => {
+	const { context, page } = await stranger(browser);
+	await page.goto("/wishlist");
+	await expect(page.getByText("Sign in to see your wishlist.")).toBeVisible(
+		SLOW
+	);
+	await context.close();
 });
 
 /** Saves the picture a link to this page shows in a chat; its bytes and alt. */

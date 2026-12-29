@@ -15,6 +15,7 @@ import {
 	GiftIcon,
 	HammerIcon,
 	HandshakeIcon,
+	HeartIcon,
 	LandmarkIcon,
 	LibraryBigIcon,
 	LibraryIcon,
@@ -225,6 +226,13 @@ export const economyNavGroup: NavGroup = {
 					icon: LibraryIcon,
 					keywords: ["mvm book", "mvm completion", "star chests"],
 					title: "Collection",
+				},
+				{
+					auth: true,
+					href: "/wishlist",
+					icon: HeartIcon,
+					keywords: ["wishes", "wish list", "favourites", "hearts"],
+					title: "Wishlist",
 				},
 				{
 					auth: true,

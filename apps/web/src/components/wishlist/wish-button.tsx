@@ -8,28 +8,30 @@ import { HeartIcon } from "lucide-react";
 
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useMe } from "@/hooks/use-me";
+import { toast } from "@/lib/toast";
 
+import { useViewWishlist } from "./use-view-wishlist";
 import { useToggleWish, useWishIds } from "./use-wishlist";
 
-/** Heart toggle. Renders nothing when signed out. */
-export function WishButton({
-	itemId,
-	className,
-	withLabel = false,
-}: {
-	itemId: string;
+interface WishButtonProps {
 	className?: string;
+	itemId: string;
 	withLabel?: boolean;
-}) {
+}
+
+/** Heart toggle. Renders nothing when signed out. */
+export function WishButton(props: WishButtonProps) {
 	const { data: me } = useMe();
+	return me ? <Heart {...props} /> : null;
+}
+
+function Heart({ itemId, className, withLabel = false }: WishButtonProps) {
 	const wishes = useWishIds();
 	// The shop's grid hydrates after the category chips have the answer; React
 	// would then keep the server's grey heart, which cannot be pressed (#1931).
 	const data = useHydrated() ? wishes.data : undefined;
 	const toggle = useToggleWish();
-	if (!me) {
-		return null;
-	}
+	const viewList = useViewWishlist();
 	const on = data?.ids.includes(itemId) ?? false;
 	const label = on ? "Remove from wishlist" : "Add to wishlist";
 	const text = on ? "On your wishlist" : "Wishlist";
@@ -41,7 +43,19 @@ export function WishButton({
 			disabled={!data}
 			onClick={(e) => {
 				e.stopPropagation();
-				toggle.mutate({ itemId, on: !on });
+				toggle.mutate(
+					{ itemId, on: !on },
+					{
+						// One message for many hearts in a row; none for taking one off.
+						onSuccess: ({ wished }) =>
+							wished
+								? toast.success("Added to your wishlist", {
+										action: viewList,
+										id: "wishlist-heart",
+									})
+								: toast.dismiss("wishlist-heart"),
+					}
+				);
 			}}
 			size={withLabel ? "sm" : "icon-sm"}
 			title={label}
