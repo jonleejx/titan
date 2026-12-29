@@ -26,15 +26,18 @@ export function ThreadCard({ thread }: { thread: ThreadCardT }) {
 						<p className="text-muted-foreground text-sm">
 							<AuthorLine author={thread.author} /> posted in the forum
 						</p>
+						{/* Two lines, as in the forum: a phone fits few words in one (#4527). */}
 						<Link
-							className="mt-0.5 flex items-center gap-1.5 font-bold text-[17px] leading-snug hover:underline"
+							className="mt-0.5 flex items-start gap-1.5 font-bold text-[17px] leading-snug hover:underline [&>svg]:h-[1lh] [&>svg]:shrink-0"
 							href={`/forum/thread/${thread.id}` as Route}
 							prefetch={false}
 						>
 							{thread.pinned ? <PinIcon className="size-3.5" /> : null}
 							{thread.locked ? <LockIcon className="size-3.5" /> : null}
 							{thread.poll ? <VoteIcon className="size-3.5" /> : null}
-							<span className="truncate">{thread.title}</span>
+							<span className="wrap-anywhere line-clamp-2 min-w-0">
+								{thread.title}
+							</span>
 						</Link>
 					</div>
 					<TimeAgo
