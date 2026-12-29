@@ -150,6 +150,8 @@ interface ShotRow {
 }
 
 export interface SaveOptions {
+	/** Picked by hand (./picks.ts): comes before the drawn stills. */
+	byHand: boolean;
 	/** May become the map's cover (the first picture of a list). */
 	cover: boolean;
 	/** Source versions of the map's other current pictures: they stay. */
@@ -160,7 +162,7 @@ export interface SaveOptions {
 export async function saveScraped(
 	bucket: MediaBucket,
 	shot: ScrapedShot,
-	{ cover, keep }: SaveOptions = { cover: true, keep: [] }
+	{ byHand, cover, keep }: SaveOptions
 ): Promise<{ coverSet: boolean }> {
 	const objectKey = scrapedKey(shot.mapName, shot.sourceVersion);
 	await bucket.put(objectKey, shot.still.bytes);
@@ -199,14 +201,16 @@ export async function saveScraped(
 		{ $set: { status: "hidden" } }
 	);
 	return {
-		coverSet: cover && (await setCover(shot.mapName, String(saved._id))),
+		coverSet:
+			cover && (await setCover(shot.mapName, String(saved._id), byHand)),
 	};
 }
 
 /** Sets the cover after a new picture; true when it changed or already shows. */
 export async function setCover(
 	mapName: string,
-	newId: string
+	newId: string,
+	byHand = false
 ): Promise<boolean> {
 	const [entry, rows] = await Promise.all([
 		MapEntryModel.findOne({ name: mapName }, { coverId: 1 }).lean<{
@@ -226,13 +230,14 @@ export async function setCover(
 		url: r.url,
 	}));
 	const coverId = entry?.coverId ? String(entry.coverId) : null;
-	const next = coverAfterScrape(coverId, shots, newId);
+	const next = coverAfterScrape(coverId, shots, newId, byHand);
 	if (!next) {
 		return false;
 	}
 	// A map without a record whose best picture is the new one already
-	// shows it (list-sources.ts `coverOf`): no record is made for it.
-	if (!entry && next === newId) {
+	// shows it (list-sources.ts `coverOf`): no record is made for it. One picked
+	// by hand needs the record, or a drawn still would show.
+	if (!(entry || byHand) && next === newId) {
 		return true;
 	}
 	await MapEntryModel.updateOne(

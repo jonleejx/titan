@@ -198,4 +198,16 @@ describe("choices", () => {
 		expect(coverAfterScrape(null, shots, "s")).toBe("s");
 		expect(coverAfterScrape("m", shots, "s")).toBe("s");
 	});
+
+	test("a hand pick wins from a drawn still, not from an upload (#5232)", () => {
+		const drawn = [cover("p", "spectator"), cover("s", "scraped")];
+		expect(coverAfterScrape("p", drawn, "s", true)).toBe("s");
+		expect(coverAfterScrape(null, drawn, "s", true)).toBe("s");
+		expect(coverAfterScrape("s", drawn, "s", true)).toBeNull();
+		const staff = [cover("u", "upload"), ...drawn];
+		expect(coverAfterScrape("u", staff, "s", true)).toBeNull();
+		expect(coverAfterScrape("p", staff, "s", true)).toBe("u");
+		const menu = [cover("m", "upload", "menu"), ...drawn];
+		expect(coverAfterScrape("m", menu, "s", true)).toBe("s");
+	});
 });

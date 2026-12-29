@@ -293,19 +293,26 @@ export interface CoverShot {
  * The cover to write once a scraped shot is saved, or null to keep the
  * record as it is. A cover staff chose among other pictures stays; else the
  * newest picture of a better kind wins (@hype/contracts/maps-cover); else the
- * new scraped shot. A menu picture never wins over a real view of the map.
+ * new scraped shot. A menu picture never wins over a real view of the map. A
+ * shot picked by hand (./picks.ts) gives way to a picture staff uploaded only.
  */
 export function coverAfterScrape(
 	coverId: string | null,
 	shots: readonly CoverShot[],
-	scrapedId: string
+	scrapedId: string,
+	byHand = false
 ): string | null {
 	const approved = shots.filter((s) => s.status === "approved");
+	const views = approved.filter((s) => !isMenuPicture(s.url));
+	if (byHand) {
+		const uploads = views.filter((s) => s.kind === "upload");
+		const next = pickCover(uploads, coverId)?.id ?? scrapedId;
+		return next === coverId ? null : next;
+	}
 	const current = approved.find((s) => s.id === coverId);
 	if (current && current.kind !== "scraped" && !isMenuPicture(current.url)) {
 		return null;
 	}
-	const views = approved.filter((s) => !isMenuPicture(s.url));
 	const best = pickCover(views, null);
 	const better = best && coverRank(best.kind) < coverRank("scraped");
 	const next = better ? best.id : scrapedId;

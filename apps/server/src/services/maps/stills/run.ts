@@ -264,7 +264,11 @@ async function stillsOf(ctx: Context, ref: MapRef): Promise<Outcome> {
 	for (const [at, pick] of picks.entries()) {
 		outcomes.push(
 			// biome-ignore lint/performance/noAwaitInLoops: one picture at a time, the cover first.
-			await stillOf(ctx, ref, pick, { cover: at === 0, keep })
+			await stillOf(ctx, ref, pick, {
+				byHand: pick.kind !== "auto",
+				cover: at === 0,
+				keep,
+			})
 		);
 	}
 	return (
