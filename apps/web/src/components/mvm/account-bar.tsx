@@ -180,12 +180,7 @@ export function AccountBar({
 								value={visibility}
 							/>
 						</div>
-						<Button
-							busy={save.isPending}
-							className={TOUCH_ROW}
-							onClick={press}
-							size="sm"
-						>
+						<Button busy={save.isPending} className={TOUCH_ROW} onClick={press}>
 							{save.isPending ? <Spinner /> : <SaveIcon aria-hidden />}
 							{saveLabel(remote, mine)}
 						</Button>
@@ -195,7 +190,6 @@ export function AccountBar({
 						className={TOUCH_ROW}
 						nativeButton={false}
 						render={<a href={steamSignInUrl(backTo)} />}
-						size="sm"
 					>
 						<SteamIcon className="size-4" />
 						Sign in to save
@@ -205,7 +199,6 @@ export function AccountBar({
 					<Button
 						className={TOUCH_ROW}
 						onClick={() => copyLink(remote)}
-						size="sm"
 						variant="outline"
 					>
 						<LinkIcon data-icon="inline-start" />

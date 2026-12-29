@@ -82,7 +82,6 @@ function DeleteDraft({ onDelete }: { onDelete: () => void }) {
 			<Button
 				className={cn("col-span-3", TOUCH_ROW)}
 				onClick={() => setAsking(true)}
-				size="sm"
 				variant="outline"
 			>
 				<Trash2Icon data-icon="inline-start" />
@@ -95,7 +94,6 @@ function DeleteDraft({ onDelete }: { onDelete: () => void }) {
 			<Button
 				className={cn("col-span-3", TOUCH_ROW)}
 				onClick={onDelete}
-				size="sm"
 				variant="destructive"
 			>
 				Delete this draft
@@ -103,7 +101,6 @@ function DeleteDraft({ onDelete }: { onDelete: () => void }) {
 			<Button
 				className={cn("col-span-3 col-start-4", TOUCH_ROW)}
 				onClick={() => setAsking(false)}
-				size="sm"
 				variant="outline"
 			>
 				Keep it
@@ -352,7 +349,6 @@ export function MissionMaker() {
 					<Button
 						className={cn("col-span-2", TOUCH_ROW)}
 						onClick={() => setStarting(true)}
-						size="sm"
 						variant="outline"
 					>
 						<PlusIcon data-icon="inline-start" />
@@ -366,7 +362,6 @@ export function MissionMaker() {
 								name: `${active.mission.name} copy`,
 							})
 						}
-						size="sm"
 						variant="outline"
 					>
 						<CopyPlusIcon data-icon="inline-start" />
@@ -376,7 +371,6 @@ export function MissionMaker() {
 						aria-expanded={importing}
 						className={cn("col-span-3", TOUCH_ROW)}
 						onClick={() => setImporting((open) => !open)}
-						size="sm"
 						variant={importing ? "secondary" : "outline"}
 					>
 						<FileUpIcon data-icon="inline-start" />
@@ -385,7 +379,6 @@ export function MissionMaker() {
 					<Button
 						className={cn("col-span-3", TOUCH_ROW)}
 						onClick={() => setBrowsing(true)}
-						size="sm"
 						variant="outline"
 					>
 						<FolderOpenIcon data-icon="inline-start" />

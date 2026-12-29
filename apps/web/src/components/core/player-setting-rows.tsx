@@ -112,7 +112,6 @@ function DraftControl({
 			)}
 			<Button
 				disabled={disabled || !valid || shown.trim() === value}
-				size="sm"
 				type="submit"
 			>
 				{t("Save")}
