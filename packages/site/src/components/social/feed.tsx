@@ -381,7 +381,6 @@ export function ActivityFeed({
 				// A page already on its way is not asked for twice.
 				onMore={() => feed.fetchNextPage({ cancelRefetch: false })}
 				onRecent={ranked ? openRecent : undefined}
-				short={Boolean(author) && isShortRead(data)}
 			/>
 		</section>
 	);

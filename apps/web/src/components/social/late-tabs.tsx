@@ -12,6 +12,7 @@ import type { FeedPage } from "@/components/social/types";
 import { api } from "@/lib/api-client";
 
 import { ActivityFeedChunk, FeedLoading } from "./feed-chunk";
+import { useScrolled } from "./use-scrolled";
 
 /**
  * Their finished MvM runs added up: `read` with the page, else read here once
@@ -34,7 +35,9 @@ export function useRuns(
 
 /**
  * The Activity tab with the same first posts the server would have read. When
- * they do not come, the feed asks once more and says what is wrong.
+ * they do not come, the feed asks once more and says what is wrong. They are
+ * read from the first scroll on, with the feed's code: on a phone they stand
+ * above the side column and must be here before the reader is (#5182).
  */
 export function LateFeed({
 	near,
@@ -43,14 +46,18 @@ export function LateFeed({
 	near: boolean;
 	steamId: string;
 }) {
+	const scrolled = useScrolled();
 	const { data, error } = useQuery({
-		enabled: near,
-		queryFn: () =>
-			api.get<FeedPage>("/api/social/feed", {
+		enabled: near || scrolled,
+		queryFn: () => {
+			// When it fails, the feed's own place says so.
+			import("@/components/social/feed").catch(() => undefined);
+			return api.get<FeedPage>("/api/social/feed", {
 				author: steamId,
 				limit: PROFILE_READ,
 				scope: "all",
-			}),
+			});
+		},
 		queryKey: ["social", "profile-first-posts", steamId],
 		staleTime: Number.POSITIVE_INFINITY,
 	});
