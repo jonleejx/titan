@@ -221,10 +221,12 @@ export function NotificationCenter({
 			<section className="min-w-0 space-y-4">
 				{/* Phone: category chips you can swipe. `relative` keeps the chips'
 				    screen-reader labels (absolute) inside the scroller; without it
-				    they stuck out and made the whole page scroll sideways. */}
+				    they stuck out and made the whole page scroll sideways. The
+				    room above and below a chip (36px) is the rest of its 44px tap area
+				    and shows its focus ring. */}
 				<nav
 					aria-label="Categories"
-					className="page-bleed relative -mt-1 flex gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] md:hidden"
+					className="page-bleed relative -mt-1.5 flex gap-1.5 overflow-x-auto py-1.5 [scrollbar-width:none] md:hidden"
 				>
 					{visibleTabs.map((t) => (
 						<Chip

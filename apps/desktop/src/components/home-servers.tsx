@@ -115,7 +115,9 @@ function ServerRow({
 				size="icon-sm"
 				variant="ghost"
 			>
-				<StarIcon className={cn(favourite && "fill-brand text-brand")} />
+				<StarIcon
+					className={cn(favourite && "fill-brand-text text-brand-text")}
+				/>
 			</Button>
 			<div className="@max-sm:hidden h-11 w-[4.5rem] shrink-0 overflow-hidden rounded-lg bg-muted">
 				<MapArt server={server} />

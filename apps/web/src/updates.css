@@ -188,6 +188,8 @@
 
 	/* Major: a full card in the kind's colour with a faint diagonal stripe. */
 	.upd-card[data-major] {
+		/* Grey words (the date) fade out on a full colour. */
+		--muted-foreground: color-mix(in oklab, var(--foreground) 92%, transparent);
 		grid-template-columns: 5.5rem minmax(0, 1fr);
 		background:
 			repeating-linear-gradient(
