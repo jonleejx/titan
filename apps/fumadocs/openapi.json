@@ -53334,6 +53334,58 @@
 				"x-required-role": "mod"
 			}
 		},
+		"/api/servers/admin/configs/multi-mod": {
+			"get": {
+				"operationId": "get_api_servers_admin_configs_multi_mod",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {"items":{"type":"array","items":{"type":"object","properties":{"existing":{"anyOf":[{"type":"object","properties":{"key":{"type":"string"},"name":{"type":"string"}},"required":["key","name"],"additionalProperties":false},{"type":"null"}]},"leftOut":{"type":"array","items":{"type":"string"}},"mapCount":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"matches":{"type":"array","items":{"type":"string"}},"name":{"type":"string"},"pluginCount":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"settingCount":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["existing","leftOut","mapCount","matches","name","pluginCount","settingCount"],"additionalProperties":false}}},
+									"required": ["items"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Game modes of the Multi-Mod files, and which are here already",
+				"security": [{"session":[]}],
+				"x-required-role": "mod"
+			},
+			"post": {
+				"operationId": "post_api_servers_admin_configs_multi_mod",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {"type":"array","items":{"type":"object","properties":{"existing":{"anyOf":[{"type":"object","properties":{"key":{"type":"string"},"name":{"type":"string"}},"required":["key","name"],"additionalProperties":false},{"type":"null"}]},"leftOut":{"type":"array","items":{"type":"string"}},"mapCount":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"matches":{"type":"array","items":{"type":"string"}},"name":{"type":"string"},"pluginCount":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"settingCount":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["existing","leftOut","mapCount","matches","name","pluginCount","settingCount"],"additionalProperties":false}},
+										"created": {"type":"array","items":{"type":"string"}}
+									},
+									"required": ["items","created"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Create the game modes of the Multi-Mod files that are missing",
+				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "admin"
+			}
+		},
 		"/api/servers/admin/configs/packs": {
 			"post": {
 				"operationId": "post_api_servers_admin_configs_packs",
@@ -56412,7 +56464,7 @@
 				"summary": "Create a server template",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"requestBody": {
-					"content": {"application/json":{"schema":{"type":"object","properties":{"description":{"type":"string","maxLength":300},"name":{"type":"string","maxLength":60},"packIds":{"default":[],"maxItems":30,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"plugins":{"default":[],"maxItems":250,"type":"array","items":{"type":"object","properties":{"name":{"type":"string","maxLength":400},"on":{"type":"boolean"}},"required":["name","on"]}},"poolId":{"default":null,"anyOf":[{"type":"string","pattern":"^[a-f0-9]{24}$"},{"type":"null"}]},"settings":{"default":[],"maxItems":300,"type":"array","items":{"type":"object","properties":{"name":{"type":"string","maxLength":400},"value":{"type":"string","maxLength":400}},"required":["name","value"]}}},"required":["name"]}}},
+					"content": {"application/json":{"schema":{"type":"object","properties":{"description":{"type":"string","maxLength":300},"name":{"type":"string","maxLength":60},"packIds":{"default":[],"maxItems":100,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"plugins":{"default":[],"maxItems":250,"type":"array","items":{"type":"object","properties":{"name":{"type":"string","maxLength":400},"on":{"type":"boolean"}},"required":["name","on"]}},"poolId":{"default":null,"anyOf":[{"type":"string","pattern":"^[a-f0-9]{24}$"},{"type":"null"}]},"settings":{"default":[],"maxItems":300,"type":"array","items":{"type":"object","properties":{"name":{"type":"string","maxLength":400},"value":{"type":"string","maxLength":400}},"required":["name","value"]}}},"required":["name"]}}},
 					"required": true
 				},
 				"security": [{"session":[]}],
@@ -56504,7 +56556,7 @@
 				"summary": "Save a server template; servers get it at the next map",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"requestBody": {
-					"content": {"application/json":{"schema":{"type":"object","properties":{"description":{"type":"string","maxLength":300},"name":{"type":"string","maxLength":60},"packIds":{"maxItems":30,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"plugins":{"maxItems":250,"type":"array","items":{"type":"object","properties":{"name":{"type":"string","maxLength":400},"on":{"type":"boolean"}},"required":["name","on"]}},"poolId":{"anyOf":[{"type":"string","pattern":"^[a-f0-9]{24}$"},{"type":"null"}]},"revision":{"type":"integer","minimum":1,"maximum":9007199254740991},"settings":{"maxItems":300,"type":"array","items":{"type":"object","properties":{"name":{"type":"string","maxLength":400},"value":{"type":"string","maxLength":400}},"required":["name","value"]}}},"required":["revision"]}}},
+					"content": {"application/json":{"schema":{"type":"object","properties":{"description":{"type":"string","maxLength":300},"name":{"type":"string","maxLength":60},"packIds":{"maxItems":100,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"plugins":{"maxItems":250,"type":"array","items":{"type":"object","properties":{"name":{"type":"string","maxLength":400},"on":{"type":"boolean"}},"required":["name","on"]}},"poolId":{"anyOf":[{"type":"string","pattern":"^[a-f0-9]{24}$"},{"type":"null"}]},"revision":{"type":"integer","minimum":1,"maximum":9007199254740991},"settings":{"maxItems":300,"type":"array","items":{"type":"object","properties":{"name":{"type":"string","maxLength":400},"value":{"type":"string","maxLength":400}},"required":["name","value"]}}},"required":["revision"]}}},
 					"required": true
 				},
 				"security": [{"session":[]}],
