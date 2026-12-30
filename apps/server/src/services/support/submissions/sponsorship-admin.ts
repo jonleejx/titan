@@ -122,6 +122,12 @@ async function loadRequest(id: string): Promise<RequestDoc> {
 	return doc;
 }
 
+const statusFixed = () =>
+	supportConflict(
+		"SPONSORSHIP_APPROVED",
+		"This sponsorship is approved; its status no longer changes here."
+	);
+
 /** The `$set` of an edit and the names of the fields it changes. */
 export function sponsorshipChanges(
 	current: RequestDoc,
@@ -130,10 +136,7 @@ export function sponsorshipChanges(
 	const set: Record<string, unknown> = {};
 	if (input.status !== undefined) {
 		if (readStatus(current.status) === "approved") {
-			throw supportConflict(
-				"SPONSORSHIP_APPROVED",
-				"This sponsorship is approved; its status no longer changes here."
-			);
+			throw statusFixed();
 		}
 		set.status = input.status;
 	}
@@ -176,11 +179,20 @@ export async function updateSponsorship(
 	}
 	if (changed.length > 0) {
 		await withTransaction(async (session) => {
-			await SponsorshipRequestModel.updateOne(
-				{ _id: current._id },
+			// Approved since it was read: the creator tag is given, so the status
+			// stays.
+			const saved = await SponsorshipRequestModel.updateOne(
+				{
+					_id: current._id,
+					...(set.status === undefined ? {} : { status: { $ne: "approved" } }),
+				},
 				{ $set: set },
 				{ session }
 			);
+			if (saved.matchedCount === 0) {
+				await loadRequest(id); // 404 when it was deleted
+				throw statusFixed();
+			}
 			await logStaffAction(
 				actor,
 				`edited sponsorship ${id} (${changed.join(", ")})`,
