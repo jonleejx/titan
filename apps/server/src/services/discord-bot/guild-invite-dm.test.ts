@@ -197,6 +197,12 @@ describe("who gets a DM", () => {
 		expect(text).not.toContain("](https://e.");
 		expect(text).toContain("/guilds/FIX>");
 	});
+
+	test("a name's colour tags stay out of the message", () => {
+		const guild = { name: "Fix", tag: "FIX" };
+		expect(inviteDmText(guild, "<#ef8141>Ann")).toStartWith("Ann invited you");
+		expect(inviteDmText(guild, "<#ef8141>")).toStartWith("A player invited");
+	});
 });
 
 describe("a waiting DM is dropped", () => {

@@ -146,6 +146,18 @@ test("a banned player gets no digest", async () => {
 	expect(await digestAt(userId, "2026-12-02T08:00:00Z")).toBeNull();
 });
 
+test("a name's colour tags stay out of the mail", async () => {
+	const userId = await subscriber();
+	await sale(
+		userId,
+		"2026-12-01T20:00:00Z",
+		"<#ef8141> Ann bought item #123456"
+	);
+	expect(messages(await digestAt(userId, "2026-12-02T08:00:00Z"))).toEqual([
+		"Ann bought item #123456",
+	]);
+});
+
 describe("two digests in a row", () => {
 	test("a late one is not repeated the next morning", async () => {
 		const userId = await subscriber();

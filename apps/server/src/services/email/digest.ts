@@ -8,6 +8,7 @@
 // A run that misses 08:00 (a deploy, an outage) catches up until noon local.
 // One mail per player and local day (idempotency key
 // `daily-digest:<userId>:<yyyy-mm-dd>`).
+import { stripNameTags } from "@hype/contracts/colour-codes";
 import { EMAIL_TOPICS, type EmailTopic } from "@hype/contracts/email-prefs";
 import {
 	EmailAddressModel,
@@ -93,8 +94,9 @@ export async function digestData(
 		const items = mine
 			// The message says who and what; the title is the kind ("New Reply").
 			.map((r) =>
-				(r.message?.trim() || r.title?.trim() || "")
+				stripNameTags(r.message?.trim() || r.title?.trim())
 					.replace(WHITESPACE, " ")
+					.trim()
 					.slice(0, ITEM_TEXT_MAX)
 			)
 			.filter(Boolean)
