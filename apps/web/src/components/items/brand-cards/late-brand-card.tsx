@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import {
-	type ComponentType,
+	type FunctionComponent,
 	type ReactNode,
 	type RefObject,
 	Suspense,
@@ -23,7 +23,7 @@ interface DrawnCardProps {
 }
 
 const DrawnCard = dynamic(() =>
-	optionalPart<ComponentType<DrawnCardProps>>(
+	optionalPart<FunctionComponent<DrawnCardProps>>(
 		import("./brand-card").then((m) => m.BrandCard),
 		({ still }: DrawnCardProps) => still
 	)
