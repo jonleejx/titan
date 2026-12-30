@@ -56,3 +56,22 @@ describe("Machine Attacks robots with a set bonus (#5436)", () => {
 		expect(start).toContain("\tMaRobots_Init();\n");
 	});
 });
+
+describe("Machine Attacks robots that start in the wall of their pen (#5730)", () => {
+	const pens = read(join(ROOT, PLUGIN, "ma-pens.sp"));
+
+	test("the plugin looks for them, on these maps only", () => {
+		const start = read(join(ROOT, PLUGIN, "ma-vanilla.sp"));
+		expect(start).toContain('#include "titan-mvm/ma-pens.sp"');
+		expect(start).toContain("\tMaPens_Init();\n");
+		expect(pens).toContain(
+			'if (!Mvm_MapContains("mvm_ma_") || !Walls_Running())'
+		);
+	});
+
+	test("a robot only goes to a spot that is free of walls", () => {
+		const move = pens.indexOf("TeleportEntity(");
+		expect(move).toBeGreaterThan(pens.indexOf("MaPens_InWall(client, spot"));
+		expect(move).toBeGreaterThan(pens.indexOf("!Stuck_HullClear(spot"));
+	});
+});

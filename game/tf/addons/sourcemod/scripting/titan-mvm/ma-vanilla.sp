@@ -20,6 +20,7 @@
 // damage still follow the defenders. titan_mvm_scale_ma_count 1 turns the cut back on there.
 
 #include "titan-mvm/ma-robots.sp"
+#include "titan-mvm/ma-pens.sp"
 
 static ConVar g_cvScaleMaCount;
 
@@ -28,6 +29,7 @@ void MaVanilla_Init()
 	g_cvScaleMaCount = CreateConVar("titan_mvm_scale_ma_count", "0", "Fewer robots per wave and alive at once below 6 defenders (titan_mvm_scale_count, titan_mvm_scale_alive) also on Machine Attacks maps (0 off: they keep every robot and the server's tf_mvm_max_invaders)", _, true, 0.0, true, 1.0);
 	g_cvScaleMaCount.AddChangeHook(Scale_OnCvarChanged);
 	MaRobots_Init();
+	MaPens_Init();
 }
 
 /** The player-count robot cut (scale.sp, scale-wave.sp) runs on this map: off on Machine Attacks maps (#1345). */
