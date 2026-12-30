@@ -19,7 +19,8 @@
 import { everybodySees } from "./channel-access";
 import type { DiscordSend } from "./discord-queue";
 import { field, snowflake } from "./dm-reply";
-import { clip, type Embed, jumpLink, type Post, userName } from "./guild-logs";
+import { type Embed, jumpLink, type Post, userName } from "./guild-logs";
+import { clip } from "./text";
 
 export const STAR = "⭐";
 export const DEFAULT_STARBOARD_MIN = 3;
