@@ -123,11 +123,13 @@ bool Npc_Goal(int client, float goal[3])
 
 /**
  * A place on the ground for the pet next to `goal`, where its owner stands: on the nav mesh, else on the floor, else
- * where they stand themselves. False when there is no floor at all.
+ * where they stand themselves. False when there is no floor at all. The first one from which it can walk back as far
+ * as it is long comes before the others: one in a corner cannot get out of its owner when they walk into it (#5491).
  */
 bool Npc_GroundNear(int client, int type, const float goal[3], float pos[3])
 {
-	float near[3], from[3], to[3];
+	float near[3], from[3], to[3], back[3], first[3];
+	bool found = false;
 	CNavArea area = TheNavMesh.GetNavArea(goal, 120.0);
 	float least = Space_LeastFor(client, type);
 	float rest = SPACE_NORMAL * Space_Grow(least), start = GetRandomFloat(0.0, 2.0 * FLOAT_PI);
@@ -154,10 +156,19 @@ bool Npc_GroundNear(int client, int type, const float goal[3], float pos[3])
 			continue;
 		to = pos;
 		to[2] += 48.0;
-		if (Acts_Clear(from, to))
+		if (!Acts_Clear(from, to))
+			continue;
+		back = pos;
+		back[0] += least * Cosine(way);
+		back[1] += least * Sine(way);
+		if (Npc_Walkable(pos, back))
 			return true;
+		if (!found)
+			first = pos;
+		found = true;
 	}
-	return Npc_Floor(goal, NPC_DROP, pos);
+	pos = first;
+	return found || Npc_Floor(goal, NPC_DROP, pos);
 }
 
 /**
