@@ -29381,7 +29381,13 @@
 		"/api/guilds/{tag}/transfer": {
 			"post": {
 				"operationId": "post_api_guilds_tag_transfer",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true}},"required":["ok"],"additionalProperties":false}}},"description":"Success"},"400":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ALREADY_OWNER`; `CANNOT_TRANSFER_TO_SELF`","x-error-codes":["ALREADY_OWNER","CANNOT_TRANSFER_TO_SELF"]},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`MEMBER_NOT_FOUND`","x-error-codes":["MEMBER_NOT_FOUND"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true}},"required":["ok"],"additionalProperties":false}}},"description":"Success"},
+					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ALREADY_OWNER`; `CANNOT_TRANSFER_TO_SELF`","x-error-codes":["ALREADY_OWNER","CANNOT_TRANSFER_TO_SELF"]},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`MEMBER_NOT_FOUND`","x-error-codes":["MEMBER_NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`MEMBER_BANNED`","x-error-codes":["MEMBER_BANNED"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
 				"tags": ["guilds"],
 				"summary": "Hand the guild over (Guildmaster)",
 				"parameters": [{"in":"path","name":"tag","required":true,"schema":{"type":"string","maxLength":16}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],

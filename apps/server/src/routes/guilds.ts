@@ -421,6 +421,7 @@ export const guildsRoutes = new Hono<AppEnv>()
 				{ code: "MEMBER_NOT_FOUND", status: 404 },
 				{ code: "ALREADY_OWNER", status: 400 },
 				{ code: "CANNOT_TRANSFER_TO_SELF", status: 400 },
+				{ code: "MEMBER_BANNED", status: 409 },
 			],
 			response: guildOkSchema,
 			summary: `Hand the guild over (${RANK.owner})`,

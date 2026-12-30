@@ -115,6 +115,12 @@ function JoinButtons({ detail }: { detail: Detail }) {
 			viewer.pending === "invite" ? "Invite declined." : "Request withdrawn.",
 	});
 	const full = guild.memberCount >= guild.memberCap;
+	// A greyed out button alone does not say why.
+	const fullNote = full ? (
+		<p className="self-center text-muted-foreground text-xs">
+			Every seat is taken right now.
+		</p>
+	) : null;
 	if (viewer.pending === "invite") {
 		return (
 			<>
@@ -134,20 +140,24 @@ function JoinButtons({ detail }: { detail: Detail }) {
 				>
 					Decline
 				</Button>
+				{fullNote}
 			</>
 		);
 	}
 	return (
 		<>
 			{state === "join" || state === "ask" ? (
-				<Button
-					busy={join.isPending}
-					disabled={full}
-					onClick={() => join.mutate()}
-					size="sm"
-				>
-					{state === "join" ? "Join" : "Ask to join"}
-				</Button>
+				<>
+					<Button
+						busy={join.isPending}
+						disabled={full}
+						onClick={() => join.mutate()}
+						size="sm"
+					>
+						{state === "join" ? "Join" : "Ask to join"}
+					</Button>
+					{fullNote}
+				</>
 			) : null}
 			{viewer.pending === "request" ? (
 				<Button

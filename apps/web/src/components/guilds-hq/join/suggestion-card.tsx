@@ -39,6 +39,9 @@ export function Suggestion({
 	const { guild } = row;
 	const state = joinState(row.joinMode, pending);
 	const path = encodeURIComponent(guild.tag);
+	// An invite from beyond the board's list comes without its place: with
+	// points this season it is not "New".
+	const placeKnown = row.position !== null || row.score === 0;
 	const join = useJoinGuild(guild.tag, () =>
 		router.push(`/guilds/${path}` as Route)
 	);
@@ -87,12 +90,14 @@ export function Suggestion({
 						/>
 					</p>
 					<dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-						<div>
-							<dt className="text-muted-foreground">This season</dt>
-							<dd className="font-display font-extrabold text-xl leading-tight">
-								{row.position === null ? "New" : `#${row.position}`}
-							</dd>
-						</div>
+						{placeKnown ? (
+							<div>
+								<dt className="text-muted-foreground">This season</dt>
+								<dd className="font-display font-extrabold text-xl leading-tight">
+									{row.position === null ? "New" : `#${row.position}`}
+								</dd>
+							</div>
+						) : null}
 						<div>
 							<dt className="text-muted-foreground">Members</dt>
 							<dd className="font-display font-extrabold text-xl tabular-nums leading-tight">

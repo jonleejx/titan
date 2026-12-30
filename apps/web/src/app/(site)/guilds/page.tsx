@@ -69,7 +69,7 @@ function NoGuilds({
 	if (total > 0) {
 		why = "There are no more guilds on this page.";
 	} else if (q) {
-		why = "No guild has a tag or name that starts with that.";
+		why = "No guild has a tag, or a word in its name, that starts with that.";
 	}
 	return (
 		<div className="space-y-3 rounded-xl bg-tint p-6 text-center text-muted-foreground text-sm">

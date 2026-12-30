@@ -16,6 +16,7 @@ import {
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { opensEveryPage } from "../../lib/owner-or-root";
+import { getActiveBan } from "../core/bans";
 import { dropGuildPlots } from "../farm/guild-plots";
 import { guildLeavesStadiums } from "../inventory/pets/stadium-exits";
 import {
@@ -177,6 +178,14 @@ export async function transferOwnership(
 		}
 		const target = await targetMember(guild, userId, session);
 		requireOtherAccount(self, target);
+		// A banned player can not sign in, so nobody could run the guild.
+		if (target.steamId && (await getActiveBan(target.steamId))) {
+			throw new GuildError(
+				409,
+				"MEMBER_BANNED",
+				"This member is banned. Pick another one."
+			);
+		}
 		await giveOwnership(
 			guild,
 			{ from: self, to: target },
