@@ -12294,7 +12294,7 @@
 									"type": "object",
 									"properties": {
 										"counts": {"type":"object","properties":{"active":{"type":"integer","minimum":0,"maximum":9007199254740991},"ended":{"type":"integer","minimum":0,"maximum":9007199254740991},"ending":{"type":"integer","minimum":0,"maximum":9007199254740991},"lifetime":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["active","ended","ending","lifetime"],"additionalProperties":false},
-										"items": {"type":"array","items":{"type":"object","properties":{"avatar":{"type":"string"},"daysLeft":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"id":{"type":"string"},"lifetime":{"type":"boolean"},"months":{"type":"number"},"name":{"type":"string"},"plusUntil":{"type":["string","null"]},"renews":{"type":"boolean"},"since":{"type":["string","null"]},"source":{"type":"string","enum":["paid","keys","granted","trial","coupon","unknown"]},"staffPerk":{"type":"boolean"},"steamId":{"type":"string"}},"required":["avatar","daysLeft","id","lifetime","months","name","plusUntil","renews","since","source","staffPerk","steamId"],"additionalProperties":false}},
+										"items": {"type":"array","items":{"type":"object","properties":{"avatar":{"type":"string"},"daysLeft":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"id":{"type":"string"},"lifetime":{"type":"boolean"},"months":{"type":"number"},"name":{"type":"string"},"plusUntil":{"type":["string","null"]},"renews":{"type":"boolean"},"since":{"type":["string","null"]},"source":{"type":"string","enum":["paid","keys","granted","trial","coupon","pass","unknown"]},"staffPerk":{"type":"boolean"},"steamId":{"type":"string"}},"required":["avatar","daysLeft","id","lifetime","months","name","plusUntil","renews","since","source","staffPerk","steamId"],"additionalProperties":false}},
 										"limit": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"page": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"pages": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
@@ -12317,7 +12317,7 @@
 					{"in":"query","name":"q","required":false,"schema":{"type":"string","maxLength":64}},
 					{"in":"query","name":"renews","required":false,"schema":{"type":"string","enum":["0","1"]}},
 					{"in":"query","name":"sort","required":false,"schema":{"default":"ending","type":"string","enum":["ending","newest","longest","name"]}},
-					{"in":"query","name":"source","required":false,"schema":{"type":"string","enum":["paid","keys","granted","trial","coupon","unknown"]}},
+					{"in":"query","name":"source","required":false,"schema":{"type":"string","enum":["paid","keys","granted","trial","coupon","pass","unknown"]}},
 					{"in":"query","name":"status","required":false,"schema":{"default":"active","type":"string","enum":["active","ending","lifetime","ended","all"]}}
 				],
 				"security": [{"session":[]}],

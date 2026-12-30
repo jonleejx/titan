@@ -47,6 +47,18 @@ export const RENEWING_SUBSCRIPTION = {
 	status: "active",
 } as const;
 
+/** A renewal was refused: the payment provider tries again until it gives up. */
+const FAILED_PAYMENT = ["past_due", "unpaid"];
+
+/**
+ * PlusSubscription rows that charge the player again: the renewing ones, and
+ * those whose last renewal was refused, which go on once the card works.
+ */
+export const CHARGING_SUBSCRIPTION = {
+	...RENEWING_SUBSCRIPTION,
+	status: { $in: [RENEWING_SUBSCRIPTION.status, ...FAILED_PAYMENT] },
+};
+
 /**
  * A Titan+ card subscription that renews by itself: a second one would be paid
  * next to it every month. One set to end, or past its paid period, does not
@@ -61,17 +73,13 @@ export async function hasRenewingPlus(userId: Id): Promise<boolean> {
 	return found !== null;
 }
 
-/** A renewal was refused: the payment provider tries again until it gives up. */
-const FAILED_PAYMENT = ["past_due", "unpaid"];
-
 /**
  * PlusSubscription rows a second subscription would be paid next to: not set to
  * end, not past their period, and paid or still tried again.
  */
 export const payingSubscription = () => ({
-	...RENEWING_SUBSCRIPTION,
+	...CHARGING_SUBSCRIPTION,
 	currentPeriodEnd: { $gt: new Date() },
-	status: { $in: [RENEWING_SUBSCRIPTION.status, ...FAILED_PAYMENT] },
 });
 
 /**
@@ -105,6 +113,15 @@ export async function renewingUserIds(userIds: Id[]): Promise<Set<string>> {
 		userId: { $in: userIds },
 	});
 	return new Set(ids.map(String));
+}
+
+/** Whether a card subscription of the player charges again (CHARGING_SUBSCRIPTION). */
+export async function hasChargingPlus(userId: Id): Promise<boolean> {
+	const found = await PlusSubscriptionModel.exists({
+		...CHARGING_SUBSCRIPTION,
+		userId,
+	});
+	return found !== null;
 }
 
 /** Titan Plus coupon claims of these players: who claimed, when, how many months. */

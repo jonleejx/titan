@@ -9,9 +9,11 @@ import {
 	type Cast,
 	call,
 	DAY_MS,
+	db,
 	errorCode,
 	inDays,
 	setUpCast,
+	subscriber,
 	type TestUser,
 	tearDown,
 } from "../../testing/staff-people-harness";
@@ -261,5 +263,36 @@ describe("GET /api/commerce/admin/subscribers", () => {
 			expect(res.status).toBe(400);
 			expect(await errorCode(res)).toBe("VALIDATION_ERROR");
 		}
+	});
+
+	// Last: it adds a player the lists above do not have.
+	test("Titan+ from a used pass has its source, month and since", async () => {
+		const user = await subscriber("Subscriber Pass", 25);
+		const pass = await db.StoreItemModel.create({
+			function: "Item_GiftPlus",
+			name: "Titan+ Pass",
+			quality: "Common",
+			type: "Miscellaneous",
+		});
+		const usedAt = inDays(-5);
+		await db.ItemHistoryModel.create({
+			at: usedAt,
+			event: "used",
+			fromUserId: user.id,
+			itemId: pass._id,
+			location: "gone",
+			seq: 1,
+			serial: 900_000_101,
+			userIds: [user.id],
+			via: "applied",
+		});
+		const { items } = await list("?source=pass");
+		expect(items.map((i) => i.id)).toEqual([user.id]);
+		expect(items[0]).toMatchObject({
+			months: 1,
+			since: usedAt.toISOString(),
+			source: "pass",
+		});
+		expect(await idsOf("?source=unknown")).toEqual([s.lifetime.id]);
 	});
 });

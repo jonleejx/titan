@@ -4,14 +4,13 @@ import { FORUM_DELETED, ForumCommentModel, ForumThreadModel } from "@hype/db";
 import type { ClientSession, ObjectId } from "./mongo";
 
 /**
- * The replies of a thread that show: not deleted, and not under a top-level
- * comment that is (its whole branch is off the page).
+ * The deleted top-level comments of a thread, or of several. The replies under
+ * them stay in the database as they were, but their branch is off the page.
  */
-export async function countReplies(
-	threadId: ObjectId,
+export async function goneComments(
+	threadId: ObjectId | { $in: ObjectId[] },
 	session: ClientSession | null = null
-): Promise<number> {
-	const shown = { deleted: FORUM_DELETED.none, threadId };
+): Promise<ObjectId[]> {
 	const gone = await ForumCommentModel.find({
 		deleted: { $in: [FORUM_DELETED.author, FORUM_DELETED.admin] },
 		parentId: null,
@@ -20,13 +19,26 @@ export async function countReplies(
 		.select({ _id: 1 })
 		.session(session)
 		.lean<{ _id: ObjectId }[]>();
+	return gone.map((comment) => comment._id);
+}
+
+/**
+ * The replies of a thread that show: not deleted, and not under a top-level
+ * comment that is (its whole branch is off the page).
+ */
+export async function countReplies(
+	threadId: ObjectId,
+	session: ClientSession | null = null
+): Promise<number> {
+	const shown = { deleted: FORUM_DELETED.none, threadId };
+	const gone = await goneComments(threadId, session);
 	const all = await ForumCommentModel.countDocuments(shown).session(session);
 	if (gone.length === 0) {
 		return all;
 	}
 	const hidden = await ForumCommentModel.countDocuments({
 		...shown,
-		parentId: { $in: gone.map((comment) => comment._id) },
+		parentId: { $in: gone },
 	}).session(session);
 	return all - hidden;
 }

@@ -8,7 +8,8 @@
 // Refused, because ending here would not hold or would mislead:
 //  - staff: Titan Plus comes with the role and the role sync gives it back;
 //  - a subscription that renews: the next charge would extend it again while
-//    the player keeps paying. Cancel or revoke it at the payment provider;
+//    the player keeps paying, also when the last payment was refused (it is
+//    tried again). Cancel or revoke it at the payment provider;
 //    the revocation webhook then ends Titan Plus by itself.
 import { hasRole } from "@hype/auth";
 import {
@@ -27,7 +28,7 @@ import { checkRolesOfUser } from "../discord-bot/role-nudge";
 import { syncRoleTitlesSoon } from "../titles/role-sync-soon";
 import { CommerceError } from "./errors";
 import { isLifetime, shortenPlus } from "./plus";
-import { renewingUserIds } from "./staff-perk";
+import { hasChargingPlus } from "./staff-perk";
 import type { ClientSession, ObjectId } from "./types";
 
 interface Target {
@@ -113,7 +114,7 @@ export async function endPlus(
 			{ steamId: target.steamId },
 			{ expiresAt: 1, flags: 1 }
 		).lean<Grant>(),
-		renewingUserIds([userId]),
+		hasChargingPlus(userId),
 	]);
 	const staffGrant =
 		grant && isGrantActive(grant, now) && roleFromFlags(grant.flags) !== "user";
@@ -123,7 +124,7 @@ export async function endPlus(
 			"Staff have Titan Plus with their role. Remove the role on the Team page first."
 		);
 	}
-	if (renewing.size > 0) {
+	if (renewing) {
 		throw conflict(
 			"PLUS_SUBSCRIPTION_RENEWS",
 			"This player has a subscription that renews. Cancel it at the payment provider; Titan Plus then ends by itself."

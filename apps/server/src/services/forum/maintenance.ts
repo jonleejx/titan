@@ -30,21 +30,19 @@ export async function reindexForum(
 	})
 		.select({ _id: 1 })
 		.lean<{ _id: ObjectId }[]>();
+	const shown = {
+		$match: {
+			deleted: 0,
+			parentId: { $nin: gone.map((comment) => comment._id) },
+		},
+	};
 	const [views, reactions, comments, activity, tags, likes, threads] =
 		await Promise.all([
 			ForumViewModel.aggregate<CountRow>([byThread]),
 			ForumReactionModel.aggregate<CountRow>([byThread]),
-			ForumCommentModel.aggregate<CountRow>([
-				{
-					$match: {
-						deleted: 0,
-						parentId: { $nin: gone.map((comment) => comment._id) },
-					},
-				},
-				byThread,
-			]),
+			ForumCommentModel.aggregate<CountRow>([shown, byThread]),
 			ForumCommentModel.aggregate<{ _id: ObjectId; last: Date }>([
-				{ $match: { deleted: 0 } },
+				shown,
 				{ $group: { _id: "$threadId", last: { $max: "$createdAt" } } },
 			]),
 			ForumTagModel.aggregate<{ _id: ObjectId; ids: ObjectId[] }>([

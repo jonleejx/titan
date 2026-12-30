@@ -39,7 +39,11 @@ const makeThread = async () => {
 
 const makeReply = async (
 	threadId: mongoose.Types.ObjectId,
-	rest: { deleted?: number; parentId?: mongoose.Types.ObjectId } = {}
+	rest: {
+		createdAt?: Date;
+		deleted?: number;
+		parentId?: mongoose.Types.ObjectId;
+	} = {}
 ) => {
 	const [reply] = await ForumCommentModel.create([
 		{ authorId, message: "reply", steamId, threadId, ...rest },
@@ -72,5 +76,20 @@ describe("the reply count of a thread", () => {
 		await reindexForum();
 		const thread = await ForumThreadModel.findById(threadId).lean();
 		expect(thread?.commentCount).toBe(3);
+	});
+});
+
+describe("the nightly reindex", () => {
+	test("puts the last activity at the newest reply that shows", async () => {
+		const threadId = await makeThread();
+		const later = (minutes: number) => new Date(Date.now() + minutes * 60_000);
+		const createdAt = later(1);
+		await makeReply(threadId, { createdAt });
+		const gone = await makeReply(threadId, { createdAt: later(2), deleted: 1 });
+		await makeReply(threadId, { createdAt: later(3), parentId: gone });
+
+		await reindexForum();
+		const thread = await ForumThreadModel.findById(threadId).lean();
+		expect(thread?.lastActivityAt).toEqual(createdAt);
 	});
 });
