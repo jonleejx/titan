@@ -213,8 +213,8 @@ test("a server made for the party takes it out of the queue", async () => {
 	const sim = await twoPlayers();
 	await dustbowl(0);
 	await together(sim);
-	await does(sim, B, { action: "ready" });
 	await does(sim, A, { action: "pick", target: DUSTBOWL });
+	await does(sim, B, { action: "ready" });
 	expect((await does(sim, A, { action: "play" })).play.kind).toBe("queue");
 	expect(await ServerQueueModel.countDocuments()).toBeGreaterThan(0);
 
