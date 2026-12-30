@@ -240,7 +240,8 @@ export function createChatBridge(deps: ChatBridgeDeps): ChatBridge {
 		closing.signal.addEventListener("abort", () => resolve(), { once: true });
 	});
 
-	async function post({ id, line }: Line): Promise<void> {
+	/** Posts one message. False when the bot stops before Discord takes it. */
+	async function post({ id, line }: Line): Promise<boolean> {
 		for (let attempt = 1; ; attempt += 1) {
 			// biome-ignore lint/performance/noAwaitInLoops: one try after the other
 			const { status } = await send({
@@ -265,7 +266,7 @@ export function createChatBridge(deps: ChatBridgeDeps): ChatBridge {
 			) {
 				const ok = status >= 200 && status < 300;
 				note("posting in Discord", ok ? "" : `Discord answered ${status}`);
-				return;
+				return !(lost && stopping);
 			}
 			await (stopping ? sleep(GAP_MS) : Promise.race([sleep(wait), stopped]));
 		}
@@ -289,7 +290,12 @@ export function createChatBridge(deps: ChatBridgeDeps): ChatBridge {
 		cursor = textOf(field(answer, "cursor")) || undefined;
 		for (const message of messagesOf(fresh(linesOf(answer)))) {
 			// biome-ignore lint/performance/noAwaitInLoops: lines stay in order
-			await post(message);
+			if (!(await post(message))) {
+				// The API still has the place before these lines, and the next
+				// start goes on from there: this one must not be saved.
+				cursor = undefined;
+				break;
+			}
 		}
 		return true;
 	}
@@ -394,7 +400,7 @@ export function createChatBridge(deps: ChatBridgeDeps): ChatBridge {
 		await inbound;
 	}
 
-	/** The last lines are posted; the API hears that they are. */
+	/** The API hears that the last lines are posted, when they are. */
 	async function endOutbound(): Promise<void> {
 		await passing;
 		if (!cursor) {

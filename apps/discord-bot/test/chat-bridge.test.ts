@@ -227,6 +227,39 @@ describe("a restart", () => {
 		expect(lines).toEqual([]);
 	});
 
+	test("a line Discord does not take before a stop is left for the next start", async () => {
+		let answer: () => void = () => undefined;
+		const answered = new Promise<void>((resolve) => {
+			answer = resolve;
+		});
+		const discord = fakeDiscord(() => ({ status: 503 }));
+		const slow = {
+			...discord,
+			send: async (call: DiscordCall) => {
+				await answered;
+				return await discord.send(call);
+			},
+		};
+		const first = "x".repeat(1500);
+		const lines = [line("a", first), line("b", "y".repeat(1500))];
+		const { bridge, sent } = setup(
+			[
+				{ cursor: "c1", lines: [] },
+				{ cursor: "c2", lines },
+			],
+			slow
+		);
+		await bridge.pass();
+		bridge.start();
+		await flush();
+		const stopped = bridge.drain();
+		answer();
+		await stopped;
+		expect(discord.posts().map(contentOf)).toEqual([first, first, first]);
+		// The API keeps "c1", the place before both lines.
+		expect(sent.map((s) => s.body)).toEqual([{}, { cursor: "c1" }]);
+	});
+
 	test("an open listen call does not hold a stop", async () => {
 		const { bridge, lines, sent } = setup([{ cursor: "c1", lines: [] }, OPEN]);
 		await bridge.pass();
