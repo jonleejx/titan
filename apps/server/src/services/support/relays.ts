@@ -14,6 +14,7 @@ import {
 	type SupportRelayChannel,
 	SupportRelayModel,
 } from "@hype/db";
+import { cutText } from "@hype/game-contract";
 
 import { logEvent } from "../../lib/request-log";
 import { inviteDmDue } from "../discord-bot/guild-invite-dm";
@@ -58,7 +59,7 @@ export interface RelayItem {
 const quote = (s: string): string => {
 	const flat = s.trim();
 	return flat.length > RELAY_QUOTE_MAX
-		? `${flat.slice(0, RELAY_QUOTE_MAX - 1)}…`
+		? `${cutText(flat, RELAY_QUOTE_MAX - 1)}…`
 		: flat;
 };
 

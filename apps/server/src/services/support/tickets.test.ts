@@ -23,6 +23,7 @@ import {
 	SERVER_TEST_DB_URL,
 } from "../../testing/db";
 import { SITE_AUTHOR_ID } from "./people";
+import { relayText } from "./relays";
 import { listMyReports, submitContentReport } from "./submissions";
 import {
 	type Actor,
@@ -72,6 +73,18 @@ describe("tickets", () => {
 			)
 		);
 		expect(new Set(tickets.map((t) => t.number)).size).toBe(15);
+	});
+
+	test("a long answer sent to a chat is never cut in the middle of an emoji", () => {
+		const ticket = {
+			_id: new mongoose.Types.ObjectId(),
+			number: 7,
+			subject: "Help",
+			userId: new mongoose.Types.ObjectId(),
+		};
+		const message = `${"x".repeat(1498)}😀 and more`;
+		const text = relayText(ticket, { close: false, kind: "reply", message });
+		expect(text).toContain(`\n\n${"x".repeat(1498)}…\n\n`);
 	});
 
 	test("staff who answer their own ticket get no notice about it", async () => {
