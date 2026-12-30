@@ -65,11 +65,12 @@ function galleryWidth(width: MapWidth): 480 | 960 | 1600 {
 /**
  * Pictures of apps/web/public that are drawn far smaller than they are
  * (#1459): the trading cards (512px PNG of 110 to 190 KB, stored with their
- * whole address), the seven legends' stills (1000px tall) and the pictures of
+ * whole address), the stills of titan.tf's own cards (640px PNG of 124 to 246
+ * KB), the seven legends' stills (1000px tall) and the pictures of
  * challenges (1280px wide, in rows of 48px).
  */
 const SITE_ART =
-	/^(?:https:\/\/titan\.tf)?\/((?:art\/cards\/series\d+\/[\w-]+\.png|art\/challenges\/(?:[\w-]+\/)*[\w-]+\.webp|legends\/seven\/[\w-]+\.webp))$/;
+	/^(?:https:\/\/titan\.tf)?\/((?:art\/cards\/series\d+\/[\w-]+\.png|art\/brand-cards\/[\w-]+\.png|art\/challenges\/(?:[\w-]+\/)*[\w-]+\.webp|legends\/seven\/[\w-]+\.webp))$/;
 /** Are these the parts of a picture from apps/web/public (SITE_ART)? */
 export const isSiteArt = (path: readonly string[]): boolean =>
 	SITE_ART.test(`/${path.join("/")}`);

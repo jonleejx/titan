@@ -34,7 +34,7 @@ import { itemImageUrl, normalizeQuality, qualityColor } from "@/lib/items";
 import { isPaintCanType } from "../paint/paint-look";
 import { artTone } from "./art-tone";
 import { LateBrandCard } from "./brand-cards/late-brand-card";
-import { brandCardOf } from "./brand-cards/spec";
+import { brandCardOf, smallCardStill } from "./brand-cards/spec";
 import {
 	type EffectItem,
 	EffectItemArt,
@@ -280,7 +280,9 @@ function useItemArt({
 	// A dye's function is its colour.
 	const ownColour = kind !== null && COLOURED_ART.has(kind);
 	const tagColor = color ?? (ownColour ? effect?.fn : null);
-	const src = paintedArt(image, alt) ?? itemImageUrl(image);
+	const brand = brandCardOf(image, alt, effect?.fn);
+	const still = smallCardStill(brand, size);
+	const src = still ?? paintedArt(image, alt) ?? itemImageUrl(image);
 	// Legacy art comes as a smaller WebP (lib/art-src.ts); when that fails the
 	// original loads, and when that fails too the default picture shows.
 	const [failed, setFailed] = useState<{ src: string; times: number } | null>(
@@ -298,7 +300,11 @@ function useItemArt({
 			setFailed({ src, times: tries + 1 });
 		}
 	}, [src, tries]);
-	const brand = brandCardOf(image, alt, effect?.fn);
+	const onError = () => setFailed({ src, times: tries + 1 });
+	const photo = { alt, imgRef, onError, priority, size, src, turning };
+	if (still && shown) {
+		return itemPhoto({ ...photo, className, shown });
+	}
 	if (brand) {
 		return (
 			<span className={cn("block size-full select-none", className)}>
@@ -330,10 +336,8 @@ function useItemArt({
 	if (!shown) {
 		return noPicture({ alt, className, size });
 	}
-	const onError = () => setFailed({ src, times: tries + 1 });
-	const photo = { alt, imgRef, onError, priority, shown, size, src, turning };
 	return inPaint(effect, className, (ownClass) =>
-		itemPhoto({ ...photo, className: ownClass })
+		itemPhoto({ ...photo, className: ownClass, shown })
 	);
 }
 

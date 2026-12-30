@@ -123,6 +123,32 @@ export function brandCardStill(
 	return null;
 }
 
+/** In a tile up to this many CSS pixels wide a card is its still picture. */
+const STILL_UP_TO = 56;
+
+/**
+ * The still for a card in a small tile, or null when the card is drawn: in a
+ * larger place, and with a value that has no still. A drawing is 32 KB of HTML
+ * that came 9 seconds after the page on a slow phone, for 32 pixels (#1459).
+ */
+export function smallCardStill(
+	spec: BrandCardSpec | null,
+	size: number
+): string | null {
+	if (!spec || size > STILL_UP_TO) {
+		return null;
+	}
+	if (spec.kind === "plus") {
+		return BRAND_CARD_STILLS.plus;
+	}
+	if (spec.value === null) {
+		return BRAND_CARD_STILLS.gift;
+	}
+	return STILL_VALUES.has(spec.value)
+		? `${STILLS}/gift-card-${spec.value}.png`
+		: null;
+}
+
 const CODE_CREDIT = /^\$([\d,]+(?:\.\d+)?)$/;
 const CODE_PLUS = /^(\d+) Month\(s\) Titan Plus$/;
 

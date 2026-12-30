@@ -8,6 +8,7 @@ import {
 	codeRewardCard,
 	giftMaterial,
 	giftValue,
+	smallCardStill,
 } from "./spec";
 
 describe("brand cards", () => {
@@ -56,6 +57,25 @@ describe("brand cards", () => {
 			"/art/brand-cards/titan-plus-pass.png"
 		);
 		expect(brandCardStill("images/items/hat.png")).toBeNull();
+	});
+
+	test("a small tile has the still, a larger one is drawn (#1459)", () => {
+		const plus = { kind: "plus" } as const;
+		const gift = (value: number | null) =>
+			({ kind: "gift", material: giftMaterial(value), value }) as const;
+		expect(smallCardStill(plus, 48)).toBe(
+			"/art/brand-cards/titan-plus-pass.png"
+		);
+		expect(smallCardStill(gift(25), 48)).toBe(
+			"/art/brand-cards/gift-card-25.png"
+		);
+		expect(smallCardStill(gift(null), 48)).toBe(
+			"/art/brand-cards/gift-card.png"
+		);
+		expect(smallCardStill(plus, 96)).toBeNull();
+		// $30 has no still: its own value is drawn, not a card without one.
+		expect(smallCardStill(gift(30), 48)).toBeNull();
+		expect(smallCardStill(null, 48)).toBeNull();
 	});
 
 	test("redeemed code rewards", () => {

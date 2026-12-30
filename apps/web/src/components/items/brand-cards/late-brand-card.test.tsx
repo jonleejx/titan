@@ -10,19 +10,27 @@ import { ItemImg } from "../item-image";
 
 const PASS = "images/items/titanplus_accesspass.png";
 
-const tile = (priority: boolean) =>
+const tile = (priority: boolean, size?: number) =>
 	renderToStaticMarkup(
 		<ItemImg
 			alt="Access Pass"
 			image={PASS}
 			preview={false}
 			priority={priority}
+			size={size}
 		/>
 	);
 
 test("a tile sends the card's name, not its drawing", () => {
 	const html = tile(false);
 	expect(html).toContain("Access Pass");
+	expect(html).not.toContain("<svg");
+});
+
+test("a small tile sends a small still picture, not the drawing", () => {
+	const html = tile(false, 48);
+	expect(html).toContain("<img");
+	expect(html).toContain("/art/brand-cards/titan-plus-pass.png.webp");
 	expect(html).not.toContain("<svg");
 });
 
