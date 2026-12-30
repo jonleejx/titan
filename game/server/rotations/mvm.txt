@@ -2,11 +2,12 @@
 // Stock Mann vs. Machine maps, then Machine Attacks (redmyclan's campaign,
 // hamn's New Version remakes, titantf/titan#643) from FastDL.
 // The maps without mvm_ in front are normal TF2 maps played as Attack on Teufort (titantf/titan#612): the first one
-// after the stock maps, then one after every one or two community or Machine Attacks maps, the modes mixed. 151 maps:
+// after the stock maps, then one after every one or two community or Machine Attacks maps, the modes mixed. 149 maps:
 // on each, bots played a wave with people on RED and on BLU (AttackonTeufort/AOT#15) on the same navigation mesh the
 // servers have, in TF2's own files or in the map (three have one made for AOT, below). AOT makes no mesh here (cfg/aot.cfg), and without one a map stays a
 // plain map with no robots. So 81 other TF2 maps are not in the list: 78 have no mesh, all vsh_, zi_, pass_ and most
 // arena_ maps among them, and for cp_frostwatch, koth_krampus and pd_circus AOT had to make a new one first.
+// pl_aquarius and plr_matterhorn are out (titantf/titan#5722): their lifts run a script that crashes our MvM servers.
 // Maps with several open control points (AttackonTeufort/AOT#68, #70): cp_steel, cp_degrootkeep and
 // cp_yukon_final use meshes made for AOT (18 Dec host check: robots walked on all three) that sit as
 // <map>.nav next to the stock BSP in tf/maps. The map fetcher keeps a nav it did not download, so a rebuilt
@@ -166,16 +167,15 @@ mvm_frostwynd_rc1
 mvm_gateway_rc2
 cppl_gavle
 mvm_giza_b7
-koth_badlands
 mvm_goldpit_rc4
+koth_badlands
 mvm_grungle_a3
-pl_aquarius
 mvm_hanami_rc1
-mvm_hangtown_v1_3
 cp_ambush_event
+mvm_hangtown_v1_3
 mvm_havana_b3
-mvm_havana_rc4
 ctf_crasher
+mvm_havana_rc4
 mvm_hellburg
 koth_brazil
 mvm_hellgate
@@ -185,13 +185,12 @@ mvm_hideout_rc1
 mvm_highground
 cp_burghausen
 mvm_highrise
-plr_matterhorn
 mvm_hillside_v7
-mvm_hoovydam_b10
 koth_cascade
+mvm_hoovydam_b10
 mvm_humburg_b1
-mvm_hydro_a3
 pl_camber
+mvm_hydro_a3
 mvm_intersection
 cp_cowerhouse
 mvm_isolation_rc3
