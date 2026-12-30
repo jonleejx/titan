@@ -41,13 +41,15 @@ describe("Freak Fortress 2 build (#5209)", () => {
 		}
 	});
 
-	test("the patch only leaves out who is on the right team already, and gives the players a round that nobody survived", () => {
+	test("the patch changes only the respawns, a round that nobody survived, the Kunai (#5934) and /ff2weapons (#5936)", () => {
 		expect(lines("-")).toEqual([]);
 		expect(lines("+").filter((line) => line.startsWith("if("))).toEqual([
 			"if((reason == WINREASON_OPPONENTS_DEAD || reason == WINREASON_STALEMATE) && !Cvar[BossVsBoss].BoolValue)",
 			"if(TotalPlayersAlive() == 0)",
 			"if(GetClientTeam(players[b]) == MercTeam)",
 			"if(GetClientTeam(players[i]) == MercTeam)",
+			"if(lowest < 0.5)",
+			"if(!Client(client).IsBoss && !Weapons_ConfigEnabled())",
 		]);
 	});
 

@@ -8,7 +8,7 @@ plugin, `freak_fortress_2.smx` (titantf/titan#5209). Its abilities, bosses and c
 | File | What it is |
 |---|---|
 | `pin.env` | Upstream's repository, commit and build number |
-| `respawn.patch` | The changes: a round start respawns nobody twice, and the players win when they and the boss die together |
+| `respawn.patch` | The changes: a round start respawns nobody twice, the players win when they and the boss die together, a second backstab with the Kunai keeps half its damage, and `/ff2weapons` answers |
 | `include/` | What upstream builds against, as it was on the day of the release (below), without spaces at line ends |
 
 `tf2attributes.inc` and `tf_econ_data.inc` are the same files as Randomizer's: the build takes them from `../randomizer/include`.
@@ -25,6 +25,13 @@ does change team, such as the boss of the round before, is moved and respawned a
 When the last player and the boss died in the same moment, FF2 found no team with somebody alive and ended the round in a draw
 (titantf/titan#5360). The boss is dead then, so the players win now. A round whose time is up still is a draw, and so is one with
 bosses on both sides.
+
+A backstab soon after another one on the same boss does less damage: 75% with the stock knife and 50% with the Kunai. FF2 works
+that out from the Spy's max health. Our weapon list leaves a Spy with the Kunai 1 health, so it came to 19%
+(titantf/titan#5934). It never goes below 50% now.
+
+Our weapons are in the x10 list and FF2's own list, `loadout.cfg`, is empty, so `/ff2weapons` and `/weapons` opened nothing
+for a player who is not the boss (titantf/titan#5936). Now they name the page with the weapons.
 
 ## Change the plugin
 
