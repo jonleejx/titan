@@ -2,8 +2,9 @@
 // item, the slot, the shots in the clip and the stats, on the weapon and as TF2 counts with them. First at once with
 // TitanTf2Loadout_GiveCustom, then as a player's choice after a resupply and after a spawn. Also: titan_custom_weapons 0
 // gives nothing, and a file that is not right is refused without an error. The server has titan-tf2loadout from
-// game/tests/custom-weapons.sh, in which a bot counts as a player and test_custom_choose makes a choice. Not tested here:
-// the menu page and the cookies, as a bot has neither. Run by hand: .github/workflows/plugin-tests.yml.
+// game/tests/custom-weapons.sh, in which a bot counts as a player and test_custom_choose makes a choice. The rows of the
+// menu page, a pick in it and the choice after the player left and joined again are tested through its other commands. Not
+// tested here: the page on a screen, and the database of SourceMod's cookies. By hand: .github/workflows/plugin-tests.yml.
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -113,6 +114,8 @@ Action Timer_Step(Handle timer, int step)
 	{
 		case 0:
 		{
+			FormatEx(name, sizeof(name), "menu %s", s_Weapons[s_iAt].file); // a server command waits while a plugin loads
+			Tests_Run(name, Test_Menu);
 			FormatEx(name, sizeof(name), "choose %s", s_Weapons[s_iAt].file);
 			Tests_Run(name, Test_Pick);
 		}
@@ -270,6 +273,56 @@ void Test_Now()
 	Check(TitanTf2Loadout_GiveCustom(s_iBot, id));
 }
 
+/** The page has the weapon; a pick is marked and is there again after a new join, and its last row takes it back. */
+void Test_Menu()
+{
+	char id[CUSTOM_ID], rows[512], again[512], row[2][128], picked[3][128], text[32], none[8];
+	Id(id);
+	Page(rows, sizeof(rows));
+	AssertEq("one weapon, one row", ExplodeString(rows, "|", row, sizeof(row), sizeof(row[])), 2);
+	FormatEx(text, sizeof(text), "%s=", id);
+	AssertEq("the row is the weapon", StrContains(row[0], text), 0);
+	AssertTrue("the row has its name and is not in use", strlen(row[0]) > strlen(text) + 4 && StrContains(rows, "(in use)") == -1);
+	Pick(id);
+	Page(rows, sizeof(rows));
+	AssertEq("two rows after the pick", ExplodeString(rows, "|", picked, sizeof(picked), sizeof(picked[])), 3);
+	AssertEq("the first row is still the weapon", StrContains(picked[0], text), 0);
+	AssertTrue("it is in use", StrContains(picked[0], " (in use)") > 0);
+	FormatEx(none, sizeof(none), "-%d", s_Weapons[s_iAt].slot);
+	FormatEx(text, sizeof(text), "%s=", none);
+	AssertEq("the second row takes it back", StrContains(picked[1], text), 0);
+
+	Pick("no-such-weapon");
+	Page(again, sizeof(again));
+	AssertStrEq("a weapon that is gone changes nothing", again, rows);
+	ServerCommand("test_custom_rejoin %d", s_iBot);
+	ServerExecute();
+	Page(again, sizeof(again));
+	AssertStrEq("the same choice after a new join", again, rows);
+	Pick(none);
+	ServerCommand("test_custom_rejoin %d", s_iBot);
+	ServerExecute();
+	Page(again, sizeof(again));
+	AssertEq("one row again, after a new join too", ExplodeString(again, "|", picked, sizeof(picked), sizeof(picked[])), 2);
+	AssertStrEq("the row is as it was", picked[0], row[0]);
+}
+
+/** The rows of the "Custom weapons" page of the weapon's class: info=text, with | after each. "" when it has no page. */
+static void Page(char[] rows, int maxlen)
+{
+	ServerCommand("test_custom_page %d %d", s_iBot, view_as<int>(s_Weapons[s_iAt].cls));
+	ServerExecute();
+	ConVar convar = FindConVar("test_custom_rows");
+	AssertTrue("titan-tf2loadout tells the rows", convar != null);
+	convar.GetString(rows, maxlen);
+}
+
+static void Pick(const char[] info)
+{
+	ServerCommand("test_custom_pick %d %d \"%s\"", s_iBot, view_as<int>(s_Weapons[s_iAt].cls), info);
+	ServerExecute();
+}
+
 /** custom-weapons.sh puts a file that was cut off with those of the Scout. */
 void Test_Broken()
 {
@@ -307,11 +360,13 @@ void Test_Spawned()
 
 void Test_TurnOff()
 {
-	char id[CUSTOM_ID];
+	char id[CUSTOM_ID], rows[64];
 	Spawn();
 	Id(id);
 	Choose(id);
 	s_cvOn.SetInt(0);
+	Page(rows, sizeof(rows));
+	AssertStrEq("no page while it is off", rows, "");
 	TF2_RegeneratePlayer(s_iBot);
 }
 

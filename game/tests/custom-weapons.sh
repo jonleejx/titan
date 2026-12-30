@@ -22,17 +22,72 @@ custom_weapons_fetch() { # first, as TF2 takes minutes to download
 	# The release of game/server/setup-addons.sh
 	cw_pinned https://github.com/nosoop/SM-TFEconData/releases/download/0.19.1.10/tf_econ_data.smx 80fc257d32165fd14fa71cb8616a66dcf2e233a0ee0155e78bc36be85180ca67 tf_econ_data.smx
 	cw_compile "$ROOT/game/server/plugins/tf2attributes.sp" "$SCRIPTING"
-	# titan-tf2loadout with two changes: a bot counts as a player, and test_custom_choose does what a pick in the menu does.
+	# titan-tf2loadout with these changes: a bot counts as a player whose cookies have come, test_custom_choose makes a
+	# choice, test_custom_page puts the rows of the menu page in the convar test_custom_rows, test_custom_pick picks one of
+	# them and test_custom_rejoin forgets the player as at a disconnect and reads the cookies as at a join.
 	cp -r "$SCRIPTING" $s
 	cp "$ROOT/game/tests/spy-disguise/bots.inc" $s/include/test-bots.inc
 	# titan-api is not on this server, and titan/common/chat would make it a plugin that must be there.
 	sed -i 's/^#include <sourcemod>$/&\n#include <test-bots>\n#undef REQUIRE_PLUGIN\n#include <titan\/api>\n#define REQUIRE_PLUGIN/' $s/titan-tf2loadout.sp
 	grep -q '^#include <test-bots>$' $s/titan-tf2loadout.sp || die "a bot does not count as a player in titan-tf2loadout"
+	sed -i 's/AreClientCookiesCached(client)/true/' $s/titan-tf2loadout/custom.sp
+	! grep -q AreClientCookiesCached $s/titan-tf2loadout/custom.sp || die "a bot has no cookies in titan-tf2loadout"
 	cat >>$s/titan-tf2loadout.sp <<'EOF'
+
+ConVar g_cvTestRows;
 
 public void OnAllPluginsLoaded()
 {
 	RegServerCmd("test_custom_choose", Test_Choose, "<client> <slot> <weapon>");
+	RegServerCmd("test_custom_page", Test_Page, "<client> <class>");
+	RegServerCmd("test_custom_pick", Test_PickRow, "<client> <class> <row>");
+	RegServerCmd("test_custom_rejoin", Test_Rejoin, "<client>");
+	g_cvTestRows = CreateConVar("test_custom_rows", "", "The rows of the page: info=text, with | after each");
+}
+
+Action Test_Page(int args)
+{
+	char rows[512], info[64], text[96];
+	int client = GetCmdArgInt(1), classType = GetCmdArgInt(2);
+	if (Menu_HasCustom(classType))
+	{
+		Menu menu = Menu_CustomPage(client, classType);
+		for (int i = 0; i < menu.ItemCount; i++)
+		{
+			int style;
+			menu.GetItem(i, info, sizeof(info), style, text, sizeof(text));
+			Format(rows, sizeof(rows), "%s%s=%s|", rows, info, text);
+		}
+		delete menu;
+	}
+	g_cvTestRows.SetString(rows);
+	return Plugin_Handled;
+}
+
+Action Test_PickRow(int args)
+{
+	char info[CUSTOM_ID];
+	GetCmdArg(3, info, sizeof(info));
+	Menu_PickCustom(GetCmdArgInt(1), GetCmdArgInt(2), info);
+	return Plugin_Handled;
+}
+
+Action Test_Rejoin(int args)
+{
+	int client = GetCmdArgInt(1);
+	Custom_Forget(client);
+	for (int cls = 1; cls <= 9; cls++)
+	{
+		for (int slot = 0; slot < CUSTOM_SLOTS; slot++)
+		{
+			if (Custom_Chosen(client, cls, slot) != 0)
+			{
+				ThrowError("a player who left still has a choice");
+			}
+		}
+	}
+	OnClientCookiesCached(client);
+	return Plugin_Handled;
 }
 
 Action Test_Choose(int args)

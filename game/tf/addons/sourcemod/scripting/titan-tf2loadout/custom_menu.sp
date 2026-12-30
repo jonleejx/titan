@@ -24,6 +24,12 @@ bool Menu_HasCustom(int classType)
 void Menu_ShowCustom(int client, int classType, int first = 0)
 {
 	s_iCustomClass[client] = classType;
+	Menu_CustomPage(client, classType).DisplayAt(client, first, MENU_TIME_FOREVER);
+}
+
+/** The page with its rows; the caller shows it. */
+Menu Menu_CustomPage(int client, int classType)
+{
 	Menu menu = new Menu(Menu_OnCustom);
 	Titan_MenuTitle(menu, "TF2 Loadouts -> Custom weapons\nTF2 weapons with other stats");
 	int count = Custom_Count();
@@ -55,7 +61,7 @@ void Menu_ShowCustom(int client, int classType, int first = 0)
 		}
 	}
 	menu.ExitBackButton = true;
-	menu.DisplayAt(client, first, MENU_TIME_FOREVER);
+	return menu;
 }
 
 public int Menu_OnCustom(Menu menu, MenuAction action, int client, int item)
@@ -80,7 +86,8 @@ public int Menu_OnCustom(Menu menu, MenuAction action, int client, int item)
 	return 0;
 }
 
-static bool Menu_PickCustom(int client, int classType, const char[] info)
+/** `info`: of a row of the page. False when there is no page to go back to. */
+bool Menu_PickCustom(int client, int classType, const char[] info)
 {
 	char kind[24];
 	CustomWeapon weapon;

@@ -354,3 +354,9 @@ mvm_totalwar_adv_its_war:695	Template T_TFBot_Giant_Scout	"Template" T_TFBot_Gia
 mvm_totalwar_adv_its_war:810	Item "Fallen Angel"	"Item" "Fallen Angel" }
 // The game reads any Support line as support robots, 0 too: with one on every group each wave was won at once (#5452)
 mvm_totalwar_adv_its_war	Support 0	-
+
+// Settings of robots' weapons under a name the game does not have, so they did nothing (titantf/titan#5615)
+mvm_chateau_rc3_adv_remedic	"heal on hit"	"heal on hit for slowfire"
+mvm_chateau_rc3_adv_remedic	"set item tint RGB "	"set item tint RGB"
+mvm_skeleclipse_b7a_exp_spooky_sprockets	" airblast pushback scale"	"airblast pushback scale"
+robot_infuse	"weapon spread penalty"	"spread penalty"
