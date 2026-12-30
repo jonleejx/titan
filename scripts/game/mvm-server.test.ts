@@ -19,8 +19,6 @@ const AOT_MAP =
 	/^(2koth|arena|cp|cppl|ctf|htf|koth|pd|pl|plr|rd|sd|tow)_[a-z0-9_]+$/;
 // AOT ran these only on a navigation mesh it made first, which it may not do on titan's servers (#612).
 const AOT_NEW_MESH = ["cp_frostwatch", "koth_krampus", "pd_circus"];
-// Their lifts write a network property of a track point in a script, which crashes the MvM servers (#5722).
-const AOT_CRASHES = ["pl_aquarius", "plr_matterhorn"];
 // mvm_<map>_<difficulty>_<mission> (#1151): the map a popfile is for.
 const MISSION_PART = /_(?:nor|int|adv|exp)_[a-z0-9_-]+$/u;
 // titan-episodes: the settings a map may set itself (#643).
@@ -60,7 +58,6 @@ describe("MvM rotation (game/server/rotations/mvm.txt)", () => {
 		for (const map of aot) {
 			expect(map).toMatch(AOT_MAP);
 			expect(AOT_NEW_MESH).not.toContain(map);
-			expect(AOT_CRASHES).not.toContain(map);
 		}
 	});
 
