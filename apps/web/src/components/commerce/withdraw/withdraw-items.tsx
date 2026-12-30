@@ -9,6 +9,7 @@ import type {
 	WithdrawStock,
 } from "@hype/contracts/item-withdrawals";
 import type { WithdrawalRequirementsResponse } from "@hype/contracts/withdrawal-requirements";
+import { Empty, EmptyHeader, EmptyTitle } from "@hype/ui/components/empty";
 import { cn } from "@hype/ui/lib/utils";
 import { useMemo, useState } from "react";
 
@@ -159,7 +160,13 @@ function StockPicker({
 	);
 	return (
 		<ItemPicker
-			empty={<p className="text-muted-foreground">{emptyText(stock)}</p>}
+			empty={
+				<Empty className="bg-card">
+					<EmptyHeader>
+						<EmptyTitle>{emptyText(stock)}</EmptyTitle>
+					</EmptyHeader>
+				</Empty>
+			}
 			error={query.error}
 			errorTitle="Couldn't load the items"
 			items={items}

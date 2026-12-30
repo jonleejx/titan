@@ -74,6 +74,7 @@ function HeldBand() {
 	if (summary.error && !summary.data) {
 		return (
 			<BlockError
+				className="rounded-2xl bg-card"
 				error={summary.error}
 				onRetry={() => summary.refetch()}
 				title={t("Couldn't load your held credits")}

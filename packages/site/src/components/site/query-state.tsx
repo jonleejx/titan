@@ -47,7 +47,7 @@ function TwoStepButton({
  * as "Bad Gateway" or "Request failed (502)", which tells a player nothing.
  * Except HTTP_WEB_PAGE: the client's own text says it is the player's network.
  */
-function failureText(error: unknown): string {
+export function failureText(error: unknown): string {
 	if (
 		error instanceof ApiError &&
 		error.code.startsWith("HTTP_") &&

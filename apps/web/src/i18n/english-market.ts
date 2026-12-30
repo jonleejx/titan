@@ -293,6 +293,7 @@ export const MARKET_MESSAGES: readonly string[] = [
 	"Sold",
 	"Sold for",
 	"Sold, 24 hours",
+	"Something went wrong on our side. Please try again in a moment.",
 	"Stack of {quantity}",
 	"Starting at",
 	"Suggested prices",
