@@ -48,7 +48,13 @@ function Fact({
 }) {
 	return (
 		<li className={cn("border-t-2 pt-3", rule)}>
-			<span className={cn(DISPLAY, "block text-5xl leading-none")}>
+			<span
+				className={cn(
+					DISPLAY,
+					// Three across on a tablet: "100 ms" stays one line.
+					"block @2xl:text-4xl @4xl:text-5xl text-5xl leading-none"
+				)}
+			>
 				{figure}
 			</span>
 			<span className="mt-2 block font-medium leading-snug">{children}</span>
@@ -108,7 +114,7 @@ function Play({
 			<div
 				className={cn(
 					PAPER,
-					"tl-settle mt-8 grid grid-cols-1 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-center gap-x-8 gap-y-3"
+					"tl-settle mt-8 grid @4xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] grid-cols-1 items-center gap-x-8 gap-y-3"
 				)}
 			>
 				<LandingPhoto name="servers" sizes="(min-width: 1024px) 40vw, 92vw" />
@@ -460,7 +466,7 @@ export async function Landing({
 			/>
 			{legends ? (
 				<LegendsBanner
-					className="@2xl:mx-5 mx-3 @2xl:mt-5 mt-3"
+					className="@2xl:mx-5 mx-3 @2xl:mt-5 mt-3 @2xl:mb-0 mb-3"
 					hunt={legends}
 					nowMs={nowMs}
 				/>

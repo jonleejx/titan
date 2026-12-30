@@ -81,8 +81,8 @@ export function Hero({
 				<h1
 					className={cn(
 						DISPLAY,
-						// 9.5cqw: "and have fun." stays one line in the page column.
-						"mt-5 text-[clamp(2.4rem,9.5cqw,8.75rem)] leading-[0.88]"
+						// 9cqw: "and have fun." stays one line in the page column, on a tablet too.
+						"mt-5 text-[clamp(2.4rem,9cqw,8.75rem)] leading-[0.88]"
 					)}
 				>
 					Hang out,
