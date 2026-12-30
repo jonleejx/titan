@@ -24,7 +24,7 @@ import { goBack } from "../lib/nav-history";
 import { useCustomising } from "../lib/nav-layout-store";
 import { useServerPings } from "../lib/pings";
 import { keys, useEvent } from "../lib/queries";
-import { siteArea, siteTitle } from "../lib/site-view";
+import { siteArea, siteTitle, whenAnswered } from "../lib/site-view";
 import { call, errorMessage } from "../lib/tauri";
 import { useTheme } from "../lib/theme";
 import type { SiteArea } from "../lib/types";
@@ -161,6 +161,7 @@ export function SitePage({
 			return;
 		}
 		let stale = false;
+		let stopLooking: (() => void) | undefined;
 		drawn.current = false;
 		answered.current = false;
 		setPhase("loading");
@@ -193,12 +194,14 @@ export function SitePage({
 					ready();
 				} else {
 					setPhase("offline");
+					stopLooking = whenAnswered(() => call("site_reachable"), again);
 				}
 			});
 		return () => {
 			stale = true;
+			stopLooking?.();
 		};
-	}, [path, ready, round, visit]);
+	}, [again, path, ready, round, visit]);
 
 	// Gone with the page. What the player did there (bought, read, followed)
 	// shows in the launcher at once.
