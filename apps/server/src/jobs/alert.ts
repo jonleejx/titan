@@ -142,6 +142,8 @@ export interface JobAlert {
 	kind: string;
 	/** Body lines (Markdown). */
 	lines: string[];
+	/** The job says it this one time only: posted whatever was posted before. */
+	once?: boolean;
 	/** What staff read in the tickets channel: plain words, no raw error. */
 	staff: string;
 	title: string;
@@ -189,11 +191,13 @@ async function sendToStaff(
 ): Promise<boolean> {
 	const { job, kind } = alert;
 	try {
-		const claimed = await claim(job, kind, now, {
-			failingForMs: alert.failingForMs,
-			windowMs: STAFF_ALERT_WINDOW_MS,
-			windows: "staffAlerts",
-		});
+		const claimed =
+			alert.once ||
+			(await claim(job, kind, now, {
+				failingForMs: alert.failingForMs,
+				windowMs: STAFF_ALERT_WINDOW_MS,
+				windows: "staffAlerts",
+			}));
 		if (!claimed) {
 			return false;
 		}
@@ -226,12 +230,12 @@ async function sendToOps(
 	url: string,
 	fetchImpl: typeof fetch
 ): Promise<boolean> {
-	const claimed = await claim(alert.job, alert.kind, now).catch(
-		(error: unknown) => {
+	const claimed =
+		alert.once ||
+		(await claim(alert.job, alert.kind, now).catch((error: unknown) => {
 			warnAlert("job.alert.claim-failed", alert, error);
 			return false;
-		}
-	);
+		}));
 	if (!claimed) {
 		return false;
 	}

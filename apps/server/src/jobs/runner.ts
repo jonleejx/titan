@@ -205,13 +205,15 @@ async function execute(
 		alert: async (
 			kind: string,
 			message: string,
-			data?: Record<string, unknown>
+			data?: Record<string, unknown>,
+			options?: { once?: boolean }
 		) => {
 			log.warn({ action: "job.alert", data, job: job.name, kind, message });
 			await sendJobAlert({
 				job: job.name,
 				kind,
 				lines: [message, `**Host:** ${INSTANCE_ID}`],
+				once: options?.once,
 				staff: message,
 				title: `Job alert: ${job.name}`,
 			}).catch(() => undefined);
