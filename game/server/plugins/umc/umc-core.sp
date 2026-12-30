@@ -2677,16 +2677,15 @@ GetMapDisplayString(Handle:kv, const String:group[], const String:map[], const S
 //Replaces {MAP} and {NOMINATED} in template strings.
 public UMC_OnFormatTemplateString(String:template[], maxlen, Handle:kv, const String:map[], const String:group[])
 {
-	decl String:resolvedMap[MAP_LENGTH];
-	GetMapDisplayName(map, resolvedMap, sizeof(resolvedMap));
-
+	//titan: the name of the list, as it is. Upstream asks the game for it with GetMapDisplayName. For a map that is not
+	//on the disk the game looks through all of its maps, and it answers with one of a similar name (titantf/titan#5833).
 	if (strlen(template) == 0)
 	{
-		strcopy(template, maxlen, resolvedMap);
+		strcopy(template, maxlen, map);
 		return;
 	}
 
-	ReplaceString(template, maxlen, "{MAP}", resolvedMap, false);
+	ReplaceString(template, maxlen, "{MAP}", map, false);
 
 	decl String:nomString[16];
 	GetConVarString(cvar_nommsg_disp, nomString, sizeof(nomString));
