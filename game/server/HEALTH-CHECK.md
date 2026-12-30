@@ -12,7 +12,7 @@ It also tells staff in the tickets channel when the disk is 92% full, once a day
 It looks at the jobs around the game as well: map downloads, plugin updates, the x1000 weapon values, the live console,
 the anti-cheat watch, the log copy, TF2 updates and the daily look at the files. When one is failing at 3 checks in a row
 (10 minutes or longer), staff read its name and the end of its log in the tickets channel, once a day while it lasts
-(titantf/titan#4169). A job that runs on but writes a Python error counts too. Nothing is restarted for it.
+(titantf/titan#4169). A job that runs on but writes a Python error counts too, from its second error on. Nothing is restarted for it.
 
 One server also looks at the website, which cannot say itself that it is down (titantf/titan#2428). After 3 checks in a
 row without an answer (10 minutes) staff read it in the tickets channel, by the staff webhook (`/srv/titan/secrets/staff-webhook`, root, mode 600, one line), and once more when it
