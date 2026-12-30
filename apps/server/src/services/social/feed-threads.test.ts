@@ -66,7 +66,7 @@ const postsAt = (hours: number[]) =>
 	PostModel.create(
 		hours.map((h) => ({
 			createdAt: ago(h),
-			kind: "user",
+			kind: "user" as const,
 			message: `post ${h}`,
 		}))
 	);
