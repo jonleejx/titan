@@ -24,8 +24,11 @@ import { scheduleIntervalMs } from "./interval";
 /** Minimum time between two alerts of the same job and kind. */
 export const JOB_ALERT_WINDOW_MS = 60 * 60 * 1000;
 
-/** The same in the staff tickets channel. */
-export const STAFF_ALERT_WINDOW_MS = 24 * 60 * 60 * 1000;
+/**
+ * The same in the staff tickets channel: once a day. Half an hour short of it,
+ * because a daily job can get to its alert some seconds sooner than yesterday.
+ */
+export const STAFF_ALERT_WINDOW_MS = 23.5 * 60 * 60 * 1000;
 
 /** Staff hear of a failed run when the job's last success is at least this old. */
 export const STAFF_FAILING_FOR_MS = 90 * 60 * 1000;

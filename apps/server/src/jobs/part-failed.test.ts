@@ -131,7 +131,8 @@ describe("part of a run failed", () => {
 		await runJob(job, "cron");
 		await failAt(start + 23 * HOUR_MS);
 		expect(posts).toHaveLength(1);
-		await failAt(start + 24 * HOUR_MS);
+		// The next day's run is 40 seconds faster.
+		await failAt(start + 24 * HOUR_MS - 40_000);
 		expect(posts).toHaveLength(2);
 	});
 
