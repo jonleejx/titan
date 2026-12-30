@@ -46,6 +46,9 @@ The Slender Fortress mode of the x1000 Multi-Mod servers: how it is set up, and 
   launcher gets only what the boss file lists, so list every texture the materials name too, `shared` folders included
   (#3710). Titan Launcher has two packs:
   `mode-sf2` holds every file the plugin and the boss profiles name, `maps-slender` the `slender_` maps.
+- Large boss sounds are MS ADPCM `.wav` files, a quarter of the size of plain ones, with `_adpcm` in the name (release
+  `content-20261230-slender-sounds-small`, #5840). A loop needs a `cue ` mark in the file, and it must be at the start:
+  TF2 reads a later one wrongly in ADPCM. So sounds that loop from a later point stay plain `.wav`.
 - Tinky Winky and Slendytubbie came with models that take their movements from files that never came with them, so both slid
   over the map with stiff legs (#4300). Their copies in `models/titan/sf2` (release `content-20261228-slendytubbies-walk`)
   take them from TF2's own `models/humans/male_shared.mdl`; nothing else in the models differs.

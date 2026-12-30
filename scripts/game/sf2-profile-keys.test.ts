@@ -105,7 +105,7 @@ const SHORT_MUSIC = new Set([
 	"slender/satori/search.mp3",
 	"slender/memphis/music_chase.mp3",
 	"slender/memphis/music_alert.mp3",
-	"slender/garg/gargsearch.wav",
+	"slender/garg/gargsearch_adpcm.wav",
 	"slender/horror/choir_cluster_loop3_horror.wav",
 	"slender/cartooncat/search.wav",
 	"slender/merasmus/meraschasemusic.mp3",
