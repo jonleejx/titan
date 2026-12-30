@@ -1,4 +1,3 @@
-import { DatabaseIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 
@@ -35,7 +34,6 @@ export default async function MaintenancePage() {
 					<FollowLine />
 				</div>
 			}
-			icon={status.what ? <DatabaseIcon /> : undefined}
 			title={copy.title}
 		/>
 	);
