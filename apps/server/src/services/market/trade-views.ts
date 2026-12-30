@@ -69,6 +69,8 @@ export interface OfferLean {
 	status: TradeStatus;
 	/** Tax on the credits and gems (#147, ./trade-tax.ts); missing = 0. */
 	taxPercent?: number | null;
+	/** A live trade between the two test accounts (./live-trade-access.ts). */
+	test?: boolean | null;
 }
 
 /** Short public reference: the legacy id, or the last 6 hex chars. */

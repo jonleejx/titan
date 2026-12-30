@@ -7,6 +7,7 @@ import { tradeTaxOf } from "@hype/contracts/trade-tax-limits";
 import { TradeItemModel } from "@hype/db";
 import { applyDeltas, InsufficientFunds } from "@hype/db/lib/wallet";
 
+import { TEST_VIA } from "../core/test-accounts";
 import { handOver, pruneLoadout } from "../inventory";
 import { originOfTradeGift, TRADE_GIFT_VIA } from "../inventory/item-origin";
 
@@ -41,6 +42,14 @@ async function pay(
 			? new PartnerShort(error.currency, error.required)
 			: error;
 	}
+}
+
+/** How the item history says it moved: as a present, in a test or just traded. */
+function movedVia(offer: OfferLean, given: boolean): string | undefined {
+	if (given) {
+		return TRADE_GIFT_VIA;
+	}
+	return offer.test ? TEST_VIA : undefined;
 }
 
 export async function executeOffer(offer: OfferLean, session: Session) {
@@ -78,9 +87,13 @@ export async function executeOffer(offer: OfferLean, session: Session) {
 			ti.inventoryItemId,
 			ti.ownerId,
 			{ steamId: newSteamId, userId: newOwner },
-			given
-				? { actorId, event: "traded", origin: given, ref, via: TRADE_GIFT_VIA }
-				: { actorId, event: "traded", ref },
+			{
+				actorId,
+				event: "traded",
+				...(given ? { origin: given } : {}),
+				ref,
+				via: movedVia(offer, given !== null),
+			},
 			session
 		);
 		if (serial === null) {

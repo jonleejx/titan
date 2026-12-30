@@ -235,6 +235,8 @@ const tradeOfferSchema = new Schema(
 		 * #147). Fixed when the offer is sent; missing on older rows = 0.
 		 */
 		taxPercent: { default: 0, min: 0, type: Number },
+		/** Made by the two test accounts while the feature was off (#535). */
+		test: { type: Boolean },
 	},
 	{ collection: "trade_offers", timestamps: { createdAt: false } }
 );
