@@ -10,13 +10,10 @@ import { type CSSProperties, useState } from "react";
 import { LocalTime } from "@/components/contracts-hub/hub-clock";
 import { useOpenedOnce } from "@/components/core/lazy-dialog";
 import { Num } from "@/components/core/num";
-import { ChallengeContractButton } from "@/components/servers/challenge-now/challenge-button";
-import { ContractWant } from "@/components/servers/interested/want-later";
 import { StepLink, StepMarker } from "@/components/steps/step-marker";
 import { foldWindow, type StepView } from "@/components/steps/step-model";
 import { CountStepper } from "@/components/steps/stepper";
 
-import { stepContract } from "../challenge-place";
 import { startsAt } from "../hub-search";
 import {
 	bonusEarned,
@@ -39,6 +36,10 @@ import { RuleChips, stepRuleNotes } from "./step-rules";
 /* Chunks of their own, loaded when a step first opens. */
 const StepPreview = dynamic(
 	() => import("@/components/steps/step-preview").then((m) => m.StepPreview),
+	{ ssr: false }
+);
+const StepActions = dynamic(
+	() => import("./step-actions").then((m) => m.StepActions),
 	{ ssr: false }
 );
 const FinishersList = dynamic(
@@ -384,19 +385,7 @@ export function CampaignSteps({
 					accent="var(--brand)"
 					action={(index) => {
 						const step = steps[index];
-						if (!step) {
-							return null;
-						}
-						const shared = {
-							contract: stepContract(set, step),
-							title: step.challenge.name ?? set.name,
-						};
-						return (
-							<>
-								<ChallengeContractButton {...shared} />
-								<ContractWant {...shared} id={step.challenge.id} />
-							</>
-						);
+						return step ? <StepActions set={set} step={step} /> : null;
 					}}
 					heading={set.name}
 					index={openAt}
