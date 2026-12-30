@@ -68,7 +68,7 @@ function MyMissions({
 			</div>
 		);
 	}
-	if (list.isError) {
+	if (list.isLoadingError) {
 		return (
 			<div className="grid justify-items-start gap-2">
 				<p className="text-destructive text-sm">

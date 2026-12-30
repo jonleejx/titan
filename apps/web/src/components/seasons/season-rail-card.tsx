@@ -259,7 +259,7 @@ export function SeasonRailCard({
 			>
 				<div className="relative z-10 mt-4 space-y-3">
 					<MyRank
-						error={mine.isError}
+						error={mine.isLoadingError}
 						loaded={mine.isSuccess}
 						signedIn={signedIn}
 						standing={standing}
