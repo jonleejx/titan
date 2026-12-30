@@ -14,6 +14,7 @@ export const MARKET_MESSAGES: readonly string[] = [
 	"7 days",
 	"A Titanium item can be listed for at most twice the shop price of the item it was made from.",
 	"A bundle holds at most {max} items. Take one out to add another.",
+	"A buy order pays nothing extra for a Shiny or Unusual copy.",
 	"A crafted item can be listed for at most twice the shop price of the item it was made from, a Chemistry Set for at most a fixed price set by its rarity.",
 	"A listing is instant and at a fixed price: the first buyer who pays gets the item.",
 	"A listing is instant and at a fixed price: the items below leave your inventory, and the {name} is yours at once. This cannot be undone.",

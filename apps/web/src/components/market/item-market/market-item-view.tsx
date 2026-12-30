@@ -133,6 +133,7 @@ export function MarketItemView({
 					copy && sellNow ? () => market.onSellNow(copy, sellNow) : undefined
 				}
 				pending={buyPending || market.pending}
+				sellMarks={viewerState?.sellMarks}
 				sellNow={sellNow}
 				stopped={stopped}
 				viewer={viewer}
