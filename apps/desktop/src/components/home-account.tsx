@@ -139,7 +139,7 @@ function SignedIn({ me }: { me: Account }) {
 			{needsAge(me) ? (
 				<AnswerAge />
 			) : (
-				<dl className="flex flex-wrap gap-x-10 gap-y-3">
+				<dl className="mt-2 flex flex-wrap gap-x-10 gap-y-3">
 					<Figure
 						label="credits"
 						value={

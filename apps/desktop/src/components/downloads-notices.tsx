@@ -23,7 +23,7 @@ export function Notices({
 	return (
 		<>
 			{offlineReason && online ? (
-				<Alert className="mb-4 rounded-2xl border-0 bg-card" role="alert">
+				<Alert className="mb-6.5 rounded-2xl border-0 bg-card p-4" role="alert">
 					<CloudOffIcon />
 					<AlertTitle>The pack list didn't load</AlertTitle>
 					<AlertDescription>
@@ -31,7 +31,7 @@ export function Notices({
 						<DlButton
 							disabled={busy}
 							icon={<RefreshCwIcon />}
-							label="Try again"
+							label="Retry"
 							onClick={retry}
 						/>
 					</AlertDescription>
@@ -39,7 +39,7 @@ export function Notices({
 			) : null}
 			{tf2Found ? null : (
 				<Alert
-					className="mb-4 rounded-2xl border-0 bg-card"
+					className="mb-6.5 rounded-2xl border-0 bg-card p-4"
 					role="alert"
 					variant="destructive"
 				>

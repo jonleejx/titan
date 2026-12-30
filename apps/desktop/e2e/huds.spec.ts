@@ -40,7 +40,7 @@ test.describe("HUDs page", () => {
 	}) => {
 		await open(page, "huds", ["no-auto-update", "hud-down"]);
 		const build = page.getByRole("region", { name: "Build your own" });
-		const again = build.getByRole("button", { name: "Try again" });
+		const again = build.getByRole("button", { name: "Retry" });
 		// The launcher tries twice more by itself first.
 		await expect(again).toBeVisible({ timeout: 15_000 });
 		await page.evaluate(() =>
