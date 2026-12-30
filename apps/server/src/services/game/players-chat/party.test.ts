@@ -435,6 +435,16 @@ test("a banned player can only get out", async () => {
 	expect((await does(sim, B, { action: "leave" })).party).toBeNull();
 });
 
+test("who plays counts as there, without a page open", async () => {
+	const sim = await twoPlayers();
+	await together(sim);
+	const old = new Date(Date.now() - 20 * 60_000);
+	await PartyModel.updateOne({}, { $set: { "members.$[].seenAt": old } });
+	await check(sim);
+	const party = await PartyModel.findOne().orFail().lean();
+	expect(party.members.map(({ seenAt }) => seenAt > old)).toEqual([true, true]);
+});
+
 test("without a titan.tf account there is nothing to do yet", async () => {
 	const sim = await twoPlayers();
 	await ProfileModel.updateOne({ steamId: A }, { $unset: { userId: 1 } });
