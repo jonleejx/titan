@@ -1,4 +1,5 @@
 import { cn } from "@hype/ui/lib/utils";
+import { Fragment } from "react";
 
 import type { Download } from "./types";
 
@@ -14,6 +15,7 @@ export const SPRAY_DIR = "/downloads/sprays";
 export const SPRAY_FOLDER = "materials/vgui/logos";
 
 const IN_PARTS = /[\s/\\]/;
+const FOLDERS = /[^/\\]*[/\\]|[^/\\]+/g;
 
 /** A path may wrap between its folders; one name (`titan-qr`) stays whole. */
 function Path({ children }: { children: string }) {
@@ -21,10 +23,15 @@ function Path({ children }: { children: string }) {
 		<code
 			className={cn(
 				"rounded bg-tint px-1 py-0.5 font-mono text-[0.85em]",
-				IN_PARTS.test(children) ? "break-all" : "whitespace-nowrap"
+				IN_PARTS.test(children) ? "break-words" : "whitespace-nowrap"
 			)}
 		>
-			{children}
+			{(children.match(FOLDERS) ?? []).map((part, at) => (
+				<Fragment key={part}>
+					{at > 0 ? <wbr /> : null}
+					{part}
+				</Fragment>
+			))}
 		</code>
 	);
 }

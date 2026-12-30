@@ -387,7 +387,11 @@ export function SuggestForm({
 				name,
 				words: [
 					...keys,
-					...attributes.flatMap((row) => [row.name, statWords(row)]),
+					// "−10%" on the page, "-10%" on a keyboard.
+					...attributes.flatMap((row) => [
+						row.name,
+						statWords(row).replaceAll("−", "-"),
+					]),
 				].join(" "),
 			})),
 		[weapons]

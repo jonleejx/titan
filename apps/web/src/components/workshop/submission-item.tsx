@@ -105,8 +105,8 @@ export function ItemSections({
 	return (
 		<>
 			<FormSection step={4} title="Item details">
-				<div className="grid gap-4 md:grid-cols-[1fr_auto]">
-					<div className="grid gap-3">
+				<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+					<div className="grid min-w-0 gap-3">
 						<div className="grid grid-cols-2 gap-3">
 							<Field
 								htmlFor="ws-itype"

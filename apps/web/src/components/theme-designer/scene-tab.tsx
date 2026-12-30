@@ -178,7 +178,7 @@ function BlendPart({
 					onClick={() => put([...colors, to])}
 					variant="outline"
 				>
-					Add a color
+					Add a colour
 				</Button>
 			) : null}
 			<SliderRow

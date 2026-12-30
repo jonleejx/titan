@@ -1,7 +1,7 @@
 "use client";
 
 // One task as a sentence: "Get [50] [kills] [at any pace] as [Soldier] with
-// [any weapon] by [any kill] on [any team] in [any map] playing [any gamemode]
+// [any weapon] by [any kill] on [any team] in [any map] playing [any game mode]
 // on [any server]", or with a pace "Get [5] [kills] [in one life], [10] times,
 // as ...". Each bracketed word is a picker; every target but the team takes
 // any, a group or a list of picks (#1003). From the second task on it starts
@@ -411,7 +411,7 @@ export function TaskLine({
 						<>
 							<Word>playing</Word>
 							<TargetPicker
-								anyLabel="any gamemode"
+								anyLabel="any game mode"
 								label={named("gamemodes")}
 								onClear={() => set({ gamemodes: [] })}
 								sections={[
