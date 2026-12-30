@@ -60,6 +60,7 @@ static GlobalForward s_hFwdStop;
 static Profiler s_hCost;
 
 #include "titan-autoplay/modes.sp"
+#include "titan-autoplay/nav_script.sp"
 #include "titan-autoplay/nav.sp"
 #include "titan-autoplay/sense.sp"
 #include "titan-autoplay/goal.sp"
@@ -199,7 +200,7 @@ public void Titan_OnClientBack(int client)
 public void Event_Spawn(Event event, const char[] name, bool dontBroadcast)
 {
 	int client = GetClientOfUserId(event.GetInt("userid"));
-	if (client > 0 && g_bPlaying[client])
+	if (client > 0 && (g_bPlaying[client] || Trial_Drives(client)))
 	{
 		Drive_Reset(client);
 	}

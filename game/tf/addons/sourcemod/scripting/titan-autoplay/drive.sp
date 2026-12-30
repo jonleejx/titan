@@ -6,6 +6,7 @@
 #define DRIVE_SLOW 8          // measurements in a row without getting nearer to the next point
 #define STUCK_RANGE 200.0     // a sidestep stays within this, so it does not count as free
 #define STAY_SECONDS 15.0     // this long in one place, away from the goal, goes to the log
+#define LID_REACH 130.0       // a button this near the eyes opens the trapdoor under the bot
 #define STAY_RANGE 100.0      // units around the first spot that are still one place
 
 enum struct Walk
@@ -28,6 +29,7 @@ enum struct Walk
 	float stayPos[3];   // the place it has not left since staySince
 	float staySince;
 	bool stayTold;
+	float pressAt;      // no button before this time
 }
 
 Walk g_Walk[MAXPLAYERS + 1];
@@ -35,6 +37,8 @@ Walk g_Walk[MAXPLAYERS + 1];
 // Trial numbers.
 int g_iStuckCount;
 int g_iLostCount;
+int g_iStayCount;
+int g_iLidCount;  // buttons pressed
 
 void Drive_Reset(int client)
 {
@@ -50,6 +54,7 @@ void Drive_Reset(int client)
 	g_Walk[client].stepBest = 99999.0;
 	g_Walk[client].lostAt = 0.0;
 	g_Walk[client].staySince = 0.0;
+	g_Walk[client].pressAt = 0.0;
 	g_Walk[client].dodgeUntil = 0.0;
 	g_Walk[client].jumpUntil = 0.0;
 	g_Walk[client].strafeAt = 0.0;
@@ -126,11 +131,15 @@ static bool Drive_Step(int client, const float origin[3], float step[3], int &ho
 		return false;
 	}
 	bool moved = GetVectorDistance(g_Route[client].goal, goal) > (dist > 1500.0 ? 400.0 : 120.0);
+	if (Nav_Weaker(client, origin))
+	{
+		Nav_Forget(client); // hurt on the way: not down that drop any more (#1417)
+	}
 	if (g_Route[client].len == 0 || moved)
 	{
 		Nav_Ask(client, origin, goal);
 	}
-	if (Nav_Next(client, origin, step, how))
+	if (Nav_Next(client, origin, step, how, g_Walk[client].stuck > 0))
 	{
 		return true;
 	}
@@ -147,6 +156,49 @@ static bool Drive_Step(int client, const float origin[3], float step[3], int &ho
 		Goal_Shun(client);
 	}
 	return false;
+}
+
+/**
+ * The way leads down through the closed trapdoor it stands on: presses the button beside it, as a player does with the
+ * use key. At the tower of Orange Plaza that is the only way off the ledge to half of the map (#1417).
+ */
+static void Drive_Lid(int client, const float eye[3], float now)
+{
+	g_Walk[client].pressAt = now + 0.5;
+	int button = -1;
+	while ((button = FindEntityByClassname(button, "func_button")) != -1)
+	{
+		if ((GetEntProp(button, Prop_Data, "m_spawnflags") & 1024) == 0) // SF_BUTTON_USE_ACTIVATES
+		{
+			continue;
+		}
+		float at[3], mins[3], maxs[3];
+		GetEntPropVector(button, Prop_Data, "m_vecAbsOrigin", at);
+		GetEntPropVector(button, Prop_Send, "m_vecMins", mins);
+		GetEntPropVector(button, Prop_Send, "m_vecMaxs", maxs);
+		for (int k = 0; k < 3; k++)
+		{
+			at[k] += (mins[k] + maxs[k]) / 2.0;
+		}
+		if (GetVectorDistance(eye, at) > LID_REACH)
+		{
+			continue;
+		}
+		TR_TraceRayFilter(eye, at, MASK_SOLID, RayType_EndPoint, Drive_NoPlayers);
+		if (TR_DidHit() && TR_GetEntityIndex() != button)
+		{
+			continue;
+		}
+		AcceptEntityInput(button, "Press", client, button);
+		g_iLidCount++;
+		g_Walk[client].pressAt = now + 5.0;
+		return;
+	}
+}
+
+static bool Drive_NoPlayers(int entity, int mask)
+{
+	return entity < 1 || entity > MaxClients;
 }
 
 /** Writes one line for each stay of STAY_SECONDS in one place away from the goal: the bot hangs, or found nothing to do (#1417). */
@@ -172,10 +224,12 @@ static void Drive_Stay(int client, const float origin[3], float now)
 		return;
 	}
 	g_Walk[client].stayTold = true;
+	g_iStayCount++;
 	char kind[16];
 	Goal_Name(g_Goal[client].kind, kind, sizeof(kind));
-	LogMessage("autoplay stays %L class=%d %.0fs at %.0f %.0f %.0f: goal=%s %.0f units away, route=%d/%d, enemy=%d", client, view_as<int>(TF2_GetPlayerClass(client)),
-		now - g_Walk[client].staySince, origin[0], origin[1], origin[2], kind, dist, g_Route[client].at, g_Route[client].len, g_Sight[client].visible);
+	LogMessage("autoplay stays %L class=%d %.0fs at %.0f %.0f %.0f: goal=%s %.0f units away, route=%d/%d, last no way %d to %d (blocked %d), enemy=%d", client, view_as<int>(TF2_GetPlayerClass(client)),
+		now - g_Walk[client].staySince, origin[0], origin[1], origin[2], kind, dist, g_Route[client].at, g_Route[client].len,
+		g_Route[client].noWay[0], g_Route[client].noWay[1], g_Route[client].noWay[2], g_Sight[client].visible);
 }
 
 /**
@@ -301,6 +355,10 @@ void Drive_Tick(int client, int &buttons, int &impulse, float vel[3], float angl
 	float step[3], dir[3];
 	int how;
 	bool walking = Drive_Step(client, origin, step, how);
+	if (g_Route[client].lid && now >= g_Walk[client].pressAt)
+	{
+		Drive_Lid(client, eye, now);
+	}
 	bool fighting = g_Sight[client].visible && g_Goal[client].kind != Goal_Flee && g_Goal[client].kind != Goal_Exit;
 	int enemy = EntRefToEntIndex(g_Sight[client].enemy);
 	if (fighting && act.near > 0.0 && enemy > 0 && g_Goal[client].kind != Goal_Health && g_Goal[client].kind != Goal_Cart
