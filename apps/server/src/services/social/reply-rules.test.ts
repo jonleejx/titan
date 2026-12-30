@@ -236,8 +236,13 @@ describe("review and approve replies", () => {
 		expect(own.comment.awaitingApproval).toBeUndefined();
 		const first = await addComment(writer, postId, "first");
 		const second = await addComment(writer, postId, "second");
+		const asked = () =>
+			NotificationModel.countDocuments({ title: "Reply to approve" });
+		expect(await asked()).toBe(2);
 		await dropReply(author, first.comment.id);
+		expect(await asked()).toBe(1);
 		await dropReply(writer, second.comment.id);
+		expect(await asked()).toBe(0);
 		expect(await PendingReplyModel.countDocuments()).toBe(0);
 		expect((await listComments(postId, null)).map((c) => c.message)).toEqual([
 			"mine",

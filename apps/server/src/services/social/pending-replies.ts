@@ -4,6 +4,7 @@
 // written) or it is declined or withdrawn (it is deleted). Only the post's
 // author and the reply's writer ever see it.
 import { type mongoose, PendingReplyModel, UserModel } from "@hype/db";
+import { withTransaction } from "@hype/db/lib/tx";
 import {
 	type FeedComment,
 	type HeldReply,
@@ -14,6 +15,7 @@ import { socialForbidden, socialNotFound } from "./errors";
 import { isObjectIdString } from "./ids";
 import { notify, snippet } from "./notify";
 import { getVisiblePost } from "./posts";
+import { dropNotices } from "./removal";
 import { findReplyTarget } from "./reply-target";
 import type { Viewer } from "./viewer";
 
@@ -30,6 +32,19 @@ const findHeld = async (heldId: string): Promise<HeldReply> => {
 	}
 	return held;
 };
+
+/** It waits no more: its row goes, and "Reply to approve" with it. */
+async function takeHeld(
+	held: HeldReply,
+	session: mongoose.ClientSession
+): Promise<boolean> {
+	const { deletedCount } = await PendingReplyModel.deleteOne(
+		{ _id: held._id },
+		{ session }
+	);
+	await dropNotices({ commentId: held._id, postId: held.postId }, session);
+	return deletedCount > 0;
+}
 
 /** The post's author lets a held reply in: it shows as a normal comment. */
 export async function approveReply(
@@ -65,11 +80,7 @@ export async function approveReply(
 			// One approval wins: a second press finds the row gone. It goes with
 			// the comment's write, so a write that fails leaves it waiting (#4314).
 			claim: async (session) => {
-				const { deletedCount } = await PendingReplyModel.deleteOne(
-					{ _id: held._id },
-					{ session }
-				);
-				if (deletedCount === 0) {
+				if (!(await takeHeld(held, session))) {
 					throw alreadyHandled();
 				}
 			},
@@ -106,5 +117,5 @@ export async function dropReply(viewer: Viewer, heldId: string): Promise<void> {
 	if (!mayDrop) {
 		throw alreadyHandled();
 	}
-	await PendingReplyModel.deleteOne({ _id: held._id });
+	await withTransaction((session) => takeHeld(held, session));
 }

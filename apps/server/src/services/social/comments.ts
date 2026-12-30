@@ -156,6 +156,7 @@ async function holdReply(
 			{
 				message: `${viewer.name} wants to reply: "${snippet(content)}"`,
 				payload: {
+					commentId: String(held._id),
 					href: `/activity/${String(post._id)}#comments`,
 					postId: String(post._id),
 				},
