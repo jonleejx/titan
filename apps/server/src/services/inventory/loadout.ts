@@ -40,6 +40,7 @@ import { assertEquippableEffect } from "./item-text";
 import type { Owner } from "./items";
 import {
 	assertRealPet,
+	EXACT_COPY_SLOT_IDS,
 	isExactCopySlot,
 	takeOffLostCopies,
 } from "./pets/pet-slot";
@@ -334,9 +335,10 @@ export async function unequipSlot(owner: Owner, preset: number, slot: number) {
 
 /**
  * Take a copy off wherever its owner wears it: every preset, and every class of
- * it. A weapon slot holds that copy only; every other slot holds the item, which
- * another copy would stand in for, so all of the item's slots are emptied. One
- * transaction: it is off everywhere or nowhere.
+ * it. A weapon, pet or mini hat slot holds that copy only, so another copy stays
+ * on; every other slot holds the item, which another copy would stand in for, so
+ * all of the item's slots are emptied. One transaction: it is off everywhere or
+ * nowhere.
  */
 export async function takeOffEverywhere(
 	owner: Owner,
@@ -355,7 +357,14 @@ export async function takeOffEverywhere(
 		const { deletedCount } = await LoadoutSlotModel.deleteMany(
 			copy.weapon
 				? { inventoryId: copy._id, userId }
-				: { itemId: copy.itemId, userId },
+				: {
+						$or: [
+							{ inventoryId: copy._id },
+							{ slot: { $nin: [...EXACT_COPY_SLOT_IDS] } },
+						],
+						itemId: copy.itemId,
+						userId,
+					},
 			{ session }
 		);
 		return deletedCount;
