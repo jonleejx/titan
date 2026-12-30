@@ -153,7 +153,8 @@ interface MakeAt {
 async function makePack(pack: AotModePack, at: MakeAt): Promise<boolean> {
 	try {
 		await withTransaction(async (session) => {
-			const [set] = await ChallengeSetModel.create(
+			// insertMany: `create` refuses the null of `publishedAt` by its type.
+			const [set] = await ChallengeSetModel.insertMany(
 				[
 					{
 						authorId: null,
