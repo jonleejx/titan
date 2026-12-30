@@ -100,7 +100,7 @@ export function LiveBadge() {
 	);
 }
 
-function HeaderTitle({ category }: { category: Category | null }) {
+export function HeaderTitle({ category }: { category: Category | null }) {
 	return (
 		<span className="inline-flex items-center gap-2">
 			{category ? (
@@ -116,7 +116,7 @@ function HeaderTitle({ category }: { category: Category | null }) {
 }
 
 /** Watching the category (#1232), and the forum's feed. */
-function HeaderActions({ category }: { category: Category | null }) {
+export function HeaderActions({ category }: { category: Category | null }) {
 	return (
 		<>
 			{category ? <CategoryWatchButton category={category} /> : null}
