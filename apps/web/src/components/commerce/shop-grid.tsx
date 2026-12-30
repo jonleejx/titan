@@ -15,6 +15,7 @@ import { QueryView } from "@/components/site/query-state";
 import { SignInLink } from "@/components/site/sign-in-link";
 import { WishButton } from "@/components/wishlist/wish-button";
 import { useMe } from "@/hooks/use-me";
+import { longList } from "@/lib/long-list";
 import { SAMPLE_SHOP_ITEMS } from "./commerce-sample";
 import { toEquipItem } from "./equip-item";
 import { useAddToCart, useCart } from "./hooks";
@@ -126,6 +127,7 @@ export function ShopGrid({
 				<div
 					className={cn(ITEM_TILES, faded && "opacity-60")}
 					data-long-list="cards"
+					ref={longList}
 				>
 					{equipDialog.layer}
 					{shown.map((item, index) => (

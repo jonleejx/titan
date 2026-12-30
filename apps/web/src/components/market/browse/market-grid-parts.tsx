@@ -7,6 +7,7 @@ import { cn } from "@hype/ui/lib/utils";
 import { SignInLink } from "@/components/site/sign-in-link";
 import { useT } from "@/i18n/provider";
 import type { Translate } from "@/i18n/translate";
+import { longList } from "@/lib/long-list";
 
 import { isFiltered, type MarketFilters } from "./filters";
 import { MarketCard } from "./market-card";
@@ -161,7 +162,11 @@ export function GridBody({
 		);
 	}
 	return (
-		<ul className={cn(GRID, stale && "opacity-60")} data-long-list="cards">
+		<ul
+			className={cn(GRID, stale && "opacity-60")}
+			data-long-list="cards"
+			ref={longList}
+		>
 			{data.items.map((group, index) => (
 				<li key={group.item.id}>
 					<MarketCard group={group} priority={index < FIRST_ROW} />
