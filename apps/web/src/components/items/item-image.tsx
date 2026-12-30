@@ -26,6 +26,7 @@ import {
 } from "react";
 
 import { coin3dOf } from "@/components/core/coin/coin-art";
+import { useIsSample } from "@/components/site/skullet";
 import { itemPictureSrc } from "@/lib/art-src";
 import { shineRef } from "@/lib/item-shine";
 import { itemImageUrl, normalizeQuality, qualityColor } from "@/lib/items";
@@ -150,6 +151,9 @@ export function ItemImg({
 	turning?: boolean;
 }) {
 	const set = chemistrySetOf(alt || (preview ? preview.name : ""));
+	// Nobody sees a loading sample's picture: it must not go before the page's
+	// own style sheet and font (#1459).
+	const isSample = useIsSample();
 	const picture = useItemArt({
 		alt,
 		className: set ? undefined : className,
@@ -157,7 +161,7 @@ export function ItemImg({
 		drawn,
 		effect: effect ?? previewEffect(preview),
 		image,
-		priority,
+		priority: priority && !isSample,
 		quality,
 		size,
 		sizes,
