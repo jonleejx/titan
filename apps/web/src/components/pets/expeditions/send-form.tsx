@@ -28,7 +28,13 @@ import {
 	petChoices,
 	pickedLine,
 } from "../pet-choice";
-import { hoursText, staysHome, tripFacts, tripPlan } from "./expedition-words";
+import {
+	dayGaveEgg,
+	hoursText,
+	staysHome,
+	tripFacts,
+	tripPlan,
+} from "./expedition-words";
 import { useSendPets } from "./expeditions-api";
 import { MapPicker } from "./map-picker";
 import { TeamSlots } from "./team-slots";
@@ -80,10 +86,12 @@ const teamOf = (
 	ids.flatMap((id) => choices.find((one) => one.id === id)?.own ?? []);
 
 function Form({
+	eggFoundAt,
 	note,
 	petIds,
 	pets,
 }: {
+	eggFoundAt: string | null;
 	/** Which pets the list lacks. */
 	note: string | null;
 	/** The pets to start with; one that has to stay home is left out. */
@@ -107,7 +115,8 @@ function Form({
 	const refresh = useInvalidateInventory();
 	const place = expeditionPlace(placeKey);
 	const team = teamOf(choices, ids);
-	const plan = tripPlan(place, hours, team);
+	const noEgg = dayGaveEgg(eggFoundAt, now, hours);
+	const plan = tripPlan(place, hours, team, noEgg);
 	const hungry = team.some(({ food }) => food < plan.need);
 	const toggle = (id: string) =>
 		setIds((before) => {
@@ -165,7 +174,14 @@ function Form({
 	);
 }
 
-export function SendForm({ petIds }: { petIds: readonly string[] }) {
+export function SendForm({
+	eggFoundAt,
+	petIds,
+}: {
+	/** When the last trip with an egg was back. */
+	eggFoundAt: string | null;
+	petIds: readonly string[];
+}) {
 	const pets = useEveryOwnPet();
 	const choices = pets.data ? petChoices(pets.data) : [];
 	// The pets to start with can be on a page that is still on its way.
@@ -184,7 +200,12 @@ export function SendForm({ petIds }: { petIds: readonly string[] }) {
 		);
 	}
 	return choices.length > 0 ? (
-		<Form note={pets.note} petIds={petIds} pets={pets.data} />
+		<Form
+			eggFoundAt={eggFoundAt}
+			note={pets.note}
+			petIds={petIds}
+			pets={pets.data}
+		/>
 	) : (
 		<NoPetYet />
 	);
