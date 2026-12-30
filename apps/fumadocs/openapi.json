@@ -46106,6 +46106,7 @@
 								"schema": {
 									"type": "object",
 									"properties": {
+										"eggFoundAt": {"type":["string","null"]},
 										"now": {"type":"string"},
 										"recent": {
 											"type": "array",
@@ -46176,7 +46177,7 @@
 											}
 										}
 									},
-									"required": ["now","recent","trips"],
+									"required": ["eggFoundAt","now","recent","trips"],
 									"additionalProperties": false
 								}
 							}
