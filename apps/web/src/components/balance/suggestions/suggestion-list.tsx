@@ -5,6 +5,7 @@ import type {
 	BalanceSuggestionSort,
 	BalanceSuggestionView,
 } from "@hype/contracts/balance/suggestions";
+import { Empty, EmptyHeader, EmptyTitle } from "@hype/ui/components/empty";
 import type { Route } from "next";
 import type { ReactNode } from "react";
 
@@ -22,13 +23,13 @@ export interface SuggestionQuery {
 }
 
 const VIEWS: Record<BalanceSuggestionView, { empty: string; title: string }> = {
-	decided: { empty: "No vote is decided yet.", title: "Decided votes" },
+	decided: { empty: "No vote is decided yet", title: "Decided votes" },
 	open: {
-		empty: "Nobody has a change open to votes right now.",
+		empty: "Nobody has a change open to votes right now",
 		title: "Open votes",
 	},
 	passed: {
-		empty: "No change waits for staff right now.",
+		empty: "No change waits for staff right now",
 		title: "Passed, waiting for staff",
 	},
 };
@@ -111,7 +112,11 @@ export function SuggestionList({
 					/>
 				</div>
 				{result.items.length === 0 ? (
-					<p className="text-sm">{empty}</p>
+					<Empty className="bg-card py-12">
+						<EmptyHeader>
+							<EmptyTitle>{empty}</EmptyTitle>
+						</EmptyHeader>
+					</Empty>
 				) : (
 					<ul className="grid items-stretch gap-3 lg:grid-cols-2">
 						{result.items.map(children)}
