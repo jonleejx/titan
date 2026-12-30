@@ -6,7 +6,7 @@
 //   DISCORD_LOG_MESSAGES_CHANNEL    edits and deletes       GUILD_MESSAGES, MESSAGE_CONTENT (privileged)
 //   DISCORD_LOG_MODERATION_CHANNEL  bans, unbans, kicks,    GUILD_MODERATION
 //                                   timeouts
-//   DISCORD_STARBOARD_CHANNEL       the starboard           GUILD_MESSAGE_REACTIONS
+//   DISCORD_STARBOARD_CHANNEL       the starboard           GUILD_MESSAGE_REACTIONS, GUILD_MESSAGES
 //   DISCORD_STARBOARD_MIN           stars needed, default 3
 //   DISCORD_HONEYPOT_CHANNEL        ban who writes there    GUILD_MESSAGES
 //
@@ -115,7 +115,7 @@ export function featureIntents(config: GuildFeaturesConfig): number[] {
 		bits.push(Intent.GuildModeration);
 	}
 	if (config.starboard) {
-		bits.push(Intent.GuildMessageReactions);
+		bits.push(Intent.GuildMessageReactions, Intent.GuildMessages);
 	}
 	if (config.honeypot) {
 		bits.push(Intent.GuildMessages);
