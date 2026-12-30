@@ -359,7 +359,7 @@ export function ActivityFeed({
 				}
 				error={data ? null : feed.error}
 				errorTitle="Couldn't load posts"
-				isEmpty={items.length + pinned.length === 0}
+				isEmpty={entries.length + pinned.length === 0}
 				loading={!(data || feed.error)}
 				onRetry={() => feed.refetch()}
 				skeleton={<FeedSkeleton />}
@@ -376,7 +376,7 @@ export function ActivityFeed({
 			<FeedEnd
 				failed={feed.isFetchNextPageError}
 				hasMore={feed.hasNextPage && settled}
-				hasPosts={items.length > 0}
+				hasPosts={entries.length > 0}
 				loading={feed.isFetchingNextPage}
 				// A page already on its way is not asked for twice.
 				onMore={() => feed.fetchNextPage({ cancelRefetch: false })}
