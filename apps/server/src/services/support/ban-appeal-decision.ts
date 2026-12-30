@@ -26,6 +26,8 @@ export type AppealOutcome = Exclude<BanAppealState, "new" | "reviewing">;
 
 export const APPEAL_ACCEPTED_TEXT =
 	"Staff reviewed your appeal and lifted your ban.";
+/** Accepted, but a ban given while staff voted still keeps the player out. */
+export const APPEAL_ACCEPTED_OTHER_BAN_TEXT = `${APPEAL_ACCEPTED_TEXT} You got another ban since, and that one is still active.`;
 export const APPEAL_DENIED_TEXT =
 	"Staff reviewed your appeal and kept your ban.";
 export const APPEAL_STRIKE_TEXT =
