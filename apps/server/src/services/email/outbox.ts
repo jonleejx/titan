@@ -29,6 +29,7 @@ import {
 	type EnqueueEmailInput,
 	type EnqueueEmailResult,
 	FORGET_AFTER_SEND_KINDS,
+	SEND_FIRST_KINDS,
 } from "./types";
 import { type SendResult, sendWithUseSend } from "./usesend";
 
@@ -199,10 +200,14 @@ export interface DispatchOptions {
 	signal?: AbortSignal;
 }
 
-/** Claim one due row: queued and due, or a lapsed lease. */
-async function claim(now: Date): Promise<OutboxRow | null> {
+/** Claim the oldest due row of `only`: queued and due, or a lapsed lease. */
+async function claimOf(
+	only: { kind?: { $in: string[] } },
+	now: Date
+): Promise<OutboxRow | null> {
 	return await EmailOutboxModel.findOneAndUpdate(
 		{
+			...only,
 			$or: [
 				{ nextAttemptAt: { $lte: now }, status: "queued" },
 				{ lockedUntil: { $lte: now }, status: "sending" },
@@ -217,6 +222,14 @@ async function claim(now: Date): Promise<OutboxRow | null> {
 		},
 		{ returnDocument: "after", sort: { nextAttemptAt: 1 } }
 	).lean<OutboxRow>();
+}
+
+/** Claim one due row, a code or sign-in link before any other mail. */
+async function claim(now: Date): Promise<OutboxRow | null> {
+	return (
+		(await claimOf({ kind: { $in: [...SEND_FIRST_KINDS] } }, now)) ??
+		(await claimOf({}, now))
+	);
 }
 
 /**

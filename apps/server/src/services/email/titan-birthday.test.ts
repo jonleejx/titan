@@ -19,6 +19,7 @@ const {
 } = await import("@hype/db");
 const { makeUser, setupTestDb } = await import("../commerce/test-helpers");
 const { giveTitanHatNow } = await import("../flair/titan-birthday");
+const { dispatchEmails, enqueueEmail } = await import("./outbox");
 const { sendTitanBirthdayEmails, titanBirthdayDue } = await import(
 	"./titan-birthday"
 );
@@ -153,6 +154,30 @@ describe("Titan birthday email job", () => {
 		const later = at("2027-11-12T12:00:00Z");
 		expect(await sendTitanBirthdayEmails({ now: later })).toEqual(NONE);
 		expect(await mails()).toHaveLength(1);
+	});
+
+	test("a code asked for while birthday mails wait goes out first", async () => {
+		const p = await player();
+		await sendTitanBirthdayEmails({ now: NINE_UTC });
+		await EmailOutboxModel.updateMany(
+			{},
+			{ $set: { nextAttemptAt: new Date(0) } }
+		);
+		await enqueueEmail({
+			data: { code: "482913", expiresInMinutes: 15 },
+			idempotencyKey: "verify-address:waits",
+			kind: "verify-address",
+			to: "code@example.test",
+			userId: p.userId,
+		});
+		const sentTo: unknown[] = [];
+		const fetchImpl = ((_url: string | URL, init?: RequestInit) => {
+			sentTo.push(JSON.parse(String(init?.body)).to);
+			return Promise.resolve(Response.json({ emailId: "x" }));
+		}) as typeof fetch;
+		await dispatchEmails({ fetchImpl });
+		const [birthday] = await mails();
+		expect(sentTo).toEqual(["code@example.test", birthday?.to]);
 	});
 
 	test("a banned player: no mail and no hat from the job", async () => {
