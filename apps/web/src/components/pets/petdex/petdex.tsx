@@ -2,6 +2,7 @@
 
 import type { PetBookResponse } from "@hype/contracts/pets/api";
 import { PET_EGG_KEYS, petEggName } from "@hype/contracts/pets/eggs";
+import { cn } from "@hype/ui/lib/utils";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -41,6 +42,16 @@ import { usePetBook } from "./use-pet-book";
 
 /** Cards whose picture loads first: a phone shows this row under the new pets too. */
 const PRIORITY_CARDS = 2;
+/** The cards a tall screen shows at once. */
+const FIRST_CARDS = 12;
+
+/**
+ * A card further down is styled and laid out once it comes near the screen:
+ * all of them at once are 2,400 elements, half a second of work for a slow
+ * phone before the page shows (#1459). The margin keeps the focus ring whole.
+ */
+const LATE_CARD =
+	"[contain-intrinsic-block-size:auto_15rem] [content-visibility:auto] [overflow-clip-margin:0.75rem]";
 
 const SORTS = sortList(DEX_SORTS);
 const EGG_NAMES: Readonly<Record<string, string>> = Object.fromEntries(
@@ -222,7 +233,10 @@ export function Petdex({
 					) : (
 						<ul className={SPECIES_GRID}>
 							{shown.map(({ exist, id, isNew, name }, index) => (
-								<li className="flex" key={id}>
+								<li
+									className={cn("flex", index >= FIRST_CARDS && LATE_CARD)}
+									key={id}
+								>
 									<SpeciesCard
 										id={id}
 										isNew={isNew}

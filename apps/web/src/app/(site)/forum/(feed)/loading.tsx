@@ -41,7 +41,7 @@ export default function ForumLoading() {
 				description="Discussions, guides, suggestions and announcements."
 				title={<HeaderTitle category={null} />}
 			/>
-			<LoadingPart id="forum-feed" label="Loading the forum" loading>
+			<LoadingPart id="forum-feed" label="Loading the forum" loading wholePage>
 				<ForumMobileNav
 					activeCategory={null}
 					activeFeed="overview"
