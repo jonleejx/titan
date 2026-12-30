@@ -20,12 +20,16 @@ import {
 	rulesAgreementKey,
 } from "@/components/social/posting-rules-key";
 import type { DailyReward, FeedPost } from "@/components/social/types";
+import { useKeptAttempt } from "@/hooks/use-kept-attempt";
 import { useInvalidateMe, useMe } from "@/hooks/use-me";
+import { useKeptDraft } from "@/hooks/use-session-draft";
 import { useStoredValue } from "@/hooks/use-stored-value";
 import { api } from "@/lib/api-client";
-import { useAttemptKey } from "@/lib/attempt-keys";
+import { draftKey } from "@/lib/form-draft";
 import { sendWithPictures } from "@/lib/picture-hold";
 import { toast } from "@/lib/toast";
+
+import { type Audience, keptGuildPost } from "./guild-post-draft";
 
 /** A feed post as the guild page reads it. */
 export type GuildFeedPost = FeedPost & {
@@ -49,8 +53,6 @@ const PostOptionsButton = dynamic(
 		import("@/components/social/post-options").then((m) => m.PostOptionsButton),
 	{ ssr: false }
 ) as typeof PostOptionsButtonType;
-
-type Audience = "everyone" | "guild";
 
 const AUDIENCE_OPTIONS = [
 	{ label: "Guild members", value: "guild" },
@@ -76,13 +78,26 @@ export function GuildComposer({
 	const [agreedAt, setAgreedAt] = useStoredValue(
 		rulesAgreementKey(me.data?.user.id ?? "guest")
 	);
-	const attempt = useAttemptKey();
+	const attempt = useKeptAttempt(
+		draftKey("guild-post-sent", me.data?.user.id, path)
+	);
 	const box = useRef<HTMLDivElement>(null);
 	// Who can reply and quote, and approval (#788): sent only when changed.
 	const [settings, setSettings] = useState<ReplySettings>(
 		DEFAULT_REPLY_SETTINGS
 	);
 	const [optionsOpen, setOptionsOpen] = useState(false);
+	// A refresh, Back or a new sign-in shows the unsent post again.
+	const clearDraft = useKeptDraft(
+		draftKey("guild-post", me.data?.user.id, path),
+		keptGuildPost({ audience, content, settings }),
+		(kept) => {
+			setAudience(kept.audience);
+			setContent(kept.content);
+			setSettings(kept.settings);
+			setEditorKey((k) => k + 1);
+		}
+	);
 	// The card of the draft's first link (#237), which the author may remove.
 	const linkCard = useDraftLinkCard(content);
 	const body = {
@@ -101,14 +116,16 @@ export function GuildComposer({
 	};
 	const create = useMutation({
 		mutationFn: () =>
-			api.post<{ post: GuildFeedPost; reward: DailyReward | null }>(
-				path,
-				body,
-				{ idempotencyKey: attempt.keyFor(body) }
+			attempt.send(body, (init) =>
+				api.post<{ post: GuildFeedPost; reward: DailyReward | null }>(
+					path,
+					body,
+					init
+				)
 			),
 		onError: (error) => errorToast(error, "Could not add your post."),
 		onSuccess: ({ post, reward }) => {
-			attempt.reset();
+			clearDraft();
 			clear();
 			setSettings(DEFAULT_REPLY_SETTINGS);
 			onPosted(post);

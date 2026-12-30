@@ -16,6 +16,7 @@ import { WinningsNote } from "@/components/arcade/winnings-note";
 import { CurrencyAmount } from "@/components/core/currency-amount";
 import { FilterPill } from "@/components/items/picker/facet-select";
 import { ItemPicker } from "@/components/items/picker/item-picker";
+import { firstLoadError, QueryError } from "@/components/site/query-state";
 import { useStoredValue } from "@/hooks/use-stored-value";
 
 import type { ExchangeOrder, ExchangeOverview } from "../types";
@@ -195,7 +196,9 @@ export function WithdrawItems({
 	const withdrawal = useWithdrawal(data, requirements);
 	const { block, count, picks, query, stock, total } = withdrawal;
 	const { gemsWithdrawable: gems } = data.wallets;
-	const orders = useItemOrders().data?.items ?? NO_ORDERS;
+	const ordersQuery = useItemOrders();
+	const orders = ordersQuery.data?.items ?? NO_ORDERS;
+	const ordersFailed = firstLoadError(ordersQuery);
 	const itemOrders = shownItemOrders(orders, Date.now());
 	const metalOrders = openMetalOrders(orders);
 	const hasOrders = itemOrders.length + metalOrders.length > 0;
@@ -231,6 +234,15 @@ export function WithdrawItems({
 						items={itemOrders}
 						metal={metalOrders}
 					/>
+				) : null}
+				{ordersFailed ? (
+					<div className="lg:col-start-2 lg:row-start-1">
+						<QueryError
+							error={ordersFailed}
+							onRetry={() => ordersQuery.refetch()}
+							title="Couldn't load your orders"
+						/>
+					</div>
 				) : null}
 				<div className="min-w-0 space-y-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
 					{notice ? (

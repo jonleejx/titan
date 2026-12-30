@@ -22,7 +22,7 @@ import {
 import { useShelves } from "@/components/market/use-shelves";
 import { api } from "@/lib/api-client";
 
-import { AuctionForm } from "./auction-form";
+import { AuctionForm, NEW_AUCTION } from "./auction-form";
 import type { Auction, StartAuctionBody } from "./types";
 import { AUCTIONS_API, auctionHref } from "./views";
 
@@ -55,6 +55,7 @@ export function StartAuctionDialog({
 }) {
 	const router = useRouter();
 	const [picked, setPicked] = useState<InventoryEntry | null>(null);
+	const [terms, setTerms] = useState(NEW_AUCTION);
 	const shelves = useShelves(open);
 	const inventory = useQuery({
 		enabled: open,
@@ -74,6 +75,7 @@ export function StartAuctionDialog({
 		{
 			onSuccess: (auction) => {
 				setPicked(null);
+				setTerms(NEW_AUCTION);
 				onOpenChange(false);
 				router.push(auctionHref(auction.id));
 			},
@@ -106,8 +108,10 @@ export function StartAuctionDialog({
 						entry={picked}
 						now={now}
 						onSubmit={(body) => start.mutate(body)}
+						onTerms={setTerms}
 						pending={start.isPending}
 						shelfLine={<SellShelfLine shelves={shelves} />}
+						terms={terms}
 					/>
 				</ShelfGate>
 			</DialogContent>

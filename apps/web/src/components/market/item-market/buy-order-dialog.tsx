@@ -110,11 +110,13 @@ export function BuyOrderDialog({
 					noValidate
 					onSubmit={form.onSubmit(
 						() => {
-							if (crossing && !told) {
+							// Enter only asks, also the second time: the order above a
+							// listing needs its own button.
+							if (crossing) {
 								setTold(true);
 								return;
 							}
-							onSubmit(body(Boolean(crossing)));
+							onSubmit(body(false));
 						},
 						() => ({
 							"order-price":
@@ -231,8 +233,9 @@ export function BuyOrderDialog({
 								</Button>
 								<Button
 									busy={pending}
+									onClick={() => onSubmit(body(true))}
 									size="sm"
-									type="submit"
+									type="button"
 									variant="outline"
 								>
 									{t("Place order anyway")}

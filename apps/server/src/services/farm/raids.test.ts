@@ -2,6 +2,7 @@
 // reward of a row that held, the damage on one that did not, and the weekly
 // guild leaderboard. The fight itself is Farm defence's (defence.test.ts).
 import { beforeEach, describe, expect, test } from "bun:test";
+import { FARM_RULES } from "@hype/contracts/farm-catalog";
 import { DEFENCE_ERRORS } from "@hype/contracts/farm-defence";
 import {
 	defenceDay,
@@ -18,7 +19,9 @@ import {
 	FarmGuildPlotModel,
 	FarmRaidDefenderModel,
 	FarmRaidModel,
+	FarmWeekModel,
 	GuildMemberModel,
+	mongoose,
 	NotificationModel,
 } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
@@ -251,6 +254,43 @@ describe("a row that holds", () => {
 		});
 		const later = await collectRaidRewards(owner.id, opts(RAID_DAY));
 		expect(later.creditsCents).toBe(rewardCents);
+	});
+
+	test("a reward the week's limit holds back does not stop the next one", async () => {
+		const { guild, member } = await guildCrew(0);
+		const held = (day: number, rewardAt: Date) =>
+			FarmRaidDefenderModel.create({
+				day,
+				guildId: guild._id,
+				raidId: new mongoose.Types.ObjectId(),
+				rewardAt,
+				row: 1,
+				userId: member.userId,
+				waves: RAID.minWaves,
+				week: "2026-11-30",
+			});
+		const paidIn = (week: string, paidCents: number) =>
+			FarmWeekModel.create({ paidCents, userId: member.userId, week });
+		const { rewardCents, rewardSeeds } = RAID;
+		await paidIn("2026-11-30", FARM_RULES.weeklyCapCents);
+		await held(DAY - 1, T0);
+		const first = await collectRaidRewards(member.id, opts(T0));
+		expect(first.creditsCents).toBe(0);
+		expect(first.seeds).toHaveLength(rewardSeeds);
+
+		await held(DAY, RAID_DAY);
+		const second = await collectRaidRewards(member.id, opts(RAID_DAY));
+		expect(second.seeds).toHaveLength(rewardSeeds);
+		expect(second.state.reward).toMatchObject({
+			cents: 2 * rewardCents,
+			seeds: 0,
+		});
+
+		// A week with room for a part of the first one only.
+		await paidIn("2026-12-07", FARM_RULES.weeklyCapCents - 100);
+		const later = await collectRaidRewards(member.id, opts(at(7 * DAY_MS)));
+		expect(later.creditsCents).toBe(100);
+		expect(later.state.reward.cents).toBe(2 * rewardCents - 100);
 	});
 
 	test("two runs that reach the goal at once hold it once", async () => {

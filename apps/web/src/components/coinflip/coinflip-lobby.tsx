@@ -398,7 +398,9 @@ export function CoinflipLobbyView({
 	const me = useMe();
 	const [creating, setCreating] = useState(false);
 	const lobby = useQuery({
-		placeholderData: initial ?? undefined,
+		// Not `placeholderData`: that is gone again when the first read here fails.
+		initialData: initial ?? undefined,
+		initialDataUpdatedAt: 0,
 		queryFn: () => api.get<CoinflipLobby>("/api/coinflip/coinflips"),
 		queryKey: COINFLIP_LOBBY_KEY,
 		refetchInterval: livePoll(3000),

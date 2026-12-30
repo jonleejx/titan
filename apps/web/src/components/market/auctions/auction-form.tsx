@@ -13,7 +13,7 @@ import { DialogFooter } from "@hype/ui/components/dialog";
 import { Input } from "@hype/ui/components/input";
 import { Label } from "@hype/ui/components/label";
 import { ToggleGroup, ToggleGroupItem } from "@hype/ui/components/toggle-group";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 import { CreditsIcon } from "@/components/core/currency-icon";
 import { Credits } from "@/components/core/num";
@@ -33,28 +33,44 @@ import type { StartAuctionBody } from "./types";
 const auctionCapNote = (cap: number) =>
 	`Bidding stops at ${formatCredits(cap, { unit: true })} (2× shop price). A bid that high wins at once.`;
 
+/** What the seller fills in. */
+export interface AuctionTerms {
+	buyout: string;
+	durationMs: number;
+	startPrice: string;
+}
+
+export const NEW_AUCTION: AuctionTerms = {
+	buyout: "",
+	durationMs: DAY_MS,
+	startPrice: "",
+};
+
 /**
  * The form of "Start an auction": start price, optional buyout and how
  * long it runs, with what the seller gets and what happens without bids
- * spelled out before the button.
+ * spelled out before the button. The window holds the values (`terms`): this
+ * form goes away when it closes or while the shelves show instead.
  */
 export function AuctionForm({
 	entry,
 	now,
 	pending,
 	shelfLine,
+	terms,
 	onSubmit,
+	onTerms,
 }: {
 	entry: InventoryEntry | null;
 	now: number;
 	pending: boolean;
 	/** What it takes from the seller's stall, above the button. */
 	shelfLine?: ReactNode;
+	terms: AuctionTerms;
 	onSubmit: (body: StartAuctionBody) => void;
+	onTerms: (terms: AuctionTerms) => void;
 }) {
-	const [startPrice, setStartPrice] = useState("");
-	const [buyout, setBuyout] = useState("");
-	const [durationMs, setDurationMs] = useState<number>(DAY_MS);
+	const { buyout, durationMs, startPrice } = terms;
 	const form = useFormErrors();
 	const cap = entry ? listingCap(creditPrice(entry.item)) : null;
 	const start = toCents(startPrice);
@@ -106,7 +122,7 @@ export function AuctionForm({
 					id="auction-start"
 					inputMode="decimal"
 					onChange={(e) => {
-						setStartPrice(e.target.value);
+						onTerms({ ...terms, startPrice: e.target.value });
 						form.clear("auction-start");
 						form.clear("auction-buyout");
 					}}
@@ -125,7 +141,7 @@ export function AuctionForm({
 					id="auction-buyout"
 					inputMode="decimal"
 					onChange={(e) => {
-						setBuyout(e.target.value);
+						onTerms({ ...terms, buyout: e.target.value });
 						form.clear("auction-buyout");
 					}}
 					placeholder="None"
@@ -143,7 +159,7 @@ export function AuctionForm({
 					className="flex-wrap"
 					onValueChange={(value) => {
 						if (value[0]) {
-							setDurationMs(Number(value[0]));
+							onTerms({ ...terms, durationMs: Number(value[0]) });
 						}
 					}}
 					size="sm"

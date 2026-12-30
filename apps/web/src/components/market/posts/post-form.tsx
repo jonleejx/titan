@@ -405,7 +405,8 @@ export function PostForm({
 				{form.summary()}
 				<SendError error={save.error} />
 				<div className="flex flex-wrap items-center gap-2">
-					<Button busy={save.isPending} type="submit">
+					{/* Also once it is posted, until the next page shows. */}
+					<Button busy={save.isPending || save.isSuccess} type="submit">
 						{initialPost ? "Save changes" : "Post"}
 					</Button>
 					{onCancel ? (

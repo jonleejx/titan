@@ -211,6 +211,7 @@ export function ItemListings({
 						},
 					},
 					tradesFooter: <LoadMore noun="listings" query={trades.query} />,
+					tradesMore: trades.query.hasNextPage,
 					viewerState: market.viewer.data,
 				}}
 				onBuy={(listing) =>

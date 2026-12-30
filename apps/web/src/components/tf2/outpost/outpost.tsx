@@ -16,7 +16,7 @@ import { Button } from "@hype/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 import { ListSearchBox } from "@/components/items/picker/list-bar";
 import { PageHeader } from "@/components/site/page-header";
@@ -245,16 +245,25 @@ function MyTrades({
 	meId: string;
 	post: ReactNode;
 }) {
-	const [closed, setClosed] = useState(false);
+	// In the address, so a refresh and Back keep the list that was open.
+	const [{ closed }, goTo] = useOutpostAddress();
 	const query = useMyTrades(closed ? "closed" : "live", true);
 	return (
 		<div className="space-y-4">
 			{/* biome-ignore lint/a11y/useSemanticElements: a fieldset is for form fields */}
 			<div aria-label="Which trades" className="flex gap-1.5" role="group">
-				<Choice className={PICK} on={!closed} onClick={() => setClosed(false)}>
+				<Choice
+					className={PICK}
+					on={!closed}
+					onClick={() => goTo({ closed: false })}
+				>
 					Open
 				</Choice>
-				<Choice className={PICK} on={closed} onClick={() => setClosed(true)}>
+				<Choice
+					className={PICK}
+					on={closed}
+					onClick={() => goTo({ closed: true })}
+				>
 					Closed
 				</Choice>
 			</div>

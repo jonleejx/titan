@@ -33,6 +33,7 @@ import {
 } from "./medal-order";
 import { MedalRarityMark } from "./medal-rarity-mark";
 import { MedalViewer } from "./medal-viewer";
+import { MedalsIncomplete } from "./medals-incomplete";
 
 /** "" shows every medal. */
 type Show = "" | "earned" | "locked";
@@ -69,10 +70,13 @@ const TILE = 96;
  */
 export function MedalCollection({
 	actions,
+	incomplete = false,
 	sources,
 }: {
 	/** Beside the title: the button that pins medals to your profile. */
 	actions?: ReactNode;
+	/** A read behind `sources` failed: earned medals may look locked. */
+	incomplete?: boolean;
 	sources: MedalSources;
 }) {
 	return (
@@ -81,16 +85,18 @@ export function MedalCollection({
 			linkedBy="medal"
 			name="medal-collection"
 		>
-			<Medals actions={actions} sources={sources} />
+			<Medals actions={actions} incomplete={incomplete} sources={sources} />
 		</RememberedList>
 	);
 }
 
 function Medals({
 	actions,
+	incomplete,
 	sources,
 }: {
 	actions?: ReactNode;
+	incomplete: boolean;
 	sources: MedalSources;
 }) {
 	const families = useMemo(() => medalCollection(sources), [sources]);
@@ -147,9 +153,12 @@ function Medals({
 		<PageContainer>
 			<PageHeader
 				actions={actions}
-				description={`${formatNumber(earned)} of ${formatNumber(all.length)} earned. Every badge and medal Titan gives, in 3D.`}
+				description={`${incomplete ? "" : `${formatNumber(earned)} of ${formatNumber(all.length)} earned. `}Every badge and medal Titan gives, in 3D.`}
 				title="Medals"
 			/>
+			{incomplete ? (
+				<MedalsIncomplete onRetry={() => router.refresh()} />
+			) : null}
 			<ListBar
 				className="mb-2"
 				filters={[

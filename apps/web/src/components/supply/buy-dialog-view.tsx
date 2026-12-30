@@ -13,7 +13,7 @@ import {
 	DialogTitle,
 } from "@hype/ui/components/dialog";
 import { cn } from "@hype/ui/lib/utils";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { OwnedCount } from "@/components/commerce/owned-count";
 import { RecipientPicker } from "@/components/commerce/recipient-picker";
@@ -40,6 +40,7 @@ import {
 } from "./format";
 import { type BuyInput, useBuyOffer } from "./hooks";
 import { useMomentLabels } from "./moment-label";
+import { oneRequestEach } from "./one-request-each";
 
 /** What happens to the money and the goods, in plain words. */
 function Terms({
@@ -213,30 +214,22 @@ function balanceOf(
 	return currency === "gems" ? me.balances.gems : me.balances.credits;
 }
 
-/** Order a supply offer, at most one request at a time. */
-function useSingleBuy(onDone: () => void) {
+/**
+ * Order a supply offer, at most one request at a time for each offer. The
+ * window stays mounted: a player can close it while an order is sent and open
+ * another offer, which must not wait for the first one's answer.
+ */
+function useSingleBuy(onDone: (offerId: string) => void) {
 	const buy = useBuyOffer(onDone);
-	// A second click before the first request settles sends nothing (the
-	// button turns disabled a render later; the server refuses a repeat too).
-	const sending = useRef<boolean>(false);
+	const [sending, setSending] = useState<ReadonlySet<string>>(new Set());
+	// The guard is freed on the request's own promise, not a per-call
+	// `onSettled`: closing the window resets the mutation, which drops per-call
+	// callbacks (#1108). Errors are toasted by useBuyOffer.
+	const [send] = useState(() => oneRequestEach(setSending));
 	const pay = (input: BuyInput) => {
-		if (sending.current) {
-			return;
-		}
-		sending.current = true;
-		// Free the guard on the request's own promise, not a per-call
-		// `onSettled`: a successful order closes the dialog, and that resets
-		// the mutation, which drops per-call callbacks. The guard then stayed
-		// set, so a second order did nothing until the page reloaded (#1108).
-		// Errors are toasted by useBuyOffer.
-		buy
-			.mutateAsync(input)
-			.catch(() => undefined)
-			.finally(() => {
-				sending.current = false;
-			});
+		send(input.offer.id, () => buy.mutateAsync(input));
 	};
-	return { buy, pay };
+	return { buy, pay, sending };
 }
 
 /** What the player picks here, kept while they get credits or gems. */
@@ -320,7 +313,17 @@ export function BuyDialogView({
 			setRecipient(kept.recipient ?? null);
 		}
 	);
-	const { buy, pay } = useSingleBuy(() => close());
+	// The offer on screen: a late answer for another one closes nothing.
+	const shown = useRef<string | null>(null);
+	const offerId = offer?.id ?? null;
+	useEffect(() => {
+		shown.current = offerId;
+	}, [offerId]);
+	const { buy, pay, sending } = useSingleBuy((orderedId) => {
+		if (shown.current === orderedId) {
+			close();
+		}
+	});
 	function close() {
 		setGift(false);
 		setOffFeed(false);
@@ -406,7 +409,7 @@ export function BuyDialogView({
 					</Button>
 					{me ? (
 						<OrderButton
-							busy={buy.isPending}
+							busy={sending.has(offer.id)}
 							choices={{ gift, offFeed, recipient }}
 							missing={missing}
 							offer={offer}

@@ -20,6 +20,7 @@ import { breadcrumbList, JsonLd } from "@/components/seo/json-ld";
 import { JoinLink } from "@/components/servers/join-link";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { apiGet } from "@/lib/api";
+import { countLabel } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -106,7 +107,12 @@ export default async function RaidsPage() {
 					<section>
 						<h2 className={HEADING}>Previous raids</h2>
 						{data.history.length > 1 ? (
-							<PreviousRaids raids={data.history.slice(1)} />
+							<>
+								<p className="mb-3 text-muted-foreground text-sm">
+									The last {countLabel(data.history.length - 1, "raid")}.
+								</p>
+								<PreviousRaids raids={data.history.slice(1)} />
+							</>
 						) : (
 							<p className="text-muted-foreground text-sm">No history yet.</p>
 						)}

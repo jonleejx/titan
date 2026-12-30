@@ -12,6 +12,7 @@ import { livePoll } from "@/lib/query-policy";
 import { randomSafeCode, SAFE_CODES } from "./quick-stake";
 import { Safe3D, type SafeHandle } from "./safe-3d/safe-3d";
 import { AttemptStatus } from "./safe-attempt-status";
+import { ATTEMPTS_READ, mergeAttempts } from "./safe-attempts";
 import { SafeBonusButton } from "./safe-bonus-button";
 import {
 	codeOf,
@@ -46,7 +47,7 @@ function useAttemptsFeed(safeId: string | undefined): AttemptsFeed {
 		queryFn: () =>
 			api.get<{ items: SafeAttempt[] }>("/api/casino/safe/attempts", {
 				after: cursor,
-				limit: 30,
+				limit: ATTEMPTS_READ,
 				safeId,
 			}),
 		queryKey: safeAttemptsKey(safeId, cursor),
@@ -59,10 +60,7 @@ function useAttemptsFeed(safeId: string | undefined): AttemptsFeed {
 		if (!newest) {
 			return;
 		}
-		setItems((prev) => {
-			const seen = new Set(prev.map((p) => p.id));
-			return [...fresh.filter((f) => !seen.has(f.id)), ...prev].slice(0, 50);
-		});
+		setItems((prev) => mergeAttempts(prev, fresh));
 		setCursor(newest.id);
 	}, [query.data]);
 	return {
@@ -295,6 +293,7 @@ export function SafeGame({ initial }: { initial: SafeView | null }) {
 					chance={view.chance}
 					feed={feed}
 					myAttempts={signedIn ? view.myAttempts : null}
+					total={view.safe.attemptCount}
 				/>
 				<RoundInfo view={view} />
 			</div>

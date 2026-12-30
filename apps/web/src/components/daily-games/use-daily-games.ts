@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { withReplay } from "@/components/arcade/fortune/fortune-replay";
 import { useInvalidateInventory } from "@/components/inventory/hooks";
 import { ApiError, api, outcomeUncertain } from "@/lib/api-client";
+import { seenAt } from "@/lib/page-answer";
 import { livePoll } from "@/lib/query-policy";
 import { toast } from "@/lib/toast";
 
@@ -93,6 +94,7 @@ export function useDailyGames(initial: DailyGamesResponse, serverNow: number) {
 
 	const { data } = useQuery({
 		initialData: initial,
+		initialDataUpdatedAt: seenAt(initial),
 		queryFn: () => api.get<DailyGamesResponse>(API),
 		queryKey: DAILY_KEY,
 		refetchInterval: livePoll<DailyGamesResponse>((read) =>
