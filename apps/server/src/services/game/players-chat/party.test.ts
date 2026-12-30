@@ -65,9 +65,12 @@ async function twoPlayers(): Promise<SimServer> {
 	return sim;
 }
 
-/** Another server, on Dustbowl, with `count` people on it. */
-async function dustbowl(count: number): Promise<void> {
-	const { _id } = await GameServerModel.create({ address: ADDRESS });
+/**
+ * Another server, on Dustbowl, with `count` people on it. Challenge now only
+ * takes a server that says by its tags which mode it runs.
+ */
+async function dustbowl(count: number, tags: string[] = []): Promise<void> {
+	const { _id } = await GameServerModel.create({ address: ADDRESS, tags });
 	await seedLive(_id, {
 		hostname: "[SG] Dustbowl #1",
 		map: "cp_dustbowl",
@@ -211,7 +214,7 @@ test("invite, join, ready, hand over and leave, from one server", async () => {
 
 test("a server made for the party takes it out of the queue", async () => {
 	const sim = await twoPlayers();
-	await dustbowl(0);
+	await dustbowl(0, ["class-wars"]);
 	await together(sim);
 	await does(sim, A, { action: "pick", target: DUSTBOWL });
 	await does(sim, B, { action: "ready" });
