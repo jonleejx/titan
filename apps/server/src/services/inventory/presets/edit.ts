@@ -23,7 +23,6 @@ import { otherNameTagSlot } from "@hype/contracts/name-tags";
 import { weaponOfSlotId } from "@hype/contracts/weapon-loadout";
 import {
 	GameLoadoutRollModel,
-	InventoryItemModel,
 	LoadoutSlotModel,
 	type mongoose,
 	ProfileModel,
@@ -38,6 +37,7 @@ import { saveActivePreset } from "../loadout";
 import { rollSlotId } from "../loadout-random";
 import { serverPresetsOf } from "../loadout-servers";
 import { canRandomizeSlot, LOADOUT_SLOT_BY_ID } from "../loadout-slots";
+import { inWeaponSlots } from "../weapon-slots";
 import {
 	allowedPresetName,
 	changePresets,
@@ -134,29 +134,6 @@ export const setRandomPreset = (
 		return { when };
 	});
 
-/**
- * The picks without the MvM weapons, which are kept with the whole preset:
- * their slots name a class. The mini hats have some of the same slot numbers
- * (101 to 106), so the copy that was picked tells which one a row is.
- */
-async function withoutWeapons<
-	Row extends { inventoryId?: mongoose.Types.ObjectId | null; slot: number },
->(rows: Row[], session: ClientSession): Promise<Row[]> {
-	const picked = rows.flatMap(({ inventoryId, slot }) =>
-		inventoryId && weaponOfSlotId(slot) ? [inventoryId] : []
-	);
-	if (picked.length === 0) {
-		return rows;
-	}
-	const weapons = await InventoryItemModel.distinct(
-		"_id",
-		{ _id: { $in: picked }, "weapon.classType": { $exists: true } },
-		{ session }
-	);
-	const ids = new Set(weapons.map(String));
-	return rows.filter(({ inventoryId }) => !ids.has(String(inventoryId)));
-}
-
 /** Copies the picks and rolls of one layer into an emptied one. */
 async function copyLayer(
 	owner: Owner,
@@ -170,8 +147,11 @@ async function copyLayer(
 		{ _id: 0, inventoryId: 1, itemId: 1, slot: 1 },
 		{ session }
 	).lean();
+	// The MvM weapons are kept with the whole preset: their slots name a class.
 	const whole = classOfLayer(from) === 0 && classOfLayer(to) === 0;
-	const rows = whole ? all : await withoutWeapons(all, session);
+	const rows = (await inWeaponSlots(all, session)).filter(
+		({ slot }) => whole || weaponOfSlotId(slot) === null
+	);
 	await LoadoutSlotModel.insertMany(
 		rows.map((row) => ({ ...row, preset: to, steamId, userId })),
 		{ session }
