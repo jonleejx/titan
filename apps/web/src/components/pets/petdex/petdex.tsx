@@ -37,21 +37,13 @@ import {
 } from "./dex-list";
 import { NewPets } from "./new-pets";
 import { PetProgress } from "./pet-progress";
-import { SPECIES_GRID, SpeciesCard } from "./species-card";
+import { LATE_CARD, SPECIES_GRID, SpeciesCard } from "./species-card";
 import { usePetBook } from "./use-pet-book";
 
 /** Cards whose picture loads first: a phone shows this row under the new pets too. */
 const PRIORITY_CARDS = 2;
-/** The cards a tall screen shows at once. */
-const FIRST_CARDS = 12;
-
-/**
- * A card further down is styled and laid out once it comes near the screen:
- * all of them at once are 2,400 elements, half a second of work for a slow
- * phone before the page shows (#1459). The margin keeps the focus ring whole.
- */
-const LATE_CARD =
-	"[contain-intrinsic-block-size:auto_15rem] [content-visibility:auto] [overflow-clip-margin:0.75rem]";
+/** The cards a phone shows at once; a larger screen lays out the others it shows. */
+const FIRST_CARDS = 4;
 
 const SORTS = sortList(DEX_SORTS);
 const EGG_NAMES: Readonly<Record<string, string>> = Object.fromEntries(
