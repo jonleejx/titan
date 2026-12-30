@@ -19,6 +19,7 @@ import type { StatGlyphName } from "@/components/stats/stat-glyphs";
 import { STATS_PAGES, type StatsTab } from "@/config/stats-pages";
 import { useMe } from "@/hooks/use-me";
 import { usePageTab } from "@/hooks/use-page-tab";
+import { useShownZone } from "@/hooks/use-viewer-zone";
 import { roleOf } from "@/lib/staff-role";
 import { AreaChart } from "./charts";
 import { fmt, fmt2, formatDateTime } from "./format";
@@ -216,6 +217,7 @@ const NO_PLAYER_COUNTS = {
 };
 
 function Players({ p }: { p: StatisticsData["players"] }) {
+	const zone = useShownZone();
 	if (!hasPlayerCounts(p)) {
 		return <EmptyPanel {...NO_PLAYER_COUNTS} />;
 	}
@@ -234,7 +236,7 @@ function Players({ p }: { p: StatisticsData["players"] }) {
 					<div className="mb-2 font-medium text-xs">Last 24 hours</div>
 					<AreaChart
 						data={p.last24h}
-						formatLabel={(l) => (l ? formatDateTime(l) : "")}
+						formatLabel={(l) => (l ? formatDateTime(l, zone) : "")}
 						series={both}
 						title="Last 24 hours"
 					/>
