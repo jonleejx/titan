@@ -36,6 +36,7 @@ import { notifyForum, postThreadToDiscord } from "./notify";
 import { createPoll, type PollInput } from "./poll-store";
 import { withoutQuotes } from "./quoted";
 import {
+	dropNotices,
 	forumDeleteAction,
 	forumDeletedFields,
 	removalXp,
@@ -409,6 +410,7 @@ export async function deleteThread(
 		}
 		const id = String(thread._id);
 		await withdrawThing("thread_new", thread.authorId, id, session);
+		await dropNotices(thread._id, session);
 		if (byStaff) {
 			await logStaffAction(
 				staff ?? { id: viewer.id, name: viewer.id, steamId: viewer.steamId },

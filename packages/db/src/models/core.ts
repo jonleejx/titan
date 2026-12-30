@@ -314,6 +314,11 @@ notificationSchema.index(
 	{ "payload.postId": 1 },
 	{ partialFilterExpression: { "payload.postId": { $exists: true } } }
 );
+// The same for a forum thread and its replies.
+notificationSchema.index(
+	{ "payload.threadId": 1 },
+	{ partialFilterExpression: { "payload.threadId": { $exists: true } } }
+);
 // Push outbox: only rows still waiting for the dispatcher are indexed.
 notificationSchema.index(
 	{ createdAt: 1 },

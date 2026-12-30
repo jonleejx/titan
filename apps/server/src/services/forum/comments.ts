@@ -38,6 +38,7 @@ import {
 import { ensureSubscribed } from "./notify-level";
 import { withoutQuotes } from "./quoted";
 import {
+	dropNotices,
 	forumDeleteAction,
 	forumDeletedFields,
 	removalXp,
@@ -418,6 +419,7 @@ export async function deleteComment(
 		if (res.modifiedCount !== 1) {
 			throw commentNotFound();
 		}
+		await dropNotices(comment.threadId, session, comment._id);
 		if (deleted === FORUM_DELETED.admin) {
 			await logStaffAction(
 				staff ?? { id: viewer.id, name: viewer.id, steamId: viewer.steamId },
