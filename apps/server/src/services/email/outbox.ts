@@ -181,6 +181,7 @@ export async function enqueueEmail(
 interface OutboxRow {
 	_id: mongoose.Types.ObjectId;
 	attempts: number;
+	createdAt: Date;
 	data: Record<string, unknown>;
 	idempotencyKey: string;
 	kind: EnqueueEmailInput["kind"];
@@ -253,6 +254,40 @@ async function drop(row: OutboxRow): Promise<void> {
 		action: "email.dropped",
 		email: { attempts: row.attempts, kind: row.kind },
 	});
+}
+
+/**
+ * True once the code or link in a mail no longer works. The tries go on for
+ * hours, the code for minutes: such a mail would only send the player to a
+ * dead link.
+ */
+const codeExpired = ({ createdAt, data }: OutboxRow, now: Date): boolean =>
+	typeof data.expiresInMinutes === "number" &&
+	createdAt.getTime() + data.expiresInMinutes * 60_000 <= now.getTime();
+
+/** Render a row and hand it to useSend, unless its code has run out. */
+async function deliver(
+	row: OutboxRow,
+	to: string,
+	config: EmailSendConfig,
+	{ fetchImpl, signal }: DispatchOptions
+): Promise<SendResult> {
+	if (codeExpired(row, new Date())) {
+		return { error: "code or link expired", ok: false, retry: false };
+	}
+	const { headers, mail } = await render(row);
+	return await sendWithUseSend(
+		config,
+		{
+			headers,
+			html: mail.html,
+			idempotencyKey: row.idempotencyKey,
+			subject: mail.subject,
+			text: mail.text,
+			to,
+		},
+		{ fetchImpl, signal }
+	);
 }
 
 async function render(row: OutboxRow) {
@@ -347,19 +382,7 @@ export async function dispatchEmails({
 				await drop(row);
 				continue;
 			}
-			const { headers, mail } = await render(row);
-			result = await sendWithUseSend(
-				config,
-				{
-					headers,
-					html: mail.html,
-					idempotencyKey: row.idempotencyKey,
-					subject: mail.subject,
-					text: mail.text,
-					to,
-				},
-				{ fetchImpl, signal }
-			);
+			result = await deliver(row, to, config, { fetchImpl, signal });
 		} catch (error) {
 			result = {
 				error:

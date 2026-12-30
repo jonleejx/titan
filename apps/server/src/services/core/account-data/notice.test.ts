@@ -122,6 +122,13 @@ describe("deletion notice", () => {
 		});
 		const at = new Date();
 		const pending = await request(user, at);
+		// A staff answer that still waits does not go out after the deletion.
+		await SupportRelayModel.create({
+			channel: "discord",
+			target: "123456789012345678",
+			text: "Staff replied",
+			ticketNumber: 1,
+		});
 		const outcome = await runDueDeletions(runCtx(due(at)));
 		expect(outcome.done).toBe(1);
 

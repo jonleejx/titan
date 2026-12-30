@@ -3,6 +3,7 @@
 // use phrase $text, and the number of concurrent searches is capped.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
+import { MATCH } from "@hype/contracts/search-rank";
 import {
 	BlockModel,
 	ForumThreadModel,
@@ -10,6 +11,12 @@ import {
 	PostModel,
 	ProfileModel,
 } from "@hype/db";
+import {
+	steamProfileUrl,
+	toSteam2,
+	toSteam3,
+	toSteamId64,
+} from "@hype/db/lib/steamid";
 
 import {
 	commonPrefixMatches,
@@ -218,6 +225,72 @@ describe("searchUsers", () => {
 			"Quillon",
 			"Quillon",
 		]);
+	});
+
+	test("finds the player of a SteamID in every format and of a profile link", async () => {
+		const zebra = String(76_561_198_100_009_001n);
+		for (const typed of [
+			zebra,
+			toSteam2(zebra),
+			toSteam3(zebra),
+			steamProfileUrl(zebra),
+			`steamcommunity.com/profiles/${zebra}/`,
+		]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one format at a time
+			const hits = await searchUsers(typed, 5);
+			expect(hits.map((h) => h.steamId)).toEqual([zebra]);
+			const sections = await globalSearch(typed);
+			const [found] = sections.find((s) => s.key === "players")?.items ?? [];
+			expect(found?.id).toBe(zebra);
+			// As good a match as the SteamID64: first among the sections.
+			expect(found?.score).toBeGreaterThan(MATCH.wholeWords);
+		}
+	});
+
+	test("a short number is a name, not an account id", async () => {
+		const base = 76_561_198_100_070_000n;
+		await ProfileModel.insertMany([
+			{
+				name: "4815162",
+				score: 1,
+				steamId: String(base + 1n),
+				userId: new mongoose.Types.ObjectId(),
+			},
+			{
+				name: "Has that account id",
+				score: 9,
+				steamId: toSteamId64("4815162"),
+				userId: new mongoose.Types.ObjectId(),
+			},
+		]);
+		const names = (await searchUsers("4815162", 5)).map((h) => h.name);
+		expect(names).toEqual(["4815162"]);
+	});
+
+	test("finds a name behind its colour codes, as the site shows it", async () => {
+		const base = 76_561_198_100_060_000n;
+		const player = (i: number, name: string, score: number) => ({
+			name,
+			score,
+			steamId: String(base + BigInt(i)),
+			userId: new mongoose.Types.ObjectId(),
+		});
+		await ProfileModel.insertMany([
+			player(1, "<#ff0000>Wo<#00ff00>mbat", 1),
+			player(2, "#00ff00Wombat King", 5),
+			player(3, "Wombats", 9),
+			player(4, "<#ff0000>Not a wombat", 99),
+		]);
+		const names = async (q: string) =>
+			(await searchUsers(q, 5)).map((h) => h.name);
+		// The whole name first, then by score.
+		expect(await names("wombat")).toEqual([
+			"<#ff0000>Wo<#00ff00>mbat",
+			"Wombats",
+			"#00ff00Wombat King",
+		]);
+		// What is typed stays text, never a pattern.
+		expect(await names("wom.*")).toEqual([]);
 	});
 
 	test("reads only matching index keys, never the whole collection", async () => {

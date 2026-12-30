@@ -29,6 +29,7 @@ import {
 } from "../stats/leaderboards";
 import { standingRanks } from "../stats/player-standing";
 import { countryStandings } from "../stats/standings";
+import { dropDiscordRelays } from "../support/relay-drop";
 import type {
 	Board,
 	LeaderboardRow,
@@ -253,9 +254,14 @@ export async function linkHeldByBan(discordId: string): Promise<boolean> {
 
 /**
  * Remove the Discord link of one Discord account. True when a link existed.
- * The sharing flag is part of the row and goes with it.
+ * The sharing flag is part of the row and goes with it, and so do the messages
+ * that wait for that Discord account.
  */
 export async function removeLink(discordId: string): Promise<boolean> {
 	const { deletedCount } = await AccountModel.deleteOne(linkOf(discordId));
-	return deletedCount > 0;
+	if (deletedCount === 0) {
+		return false;
+	}
+	await dropDiscordRelays([discordId]);
+	return true;
 }

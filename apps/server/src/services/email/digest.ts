@@ -69,6 +69,22 @@ interface DigestRow {
 	type: string;
 }
 
+const plainLine = (text: string | undefined): string =>
+	stripNameTags(text).replace(WHITESPACE, " ").trim();
+
+/**
+ * One notification as a line of the digest. Who or what can stand in either
+ * part ("New Reply" / "Ann replied ...", "You have a present from Ann" / "It is
+ * in your inventory."), so the line has both.
+ */
+function itemText({ message, title }: DigestRow): string {
+	const parts = new Set([plainLine(title), plainLine(message)]);
+	const line = [...parts].filter(Boolean).join(": ");
+	return line.length > ITEM_TEXT_MAX
+		? `${line.slice(0, ITEM_TEXT_MAX - 1).trimEnd()}…`
+		: line;
+}
+
 /** The digest for one player since `since`, or null when nothing is unread. */
 export async function digestData(
 	userId: string,
@@ -92,13 +108,7 @@ export async function digestData(
 		// Not the stored category: a like in the forum obeys the Activity switch.
 		const mine = rows.filter((r) => switchCategoryOf(r) === category);
 		const items = mine
-			// The message says who and what; the title is the kind ("New Reply").
-			.map((r) =>
-				stripNameTags(r.message?.trim() || r.title?.trim())
-					.replace(WHITESPACE, " ")
-					.trim()
-					.slice(0, ITEM_TEXT_MAX)
-			)
+			.map(itemText)
 			.filter(Boolean)
 			.slice(0, DIGEST_ITEMS_PER_SECTION);
 		if (items.length > 0) {

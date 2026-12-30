@@ -30,6 +30,7 @@ import { playerLeavesStadiums } from "../../inventory/pets/stadium-exits";
 import { eraseLiveTrades } from "../../market/live-trade-close";
 import { eraseDrafts } from "../../social/draft-pictures";
 import { leaveAllGroups } from "../../social/groups/leave";
+import { dropDiscordRelays } from "../../support/relay-drop";
 import { eraseAvatarPictures } from "../avatar-choice";
 import { reopenReferralsOf } from "../referral-reopen";
 import { NAME_TRACES } from "./name-traces";
@@ -287,10 +288,14 @@ async function linkedDiscords(
 
 /**
  * The bot takes the community roles back on its next round, as after an unlink
- * (#4178). Never rejects: the check every 6 hours catches a missed one.
+ * (#4178), and what waits to be sent there is dropped. Never rejects: the
+ * check every 6 hours catches a missed role.
  */
-async function takeRolesBack(discordIds: readonly string[]): Promise<void> {
-	await Promise.allSettled(discordIds.map(checkRolesOfDiscord));
+async function leaveDiscord(discordIds: readonly string[]): Promise<void> {
+	await Promise.allSettled([
+		dropDiscordRelays(discordIds),
+		...discordIds.map(checkRolesOfDiscord),
+	]);
 }
 
 /**
@@ -437,7 +442,7 @@ export async function eraseAccount(
 	bump(tally.deleted, "profiles", profiles.deletedCount);
 	bump(tally.deleted, "user", users.deletedCount);
 	await signOutEverywhere(subject.userId);
-	await takeRolesBack(discordIds);
+	await leaveDiscord(discordIds);
 	return tally;
 }
 

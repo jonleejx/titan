@@ -39,13 +39,18 @@ async function subscriber(optOut: string[] = []): Promise<string> {
 const tell = (
 	recipientId: string,
 	at: string,
-	row: { category: PushCategory; message: string; type: string }
+	row: {
+		category: PushCategory;
+		message: string;
+		title?: string;
+		type: string;
+	}
 ) =>
 	NotificationModel.create({
+		title: row.message,
 		...row,
 		createdAt: new Date(at),
 		recipientId,
-		title: "Title",
 	});
 
 const sale = (recipientId: string, at: string, message: string) =>
@@ -156,6 +161,35 @@ test("a name's colour tags stay out of the mail", async () => {
 	expect(messages(await digestAt(userId, "2026-12-02T08:00:00Z"))).toEqual([
 		"Ann bought item #123456",
 	]);
+});
+
+describe("the line of a notification", () => {
+	const lineOf = async (title: string, message: string) => {
+		const userId = await subscriber();
+		await tell(userId, "2026-12-01T20:00:00Z", {
+			category: "items",
+			message,
+			title,
+			type: "gift.received",
+		});
+		return messages(await digestAt(userId, "2026-12-02T08:00:00Z"));
+	};
+
+	test("has the title too, where a present names its sender", async () => {
+		expect(
+			await lineOf(
+				"You have a present from <#ef8141>Ann",
+				"It is in your inventory."
+			)
+		).toEqual(["You have a present from Ann: It is in your inventory."]);
+	});
+
+	test("a long one is cut with a sign of it", async () => {
+		const [line] = (await lineOf("New Reply", "a".repeat(400))) ?? [];
+		expect(line).toHaveLength(200);
+		expect(line?.startsWith("New Reply: aaa")).toBe(true);
+		expect(line?.endsWith("a…")).toBe(true);
+	});
 });
 
 describe("two digests in a row", () => {
