@@ -47,7 +47,9 @@ A file that left main and is still on a server is not reported.
 `mission-pull.sh` (`titan-mission-pull.timer`, every 5 minutes, titantf/titan#5310) takes `game/custom/mvm` at the commit
 titan.tf runs and installs it with `setup-missions.sh`, the same steps as `setup.sh`: old mission names first, then the
 popfiles, their scripts and lists, upgrade stations, soundscapes, and on MvM servers the models and sounds of the missions.
-It waits until nobody plays, then loads the map again.
+It waits until nobody plays, then loads the map again. The map's name comes from SourceMod's log: the public query says the
+mission's name on an MvM server. `/srv/titan/missions/reload` is there until a map started with the new files; until then every
+run on an empty server tries again.
 
 - Install or update it alone, without a restart: `sudo sh game/server/mission-pull-install.sh`. Needed again when one of its
   scripts changes: it takes only files from main, never scripts.
