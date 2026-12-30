@@ -15,6 +15,7 @@ const main = read("titan-mvm.sp");
 const scale = read("titan-mvm/scale.sp");
 const wave = read("titan-mvm/scale-wave.sp");
 const support = read("titan-mvm/scale-support.sp");
+const squad = read("titan-mvm/scale-squad.sp");
 const pure = read("titan-mvm/scale-pure.sp");
 const x1000 = read("titan-mvm/scale-x1000.sp");
 const big = read("titan-mvm/scale-big.sp");
@@ -161,6 +162,30 @@ describe("MvM scale-down below 6 defenders (#1073)", () => {
 			"g_iScaleSupport = 0;\n\tScale_Update();"
 		);
 		expect(body(scale, "void Scale_Reset()")).toContain("g_iScaleSupport = 0;");
+	});
+
+	test("the leader of squad robots that ignore the bomb stays, and the wave bar counts it (#5451)", () => {
+		expect(wave).toContain('#include "scale-squad.sp"');
+		expect(body(wave, "public void Event_ScaleSpawn(")).toContain(
+			"ScaleSquad_Spawned(GetClientOfUserId(userid));"
+		);
+		const spawn = body(wave, "public void Frame_ScaleSpawn(any userid)");
+		// Asked before the cut: afterwards the squad has no leader.
+		const asked = spawn.indexOf("cut && ScaleSquad_Leads(client)");
+		expect(asked).toBeGreaterThan(0);
+		expect(spawn.indexOf("if (cut && !leads)")).toBeGreaterThan(asked);
+		expect(spawn.indexOf("ForcePlayerSuicide(client);")).toBeGreaterThan(asked);
+		expect(spawn.slice(spawn.indexOf("if (leads)"))).toContain(
+			"Scale_Recount();\n\t\t\t\tScale_WriteBar();"
+		);
+		const leads = body(squad, "bool ScaleSquad_Leads(int client)");
+		expect(leads).toContain("s_iSquadTick[other] == s_iSquadTick[client]");
+		expect(leads).toContain("mate.IsInASquad()");
+		// The number the script answers in is put back.
+		expect(leads).toContain(
+			'SetEntProp(client, Prop_Data, "m_iHammerID", before);'
+		);
+		expect(squad).toContain("#define SQUAD_IGNORE_FLAG 131072");
 	});
 
 	test("the wave size follows defenders who join during the wave, only up", () => {
