@@ -5,10 +5,11 @@ import { describe, expect, test } from "bun:test";
 import {
 	brandCardOf,
 	brandCardStill,
+	cardPlace,
+	cardStill,
 	codeRewardCard,
 	giftMaterial,
 	giftValue,
-	smallCardStill,
 } from "./spec";
 
 describe("brand cards", () => {
@@ -59,23 +60,27 @@ describe("brand cards", () => {
 		expect(brandCardStill("images/items/hat.png")).toBeNull();
 	});
 
-	test("a small tile has the still, a larger one is drawn (#1459)", () => {
+	test("the still of each card (#1459)", () => {
 		const plus = { kind: "plus" } as const;
 		const gift = (value: number | null) =>
 			({ kind: "gift", material: giftMaterial(value), value }) as const;
-		expect(smallCardStill(plus, 48)).toBe(
-			"/art/brand-cards/titan-plus-pass.png"
-		);
-		expect(smallCardStill(gift(25), 48)).toBe(
-			"/art/brand-cards/gift-card-25.png"
-		);
-		expect(smallCardStill(gift(null), 48)).toBe(
-			"/art/brand-cards/gift-card.png"
-		);
-		expect(smallCardStill(plus, 96)).toBeNull();
+		expect(cardStill(plus)).toBe("/art/brand-cards/titan-plus-pass.png");
+		expect(cardStill(gift(25))).toBe("/art/brand-cards/gift-card-25.png");
+		expect(cardStill(gift(null))).toBe("/art/brand-cards/gift-card.png");
 		// $30 has no still: its own value is drawn, not a card without one.
-		expect(smallCardStill(gift(30), 48)).toBeNull();
-		expect(smallCardStill(null, 48)).toBeNull();
+		expect(cardStill(gift(30))).toBeNull();
+		expect(cardStill(null)).toBeNull();
+	});
+
+	test("a small tile, a tile and a large card", () => {
+		expect([32, 56, 96, 144, 160, 200].map(cardPlace)).toEqual([
+			"flat",
+			"flat",
+			"tile",
+			"tile",
+			"tile",
+			"large",
+		]);
 	});
 
 	test("redeemed code rewards", () => {

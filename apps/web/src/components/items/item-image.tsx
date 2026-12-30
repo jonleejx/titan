@@ -17,7 +17,6 @@ import {
 	type CSSProperties,
 	lazy,
 	type ReactElement,
-	type RefObject,
 	Suspense,
 	useContext,
 	useEffect,
@@ -25,16 +24,14 @@ import {
 	useState,
 } from "react";
 
-import { coin3dOf } from "@/components/core/coin/coin-art";
 import { useIsSample } from "@/components/site/skullet";
 import { itemPictureSrc } from "@/lib/art-src";
 import { shineRef } from "@/lib/item-shine";
 import { itemImageUrl, normalizeQuality, qualityColor } from "@/lib/items";
 
 import { isPaintCanType } from "../paint/paint-look";
-import { artTone } from "./art-tone";
-import { LateBrandCard } from "./brand-cards/late-brand-card";
-import { brandCardOf, smallCardStill } from "./brand-cards/spec";
+import { brandPicture } from "./brand-cards/brand-picture";
+import { brandCardOf, cardStill } from "./brand-cards/spec";
 import {
 	type EffectItem,
 	EffectItemArt,
@@ -42,6 +39,7 @@ import {
 	namedEffectArt,
 } from "./effect-art";
 import { EarlyDrawnArt, GeneratedItemArt } from "./generated-art";
+import { itemPhoto } from "./item-photo";
 import { noPicture } from "./no-picture";
 import { PaintCanArt } from "./paint-can-art";
 import { InItemHover, ItemHover } from "./preview/item-hover";
@@ -62,12 +60,6 @@ const SiteLookArt = dynamic(() =>
 // One of TF2's own effects or stances (#1888).
 const LookImage = dynamic(() =>
 	import("@/components/wardrobe/look-image").then((m) => m.LookImage)
-);
-
-// The 3D coin of the coinflip page (#1925), loaded with the first item that is
-// a coin. `lazy`, not `dynamic`: the item's picture stands in for it.
-const Coin3D = lazy(() =>
-	import("@/components/core/coin/coin-3d").then((m) => ({ default: m.Coin3D }))
 );
 
 // The paint of a trail or backbling (#309), loaded with the first painted one:
@@ -281,7 +273,7 @@ function useItemArt({
 	const ownColour = kind !== null && COLOURED_ART.has(kind);
 	const tagColor = color ?? (ownColour ? effect?.fn : null);
 	const brand = brandCardOf(image, alt, effect?.fn);
-	const still = smallCardStill(brand, size);
+	const still = cardStill(brand);
 	const src = still ?? paintedArt(image, alt) ?? itemImageUrl(image);
 	// Legacy art comes as a smaller WebP (lib/art-src.ts); when that fails the
 	// original loads, and when that fails too the default picture shows.
@@ -302,15 +294,13 @@ function useItemArt({
 	}, [src, tries]);
 	const onError = () => setFailed({ src, times: tries + 1 });
 	const photo = { alt, imgRef, onError, priority, size, src, turning };
-	if (still && shown) {
-		return itemPhoto({ ...photo, className, shown });
-	}
 	if (brand) {
-		return (
-			<span className={cn("block size-full select-none", className)}>
-				<LateBrandCard label={alt} now={priority} spec={brand} />
-			</span>
-		);
+		return brandPicture(brand, still && shown ? { ...photo, shown } : null, {
+			alt,
+			className,
+			priority,
+			size,
+		});
 	}
 	const own = placed ?? ownArt({ alt, effect, image, priority, quality });
 	if (own) {
@@ -360,65 +350,6 @@ function inPaint(
 		<span className={cn("block size-full select-none", className)}>
 			<Suspense fallback={draw()}>
 				<PaintTint spec={tint}>{draw()}</PaintTint>
-			</Suspense>
-		</span>
-	);
-}
-
-/** The item's own picture; of a currency, the 3D coin with that picture as
- * its still. A plain element, as the hover card puts its handlers on it. */
-function itemPhoto({
-	alt,
-	className,
-	imgRef,
-	onError,
-	priority,
-	shown,
-	size,
-	src,
-	turning,
-}: {
-	alt: string;
-	className?: string;
-	imgRef: RefObject<HTMLImageElement | null>;
-	onError: () => void;
-	priority: boolean;
-	/** The file that loads: `src`, or a smaller copy of it. */
-	shown: string;
-	size: number;
-	src: string;
-	turning?: boolean;
-}): ReactElement {
-	const coin = coin3dOf(src);
-	const picture = (
-		// biome-ignore lint/performance/noImgElement: legacy item art is static and served as-is from /assets (no next/image loader)
-		// biome-ignore lint/a11y/noNoninteractiveElementInteractions: onError is a load event (default picture), not a user interaction
-		<img
-			alt={alt}
-			className={cn("size-full object-contain", !coin && className)}
-			data-tone={artTone(src)}
-			decoding="async"
-			fetchPriority={priority ? "high" : undefined}
-			height={size}
-			loading={priority ? "eager" : "lazy"}
-			onError={onError}
-			ref={imgRef}
-			src={shown}
-			width={size}
-		/>
-	);
-	if (!coin) {
-		return picture;
-	}
-	return (
-		<span className={cn("block size-full select-none", className)}>
-			<Suspense fallback={picture}>
-				<Coin3D
-					currency={coin}
-					size={size}
-					still={picture}
-					turn={turning ? "always" : "hover"}
-				/>
 			</Suspense>
 		</span>
 	);

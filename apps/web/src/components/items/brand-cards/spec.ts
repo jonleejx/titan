@@ -123,19 +123,22 @@ export function brandCardStill(
 	return null;
 }
 
-/** In a tile up to this many CSS pixels wide a card is its still picture. */
-const STILL_UP_TO = 56;
-
 /**
- * The still for a card in a small tile, or null when the card is drawn: in a
- * larger place, and with a value that has no still. A drawing is 32 KB of HTML
- * that came 9 seconds after the page on a slow phone, for 32 pixels (#1459).
+ * How a card shows at `size` CSS pixels. `flat`: only its still picture. A
+ * `tile`: the still until a mouse is on it, as nothing on a card at rest moves
+ * there. `large`: drawn when it is near the screen. A drawing is 32 KB of HTML
+ * that came 9 to 19 seconds after the page on a slow phone (#1459).
  */
-export function smallCardStill(
-	spec: BrandCardSpec | null,
-	size: number
-): string | null {
-	if (!spec || size > STILL_UP_TO) {
+export function cardPlace(size: number): "flat" | "tile" | "large" {
+	if (size <= 56) {
+		return "flat";
+	}
+	return size <= 160 ? "tile" : "large";
+}
+
+/** The still of a card, or null for a value that has none. */
+export function cardStill(spec: BrandCardSpec | null): string | null {
+	if (!spec) {
 		return null;
 	}
 	if (spec.kind === "plus") {
