@@ -348,7 +348,11 @@ describe("create and edit", () => {
 		expect(undo.status).toBe(200);
 		expect(await limitSold()).toBe(25);
 		expect(await setLimit(0)).toBe(25);
+		const startedAt = async () =>
+			(await db.StoreItemModel.findById(id).lean())?.limitStartedAt;
+		expect(await startedAt()).toBeUndefined();
 		expect(await setLimit(20)).toBe(0);
+		expect(await startedAt()).toBeInstanceOf(Date);
 	});
 
 	test("the history cannot be rewritten", async () => {

@@ -190,6 +190,7 @@ async function applyEdit(
 		);
 		if (startsLimit(changes, meta)) {
 			doc.limitSold = 0;
+			doc.limitStartedAt = new Date();
 		}
 		// save(), not an update query: the validate hook derives searchName.
 		await doc.save({ session });
