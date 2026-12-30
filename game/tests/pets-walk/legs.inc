@@ -261,7 +261,10 @@ void Legs_Watch(int client, int pet)
 	int sequence = GetEntProp(pet, Prop_Send, "m_nSequence");
 	if (leg.step == Legs_Settle)
 	{
-		if (now - leg.since < SETTLE)
+		// A very big pet still goes round its owner then: one who is moved meanwhile turns it back, and that is no fault of it.
+		int unused;
+		float none;
+		if (now - leg.since < SETTLE || (now - leg.since < PATIENCE && Legs_State(client, unused, none) == 2))
 		{
 			return;
 		}

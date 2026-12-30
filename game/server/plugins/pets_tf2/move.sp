@@ -102,17 +102,21 @@ void Move_Think(int client, int pet, int type)
 	float beside = (move.pos[0] - owner[0]) * right[0] + (move.pos[1] - owner[1]) * right[1];
 	if (beside * move.side < -30.0 * grow)
 		move.side = -move.side;
+	bool keeps = move.roomStood && Flat(owner[0] - move.roomAt[0], owner[1] - move.roomAt[1]) < SPACE_ROOM_AT;
 	if (grow <= 1.0)
 		move.behind = 0.0;
-	else if (now >= move.nextRoom)
+	else if (Space_Look(ownerSpeed, now, move.nextRoom, keeps))
 	{
 		move.nextRoom = now + SPACE_ROOM_FOR;
+		move.roomAt[0] = owner[0];
+		move.roomAt[1] = owner[1];
 		float behind = Space_Behind(owner, ahead, move.side, grow, least);
 		if (behind > 0.0)
 			move.roomFrom = now + SPACE_ROOM_BACK;
 		if (behind > 0.0 || Space_Beside(ownerSpeed, now, move.roomFrom))
 			move.behind = behind;
 	}
+	move.roomStood = ownerSpeed <= WALK_LEAVES;
 	Space_Spot(owner, ownerVel, ahead, move.side, grow, move.behind, spot);
 	int mood = Pet_Mood(client); // an item's personality (item-pure.sp); calm changes nothing
 	if (move.behind <= 0.0)

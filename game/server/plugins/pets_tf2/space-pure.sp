@@ -10,6 +10,7 @@
 #define SPACE_ROUND     1.0     // the most a pet goes round its owner in one go, radians
 #define SPACE_ROOM_FOR  0.3     // seconds between two looks at the walls beside the owner
 #define SPACE_ROOM_BACK 1.0     // a big pet stays right behind its owner this long after the last wall
+#define SPACE_ROOM_AT   40.0    // an owner who stands and is this far from where they stood was moved (a teleporter)
 #define SPACE_ASIDE     16.0    // a walking pet that steps aside goes this much further than it must
 #define WALK_REST       80.0    // a walking pet stops this far from its owner, a big one further away
 #define WALK_START      140.0   // and walks again when they are this far, times its mood
@@ -89,6 +90,15 @@ stock void Space_Spot(const float owner[3], const float ownerVel[3], const float
 	float back = behind > 0.0 ? behind : MOVE_BEHIND * grow;
 	spot[0] = owner[0] + ahead[1] * beside - ahead[0] * back + ownerVel[0] * MOVE_AHEAD;
 	spot[1] = owner[1] - ahead[0] * beside - ahead[1] * back + ownerVel[1] * MOVE_AHEAD;
+}
+
+/**
+ * When a big pet looks at the walls beside its owner: at `next` while they walk, and once when they come to a stand or
+ * are moved to another place (`stood` is false). Then it keeps that place: another one a moment later is a second start (#5447).
+ */
+stock bool Space_Look(float ownerSpeed, float now, float next, bool stood)
+{
+	return ownerSpeed > WALK_LEAVES ? now >= next : !stood;
 }
 
 /**
