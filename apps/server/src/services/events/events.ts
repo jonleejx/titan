@@ -416,7 +416,7 @@ export async function updateEvent(
 		);
 
 		if (!sameSchedule(root, schedule)) {
-			await moveSeries(updated, root.repeatInterval, session);
+			await moveSeries(updated, root, session);
 		}
 
 		if (staff) {
@@ -445,7 +445,7 @@ export async function updateEvent(
 			);
 		}
 		await syncEventPack(root._id, { session });
-		return updated;
+		return await mustLoad(String(root._id), session);
 	});
 }
 
