@@ -270,9 +270,15 @@ export function NotificationBody({
 					{time}
 				</span>
 			) : null}
-			<span className="flex items-baseline gap-2">
+			{/* Phones: a time without room beside the name goes below it, so that
+			    the name stays on one line. */}
+			<span className="flex items-baseline justify-between gap-x-2 max-md:flex-wrap">
 				<span
-					className={cn("min-w-0 flex-1 leading-snug", SIZES[size].line, tone)}
+					className={cn(
+						"min-w-0 flex-1 leading-snug max-md:max-w-full max-md:flex-none",
+						SIZES[size].line,
+						tone
+					)}
 				>
 					{who}
 				</span>

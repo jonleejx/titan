@@ -153,7 +153,7 @@ export function BuyOrders({
 					);
 				}}
 			</BlockBody>
-			<div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-2 text-muted-foreground text-xs">
+			<div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-muted-foreground text-xs">
 				{signedIn ? (
 					<Link
 						className={buttonVariants({ size: "sm", variant: "outline" })}

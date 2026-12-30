@@ -4,7 +4,7 @@ import { CheckIcon, PencilIcon, XIcon } from "lucide-react";
 import type { ReviewResult } from "./types";
 
 /** Closed by its author (`closed`) or by staff (`closed_mod`). */
-const isClosedResult = (result: ReviewResult) =>
+export const isClosedResult = (result: ReviewResult) =>
 	result === "closed" || result === "closed_mod";
 
 /**

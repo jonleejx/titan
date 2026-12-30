@@ -317,7 +317,7 @@ export function SpeciesView({
 				</div>
 			</div>
 			<OwnCopies name={name} />
-			<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+			<div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
 				<section aria-labelledby="species-ways" className={PANEL}>
 					<h2 className={PANEL_TITLE} id="species-ways">
 						How to get it

@@ -126,7 +126,7 @@ export function ItemHero({
 							<BuyButton
 								className="max-sm:flex-1"
 								item={item}
-								label={viewer ? t("Buy now") : "Buy now"}
+								label={t("Buy now")}
 								listing={cheapest}
 								onBuy={onBuy}
 								pending={pending}

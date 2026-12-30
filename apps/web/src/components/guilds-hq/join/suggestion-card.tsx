@@ -79,7 +79,7 @@ export function Suggestion({
 					size="md"
 				/>
 				<div className="min-w-0 flex-1">
-					<h3 className="truncate font-display font-extrabold text-xl uppercase leading-tight">
+					<h3 className="wrap-anywhere text-balance font-display font-extrabold text-xl uppercase leading-tight">
 						<Link
 							className="hover:underline"
 							href={`/guilds/${path}` as Route}

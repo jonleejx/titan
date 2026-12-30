@@ -131,7 +131,7 @@ function LastTime({ channel: { last } }: { channel: ChatChannel }) {
  * players of slots at its end. The map's name shows while the picture is
  * hovered or the row has the keyboard's focus. `compact` is the dropdown option
  * (one line with the players, a tick when picked). Unavailable servers are a
- * dimmed, inert row.
+ * inert row in grey with a dimmed picture.
  */
 export function ChannelRow({
 	channel,
@@ -155,10 +155,11 @@ export function ChannelRow({
 		return (
 			<li
 				aria-disabled="true"
-				className="flex items-center gap-3 rounded-2xl px-3 py-2.5 opacity-60"
+				className="flex items-center gap-3 rounded-2xl px-3 py-2.5"
 				title="This server is offline"
 			>
-				<ChannelAvatar channel={channel} size={size} />
+				{/* Only the picture is faded: faded grey words are too pale to read. */}
+				<ChannelAvatar channel={channel} className="opacity-60" size={size} />
 				<span className="min-w-0 flex-1">
 					<span className="flex">
 						<NameLine
