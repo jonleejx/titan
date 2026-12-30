@@ -230,14 +230,17 @@ textarea,
 }
 
 /*
- * Out of focus behind a running TF2 (lib/activity.ts, #1101): every running
- * animation holds still, so the launcher draws nothing while the game plays.
- * They carry on from where they stopped when the window comes back.
+ * Out of focus behind a running TF2 (lib/activity.ts, #1101): nothing on the
+ * page moves, so the launcher draws nothing while the game plays. An animation
+ * goes to its end at once and is not paused there: what fades in would stay
+ * invisible on a second screen, and a closed popup would never go.
  */
 :root[data-quiet] *,
 :root[data-quiet] *::before,
 :root[data-quiet] *::after {
-	animation-play-state: paused;
+	animation-duration: 0.01ms !important;
+	animation-delay: 0s !important;
+	animation-iteration-count: 1 !important;
 }
 
 /*
