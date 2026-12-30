@@ -31,6 +31,7 @@ const row = (n: number, name: string, type: string): CatalogRow => ({
 	season: null,
 	set: null,
 	slug: `${n}-sample`,
+	soldIn: "shop",
 	sources: ["shop", "drop"],
 	status: "now",
 	tradable: true,
