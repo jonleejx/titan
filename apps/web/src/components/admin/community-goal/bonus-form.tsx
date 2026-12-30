@@ -100,6 +100,7 @@ export function PoolBonusForm({
 	row: CommunityGoalPoolRow;
 }) {
 	const kindId = useId();
+	const [seen] = useState({ bonus: row.bonus });
 	const [kind, setKind] = useState<Choice>(row.bonus?.kind ?? "none");
 	const [strength, setStrength] = useState(String(row.bonus?.strength ?? ""));
 	const [hours, setHours] = useState(String(row.bonus?.hours ?? HOURS_START));
@@ -118,7 +119,7 @@ export function PoolBonusForm({
 	const submit = (e: FormEvent) => {
 		e.preventDefault();
 		if (bonus !== undefined) {
-			save.mutate({ bonus, reason: reason.trim() });
+			save.mutate({ bonus, reason: reason.trim(), seen });
 		}
 	};
 	return (

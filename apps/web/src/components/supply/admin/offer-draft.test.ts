@@ -122,6 +122,7 @@ describe("offer draft", () => {
 			ends: null,
 			items: null,
 			price: null,
+			starts: null,
 		});
 		const bad = draftErrors(
 			draft({ endsAt: "2027-03-04T11:00", lines: [], price: "" }),
@@ -133,6 +134,13 @@ describe("offer draft", () => {
 		expect(bad.price).not.toBeNull();
 		// An edit has no item list to check.
 		expect(draftErrors(draft({ lines: [] }), true, now).items).toBeNull();
+		// Emptied on an edit, the old date would stay without a word (#6094).
+		expect(draftErrors(draft({ startsAt: "" }), true, now).starts).toBe(
+			"Choose when the sale opens."
+		);
+		expect(
+			draftErrors(draft({ startsAt: "2027-03-04T12:00" }), true, now).starts
+		).toBeNull();
 	});
 
 	test("editing opens with the offer's values", () => {

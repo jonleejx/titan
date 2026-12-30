@@ -111,11 +111,7 @@ function ThisWeek({ week }: { week: Week }) {
 					) : null}
 				</div>
 				{isOpen ? (
-					<WeekGoalForm
-						goal={week.source === "staff" ? week.goal : null}
-						onDone={() => setOpen(false)}
-						progress={week.progress}
-					/>
+					<WeekGoalForm onDone={() => setOpen(false)} week={week} />
 				) : null}
 			</Panel>
 			{week.numbers ? (

@@ -68,6 +68,7 @@ function StagesForm({
 	stages: readonly CommunityOvertimeStage[];
 }) {
 	const formId = useId();
+	const [seen] = useState(() => [...saved]);
 	const [rows, setRows] = useState<TypedStage[]>(() =>
 		saved.map(({ count, share, tier }) => ({
 			count: String(count),
@@ -85,7 +86,7 @@ function StagesForm({
 	const submit = (e: FormEvent) => {
 		e.preventDefault();
 		if (stages) {
-			save.mutate({ reason: reason.trim(), stages });
+			save.mutate({ reason: reason.trim(), seen, stages });
 		}
 	};
 	return (

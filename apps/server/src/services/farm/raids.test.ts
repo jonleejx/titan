@@ -139,6 +139,7 @@ describe("defending a row", () => {
 			row: 1,
 			waves: 3,
 		});
+		expect(result.raidMissed).toBe(false);
 		expect(result.daily).toBeNull();
 		expect(result.goals.reached).toBe(0);
 		expect(result.allTime?.waves).toBe(3);
@@ -210,6 +211,22 @@ describe("defending a row", () => {
 		const late = new Date(AFTER.getTime() - 1);
 		expect(await hold(member, 2, late)).toMatchObject({ added: 2 });
 		expect(await hold(member, 5, AFTER)).toBeNull();
+	});
+
+	test("the answer to a run that is too late says it did not count (#6087)", async () => {
+		const { member } = await settled(3);
+		await runFarmRaids(RAID_DAY);
+		const run = await startDefence(
+			member.id,
+			{ day: DAY, mode: "raid" },
+			{ now: new Date(DAY_END.getTime() - 60 * 60_000) }
+		);
+		const { input } = playDefence(run.seed, DAY, 3);
+		const result = await finishDefence(member.id, run.id, input, {
+			now: AFTER,
+			rng: UNLUCKY,
+		});
+		expect(result).toMatchObject({ raid: null, raidMissed: true, waves: 3 });
 	});
 });
 

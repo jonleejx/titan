@@ -91,18 +91,21 @@ export async function createCollection(
 	return { id: String(id) };
 }
 
-/** PATCH /collections/:id: owner only. An unlisted collection is not featured. */
+/**
+ * PATCH /collections/:id: owner only, and only the fields of `input` (#6095).
+ * An unlisted collection is not featured.
+ */
 export async function updateCollection(
 	actor: Actor,
 	id: string,
-	input: CollectionInput
+	input: Partial<CollectionInput>
 ): Promise<{ id: string }> {
 	const doc = await ownCollection(actor, id);
 	await WorkshopCollectionModel.updateOne(
 		{ _id: doc._id, deleted: false, userId: doc.userId },
 		{
 			$set:
-				input.visibility === "public" ? input : { ...input, featured: false },
+				input.visibility === "unlisted" ? { ...input, featured: false } : input,
 		}
 	);
 	return { id: String(doc._id) };

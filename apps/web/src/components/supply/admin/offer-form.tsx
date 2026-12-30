@@ -93,6 +93,7 @@ export function OfferForm({
 	const priceId = `${ids}-price`;
 	const itemsId = `${ids}-items`;
 	const endsId = `${ids}-ends`;
+	const startsId = `${ids}-starts`;
 	const { clearDraft, draft, setDraft } = useRecordDraft<OfferDraft>(
 		"supply-offer",
 		offer?.id,
@@ -155,6 +156,7 @@ export function OfferForm({
 			[endsId]: errors.ends,
 			[itemsId]: errors.items,
 			[priceId]: errors.price,
+			[startsId]: errors.starts,
 		};
 	};
 
@@ -328,19 +330,25 @@ export function OfferForm({
 								</p>
 							</fieldset>
 						) : null}
-						<Row
-							hint={editing ? undefined : "Leave empty to open at once."}
-							label={`Opens (${zonePlace(draft.zone)})`}
-						>
-							{(id) => (
-								<Input
-									id={id}
-									onChange={(e) => set("startsAt", e.target.value)}
-									type="datetime-local"
-									value={draft.startsAt}
-								/>
-							)}
-						</Row>
+						<div className="space-y-1">
+							<Label htmlFor={startsId}>Opens ({zonePlace(draft.zone)})</Label>
+							<Input
+								id={startsId}
+								onChange={(e) => {
+									set("startsAt", e.target.value);
+									form.clear(startsId);
+								}}
+								type="datetime-local"
+								value={draft.startsAt}
+								{...form.invalid(startsId)}
+							/>
+							{form.error(startsId) ??
+								(editing ? null : (
+									<p className="text-muted-foreground text-xs">
+										Leave empty to open at once.
+									</p>
+								))}
+						</div>
 						<div className="space-y-1">
 							<Label htmlFor={endsId}>Ends ({zonePlace(draft.zone)})</Label>
 							<Input

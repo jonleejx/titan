@@ -159,6 +159,37 @@ describe("tickets", () => {
 		).toBe(3);
 	});
 
+	test("staff cannot close over an answer their page did not show", async () => {
+		const owner = actor();
+		const staff = actor("mod", "Mod");
+		const { number } = await createUserTicket(owner, {
+			category: "General",
+			message: "help",
+			subject: "Help me",
+		});
+		const onPage = { asStaff: true, seen: 0 };
+		await replyToTicket(number, staff, "Which map?", { asStaff: true });
+		await replyToTicket(number, owner, "The second one");
+
+		const refused = { code: "NEW_ANSWER", status: 409 };
+		await expect(closeTicket(number, staff, onPage)).rejects.toMatchObject(
+			refused
+		);
+		await expect(
+			replyToTicket(number, staff, "Closing this", { ...onPage, close: true })
+		).rejects.toMatchObject(refused);
+		const still = await getTicketThread(number, staff, true);
+		expect(still.ticket.status).toBe(TICKET_STATUS.open);
+		expect(still.replies).toHaveLength(2);
+
+		// The page has it now.
+		const closed = await closeTicket(number, staff, { asStaff: true, seen: 1 });
+		expect(closed.status).toBe(TICKET_STATUS.closed);
+		expect((await getTicketThread(number, owner)).ticket.status).toBe(
+			TICKET_STATUS.closed
+		);
+	});
+
 	test("content reports are deduplicated per user and target", async () => {
 		const me = actor();
 		const targetId = oid();

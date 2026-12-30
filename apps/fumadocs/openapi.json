@@ -9895,7 +9895,7 @@
 				"tags": ["challenges"],
 				"summary": "Set the Overtime stages of the next community contracts (audited)",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"reason":{"type":"string","minLength":3,"maxLength":500},"stages":{"minItems":1,"maxItems":5,"type":"array","items":{"type":"object","properties":{"count":{"type":"integer","minimum":1,"maximum":5},"share":{"type":"integer","minimum":1,"maximum":1000},"tier":{"type":"string","enum":["legendary","epic","rare","uncommon"]}},"required":["count","share","tier"]}}},"required":["reason","stages"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"reason":{"type":"string","minLength":3,"maxLength":500},"seen":{"minItems":1,"maxItems":5,"type":"array","items":{"type":"object","properties":{"count":{"type":"integer","minimum":1,"maximum":5},"share":{"type":"integer","minimum":1,"maximum":1000},"tier":{"type":"string","enum":["legendary","epic","rare","uncommon"]}},"required":["count","share","tier"]}},"stages":{"minItems":1,"maxItems":5,"type":"array","items":{"type":"object","properties":{"count":{"type":"integer","minimum":1,"maximum":5},"share":{"type":"integer","minimum":1,"maximum":1000},"tier":{"type":"string","enum":["legendary","epic","rare","uncommon"]}},"required":["count","share","tier"]}}},"required":["reason","stages"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -9971,7 +9971,7 @@
 				"tags": ["challenges"],
 				"summary": "Set a fixed goal or share for a community contract (audited)",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"reason":{"type":"string","minLength":3,"maxLength":500},"fixedGoal":{"anyOf":[{"type":"integer","minimum":1,"maximum":2000000000},{"type":"null"}]},"sharePercent":{"anyOf":[{"type":"number","minimum":0.1,"maximum":100},{"type":"null"}]}},"required":["reason","fixedGoal","sharePercent"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"reason":{"type":"string","minLength":3,"maxLength":500},"fixedGoal":{"anyOf":[{"type":"integer","minimum":1,"maximum":2000000000},{"type":"null"}]},"seen":{"type":"object","properties":{"fixedGoal":{"type":["number","null"]},"sharePercent":{"type":["number","null"]}},"required":["fixedGoal","sharePercent"]},"sharePercent":{"anyOf":[{"type":"number","minimum":0.1,"maximum":100},{"type":"null"}]}},"required":["reason","fixedGoal","sharePercent"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -10047,7 +10047,12 @@
 				"tags": ["challenges"],
 				"summary": "Set the boost a community contract unlocks (audited)",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"reason":{"type":"string","minLength":3,"maxLength":500},"bonus":{"anyOf":[{"type":"object","properties":{"hours":{"type":"integer","minimum":1,"maximum":72},"kind":{"type":"string","enum":["drops","xp"]},"strength":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["hours","kind","strength"]},{"type":"null"}]}},"required":["reason","bonus"]}}},"required":true},
+				"requestBody": {
+					"content": {
+						"application/json": {"schema":{"type":"object","properties":{"reason":{"type":"string","minLength":3,"maxLength":500},"bonus":{"anyOf":[{"type":"object","properties":{"hours":{"type":"integer","minimum":1,"maximum":72},"kind":{"type":"string","enum":["drops","xp"]},"strength":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["hours","kind","strength"]},{"type":"null"}]},"seen":{"type":"object","properties":{"bonus":{"anyOf":[{"type":"object","properties":{"hours":{"type":"integer","minimum":1,"maximum":72},"kind":{"type":"string","enum":["drops","xp"]},"strength":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["hours","kind","strength"]},{"type":"null"}]}},"required":["bonus"]}},"required":["reason","bonus"]}}
+					},
+					"required": true
+				},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -10123,7 +10128,7 @@
 				"tags": ["challenges"],
 				"summary": "Set the community goal of this week (audited)",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"reason":{"type":"string","minLength":3,"maxLength":500},"goal":{"anyOf":[{"type":"integer","minimum":1,"maximum":2000000000},{"type":"null"}]}},"required":["reason","goal"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"reason":{"type":"string","minLength":3,"maxLength":500},"goal":{"anyOf":[{"type":"integer","minimum":1,"maximum":2000000000},{"type":"null"}]},"meetsNow":{"type":"boolean"},"seen":{"type":"object","properties":{"goal":{"type":"number"},"week":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["goal","week"]}},"required":["reason","goal"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -21503,6 +21508,7 @@
 										"newBest": {"type":"boolean"},
 										"play": {"anyOf":[{"type":"object","properties":{"action":{"type":"string"},"battlepassXp":{"type":"integer","minimum":0,"maximum":9007199254740991},"capped":{"type":"boolean"},"dailyGems":{"type":"integer","minimum":0,"maximum":9007199254740991},"game":{"type":"string","enum":["farm","fortune","climb","chests","mine","fishing","sleigh"]},"levelUps":{"type":"array","items":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"xp":{"type":"integer","minimum":0,"maximum":9007199254740991},"xpCap":{"type":"integer","minimum":0,"maximum":9007199254740991},"xpToday":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["action","battlepassXp","capped","dailyGems","game","levelUps","xp","xpCap","xpToday"],"additionalProperties":false},{"type":"null"}]},
 										"raid": {"anyOf":[{"type":"object","properties":{"added":{"type":"integer","minimum":0,"maximum":9007199254740991},"goal":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"held":{"type":"boolean"},"row":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"waves":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["added","goal","held","row","waves"],"additionalProperties":false},{"type":"null"}]},
+										"raidMissed": {"type":"boolean"},
 										"waves": {"type":"integer","minimum":0,"maximum":9007199254740991}
 									},
 									"required": ["allTime","daily","destroyed","goals","newBest","raid","waves"],
@@ -66575,7 +66581,16 @@
 				"x-required-role": "mod"
 			}
 		},
-		"/api/support/admin/tickets/{number}/close": {"post":{"operationId":"post_api_support_admin_tickets_number_close","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["support"],"parameters":[{"in":"path","name":"number","required":true,"schema":{"type":"integer","exclusiveMinimum":0,"maximum":2147483647}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],"security":[{"session":[]}],"x-required-role":"mod"}},
+		"/api/support/admin/tickets/{number}/close": {
+			"post": {
+				"operationId": "post_api_support_admin_tickets_number_close",
+				"responses": {"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["support"],
+				"parameters": [{"in":"path","name":"number","required":true,"schema":{"type":"integer","exclusiveMinimum":0,"maximum":2147483647}},{"in":"query","name":"seen","required":false,"schema":{"type":"integer","minimum":0,"maximum":9007199254740991}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "mod"
+			}
+		},
 		"/api/support/admin/tickets/{number}/github": {
 			"post": {
 				"operationId": "post_api_support_admin_tickets_number_github",
@@ -66594,7 +66609,7 @@
 				"responses": {"201":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["support"],
 				"parameters": [{"in":"path","name":"number","required":true,"schema":{"type":"integer","exclusiveMinimum":0,"maximum":2147483647}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"close":{"type":"boolean"},"message":{"type":"string","maxLength":16000}},"required":["message"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"close":{"type":"boolean"},"message":{"type":"string","maxLength":16000},"seen":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["message"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "mod"
 			}
@@ -77527,7 +77542,7 @@
 				"tags": ["workshop"],
 				"summary": "Edit your workshop collection",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"cover":{"default":"","anyOf":[{"type":"string","const":""},{"type":"string","maxLength":2048,"format":"uri"}]},"description":{"type":"string","maxLength":10000},"title":{"type":"string","maxLength":80},"visibility":{"default":"public","type":"string","enum":["public","unlisted"]}},"required":["title"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"cover":{"anyOf":[{"type":"string","const":""},{"type":"string","maxLength":2048,"format":"uri"}]},"description":{"type":"string","maxLength":10000},"title":{"type":"string","maxLength":80},"visibility":{"type":"string","enum":["public","unlisted"]}}}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -78009,7 +78024,7 @@
 				"tags": ["workshop"],
 				"summary": "Change where this item goes and its price",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"currency":{"default":null,"anyOf":[{"type":"string","enum":["credits","gems"]},{"type":"null"}]},"destination":{"type":"string","minLength":1,"maxLength":64},"price":{"default":0,"type":"integer","minimum":0,"maximum":100000000}},"required":["destination"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"currency":{"default":null,"anyOf":[{"type":"string","enum":["credits","gems"]},{"type":"null"}]},"destination":{"type":"string","minLength":1,"maxLength":64},"price":{"default":0,"type":"integer","minimum":0,"maximum":100000000},"seen":{"type":"object","properties":{"currency":{"anyOf":[{"type":"string","enum":["credits","gems"]},{"type":"null"}]},"destination":{"type":"string","maxLength":64},"price":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["currency","destination","price"]}},"required":["destination"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}

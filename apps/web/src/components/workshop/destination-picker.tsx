@@ -12,6 +12,7 @@ import {
 	type WorkshopDestination,
 	type WorkshopDestinations,
 	type WorkshopPlacement,
+	type WorkshopPlacementChange,
 	type WorkshopPlacementView,
 } from "@hype/contracts/workshop-destinations";
 import { Button } from "@hype/ui/components/button";
@@ -22,7 +23,7 @@ import { useId, useState } from "react";
 import { CurrencyAmount } from "@/components/core/currency-amount";
 import { QueryError } from "@/components/site/query-state";
 import { SIDE_TITLE } from "@/components/site/section-title";
-import { api } from "@/lib/api-client";
+import { ApiError, api } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
 import { errorMessage } from "./client";
 import { Choice, Field } from "./submission-fields";
@@ -95,6 +96,16 @@ const draftOf = (p: WorkshopPlacement): PlacementDraft => ({
 	currency: p.currency,
 	destination: p.destination,
 	price: typedPrice(p),
+});
+
+/** What Save sends: the draft, and the pick its form was opened with (#6151). */
+const placementChange = (
+	draft: PlacementDraft,
+	{ currency, destination, price }: WorkshopPlacement,
+	destinations: readonly WorkshopDestination[]
+): WorkshopPlacementChange => ({
+	...placementOfDraft(draft, destinations),
+	seen: { currency, destination, price },
 });
 
 export function DestinationFields({
@@ -246,10 +257,19 @@ export function PlacementPanel({
 	const placement = useQuery(saved);
 	const destinations = useQuery(destinationsQuery);
 	const [draft, setDraft] = useState<PlacementDraft | null>(null);
+	// The pick the form was opened with: `view` may be read again meanwhile.
+	const [opened, setOpened] = useState<WorkshopPlacement | null>(null);
 	const save = useMutation({
-		mutationFn: (body: WorkshopPlacement) =>
+		mutationFn: (body: WorkshopPlacementChange) =>
 			api.put<WorkshopPlacementView>(path, body),
-		onError: (error) => toast.error(errorMessage(error)),
+		onError: (error) => {
+			toast.error(errorMessage(error));
+			if (error instanceof ApiError && error.status === 409) {
+				// Changed or decided by somebody else: show what it is now.
+				setDraft(null);
+				client.invalidateQueries({ queryKey: saved.queryKey });
+			}
+		},
 		onSuccess: (data) => {
 			client.setQueryData(saved.queryKey, data);
 			setDraft(null);
@@ -285,7 +305,10 @@ export function PlacementPanel({
 				</div>
 				{view.canEdit && !draft ? (
 					<Button
-						onClick={() => setDraft(draftOf(view))}
+						onClick={() => {
+							setOpened(view);
+							setDraft(draftOf(view));
+						}}
 						size="sm"
 						type="button"
 						variant="outline"
@@ -303,7 +326,11 @@ export function PlacementPanel({
 					onSubmit={(event) => {
 						event.preventDefault();
 						save.mutate(
-							placementOfDraft(draft, destinations.data.destinations)
+							placementChange(
+								draft,
+								opened ?? view,
+								destinations.data.destinations
+							)
 						);
 					}}
 				>

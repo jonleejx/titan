@@ -119,6 +119,16 @@ async function usableCopy(
 	return copies.toSorted((a, b) => rankOf(a) - rankOf(b))[0];
 }
 
+/**
+ * Staff ended it before its time. One that ran out and made room for the next
+ * voucher of its item has the moment it ran out as its `endedAt` (#6090).
+ */
+export const wasEnded = ({
+	endedAt,
+	expiresAt,
+}: Pick<VoucherRow, "endedAt" | "expiresAt">): boolean =>
+	endedAt !== null && endedAt < expiresAt;
+
 /** Whether this player can use the voucher now. */
 async function checkVoucher(
 	voucher: VoucherRow,
@@ -130,7 +140,7 @@ async function checkVoucher(
 		problem,
 		voucher,
 	});
-	if (voucher.endedAt) {
+	if (wasEnded(voucher)) {
 		return dead("ended");
 	}
 	if (voucher.expiresAt.getTime() <= Date.now()) {

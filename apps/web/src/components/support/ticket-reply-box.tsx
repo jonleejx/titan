@@ -8,6 +8,7 @@ import { useDialogGuard } from "@/components/site/route-dialog/context";
 import { MarkdownEditor } from "@/components/social/markdown-editor";
 import {
 	CloseTicketButton,
+	isNewAnswer,
 	type TicketMode,
 	ticketPath,
 } from "@/components/support/close-ticket";
@@ -30,6 +31,8 @@ export function TicketReplyBox({
 	name = "ticket",
 	number,
 	onChanged,
+	onNewAnswer,
+	seen,
 	staleKey,
 	status,
 	mode,
@@ -39,6 +42,10 @@ export function TicketReplyBox({
 	number: number;
 	/** Reloads what the page itself does not, such as a card in a list. */
 	onChanged?: () => void;
+	/** Loads a conversation that the page itself does not. */
+	onNewAnswer?: () => void;
+	/** Staff: the player's answers on the page (`answersSeen`). */
+	seen?: number | undefined;
 	/** Client data on the same page that shows the old state after a change. */
 	staleKey?: readonly string[];
 	status: number;
@@ -64,11 +71,16 @@ export function TicketReplyBox({
 		}
 		router.refresh();
 	};
+	// Closing was refused: show the new answer, the typed text stays.
+	const showNewAnswer = () => {
+		onNewAnswer?.();
+		router.refresh();
+	};
 	const reply = useSubmit(
 		({ close }: { close?: boolean }) => {
 			const body = {
 				message,
-				...(mode === "staff" && close ? { close: true } : {}),
+				...(mode === "staff" && close ? { close: true, seen } : {}),
 			};
 			return attempt.send(body, (init) =>
 				api.post(`${ticketPath(mode, number)}/replies`, body, init)
@@ -86,7 +98,15 @@ export function TicketReplyBox({
 	);
 	const box = useRef<HTMLDivElement>(null);
 	const post = (body: { close?: boolean }) =>
-		sendWithPictures(box.current, () => reply.mutate(body));
+		sendWithPictures(box.current, () =>
+			reply.mutate(body, {
+				onError: (error) => {
+					if (isNewAnswer(error)) {
+						showNewAnswer();
+					}
+				},
+			})
+		);
 	const empty = message.trim().length === 0;
 	useDialogGuard({ busy: reply.isPending, dirty: !empty });
 
@@ -112,6 +132,8 @@ export function TicketReplyBox({
 						name={name}
 						number={number}
 						onClosed={changed}
+						onNewAnswer={showNewAnswer}
+						seen={seen}
 					/>
 				)}
 				{mode === "staff" ? (

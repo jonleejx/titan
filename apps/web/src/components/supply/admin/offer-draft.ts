@@ -133,7 +133,7 @@ export function draftErrors(
 	draft: OfferDraft,
 	editing: boolean,
 	now: number
-): { ends: string | null; items: string | null; price: string | null } {
+): Record<"ends" | "items" | "price" | "starts", string | null> {
 	const starts = fromViewerInput(draft.startsAt, draft.zone);
 	const ends = fromViewerInput(draft.endsAt, draft.zone);
 	const from = starts ? Date.parse(starts) : now;
@@ -148,5 +148,7 @@ export function draftErrors(
 			priceOf(draft) === null
 				? "Enter a price above zero. Credits take at most 2 decimals, gems none."
 				: null,
+		// An edit cannot take the date away: left out, the old one would stay.
+		starts: editing && !starts ? "Choose when the sale opens." : null,
 	};
 }

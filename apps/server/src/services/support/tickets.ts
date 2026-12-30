@@ -18,11 +18,11 @@ import {
 import { withTransaction } from "@hype/db/lib/tx";
 import { adminXpForReport } from "../admin-xp/hooks-site";
 import { emailTicketReply } from "../email/triggers";
-import { storeOf, storeOfNumber } from "./cases";
+import { type CaseStore, storeOf, storeOfNumber } from "./cases";
 import { BAN_APPEAL_CATEGORY, bugAreaOf } from "./categories";
 import { renderTicketMarkdown } from "./content";
 import { alertStaff, DISCORD_COLORS } from "./discord";
-import { supportForbidden, supportNotFound } from "./errors";
+import { supportConflict, supportForbidden, supportNotFound } from "./errors";
 import { queueTicketIssue, ticketIssueView } from "./github-issues";
 import type { ClientSession, ObjectIdType } from "./mongo";
 import { notifyUser } from "./notify";
@@ -252,12 +252,41 @@ export async function getTicketThread(
 	};
 }
 
+/**
+ * Staff close what they read: with an answer of the player that their page did
+ * not show yet, the record stays open. `seen` is how many of the player's
+ * answers it showed; left out, nothing is checked. An answer that is stored at
+ * this very moment writes the same record, so one of the two transactions runs
+ * again and sees the other.
+ */
+async function assertAllRead(
+	store: CaseStore,
+	ticketId: ObjectIdType,
+	seen: number | undefined,
+	session: ClientSession
+): Promise<void> {
+	if (seen === undefined) {
+		return;
+	}
+	const answers = await store.messages
+		.countDocuments({ staff: { $ne: true }, ticketId })
+		.session(session);
+	if (answers > seen) {
+		throw supportConflict(
+			"NEW_ANSWER",
+			"The player has answered in the meantime, so this is still open. Read the new answer first."
+		);
+	}
+}
+
 /** What is left once a reply or a close is stored: alerts, email, staff XP. */
 export type AfterCommit = () => Promise<void>;
 
 interface ReplyOptions {
 	asStaff?: boolean;
 	close?: boolean;
+	/** With `close`: the player's answers on the page (`assertAllRead`). */
+	seen?: number | undefined;
 }
 
 /**
@@ -277,6 +306,9 @@ export async function storeTicketReply(
 		asStaff,
 		session
 	);
+	if (asStaff && opts.close) {
+		await assertAllRead(store, ticket._id, opts.seen, session);
+	}
 	// Staff may answer their own ticket: they know what they wrote.
 	const tellOwner = asStaff && tellsAuthor(ticket, actor.userId);
 	let status: TicketStatus = TICKET_STATUS.open;
@@ -388,7 +420,16 @@ export async function replyToTicket(
 export async function storeTicketClose(
 	number: number,
 	actor: Actor,
-	{ asStaff = false, session }: { asStaff?: boolean; session: ClientSession }
+	{
+		asStaff = false,
+		seen,
+		session,
+	}: {
+		asStaff?: boolean;
+		/** The player's answers on the page (`assertAllRead`). */
+		seen?: number | undefined;
+		session: ClientSession;
+	}
 ): Promise<AfterCommit | null> {
 	const { store, ticket } = await loadTicketFor(
 		number,
@@ -396,6 +437,9 @@ export async function storeTicketClose(
 		asStaff,
 		session
 	);
+	if (asStaff && ticket.status !== TICKET_STATUS.closed) {
+		await assertAllRead(store, ticket._id, seen, session);
+	}
 	const res = await store.records.updateOne(
 		{ _id: ticket._id, status: { $ne: TICKET_STATUS.closed } },
 		{ $set: { status: TICKET_STATUS.closed } },
@@ -429,7 +473,7 @@ export async function storeTicketClose(
 export async function closeTicket(
 	number: number,
 	actor: Actor,
-	opts: { asStaff?: boolean } = {}
+	opts: { asStaff?: boolean; seen?: number | undefined } = {}
 ) {
 	const after = await withTransaction((session) =>
 		storeTicketClose(number, actor, { ...opts, session })

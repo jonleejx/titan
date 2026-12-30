@@ -34,6 +34,7 @@ import { fortuneSymbolSrc } from "./fortune-art";
 import { FortuneBoard, FortunePic, FortunePips } from "./fortune-board";
 import { FortuneFace } from "./fortune-moments";
 import { FfNum, ffCount, ffExact, ffShort } from "./fortune-number";
+import { uberPays } from "./fortune-pays";
 import { useFortuneLeaderboard, useFortunePlayer } from "./use-fortune";
 
 export interface FortuneSheetProps {
@@ -393,7 +394,7 @@ export function FortunePaysSheet({
 		},
 		{
 			faces: ["uber", "uber", "uber"],
-			pays: `An Uber, which blocks one attack (${FORTUNE_RULES.shieldCap} at most)`,
+			pays: uberPays(mapIndex, bet),
 		},
 		{
 			faces: ["sandvich", "sandvich", "sandvich"],
