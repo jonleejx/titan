@@ -234,7 +234,7 @@ export function JoinView({
 							))}
 						</ul>
 						<p className="mt-4 text-muted-foreground text-sm">
-							Contracts you take in your first 24 hours do not count for the
+							Contracts you finish in your first 24 hours do not count for the
 							guild.
 						</p>
 					</>
