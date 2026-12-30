@@ -166,7 +166,8 @@ async function send<T>(
 	// error with a way to try again, not a spinner. For a mutation that is an
 	// outcome-unknown error the UI can retry with the same key; a read waits as
 	// long as the website's server does (#3477). The time stops when the answer
-	// starts, so a slow connection may take longer to load it.
+	// starts, so a slow connection may take longer to load it; an answer that
+	// stops halfway ends in parseApiResponse (#5789).
 	const limit = isMutation(method) ? MUTATION_TIMEOUT_MS : readLimitOf(path);
 	const answer = () => fetchWithTimeout(siteFetch, path, requestInit, limit);
 	const attempt = async () => {
