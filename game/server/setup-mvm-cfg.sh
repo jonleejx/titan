@@ -7,8 +7,14 @@
 [[ ${TITAN_MVM_BUFFS:=1} == [01] ]] || { say "bad TITAN_MVM_BUFFS in $ENV (0 or 1)"; exit 2; }
 # titan-mvm's own two only where that plugin loads: elsewhere (the Idle server) SourceMod logs an error for each at every map start.
 mvm_own=
-[[ " $TITAN_PLUGINS " != *" titan-mvm "* ]] || mvm_own="sm_cvar titan_mvm_extended_upgrades $TITAN_MVM_EXTENDED_UPGRADES
-sm_cvar titan_mvm_buffs $TITAN_MVM_BUFFS"
+if [[ " $TITAN_PLUGINS " == *" titan-mvm "* ]]; then
+	mvm_own=$(
+		cat <<OWN
+sm_cvar titan_mvm_extended_upgrades $TITAN_MVM_EXTENDED_UPGRADES
+sm_cvar titan_mvm_buffs $TITAN_MVM_BUFFS
+OWN
+	)
+fi
 tf2_write "$TF/cfg/titan-mvm.cfg" 644 <<CFG
 // Written by game/server/setup.sh from TITAN_MVM_DEFENDERS, TITAN_MVM_EXTENDED_UPGRADES and TITAN_MVM_BUFFS in $ENV.
 sm_cvar tf_mvm_defenders_team_size $TITAN_MVM_DEFENDERS

@@ -121,6 +121,13 @@ describe("setup.sh and titan-mvm", () => {
 		expect(cfg).toContain("\nsm_cvar titan_mvm_buffs $TITAN_MVM_BUFFS\n");
 	});
 
+	test("only a server that loads titan-mvm gets its two settings (#5444)", () => {
+		expect(cfg).toContain(
+			'\nif [[ " $TITAN_PLUGINS " == *" titan-mvm "* ]]; then\n'
+		);
+		expect(cfg).toContain("\n$mvm_own\nCFG\n");
+	});
+
 	test("repaired upgrades come last, so players with an older copy buy what they click (#643)", () => {
 		const last = (file: string) =>
 			[
