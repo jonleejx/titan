@@ -23,6 +23,7 @@ import {
 	type AnswerChoice,
 	ChoiceForm,
 	type ChoiceText,
+	useReasonDraft,
 } from "@/components/admin/kit/answer-form";
 import {
 	BAN_LENGTHS,
@@ -153,9 +154,11 @@ export function DecisionForm({
 	const { ask, falseBan } = useLiftReason();
 	// Root ends a running vote with a lift: a false ban gives a strike (#221).
 	const asksWhy = root && appeal.vote?.open === true;
-	const decide = useDecideBanAppeal(appeal.number, (out, outcome) =>
-		toast.success(doneText(out, outcome))
-	);
+	const why = useReasonDraft(`ban-appeal:${appeal.number}`);
+	const decide = useDecideBanAppeal(appeal.number, (out, outcome) => {
+		why.clear();
+		toast.success(doneText(out, outcome));
+	});
 	const choices: AnswerChoice<BanAppealOutcome>[] = [
 		{
 			...(asksWhy ? ask : {}),
@@ -218,6 +221,7 @@ export function DecisionForm({
 					choices={choices}
 					onAnswer={send}
 					pending={decide.isPending}
+					reason={why}
 					text={TEXT}
 				/>
 			) : null}

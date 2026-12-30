@@ -1,5 +1,6 @@
 /// <reference types="bun" />
 import { describe, expect, test } from "bun:test";
+import type { SupplyDropPlan } from "@hype/contracts/supply-drop";
 
 import {
 	addDays,
@@ -10,6 +11,7 @@ import {
 	pinBlock,
 	planOf,
 	soldLabel,
+	unsavedDays,
 } from "./rotation-format";
 
 describe("rotation days", () => {
@@ -33,6 +35,41 @@ describe("rotation days", () => {
 			pins: [],
 			skips: [],
 		});
+	});
+
+	test("the days with picks that are not saved", () => {
+		const [hat, scarf] = ["hat", "scarf"].map((id) => ({
+			id,
+			image: "",
+			name: id,
+			quality: "Unique",
+		})) as SupplyDropPlan["pins"];
+		const plan = (
+			day: string,
+			pins: SupplyDropPlan["pins"] = [],
+			skips: SupplyDropPlan["pins"] = []
+		): SupplyDropPlan => ({ day, pins, skips });
+		const plans = [plan("2026-12-20", [hat, scarf])];
+		expect(unsavedDays({}, plans)).toEqual([]);
+		expect(
+			unsavedDays(
+				{
+					"2026-12-20": plan("2026-12-20", [scarf, hat]),
+					"2026-12-21": plan("2026-12-21"),
+				},
+				plans
+			)
+		).toEqual([]);
+		expect(
+			unsavedDays(
+				{
+					"2026-12-22": plan("2026-12-22", [], [hat]),
+					// Cleared, and not saved: that is a change too.
+					"2026-12-20": plan("2026-12-20"),
+				},
+				plans
+			)
+		).toEqual(["2026-12-20", "2026-12-22"]);
 	});
 
 	test("the server clock and the sales of a day", () => {

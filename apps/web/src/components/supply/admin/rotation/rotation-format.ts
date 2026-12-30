@@ -80,6 +80,28 @@ export const planOf = (
 ): SupplyDropPlan =>
 	plans.find((p) => p.day === day) ?? { day, pins: [], skips: [] };
 
+/** The same items in another order are still the same plan. */
+const sameItems = (
+	a: SupplyDropPlan["pins"],
+	b: SupplyDropPlan["pins"]
+): boolean =>
+	a.length === b.length && a.every((i) => b.some((j) => j.id === i.id));
+
+/** The days whose picks are not what is saved, first day first. */
+export const unsavedDays = (
+	edits: Readonly<Record<string, SupplyDropPlan>>,
+	plans: readonly SupplyDropPlan[]
+): string[] =>
+	Object.values(edits)
+		.filter((edit) => {
+			const saved = planOf(plans, edit.day);
+			return !(
+				sameItems(edit.pins, saved.pins) && sameItems(edit.skips, saved.skips)
+			);
+		})
+		.map((edit) => edit.day)
+		.sort();
+
 type SearchItem = SupplyDropItemSearch["items"][number];
 
 /**

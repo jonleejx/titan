@@ -284,11 +284,14 @@ export function ContestsManager({ canConfirm }: { canConfirm: boolean }) {
 					contest={editing}
 					key={editing?.id ?? "new"}
 					onClose={() => setOpen(null)}
-					onSave={(input) =>
-						save.mutate({
-							id: editing?.id,
-							input: { ...input, version: editing?.version },
-						})
+					onSave={(input, saved) =>
+						save.mutate(
+							{
+								id: editing?.id,
+								input: { ...input, version: editing?.version },
+							},
+							{ onSuccess: saved }
+						)
 					}
 				/>
 			) : null}

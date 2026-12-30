@@ -81,6 +81,9 @@ const COLUMNS: AdminColumn[] = [
 	{ label: "Trade offer" },
 ];
 
+/** The most cases the server sends for one view (listTradeCases). */
+const MOST = 200;
+
 // Module constant: useUrlFilters wants a stable object.
 const VIEW_DEFAULTS = { user: "", view: "held" };
 
@@ -219,6 +222,14 @@ export function TradeCasesTab() {
 						<CaseRow key={row.id} row={row} />
 					))}
 				/>
+			) : null}
+			{(cases.data?.cases.length ?? 0) >= MOST ? (
+				<p className="text-muted-foreground text-sm">
+					Only the newest {MOST} are shown.
+					{user
+						? ""
+						: " For older ones, open Problem trades on a player's staff page."}
+				</p>
 			) : null}
 		</div>
 	);

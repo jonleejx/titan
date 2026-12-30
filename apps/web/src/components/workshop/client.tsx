@@ -12,6 +12,7 @@ import {
 } from "@/components/core/lazy-dialog";
 import { ApiError } from "@/lib/api-client";
 import { isTagEnd } from "@/lib/keys";
+import { fieldProblem } from "./field-words";
 import type { ReasonDialogText } from "./reason-dialog-view";
 import { cutTags, TAGS_MAX, withTags } from "./tags";
 
@@ -24,7 +25,7 @@ export function errorMessage(error: unknown): string {
 			)?.fieldErrors;
 			const first = fields ? Object.entries(fields)[0] : undefined;
 			if (first) {
-				return `${first[0]}: ${first[1]?.[0] ?? "invalid"}`;
+				return fieldProblem(first[0], first[1]?.[0]);
 			}
 		}
 		return error.message;

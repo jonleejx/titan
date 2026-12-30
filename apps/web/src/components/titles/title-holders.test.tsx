@@ -39,5 +39,18 @@ describe("EarnedTitles", () => {
 		expect(html).toContain("max-sm:[content-visibility:auto]");
 		// One line: the two holders who are not named.
 		expect(html).toContain("contain-intrinsic-block-size:auto 5.5rem");
+		expect(html).not.toContain("Show more titles");
+	});
+
+	test("draws the first titles, the rest as the reader gets there", () => {
+		const rows = Array.from({ length: 17 }, (_, at) => ({
+			...ROW,
+			id: `event.${at}`,
+			name: `Title ${at + 1}.`,
+		}));
+		const html = renderToStaticMarkup(<EarnedTitles rows={rows} />);
+		expect(html).toContain("Title 3.");
+		expect(html).not.toContain("Title 4.");
+		expect(html).toContain("Show more titles");
 	});
 });

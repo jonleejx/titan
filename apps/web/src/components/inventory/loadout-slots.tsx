@@ -9,6 +9,7 @@ import {
 import { Button } from "@hype/ui/components/button";
 import { ListReset } from "@hype/ui/components/list-reset";
 import { useListMemory } from "@hype/ui/hooks/use-list-memory";
+import { LIST_MEMORY_ATTRIBUTE } from "@hype/ui/lib/list-memory";
 import { ShuffleIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -199,6 +200,7 @@ export function LoadoutSlots({
 			<div className="grid gap-4 md:grid-cols-2">
 				<WeaponLoadout
 					activePreset={activePreset}
+					arriving={memory.pending[LIST_MEMORY_ATTRIBUTE] !== undefined}
 					backbling={(back?.random ? back.rolled : back?.item) ?? null}
 					classRow={picks === ""}
 					cls={cls}

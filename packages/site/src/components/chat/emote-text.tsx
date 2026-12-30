@@ -1,20 +1,30 @@
 import { cn } from "@hype/ui/lib/utils";
 import { Fragment, type ReactNode } from "react";
+import { type ArtWidth, artSrc } from "@/lib/art-src";
+import { siteArt } from "@/lib/platform";
 
 /** Same token regex as legacy (`/:[^:\s]*(?:::[^:\s]*)*:/`). */
 const EMOTE_TOKEN_RE = /(:[^:\s]*(?:::[^:\s]*)*:)/g;
 /** The text may hold an emote. */
 export const MAYBE_EMOTE_RE = /:[^:\s]+:/;
 
-/** Emote image (user-supplied https URL; next/image can't allow-list arbitrary hosts). */
+/**
+ * Emote image (user-supplied https URL; next/image can't allow-list arbitrary
+ * hosts). The old site's emotes are up to 512px and 260 KB for a picture of 24
+ * or 32px, so they come as a copy `width` pixels wide, which still moves; the
+ * pictures of other hosts come as they are.
+ */
 export function EmoteImage({
 	src,
 	name,
 	className,
+	width = 64,
 }: {
 	src: string;
 	name: string;
 	className?: string;
+	/** Of the copy: twice what `className` draws. */
+	width?: ArtWidth;
 }) {
 	return (
 		// biome-ignore lint/performance/noImgElement: arbitrary user-supplied emote hosts
@@ -28,7 +38,7 @@ export function EmoteImage({
 			decoding="async"
 			loading="lazy"
 			referrerPolicy="no-referrer"
-			src={src}
+			src={siteArt(artSrc(src, width) ?? src)}
 			title={`:${name}:`}
 		/>
 	);

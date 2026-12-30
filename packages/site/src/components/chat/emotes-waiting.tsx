@@ -109,6 +109,7 @@ function StaffList({
 						className="size-24 rounded-lg bg-card p-2"
 						name={emote.name}
 						src={emote.image}
+						width={192}
 					/>
 					<div className="grid min-w-0 content-start gap-1.5 text-sm">
 						<p className="wrap-anywhere font-medium">

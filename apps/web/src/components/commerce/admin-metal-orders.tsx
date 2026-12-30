@@ -39,26 +39,15 @@ import { toastError } from "./use-api-error";
 
 const KEY = ["commerce", "admin", "metal-orders"] as const;
 
-/** Layout only, never shown: a few orders waiting, as on a usual day. */
-const SAMPLE_QUEUE: { items: MetalQueueRow[] } = {
-	items: Array.from({ length: 3 }, (_, n) => ({
-		amount: 1200,
-		createdAt: "2026-01-01T00:00:00.000Z",
-		expiresAt: "2026-01-01T00:00:00.000Z",
-		id: `sample-${n}`,
-		note: "",
-		refined: 12,
-		state: "waiting",
-		user: {
-			avatar: "",
-			id: `sample-user-${n}`,
-			name: "Player name",
-			steamId: "76561197960265728",
-			tradeUrl: "https://steamcommunity.com/tradeoffer/new/",
-		},
-		want: "gems",
-	})),
-};
+/** Layout only: the queue is empty most of the time. */
+const SAMPLE_QUEUE: { items: MetalQueueRow[] } = { items: [] };
+
+/** An empty queue. It is the placeholder too, so the orders below stay put. */
+const NOTHING_WAITS = (
+	<p className="rounded-lg bg-tint px-3 py-3 text-muted-foreground text-sm">
+		No metal order is waiting.
+	</p>
+);
 
 const payout = (order: MetalQueueRow) =>
 	order.want === "credits"
@@ -275,11 +264,7 @@ export function AdminMetalOrders({ isRoot }: { isRoot: boolean }) {
 			</p>
 			<QueryView
 				data={data}
-				empty={
-					<p className="rounded-lg bg-tint px-3 py-3 text-muted-foreground text-sm">
-						No metal order is waiting.
-					</p>
-				}
+				empty={NOTHING_WAITS}
 				error={error}
 				errorTitle="Couldn't load metal orders"
 				isEmpty={(queue) => queue.items.length === 0}
@@ -288,7 +273,13 @@ export function AdminMetalOrders({ isRoot }: { isRoot: boolean }) {
 				onRetry={() => refetch()}
 				sample={SAMPLE_QUEUE}
 			>
-				{(queue) => <MetalList isRoot={isRoot} orders={queue.items} />}
+				{(queue, isSample) =>
+					isSample ? (
+						NOTHING_WAITS
+					) : (
+						<MetalList isRoot={isRoot} orders={queue.items} />
+					)
+				}
 			</QueryView>
 		</section>
 	);

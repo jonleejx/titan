@@ -183,11 +183,14 @@ export function SeasonalEventsManager() {
 					busy={save.isPending}
 					event={editing}
 					onClose={() => setOpen(null)}
-					onSave={(input) =>
-						save.mutate({
-							id: editing?.id,
-							input: { ...input, version: editing?.version },
-						})
+					onSave={(input, saved) =>
+						save.mutate(
+							{
+								id: editing?.id,
+								input: { ...input, version: editing?.version },
+							},
+							{ onSuccess: saved }
+						)
 					}
 				/>
 			) : null}

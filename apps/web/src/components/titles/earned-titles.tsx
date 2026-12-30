@@ -1,3 +1,5 @@
+"use client";
+
 // The titles players keep (season, leaderboard and event titles, #744), under
 // the ones that change hands on /titles.
 import type {
@@ -5,6 +7,9 @@ import type {
 	TitleHoldersRow,
 } from "@hype/contracts/title-holders";
 import { cn } from "@hype/ui/lib/utils";
+
+import { RevealEnd, useReveal } from "@/components/site/reveal-end";
+import { useListRestore } from "@/components/site/use-list-restore";
 
 import {
 	Holder,
@@ -90,9 +95,28 @@ function HolderRow({ row }: { row: TitleHoldersRow }) {
 /** Kinds that change hands every day or week: the page's own plaques. */
 const MOVING: readonly TitleHolderKind[] = ["daily", "region"];
 
+/**
+ * Titles drawn at a time. One title names up to 24 players, some 250 elements:
+ * all of them at once held a phone for seconds.
+ */
+const CHUNK = 3;
+
 /** Every title someone keeps, its holders and since when; nothing without one. */
 export function EarnedTitles({ rows }: { rows: TitleHoldersRow[] }) {
 	const earned = rows.filter((row) => !MOVING.includes(row.kind));
+	const reveal = useReveal(earned.length, CHUNK);
+	// Back and Forward: as many titles as before, and the same spot.
+	useListRestore(
+		{
+			data: {
+				pages: Array.from({ length: Math.ceil(reveal.shown / CHUNK) }),
+			},
+			fetchNextPage: reveal.more,
+			hasNextPage: reveal.hasMore,
+			isFetchingNextPage: false,
+		},
+		{ enabled: earned.length > CHUNK, id: "earned-titles" }
+	);
 	if (earned.length === 0) {
 		return null;
 	}
@@ -109,10 +133,11 @@ export function EarnedTitles({ rows }: { rows: TitleHoldersRow[] }) {
 				</p>
 			</div>
 			<ul className="space-y-2">
-				{earned.map((row) => (
+				{earned.slice(0, reveal.shown).map((row) => (
 					<HolderRow key={row.id} row={row} />
 				))}
 			</ul>
+			<RevealEnd noun="titles" reveal={reveal} />
 		</section>
 	);
 }

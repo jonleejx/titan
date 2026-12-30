@@ -56,6 +56,8 @@ const TournamentForm = dynamic(
 
 /** What the form is open for. */
 interface OpenForm {
+	/** What its draft is for: this version, or a new one. */
+	about: string;
 	/** The tournament it changes; undefined for a new one. */
 	id?: string;
 	seen: boolean;
@@ -142,6 +144,7 @@ export function TournamentsManager({ isRoot }: { isRoot: boolean }) {
 					className="h-10 px-4"
 					onClick={() =>
 						setOpen({
+							about: "new",
 							seen: false,
 							start: newTournamentDraft(),
 							title: "New tournament",
@@ -182,6 +185,7 @@ export function TournamentsManager({ isRoot }: { isRoot: boolean }) {
 								onDelete={() => change.mutate({ do: "delete", id })}
 								onEdit={() =>
 									setOpen({
+										about: `${id}:${tournament.version}`,
 										id,
 										seen: status !== "draft",
 										start: savedTournamentDraft(tournament),
@@ -191,6 +195,7 @@ export function TournamentsManager({ isRoot }: { isRoot: boolean }) {
 								}
 								onRepeat={() =>
 									setOpen({
+										about: `again:${id}:${tournament.version}`,
 										seen: false,
 										start: repeatedTournamentDraft(tournament),
 										title: `Run ${name} again`,
@@ -210,15 +215,19 @@ export function TournamentsManager({ isRoot }: { isRoot: boolean }) {
 			/>
 			{open ? (
 				<TournamentForm
+					about={open.about}
 					busy={save.isPending}
 					key={open.id ?? "new"}
 					maxQuantity={isRoot ? ROOT_MAX_QUANTITY : STAFF_MAX_QUANTITY}
 					onClose={() => setOpen(null)}
-					onSave={(input) =>
-						save.mutate({
-							id: open.id,
-							input: { ...input, version: open.version },
-						})
+					onSave={(input, saved) =>
+						save.mutate(
+							{
+								id: open.id,
+								input: { ...input, version: open.version },
+							},
+							{ onSuccess: saved }
+						)
 					}
 					seen={open.seen}
 					start={open.start}
