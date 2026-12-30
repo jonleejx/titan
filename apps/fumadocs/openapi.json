@@ -62258,6 +62258,15 @@
 			}
 		},
 		"/api/social/profiles/{steamId}/analysis": {"get":{"operationId":"get_api_social_profiles_steamId_analysis","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["social"],"parameters":[{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^\\d{17}$"}},{"in":"query","name":"range","required":false,"schema":{"default":"week","type":"string","enum":["day","week","month","all"]}},{"in":"query","name":"timezone","required":false,"schema":{"type":"string","maxLength":64}}]}},
+		"/api/social/profiles/{steamId}/background/{file}": {
+			"get": {
+				"operationId": "get_api_social_profiles_steamId_background_file",
+				"responses": {"200":{"content":{"image/webp":{"schema":{"type":"string"}}},"description":"Success"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["social"],
+				"summary": "A small WebP copy (up to 1024 px wide) of a player's profile background that lives on another site. The site makes the file name from the background's address. Answers 302 to the original when it cannot be copied and the browser asks for a picture.",
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^\\d{17}$"}},{"in":"path","name":"file","required":true,"schema":{"type":"string","pattern":"^[0-9a-z]{1,7}\\.webp$"}}]
+			}
+		},
 		"/api/social/profiles/{steamId}/bans": {
 			"get": {
 				"operationId": "get_api_social_profiles_steamId_bans",
