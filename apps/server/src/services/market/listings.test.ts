@@ -2,6 +2,7 @@
 // balance limits, own listings and removal, and a retried purchase.
 // Requires the local replica set: bun test apps/server/src/services/market
 import { describe, expect, test } from "bun:test";
+import { SHELF_EXPANDER_FUNCTION } from "@hype/contracts/market-limits";
 import {
 	InventoryItemModel,
 	LedgerEntryModel,
@@ -337,6 +338,31 @@ describe("market stall shelves", () => {
 			{ maxSlots: 29_900 }
 		);
 		expect((await marketShelves(seller.userId)).total).toBe(30);
+	});
+
+	test("a wrapped Shelf Expander is not offered: it can't be used up", async () => {
+		const seller = await makeTrader("seller");
+		const friend = await makeTrader("friend");
+		const expander = await StoreItemModel.create({
+			function: SHELF_EXPANDER_FUNCTION,
+			name: "Shelf Expander",
+			price: 0,
+			quality: "Epic",
+		});
+		// The presents are older: the market pages offer the first one listed.
+		for (const by of [seller.userId, friend.userId]) {
+			// biome-ignore lint/performance/noAwaitInLoops: setup, in this order
+			const { _id } = await giveItem(seller, expander._id);
+			await InventoryItemModel.updateOne(
+				{ _id },
+				{ $set: { wrap: { at: new Date(), by } } }
+			);
+		}
+		const plain = await giveItem(seller, expander._id);
+		const { expanders } = await marketShelves(seller.userId);
+		expect(expanders.map((e) => e.inventoryItemId)).toEqual([
+			String(plain._id),
+		]);
 	});
 
 	test("listings at the same moment never take more shelves than there are", async () => {
