@@ -31,6 +31,7 @@ import { contractNotFound } from "./errors";
 import { takeBlockers } from "./game";
 import { authorReasons, standingOf } from "./gates";
 import { isTracked, lawOptions } from "./law";
+import { payableRunsFilter } from "./slots";
 import { isTrustedAuthor } from "./state";
 
 export interface Viewer {
@@ -40,7 +41,6 @@ export interface Viewer {
 
 const BOARD_SCAN = 1000;
 const OPEN_STATUSES = ["pending", "live"] as const;
-const OPEN_RUNS = ["active", "complete"] as const;
 
 const SORTS: Record<
 	PlayerContractBoardQuery["sort"],
@@ -144,10 +144,9 @@ export async function playerContractDetail(
 	}
 	const [summaries, activeRuns, payouts] = await Promise.all([
 		toSummaries([pc], now),
-		ContractRunModel.countDocuments({
-			contractId: pc.contractId,
-			status: { $in: [...OPEN_RUNS] },
-		}),
+		ContractRunModel.countDocuments(
+			payableRunsFilter(pc.contractId, pc.runLimitHours, now)
+		),
 		PlayerContractPayoutModel.find({ playerContractId: pc._id })
 			.sort({ paidAt: -1 })
 			.limit(25)
