@@ -310,6 +310,13 @@ describe("staff limited to some servers", () => {
 		expect(await json(res)).toMatchObject({ banned: false, ok: true });
 		expect(await getActiveBan(player.steamId)).toBeNull();
 		expect((await list(staff.admin, player)).active).toBe(3);
+		// They read "Staff now decide about a permanent ban": now they read how.
+		expect(
+			await NotificationModel.countDocuments({
+				recipientId: player.id,
+				type: "strike.declined",
+			})
+		).toBe(1);
 	});
 });
 
