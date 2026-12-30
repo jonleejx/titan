@@ -47,7 +47,7 @@ import {
 	globalLineServer,
 } from "./server-names";
 
-/** An open listen call answers after this long at the latest (the bot waits 10 s). */
+/** An open listen call answers after this long at the latest (the bot waits 20 s). */
 const LISTEN_MS = 8000;
 /** Lines one listen call returns. */
 const LISTEN_LIMIT = 30;

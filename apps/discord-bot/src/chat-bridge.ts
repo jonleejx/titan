@@ -35,6 +35,8 @@ const MESSAGE_MAX = 2000;
 const LINE_MAX = 500;
 /** Suppress embeds (4) and notifications (4096). */
 const QUIET_FLAGS = 4100;
+/** The API holds a listen call for up to 8 seconds, and may be busy after it. */
+const LISTEN_TIMEOUT_MS = 20_000;
 /** Between two calls that brought lines: a burst becomes one message. */
 const GAP_MS = 1000;
 const RETRY_MS = 5000;
@@ -180,6 +182,11 @@ export function messagesOf(lines: readonly Line[]): Line[] {
 export function createChatBridge(deps: ChatBridgeDeps): ChatBridge {
 	const { channelId, log } = deps;
 	const call: BackendPost = backendPost(deps.backend, deps.fetch ?? fetch);
+	const listen = backendPost(
+		deps.backend,
+		deps.fetch ?? fetch,
+		LISTEN_TIMEOUT_MS
+	);
 	const send =
 		deps.send ??
 		createDiscordQueue({ fetch: deps.fetch, log, token: deps.botToken });
@@ -275,7 +282,7 @@ export function createChatBridge(deps: ChatBridgeDeps): ChatBridge {
 	async function pass(): Promise<boolean> {
 		let answer: unknown;
 		try {
-			answer = await call(
+			answer = await listen(
 				"/chat/listen",
 				cursor ? { cursor } : {},
 				closing.signal

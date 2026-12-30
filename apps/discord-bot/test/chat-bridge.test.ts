@@ -1,6 +1,6 @@
 // Global chat in a Discord channel (src/chat-bridge.ts): what the bot posts
 // there, what it hands to the API and what it leaves alone. No network.
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 
 import {
 	chatConfig,
@@ -129,6 +129,17 @@ describe("global chat to Discord", () => {
 		await bridge.pass();
 		await bridge.pass();
 		expect(discord.posts().map(contentOf)).toEqual(["line a", "line b"]);
+	});
+
+	test("a listen call gets well over the 8 seconds the API holds it", async () => {
+		const { bridge } = setup([{ cursor: "c1", lines: [] }]);
+		const limit = spyOn(AbortSignal, "timeout");
+		try {
+			await bridge.pass();
+			expect(limit.mock.calls).toEqual([[20_000]]);
+		} finally {
+			limit.mockRestore();
+		}
 	});
 
 	test("messages stay within Discord's length", () => {
