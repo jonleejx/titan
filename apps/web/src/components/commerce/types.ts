@@ -222,6 +222,8 @@ export interface ExchangeOrder {
 	gemsSpent: number;
 	/** Trades with the bot: what the player gave ("1 key"), else empty. */
 	given?: string;
+	/** When it was delivered, failed, given back or cancelled. */
+	handledAt?: string | null;
 	id: string;
 	invoice: number | null;
 	/** The picked TF2 items; empty on every other order. */

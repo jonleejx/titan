@@ -8,6 +8,7 @@ import type { ChatAuthor, ChatMessage } from "@hype/contracts/chat";
 import type { SessionItem } from "@hype/contracts/core";
 
 import { mockBlocks } from "./mock-blocks";
+import { mockLines } from "./mock-chat-lines";
 import { mockEmoteItems } from "./mock-emotes";
 import { mockNotifications, notificationPage } from "./mock-notifications";
 import type { Account, Commands } from "./types";
@@ -205,6 +206,11 @@ export function createAccountMock(
 		listed = [];
 	}
 	const pending = new Map<string, ChatMessage[]>();
+	mockLines((text) => {
+		const item = message("global", KIWI, text, 0, DE);
+		messages.set("global", [...(messages.get("global") ?? []), item]);
+		return { emotes: EMOTES, item };
+	});
 	const visible = mockBlocks(scenarios.has("chat-blocked") ? [RIVET] : []);
 	const PAGE = 14;
 	let sendFailed = false;

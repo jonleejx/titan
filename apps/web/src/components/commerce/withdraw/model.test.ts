@@ -255,6 +255,23 @@ describe("placed orders", () => {
 		).toEqual([]);
 	});
 
+	test("an order that waited for days shows for a day after it ended", () => {
+		const waited: ExchangeOrder = {
+			...order("waited", "returned", "2026-12-20T10:00:00Z"),
+			handledAt: "2026-12-23T11:00:00Z",
+		};
+		const ids = (orders: ExchangeOrder[], now = NOW) =>
+			shownItemOrders(orders, now).map((o) => o.id);
+		expect(ids([waited])).toEqual(["waited"]);
+		// Ordered later, but closed earlier.
+		const earlier: ExchangeOrder = {
+			...order("earlier", "accepted", "2026-12-22T10:00:00Z"),
+			handledAt: "2026-12-23T09:00:00Z",
+		};
+		expect(ids([earlier, waited])).toEqual(["waited"]);
+		expect(ids([waited], NOW + 24 * 3_600_000)).toEqual([]);
+	});
+
 	test("metal that staff still have to send stays in sight", () => {
 		const metal = order("metal", null);
 		const orders: ExchangeOrder[] = [

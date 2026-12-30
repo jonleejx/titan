@@ -321,21 +321,27 @@ const CLOSED_STEPS: ReadonlySet<ItemOrderStep> = new Set([
 export const isOpenItemOrder = (order: ExchangeOrder): boolean =>
 	Boolean(order.delivery && !CLOSED_STEPS.has(order.delivery.step));
 
+/** When an order ended. Staff may take longer than a day to get to it. */
+const closedAt = ({ date, handledAt }: ExchangeOrder): number =>
+	Date.parse(handledAt ?? date);
+
 /**
- * The item orders the page shows: every open one, and the newest closed one
- * of the last day, so its player sees how it ended.
+ * The item orders the page shows: every open one, and the one that closed
+ * last, for a day, so its player sees how it ended.
  */
 export function shownItemOrders(
 	orders: readonly ExchangeOrder[],
 	now: number
 ): ExchangeOrder[] {
 	const open = orders.filter(isOpenItemOrder);
-	const closed = orders.find(
-		(order) =>
-			order.delivery &&
-			!isOpenItemOrder(order) &&
-			now - Date.parse(order.date) < DAY_MS
-	);
+	const [closed] = orders
+		.filter(
+			(order) =>
+				order.delivery &&
+				!isOpenItemOrder(order) &&
+				now - closedAt(order) < DAY_MS
+		)
+		.sort((a, b) => closedAt(b) - closedAt(a));
 	return closed ? [...open, closed] : open;
 }
 

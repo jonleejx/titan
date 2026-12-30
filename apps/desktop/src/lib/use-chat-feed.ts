@@ -288,29 +288,34 @@ export function useChatFeed(channel: string) {
 		remove,
 	]);
 
-	const loadOlder = useCallback(async () => {
-		const { before } = cursor.current;
-		if (!before || loadingOlder) {
-			return;
-		}
-		setLoadingOlder(true);
-		setOlderError(null);
-		try {
-			const data = await call("chat_messages", { before, channel });
-			cursor.current.before = data.cursor.before ?? before;
-			const older = unseen(data.items, seen.current);
-			setEmotes((prev) => withEmotes(prev, data.emotes));
-			setItems((prev) => [...older, ...prev]);
-			// Old lines: they say nothing about who is here now.
-			showEvents(data.events);
-			addMaps(data.maps);
-			setHasMore(data.hasMore);
-		} catch (error) {
-			setOlderError(error);
-		} finally {
-			setLoadingOlder(false);
-		}
-	}, [addMaps, channel, loadingOlder, showEvents]);
+	/** `beforePrepend` runs when the older lines are here, just before they show. */
+	const loadOlder = useCallback(
+		async (beforePrepend: () => void) => {
+			const { before } = cursor.current;
+			if (!before || loadingOlder) {
+				return;
+			}
+			setLoadingOlder(true);
+			setOlderError(null);
+			try {
+				const data = await call("chat_messages", { before, channel });
+				cursor.current.before = data.cursor.before ?? before;
+				const older = unseen(data.items, seen.current);
+				beforePrepend();
+				setEmotes((prev) => withEmotes(prev, data.emotes));
+				setItems((prev) => [...older, ...prev]);
+				// Old lines: they say nothing about who is here now.
+				showEvents(data.events);
+				addMaps(data.maps);
+				setHasMore(data.hasMore);
+			} catch (error) {
+				setOlderError(error);
+			} finally {
+				setLoadingOlder(false);
+			}
+		},
+		[addMaps, channel, loadingOlder, showEvents]
+	);
 
 	/**
 	 * Adds the player's own message (from the send response) once. The poll

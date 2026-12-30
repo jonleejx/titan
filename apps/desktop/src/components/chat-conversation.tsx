@@ -217,16 +217,17 @@ export function Conversation({
 		return () => clearInterval(timer);
 	}, [markerBefore, clearMarker, hidden]);
 
+	// Remembered once the older lines are here: a new line or a failed load in
+	// the meantime must not move the list (#5671).
 	const loadOlder = () => {
-		prepend.current = scroller.current?.scrollHeight ?? null;
-		feed.loadOlder();
+		feed.loadOlder(() => {
+			prepend.current = scroller.current?.scrollHeight ?? null;
+		});
 	};
 
 	const { olderError } = feed;
 	useEffect(() => {
 		if (olderError) {
-			// The next new message must not move the list (#5671).
-			prepend.current = null;
 			toast.error(`Couldn't load older messages. ${errorMessage(olderError)}`);
 		}
 	}, [olderError]);
