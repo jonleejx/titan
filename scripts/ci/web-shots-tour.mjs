@@ -14,6 +14,7 @@ const PAGE_MS = 5000;
 const SCREENS = 4;
 const NOT_FILE_NAME = /[^\w-]/g;
 const PHONE_WIDTH = 600;
+const TOUR_STEP = /^(go|look):/;
 
 async function go(page, name, path) {
 	const answer = await page.goto(new URL(path, page.url()).href, {
@@ -98,6 +99,17 @@ async function look(page, name, label, out) {
 			...faults,
 		].join("\n  ")
 	);
+}
+
+/** The sizes of a tour side by side; anything else in turn, so a measured time stays true. */
+export async function eachSize(sizes, steps, shoot) {
+	if (steps.length > 0 && steps.every((step) => TOUR_STEP.test(step))) {
+		await Promise.all(sizes.map(shoot));
+		return;
+	}
+	for (const size of sizes) {
+		await shoot(size);
+	}
 }
 
 export const tour = (out) => ({

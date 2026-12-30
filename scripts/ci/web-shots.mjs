@@ -72,7 +72,7 @@ import { restyle } from "./web-shots-restyle.mjs";
 import { wearSiteTheme } from "./web-shots-site-theme.mjs";
 import { smooth } from "./web-shots-smooth.mjs";
 import { cpu, net, profile, tap } from "./web-shots-speed.mjs";
-import { tour } from "./web-shots-tour.mjs";
+import { eachSize, tour } from "./web-shots-tour.mjs";
 import { testTune } from "./web-shots-tune.mjs";
 import { findWide } from "./web-shots-wide.mjs";
 import { hover, windowShot } from "./web-shots-window.mjs";
@@ -485,9 +485,7 @@ async function shoot(chrome, theme, size) {
 
 const browser = await chromium.launch(browserFor(options));
 for (const theme of ["light", "dark"]) {
-	for (const size of SIZES) {
-		await shoot(browser, theme, size);
-	}
+	await eachSize(SIZES, steps, (size) => shoot(browser, theme, size));
 }
 await browser.close();
 console.log(
