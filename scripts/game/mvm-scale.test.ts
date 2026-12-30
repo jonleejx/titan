@@ -142,10 +142,21 @@ describe("MvM scale-down below 6 defenders (#1073)", () => {
 		expect(body(scale, "void Scale_Reset()")).toContain(
 			"Scale_SetAlive(g_iScaleAliveBase);"
 		);
-		expect(body(main, "public void OnMapEnd()")).toContain("Scale_Reset();");
+		expect(body(main, "public void OnMapEnd()")).toContain("Scale_EndMap();");
 		expect(body(main, "public void OnPluginEnd()")).toContain("Scale_Reset();");
 		expect(body(main, "public void OnClientDisconnect(int client)")).toContain(
 			"Scale_OnDisconnect(client);"
+		);
+	});
+
+	test("a robot limit that a mission raised ends with its map, so the robots never fill every place (#5834)", () => {
+		expect(body(scale, "void Scale_EndMap()")).toContain("Scale_Reset();");
+		expect(body(scale, "void Scale_EndMap()")).toContain(
+			"g_iScaleAliveBase = limit;\n\tScale_SetAlive(limit);"
+		);
+		// The next map's mission can set its own limit before OnMapStart runs.
+		expect(body(main, "public void OnMapStart()")).not.toContain(
+			"Scale_EndMap"
 		);
 	});
 

@@ -396,7 +396,7 @@ public void OnMapEnd()
 	Perks_OnMapEnd();
 	Buffs_OnMapEnd();
 	// TF2 sets up the next map's robots with tf_mvm_max_invaders: the server's own value.
-	Scale_Reset();
+	Scale_EndMap();
 }
 
 public void OnPluginEnd()
