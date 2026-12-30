@@ -49,7 +49,8 @@ titan.tf runs and installs it with `setup-missions.sh`, the same steps as `setup
 popfiles, their scripts and lists, upgrade stations, soundscapes, and on MvM servers the models and sounds of the missions.
 It waits until nobody plays, then loads the map again. The map's name comes from SourceMod's log: the public query says the
 mission's name on an MvM server. `/srv/titan/missions/reload` is there until a map started with the new files; until then every
-run on an empty server tries again.
+run on an empty server tries again. An idle server (`TITAN_IDLE=1`) gets the same files without the models and sounds, and
+its map is not loaded again.
 
 - Install or update it alone, without a restart: `sudo sh game/server/mission-pull-install.sh`. Needed again when one of its
   scripts changes: it takes only files from main, never scripts.

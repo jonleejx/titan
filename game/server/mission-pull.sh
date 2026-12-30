@@ -32,6 +32,7 @@ later() { say "$*"; exit $AGAIN; }
 
 if [[ ${1:-} == load ]]; then
 	[[ -e $W/reload ]] || exit 0
+	if [[ ${TITAN_IDLE:-0} == 1 ]]; then rm -f -- "$W/reload"; exit 0; fi   # no map of an idle server reads missions (#6148)
 	# The map and its start come from SourceMod's log (plugin_load.py checks the name). The public query says the mission's
 	# name on an MvM server, and changelevel knows only maps.
 	read -r start map < <(timeout 15 python3 -IBc 'import sys
@@ -101,7 +102,8 @@ mv -f -- "$W/before.new" "$W/before.tgz"
 [[ $(query) == 0 ]] || later "somebody joined, ${commit:0:12} waits"
 VENDOR_CACHE=$W/cache
 # A server with the list of the missions' own files keeps them current, also when MvM is not its main game.
-[[ ! -f $SM/configs/map-downloads.txt ]] || TITAN_GAMEMODES=mvm
+# An idle server that was an MvM server before may still have the list, and needs none of them (#6148).
+[[ ${TITAN_IDLE:-0} == 1 || ! -f $SM/configs/map-downloads.txt ]] || TITAN_GAMEMODES=mvm
 : > "$W/reload"
 . "$G/server/setup-missions.sh"
 rm -rf -- "$VENDOR_CACHE"

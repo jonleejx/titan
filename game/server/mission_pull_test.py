@@ -243,6 +243,18 @@ class MissionPull(unittest.TestCase):
         self.assertTrue(self.there("tf/custom/titan-mvm-additions/materials/y.vtf"))
         self.assertFalse(self.there("tf/custom/titan-mvm-additions/materials/left_the_list.vtf"))
 
+    def test_an_idle_server_gets_no_models_and_keeps_its_map(self):
+        self.write("server.env", "TITAN_IDLE=1\n")
+        self.write("tf/addons/sourcemod/configs/map-downloads.txt", "old list\n")
+        self.live(self.commit({"potato-memes/content.txt": "\t".join(
+            ("mvm_meme", "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391", "0", "x", "models/x.mdl")) + "\n"}))
+        self.assertNotIn("Memes vs Machines files", self.run_it())
+        self.assertEqual(self.pop("mvm_new_adv_one"), "one")
+        self.assertEqual(self.read("tf/addons/sourcemod/configs/map-downloads.txt"), "old list\n")
+        self.assertTrue(self.there("missions/reload"))
+        self.assertEqual(self.run_it("load"), "")
+        self.assertFalse(self.there("missions/reload"))
+
 
 if __name__ == "__main__":
     unittest.main()
