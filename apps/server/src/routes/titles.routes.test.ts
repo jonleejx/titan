@@ -121,7 +121,7 @@ describe("GET /api/titles", () => {
 			eligible: true,
 			place: null,
 			qualified: false,
-			text: "0 players at coinflip",
+			text: "0 players",
 			value: 0,
 		});
 		expect(page.viewer).toEqual({
