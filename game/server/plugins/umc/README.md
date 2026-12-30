@@ -21,6 +21,9 @@ The map vote, nominate and rtv of the x1000 Hub (`TITAN_HUB_PLUGINS` with `umc-c
   `workshop/<id>`, and the running `workshop/<name>.ugc<id>` back. Upstream drops every Workshop map from the vote.
 - One vote no longer stops the server for one to two seconds (titantf/titan#2504): `include/umc_pass.inc` copies the map
   list once per pass, not once per map, and a whole vote makes 4 copies, not 2 per group and map (titantf/titan#2834). `UMC_<date>.log` has "The server took N ms to put the vote together" per vote.
+- The nomination menu and the admin menu copy the map list a few times per menu (titantf/titan#5833). Upstream copies it
+  twice for each map of the group, and the server stood still for 100 to 175 ms. `UMC_<date>.log` has "The server took N ms to put
+  the list of N maps together" per menu.
 - Maps that are not on the server's disk can be voted, nominated and picked (titantf/titan#2544): `titan-mapfetch`
   downloads the winner. Upstream drops them.
 - What staff do with the map category of the admin menu and the `sm_` map commands goes to the staff log with `LogAction`

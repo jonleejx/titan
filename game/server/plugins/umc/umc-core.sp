@@ -508,8 +508,9 @@ public Native_UMCIsNewVoteAllowed(Handle:plugin, numParams)
 public Native_UMCFormatDisplay(Handle:plugin, numParams)
 {
 	new maxlen = GetNativeCell(2);
-	new Handle:kv = CreateKeyValues("umc_mapcycle");
-	KvCopySubkeys(Handle:GetNativeCell(3), kv);
+	//titan: a menu asks this for each of its maps, with a list it copied for this and that stands at its root. Upstream
+	//copies that list again each time, 1,400 maps for one line of text (titantf/titan#5833).
+	new Handle:kv = Handle:GetNativeCell(3);
 
 	new len;
 	GetNativeStringLength(4, len);
@@ -531,10 +532,10 @@ public Native_UMCFormatDisplay(Handle:plugin, numParams)
 	decl String:display[MAP_LENGTH], String:gDisp[MAP_LENGTH];
 	KvJumpToKey(kv, group);
 	KvGetString(kv, "display-template", gDisp, sizeof(gDisp), "{MAP}");
-	KvGoBack(kv);
+	KvRewind(kv);
 
 	GetMapDisplayString(kv, group, map, gDisp, display, sizeof(display));
-	CloseHandle(kv);
+	KvRewind(kv);
 
 	SetNativeString(1, display, maxlen);
 }
@@ -765,7 +766,11 @@ public Native_UMCCreateMapArray(Handle:plugin, numParams)
 	new bool:isNom = bool:GetNativeCell(4);
 	new bool:forMapChange = bool:GetNativeCell(5);
 
+	//titan: one copy of the map list for all of its maps (titantf/titan#5833)
+	KvRewind(mapcycle);
+	new bool:pass = UMC_PassOpen(mapcycle);
 	new Handle:result = CreateMapArray(kv, mapcycle, group, isNom, forMapChange);
+	UMC_PassClose(pass);
 
 	CloseHandle(kv);
 
@@ -869,7 +874,11 @@ public Native_UMCCreateGroupArray(Handle:plugin, numParams)
 	new bool:isNom = bool:GetNativeCell(3);
 	new bool:forMapChange = bool:GetNativeCell(4);
 
+	//titan: one copy of the map list for all of its maps (titantf/titan#5833)
+	KvRewind(mapcycle);
+	new bool:pass = UMC_PassOpen(mapcycle);
 	new Handle:result = CreateMapGroupArray(kv, mapcycle, isNom, forMapChange);
+	UMC_PassClose(pass);
 
 	CloseHandle(kv);
 
