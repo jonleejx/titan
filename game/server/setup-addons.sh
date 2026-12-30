@@ -28,13 +28,14 @@ addons_supply() {
 }
 
 # TF2 loadouts from titan.tf go with the weapons kept from MvM (titantf/titan#1726), also on a server whose settings
-# file is older than them. TITAN_TF2LOADOUT=0 in that file keeps them off.
+# file is older than them, and with every idle server, where the Loadout page lists it too (titantf/titan#5947).
+# TITAN_TF2LOADOUT=0 in that file keeps them off.
 addons_loadout() {
 	local all=" $TITAN_PLUGINS "
 	[[ ${TITAN_TF2LOADOUT:-1} == [01] ]] || { say "bad TITAN_TF2LOADOUT in $ENV (0 or 1)"; exit 2; }
 	if [[ ${TITAN_TF2LOADOUT:-1} == 0 ]]; then
 		TITAN_PLUGINS=${all// titan-tf2loadout / }
-	elif [[ $all != *" titan-tf2loadout "* && $all == *" titan-robotweapons "* ]]; then
+	elif [[ $all != *" titan-tf2loadout "* && ( ${TITAN_IDLE:-0} == 1 || $all == *" titan-robotweapons "* ) ]]; then
 		TITAN_PLUGINS+=" titan-tf2loadout"
 	fi
 }
@@ -121,6 +122,9 @@ addons_fetch() {
 	# MicroTF2's gamedata comes from this repo, checked against the server binary (gamedata/microtf2.txt).
 	if [[ $TITAN_MODE == x1000 && $TITAN_GAMEMODES == 1 ]]; then
 		W_ZIP=$(pinned https://github.com/gemidyne/microtf2/releases/download/v6.0.0/warioware.zip 17bf4e6f3bb1ebc217b6b865097d9fecd7d169e0b9816e31e9fd18f1be3aa68b) || exit 1
+	fi
+	# titan-tf2loadout reads items through tf_econ_data too; an idle server has no map-cfg to load it (titantf/titan#5947).
+	if [[ ( $TITAN_MODE == x1000 && $TITAN_GAMEMODES == 1 ) || ${TITAN_IDLE:-0} == 1 ]]; then
 		u=https://github.com/nosoop/SM-TFEconData/releases/download/0.19.1.10
 		W_ECON=$(pinned "$u/tf_econ_data.smx" 80fc257d32165fd14fa71cb8616a66dcf2e233a0ee0155e78bc36be85180ca67) || exit 1
 		W_ECON_GD=$(pinned "$u/tf2.econ_data.txt" cdeb0421fa235e208d9df394f147e559a32e684345e9b0a70a8f71906eec7abe) || exit 1
@@ -299,8 +303,11 @@ addons_install() {
 			d=$(dirname "$SM/translations/${p#"$ws/translations/"}"); as_tf2 mkdir -p "$d"; tf2_install "$p" "$d/"
 		done
 		tf2_install "$G/tf/addons/sourcemod/gamedata/microtf2.txt" "$SM/gamedata/"
-		tf2_install "$W_ECON" "$SM/plugins/disabled/"
+	fi
+	if [[ -n ${W_ECON:-} ]]; then
 		tf2_install "$W_ECON_GD" "$SM/gamedata/"
+		if [[ ${TITAN_IDLE:-0} == 1 ]]; then tf2_install "$W_ECON" "$SM/plugins/"; want+="tf_econ_data.smx "
+		else tf2_install "$W_ECON" "$SM/plugins/disabled/"; fi
 	fi
 	if [[ -n ${F_NEW:-} ]]; then . "$G/server/setup-ff2.sh"; fi   # Freak Fortress 2, its bots and Deathrun's !freerun
 	# TF2 Utils (U_SMX): map-cfg/load_base.cfg, freakfortress, mannvsmann and scp load plugins/disabled/tf2utils.

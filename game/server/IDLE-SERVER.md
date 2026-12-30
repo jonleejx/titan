@@ -242,7 +242,8 @@ so nobody is the target and `!farmshop` says that there is none.
    `/etc/plugin-pull` next to it.
 2. Change these lines of `/etc/titan/server.env`. Leave out the x1000 and MvM plugins
    (`titan-mvm titan-mvm-challenges titan-revives titan-robotweapons titan-legends`) and the ones that need
-   fights (`titan-bounty titan-missions`) from `TITAN_PLUGINS`:
+   fights (`titan-bounty titan-missions`) from `TITAN_PLUGINS`. Setup adds `titan-hire`, and `titan-tf2loadout`
+   with the `tf_econ_data` it needs, by itself:
 
    ```bash
    TITAN_HOSTNAME="titan.tf HK | Idle"
