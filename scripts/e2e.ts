@@ -164,6 +164,12 @@ const env: Record<string, string> = {
 	...(process.env.E2E_PUSH === "1" ? await pushEnv() : {}),
 };
 
+/**
+ * The seed and the heartbeats run as development, which the server refuses
+ * under an https address: they always use the copy's own one.
+ */
+const seedEnv = { BETTER_AUTH_URL: webOrigin, CORS_ORIGIN: webOrigin };
+
 const children: ChildProcess[] = [];
 function stopAll() {
 	for (const child of children) {
@@ -392,7 +398,8 @@ try {
 		await run(
 			"seed demo data",
 			["bun", "scripts/seed-demo.ts", "--reset", "--yes", "--ids-out", seedIds],
-			ROOT
+			ROOT,
+			seedEnv
 		);
 	}
 	rmSync(apiEventsFile, { force: true });
@@ -410,7 +417,8 @@ try {
 	start(
 		"heartbeats",
 		["bun", "scripts/seed-demo.ts", "--heartbeat", "--bot-token", botToken],
-		ROOT
+		ROOT,
+		seedEnv
 	);
 	// Same keep-alive as production (`bun run start`): with Node's 5 s default
 	// a reused idle socket races the server closing it (ECONNRESET in flows).
