@@ -55,8 +55,8 @@ const ME_REFRESH_MS = 60_000;
 const GOAL_HREF = "/contracts/community";
 
 const shell = "relative flex flex-col overflow-hidden rounded-3xl bg-card p-4";
-const title =
-	"truncate font-display font-extrabold text-lg uppercase leading-none";
+const heading = "font-display font-extrabold text-lg uppercase";
+const title = `${heading} truncate leading-none`;
 const chip =
 	"inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-bold text-[11px] uppercase leading-none";
 const pill =
@@ -347,7 +347,9 @@ function GoalCard({
 					Community goal
 				</span>
 			</p>
-			<h3 className={cn(title, "mt-2")}>{week.challengeName}</h3>
+			<h3 className={cn(heading, "mt-2 break-words leading-tight")}>
+				{week.challengeName}
+			</h3>
 			<div
 				aria-label={`${week.challengeName}: community progress`}
 				aria-valuemax={100}

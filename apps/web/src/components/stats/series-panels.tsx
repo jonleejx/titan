@@ -13,7 +13,13 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { listHref } from "@/lib/search-query";
 
 import { BarChart } from "./charts";
-import { hasPoints, RANGE_LABELS, rangeNames, seriesKeys } from "./series-data";
+import {
+	defaultRange,
+	hasPoints,
+	RANGE_LABELS,
+	rangeNames,
+	seriesKeys,
+} from "./series-data";
 
 const SERIES_LABELS: Record<string, string> = {
 	bots: "Bots",
@@ -59,7 +65,8 @@ export function RangePanels({
 	const names = rangeNames(ranges);
 	const pathname = usePathname();
 	const asked = useSearchParams().get("range");
-	const range = names.find((name) => name === asked) ?? names[0] ?? "24h";
+	const first = defaultRange(names);
+	const range = names.find((name) => name === asked) ?? first;
 	if (!hasPoints(ranges)) {
 		return <EmptyPanel {...empty} />;
 	}
@@ -75,7 +82,7 @@ export function RangePanels({
 						window.history.pushState(
 							null,
 							"",
-							listHref(pathname, { range: next === names[0] ? "" : next })
+							listHref(pathname, { range: next === first ? "" : next })
 						);
 					}
 				}}

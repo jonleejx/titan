@@ -20,9 +20,11 @@ describe("StatusBadge", () => {
 		}
 	});
 
-	test("inline it keeps the plain outline look", () => {
+	test("inline it is a tint of its colour, without a line around it", () => {
 		const html = renderToStaticMarkup(<StatusBadge result="accepted" />);
 		expect(html).not.toContain("bg-background/90");
+		expect(html).toContain("bg-success/10");
+		expect(html).not.toContain("border-success");
 		expect(html).toContain("Accepted");
 	});
 

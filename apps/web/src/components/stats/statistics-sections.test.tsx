@@ -11,6 +11,7 @@ import type {
 import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
+	defaultRange,
 	hasPlayerCounts,
 	hasPoints,
 	hasServerSessions,
@@ -63,13 +64,16 @@ const SERVER_ROW: ServerSessionRow = {
 };
 
 describe("series data", () => {
-	test("ranges come in the dashboard's order and skip unknown keys", () => {
-		expect(rangeNames({ ...NO_SESSIONS, weird: {} })).toEqual([
-			"1M",
-			"1w",
-			"24h",
-			"all",
-		]);
+	test("ranges go from short to long and skip unknown keys", () => {
+		expect(
+			rangeNames({ ...NO_SESSIONS, "1y": {}, "3M": {}, "6M": {}, weird: {} })
+		).toEqual(["24h", "1w", "1M", "3M", "6M", "1y", "all"]);
+	});
+
+	test("the last month is open at first, without it the shortest range", () => {
+		expect(defaultRange(["24h", "1w", "1M", "all"])).toBe("1M");
+		expect(defaultRange(["1w", "all"])).toBe("1w");
+		expect(defaultRange([])).toBe("24h");
 	});
 
 	test("a series has points once any bucket of any range has one", () => {
@@ -85,6 +89,13 @@ describe("series data", () => {
 				point("b", { playtimeHours: 1, sessions: 2 }),
 			])
 		).toEqual(["sessions", "playtimeHours"]);
+	});
+
+	test("players come before bots, so their bars are the solid ones", () => {
+		expect(seriesKeys([point("a", { bots: 3, players: 5 })])).toEqual([
+			"players",
+			"bots",
+		]);
 	});
 
 	test("server sessions and player counts report whether anything is recorded", () => {
@@ -126,7 +137,7 @@ describe("RangePanels", () => {
 		expect(html).toContain("Last month, by day of the week");
 	});
 
-	test("the range of the address is open, an unknown one is the first", () => {
+	test("the range of the address is open, an unknown one is the last month", () => {
 		expect(drawPanels(SOME_SESSIONS, "range=all")).toContain(
 			"All time, by hour"
 		);
@@ -161,6 +172,8 @@ describe("ServerSessions", () => {
 		);
 		expect(html).toContain("Titan #1");
 		expect(html).toContain("1.2.3.4:27015");
+		// The numbers that do not fit a phone are in the sort menu.
+		expect(html).toContain("max-w-0");
 		expect(html).toContain("Sessions and playtime, all time");
 		expect(html).not.toContain("No server sessions recorded yet");
 	});

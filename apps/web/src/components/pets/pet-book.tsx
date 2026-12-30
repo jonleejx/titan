@@ -36,7 +36,8 @@ export function PetBookParts({ book }: { book: PetBookResponse }) {
 		<div className="space-y-3">
 			<BookMarks book={book} />
 			<BookPart count={foundIn(species)} title="Species" total={species.length}>
-				<ul className={SPECIES_GRID}>
+				{/* Beside a profile's column six are too thin for the longest names. */}
+				<ul className={cn(SPECIES_GRID, "xl:grid-cols-5")}>
 					{species.map((entry) => (
 						<li className="flex" key={entry.id}>
 							<SpeciesCard id={entry.id} mine={entry} name={entry.name} />

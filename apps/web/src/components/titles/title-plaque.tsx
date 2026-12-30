@@ -159,7 +159,7 @@ function RaceLine({
 	return (
 		<li
 			className={cn(
-				"flex items-center gap-2.5 px-3 py-1 text-sm max-[19rem]:flex-wrap",
+				"@container flex items-center gap-2.5 px-3 py-1 text-sm max-[19rem]:flex-wrap",
 				mine && "rounded-lg bg-brand/10 py-1.5"
 			)}
 		>
@@ -168,12 +168,15 @@ function RaceLine({
 					{place}
 				</span>
 			)}
-			<span className="min-w-0 flex-1">{children}</span>
-			{mine ? (
-				<span className="shrink-0 rounded-full bg-brand/15 px-1.5 font-semibold text-[11px] text-brand-text">
-					You
-				</span>
-			) : null}
+			{/* On a narrow card "You" goes under the name, which was cut by it. */}
+			<span className="flex min-w-0 flex-1 @[18.5rem]:flex-row flex-col @[18.5rem]:items-center items-start gap-x-2.5 gap-y-0.5">
+				<span className="min-w-0 @[18.5rem]:flex-1 max-w-full">{children}</span>
+				{mine ? (
+					<span className="shrink-0 rounded-full bg-brand/15 px-1.5 font-semibold text-[11px] text-brand-text">
+						You
+					</span>
+				) : null}
+			</span>
 			{text ? (
 				<span className="shrink-0 text-right tabular-nums max-[19rem]:basis-full">
 					{text}

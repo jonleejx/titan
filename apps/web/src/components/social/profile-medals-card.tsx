@@ -196,7 +196,7 @@ function Shelf({
 					{formatNumberFull(shelf.medals.length)}
 				</span>
 			</div>
-			<ul className="grid grid-cols-4 gap-1">
+			<ul className="grid grid-cols-4 gap-1 sm:grid-cols-8 lg:grid-cols-4">
 				{shown.map((m) => {
 					const request = requests.get(m.id);
 					return (
@@ -235,7 +235,7 @@ function MedalFace({ level, medal }: { level: number | null; medal: Medal }) {
 			<span aria-hidden="true" className="contents">
 				<MedalArt3D art={medal.art} calm size={ART} />
 			</span>
-			<span className="line-clamp-2 text-[11px] text-muted-foreground leading-tight">
+			<span className="line-clamp-3 text-[11px] text-muted-foreground leading-tight">
 				{medal.name}
 				{levelSuffix(level)}
 			</span>
