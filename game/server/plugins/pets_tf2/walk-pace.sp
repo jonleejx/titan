@@ -60,10 +60,26 @@ void Pace_Set(CBaseNPC npc, NextBotGroundLocomotion loco, float want, const floa
 	loco.SetVelocity(vel);
 }
 
+/** In the air a NextBot keeps its speed. On its way down it may go `want`, or it lands past its spot and turns back. */
+static void Pace_Fall(NextBotGroundLocomotion loco, float want)
+{
+	float vel[3];
+	loco.GetVelocity(vel);
+	float speed = Space_Length(vel[0], vel[1]), most = speed - PACE_SLOWS * GetTickInterval();
+	if (loco.IsOnGround() || loco.IsClimbingOrJumping() || vel[2] > 0.0 || speed <= want)
+		return;
+	if (most < want)
+		most = want;
+	vel[0] *= most / speed;
+	vel[1] *= most / speed;
+	loco.SetVelocity(vel);
+}
+
 /** Standing: its last steps end, and it turns to its owner when it looks well past them. */
 void Pace_Stand(int client, CBaseNPC npc, NextBotGroundLocomotion loco, int pet, const float pos[3], const float owner[3])
 {
 	Pace_Set(npc, loco, 0.0, pos, owner, false);
+	Pace_Fall(loco, 0.0);
 	float ang[3];
 	GetEntPropVector(pet, Prop_Data, "m_angRotation", ang);
 	float off = FloatAbs(Motion_Between(RadToDeg(ArcTangent2(owner[1] - pos[1], owner[0] - pos[0])), ang[1]));
@@ -172,19 +188,28 @@ void Pace_Go(int client, CBaseNPC npc, NextBotGroundLocomotion loco, const float
 	top = top < PACE_TOP ? PACE_TOP : (top > PACE_TOP_FAST ? PACE_TOP_FAST : top);
 	if (g_Straight[client])
 	{
-		Pace_Set(npc, loco, Walk_Speed(left, leaves, top), pos, goal, true);
+		float speed = Walk_Speed(left, leaves, top);
+		Pace_Set(npc, loco, speed, pos, goal, true);
 		loco.FaceTowards(goal);
-		loco.Approach(goal);
+		if (speed > 0.0) // else it only slows down: one more step takes it nearer, and then it has to go back
+			loco.Approach(goal);
 	}
 	else if (path.IsValid())
 	{
-		Pace_Set(npc, loco, Walk_Speed(left + Pace_Round(client, path, pos), leaves, top), pos, goal, false);
-		Npc_Follow(client, bot, loco, path);
+		float speed = Walk_Speed(left + Pace_Round(client, path, pos), leaves, top);
+		Pace_Set(npc, loco, speed, pos, goal, false);
+		if (speed > 0.0)
+			Npc_Follow(client, bot, loco, path);
 	}
 	if (loco.IsOnGround())
 		return;
 	float vel[3]; // down from a ledge: it looks where it falls, not where its path goes
 	loco.GetVelocity(vel);
+	if (pos[2] > goal[2])
+	{
+		left += Space_Length(goal[0] - pos[0], goal[1] - pos[1]) - Pace_Away(pos, goal);
+		Pace_Fall(loco, leaves + Walk_Fall(left, pos[2] - goal[2], -vel[2], NPC_GRAVITY, PACE_SLOWS));
+	}
 	if (Space_Length(vel[0], vel[1]) > 30.0)
 	{
 		vel[0] += pos[0];

@@ -3,6 +3,7 @@
 
 #define NPC_FAR             1024.0 // further than this: next to the owner again, as the flying pets
 #define NPC_STEP            18.0   // the highest step it walks up, as players do
+#define NPC_WIDE            10.0   // half as wide as its body: less, and it sees a way past a corner that it gets stuck on
 #define NPC_STEP_LONG       12.0   // one step of Npc_Walkable
 #define NPC_SUNK            2.0    // this far in the floor: put on it
 #define NPC_DROP            128.0  // the floor is looked for this far under a place next to the owner
@@ -24,10 +25,10 @@ public bool Npc_Ground(int entity, int mask)
 		&& (StrContains(name, "func_") == 0 || StrContains(name, "prop_") == 0) && StrContains(name, "respawnroom") == -1;
 }
 
-/** A box as wide as a pet's feet goes from `from` to `to`; true when it hits something, then `hit` is where. */
+/** A box as wide as a pet's body goes from `from` to `to`; true when it hits something, then `hit` is where. */
 static bool Npc_Sweep(const float from[3], const float to[3], float height, float hit[3], bool &inside, float &flat)
 {
-	float mins[3] = { -8.0, -8.0, 0.0 }, maxs[3] = { 8.0, 8.0, 0.0 };
+	float mins[3] = { -NPC_WIDE, -NPC_WIDE, 0.0 }, maxs[3] = { NPC_WIDE, NPC_WIDE, 0.0 };
 	maxs[2] = height;
 	Handle trace = TR_TraceHullFilterEx(from, to, mins, maxs, MASK_NPCSOLID, Npc_Ground);
 	TR_GetEndPosition(hit, trace);

@@ -290,10 +290,25 @@ stock void Walk_Steer(float vel[3], float wayX, float wayY, float slower)
 	vel[1] = along * wayY + besideY * keep;
 }
 
-/** It is there and stands, or stands until its owner is `start` away. `rest` is where it stops. */
-stock bool Walk_Stands(bool stood, float away, float rest, float start, float leaves, float speed)
+/**
+ * How fast a walking pet may go through the air, so that it lands with room to stop after `left` units: it is `high`
+ * over the floor there and falls at `down`. On the floor it gets `slows` units a second slower in a second.
+ */
+stock float Walk_Fall(float left, float high, float down, float gravity, float slows)
+{
+	if (left <= 0.0)
+		return 0.0;
+	float time = high > 0.0 ? (SquareRoot(down * down + 2.0 * gravity * high) - down) / gravity : 0.0;
+	return slows * (SquareRoot(time * time + 2.0 * left / slows) - time);
+}
+
+/**
+ * It is there and stands, or stands until its owner is `start` away. `rest` is where it stops. `came`: it was there and
+ * ran a bit too far, with nothing in between: it stops where it is and does not go back for that.
+ */
+stock bool Walk_Stands(bool stood, float away, float rest, float start, float leaves, float speed, bool came)
 {
 	if (stood)
 		return away <= start;
-	return away <= rest + WALK_THERE && leaves < WALK_LEAVES && speed < WALK_SLOW;
+	return away <= (came ? start : rest + WALK_THERE) && leaves < WALK_LEAVES && speed < WALK_SLOW;
 }
