@@ -65,6 +65,16 @@ export async function hasRenewingPlus(userId: Id): Promise<boolean> {
 const FAILED_PAYMENT = ["past_due", "unpaid"];
 
 /**
+ * PlusSubscription rows a second subscription would be paid next to: not set to
+ * end, not past their period, and paid or still tried again.
+ */
+export const payingSubscription = () => ({
+	...RENEWING_SUBSCRIPTION,
+	currentPeriodEnd: { $gt: new Date() },
+	status: { $in: [RENEWING_SUBSCRIPTION.status, ...FAILED_PAYMENT] },
+});
+
+/**
  * The card subscription a second one would be paid next to. "payment-failed":
  * the last renewal was refused, and it goes on once the card works again. Null
  * when there is none, by the same rule as `hasRenewingPlus`: one set to end or
@@ -74,12 +84,7 @@ export async function cardSubscription(
 	userId: Id
 ): Promise<"payment-failed" | "renews" | null> {
 	const rows = await PlusSubscriptionModel.find(
-		{
-			...RENEWING_SUBSCRIPTION,
-			currentPeriodEnd: { $gt: new Date() },
-			status: { $in: [RENEWING_SUBSCRIPTION.status, ...FAILED_PAYMENT] },
-			userId,
-		},
+		{ ...payingSubscription(), userId },
 		{ status: 1 }
 	).lean<{ status: string }[]>();
 	if (rows.length === 0) {

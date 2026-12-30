@@ -25,6 +25,7 @@ import {
 	RECOVER_WINDOW_MS,
 	recoverPaidOrders,
 } from "../services/commerce/recover-orders";
+import { postSecondSubscriptions } from "../services/commerce/second-subscription";
 import { defineJob, type JobContext } from "./types";
 
 type RunContext = Pick<JobContext, "alert" | "log" | "signal">;
@@ -76,10 +77,11 @@ export async function runRecoverCardOrders(
 	const run = api
 		? await recoverPaidOrders({ api, fulfil: orderPaid, signal: ctx.signal })
 		: null;
-	// Alerts of failed payments that a restart kept from being posted.
-	const alertsPosted = await postMissedAlerts(
-		new Date(Date.now() - RECOVER_WINDOW_MS)
-	);
+	// Alerts of failed payments and of second Titan+ subscriptions that a
+	// restart kept from being posted.
+	const alertsPosted =
+		(await postMissedAlerts(new Date(Date.now() - RECOVER_WINDOW_MS))) +
+		(await postSecondSubscriptions());
 	const recovered = run?.recovered ?? [];
 	const undelivered = run?.undelivered ?? [];
 	const unsettled = run?.unsettled ?? [];

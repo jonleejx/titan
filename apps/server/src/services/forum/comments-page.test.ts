@@ -108,6 +108,15 @@ describe("listComments", () => {
 		expect(page.nextCursor).toBeTruthy();
 	});
 
+	test("one conversation says how many top-level comments the thread has", async () => {
+		const [first] = (await listComments(threadId, null, { limit: 1 })).items;
+		const page = await listComments(threadId, null, { focus: first?.id });
+		expect(page.items.map((c) => c.id)).toEqual([String(first?.id)]);
+		// The list is paged by these; `total` has the replies under them too.
+		expect(page.topLevel).toBe(TOP - 1);
+		expect(page.total).toBe(TOP - 1 + NESTED);
+	});
+
 	test("a page reads only its own comments", async () => {
 		const { ops } = await profileOps(
 			async () => {

@@ -75,7 +75,7 @@ export const COMMENTS_MAX_REPLIES = 1000;
  * shows in the thread, at any depth, `latestId` is its newest reply (first page). Reads are bounded by the page: the
  * old list loaded, hydrated and rendered up to 2,000 comments per request and
  * silently dropped the rest. `focus` (a "Continue thread" link) returns only
- * the top-level comment that comment sits under.
+ * the top-level comment that comment sits under, and `topLevel`.
  */
 export async function listComments(
 	param: string,
@@ -98,14 +98,15 @@ export async function listComments(
 		threadId: thread._id,
 	};
 	if (page.focus) {
-		const [root, total, blocked] = await Promise.all([
+		const [root, topLevel, total, blocked] = await Promise.all([
 			focusRoot(thread._id, page.focus),
+			ForumCommentModel.countDocuments(topFilter),
 			countReplies(thread._id),
 			blockedIdsOf(viewer?.id),
 		]);
 		const shown = shownFilter(blocked);
 		const items = await withReplies(root.filter(shown), shown, viewer, thread);
-		return { items, nextCursor: null, total };
+		return { items, nextCursor: null, topLevel, total };
 	}
 	const { cursorValue, direction, field, hint } =
 		COMMENT_ORDER[page.sort ?? "oldest"];

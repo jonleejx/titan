@@ -10,6 +10,11 @@ import { assertMayTrade } from "../core/trade-bans";
 import { blockRefusal } from "../social/block-checks";
 import { CommerceError } from "./errors";
 import { dropUnstartedOrder } from "./exchange-tf2";
+import {
+	type GetPolarCheckout,
+	type OpenedPage,
+	plusPaymentPage,
+} from "./open-plus-page";
 import { isLifetime } from "./plus";
 import type { PolarProductIds } from "./polar";
 import { cardSubscription } from "./staff-perk";
@@ -32,7 +37,7 @@ export interface PolarCheckoutParams {
 /** Creates the checkout at Polar; injected so tests need no network. */
 export type CreatePolarCheckout = (
 	params: PolarCheckoutParams
-) => Promise<{ id: string; url: string }>;
+) => Promise<OpenedPage>;
 
 const PRODUCT_KEY: Record<IntentSlug, keyof PolarProductIds> = {
 	exchange: "exchange",
@@ -62,12 +67,12 @@ interface IntentInput {
 	userId: string;
 }
 
-async function createWithIntent(
+function createPage(
 	input: IntentInput,
 	ids: PolarProductIds,
 	create: CreatePolarCheckout
-): Promise<{ url: string }> {
-	const checkout = await create({
+): Promise<OpenedPage> {
+	return create({
 		allowDiscountCodes: false,
 		allowTrial: false,
 		...(input.expectedCents === undefined
@@ -83,6 +88,14 @@ async function createWithIntent(
 		},
 		products: [productFor(input.slug, ids)],
 	});
+}
+
+async function createWithIntent(
+	input: IntentInput,
+	ids: PolarProductIds,
+	create: CreatePolarCheckout
+): Promise<{ url: string }> {
+	const checkout = await createPage(input, ids, create);
 	await CheckoutIntentModel.create({
 		exchangeOrderId: input.exchangeOrderId,
 		expectedCents: input.expectedCents,
@@ -94,11 +107,15 @@ async function createWithIntent(
 	return { url: checkout.url };
 }
 
-/** POST /checkout: Titan+, gift card (optionally for a friend), EXP or gem pack. */
+/**
+ * POST /checkout: Titan+, gift card (optionally for a friend), EXP or gem pack.
+ * `get` reads a checkout back from Polar, for a Titan+ page that is still open.
+ */
 export async function startCheckout(
 	input: { recipientId?: string | null; slug: CheckoutSlug; userId: string },
 	ids: PolarProductIds,
-	create: CreatePolarCheckout
+	create: CreatePolarCheckout,
+	get?: GetPolarCheckout
 ): Promise<{ url: string }> {
 	const profile = await getProfileByUserId(input.userId);
 	let recipientId: ObjectId | undefined;
@@ -150,11 +167,17 @@ export async function startCheckout(
 			"The last payment of your Titan+ subscription did not go through. Update your card or cancel it in Billing."
 		);
 	}
-	return createWithIntent(
-		{ recipientId, slug: input.slug, userId: input.userId },
-		ids,
-		create
-	);
+	const intent = { recipientId, slug: input.slug, userId: input.userId };
+	// Two open pages could both be paid, for two subscriptions (#5890).
+	if (input.slug === "titan-plus") {
+		return plusPaymentPage(
+			input.userId,
+			productFor(input.slug, ids),
+			() => createPage(intent, ids, create),
+			get
+		);
+	}
+	return createWithIntent(intent, ids, create);
 }
 
 /**

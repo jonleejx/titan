@@ -300,6 +300,11 @@ export interface ForumCommentList {
 	 */
 	latestId?: string | null;
 	nextCursor?: string | null;
+	/**
+	 * With `focus` only: the thread's top-level comments, which its pages are
+	 * made of. Tells whether the whole list has more than one page.
+	 */
+	topLevel?: number;
 	total: number;
 }
 
