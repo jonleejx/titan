@@ -30,6 +30,7 @@ enum struct Walk
 	float staySince;
 	bool stayTold;
 	float pressAt;      // no button before this time
+	float chargeAt;     // does not run straight at an enemy before this time
 }
 
 Walk g_Walk[MAXPLAYERS + 1];
@@ -39,6 +40,7 @@ int g_iStuckCount;
 int g_iLostCount;
 int g_iStayCount;
 int g_iLidCount;  // buttons pressed
+int g_iNoWay[16]; // asks without a route, by GoalKind
 
 void Drive_Reset(int client)
 {
@@ -55,6 +57,7 @@ void Drive_Reset(int client)
 	g_Walk[client].lostAt = 0.0;
 	g_Walk[client].staySince = 0.0;
 	g_Walk[client].pressAt = 0.0;
+	g_Walk[client].chargeAt = 0.0;
 	g_Walk[client].dodgeUntil = 0.0;
 	g_Walk[client].jumpUntil = 0.0;
 	g_Walk[client].strafeAt = 0.0;
@@ -135,9 +138,11 @@ static bool Drive_Step(int client, const float origin[3], float step[3], int &ho
 	{
 		Nav_Forget(client); // hurt on the way: not down that drop any more (#1417)
 	}
-	if (g_Route[client].len == 0 || moved)
+	if ((g_Route[client].len == 0 || moved) && !Hang_Flies(client, origin))
 	{
+		int fails = g_iNavFails;
 		Nav_Ask(client, origin, goal);
+		g_iNoWay[view_as<int>(g_Goal[client].kind)] += Nav_Failed(fails, origin, goal);
 	}
 	if (Nav_Next(client, origin, step, how, g_Walk[client].stuck > 0))
 	{
@@ -260,6 +265,8 @@ static void Drive_Progress(int client, const float origin[3], const float step[3
 	g_iLostCount++;
 	g_Walk[client].stepBest = dist;
 	g_Walk[client].slow = 0;
+	// Its sidesteps along a barrier count as walking, so Drive_Unstick never leaves this link out (#1417).
+	Hang_At(client, origin, true);
 	Nav_Forget(client);
 	g_Route[client].nextAsk = 0.0;
 	if (g_Walk[client].lostAt > 0.0 && now - g_Walk[client].lostAt < 10.0)
@@ -303,8 +310,9 @@ static void Drive_Unstick(int client, const float origin[3], const float step[3]
 		g_Walk[client].dodgeUntil = now + 0.4;
 		g_Walk[client].dodgeDir = GetURandomFloat() < 0.5 ? -1.0 : 1.0;
 	}
-	if (g_Walk[client].stuck == 4)
+	if (g_Walk[client].stuck == 4 || g_Walk[client].stuck == 7)
 	{
+		Hang_At(client, origin, false);
 		Nav_Forget(client);
 		g_Route[client].nextAsk = 0.0;
 	}
@@ -362,7 +370,7 @@ void Drive_Tick(int client, int &buttons, int &impulse, float vel[3], float angl
 	bool fighting = g_Sight[client].visible && g_Goal[client].kind != Goal_Flee && g_Goal[client].kind != Goal_Exit;
 	int enemy = EntRefToEntIndex(g_Sight[client].enemy);
 	if (fighting && act.near > 0.0 && enemy > 0 && g_Goal[client].kind != Goal_Health && g_Goal[client].kind != Goal_Cart
-		&& g_Goal[client].kind != Goal_Flag && g_Sight[client].dist > act.near && g_Sight[client].dist < 700.0)
+		&& g_Goal[client].kind != Goal_Flag && g_Sight[client].dist > act.near && g_Sight[client].dist < 700.0 && Nav_MayCharge(now - g_Walk[client].staySince, g_Walk[client].chargeAt))
 	{
 		float at[3];
 		GetEntPropVector(enemy, Prop_Data, "m_vecAbsOrigin", at);
@@ -415,6 +423,8 @@ void Drive_Tick(int client, int &buttons, int &impulse, float vel[3], float angl
 		dir[2] = 0.0;
 		NormalizeVector(dir, move);
 	}
+	float way[3];
+	way = move;
 	if (fighting && !(act.useAngles && act.look))
 	{
 		// Sidestep in a fight, slower to follow and harder to hit.
@@ -435,6 +445,12 @@ void Drive_Tick(int client, int &buttons, int &impulse, float vel[3], float angl
 		move[1] = move[1] * 0.3 + x * g_Walk[client].dodgeDir;
 	}
 	NormalizeVector(move, move);
+	if (GetVectorDistance(move, way) > 0.01 && Nav_Edge(client, origin, move))
+	{
+		move = way; // no sidestep off a narrow ramp: two hurt bots died beside one of Orange Transport (#1417)
+		g_Walk[client].strafeAt = 0.0;
+		g_iNavEdge++;
+	}
 	float yawNow = DegToRad(g_Walk[client].aim[1]);
 	vel[0] = (move[0] * Cosine(yawNow) + move[1] * Sine(yawNow)) * DRIVE_SPEED;
 	vel[1] = (move[0] * Sine(yawNow) - move[1] * Cosine(yawNow)) * DRIVE_SPEED;

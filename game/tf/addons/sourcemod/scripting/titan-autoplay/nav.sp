@@ -49,9 +49,30 @@ int g_iNavAsks;
 int g_iNavFails;
 int g_iNavAround; // routes that go around a deep drop
 int g_iNavDrops;  // routes with a deep drop, because there is no other way
+int g_iNavBad;    // links of the mesh that a bot hung at, and that its next routes leave out
+int g_iNavEdge;   // ticks without a sidestep, because it led over an edge
+int g_iChargeOff; // times a bot gave up running straight at an enemy
+float g_vNoWay[2][3]; // the last ask without a route: from, to
 int g_iNavOff;    // ways out of a place that the mesh has no link out of, or past a closed door
 float g_flNavMs;
 float g_flNavMaxMs;
+
+/** A stretch of the trial begins: its numbers start at zero. */
+void Nav_ClearCounts()
+{
+	g_iNavAsks = 0;
+	g_iNavFails = 0;
+	g_iNavAround = 0;
+	g_iNavDrops = 0;
+	g_iNavBad = 0;
+	g_iNavEdge = 0;
+	g_iNavOff = 0;
+	g_iChargeOff = 0;
+	g_vNoWay[0] = NULL_VECTOR;
+	g_vNoWay[1] = NULL_VECTOR;
+	g_flNavMs = 0.0;
+	g_flNavMaxMs = 0.0;
+}
 
 void Nav_Init()
 {
@@ -138,6 +159,8 @@ static int Nav_Script()
 	SetVariantString(NAV_SCRIPT_PATH);
 	AcceptEntityInput(ent, "RunScriptCode");
 	SetVariantString(NAV_SCRIPT_OFF);
+	AcceptEntityInput(ent, "RunScriptCode");
+	SetVariantString(NAV_SCRIPT_BAD);
 	AcceptEntityInput(ent, "RunScriptCode");
 	s_iScript = EntIndexToEntRef(ent);
 	return ent;
@@ -261,6 +284,58 @@ void Nav_Check(char[] text, int maxlen)
 	if (ok && Nav_Run("TA_Said()"))
 	{
 		FormatEx(text, maxlen, "%s; longest pair %.1f ms", s_sReply[4], worst);
+	}
+}
+
+/** Did the ask since `fails` find no way? Keeps from where to where for the trial. */
+int Nav_Failed(int fails, const float from[3], const float to[3])
+{
+	if (g_iNavFails == fails)
+	{
+		return 0;
+	}
+	g_vNoWay[0] = from;
+	g_vNoWay[1] = to;
+	return 1;
+}
+
+/**
+ * May it run straight at the enemy in sight? Not after 5 seconds in one place: a fence stands between them, or its route
+ * leads away from where the run leads to. A Heavy went to and fro like that on Orange Plaza (#1417).
+ */
+bool Nav_MayCharge(float stays, float &chargeAt)
+{
+	float now = GetGameTime();
+	if (now < chargeAt)
+	{
+		return false;
+	}
+	if (stays < 5.0 || stays >= now) // since 0 = not measured yet
+	{
+		return true;
+	}
+	chargeAt = now + 8.0;
+	g_iChargeOff++;
+	return false;
+}
+
+/** It hangs on its way to the next point: its next routes go another way, if there is one. */
+void Nav_Hangs(int client, const float from[3])
+{
+	int at = g_Route[client].at, len = g_Route[client].len;
+	if (at >= len)
+	{
+		return;
+	}
+	float to[3], then[3];
+	to = s_vPoint[client][at];
+	then = s_vPoint[client][at + 1 < len ? at + 1 : at];
+	char cmd[224];
+	FormatEx(cmd, sizeof(cmd), "TA_Bad(%d, %.1f, %.1f, %.1f, %.1f, %.1f, %.1f, %.1f, %.1f, %.1f)", client,
+		from[0], from[1], from[2], to[0], to[1], to[2], then[0], then[1], then[2]);
+	if (Nav_Run(cmd))
+	{
+		g_iNavBad += StringToInt(s_sReply[4]);
 	}
 }
 
@@ -394,6 +469,19 @@ bool Nav_Next(int client, const float from[3], float point[3], int &how, bool lo
 static bool Nav_Below(int client, int at, const float from[3])
 {
 	return (s_iHow[client][at] & 15) == NAV_HOW_JUMP && s_vPoint[client][at][2] - from[2] > NAV_STEP;
+}
+
+/** Does the ground end close by in direction `dir` (level, length 1), with a fall that hurts this player? */
+bool Nav_Edge(int client, const float from[3], const float dir[3])
+{
+	float at[3], low[3];
+	at[0] = from[0] + dir[0] * 64.0;
+	at[1] = from[1] + dir[1] * 64.0;
+	at[2] = from[2] + 40.0; // above a stair or a ramp
+	low = at;
+	low[2] = from[2] - Nav_SafeDrop(client);
+	TR_TraceRayFilter(at, low, MASK_PLAYERSOLID, RayType_EndPoint, Nav_NoPlayers);
+	return !TR_DidHit();
 }
 
 /** Can a player walk straight from `from` to `to`? Other players do not count, stairs do. */

@@ -26,6 +26,10 @@
 // A bot on a closed trapdoor stands far above its nav area, which is the floor below. TA_Top starts from the area beside
 // it at the bot's own height, and keeps off the trapdoor. When the only way leads down through it, how is 5, and drive.sp
 // presses the button that opens it. TF2's own bots stand there until somebody kills them.
+//
+// The mesh does not know every prop: a barrier on the middle point of Orange Transport stands in the straight line to
+// the stairs, and a bot got the same route into it again and again (#1417). TA_Bad remembers the link that a bot hung at,
+// for this bot and a minute, and TA_Keep searches without it. When that gives no route or a worse one, the link counts.
 
 stock const char NAV_SCRIPT[] =
 	"function TA_Send(s) { SendGlobalGameEvent(taEvent, { text = s }) }\n"
@@ -167,7 +171,7 @@ stock const char NAV_SCRIPT_PATH[] =
 ... "	local s = Vector(sx, sy, sz), g = Vector(gx, gy, gz)\n"
 ... "	local a = TA_Area(s), b = TA_Area(g)\n"
 ... "	if (a == null || b == null) { TA_Send(\"tap \" + id + \" -1 0 0\"); return }\n"
-... "	local out = \"\", n = 0, prev = a, pos = s, found = a == b ? [[], 0] : TA_Route(a, b, s, g, team, drop)\n"
+... "	local out = \"\", n = 0, prev = a, pos = s, found = a == b ? [[], 0] : TA_Keep(id, a, b, s, g, team, drop)\n"
 ... "	if (found[0] == null) {\n"
 ... "		local o = found[1]\n"
 ... "		if (o == null) TA_Send(\"tap \" + id + \" 0 \" + a.GetID() + \" \" + b.GetID() + \" \" + ((TA_Shut(a, team) ? 1 : 0) + (a.HasAttributeTF(1) ? 2 : 0) + (TA_Shut(b, team) ? 4 : 0) + (b.HasAttributeTF(1) ? 8 : 0)))\n"
@@ -298,6 +302,38 @@ stock const char NAV_SCRIPT_OFF[] =
 ... "		if (best == null || TA_Long(a, r) < TA_Long(a, best)) best = r\n"
 ... "	}\n"
 ... "	return best\n"
+... "}\n";
+
+stock const char NAV_SCRIPT_BAD[] =
+	"taBad <- []\n"
+... "taAway <- []\n"
+... "function TA_Bad(id, sx, sy, sz, px, py, pz, qx, qy, qz) {\n"
+... "	local a = TA_Area(Vector(sx, sy, sz)), n = 0\n"
+... "	foreach (p in [Vector(px, py, pz), Vector(qx, qy, qz)]) {\n"
+... "		local c = TA_Area(p)\n"
+... "		if (n > 0 || a == null || c == null || c == a) continue\n"
+... "		for (local d = 0; d < 4; d++) if (a.IsConnected(c, d)) n = 1\n"
+... "		if (n > 0) taBad.append([a, c, id, Time() + 60])\n"
+... "	}\n"
+... "	TA_Send(\"tac \" + n)\n"
+... "}\n"
+... "function TA_Keep(id, a, b, s, g, team, drop) {\n"
+... "	foreach (l in taAway) TA_Join(l)\n"
+... "	taAway <- []\n"
+... "	local left = [], cut = taAway\n"
+... "	foreach (l in taBad) {\n"
+... "		if (Time() > l[3]) continue\n"
+... "		left.append(l)\n"
+... "		if (l[2] != id) continue\n"
+... "		local c = [l[0], l[1]]\n"
+... "		TA_Cut(c)\n"
+... "		cut.append(c)\n"
+... "	}\n"
+... "	taBad <- left\n"
+... "	local r = TA_Route(a, b, s, g, team, drop)\n"
+... "	foreach (l in cut) TA_Join(l)\n"
+... "	taAway <- []\n"
+... "	return cut.len() > 0 && (r[0] == null || r[1] > 1) ? TA_Route(a, b, s, g, team, drop) : r\n"
 ... "}\n";
 
 // Only for the measuring run: takes links of the mesh away and puts them back as TA_Route does, and asks for routes

@@ -64,6 +64,7 @@ static Profiler s_hCost;
 #include "titan-autoplay/nav.sp"
 #include "titan-autoplay/sense.sp"
 #include "titan-autoplay/goal.sp"
+#include "titan-autoplay/hang.sp"
 #include "titan-autoplay/class.sp"
 #include "titan-autoplay/slender_map.sp"
 #include "titan-autoplay/slender.sp"

@@ -366,14 +366,9 @@ static void Trial_Begin(TrialPhase phase)
 	s_iDeaths = 0;
 	s_iCaps = 0;
 	s_flWalked = 0.0;
-	g_iNavAsks = 0;
-	g_iNavFails = 0;
-	g_flNavMs = 0.0;
-	g_flNavMaxMs = 0.0;
+	Nav_ClearCounts();
 	g_iStuckCount = 0;
 	g_iLostCount = 0;
-	g_iNavAround = 0;
-	g_iNavDrops = 0;
 	for (int p = 0; p < TRIAL_PLACES; p++)
 	{
 		s_iPlacePasses[p] = 0;
@@ -386,7 +381,10 @@ static void Trial_Begin(TrialPhase phase)
 		}
 	}
 	s_iFalls = 0;
-	g_iNavOff = 0;
+	for (int kind = 0; kind <= view_as<int>(Goal_Walk); kind++)
+	{
+		g_iNoWay[kind] = 0;
+	}
 	g_iStayCount = 0;
 	g_iLidCount = 0;
 	s_iMoney = 0;
@@ -424,6 +422,17 @@ static void Trial_Report(const char[] name)
 	}
 	if (StrEqual(name, "driven"))
 	{
+		char list[256], word[16];
+		for (int kind = 0; kind <= view_as<int>(Goal_Walk); kind++)
+		{
+			if (g_iNoWay[kind] > 0)
+			{
+				Goal_Name(view_as<GoalKind>(kind), word, sizeof(word));
+				Format(list, sizeof(list), "%s %s %d,", list, word, g_iNoWay[kind]);
+			}
+		}
+		LogMessage("trial no way: by goal%s links left out after a bot hung there %d, %d of them while it moved; supplies left alone after that %d, looks that passed one over %d; ticks without a sidestep at an edge %d; charges given up %d; last no way from %.0f %.0f %.0f to %.0f %.0f %.0f", list, g_iNavBad, g_iLostOff, g_iHangLeft, g_iSenseOver, g_iNavEdge,
+			g_iChargeOff, g_vNoWay[0][0], g_vNoWay[0][1], g_vNoWay[0][2], g_vNoWay[1][0], g_vNoWay[1][1], g_vNoWay[1][2]);
 		for (int i = 1; i <= MaxClients; i++)
 		{
 			if (Trial_IsBot(i))
