@@ -336,6 +336,20 @@ describe("reconnect and resume", () => {
 		expect(h.socket.ops()).toEqual([Op.Resume]);
 	});
 
+	test("a resume address that stays away gives way to a new session", () => {
+		h.goOnline();
+		for (let i = 0; i < 5; i += 1) {
+			h.socket.serverClose(1006);
+			h.advance(BACKOFF_MAX_MS * 2);
+			expect(h.socket.url).toBe(withGatewayQuery(RESUME_URL));
+		}
+		h.socket.serverClose(1006);
+		h.advance(BACKOFF_MAX_MS * 2);
+		expect(h.socket.url).toBe(GATEWAY_URL);
+		h.socket.receive({ d: { heartbeat_interval: 40_000 }, op: Op.Hello });
+		expect(h.socket.ops()).toEqual([Op.Identify]);
+	});
+
 	test("an unexpected close resumes; 4007 and 4009 start a new session", () => {
 		h.goOnline();
 		h.socket.serverClose(1006);

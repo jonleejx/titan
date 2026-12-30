@@ -47,6 +47,12 @@ export const FATAL_CLOSE_CODES: ReadonlyMap<number, string> = new Map([
 /** Close codes after which the old session cannot be resumed. */
 const FRESH_SESSION_CLOSE_CODES = new Set([4007, 4009]);
 
+/**
+ * Tries to resume before a new session is made on the main address (about half
+ * a minute): the old session's own server may be the one that is away.
+ */
+const MAX_RESUME_TRIES = 5;
+
 /** The close code this client uses when it drops a socket on purpose and wants to resume. */
 export const RESUME_CLOSE_CODE = 4000;
 
@@ -349,7 +355,10 @@ export class GatewayClient {
 			this.deps.fatal(code, fatal);
 			return;
 		}
-		if (FRESH_SESSION_CLOSE_CODES.has(code)) {
+		if (
+			FRESH_SESSION_CLOSE_CODES.has(code) ||
+			this.attempts >= MAX_RESUME_TRIES
+		) {
 			this.forgetSession();
 		}
 		const delay = this.nextBackoff();
