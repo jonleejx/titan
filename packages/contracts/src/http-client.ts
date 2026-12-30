@@ -78,7 +78,7 @@ export function parseRetryAfter(
 }
 
 const WEB_PAGE_MESSAGE =
-	"Your network answered with a web page instead of titan's data. Check your connection, then try again.";
+	"Your network answered with a web page instead of Titan's data. Check your connection, then try again.";
 
 /**
  * Body of a response: undefined when empty (204), JSON when the API says
