@@ -33,6 +33,7 @@ const {
 	ProfileModel,
 	SeasonModel,
 	SeasonPlayerModel,
+	TradeBotDonationModel,
 } = await import("@hype/db");
 const { getBalances } = await import("@hype/db/lib/wallet");
 const { ACTIVITY_SLOT_MS, discordAccountCreated, payActivity } = await import(
@@ -200,6 +201,29 @@ describe("roles", () => {
 		expect((await rolesOf(ID.alpha))?.sort()).toEqual(
 			[ROLE.donor, ROLE.plus, ROLE.seven, ROLE.top].sort()
 		);
+	});
+
+	test("items given to the trade bot make a donor, until they are taken back", async () => {
+		const _id = "9000000001";
+		await TradeBotDonationModel.create({
+			_id,
+			items: [{ count: 1, kind: "keys", name: "Mann Co. Supply Crate Key" }],
+			receivedAt: new Date(),
+			state: "received",
+			steamId: steamIds.Bravo,
+			valueCents: 200,
+		});
+		await checkRolesSoon(ID.bravo);
+		expect((await rolesOf(ID.bravo))?.sort()).toEqual(
+			[ROLE.donor, ROLE.five].sort()
+		);
+		await TradeBotDonationModel.updateOne(
+			{ _id },
+			{ $set: { state: "reversed" } }
+		);
+		expect(await rolesOf(ID.bravo)).toEqual([ROLE.five]);
+		await report(ID.bravo, 1);
+		expect(await rolesOf(ID.bravo)).toBeUndefined();
 	});
 
 	test("a ban takes them all", async () => {

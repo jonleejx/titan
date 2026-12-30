@@ -18,6 +18,7 @@ import {
 	DonationModel,
 	type mongoose,
 	ProfileModel,
+	TradeBotDonationModel,
 } from "@hype/db";
 
 import { isPlusActive } from "../core/badges";
@@ -122,6 +123,17 @@ async function seasonRanks(): Promise<Map<string, number>> {
 	);
 }
 
+/**
+ * The Steam ids among `profiles` that gave the trade bot items of value. Like
+ * for the donor levels, a gift Steam took back does not count.
+ */
+const itemDonors = (profiles: ProfileRow[]) =>
+	TradeBotDonationModel.distinct("steamId", {
+		state: "received",
+		steamId: { $in: profiles.map((p) => p.steamId) },
+		valueCents: { $gt: 0 },
+	});
+
 /** The roles each of `links` should have, by Discord id. */
 async function rolesOf(
 	rules: RoleRules,
@@ -141,18 +153,20 @@ async function rolesOf(
 			userId: 1,
 		})
 		.lean<ProfileRow[]>();
-	const [banned, donors, ranks, maniacs] = await Promise.all([
+	const [banned, donors, gave, ranks, maniacs] = await Promise.all([
 		bannedAmong(profiles, now),
 		DonationModel.distinct("userId", {
 			amountCents: { $gt: 0 },
 			userId: { $in: userIds },
 		}),
+		itemDonors(profiles),
 		rules.season.length > 0 ? seasonRanks() : new Map<string, number>(),
 		// A title is kept some days after its player last qualified
 		// (titles/maniac-ranking.ts), and the role goes with the title.
 		heldManiacTitles(rules.maniac.length > 0 ? userIds : []),
 	]);
 	const donated = new Set(donors.map(String));
+	const gaveItems = new Set(gave);
 	const byUser = new Map(
 		profiles
 			.filter((_, i) => !banned[i])
@@ -163,7 +177,7 @@ async function rolesOf(
 				const open = sharing.has(user) && p.settings?.privateProfile !== true;
 				const facts = open
 					? {
-							donor: donated.has(user),
+							donor: donated.has(user) || gaveItems.has(p.steamId),
 							level: calculateLevel(p.score ?? 0),
 							maniac: (maniacs.get(user) ?? []).map((title) => title.id),
 							plus,
