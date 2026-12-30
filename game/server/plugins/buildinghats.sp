@@ -389,6 +389,11 @@ public Action Command_RerollHats(int client, int args)
 		ReplyToCommand(client, TITAN_TAG_PLAIN ... "You do not have access to this command.");
 		return Plugin_Handled;
 	}
+	if (!g_bWantsTheH[client])
+	{
+		ReplyToCommand(client, TITAN_TAG_PLAIN ... "Building Hats are off. Type !buildinghats to turn them on.");
+		return Plugin_Handled;
+	}
 	if (Set_Wanted(client))
 	{
 		ReplyToCommand(client, TITAN_TAG_PLAIN ... "Your buildings wear the hats of your Loadout. Take them off to get random ones.");
@@ -449,6 +454,14 @@ public Action Command_iDontWantHatsOnMyThings(int client, int args)
 		g_hClientCookie.Set(client, "1");
 		g_bWantsTheH[client] = true;
 		PrintToChat(client, TITAN_TAG ... "Building Hats: on"); // sets.sp puts their own hats on again
+		int bare = -1;
+		while ((bare = FindEntityByClassname(bare, "obj_*")) != -1)
+		{
+			if (GetHatKind(bare) != Hat_None && IsPlacedBy(bare, client))
+			{
+				CreateTimer(0.1, Timer_ReHat, EntIndexToEntRef(bare)); // a random one, when they have none of their own
+			}
+		}
 		return Plugin_Handled;
 	}
 
@@ -574,9 +587,9 @@ public Action Timer_ReHat(Handle timer, int ref)
 		return Plugin_Stop;	// gone, or it has a hat again already
 	}
 	int builder = GetBuilder(building);
-	if (builder == 0 || Set_Wanted(builder))
+	if (builder == 0 || !g_bWantsTheH[builder] || Set_Wanted(builder))
 	{
-		return Plugin_Stop;	// the builder left, or has hats of their own
+		return Plugin_Stop;	// the builder left, turned hats off, or has hats of their own
 	}
 
 	char strPath[PLATFORM_MAX_PATH], strAnima[128];
