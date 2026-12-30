@@ -237,7 +237,7 @@ function MedalFace({ level, medal }: { level: number | null; medal: Medal }) {
 			</span>
 			<span className="line-clamp-3 text-[11px] text-muted-foreground leading-tight">
 				{medal.name}
-				{levelSuffix(level)}
+				{levelSuffix(level).replace("Lv ", "Lv\u00a0")}
 			</span>
 			{medal.detail ? (
 				<span className="sr-only">{`, ${medal.detail}`}</span>

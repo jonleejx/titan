@@ -128,6 +128,14 @@ function NumberInput({
 const names = (list: readonly string[]): PickOption[] =>
 	list.map((v) => ({ label: v, value: v }));
 
+/** The hint under a task starts where its line starts, after the number if it has one. */
+const hintLook = (numbered: boolean, problem: boolean) =>
+	cn(
+		"mt-1 text-xs",
+		numbered && "pl-6",
+		problem ? "text-warning" : "text-muted-foreground"
+	);
+
 export function TaskLine({
 	canBeBonus = false,
 	canWait = false,
@@ -450,13 +458,7 @@ export function TaskLine({
 					</Button>
 				) : null}
 			</div>
-			<p
-				className={cn(
-					"mt-1 pl-6 text-xs",
-					problem ? "text-warning" : "text-muted-foreground"
-				)}
-				id={hintId}
-			>
+			<p className={hintLook(numbered, Boolean(problem))} id={hintId}>
 				{problem ? `${problem}. ` : ""}
 				{pace ? "Times" : "Goal"}: {limits.hint}.
 				{pace && PLAYER_CONTRACT_PACES[pace.within].seconds > 0

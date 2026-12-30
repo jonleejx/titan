@@ -111,7 +111,7 @@ export function CampaignView({
 				<aside className="space-y-4 md:sticky md:top-[calc(1rem+env(safe-area-inset-top))] md:flex md:max-h-[calc(100dvh-2rem-env(safe-area-inset-top))] md:flex-col">
 					<ListSearch
 						label="Search campaigns"
-						placeholder="Search steps, maps or rewards"
+						placeholder="Steps, maps or rewards"
 					/>
 					<div
 						className="hidden min-h-0 overflow-y-auto md:block md:pr-1"

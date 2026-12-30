@@ -188,7 +188,7 @@ export function GuildComposer({
 					minimal
 					onChange={setContent}
 					pictures={linkCard.preview}
-					placeholder="Write to your guild. @ to mention"
+					placeholder="Write to your guild. @ to tag"
 					rows={1}
 					value={content}
 				/>

@@ -96,7 +96,7 @@ export function StaffLevelShelfView({
 							<span className="flex w-full flex-col items-center gap-1 rounded-md px-0.5 py-1 text-center transition-colors hover:bg-muted/60">
 								<StaffLevelBadge {...step.target} decorative size={ART} />
 								<span className="line-clamp-3 text-[11px] text-muted-foreground leading-tight">
-									{step.caption}
+									{step.caption.replace(" Lv ", " Lv\u00a0")}
 								</span>
 							</span>
 						</BadgeTrigger>

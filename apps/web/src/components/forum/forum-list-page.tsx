@@ -106,7 +106,7 @@ export function HeaderTitle({ category }: { category: Category | null }) {
 			{category ? (
 				<span
 					aria-hidden
-					className="size-3 rounded-full bg-muted-foreground"
+					className="size-3 shrink-0 rounded-full bg-muted-foreground"
 					style={{ backgroundColor: tagDotColor(category.color) }}
 				/>
 			) : null}
