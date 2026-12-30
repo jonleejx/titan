@@ -130,7 +130,8 @@ function NumbersPanel({ numbers }: { numbers: PetDexSpeciesResponse | null }) {
 						))}
 					</dl>
 					<p className="mt-3 text-muted-foreground text-xs">
-						In inventories and on the Market. Counted every hour.
+						In inventories, on the Market, on expeditions and in stadiums.
+						Counted every hour.
 					</p>
 				</>
 			) : (

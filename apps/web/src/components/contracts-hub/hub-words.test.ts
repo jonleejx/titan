@@ -160,6 +160,26 @@ describe("dropWords", () => {
 		}
 	});
 
+	test("a time limit that passes on an open page brings the fee after it", () => {
+		if (!night) {
+			throw new Error("no sample contract");
+		}
+		// Read from the server a moment before the end: almost nothing.
+		const read = {
+			...night,
+			dropFeeCents: 6,
+			dropFees: { overdueCents: 19_500, startCents: 11_232 },
+		};
+		expect(dropWords(read, 12_000, false)).toMatchObject({
+			canPay: true,
+			fee: 6,
+		});
+		const late = dropWords(read, 20_000, true);
+		expect(late).toMatchObject({ canPay: true, fee: 19_500 });
+		expect(late.description).toContain("$195.00 credits");
+		expect(dropWords(read, 12_000, true).canPay).toBe(false);
+	});
+
 	test("only a late Workshop contract is not promised to pay out", () => {
 		if (!night) {
 			throw new Error("no sample contract");

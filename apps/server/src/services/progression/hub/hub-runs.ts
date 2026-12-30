@@ -165,6 +165,8 @@ function runCard(
 		completedAt: isoOrNull(run.completedAt),
 		deadline: isoOrNull(clock.deadline),
 		dropFeeCents: active ? dropFeeCents(run.acceptedAt, info, now) : null,
+		// The time limit can pass on an open page: it has the fee after it too.
+		dropFees: active ? dropFeesOf(info) : undefined,
 		...entryFeeParts(run.entryFee),
 		graceEndsAt: active ? isoOrNull(clock.graceEndsAt) : null,
 		id: String(run._id),

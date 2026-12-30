@@ -222,6 +222,15 @@ describe("a pet stays home", () => {
 		await refused(send([theirs.id]), "ITEM_NOT_FOUND");
 	});
 
+	test("not when it shows the food it needs, with a part of 1 gone", async () => {
+		// Play takes food in parts: 19.8 is stored, and its owner reads 20%.
+		const [id = ""] = await pets(1, { food: 19.8 });
+		const { trip } = await send([id], 4);
+		await callBackTrip(player, trip.id, after(1));
+		const row = await InventoryItemModel.findById(id).lean();
+		expect(row?.pet?.food).toBe(0);
+	});
+
 	test("while a trade offers it", async () => {
 		const ids = await pets(1);
 		const partner = await makePlayer("partner");
