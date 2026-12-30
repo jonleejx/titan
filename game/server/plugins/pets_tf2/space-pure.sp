@@ -91,6 +91,15 @@ stock void Space_Spot(const float owner[3], const float ownerVel[3], const float
 	spot[1] = owner[1] - ahead[0] * beside - ahead[1] * back + ownerVel[1] * MOVE_AHEAD;
 }
 
+/**
+ * A big pet behind its owner in a narrow place goes back beside them: a while after the last wall (`from`), and only while
+ * they walk. For one who stands it would come to rest behind them and start again to get beside them (#2023, #5447).
+ */
+stock bool Space_Beside(float ownerSpeed, float now, float from)
+{
+	return ownerSpeed > WALK_LEAVES && now >= from;
+}
+
 /** A critically damped spring to `spot`: a straight line with a soft start and stop, never past it. */
 stock void Space_Follow(float pos[3], float vel[3], const float spot[2], float top, float step)
 {

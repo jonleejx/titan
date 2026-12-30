@@ -30,6 +30,7 @@ interface Space {
 		side: number,
 		goal: Vec
 	) => boolean;
+	Space_Beside: (ownerSpeed: number, now: number, from: number) => boolean;
 	Space_Far: (grow: number) => number;
 	Space_Grow: (least: number) => number;
 	Space_Least: (reach: number, ownerScale: number) => number;
@@ -211,6 +212,40 @@ function go(
 	return { dir, nearest, overlaps };
 }
 
+/**
+ * The owner walks between walls, which end `out` seconds before they stop, as Move_Think looks for them: every 0.3 s,
+ * and for a second after the last one. How often the pet speeds up again once it slowed down beside them.
+ */
+function outOfNarrow(pet: Pet, speed: number, out: number) {
+	const owner: Vec = [0, 0, 0];
+	const stop = 4;
+	pet.pos = [-pet.least, 0, 0];
+	let behind = pet.least;
+	let from = 0;
+	let look = 0;
+	let slow = false;
+	let again = 0;
+	for (let now = 0; now < stop + 6; now += STEP) {
+		const vel: Vec = [now < stop ? speed : 0, 0, 0];
+		if (now >= look) {
+			look = now + 0.3;
+			const walls = now < stop - out;
+			from = walls ? now + 1 : from;
+			if (!walls && space.Space_Beside(vel[0], now, from)) {
+				behind = 0;
+			}
+		}
+		move(pet, owner, vel, [1, 0], pet.grow > 1 ? behind : 0);
+		owner[0] += vel[0] * STEP;
+		const pace = Math.hypot(pet.vel[0], pet.vel[1]);
+		if (now >= stop) {
+			again += slow && pace > 60 ? 1 : 0;
+			slow = pace < 40 || (slow && pace <= 60);
+		}
+	}
+	return again;
+}
+
 describe("the distance goes by the size", () => {
 	test("small pets keep the place they had", () => {
 		for (const [long, wide] of SMALL) {
@@ -320,6 +355,15 @@ describe.each(CASES)("%s is never inside its owner", (_, long, wide, scale) => {
 		expect(pet.pos[0] - owner[0]).toBeGreaterThan(pet.least * 0.9);
 	});
 
+	test("it comes to rest once when they stop just out of a narrow place", () => {
+		for (const speed of [100, 240, 400]) {
+			for (let out = 0; out <= 1.5; out += 0.05) {
+				const again = outOfNarrow(petBeside(long, wide, scale), speed, out);
+				expect([speed, out, again]).toEqual([speed, out, 0]);
+			}
+		}
+	});
+
 	test("a walking one steps aside for them, else stays", () => {
 		const { least } = petBeside(long, wide, scale);
 		const goal: Vec = [0, 0, 0];
@@ -347,6 +391,9 @@ describe("the plugin uses it", () => {
 		);
 		expect(MOVE).toContain("> Space_Far(grow)");
 		expect(MOVE).toContain("away < least - 1.0");
+		expect(MOVE).toContain(
+			"behind > 0.0 || Space_Beside(ownerSpeed, now, move.roomFrom)"
+		);
 		expect(PACE).toContain("Space_Aside(pos, owner, ownerVel, least");
 		expect(WALK).toContain("NPC_FAR + further");
 		expect(read("game/server/plugins/pets_tf2/pet.sp")).toContain(

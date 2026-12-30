@@ -110,8 +110,7 @@ void Move_Think(int client, int pet, int type)
 		float behind = Space_Behind(owner, ahead, move.side, grow, least);
 		if (behind > 0.0)
 			move.roomFrom = now + SPACE_ROOM_BACK;
-		// Not while both rest: it would go to its place beside them a second after it came to rest (#2023).
-		if (behind > 0.0 || (now >= move.roomFrom && (move.moving || ownerSpeed > 40.0)))
+		if (behind > 0.0 || Space_Beside(ownerSpeed, now, move.roomFrom))
 			move.behind = behind;
 	}
 	Space_Spot(owner, ownerVel, ahead, move.side, grow, move.behind, spot);
