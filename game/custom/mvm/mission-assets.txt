@@ -1931,12 +1931,6 @@ models/brewstersmodels/little_nightmares_ii/television(broken4).mdl	potato-memes
 models/brewstersmodels/little_nightmares_ii/television1.mdl	potato-memes
 models/brewstersmodels/little_nightmares_ii/television2.mdl	potato-memes
 models/brewstersmodels/little_nightmares_ii/television3.mdl	potato-memes
-models/brewstersmodels/little_nightmares_ii/the_viewer(1).mdl	potato-memes
-models/brewstersmodels/little_nightmares_ii/the_viewer(2).mdl	potato-memes
-models/brewstersmodels/little_nightmares_ii/the_viewer(3).mdl	potato-memes
-models/brewstersmodels/little_nightmares_ii/the_viewer(4).mdl	potato-memes
-models/brewstersmodels/little_nightmares_ii/the_viewer(5).mdl	potato-memes
-models/brewstersmodels/little_nightmares_ii/the_viewer(6).mdl	potato-memes
 models/buildables/dispenser_lvl3_light.mdl	stock
 models/buildables/sentry3_rockets.mdl	stock
 models/buildables/teleporter_blueprint_enter.mdl	stock
