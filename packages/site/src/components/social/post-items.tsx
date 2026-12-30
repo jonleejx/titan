@@ -31,7 +31,7 @@ export function ItemLink({
 	quiet = false,
 	size,
 }: Pick<ItemTileProps, "size"> & { item: ItemCardProps; quiet?: boolean }) {
-	const lead = useLeadPost();
+	const early = useLeadPost() !== "below";
 	const Tile = itemSlots()?.Tile;
 	const words = [itemLabel(item), itemFacts(item)];
 	return (
@@ -47,7 +47,7 @@ export function ItemLink({
 				<Suspense
 					fallback={<PlainTile item={item} picture={false} size={size} />}
 				>
-					<Tile {...item} priority={lead} size={size} />
+					<Tile {...item} priority={early} size={size} />
 				</Suspense>
 			) : (
 				<PlainTile item={item} size={size} />

@@ -1,10 +1,10 @@
 /// <reference types="bun" />
 
-// The post that leads a feed asks for its picture first (#1459).
+// The posts on the first screen of a feed ask for their pictures first (#1459).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { LeadPost } from "@/components/social/lead-post";
+import { feedPlace, LeadPost } from "@/components/social/lead-post";
 import { ItemLink } from "@/components/social/post-items";
 import { FeedPostBody } from "@/components/social/post-photos";
 import type { FeedPost } from "@/components/social/types";
@@ -33,21 +33,35 @@ const tag: ItemCardProps = {
 	type: "Tag",
 };
 
-test("its item is the first picture, one of a later post is not", () => {
+test("the first four posts are on the first screen", () => {
+	expect([0, 1, 3, 4, -1].map(feedPlace)).toEqual([
+		"first",
+		"screen",
+		"screen",
+		"below",
+		"below",
+	]);
+});
+
+test("an item on the first screen comes first, one further down does not", () => {
 	const item = <ItemLink item={tag} size={96} />;
-	expect(renderToStaticMarkup(<LeadPost value>{item}</LeadPost>)).toContain(
-		"first"
-	);
+	for (const place of ["first", "screen"] as const) {
+		expect(
+			renderToStaticMarkup(<LeadPost value={place}>{item}</LeadPost>)
+		).toContain("first");
+	}
 	expect(renderToStaticMarkup(item)).toContain("later");
 });
 
-test("its picture in the text loads at once, one of a later post waits", () => {
+test("a photo of the first post loads at once, one of the next post waits", () => {
 	const post = {
 		html: '<p><img src="https://media.titan.tf/uploads/a/b.webp" alt="A map"></p>',
 	} as unknown as FeedPost;
 	const body = <FeedPostBody photos={false} post={post} />;
-	expect(renderToStaticMarkup(<LeadPost value>{body}</LeadPost>)).toContain(
-		'loading="eager"'
-	);
-	expect(renderToStaticMarkup(body)).toContain('loading="lazy"');
+	expect(
+		renderToStaticMarkup(<LeadPost value="first">{body}</LeadPost>)
+	).toContain('loading="eager"');
+	expect(
+		renderToStaticMarkup(<LeadPost value="screen">{body}</LeadPost>)
+	).toContain('loading="lazy"');
 });

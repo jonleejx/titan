@@ -61,7 +61,7 @@ export function FeedPostBody({
 	photos: boolean;
 	post: FeedPost;
 }) {
-	const lead = useLeadPost();
+	const lead = useLeadPost() === "first";
 	return (
 		<>
 			{photos ? (

@@ -42,7 +42,7 @@ import { FeedSkeleton } from "./feed-skeleton";
 import { feedKey, TAB_SCOPE } from "./feed-tabs";
 import { guildOf } from "./guild-feed";
 import { HideKindProvider } from "./hide-kind";
-import { LeadPost } from "./lead-post";
+import { FIRST_SCREEN, feedPlace, LeadPost } from "./lead-post";
 import { useOwnLikes } from "./like-cache";
 import { NewsGroup } from "./news/news-group";
 import { groupNewsRuns } from "./news/news-logic";
@@ -306,9 +306,9 @@ export function ActivityFeed({
 	// Staff pins lead the feed (#811); in the list below they are left out.
 	const pinned = pinsOf(firstPage, author);
 	const items = postsOf(data, pinned);
-	const leadId = (pinned[0] ?? items[0])?.id;
+	const top = [...pinned, ...items].slice(0, FIRST_SCREEN).map((p) => p.id);
 	const renderPost = (post: FeedPost) => (
-		<LeadPost key={post.id} value={post.id === leadId}>
+		<LeadPost key={post.id} value={feedPlace(top.indexOf(post.id))}>
 			<PostCard
 				post={post}
 				strip={

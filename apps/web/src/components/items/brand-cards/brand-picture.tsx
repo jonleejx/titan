@@ -5,7 +5,7 @@ import type { ReactElement } from "react";
 
 import { itemPhoto } from "../item-photo";
 import { LateBrandCard } from "./late-brand-card";
-import { type BrandCardSpec, cardPlace } from "./spec";
+import { type BrandCardSpec, cardPlace, drawnWithPage } from "./spec";
 
 /** One of titan.tf's own cards; `still` is its still picture, if it has one. */
 export function brandPicture(
@@ -26,7 +26,7 @@ export function brandPicture(
 		<span className={cn("block size-full select-none", className)}>
 			<LateBrandCard
 				label={alt}
-				now={priority}
+				now={drawnWithPage(place, { hasStill: still !== null, priority })}
 				onPointer={place === "tile"}
 				spec={spec}
 				still={still ? itemPhoto(still) : null}

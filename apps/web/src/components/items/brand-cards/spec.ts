@@ -136,6 +136,18 @@ export function cardPlace(size: number): "flat" | "tile" | "large" {
 	return size <= 160 ? "tile" : "large";
 }
 
+/**
+ * Whether a card is drawn with the page. Only where the card is what the page
+ * is about: in a tile that comes first, its still is the picture to have early,
+ * and the drawing took its place seconds later (#1459).
+ */
+export function drawnWithPage(
+	place: "tile" | "large" | "flat",
+	{ hasStill, priority }: { hasStill: boolean; priority: boolean }
+): boolean {
+	return priority && !(place === "tile" && hasStill);
+}
+
 /** The still of a card, or null for a value that has none. */
 export function cardStill(spec: BrandCardSpec | null): string | null {
 	if (!spec) {

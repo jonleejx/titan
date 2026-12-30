@@ -8,6 +8,7 @@ import {
 	cardPlace,
 	cardStill,
 	codeRewardCard,
+	drawnWithPage,
 	giftMaterial,
 	giftValue,
 } from "./spec";
@@ -81,6 +82,18 @@ describe("brand cards", () => {
 			"tile",
 			"large",
 		]);
+	});
+
+	test("an important card in a tile keeps its still", () => {
+		const important = { hasStill: true, priority: true };
+		expect(drawnWithPage("tile", important)).toBe(false);
+		expect(drawnWithPage("large", important)).toBe(true);
+		expect(drawnWithPage("tile", { hasStill: false, priority: true })).toBe(
+			true
+		);
+		expect(drawnWithPage("large", { hasStill: true, priority: false })).toBe(
+			false
+		);
 	});
 
 	test("redeemed code rewards", () => {
