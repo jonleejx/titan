@@ -31,6 +31,7 @@ import { eraseLiveTrades } from "../../market/live-trade-close";
 import { eraseDrafts } from "../../social/draft-pictures";
 import { leaveAllGroups } from "../../social/groups/leave";
 import { eraseAvatarPictures } from "../avatar-choice";
+import { reopenReferralsOf } from "../referral-reopen";
 import { NAME_TRACES } from "./name-traces";
 import {
 	accountPlans,
@@ -246,6 +247,19 @@ async function endBounties(subject: Subject, tally: Tally): Promise<void> {
 	}
 }
 
+/** The players they invited who still wait for the reward can name another (#5713). */
+async function reopenReferrals(
+	subject: Subject,
+	now: Date,
+	tally: Tally
+): Promise<void> {
+	try {
+		bump(tally.anonymised, "referrals", await reopenReferralsOf(subject, now));
+	} catch {
+		tally.failed.push("referrals");
+	}
+}
+
 /** Sign the player out everywhere: site sessions and app/device sessions. */
 async function signOutEverywhere(userId: mongoose.Types.ObjectId) {
 	await Promise.all([
@@ -367,9 +381,13 @@ export async function eraseAccount(
 	} catch {
 		tally.failed.push("live_trades");
 	}
-	// A member row whose guild still counts it stays for the retry.
-	const kept = tally.failed.includes("guild_members") ? "guild_members" : null;
-	for (const plan of active.filter((p) => p.collection !== kept)) {
+	await reopenReferrals(subject, now, tally);
+	// Rows that stay for the retry: a member whose guild still counts them, and
+	// referrals whose new player was not told.
+	const kept = ["guild_members", "referrals"].filter((name) =>
+		tally.failed.includes(name)
+	);
+	for (const plan of active.filter((p) => !kept.includes(p.collection))) {
 		try {
 			// biome-ignore lint/performance/noAwaitInLoops: one collection at a time keeps the load low
 			await clearOwned(plan, subject, tally, now);
