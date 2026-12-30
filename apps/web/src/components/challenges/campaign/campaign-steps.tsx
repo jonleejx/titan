@@ -214,7 +214,7 @@ function StepRow({
 								<span className="min-w-0 font-semibold text-[15px] leading-5">
 									{c.name ?? "Hidden step"}
 								</span>
-								<span className="hidden shrink-0 text-sm @md:inline">
+								<span className="@md:inline hidden shrink-0 text-sm">
 									{status}
 								</span>
 							</span>
@@ -223,7 +223,7 @@ function StepRow({
 									{c.description.trim()}
 								</span>
 							) : null}
-							<span className="block text-[13px] @md:hidden">{status}</span>
+							<span className="block @md:hidden text-[13px]">{status}</span>
 							{c.rewardLimited ? (
 								<span className="block text-[13px] leading-5">
 									{noRewardWords(c.rewardLimited)}
@@ -251,7 +251,7 @@ function StepRow({
 
 /** One bonus reward: its picture with its name and amount under it. */
 const BONUS_REWARD =
-	"flex w-20 flex-col items-start gap-1 @md:w-28 @md:items-end @md:text-right";
+	"flex flex-col items-start gap-1 @md:w-28 @md:items-end @md:text-right";
 
 /**
  * The bonus, always last and set apart: what it needs and what it pays. On a
@@ -262,13 +262,13 @@ function BonusRow({ campaign }: { campaign: Campaign }) {
 	const { rewards, plusMonths } = campaign.set;
 	return (
 		<div className={cn(STEP_ROW, "mt-6 py-2")}>
-			<div className={cn(STEP_MARK, "pt-3.5 @md:justify-center @md:pt-0")}>
+			<div className={cn(STEP_MARK, "@md:justify-center @md:pt-0 pt-3.5")}>
 				<TrophyMark earned={earned} quality={rewards[0]?.quality ?? null} />
 			</div>
 			<div
 				className={cn(
 					STEP_INNER,
-					"flex min-w-0 flex-1 flex-wrap items-center gap-3 @md:flex-nowrap"
+					"flex min-w-0 flex-1 flex-wrap @md:flex-nowrap items-center gap-3"
 				)}
 			>
 				<div className="min-w-0 flex-1">
@@ -289,7 +289,7 @@ function BonusRow({ campaign }: { campaign: Campaign }) {
 				</div>
 				<ul
 					aria-label="Bonus rewards"
-					className="flex w-full flex-wrap items-start gap-x-1 gap-y-3 @md:w-auto @md:max-w-[60%] @md:justify-end @md:gap-2"
+					className="@md:flex grid @md:w-auto w-full @md:max-w-[60%] grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] @md:flex-wrap items-start @md:justify-end @md:gap-x-4 gap-x-2 gap-y-3"
 				>
 					{rewards.map((r) => (
 						<li className={BONUS_REWARD} key={`${r.itemId}:${r.quantity}`}>
