@@ -21,6 +21,7 @@ import {
 	parseCouponReward,
 	redeemCoupon,
 	redeemHistory,
+	rewardText,
 } from "./coupons";
 import {
 	claimFreeTrial,
@@ -66,6 +67,20 @@ describe("coupon rewards", () => {
 			type: "plus",
 		});
 		expect(parseCouponReward("free stuff")).toBeNull();
+	});
+
+	test("credits with cents show both digits, and read back the same (#5977)", () => {
+		const text = (amount: number) => rewardText({ amount, type: "credits" });
+		expect([250, 10, 500, 100_000].map(text)).toEqual([
+			"$2.50",
+			"$0.10",
+			"$5",
+			"$1,000",
+		]);
+		expect(parseCouponReward(text(250))).toEqual({
+			amount: 250,
+			type: "credits",
+		});
 	});
 
 	test("applyCouponReward credits gems/credits with the coupon as ledger ref and extends Plus", async () => {
