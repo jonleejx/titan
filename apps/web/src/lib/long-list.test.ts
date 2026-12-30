@@ -4,8 +4,20 @@ import { join } from "node:path";
 
 import { longList } from "./long-list";
 
+/** An element's `style`, as far as `longList` writes it. */
+function styles() {
+	const written: Record<string, string | undefined> = {};
+	return {
+		setProperty: (name: string, value: string) => {
+			written[name] = value;
+		},
+		written,
+	};
+}
+
 class Card {
 	readonly offsetHeight: number;
+	readonly style = styles();
 	constructor(offsetHeight: number) {
 		this.offsetHeight = offsetHeight;
 	}
@@ -14,45 +26,74 @@ class Card {
 const real = {
 	document: globalThis.document,
 	HTMLElement: globalThis.HTMLElement,
+	window: globalThis.window,
 };
 afterEach(() => {
 	Object.assign(globalThis, real);
 });
 
-/** What `longList` writes on a list with cards of these heights. */
-function written(heights: number[], lite = true): Record<string, string> {
+/** Opens a list with cards of these heights on `page`. */
+function open(
+	heights: number[],
+	{ lite = true, page = "/maps", width = 650 } = {}
+) {
 	Object.assign(globalThis, {
 		document: { documentElement: { hasAttribute: () => lite } },
 		HTMLElement: Card,
+		window: { location: { pathname: page } },
 	});
-	const styles: Record<string, string> = {};
-	longList({
-		children: heights.map((height) => new Card(height)),
-		style: {
-			setProperty: (name: string, value: string) => {
-				styles[name] = value;
-			},
-		},
+	const cards = heights.map((height) => new Card(height));
+	const style = styles();
+	const leave = longList({
+		children: cards,
+		offsetWidth: width,
+		style,
 	} as unknown as HTMLElement);
-	return styles;
+	return {
+		cards: cards.map(
+			(card) => card.style.written["contain-intrinsic-block-size"]
+		),
+		leave,
+		list: style.written,
+	};
 }
 
 describe("the height of cards that low performance mode does not draw", () => {
 	test("is the usual height of the list's first twelve cards", () => {
-		expect(written([300, 320, 340])).toEqual({ "--long-card": "320px" });
+		expect(open([300, 320, 340]).list).toEqual({ "--long-card": "320px" });
 		// The rest isn't drawn yet: its height is only the guess.
-		expect(written([...new Array<number>(12).fill(300), 256, 256])).toEqual({
+		expect(open([...new Array<number>(12).fill(300), 256, 256]).list).toEqual({
 			"--long-card": "300px",
 		});
 	});
 
 	test("leaves out a child without a height, such as a closed window", () => {
-		expect(written([0, 300, 300])).toEqual({ "--long-card": "300px" });
-		expect(written([])).toEqual({});
+		expect(open([0, 300, 300]).list).toEqual({ "--long-card": "300px" });
+		expect(open([]).list).toEqual({});
+	});
+
+	test("is each card's own height when you come back to the list", () => {
+		open([232, 280, 0], { page: "/back" }).leave?.();
+		// Not drawn again yet: only the heights from before are right.
+		expect(open([232, 232, 232], { page: "/back" }).cards).toEqual([
+			"auto 232px",
+			"auto 280px",
+			undefined,
+		]);
+	});
+
+	test("is the guess again on another page, in another width, or with other cards", () => {
+		open([232, 280], { page: "/left" }).leave?.();
+		const none = [undefined, undefined];
+		expect(open([232, 232], { page: "/other" }).cards).toEqual(none);
+		expect(open([232, 232], { page: "/left", width: 400 }).cards).toEqual(none);
+		expect(open([232], { page: "/left" }).cards).toEqual([undefined]);
 	});
 
 	test("measures nothing without low performance mode", () => {
-		expect(written([300], false)).toEqual({});
+		const { leave, list } = open([300], { lite: false });
+		expect(list).toEqual({});
+		expect(leave).toBeUndefined();
 		expect(() => longList(null)).not.toThrow();
 	});
 
