@@ -6,7 +6,6 @@ import {
 	KeyPaymentModel,
 	KeyPaymentOrderModel,
 	PaymentOrderModel,
-	TradeBotDonationModel,
 } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 
@@ -18,6 +17,7 @@ import { recordDonationStatus } from "./donations";
 import { TradebotError } from "./errors";
 import { takeBackPayout } from "./exchange-credit";
 import { type FulfilResult, fulfilOrder } from "./fulfil";
+import { toVerify } from "./payments-verify";
 import {
 	type Id,
 	type OrderLean,
@@ -26,7 +26,6 @@ import {
 	serializeOrder,
 	serializePayment,
 	upsertOfferRecord,
-	VERIFY_EVERY_MS,
 	VERIFY_WINDOW_MS,
 } from "./records";
 import { reversalOf } from "./trade-states";
@@ -224,12 +223,6 @@ function refundPayment(
 	});
 }
 
-const toVerify = (p: PaymentLean) => ({
-	orderId: String(p.orderId) as string | null,
-	receivedAt: p.receivedAt.toISOString(),
-	tradeOfferId: p.tradeOfferId,
-});
-
 /**
  * The recent gem payments behind one withdrawal: the bot reads them on Steam
  * again before it makes the offer, however short ago the last check was. More
@@ -263,42 +256,6 @@ export async function listGemPaymentsBehind(
 		);
 	}
 	return payments.map(toVerify);
-}
-
-/**
- * Bot payments and donations whose trade status is due for a re-check
- * (rollback detection). `orderId` is null for a donation.
- */
-export async function listPaymentsToVerify(now = new Date(), limit = 50) {
-	const due = {
-		$or: [
-			{ verifiedAt: { $exists: false } },
-			{ verifiedAt: { $lt: new Date(now.getTime() - VERIFY_EVERY_MS) } },
-		],
-		receivedAt: { $gte: new Date(now.getTime() - VERIFY_WINDOW_MS) },
-	};
-	const [payments, donations] = await Promise.all([
-		KeyPaymentModel.find({
-			...due,
-			"refund.flaggedAt": { $exists: false },
-			source: "bot",
-		})
-			.sort({ verifiedAt: 1 })
-			.limit(limit)
-			.lean<PaymentLean[]>(),
-		TradeBotDonationModel.find({ ...due, state: "received" })
-			.sort({ verifiedAt: 1 })
-			.limit(limit)
-			.lean<{ _id: string; receivedAt: Date }[]>(),
-	]);
-	return [
-		...payments.map(toVerify),
-		...donations.map((d) => ({
-			orderId: null,
-			receivedAt: d.receivedAt.toISOString(),
-			tradeOfferId: d._id,
-		})),
-	];
 }
 
 /**

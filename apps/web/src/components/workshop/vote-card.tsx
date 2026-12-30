@@ -12,7 +12,7 @@ import Link from "next/link";
 import { Credits, Num } from "@/components/core/num";
 import { RelativeTime } from "@/components/site/relative-time";
 import { NewHere } from "@/components/site/section-visit";
-import { isClosedResult } from "./review-result-alert";
+import { isDecidedResult } from "./review-result-alert";
 import { VoteCategoryBadge, VoteStatusBadge } from "./shared";
 import type { VoteCard as VoteCardData } from "./types";
 import { useOwnBallot } from "./use-own-ballot";
@@ -81,8 +81,8 @@ export function Distribution({
 
 export function VoteCard({ vote: sent }: { vote: VoteCardData }) {
 	const vote = useOwnBallot(sent);
-	// Closed before its end date: that date no longer says when it ends.
-	const closedEarly = isClosedResult(vote.result) && !vote.expired;
+	// Accepted or closed before its end date: that date no longer says when it ends.
+	const closedEarly = isDecidedResult(vote.result) && !vote.expired;
 	return (
 		<Link
 			className="group relative flex min-h-40 flex-col justify-end overflow-hidden rounded-xl bg-card transition-colors hover:bg-tint-strong"

@@ -150,6 +150,9 @@ const isStuck = (o: OrderLean, now: number): boolean =>
 	Boolean(o.acceptedAt) &&
 	now - (o.acceptedAt as Date).getTime() > STUCK_AFTER_MS;
 
+/** Which staff member closed an order stays in the database. */
+const CLOSED_BY = / \(staff \w+\)$/;
+
 export function serializeOrder(
 	o: OrderLean,
 	config: TradebotConfig,
@@ -165,7 +168,7 @@ export function serializeOrder(
 		code: o.code,
 		createdAt: createdIsoOf(o),
 		expiresAt: o.expiresAt.toISOString(),
-		failureReason: o.failureReason ?? null,
+		failureReason: o.failureReason?.replace(CLOSED_BY, "") ?? null,
 		fulfilledAt: isoOrNull(o.fulfilledAt),
 		give: terms.give,
 		id: String(o._id),

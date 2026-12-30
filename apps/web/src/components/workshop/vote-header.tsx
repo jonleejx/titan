@@ -15,7 +15,7 @@ import { Num } from "@/components/core/num";
 import { RelativeTime } from "@/components/site/relative-time";
 import { formatCredits } from "@/lib/format";
 import { ReviewActions } from "./review-actions";
-import { isClosedResult, ReviewResultAlert } from "./review-result-alert";
+import { isDecidedResult, ReviewResultAlert } from "./review-result-alert";
 import { StatChip, VoteCategoryBadge, VoteStatusBadge } from "./shared";
 import type { VoteDetail } from "./types";
 import { VoteBetsSwitch } from "./vote-bets-switch";
@@ -33,8 +33,8 @@ export function VoteHeader({
 }) {
 	const { vote } = detail;
 	const { id } = vote;
-	// Closed before its end date: that date no longer says when it ends.
-	const closedEarly = isClosedResult(vote.result) && !detail.expired;
+	// Accepted or closed before its end date: that date no longer says when it ends.
+	const closedEarly = isDecidedResult(vote.result) && !detail.expired;
 	let end: ReactNode = "No end date";
 	if (closedEarly) {
 		end = "Voting closed";

@@ -13,6 +13,7 @@ import { TRADE_BOT_PAGES } from "@/config/admin-tab-pages";
 import { ApiError, api } from "@/lib/api-client";
 import { useAttemptKeys } from "@/lib/attempt-keys";
 import { formatDateTime } from "@/lib/format";
+import { livePoll } from "@/lib/query-policy";
 import { steamSignInUrl } from "@/lib/steam-sign-in";
 
 import { itemsLabel } from "../panel/view";
@@ -48,6 +49,8 @@ export function PayoutsTab() {
 	const { data, error, isPending, refetch } = useQuery({
 		queryFn: () => api.get<BotPayoutList>("/api/tradebot/admin/payouts"),
 		queryKey: [...ADMIN_KEY, "payouts"],
+		// The bot takes an approved one within a minute.
+		refetchInterval: livePoll(20_000),
 	});
 	const act = async (
 		id: string,

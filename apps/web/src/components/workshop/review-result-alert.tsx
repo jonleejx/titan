@@ -4,8 +4,12 @@ import { CheckIcon, PencilIcon, XIcon } from "lucide-react";
 import type { ReviewResult } from "./types";
 
 /** Closed by its author (`closed`) or by staff (`closed_mod`). */
-export const isClosedResult = (result: ReviewResult) =>
+const isClosedResult = (result: ReviewResult) =>
 	result === "closed" || result === "closed_mod";
+
+/** Accepted or closed: a vote takes no more ballots, also before its end date. */
+export const isDecidedResult = (result: ReviewResult) =>
+	result === "accepted" || isClosedResult(result);
 
 /**
  * The review outcome of a vote or submission: a notice when staff accepted

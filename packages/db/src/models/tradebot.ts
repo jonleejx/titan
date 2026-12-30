@@ -243,6 +243,8 @@ const keyPaymentSchema = new Schema(
 		userId: { ref: "User", required: true, type: ObjectId },
 		/** Last post-fulfil verification of the trade status (rollback detection). */
 		verifiedAt: { type: Date },
+		/** When the bot was last asked to look; Steam may not have answered. */
+		verifyTriedAt: { type: Date },
 	},
 	{ collection: "key_payments", timestamps: true }
 );
@@ -321,6 +323,8 @@ const tradeBotDonationSchema = new Schema(
 		/** Keys and refined at the site's price that day, USD cents. */
 		valueCents: { default: 0, type: Number },
 		verifiedAt: { type: Date },
+		/** When the bot was last asked to look; Steam may not have answered. */
+		verifyTriedAt: { type: Date },
 	},
 	{ collection: "tradebot_donations", timestamps: true }
 );
