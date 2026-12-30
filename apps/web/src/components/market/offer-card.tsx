@@ -77,7 +77,7 @@ function SideColumn({
 				<UserChip className="min-w-0 text-sm" user={side.user} />
 				<span className="shrink-0 text-muted-foreground text-xs">{label}</span>
 			</div>
-			<div className="flex min-h-12 flex-wrap gap-1.5">
+			<div className="flex min-h-12 flex-wrap gap-1.5 max-sm:empty:hidden">
 				{side.credits > 0 ? (
 					<span className="inline-flex h-10 items-center rounded-md border px-2 text-xs">
 						<CurrencyAmount

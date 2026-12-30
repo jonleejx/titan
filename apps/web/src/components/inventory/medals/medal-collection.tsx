@@ -303,7 +303,7 @@ function MedalTile({ medal, onOpen }: { medal: Medal; onOpen: () => void }) {
 			{/* Earned: the tick says so. Not earned: how to earn it. */}
 			<span
 				className={cn(
-					"line-clamp-3 text-[11px] leading-tight",
+					"line-clamp-5 text-[11px] leading-tight",
 					medal.earned
 						? "font-semibold text-emerald-700 dark:text-emerald-400"
 						: "text-muted-foreground"
