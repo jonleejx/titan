@@ -51,6 +51,7 @@ import type { GuildLean } from "./dto";
 import { GuildError, rankTooLow } from "./errors";
 import { logGuildEvent } from "./events";
 import {
+	holdGuild,
 	loadGuildByTag,
 	type ObjectId,
 	oid,
@@ -279,6 +280,7 @@ export async function pinGuildPost(
 				{ $unset: { guildPinnedAt: 1 } },
 				{ session }
 			);
+			await holdGuild(guild, session);
 		}
 		await PostModel.updateOne(
 			{ _id: post._id },

@@ -2,7 +2,7 @@
 // a guild page, the list with its pages and pinned post, what a guild-only
 // post does not pay or announce, and what disbanding leaves behind. Who may
 // read a guild-only post is in guilds-posts-privacy.test.ts.
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import type { GuildPostPage } from "@hype/contracts/guild-social";
 
 import type { GuildFeedPost } from "../services/guilds/posts";
@@ -211,6 +211,35 @@ describe("the list", () => {
 });
 
 describe("pinning", () => {
+	test("two officers at once leave one pinned post", async () => {
+		const { guild, member, officer, owner } = await crew();
+		const a = await write(guild.tag, member, "The officer's choice");
+		const b = await write(guild.tag, member, "The owner's choice");
+		const original = PostModel.updateMany as unknown as (
+			...args: unknown[]
+		) => unknown;
+		let other = 0;
+		// The owner's whole request, after the officer's transaction has begun.
+		const afterOther = async (...args: unknown[]) => {
+			if (other === 0) {
+				other = -1;
+				other = (await pin(guild.tag, owner, b.id)).status;
+			}
+			return await original.apply(PostModel, args);
+		};
+		const spy = spyOn(PostModel, "updateMany");
+		spy.mockImplementation(afterOther as never);
+		try {
+			expect((await pin(guild.tag, officer, a.id)).status).toBe(200);
+			expect(other).toBe(200);
+		} finally {
+			spy.mockRestore();
+		}
+		// The officer's was saved last.
+		expect((await row(a.id))?.guildPinnedAt).toBeInstanceOf(Date);
+		expect((await row(b.id))?.guildPinnedAt).toBeUndefined();
+	});
+
 	test("officers and the owner pin; one post at a time", async () => {
 		const { guild, member, officer } = await crew();
 		const a = await write(guild.tag, member, "First");
