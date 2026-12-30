@@ -42,6 +42,20 @@ import { billingAction, formatUsd, subscriptionText } from "./format";
 import { OrderStatusBadge } from "./item-visuals";
 import type { BillingHistory } from "./types";
 
+const PORTAL_FAILED = "Couldn't open the payment page. Please try again.";
+
+async function openPortal() {
+	try {
+		const { error } = await authClient.customer.portal();
+		if (error) {
+			toast.error(needsFullSignIn(error) ? FULL_SIGN_IN_LINE : PORTAL_FAILED);
+		}
+	} catch {
+		// Without a connection the auth client throws instead of answering.
+		toast.error(PORTAL_FAILED);
+	}
+}
+
 /** external/accounts payments.php: payment history across all sources. */
 export function BillingView({ initial }: { initial: BillingHistory | null }) {
 	const { data, error, refetch } = useQuery({
@@ -67,19 +81,7 @@ export function BillingView({ initial }: { initial: BillingHistory | null }) {
 							Get Titan+
 						</Button>
 					) : (
-						<Button
-							onClick={async () => {
-								const portal = await authClient.customer.portal();
-								if (portal.error) {
-									toast.error(
-										needsFullSignIn(portal.error)
-											? FULL_SIGN_IN_LINE
-											: "Couldn't open the payment page. Please try again."
-									);
-								}
-							}}
-							variant="outline"
-						>
+						<Button onClick={openPortal} variant="outline">
 							<ExternalLinkIcon />
 							{action === "subscription" ? "Manage or cancel" : "Card receipts"}
 						</Button>
