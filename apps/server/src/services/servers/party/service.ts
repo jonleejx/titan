@@ -12,7 +12,7 @@ import { mongoose, PartyModel, ServerQueueModel } from "@hype/db";
 import { isDuplicateKeyError } from "@hype/db/lib/errors";
 
 import { HttpError } from "../../../lib/http";
-import { logEvent } from "../../../lib/request-log";
+import { logEvent, timedPart } from "../../../lib/request-log";
 import { blockedEitherWay } from "../../social/block-checks";
 import { leaveChallenge } from "../challenge-now/service";
 import { tellAfter } from "../interested/fill";
@@ -42,6 +42,7 @@ import { keptUntil, notePlaying, noteSeen, seenNow } from "./seen";
 import {
 	findParty,
 	findPartyOf,
+	hasGone,
 	inTransaction,
 	loadPlaying,
 	newCode,
@@ -50,7 +51,7 @@ import {
 	settled,
 	settleParty,
 } from "./store";
-import { readPartyState } from "./view";
+import { isInvited, readPartyState } from "./view";
 
 type ObjectId = mongoose.Types.ObjectId;
 
@@ -111,24 +112,36 @@ export async function changeOwnParty(
 /**
  * The open page's question: I am here, and who has gone is out. Every open
  * page asks this every few seconds, so each step that waits for the one
- * before it counts (#4614).
+ * before it counts (#4614): when the API is busy, every step waits again.
  */
 export async function checkParty(
 	{ userId }: PartyPlayer,
 	now = new Date()
 ): Promise<PartyState> {
-	const found = await findPartyOf(userId);
+	const [found, playing, invited] = await timedPart(
+		"partyReads",
+		Promise.all([findPartyOf(userId), loadPlaying(now), isInvited(userId)])
+	);
 	if (!found) {
-		return await readPartyState(userId, now, { party: null });
+		return await readPartyState(userId, now, { invited, party: null, playing });
 	}
 	const seen = seenNow(found, userId, now);
-	const [playing] = await Promise.all([
-		loadPlaying(now),
+	const notes = Promise.all([
 		seen === found ? null : noteSeen({ userId }, now),
+		notePlaying(seen, playing, now),
 	]);
-	await notePlaying(seen, playing, now);
-	const party = await settleParty(seen, playing, now);
-	return await readPartyState(userId, now, { party, playing });
+	// Who has gone is dropped from the saved party, so the notes come first.
+	const party = hasGone(seen, playing, now)
+		? await notes.then(() => settleParty(seen, playing, now))
+		: seen;
+	const [state] = await timedPart(
+		"partyView",
+		Promise.all([
+			readPartyState(userId, now, { invited, party, playing }),
+			notes,
+		])
+	);
+	return state;
 }
 
 /** The name of what they want to play; it has to be there to be played. */
