@@ -29,7 +29,8 @@ import { isSteamId64 } from "@hype/db/lib/steamid";
 import type { PipelineStage, Types } from "mongoose";
 
 import { serverLabel } from "../servers/live";
-import { escapeText, SEARCH_MAX_TIME_MS, withSearchSlot } from "./text-search";
+import { SEARCH_MAX_TIME_MS, withSearchSlot } from "./text-search";
+import { shownName } from "./user-cards";
 
 /** Bans listed on a profile's "Ban history" card (the board has the rest). */
 export const HISTORY_LIMIT = 10;
@@ -186,7 +187,7 @@ async function toPublicBans(rows: BanRow[], now: Date): Promise<PublicBan[]> {
 			permanent: Boolean(row.permanent),
 			player: {
 				avatar: profile?.avatar ?? "",
-				name: profile?.name || row.steamId,
+				name: shownName(profile?.name) || row.steamId,
 				steamId: row.steamId,
 			},
 			reason: row.reason ?? "",
@@ -209,7 +210,8 @@ async function listedSteamIds(type: PublicBanTypeFilter): Promise<string[]> {
  * SteamIDs a board search matches: a SteamID64 is itself, anything else is
  * the start of a player name (null when the search is empty). Names are looked
  * up only among the players on the board: the first few of all players whose
- * name starts with "a" are seldom the banned ones (#5344).
+ * name starts with "a" are seldom the banned ones (#5344). They are compared
+ * as the board shows them: a stored name can start with a colour code.
  */
 async function searchedSteamIds(
 	q: string,
@@ -224,15 +226,17 @@ async function searchedSteamIds(
 	}
 	const profiles = await withSearchSlot(async () =>
 		ProfileModel.find({
-			name: { $options: "i", $regex: `^${escapeText(term)}` },
 			steamId: { $in: await listedSteamIds(type) },
 		})
-			.select({ steamId: 1 })
+			.select({ name: 1, steamId: 1 })
 			.maxTimeMS(SEARCH_MAX_TIME_MS)
 			.lean()
 			.exec()
 	);
-	return profiles.map((p) => p.steamId);
+	const start = shownName(term).toLowerCase();
+	return profiles
+		.filter((p) => shownName(p.name).toLowerCase().startsWith(start))
+		.map((p) => p.steamId);
 }
 
 interface Asked {

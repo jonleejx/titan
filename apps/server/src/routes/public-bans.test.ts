@@ -279,6 +279,19 @@ describe("GET /api/core/bans", () => {
 	const reasonsOf = async (query: string) =>
 		(await board(query)).items.map((b) => b.reason);
 
+	test("a name with a colour code is found and shown without it", async () => {
+		const rename = (name: string) =>
+			ProfileModel.updateOne({ steamId: banned.steamId }, { $set: { name } });
+		await rename("<#ef8141>Zebra Cheater");
+		try {
+			const { items } = await board("q=zebra");
+			expect(items.map((b) => b.reason)).toEqual(["Aimbot"]);
+			expect(items[0]?.player.name).toBe("Zebra Cheater");
+		} finally {
+			await rename("Zebra Cheater");
+		}
+	});
+
 	test("type picks bans, old mutes and gags, or all; bans without it", async () => {
 		const bans = await board("");
 		expect(bans.items.every((b) => b.type === "ban")).toBe(true);
