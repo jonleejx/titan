@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { LiveTradeFloat } from "@/components/market/live-trade/live-trade-lazy";
 import { LiveTradeStart } from "@/components/market/live-trade/live-trade-start";
 import { liveTradesOpen } from "@/components/market/live-trade/open";
 import { TradingPage } from "@/components/market/trading-page";
@@ -16,6 +17,7 @@ export default async function LiveTradingPage() {
 	return (
 		<TradingPage view="live">
 			<LiveTradeStart />
+			<LiveTradeFloat tester />
 		</TradingPage>
 	);
 }
