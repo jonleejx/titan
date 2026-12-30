@@ -57,6 +57,7 @@ export interface Job {
 	 * of waiting for the next slot (`resumeRuns`, ./runner.ts): for jobs that
 	 * run every few hours or more rarely. Only for a job that may stop at any
 	 * point and start over: nothing is paid, posted or told a second time.
+	 * A run of the delayed job queue needs no `resume`: its rows wait there.
 	 */
 	resume?: boolean;
 	run: (ctx: JobContext) => Promise<unknown>;

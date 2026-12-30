@@ -227,8 +227,9 @@ async function execute(
 	const stopHeartbeat = startHeartbeat(job.name, timeoutMs);
 	try {
 		const result = await job.run(ctx);
-		if (job.resume || job.catchUp) {
-			// Many jobs just return early on their signal: cut off, not done.
+		if (job.resume || job.catchUp || trigger === "queue") {
+			// Many jobs just return early on their signal: cut off, not done. The
+			// queue deletes the rows of a run that is done (./queue/dispatcher.ts).
 			shutdown.signal.throwIfAborted();
 		}
 		if (!job.untilLimit) {
