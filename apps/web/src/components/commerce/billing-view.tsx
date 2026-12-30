@@ -24,8 +24,10 @@ import {
 	CopyCheckIcon,
 	useCopied,
 } from "@/components/core/micro/copy-check-icon";
+import { ViewerDate } from "@/components/core/viewer-date";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { QueryView } from "@/components/site/query-state";
+import { useShownZone } from "@/hooks/use-viewer-zone";
 import { api } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
 import { countLabel } from "@/lib/format";
@@ -33,7 +35,7 @@ import { FULL_SIGN_IN_LINE, needsFullSignIn } from "@/lib/full-sign-in";
 import { toast } from "@/lib/toast";
 
 import { BillingCardPayments } from "./billing-card-payments";
-import { BillingSection, billingDate } from "./billing-section";
+import { BillingSection } from "./billing-section";
 import { giftCardStatus } from "./checkout-text";
 import { SAMPLE_BILLING } from "./commerce-sample";
 import { billingAction, formatUsd, subscriptionText } from "./format";
@@ -49,6 +51,7 @@ export function BillingView({ initial }: { initial: BillingHistory | null }) {
 	});
 
 	const action = billingAction(data);
+	const zone = useShownZone();
 
 	return (
 		<PageContainer>
@@ -98,7 +101,7 @@ export function BillingView({ initial }: { initial: BillingHistory | null }) {
 						{billing.subscription ? (
 							<BillingSection empty="" title="Titan+ by card">
 								<p className="p-3 text-sm">
-									{subscriptionText(billing.subscription)}
+									{subscriptionText(billing.subscription, zone)}
 								</p>
 							</BillingSection>
 						) : null}
@@ -131,7 +134,7 @@ export function BillingView({ initial }: { initial: BillingHistory | null }) {
 												</TableCell>
 												<TableCell>
 													{d.date ? (
-														billingDate(d.date)
+														<ViewerDate at={d.date} />
 													) : (
 														<Tooltip>
 															<TooltipTrigger render={<span>—</span>} />
@@ -182,7 +185,9 @@ export function BillingView({ initial }: { initial: BillingHistory | null }) {
 													{o.invoice ?? o.id.slice(-6)}
 												</TableCell>
 												<TableCell>Buy Gems</TableCell>
-												<TableCell>{billingDate(o.date)}</TableCell>
+												<TableCell>
+													<ViewerDate at={o.date} />
+												</TableCell>
 												<TableCell className="text-right tabular-nums">
 													<CurrencyAmount amount={o.amount} currency="gems" />
 												</TableCell>
@@ -228,7 +233,9 @@ export function BillingView({ initial }: { initial: BillingHistory | null }) {
 															currency="credits"
 														/>
 													</TableCell>
-													<TableCell>{billingDate(g.createdAt)}</TableCell>
+													<TableCell>
+														<ViewerDate at={g.createdAt} />
+													</TableCell>
 													<TableCell className="text-right">
 														<Badge variant={status.variant}>
 															{status.label}

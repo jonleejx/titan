@@ -45,11 +45,18 @@ export const billingAction = (
 	return history?.payments.length ? "receipts" : "plus";
 };
 
-/** What happens next with a Titan+ card subscription, in one or two sentences. */
-export function subscriptionText(sub: BillingSubscription): string {
+/**
+ * What happens next with a Titan+ card subscription, in one or two sentences.
+ * `zone` is `useShownZone()`: the server renders this text too (#5955).
+ */
+export function subscriptionText(
+	sub: BillingSubscription,
+	zone: string
+): string {
 	const end = sub.currentPeriodEnd
 		? new Date(sub.currentPeriodEnd).toLocaleDateString("en-US", {
 				dateStyle: "medium",
+				timeZone: zone,
 			})
 		: null;
 	if (sub.cancelAtPeriodEnd) {

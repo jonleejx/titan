@@ -121,6 +121,7 @@ const OWN_KEYS = new Set([
 	"components/hunt/use-hunt.ts",
 	"components/items/drops/drops-view.tsx",
 	"components/items/drops/use-drops-feed.ts",
+	"components/items/drops/weekly-drops-line.tsx",
 	"components/legends/legends-boss-stats.tsx",
 	"components/legends/legends-fight-news.tsx",
 	"components/market/auctions/live-auction.tsx",
