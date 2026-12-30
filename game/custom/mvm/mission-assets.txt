@@ -885,7 +885,6 @@ materials/hud/leaderboard_class_pyro_axtinguisher.vmt	core
 materials/hud/leaderboard_class_pyro_backburner.vmt	core
 materials/hud/leaderboard_class_pyro_backburner_nys.vmt	core
 materials/hud/leaderboard_class_pyro_backburner_nys_giant.vmt	core
-materials/hud/leaderboard_class_pyro_backscratcher.vmt	mode-mvm
 materials/hud/leaderboard_class_pyro_backscratcher_lite.vmt	mode-mvm
 materials/hud/leaderboard_class_pyro_bigcrit.vmt	map
 materials/hud/leaderboard_class_pyro_bigfire.vmt	mode-mvm

@@ -360,3 +360,6 @@ mvm_chateau_rc3_adv_remedic	"heal on hit"	"heal on hit for slowfire"
 mvm_chateau_rc3_adv_remedic	"set item tint RGB "	"set item tint RGB"
 mvm_skeleclipse_b7a_exp_spooky_sprockets	" airblast pushback scale"	"airblast pushback scale"
 robot_infuse	"weapon spread penalty"	"spread penalty"
+
+// A wave bar icon that no pack has: the same robot's icon in other missions (titantf/titan#5717)
+mvm_sequoia_rc4_rev_exp_woodland_pollution	demo_persian	demoknight_persian_nys
