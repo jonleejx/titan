@@ -29,7 +29,7 @@ import { UPDATE_SLUG } from "@/components/legends/legends-data";
 import { PlayerPicture } from "@/components/player/player-picture";
 import { announceJoin } from "@/components/servers/announce-join";
 import { coverOf } from "@/components/servers/modes";
-import { useNow } from "@/hooks/use-now";
+import { useServerNow } from "@/hooks/use-server-now";
 import { api } from "@/lib/api-client";
 import { mapSrc } from "@/lib/art-src";
 import { countLabel } from "@/lib/format";
@@ -99,7 +99,7 @@ function useLiveMe(enabled: boolean): PlayLiveMe | null {
  * the time out.
  */
 function useClock(): number | null {
-	const now = useNow(REFRESH_MS);
+	const now = useServerNow(REFRESH_MS);
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => setMounted(true), []);
 	return mounted ? now : null;

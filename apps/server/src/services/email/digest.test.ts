@@ -4,6 +4,8 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import type { PushCategory } from "@hype/contracts/push-limits";
 
+import { failOnCall } from "../market/testing/failpoint";
+
 process.env.JOBS_ENABLED = "false";
 process.env.USESEND_URL = "https://send.example.test/";
 process.env.USESEND_API_KEY = "us_test_key";
@@ -149,6 +151,27 @@ test("a banned player gets no digest", async () => {
 	});
 	await sale(userId, "2026-12-01T20:00:00Z", "first");
 	expect(await digestAt(userId, "2026-12-02T08:00:00Z")).toBeNull();
+});
+
+test("a digest that fails does not keep back the others (#6140)", async () => {
+	const users = [await subscriber(), await subscriber()];
+	for (const userId of users) {
+		// biome-ignore lint/performance/noAwaitInLoops: two players
+		await sale(userId, "2026-12-01T20:00:00Z", "first");
+	}
+	const now = new Date("2026-12-02T08:00:00Z");
+	const armed = failOnCall(EmailOutboxModel, "create");
+	try {
+		await expect(sendDailyDigests({ now })).rejects.toThrow(
+			"1 daily digests could not be queued"
+		);
+	} finally {
+		armed.restore();
+	}
+	expect(await EmailOutboxModel.countDocuments()).toBe(1);
+	expect(await sendDailyDigests({ now })).toMatchObject({ queued: 1 });
+	const mails = await EmailOutboxModel.find().lean();
+	expect(mails.map((mail) => String(mail.userId)).sort()).toEqual(users.sort());
 });
 
 test("a name's colour tags stay out of the mail", async () => {

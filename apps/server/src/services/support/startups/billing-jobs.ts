@@ -1,8 +1,10 @@
 // The three billing crons (_cron_invoice.php, _cron_cancellation.php,
-// _cron_invoice_notification.php).
+// _cron_invoice_notification.php). An order or invoice that fails is passed over
+// and fails the job after the others; the next hour tries it again (#6136).
 import { StartupInvoiceModel, StartupOrderModel } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 
+import { Failures } from "../../../lib/failures";
 import {
 	INVOICE_WINDOW_MS,
 	REMINDER_WINDOW_MS,
@@ -28,6 +30,56 @@ const DATE_FMT = new Intl.DateTimeFormat("en-US", {
 	year: "numeric",
 });
 
+/** Issues the renewal invoice of one order; false when its cycle has one. */
+async function issueRenewal(order: OrderDoc, now: Date): Promise<boolean> {
+	const exists = await StartupInvoiceModel.exists({
+		cycleDue: order.nextPaymentAt,
+		orderId: order._id,
+	});
+	if (exists) {
+		return false;
+	}
+	try {
+		await withTransaction(async (session) => {
+			const plan = STARTUP_PLAN_INFO[order.plan];
+			const invoice = await createInvoiceDoc(
+				{
+					cycleDue: order.nextPaymentAt,
+					description: `Server Sponsor (${order.region})`,
+					issuedAt: now,
+					itemId: plan?.itemId ?? `startup_${order.plan.toLowerCase()}`,
+					orderId: order._id,
+					priceCents: order.amountCents,
+					userId: order.userId,
+				},
+				session
+			);
+			const host = order.hostname || `#${order.number}`;
+			await notifyUser(
+				order.userId,
+				{
+					category: "system",
+					href: invoiceHref(invoice.number),
+					message:
+						order.status === "pending_cancellation"
+							? `A new invoice has been issued to you for your sponsored's next billing cycle (${host}). If you would still like to proceed with the cancellation, you can simply ignore this message.`
+							: `A new invoice has been issued to you for your sponsored's next billing cycle (${host}). Please make prompt payment in time before the invoice expires.`,
+					ref: invoice.number,
+					title: `Invoice #${invoice.number} Issued`,
+					type: "support.invoice.issued",
+				},
+				session
+			);
+		});
+		return true;
+	} catch (error) {
+		if (isDuplicateKey(error)) {
+			return false;
+		}
+		throw error;
+	}
+}
+
 /**
  * _cron_invoice.php: issue the renewal invoice for every billable server whose
  * next payment is due within 10 days. One invoice per (order, cycle) — the
@@ -39,55 +91,17 @@ export async function issueRenewalInvoices(now = new Date()) {
 		nextPaymentAt: { $lte: new Date(now.getTime() + INVOICE_WINDOW_MS) },
 		status: { $in: ["active", "pending_cancellation"] },
 	}).lean<OrderDoc[]>();
+	const failures = new Failures();
 	let issued = 0;
 	for (const order of orders) {
 		// biome-ignore lint/performance/noAwaitInLoops: one small transaction per order
-		const exists = await StartupInvoiceModel.exists({
-			cycleDue: order.nextPaymentAt,
-			orderId: order._id,
-		});
-		if (exists) {
-			continue;
-		}
-		try {
-			await withTransaction(async (session) => {
-				const plan = STARTUP_PLAN_INFO[order.plan];
-				const invoice = await createInvoiceDoc(
-					{
-						cycleDue: order.nextPaymentAt,
-						description: `Server Sponsor (${order.region})`,
-						issuedAt: now,
-						itemId: plan?.itemId ?? `startup_${order.plan.toLowerCase()}`,
-						orderId: order._id,
-						priceCents: order.amountCents,
-						userId: order.userId,
-					},
-					session
-				);
-				const host = order.hostname || `#${order.number}`;
-				await notifyUser(
-					order.userId,
-					{
-						category: "system",
-						href: invoiceHref(invoice.number),
-						message:
-							order.status === "pending_cancellation"
-								? `A new invoice has been issued to you for your sponsored's next billing cycle (${host}). If you would still like to proceed with the cancellation, you can simply ignore this message.`
-								: `A new invoice has been issued to you for your sponsored's next billing cycle (${host}). Please make prompt payment in time before the invoice expires.`,
-						ref: invoice.number,
-						title: `Invoice #${invoice.number} Issued`,
-						type: "support.invoice.issued",
-					},
-					session
-				);
-			});
-			issued += 1;
-		} catch (error) {
-			if (!isDuplicateKey(error)) {
-				throw error;
-			}
-		}
+		const done = await failures.run(
+			{ action: "support.renewal_invoice_failed", order: String(order._id) },
+			() => issueRenewal(order, now)
+		);
+		issued += done ? 1 : 0;
 	}
+	failures.throwIfAny("renewal invoices could not be issued");
 	return { checked: orders.length, issued };
 }
 
@@ -155,6 +169,61 @@ export function expiryOutcome(
 	};
 }
 
+/** Expires one unpaid invoice; null when there was nothing to do. */
+async function expireInvoice(
+	_id: InvoiceDoc["_id"],
+	now: Date
+): Promise<{ cancel: boolean } | null> {
+	return await withTransaction(async (session) => {
+		const invoice = await StartupInvoiceModel.findOne({
+			_id,
+			status: "pending_payment",
+		})
+			.session(session)
+			.lean<BilledInvoice>();
+		if (!invoice) {
+			return null;
+		}
+		const order = await StartupOrderModel.findById(invoice.orderId)
+			.session(session)
+			.lean<OrderDoc>();
+		if (!order || order.status === "cancelled") {
+			return null;
+		}
+		const upd = await StartupInvoiceModel.updateOne(
+			{ _id, status: "pending_payment" },
+			{ $set: { status: "expired" } },
+			{ session }
+		);
+		if (upd.modifiedCount === 0) {
+			return null;
+		}
+		const lapse = expiryOutcome(order, invoice.itemId);
+		const { cancel, message } =
+			lapse.cancel && cycleMovedOn(order, invoice) ? MOVED_ON : lapse;
+		if (cancel) {
+			await StartupOrderModel.updateOne(
+				{ _id: order._id, status: order.status },
+				{ $set: { endedAt: now, status: "cancelled" } },
+				{ session }
+			);
+		}
+		await notifyUser(
+			order.userId,
+			{
+				category: "system",
+				href: invoiceHref(invoice.number),
+				message,
+				ref: invoice.number,
+				title: `Invoice #${invoice.number} Expired`,
+				type: "support.invoice.expired",
+			},
+			session
+		);
+		return { cancel };
+	});
+}
+
 /**
  * _cron_cancellation.php: unpaid invoices older than 10 days expire; the server
  * is cancelled when it was never set up, when a renewal of an active server
@@ -168,64 +237,66 @@ export async function expireOverdueInvoices(now = new Date()) {
 		{ issuedAt: { $lte: cutoff }, status: "pending_payment" },
 		{ _id: 1 }
 	).lean();
+	const failures = new Failures();
 	let expired = 0;
 	let cancelled = 0;
 	for (const { _id } of candidates) {
 		// biome-ignore lint/performance/noAwaitInLoops: one small transaction per invoice
-		const outcome = await withTransaction(async (session) => {
-			const invoice = await StartupInvoiceModel.findOne({
-				_id,
-				status: "pending_payment",
-			})
-				.session(session)
-				.lean<BilledInvoice>();
-			if (!invoice) {
-				return null;
-			}
-			const order = await StartupOrderModel.findById(invoice.orderId)
-				.session(session)
-				.lean<OrderDoc>();
-			if (!order || order.status === "cancelled") {
-				return null;
-			}
-			const upd = await StartupInvoiceModel.updateOne(
-				{ _id, status: "pending_payment" },
-				{ $set: { status: "expired" } },
-				{ session }
-			);
-			if (upd.modifiedCount === 0) {
-				return null;
-			}
-			const lapse = expiryOutcome(order, invoice.itemId);
-			const { cancel, message } =
-				lapse.cancel && cycleMovedOn(order, invoice) ? MOVED_ON : lapse;
-			if (cancel) {
-				await StartupOrderModel.updateOne(
-					{ _id: order._id, status: order.status },
-					{ $set: { endedAt: now, status: "cancelled" } },
-					{ session }
-				);
-			}
-			await notifyUser(
-				order.userId,
-				{
-					category: "system",
-					href: invoiceHref(invoice.number),
-					message,
-					ref: invoice.number,
-					title: `Invoice #${invoice.number} Expired`,
-					type: "support.invoice.expired",
-				},
-				session
-			);
-			return { cancel };
-		});
+		const outcome = await failures.run(
+			{ action: "support.invoice_expiry_failed", invoice: String(_id) },
+			() => expireInvoice(_id, now)
+		);
 		if (outcome) {
 			expired += 1;
 			cancelled += outcome.cancel ? 1 : 0;
 		}
 	}
+	failures.throwIfAny("invoices could not be expired");
 	return { cancelled, checked: candidates.length, expired };
+}
+
+/** Sends one invoice's reminder; false when it needs none. */
+async function remind(inv: BilledInvoice, now: Date): Promise<boolean> {
+	return await withTransaction(async (session) => {
+		const order = await StartupOrderModel.findById(inv.orderId)
+			.session(session)
+			.lean<OrderDoc>();
+		if (
+			!order ||
+			order.status === "pending_cancellation" ||
+			order.status === "cancelled" ||
+			cycleMovedOn(order, inv)
+		) {
+			return false;
+		}
+		const claimed = await StartupInvoiceModel.updateOne(
+			{ _id: inv._id, reminderSentAt: { $exists: false } },
+			{ $set: { reminderSentAt: now } },
+			{ session }
+		);
+		if (claimed.modifiedCount === 0) {
+			return false;
+		}
+		const due = inv.cycleDue ?? order.nextPaymentAt;
+		const days = Math.max(
+			0,
+			Math.round((due.getTime() - now.getTime()) / DAY_MS)
+		);
+		const host = order.hostname || `#${order.number}`;
+		await notifyUser(
+			order.userId,
+			{
+				category: "system",
+				href: invoiceHref(inv.number),
+				message: `This is a reminder to make prompt payment for your sponsored's next billing cycle (${host}). Late payment will result in cancellation. The invoice will expire in ${days} days on ${DATE_FMT.format(due)} UTC.`,
+				ref: inv.number,
+				title: `Invoice #${inv.number} Reminder`,
+				type: "support.invoice.reminder",
+			},
+			session
+		);
+		return true;
+	});
 }
 
 /**
@@ -242,50 +313,16 @@ export async function sendInvoiceReminders(now = new Date()) {
 		reminderSentAt: { $exists: false },
 		status: "pending_payment",
 	}).lean<BilledInvoice[]>();
+	const failures = new Failures();
 	let sent = 0;
 	for (const inv of invoices) {
 		// biome-ignore lint/performance/noAwaitInLoops: one small transaction per invoice
-		const ok = await withTransaction(async (session) => {
-			const order = await StartupOrderModel.findById(inv.orderId)
-				.session(session)
-				.lean<OrderDoc>();
-			if (
-				!order ||
-				order.status === "pending_cancellation" ||
-				order.status === "cancelled" ||
-				cycleMovedOn(order, inv)
-			) {
-				return false;
-			}
-			const claimed = await StartupInvoiceModel.updateOne(
-				{ _id: inv._id, reminderSentAt: { $exists: false } },
-				{ $set: { reminderSentAt: now } },
-				{ session }
-			);
-			if (claimed.modifiedCount === 0) {
-				return false;
-			}
-			const due = inv.cycleDue ?? order.nextPaymentAt;
-			const days = Math.max(
-				0,
-				Math.round((due.getTime() - now.getTime()) / DAY_MS)
-			);
-			const host = order.hostname || `#${order.number}`;
-			await notifyUser(
-				order.userId,
-				{
-					category: "system",
-					href: invoiceHref(inv.number),
-					message: `This is a reminder to make prompt payment for your sponsored's next billing cycle (${host}). Late payment will result in cancellation. The invoice will expire in ${days} days on ${DATE_FMT.format(due)} UTC.`,
-					ref: inv.number,
-					title: `Invoice #${inv.number} Reminder`,
-					type: "support.invoice.reminder",
-				},
-				session
-			);
-			return true;
-		});
+		const ok = await failures.run(
+			{ action: "support.invoice_reminder_failed", invoice: String(inv._id) },
+			() => remind(inv, now)
+		);
 		sent += ok ? 1 : 0;
 	}
+	failures.throwIfAny("invoice reminders could not be sent");
 	return { checked: invoices.length, sent };
 }

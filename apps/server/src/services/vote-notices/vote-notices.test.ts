@@ -28,6 +28,7 @@ import {
 	resetTestDatabase,
 	SERVER_TEST_DB_URL,
 } from "../../testing/db";
+import { failOnCall } from "../market/testing/failpoint";
 import { announceLater } from "./announce";
 import { ACTIVE_MS, ANNOUNCE_EVERY_MS, runVoteNotices, SETTLE_MS } from "./run";
 import { VOTE_NOTICES_SEED_ID } from "./seed";
@@ -183,6 +184,27 @@ describe("a new vote", () => {
 		);
 		await runVoteNotices({ now: settled() });
 		expect(await told("vote.new")).toEqual(ids(after));
+	});
+
+	test("one that fails does not keep back a newer one (#6139)", async () => {
+		const first = await player();
+		const second = await player();
+		await vote(first);
+		await vote(second);
+		const now = settled();
+		const armed = failOnCall(NotificationModel, "insertMany");
+		try {
+			await expect(runVoteNotices({ now })).rejects.toThrow(
+				"1 votes or polls could not be told"
+			);
+		} finally {
+			armed.restore();
+		}
+		// Each hears of the other's vote; the older vote was not told.
+		expect(await told("vote.new")).toEqual(ids(first));
+
+		expect((await runVoteNotices({ now })).told).toBe(1);
+		expect(await told("vote.new")).toEqual(ids(first, second));
 	});
 
 	test("reaches players beyond the first page", async () => {

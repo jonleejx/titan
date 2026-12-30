@@ -36,6 +36,7 @@ const PART_JOBS = [
 	"draw-lottery",
 	"expire-buy-orders",
 	"gallery-video-sweep",
+	"game-group-quests",
 	"guild-contract-weeks",
 	"legends-loot",
 	"medals-catch-up",

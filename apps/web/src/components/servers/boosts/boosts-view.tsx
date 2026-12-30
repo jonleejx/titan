@@ -23,7 +23,7 @@ import { ReasonDialog } from "@/components/core/reason-dialog";
 import { errorMessage } from "@/components/core/use-settings";
 import { MapPicture } from "@/components/servers/map-picture";
 import { RelativeTime } from "@/components/site/relative-time";
-import { useNow } from "@/hooks/use-now";
+import { useServerNow } from "@/hooks/use-server-now";
 import { api } from "@/lib/api-client";
 import { livePoll } from "@/lib/query-policy";
 import { toast } from "@/lib/toast";
@@ -170,7 +170,7 @@ export function BoostsView({
 	picked: string | null;
 	staff: boolean;
 }) {
-	const now = useNow(30_000);
+	const now = useServerNow(30_000);
 	const { data } = useQuery({
 		initialData: initial,
 		queryFn: () => api.get<ServerBoostList>("/api/servers/boosts"),

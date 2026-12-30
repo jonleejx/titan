@@ -17,6 +17,7 @@ import {
 	ProfileModel,
 } from "@hype/db";
 
+import { Failures } from "../../lib/failures";
 import { localDate } from "../core/birthday";
 import { switchCategoryOf } from "../push/prefs";
 import { bannedUserIds } from "./banned";
@@ -155,6 +156,7 @@ export async function sendDailyDigests(
 		subscribers.map((s) => String(s.userId)),
 		now
 	);
+	const failures = new Failures();
 	for (const row of subscribers) {
 		if (options.signal?.aborted) {
 			break;
@@ -170,9 +172,13 @@ export async function sendDailyDigests(
 		}
 		stats.due += 1;
 		// biome-ignore lint/performance/noAwaitInLoops: one player at a time keeps the job light and lets the abort signal stop it between players
-		const sent = await sendOne(row, userId, timezone, now, enqueue);
+		const sent = await failures.run(
+			{ action: "email.digest_failed", userId },
+			() => sendOne(row, userId, timezone, now, enqueue)
+		);
 		stats[sent ? "queued" : "skipped"] += 1;
 	}
+	failures.throwIfAny("daily digests could not be queued");
 	return stats;
 }
 
