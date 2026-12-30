@@ -133,6 +133,17 @@ describe("GET /api/titles", () => {
 		expect(card(await pageFor(), "gift-giver").me).toBeNull();
 	});
 
+	test("a holder and a player in the race are named without colour codes", async () => {
+		const player = await signIn("user", { name: "<#ef8141>Zebra" });
+		await gifted(player, 4, YESTERDAY);
+		await gifted(player, 4, TODAY, 1);
+		await awardDay(TODAY, NOW);
+		fresh();
+		const gift = card(await pageFor(), "gift-giver");
+		expect(gift.holder?.player?.name).toBe("Zebra");
+		expect(gift.race[0]?.player?.name).toBe("Zebra");
+	});
+
 	test("region owners: the holder with the boost, this week's race, and only your own region's place", async () => {
 		const owner = await signIn("user", { country: "SG" });
 		const me = await signIn("user", { country: "MY" });
