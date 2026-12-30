@@ -164,6 +164,7 @@ export function BoardControls({
 					}}
 					size="sm"
 					value={[query.sort ?? "newest"]}
+					variant="outline"
 				>
 					{PLAYER_CONTRACT_SORTS.map((s) => (
 						<ToggleGroupItem key={s} value={s}>
