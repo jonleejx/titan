@@ -161,7 +161,7 @@ export function SellItemDialog({
 	// What the market says about the picked item (read only), for the
 	// numbers above the price and the suggested prices under it.
 	const quote = useItemQuote(selected?.item.id, open && !forItems);
-	const limit = priceLimit(selected, price, forItems, t);
+	const limit = priceLimit(selected, price, t);
 	const setPriceTo = (next: string) => {
 		setPrice(next);
 		extras.setOffer(null);

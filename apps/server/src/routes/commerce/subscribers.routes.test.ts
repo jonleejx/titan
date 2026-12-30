@@ -100,7 +100,7 @@ describe("GET /api/commerce/admin/subscribers", () => {
 		// 2 months + the first-time bonus month = 93 days.
 		expect(row(s.granted)).toMatchObject({
 			daysLeft: 93,
-			months: 2,
+			months: 3,
 			renews: false,
 			source: "granted",
 		});

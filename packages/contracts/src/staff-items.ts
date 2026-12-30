@@ -228,6 +228,11 @@ export interface StaffItemSaveInput extends Partial<StaffItemValues> {
 	 */
 	functionSpec?: StaffItemFunctionSpec;
 	reason?: string;
+	/**
+	 * Edit only: the values the changed fields had when the editor loaded
+	 * them. Any other stored value refuses the save (409 ITEM_CHANGED).
+	 */
+	seen?: Partial<StaffItemValues>;
 	/** Accepted workshop submission the item is made from (create only). */
 	submissionId?: string;
 }

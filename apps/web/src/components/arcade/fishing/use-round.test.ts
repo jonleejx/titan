@@ -3,7 +3,7 @@
 // always with the same key; a real refusal ends it at once.
 import { afterEach, expect, test } from "bun:test";
 
-import { sendFight } from "./use-round";
+import { sendFight, sendStrike } from "./use-round";
 
 const FIGHT = { line: "line-1", toggles: [120, 480] };
 const realFetch = globalThis.fetch;
@@ -45,4 +45,15 @@ test("a refusal is not sent again", async () => {
 	const keys = serve([refused(409, "FISHING_NO_LINE")]);
 	await expect(sendFight(FIGHT, now)).rejects.toMatchObject({ status: 409 });
 	expect(keys).toHaveLength(1);
+});
+
+test("a strike whose answer got lost still starts the fight", async () => {
+	const keys = serve([
+		() => Promise.reject(new TypeError("Failed to fetch")),
+		() => Promise.resolve(Response.json({ reel: null, result: "hooked" })),
+	]);
+	expect(await sendStrike("line-1", now)).toMatchObject({ result: "hooked" });
+	expect(keys).toHaveLength(2);
+	expect(keys[0]).not.toBe("");
+	expect(keys[1]).toBe(keys[0] as string);
 });

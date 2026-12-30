@@ -147,4 +147,30 @@ describe("describeOrder", () => {
 			sign: "+",
 		});
 	});
+
+	test("gems name what was given for them: metal, keys or nothing", () => {
+		const give = (order: Partial<ExchangeOrder>) =>
+			describeOrder({
+				...withdrawal([]),
+				amount: 4500,
+				status: "delivered",
+				type: "Buy Gems",
+				...order,
+			}).give;
+		expect(give({ given: "5 Refined Metal", metalRefined: 5 })).toEqual({
+			label: "5 Refined Metal",
+			sign: "-",
+		});
+		expect(give({ amount: 38_025, given: "1 key", metalRefined: 0 })).toEqual({
+			label: "1 key",
+			sign: "-",
+		});
+		// Added by staff, or a giveaway.
+		expect(give({ given: "", metalRefined: 0 })).toBeNull();
+		// The old site stored the gems only.
+		expect(give({ invoice: 12 })).toEqual({
+			label: "4.50 Refined Metal",
+			sign: "-",
+		});
+	});
 });

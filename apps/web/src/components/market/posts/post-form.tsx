@@ -42,6 +42,7 @@ import {
 	draftToPreview,
 	EMPTY_DRAFT,
 	type PostDraft,
+	withoutGone,
 } from "./post-draft";
 import {
 	postHref,
@@ -143,12 +144,10 @@ export function PostForm({
 			new Map((inventory.data?.items ?? []).map((e) => [e.inventoryItemId, e])),
 		[inventory.data]
 	);
-	// A kept draft can name items that were traded away since.
+	// A kept draft, or a post being edited, can name items that were traded
+	// away since: the picker cannot show them, so nobody could take them out.
 	const draft = useMemo<PostDraft>(
-		() =>
-			initialPost || !inventory.data
-				? typed
-				: { ...typed, hasItems: typed.hasItems.filter((key) => byId.has(key)) },
+		() => (inventory.data ? withoutGone(typed, byId, initialPost) : typed),
 		[byId, initialPost, inventory.data, typed]
 	);
 	// Items on the most posts allowed. The post being edited does not count against itself.

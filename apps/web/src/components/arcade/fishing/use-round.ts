@@ -83,6 +83,24 @@ export const sendFight = (
 		options
 	);
 
+/**
+ * Strikes, and again while no answer comes. Only the answer has the fight in
+ * it, and the server judges the first strike that reached it.
+ */
+export const sendStrike = (
+	line: string,
+	options?: ReplayOptions
+): Promise<FishingStrikeResult> =>
+	withReplay(
+		(idempotencyKey) =>
+			api.post<FishingStrikeResult>(
+				"/api/fishing/strike",
+				{ line },
+				{ idempotencyKey }
+			),
+		options
+	);
+
 function firstPhase({ line }: FishingState): Phase {
 	if (!line) {
 		return { kind: "idle" };
@@ -188,8 +206,7 @@ export function useRound({
 		}
 		const { calm, line } = phase;
 		setPhase({ calm, kind: "striking", line });
-		api
-			.post<FishingStrikeResult>("/api/fishing/strike", { line })
+		sendStrike(line)
 			.then(({ reel, result }) => {
 				if (reel) {
 					setPhase({ kind: "reeling", line, setup: reel });

@@ -37,6 +37,8 @@ const A = "76561198000004321";
 const MEDIC = 7;
 const TRAIL = LOADOUT_SLOTS.trail?.id ?? 0;
 const DYE = LOADOUT_SLOTS.chatdye?.id ?? 0;
+const TAG = LOADOUT_SLOTS.nametag?.id ?? 0;
+const TAG_AFTER = LOADOUT_SLOTS.nametagpost?.id ?? 0;
 
 let app: App;
 
@@ -339,6 +341,25 @@ describe("shuffle", () => {
 			409
 		);
 		expect(await rowsIn(0)).toBe(0);
+	});
+
+	test("never puts your only name tag in both name tag slots (#5794)", async () => {
+		const { call } = await setup();
+		const tag = await storeItem({ name: "Name Tag: Pro", type: "Name Tag" });
+		const inventoryId = await give(A, tag._id);
+		await dye("Red");
+		const worn = async () => {
+			await call("POST", "/presets/0/shuffle", { from: "owned" });
+			const { layers } = await call<LoadoutPresetsResponse>("GET", "/presets");
+			return layers["0"]
+				?.map(({ slot }) => slot)
+				.filter((slot) => slot === TAG || slot === TAG_AFTER);
+		};
+		await call("PUT", `/0/${TAG_AFTER}`, { inventoryId });
+		expect(await worn()).toEqual([TAG_AFTER]);
+		// In front of the name it stays there.
+		await call("PUT", `/0/${TAG}`, { inventoryId });
+		expect(await worn()).toEqual([TAG]);
 	});
 
 	test("on every spawn it rolls again and the picks stay saved", async () => {

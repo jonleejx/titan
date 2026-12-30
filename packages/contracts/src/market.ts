@@ -362,6 +362,8 @@ export const offerSideSchema = z.object({
 	gems: z.number(),
 	items: z.array(
 		z.object({
+			/** An open offer: its owner has it no more, so it cannot be traded. */
+			gone: z.boolean().optional(),
 			inventoryItemId: z.string(),
 			item: marketItemSchema.nullable(),
 			/** Serial of the copy: links to `/item/<serial>`. */
@@ -381,6 +383,8 @@ export const tradeOfferSchema = z.object({
 	/** Sent as a gift (#1351). */
 	gift: z.boolean().optional(),
 	id: z.string(),
+	/** How the items the viewer gets look, by inventory id: the accept sends it back. */
+	looks: z.record(z.string(), z.string()).optional(),
 	message: z.string(),
 	/** The rating the viewer gave (#1695). */
 	myRating: ownTradeRatingSchema.optional(),

@@ -93,6 +93,27 @@ export function draftFromPost(post: TradePost): PostDraft {
 	};
 }
 
+/**
+ * The draft without the items its player no longer owns. A post being edited
+ * says so itself for its own items: a very long inventory is not listed whole.
+ */
+export function withoutGone(
+	draft: PostDraft,
+	owned: { has: (inventoryItemId: string) => boolean },
+	post?: TradePost
+): PostDraft {
+	const posted = new Map(
+		post?.has.items.map((entry) => [
+			entry.inventoryItemId,
+			!(entry.gone || entry.stopped),
+		])
+	);
+	return {
+		...draft,
+		hasItems: draft.hasItems.filter((id) => posted.get(id) ?? owned.has(id)),
+	};
+}
+
 /** Wanted things in the draft: items + credits + gems + "offers". */
 export const wantCount = (draft: PostDraft): number =>
 	draft.wantItems.length +

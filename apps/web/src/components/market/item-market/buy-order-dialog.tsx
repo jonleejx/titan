@@ -24,6 +24,7 @@ import { CreditsIcon } from "@/components/core/currency-icon";
 import { Credits } from "@/components/core/num";
 import { ItemTile } from "@/components/items/item-tile";
 import {
+	amountError,
 	creditPrice,
 	listingCap,
 } from "@/components/market/browse/price-words";
@@ -120,7 +121,7 @@ export function BuyOrderDialog({
 						},
 						() => ({
 							"order-price":
-								(cents > 0 ? null : t("Enter a price above $0.")) ??
+								amountError(price, t) ??
 								(cap !== null && cents > cap
 									? t("At most {price} for this item (2× the shop price).", {
 											price: formatCredits(cap, { unit: true }),

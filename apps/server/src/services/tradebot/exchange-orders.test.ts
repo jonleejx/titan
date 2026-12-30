@@ -20,6 +20,7 @@ import {
 	SERVER_TEST_DB_URL,
 } from "../../testing/db";
 import { FOREIGN_TRADE_URL, ownTradeUrl } from "../../testing/trade-url";
+import { type ExchangeOrderLean, serializeOrder } from "../commerce/exchange";
 import { claimOrder, matchOrder } from "./bot-orders";
 import { type TradebotConfig, tradebotConfigFromEnv } from "./config";
 import { type FulfilInput, fulfilOrder } from "./fulfil";
@@ -251,9 +252,14 @@ describe("one offer pays once", () => {
 		// A restarted bot reports the same offer once more.
 		expect((await fulfilOrder(fulfil, config)).duplicate).toBe(true);
 		expect(await gemsOf(user.userId)).toBe(38_025);
-		expect(
-			await ExchangeOrderModel.countDocuments({ userId: user.userId })
-		).toBe(1);
+		const rows = await ExchangeOrderModel.find({ userId: user.userId }).lean<
+			ExchangeOrderLean[]
+		>();
+		expect(rows).toHaveLength(1);
+		// The order history names the key, not metal the player never gave.
+		expect(rows.map(serializeOrder)).toMatchObject([
+			{ given: "1 key", metalRefined: 0 },
+		]);
 	});
 
 	test("the same items or offer cannot pay a second order", async () => {

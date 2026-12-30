@@ -5,6 +5,7 @@ import { adminRoleQuery } from "@hype/auth";
 import { ExchangeOrderModel, LedgerEntryModel, UserModel } from "@hype/db";
 import { credit, debit, getBalances } from "@hype/db/lib/wallet";
 
+import { BOT_TRADE_NOTE } from "../commerce/exchange";
 import type { ClientSession, ObjectId } from "../commerce/types";
 import { notify } from "../commerce/users";
 import { TradebotError } from "./errors";
@@ -30,7 +31,7 @@ export async function creditExchangeOrder(
 				date: now,
 				handledAt: now,
 				metalRefined: terms.refinedRequired,
-				note: `Trade bot: ${given}`,
+				note: `${BOT_TRADE_NOTE}${given}`,
 				status: "delivered",
 				steamId: order.steamId,
 				type: product === "credits" ? "Buy Credits" : "Buy Gems",

@@ -257,6 +257,10 @@ export function CoinflipView({
 	if (!(cf.ended || live)) {
 		setLive(true);
 	}
+	// Joined after all when the answer got lost, or somebody else was first.
+	if (joining && cf.ended) {
+		setJoining(false);
+	}
 	const settled = cf.ended && landed;
 
 	const join = async (coins: number) => {

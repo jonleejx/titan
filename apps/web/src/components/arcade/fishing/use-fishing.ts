@@ -17,7 +17,7 @@ import { useNewDay } from "@/components/arcade/new-day";
 import { showPlayReward } from "@/components/arcade/play-reward";
 import { creditsToastIcon } from "@/components/core/credits-toast";
 import { useInvalidateMe } from "@/hooks/use-me";
-import { ApiError, api } from "@/lib/api-client";
+import { ApiError, api, outcomeUncertain } from "@/lib/api-client";
 import { countLabel, formatCredits } from "@/lib/format";
 import { putAnswer, seenAt } from "@/lib/page-answer";
 import { livePoll } from "@/lib/query-policy";
@@ -75,7 +75,13 @@ export function useFishing(initial: FishingState) {
 		meta: { refreshed: true },
 		mutationFn: (order: BasketOrder) =>
 			api.post<FishingSellResult>("/api/fishing/sell", order),
-		onError: failed,
+		onError: (error) => {
+			failed(error);
+			// It may have gone through and paid.
+			if (outcomeUncertain(error)) {
+				invalidateMe();
+			}
+		},
 		onSuccess: async (result) => {
 			await put(result.state);
 			invalidateMe();

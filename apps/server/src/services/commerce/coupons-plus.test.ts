@@ -248,6 +248,22 @@ describe("titan plus", () => {
 		expect(staffLog?.message).toContain("granted 1 month(s) of Titan Plus");
 	});
 
+	test("a staff grant records the bonus month of the first one, for loyalty", async () => {
+		const u = await makeUser();
+		const grant = async (months: number) =>
+			grantPlus({
+				amountCents: 229,
+				currency: "USD",
+				grantedBy: { id: u, name: "root" },
+				months,
+				target: await getProfileByUserId(u),
+			});
+		expect((await grant(1)).bonusMonth).toBe(true);
+		expect((await grant(3)).bonusMonth).toBe(false);
+		const rows = await DonationModel.find({ userId: u }).lean();
+		expect(rows.map((row) => row.months).sort()).toEqual([2, 3]);
+	});
+
 	test("Titan+ goal = the Azure month cost vs all money in USD (#954)", async () => {
 		const u = await makeUser();
 		// A future month, so donations recorded by other tests (dated now) are older.

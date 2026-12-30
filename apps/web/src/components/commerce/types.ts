@@ -218,6 +218,8 @@ export interface ExchangeOrder {
 	/** Withdrawals of picked TF2 items: how far the delivery is (#524). */
 	delivery?: ItemOrderDelivery | null;
 	gemsSpent: number;
+	/** Trades with the bot: what the player gave ("1 key"), else empty. */
+	given?: string;
 	id: string;
 	invoice: number | null;
 	/** The picked TF2 items; empty on every other order. */

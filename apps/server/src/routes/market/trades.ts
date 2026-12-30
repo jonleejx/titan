@@ -249,9 +249,10 @@ export const marketTradeRoutes = new Hono<AppEnv>()
 		"/trades/:id/accept",
 		describe({
 			description:
-				"Send the `taxPercent` of the offer the player saw. When the trade tax is another one now, nothing moves and `message` has the new numbers.",
+				"Send the `taxPercent` and `looks` of the offer the player saw. When the trade tax is another one now, nothing moves and `message` has the new numbers. When an item looks different now, nothing moves and the offer stays open.",
 			errors: [
 				{ code: "INSUFFICIENT_FUNDS", status: 400 },
+				{ code: "OFFER_CHANGED", status: 409 },
 				{ code: "TRADE_TAX_CHANGED", status: 409 },
 			],
 			response: offerTransitionSchema,
@@ -269,7 +270,8 @@ export const marketTradeRoutes = new Hono<AppEnv>()
 					acceptOfferEffect(
 						actorOf(c),
 						c.req.valid("param").id,
-						c.req.valid("json").taxPercent
+						c.req.valid("json").taxPercent,
+						c.req.valid("json").looks
 					)
 				)
 			)

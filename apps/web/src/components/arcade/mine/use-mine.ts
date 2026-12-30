@@ -20,7 +20,12 @@ import { useNewDay } from "@/components/arcade/new-day";
 import { showPlayReward } from "@/components/arcade/play-reward";
 import { creditsToastIcon } from "@/components/core/credits-toast";
 import { useInvalidateMe } from "@/hooks/use-me";
-import { ApiError, api, newIdempotencyKey } from "@/lib/api-client";
+import {
+	ApiError,
+	api,
+	newIdempotencyKey,
+	outcomeUncertain,
+} from "@/lib/api-client";
 import { countLabel, formatCredits } from "@/lib/format";
 import { seenAt } from "@/lib/page-answer";
 import { toast } from "@/lib/toast";
@@ -149,7 +154,13 @@ export function useMine(initial: MineState) {
 		meta: { refreshed: true },
 		mutationFn: (order: { bars: number; from: number }) =>
 			act<MineSmeltResult>("/api/mine/smelt", order),
-		onError: failed,
+		onError: (error) => {
+			failed(error);
+			// It may have gone through and paid.
+			if (outcomeUncertain(error)) {
+				invalidateMe();
+			}
+		},
 		onSuccess: (result) => {
 			put(result.state);
 			invalidateMe();

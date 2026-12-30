@@ -45,6 +45,7 @@ import {
 } from "./common";
 import { offerMessage } from "./trade-message";
 import { inRatingWindow, isRealTrade } from "./trade-rating-rules";
+import { offeredLooks } from "./trade-seen";
 import { offerTaxPercent } from "./trade-tax";
 
 /** Lean trade offer document as read by the trade services. */
@@ -90,7 +91,10 @@ const toOfferViews = Effect.fnUntraced(function* (
 			tradeId: { $in: ids },
 		}).lean()
 	);
-	const [items, users, copies, ratings] = yield* Effect.all(
+	const open = new Set(
+		offers.filter((o) => o.status === "pending").map((o) => String(o._id))
+	);
+	const [items, users, copies, ratings, lookNow] = yield* Effect.all(
 		[
 			loadItemViewsEffect(tradeItems.map((t) => t.itemId)),
 			loadUserSummariesEffect(offers.flatMap((o) => [o.senderId, o.partnerId])),
@@ -111,6 +115,9 @@ const toOfferViews = Effect.fnUntraced(function* (
 					{ comment?: string; tradeId: ObjectId; value: TradeRatingValue }[]
 				>()
 			),
+			fromPromise(() =>
+				offeredLooks(tradeItems.filter((t) => open.has(String(t.tradeId))))
+			),
 		],
 		{ concurrency: "unbounded" }
 	);
@@ -125,6 +132,17 @@ const toOfferViews = Effect.fnUntraced(function* (
 		const rows = byTrade.get(String(o._id)) ?? [];
 		const mine = rated.get(String(o._id));
 		const taxPercent = offerTaxPercent(o);
+		const pending = o.status === "pending";
+		const role = String(o.senderId) === String(viewerId) ? "sender" : "partner";
+		// The partner sends these back with the accept (./trade-seen.ts).
+		const looks = Object.fromEntries(
+			rows.flatMap((r) => {
+				const look = lookNow(r);
+				return look && String(r.ownerId) === String(o.senderId)
+					? [[String(r.inventoryItemId), look]]
+					: [];
+			})
+		);
 		const gave = (ownerId: ObjectId) =>
 			rows.some((r) => String(r.ownerId) === String(ownerId));
 		const canRate =
@@ -143,6 +161,7 @@ const toOfferViews = Effect.fnUntraced(function* (
 					const inventoryItemId = String(r.inventoryItemId);
 					const copy = copies.get(inventoryItemId);
 					return {
+						...(pending && lookNow(r) === null ? { gone: true } : {}),
 						inventoryItemId,
 						item: asCopy(items.get(String(r.itemId)), copy),
 						serial: hidesItem(copy?.wrap) ? null : (r.serial ?? null),
@@ -159,13 +178,14 @@ const toOfferViews = Effect.fnUntraced(function* (
 			).toISOString(),
 			...(o.gift ? { gift: true } : {}),
 			id: String(o._id),
+			...(pending && role === "partner" ? { looks } : {}),
 			message: offerMessage(o),
 			...(mine
 				? { myRating: { comment: mine.comment ?? "", value: mine.value } }
 				: {}),
 			partner: side(o.partnerId, o.partnerMoney, o.partnerGems),
 			ref: tradeRef(o),
-			role: String(o.senderId) === String(viewerId) ? "sender" : "partner",
+			role,
 			sender: side(o.senderId, o.money, o.gems),
 			status: o.status,
 			...(taxPercent > 0 ? { taxPercent } : {}),

@@ -32,6 +32,7 @@ import { ApiError, api } from "@/lib/api-client";
 import { useHoldWindows } from "@/lib/hold-windows";
 import { JACKPOT_KEY } from "@/lib/live/query-keys";
 import { livePoll } from "@/lib/query-policy";
+import { serverAhead } from "@/lib/server-clock";
 import { toast } from "@/lib/toast";
 import { tellHere } from "@/lib/told-here";
 import { Mono, PlayerChip } from "./bits";
@@ -57,8 +58,10 @@ import "@/arcade.css";
 function useCountdown(target: string) {
 	const [now, setNow] = useState<number | null>(null);
 	useEffect(() => {
-		setNow(Date.now());
-		const t = setInterval(() => setNow(Date.now()), 1000);
+		// The draw is at a time of the server, also on a PC whose clock is wrong.
+		const tick = () => setNow(Date.now() + serverAhead());
+		tick();
+		const t = setInterval(tick, 1000);
 		return () => clearInterval(t);
 	}, []);
 	return countdownState(target, now);
@@ -296,6 +299,10 @@ export function JackpotView({ initial }: { initial: JackpotCurrent | null }) {
 	}
 
 	const viewer = data?.viewer ?? null;
+	// In the pot already, also when the answer to the stake got lost.
+	if (depositing && viewer?.entered) {
+		setDepositing(false);
+	}
 	const viewerId = me.data?.user.id ?? null;
 	const deposit = async (coins: number) => {
 		setSubmitting(true);
