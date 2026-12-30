@@ -42,6 +42,13 @@ export const petChoices = ({ pets, worn }: PetsResponse): PetChoice[] =>
 		choiceOf
 	);
 
+/** One pet of the list, or null; the worn one is known on every page. */
+export const ownPetIn = (
+	{ pets, worn }: PetsResponse,
+	id: string
+): OwnPet | null =>
+	pets.find((pet) => pet.id === id) ?? (worn?.id === id ? worn : null);
+
 /** The first page with the pets of the later ones, each pet once. */
 export function withRest(
 	first: PetsResponse,

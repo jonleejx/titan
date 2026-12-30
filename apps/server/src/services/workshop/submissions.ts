@@ -160,6 +160,9 @@ const withdrawPost = (
 	session: ClientSession
 ) => withdrawThing("workshop_accepted", doc.userId, String(doc._id), session);
 
+const removedError = () =>
+	new WorkshopError(409, "SUBMISSION_REMOVED", "This submission was removed.");
+
 /** Waiting for staff: only their vote decides on it. */
 const isPending = (doc: { result?: string | null }) =>
 	(doc.result ?? "pending") === "pending";
@@ -190,6 +193,19 @@ export async function closeSubmission(
 		);
 	}
 	await withTransaction(async (session) => {
+		// Two staff members at once: the first one's reason and message stay.
+		const res = await WorkshopSubmissionModel.updateOne(
+			{ _id: doc._id, deleted: { $ne: true }, result: "accepted" },
+			{ $set: { result: "closed_mod" } },
+			{ session }
+		);
+		if (res.matchedCount === 0) {
+			throw new WorkshopError(
+				409,
+				"NOT_ACCEPTED",
+				"This one is not accepted any more. Reload the page."
+			);
+		}
 		await closeByStaff(actor, doc, reason, session);
 		await logIfStaff(
 			actor,
@@ -312,9 +328,16 @@ export async function reviewAgain(actor: Actor, id: string) {
 			"Its maker sends a closed mission in again from Mission Maker"
 		);
 	}
+	if (doc.deleted) {
+		throw removedError();
+	}
 	const reviewId = await withTransaction(async (session) => {
 		const res = await WorkshopSubmissionModel.updateOne(
-			{ _id: doc._id, result: { $in: ["closed", "closed_mod"] } },
+			{
+				_id: doc._id,
+				deleted: { $ne: true },
+				result: { $in: ["closed", "closed_mod"] },
+			},
 			{ $set: { result: "pending" } },
 			{ session }
 		);
@@ -371,6 +394,9 @@ export async function acceptSubmission(
 			WORKSHOP_MISSION_ERROR_CODES.reviewMission,
 			"Accept this mission with its review buttons, so it goes into mission pools"
 		);
+	}
+	if (doc.deleted) {
+		throw removedError();
 	}
 	await WorkshopSubmissionModel.updateOne(
 		{ _id: doc._id },

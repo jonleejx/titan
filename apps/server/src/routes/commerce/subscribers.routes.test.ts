@@ -2,6 +2,7 @@
 // kind (testing/subscriber-fixtures.ts), the role matrix, the status and
 // source filters, search, pages and validation.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { randomUUID } from "node:crypto";
 
 import type { SubscriberPage } from "@hype/contracts/staff-people";
 
@@ -265,7 +266,7 @@ describe("GET /api/commerce/admin/subscribers", () => {
 		}
 	});
 
-	// Last: it adds a player the lists above do not have.
+	// Last: these two add players the lists above do not have.
 	test("Titan+ from a used pass has its source, month and since", async () => {
 		const user = await subscriber("Subscriber Pass", 25);
 		const pass = await db.StoreItemModel.create({
@@ -294,5 +295,19 @@ describe("GET /api/commerce/admin/subscribers", () => {
 			source: "pass",
 		});
 		expect(await idsOf("?source=unknown")).toEqual([s.lifetime.id]);
+	});
+
+	test("a refused renewal still renews: its card is tried again (#5953)", async () => {
+		const user = await subscriber("Refused Card", 6);
+		await db.PlusSubscriptionModel.create({
+			cancelAtPeriodEnd: false,
+			currentPeriodEnd: inDays(6),
+			polarSubscriptionId: `sub-${randomUUID()}`,
+			status: "past_due",
+			userId: user.id,
+		});
+		const { items } = await list("?q=refused%20card");
+		expect(items).toMatchObject([{ id: user.id, renews: true }]);
+		expect(await idsOf("?renews=0")).not.toContain(user.id);
 	});
 });

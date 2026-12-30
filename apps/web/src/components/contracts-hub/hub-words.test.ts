@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import {
 	dropWords,
+	endedLine,
 	finishedUnpaid,
 	paceLine,
 	rewardsLine,
@@ -127,10 +128,24 @@ describe("finishedUnpaid", () => {
 	});
 });
 
-describe("dropWords", () => {
-	const hub = sampleHub(Date.UTC(2026, 10, 30), "busy");
-	const night = hub.contracts.find((c) => c.id === "job-night");
+const night = sampleHub(Date.UTC(2026, 10, 30), "busy").contracts.find(
+	(c) => c.id === "job-night"
+);
 
+test("an ended contract names what was charged, or that nothing was", () => {
+	if (!night) {
+		throw new Error("no sample contract");
+	}
+	const ended = { ...night, status: "overdue" as const };
+	expect(endedLine({ ...ended, lateFeeCents: 200 })).toBe(
+		"Ended late. A late fee of $2.00 credits was charged."
+	);
+	expect(endedLine({ ...ended, lateFeeCents: 0 })).toBe(
+		"Ended late. Nothing was charged."
+	);
+});
+
+describe("dropWords", () => {
 	test("states the fee and whether the player can pay it", () => {
 		if (!night) {
 			throw new Error("no sample contract");

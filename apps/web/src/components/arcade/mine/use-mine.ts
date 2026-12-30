@@ -20,16 +20,12 @@ import { useNewDay } from "@/components/arcade/new-day";
 import { showPlayReward } from "@/components/arcade/play-reward";
 import { creditsToastIcon } from "@/components/core/credits-toast";
 import { useInvalidateMe } from "@/hooks/use-me";
-import {
-	ApiError,
-	api,
-	newIdempotencyKey,
-	outcomeUncertain,
-} from "@/lib/api-client";
+import { ApiError, api, outcomeUncertain } from "@/lib/api-client";
 import { countLabel, formatCredits } from "@/lib/format";
 import { seenAt } from "@/lib/page-answer";
 import { toast } from "@/lib/toast";
 
+import { type ReplayOptions, withReplay } from "../fortune/fortune-replay";
 import { sendLine } from "./send-line";
 
 export const MINE_KEY = ["mine"] as const;
@@ -40,6 +36,26 @@ const failureText = (error: unknown) =>
 	error instanceof ApiError
 		? error.message
 		: "The mine could not do that. Try again.";
+
+/**
+ * Sends a bundle of hits, and once more when no answer comes. Its own key: two
+ * bundles of as many hits are not one request, and one bundle counts once.
+ * `leaving`: the page may be gone before there is time for a second try.
+ */
+export const sendHits = (
+	hits: number,
+	leaving = false,
+	options?: ReplayOptions
+): Promise<MineDigResult> =>
+	withReplay(
+		(idempotencyKey) =>
+			api.post<MineDigResult>(
+				"/api/mine/dig",
+				{ hits },
+				{ idempotencyKey, keepalive: leaving }
+			),
+		{ retries: leaving ? 0 : 1, ...options }
+	);
 
 export function useMine(initial: MineState) {
 	const queryClient = useQueryClient();
@@ -91,17 +107,12 @@ export function useMine(initial: MineState) {
 				return;
 			}
 			waiting.current = 0;
-			const send = () =>
-				api.post<MineDigResult>(
-					"/api/mine/dig",
-					{ hits },
-					// Its own key: two bundles of as many hits are not one request.
-					{ idempotencyKey: newIdempotencyKey(), keepalive: leaving }
-				);
 			const sent = leaving
 				? // Another answer may come in later than this one: read the mine again.
-					line.now(send).then(refresh, failed)
-				: line.after(send).then((result) => put(result.state), failed);
+					line.now(() => sendHits(hits, true)).then(refresh, failed)
+				: line
+						.after(() => sendHits(hits))
+						.then((result) => put(result.state), failed);
 			sent.finally(() => setUnseen((count) => count - hits));
 		},
 		[failed, line, put, refresh]

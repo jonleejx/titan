@@ -36,10 +36,10 @@ import { countLabel, formatNumberFull } from "@/lib/format";
 import { qualityColor } from "@/lib/items";
 
 import { EggKinds } from "../egg-kinds";
-import { useEveryOwnPet } from "../pet-api";
+import { useAwayPets, useEveryOwnPet } from "../pet-api";
 import { petChoices } from "../pet-choice";
 import { DEX_RARITIES } from "../petdex/dex-list";
-import { useAwayPets, useFavouritePets, useFeedPets } from "./mine-api";
+import { useFavouritePets, useFeedPets } from "./mine-api";
 import {
 	everyPet,
 	isMineFiltered,

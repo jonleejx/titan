@@ -101,6 +101,22 @@ export const sendStrike = (
 		options
 	);
 
+/**
+ * Casts, and again while no answer comes. The same key gets the line that is
+ * out already, so a lost answer does not leave it in the water unseen.
+ */
+export const sendCast = (
+	body: { calm: boolean; cut: boolean },
+	options?: ReplayOptions
+): Promise<FishingCastResult> =>
+	withReplay(
+		(idempotencyKey) =>
+			api.post<FishingCastResult>("/api/fishing/cast", body, {
+				idempotencyKey,
+			}),
+		options
+	);
+
 function firstPhase({ line }: FishingState): Phase {
 	if (!line) {
 		return { kind: "idle" };
@@ -188,8 +204,7 @@ export function useRound({
 		}
 		const cut = phase.kind === "out";
 		setPhase({ kind: "casting" });
-		api
-			.post<FishingCastResult>("/api/fishing/cast", { calm, cut })
+		sendCast({ calm, cut })
 			.then((line) => {
 				restUntil.current = Date.now() + CAST_REST_MS;
 				setPhase({ calm: line.calm, kind: "waiting", line: line.line });

@@ -18,6 +18,7 @@ import type {
 	SetPetTitleResponse,
 } from "@hype/contracts/pets/api";
 import { petEggFunction, petEggOf } from "@hype/contracts/pets/eggs";
+import type { AwayPetsResponse } from "@hype/contracts/pets/mine";
 import {
 	keepPreviousData,
 	useMutation,
@@ -34,7 +35,7 @@ import { api } from "@/lib/api-client";
 import { useAttemptKey } from "@/lib/attempt-keys";
 import { toast } from "@/lib/toast";
 
-import { missingPets, withRest } from "./pet-choice";
+import { missingPets, ownPetIn, withRest } from "./pet-choice";
 import { type PetAction, petRefusal } from "./pet-words";
 
 /** Below the inventory's key: whatever changes the inventory reloads it. */
@@ -48,16 +49,25 @@ export const useOwnPets = (enabled = true) =>
 		queryKey: PETS_KEY,
 	});
 
+/** The pets on an expedition, in a stadium, for sale or in an auction. */
+export const useAwayPets = () =>
+	useQuery({
+		queryFn: () => api.get<AwayPetsResponse>("/api/pets/mine/away"),
+		queryKey: [...PETS_KEY, "away"],
+	});
+
 /** Most pages of pets a picker reads: a thousand pets. */
 const PICKER_PAGES = 10;
 
 /**
  * Every pet, for a picker: the first page at once, then the others. `note`
- * says which pets are not in the list, null when all of them are.
+ * says which pets are not in the list, null when all of them are. With
+ * `wanted`, the id of one pet, the others are only read to find that one.
  */
-export function useEveryOwnPet() {
+export function useEveryOwnPet(wanted?: string) {
 	const first = useOwnPets();
-	const all = first.data?.pages ?? 1;
+	const found = wanted && first.data && ownPetIn(first.data, wanted);
+	const all = found ? 1 : (first.data?.pages ?? 1);
 	const pages = Math.min(all, PICKER_PAGES);
 	const rest = useQuery({
 		enabled: pages > 1,

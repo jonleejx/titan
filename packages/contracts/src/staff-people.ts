@@ -120,7 +120,7 @@ export interface SubscriberRow {
 	name: string;
 	/** ISO date; `null` for lifetime. */
 	plusUntil: string | null;
-	/** A live subscription that is not set to cancel. */
+	/** A subscription not set to cancel, also while a refused payment is retried. */
 	renews: boolean;
 	/** First Titan Plus payment, grant, coupon, pass or trial; `null` when unknown. */
 	since: string | null;

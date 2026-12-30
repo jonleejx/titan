@@ -95,6 +95,7 @@ export function emailReceipt(order: {
 				paidAt: order.paidAt.toISOString(),
 				productArt: receiptArt(payment?.slug, payment?.fulfilment),
 				productName: order.productName || "Titan order",
+				waitsForStaff: payment?.slug === "exchange",
 			},
 			idempotencyKey: `receipt:${order.polarOrderId}`,
 			kind: "receipt",

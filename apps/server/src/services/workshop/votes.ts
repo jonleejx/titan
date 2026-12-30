@@ -2,7 +2,6 @@
 // create (costs a voting ticket), edit, delete, close/accept and ballots
 // (normal ballots pay a random credit reward; ticket ballots cost tickets).
 // Reads live in ./vote-queries, pure rules in ./vote-rules.
-import { hasSameOptions, SAME_OPTIONS_MESSAGE } from "@hype/contracts/polls";
 import {
 	mongoose,
 	type ReviewResult,
@@ -38,6 +37,11 @@ import { consumeVotingTickets } from "./tickets";
 import { BALLOT_TX, openBallot, voteClosedError } from "./vote-ballot";
 import { keepBetTerms } from "./vote-bet-lock";
 import { countBallot, endVoteBets } from "./vote-bet-settle";
+import {
+	assertOptionsDiffer,
+	assertOptionsKept,
+	cleanOptions,
+} from "./vote-options";
 import { canEditVote, findVisibleVote, ownerMayClose } from "./vote-queries";
 import { editedQuiz, newQuiz, saveQuiz } from "./vote-quiz";
 import type { QuizInput } from "./vote-quiz-rules";
@@ -81,16 +85,6 @@ function rewardsFor(actor: Actor, input: Partial<VoteInput>) {
 		);
 	}
 	return { maxReward: max, minReward: min };
-}
-
-const cleanOptions = (options: string[]) =>
-	options.map((o) => o.trim()).filter((o) => o.length > 0);
-
-/** Nobody could tell two options with the same words apart. */
-function assertOptionsDiffer(options: readonly string[]): void {
-	if (hasSameOptions(options)) {
-		throw new WorkshopError(422, "SAME_OPTIONS", SAME_OPTIONS_MESSAGE);
-	}
 }
 
 const VOTE_POST_LABELS = {
@@ -245,6 +239,7 @@ export async function updateVote(actor: Actor, id: string, input: VoteInput) {
 			{ endsAt, options, responses },
 			session
 		);
+		await assertOptionsKept(vote._id, options, responses, session);
 		const set: Record<string, unknown> = {
 			allowMultiple: input.allowMultiple,
 			allowVotingTickets: input.allowVotingTickets,

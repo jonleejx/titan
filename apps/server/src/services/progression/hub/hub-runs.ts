@@ -121,6 +121,8 @@ interface RunRow {
 	/** The entry fee paid for it (#214). */
 	entryFee?: { refundedAt?: Date | null } | null;
 	lastProgressAt?: Date | null;
+	/** What was taken when it ended late (#5944). */
+	lateFeeCents?: number | null;
 	pinned?: boolean | null;
 	playedSeconds?: number | null;
 	rewardedAt?: Date | null;
@@ -171,7 +173,7 @@ function runCard(
 		graceEndsAt: active ? isoOrNull(clock.graceEndsAt) : null,
 		id: String(run._id),
 		lastProgressAt: isoOrNull(run.lastProgressAt),
-		lateFeeCents: lateFeeOf(info),
+		lateFeeCents: run.lateFeeCents ?? lateFeeOf(info),
 		lockedReason: null,
 		offerEndsAt: null,
 		pinned: run.pinned === true,
@@ -207,6 +209,7 @@ const runsOf = (userId: Id, statuses: readonly RunStatus[], limit?: number) => {
 			contractId: 1,
 			entryFee: 1,
 			lastProgressAt: 1,
+			lateFeeCents: 1,
 			pinned: 1,
 			playedSeconds: 1,
 			rewardedAt: 1,

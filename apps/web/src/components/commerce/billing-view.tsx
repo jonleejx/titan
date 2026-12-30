@@ -112,7 +112,7 @@ export function BillingView({ initial }: { initial: BillingHistory | null }) {
 										<TableRow>
 											<TableHead>#</TableHead>
 											<TableHead>Bill for</TableHead>
-											<TableHead>Paid on</TableHead>
+											<TableHead>Date</TableHead>
 											<TableHead className="text-right">Total</TableHead>
 											<TableHead className="text-right">Status</TableHead>
 										</TableRow>
@@ -143,10 +143,16 @@ export function BillingView({ initial }: { initial: BillingHistory | null }) {
 													)}
 												</TableCell>
 												<TableCell className="text-right tabular-nums">
-													{formatUsd(d.amountCents, d.currency)}
+													{d.amountCents > 0
+														? formatUsd(d.amountCents, d.currency)
+														: "—"}
 												</TableCell>
 												<TableCell className="text-right">
-													<Badge>Paid</Badge>
+													{d.amountCents > 0 ? (
+														<Badge>Paid</Badge>
+													) : (
+														<Badge variant="secondary">Free</Badge>
+													)}
 												</TableCell>
 											</TableRow>
 										))}

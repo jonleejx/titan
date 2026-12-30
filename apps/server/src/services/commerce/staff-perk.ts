@@ -103,17 +103,28 @@ export async function cardSubscription(
 		: "payment-failed";
 }
 
-/** Players with a live Polar subscription that is not set to cancel. */
-export async function renewingUserIds(userIds: Id[]): Promise<Set<string>> {
+/** Which of these players have a subscription that matches `rule`. */
+async function subscribedUserIds(
+	userIds: Id[],
+	rule: typeof CHARGING_SUBSCRIPTION | typeof RENEWING_SUBSCRIPTION
+): Promise<Set<string>> {
 	if (userIds.length === 0) {
 		return new Set();
 	}
 	const ids = await PlusSubscriptionModel.distinct("userId", {
-		...RENEWING_SUBSCRIPTION,
+		...rule,
 		userId: { $in: userIds },
 	});
 	return new Set(ids.map(String));
 }
+
+/** Players with a live Polar subscription that is not set to cancel. */
+const renewingUserIds = (userIds: Id[]) =>
+	subscribedUserIds(userIds, RENEWING_SUBSCRIPTION);
+
+/** `hasChargingPlus` for many players at once. */
+export const chargingUserIds = (userIds: Id[]) =>
+	subscribedUserIds(userIds, CHARGING_SUBSCRIPTION);
 
 /** Whether a card subscription of the player charges again (CHARGING_SUBSCRIPTION). */
 export async function hasChargingPlus(userId: Id): Promise<boolean> {

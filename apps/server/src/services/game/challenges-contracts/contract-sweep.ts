@@ -95,7 +95,7 @@ async function chargeOverdue(
 			await releasePlayerSlots(info.id, now, session);
 		}
 		const balance = (await getBalances(run.userId, session))?.credits ?? 0;
-		const fee = Math.min(
+		let fee = Math.min(
 			contractOverdueFeeCents(info?.level ?? 1),
 			Math.max(0, balance)
 		);
@@ -111,14 +111,24 @@ async function chargeOverdue(
 				if (!(error instanceof InsufficientFunds)) {
 					throw error;
 				}
+				fee = 0;
 			}
 		}
+		await ContractRunModel.updateOne(
+			{ _id: run._id },
+			{ $set: { lateFeeCents: fee } },
+			{ session }
+		);
+		const contract = `your contract '${info?.name ?? ""}'`;
 		await NotificationModel.create(
 			[
 				{
 					category: "system",
 					createdAt: now,
-					message: `You have been charged $${(fee / 100).toFixed(2)} for failing to complete your contract '${info?.name ?? ""}' 2 days after it was due.`,
+					message:
+						fee > 0
+							? `You have been charged $${(fee / 100).toFixed(2)} for failing to complete ${contract} 2 days after it was due.`
+							: `You did not complete ${contract} within 2 days after it was due. Nothing was charged.`,
 					payload: { href: "/contracts", runId: String(run._id) },
 					recipientId: run.userId,
 					title: "Contract overdue",
