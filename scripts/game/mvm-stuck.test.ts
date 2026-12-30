@@ -30,6 +30,7 @@ const navfix = read("titan-mvm/navfix.sp");
 const doors = read("titan-mvm/navfix-doors.sp");
 const rows = read("titan-mvm/navfix-rows.sp");
 const giants = read("titan-mvm/navfix-giants.sp");
+const lifts = read("titan-mvm/navfix-lifts.sp");
 const guide = read("titan-mvm/guide.sp");
 const guideShow = read("titan-mvm/guide-show.sp");
 
@@ -428,6 +429,26 @@ describe("stuck MvM robots (#1543)", () => {
 		expect(giants).toContain("#define NAVFIX_GIANT_OVER 1.5 ");
 		expect(body(giants, "public Action Timer_NavFixGiants(")).toContain(
 			'"m_flModelScale") <= NAVFIX_GIANT_OVER'
+		);
+	});
+
+	test("the lifts of pl_aquarius and plr_matterhorn turn their track in a safe way (#5765)", () => {
+		expect(navfix).toContain('#include "titan-mvm/navfix-lifts.sp"');
+		// Before the part that is for mvm_ maps only: these two are not.
+		const init = body(doors, "void NavFix_OnMapInit(");
+		expect(init.indexOf("NavFix_LiftsOnMapInit(map);")).toBeGreaterThan(0);
+		expect(init.indexOf("NavFix_LiftsOnMapInit(map);")).toBeLessThan(
+			init.indexOf('StrContains(map, "mvm_"')
+		);
+		// The maps' own line, as it is in their entities, and a line without NetProps.
+		expect(lifts).toContain(
+			'#define NAVFIX_LIFT_UNSAFE "NetProps.SetPropVector(self, `m_angRotation`, NetProps.GetPropVector(caller, `m_angRotation`))"'
+		);
+		expect(lifts).toContain(
+			'#define NAVFIX_LIFT_SAFE "self.SetLocalAngles(caller.GetLocalAngles())"'
+		);
+		expect(body(lifts, "void NavFix_LiftsOnMapInit(")).toContain(
+			"entry.Update(k, NULL_STRING, value);"
 		);
 	});
 
