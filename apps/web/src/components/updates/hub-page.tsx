@@ -15,9 +15,10 @@ import { pageMetadata } from "@/lib/seo";
 import { HubDrafts, HubEditorActions } from "./hub-editor-actions";
 import {
 	hubHref,
+	hubNoindex,
 	hubQuery,
 	hubTitle,
-	oldestFirst,
+	mayBeEmpty,
 	type RawHubParams,
 	readHubParams,
 } from "./hub-params";
@@ -40,11 +41,15 @@ export async function hubMetadata(
 ): Promise<Metadata> {
 	const params = readHubParams(await searchParams, blog);
 	const { seo, title } = UPDATES_PAGES[blog ? "blog" : "updates"];
-	// A year or page has an address of its own; a search or the list the other
-	// way round is not indexed.
+	// The page reads the same list, so this one costs no second request.
+	const list =
+		mayBeEmpty(params) && !hubNoindex(params)
+			? await apiGetPublic<UpdatesPage>("/api/updates", hubQuery(params))
+			: null;
+	// A year or page has an address of its own.
 	const base = pageMetadata({
 		description: seo,
-		noindex: Boolean(params.q) || oldestFirst(params),
+		noindex: hubNoindex(params, list?.items.length),
 		path: hubHref({ ...params, q: "" }),
 		title: hubTitle(title, params),
 	});

@@ -61,6 +61,18 @@ const sortParam = (p: HubParams) =>
 /** The list shows the oldest entry first (a search has its own order). */
 export const oldestFirst = (p: HubParams) => p.sort === "oldest" && !p.q;
 
+/** A page, year or label that may hold no entries at all. */
+export const mayBeEmpty = (p: HubParams) =>
+	p.page > 1 || p.year !== undefined || Boolean(p.type && p.type !== "blog");
+
+/**
+ * Not for search results: a search, the list the other way round, and a list
+ * with nothing on it, such as a page past the last one (`shown`: how many
+ * entries it has, when that was read).
+ */
+export const hubNoindex = (p: HubParams, shown?: number) =>
+	Boolean(p.q) || oldestFirst(p) || shown === 0;
+
 /**
  * The page's title in a tab, a search result and a shared link. Every label,
  * year and page has an address of its own, so its title names them:

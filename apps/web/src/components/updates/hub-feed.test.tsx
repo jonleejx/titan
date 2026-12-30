@@ -10,8 +10,10 @@ import { HubFeed, joinPages, nextPageOf, rangeText } from "./hub-feed";
 import {
 	type HubParams,
 	hubHref,
+	hubNoindex,
 	hubQuery,
 	hubTitle,
+	mayBeEmpty,
 	readHubParams,
 } from "./hub-params";
 
@@ -74,6 +76,26 @@ describe("the label in the address", () => {
 		expect(hubQuery(params).type).toBe("blog");
 		expect(String(hubHref(params))).toBe("/blog?year=2017");
 		expect(String(hubHref(params, { type: null, year: null }))).toBe("/blog");
+	});
+});
+
+describe("what search engines may list", () => {
+	test("a page past the last one is not listed, a page with entries is", () => {
+		const past = readHubParams({ page: "9999" }, true);
+		expect(mayBeEmpty(past)).toBe(true);
+		expect(hubNoindex(past, 0)).toBe(true);
+		expect(hubNoindex(past, 24)).toBe(false);
+	});
+	test("a year or a label can be empty too, the plain lists are not asked", () => {
+		expect(mayBeEmpty(readHubParams({ year: "1999" }))).toBe(true);
+		expect(mayBeEmpty(readHubParams({ type: "promo" }))).toBe(true);
+		expect(mayBeEmpty(readHubParams({}))).toBe(false);
+		expect(mayBeEmpty(readHubParams({}, true))).toBe(false);
+		expect(hubNoindex(readHubParams({}, true))).toBe(false);
+	});
+	test("a search and the oldest first stay out", () => {
+		expect(hubNoindex(readHubParams({ q: "sniper" }))).toBe(true);
+		expect(hubNoindex(readHubParams({ sort: "oldest" }))).toBe(true);
 	});
 });
 
