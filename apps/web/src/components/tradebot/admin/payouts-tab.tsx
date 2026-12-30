@@ -96,6 +96,10 @@ export function PayoutsTab() {
 	if (!data) {
 		return <QueryError error={error} onRetry={() => refetch()} />;
 	}
+	const start =
+		Date.parse(data.notBefore) > Date.now()
+			? ` and cannot start before ${formatDateTime(data.notBefore)}`
+			: "";
 	const busy = approve.isPending || takeBack.isPending;
 	return (
 		<div className="space-y-3">
@@ -109,9 +113,8 @@ export function PayoutsTab() {
 					<PauseCircleIcon />
 					<AlertTitle>The bot does not send anything yet</AlertTitle>
 					<AlertDescription>
-						Sending is switched off and cannot start before{" "}
-						{formatDateTime(data.notBefore)}. Deliver withdrawals by hand from
-						the orders page, as before.
+						Sending is switched off{start}. Deliver withdrawals by hand from the
+						orders page, as before.
 					</AlertDescription>
 				</Alert>
 			)}

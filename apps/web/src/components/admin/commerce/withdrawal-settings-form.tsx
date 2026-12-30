@@ -148,7 +148,7 @@ function SettingsEditor({ data }: { data: WithdrawalSettingsResponse }) {
 				}
 				title="Requirements and daily limit"
 			/>
-			<form className="grid gap-4" onSubmit={submit}>
+			<form className="mt-3 grid gap-4" onSubmit={submit}>
 				<div className="grid gap-4 sm:grid-cols-2">
 					{FIELDS.map((f) => (
 						<Field key={f.key}>

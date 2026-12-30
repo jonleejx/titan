@@ -21,11 +21,12 @@ import {
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
-import { XIcon } from "lucide-react";
+import { PackageIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { staffPlayerHref } from "@/components/admin/kit/person";
 import { StackCell, StackTable } from "@/components/admin/kit/stack-table";
+import { EmptyState } from "@/components/admin/kit/surface";
 import { toastError } from "@/components/commerce/use-api-error";
 import { CurrencyAmount } from "@/components/core/currency-amount";
 import { ReasonDialog } from "@/components/core/reason-dialog";
@@ -204,9 +205,10 @@ export function OrdersQueue({ opened }: { opened: OrdersOfferFilter | null }) {
 				/>
 			) : null}
 			{data && rows.length === 0 ? (
-				<p className="rounded-xl bg-card p-4 text-muted-foreground text-sm">
-					{noOrdersText(view.player, view.status, Boolean(offerId))}
-				</p>
+				<EmptyState
+					icon={PackageIcon}
+					title={noOrdersText(view.player, view.status, Boolean(offerId))}
+				/>
 			) : null}
 			{rows.length > 0 ? (
 				<div className="rounded-xl bg-card p-2">

@@ -3,12 +3,6 @@
 import { unmetRequirementsText } from "@hype/contracts/withdrawal-limits";
 import { Button } from "@hype/ui/components/button";
 import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyTitle,
-} from "@hype/ui/components/empty";
-import {
 	Table,
 	TableBody,
 	TableCell,
@@ -17,10 +11,11 @@ import {
 	TableRow,
 } from "@hype/ui/components/table";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ShieldIcon } from "lucide-react";
+import { PackageIcon, ShieldIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { Person } from "@/components/admin/kit/person";
+import { EmptyState } from "@/components/admin/kit/surface";
 import { useNothingHidden } from "@/components/admin/kit/use-url-filters";
 import { CurrencyAmount } from "@/components/core/currency-amount";
 import { QueryView } from "@/components/site/query-state";
@@ -112,14 +107,11 @@ export function AdminOrdersQueue() {
 		<QueryView
 			data={data}
 			empty={
-				<Empty className="border border-dashed">
-					<EmptyHeader>
-						<EmptyTitle>Queue is empty</EmptyTitle>
-						<EmptyDescription>
-							No pending or failed delivery orders.
-						</EmptyDescription>
-					</EmptyHeader>
-				</Empty>
+				<EmptyState
+					hint="No pending or failed delivery orders."
+					icon={PackageIcon}
+					title="Queue is empty"
+				/>
 			}
 			error={error}
 			errorTitle="Couldn't load the order queue"
@@ -270,12 +262,13 @@ export function AdminUserOrders({ userId }: { userId: string }) {
 		>
 			{(shown) => {
 				const rows = filterOrders(shown.orders, filter);
+				const none = shown.orders.length === 0;
 				return (
 					<div className="space-y-4">
 						<div className="flex flex-wrap items-center gap-3 rounded-lg bg-tint p-3">
 							<Person
 								avatar={shown.user.avatar}
-								className="flex-1"
+								className="max-w-none flex-1"
 								id={userId}
 								name={shown.user.name}
 								steamId={shown.user.steamId}
@@ -310,7 +303,14 @@ export function AdminUserOrders({ userId }: { userId: string }) {
 								total={shown.orders.length}
 							/>
 						) : null}
-						<div className="rounded-lg bg-tint">
+						{none ? (
+							<EmptyState
+								hint="Orders this player places show here."
+								icon={PackageIcon}
+								title="No orders yet"
+							/>
+						) : null}
+						<div className="rounded-lg bg-tint" hidden={none}>
 							<Table>
 								<TableHeader>
 									<TableRow>

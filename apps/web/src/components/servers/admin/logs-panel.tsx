@@ -49,7 +49,7 @@ export function LogsPanel() {
 		queryKey: ["servers", "admin", "connects"],
 	});
 	return (
-		<div className="grid gap-4 xl:grid-cols-2">
+		<div className="grid items-start gap-4 xl:grid-cols-2">
 			<PanelCard contentClassName="px-0" title="Seed requests">
 				<ListState
 					emptyTitle="No seed requests"

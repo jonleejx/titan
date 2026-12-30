@@ -1,5 +1,8 @@
 import { type RefObject, useEffect } from "react";
 
+/** The lit one: a link to this page, or the open tab of a tab list. */
+const LIT = '[aria-current="page"], [role="tab"][aria-selected="true"]';
+
 /** The widest fade at an edge of the bar, in px (scroll-fade.css). */
 const EDGE_FADE = 32;
 
@@ -18,7 +21,7 @@ export function useLitTabInView(
 ) {
 	useEffect(() => {
 		const el = ref.current;
-		const lit = active && el?.querySelector('[aria-current="page"]');
+		const lit = active && el?.querySelector(LIT);
 		if (!(el && lit) || typeof IntersectionObserver === "undefined") {
 			return;
 		}

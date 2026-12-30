@@ -233,6 +233,13 @@
 	.rail-row-group {
 		padding-right: 2.25rem;
 	}
+	/* A name too long for the open rail ends in an ellipsis before the chevron,
+	   not under it: the rail less its 1rem edge, the icon and that room. */
+	.rail-row-group > .rail-label:not([data-quiet] *, [data-quiet-word]) {
+		max-width: calc(var(--rail-open-width) - 6.25rem);
+		overflow-x: clip;
+		text-overflow: ellipsis;
+	}
 	/* The chevron that opens or shuts a row's pages (it turns from right to
 	   down). In the open rail it ends the row, inside its pill. In the closed
 	   rail it takes the right third of the icon's box and shows only on a

@@ -226,7 +226,7 @@ export function AdminCoupons({ isRoot }: { isRoot: boolean }) {
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-3">
-				<div className="flex flex-wrap gap-2">
+				<div className="flex flex-wrap items-center gap-2">
 					<SearchField
 						label="Search codes"
 						onChange={setSearch}

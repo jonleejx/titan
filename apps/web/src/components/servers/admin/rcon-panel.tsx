@@ -9,13 +9,7 @@ import {
 	CardTitle,
 } from "@hype/ui/components/card";
 import { Field, FieldLabel } from "@hype/ui/components/field";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@hype/ui/components/select";
+import { OptionSelect } from "@hype/ui/components/option-select";
 import { Skeleton } from "@hype/ui/components/skeleton";
 import {
 	Table,
@@ -30,6 +24,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckIcon, TerminalIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
+import { EmptyState } from "@/components/admin/kit/surface";
 import {
 	IN_PLACE,
 	useUrlFilters,
@@ -144,26 +139,17 @@ export function RconPanel() {
 						}}
 					>
 						<Field>
-							<FieldLabel>Server</FieldLabel>
-							<Select
-								items={(data?.online ?? []).map((s) => ({
+							<FieldLabel htmlFor="rcon-server">Server</FieldLabel>
+							<OptionSelect
+								id="rcon-server"
+								onValueChange={(host) => setFilters({ host })}
+								options={(data?.online ?? []).map((s) => ({
 									label: serverLine(s),
 									value: s.id,
 								}))}
-								onValueChange={(v) => setFilters({ host: String(v ?? "") })}
+								placeholder="Select a server"
 								value={serverId}
-							>
-								<SelectTrigger aria-label="Server" className="w-full">
-									<SelectValue placeholder="- Select a server -" />
-								</SelectTrigger>
-								<SelectContent>
-									{(data?.online ?? []).map((s) => (
-										<SelectItem key={s.id} value={s.id}>
-											{serverLine(s)}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
+							/>
 						</Field>
 						<Field>
 							<FieldLabel htmlFor="rcon-command">Command</FieldLabel>
@@ -194,7 +180,11 @@ export function RconPanel() {
 				</CardContent>
 			</Card>
 			<PanelCard contentClassName="px-0" title="Recent RCONs">
-				<RecentTable recent={data?.recent ?? []} />
+				{data?.recent.length ? (
+					<RecentTable recent={data.recent} />
+				) : (
+					<EmptyState title="No commands yet" />
+				)}
 			</PanelCard>
 		</div>
 	);
