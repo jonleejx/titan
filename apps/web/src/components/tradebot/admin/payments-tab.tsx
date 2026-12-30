@@ -16,6 +16,7 @@ import {
 import { QueryError } from "@/components/site/query-state";
 import { RelativeTime } from "@/components/site/relative-time";
 import { api } from "@/lib/api-client";
+import { livePoll } from "@/lib/query-policy";
 
 import { ProductAmount } from "../panel/product-amount";
 import { itemsLabel } from "../panel/view";
@@ -38,6 +39,10 @@ const COLUMNS: AdminColumn[] = [
 	{ label: "" },
 ];
 
+type PaymentsPage = Paged<AdminKeyPayment> & {
+	totals: { keys: number; payments: number };
+};
+
 /** Ledger of received keys and refined: search, filters, order and the refund / dispute flag. */
 export function PaymentsTab() {
 	const { set, view } = usePaymentsView();
@@ -54,13 +59,16 @@ export function PaymentsTab() {
 	const query = paymentsQuery(view, 1);
 
 	const payments = useInfiniteQuery({
-		getNextPageParam: nextPageParam,
+		getNextPageParam: (last: PaymentsPage) => nextPageParam(last),
 		initialPageParam: 1,
 		queryFn: ({ pageParam }) =>
-			api.get<
-				Paged<AdminKeyPayment> & { totals: { keys: number; payments: number } }
-			>("/api/tradebot/admin/payments", { ...query, page: pageParam }),
+			api.get<PaymentsPage>("/api/tradebot/admin/payments", {
+				...query,
+				page: pageParam,
+			}),
 		queryKey: [...ADMIN_KEY, "payments", query],
+		// The bot adds and reverses payments while staff watch.
+		refetchInterval: livePoll(20_000),
 	});
 	const filtered = Boolean(query.q || query.refund || query.source);
 	const data = payments.data?.pages[0];

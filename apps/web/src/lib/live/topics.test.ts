@@ -163,6 +163,8 @@ const OWN_KEYS = new Set([
 	"components/supply/admin/rotation/use-rotation.ts",
 	"components/supply/hooks.ts",
 	"components/titles/titles-view.tsx",
+	"components/tradebot/admin/donations-tab.tsx",
+	"components/tradebot/admin/payments-tab.tsx",
 	"components/tradebot/admin/payouts-tab.tsx",
 	"components/tradebot/panel/donate-card.tsx",
 	"components/tradebot/panel/use-bot-config.ts",

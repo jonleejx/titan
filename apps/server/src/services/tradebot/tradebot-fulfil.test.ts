@@ -17,7 +17,14 @@ import { claimOrder, getOfferRecord, listUnfulfilled } from "./bot-orders";
 import { fulfilOrder } from "./fulfil";
 import { claimSentOffer } from "./order-offers";
 import { cancelOrder, createOrder, expireStaleOrders } from "./orders";
-import { adminFlagRefund, adminFulfil } from "./refunds";
+import { listPaymentsToVerify } from "./payments-verify";
+import {
+	adminFlagRefund,
+	adminFulfil,
+	recordTradeVerification,
+} from "./refunds";
+import { listTradeCases } from "./trade-cases";
+import { TRADE_STATUS } from "./trade-states";
 import {
 	acceptedOrder,
 	assets,
@@ -326,6 +333,11 @@ describe("a cancelled order the player still paid", () => {
 			await claimSentOffer({ orderId: order.id, tradeOfferId }, late)
 		).toEqual({ result: "extra" });
 		expect((await profileOf(user.userId))?.plusUntil).toBeUndefined();
+		const heldCases = async () =>
+			(await listTradeCases("held", String(user.userId))).cases;
+		expect(await heldCases()).toMatchObject([
+			{ orderId: order.id, reason: "PAID_LATE", tradeOfferId },
+		]);
 
 		await expect(
 			fulfilOrder(botFulfil(order.id, tradeOfferId, assets(2)), config)
@@ -347,6 +359,8 @@ describe("a cancelled order the player still paid", () => {
 			"fulfilled"
 		);
 		expect((await getOfferRecord(tradeOfferId))?.state).toBe("fulfilled");
+		// paid out: no longer a case for staff
+		expect(await heldCases()).toEqual([]);
 	});
 });
 
@@ -387,6 +401,58 @@ describe("refund flag (backend-2, refund ledger)", () => {
 		await expect(
 			adminFlagRefund(payment.id, adminId, { note: "again", revokePlus: true })
 		).rejects.toMatchObject({ code: "ALREADY_FLAGGED" });
+	});
+});
+
+describe("refund flag and Steam", () => {
+	test("another admin flags the payment of an admin", async () => {
+		const { order, tradeOfferId, user } = await acceptedOrder(1);
+		const { payment } = await fulfilOrder(
+			botFulfil(order.id, tradeOfferId, assets(2)),
+			config
+		);
+		await expect(
+			adminFlagRefund(payment.id, user.userId, {
+				note: "keys returned",
+				revokePlus: false,
+			})
+		).rejects.toMatchObject({ code: "PAYMENT_OWN", status: 403 });
+		const doc = await KeyPaymentModel.findById(payment.id).lean();
+		expect(doc?.refund?.flaggedAt).toBeUndefined();
+	});
+
+	test("a payment flagged with nothing taken back is still read on Steam, until it is reversed", async () => {
+		const { order, tradeOfferId } = await acceptedOrder(1);
+		const { payment } = await fulfilOrder(
+			botFulfil(order.id, tradeOfferId, assets(2)),
+			config
+		);
+		await adminFlagRefund(payment.id, new ObjectId(), {
+			note: "disputed",
+			revokePlus: false,
+		});
+		const isDue = async (days: number) =>
+			(
+				await listPaymentsToVerify(
+					new Date(Date.now() + days * 86_400_000 + 60_000),
+					1000
+				)
+			).some((p) => p.tradeOfferId === tradeOfferId);
+		expect(await isDue(1)).toBe(true);
+		expect(
+			await recordTradeVerification({
+				tradeOfferId,
+				tradeStatus: TRADE_STATUS.FullSupportRollback,
+			})
+		).toEqual({ reversed: true });
+		const doc = await KeyPaymentModel.findById(payment.id).lean();
+		expect(doc?.refund).toMatchObject({
+			automatic: true,
+			note: "disputed",
+			reason: "STEAM_ROLLBACK",
+		});
+		expect(doc?.refund?.revokedMs).toBeGreaterThan(0);
+		expect(await isDue(2)).toBe(false);
 	});
 });
 

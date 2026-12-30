@@ -17,7 +17,7 @@ import { recordDonationStatus } from "./donations";
 import { TradebotError } from "./errors";
 import { takeBackPayout } from "./exchange-credit";
 import { type FulfilResult, fulfilOrder } from "./fulfil";
-import { toVerify } from "./payments-verify";
+import { STILL_PAID, toVerify } from "./payments-verify";
 import {
 	type Id,
 	type OrderLean,
@@ -63,6 +63,10 @@ async function writeRefundFlag(
 				{ _id: payment._id },
 				{
 					$set: {
+						// Steam reversed a payment that staff had only flagged.
+						...(options.automatic
+							? { "refund.automatic": true, "refund.reason": options.reason }
+							: {}),
 						"refund.owedAmount": revoked.owedAmount,
 						"refund.revokedAmount": revoked.revokedAmount,
 						"refund.revokedMs": revoked.revokedMs,
@@ -171,6 +175,20 @@ const tellReversed = (
 		session
 	);
 
+/** 403: staff leave their own payment to somebody else, as with a fulfil by hand (./fulfil). */
+function assertNotOwnPayment(
+	payment: PaymentLean,
+	adminId: Id | undefined
+): void {
+	if (adminId && String(payment.userId) === String(adminId)) {
+		throw new TradebotError(
+			403,
+			"PAYMENT_OWN",
+			"Another admin has to handle your own payment"
+		);
+	}
+}
+
 /**
  * Flag a payment refunded: removes its Donation (monthly goal, top
  * supporters, billing), marks the PaymentOrder refunded and the order, and
@@ -189,6 +207,7 @@ function refundPayment(
 		if (!payment) {
 			throw new TradebotError(404, "PAYMENT_NOT_FOUND", "Payment not found");
 		}
+		assertNotOwnPayment(payment, options.adminId);
 		const flagged = Boolean(payment.refund?.flaggedAt);
 		const before: Revoked = {
 			owedAmount: payment.refund?.owedAmount ?? 0,
@@ -241,8 +260,8 @@ export async function listGemPaymentsBehind(
 	}
 	const payments = await KeyPaymentModel.find({
 		product: "gems",
+		...STILL_PAID,
 		receivedAt: { $gte: new Date(now.getTime() - VERIFY_WINDOW_MS) },
-		"refund.flaggedAt": { $exists: false },
 		source: "bot",
 		userId: order.userId,
 	})
@@ -265,7 +284,7 @@ export async function listGemPaymentsBehind(
  * Countered or Canceled after it was accepted) reverses the payment: refund
  * flag, what it gave taken back (what was already spent is recorded as owed
  * and staff are told), Donation removed, payer notified and blocked from
- * trading with the bot again. All in one commit: a flagged payment is never
+ * trading with the bot again. All in one commit: a reversed payment is never
  * checked again. The look is noted last, so a failed reversal stays due.
  */
 export async function recordTradeVerification(

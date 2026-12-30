@@ -11,6 +11,19 @@ export const toVerify = (p: PaymentLean) => ({
 });
 
 /**
+ * Payments that still gave the player something: not flagged, or flagged by
+ * staff without taking anything back. Steam can still reverse those.
+ */
+export const STILL_PAID = {
+	$nor: [
+		{ "refund.automatic": true },
+		{ "refund.owedAmount": { $gt: 0 } },
+		{ "refund.revokedAmount": { $gt: 0 } },
+		{ "refund.revokedMs": { $gt: 0 } },
+	],
+};
+
+/**
  * Bot payments and donations whose trade status is due for a re-check
  * (rollback detection). `orderId` is null for a donation. The one asked for
  * longest ago comes first, so trades without an answer hold nobody back.
@@ -26,7 +39,7 @@ export async function listPaymentsToVerify(now = new Date(), limit = 50) {
 	const [payments, donations] = await Promise.all([
 		KeyPaymentModel.find({
 			...due,
-			"refund.flaggedAt": { $exists: false },
+			...STILL_PAID,
 			source: "bot",
 		})
 			.sort({ verifyTriedAt: 1, _id: 1 })

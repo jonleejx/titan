@@ -93,6 +93,33 @@ export async function issueRenewalInvoices(now = new Date()) {
 
 const RENEWAL_ITEMS = [...STARTUP_RENEWAL_ITEM_IDS];
 
+type BilledInvoice = InvoiceDoc & { cycleDue?: Date };
+
+/**
+ * Staff moved the server's next payment past the date this invoice is for: the
+ * cycle was marked as paid, or the sponsor got a delay. The invoice of the new
+ * date decides about the server then. An invoice without a cycle is due when it
+ * expires, as the first one of an order is. A new order has no later invoice,
+ * so its first one always counts.
+ */
+function cycleMovedOn(
+	order: Pick<OrderDoc, "nextPaymentAt" | "status">,
+	invoice: Pick<BilledInvoice, "cycleDue" | "issuedAt">
+): boolean {
+	const due =
+		invoice.cycleDue?.getTime() ??
+		invoice.issuedAt.getTime() + INVOICE_WINDOW_MS;
+	return (
+		order.status !== "pending_payment" && order.nextPaymentAt.getTime() > due
+	);
+}
+
+const MOVED_ON = {
+	cancel: false,
+	message:
+		"An invoice issued to you 10 days ago has just expired. The next payment of your sponsored is on a later date, so nothing changes for your server.",
+};
+
 /** What happens to the server when one of its invoices expires (legacy _cron_cancellation.php). */
 export function expiryOutcome(
 	order: Pick<OrderDoc, "plan" | "status">,
@@ -131,8 +158,9 @@ export function expiryOutcome(
 /**
  * _cron_cancellation.php: unpaid invoices older than 10 days expire; the server
  * is cancelled when it was never set up, when a renewal of an active server
- * lapses, or when it was pending cancellation. (Legacy bug fixed: it updated
- * the order whose id equalled the *invoice* id.)
+ * lapses, or when it was pending cancellation, but not for a billing date that
+ * has moved on since. (Legacy bug fixed: it updated the order whose id equalled
+ * the *invoice* id.)
  */
 export async function expireOverdueInvoices(now = new Date()) {
 	const cutoff = new Date(now.getTime() - INVOICE_WINDOW_MS);
@@ -150,7 +178,7 @@ export async function expireOverdueInvoices(now = new Date()) {
 				status: "pending_payment",
 			})
 				.session(session)
-				.lean<InvoiceDoc>();
+				.lean<BilledInvoice>();
 			if (!invoice) {
 				return null;
 			}
@@ -168,7 +196,9 @@ export async function expireOverdueInvoices(now = new Date()) {
 			if (upd.modifiedCount === 0) {
 				return null;
 			}
-			const { cancel, message } = expiryOutcome(order, invoice.itemId);
+			const lapse = expiryOutcome(order, invoice.itemId);
+			const { cancel, message } =
+				lapse.cancel && cycleMovedOn(order, invoice) ? MOVED_ON : lapse;
 			if (cancel) {
 				await StartupOrderModel.updateOne(
 					{ _id: order._id, status: order.status },
@@ -211,7 +241,7 @@ export async function sendInvoiceReminders(now = new Date()) {
 		itemId: { $in: RENEWAL_ITEMS },
 		reminderSentAt: { $exists: false },
 		status: "pending_payment",
-	}).lean<(InvoiceDoc & { cycleDue?: Date })[]>();
+	}).lean<BilledInvoice[]>();
 	let sent = 0;
 	for (const inv of invoices) {
 		// biome-ignore lint/performance/noAwaitInLoops: one small transaction per invoice
@@ -222,7 +252,8 @@ export async function sendInvoiceReminders(now = new Date()) {
 			if (
 				!order ||
 				order.status === "pending_cancellation" ||
-				order.status === "cancelled"
+				order.status === "cancelled" ||
+				cycleMovedOn(order, inv)
 			) {
 				return false;
 			}
