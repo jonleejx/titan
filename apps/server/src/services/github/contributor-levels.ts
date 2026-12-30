@@ -6,8 +6,8 @@
 // another commit (#3276).
 //
 // Part of the 6-hour GitHub sync (jobs/pkg-core.ts, after the Contributor
-// badge, which also follows renamed logins) and of the sync right after a
-// player links GitHub (./contributors.ts). Every run counts everything again,
+// badge, which follows the renamed logins of committers) and of the sync right
+// after a player links GitHub (./contributors.ts). Every run counts all again,
 // so the first run is the backfill of past work and a rerun changes nothing;
 // src/scripts/backfill-contributor-levels.ts runs it by hand with a dry run.
 //
@@ -16,8 +16,10 @@
 // from the date the last one reached. Paced under the search rate limit (30 a
 // minute with GITHUB_SYNC_TOKEN, 10 without). Items count only when GitHub's
 // numeric user id matches the linked account, so a login taken over by someone
-// else counts nothing. A short fault is asked again (./ask.ts); a request that
-// still fails stops the run before anything is written.
+// else counts nothing. When the stored login finds nothing any more, GitHub is
+// asked for the account's login of today by that id. A short fault is asked
+// again (./ask.ts); a request that still fails stops the run before anything is
+// written.
 import {
 	CONTRIBUTOR_EXCLUDED_LABELS,
 	CONTRIBUTOR_LANDED_LABEL,
@@ -208,8 +210,8 @@ async function runQuery(
 }
 
 /**
- * One account's counts, or null when GitHub cannot search that login (422:
- * renamed or deleted; the count is kept until the login is known again).
+ * One login's counts, or null when GitHub cannot search that login (422:
+ * renamed or deleted).
  */
 async function countAccount(
 	search: Search,
@@ -246,6 +248,60 @@ async function countAccount(
 		from = last;
 	}
 	throw new GithubApiError(200, searchUrl(login, from), "too many results");
+}
+
+/** The login a GitHub account goes by today, or null when it is gone. */
+async function loginNow(
+	search: Search,
+	githubId: string
+): Promise<string | null> {
+	const url = `${API}/user/${githubId}`;
+	const res = await search(url);
+	if (res.status === 404) {
+		return null;
+	}
+	if (!res.ok) {
+		throw new GithubApiError(res.status, url, limitNote(res));
+	}
+	const body: unknown = await res.json();
+	const login = isRecord(body) ? body.login : null;
+	return typeof login === "string" && LOGIN_RE.test(login) ? login : null;
+}
+
+interface CountedRow {
+	accountId: string;
+	githubCompletedIssues?: number | null;
+	githubMergedPrs?: number | null;
+	username?: string | null;
+}
+
+/**
+ * An account's counts and the login they were found under. The account was
+ * renamed when its stored login is unknown to GitHub, or finds none of the work
+ * it had (someone else took the login): then the new one is counted. `counts`
+ * is null, and the stored ones are kept, while no login can be searched.
+ */
+async function countRow(
+	search: Search,
+	row: CountedRow,
+	signal?: AbortSignal
+): Promise<{ counts: ContributorCounts | null; login: string }> {
+	const login = row.username ?? "";
+	const counts = LOGIN_RE.test(login)
+		? await countAccount(search, login, row.accountId, signal)
+		: null;
+	const had = (row.githubCompletedIssues ?? 0) + (row.githubMergedPrs ?? 0);
+	if (counts && (had === 0 || counts.completedIssues + counts.mergedPrs > 0)) {
+		return { counts, login };
+	}
+	const renamed = await loginNow(search, row.accountId);
+	if (!renamed || renamed === login) {
+		return { counts, login };
+	}
+	return {
+		counts: await countAccount(search, renamed, row.accountId, signal),
+		login: renamed,
+	};
 }
 
 export interface LevelSyncResult {
@@ -295,11 +351,8 @@ export async function syncContributorLevels(
 	const search = searcher(options);
 	const writes: Parameters<typeof AccountModel.bulkWrite>[0] = [];
 	for (const account of accounts) {
-		const login = account.username ?? "";
-		const counts = LOGIN_RE.test(login)
-			? // biome-ignore lint/performance/noAwaitInLoops: one account at a time, under the search rate limit
-				await countAccount(search, login, account.accountId, options.signal)
-			: null;
+		// biome-ignore lint/performance/noAwaitInLoops: one account at a time, under the search rate limit
+		const { counts, login } = await countRow(search, account, options.signal);
 		const kept = counts ?? {
 			completedIssues: account.githubCompletedIssues ?? 0,
 			mergedPrs: account.githubMergedPrs ?? 0,
@@ -322,6 +375,7 @@ export async function syncContributorLevels(
 						githubCompletedIssues: counts.completedIssues,
 						githubCountedAt: now,
 						githubMergedPrs: counts.mergedPrs,
+						...(login === account.username ? {} : { username: login }),
 					},
 				},
 			},

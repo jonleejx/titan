@@ -320,6 +320,40 @@ describe("syncContributorLevels", () => {
 		expect(await countsOf(carol)).toEqual({ completedIssues: 1, mergedPrs: 0 });
 	});
 
+	test("a renamed account is counted under its new login", async () => {
+		const olga = await linkedPlayer(113, "olga-old");
+		const paul = await linkedPlayer(114, "paul-old");
+		await AccountModel.updateMany(
+			{ providerId: "github" },
+			{ $set: { githubCompletedIssues: 1, githubMergedPrs: 0 } }
+		);
+		const work = (userId: number) => ({
+			body: {
+				incomplete_results: false,
+				items: [item({ userId }), item({ userId })],
+			},
+		});
+		const github = fakeGithub({
+			"https://api.github.com/user/113": { body: { login: "olga-new" } },
+			"https://api.github.com/user/114": { body: { login: "paul-new" } },
+			[searchUrl("olga-new")]: work(113),
+			[searchUrl("olga-old")]: { body: { message: "x" }, status: 422 },
+			[searchUrl("paul-new")]: work(114),
+			// Someone else has this login now.
+			[searchUrl("paul-old")]: work(999),
+		});
+		const result = await syncContributorLevels({
+			fetch: github.fetch,
+			token: "t",
+			wait: noWait,
+		});
+		expect(result).toMatchObject({ changed: 2, checked: 2, skipped: 0 });
+		expect(await countsOf(olga)).toEqual({ completedIssues: 2, mergedPrs: 0 });
+		expect(await countsOf(paul)).toEqual({ completedIssues: 2, mergedPrs: 0 });
+		const rows = await AccountModel.find().sort({ accountId: 1 }).lean();
+		expect(rows.map((row) => row.username)).toEqual(["olga-new", "paul-new"]);
+	});
+
 	test("a failed or incomplete search writes nothing", async () => {
 		const dave = await linkedPlayer(105, "dave");
 		await linkedPlayer(106, "erin");
