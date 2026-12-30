@@ -22,12 +22,13 @@ import {
 	VoucherUseModel,
 } from "@hype/db";
 
+import { tradedCopies } from "../inventory/auto-slot-rules";
 import { NOT_BROKEN } from "../inventory/broken";
+import { copyRank } from "../inventory/use-order";
 import { NOT_WRAPPED } from "../inventory/wrapped";
 import { CommerceError } from "./errors";
 import { cleanItemName } from "./items";
 import type { Id } from "./purchase";
-import { sortBy } from "./sort";
 import type { ClientSession, ObjectId } from "./types";
 
 export interface VoucherRow {
@@ -93,19 +94,30 @@ export const voucherRefusal = (problem: DeadVoucher, after = "") =>
 		`${REFUSALS[problem].message}${after}`
 	);
 
-/** A copy of the voucher item that can be used up: a favourite one last. */
-const usableCopy = (
+/**
+ * The copy of the voucher item to use up: one in a trade goes after the others,
+ * a favourite one last (../inventory/use-order).
+ */
+async function usableCopy(
 	userId: Id,
 	itemId: ObjectId,
 	session: ClientSession | null
-) =>
-	InventoryItemModel.findOne(
+): Promise<{ _id: ObjectId } | undefined> {
+	const copies = await InventoryItemModel.find(
 		{ itemId, userId, ...NOT_BROKEN, ...NOT_WRAPPED },
-		"_id",
+		{ favourite: 1 },
 		{ session }
 	)
-		.sort(sortBy(["favourite", 1], ["shiny", 1], ["_id", 1]))
-		.lean<{ _id: ObjectId }>();
+		.sort({ shiny: 1, _id: 1 })
+		.lean<{ _id: ObjectId; favourite?: boolean | null }[]>();
+	if (copies.length < 2) {
+		return copies[0];
+	}
+	const traded = await tradedCopies(userId, session);
+	const rankOf = (copy: (typeof copies)[number]) =>
+		copyRank(copy, traded.has(String(copy._id)));
+	return copies.toSorted((a, b) => rankOf(a) - rankOf(b))[0];
+}
 
 /** Whether this player can use the voucher now. */
 async function checkVoucher(

@@ -19,6 +19,7 @@ import {
 	type PetChoice,
 	petChoices,
 	pickedLine,
+	togglePick,
 } from "../pet-choice";
 import { cannotFight } from "./stadium-words";
 
@@ -60,14 +61,10 @@ export function StadiumTeam({
 		return <NoPetYet />;
 	}
 	const most = fight ? STADIUM.challengePets : 1;
-	const team = ids.flatMap((id) => choices.find((one) => one.id === id) ?? []);
-	const toggle = (id: string) =>
-		setIds((before) => {
-			if (before.includes(id)) {
-				return before.filter((one) => one !== id);
-			}
-			return [...(most === 1 ? [] : before), id].slice(0, most);
-		});
+	// A pet that is gone, or that can't take part any more, is out of the team.
+	const team = ids.flatMap(
+		(id) => choices.find((one) => one.id === id && !one.blocked) ?? []
+	);
 	return (
 		<div className="space-y-3">
 			{team.length > 0 ? (
@@ -113,7 +110,7 @@ export function StadiumTeam({
 				loading={false}
 				meta={factsOf}
 				onOpenChange={setPicking}
-				onToggle={({ id }) => toggle(id)}
+				onToggle={({ id }) => setIds(togglePick(team, id, most))}
 				open={picking}
 				picked={team.map(({ id }) => id)}
 				title={fight ? "Pick the pets that fight" : "Pick the pet that guards"}

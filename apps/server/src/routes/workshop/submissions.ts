@@ -161,13 +161,14 @@ export const submissionRoutes = new Hono<AppEnv>()
 		validate("param", idParam),
 		validate("json", submissionEditBody),
 		async (c) => {
-			const { changelog, ...input } = c.req.valid("json");
+			const { changelog, lastChangeId, ...input } = c.req.valid("json");
 			return c.json(
 				await updateSubmission(
 					actorOf(c),
 					c.req.valid("param").id,
 					input,
-					changelog
+					changelog,
+					lastChangeId
 				)
 			);
 		}

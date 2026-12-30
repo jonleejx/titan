@@ -11,7 +11,6 @@ import { Skeleton } from "@hype/ui/components/skeleton";
 import { HeartIcon } from "lucide-react";
 import { useState } from "react";
 
-import { useInvalidateInventory } from "@/components/inventory/hooks";
 import { ItemPickerDialog } from "@/components/items/picker/item-picker";
 import { QueryError } from "@/components/site/query-state";
 import { formatCreditsFull } from "@/lib/format";
@@ -71,7 +70,6 @@ function Litter({
 	ready: boolean;
 }) {
 	const breed = useBreedPets();
-	const refresh = useInvalidateInventory();
 	if (!odds.data) {
 		return odds.error ? (
 			<QueryError
@@ -93,10 +91,7 @@ function Litter({
 				className="max-sm:w-full"
 				disabled={!ready}
 				onClick={() =>
-					breed.mutate(
-						{ petIds: parents.map(({ id }) => id), price },
-						{ onError: refresh }
-					)
+					breed.mutate({ petIds: parents.map(({ id }) => id), price })
 				}
 			>
 				<HeartIcon />

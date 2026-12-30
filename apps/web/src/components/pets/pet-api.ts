@@ -31,6 +31,7 @@ import {
 	INVENTORY_KEY,
 	useInvalidateInventory,
 } from "@/components/inventory/hooks";
+import { isOldList } from "@/components/inventory/old-list";
 import { api } from "@/lib/api-client";
 import { useAttemptKey } from "@/lib/attempt-keys";
 import { toast } from "@/lib/toast";
@@ -123,15 +124,32 @@ export function usePetOdds(enabled: boolean, fn?: string | null) {
 }
 
 /**
- * One write: a finished attempt frees its key, a lost answer keeps it. Nothing
- * is said when the player closed the 18+ question.
+ * Says why a write failed. When the server refused it, the page shows something
+ * old (a stadium somebody just took, a pet that was fed in the game): `refresh`
+ * reads it again. Nothing is said when the player closed the 18+ question.
  */
+export function petWriteFailed(
+	action: PetAction,
+	error: unknown,
+	refresh: () => void
+): void {
+	if (isAdultGateClosed(error)) {
+		return;
+	}
+	toast.error(petRefusal(action, error));
+	if (isOldList(error)) {
+		refresh();
+	}
+}
+
+/** One write: a finished attempt frees its key, a lost answer keeps it. */
 export function usePetWrite<Body, Answer>(
 	action: PetAction,
 	send: (body: Body, options: { idempotencyKey: string }) => Promise<Answer>,
 	onSuccess: (answer: Answer) => void
 ) {
 	const attempt = useAttemptKey();
+	const refresh = useInvalidateInventory();
 	return useMutation({
 		mutationFn: async (body: Body) => {
 			try {
@@ -141,11 +159,7 @@ export function usePetWrite<Body, Answer>(
 				throw error;
 			}
 		},
-		onError: (error) => {
-			if (!isAdultGateClosed(error)) {
-				toast.error(petRefusal(action, error));
-			}
-		},
+		onError: (error) => petWriteFailed(action, error, refresh),
 		onSuccess: (answer) => {
 			attempt.reset();
 			onSuccess(answer);

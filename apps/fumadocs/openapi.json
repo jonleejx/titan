@@ -48847,7 +48847,10 @@
 											{"type":"null"}
 										]
 									},
-									"timeLimitHours": {"default":null,"anyOf":[{"type":"integer","minimum":1,"maximum":720},{"type":"null"}]}
+									"timeLimitHours": {"default":null,"anyOf":[{"type":"integer","minimum":1,"maximum":720},{"type":"null"}]},
+									"version": {
+										"anyOf": [{"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},{"type":"null"}]
+									}
 								},
 								"required": ["description","enabled","endsAt","frequency","goal","hard","pay","startsAt","task"]
 							}
@@ -48971,9 +48974,10 @@
 												{"type":"null"}
 											]
 										},
-										"timeLimitHours": {"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]}
+										"timeLimitHours": {"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},
+										"version": {"type":["string","null"]}
 									},
-									"required": ["description","enabled","endsAt","frequency","goal","hard","holders","id","pay","plusOnly","rarity","scope","startsAt","task","timeLimitHours"],
+									"required": ["description","enabled","endsAt","frequency","goal","hard","holders","id","pay","plusOnly","rarity","scope","startsAt","task","timeLimitHours","version"],
 									"additionalProperties": false
 								}
 							}
@@ -49105,7 +49109,10 @@
 											{"type":"null"}
 										]
 									},
-									"timeLimitHours": {"default":null,"anyOf":[{"type":"integer","minimum":1,"maximum":720},{"type":"null"}]}
+									"timeLimitHours": {"default":null,"anyOf":[{"type":"integer","minimum":1,"maximum":720},{"type":"null"}]},
+									"version": {
+										"anyOf": [{"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},{"type":"null"}]
+									}
 								},
 								"required": ["description","enabled","endsAt","frequency","goal","hard","pay","startsAt","task"]
 							}
@@ -49248,7 +49255,10 @@
 											{"type":"null"}
 										]
 									},
-									"timeLimitHours": {"default":null,"anyOf":[{"type":"integer","minimum":1,"maximum":720},{"type":"null"}]}
+									"timeLimitHours": {"default":null,"anyOf":[{"type":"integer","minimum":1,"maximum":720},{"type":"null"}]},
+									"version": {
+										"anyOf": [{"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},{"type":"null"}]
+									}
 								},
 								"required": ["description","enabled","endsAt","frequency","goal","hard","pay","startsAt","task"]
 							}
@@ -77937,7 +77947,8 @@
 									"weaponRarity": {"default":"","anyOf":[{"type":"string","const":""},{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic","Sacred","Exotic","Corrupted","Lost"]}]},
 									"weaponSlot": {"default":"","anyOf":[{"type":"string","const":""},{"type":"string","enum":["Primary","Secondary","Melee","PDA"]}]},
 									"weaponStats": {"maxItems":30,"type":"array","items":{"type":"object","properties":{"description":{"type":"string","maxLength":400},"type":{"type":"string","maxLength":128}},"required":["description"]}},
-									"changelog": {"type":"object","properties":{"description":{"type":"string","maxLength":4000},"title":{"type":"string","maxLength":240}},"required":["title"]}
+									"changelog": {"type":"object","properties":{"description":{"type":"string","maxLength":4000},"title":{"type":"string","maxLength":240}},"required":["title"]},
+									"lastChangeId": {"anyOf":[{"type":"string","pattern":"^[a-f0-9]{24}$"},{"type":"null"}]}
 								},
 								"required": ["title","type","changelog"]
 							}
@@ -78225,7 +78236,8 @@
 									"options": {"maxItems":100,"type":"array","items":{"type":"string","maxLength":400}},
 									"quiz": {"anyOf":[{"type":"object","properties":{"correctOption":{"type":"integer","minimum":0,"maximum":99},"reward":{"type":"integer","minimum":0,"maximum":10000000}}},{"type":"null"}]},
 									"tags": {"default":[],"maxItems":20,"type":"array","items":{"type":"string","maxLength":64}},
-									"title": {"type":"string","maxLength":400}
+									"title": {"type":"string","maxLength":400},
+									"editedAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"null"}]}
 								},
 								"required": ["title"]
 							}

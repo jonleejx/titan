@@ -13,6 +13,7 @@ import {
 import { withTransaction } from "@hype/db/lib/tx";
 import { credit } from "@hype/db/lib/wallet";
 
+import type { EditVersion } from "../../lib/edit-version";
 import { cardMessage } from "../discord-feeds/card";
 import { postInBackground } from "../discord-feeds/post";
 import { discordText } from "../discord-feeds/text";
@@ -37,6 +38,7 @@ import { consumeVotingTickets } from "./tickets";
 import { BALLOT_TX, openBallot, voteClosedError } from "./vote-ballot";
 import { keepBetTerms } from "./vote-bet-lock";
 import { countBallot, endVoteBets } from "./vote-bet-settle";
+import { saveVoteEdit } from "./vote-edit-version";
 import {
 	assertOptionsDiffer,
 	assertOptionsKept,
@@ -202,8 +204,13 @@ export async function createVote(
 	return { id: String(voteId), replayed: false };
 }
 
-/** PATCH /votes/:id — legacy vote_edit.php "update". */
-export async function updateVote(actor: Actor, id: string, input: VoteInput) {
+/** PATCH /votes/:id (legacy vote_edit.php). `seen`: `editedAt` the form began with. */
+export async function updateVote(
+	actor: Actor,
+	id: string,
+	input: VoteInput,
+	seen?: EditVersion
+) {
 	const vote = await findVisibleVote(id, actor);
 	if (!canEditVote(vote, actor)) {
 		throw forbiddenError();
@@ -265,7 +272,7 @@ export async function updateVote(actor: Actor, id: string, input: VoteInput) {
 			assertOptionsDiffer(options);
 		}
 		await logVoteEdit(actor, vote, set, replaced ? options : null, session);
-		await VoteModel.updateOne({ _id: vote._id }, { $set: set }, { session });
+		await saveVoteEdit(vote, set, seen, session);
 		if (replaced) {
 			await VoteOptionModel.deleteMany({ voteId: vote._id }, { session });
 			await VoteOptionModel.insertMany(

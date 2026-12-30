@@ -3,12 +3,13 @@
 //
 // Run: bun test src/services/inventory/pets/care.test.ts
 import { beforeEach, describe, expect, test } from "bun:test";
-import { PET_FOOD_ITEM_TYPE } from "@hype/contracts/pets";
+import { PET_FOOD_ITEM_TYPE, PET_SLOT_ID } from "@hype/contracts/pets";
 import {
 	PET_FOODS,
 	type PetFoodKey,
 	petFoodFunction,
 } from "@hype/contracts/pets/care";
+import { loadoutLayer } from "@hype/contracts/preset-ids";
 import {
 	InventoryItemModel,
 	mongoose,
@@ -24,6 +25,8 @@ import {
 	type Player,
 	setupHistoryDb,
 } from "../history-test-helpers";
+import { equipItem } from "../loadout";
+import { changePreset } from "../presets/edit";
 import { feedPet, renamePet } from "./care";
 import { gamePets, myPets } from "./list";
 import { givePet } from "./testing";
@@ -256,6 +259,33 @@ describe("the lists", () => {
 		expect(game.foods).toEqual([
 			{ count: 1, key: "banana", name: "Second Banana" },
 			{ count: 3, key: "bread", name: "Bread" },
+		]);
+	});
+
+	test("in game start with the pets that walk, also the one of a class", async () => {
+		const medics = await givePet(player, { xp: 0 });
+		const shared = await givePet(player, { xp: 60 });
+		const high = await givePet(player, { xp: 600 });
+		await equipItem(player, shared.id, 0, PET_SLOT_ID);
+		await equipItem(player, medics.id, loadoutLayer(0, 5), PET_SLOT_ID);
+		const listed = async () =>
+			(await gamePets(player.userId, 0)).pets.map((pet) => [
+				pet.copy,
+				pet.equipped,
+			]);
+
+		// The pick of a class counts only while each class has its own.
+		expect(await listed()).toEqual([
+			[shared.id, true],
+			[high.id, false],
+			[medics.id, false],
+		]);
+
+		await changePreset(player, 0, { perClass: true });
+		expect(await listed()).toEqual([
+			[shared.id, true],
+			[medics.id, false],
+			[high.id, false],
 		]);
 	});
 });

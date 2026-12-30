@@ -43,6 +43,7 @@ import {
 	pickAMissionError,
 	type SubmissionInput,
 } from "./submission-fields";
+import { assertLastChange } from "./submission-last-change";
 import { canEditSubmission, findVisibleSubmission } from "./submission-queries";
 import { ratingSummary } from "./submission-rules";
 import {
@@ -56,13 +57,14 @@ import { setSubmissionVote } from "./submission-votes";
  * and stats, and appends a changelog entry (legacy linked to a missing
  * /workshop/edit page; changelogs were only ever "Submission Created"). Of a
  * mission, and of one staff accepted, only title, description, pictures and
- * tags change here.
+ * tags change here. `lastChangeId`: the last changelog entry the form showed.
  */
 export async function updateSubmission(
 	actor: Actor,
 	id: string,
 	input: SubmissionInput,
-	changelog: { description: string; title: string }
+	changelog: { description: string; title: string },
+	lastChangeId?: string | null
 ) {
 	const doc = await findVisibleSubmission(id, actor);
 	if (!canEditSubmission(doc, actor)) {
@@ -96,6 +98,7 @@ export async function updateSubmission(
 				"Staff just decided on this one. Reload the page and try again."
 			);
 		}
+		await assertLastChange(doc._id, lastChangeId, session);
 		await logIfStaff(
 			actor,
 			"edited workshop submission",

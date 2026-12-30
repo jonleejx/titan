@@ -37,7 +37,7 @@ export function OwnPetsPanel({
 						<li key={pet.id}>
 							<Link
 								className="flex flex-col gap-1.5 rounded-lg p-1.5 transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-								href={`/inventory?item=${pet.id}` as Route}
+								href={`/inventory/me?inspect=${pet.id}` as Route}
 								prefetch={false}
 							>
 								<ItemTile

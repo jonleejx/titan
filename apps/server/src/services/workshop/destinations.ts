@@ -317,20 +317,32 @@ export async function setPlacement(
 		throw new WorkshopError(409, "ALREADY_PLACED", "This item was placed.");
 	}
 	await withTransaction(async (session) => {
-		await WorkshopPlacementModel.updateOne(
-			{ submissionId: doc._id },
-			{ $set: { ...placement, updatedById: toObjectId(actor.id) } },
-			{ session, upsert: true }
-		);
 		// The item's own card and the staff editor show the price in credits.
-		await WorkshopSubmissionModel.updateOne(
-			{ _id: doc._id },
+		// First of all: staff may accept or close it while the pick is saved.
+		const res = await WorkshopSubmissionModel.updateOne(
+			{
+				_id: doc._id,
+				deleted: { $ne: true },
+				result: { $in: ["pending", null] },
+			},
 			{
 				$set: {
 					itemPrice: placement.currency === "credits" ? placement.price : 0,
 				},
 			},
 			{ session }
+		);
+		if (res.matchedCount === 0) {
+			throw new WorkshopError(
+				409,
+				"SUBMISSION_CHANGED",
+				"Staff just decided on this one. Reload the page and try again."
+			);
+		}
+		await WorkshopPlacementModel.updateOne(
+			{ submissionId: doc._id },
+			{ $set: { ...placement, updatedById: toObjectId(actor.id) } },
+			{ session, upsert: true }
 		);
 		// Staff vote on where it goes and for how much, too.
 		await changeWorkshopReview(

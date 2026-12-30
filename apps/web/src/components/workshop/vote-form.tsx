@@ -26,6 +26,7 @@ import { VOTES_PAGES } from "@/config/workshop-pages";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useInvalidateMe, useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api-client";
+import { sendAttempt, useAttemptKeys } from "@/lib/attempt-keys";
 import { countLabel } from "@/lib/format";
 import { roleOf } from "@/lib/staff-role";
 import { toast } from "@/lib/toast";
@@ -245,11 +246,21 @@ export function VoteForm({
 		title: title.trim(),
 	});
 
+	// The edit this form began with: the server refuses to save over a later one.
+	const [editedAt] = useState(v?.editedAt);
+	const edits = useAttemptKeys();
+	const sendEdit = (id: string) => {
+		const edit = { ...body(), editedAt };
+		return sendAttempt(edits, edit, (init) =>
+			api.patch<{ id: string }>(`/api/workshop/votes/${id}`, edit, init)
+		);
+	};
+
 	const queryClient = useQueryClient();
 	const save = useMutation({
 		mutationFn: (idempotencyKey: string) =>
 			editing && v
-				? api.patch<{ id: string }>(`/api/workshop/votes/${v.id}`, body())
+				? sendEdit(v.id)
 				: api.post<CreateVoteResult>("/api/workshop/votes", body(), {
 						idempotencyKey,
 					}),

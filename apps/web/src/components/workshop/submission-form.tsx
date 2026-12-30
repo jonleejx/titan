@@ -278,7 +278,7 @@ export function SubmissionForm({ initial }: { initial?: WorkshopDetail }) {
 	// The same edit after a lost answer is one line in the changelog.
 	const edits = useAttemptKeys();
 	const sendEdit = (id: string) => {
-		const body = toEditBody(form);
+		const body = toEditBody(form, initial);
 		return sendAttempt(edits, body, (init) =>
 			api.patch<{ id: string }>(`/api/workshop/submissions/${id}`, body, init)
 		);

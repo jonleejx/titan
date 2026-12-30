@@ -178,12 +178,22 @@ function WhoFor({
 }
 
 /**
+ * Refusals after which the same offer may be paid again at once: a changed
+ * price, and a first press the server is still busy with. That press keeps its
+ * request number, so the next one gets its order and pays nothing twice.
+ */
+const PAY_AGAIN: ReadonlySet<string> = new Set([
+	"IN_PROGRESS",
+	"PRICE_CHANGED",
+]);
+
+/**
  * Why this offer cannot be ordered now: the server's reason when it refused
  * the last try (409: sold out, limit reached, ended, a changed price), else
- * what the latest page says (sold out, ended, Titan+, the limit). `stopped`: the pay
- * button stays off; only a changed price may be paid again at once.
+ * what the latest page says (sold out, ended, Titan+, the limit). `stopped`: the
+ * pay button stays off (all but `PAY_AGAIN`).
  */
-function refusalOf(
+export function refusalOf(
 	offer: SupplyOffer,
 	hasPlus: boolean,
 	error: unknown,
@@ -199,7 +209,7 @@ function refusalOf(
 	return {
 		reason: refused?.message ?? block,
 		stopped:
-			block !== null || (refused !== null && refused.code !== "PRICE_CHANGED"),
+			block !== null || (refused !== null && !PAY_AGAIN.has(refused.code)),
 	};
 }
 

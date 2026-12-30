@@ -174,6 +174,27 @@ describe("create, read, edit, delete", () => {
 		expect(note?.message).toContain("Advertising");
 	});
 
+	test("two moderators at once: one takes it down, the owner hears it once", async () => {
+		const maker = await makeUser();
+		const second = await makeUser("mod");
+		const { id } = (await create(maker, { title: "Twice removed" })).body;
+		const path = `/collections/${id}/takedown`;
+		const logsBefore = await ServerLogModel.countDocuments({});
+		const replies = await Promise.all([
+			call("POST", path, mod, { reason: "First" }),
+			call("POST", path, second, { reason: "Second" }),
+		]);
+		expect(replies.map((reply) => reply.status).sort()).toEqual([200, 404]);
+		expect(await ServerLogModel.countDocuments({})).toBe(logsBefore + 1);
+		const notes = await NotificationModel.find({
+			recipientId: oid(maker.id),
+			type: "workshop.collection_removed",
+		}).lean();
+		expect(notes).toHaveLength(1);
+		const stored = await WorkshopCollectionModel.findById(id).lean();
+		expect(notes[0]?.message).toContain(String(stored?.remarks));
+	});
+
 	test(`a player owns at most ${WORKSHOP_COLLECTIONS_MAX} collections`, async () => {
 		const hoarder = await makeUser();
 		await WorkshopCollectionModel.insertMany(

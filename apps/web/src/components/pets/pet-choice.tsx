@@ -81,6 +81,26 @@ export function missingPets({
 		: null;
 }
 
+/**
+ * The team after a press on `id`: off when it was in, else added while there is
+ * room. With room for one, the new pet takes the place of the other. `team` has
+ * only pets that are still there, so one that is gone takes no place.
+ */
+export function togglePick(
+	team: readonly { id: string }[],
+	id: string,
+	most: number
+): string[] {
+	const ids = team.map((pet) => pet.id);
+	if (ids.includes(id)) {
+		return ids.filter((one) => one !== id);
+	}
+	if (most === 1) {
+		return [id];
+	}
+	return ids.length < most ? [...ids, id] : ids;
+}
+
 /** "2 of 3 picked", and which pets the list lacks. */
 export const pickedLine = (
 	picked: number,
