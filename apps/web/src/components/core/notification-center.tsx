@@ -23,7 +23,7 @@ import type {
 	CoreNotification,
 	NotificationSummary,
 } from "@/components/core/types";
-import { useLitTabInView } from "@/components/site/sub-nav";
+import { useLitTabInView } from "@/hooks/use-lit-tab-in-view";
 import { useInvalidateMe, useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api-client";
 import { instantView } from "@/lib/instant-save";

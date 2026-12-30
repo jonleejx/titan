@@ -8,12 +8,12 @@ import dynamic from "next/dynamic";
 import { type CSSProperties, useState } from "react";
 
 import { LocalTime } from "@/components/contracts-hub/hub-clock";
+import { useOpenedOnce } from "@/components/core/lazy-dialog";
 import { Num } from "@/components/core/num";
 import { ChallengeContractButton } from "@/components/servers/challenge-now/challenge-button";
 import { ContractWant } from "@/components/servers/interested/want-later";
 import { StepLink, StepMarker } from "@/components/steps/step-marker";
 import { foldWindow, type StepView } from "@/components/steps/step-model";
-import { StepPreview } from "@/components/steps/step-preview";
 import { CountStepper } from "@/components/steps/stepper";
 
 import { stepContract } from "../challenge-place";
@@ -36,7 +36,11 @@ import { objectiveNotes, StepObjectives } from "./step-objectives";
 import { PlusTile, RewardWords, StepReward, TrophyMark } from "./step-reward";
 import { RuleChips, stepRuleNotes } from "./step-rules";
 
-/* A chunk of its own, loaded when a step first opens. */
+/* Chunks of their own, loaded when a step first opens. */
+const StepPreview = dynamic(
+	() => import("@/components/steps/step-preview").then((m) => m.StepPreview),
+	{ ssr: false }
+);
 const FinishersList = dynamic(
 	() => import("./finishers-list").then((m) => m.FinishersList),
 	{ loading: () => <Skeleton className="h-10" />, ssr: false }
@@ -321,6 +325,7 @@ export function CampaignSteps({
 }) {
 	const [all, setAll] = useState(false);
 	const [openAt, setOpenAt] = useState<number | null>(null);
+	const previewed = useOpenedOnce(openAt !== null);
 	const { steps, ordered, set } = campaign;
 	const views = steps.map((step) => viewOf(step, campaign));
 	const [from, to] = all
@@ -374,38 +379,40 @@ export function CampaignSteps({
 				</Button>
 			) : null}
 			{hasBonus(campaign) ? <BonusRow campaign={campaign} /> : null}
-			<StepPreview
-				accent="var(--brand)"
-				action={(index) => {
-					const step = steps[index];
-					if (!step) {
-						return null;
-					}
-					const shared = {
-						contract: stepContract(set, step),
-						title: step.challenge.name ?? set.name,
-					};
-					return (
-						<>
-							<ChallengeContractButton {...shared} />
-							<ContractWant {...shared} id={step.challenge.id} />
-						</>
-					);
-				}}
-				heading={set.name}
-				index={openAt}
-				leaderboard={(index) => {
-					// A step that is not open yet has no leaderboard.
-					const step = steps[index]?.challenge;
-					return step && !(step.locked || start) ? (
-						<FinishersList id={step.id} type="challenge" />
-					) : null;
-				}}
-				nowMs={nowMs}
-				onIndex={setOpenAt}
-				ordered={ordered}
-				steps={views}
-			/>
+			{previewed ? (
+				<StepPreview
+					accent="var(--brand)"
+					action={(index) => {
+						const step = steps[index];
+						if (!step) {
+							return null;
+						}
+						const shared = {
+							contract: stepContract(set, step),
+							title: step.challenge.name ?? set.name,
+						};
+						return (
+							<>
+								<ChallengeContractButton {...shared} />
+								<ContractWant {...shared} id={step.challenge.id} />
+							</>
+						);
+					}}
+					heading={set.name}
+					index={openAt}
+					leaderboard={(index) => {
+						// A step that is not open yet has no leaderboard.
+						const step = steps[index]?.challenge;
+						return step && !(step.locked || start) ? (
+							<FinishersList id={step.id} type="challenge" />
+						) : null;
+					}}
+					nowMs={nowMs}
+					onIndex={setOpenAt}
+					ordered={ordered}
+					steps={views}
+				/>
+			) : null}
 		</div>
 	);
 }
