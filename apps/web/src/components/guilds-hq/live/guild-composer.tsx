@@ -11,10 +11,7 @@ import { errorToast, rewardToast } from "@/components/social/feedback";
 import { useDraftLinkCard } from "@/components/social/link-card";
 import { MarkdownEditor } from "@/components/social/markdown-editor";
 import type { PostOptionsButton as PostOptionsButtonType } from "@/components/social/post-options";
-import {
-	DEFAULT_REPLY_SETTINGS,
-	type ReplySettings,
-} from "@/components/social/post-options-model";
+import type { ReplySettings } from "@/components/social/post-options-model";
 import {
 	rulesAgreementDue,
 	rulesAgreementKey,
@@ -29,7 +26,13 @@ import { draftKey } from "@/lib/form-draft";
 import { sendWithPictures } from "@/lib/picture-hold";
 import { toast } from "@/lib/toast";
 
-import { type Audience, keptGuildPost } from "./guild-post-draft";
+import {
+	type Audience,
+	fillGuildPost,
+	type GuildPostDraft,
+	keptGuildPost,
+	NO_GUILD_POST,
+} from "./guild-post-draft";
 
 /** A feed post as the guild page reads it. */
 export type GuildFeedPost = FeedPost & {
@@ -70,8 +73,8 @@ export function GuildComposer({
 }) {
 	const me = useMe();
 	const invalidateMe = useInvalidateMe();
-	const [content, setContent] = useState("");
-	const [audience, setAudience] = useState<Audience>("guild");
+	const [content, setContent] = useState(NO_GUILD_POST.content);
+	const [audience, setAudience] = useState<Audience>(NO_GUILD_POST.audience);
 	const [editorKey, setEditorKey] = useState(0);
 	const [rulesOpen, setRulesOpen] = useState(false);
 	const [rulesMounted, setRulesMounted] = useState(false);
@@ -84,19 +87,18 @@ export function GuildComposer({
 	const box = useRef<HTMLDivElement>(null);
 	// Who can reply and quote, and approval (#788): sent only when changed.
 	const [settings, setSettings] = useState<ReplySettings>(
-		DEFAULT_REPLY_SETTINGS
+		NO_GUILD_POST.settings
 	);
 	const [optionsOpen, setOptionsOpen] = useState(false);
+	const fill = (draft: GuildPostDraft) => {
+		fillGuildPost(draft, { setAudience, setContent, setSettings });
+		setEditorKey((k) => k + 1);
+	};
 	// A refresh, Back or a new sign-in shows the unsent post again.
 	const clearDraft = useKeptDraft(
 		draftKey("guild-post", me.data?.user.id, path),
 		keptGuildPost({ audience, content, settings }),
-		(kept) => {
-			setAudience(kept.audience);
-			setContent(kept.content);
-			setSettings(kept.settings);
-			setEditorKey((k) => k + 1);
-		}
+		fill
 	);
 	// The card of the draft's first link (#237), which the author may remove.
 	const linkCard = useDraftLinkCard(content);
@@ -109,10 +111,10 @@ export function GuildComposer({
 			: { replyAudience: settings.replyAudience }),
 		...linkCard.choice,
 	};
+	// The choices go with the text: the next post is for the guild again.
 	const clear = () => {
-		setContent("");
+		fill(NO_GUILD_POST);
 		linkCard.reset();
-		setEditorKey((k) => k + 1);
 	};
 	const create = useMutation({
 		mutationFn: () =>
@@ -127,7 +129,6 @@ export function GuildComposer({
 		onSuccess: ({ post, reward }) => {
 			clearDraft();
 			clear();
-			setSettings(DEFAULT_REPLY_SETTINGS);
 			onPosted(post);
 			toast.success("Posted");
 			rewardToast(reward);

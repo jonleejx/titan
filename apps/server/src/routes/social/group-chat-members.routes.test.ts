@@ -20,6 +20,7 @@ import {
 import {
 	add,
 	askFirst,
+	block,
 	call,
 	everyRequest,
 	guildActor,
@@ -425,5 +426,23 @@ describe("bells", () => {
 		expect(JSON.stringify(bell)).not.toContain("secret");
 		await seen(ben, id, seq);
 		expect(await bells(ben, id)).toBe(0);
+	});
+
+	test("end with a look at the chat when nothing unread is left", async () => {
+		const [ana, ben, cleo] = await Promise.all([player(), player(), player()]);
+		const { id } = await start(ana, [ben, cleo]);
+		const sent = await say(ana, id, "wrong chat");
+		await call("DELETE", `/${id}/messages/${sent.id}`, ana);
+		expect(await bells(ben, id)).toBe(1);
+		expect((await read(ben, id)).unread).toBe(0);
+		expect(await bells(ben, id)).toBe(0);
+		// The next message rings again, and that bell waits for the reader.
+		await say(ana, id, "hello");
+		expect((await read(ben, id)).unread).toBe(1);
+		expect(await bells(ben, id)).toBe(1);
+		await block(ben, ana);
+		expect((await read(ben, id)).unread).toBe(0);
+		expect(await bells(ben, id)).toBe(0);
+		expect(await bells(cleo, id)).toBe(1);
 	});
 });

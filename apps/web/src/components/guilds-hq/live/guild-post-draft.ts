@@ -21,3 +21,17 @@ export const NO_GUILD_POST: GuildPostDraft = {
 /** What the tab keeps of a post being written: its choices go with its text. */
 export const keptGuildPost = (draft: GuildPostDraft): GuildPostDraft =>
 	draft.content ? draft : NO_GUILD_POST;
+
+/** Puts a draft in the box: its text and every choice made with it. */
+export const fillGuildPost = (
+	draft: GuildPostDraft,
+	box: {
+		setAudience: (audience: Audience) => void;
+		setContent: (content: string) => void;
+		setSettings: (settings: ReplySettings) => void;
+	}
+) => {
+	box.setAudience(draft.audience);
+	box.setContent(draft.content);
+	box.setSettings(draft.settings);
+};
