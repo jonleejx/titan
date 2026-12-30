@@ -12,7 +12,10 @@ import {
 	SearchField,
 	SortSelect,
 } from "@/components/admin/kit/controls";
-import { useUrlFilters } from "@/components/admin/kit/use-url-filters";
+import {
+	useNothingHidden,
+	useUrlFilters,
+} from "@/components/admin/kit/use-url-filters";
 import { ConfirmButton } from "@/components/core/confirm-button";
 import { CurrencyAmount } from "@/components/core/currency-amount";
 import { Num } from "@/components/core/num";
@@ -30,6 +33,7 @@ import {
 	filterMetalOrders,
 	METAL_SORTS,
 	METAL_WANTS,
+	showsMetalTools,
 } from "./metal-filters";
 import { toastError } from "./use-api-error";
 
@@ -181,7 +185,7 @@ function QueueRow({
 /** Address bar keys of the metal queue ("m": the delivery queue below shares the page). */
 const METAL_DEFAULTS = { mq: "", msort: "closing", mwant: "all" };
 
-/** The waiting orders with search, payout chips and order once there are two or more. */
+/** The waiting orders; search, payout chips and order once they are of use. */
 function MetalList({
 	isRoot,
 	orders,
@@ -189,7 +193,7 @@ function MetalList({
 	isRoot: boolean;
 	orders: MetalQueueRow[];
 }) {
-	const [raw, set] = useUrlFilters(METAL_DEFAULTS);
+	const [raw, set, memory] = useUrlFilters(METAL_DEFAULTS);
 	const filter = {
 		q: raw.mq,
 		sort: choiceOf(METAL_SORTS, raw.msort),
@@ -197,9 +201,10 @@ function MetalList({
 	};
 	const [text, setText] = useSearchText(filter.q, (mq) => set({ mq }));
 	const rows = filterMetalOrders(orders, filter);
+	useNothingHidden(memory, rows.length === 0);
 	return (
 		<div className="space-y-2">
-			{orders.length > 1 ? (
+			{showsMetalTools(orders.length, filter) ? (
 				<>
 					<FilterBar>
 						<SearchField

@@ -76,7 +76,13 @@ export function useSiteSearch(typed: string): SiteSearch {
 	const groups = foundGroups(
 		localGroups(
 			trimmed,
-			me ? { role: viewerOf(me)?.role, steamId: me.user.steamId } : null,
+			me
+				? {
+						role: viewerOf(me)?.role,
+						staff: Boolean(me.twoStep),
+						steamId: me.user.steamId,
+					}
+				: null,
 			flags
 		),
 		current ? searchResults(words, site.data?.sections).sections : [],

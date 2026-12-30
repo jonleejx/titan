@@ -24,6 +24,7 @@ import {
 	cleanCode,
 } from "@/components/security/two-step/code-input";
 import { NewBadge } from "@/components/site/new-badge";
+import { QueryError } from "@/components/site/query-state";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api-client";
 import { instantView, useInstantSave } from "@/lib/instant-save";
@@ -125,6 +126,17 @@ export function EmailCard() {
 	});
 
 	const { data } = status;
+	if (!data && status.error) {
+		return (
+			<SettingsCard id="email-settings" title={t("Email")}>
+				<QueryError
+					error={status.error}
+					onRetry={() => status.refetch()}
+					title={t("Couldn't load your settings")}
+				/>
+			</SettingsCard>
+		);
+	}
 	if (!data?.sendingEnabled) {
 		return null;
 	}

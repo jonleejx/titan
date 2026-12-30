@@ -261,6 +261,7 @@ export const NO_PREVIEW: Readonly<Record<string, string>> = {
 	"user-id": FACT,
 	username: TYPED,
 	"vote-results": MESSAGES,
+	"What's new": "Picks which numbers the menu shows, not how they look.",
 	"wishlist-back": MESSAGES,
 	"wishlist-sale": MESSAGES,
 	// Privacy

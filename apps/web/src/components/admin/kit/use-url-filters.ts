@@ -1,15 +1,15 @@
 "use client";
 
-import type { Route } from "next";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import {
 	addressList,
 	useAddressMemory,
 } from "@/components/site/address-memory";
+import { useWantedUrl, wantedUrl } from "@/components/site/wanted-url";
 
-import { memoryOf } from "./filter-memory";
+import { filterHref, memoryOf } from "./filter-memory";
 import { offerReset } from "./filter-resets";
 
 /** For the pages whose tabs switch in place. */
@@ -35,7 +35,9 @@ const replaceAddress = (href: string) =>
  * browser and come back when the address has none (#1623); `FilterBar` shows
  * the Reset button. A page whose tabs switch in place (usePageTab) passes
  * `IN_PLACE`: its filters then change the address without a page load, which
- * would start the whole page over on the tab's own route.
+ * would start the whole page over on the tab's own route. A second choice
+ * before the page of the first is here changes the address the first one asked
+ * for, so a search and then a filter are both kept.
  */
 export function useUrlFilters<K extends string>(
 	defaults: Record<K, string>,
@@ -45,7 +47,7 @@ export function useUrlFilters<K extends string>(
 	(patch: Partial<Record<K, string>>) => void,
 	FilterMemory,
 ] {
-	const router = useRouter();
+	const { go } = useWantedUrl();
 	const pathname = usePathname();
 	const params = useSearchParams();
 
@@ -76,30 +78,14 @@ export function useUrlFilters<K extends string>(
 
 	const setFilters = useCallback(
 		(patch: Partial<Record<K, string>>) => {
-			const next = new URLSearchParams(params.toString());
-			if (!("page" in patch)) {
-				next.delete("page");
-			}
-			for (const [key, value] of Object.entries(patch)) {
-				if (
-					value === undefined ||
-					value === "" ||
-					value === (defaults as Record<string, string>)[key]
-				) {
-					next.delete(key);
-				} else {
-					next.set(key, String(value));
-				}
-			}
-			const qs = next.toString();
-			const href = `${pathname}${qs ? `?${qs}` : ""}`;
+			const hrefOf = (wanted: URL) => filterHref(wanted, patch, defaults);
 			if (inPlace) {
-				replaceAddress(href);
+				replaceAddress(hrefOf(wantedUrl()));
 			} else {
-				router.replace(href as Route, { scroll: false });
+				go(hrefOf);
 			}
 		},
-		[defaults, inPlace, params, pathname, router]
+		[defaults, go, inPlace]
 	);
 
 	const memory = useMemo(

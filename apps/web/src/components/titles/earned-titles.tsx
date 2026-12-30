@@ -4,6 +4,7 @@ import type {
 	TitleHolderKind,
 	TitleHoldersRow,
 } from "@hype/contracts/title-holders";
+import { cn } from "@hype/ui/lib/utils";
 
 import {
 	Holder,
@@ -28,10 +29,25 @@ const playersWord = (count: number) =>
 const hiddenHolders = (row: TitleHoldersRow) =>
 	Math.max(0, row.count - row.holders.length);
 
+/**
+ * On a phone, where every holder has a line, a title is styled and laid out
+ * once it comes near the screen: all of them are thousands of elements, far
+ * under the first screen. The margin keeps what hangs over the card.
+ */
+const LATE_TITLE =
+	"max-sm:[content-visibility:auto] max-sm:[overflow-clip-margin:0.75rem]";
+
+/** How tall a title is on a phone, to keep its place until it is drawn. */
+const placeOf = (lines: number) => `auto ${3.5 + 2 * lines}rem`;
+
 function HolderRow({ row }: { row: TitleHoldersRow }) {
 	const hidden = hiddenHolders(row);
+	const lines = row.holders.length + (hidden > 0 ? 1 : 0);
 	return (
-		<li className="flex gap-3 rounded-2xl bg-muted/60 p-4">
+		<li
+			className={cn("flex gap-3 rounded-2xl bg-muted/60 p-4", LATE_TITLE)}
+			style={{ containIntrinsicBlockSize: placeOf(lines) }}
+		>
 			<TitleMark row={row} />
 			<div className="min-w-0 flex-1">
 				<div className="flex flex-wrap items-baseline gap-x-2">

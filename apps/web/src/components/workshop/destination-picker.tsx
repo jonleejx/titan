@@ -20,6 +20,7 @@ import { Skeleton } from "@hype/ui/components/skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { CurrencyAmount } from "@/components/core/currency-amount";
+import { QueryError } from "@/components/site/query-state";
 import { SIDE_TITLE } from "@/components/site/section-title";
 import { api } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
@@ -175,7 +176,7 @@ export function DestinationFields({
 	);
 }
 
-/** The Item Designer's picker, loading the live list. */
+/** The picker while a form loads the live list, or when that failed. */
 export function DestinationPicker({
 	onChange,
 	value,
@@ -183,9 +184,18 @@ export function DestinationPicker({
 	onChange: (value: PlacementDraft) => void;
 	value: PlacementDraft;
 }) {
-	const { data } = useQuery(destinationsQuery);
+	const { data, error, refetch } = useQuery(destinationsQuery);
 	if (!data) {
-		return <Skeleton className="h-16 w-full" />;
+		return error ? (
+			<QueryError
+				className="bg-tint"
+				error={error}
+				onRetry={refetch}
+				title="Couldn't load where it can go"
+			/>
+		) : (
+			<Skeleton className="h-16 w-full" />
+		);
 	}
 	return (
 		<DestinationFields
@@ -284,6 +294,9 @@ export function PlacementPanel({
 					</Button>
 				) : null}
 			</div>
+			{draft && !destinations.data ? (
+				<DestinationPicker onChange={setDraft} value={draft} />
+			) : null}
 			{draft && destinations.data ? (
 				<form
 					className="grid gap-3 rounded-2xl bg-card p-4"

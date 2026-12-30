@@ -42,7 +42,7 @@ import { livePoll } from "@/lib/query-policy";
 import { toast } from "@/lib/toast";
 
 import { chargeLabel, linesLabel, ORDER_STATUS_LABEL } from "../format";
-import { supplyOrdersQuery } from "./supply-filters";
+import { noOrdersText, supplyOrdersQuery } from "./supply-filters";
 import { SupplyOrderFilters, useSupplyOrdersView } from "./supply-list-filters";
 
 const STATUS_TONE: Record<SupplyOrderStatus, string> = {
@@ -94,15 +94,6 @@ const ACTIONS: Record<
 		label: "Refund",
 	},
 };
-
-function emptyText(searching: boolean, oneOffer: boolean): string {
-	if (searching) {
-		return "No order of a player matching this search.";
-	}
-	return oneOffer
-		? "Nobody ordered this offer in this state."
-		: "No order in this state.";
-}
 
 function Player({ player }: { player: SupplyPlayer }) {
 	const href = staffPlayerHref(player.id);
@@ -214,7 +205,7 @@ export function OrdersQueue({ opened }: { opened: OrdersOfferFilter | null }) {
 			) : null}
 			{data && rows.length === 0 ? (
 				<p className="rounded-xl bg-card p-4 text-muted-foreground text-sm">
-					{emptyText(Boolean(query.player), Boolean(offerId))}
+					{noOrdersText(view.player, view.status, Boolean(offerId))}
 				</p>
 			) : null}
 			{rows.length > 0 ? (

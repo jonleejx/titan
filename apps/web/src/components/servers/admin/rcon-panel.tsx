@@ -115,7 +115,8 @@ export function RconPanel() {
 	if (isPending) {
 		return <Skeleton className="h-64 w-full" />;
 	}
-	if (error) {
+	// What is loaded stays when a later refresh fails.
+	if (error && !data) {
 		return (
 			<QueryError
 				error={error}

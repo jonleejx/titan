@@ -80,7 +80,10 @@ const EDGE_FADE = 32;
  * over both places after the browser's own layout: asked for here, on a page
  * that still draws, they made it lay out everything one more time (#1459).
  */
-function useLitTabInView(ref: RefObject<HTMLElement | null>, active: string) {
+export function useLitTabInView(
+	ref: RefObject<HTMLElement | null>,
+	active: string
+) {
 	useEffect(() => {
 		const el = ref.current;
 		const lit = active && el?.querySelector('[aria-current="page"]');

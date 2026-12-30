@@ -165,6 +165,7 @@ function RegisterCard({
 			</p>
 			{open && event.canRegister ? (
 				<RsvpButtons
+					counts={event.counts}
 					eventId={event.id}
 					initial={event.myRsvp}
 					live={event.live}

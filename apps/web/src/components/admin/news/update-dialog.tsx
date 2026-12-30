@@ -31,7 +31,10 @@ import { useState } from "react";
 import { PictureField } from "@/components/core/picture-field";
 import { MarkdownEditor } from "@/components/social/markdown-editor";
 import { useFormErrors } from "@/hooks/use-form-errors";
+import { useMe } from "@/hooks/use-me";
+import { useKeptDraft } from "@/hooks/use-session-draft";
 import { ApiError, api } from "@/lib/api-client";
+import { draftKey } from "@/lib/form-draft";
 import { changeLists } from "@/lib/instant-save";
 import { toast } from "@/lib/toast";
 import { toViewerInput } from "@/lib/utc";
@@ -126,6 +129,21 @@ function UpdateForm({
 	);
 	// The end in game follows the date until staff set it themselves.
 	const [endSet, setEndSet] = useState(Boolean(stored?.gameUntil));
+	// Escape or a click next to the dialog closes it: the text is still there
+	// when it opens again. An edit keeps it for the version it started from.
+	const { data: me } = useMe();
+	const clearDraft = useKeptDraft(
+		draftKey(
+			"staff-update",
+			me?.user.id,
+			stored ? `${stored.id}:${stored.version}` : "new"
+		),
+		{ ...values, endSet },
+		({ endSet: wasSet, ...kept }) => {
+			setEndSet(wasSet);
+			setValues(kept);
+		}
+	);
 
 	const set =
 		(key: "body" | "cover" | "link" | "summary" | "title") =>
@@ -168,6 +186,7 @@ function UpdateForm({
 				() => saved
 			);
 			queryClient.invalidateQueries({ queryKey: STAFF_UPDATES_KEY });
+			clearDraft();
 			onDone();
 		},
 	});
@@ -396,7 +415,14 @@ function UpdateForm({
 				/>
 			</FieldGroup>
 			<DialogFooter>
-				<Button onClick={onDone} type="button" variant="secondary">
+				<Button
+					onClick={() => {
+						clearDraft();
+						onDone();
+					}}
+					type="button"
+					variant="secondary"
+				>
 					Cancel
 				</Button>
 				<Button busy={save.isPending} type="submit">

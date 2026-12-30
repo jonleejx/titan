@@ -23,6 +23,7 @@ import type {
 	CoreNotification,
 	NotificationSummary,
 } from "@/components/core/types";
+import { useLitTabInView } from "@/components/site/sub-nav";
 import { useInvalidateMe, useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api-client";
 import { instantView } from "@/lib/instant-save";
@@ -189,6 +190,8 @@ export function NotificationCenter({
 	const endRef = useLoadMoreOnView(list);
 
 	const visibleTabs = categoryTabs(byCategory, allCounts, view.category);
+	const chipsRef = useRef<HTMLElement>(null);
+	useLitTabInView(chipsRef, view.category ?? "all");
 
 	return (
 		<div className="grid gap-5 md:grid-cols-[232px_minmax(0,1fr)] md:gap-8">
@@ -227,6 +230,7 @@ export function NotificationCenter({
 				<nav
 					aria-label="Categories"
 					className="page-bleed relative -mt-1.5 flex gap-1.5 overflow-x-auto py-1.5 [scrollbar-width:none] md:hidden"
+					ref={chipsRef}
 				>
 					{visibleTabs.map((t) => (
 						<Chip

@@ -1,11 +1,9 @@
 "use client";
 
 import { itemTypeName } from "@hype/contracts/item-type-names";
-import { Badge } from "@hype/ui/components/badge";
 import { Checkbox } from "@hype/ui/components/checkbox";
 import { Label } from "@hype/ui/components/label";
 import { OptionSelect } from "@hype/ui/components/option-select";
-import { XIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { type ReactNode, useState } from "react";
 import { useOpenedOnce } from "@/components/core/lazy-dialog";
@@ -17,6 +15,7 @@ import { useWantedUrl } from "@/components/site/wanted-url";
 import { useMe } from "@/hooks/use-me";
 import { countLabel } from "@/lib/format";
 
+import { FilterPill } from "./filter-pill";
 import {
 	LENGTH_OPTIONS,
 	missionFilterLabel,
@@ -310,17 +309,15 @@ export function WorkshopToolbar({
 			{active.length > 0 ? (
 				<div className="flex flex-wrap items-center gap-1">
 					{active.map(({ key, value }) => (
-						<Badge
-							className="cursor-pointer"
+						<FilterPill
 							key={`${key}:${value}`}
-							onClick={() => toggle(key, value)}
-							variant="secondary"
-						>
-							{missionFilterLabel(key, value) ??
+							label={
+								missionFilterLabel(key, value) ??
 								LABELS[value] ??
-								itemTypeName(value)}
-							<XIcon />
-						</Badge>
+								itemTypeName(value)
+							}
+							onRemove={() => toggle(key, value)}
+						/>
 					))}
 				</div>
 			) : null}

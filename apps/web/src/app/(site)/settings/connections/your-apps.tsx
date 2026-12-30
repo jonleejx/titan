@@ -18,6 +18,7 @@ import { CopyButton } from "@/components/core/copy-button";
 import { SettingRow, SettingsCard } from "@/components/core/setting-controls";
 import { errorMessage } from "@/components/core/use-settings";
 import { QueryView } from "@/components/site/query-state";
+import { useLeaveWarning } from "@/hooks/use-leave-warning";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
@@ -76,6 +77,7 @@ function NewSecret({
 	secret: OauthAppSecret;
 }) {
 	const t = useT();
+	useLeaveWarning(true);
 	return (
 		<div className="my-3 space-y-2 rounded-lg bg-tint p-3" role="status">
 			<p className="font-medium text-sm">

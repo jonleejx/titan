@@ -10,26 +10,40 @@ import { BAN_APPEAL_TEXT_MAX } from "@hype/contracts/ban-appeal";
 import { Button } from "@hype/ui/components/button";
 import { Textarea } from "@hype/ui/components/textarea";
 import { ReplyIcon } from "lucide-react";
-import { useId, useState } from "react";
+import { useId } from "react";
 
 import { CaseSection, FoldSection } from "@/components/admin/kit/case-card";
 import { ViewerDate } from "@/components/core/viewer-date";
 import { MarkdownEditor } from "@/components/social/markdown-editor";
 import { useFormErrors } from "@/hooks/use-form-errors";
+import { useMe } from "@/hooks/use-me";
+import { useSessionDraft } from "@/hooks/use-session-draft";
+import { draftKey } from "@/lib/form-draft";
 import { toast } from "@/lib/toast";
 
 import { AppealMessages } from "./ban-appeal-messages";
 import { useAddAppealNote, useReplyToAppeal } from "./use-ban-appeals";
 
-/** A button until staff want to answer, then the box to write in. */
+const NO_REPLY = { message: "", open: false };
+const NO_NOTE = { text: "" };
+
+/**
+ * A button until staff want to answer, then the box to write in. What is typed
+ * stays in this tab until it is sent, so a refresh or Back keeps it.
+ */
 function ReplyForm({ number }: { number: number }) {
 	const id = useId();
-	const [open, setOpen] = useState(false);
-	const [message, setMessage] = useState("");
+	const { data: me } = useMe();
+	const [{ message, open }, setDraft, clearDraft] = useSessionDraft(
+		draftKey("staff-appeal-reply", me?.user.id, String(number)),
+		NO_REPLY
+	);
+	const setOpen = (next: boolean) =>
+		setDraft((draft) => ({ ...draft, open: next }));
 	const form = useFormErrors();
 	const reply = useReplyToAppeal(number, () => {
-		setMessage("");
-		setOpen(false);
+		clearDraft();
+		setDraft(NO_REPLY);
 		toast.success("Reply sent.");
 	});
 	if (!open) {
@@ -62,7 +76,7 @@ function ReplyForm({ number }: { number: number }) {
 					invalid={form.invalid(id)["aria-invalid"]}
 					maxLength={BAN_APPEAL_TEXT_MAX}
 					onChange={(next) => {
-						setMessage(next);
+						setDraft((draft) => ({ ...draft, message: next }));
 						form.clear(id);
 					}}
 					placeholder="Reply to the player"
@@ -100,10 +114,15 @@ export function Conversation({ appeal }: { appeal: AdminBanAppealDetail }) {
 /** Notes between staff; the player never sees them. */
 export function StaffNotes({ appeal }: { appeal: AdminBanAppealDetail }) {
 	const id = useId();
-	const [text, setText] = useState("");
+	const { data: me } = useMe();
+	const [{ text }, setDraft, clearDraft] = useSessionDraft(
+		draftKey("staff-appeal-note", me?.user.id, String(appeal.number)),
+		NO_NOTE
+	);
 	const form = useFormErrors();
 	const add = useAddAppealNote(appeal.number, () => {
-		setText("");
+		clearDraft();
+		setDraft(NO_NOTE);
 		toast.success("Note added.");
 	});
 	return (
@@ -142,7 +161,7 @@ export function StaffNotes({ appeal }: { appeal: AdminBanAppealDetail }) {
 					id={id}
 					maxLength={BAN_APPEAL_NOTE_MAX}
 					onChange={(e) => {
-						setText(e.target.value);
+						setDraft({ text: e.target.value });
 						form.clear(id);
 					}}
 					placeholder="Add a note for staff"

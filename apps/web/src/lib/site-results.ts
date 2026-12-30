@@ -20,7 +20,12 @@ import { type ProfilePlace, profileHref } from "@/config/profile-pages";
 import type { DocsResult } from "./docs/found";
 import { PAGE_RESULTS_MAX, pageResults } from "./page-search";
 import { askedFor } from "./search-question";
-import { entryGroup, entryHref, menuSettings } from "./settings-index";
+import {
+	entryGroup,
+	entryHref,
+	menuSettings,
+	settingsEntries,
+} from "./settings-index";
 import type { RevealTarget } from "./settings-reveal";
 
 export type FoundItem = SearchSection["items"][number] & {
@@ -39,6 +44,8 @@ export interface FoundGroup {
 
 export interface SearchViewer {
 	role?: string | null;
+	/** A staff account: its settings have the Security tab. */
+	staff?: boolean;
 	/** Null without a profile: then no page of their own is listed. */
 	steamId: string | null;
 }
@@ -119,8 +126,8 @@ function pageItems(
 		.slice(0, PAGE_RESULTS_MAX);
 }
 
-const settingItems = (query: string): FoundItem[] =>
-	menuSettings(query)
+const settingItems = (query: string, staff?: boolean): FoundItem[] =>
+	menuSettings(query, undefined, settingsEntries(staff))
 		.map(({ entry }) => ({
 			description: entryGroup(entry),
 			href: entryHref(entry),
@@ -175,7 +182,11 @@ export function localGroups(
 		},
 		...(viewer
 			? [
-					{ items: settingItems(query), key: "settings", title: "Settings" },
+					{
+						items: settingItems(query, viewer.staff),
+						key: "settings",
+						title: "Settings",
+					},
 					{
 						items: viewer.steamId
 							? achievementItems(query, viewer.steamId)

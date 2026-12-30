@@ -19,7 +19,11 @@ import { RelativeTime } from "@/components/site/relative-time";
 import { ListLoadMore, ListState } from "../../list-state";
 import { PanelCard } from "../panel-card";
 import { AnySelect } from "./any-select";
-import { EVENT_STATUSES, eventAuditParams } from "./event-filters";
+import {
+	EVENT_STATUSES,
+	eventAuditParams,
+	playerUnread,
+} from "./event-filters";
 import { type EventView, eventInput, statusOf } from "./event-view";
 import type { GameEventRow } from "./types";
 
@@ -40,6 +44,7 @@ export function EventsCard({
 	const [steamId, setSteamId] = useSearchText(view.player, (player) =>
 		onView({ player })
 	);
+	const unread = playerUnread(view.player);
 	const input = eventInput(view);
 	const filters = eventAuditParams(input);
 	const { items, query: events } = useCursorList<GameEventRow>({
@@ -51,38 +56,51 @@ export function EventsCard({
 		<PanelCard
 			contentClassName="px-0"
 			header={
-				<div className="flex flex-wrap items-center gap-2">
-					<AnySelect
-						anyLabel="Any status"
-						className="w-32"
-						label="Event status"
-						onChange={(status) => onView({ status })}
-						options={STATUS_OPTIONS}
-						value={statusOf(view)}
-					/>
-					<Input
-						aria-label="Event type"
-						className="w-44"
-						onChange={(e) => setType(e.target.value)}
-						placeholder="Type, e.g. items.equip"
-						value={type}
-					/>
-					<Input
-						aria-label="Player SteamID or profile link"
-						className="w-56"
-						onChange={(e) => setSteamId(e.target.value)}
-						placeholder="SteamID (any format) or profile link"
-						value={steamId}
-					/>
-					<div className="flex items-center gap-2 text-sm">
-						<Switch
-							checked={input.flagged}
-							id="game-events-flagged"
-							onCheckedChange={(on) => onView({ flagged: on ? "1" : "" })}
+				<>
+					<div className="flex flex-wrap items-center gap-2">
+						<AnySelect
+							anyLabel="Any status"
+							className="w-32"
+							label="Event status"
+							onChange={(status) => onView({ status })}
+							options={STATUS_OPTIONS}
+							value={statusOf(view)}
 						/>
-						<label htmlFor="game-events-flagged">Flagged only</label>
+						<Input
+							aria-label="Event type"
+							className="w-44"
+							onChange={(e) => setType(e.target.value)}
+							placeholder="Type, e.g. items.equip"
+							value={type}
+						/>
+						<Input
+							aria-describedby={unread ? "game-events-player-note" : undefined}
+							aria-label="Player SteamID or profile link"
+							className="w-56"
+							onChange={(e) => setSteamId(e.target.value)}
+							placeholder="SteamID (any format) or profile link"
+							value={steamId}
+						/>
+						<div className="flex items-center gap-2 text-sm">
+							<Switch
+								checked={input.flagged}
+								id="game-events-flagged"
+								onCheckedChange={(on) => onView({ flagged: on ? "1" : "" })}
+							/>
+							<label htmlFor="game-events-flagged">Flagged only</label>
+						</div>
 					</div>
-				</div>
+					{unread ? (
+						<p
+							className="text-sm text-warning"
+							id="game-events-player-note"
+							role="status"
+						>
+							This is not a full SteamID or a /profiles/ link, so you see the
+							events of every player.
+						</p>
+					) : null}
+				</>
 			}
 			headerClassName="space-y-3"
 			title="Event audit"

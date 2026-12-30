@@ -23,14 +23,15 @@ interface Draft {
 	color: string;
 	description: string;
 	name: string;
-	priority: number;
+	/** As typed: a number would put a 0 in an emptied field, and eat a minus. */
+	priority: string;
 }
 
 const toDraft = (c?: Category): Draft => ({
 	color: c?.color ?? "",
 	description: c && c.description !== "No description." ? c.description : "",
 	name: c?.name ?? "",
-	priority: c?.priority ?? 0,
+	priority: String(c?.priority ?? 0),
 });
 
 /** From 640px on the tags are a table: every row and the names above it. */
@@ -147,7 +148,7 @@ function Row({
 					aria-label={`Priority of ${tag}`}
 					id={field.priority}
 					onChange={(e) => {
-						set("priority", Number(e.target.value) || 0);
+						set("priority", e.target.value);
 						form.clear(field.priority);
 					}}
 					type="number"
@@ -211,7 +212,7 @@ export function TagManager({ initial }: { initial: Category[] }) {
 		color: cleanColor(d.color),
 		description: d.description,
 		name: d.name,
-		priority: d.priority,
+		priority: Number(d.priority) || 0,
 	});
 	const save = useMutation({
 		mutationFn: ({ id, draft }: { id?: string; draft: Draft }) =>

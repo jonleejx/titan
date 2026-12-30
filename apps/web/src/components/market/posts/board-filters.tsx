@@ -4,6 +4,7 @@ import { plainText } from "@hype/contracts/colour-codes";
 import { Button } from "@hype/ui/components/button";
 import { PopoverSheet } from "@hype/ui/components/popover-sheet";
 import { SheetBody } from "@hype/ui/components/sheet-parts";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { XIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -39,7 +40,10 @@ function ItemFilter({
 				<span className="truncate font-medium">{value.label}</span>
 				<Button
 					aria-label={`Remove the filter ${label}: ${value.label}`}
-					onClick={() => onChange(null)}
+					onClick={(event) => {
+						keepFocusNear(event);
+						onChange(null);
+					}}
 					size="icon-xs"
 					type="button"
 					variant="ghost"

@@ -21,6 +21,7 @@ import { ShieldIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { Person } from "@/components/admin/kit/person";
+import { useNothingHidden } from "@/components/admin/kit/use-url-filters";
 import { CurrencyAmount } from "@/components/core/currency-amount";
 import { QueryView } from "@/components/site/query-state";
 import { RelativeTime } from "@/components/site/relative-time";
@@ -42,7 +43,11 @@ import {
 	useOrderFilters,
 	userChoices,
 } from "./order-filter-bar";
-import { filterOrders } from "./order-filters";
+import {
+	filterOrders,
+	hidesEveryOrder,
+	showsOrderFilters,
+} from "./order-filters";
 import type { ExchangeOrder, QueueRow } from "./types";
 import { ItemNames } from "./withdraw/item-strip";
 
@@ -101,7 +106,8 @@ export function AdminOrdersQueue() {
 	const action = useOrderAction(() =>
 		queryClient.invalidateQueries({ queryKey: ADMIN_ORDERS_KEY })
 	);
-	const { filter, setFilters } = useOrderFilters(false);
+	const { filter, memory, setFilters } = useOrderFilters(false);
+	useNothingHidden(memory, hidesEveryOrder(data?.items, filter));
 	return (
 		<QueryView
 			data={data}
@@ -250,7 +256,8 @@ export function AdminUserOrders({ userId }: { userId: string }) {
 	const action = useOrderAction(() =>
 		queryClient.invalidateQueries({ queryKey: key })
 	);
-	const { filter, setFilters } = useOrderFilters(true);
+	const { filter, memory, setFilters } = useOrderFilters(true);
+	useNothingHidden(memory, hidesEveryOrder(data?.orders, filter));
 	return (
 		<QueryView
 			data={data}
@@ -294,7 +301,7 @@ export function AdminUserOrders({ userId }: { userId: string }) {
 								</Button>
 							) : null}
 						</div>
-						{shown.orders.length > 1 ? (
+						{showsOrderFilters(shown.orders.length, filter) ? (
 							<OrderFilterBar
 								choices={userChoices(shown.orders)}
 								filter={filter}

@@ -20,6 +20,7 @@ import { api } from "@/lib/api-client";
 import { ADMIN_KEY_PAYMENTS_KEY } from "@/lib/live/query-keys";
 import { livePoll } from "@/lib/query-policy";
 
+import { ProductAmount } from "../panel/product-amount";
 import { type AdminColumn, AdminTable } from "./admin-table";
 import { SettleDebt } from "./settle-debt";
 
@@ -105,6 +106,8 @@ function HoldCell({ hold }: { hold: TradeCase["hold"] }) {
 }
 
 function CaseRow({ row }: { row: TradeCase }) {
+	// What is taken back is money: credits (in cents) or gems, never Titan+.
+	const currency = row.product === "credits" ? "credits" : "gems";
 	return (
 		<TableRow>
 			<StackCell className="whitespace-nowrap" label="When">
@@ -135,16 +138,19 @@ function CaseRow({ row }: { row: TradeCase }) {
 				) : null}
 			</StackCell>
 			<StackCell className="text-right tabular-nums" label="Taken back">
-				{row.revoked || "—"}
+				{row.revoked ? (
+					<ProductAmount months={0} payout={row.revoked} product={currency} />
+				) : (
+					"—"
+				)}
 			</StackCell>
 			<StackCell className="text-right tabular-nums" label="Owed">
 				{row.owed ? (
 					<>
-						<span className="font-medium text-destructive">{row.owed}</span>
-						<SettleDebt
-							currency={row.product === "credits" ? "credits" : "gems"}
-							userId={row.userId}
-						/>
+						<span className="font-medium text-destructive">
+							<ProductAmount months={0} payout={row.owed} product={currency} />
+						</span>
+						<SettleDebt currency={currency} userId={row.userId} />
 					</>
 				) : (
 					"—"

@@ -172,7 +172,11 @@ export function TagList({ tags }: { tags: string[] }) {
 	return (
 		<div className="flex flex-wrap gap-1">
 			{tags.map((tag) => (
-				<Badge key={tag} variant="secondary">
+				<Badge
+					className="wrap-anywhere h-auto max-w-full whitespace-normal"
+					key={tag}
+					variant="secondary"
+				>
 					{tag}
 				</Badge>
 			))}

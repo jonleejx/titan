@@ -16,16 +16,16 @@ import {
 } from "@tanstack/react-query";
 import { CrownIcon, GiftIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
 	InfiniteEnd,
 	nextPageParam,
 	uniqueItems,
 } from "@/components/site/infinite-list";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { api } from "@/lib/api-client";
 
+import { useSearchText } from "./content/use-search-text";
 import {
 	FilterBar,
 	FilterChips,
@@ -158,21 +158,15 @@ export function SubscribersManager({ viewerRole }: { viewerRole: string }) {
 	const isRoot = hasRole(viewerRole, "root");
 	const queryClient = useQueryClient();
 	const [filters, setFilters] = useUrlFilters(SUBSCRIBER_DEFAULTS);
-	const [text, setText] = useState(filters.q);
+	const [text, setText] = useSearchText(
+		filters.q,
+		(q) => setFilters({ q }),
+		MIN_QUERY_LENGTH
+	);
 	const [ending, setEnding] = useState<{
 		open: boolean;
 		row: SubscriberRow | null;
 	}>({ open: false, row: null });
-	const typed = useDebouncedValue(text.trim(), 300);
-	const q = typed.length >= MIN_QUERY_LENGTH ? typed : "";
-	// Only a settled keystroke writes the address; the filters change
-	// identity on every navigation and must not re-run this.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: see above
-	useEffect(() => {
-		if (q !== filters.q) {
-			setFilters({ q });
-		}
-	}, [q]);
 
 	const status = statusOf(filters.status);
 	const source = sourceOf(filters.source);

@@ -13,6 +13,7 @@ import {
 import { ApiError } from "@/lib/api-client";
 import { isTagEnd } from "@/lib/keys";
 import type { ReasonDialogText } from "./reason-dialog-view";
+import { cutTags, TAGS_MAX, withTags } from "./tags";
 
 /** Human message for a failed API call. */
 export function errorMessage(error: unknown): string {
@@ -142,21 +143,23 @@ export function TagsInput({
 	onChange: (tags: string[]) => void;
 }) {
 	const [draft, setDraft] = useState("");
+	const full = value.length >= TAGS_MAX;
 	const commit = () => {
-		const tags = draft
-			.split(",")
-			.map((t) => t.trim())
-			.filter((t) => t && !value.includes(t));
-		if (tags.length) {
-			onChange([...value, ...tags].slice(0, 20));
+		// Text that has no room stays in the field.
+		if (full) {
+			return;
+		}
+		const tags = withTags(value, draft);
+		if (tags.length > value.length) {
+			onChange(tags);
 		}
 		setDraft("");
 	};
-	return (
+	const field = (
 		<div className="flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-transparent bg-input px-1.5 py-1">
 			{value.map((tag) => (
 				<button
-					className="pointer-coarse:min-h-[44px] rounded-md bg-secondary px-1.5 pointer-coarse:px-3 py-0.5 text-xs hover:line-through"
+					className="pointer-coarse:min-h-[44px] rounded-md bg-secondary px-1.5 wrap-anywhere pointer-coarse:px-3 py-0.5 text-xs hover:line-through"
 					key={tag}
 					onClick={() => onChange(value.filter((t) => t !== tag))}
 					type="button"
@@ -169,7 +172,7 @@ export function TagsInput({
 				className="h-6 pointer-coarse:h-[36px] min-w-24 flex-1 bg-transparent px-1 text-sm outline-none"
 				id={id}
 				onBlur={commit}
-				onChange={(e) => setDraft(e.target.value)}
+				onChange={(e) => setDraft(cutTags(e.target.value))}
 				onKeyDown={(e) => {
 					if (isTagEnd(e)) {
 						e.preventDefault();
@@ -181,6 +184,16 @@ export function TagsInput({
 				placeholder={value.length ? "" : "Add tags…"}
 				value={draft}
 			/>
+		</div>
+	);
+	return (
+		<div className="grid gap-2">
+			{field}
+			{full ? (
+				<p className="text-muted-foreground text-xs" role="status">
+					You can add up to {TAGS_MAX}.
+				</p>
+			) : null}
 		</div>
 	);
 }

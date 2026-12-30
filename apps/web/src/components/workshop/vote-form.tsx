@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PictureField } from "@/components/core/picture-field";
 import { SendError } from "@/components/core/send-error";
+import { firstLoadError, QueryError } from "@/components/site/query-state";
 import { MarkdownEditor } from "@/components/social/markdown-editor";
 import { VOTES_PAGES } from "@/config/workshop-pages";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -134,6 +135,38 @@ function QuizRows({
 	);
 }
 
+/** No ticket to make a vote with, or how many there are did not load. */
+function NoTickets({
+	error,
+	onRetry,
+}: {
+	error: unknown;
+	onRetry: () => void;
+}) {
+	if (error) {
+		return (
+			<QueryError
+				className="bg-tint"
+				error={error}
+				onRetry={onRetry}
+				title="Couldn't load your voting tickets"
+			/>
+		);
+	}
+	return (
+		<Empty className="bg-tint">
+			<EmptyHeader>
+				<TicketIcon className="mx-auto size-8 text-muted-foreground" />
+				<EmptyTitle>No voting tickets</EmptyTitle>
+				<EmptyDescription>
+					You need 1 voting ticket to create a vote. Get these from the item
+					shop or from opening chests and supplies.
+				</EmptyDescription>
+			</EmptyHeader>
+		</Empty>
+	);
+}
+
 /** Create (/forum/votes/new) or edit (/forum/votes/[id]/edit) a vote. */
 export function VoteForm({
 	initial,
@@ -245,16 +278,7 @@ export function VoteForm({
 	const ticketCount = tickets.data?.count ?? 0;
 	if (!editing && ticketCount === 0) {
 		return (
-			<Empty className="bg-tint">
-				<EmptyHeader>
-					<TicketIcon className="mx-auto size-8 text-muted-foreground" />
-					<EmptyTitle>No voting tickets</EmptyTitle>
-					<EmptyDescription>
-						You need 1 voting ticket to create a vote. Get these from the item
-						shop or from opening chests and supplies.
-					</EmptyDescription>
-				</EmptyHeader>
-			</Empty>
+			<NoTickets error={firstLoadError(tickets)} onRetry={tickets.refetch} />
 		);
 	}
 

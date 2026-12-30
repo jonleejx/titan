@@ -58,6 +58,7 @@ export function suggestionQuery(
 export function SuggestionList({
 	children,
 	defaultView,
+	episode,
 	list,
 	name,
 	pathname,
@@ -68,6 +69,8 @@ export function SuggestionList({
 	/** One card. */
 	children: (suggestion: BalanceSuggestion) => ReactNode;
 	defaultView: BalanceSuggestionView;
+	/** Of the subtitles below the votes: the links of the list keep it. */
+	episode?: string;
 	/** For a page that shows every list, each under its own `list`. */
 	list?: BalanceListId;
 	/** Unique on the site: what the view is remembered under. */
@@ -98,6 +101,7 @@ export function SuggestionList({
 					</div>
 					<SuggestionControls
 						defaultView={defaultView}
+						episode={episode}
 						list={list}
 						pathname={pathname}
 						sort={sort}
@@ -117,7 +121,13 @@ export function SuggestionList({
 					page={result.page}
 					pages={result.pages}
 					pathname={pathname as Route}
-					query={{ ...(list ? listParams(list) : {}), sort, view, weapon }}
+					query={{
+						...(list ? listParams(list) : {}),
+						episode,
+						sort,
+						view,
+						weapon,
+					}}
 					scroll={false}
 				/>
 			</section>

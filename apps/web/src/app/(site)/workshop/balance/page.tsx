@@ -36,6 +36,7 @@ import { SuggestionCard } from "@/components/balance/suggestions/suggestion-part
 import {
 	balanceListParam,
 	suggestHref,
+	type VotesShown,
 	votesHref,
 	votesTitle,
 } from "@/components/balance/suggestions/vote-links";
@@ -79,10 +80,12 @@ function Overview({
 	episode,
 	list,
 	live,
+	votes,
 }: {
 	episode: string | undefined;
 	list: BalanceListId;
 	live: BalanceLive;
+	votes: VotesShown;
 }) {
 	const all = balanceOverview(list, live);
 	if (!isTextList(list)) {
@@ -97,6 +100,7 @@ function Overview({
 			key={shown}
 			lines={all.filter(({ id }) => lineEpisode(id) === shown)}
 			list={list}
+			votes={votes}
 		/>
 	);
 }
@@ -120,10 +124,9 @@ export default async function BalanceWorkshopPage({
 		getMe(),
 	]);
 	const weapon = query.weapon ? baseWeapon(list, query.weapon) : null;
-	const episode =
-		typeof params.episode === "string"
-			? params.episode
-			: weapon && lineEpisode(weapon.id);
+	const picked =
+		typeof params.episode === "string" ? params.episode : undefined;
+	const episode = picked ?? (weapon && lineEpisode(weapon.id));
 	return (
 		<PageContainer className="max-w-7xl">
 			<JsonLd
@@ -160,6 +163,7 @@ export default async function BalanceWorkshopPage({
 			<NewWeaponVotes list={list} />
 			<SuggestionList
 				defaultView="open"
+				episode={picked}
 				list={list}
 				name="balance-suggestions"
 				pathname={PATH}
@@ -189,7 +193,12 @@ export default async function BalanceWorkshopPage({
 					/>
 				)}
 			</SuggestionList>
-			<Overview episode={episode || undefined} list={list} live={live} />
+			<Overview
+				episode={episode || undefined}
+				list={list}
+				live={live}
+				votes={{ sort: query.sort, view: query.view }}
+			/>
 		</PageContainer>
 	);
 }

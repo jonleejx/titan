@@ -37,6 +37,7 @@ import { periodText, STATUS_TONE } from "./sponsorship-text";
 import {
 	activeFilters,
 	type SponsorshipFilters,
+	type SponsorshipPatch,
 	useSponsorshipFilters,
 	useSponsorshipList,
 } from "./use-sponsorships";
@@ -60,22 +61,22 @@ const AMOUNT_OPTIONS: { label: string; value: SponsorshipAmountFilter }[] = [
 	{ label: "Not paid", value: "unpaid" },
 ];
 
-type SetFilters = (
-	patch: Partial<Record<keyof SponsorshipFilters, string>>
-) => void;
+interface ControlsProps {
+	filters: SponsorshipFilters;
+	/** The text in the server box, ahead of the address while typing. */
+	server: string;
+	setFilters: (patch: SponsorshipPatch) => void;
+	setServer: (text: string) => void;
+}
 
 /** Status, amount, period and server: in place on a computer, in the sheet on a phone. */
 function FilterControls({
 	filters,
+	server,
 	setFilters,
-}: {
-	filters: SponsorshipFilters;
-	setFilters: SetFilters;
-}) {
+	setServer,
+}: ControlsProps) {
 	const id = useId();
-	const [server, setServer] = useSearchText(filters.server, (next) =>
-		setFilters({ server: next })
-	);
 	return (
 		<div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
 			<FilterChips
@@ -114,13 +115,8 @@ function FilterControls({
 	);
 }
 
-function PhoneFilters({
-	filters,
-	setFilters,
-}: {
-	filters: SponsorshipFilters;
-	setFilters: SetFilters;
-}) {
+function PhoneFilters(props: ControlsProps) {
+	const { filters, setFilters, setServer } = props;
 	const [open, setOpen] = useState(false);
 	const mounted = useOpenedOnce(open);
 	const active = activeFilters(filters);
@@ -134,15 +130,16 @@ function PhoneFilters({
 			{mounted ? (
 				<FilterSheet
 					canClear={active > 0}
-					onClear={() =>
-						setFilters({ amount: "", period: "", server: "", status: "" })
-					}
+					onClear={() => {
+						setServer("");
+						setFilters({ amount: "", period: "", "server-q": "", status: "" });
+					}}
 					onOpenChange={setOpen}
 					open={open}
 					showLabel="Show sponsorships"
 				>
 					<div className="pb-2">
-						<FilterControls filters={filters} setFilters={setFilters} />
+						<FilterControls {...props} />
 					</div>
 				</FilterSheet>
 			) : null}
@@ -202,6 +199,10 @@ export function SponsorshipList() {
 	const [sponsor, setSponsor] = useSearchText(filters.sponsor, (next) =>
 		setFilters({ sponsor: next })
 	);
+	const [server, setServer] = useSearchText(filters.server, (next) =>
+		setFilters({ "server-q": next })
+	);
+	const controls = { filters, server, setFilters, setServer };
 	const { items, query } = useSponsorshipList(filters);
 	useNothingHidden(memory, query.isSuccess && items.length === 0);
 	const filtered = Boolean(filters.sponsor) || activeFilters(filters) > 0;
@@ -214,10 +215,10 @@ export function SponsorshipList() {
 					placeholder="Sponsor name or SteamID"
 					value={sponsor}
 				/>
-				<PhoneFilters filters={filters} setFilters={setFilters} />
+				<PhoneFilters {...controls} />
 			</div>
 			<div className="hidden sm:block">
-				<FilterControls filters={filters} setFilters={setFilters} />
+				<FilterControls {...controls} />
 			</div>
 			<QueryState
 				empty={

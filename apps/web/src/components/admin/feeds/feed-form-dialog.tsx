@@ -253,7 +253,8 @@ function FeedForm({
 				<Button onClick={onClose} type="button" variant="outline">
 					Cancel
 				</Button>
-				<Button busy={save.isPending} type="submit">
+				{/* Saved now, the feed would keep the picture it had. */}
+				<Button busy={save.isPending} disabled={upload.isPending} type="submit">
 					{feed ? "Save changes" : "Add feed"}
 				</Button>
 			</DialogFooter>

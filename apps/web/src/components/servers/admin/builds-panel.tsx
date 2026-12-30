@@ -138,7 +138,8 @@ export function BuildsPanel() {
 		sorts: SORTS,
 		textOf: buildText,
 	});
-	if (error) {
+	// What is loaded stays when a later refresh fails.
+	if (error && !data) {
 		return (
 			<QueryError
 				error={error}

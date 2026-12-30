@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { TitleHoldersRow } from "@hype/contracts/title-holders";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { EarnedTitles } from "./earned-titles";
 import { TitleHolderLine } from "./title-holders";
 
 const ROW: TitleHoldersRow = {
@@ -29,5 +30,14 @@ describe("TitleHolderLine", () => {
 		expect(line).toContain(
 			'<span class="flex shrink-0 items-center gap-1.5"><time'
 		);
+	});
+});
+
+describe("EarnedTitles", () => {
+	test("a title keeps its place on a phone until it is drawn", () => {
+		const html = renderToStaticMarkup(<EarnedTitles rows={[ROW]} />);
+		expect(html).toContain("max-sm:[content-visibility:auto]");
+		// One line: the two holders who are not named.
+		expect(html).toContain("contain-intrinsic-block-size:auto 5.5rem");
 	});
 });
