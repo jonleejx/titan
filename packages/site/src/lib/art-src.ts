@@ -30,6 +30,8 @@ export type ArtWidth = (typeof ART_WIDTHS)[number];
 
 const ART_ROOT = "/assets/";
 const ART_PREFIX = `${ART_ROOT}images/`;
+/** The same art where a post or a banner was saved with its whole address. */
+const ART_WHOLE = `https://titan.tf${ART_PREFIX}`;
 /** Legacy uploads (the old site's Discord media), served by media.titan.tf. */
 export const MEDIA_ORIGIN = "https://media.titan.tf";
 const MEDIA_PREFIX = `${MEDIA_ORIGIN}/legacy/`;
@@ -252,7 +254,10 @@ export function bannerSrc(url: string | null | undefined, px: number): string {
 }
 
 /** The copy /img makes of a banner of our own that is no map's picture, or null. */
-function ownBannerSrc(url: string, px: number): string | null {
+function ownBannerSrc(banner: string, px: number): string | null {
+	const url = banner.startsWith(ART_WHOLE)
+		? banner.slice(ART_WHOLE.length - ART_PREFIX.length)
+		: banner;
 	const upload = uploadSrc(url);
 	if (upload) {
 		return upload;

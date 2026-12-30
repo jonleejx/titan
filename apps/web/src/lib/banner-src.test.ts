@@ -71,6 +71,9 @@ describe("banners from other places (#1459)", () => {
 		expect(bannerSrc("/assets/images/background6.jpg", 760)).toBe(
 			"/img/v1/768/images/background6.jpg.webp"
 		);
+		expect(
+			bannerSrc("https://titan.tf/assets/images/backgrounds/a.png", 512)
+		).toBe("/img/v1/512/images/backgrounds/a.png.webp");
 		expect(bannerSrc("/art/challenges/maps/upward.webp", 192)).toBe(
 			"/img/v1/192/art/challenges/maps/upward.webp.webp"
 		);
@@ -80,5 +83,8 @@ describe("banners from other places (#1459)", () => {
 		// Item art has copies of its own.
 		const item = "/assets/images/items/a.png";
 		expect(bannerSrc(item, 142)).toBe(item);
+		expect(bannerSrc(`https://titan.tf${item}`, 142)).toBe(
+			`https://titan.tf${item}`
+		);
 	});
 });
