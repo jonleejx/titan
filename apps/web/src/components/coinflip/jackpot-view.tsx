@@ -99,7 +99,7 @@ function ParticipantRow({
 	mine: boolean;
 }) {
 	return (
-		<li className="arcade-row-in flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center">
+		<li className="arcade-row-in grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-3 sm:flex">
 			<div className="flex min-w-0 items-center gap-2 sm:w-48">
 				<span
 					aria-hidden="true"
@@ -112,7 +112,7 @@ function ParticipantRow({
 				/>
 				<PlayerChip player={p.player} />
 			</div>
-			<div className="flex min-w-0 flex-1 flex-wrap gap-1">
+			<div className="flex min-w-0 flex-1 flex-wrap gap-1 max-sm:order-1 max-sm:col-span-full max-sm:empty:hidden">
 				{p.items.map((item) => (
 					<ItemTile
 						extra={priceLine(item)}

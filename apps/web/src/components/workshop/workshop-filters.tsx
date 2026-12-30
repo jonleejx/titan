@@ -253,7 +253,8 @@ const LABELS: Record<string, string> = {
 };
 
 /**
- * Search box, sort select and removable active-filter pills. Below a
+ * Search box, sort select and removable active-filter pills. On a phone the
+ * search has a row of its own, over Filters and the sort. Below a
  * computer's width the sidebar is hidden and a Filters button opens the
  * same checkbox groups in a sheet from the bottom.
  */
@@ -280,7 +281,7 @@ export function WorkshopToolbar({
 			<div className="flex flex-wrap items-center gap-2">
 				<SearchField
 					{...typed}
-					className="min-w-48 flex-1"
+					className="min-w-48 flex-1 max-md:basis-full"
 					label="Search submissions"
 					maxLength={100}
 					pending={pending}
@@ -288,7 +289,7 @@ export function WorkshopToolbar({
 				/>
 				<FiltersButton
 					active={active.length}
-					className="flex-1 sm:flex-none lg:hidden"
+					className="flex-1 md:flex-none lg:hidden"
 					onClick={() => setSheetOpen(true)}
 				>
 					{MINE_MARK}

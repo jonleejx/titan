@@ -1,3 +1,5 @@
+import { cn } from "@hype/ui/lib/utils";
+
 import type { Download } from "./types";
 
 /**
@@ -11,9 +13,17 @@ export const SPRAY_DIR = "/downloads/sprays";
 /** The folder TF2 reads sprays from, inside the game's `tf` folder. */
 export const SPRAY_FOLDER = "materials/vgui/logos";
 
+const IN_PARTS = /[\s/\\]/;
+
+/** A path may wrap between its folders; one name (`titan-qr`) stays whole. */
 function Path({ children }: { children: string }) {
 	return (
-		<code className="break-all rounded bg-tint px-1 py-0.5 font-mono text-[0.85em]">
+		<code
+			className={cn(
+				"rounded bg-tint px-1 py-0.5 font-mono text-[0.85em]",
+				IN_PARTS.test(children) ? "break-all" : "whitespace-nowrap"
+			)}
+		>
 			{children}
 		</code>
 	);
