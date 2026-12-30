@@ -10,7 +10,7 @@ import { OpenSection } from "@/components/core/open-section";
 import { LegendsBanner } from "@/components/legends/legends-banner";
 import { MapWeekCard } from "@/components/map-db/shared/map-week-card";
 import type { BrowserResponse } from "@/components/servers/types";
-import { liveTotals } from "@/components/social/live-servers";
+import { knownTotals } from "@/components/social/live-servers";
 import {
 	Chapter,
 	ChapterIndex,
@@ -447,7 +447,6 @@ export async function Landing({
 		await readLanding(reads);
 	// The request's clock, for the hunt strip's "wakes in".
 	const nowMs = Date.now();
-	const totals = liveTotals(servers);
 	const registered = home?.stats.totalUsers ?? null;
 	// The same `servers` switch that holds /servers off: while no game server
 	// is registered, nothing here tells anyone to find or join one.
@@ -458,9 +457,8 @@ export async function Landing({
 		// the hero starts under the page top, the bands and chapters inside it.
 		<div className="titan-landing @container">
 			<Hero
-				players={totals.players}
+				live={switches.servers ? knownTotals(servers) : null}
 				registered={registered}
-				servers={totals.servers}
 				serversOpen={switches.servers}
 				viewer={viewer}
 			/>

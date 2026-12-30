@@ -4,9 +4,8 @@ import { qualityColor } from "@hype/contracts/items";
 import { MEDAL_RARITIES, medalRarity } from "@hype/contracts/medal-rarity";
 import { cn } from "@hype/ui/lib/utils";
 import { CheckIcon, LockIcon } from "lucide-react";
-import type { Route } from "next";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { type ReactNode, useCallback, useMemo, useRef } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { type ReactNode, useMemo, useRef } from "react";
 
 import { ListBar, ListLine } from "@/components/items/picker/list-bar";
 import { sortList } from "@/components/items/picker/list-sort";
@@ -15,6 +14,7 @@ import {
 	RememberedList,
 	RememberedReset,
 } from "@/components/site/remembered-list";
+import { changedHref } from "@/components/site/wanted-url";
 import { countLabel, formatNumber } from "@/lib/format";
 
 import {
@@ -57,6 +57,23 @@ function emptyText(show: Show, rarity: string): string {
 		: `Every ${kind} is earned.`;
 }
 
+const showAddress = (href: string) =>
+	window.history.replaceState(null, "", href);
+
+/**
+ * Writes params to the address; "" takes one out. The history API, not the
+ * router: every medal is on the page already, and the router read them all
+ * from the server again for each filter and each step in the viewer.
+ */
+function setParams(patch: Record<string, string>, push = false) {
+	const href = changedHref(new URL(window.location.href), patch);
+	if (push) {
+		window.history.pushState(null, "", href);
+	} else {
+		showAddress(href);
+	}
+}
+
 /** The tile's picture size (px). */
 const TILE = 96;
 
@@ -82,6 +99,7 @@ export function MedalCollection({
 	return (
 		<RememberedList
 			choices="show rarity sort"
+			go={showAddress}
 			linkedBy="medal"
 			name="medal-collection"
 		>
@@ -102,7 +120,6 @@ function Medals({
 	const families = useMemo(() => medalCollection(sources), [sources]);
 	const params = useSearchParams();
 	const router = useRouter();
-	const pathname = usePathname();
 	const showParam = params.get("show");
 	const show: Show = isShow(showParam) ? showParam : "";
 	const rarityParam = params.get("rarity");
@@ -117,28 +134,6 @@ function Medals({
 
 	const all = useMemo(() => groups.flatMap((g) => g.medals), [groups]);
 	const earned = all.filter((m) => m.earned).length;
-
-	/** Write params to the address; "" takes one out. */
-	const setParams = useCallback(
-		(patch: Record<string, string>, push = false) => {
-			const next = new URLSearchParams(params.toString());
-			for (const [name, value] of Object.entries(patch)) {
-				if (value) {
-					next.set(name, value);
-				} else {
-					next.delete(name);
-				}
-			}
-			const query = next.toString();
-			const href = (query ? `${pathname}?${query}` : pathname) as Route;
-			if (push) {
-				router.push(href, { scroll: false });
-			} else {
-				router.replace(href, { scroll: false });
-			}
-		},
-		[params, pathname, router]
-	);
 
 	const visible = (m: Medal) =>
 		(show === "" || (show === "earned" ? m.earned : !m.earned)) &&
@@ -222,7 +217,7 @@ function Medals({
 				onClose={() => {
 					if (pushed.current) {
 						pushed.current = false;
-						router.back();
+						window.history.back();
 					} else {
 						setParams({ medal: "" });
 					}

@@ -7,7 +7,13 @@ import {
 } from "@/lib/testing/render-with-switches";
 
 import { HubFeed, joinPages, nextPageOf, rangeText } from "./hub-feed";
-import { type HubParams, hubHref, hubQuery, readHubParams } from "./hub-params";
+import {
+	type HubParams,
+	hubHref,
+	hubQuery,
+	hubTitle,
+	readHubParams,
+} from "./hub-params";
 
 const card = (id: string, date: string): UpdateCard => ({
 	cover: null,
@@ -68,6 +74,21 @@ describe("the label in the address", () => {
 		expect(hubQuery(params).type).toBe("blog");
 		expect(String(hubHref(params))).toBe("/blog?year=2017");
 		expect(String(hubHref(params, { type: null, year: null }))).toBe("/blog");
+	});
+});
+
+describe("the title", () => {
+	test("names the label, the year and the page of the address", () => {
+		expect(hubTitle("Updates", readHubParams({}))).toBe("Updates");
+		expect(
+			hubTitle(
+				"Updates",
+				readHubParams({ page: "2", type: "promo", year: "2026" })
+			)
+		).toBe("Updates (Promo, 2026, page 2)");
+		expect(hubTitle("Blog", readHubParams({ year: "2018" }, true))).toBe(
+			"Blog (2018)"
+		);
 	});
 });
 

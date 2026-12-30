@@ -25,25 +25,24 @@ function HeroFigure({ label, value }: { label: string; value: number }) {
 }
 
 export function Hero({
-	players,
+	live,
 	registered,
-	servers,
 	serversOpen,
 	viewer,
 }: {
-	players: number;
+	/** Null while they are not known, or the servers are off: no made-up 0. */
+	live: { players: number; servers: number } | null;
 	registered: number | null;
-	servers: number;
 	/** The API's `servers` switch: while it is off nothing here leads to /servers. */
 	serversOpen: boolean;
 	/** Signed in (the landing at /about): their profile instead of sign-in. */
 	viewer: LandingViewer | null;
 }) {
 	const figures = [
-		...(serversOpen
+		...(live
 			? [
-					{ label: "playing right now", value: players },
-					{ label: "servers online", value: servers },
+					{ label: "playing right now", value: live.players },
+					{ label: "servers online", value: live.servers },
 				]
 			: []),
 		...(registered === null

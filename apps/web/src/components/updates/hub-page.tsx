@@ -16,6 +16,7 @@ import { HubDrafts, HubEditorActions } from "./hub-editor-actions";
 import {
 	hubHref,
 	hubQuery,
+	hubTitle,
 	oldestFirst,
 	type RawHubParams,
 	readHubParams,
@@ -45,7 +46,7 @@ export async function hubMetadata(
 		description: seo,
 		noindex: Boolean(params.q) || oldestFirst(params),
 		path: hubHref({ ...params, q: "" }),
-		title,
+		title: hubTitle(title, params),
 	});
 	return {
 		...base,
@@ -53,7 +54,6 @@ export async function hubMetadata(
 			...base.alternates,
 			types: { "application/rss+xml": feedOf(blog).href },
 		},
-		...(params.page > 1 ? { title: `${title} (page ${params.page})` } : {}),
 	};
 }
 
