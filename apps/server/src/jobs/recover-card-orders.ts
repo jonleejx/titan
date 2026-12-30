@@ -3,10 +3,12 @@
 // have go through the webhook's own handling
 // (services/commerce/recover-orders.ts). With POLAR_TAKE_BACK_LOST_DISPUTES on
 // (off by default) the same run then takes back what orders with a lost
-// chargeback granted (services/commerce/lost-disputes.ts). Idempotent per
-// Polar order.
+// chargeback granted (services/commerce/lost-disputes.ts). Last, staff are told
+// of renewals paid too late for the first step
+// (services/commerce/late-renewals.ts). Idempotent per Polar order.
 import { ENV } from "../env.server";
 import { withBannedChargeBackstop } from "../services/commerce/banned-charges";
+import { reportLateRenewals } from "../services/commerce/late-renewals";
 import {
 	type LostDisputesSummary,
 	type PolarDisputesApi,
@@ -110,6 +112,25 @@ export async function runRecoverCardOrders(
 	return result;
 }
 
+/** Renewals paid late: returns how many staff were told about. */
+export async function runLateRenewals(
+	ctx: RunContext,
+	api: PolarOrdersApi
+): Promise<number> {
+	const { told, unsettled } = await reportLateRenewals({
+		api,
+		signal: ctx.signal,
+	});
+	if (unsettled.length > 0) {
+		await ctx.alert(
+			"card-renewals-unread",
+			`${unsettled.length} renewal(s) at Polar, more than three days old, need a look by hand: the order could not be read, or its message to the tickets channel was not posted. Check them in Polar; nothing was delivered for them.`,
+			{ unsettled: unsettled.slice(0, 20) }
+		);
+	}
+	return told.length;
+}
+
 /**
  * The whole job. Lost chargebacks come after the recovery, so an order that
  * was recovered just now is taken back in the same run.
@@ -123,7 +144,8 @@ export async function runCardOrders(
 	const run = await runRecoverCardOrders(ctx, polar?.orders ?? null, ids);
 	const chargedBack =
 		polar && takeBackLost ? await runLostDisputes(ctx, polar.disputes) : 0;
-	return { ...run, chargedBack };
+	const lateRenewals = polar ? await runLateRenewals(ctx, polar.orders) : 0;
+	return { ...run, chargedBack, lateRenewals };
 }
 
 export const recoverCardOrders = defineJob({
