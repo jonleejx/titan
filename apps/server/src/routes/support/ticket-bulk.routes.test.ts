@@ -2,7 +2,7 @@
 // only staff may call them, deleting needs admin (checked per ticket), each
 // changed ticket gets its own staff log row, tickets that cannot change are
 // skipped with a reason, and "select all matching" acts on the list filter.
-import { beforeEach, describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, spyOn, test } from "bun:test";
 import type {
 	TicketAssignee,
 	TicketBulkResult,
@@ -145,6 +145,63 @@ describe("close and reopen", () => {
 			).toBe(1);
 		}
 		expect(await logsAbout(c)).toBe(0);
+	});
+
+	test("a ticket without an author closes like any other, alone and in a bulk", async () => {
+		// As the old import wrote a ticket whose author it could not resolve.
+		const authorless = async () => {
+			const number = await ticket();
+			await SupportTicketModel.collection.updateOne(
+				{ number },
+				{ $unset: { userId: "" } }
+			);
+			return number;
+		};
+		const a = await ticket();
+		const b = await authorless();
+		const c = await ticket();
+		const result = await bulkOk(staff.mod, {
+			action: "close",
+			numbers: [a, b, c],
+		});
+		expect(result).toEqual({ changed: [a, b, c], skipped: [] });
+		expect((await loaded(b))?.status).toBe(closed);
+
+		const single = await authorless();
+		const path = `/api/support/admin/tickets/${single}`;
+		const reply = await call("POST", `${path}/replies`, {
+			body: { message: "We found it" },
+			user: staff.mod,
+		});
+		expect(reply.status).toBeLessThan(300);
+		expect((await loaded(single))?.status).toBe(supportReply);
+		const close = await call("POST", `${path}/close`, { user: staff.mod });
+		expect(close.status).toBeLessThan(300);
+		expect((await loaded(single))?.status).toBe(closed);
+	});
+
+	test("an error halfway tells what changed, what failed and what was not tried", async () => {
+		// Closing your own ticket sends no notice, so the failing one is b's.
+		const a = await ticket({ userId: staff.mod.id });
+		const b = await ticket();
+		const c = await ticket();
+		const broken = spyOn(NotificationModel, "create").mockRejectedValueOnce(
+			new Error("the notice cannot be stored")
+		);
+		try {
+			const result = await bulkOk(staff.mod, {
+				action: "close",
+				numbers: [a, b, c],
+			});
+			expect(result.changed).toEqual([a]);
+			expect(result.skipped.map((s) => s.number)).toEqual([b, c]);
+		} finally {
+			broken.mockRestore();
+		}
+		expect((await loaded(a))?.status).toBe(closed);
+		expect((await loaded(b))?.status).toBe(open);
+		expect((await loaded(c))?.status).toBe(open);
+		expect(await logsAbout(b)).toBe(0);
 	});
 
 	test("a ban appeal kept from the old tickets is not touched", async () => {

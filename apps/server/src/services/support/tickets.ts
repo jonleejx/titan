@@ -40,6 +40,7 @@ import {
 import { statusLabel } from "./ticket-list";
 import {
 	supportReplyNotification,
+	tellsAuthor,
 	ticketClosedNotification,
 	writeTicketReply,
 } from "./ticket-replies";
@@ -277,7 +278,7 @@ export async function storeTicketReply(
 		session
 	);
 	// Staff may answer their own ticket: they know what they wrote.
-	const tellOwner = asStaff && String(ticket.userId) !== actor.userId;
+	const tellOwner = asStaff && tellsAuthor(ticket, actor.userId);
 	let status: TicketStatus = TICKET_STATUS.open;
 	if (asStaff) {
 		status = opts.close ? TICKET_STATUS.closed : TICKET_STATUS.supportReply;
@@ -403,7 +404,7 @@ export async function storeTicketClose(
 	if (res.modifiedCount === 0) {
 		return null;
 	}
-	if (asStaff && String(ticket.userId) !== actor.userId) {
+	if (asStaff && tellsAuthor(ticket, actor.userId)) {
 		await notifyUser(
 			ticket.userId,
 			ticketClosedNotification(ticket.number, store.name),
