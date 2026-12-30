@@ -34068,6 +34068,7 @@
 													"season": {"type":["string","null"]},
 													"set": {"type":["string","null"]},
 													"slug": {"type":"string"},
+													"soldIn": {"anyOf":[{"type":"string","enum":["shop","giftShop"]},{"type":"null"}]},
 													"sources": {"type":"array","items":{"type":"string","enum":["shop","supply","giftShop","battlePass","campaign","contract","craft","chest","event","drop","reward","title","staff","market","workshop"]}},
 													"status": {"type":"string","enum":["now","gone","unknown"]},
 													"tradable": {"type":"boolean"},
@@ -34075,7 +34076,7 @@
 													"typeExplanation": {"type":["string","null"]},
 													"market": {"type":"object","properties":{"listed":{"type":"number"},"lowest":{"type":["number","null"]}},"required":["listed","lowest"],"additionalProperties":false}
 												},
-												"required": ["currency","description","effect","featured","giftable","id","image","legacyId","levelRange","marketable","name","parentId","previewable","price","quality","retired","sale","salePrice","season","set","slug","sources","status","tradable","type","typeExplanation","market"],
+												"required": ["currency","description","effect","featured","giftable","id","image","legacyId","levelRange","marketable","name","parentId","previewable","price","quality","retired","sale","salePrice","season","set","slug","soldIn","sources","status","tradable","type","typeExplanation","market"],
 												"additionalProperties": false
 											}
 										},
@@ -34148,6 +34149,7 @@
 												"season": {"type":["string","null"]},
 												"set": {"type":["string","null"]},
 												"slug": {"type":"string"},
+												"soldIn": {"anyOf":[{"type":"string","enum":["shop","giftShop"]},{"type":"null"}]},
 												"sources": {"type":"array","items":{"type":"string","enum":["shop","supply","giftShop","battlePass","campaign","contract","craft","chest","event","drop","reward","title","staff","market","workshop"]}},
 												"status": {"type":"string","enum":["now","gone","unknown"]},
 												"tradable": {"type":"boolean"},
@@ -34155,7 +34157,7 @@
 												"typeExplanation": {"type":["string","null"]},
 												"market": {"type":"object","properties":{"listed":{"type":"number"},"lowest":{"type":["number","null"]}},"required":["listed","lowest"],"additionalProperties":false}
 											},
-											"required": ["currency","description","effect","featured","giftable","id","image","legacyId","levelRange","marketable","name","parentId","previewable","price","quality","retired","sale","salePrice","season","set","slug","sources","status","tradable","type","typeExplanation","market"],
+											"required": ["currency","description","effect","featured","giftable","id","image","legacyId","levelRange","marketable","name","parentId","previewable","price","quality","retired","sale","salePrice","season","set","slug","soldIn","sources","status","tradable","type","typeExplanation","market"],
 											"additionalProperties": false
 										},
 										"sales": {"type":"object","properties":{"market":{"anyOf":[{"type":"object","properties":{"lastPrice":{"type":"number"},"lastSoldAt":{"type":"string"},"sold":{"type":"number"}},"required":["lastPrice","lastSoldAt","sold"],"additionalProperties":false},{"type":"null"}]},"shop":{"anyOf":[{"type":"object","properties":{"days":{"type":"array","items":{"type":"object","properties":{"day":{"type":"string"},"sold":{"type":"number"}},"required":["day","sold"],"additionalProperties":false}},"since":{"type":"string"},"total":{"type":"number"},"week":{"type":"number"}},"required":["days","since","total","week"],"additionalProperties":false},{"type":"null"}]}},"required":["market","shop"],"additionalProperties":false},
