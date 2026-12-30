@@ -14,7 +14,7 @@ import type {
 } from "@hype/contracts/chat";
 import { GLOBAL_CHANNEL } from "@hype/contracts/chat-limits";
 import { useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { inFront, useActivity } from "./activity";
 import {
@@ -25,6 +25,7 @@ import {
 	unseen,
 	unseenMaps,
 	withEmotes,
+	withoutPlayers,
 } from "./chat";
 import type { StreamStatus } from "./chat-stream";
 import { readGap } from "./chat-stream";
@@ -61,6 +62,8 @@ export function useChatFeed(channel: string) {
 	const [live, setLive] = useState<string | null>(null);
 	/** Id of the first message that arrived while the player was away. */
 	const [markerBefore, setMarkerBefore] = useState<string | null>(null);
+	/** Players blocked while the channel is open: their lines leave it. */
+	const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
 	const seen = useRef(new Set<string>());
 	const seenEvents = useRef(new Set<string>());
 	const seenMaps = useRef(new Set<string>());
@@ -188,6 +191,32 @@ export function useChatFeed(channel: string) {
 		[applyRead, channel]
 	);
 
+	/**
+	 * The loaded part again after a block or an unblock: lines of a player who
+	 * was blocked were never sent. They are old, so no marker and no cursor.
+	 */
+	const readSpan = useCallback(
+		async (stopped: () => boolean) => {
+			const { before } = cursor.current;
+			if (!before) {
+				return;
+			}
+			await readGap({
+				after: before,
+				apply: (data: MessagesResponse) => {
+					const lines = unseen(data.items, seen.current);
+					if (lines.length > 0) {
+						setEmotes((prev) => withEmotes(prev, data.emotes));
+						setItems((prev) => [...prev, ...lines].sort(byId));
+					}
+				},
+				read: (after) => call("chat_messages", { after, channel }),
+				stopped,
+			});
+		},
+		[channel]
+	);
+
 	const activity = useActivity();
 	const poll = useQuery({
 		enabled: ready && status === "fallback",
@@ -216,6 +245,11 @@ export function useChatFeed(channel: string) {
 		}
 		let stopped = false;
 		const stop = listenToChannel(channel, live, {
+			onBlocks: (blocks) => {
+				setHidden(new Set(blocks.hidden));
+				// Offline: they are there the next time the channel opens.
+				readSpan(() => stopped).catch(() => undefined);
+			},
 			onDelete: ({ id }) => remove(id),
 			onMap: ({ item }) => addMaps([item]),
 			// Players who crash or time out have no leave line, and web visitors
@@ -249,6 +283,7 @@ export function useChatFeed(channel: string) {
 		addEvents,
 		addMaps,
 		catchUp,
+		readSpan,
 		refetchPoll,
 		remove,
 	]);
@@ -293,6 +328,8 @@ export function useChatFeed(channel: string) {
 		[]
 	);
 
+	const shown = useMemo(() => withoutPlayers(items, hidden), [items, hidden]);
+
 	const clearMarker = useCallback(() => setMarkerBefore(null), []);
 
 	return {
@@ -301,7 +338,7 @@ export function useChatFeed(channel: string) {
 		emotes,
 		events,
 		hasMore,
-		items,
+		items: shown,
 		loadingOlder,
 		loadOlder,
 		maps,

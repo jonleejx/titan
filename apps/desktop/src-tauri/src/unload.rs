@@ -15,11 +15,13 @@
 //! results wait for the next page.
 //!
 //! When TF2 starts, the window goes to the tray as soon as the game takes the
-//! focus; a window the player opens during the match stays until it is
-//! hidden or minimized again. Idle mode's TF2 is minimized, so the window
+//! focus; a window the player opens during the match, or a launcher that starts
+//! in it, stays until it is hidden or minimized again. Idle mode's TF2 is minimized, so the window
 //! stays where it is, with the server and Stop on it (#1593).
 //!
 //! Windows only: macOS and Linux keep the window (and `rest`).
+
+mod game;
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard};
@@ -28,6 +30,7 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, Runtime, State, WebviewWindowBuilder, Window};
 
+use self::game::{Game, Seen};
 use crate::window_chrome::{main_window, Revealed};
 
 const LABEL: &str = "main";
@@ -126,49 +129,6 @@ impl Frame {
                         && shared(at.y, TITLE_BAR, start.y, screen.height) >= GRIP.1
                 })
         })
-    }
-}
-
-/// What the watch saw of the window.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Seen {
-    pub visible: bool,
-    pub minimized: bool,
-    pub focused: bool,
-}
-
-/// TF2 as the watch knows it.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct Game {
-    /// TF2 runs and is played, so not Idle mode's.
-    pub playing: bool,
-    /// The game started and the window has not gone to the tray yet.
-    hide_pending: bool,
-}
-
-impl Game {
-    /// One look at the game (`None`: Steam could not tell) and the window;
-    /// true when the window should go to the tray now. `idle`: Idle mode
-    /// started the TF2 that runs.
-    pub fn tick(&mut self, running: Option<bool>, idle: bool, window: Option<Seen>) -> bool {
-        let Some(running) = running.map(|running| running && !idle) else { return false };
-        if running && !self.playing {
-            self.hide_pending = true;
-        }
-        self.playing = running;
-        if !running {
-            self.hide_pending = false;
-            return false;
-        }
-        let Some(seen) = window.filter(|seen| seen.visible) else {
-            self.hide_pending = false;
-            return false;
-        };
-        let hide = seen.minimized || (self.hide_pending && !seen.focused);
-        if hide {
-            self.hide_pending = false;
-        }
-        hide
     }
 }
 
@@ -442,6 +402,7 @@ fn size_after_shown(window: &impl Placed, size: PhysicalSize<u32>, hidden: Optio
 pub fn spawn_watch(app: &AppHandle) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
+        *locked(&app.state::<Unload>().game) = Game::found(crate::steam::running::tf2_running());
         loop {
             tokio::time::sleep(WATCH_EVERY).await;
             crate::tray::sync_icon(&app);

@@ -1,7 +1,7 @@
-// What stops the Downloads page from getting packs: titan.tf out of reach, or
+// What stops the Downloads page from getting packs: a list that didn't load, or
 // no TF2 folder.
 import { Alert, AlertDescription, AlertTitle } from "@hype/ui/components/alert";
-import { FolderIcon, RefreshCwIcon, WifiOffIcon } from "lucide-react";
+import { CloudOffIcon, FolderIcon, RefreshCwIcon } from "lucide-react";
 
 import { type Retryable, useConnection, useRetry } from "../lib/connection";
 import { useTf2Folder } from "../lib/use-tf2-folder";
@@ -24,8 +24,8 @@ export function Notices({
 		<>
 			{offlineReason && online ? (
 				<Alert className="mb-4 rounded-2xl border-0 bg-card" role="alert">
-					<WifiOffIcon />
-					<AlertTitle>Can't reach Titan</AlertTitle>
+					<CloudOffIcon />
+					<AlertTitle>The pack list didn't load</AlertTitle>
 					<AlertDescription>
 						<p>{offlineReason} What you already downloaded still works.</p>
 						<DlButton

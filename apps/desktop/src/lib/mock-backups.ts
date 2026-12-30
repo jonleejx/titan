@@ -30,6 +30,7 @@ export function createBackupsMock(
 				// biome-ignore lint/performance/noAwaitInLoops: sequential by design
 				await sleep(80);
 			}
+			emit("custom://backup", null);
 			return {
 				created: Math.floor(Date.now() / 1000),
 				leftOut: [],

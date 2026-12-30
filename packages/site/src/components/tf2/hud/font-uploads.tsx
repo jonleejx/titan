@@ -2,8 +2,9 @@
 
 // Your own fonts: upload a .ttf or .otf (read with the engine's own font
 // reader, so a file TF2 cannot use is refused here), see each with its
-// family, and remove it with every use of it. A layout opened without its
-// font files says which files to upload again.
+// family, and remove it with every use of it. Its file is kept, so that Undo
+// brings it back whole (#5669). A layout opened without its font files says
+// which files to upload again: each then takes its old place (#5668).
 
 import { TF2_HUD_LIMITS } from "@hype/contracts/tf2-hud";
 import type { FontSource } from "@hype/tf-hud";
@@ -16,7 +17,7 @@ import {
 	newUploadId,
 	readFontFile,
 } from "@/lib/tf2/hud/font-files";
-import { removeFont, withFont } from "@/lib/tf2/hud/layout";
+import { removeFont, replaceFont, withFont } from "@/lib/tf2/hud/layout";
 import { fontName, fontStack } from "@/lib/tf2/hud/look";
 
 import { safeText } from "./fields";
@@ -79,6 +80,7 @@ export function FontUploads({
 	const uploads = layout.fonts.filter(
 		(font): font is Upload => font.kind === "upload"
 	);
+	const missing = uploads.filter((font) => !fileOfFont(files.files, font));
 	const full =
 		uploads.length >= TF2_HUD_LIMITS.fonts || layout.fonts.length >= MAX_FONTS;
 
@@ -92,8 +94,18 @@ export function FontUploads({
 			}
 			const id = newUploadId();
 			const name = safeText(file.name).slice(-NAME_MAX) || `${id}.ttf`;
+			const old = missing.find((gone) => gone.file === name);
+			if (full && !old) {
+				setProblem(
+					`Upload ${missing[0]?.file} again, or remove it to make room for another font`
+				);
+				return;
+			}
 			await files.add(id, { ...read, name });
-			edit((current) => withFont(current, { file: name, id, kind: "upload" }));
+			const font: Upload = { file: name, id, kind: "upload" };
+			edit((current) =>
+				old ? replaceFont(current, old.id, font) : withFont(current, font)
+			);
 			setProblem(undefined);
 		} catch {
 			setProblem(`${file.name} could not be read as a font`);
@@ -111,10 +123,7 @@ export function FontUploads({
 							files={files}
 							font={font}
 							key={font.id}
-							onRemove={() => {
-								edit((current) => removeFont(current, font.id));
-								files.remove(font.id);
-							}}
+							onRemove={() => edit((current) => removeFont(current, font.id))}
 						/>
 					))}
 				</ul>
@@ -134,7 +143,7 @@ export function FontUploads({
 			/>
 			<div className="flex flex-wrap items-center gap-2">
 				<Button
-					disabled={full || reading}
+					disabled={(full && missing.length === 0) || reading}
 					onClick={() => input.current?.click()}
 					variant="outline"
 				>

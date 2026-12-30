@@ -23,6 +23,7 @@ import {
 	CustomPage,
 	FeedPage,
 	HudsPage,
+	LateResults,
 	loadLateParts,
 	loadPage,
 	ModWindow,
@@ -324,6 +325,7 @@ export function App() {
 						<SiteConnect />
 						<ModWindow />
 						<SoundWindow />
+						<LateResults />
 						<PlayerCardLayer />
 					</>
 				)}

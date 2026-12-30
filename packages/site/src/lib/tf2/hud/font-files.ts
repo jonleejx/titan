@@ -73,10 +73,6 @@ export async function keepFontFile(id: string, file: FontFile): Promise<void> {
 	await inStore("readwrite", (store) => store.put(file, id));
 }
 
-export async function dropFontFile(id: string): Promise<void> {
-	await inStore("readwrite", (store) => store.delete(id));
-}
-
 /** A font file's bytes as the engine's reader sees them, or why it can't be used. */
 export function checkFontBytes(
 	name: string,

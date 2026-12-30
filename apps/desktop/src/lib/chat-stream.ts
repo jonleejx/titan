@@ -32,7 +32,7 @@ export const CATCH_UP_MAX_PAGES = 20;
 
 /** What the channel does with each live event. */
 export interface ChatStreamHandlers {
-	/** The players hidden from the viewer now; only the list's stream needs it. */
+	/** The players hidden from the viewer now, after a block or an unblock. */
 	onBlocks?: (data: ChatStreamEvents["blocks"]) => void;
 	onDelete: (data: ChatStreamEvents["delete"]) => void;
 	/** A map started on the channel's server (in Global: a public server's new map). */

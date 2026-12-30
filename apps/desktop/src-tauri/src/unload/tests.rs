@@ -91,6 +91,24 @@ fn the_window_goes_once_the_game_has_the_focus() {
     assert!(!game.playing);
 }
 
+/// #5653: it hid itself a few seconds after it was opened.
+#[test]
+fn a_launcher_opened_during_the_match_stays() {
+    let behind = Seen { focused: false, ..SHOWN };
+    let mut game = Game::found(Some(true));
+    assert!(game.playing);
+    for window in [SHOWN, behind, behind] {
+        assert!(!game.tick(Some(true), false, Some(window)));
+    }
+    assert!(game.tick(Some(true), false, Some(Seen { minimized: true, ..behind })), "minimized while playing");
+    // The next match is a start like any other.
+    assert!(!game.tick(Some(false), false, Some(behind)));
+    assert!(game.tick(Some(true), false, Some(behind)));
+    for before in [Some(false), None] {
+        assert!(Game::found(before).tick(Some(true), false, Some(behind)), "{before:?}: TF2 started after it");
+    }
+}
+
 #[test]
 fn the_game_watch_leaves_a_hidden_or_gone_window_and_unknown_states() {
     let mut game = Game::default();

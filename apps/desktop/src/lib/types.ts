@@ -488,7 +488,7 @@ export interface Events
 	/** A sign-in didn't work: `take_sign_in_error` has the reason. */
 	"auth://error": null;
 	"content://progress": ProgressEvent;
-	"custom://backup": BackupProgress;
+	"custom://backup": BackupProgress | null;
 	/** Saved favourites changed outside a toggle (repaired from the server list). */
 	"favorites://changed": FavoriteServer[];
 	/** A join or start went wrong after the click was answered (join.rs). */

@@ -9,7 +9,6 @@ import { useCallback, useEffect, useState } from "react";
 
 import type { FontUpload } from "@/lib/tf2/hud/api";
 import {
-	dropFontFile,
 	type FontFile,
 	fileOfFont,
 	keepFontFile,
@@ -28,7 +27,6 @@ export interface FontFiles {
 	files: ReadonlyMap<string, FontFile>;
 	/** Upload fonts of the layout whose file this browser does not have. */
 	missing: (layout: HudLayout) => FontSource[];
-	remove: (id: string) => void;
 	uploads: (layout: HudLayout) => FontUpload[];
 }
 
@@ -58,15 +56,6 @@ export function useFontFiles(): FontFiles {
 		setFiles((current) => new Map(current).set(id, file));
 	}, []);
 
-	const remove = useCallback((id: string) => {
-		dropFontFile(id);
-		setFiles((current) => {
-			const next = new Map(current);
-			next.delete(id);
-			return next;
-		});
-	}, []);
-
 	const missing = useCallback(
 		(layout: HudLayout) =>
 			layout.fonts.filter(
@@ -86,5 +75,5 @@ export function useFontFiles(): FontFiles {
 		[files]
 	);
 
-	return { add, files, missing, remove, uploads };
+	return { add, files, missing, uploads };
 }

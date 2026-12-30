@@ -1,12 +1,13 @@
 // Browser mock of src-tauri/src/{account,chat,window_chrome}.rs. Scenarios:
 // `notifications-error`, `chat-error`, `chat-offline`, `chat-send-fails`,
-// `chat-empty`, `chat-no-channels`, `emotes-error`, `caption-custom` (the UI
+// `chat-blocked`, `chat-empty`, `chat-no-channels`, `emotes-error`, `caption-custom` (the UI
 // draws the window buttons over the page, Windows), `caption-overlay`
 // (macOS), `big-balances`, `sign-in-waits` (the browser never comes back),
 // `sign-in-late` (the window opens for a link that came too late).
 import type { ChatAuthor, ChatMessage } from "@hype/contracts/chat";
 import type { SessionItem } from "@hype/contracts/core";
 
+import { mockBlocks } from "./mock-blocks";
 import { mockEmoteItems } from "./mock-emotes";
 import { mockNotifications, notificationPage } from "./mock-notifications";
 import type { Account, Commands } from "./types";
@@ -204,6 +205,7 @@ export function createAccountMock(
 		listed = [];
 	}
 	const pending = new Map<string, ChatMessage[]>();
+	const visible = mockBlocks(scenarios.has("chat-blocked") ? [RIVET] : []);
 	const PAGE = 14;
 	let sendFailed = false;
 
@@ -327,7 +329,7 @@ export function createAccountMock(
 					emotes: EMOTES,
 					events: [],
 					hasMore: start > 0,
-					items: all.slice(start, Math.max(end, 0)),
+					items: visible(all.slice(start, Math.max(end, 0))),
 				};
 			}
 			if (scenarios.has("chat-offline")) {
@@ -340,7 +342,7 @@ export function createAccountMock(
 			pending.delete(channel);
 			all.push(...fresh);
 			messages.set(channel, all);
-			const items = after ? all.filter((m) => m.id > after) : [];
+			const items = after ? visible(all.filter((m) => m.id > after)) : [];
 			return {
 				cursor: {
 					after: all.at(-1)?.id ?? null,
@@ -368,7 +370,7 @@ export function createAccountMock(
 				},
 				emotes: EMOTES,
 				hasMore: all.length > items.length,
-				items,
+				items: visible(items),
 				players: empty ? [] : playersIn(channel),
 			};
 		},

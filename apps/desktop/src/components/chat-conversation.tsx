@@ -225,6 +225,8 @@ export function Conversation({
 	const { olderError } = feed;
 	useEffect(() => {
 		if (olderError) {
+			// The next new message must not move the list (#5671).
+			prepend.current = null;
 			toast.error(`Couldn't load older messages. ${errorMessage(olderError)}`);
 		}
 	}, [olderError]);
