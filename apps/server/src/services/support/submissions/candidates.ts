@@ -136,7 +136,10 @@ async function supportBlock(actor: Actor): Promise<string | null> {
 	return null;
 }
 
-/** Open candidates the actor currently backs (window open, application open). */
+/**
+ * Open candidates the actor currently backs (window open, application open).
+ * One that staff took off the list is not counted: nobody can withdraw there.
+ */
 async function activeSupportCount(userId: string): Promise<number> {
 	const votes = await StaffApplicationVoteModel.find(
 		{ kind: "support", userId },
@@ -148,6 +151,7 @@ async function activeSupportCount(userId: string): Promise<number> {
 	const apps = await StaffApplicationModel.find(
 		{
 			_id: { $in: votes.map((v) => v.applicationId) },
+			listed: true,
 			supportClosesAt: { $gt: new Date() },
 		},
 		{ status: 1, ticketId: 1 }

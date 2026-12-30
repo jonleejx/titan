@@ -264,6 +264,23 @@ describe("player support", () => {
 		expect(await code(getCandidate(null, id))).toBe("NOT_FOUND");
 	});
 
+	test("a candidate taken off the list frees the supporter's place", async () => {
+		const fan = await player();
+		const res = await submitStaffApplication(
+			await player(),
+			"moderator",
+			input()
+		);
+		const id = res.candidateId as string;
+		await supportCandidate(fan, id, "");
+		expect((await listCandidates(fan)).viewer?.activeSupports).toBe(1);
+		await StaffApplicationModel.updateOne(
+			{ _id: id },
+			{ $set: { listed: false } }
+		);
+		expect((await listCandidates(fan)).viewer?.activeSupports).toBe(0);
+	});
+
 	test("a decision ends the candidacy while its conversation is still open", async () => {
 		const fan = await player();
 		const ids: string[] = [];
