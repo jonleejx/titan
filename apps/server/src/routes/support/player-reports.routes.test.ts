@@ -3,7 +3,7 @@
 // category, reporter, search), cursor paging, create / edit / reopen / close /
 // delete with their staff log rows. They are records of their own, not in the
 // Support tickets queue, and the old ticket page points at the report's page.
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import {
 	REPORT_CATEGORIES,
 	type ReportDetail,
@@ -12,6 +12,7 @@ import {
 import type { TicketThread } from "@hype/contracts/support";
 import type { AdminTicketList } from "@hype/contracts/support-queues";
 import {
+	NotificationModel,
 	PlayerReportMessageModel,
 	PlayerReportModel,
 	ServerLogModel,
@@ -251,6 +252,11 @@ describe("player and content reports (#1629)", () => {
 			status: TICKET_STATUS.closed,
 			subject: "Door and chat",
 		});
+		// What the player reads under "My reports".
+		const mine = await SupportReportModel.findOne({
+			ticketId: stored?._id,
+		}).lean();
+		expect(mine?.type).toBe("Door and chat");
 		expect(await logged(`edited report #${number}:`)).toBe(1);
 		expect((await patch(number, { status: "open" })).status).toBe(
 			TICKET_STATUS.open
@@ -266,6 +272,27 @@ describe("player and content reports (#1629)", () => {
 		expect(await PlayerReportMessageModel.countDocuments(byReport)).toBe(0);
 		expect(await logged(`deleted report #${number}\\b`)).toBe(1);
 		expect(await remove(staff.admin)).toBe(404);
+	});
+
+	test("an edit that cannot close the report changes and logs nothing", async () => {
+		const number = await record({ subject: "Before" });
+		const broken = spyOn(NotificationModel, "create").mockRejectedValueOnce(
+			new Error("the notice cannot be stored")
+		);
+		try {
+			const res = await call("PATCH", `${BASE}/${number}`, {
+				body: { status: "closed", subject: "After" },
+				user: staff.mod,
+			});
+			expect(res.status).toBe(500);
+		} finally {
+			broken.mockRestore();
+		}
+		expect(await PlayerReportModel.findOne({ number }).lean()).toMatchObject({
+			status: TICKET_STATUS.open,
+			subject: "Before",
+		});
+		expect(await logged(`edited report #${number}:`)).toBe(0);
 	});
 
 	test("deleting a copied report deletes its old ticket too", async () => {
