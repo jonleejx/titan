@@ -21,6 +21,7 @@ import { dropGuildPlots } from "../farm/guild-plots";
 import { guildLeavesStadiums } from "../inventory/pets/stadium-exits";
 import {
 	guildChatDeleted,
+	guildChatMemberChanged,
 	guildChatOwnerChanged,
 } from "../social/groups/guild-hooks";
 import { shareGuildMoment } from "../social/moment-events";
@@ -86,6 +87,8 @@ export async function setMemberRank(
 		if (result.matchedCount === 0) {
 			throw guildChanged();
 		}
+		// An open guild chat shows ranks and what each may do.
+		await guildChatMemberChanged(guild._id, target.userId, session);
 		await logGuildEvent(
 			guild._id,
 			rank === "officer" ? "promoted" : "demoted",

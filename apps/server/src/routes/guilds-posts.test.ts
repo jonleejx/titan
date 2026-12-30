@@ -22,6 +22,7 @@ const {
 	DELETED,
 	GuildEventModel,
 	mongoose,
+	NotificationModel,
 	PostModel,
 	WITH_GUILD_ONLY,
 } = db;
@@ -59,6 +60,18 @@ const pin = (tag: string, user: TestUser, id: string, pinned = true) =>
 
 const remove = (tag: string, user: TestUser, id: string) =>
 	call("DELETE", `/${tag}/posts/${id}`, user);
+
+/** A comment on a post, which tells the post's author. */
+async function commentOn(user: TestUser, id: string, content: string) {
+	const res = await callApi("POST", `/api/social/posts/${id}/comments`, user, {
+		body: { content },
+	});
+	expect(res.status).toBe(201);
+}
+
+/** Notifications about a post in everybody's inbox. */
+const notices = (id: string) =>
+	NotificationModel.countDocuments({ "payload.postId": id });
 
 describe("writing", () => {
 	test("members post for the guild or for everyone; others are refused", async () => {
@@ -311,6 +324,18 @@ describe("removing", () => {
 		expect(await seen(null)).toBe(0);
 	});
 
+	test("takes the notifications about the post out of the inboxes", async () => {
+		const { guild, member, officer } = await crew();
+		const post = await write(guild.tag, member, "Soon gone");
+		const other = await write(guild.tag, member, "Here to stay");
+		await commentOn(officer, post.id, "About the first");
+		await commentOn(officer, other.id, "About the second");
+		expect(await notices(post.id)).toBe(1);
+		expect((await remove(guild.tag, officer, post.id)).status).toBe(200);
+		expect(await notices(post.id)).toBe(0);
+		expect(await notices(other.id)).toBe(1);
+	});
+
 	test("the post of a member who left can still be removed by an officer", async () => {
 		const { guild, member, officer } = await crew();
 		const post = await write(guild.tag, member, "Goodbye", false);
@@ -359,6 +384,19 @@ describe("disbanding", () => {
 		const res = await call("DELETE", `/${made.guild.tag}`, made.owner);
 		expect(res.status).toBe(200);
 		await check(made, made.owner.id);
+	});
+
+	test("takes the notifications about removed posts along", async () => {
+		const { guild, member, officer, owner } = await crew();
+		const inside = await write(guild.tag, member, "For us alone");
+		const open = await write(guild.tag, member, "For the world", false);
+		await commentOn(officer, inside.id, "Our secret");
+		await commentOn(officer, open.id, "Our news");
+		expect(await notices(inside.id)).toBe(1);
+		const res = await call("DELETE", `/${guild.tag}`, owner);
+		expect(res.status).toBe(200);
+		expect(await notices(inside.id)).toBe(0);
+		expect(await notices(open.id)).toBe(1);
 	});
 
 	test("by staff: the same", async () => {

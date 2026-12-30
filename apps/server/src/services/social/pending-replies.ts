@@ -14,8 +14,8 @@ import { publishComment } from "./comments";
 import { socialForbidden, socialNotFound } from "./errors";
 import { isObjectIdString } from "./ids";
 import { notify, snippet } from "./notify";
+import { dropNotices } from "./post-notices";
 import { getVisiblePost } from "./posts";
-import { dropNotices } from "./removal";
 import { findReplyTarget } from "./reply-target";
 import type { Viewer } from "./viewer";
 
@@ -92,7 +92,7 @@ export async function approveReply(
 		{
 			message: `${viewer.name} approved your reply: "${snippet(held.message)}"`,
 			payload: {
-				// Deleting the comment takes this along (./removal, `dropNotices`).
+				// Deleting the comment takes this along (./post-notices).
 				commentId: String(comment._id),
 				href: `/activity/${String(post._id)}#comment-${String(comment._id)}`,
 				postId: String(post._id),

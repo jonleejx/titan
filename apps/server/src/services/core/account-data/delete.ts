@@ -21,6 +21,7 @@ import {
 import { deleteChatLinesQuietly } from "../../chat/live/quiet-delete";
 import { eraseWeddings } from "../../chat/weddings";
 import { checkRolesOfDiscord } from "../../discord-bot/role-nudge";
+import { eraseRsvps } from "../../events/rsvp";
 import { eraseDesigns } from "../../flair/own-theme/pictures";
 import { erasePieces } from "../../flair/pieces/pictures";
 import { eraseWaitingFiles } from "../../gallery/videos-upload";
@@ -387,10 +388,17 @@ export async function eraseAccount(
 		tally.failed.push("live_trades");
 	}
 	await reopenReferrals(subject, now, tally);
-	// Rows that stay for the retry: a member whose guild still counts them, and
-	// referrals whose new player was not told.
-	const kept = ["guild_members", "referrals"].filter((name) =>
-		tally.failed.includes(name)
+	try {
+		// Before the plans: every event counts its answers (#6099).
+		const rsvps = await eraseRsvps(subject.userId);
+		bump(tally.deleted, "event_registrations", rsvps);
+	} catch {
+		tally.failed.push("event_registrations");
+	}
+	// Rows that stay for the retry: a member whose guild still counts them,
+	// referrals whose new player was not told, and answers an event still counts.
+	const kept = ["event_registrations", "guild_members", "referrals"].filter(
+		(name) => tally.failed.includes(name)
 	);
 	for (const plan of active.filter((p) => !kept.includes(p.collection))) {
 		try {

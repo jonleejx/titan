@@ -44,6 +44,7 @@ import { isObjectIdString } from "./ids";
 import { assertItemsShareable } from "./item-share";
 import { commentHref, notify, notifyMentions, snippet } from "./notify";
 import { checkPageText, pageOf } from "./page-threads";
+import { dropNotices } from "./post-notices";
 import {
 	recentlyNotified,
 	retryOnDuplicate,
@@ -53,7 +54,6 @@ import {
 	authorLabel,
 	type DeleteOptions,
 	deletedFields,
-	dropNotices,
 	isStaffRemoval,
 	logStaffDelete,
 	removalXp,

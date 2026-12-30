@@ -43,9 +43,8 @@ import {
 	withTestDatabase,
 } from "./group-chats-test-kit";
 
-const { kickMember, leaveGuild, transferOwnership } = await import(
-	"../../services/guilds/ranks"
-);
+const { kickMember, leaveGuild, setMemberRank, transferOwnership } =
+	await import("../../services/guilds/ranks");
 
 setDefaultTimeout(60_000);
 withTestDatabase();
@@ -188,6 +187,33 @@ describe("a player who is no longer in a guild", () => {
 		await joinGuild(second.tag, ben);
 		await say(two, "guild", "in the second");
 		expect(await textsOf(ben, "guild")).toEqual(["in the second"]);
+	});
+});
+
+describe("a new rank in the guild", () => {
+	test("reaches the open chat at once", async () => {
+		const [owner, ben, cleo] = await Promise.all([
+			player(),
+			player(),
+			player(),
+		]);
+		const guild = await guildOf(owner);
+		await joinGuild(guild.tag, ben);
+		await joinGuild(guild.tag, cleo);
+		await say(cleo, "guild", "hello");
+		const mayRemove = async () =>
+			(await read(ben, "guild")).items.map((row) => row.canRemove);
+		expect(await mayRemove()).toEqual([false]);
+
+		const change = async (rank: "member" | "officer") => {
+			await GroupSignalModel.deleteMany({ chatId: oid(guild.id) });
+			await setMemberRank(guildActor(owner), guild.tag, ben.id, rank);
+			expect(await lastAudience(guild.id)).toEqual(idsOf(owner, ben, cleo));
+		};
+		await change("officer");
+		expect(await mayRemove()).toEqual([true]);
+		await change("member");
+		expect(await mayRemove()).toEqual([false]);
 	});
 });
 
