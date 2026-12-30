@@ -190,7 +190,8 @@
 
 	/* Five or more columns: a long name takes two lines, so the last column
 	   is not cut. */
-	.docs-prose .docs-table table:has(th:nth-child(5)) th {
+	.docs-prose .docs-table th:has(~ th:nth-child(5)),
+	.docs-prose .docs-table th:nth-child(n + 5) {
 		text-wrap: balance;
 		white-space: normal;
 	}
