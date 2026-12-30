@@ -9,7 +9,9 @@ import { isSteamId64 } from "@hype/db/lib/steamid";
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { notify } from "./notifications";
+import { paidCounts } from "./referral-rewards";
 import {
+	REFERRAL_MAX_PAID_TOTAL,
 	REFERRAL_MIN_LEVEL,
 	REFERRAL_MIN_PLAY_SECONDS,
 } from "./referral-rules";
@@ -22,12 +24,14 @@ export type ReferralClaimError =
 	| "INVALID_CODE"
 	| "SELF_REFERRAL"
 	| "NOT_NEW_ACCOUNT"
-	| "ALREADY_REFERRED";
+	| "ALREADY_REFERRED"
+	| "REFERRER_FULL";
 
 const REFERRAL_ERROR_STATUS = {
 	ALREADY_REFERRED: 409,
 	INVALID_CODE: 400,
 	NOT_NEW_ACCOUNT: 403,
+	REFERRER_FULL: 409,
 	SELF_REFERRAL: 400,
 } as const satisfies Record<ReferralClaimError, number>;
 
@@ -127,6 +131,19 @@ export async function claimReferral({
 		throw new ReferralError("Only a new player can say who invited them", {
 			code: "NOT_NEW_ACCOUNT",
 		});
+	}
+	// The total cap never frees up, so this claim could only end unpaid. The
+	// player keeps their one claim for somebody else who told them about us.
+	const { total } = await paidCounts(referrer.steamId, now);
+	const { steamId: referredSteamId } = referred;
+	if (
+		total >= REFERRAL_MAX_PAID_TOTAL &&
+		!(await ReferralModel.exists({ referredSteamId }))
+	) {
+		throw new ReferralError(
+			`This player already got all ${REFERRAL_MAX_PAID_TOTAL} referral rewards an account can get, so neither of you would get gems. If another player invited you too, name them.`,
+			{ code: "REFERRER_FULL" }
+		);
 	}
 
 	try {

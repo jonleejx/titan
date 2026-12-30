@@ -1,10 +1,15 @@
 // Who may still say who invited them (#2090): a player whose first game on our
 // servers is at most `referralClaimDays` old (a server setting, 7 by default),
 // or who has not played yet. Any older play record, those of the old site and
-// servers included, makes a player "not new".
+// servers included, makes a player "not new". So does an older welcome boost,
+// the one record that stays when an account is deleted.
 import { REFERRAL_CLAIM_DAYS_DEFAULT } from "@hype/contracts/referral-claim";
 import type { ReferralRules } from "@hype/contracts/referrals";
-import { SERVERS_CONFIG_KEY, ServersConfigModel } from "@hype/db";
+import {
+	SERVERS_CONFIG_KEY,
+	ServersConfigModel,
+	WelcomeBoostModel,
+} from "@hype/db";
 
 import { type HistoryPlayer, playHistory } from "../welcome-boost/history";
 import { REFERRAL_RULES } from "./referral-rules";
@@ -31,5 +36,14 @@ export async function mayClaimReferral(
 ): Promise<boolean> {
 	const before = new Date(now.getTime() - (await claimWindowMs()));
 	const { older } = await playHistory(player, { before });
-	return !older;
+	if (older) {
+		return false;
+	}
+	// Deleting an account removes its games and its referral. Without this, the
+	// same Steam account could come back and be paid as a new player again.
+	const wasHere = await WelcomeBoostModel.exists({
+		$or: [{ kind: "returning" }, { startsAt: { $lt: before } }],
+		steamId: player.steamId,
+	});
+	return wasHere === null;
 }

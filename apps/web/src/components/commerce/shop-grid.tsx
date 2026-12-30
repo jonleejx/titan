@@ -4,6 +4,7 @@ import { Button } from "@hype/ui/components/button";
 import { cn } from "@hype/ui/lib/utils";
 import { ShoppingCartIcon } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import {
 	EquipButton,
@@ -41,12 +42,14 @@ export function TileFooter({
 	const { data: me } = useMe();
 	const addToCart = useAddToCart();
 	const block = useSaleBlock(item.saleRules);
+	// The seasonal page has these tiles too.
+	const pathname = usePathname() || "/shop";
 	if (!me) {
 		return (
 			<Button
 				className="w-full px-1"
 				nativeButton={false}
-				render={<SignInLink callbackURL="/shop" />}
+				render={<SignInLink callbackURL={pathname} />}
 				size="sm"
 				variant="outline"
 			>
