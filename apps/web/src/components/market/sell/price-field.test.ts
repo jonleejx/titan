@@ -1,16 +1,21 @@
 /// <reference types="bun" />
 
 import { describe, expect, test } from "bun:test";
+import { createElement } from "react";
 
 import { plainEnglish } from "@/i18n/translate";
+import { renderWithSwitches } from "@/lib/testing/render-with-switches";
 
 import type { InventoryEntry } from "../types";
-import { priceError, priceLimit } from "./price-field";
+import { priceError, priceLimit, SellPriceField } from "./price-field";
+import type { ItemQuote } from "./price-panel";
 
 const hat = {
 	inventoryItemId: "a",
 	item: { id: "hat", name: "Hat", price: 500, quality: "Unique" },
 } as InventoryEntry;
+
+const PRICE = /<input[^>]*id="listing-price"[^>]*>/;
 
 const errorOf = (price: string, forItems: boolean) =>
 	priceError(
@@ -38,5 +43,26 @@ describe("priceError", () => {
 		const words = "Use at most two decimals, like 4.25.";
 		expect(errorOf("9.999", false)).toBe(words);
 		expect(errorOf("9.999", true)).toBe(words);
+	});
+});
+
+const fieldOf = (forItems: boolean) =>
+	renderWithSwitches(
+		createElement(SellPriceField, {
+			error: null,
+			forItems,
+			invalid: {},
+			limit: priceLimit(null, "", plainEnglish),
+			onPrice: () => undefined,
+			price: "",
+			quote: {} as ItemQuote,
+		}),
+		null
+	).match(PRICE)?.[0];
+
+describe("SellPriceField", () => {
+	// The browser checks the field too: it must not refuse what the form takes.
+	test("the browser takes 0 credits on top of wanted items (#5790)", () => {
+		expect(fieldOf(true)).toContain('min="0"');
 	});
 });

@@ -61,6 +61,35 @@ export async function hasRenewingPlus(userId: Id): Promise<boolean> {
 	return found !== null;
 }
 
+/** A renewal was refused: the payment provider tries again until it gives up. */
+const FAILED_PAYMENT = ["past_due", "unpaid"];
+
+/**
+ * The card subscription a second one would be paid next to. "payment-failed":
+ * the last renewal was refused, and it goes on once the card works again. Null
+ * when there is none, by the same rule as `hasRenewingPlus`: one set to end or
+ * past its period never stands in the way.
+ */
+export async function cardSubscription(
+	userId: Id
+): Promise<"payment-failed" | "renews" | null> {
+	const rows = await PlusSubscriptionModel.find(
+		{
+			...RENEWING_SUBSCRIPTION,
+			currentPeriodEnd: { $gt: new Date() },
+			status: { $in: [RENEWING_SUBSCRIPTION.status, ...FAILED_PAYMENT] },
+			userId,
+		},
+		{ status: 1 }
+	).lean<{ status: string }[]>();
+	if (rows.length === 0) {
+		return null;
+	}
+	return rows.some((row) => row.status === RENEWING_SUBSCRIPTION.status)
+		? "renews"
+		: "payment-failed";
+}
+
 /** Players with a live Polar subscription that is not set to cancel. */
 export async function renewingUserIds(userIds: Id[]): Promise<Set<string>> {
 	if (userIds.length === 0) {

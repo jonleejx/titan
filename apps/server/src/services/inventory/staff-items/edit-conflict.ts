@@ -11,12 +11,14 @@ import {
 	type StaffItemValues,
 } from "@hype/contracts/staff-item-registry";
 
+import {
+	changedMeanwhileText,
+	nowText as nowTextOf,
+	unseenOf,
+} from "../../../lib/unseen-changes";
 import { StaffItemError } from "./rules";
 
 type FieldValue = boolean | number | string;
-
-/** Longest value the message repeats; a longer text is only named. */
-const VALUE_SHOWN_MAX = 40;
 
 /** The editor shows a legacy description with real line breaks (#1257). */
 const sameValue = (
@@ -37,22 +39,13 @@ const sameValue = (
 export const unseenChanges = (
 	changes: readonly StaffItemFieldChange[],
 	expected: Partial<StaffItemValues>
-): StaffItemFieldChange[] =>
-	changes.filter(({ before, field }) => {
-		const value = expected[field];
-		return value !== undefined && !sameValue(field, before, value);
-	});
+): StaffItemFieldChange[] => unseenOf(changes, expected, sameValue);
 
-const labelOf = (change: StaffItemFieldChange): string =>
-	STAFF_ITEM_FIELD_BY_KEY[change.field].label;
-
-/** "Price is now 7.00", or "Description is different now" for a long text. */
-function nowText(change: StaffItemFieldChange): string {
-	const value = formatStaffItemValue(change.field, change.before);
-	return value.length <= VALUE_SHOWN_MAX
-		? `${labelOf(change)} is now ${value}`
-		: `${labelOf(change)} is different now`;
-}
+const nowText = ({ before, field }: StaffItemFieldChange): string =>
+	nowTextOf(
+		STAFF_ITEM_FIELD_BY_KEY[field].label,
+		formatStaffItemValue(field, before)
+	);
 
 /** Refuse an edit of a field that changed since the editor was opened. */
 export function assertSeen(
@@ -64,7 +57,10 @@ export function assertSeen(
 		throw new StaffItemError(
 			409,
 			"ITEM_CHANGED",
-			`This item changed after you opened it: ${unseen.map(nowText).join(", ")}. Nothing was saved. Check your changes and save again.`,
+			changedMeanwhileText(
+				"This item changed after you opened it",
+				unseen.map(nowText)
+			),
 			{
 				stored: Object.fromEntries(
 					unseen.map((change) => [change.field, change.before])

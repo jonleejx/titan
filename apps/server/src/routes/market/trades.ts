@@ -48,6 +48,7 @@ import {
 	partnerInventoryEffect,
 	regenerateSecretEffect,
 } from "../../services/market/trade-partner";
+import { keepShownLooks } from "../../services/market/trade-seen";
 import {
 	getOfferEffect,
 	listOffersEffect,
@@ -88,12 +89,12 @@ export const marketTradeRoutes = new Hono<AppEnv>()
 		),
 		async (c) => {
 			const { box, cursor, limit, q } = c.req.valid("query");
-			return c.json(
-				await runEffect(
-					c,
-					listOffersEffect(currentUser(c).id, box, cursor, limit, q)
-				)
+			const offers = await runEffect(
+				c,
+				listOffersEffect(currentUser(c).id, box, cursor, limit, q)
 			);
+			await keepShownLooks(offers.items);
+			return c.json(offers);
 		}
 	)
 	.get(
@@ -237,13 +238,14 @@ export const marketTradeRoutes = new Hono<AppEnv>()
 		}),
 		requireUser,
 		validate("param", idParam),
-		async (c) =>
-			c.json(
-				await runEffect(
-					c,
-					getOfferEffect(currentUser(c).id, c.req.valid("param").id)
-				)
-			)
+		async (c) => {
+			const offer = await runEffect(
+				c,
+				getOfferEffect(currentUser(c).id, c.req.valid("param").id)
+			);
+			await keepShownLooks([offer]);
+			return c.json(offer);
+		}
 	)
 	.post(
 		"/trades/:id/accept",

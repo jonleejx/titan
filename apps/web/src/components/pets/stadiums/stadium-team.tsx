@@ -11,6 +11,7 @@ import { useState } from "react";
 
 import { ItemPickerDialog } from "@/components/items/picker/item-picker";
 import { QueryError } from "@/components/site/query-state";
+import { serverDate } from "@/lib/server-date";
 
 import { useEveryOwnPet } from "../pet-api";
 import {
@@ -50,7 +51,7 @@ export function StadiumTeam({
 			<Skeleton className="h-24 w-full" />
 		);
 	}
-	const now = new Date();
+	const now = serverDate();
 	const choices = petChoices(pets.data).map((choice) => ({
 		...choice,
 		blocked: cannotFight(choice.own, now),

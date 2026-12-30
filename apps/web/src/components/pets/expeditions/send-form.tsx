@@ -19,6 +19,7 @@ import { useState } from "react";
 import { useInvalidateInventory } from "@/components/inventory/hooks";
 import { ItemPickerDialog } from "@/components/items/picker/item-picker";
 import { QueryError } from "@/components/site/query-state";
+import { serverDate } from "@/lib/server-date";
 
 import { useEveryOwnPet } from "../pet-api";
 import {
@@ -91,7 +92,7 @@ function Form({
 }) {
 	const [placeKey, setPlaceKey] = useState<ExpeditionPlaceKey>("ctf_2fort");
 	const [hours, setHours] = useState<ExpeditionHours>(1);
-	const now = new Date();
+	const now = serverDate();
 	const choices = petChoices(pets).map((choice) => ({
 		...choice,
 		blocked: staysHome(choice.own, now),

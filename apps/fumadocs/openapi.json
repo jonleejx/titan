@@ -11450,12 +11450,31 @@
 					},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BUNDLE_TOO_BIG`; `DUPLICATE_ITEM`; `NO_SAVING`; `NOT_PURCHASABLE`; `ONE_LOOK`","x-error-codes":["BUNDLE_TOO_BIG","DUPLICATE_ITEM","NO_SAVING","NOT_PURCHASABLE","ONE_LOOK"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ITEM_NOT_FOUND`; `BUNDLE_NOT_FOUND`","x-error-codes":["ITEM_NOT_FOUND","BUNDLE_NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CHANGED_MEANWHILE`","x-error-codes":["CHANGED_MEANWHILE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["commerce"],
 				"summary": "Change a shop bundle, or switch it on or off",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"active":{"type":"boolean"},"description":{"type":"string","maxLength":300},"items":{"minItems":1,"maxItems":20,"type":"array","items":{"type":"object","properties":{"itemId":{"type":"string","pattern":"^([a-f0-9]{24}|\\d{1,9})$"},"quantity":{"type":"integer","minimum":1,"maximum":100}},"required":["itemId","quantity"]}},"name":{"type":"string","minLength":3,"maxLength":60},"price":{"type":"integer","exclusiveMinimum":0,"maximum":100000000}},"additionalProperties":false}}},"required":true},
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"active": {"type":"boolean"},
+									"description": {"type":"string","maxLength":300},
+									"items": {"minItems":1,"maxItems":20,"type":"array","items":{"type":"object","properties":{"itemId":{"type":"string","pattern":"^([a-f0-9]{24}|\\d{1,9})$"},"quantity":{"type":"integer","minimum":1,"maximum":100}},"required":["itemId","quantity"]}},
+									"name": {"type":"string","minLength":3,"maxLength":60},
+									"price": {"type":"integer","exclusiveMinimum":0,"maximum":100000000},
+									"seen": {"type":"object","properties":{"active":{"type":"boolean"},"description":{"type":"string"},"items":{"type":"array","items":{"type":"object","properties":{"itemId":{"type":"string"},"quantity":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["itemId","quantity"]}},"name":{"type":"string"},"price":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"additionalProperties":false}
+								},
+								"additionalProperties": false
+							}
+						}
+					},
+					"required": true
+				},
 				"security": [{"session":[]}],
 				"x-required-role": "root"
 			}
@@ -12081,12 +12100,33 @@
 						"description": "Success"
 					},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`UNKNOWN_CATEGORY`","x-error-codes":["UNKNOWN_CATEGORY"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CHANGED_MEANWHILE`","x-error-codes":["CHANGED_MEANWHILE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["commerce"],
 				"summary": "Change the daily shop deals or turn them off",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"count":{"type":"integer","minimum":1,"maximum":24},"enabled":{"type":"boolean"},"excludedQualities":{"maxItems":15,"type":"array","items":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic","Holy","Divine","Grand","Sacred","Exotic","Corrupted","Lost","Iconic","Titanium"]}},"excludedTypes":{"maxItems":64,"type":"array","items":{"type":"string","minLength":1,"maxLength":48}},"maxPercent":{"type":"integer","minimum":5,"maximum":40,"multipleOf":5},"minPercent":{"type":"integer","minimum":5,"maximum":40,"multipleOf":5}},"required":["count","enabled","excludedQualities","excludedTypes","maxPercent","minPercent"],"additionalProperties":false}}},"required":true},
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"count": {"type":"integer","minimum":1,"maximum":24},
+									"enabled": {"type":"boolean"},
+									"excludedQualities": {"maxItems":15,"type":"array","items":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic","Holy","Divine","Grand","Sacred","Exotic","Corrupted","Lost","Iconic","Titanium"]}},
+									"excludedTypes": {"maxItems":64,"type":"array","items":{"type":"string","minLength":1,"maxLength":48}},
+									"maxPercent": {"type":"integer","minimum":5,"maximum":40,"multipleOf":5},
+									"minPercent": {"type":"integer","minimum":5,"maximum":40,"multipleOf":5},
+									"seen": {"type":"object","properties":{"count":{"type":"integer","minimum":1,"maximum":24},"enabled":{"type":"boolean"},"excludedQualities":{"maxItems":15,"type":"array","items":{"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic","Holy","Divine","Grand","Sacred","Exotic","Corrupted","Lost","Iconic","Titanium"]}},"excludedTypes":{"maxItems":64,"type":"array","items":{"type":"string","minLength":1,"maxLength":48}},"maxPercent":{"type":"integer","minimum":5,"maximum":40,"multipleOf":5},"minPercent":{"type":"integer","minimum":5,"maximum":40,"multipleOf":5}},"required":["count","enabled","excludedQualities","excludedTypes","maxPercent","minPercent"],"additionalProperties":false}
+								},
+								"required": ["count","enabled","excludedQualities","excludedTypes","maxPercent","minPercent"],
+								"additionalProperties": false
+							}
+						}
+					},
+					"required": true
+				},
 				"security": [{"session":[]}],
 				"x-required-role": "root"
 			}
@@ -13286,6 +13326,7 @@
 						},
 						"description": "Success"
 					},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CHANGED_MEANWHILE`","x-error-codes":["CHANGED_MEANWHILE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["commerce"],
@@ -13325,6 +13366,42 @@
 											"Lost": {"type":"object","properties":{"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"floorPrice":{"type":"integer","minimum":1,"maximum":100000000},"gemFloor":{"anyOf":[{"type":"integer","minimum":1,"maximum":100000000},{"type":"null"}]},"stock":{"type":"integer","minimum":1,"maximum":10000},"weight":{"type":"integer","minimum":0,"maximum":1000}},"required":["deliveryDays","floorPrice","gemFloor","stock","weight"]}
 										},
 										"required": ["Uncommon","Rare","Epic","Legendary","Mythic","Holy","Divine","Grand","Sacred","Exotic","Corrupted","Lost"]
+									},
+									"seen": {
+										"type": "object",
+										"properties": {
+											"deals": {
+												"type": "object",
+												"properties": {"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"enabled":{"type":"boolean"},"highTierDeliveryDays":{"type":"integer","minimum":1,"maximum":7},"maxDiscount":{"type":"integer","minimum":5,"maximum":90},"maxCount":{"type":"integer","minimum":1,"maximum":8},"maxItemPrice":{"type":"integer","minimum":1,"maximum":100000000},"maxStock":{"type":"integer","minimum":1,"maximum":10000},"minDiscount":{"type":"integer","minimum":5,"maximum":90},"minCount":{"type":"integer","minimum":1,"maximum":8},"minStock":{"type":"integer","minimum":1,"maximum":10000},"perPlayerLimit":{"type":"integer","minimum":1,"maximum":100},"topPercent":{"type":"integer","minimum":1,"maximum":100}},
+												"required": ["deliveryDays","enabled","highTierDeliveryDays","maxDiscount","maxCount","maxItemPrice","maxStock","minDiscount","minCount","minStock","perPlayerLimit","topPercent"],
+												"additionalProperties": false
+											},
+											"enabled": {"type":"boolean"},
+											"markupPercent": {"type":"integer","minimum":100,"maximum":300},
+											"maxCount": {"type":"integer","minimum":1,"maximum":8},
+											"minCount": {"type":"integer","minimum":1,"maximum":8},
+											"perPlayerLimit": {"type":"integer","minimum":1,"maximum":100},
+											"rarities": {
+												"type": "object",
+												"properties": {
+													"Uncommon": {"type":"object","properties":{"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"floorPrice":{"type":"integer","minimum":1,"maximum":100000000},"gemFloor":{"anyOf":[{"type":"integer","minimum":1,"maximum":100000000},{"type":"null"}]},"stock":{"type":"integer","minimum":1,"maximum":10000},"weight":{"type":"integer","minimum":0,"maximum":1000}},"required":["deliveryDays","floorPrice","gemFloor","stock","weight"]},
+													"Rare": {"type":"object","properties":{"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"floorPrice":{"type":"integer","minimum":1,"maximum":100000000},"gemFloor":{"anyOf":[{"type":"integer","minimum":1,"maximum":100000000},{"type":"null"}]},"stock":{"type":"integer","minimum":1,"maximum":10000},"weight":{"type":"integer","minimum":0,"maximum":1000}},"required":["deliveryDays","floorPrice","gemFloor","stock","weight"]},
+													"Epic": {"type":"object","properties":{"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"floorPrice":{"type":"integer","minimum":1,"maximum":100000000},"gemFloor":{"anyOf":[{"type":"integer","minimum":1,"maximum":100000000},{"type":"null"}]},"stock":{"type":"integer","minimum":1,"maximum":10000},"weight":{"type":"integer","minimum":0,"maximum":1000}},"required":["deliveryDays","floorPrice","gemFloor","stock","weight"]},
+													"Legendary": {"type":"object","properties":{"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"floorPrice":{"type":"integer","minimum":1,"maximum":100000000},"gemFloor":{"anyOf":[{"type":"integer","minimum":1,"maximum":100000000},{"type":"null"}]},"stock":{"type":"integer","minimum":1,"maximum":10000},"weight":{"type":"integer","minimum":0,"maximum":1000}},"required":["deliveryDays","floorPrice","gemFloor","stock","weight"]},
+													"Mythic": {"type":"object","properties":{"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"floorPrice":{"type":"integer","minimum":1,"maximum":100000000},"gemFloor":{"anyOf":[{"type":"integer","minimum":1,"maximum":100000000},{"type":"null"}]},"stock":{"type":"integer","minimum":1,"maximum":10000},"weight":{"type":"integer","minimum":0,"maximum":1000}},"required":["deliveryDays","floorPrice","gemFloor","stock","weight"]},
+													"Holy": {"type":"object","properties":{"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"floorPrice":{"type":"integer","minimum":1,"maximum":100000000},"gemFloor":{"anyOf":[{"type":"integer","minimum":1,"maximum":100000000},{"type":"null"}]},"stock":{"type":"integer","minimum":1,"maximum":10000},"weight":{"type":"integer","minimum":0,"maximum":1000}},"required":["deliveryDays","floorPrice","gemFloor","stock","weight"]},
+													"Divine": {"type":"object","properties":{"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"floorPrice":{"type":"integer","minimum":1,"maximum":100000000},"gemFloor":{"anyOf":[{"type":"integer","minimum":1,"maximum":100000000},{"type":"null"}]},"stock":{"type":"integer","minimum":1,"maximum":10000},"weight":{"type":"integer","minimum":0,"maximum":1000}},"required":["deliveryDays","floorPrice","gemFloor","stock","weight"]},
+													"Grand": {"type":"object","properties":{"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"floorPrice":{"type":"integer","minimum":1,"maximum":100000000},"gemFloor":{"anyOf":[{"type":"integer","minimum":1,"maximum":100000000},{"type":"null"}]},"stock":{"type":"integer","minimum":1,"maximum":10000},"weight":{"type":"integer","minimum":0,"maximum":1000}},"required":["deliveryDays","floorPrice","gemFloor","stock","weight"]},
+													"Sacred": {"type":"object","properties":{"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"floorPrice":{"type":"integer","minimum":1,"maximum":100000000},"gemFloor":{"anyOf":[{"type":"integer","minimum":1,"maximum":100000000},{"type":"null"}]},"stock":{"type":"integer","minimum":1,"maximum":10000},"weight":{"type":"integer","minimum":0,"maximum":1000}},"required":["deliveryDays","floorPrice","gemFloor","stock","weight"]},
+													"Exotic": {"type":"object","properties":{"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"floorPrice":{"type":"integer","minimum":1,"maximum":100000000},"gemFloor":{"anyOf":[{"type":"integer","minimum":1,"maximum":100000000},{"type":"null"}]},"stock":{"type":"integer","minimum":1,"maximum":10000},"weight":{"type":"integer","minimum":0,"maximum":1000}},"required":["deliveryDays","floorPrice","gemFloor","stock","weight"]},
+													"Corrupted": {"type":"object","properties":{"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"floorPrice":{"type":"integer","minimum":1,"maximum":100000000},"gemFloor":{"anyOf":[{"type":"integer","minimum":1,"maximum":100000000},{"type":"null"}]},"stock":{"type":"integer","minimum":1,"maximum":10000},"weight":{"type":"integer","minimum":0,"maximum":1000}},"required":["deliveryDays","floorPrice","gemFloor","stock","weight"]},
+													"Lost": {"type":"object","properties":{"deliveryDays":{"type":"integer","minimum":1,"maximum":7},"floorPrice":{"type":"integer","minimum":1,"maximum":100000000},"gemFloor":{"anyOf":[{"type":"integer","minimum":1,"maximum":100000000},{"type":"null"}]},"stock":{"type":"integer","minimum":1,"maximum":10000},"weight":{"type":"integer","minimum":0,"maximum":1000}},"required":["deliveryDays","floorPrice","gemFloor","stock","weight"]}
+												},
+												"required": ["Uncommon","Rare","Epic","Legendary","Mythic","Holy","Divine","Grand","Sacred","Exotic","Corrupted","Lost"]
+											}
+										},
+										"required": ["deals","enabled","markupPercent","maxCount","minCount","perPlayerLimit","rarities"],
+										"additionalProperties": false
 									}
 								},
 								"required": ["deals","enabled","markupPercent","maxCount","minCount","perPlayerLimit","rarities"],
@@ -15394,13 +15471,13 @@
 					},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLUS_REQUIRED`","x-error-codes":["PLUS_REQUIRED"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BUNDLE_NOT_FOUND`","x-error-codes":["BUNDLE_NOT_FOUND"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PRICE_CHANGED`; `BUNDLE_OWNED`; `SALE_ENDED`; `SALE_NOT_STARTED`; `SOLD_OUT`","x-error-codes":["PRICE_CHANGED","BUNDLE_OWNED","SALE_ENDED","SALE_NOT_STARTED","SOLD_OUT"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PRICE_CHANGED`; `BUNDLE_CHANGED`; `BUNDLE_OWNED`; `SALE_ENDED`; `SALE_NOT_STARTED`; `SOLD_OUT`","x-error-codes":["PRICE_CHANGED","BUNDLE_CHANGED","BUNDLE_OWNED","SALE_ENDED","SALE_NOT_STARTED","SOLD_OUT"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["commerce"],
 				"summary": "Buy a bundle with credits, without the looks I own",
 				"parameters": [{"in":"path","name":"slug","required":true,"schema":{"type":"string","maxLength":80,"pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"expectedPrice":{"type":"integer","minimum":0,"maximum":9007199254740991}}}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"expectedPrice":{"type":"integer","minimum":0,"maximum":9007199254740991},"expectedItems":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"itemId":{"type":"string"},"quantity":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["itemId","quantity"]}}}}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}

@@ -12,6 +12,7 @@ import {
 	setupMarketDatabase,
 } from "./market.fixtures";
 import { getOrCreateSecret } from "./trade-partner";
+import { keepShownLooks } from "./trade-seen";
 import { getOffer } from "./trade-views";
 import { acceptOffer, cancelOffer, declineOffer, sendOffer } from "./trades";
 
@@ -56,7 +57,32 @@ describe("the looks of an offer", () => {
 		expect(await status()).toBe("accepted");
 	});
 
-	test("new kills are no change, and an older page sends no looks", async () => {
+	test("without looks the offer as it was last read counts", async () => {
+		const { bob, change, id, status } = await offered();
+		const read = async () => keepShownLooks([await getOffer(bob.userId, id)]);
+		await change({ $set: { paint: PAINT } });
+		await read();
+		await change({ $unset: { paint: 1 } });
+		await expect(acceptOffer(bob, id)).rejects.toMatchObject({
+			code: "OFFER_CHANGED",
+		});
+		expect(await status()).toBe("pending");
+		// After another look it goes through.
+		await read();
+		await acceptOffer(bob, id);
+		expect(await status()).toBe("accepted");
+	});
+
+	test("an offer that was never read goes through without looks", async () => {
+		const { alice, bob, change, id, status } = await offered();
+		// The sender sees no looks: their own look at it is not kept.
+		await keepShownLooks([await getOffer(alice.userId, id)]);
+		await change({ $set: { paint: PAINT } });
+		await acceptOffer(bob, id);
+		expect(await status()).toBe("accepted");
+	});
+
+	test("new kills are no change", async () => {
 		const first = await offered();
 		await first.change({ $set: { strange: { at, kills: 5 } } });
 		const seen = await getOffer(first.bob.userId, first.id);

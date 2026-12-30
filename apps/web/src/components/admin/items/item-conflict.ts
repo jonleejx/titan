@@ -5,7 +5,7 @@ import type {
 	StaffItemValues,
 } from "@hype/contracts/staff-item-registry";
 
-import { ApiError } from "@/lib/api-client";
+import { storedMeanwhile as storedNow } from "@/lib/edit-conflict";
 
 /** The values the changed fields had when the editor loaded them. */
 export const seenValues = (
@@ -16,14 +16,5 @@ export const seenValues = (
 	) as Partial<StaffItemValues>;
 
 /** The stored values a 409 ITEM_CHANGED names, or null for another error. */
-export function storedMeanwhile(
-	error: unknown
-): Partial<StaffItemValues> | null {
-	if (!(error instanceof ApiError && error.code === "ITEM_CHANGED")) {
-		return null;
-	}
-	const details = error.details as
-		| { stored?: Partial<StaffItemValues> }
-		| undefined;
-	return details?.stored ?? {};
-}
+export const storedMeanwhile = (error: unknown) =>
+	storedNow<StaffItemValues>(error, "ITEM_CHANGED");

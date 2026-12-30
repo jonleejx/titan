@@ -12,7 +12,7 @@ import { CommerceError } from "./errors";
 import { dropUnstartedOrder } from "./exchange-tf2";
 import { isLifetime } from "./plus";
 import type { PolarProductIds } from "./polar";
-import { hasRenewingPlus } from "./staff-perk";
+import { cardSubscription } from "./staff-perk";
 import type { ObjectId } from "./types";
 import { getProfileByUserId, getRecipient } from "./users";
 
@@ -133,11 +133,21 @@ export async function startCheckout(
 			"You already have lifetime Titan+, so there is nothing to pay for."
 		);
 	}
-	if (input.slug === "titan-plus" && (await hasRenewingPlus(input.userId))) {
+	const running =
+		input.slug === "titan-plus" ? await cardSubscription(input.userId) : null;
+	if (running === "renews") {
 		throw new CommerceError(
 			409,
 			"PLUS_SUBSCRIBED",
 			"You already pay for Titan+ by card every month. See it in Billing."
+		);
+	}
+	// Still open: with a working card it renews again, next to a second one.
+	if (running === "payment-failed") {
+		throw new CommerceError(
+			409,
+			"PLUS_PAYMENT_FAILED",
+			"The last payment of your Titan+ subscription did not go through. Update your card or cancel it in Billing."
 		);
 	}
 	return createWithIntent(

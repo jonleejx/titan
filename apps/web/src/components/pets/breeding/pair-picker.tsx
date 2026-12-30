@@ -15,6 +15,7 @@ import { useInvalidateInventory } from "@/components/inventory/hooks";
 import { ItemPickerDialog } from "@/components/items/picker/item-picker";
 import { QueryError } from "@/components/site/query-state";
 import { formatCreditsFull } from "@/lib/format";
+import { serverDate } from "@/lib/server-date";
 
 import { useOwnPets } from "../pet-api";
 import {
@@ -45,7 +46,7 @@ const factsOf = ({ own }: PetChoice): string =>
 
 /** Every pet of the player, with why it can't breed now. */
 const firstChoices = (pets: PetsResponse): PetChoice[] => {
-	const now = new Date();
+	const now = serverDate();
 	return petChoices(pets).map((choice) => ({
 		...choice,
 		blocked: blockedBy(ownReason(choice.own, now), choice.own),

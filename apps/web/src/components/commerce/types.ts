@@ -132,6 +132,8 @@ export interface PlusStatus {
 	 * Worked out by the server (services/commerce/plus-loyalty.ts).
 	 */
 	loyalty: { months: number };
+	/** The last card renewal was refused: no second subscription either. */
+	paymentFailed: boolean;
 	plusUntil: string | null;
 	/** Pays by card every month: the page offers no second subscription. */
 	renewing: boolean;

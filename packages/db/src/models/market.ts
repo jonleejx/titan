@@ -224,6 +224,11 @@ const tradeOfferSchema = new Schema(
 		requestId: { type: String },
 		senderId: { ref: "User", required: true, type: ObjectId }, // steamid → user
 		senderSteamId: { type: String }, // steamid (SteamID64)
+		/**
+		 * By inventory id: how the sender's items looked when the partner last
+		 * got the offer (new). Compared when an accept names no looks.
+		 */
+		shownLooks: { type: Mixed },
 		status: {
 			default: "pending",
 			enum: TRADE_STATUSES,

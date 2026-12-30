@@ -115,6 +115,17 @@ async function loadFulfillableOrder(
 	if (!order) {
 		throw new TradebotError(404, "ORDER_NOT_FOUND", "Order not found");
 	}
+	// The rule of withdrawals (./payout-order `assertNotOwn`).
+	if (
+		input.source === "manual" &&
+		String(order.userId) === String(input.manualById)
+	) {
+		throw new TradebotError(
+			403,
+			"ORDER_OWN",
+			"Another admin has to handle your own order"
+		);
+	}
 	if (input.source === "manual" && order.status === "held") {
 		throw new TradebotError(
 			409,

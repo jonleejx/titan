@@ -95,7 +95,6 @@ export function OrdersView({ query = "" }: { query?: string }) {
 	const view: View =
 		useSearchParams().get("view") === "pending" ? "pending" : "history";
 	const trade = useOpenTrade();
-	const none = emptyWords(view, trade !== null);
 	const words = searchWords(query);
 	const searching = words.length > 0;
 	const q = searching ? query.trim() : "";
@@ -118,6 +117,7 @@ export function OrdersView({ query = "" }: { query?: string }) {
 	// Every page's orders in one list; the totals come from the latest page.
 	const last = list.data?.pages.at(-1);
 	const pending = (last?.pendingCount ?? 0) + (trade ? 1 : 0);
+	const none = emptyWords(view, { pending, trading: trade !== null });
 	const data = last
 		? { ...last, items: uniqueItems(list.data?.pages, (o) => o.id) }
 		: undefined;

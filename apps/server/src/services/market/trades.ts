@@ -199,7 +199,8 @@ const repriceOffer = (actor: Actor, offerId: Id, change: TradeTaxChanged) =>
 /**
  * accept_offer.php — partner accepts; swaps items and currencies atomically.
  * `seenTax` is the trade tax the partner saw on the offer, in percent, and
- * `seenLooks` how the items they get looked (./trade-seen.ts).
+ * `seenLooks` how the items they get looked (./trade-seen.ts). Without them
+ * it is how the items looked when the partner last got the offer.
  */
 export const acceptOfferEffect = Effect.fn("market.acceptOffer")(function* (
 	actor: Actor,
@@ -262,7 +263,12 @@ export const acceptOfferEffect = Effect.fn("market.acceptOffer")(function* (
 				isTradeTaxChanged
 			);
 			yield* tryFromPromise(
-				() => executeOffer(offer, session, seenLooks),
+				() =>
+					executeOffer(
+						offer,
+						session,
+						seenLooks ?? offer.shownLooks ?? undefined
+					),
 				isSwapRefusal
 			);
 			yield* fromPromise(() => markPostTraded(offer, session));

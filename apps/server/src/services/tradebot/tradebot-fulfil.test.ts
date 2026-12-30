@@ -268,6 +268,25 @@ describe("manual fulfil (backend-1)", () => {
 		expect(bot.payment.id).toBe(manual.payment.id);
 	});
 
+	test("another admin fulfils the order of an admin", async () => {
+		const admin = await makeUser();
+		const { order } = await createOrder(admin.userId, { months: 1 }, config);
+		await expect(
+			adminFulfil(order.id, admin.userId, { note: "keys received" }, config)
+		).rejects.toMatchObject({ code: "ORDER_OWN", status: 403 });
+		expect(await KeyPaymentModel.countDocuments({ orderId: order.id })).toBe(0);
+		expect((await KeyPaymentOrderModel.findById(order.id).lean())?.status).toBe(
+			"pending"
+		);
+		const { payment } = await adminFulfil(
+			order.id,
+			new ObjectId(),
+			{ note: "keys received" },
+			config
+		);
+		expect(payment.source).toBe("manual");
+	});
+
 	test("a claim that lands while the manual fulfil runs is not overwritten", async () => {
 		const user = await makeUser();
 		const { order } = await createOrder(user.userId, { months: 1 }, config);

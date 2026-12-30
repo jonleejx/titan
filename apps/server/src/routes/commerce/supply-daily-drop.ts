@@ -19,7 +19,7 @@ import {
 	supplyDropPlanInputSchema,
 	supplyDropPoolAddSchema,
 	supplyDropPoolPatchSchema,
-	supplyDropSettingsSchema,
+	supplyDropSettingsSaveSchema,
 } from "@hype/contracts/supply-drop";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -60,12 +60,13 @@ export const supplyDailyDropRoutes = new Hono<AppEnv>()
 	.put(
 		"/settings",
 		describe({
+			errors: [{ code: "CHANGED_MEANWHILE", status: 409 }],
 			response: supplyDropAdminSchema,
 			summary: "Change the settings of the daily drop",
 			tags: TAGS,
 		}),
 		idempotent(),
-		validate("json", supplyDropSettingsSchema),
+		validate("json", supplyDropSettingsSaveSchema),
 		async (c) => {
 			const body: SupplyDropAdmin = await updateDropSettings(
 				staffActorOf(c),

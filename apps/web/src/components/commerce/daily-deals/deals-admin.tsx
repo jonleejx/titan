@@ -305,7 +305,7 @@ export function DealsAdmin() {
 					<Today onExpire={reload} view={view} />
 					<DealsSettings
 						categories={view.categories}
-						key={`${JSON.stringify(view.settings)}-${resets}`}
+						key={resets}
 						onReset={() => setResets((n) => n + 1)}
 						settings={view.settings}
 					/>

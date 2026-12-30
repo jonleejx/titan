@@ -16,6 +16,7 @@ import { isSiteLookType } from "@hype/contracts/site-items";
 import { itemSearchFilter, ShopBundleModel, StoreItemModel } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 
+import { nowText, sameValue, unseenOf } from "../../lib/unseen-changes";
 import { logStaffAction, type StaffActor } from "../admin/logs";
 import { invalidateItemCaches } from "../inventory/staff-items/audit";
 import {
@@ -35,6 +36,7 @@ import {
 	salePrice,
 	shopCatalogFilter,
 } from "./items";
+import { changedMeanwhile } from "./settings-conflict";
 import { sortBy } from "./sort";
 import type { ClientSession } from "./types";
 
@@ -254,6 +256,59 @@ const sameItems = (
 		);
 	});
 
+/** What staff can change of a bundle besides its items. */
+const valuesOf = (row: BundleRow) => ({
+	active: row.active,
+	description: row.description ?? "",
+	name: row.name,
+	price: row.price,
+});
+
+/** "Price is now $9.00": what a refused save says of a field. */
+function fieldNow(field: string, { items, row }: LoadedBundle): string {
+	const texts: Record<string, [label: string, value: string]> = {
+		active: ["On sale in the shop", row.active ? "on" : "off"],
+		description: ["Description", row.description || "empty"],
+		items: ["The set of items", contentsOf(items) || "empty"],
+		name: ["Name", row.name],
+		price: ["Price", dollars(row.price)],
+	};
+	const [label, value] = texts[field] ?? [field, ""];
+	return nowText(label, value);
+}
+
+/**
+ * Refuse a save that would replace what somebody else changed after the form
+ * opened (#5850). Without `seen` (an older page) nothing is checked.
+ */
+function assertSeen(
+	before: LoadedBundle,
+	{ items: sent, seen, ...fields }: BundleEdit
+): void {
+	if (!seen) {
+		return;
+	}
+	const now: Record<string, unknown> = valuesOf(before.row);
+	const changes = Object.entries(fields)
+		.map(([field, after]) => ({
+			after: after as unknown,
+			before: now[field],
+			field,
+		}))
+		.filter((change) => !sameValue(change.after, change.before));
+	if (sent && !before.row.theme && !sameItems(sent, before)) {
+		changes.push({ after: sent, before: itemsAsSent(before), field: "items" });
+	}
+	const unseen = unseenOf(changes, seen);
+	if (unseen.length > 0) {
+		throw changedMeanwhile(
+			"This bundle changed after you opened it",
+			unseen.map(({ field }) => fieldNow(field, before)),
+			Object.fromEntries(unseen.map((change) => [change.field, change.before]))
+		);
+	}
+}
+
 /** What a change does, part by part; empty when it does nothing. */
 function changesOf(
 	row: BundleRow,
@@ -284,25 +339,21 @@ function changesOf(
  * PUT /admin/bundles/:id. What is not sent stays as it is stored now, and the
  * whole result is checked (#5052). The address stays, whatever the new name.
  * Items that change are always checked and stored, also when the bundle is off.
+ * With `seen` a field that somebody else changed meanwhile refuses the save.
  */
 export async function updateBundle(
 	actor: StaffActor,
 	id: string,
-	{ items: sent, ...fields }: BundleEdit
+	{ items: sent, seen, ...fields }: BundleEdit
 ): Promise<AdminBundle[]> {
 	await withTransaction(async (session) => {
 		const [before] = await loadBundles({ _id: id }, session);
 		if (!before) {
 			throw new CommerceError(404, "BUNDLE_NOT_FOUND", "No such bundle");
 		}
+		assertSeen(before, { ...fields, items: sent, seen });
 		const { row } = before;
-		const next = {
-			active: row.active,
-			description: row.description ?? "",
-			name: row.name,
-			price: row.price,
-			...fields,
-		};
+		const next = { ...valuesOf(row), ...fields };
 		// Switching off must work even when an item in it can no longer be sold.
 		const keep =
 			Boolean(row.theme) ||

@@ -21,7 +21,7 @@ import { PROMOTION_FREE_TRIAL } from "./constants";
 import { CommerceError, isDuplicateKey, wrapError } from "./errors";
 import { type PaymentRow, paymentCents, rateTable } from "./paid-usd";
 import { plusLoyalty } from "./plus-loyalty";
-import { hasRenewingPlus } from "./staff-perk";
+import { cardSubscription } from "./staff-perk";
 import type { ClientSession, ObjectId } from "./types";
 import { type CommerceProfile, getProfileByUserId, notify } from "./users";
 
@@ -253,14 +253,14 @@ export async function monthlyGoal(
 export async function plusStatus(userId: Id) {
 	const profile = await getProfileByUserId(userId);
 	const until = profile.plusUntil ?? null;
-	const [hadPlus, trial, loyalty, renewing] = await Promise.all([
+	const [hadPlus, trial, loyalty, card] = await Promise.all([
 		hasHadPlus(profile),
 		PromotionClaimModel.exists({
 			promotionId: PROMOTION_FREE_TRIAL,
 			userId,
 		}),
 		plusLoyalty(profile.userId, until),
-		hasRenewingPlus(userId),
+		cardSubscription(userId),
 	]);
 	return {
 		// The subscription itself: staff do not count (services/core/badges).
@@ -269,9 +269,11 @@ export async function plusStatus(userId: Id) {
 		lifetime: isLifetime(until),
 		/** Whole months with Titan+ (./plus-loyalty.ts). */
 		loyalty,
+		/** The last card renewal was refused; a second subscription is refused too. */
+		paymentFailed: card === "payment-failed",
 		plusUntil: until ? until.toISOString() : null,
 		/** Pays by card every month: a second subscription is refused (./checkout.ts). */
-		renewing,
+		renewing: card === "renews",
 		trialClaimed: Boolean(trial),
 	};
 }

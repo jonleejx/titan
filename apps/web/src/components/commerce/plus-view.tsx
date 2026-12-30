@@ -135,6 +135,7 @@ export function PlusView({ initial }: { initial: PlusPage | null }) {
 						<TabsContent className="pt-3" value="subscribe">
 							<SubscribeCard
 								available
+								paymentFailed={Boolean(status?.paymentFailed)}
 								plan={data?.cardPlan}
 								renewing={Boolean(status?.renewing)}
 								tradeUrl={tradeUrl}

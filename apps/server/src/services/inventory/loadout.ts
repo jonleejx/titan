@@ -317,9 +317,17 @@ export async function randomizeSlot(
 	return { ...def, favourite: false, item: null, random: true };
 }
 
-export async function unequipSlot(owner: Owner, preset: number, slot: number) {
+export async function unequipSlot(
+	owner: Owner,
+	preset: number,
+	slot: number,
+	session?: ClientSession
+) {
 	const def = assertSlot(preset, slot);
-	await LoadoutSlotModel.deleteOne({ preset, slot, userId: owner.userId });
+	await LoadoutSlotModel.deleteOne(
+		{ preset, slot, userId: owner.userId },
+		session ? { session } : {}
+	);
 	if (slot === TITLE_SLOT_ID) {
 		forgetEquippedTitle(owner.userId);
 	}

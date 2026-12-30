@@ -68,6 +68,8 @@ export interface OfferLean {
 	postId?: ObjectId | null;
 	senderId: ObjectId;
 	senderSteamId?: string | null;
+	/** How its items looked when the partner last got it (./trade-seen.ts). */
+	shownLooks?: Record<string, string> | null;
 	status: TradeStatus;
 	/** Tax on the credits and gems (#147, ./trade-tax.ts); missing = 0. */
 	taxPercent?: number | null;

@@ -3,10 +3,11 @@
 // (./trade-execute.ts) compares it, like the trade tax the player saw
 // (./trade-tax.ts). Another look only asks to look again; what ends an offer
 // is in ./trade-agreed.ts.
+import type { TradeOffer } from "@hype/contracts/market";
 import type { AcceptOfferBody } from "@hype/contracts/trade-tax";
-import { InventoryItemModel } from "@hype/db";
+import { InventoryItemModel, TradeOfferModel } from "@hype/db";
 
-import type { ObjectId, Session } from "./common";
+import { type ObjectId, type Session, toObjectId } from "./common";
 import { LOOK_FIELDS, lookOf, remembered } from "./live-trade-looks";
 
 /** By inventory id. */
@@ -50,9 +51,8 @@ export async function offeredLooks(
 
 /**
  * Whether an item the partner gets looks different from what they saw. New
- * kills and a little wear are no change. An accept without `seen` (an older
- * page) is not compared, and an item that is gone is for the item gateway to
- * refuse.
+ * kills and a little wear are no change. Without `seen` nothing is compared,
+ * and an item that is gone is for the item gateway to refuse.
  */
 export async function looksDifferent(
 	items: readonly OfferedItem[],
@@ -74,4 +74,35 @@ export async function looksDifferent(
 			remembered(seen[String(item.inventoryItemId)], now) === null
 		);
 	});
+}
+
+/**
+ * Keep the looks of the open offers a player got to answer. An accept that
+ * names no looks (an older app) is compared with these.
+ */
+export async function keepShownLooks(
+	offers: readonly Pick<TradeOffer, "id" | "looks">[]
+): Promise<void> {
+	const writes = offers.flatMap(({ id, looks }) =>
+		looks && Object.keys(looks).length > 0
+			? [
+					{
+						updateOne: {
+							filter: {
+								_id: toObjectId(id),
+								shownLooks: { $ne: looks },
+								status: "pending" as const,
+							},
+							update: { $set: { shownLooks: looks } },
+						},
+					},
+				]
+			: []
+	);
+	if (writes.length > 0) {
+		await TradeOfferModel.bulkWrite(writes, {
+			ordered: false,
+			timestamps: false,
+		});
+	}
 }

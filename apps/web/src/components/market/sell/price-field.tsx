@@ -235,7 +235,7 @@ export function SellPriceField({
 				className="h-11 text-lg tabular-nums sm:max-w-48"
 				id="listing-price"
 				inputMode="decimal"
-				min="0.01"
+				min={forItems ? "0" : "0.01"}
 				onChange={(e) => onPrice(e.target.value)}
 				placeholder="9.99"
 				step="0.01"

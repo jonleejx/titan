@@ -45,7 +45,7 @@ import { rollsOf } from "../../inventory/presets/undo";
 import { forgetEquippedTitle } from "../../titles/equipped";
 import { type EventCtx, registerEvent } from "../core/registry";
 import type { ClientSession, ObjectId } from "../core/types";
-import { entryOf, readAutoShuffle } from "./auto-shuffle";
+import { entryOf } from "./auto-shuffle";
 import {
 	activePreset,
 	EMPTY_ITEM_FIELDS,
@@ -57,6 +57,7 @@ import {
 } from "./common";
 import {
 	dropRoll,
+	dropShuffled,
 	rerollPartnerOnClash,
 	rollPreset,
 	rollRandomSlots,
@@ -161,26 +162,6 @@ async function layerFor(
 	return own && entryOf(await readPresets(userId, session), preset)?.perClass
 		? layer
 		: preset;
-}
-
-/**
- * A shuffled slot goes before the pick of a class, so a change saved for that
- * class ends the roll: the player sees it until the next shuffle (#4287).
- */
-async function dropShuffled(
-	userId: ObjectId,
-	preset: number,
-	layer: number,
-	key: string,
-	session: ClientSession
-): Promise<void> {
-	if (layer === preset) {
-		return;
-	}
-	const auto = await readAutoShuffle(userId, preset, session);
-	if (auto?.keys.has(key)) {
-		await dropRoll(userId, preset, key, session);
-	}
 }
 
 /** When the player last chose a preset, for "last write wins". */
