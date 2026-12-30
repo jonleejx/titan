@@ -352,3 +352,5 @@ mvm_totalwar_adv_its_war:546	Action Trigger	"Action" Trigger }
 mvm_totalwar_adv_its_war:639	Item "Loyalty Reward"	"Item" "Loyalty Reward" }
 mvm_totalwar_adv_its_war:695	Template T_TFBot_Giant_Scout	"Template" T_TFBot_Giant_Scout }
 mvm_totalwar_adv_its_war:810	Item "Fallen Angel"	"Item" "Fallen Angel" }
+// The game reads any Support line as support robots, 0 too: with one on every group each wave was won at once (#5452)
+mvm_totalwar_adv_its_war	Support 0	-
