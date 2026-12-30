@@ -18,6 +18,8 @@ const DB_URL =
 	process.env.FORUM_PAGE_TEST_DATABASE_URL ?? testDatabaseUrl("forum_comments");
 
 const TOP = 230;
+/** Every tenth top-level comment has two; the deleted one has none. */
+const NESTED = 2 * (TOP / 10);
 const TOP_RE = /top (\d+)/;
 const authorId = new mongoose.Types.ObjectId();
 let threadId = "";
@@ -77,7 +79,7 @@ describe("listComments", () => {
 		do {
 			// biome-ignore lint/performance/noAwaitInLoops: cursor pages are sequential
 			const page = await listComments(threadId, null, { cursor, limit: 40 });
-			expect(page.total).toBe(TOP - 1);
+			expect(page.total).toBe(TOP - 1 + NESTED);
 			for (const c of page.items) {
 				seen.push(c.html);
 				const n = Number(TOP_RE.exec(c.html)?.[1]);
@@ -134,7 +136,7 @@ describe("loadPostCounts", () => {
 	test("is cached per author", async () => {
 		clearPostCountCache();
 		const before = await loadPostCounts([authorId]);
-		expect(before.get(String(authorId))).toBe(1 + TOP - 1 + 2 * (TOP / 10));
+		expect(before.get(String(authorId))).toBe(1 + TOP - 1 + NESTED);
 		await ForumCommentModel.create({
 			authorId,
 			message: "late",

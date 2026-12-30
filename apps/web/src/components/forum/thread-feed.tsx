@@ -15,6 +15,7 @@ import { forumNewThreadsKey } from "@/lib/live/query-keys";
 import { livePoll } from "@/lib/query-policy";
 
 import { FEED_EMPTY_TEXT } from "./feed-empty";
+import { withLiveThreads } from "./live-threads";
 import type { SearchQuery } from "./search-options";
 import { ThreadCard } from "./thread-card";
 import type {
@@ -140,7 +141,7 @@ export function ThreadFeed({
 	});
 	const loaded = query.data.pages.flatMap((p) => p.items);
 	const seen = new Set(fresh.map((t) => t.id));
-	const items = [...fresh, ...loaded.filter((t) => !seen.has(t.id))];
+	const items = withLiveThreads(fresh, loaded);
 
 	const addFresh = (incoming: ThreadListItem[]) =>
 		setFresh((prev) => {

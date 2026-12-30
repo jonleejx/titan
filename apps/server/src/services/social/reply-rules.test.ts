@@ -14,7 +14,7 @@ import { clearTestDatabase } from "../../testing/db";
 import { setupTestDb } from "../commerce/test-helpers";
 import { player } from "../farm/test-helpers";
 import { listComments, listCommentsPage } from "./comment-list";
-import { addComment } from "./comments";
+import { addComment, deleteComment } from "./comments";
 import { approveReply, dropReply } from "./pending-replies";
 import { createPost, serializePosts, setPostOptions } from "./posts";
 
@@ -224,6 +224,9 @@ describe("review and approve replies", () => {
 		expect(told.map((n) => [String(n.recipientId), n.title])).toEqual([
 			[writer.id, "Reply approved"],
 		]);
+		// It quotes the reply and links to it: it goes when the reply does.
+		await deleteComment(writer, approved.id);
+		expect(await NotificationModel.countDocuments()).toBe(0);
 	});
 
 	test("the author's own replies skip the queue; declined and withdrawn ones are gone", async () => {

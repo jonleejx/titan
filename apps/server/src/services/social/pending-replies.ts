@@ -92,6 +92,8 @@ export async function approveReply(
 		{
 			message: `${viewer.name} approved your reply: "${snippet(held.message)}"`,
 			payload: {
+				// Deleting the comment takes this along (./removal, `dropNotices`).
+				commentId: String(comment._id),
 				href: `/activity/${String(post._id)}#comment-${String(comment._id)}`,
 				postId: String(post._id),
 			},

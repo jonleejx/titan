@@ -107,9 +107,11 @@ function NewSecret({
 
 function AppRow({
 	app,
+	onDeleted,
 	onSecret,
 }: {
 	app: OauthApp;
+	onDeleted: () => void;
 	onSecret: (secret: OauthAppSecret) => void;
 }) {
 	const t = useT();
@@ -139,6 +141,7 @@ function AppRow({
 		onSettled: refresh,
 		onSuccess: () => {
 			show((apps) => apps.filter((row) => row.clientId !== app.clientId));
+			onDeleted();
 			toast.success(t("{name} deleted", { name: app.name }));
 		},
 	});
@@ -219,7 +222,14 @@ function AppRow({
 export function YourApps() {
 	const t = useT();
 	const [adding, setAdding] = useState(false);
-	const [secret, setSecret] = useState<OauthAppSecret | null>(null);
+	// Each stays until it is saved: a second one must not take the first away.
+	const [secrets, setSecrets] = useState<OauthAppSecret[]>([]);
+	const dropSecret = (clientId: string) =>
+		setSecrets((old) => old.filter(({ app }) => app.clientId !== clientId));
+	const addSecret = (made: OauthAppSecret) => {
+		dropSecret(made.app.clientId);
+		setSecrets((old) => [...old, made]);
+	};
 	const refresh = useRefresh();
 	const show = useShow();
 	const { data, error, isPending, refetch } = useQuery({
@@ -233,7 +243,7 @@ export function YourApps() {
 		onSuccess: (made) => {
 			show((apps) => [...apps, made.app]);
 			setAdding(false);
-			setSecret(made);
+			addSecret(made);
 		},
 	});
 	const full = data !== undefined && data.apps.length >= data.max;
@@ -255,9 +265,13 @@ export function YourApps() {
 			id="your-apps"
 			title={t("Your apps")}
 		>
-			{secret ? (
-				<NewSecret onDone={() => setSecret(null)} secret={secret} />
-			) : null}
+			{secrets.map((secret) => (
+				<NewSecret
+					key={secret.app.clientId}
+					onDone={() => dropSecret(secret.app.clientId)}
+					secret={secret}
+				/>
+			))}
 			<QueryView
 				data={data}
 				error={error}
@@ -272,7 +286,12 @@ export function YourApps() {
 						return (
 							<div className="divide-y">
 								{value.apps.map((app) => (
-									<AppRow app={app} key={app.clientId} onSecret={setSecret} />
+									<AppRow
+										app={app}
+										key={app.clientId}
+										onDeleted={() => dropSecret(app.clientId)}
+										onSecret={addSecret}
+									/>
 								))}
 							</div>
 						);

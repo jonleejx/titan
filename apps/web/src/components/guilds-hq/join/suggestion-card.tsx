@@ -8,14 +8,13 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { GuildEst } from "@/components/guilds/guild-est";
-import { useGuildAction } from "@/components/guilds/use-guild-action";
+import { useJoinGuild } from "@/components/guilds/use-join-guild";
 import { SteamSignInButton } from "@/components/site/steam-sign-in-button";
-import { api } from "@/lib/api-client";
 
 import { GuildBanner } from "../banner/guild-banner";
 import { TagPlate } from "../parts";
 import type { BoardRow } from "../types";
-import { type JoinState, joinState, joinsAtOnce } from "./join-state";
+import { type JoinState, joinState } from "./join-state";
 
 const LABELS: Record<JoinState, string> = {
 	accept: "Accept invite to",
@@ -39,18 +38,10 @@ export function Suggestion({
 	const router = useRouter();
 	const { guild } = row;
 	const state = joinState(row.joinMode, pending);
-	const atOnce = joinsAtOnce(state);
 	const path = encodeURIComponent(guild.tag);
-	const join = useGuildAction(() => api.post(`/api/guilds/${path}/join`), {
-		onDone: () => {
-			if (atOnce) {
-				router.push(`/guilds/${path}` as Route);
-			}
-		},
-		success: atOnce
-			? `Welcome to [${guild.tag}].`
-			: "Request sent. An Officer will answer it.",
-	});
+	const join = useJoinGuild(guild.tag, () =>
+		router.push(`/guilds/${path}` as Route)
+	);
 	let action: ReactNode = (
 		<Button
 			busy={join.isPending}

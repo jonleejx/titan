@@ -3,7 +3,11 @@ import type {
 	CoreNotification,
 	NotificationActor,
 } from "@/components/core/types";
-import { groupNotifications, messageRest } from "./notification-groups";
+import {
+	groupNotifications,
+	messageRest,
+	readParts,
+} from "./notification-groups";
 
 const actor = (
 	name: string,
@@ -39,6 +43,13 @@ const like = (id: string, name: string, over: Partial<CoreNotification> = {}) =>
 	});
 
 describe("notification rows", () => {
+	test("a row of more than the server takes at once is marked in parts", () => {
+		const ids = Array.from({ length: 401 }, (_, i) => String(i));
+		expect(readParts(ids).map((part) => part.length)).toEqual([200, 200, 1]);
+		expect(readParts(ids).flat()).toEqual(ids);
+		expect(readParts(["1"])).toEqual([["1"]]);
+	});
+
 	test("the message splits after the player's name only on a word edge", () => {
 		expect(messageRest(like("1", "Ana"))).toBe(" liked your post.");
 		expect(

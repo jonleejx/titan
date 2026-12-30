@@ -193,7 +193,7 @@ export function ThreadComments({
 					onClick={() => comments.fetchNextPage()}
 					variant="outline"
 				>
-					{`Load more replies (${Math.max(total - loaded.length, 0)} more)`}
+					{`Load more replies (${Math.max(total - all.length, 0)} more)`}
 				</Button>
 			) : null}
 			<ReplyComposer

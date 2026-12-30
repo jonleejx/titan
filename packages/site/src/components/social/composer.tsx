@@ -302,7 +302,7 @@ export function Composer({
 	});
 
 	const busy = create.isPending;
-	const dirty = Boolean(text) || pictures.has;
+	const dirty = Boolean(text) || pictures.has || poll.open;
 	useEffect(() => {
 		onWriting?.({ busy, dirty });
 	}, [busy, dirty, onWriting]);

@@ -45,6 +45,15 @@ const isKnown = (
 	actor: NotificationActor | null | undefined
 ): actor is KnownActor => Boolean(actor?.steamId);
 
+/** The most ids `POST /api/core/notifications/read` takes at once. */
+const READ_MAX = 200;
+
+/** The ids of a row in parts the server takes. */
+export const readParts = (ids: readonly string[]): string[][] =>
+	Array.from({ length: Math.ceil(ids.length / READ_MAX) }, (_, i) =>
+		ids.slice(i * READ_MAX, (i + 1) * READ_MAX)
+	);
+
 /** The message split after the player's name, when it starts with it. */
 export function messageRest(n: CoreNotification): string | null {
 	const name = isKnown(n.actor) ? n.actor.name : null;

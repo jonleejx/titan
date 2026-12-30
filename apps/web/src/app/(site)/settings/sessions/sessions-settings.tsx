@@ -197,15 +197,19 @@ function SessionRow({
 	const [name, setName] = useState(session.name);
 	const rename = useMutation({
 		mutationFn: (saved: string) =>
-			api.patch(`/api/core/sessions/${session.id}`, { name: saved }),
+			api.patch<{ name: string }>(`/api/core/sessions/${session.id}`, {
+				name: saved,
+			}),
 		onError: onFailed,
-		onSuccess: (_answer, saved) => {
+		onSuccess: (answer, saved) => {
 			// A name typed while the save ran stays open, to be saved too.
 			if (saved === name) {
 				setEditing(false);
 			}
 			toast.success(t("Device name saved"));
-			change((row) => (row.id === session.id ? { ...row, name: saved } : row));
+			change((row) =>
+				row.id === session.id ? { ...row, name: answer.name } : row
+			);
 		},
 	});
 	const device = t("{browser} on {os}", {
@@ -291,7 +295,11 @@ function SessionRow({
 				{editing ? null : (
 					<Button
 						aria-label={t("Rename device")}
-						onClick={() => setEditing(true)}
+						onClick={() => {
+							// It may have a new name since: from another tab or device.
+							setName(session.name);
+							setEditing(true);
+						}}
 						size="icon-sm"
 						variant="ghost"
 					>

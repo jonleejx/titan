@@ -1,0 +1,45 @@
+// How many replies a thread says it has: every reply that shows, at any depth.
+import { FORUM_DELETED, ForumCommentModel, ForumThreadModel } from "@hype/db";
+
+import type { ClientSession, ObjectId } from "./mongo";
+
+/**
+ * The replies of a thread that show: not deleted, and not under a top-level
+ * comment that is (its whole branch is off the page).
+ */
+export async function countReplies(
+	threadId: ObjectId,
+	session: ClientSession | null = null
+): Promise<number> {
+	const shown = { deleted: FORUM_DELETED.none, threadId };
+	const gone = await ForumCommentModel.find({
+		deleted: { $in: [FORUM_DELETED.author, FORUM_DELETED.admin] },
+		parentId: null,
+		threadId,
+	})
+		.select({ _id: 1 })
+		.session(session)
+		.lean<{ _id: ObjectId }[]>();
+	const all = await ForumCommentModel.countDocuments(shown).session(session);
+	if (gone.length === 0) {
+		return all;
+	}
+	const hidden = await ForumCommentModel.countDocuments({
+		...shown,
+		parentId: { $in: gone.map((comment) => comment._id) },
+	}).session(session);
+	return all - hidden;
+}
+
+/** Sets a thread's reply count, for when a reply goes or comes back. */
+export async function settleReplyCount(
+	threadId: ObjectId,
+	session: ClientSession
+): Promise<void> {
+	const commentCount = await countReplies(threadId, session);
+	await ForumThreadModel.updateOne(
+		{ _id: threadId },
+		{ $set: { commentCount } },
+		{ session }
+	);
+}

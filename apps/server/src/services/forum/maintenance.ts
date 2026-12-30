@@ -23,12 +23,24 @@ export async function reindexForum(
 	log: (message: string) => void = () => undefined
 ): Promise<{ comments: number; threads: number }> {
 	const byThread = { $group: { _id: "$threadId", n: { $sum: 1 } } };
+	// Replies under a deleted top-level comment do not show (./reply-count.ts).
+	const gone = await ForumCommentModel.find({
+		deleted: { $ne: 0 },
+		parentId: null,
+	})
+		.select({ _id: 1 })
+		.lean<{ _id: ObjectId }[]>();
 	const [views, reactions, comments, activity, tags, likes, threads] =
 		await Promise.all([
 			ForumViewModel.aggregate<CountRow>([byThread]),
 			ForumReactionModel.aggregate<CountRow>([byThread]),
 			ForumCommentModel.aggregate<CountRow>([
-				{ $match: { deleted: 0, parentId: null } },
+				{
+					$match: {
+						deleted: 0,
+						parentId: { $nin: gone.map((comment) => comment._id) },
+					},
+				},
 				byThread,
 			]),
 			ForumCommentModel.aggregate<{ _id: ObjectId; last: Date }>([
