@@ -116,6 +116,7 @@ mvm_tensai_rc6a_adv_scarlet_embodiment	Where whatever	Where spawnbot_right
 *	"dmg taken from sentry reduced"	"SET BONUS: dmg from sentry reduced"
 *	"dmg from sentry reduced"	"SET BONUS: dmg from sentry reduced"
 *	"extended buff duration"	"increase buff duration"
+*	"heal bonus"	"heal rate bonus"
 
 // Settings with a value the game does not know: it dropped the whole robot (titantf/titan#2255)
 *	Attributes "undefined"	-
