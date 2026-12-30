@@ -184,7 +184,7 @@ describe("deletion notice", () => {
 	test("the Discord text names the day and what is kept", () => {
 		const text = discordNoticeText(new Date("2026-12-25T03:00:00Z"));
 		expect(text).toContain("25 December 2026 (UTC)");
-		expect(text).toContain("bans are kept");
+		expect(text).toContain("We keep payment and coin records, bans");
 		expect(text).not.toContain("**");
 	});
 });
