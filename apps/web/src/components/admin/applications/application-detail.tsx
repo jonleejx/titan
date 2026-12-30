@@ -218,6 +218,7 @@ export function ApplicationDetailView({
 					number={a.ticketNumber}
 					onAccepted={() => refetch()}
 					owner={a.applicant.name}
+					rejected={a.status === "rejected"}
 				/>
 			) : null}
 			<Answers sections={a.answers} />

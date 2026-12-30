@@ -10,6 +10,7 @@ import {
 	describe,
 	expect,
 	setDefaultTimeout,
+	spyOn,
 	test,
 } from "bun:test";
 import {
@@ -155,6 +156,62 @@ describe("a card designer application", () => {
 });
 
 describe("accepting a card designer", () => {
+	test("a rejected application gives no title and gets no brief", async () => {
+		const user = await player();
+		const admin = await player("admin");
+		const { number } = await submitStaffApplication(
+			user,
+			"card-designer",
+			designerInput()
+		);
+		const ticket = await ApplicationThreadModel.findOne({ number }).lean();
+		const ofTicket = { ticketId: ticket?._id };
+		await StaffApplicationModel.updateOne(ofTicket, {
+			$set: { decidedAt: new Date(), status: "rejected" },
+		});
+		expect(await code(acceptCardDesigner(number, admin))).toBe(
+			"ALREADY_DECIDED"
+		);
+		const row = await StaffApplicationModel.findOne(ofTicket).lean();
+		expect(row?.status).toBe("rejected");
+		expect(await activeTitleKeys(user.userId)).not.toContain(
+			CARD_DESIGNER_TITLE_KEY
+		);
+
+		// Set back by staff, it can be accepted.
+		await StaffApplicationModel.updateOne(ofTicket, {
+			$set: { status: "reviewing" },
+			$unset: { decidedAt: 1 },
+		});
+		expect((await acceptCardDesigner(number, admin)).status).toBe("accepted");
+	});
+
+	test("when the brief cannot be posted nothing is accepted, so it can be tried again", async () => {
+		const user = await player();
+		const admin = await player("admin");
+		const { number } = await submitStaffApplication(
+			user,
+			"card-designer",
+			designerInput()
+		);
+		const broken = spyOn(
+			ApplicationMessageModel,
+			"create"
+		).mockRejectedValueOnce(new Error("the brief cannot be stored"));
+		try {
+			await expect(acceptCardDesigner(number, admin)).rejects.toThrow(
+				"the brief cannot be stored"
+			);
+		} finally {
+			broken.mockRestore();
+		}
+		expect((await getCardDesignerReview(number)).status).toBe("pending");
+		expect(await activeTitleKeys(user.userId)).not.toContain(
+			CARD_DESIGNER_TITLE_KEY
+		);
+		expect((await acceptCardDesigner(number, admin)).status).toBe("accepted");
+	});
+
 	test("gives the title once and sends the brief on the ticket", async () => {
 		const user = await player();
 		const admin = await player("admin");

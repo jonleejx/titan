@@ -66387,7 +66387,7 @@
 					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"acceptedAt":{"type":["string","null"]},"acceptedBy":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},"id":{"type":"string"},"status":{"type":"string","enum":["pending","accepted"]}},"required":["acceptedAt","acceptedBy","id","status"],"additionalProperties":false}}},"description":"Success"},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FORBIDDEN`","x-error-codes":["FORBIDDEN"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ALREADY_ACCEPTED`","x-error-codes":["ALREADY_ACCEPTED"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ALREADY_ACCEPTED`; `ALREADY_DECIDED`","x-error-codes":["ALREADY_ACCEPTED","ALREADY_DECIDED"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["support"],
