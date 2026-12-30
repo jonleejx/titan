@@ -263,14 +263,16 @@ interface TradeRow extends StoredCopy {
  * The search runs over everything the player owns, and a list that is too
  * long still holds every kind of item (#937): copies that can be traded come
  * first, then the newest. Without a search the copies of a long list are picked
- * before they are read (./long-trade-list.ts).
+ * before they are read (./long-trade-list.ts). Medals and earned looks can never
+ * be traded, listed or sent: they leave before the copies are drawn, because the
+ * level behind a medal is a read of all its owner's levels (#4813).
  */
 export const tradeInventoryEffect = Effect.fn("market.tradeInventory")(
 	function* (userId: Id, search?: string, viewerId: Id = userId) {
 		const picked = search
 			? null
 			: yield* fromPromise(() => pickTradeCopies(userId, viewerId, LIST_LIMIT));
-		const rows = yield* fromPromise(() =>
+		const owned = yield* fromPromise(() =>
 			InventoryItemModel.find(
 				{
 					...NOT_BROKEN,
@@ -282,25 +284,28 @@ export const tradeInventoryEffect = Effect.fn("market.tradeInventory")(
 				.sort({ _id: -1 })
 				.lean<TradeRow[]>()
 		);
-		const itemIds = rows.map((r) => r.itemId);
-		const [items, copies, refusals, ownerHold] = yield* Effect.all(
+		const [items, ownerHold] = yield* Effect.all(
 			[
-				loadItemViewsEffect(itemIds),
-				fromPromise(() => copyViews(rows, viewerId)),
-				fromPromise(() => loadMoveRefusals(itemIds)),
+				loadItemViewsEffect(owned.map((r) => r.itemId)),
 				fromPromise(() => loadOwnerHold(userId)),
+			],
+			{ concurrency: "unbounded" }
+		);
+		const rows = owned.filter((r) => {
+			const view = items.get(String(r.itemId));
+			return view && !staysWithOwner(view);
+		});
+		const [copies, refusals] = yield* Effect.all(
+			[
+				fromPromise(() => copyViews(rows, viewerId)),
+				fromPromise(() => loadMoveRefusals(rows.map((r) => r.itemId))),
 			],
 			{ concurrency: "unbounded" }
 		);
 		const found = rows
 			.flatMap((r, i): TradeInventoryItem[] => {
-				const view = items.get(String(r.itemId));
-				// Medals and earned looks can never be traded, listed or sent.
-				if (view && staysWithOwner(view)) {
-					return [];
-				}
 				// Gift Wrap (#1351): a present unless the viewer wrapped it.
-				const item = asCopy(view, copies[i]);
+				const item = asCopy(items.get(String(r.itemId)), copies[i]);
 				if (!item) {
 					return [];
 				}
