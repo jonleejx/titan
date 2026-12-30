@@ -57,6 +57,18 @@ describe("parseApiResponse", () => {
 		).toBeUndefined();
 	});
 
+	test("a web page with status 200 is an error, and its outcome is unknown", async () => {
+		const error = await parseApiResponse(
+			new Response("<!doctype html><title>Sign in to the Wi-Fi</title>", {
+				headers: { "content-type": "text/html; charset=utf-8" },
+			})
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({ code: "HTTP_WEB_PAGE", status: 502 });
+		expect(outcomeUncertain(error)).toBe(true);
+		expect(attemptFinished(error)).toBe(false);
+	});
+
 	test("the API's error body becomes an ApiError with every field", async () => {
 		const error = await parseApiResponse(
 			json(

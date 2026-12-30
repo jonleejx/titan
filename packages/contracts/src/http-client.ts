@@ -77,11 +77,16 @@ export function parseRetryAfter(
 	return Math.min(Math.max(ms, 0), MAX_RETRY_AFTER_MS);
 }
 
+const WEB_PAGE_MESSAGE =
+	"Your network answered with a web page instead of titan's data. Check your connection, then try again.";
+
 /**
  * Body of a response: undefined when empty (204), JSON when the API says
  * so (or the untyped body parses as JSON), otherwise the text. Non-2xx throws {@link ApiError} with the server's
  * `{ error: { code, message, details, requestId } }`, or `HTTP_<status>`
  * when the body is not that JSON (a proxy's plain-text 500/502/504).
+ * A web page with status 200 is not the API's either (the sign-in page of a
+ * hotel's Wi-Fi, a filter): an error too, or a part of the page crashes on it.
  */
 export async function parseApiResponse<T>(res: Response): Promise<T> {
 	const text = await res.text();
@@ -89,8 +94,12 @@ export async function parseApiResponse<T>(res: Response): Promise<T> {
 		if (!text) {
 			return undefined as T;
 		}
-		if ((res.headers.get("content-type") ?? "").includes("json")) {
+		const type = res.headers.get("content-type") ?? "";
+		if (type.includes("json")) {
 			return JSON.parse(text) as T;
+		}
+		if (type.includes("text/html")) {
+			throw new ApiError(502, "HTTP_WEB_PAGE", WEB_PAGE_MESSAGE);
 		}
 		// Untyped bodies (tests, some proxies): JSON when it parses, else text.
 		try {
