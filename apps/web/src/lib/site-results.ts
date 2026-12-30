@@ -199,6 +199,9 @@ export function localGroups(
 	].filter((group) => group.items.length > 0);
 }
 
+/** The group of what the docs search found. */
+export const DOCS_TITLE = "Docs";
+
 /** Every group with a result, the best match first. */
 export const foundGroups = (
 	local: readonly FoundGroup[],
@@ -209,7 +212,7 @@ export const foundGroups = (
 		[
 			...local,
 			// Before the posts and patch notes that fit as well (#2320).
-			{ items: [...docs], key: "docs", title: "Docs" },
+			{ items: [...docs], key: "docs", title: DOCS_TITLE },
 			...sections,
 		].filter((group) => group.items.length > 0)
 	);

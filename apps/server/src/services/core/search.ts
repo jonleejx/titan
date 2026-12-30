@@ -300,6 +300,8 @@ export interface SearchResult {
 }
 
 export interface SearchSection {
+	/** It could not be searched just now: what it has is not known. */
+	failed?: true;
 	items: SearchResult[];
 	key: string;
 	title: string;
@@ -391,19 +393,18 @@ export async function globalSearch(
 		return [];
 	}
 	const list = [...providers.values()].sort((a, b) => a.order - b.order);
-	// A provider that fails or hits SEARCH_MAX_TIME_MS yields an empty section.
+	// A provider that fails or hits SEARCH_MAX_TIME_MS yields an empty section
+	// that says so (#5825).
 	const settled = await withSearchSlot(() =>
 		Promise.allSettled(list.map((p) => p.search(term, p.limit, viewerId)))
 	);
 	return bestGroupsFirst(
 		list.map((p, i) => {
 			const result = settled[i];
-			return {
-				items:
-					result?.status === "fulfilled" ? result.value.slice(0, p.limit) : [],
-				key: p.key,
-				title: p.title,
-			};
+			const section = { key: p.key, title: p.title };
+			return result?.status === "fulfilled"
+				? { ...section, items: result.value.slice(0, p.limit) }
+				: { ...section, failed: true as const, items: [] };
 		})
 	);
 }

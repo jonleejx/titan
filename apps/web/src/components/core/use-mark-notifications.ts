@@ -58,7 +58,12 @@ export function useMarkNotifications(
 				? api.post("/api/core/notifications/read", { all: true })
 				: Promise.all(
 						readParts(ids).map((part) =>
-							api.post("/api/core/notifications/read", { ids: part, read })
+							api.post("/api/core/notifications/read", {
+								ids: part,
+								read,
+								// Also the likes of the row that this list did not load.
+								row: read,
+							})
 						)
 					),
 		scope: NOTIFICATIONS_KEY,

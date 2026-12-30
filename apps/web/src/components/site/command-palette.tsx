@@ -30,6 +30,7 @@ import { viewerOf } from "@/lib/staff-role";
 
 import { CommandRecentPlayers } from "./command-recent-players";
 import { CommandResults, resultValue } from "./command-results";
+import { SearchAgainItem, SearchNote } from "./command-search-note";
 import { SearchDialog } from "./search-dialog";
 
 // Staff only: the console's results never load for a player.
@@ -99,7 +100,8 @@ export function CommandPalette({
 		go(href as Route);
 	};
 	const trimmed = query.trim();
-	const { failed, groups, nothing, searching } = useSiteSearch(query);
+	const { failed, groups, missed, nothing, retry, retrying, searching } =
+		useSiteSearch(query);
 	const [bestGroup] = groups;
 	const [best] = bestGroup?.items ?? [];
 	const all = `search ${trimmed}`;
@@ -148,6 +150,7 @@ export function CommandPalette({
 			<SearchStatus
 				failed={failed}
 				groups={groups}
+				missed={missed}
 				more={staffRole ? consoleFound : 0}
 				searching={searching}
 				typed={trimmed !== ""}
@@ -171,13 +174,7 @@ export function CommandPalette({
 						role={staffRole}
 					/>
 				) : null}
-				{searching || failed ? (
-					<p className="px-3 py-2 text-muted-foreground text-sm">
-						{failed
-							? "The search is not answering right now. Try again in a moment."
-							: "Searching…"}
-					</p>
-				) : null}
+				<SearchNote failed={failed} missed={missed} searching={searching} />
 				{trimmed ? (
 					<CommandGroup forceMount>
 						<CommandItem
@@ -190,6 +187,13 @@ export function CommandPalette({
 							<SearchIcon />
 							See all results for “{trimmed}”
 						</CommandItem>
+						{failed || missed.length > 0 ? (
+							<SearchAgainItem
+								disabled={retrying}
+								onSelect={retry}
+								value={`again ${trimmed}`}
+							/>
+						) : null}
 					</CommandGroup>
 				) : null}
 				{viewer && !trimmed ? <CommandRecentPlayers onPick={go} /> : null}

@@ -11,7 +11,12 @@ import {
 	ProfileModel,
 } from "@hype/db";
 
-import { commonPrefixMatches, globalSearch, searchUsers } from "./search";
+import {
+	commonPrefixMatches,
+	globalSearch,
+	registerSearchProvider,
+	searchUsers,
+} from "./search";
 import "./search-providers";
 import { testDatabaseUrl } from "../../testing/db";
 import { profileReads } from "../../testing/profiler";
@@ -295,6 +300,43 @@ describe("globalSearch", () => {
 				expect(op.docsExamined ?? 0).toBe(0);
 			}
 		}
+	});
+});
+
+describe("a part of the search that fails", () => {
+	const key = "test-broken";
+	const part = (search: () => Promise<[]>) =>
+		registerSearchProvider({
+			key,
+			limit: 1,
+			order: 999,
+			search,
+			title: "Broken",
+		});
+	afterAll(() => part(() => Promise.resolve([])));
+
+	test("says so, and the others answer as always (#5825)", async () => {
+		part(() => Promise.reject(new Error("down")));
+		const sections = await globalSearch("sandvich shop");
+		expect(sections.find((s) => s.key === key)).toEqual({
+			failed: true,
+			items: [],
+			key,
+			title: "Broken",
+		});
+		const forum = sections.find((s) => s.key === "forum");
+		expect(forum?.items).toHaveLength(2);
+		expect(forum).not.toHaveProperty("failed");
+	});
+
+	test("one that finds nothing does not", async () => {
+		part(() => Promise.resolve([]));
+		const sections = await globalSearch("sandvich shop");
+		expect(sections.find((s) => s.key === key)).toEqual({
+			items: [],
+			key,
+			title: "Broken",
+		});
 	});
 });
 

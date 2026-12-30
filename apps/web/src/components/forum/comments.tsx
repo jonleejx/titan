@@ -53,7 +53,6 @@ function useFarReply(threadId: string, loaded: readonly { id: string }[]) {
 		};
 		// A link followed while the thread is open: a new reply is not loaded.
 		window.addEventListener("hashchange", open);
-		// biome-ignore lint/suspicious/noUnnecessaryConditions: the first run sets it, a later run reads it
 		if (!checked.current) {
 			checked.current = true;
 			open();

@@ -17576,7 +17576,7 @@
 				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"updated":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["updated"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["core"],
 				"summary": "Mark notifications read",
-				"requestBody": {"content":{"application/json":{"schema":{"anyOf":[{"type":"object","properties":{"ids":{"minItems":1,"maxItems":200,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"read":{"type":"boolean"}},"required":["ids"]},{"type":"object","properties":{"all":{"type":"boolean","const":true}},"required":["all"]}]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"anyOf":[{"type":"object","properties":{"ids":{"minItems":1,"maxItems":200,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"read":{"type":"boolean"},"row":{"type":"boolean"}},"required":["ids"]},{"type":"object","properties":{"all":{"type":"boolean","const":true}},"required":["all"]}]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
