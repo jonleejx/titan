@@ -17,7 +17,9 @@
 #              gh release edit android-v<version> --draft=false --latest=false
 #
 # A manual run builds and checks, without the key (Android's test signature).
-# With `release` it checks the file of a release that is out.
+# With `release` it checks the file of a release that is out, with `build` the
+# file of an earlier run. `patch` changes the check's scripts for that run only,
+# such as to show one fixed bug in the published app (made as in try.yml).
 name: Android release
 
 on:
@@ -30,12 +32,20 @@ on:
         description: "Check this release (android-v1.0.0) instead of a new build"
         required: false
         default: ""
+      build:
+        description: "Check the file of this earlier run (its number) instead"
+        required: false
+        default: ""
+      patch:
+        description: "<base commit>:<blob> of a change to the check's scripts"
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-release-${{ github.ref }}-${{ inputs.release }}
+  group: android-release-${{ github.ref }}-${{ inputs.patch || inputs.release || inputs.build }}
   cancel-in-progress: false
 
 defaults:
@@ -44,7 +54,7 @@ defaults:
 
 jobs:
   build:
-    if: ${{ !inputs.release }}
+    if: ${{ !(inputs.release || inputs.build) }}
     # Takes turns with the other heavy work of side-2 (list in ci.yml, #966).
     concurrency:
       group: side-2
@@ -126,6 +136,9 @@ jobs:
       queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      actions: read
+      contents: read
     env:
       # Same non-secret values as ci.yml, for the varlock schemas.
       NODE_ENV: test
@@ -146,6 +159,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Apply the change
+        if: ${{ inputs.patch }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PATCH: ${{ inputs.patch }}
+        run: bash scripts/ci/apply-patch.sh "$PATCH"
       - name: The signed file
         if: ${{ needs.sign.result == 'success' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -158,6 +177,8 @@ jobs:
         with:
           name: android-build
           path: ${{ runner.temp }}/apk
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build || github.run_id }}
       - name: The file of the release
         if: ${{ inputs.release }}
         env:
