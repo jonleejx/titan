@@ -253,6 +253,23 @@ export async function claimRelays(
 }
 
 /**
+ * A bot gives back rows it fetched and did not try (it stops after failures in
+ * a row): they wait as if nobody fetched them. Only after their first claim:
+ * an earlier try that was not reported may have arrived, so there the try
+ * counts and the claim runs out. Returns how many wait again.
+ */
+export async function releaseRelays(
+	channel: SupportRelayChannel,
+	ids: string[]
+): Promise<number> {
+	const { modifiedCount } = await SupportRelayModel.updateMany(
+		{ _id: { $in: ids }, attempts: 1, channel, state: "pending" },
+		{ $set: { attempts: 0, claimedUntil: null } }
+	);
+	return modifiedCount;
+}
+
+/**
  * A bot's report on one relay of its channel: sent, or failed for good (the
  * player blocks DMs, is not a Steam friend any more). Anything else the bot
  * leaves alone and the row comes back after its claim runs out.

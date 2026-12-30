@@ -20119,6 +20119,18 @@
 				"x-required-role": "discord-bot"
 			}
 		},
+		"/api/discord/bot/relays/release": {
+			"post": {
+				"operationId": "post_api_discord_bot_relays_release",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"released":{"type":"number"}},"required":["released"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["discord"],
+				"summary": "Give back staff messages that were not tried",
+				"description": "Server-to-server (the Discord bot service): `Authorization: Bearer <token>` whose sha256 is in DISCORD_BOT_API_TOKEN_SHA256. Gives back messages the caller fetched and did not try, for example after failures in a row: they can be fetched again at once and that fetch does not count. Only after a first fetch: an earlier try that was not reported may have arrived, so there it counts. released is how many wait again.",
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"ids":{"minItems":1,"maxItems":20,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["ids"]}}},"required":true},
+				"security": [{"bearer":[]}],
+				"x-required-role": "discord-bot"
+			}
+		},
 		"/api/discord/bot/roles/due": {
 			"post": {
 				"operationId": "post_api_discord_bot_roles_due",
@@ -75594,6 +75606,18 @@
 				"tags": ["tradebot"],
 				"summary": "Fetch the staff messages to pass on",
 				"description": "Server-to-server (the Steam bot): the same bearer token and signed request as the trade bot's payment routes. Staff replies and closes waiting for their players, oldest first. On Discord also guild invites for players who let the bot message them: guildInvite is the invite to answer with buttons. Each one is held for this caller for a minute, twice as long after every further attempt; one that is not reported by then is handed out again, up to eight times. An unreported guild invite comes back at most twice, and only within a minute after its claim ran out, so that nobody gets it twice.",
+				"security": [{"bearer":[]}],
+				"x-required-role": "steam-chat"
+			}
+		},
+		"/api/tradebot/chat/relays/release": {
+			"post": {
+				"operationId": "post_api_tradebot_chat_relays_release",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"released":{"type":"number"}},"required":["released"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["tradebot"],
+				"summary": "Give back staff messages that were not tried",
+				"description": "Server-to-server (the Steam bot): the same bearer token and signed request as the trade bot's payment routes. Gives back messages the caller fetched and did not try, for example after failures in a row: they can be fetched again at once and that fetch does not count. Only after a first fetch: an earlier try that was not reported may have arrived, so there it counts. released is how many wait again.",
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"ids":{"minItems":1,"maxItems":20,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["ids"]}}},"required":true},
 				"security": [{"bearer":[]}],
 				"x-required-role": "steam-chat"
 			}
