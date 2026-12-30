@@ -16,14 +16,14 @@ import { logStaffAction, type StaffActor } from "../../admin/logs";
 import { parseCreatorHandle } from "../../game/players-chat/creator";
 import { storeOfId } from "../cases";
 import { SupportError, supportConflict, supportNotFound } from "../errors";
-import type { ObjectIdType } from "../mongo";
+import { LOCK_TX, type ObjectIdType } from "../mongo";
 import { openTicket } from "../tickets";
 import {
 	getSponsorship,
 	type RequestDoc,
 	readStatus,
 } from "./sponsorship-list";
-import { normalizeYoutubeLink } from "./sponsorships";
+import { assertLinkFree, normalizeYoutubeLink } from "./sponsorships";
 
 type Viewer = StaffActor & { role: string };
 
@@ -39,19 +39,6 @@ function youtubeLink(raw: string): string {
 		);
 	}
 	return link;
-}
-
-/** One payout per video: no other sponsorship may hold the link. */
-async function assertLinkFree(link: string, except?: ObjectIdType) {
-	const taken = await SponsorshipRequestModel.exists(
-		except ? { _id: { $ne: except }, link } : { link }
-	);
-	if (taken) {
-		throw supportConflict(
-			"ALREADY_REQUESTED",
-			"A sponsorship has already been requested for this video."
-		);
-	}
 }
 
 /** POST /api/admin/sponsorships: a sponsorship on the sponsor's behalf. */
@@ -70,9 +57,9 @@ export async function createSponsorship(
 	}
 	const link = youtubeLink(input.link);
 	const youtubeHandle = parseCreatorHandle(input.youtubeHandle);
-	await assertLinkFree(link);
 	const name = sponsor.name ?? "Unknown";
 	const id = await withTransaction(async (session) => {
+		await assertLinkFree(link, session);
 		const ticket = await openTicket({
 			actor: { name, role: "user", steamId, userId: String(sponsor._id) },
 			category: SPONSORSHIP_TICKET_CATEGORY,
@@ -108,7 +95,7 @@ export async function createSponsorship(
 			{ session }
 		);
 		return String(doc._id);
-	});
+	}, LOCK_TX);
 	return await getSponsorship(id, actor.role);
 }
 
@@ -174,11 +161,11 @@ export async function updateSponsorship(
 ): Promise<SponsorshipDetail> {
 	const current = await loadRequest(id);
 	const { changed, set } = sponsorshipChanges(current, input);
-	if (typeof set.link === "string") {
-		await assertLinkFree(set.link, current._id);
-	}
 	if (changed.length > 0) {
 		await withTransaction(async (session) => {
+			if (typeof set.link === "string") {
+				await assertLinkFree(set.link, session, current._id);
+			}
 			// Approved since it was read: the creator tag is given, so the status
 			// stays.
 			const saved = await SponsorshipRequestModel.updateOne(
@@ -198,7 +185,7 @@ export async function updateSponsorship(
 				`edited sponsorship ${id} (${changed.join(", ")})`,
 				{ session }
 			);
-		});
+		}, LOCK_TX);
 	}
 	return await getSponsorship(id, actor.role);
 }

@@ -14,6 +14,7 @@ import {
 	ApplicationThreadModel,
 	mongoose,
 	ProfileModel,
+	RateLimitModel,
 	ServerPlaytimeModel,
 	StaffApplicationModel,
 	StaffApplicationVoteModel,
@@ -110,6 +111,7 @@ beforeAll(async () => {
 			StaffApplicationModel,
 			StaffApplicationVoteModel,
 			ApplicationThreadModel,
+			RateLimitModel,
 		].map((m) => m.createIndexes())
 	);
 }, 120_000);
@@ -120,6 +122,17 @@ afterAll(async () => {
 }, 60_000);
 
 describe("applying", () => {
+	test("the same form sent from two tabs at once is one application", async () => {
+		const user = await player();
+		const send = () => code(submitStaffApplication(user, "moderator", input()));
+		const results = await Promise.all([send(), send()]);
+		expect(results).toContain(null);
+		expect(results).toContain("APPLICATION_PENDING");
+		expect(
+			await StaffApplicationModel.countDocuments({ userId: user.userId })
+		).toBe(1);
+	});
+
 	test("admin is open to moderators only; one open application at a time", async () => {
 		const user = await player();
 		const mod = await player("mod");
