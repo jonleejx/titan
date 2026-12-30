@@ -13,6 +13,7 @@ import {
 	type ItemTileProps,
 	itemSlots,
 } from "@/lib/item-slots";
+import { useLeadPost } from "./lead-post";
 import type { SystemEvent } from "./types";
 
 const PostItemsDialog = dynamic(
@@ -30,6 +31,7 @@ export function ItemLink({
 	quiet = false,
 	size,
 }: Pick<ItemTileProps, "size"> & { item: ItemCardProps; quiet?: boolean }) {
+	const lead = useLeadPost();
 	const Tile = itemSlots()?.Tile;
 	const words = [itemLabel(item), itemFacts(item)];
 	return (
@@ -45,7 +47,7 @@ export function ItemLink({
 				<Suspense
 					fallback={<PlainTile item={item} picture={false} size={size} />}
 				>
-					<Tile {...item} size={size} />
+					<Tile {...item} priority={lead} size={size} />
 				</Suspense>
 			) : (
 				<PlainTile item={item} size={size} />

@@ -42,6 +42,7 @@ import { FeedSkeleton } from "./feed-skeleton";
 import { feedKey, TAB_SCOPE } from "./feed-tabs";
 import { guildOf } from "./guild-feed";
 import { HideKindProvider } from "./hide-kind";
+import { LeadPost } from "./lead-post";
 import { useOwnLikes } from "./like-cache";
 import { NewsGroup } from "./news/news-group";
 import { groupNewsRuns } from "./news/news-logic";
@@ -302,19 +303,21 @@ export function ActivityFeed({
 	};
 
 	const drop = (id: string) => dropPost(queryClient, id);
-	const renderPost = (post: FeedPost) => (
-		<PostCard
-			key={post.id}
-			post={post}
-			strip={
-				guildOf(post) ? <GuildPostStrip onRemoved={drop} post={post} /> : null
-			}
-		/>
-	);
-
 	// Staff pins lead the feed (#811); in the list below they are left out.
 	const pinned = pinsOf(firstPage, author);
 	const items = postsOf(data, pinned);
+	const leadId = (pinned[0] ?? items[0])?.id;
+	const renderPost = (post: FeedPost) => (
+		<LeadPost key={post.id} value={post.id === leadId}>
+			<PostCard
+				post={post}
+				strip={
+					guildOf(post) ? <GuildPostStrip onRemoved={drop} post={post} /> : null
+				}
+			/>
+		</LeadPost>
+	);
+
 	const entries = mergeEntries(
 		items,
 		data?.pages.flatMap((p) => p.threads ?? []) ?? [],
