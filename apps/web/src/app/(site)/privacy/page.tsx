@@ -155,6 +155,11 @@ const SECTIONS: LegalDocSection[] = [
 							"Running and fixing the service",
 						],
 						[
+							"Error reports: what went wrong, the page or screen, the version of the site or app, and your account when you are signed in. When TF2 crashes or hangs after you join a server from the launcher, also the map and the seconds since the join",
+							"The website, the apps, the browser extension and the launcher, when something in them fails",
+							"Finding and fixing faults",
+						],
+						[
 							"Web access log: your IP address, the request line, status, referrer and browser string",
 							"The web front of our server",
 							"Running and protecting the website",
@@ -257,7 +262,7 @@ const SECTIONS: LegalDocSection[] = [
 							"Network protection and delivery, backup storage",
 						],
 						[
-							"Microsoft Azure (website and database in Hong Kong; game servers in Hong Kong, Malaysia and Germany)",
+							"Microsoft Azure (website, database and log storage in Hong Kong; game servers in Hong Kong, Malaysia and Germany)",
 							"Everything stored on our main server",
 							"Hosting the website, database and game servers",
 						],
@@ -453,7 +458,7 @@ export default function PrivacyPage() {
 			}
 			sections={SECTIONS}
 			title="Privacy Policy"
-			updated="2026-12-30"
+			updated="2026-12-31"
 		/>
 	);
 }
