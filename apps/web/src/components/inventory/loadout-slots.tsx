@@ -242,7 +242,9 @@ export function LoadoutSlots({
 									</Button>
 								) : null}
 							</div>
-							<div className="flex flex-wrap gap-2">{inGroup.map(tile)}</div>
+							<div className="grid grid-cols-[repeat(auto-fill,minmax(5rem,1fr))] justify-items-center gap-x-1 gap-y-2 md:gap-x-2">
+								{inGroup.map(tile)}
+							</div>
 							<EmptyPoolNote slots={inGroup} />
 						</section>
 					);

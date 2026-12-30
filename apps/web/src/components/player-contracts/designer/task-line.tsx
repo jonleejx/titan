@@ -172,6 +172,8 @@ export function TaskLine({
 	const wrongPace = paceProblem(task) !== null;
 	const { pace } = task;
 	const hintId = `goal-hint-${index}`;
+	/** "Task 2 classes", or "Classes" for the only task there is. */
+	const named = (what: string) => (numbered ? `Task ${n} ${what}` : cap(what));
 	const set = (patch: Partial<TaskDraft>) =>
 		onChange(fitTargets({ ...task, ...patch }));
 	// The goal means something else with a pace (times, not kills), so it starts
@@ -230,7 +232,7 @@ export function TaskLine({
 					{pace ? (
 						<NumberInput
 							hintId={hintId}
-							label={`Task ${n} number ${playerContractPaceWords(pace)}`}
+							label={named(`number ${playerContractPaceWords(pace)}`)}
 							onChange={(count) => set({ pace: { ...pace, count } })}
 							problem={wrongPace}
 							value={pace.count}
@@ -238,14 +240,14 @@ export function TaskLine({
 					) : (
 						<NumberInput
 							hintId={hintId}
-							label={`Task ${n} goal`}
+							label={named("goal")}
 							onChange={(goal) => set({ goal })}
 							problem={problem !== null}
 							value={task.goal}
 						/>
 					)}
 					<OptionSelect
-						aria-label={`Task ${n} objective`}
+						aria-label={named("objective")}
 						className={cn(PICKER, "max-w-48")}
 						onValueChange={(code) => {
 							const next = code as PlayerContractLawCode;
@@ -265,7 +267,7 @@ export function TaskLine({
 					/>
 					{paces && playerContractTakesPace(task.code) ? (
 						<OptionSelect
-							aria-label={`Task ${n} pace`}
+							aria-label={named("pace")}
 							className={cn(PICKER, "max-w-48")}
 							onValueChange={(v) => {
 								const within = v as PlayerContractPaceId | "";
@@ -291,7 +293,7 @@ export function TaskLine({
 						<>
 							<NumberInput
 								hintId={hintId}
-								label={`Task ${n} times`}
+								label={named("times")}
 								onChange={(goal) => set({ goal })}
 								problem={problem !== null && !wrongPace}
 								value={task.goal}
@@ -302,7 +304,7 @@ export function TaskLine({
 					<Word>as</Word>
 					<TargetPicker
 						anyLabel="any class"
-						label={`Task ${n} classes`}
+						label={named("classes")}
 						onClear={() => set({ classes: [] })}
 						sections={[
 							{
@@ -321,7 +323,7 @@ export function TaskLine({
 					<Word>with</Word>
 					<TargetPicker
 						anyLabel="any weapon"
-						label={`Task ${n} weapons`}
+						label={named("weapons")}
 						onClear={() => set({ weaponGroups: [], weapons: [] })}
 						sections={[
 							{
@@ -353,7 +355,7 @@ export function TaskLine({
 							<Word>by</Word>
 							<TargetPicker
 								anyLabel="any kill"
-								label={`Task ${n} kill types`}
+								label={named("kill types")}
 								onClear={() => set({ killTypes: [] })}
 								sections={[
 									{
@@ -373,7 +375,7 @@ export function TaskLine({
 					) : null}
 					<Word>on</Word>
 					<OptionSelect
-						aria-label={`Task ${n} team`}
+						aria-label={named("team")}
 						className={cn(PICKER, "max-w-48")}
 						onValueChange={(v) => set({ team: v as PlayerContractTeam | "" })}
 						options={[
@@ -386,7 +388,7 @@ export function TaskLine({
 					<Word>in</Word>
 					<TargetPicker
 						anyLabel="any map"
-						label={`Task ${n} maps`}
+						label={named("maps")}
 						onClear={() => set({ maps: [], mapTypes: [] })}
 						sections={[
 							{
@@ -410,7 +412,7 @@ export function TaskLine({
 							<Word>playing</Word>
 							<TargetPicker
 								anyLabel="any gamemode"
-								label={`Task ${n} gamemodes`}
+								label={named("gamemodes")}
 								onClear={() => set({ gamemodes: [] })}
 								sections={[
 									{
@@ -429,7 +431,7 @@ export function TaskLine({
 							<Word>on</Word>
 							<TargetPicker
 								anyLabel="any server"
-								label={`Task ${n} servers`}
+								label={named("servers")}
 								onClear={() => set({ servers: [] })}
 								sections={[
 									{

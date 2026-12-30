@@ -62,6 +62,7 @@ function CancelQuest({
 				Cancel
 			</Button>
 			<ConfirmDialog
+				cancelLabel="Keep quest"
 				confirmLabel="Cancel quest"
 				description={
 					quest.held > 0
