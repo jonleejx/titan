@@ -27,11 +27,16 @@ import {
 import { useBreedingOdds, useBreedPets, usePetPartners } from "./breeding-api";
 import { BreedingOdds, BreedingTerms } from "./breeding-odds";
 import { blockedBy, ownReason } from "./breeding-words";
+import {
+	choosesFromAll,
+	leadPlaceOf,
+	listNote,
+	type PairIds,
+	type Place,
+} from "./pair-places";
 import { PairSum } from "./pair-sum";
 import { ParentSlot } from "./parent-slot";
 import { YoungPlace } from "./young-place";
-
-type Place = "first" | "partner";
 
 const factsOf = ({ own }: PetChoice): string =>
 	[own.name, petGenderText(own.gender), `Level ${own.level}`]
@@ -103,28 +108,24 @@ function Litter({
 /** The list to pick one of the two from. */
 function PairDialog({
 	items,
+	note,
 	onClose,
 	onPick,
 	picked,
 	picking,
-	some,
 }: {
 	items: PetChoice[] | undefined;
+	/** Said when the list is not all the pets the player has. */
+	note: string | null;
 	onClose: () => void;
 	onPick: (id: string) => void;
 	picked: string | null;
 	picking: Place | null;
-	/** The list is not all the pets the player has. */
-	some: boolean;
 }) {
 	return (
 		<ItemPickerDialog
 			defaultSort="given"
-			footer={
-				some
-					? "These are your highest level pets. For another one, open that pet and press Breed."
-					: null
-			}
+			footer={note}
 			items={items}
 			loading={!items}
 			meta={factsOf}
@@ -150,11 +151,11 @@ const petIn = ({ pets, worn }: PetsResponse, id: string | null) =>
  * leads, and the server says which pets of the other gender can join it.
  */
 function usePair(petId: string | null, pets: PetsResponse) {
-	const [ids, setIds] = useState<Record<Place, string | null>>({
+	const [ids, setIds] = useState<PairIds>({
 		first: petId,
 		partner: null,
 	});
-	const leadPlace: Place = ids.first || !ids.partner ? "first" : "partner";
+	const leadPlace = leadPlaceOf(ids);
 	const answer = usePetPartners(ids[leadPlace]);
 	const { data } = answer;
 	const pairOf = (place: Place) => {
@@ -168,8 +169,7 @@ function usePair(petId: string | null, pets: PetsResponse) {
 		const joined = data.partners.find(({ pet }) => pet.id === ids[place]);
 		return { own: joined?.pet ?? null, reason: joined?.reason ?? null };
 	};
-	/** Does this place choose from all pets, or from those that fit the other? */
-	const fromAll = (place: Place) => place === leadPlace;
+	const fromAll = (place: Place) => choosesFromAll(ids, place);
 	return {
 		answer,
 		choices: (place: Place): PetChoice[] | undefined =>
@@ -256,6 +256,14 @@ function Pair({ petId, pets }: { petId: string | null; pets: PetsResponse }) {
 			)}
 			<PairDialog
 				items={picking ? pair.choices(picking) : []}
+				note={
+					picking &&
+					listNote({
+						fromAll: pair.fromAll(picking),
+						pages: pets.pages,
+						partners: pair.partners,
+					})
+				}
 				onClose={() => setPicking(null)}
 				onPick={(id) => {
 					if (picking) {
@@ -265,7 +273,6 @@ function Pair({ petId, pets }: { petId: string | null; pets: PetsResponse }) {
 				}}
 				picked={picking ? ids[picking] : null}
 				picking={picking}
-				some={picking !== null && pair.fromAll(picking) && pets.pages > 1}
 			/>
 		</section>
 	);

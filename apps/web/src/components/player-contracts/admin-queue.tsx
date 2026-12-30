@@ -39,15 +39,17 @@ import { listHref } from "@/lib/search-query";
 import { toast } from "@/lib/toast";
 
 import { rewardText, runLimitLabel, STATUS_LABEL } from "./format";
+import { actionsOf, needsOtherStaff, type QueueAction } from "./queue-actions";
 import { RewardChips } from "./reward-chips";
 import { TaskText } from "./task-text";
 
 /** The query cache name of the queue, whatever its tab and filters. */
 const QUEUE_KEY = ["player-contracts", "admin-queue"] as const;
 
-type Action = "approve" | "reject" | "takedown";
-
-const ACTION: Record<Action, { done: string; label: string; title: string }> = {
+const ACTION: Record<
+	QueueAction,
+	{ done: string; label: string; title: string }
+> = {
 	approve: {
 		done: "Approved",
 		label: "Approve",
@@ -65,7 +67,7 @@ const ACTION: Record<Action, { done: string; label: string; title: string }> = {
 	},
 };
 
-function ActionButton({ action, id }: { action: Action; id: string }) {
+function ActionButton({ action, id }: { action: QueueAction; id: string }) {
 	const queryClient = useQueryClient();
 	const router = useRouter();
 	const run = useMutation({
@@ -102,18 +104,14 @@ function ActionButton({ action, id }: { action: Action; id: string }) {
 	);
 }
 
-function actionsOf(item: PlayerContractQueueItem): Action[] {
-	if (item.status === "pending") {
-		return ["approve", "reject"];
-	}
-	const unsettled =
-		item.status === "ended" &&
-		(item.ledger.escrowCents > 0 || item.ledger.itemsHeld > 0);
-	return item.status === "live" || unsettled ? ["takedown"] : [];
-}
-
-function Item({ item }: { item: PlayerContractQueueItem }) {
-	const actions = actionsOf(item);
+function Item({
+	item,
+	viewerSteamId,
+}: {
+	item: PlayerContractQueueItem;
+	viewerSteamId: string | null;
+}) {
+	const actions = actionsOf(item, viewerSteamId);
 	const bonusCents = playerContractBonusCents(item.tasks);
 	return (
 		<li className="space-y-2 rounded-xl bg-card p-4">
@@ -148,6 +146,11 @@ function Item({ item }: { item: PlayerContractQueueItem }) {
 					))}
 				</div>
 			</div>
+			{needsOtherStaff(item, viewerSteamId) ? (
+				<p className="text-muted-foreground text-sm">
+					This is your own contract. Another staff member has to approve it.
+				</p>
+			) : null}
 			{item.description ? <p className="text-sm">{item.description}</p> : null}
 			<ul className="space-y-1">
 				{item.tasks.map((t) => (
@@ -187,12 +190,15 @@ export function PlayerContractQueueView({
 	q,
 	sort,
 	tab,
+	viewerSteamId,
 }: {
 	data: PlayerContractQueuePage;
 	/** The search, trimmed; empty when not searching. */
 	q: string;
 	sort: BountyQueueSort;
 	tab: PlayerContractQueue;
+	/** Nobody can approve a contract of their own. */
+	viewerSteamId: string | null;
 }) {
 	const query = searchWords(q).length > 0 ? q : "";
 	const { items, lastPage, list } = useEndless<
@@ -259,7 +265,7 @@ export function PlayerContractQueueView({
 			{items.length > 0 ? (
 				<ul className="space-y-3">
 					{items.map((item) => (
-						<Item item={item} key={item.id} />
+						<Item item={item} key={item.id} viewerSteamId={viewerSteamId} />
 					))}
 				</ul>
 			) : null}
