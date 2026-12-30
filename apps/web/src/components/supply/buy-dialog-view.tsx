@@ -232,6 +232,8 @@ function useSingleBuy(onDone: (offerId: string) => void) {
 	return { buy, pay, sending };
 }
 
+const LAST_MARK = /\?+$/;
+
 /** What the player picks here, kept while they get credits or gems. */
 interface OrderChoices {
 	gift: boolean;
@@ -366,9 +368,13 @@ export function BuyDialogView({
 			}}
 			open
 		>
-			<DialogContent>
+			{/* Wide enough for the three buttons beside a price in the hundreds. */}
+			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
-					<DialogTitle className={NAME_WRAP}>Order {offer.title}?</DialogTitle>
+					<DialogTitle className={NAME_WRAP}>
+						{/* A few names end in their own question mark. */}
+						Order {offer.title.replace(LAST_MARK, "")}?
+					</DialogTitle>
 					<DialogDescription>
 						{offer.pitch || "A supply order from Titan."}
 					</DialogDescription>
@@ -395,7 +401,7 @@ export function BuyDialogView({
 						{notice}
 					</p>
 				) : null}
-				<DialogFooter>
+				<DialogFooter className="sm:flex-wrap">
 					{first ? (
 						<ShareToFeedButton
 							name={first.name}

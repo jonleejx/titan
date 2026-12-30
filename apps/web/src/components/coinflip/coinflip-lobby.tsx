@@ -349,7 +349,7 @@ export function LobbyCards({
 					/>
 				) : (
 					<NoOpenFlips
-						error={error}
+						error={lobby ? null : error}
 						onRetry={onRetry}
 						pending={pending}
 						play={play}
@@ -409,8 +409,7 @@ export function CoinflipLobbyView({
 	const words = searchWords(query);
 	const flips = lobby.data ? [...lobby.data.open, ...lobby.data.recent] : [];
 	const matches = filterByWords(flips, query, coinflipSearchText).length;
-	const noMatch =
-		words.length > 0 && flips.length > 0 && matches === 0 && !lobby.error;
+	const noMatch = words.length > 0 && flips.length > 0 && matches === 0;
 
 	return (
 		<div className="space-y-4">

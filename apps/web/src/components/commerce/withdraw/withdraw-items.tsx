@@ -264,7 +264,7 @@ export function WithdrawItems({
 				<aside
 					className={cn(
 						"hidden max-h-[calc(100dvh-var(--page-top)-1rem)] min-h-0 flex-col gap-3 lg:sticky lg:top-(--page-top) lg:col-start-2 lg:row-end-3 lg:flex",
-						hasOrders ? "lg:row-start-2" : "lg:row-start-1"
+						hasOrders || ordersFailed ? "lg:row-start-2" : "lg:row-start-1"
 					)}
 				>
 					{notOpen && closed ? (
