@@ -58,6 +58,8 @@ test.describe("installations", () => {
 		);
 		await expect(page.getByText("Nothing here.")).toHaveCount(0);
 		await expect(page.getByRole("table")).toHaveCount(0);
+		await expect(page.getByText("Total size")).toHaveCount(0);
+		await expect(page.getByLabel("Filter entries")).toHaveCount(0);
 		for (const name of ["Open folder", "Back up", "Restore"]) {
 			await expect(page.getByRole("button", { name })).toBeDisabled();
 		}
