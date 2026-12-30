@@ -36861,9 +36861,10 @@
 										},
 										"owned": {"type":"number"},
 										"sellInventoryItemId": {"type":["string","null"]},
+										"sellMarks": {"anyOf":[{"type":"object","properties":{"shiny":{"type":"boolean"},"unusual":{"type":"boolean"}},"required":["shiny","unusual"],"additionalProperties":false},{"type":"null"}]},
 										"sellNow": {"type":["number","null"]}
 									},
-									"required": ["myOrder","owned","sellInventoryItemId","sellNow"],
+									"required": ["myOrder","owned","sellInventoryItemId","sellMarks","sellNow"],
 									"additionalProperties": false
 								}
 							}
