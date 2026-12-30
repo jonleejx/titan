@@ -36,7 +36,7 @@ import {
 /** Address-bar filter (`?status`); the default stays out of it. */
 const DEFAULTS = { status: "pending" };
 
-/** A card's height while it loads: one that waits shows the whole mission. */
+/** The next cards' height while they load: one that waits is a whole mission. */
 const cardHeight = (status: MissionSubmissionResult) =>
 	status === "pending" ? "h-96 rounded-xl" : "h-28 rounded-xl";
 
@@ -92,10 +92,9 @@ export function SubmissionRows({
 			loading={loading}
 			onRetry={onRetry}
 			skeleton={
-				<SkeletonList
-					className={cardHeight(status)}
-					count={status === "pending" ? 2 : 4}
-				/>
+				// The same for every status: the one the browser remembers is only
+				// known after the first paint (#5643).
+				<SkeletonList className="h-28 rounded-xl" count={4} />
 			}
 		>
 			<ul className="grid gap-3">

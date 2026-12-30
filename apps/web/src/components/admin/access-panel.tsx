@@ -178,12 +178,20 @@ function FixedList({ areas }: { areas: FixedStaffActions[] }) {
  * every other staff action with its fixed role. Both come from the guards on
  * the API's own routes (apps/server/src/lib/staff-routes.ts).
  */
-export function StaffAccessPanel({ owner }: { owner: boolean }) {
+export function StaffAccessPanel({
+	initial,
+	owner,
+}: {
+	/** Read with the page; null when that failed, and the panel reads it. */
+	initial: StaffAccessView | null;
+	owner: boolean;
+}) {
 	const queryClient = useQueryClient();
 	const attempt = useAttemptKey();
 	const [picked, setPicked] = useState<StaffAccessChange | null>(null);
 	const [asking, setAsking] = useState(false);
 	const { data, error, isPending, refetch } = useQuery({
+		initialData: initial ?? undefined,
 		queryFn: () => api.get<StaffAccessView>(PATH),
 		queryKey: ACCESS_KEY,
 	});

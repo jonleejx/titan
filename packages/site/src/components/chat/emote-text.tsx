@@ -9,16 +9,22 @@ const EMOTE_TOKEN_RE = /(:[^:\s]*(?:::[^:\s]*)*:)/g;
 export const MAYBE_EMOTE_RE = /:[^:\s]+:/;
 
 /**
+ * The address to draw an emote from. The old site's emotes are up to 512px and
+ * 260 KB for a picture of 16 to 32px, so they come as a copy `width` pixels
+ * wide, which still moves; the pictures of other hosts come as they are.
+ */
+export const emoteSrc = (src: string, width: ArtWidth = 64): string =>
+	siteArt(artSrc(src, width) ?? src);
+
+/**
  * Emote image (user-supplied https URL; next/image can't allow-list arbitrary
- * hosts). The old site's emotes are up to 512px and 260 KB for a picture of 24
- * or 32px, so they come as a copy `width` pixels wide, which still moves; the
- * pictures of other hosts come as they are.
+ * hosts), small where it can be (emoteSrc).
  */
 export function EmoteImage({
 	src,
 	name,
 	className,
-	width = 64,
+	width,
 }: {
 	src: string;
 	name: string;
@@ -38,7 +44,7 @@ export function EmoteImage({
 			decoding="async"
 			loading="lazy"
 			referrerPolicy="no-referrer"
-			src={siteArt(artSrc(src, width) ?? src)}
+			src={emoteSrc(src, width)}
 			title={`:${name}:`}
 		/>
 	);

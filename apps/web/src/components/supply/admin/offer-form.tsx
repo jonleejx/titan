@@ -28,10 +28,11 @@ import { Input } from "@hype/ui/components/input";
 import { Label } from "@hype/ui/components/label";
 import { Switch } from "@hype/ui/components/switch";
 import { useMutation } from "@tanstack/react-query";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useId } from "react";
 import { toastError } from "@/components/commerce/use-api-error";
 import { CurrencyIcon } from "@/components/core/currency-icon";
 import { useFormErrors } from "@/hooks/use-form-errors";
+import { useRecordDraft } from "@/hooks/use-record-draft";
 import { api } from "@/lib/api-client";
 import { useAttemptKey } from "@/lib/attempt-keys";
 import { toast } from "@/lib/toast";
@@ -92,13 +93,21 @@ export function OfferForm({
 	const priceId = `${ids}-price`;
 	const itemsId = `${ids}-items`;
 	const endsId = `${ids}-ends`;
-	const [draft, setDraft] = useState<OfferDraft>(() => draftOf(offer));
+	const { clearDraft, draft, setDraft } = useRecordDraft<OfferDraft>(
+		"supply-offer",
+		offer?.id,
+		() => draftOf(offer)
+	);
 	const set = <K extends keyof OfferDraft>(key: K, value: OfferDraft[K]) =>
 		setDraft((d) => ({ ...d, [key]: value }));
 	const form = useFormErrors();
 	const attempt = useAttemptKey();
 	const editing = offer !== null;
 	const limit = whole(draft.limit);
+	const drop = () => {
+		clearDraft();
+		onClose();
+	};
 
 	const save = useMutation({
 		mutationFn: () => {
@@ -126,7 +135,7 @@ export function OfferForm({
 				editing ? `${saved.title} updated` : `${saved.title} created`
 			);
 			onSaved();
-			onClose();
+			drop();
 		},
 	});
 
@@ -134,7 +143,7 @@ export function OfferForm({
 		const body = offerBody(draft, editing, offer ?? undefined);
 		if (Object.keys(body).length === 0) {
 			// Nothing was changed: there is nothing to save.
-			onClose();
+			drop();
 			return;
 		}
 		save.mutate();
@@ -392,7 +401,7 @@ export function OfferForm({
 					</Row>
 					{form.summary()}
 					<DialogFooter>
-						<Button onClick={onClose} type="button" variant="outline">
+						<Button onClick={drop} type="button" variant="outline">
 							Cancel
 						</Button>
 						<Button busy={save.isPending} type="submit">

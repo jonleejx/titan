@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/api-client";
 import { fromViewerInput, toViewerInput } from "@/lib/utc";
 import { viewerZone } from "@/lib/zone";
 
+import { eventFieldProblem } from "./event-field-words";
 import type { EventFormValues, RepeatInterval } from "./types";
 
 export const MAX_EVENT_TAGS = 10;
@@ -235,8 +236,8 @@ export function changedCoHosts(
 }
 
 /**
- * The toast for a failed save: the first form error, else the first field
- * error as "field: message", else the API message.
+ * What a failed save says: the first form error, else what to change in the
+ * first refused field, else the API message.
  */
 export function saveErrorMessage(error: unknown): string {
 	if (!(error instanceof ApiError)) {
@@ -245,12 +246,11 @@ export function saveErrorMessage(error: unknown): string {
 	const details = error.details as
 		| { fieldErrors?: Record<string, string[]>; formErrors?: string[] }
 		| undefined;
-	const first =
+	const [field] = Object.keys(details?.fieldErrors ?? {});
+	return (
 		details?.formErrors?.[0] ??
-		Object.entries(details?.fieldErrors ?? {})
-			.map(([k, v]) => `${k}: ${v[0]}`)
-			.at(0);
-	return first ?? error.message;
+		(field ? eventFieldProblem(field) : error.message)
+	);
 }
 
 /** Adds the typed tag (trimmed, without a trailing comma) unless it is empty, a duplicate or over the limit. */

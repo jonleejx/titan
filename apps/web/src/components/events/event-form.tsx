@@ -1,7 +1,6 @@
 "use client";
 
 import { hasRole } from "@hype/auth/role-rank";
-
 import { Alert, AlertDescription } from "@hype/ui/components/alert";
 import { Button } from "@hype/ui/components/button";
 import { Input } from "@hype/ui/components/input";
@@ -19,6 +18,7 @@ import { useFormErrors } from "@/hooks/use-form-errors";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useKeptChoices } from "@/hooks/use-kept-choices";
 import { useMe } from "@/hooks/use-me";
+import { goBack } from "@/lib/go-back";
 import { roleOf } from "@/lib/staff-role";
 import { toViewerInput } from "@/lib/utc";
 import { viewerZone, zonePlace } from "@/lib/zone";
@@ -479,7 +479,7 @@ export function EventForm({
 				<Button
 					onClick={() => {
 						clearDraft();
-						router.back();
+						goBack(router, eventId ? `/events/${eventId}` : "/events");
 					}}
 					type="button"
 					variant="ghost"
@@ -487,7 +487,7 @@ export function EventForm({
 					Cancel
 				</Button>
 				<Button
-					busy={save.isPending}
+					busy={save.busy}
 					disabled={!(hydrated && fee.canPay)}
 					type="submit"
 				>

@@ -26,7 +26,8 @@ interface SaveResult {
  * the edit found it: its co-hosts are sent only when they changed. `zone` is
  * the time zone the form's times were typed in. `gems` is the price the form
  * shows for a new event: the server refuses any other price instead of
- * charging it.
+ * charging it. `busy` also once it is saved, until its page shows: a second
+ * press would create, and charge, a second event.
  */
 export function useSaveEvent(
 	eventId: string | undefined,
@@ -38,7 +39,7 @@ export function useSaveEvent(
 	const queryClient = useQueryClient();
 	const invalidateMe = useInvalidateMe();
 	const attempt = useAttemptKey();
-	return useMutation({
+	const save = useMutation({
 		mutationFn: (values: EventFormValues) => {
 			const body = {
 				...eventRequestBody(values, zone, saved),
@@ -76,4 +77,9 @@ export function useSaveEvent(
 			router.refresh();
 		},
 	});
+	return {
+		busy: save.isPending || save.isSuccess,
+		error: save.error,
+		mutate: save.mutate,
+	};
 }

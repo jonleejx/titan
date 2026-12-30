@@ -20,6 +20,16 @@ import { SuspensionStatus } from "./suspension-status";
 import { TrustSelect } from "./trust-select";
 import type { SyncView } from "./types";
 
+/** One server's sync health; nothing is read while no server is picked. */
+export const useServerSync = (serverId: string | null) =>
+	useQuery({
+		enabled: serverId !== null,
+		queryFn: () =>
+			api.get<SyncView>(`/api/game/v1/admin/servers/${serverId}/sync`),
+		queryKey: adminGameSyncKey(serverId ?? ""),
+		refetchInterval: livePoll(30_000),
+	});
+
 /**
  * One server's sync health: trust, open sessions, suspension, event and
  * budget counters for the last hour, plugin installs and recent alerts.
@@ -34,12 +44,7 @@ export function SyncCard({
 	serverId: string;
 }) {
 	const qc = useQueryClient();
-	const sync = useQuery({
-		queryFn: () =>
-			api.get<SyncView>(`/api/game/v1/admin/servers/${serverId}/sync`),
-		queryKey: adminGameSyncKey(serverId),
-		refetchInterval: livePoll(30_000),
-	});
+	const sync = useServerSync(serverId);
 	const refresh = () =>
 		qc.invalidateQueries({ queryKey: adminGameSyncKey(serverId) });
 	const view = sync.data;

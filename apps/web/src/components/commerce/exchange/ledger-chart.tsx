@@ -13,6 +13,7 @@ import {
 
 import { CurrencyAmount } from "@/components/core/currency-amount";
 import { QueryView } from "@/components/site/query-state";
+import { useIsSample } from "@/components/site/skullet";
 import { useViewerZone } from "@/hooks/use-viewer-zone";
 import { api } from "@/lib/api-client";
 
@@ -356,7 +357,10 @@ export function LedgerChartPanel({
 	const headingId = useId();
 	const [active, setActive] = useState<number | null>(null);
 	const timezone = useViewerZone();
+	const isSample = useIsSample();
 	const { data, error, isPending, refetch } = useQuery({
+		// The skeleton of a whole page knows no dates yet: it would read, and then drop, another chart.
+		enabled: !isSample,
 		queryFn: () => api.get<LedgerChart>(path, { currency, from, timezone, to }),
 		queryKey: [
 			"commerce",

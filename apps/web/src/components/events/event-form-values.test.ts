@@ -311,10 +311,23 @@ describe("saveErrorMessage", () => {
 		).toBe("End must be after start");
 	});
 
-	test("then the first field error with its field", () => {
-		expect(
-			saveErrorMessage(apiError({ fieldErrors: { banner: ["Invalid url"] } }))
-		).toBe("banner: Invalid url");
+	test("then the first refused field, by its name on the form", () => {
+		const refused = (field: string) =>
+			saveErrorMessage(apiError({ fieldErrors: { [field]: ["Invalid"] } }));
+		expect(refused("banner")).toBe(
+			"Banner: use a full link that starts with https://"
+		);
+		expect(refused("serverIp")).toStartWith("Server IP: ");
+		expect(refused("boosts")).toStartWith("Bonuses: ");
+		expect(refused("repeatEnd")).toStartWith("End repeat: ");
+	});
+
+	test("a field the form does not know keeps its API name to itself", () => {
+		for (const field of ["gems", "toString"]) {
+			expect(
+				saveErrorMessage(apiError({ fieldErrors: { [field]: ["Invalid"] } }))
+			).toBe("Something on the form is not right. Check it and save it again.");
+		}
 	});
 
 	test("then the API message", () => {

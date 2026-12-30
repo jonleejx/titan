@@ -348,7 +348,9 @@ export function HuntsManager() {
 					hunt={editing}
 					key={editing?.number ?? "new"}
 					onClose={() => setOpen(null)}
-					onSave={(input) => save.mutate({ input, number: editing?.number })}
+					onSave={(input, onSuccess) =>
+						save.mutate({ input, number: editing?.number }, { onSuccess })
+					}
 					prizes={query.data?.prizes ?? []}
 				/>
 			) : null}

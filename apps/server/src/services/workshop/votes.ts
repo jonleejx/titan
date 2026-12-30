@@ -42,7 +42,7 @@ import { canEditVote, findVisibleVote, ownerMayClose } from "./vote-queries";
 import { editedQuiz, newQuiz, saveQuiz } from "./vote-quiz";
 import type { QuizInput } from "./vote-quiz-rules";
 import { countQuizBallot, endQuiz } from "./vote-quiz-settle";
-import { rollPayout } from "./vote-rules";
+import { readableVote, rollPayout } from "./vote-rules";
 
 /* --------------------------------- writes --------------------------------- */
 
@@ -290,7 +290,7 @@ export async function deleteVote(
 	reason: string,
 	all: boolean
 ) {
-	const vote = await findVisibleVote(id, actor);
+	const vote = readableVote(await findVisibleVote(id, actor));
 	if (!canEditVote(vote, actor)) {
 		throw forbiddenError();
 	}
@@ -333,7 +333,7 @@ export async function deleteVote(
 
 /** POST /votes/:id/close — owner (while it is open) → closed; mod → closed_mod + notify. */
 export async function closeVote(actor: Actor, id: string, reason: string) {
-	const vote = await findVisibleVote(id, actor);
+	const vote = readableVote(await findVisibleVote(id, actor));
 	const mod = isModerator(actor.role);
 	const owner = String(vote.userId) === actor.id;
 	if (!(mod || (owner && ownerMayClose(vote.result)))) {
@@ -385,7 +385,7 @@ export async function acceptVote(actor: Actor, id: string) {
 	if (!isModerator(actor.role)) {
 		throw forbiddenError();
 	}
-	const vote = await findVisibleVote(id, actor);
+	const vote = readableVote(await findVisibleVote(id, actor));
 	const changed = await withTransaction(async (session) => {
 		const { modifiedCount } = await VoteModel.updateOne(
 			{ _id: vote._id, result: { $ne: "accepted" } },

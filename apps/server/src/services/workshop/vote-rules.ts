@@ -33,6 +33,21 @@ export const voteText = (
 	text: string | null | undefined
 ): string => (isLegacyDoc(doc) ? cleanLegacyText(text ?? "") : (text ?? ""));
 
+/** The vote with its words as its page shows them, for messages about it. */
+export const readableVote = <
+	T extends {
+		description?: string | null;
+		legacyId?: unknown;
+		title: string;
+	},
+>(
+	vote: T
+): T => ({
+	...vote,
+	description: voteText(vote, vote.description),
+	title: voteText(vote, vote.title),
+});
+
 /** Ended (legacy: end > 0 AND end < now). */
 export const isExpired = (
 	vote: { endsAt?: Date | null },

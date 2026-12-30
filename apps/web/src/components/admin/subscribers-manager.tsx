@@ -23,6 +23,7 @@ import {
 	nextPageParam,
 	uniqueItems,
 } from "@/components/site/infinite-list";
+import { SkeletonOf } from "@/components/site/skullet";
 import { api } from "@/lib/api-client";
 
 import { useSearchText } from "./content/use-search-text";
@@ -62,6 +63,13 @@ import { SimpleSelect } from "./simple-select";
 const SUBSCRIBERS_KEY = ["admin", "subscribers"] as const;
 const PAGE_SIZE = 25;
 const MIN_QUERY_LENGTH = 2;
+/** Only sets the size of the counters while they load. */
+const SAMPLE_COUNTS: SubscriberPage["counts"] = {
+	active: 100,
+	ended: 10,
+	ending: 10,
+	lifetime: 100,
+};
 
 type FilterPatch = Partial<Record<keyof typeof SUBSCRIBER_DEFAULTS, string>>;
 
@@ -216,7 +224,15 @@ export function SubscribersManager({ viewerRole }: { viewerRole: string }) {
 			description="Who has Titan+, since when and until when. Staff who have it with their role are not listed."
 			title="Titan+ members"
 		>
-			{counts ? <SubscriberTiles counts={counts} /> : null}
+			{error && !data ? null : (
+				<SkeletonOf
+					data={counts}
+					label="Loading the counters"
+					sample={SAMPLE_COUNTS}
+				>
+					{(value) => <SubscriberTiles counts={value} />}
+				</SkeletonOf>
+			)}
 			<SubscriberFilterBar
 				counts={counts}
 				onText={setText}

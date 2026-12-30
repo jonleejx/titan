@@ -18,6 +18,8 @@ export const IN_PLACE = { inPlace: true } as const;
 export interface FilterMemory {
 	/** A filter, sort or view differs from the default. */
 	changed: boolean;
+	/** The filters are settled: the saved ones, if any, are in the address. */
+	ready: boolean;
 	reset: () => void;
 	/** This browser's saved filters are on, not ones picked on this visit. */
 	restored: boolean;
@@ -66,7 +68,11 @@ export function useUrlFilters<K extends string>(
 		const { choices, linkedBy, name } = memoryOf(pathname, defaults);
 		return addressList(name, choices, linkedBy);
 	}, [pathname, defaults]);
-	const { changed, reset, restored } = useAddressMemory(list, replaceAddress);
+	const { changed, reset, restored, state } = useAddressMemory(
+		list,
+		replaceAddress
+	);
+	const ready = state === "ready";
 	const latestReset = useRef(reset);
 	useEffect(() => {
 		latestReset.current = reset;
@@ -89,8 +95,8 @@ export function useUrlFilters<K extends string>(
 	);
 
 	const memory = useMemo(
-		() => ({ changed, reset: () => latestReset.current(), restored }),
-		[changed, restored]
+		() => ({ changed, ready, reset: () => latestReset.current(), restored }),
+		[changed, ready, restored]
 	);
 	return [filters, setFilters, memory];
 }

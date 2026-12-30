@@ -255,6 +255,28 @@ describe("the result", () => {
 		expect(await told("vote.result")).toEqual(ids(voter));
 	});
 
+	test("a vote of the old site reads as on its page, without its escapes", async () => {
+		const author = await player();
+		const voter = await player();
+		const { id } = await vote(author, {
+			legacyId: 7,
+			title: String.raw`What\'s the best map?`,
+		});
+		const option = await VoteOptionModel.create({
+			legacyId: 8,
+			position: 2,
+			text: String.raw`It\'s Dustbowl`,
+			voteId: id,
+		});
+		await cast(id, voter, [option._id]);
+		await runVoteNotices({ now: later(HOUR + 1000) });
+		await runVoteNotices({ now: later(HOUR + 1000) });
+		const row = await NotificationModel.findOne({ type: "vote.result" }).lean();
+		expect(row?.message).toBe(
+			`It's Dustbowl won with 100% of the votes: "What's the best map?"`
+		);
+	});
+
 	test("a deleted vote has none", async () => {
 		const author = await player();
 		const voter = await player();
