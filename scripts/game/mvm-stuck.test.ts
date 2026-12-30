@@ -31,6 +31,7 @@ const doors = read("titan-mvm/navfix-doors.sp");
 const rows = read("titan-mvm/navfix-rows.sp");
 const giants = read("titan-mvm/navfix-giants.sp");
 const lifts = read("titan-mvm/navfix-lifts.sp");
+const flags = read("titan-mvm/navfix-flags.sp");
 const guide = read("titan-mvm/guide.sp");
 const guideShow = read("titan-mvm/guide-show.sp");
 
@@ -450,6 +451,23 @@ describe("stuck MvM robots (#1543)", () => {
 		expect(body(lifts, "void NavFix_LiftsOnMapInit(")).toContain(
 			"entry.Update(k, NULL_STRING, value);"
 		);
+	});
+
+	test("a flag of an Attack on Teufort map does not make a robot bigger (#5842)", () => {
+		expect(navfix).toContain('#include "titan-mvm/navfix-flags.sp"');
+		// Before the part that is for mvm_ maps only.
+		const init = body(doors, "void NavFix_OnMapInit(");
+		expect(init.indexOf("NavFix_FlagsOnMapInit(map);")).toBeGreaterThan(0);
+		expect(init.indexOf("NavFix_FlagsOnMapInit(map);")).toBeLessThan(
+			init.indexOf('StrContains(map, "mvm_"')
+		);
+		const fix = body(flags, "void NavFix_FlagsOnMapInit(");
+		// Other servers play these maps in their own mode, where the carrier is a giant.
+		expect(fix).toContain('"plugins/aot.smx"');
+		expect(fix).toContain("!FileExists(path)");
+		// Only that one output: the flag's other outputs stay.
+		expect(fix).toContain('StrContains(value, "SetModelScale", false) != -1');
+		expect(fix).toContain("for (int k = entry.Length - 1; k >= 0; k--)");
 	});
 
 	test("Powerplant's biggest giants are not sent under the lintel of the doorway (#4225)", () => {
