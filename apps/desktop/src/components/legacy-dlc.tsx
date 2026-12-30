@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { formatBytes } from "../lib/format";
-import { isMod } from "../lib/mods";
+import { freshPacks } from "../lib/fresh-packs";
 import { keys, useCommand, useContent, useLegacy } from "../lib/queries";
 import { call, errorCode, errorMessage } from "../lib/tauri";
 import type { LegacyCleanup, PackView } from "../lib/types";
@@ -66,16 +66,13 @@ async function installFresh(key: string) {
 }
 
 /**
- * Every Titan pack the server offers, except ones the player turned off, is
+ * The old DLC's packs and the ones the player has (lib/fresh-packs.ts) are
  * downloaded again into a new folder and swapped in, so nothing from the old
  * DLC or an older install is left behind. Returns false when one failed.
  */
 async function downloadFresh(packs: PackView[]) {
 	let ok = true;
-	const titan = packs.filter(
-		(p) => p.remote && p.status !== "disabled" && !isMod(p.key)
-	);
-	for (const pack of titan) {
+	for (const pack of freshPacks(packs)) {
 		try {
 			// biome-ignore lint/performance/noAwaitInLoops: one pack at a time
 			await installFresh(pack.key);

@@ -62,9 +62,10 @@ test.describe("old Titan 2 DLC", () => {
 		).toBeVisible({ timeout: 60_000 });
 		expect(await seriousViolations(page)).toEqual([]);
 
-		// Every pack, the one that was current included, came down again.
+		// The packs the player has, the current one included, came down again;
+		// the one they never installed did not.
 		await page.getByRole("button", { exact: true, name: "Downloads" }).click();
-		await expect(page.getByText("Installed", { exact: true })).toHaveCount(3);
+		await expect(page.getByText("Installed", { exact: true })).toHaveCount(2);
 		expect(problems).toEqual([]);
 	});
 

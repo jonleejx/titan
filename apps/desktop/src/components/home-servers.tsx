@@ -195,7 +195,7 @@ function ServerRow({
 				)}
 				disabled={pending || Boolean(blocked)}
 				onClick={() => connect(connectTarget(server))}
-				title={blocked}
+				title={blocked ?? ""}
 				variant={full || players === 0 ? "secondary" : "default"}
 			>
 				{full ? "Full" : "Connect"}
