@@ -15,7 +15,7 @@ import {
 	StoreItemModel,
 } from "@hype/db";
 import { createdIsoOf } from "@hype/db/lib/created-at";
-import { cursorPage, decodeCursor } from "@hype/db/lib/pagination";
+import { cursorPage } from "@hype/db/lib/pagination";
 import { getBalances } from "@hype/db/lib/wallet";
 import { Effect } from "effect";
 
@@ -33,11 +33,13 @@ import { topOrderByItem } from "./buy-order-views";
 import {
 	asCopy,
 	cursorFilterEffect,
+	datedCursorEffect,
 	type Id,
 	type ItemView,
 	isObjectIdString,
 	loadItemViewsEffect,
 	loadUserSummariesEffect,
+	NO_DATE,
 	type ObjectId,
 	type Session,
 	toItemView,
@@ -349,27 +351,6 @@ export const listingsForItem = (
 ): Promise<CursorPage<ListingView>> =>
 	runPromise(listingsForItemEffect(itemId, cursor, limit, options));
 
-/** Cursor value of a listing without `createdAt`: a number, never a date. */
-const NO_DATE = 0;
-
-/**
- * The rest of a player's listings after a cursor. The ones without
- * `createdAt` sort last, by `_id`, and match no range of dates.
- */
-const afterOfUserEffect = (cursor?: string) =>
-	Effect.map(
-		cursorFilterEffect(cursor, "createdAt", -1),
-		(after): Record<string, unknown> => {
-			const last = decodeCursor(cursor);
-			if (!last) {
-				return after;
-			}
-			return last.value === NO_DATE
-				? { _id: { $lt: toObjectId(last.id) }, createdAt: null }
-				: { $or: [after, { createdAt: null }] };
-		}
-	);
-
 /** load_user_listings.php: the caller's active listings, newest first. */
 /** A player's active listings; `viewerId` (default: the player) as in toListingViews. */
 export const listingsOfUserEffect = Effect.fn("market.listingsOfUser")(
@@ -379,7 +360,7 @@ export const listingsOfUserEffect = Effect.fn("market.listingsOfUser")(
 		limit = 50,
 		viewerId: Id | null = userId
 	) {
-		const after = yield* afterOfUserEffect(cursor);
+		const after = yield* datedCursorEffect(cursor, "createdAt");
 		const own = String(viewerId) === String(userId);
 		const docs = yield* fromPromise(() =>
 			MarketListingModel.find({

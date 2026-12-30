@@ -33,11 +33,12 @@ import { hidesItem } from "../inventory/present-view";
 
 import {
 	asCopy,
-	cursorFilterEffect,
+	datedCursorEffect,
 	type Id,
 	loadItemViewsEffect,
 	loadUserSummariesEffect,
 	marketFail,
+	NO_DATE,
 	type ObjectId,
 	toObjectId,
 	unknownUser,
@@ -238,7 +239,7 @@ export const listOffersEffect = Effect.fn("market.listOffers")(function* (
 ) {
 	const me = toObjectId(viewerId);
 	const { base, field, others } = boxQuery(me, box);
-	const after = yield* cursorFilterEffect(cursor, field, -1);
+	const after = yield* datedCursorEffect(cursor, field);
 	const words = searchWords(q);
 	const { docs, total } = yield* fromPromise(() =>
 		underSearchCap(words, async () => {
@@ -277,7 +278,7 @@ export const listOffersEffect = Effect.fn("market.listOffers")(function* (
 	);
 	const page = cursorPage(docs, limit, (d) => ({
 		id: d._id,
-		v: d[field] ?? new Date(0),
+		v: d[field] ?? NO_DATE,
 	}));
 	const offers: SearchedPage<OfferView> = {
 		items: yield* toOfferViews(page.items, viewerId),
