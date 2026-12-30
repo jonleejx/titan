@@ -10,8 +10,10 @@ import {
 	KeyTradeOfferModel,
 	LedgerEntryModel,
 	mongoose,
+	NotificationModel,
 	ProfileModel,
 	StockModel,
+	UserModel,
 } from "@hype/db";
 import { debit, getBalances } from "@hype/db/lib/wallet";
 import {
@@ -379,6 +381,55 @@ describe("wrong trades pay nothing", () => {
 });
 
 describe("a trade Steam reverses", () => {
+	/** What the player and an admin read when `spent` of the payout is gone. */
+	async function noticesAfter(request: Request, spent: number) {
+		const admin = new mongoose.Types.ObjectId();
+		await UserModel.collection.insertOne({ _id: admin, role: "admin" });
+		const { fulfil, tradeOfferId, user } = await claimed(request);
+		await fulfilOrder(fulfil, config);
+		const currency = "want" in request ? request.want : "gems";
+		await debit(user.userId, currency, spent, { reason: "exchange.sell" });
+		await recordTradeVerification({ tradeOfferId, tradeStatus: 7 });
+		const textOf = async (recipientId: typeof admin, type: string) =>
+			(await NotificationModel.findOne({ recipientId, type }).lean())?.message;
+		const texts = {
+			player: await textOf(user.userId, "tradebot.reversed"),
+			staff: await textOf(admin, "tradebot.reversal_owed"),
+		};
+		await UserModel.collection.deleteOne({ _id: admin });
+		return texts;
+	}
+
+	test("the notices say what was spent: gems, and credits in dollars (#5929)", async () => {
+		const gems = await noticesAfter(
+			{ amount: 5, give: "refined", want: "gems" },
+			4000
+		);
+		expect(gems.player).toContain(
+			"so the gems you got for it were taken back, except 4,000 gems you had already spent."
+		);
+		expect(gems.staff).toContain("already spent 4,000 gems.");
+		const credits = await noticesAfter(
+			{ amount: 8, give: "refined", want: "credits" },
+			50_050
+		);
+		expect(credits.player).toContain(
+			"taken back, except $500.50 in credits you had already spent."
+		);
+		expect(credits.staff).toContain("already spent $500.50 in credits.");
+	});
+
+	test("nothing left to take: the notice does not say it was taken (#5929)", async () => {
+		const { player } = await noticesAfter(
+			{ amount: 8, give: "refined", want: "credits" },
+			216_000
+		);
+		expect(player).toContain(
+			"You had already spent the $2,160.00 in credits you got for it, so staff will contact you."
+		);
+		expect(player).not.toContain("taken back");
+	});
+
 	test("takes the gems back once, down to zero, and blocks new orders", async () => {
 		const { fulfil, tradeOfferId, user } = await claimed({
 			amount: 5,

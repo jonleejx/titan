@@ -18,6 +18,7 @@ import { TradebotError } from "./errors";
 import { takeBackPayout } from "./exchange-credit";
 import { type FulfilResult, fulfilOrder } from "./fulfil";
 import { STILL_PAID, toVerify } from "./payments-verify";
+import { walletText } from "./products";
 import {
 	type Id,
 	type OrderLean,
@@ -158,15 +159,30 @@ const REVERSED_TEXT = {
 	plus: "the Titan+ months",
 } as const;
 
+/** What the player reads: taken back, or already spent and so not taken. */
+function takenBackText(
+	product: keyof typeof REVERSED_TEXT,
+	{ owedAmount: owed, revokedAmount: taken }: Revoked
+): string {
+	const all = `, so ${REVERSED_TEXT[product]} you got for it were taken back`;
+	if (product === "plus" || owed === 0) {
+		return `${all}.`;
+	}
+	const spent = walletText(product, owed);
+	return taken > 0
+		? `${all}, except ${spent} you had already spent. Staff will contact you.`
+		: `. You had already spent the ${spent} you got for it, so staff will contact you.`;
+}
+
 const tellReversed = (
 	payment: PaymentLean,
 	reversal: string,
-	{ owedAmount: owed }: Revoked,
+	revoked: Revoked,
 	session: ClientSession
 ): Promise<void> =>
 	notify(
 		{
-			message: `Your trade with the bot was reversed on Steam (${reversal}), so ${REVERSED_TEXT[payment.product ?? "plus"]} you got for it were taken back.${owed > 0 ? ` ${owed} had already been spent; staff will contact you.` : ""} Contact support if this is a mistake.`,
+			message: `Your trade with the bot was reversed on Steam (${reversal})${takenBackText(payment.product ?? "plus", revoked)} Contact support if this is a mistake.`,
 			payload: { href: "/bank", tradeOfferId: payment.tradeOfferId },
 			recipientId: payment.userId,
 			title: "Trade reversed",

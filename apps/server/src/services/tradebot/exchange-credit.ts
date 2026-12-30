@@ -9,7 +9,13 @@ import { BOT_TRADE_NOTE } from "../commerce/exchange";
 import type { ClientSession, ObjectId } from "../commerce/types";
 import { notify } from "../commerce/users";
 import { TradebotError } from "./errors";
-import { itemsRequired, itemsText, orderTerms, payoutText } from "./products";
+import {
+	itemsRequired,
+	itemsText,
+	orderTerms,
+	payoutText,
+	walletText,
+} from "./products";
 import type { OrderLean, PaymentLean } from "./records";
 
 /** Credit the order's fixed payout and write the player's exchange history row. */
@@ -88,7 +94,7 @@ async function tellStaffOwed(
 		// biome-ignore lint/performance/noAwaitInLoops: writes share one transaction session
 		await notify(
 			{
-				message: `Steam reversed bot trade ${payment.tradeOfferId}, but the player had already spent ${owed} ${currency}. Their balance stays at 0; review it in Admin, Steam trade bot, Problem trades.`,
+				message: `Steam reversed bot trade ${payment.tradeOfferId}, but the player had already spent ${walletText(currency, owed)}. Their balance stays at 0; review it in Admin, Steam trade bot, Problem trades.`,
 				payload: {
 					href: "/admin/trade-bot/problem-trades?view=reversed",
 					keyPaymentId: String(payment._id),
