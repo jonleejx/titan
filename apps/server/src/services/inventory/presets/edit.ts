@@ -30,6 +30,7 @@ import {
 } from "@hype/db";
 import { loadoutSlotKeyOf } from "@hype/game-contract";
 
+import { rerollDoubledTag } from "../../game/items/web-picks";
 import { forgetEquippedTitle } from "../../titles/equipped";
 import { InventoryError } from "../errors";
 import type { Owner } from "../items";
@@ -270,7 +271,8 @@ export const copyPreset = (
  * The picks of a class become everyone's; the other slots stay as they are. One
  * name tag is never in both name tag slots and one mini hat copy never in two
  * hat slots, so what the class brings leaves the slot everyone had it in
- * (#5847). A shuffle shown in a changed slot ends, as it does for a pick (#5846).
+ * (#5847). A shuffle shown in a changed slot ends, as it does for a pick (#5846),
+ * and a "Random Item" that shows the tag of the other side rolls again.
  */
 async function copyOver(
 	owner: Owner,
@@ -323,6 +325,7 @@ async function copyOver(
 		{ session }
 	);
 	await copyLayer(owner, from, to, session);
+	await rerollDoubledTag(owner, to, session);
 }
 
 /** Empties a preset with all its classes, or one class of it. */

@@ -3,6 +3,7 @@
 // pick (./loadout-section), so a pick ends that roll, as one made in game does
 // (./loadout, #4287). The player sees the change until the next shuffle (#5846).
 import { presetOfLayer } from "@hype/contracts/loadout-presets";
+import { NAME_TAG_SLOT_KEY } from "@hype/contracts/name-tags";
 import { withTransaction } from "@hype/db/lib/tx";
 
 import {
@@ -11,10 +12,13 @@ import {
 	randomizeSlot,
 	unequipSlot,
 } from "../../inventory";
+import type { ClientSession } from "../core/types";
+import { readAutoShuffle } from "./auto-shuffle";
 import { slotKeyOfId } from "./common";
 import {
 	dropRoll,
 	dropShuffled,
+	partnerTagItem,
 	rerollPartnerOnClash,
 	rollOwnerOf,
 	rollRandomSlots,
@@ -115,4 +119,37 @@ export async function randomizeAndRoll(
 		}
 	});
 	await touchLoadout(owner.steamId, at);
+}
+
+/**
+ * After a class was copied to everyone: a "Random Item" name tag slot that shows
+ * the tag of the other name tag slot rolls again, whichever of the two the class
+ * brought. Part of the transaction of the copy (../../inventory/presets/edit.ts).
+ */
+export async function rerollDoubledTag(
+	web: Owner,
+	layer: number,
+	session: ClientSession
+): Promise<void> {
+	const owner = rollOwnerOf(web);
+	const ctx = { eventId: WEBSITE_ROLL, occurredAt: new Date(), session };
+	const auto = await readAutoShuffle(owner.userId, layer, session);
+	const { back, front } = NAME_TAG_SLOT_KEY;
+	for (const [key, other] of [
+		[front, back],
+		[back, front],
+	] as const) {
+		// biome-ignore-start lint/performance/noAwaitInLoops: two slots, one after the other in one transaction
+		const shown = await partnerTagItem(
+			owner.userId,
+			layer,
+			other,
+			{ rolledNow: new Map(), shuffled: auto?.keys.has(key) ?? false },
+			session
+		);
+		if (shown) {
+			await rerollPartnerOnClash(ctx, owner, layer, key, shown);
+		}
+		// biome-ignore-end lint/performance/noAwaitInLoops: two slots, one after the other in one transaction
+	}
 }

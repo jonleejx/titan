@@ -297,9 +297,10 @@ function partnerKeyOf(key: string): string | null {
 /**
  * StoreItem id the other name tag slot of `key` shows in `preset`: rolled in
  * this pass, equipped, or its persisted roll, which goes first in a slot that
- * shuffles by itself. Null for other slots or when the partner shows nothing.
+ * shuffles by itself; its pick shows again once that roll ended. Null for other
+ * slots or when the partner shows nothing.
  */
-async function partnerTagItem(
+export async function partnerTagItem(
 	userId: ObjectId,
 	preset: number,
 	key: string,
@@ -335,7 +336,7 @@ async function partnerTagItem(
 		{ session }
 	).lean();
 	if (!roll?.inventoryId) {
-		return null;
+		return row?.itemId ? String(row.itemId) : null;
 	}
 	const inv = await InventoryItemModel.findOne(
 		{ _id: roll.inventoryId, userId, ...NOT_WRAPPED },

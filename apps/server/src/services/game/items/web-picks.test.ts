@@ -167,8 +167,45 @@ test("a name tag put on one side leaves the Random Item on the other side (#5846
 	expect(slots.nametag).toMatchObject({ itemRef: "", random: true });
 });
 
+test("a name tag put on in a preset that shuffles by itself is not rolled on the other side", async () => {
+	const { call, sim } = await setup();
+	const inventoryId = await nameTag();
+	await call("PATCH", "/presets/0", {
+		shuffle: { from: "owned", when: "spawn" },
+	});
+	await run(sim, "items.loadout.moment", A, { when: "spawn" });
+	expect((await inGame(sim)).slots.nametag?.name).toBe("Name Tag: Pro");
+	await call("PUT", `/0/${NAME_TAG_SLOT.back}`, { inventoryId });
+	const { slots } = await inGame(sim);
+	expect(slots.nametagpost?.name).toBe("Name Tag: Pro");
+	expect(slots.nametag).toBeUndefined();
+});
+
 describe("a class copied to everyone (#5847)", () => {
 	const { back, front } = NAME_TAG_SLOT;
+
+	test("never leaves its name tag in a Random Item on the other side", async () => {
+		const { call, sim } = await setup();
+		const inventoryId = await nameTag(true);
+		await call("PUT", `/0/${back}`, { random: true });
+		await call("PUT", `/${MEDIC_LAYER}/${front}`, { inventoryId });
+		expect((await inGame(sim)).slots.nametagpost?.name).toBe("Name Tag: Pro");
+		await call("POST", "/presets/copy", { from: MEDIC_LAYER, to: [0] });
+		const { slots } = await inGame(sim);
+		expect(slots.nametag?.name).toBe("Name Tag: Pro");
+		expect(slots.nametagpost).toMatchObject({ itemRef: "", random: true });
+	});
+
+	test("never brings a Random Item with the name tag of the other side", async () => {
+		const { call, sim } = await setup();
+		const inventoryId = await nameTag(true);
+		await call("PUT", `/0/${back}`, { inventoryId });
+		await call("PUT", `/${MEDIC_LAYER}/${front}`, { random: true });
+		await call("POST", "/presets/copy", { from: MEDIC_LAYER, to: [0] });
+		const { slots } = await inGame(sim);
+		expect(slots.nametagpost?.name).toBe("Name Tag: Pro");
+		expect(slots.nametag).toMatchObject({ itemRef: "", random: true });
+	});
 
 	test("takes its name tag out of the other side, and Undo puts it back", async () => {
 		const { call } = await setup();
