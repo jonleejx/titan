@@ -59,7 +59,8 @@ export interface FulfilResult {
 const FULFILLABLE: Record<FulfilInput["source"], KeyPaymentOrderStatus[]> = {
 	// held: staff accepted the held offer on Steam; the bot fulfils once the trade is Complete
 	bot: ["accepted", "held"],
-	manual: ["pending", "accepted", "expired", "failed"],
+	// cancelled: the player may still accept the bot's offer, and a late one is left to staff
+	manual: ["pending", "accepted", "expired", "cancelled", "failed"],
 };
 
 /** Earlier payment for this offer (or, for manual fulfils, this order): idempotent replay. */

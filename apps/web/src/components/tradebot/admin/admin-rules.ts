@@ -102,6 +102,7 @@ const FULFILLABLE: KeyOrderStatus[] = [
 	"pending",
 	"accepted",
 	"expired",
+	"cancelled",
 	"failed",
 ];
 /** Orders staff can close when the items never arrived. */

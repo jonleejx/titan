@@ -15,7 +15,8 @@ import {
 
 import { claimOrder, getOfferRecord, listUnfulfilled } from "./bot-orders";
 import { fulfilOrder } from "./fulfil";
-import { createOrder, expireStaleOrders } from "./orders";
+import { claimSentOffer } from "./order-offers";
+import { cancelOrder, createOrder, expireStaleOrders } from "./orders";
 import { adminFlagRefund, adminFulfil } from "./refunds";
 import {
 	acceptedOrder,
@@ -283,6 +284,50 @@ describe("manual fulfil (backend-1)", () => {
 		// whichever won, the order and the ledger agree on one offer id
 		expect(doc?.tradeOfferId).toBe(manual.payment.tradeOfferId);
 		expect(await KeyPaymentModel.countDocuments({ orderId: order.id })).toBe(1);
+	});
+});
+
+describe("a cancelled order the player still paid", () => {
+	test("reported more than a day late: staff pay it out, once; the bot cannot", async () => {
+		const user = await makeUser();
+		const { order } = await createOrder(user.userId, { months: 1 }, config);
+		const tradeOfferId = nextOfferId();
+		// the bot's offer is on Steam when the player cancels
+		await KeyPaymentOrderModel.updateOne(
+			{ _id: order.id },
+			{
+				$set: {
+					botOffer: { offerIds: [tradeOfferId], state: "sent", tradeOfferId },
+				},
+			}
+		);
+		await cancelOrder(user.userId, order.id, config);
+		const late = new Date(Date.parse(order.expiresAt) + 25 * 3_600_000);
+		expect(
+			await claimSentOffer({ orderId: order.id, tradeOfferId }, late)
+		).toEqual({ result: "extra" });
+		expect((await profileOf(user.userId))?.plusUntil).toBeUndefined();
+
+		await expect(
+			fulfilOrder(botFulfil(order.id, tradeOfferId, assets(2)), config)
+		).rejects.toMatchObject({ code: "ORDER_NOT_FULFILLABLE" });
+
+		const byStaff = () =>
+			adminFulfil(
+				order.id,
+				new ObjectId(),
+				{ note: "seen in the trade history", tradeOfferId },
+				config
+			);
+		const paid = await byStaff();
+		expect(paid.duplicate).toBe(false);
+		expect(paid.payment.tradeOfferId).toBe(tradeOfferId);
+		expect((await byStaff()).duplicate).toBe(true);
+		expect(await KeyPaymentModel.countDocuments({ orderId: order.id })).toBe(1);
+		expect((await KeyPaymentOrderModel.findById(order.id).lean())?.status).toBe(
+			"fulfilled"
+		);
+		expect((await getOfferRecord(tradeOfferId))?.state).toBe("fulfilled");
 	});
 });
 

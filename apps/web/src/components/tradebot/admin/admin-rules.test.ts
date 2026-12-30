@@ -69,6 +69,7 @@ describe("trade bot admin rules", () => {
 			"pending",
 			"accepted",
 			"expired",
+			"cancelled",
 			"failed",
 		]);
 		expect(ORDER_STATUSES.filter(canClose)).toEqual([
