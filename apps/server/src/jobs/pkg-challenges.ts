@@ -1,5 +1,6 @@
 // Work package: challenges. Extra scheduled jobs owned by this package (append here).
 
+import { ensureAotModePacks } from "../services/challenges/aot-mode-packs";
 import { ensureAotPacks } from "../services/challenges/aot-packs";
 import { ARCADE_PACK } from "../services/challenges/arcade-pack";
 import { startLiveSets } from "../services/challenges/auto-start";
@@ -210,8 +211,9 @@ const ensureTitlePacksJob = defineJob({
 
 /**
  * The Attack on Teufort campaign (#1626): a picture for every pack, the steps
- * Medic, Sniper and Spy never had, and the five classes that were off. Each
- * part is done once, so what staff change after that stays.
+ * Medic, Sniper and Spy never had, the five classes that were off, and the
+ * packs of the modes the old site had none for. Each part is done once, so
+ * what staff change after that stays.
  */
 const ensureAotPacksJob = defineJob({
 	name: "challenges-ensure-aot-packs",
@@ -226,7 +228,11 @@ const ensureAotPacksJob = defineJob({
 		if (changed > 0) {
 			ctx.log("aot packs", { ...result });
 		}
-		return result;
+		const modes = await ensureAotModePacks();
+		if (modes.created.length + modes.missing.length > 0) {
+			ctx.log("aot mode packs", { ...modes });
+		}
+		return { ...result, modes };
 	},
 	runOnStart: true,
 	schedule: "*/10 * * * *",
