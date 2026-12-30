@@ -297,6 +297,23 @@ describe("staff limited to some servers", () => {
 		expect(await codeOf(late)).toBe("STRIKE_NOT_WAITING");
 	});
 
+	test("taking the fourth back leaves the ban waiting on the third", async () => {
+		const { mod } = await limitedMod();
+		const player = await makeUser("user");
+		await given(staff.admin, player);
+		await given(staff.admin, player);
+		const third = await given(mod, player);
+		const fourth = await given(mod, player);
+		expect(fourth).toMatchObject({ active: 4, waiting: true });
+		expect((await remove(staff.admin, fourth.id)).status).toBe(200);
+		const seen = await list(staff.admin, player);
+		expect(seen.active).toBe(3);
+		expect(seen.items.find((s) => s.id === third.id)).toMatchObject({
+			canConfirm: true,
+			confirm: "waiting",
+		});
+	});
+
 	test("a declined ban leaves the strikes and no website ban", async () => {
 		const { mod } = await limitedMod();
 		const player = await makeUser("user");

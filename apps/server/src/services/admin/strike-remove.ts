@@ -148,6 +148,27 @@ async function liftAutoBans(
 }
 
 /**
+ * The strike the permanent ban waited on is gone, but the player is still at
+ * the limit: the newest one left waits, unless staff decided about it already.
+ */
+async function waitOnNewest(userId: Id, session: Session): Promise<void> {
+	const newest = await StrikeModel.findOne(
+		{ removedAt: null, userId },
+		{ confirm: 1 }
+	)
+		.sort({ createdAt: -1, _id: -1 })
+		.session(session)
+		.lean();
+	if (newest && !newest.confirm) {
+		await StrikeModel.updateOne(
+			{ _id: newest._id },
+			{ $set: { confirm: "waiting" } },
+			{ session }
+		);
+	}
+}
+
+/**
  * Take one strike back inside the caller's transaction. Null when it was
  * taken back already. `mayLift` throws when the caller may not lift the bans
  * of these issuers.
@@ -184,7 +205,7 @@ export async function takeBackStrike(
 	if (res.modifiedCount === 0) {
 		return null;
 	}
-	await StrikeModel.updateOne(
+	const waited = await StrikeModel.updateOne(
 		{ _id: strike._id, confirm: "waiting" },
 		{ $set: { confirm: null } },
 		{ session }
@@ -208,6 +229,8 @@ export async function takeBackStrike(
 			{ session }
 		);
 		({ lifted, mail } = await liftAutoBans(strike, input, now, session));
+	} else if (waited.modifiedCount > 0) {
+		await waitOnNewest(strike.userId, session);
 	}
 	await logStaffAction(
 		by,
