@@ -62,6 +62,7 @@ describe("amounts", () => {
 		expect(centsOf("abc")).toBeNull();
 		expect(gemsOf("")).toBe(0);
 		expect(gemsOf("250")).toBe(250);
+		expect(gemsOf("250.")).toBe(250);
 		expect(gemsOf("2.5")).toBeNull();
 		expect(gemsOf("-1")).toBeNull();
 	});

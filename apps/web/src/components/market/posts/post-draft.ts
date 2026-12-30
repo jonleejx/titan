@@ -50,7 +50,8 @@ export const EMPTY_DRAFT: PostDraft = {
 	wantOffers: true,
 };
 
-const DIGITS_RE = /^\d+$/;
+/** The field keeps a typed point and drops what follows it: "12." is 12. */
+const DIGITS_RE = /^\d+\.?$/;
 
 const dollars = (cents: number): string =>
 	cents > 0 ? (cents / 100).toFixed(2) : "";
