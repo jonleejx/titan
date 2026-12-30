@@ -8,7 +8,7 @@ plugin, `freak_fortress_2.smx` (titantf/titan#5209). Its abilities, bosses and c
 | File | What it is |
 |---|---|
 | `pin.env` | Upstream's repository, commit and build number |
-| `respawn.patch` | The changes: a round start respawns nobody twice, the players win when they and the boss die together, a second backstab with the Kunai keeps half its damage, and `/ff2weapons` answers |
+| `respawn.patch` | The changes: a round start respawns nobody twice, the players win when they and the boss die together, a second backstab with the Kunai keeps half its damage, `/ff2weapons` answers, and no song is named to a player with the music off |
 | `include/` | What upstream builds against, as it was on the day of the release (below), without spaces at line ends |
 
 `tf2attributes.inc` and `tf_econ_data.inc` are the same files as Randomizer's: the build takes them from `../randomizer/include`.
@@ -32,6 +32,9 @@ that out from the Spy's max health. Our weapon list leaves a Spy with the Kunai 
 
 Our weapons are in the x10 list and FF2's own list, `loadout.cfg`, is empty, so `/ff2weapons` and `/weapons` opened nothing
 for a player who is not the boss (titantf/titan#5936). Now they name the page with the weapons.
+
+A player can turn the boss's music off with `/ff2music`. The line in chat with the song and its artist still came for each song
+(titantf/titan#6117). Now it comes only for who hears it.
 
 ## Change the plugin
 

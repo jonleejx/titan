@@ -65,6 +65,8 @@ BOSSES=$(tr -d '\r' <$SM/data/freak_fortress_2/characters.cfg | grep -cE '^\s\s"
 # How many robots, how good, and whether they change class where they spawn (#5358): as the live config has it.
 BOTS=$(tr -d '\r' <"$ROOT/game/custom/hub/map-cfg/freakfortress/vsh_.cfg" | sed -nE 's/^(sm_cvar )?(tf_bot_[a-z_]+[[:space:]]+"[a-z0-9]+").*/\2/p')
 grep -q '^tf_bot_quota[[:space:]]' <<<"$BOTS" || die "vsh_.cfg has no tf_bot_quota"
+X10BOTS=$(tr -d '\r' <"$ROOT/game/custom/hub/map-cfg/freakfortress/vsh_.cfg" | sed -nE 's/^tf2x10_includebots[[:space:]]+"([01])".*/\1/p')
+[[ -n $X10BOTS ]] || die "vsh_.cfg has no tf2x10_includebots"
 cat >$TF/cfg/server.cfg <<CFG
 hostname "every boss"
 sv_lan 1
@@ -84,6 +86,7 @@ $BOTS
 log on
 sv_logecho 1
 bo_maps $([[ $WHAT == maps ]] && echo 1 || echo 0)
+bo_x10_bots $X10BOTS
 CFG
 
 fetch_map() { # FastDL serves game clients only

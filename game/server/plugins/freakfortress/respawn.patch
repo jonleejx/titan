@@ -30,6 +30,17 @@ index c36c67b..2a6a061 100644
 +					if(GetClientTeam(players[i]) == MercTeam)
 +						continue;
 +
+diff --git a/addons/sourcemod/scripting/freak_fortress_2/core/music.sp b/addons/sourcemod/scripting/freak_fortress_2/core/music.sp
+index df91886..698e847 100644
+--- a/addons/sourcemod/scripting/freak_fortress_2/core/music.sp
++++ b/addons/sourcemod/scripting/freak_fortress_2/core/music.sp
+@@ -282,0 +283,6 @@
++			else
++			{
++				// titan: who turned the music off hears no song, so no "Now Playing" line names one (titantf/titan#6117)
++				name[0] = '\0';
++				artist[0] = '\0';
++			}
 diff --git a/addons/sourcemod/scripting/freak_fortress_2/core/sdkhooks.sp b/addons/sourcemod/scripting/freak_fortress_2/core/sdkhooks.sp
 index 55ba7ea..ee5dbd8 100644
 --- a/addons/sourcemod/scripting/freak_fortress_2/core/sdkhooks.sp

@@ -6,7 +6,7 @@
 // the next seconds is written down. The boss must be open to damage again after it. Then the boss, the player or both in
 // the same moment die, in turns, and the round must end with the right winner: the players when the boss is dead (#5360). The Gentle Spy must stun the player, and Seeman, who uses a second rage in the middle of the
 // first one, must walk again after it. The Blitzkrieg's damage settings and
-// rocket pattern must work. Epic Scout first takes out his shield a few times (ff2-bosses-weapons.sp). It logs
+// rocket pattern must work. The lone player has x10 weapons though he is a robot, the boss has none (#6109). Epic Scout first takes out his shield a few times (ff2-bosses-weapons.sp). It logs
 // "BO ok: <check>", "BO FAILED: <check>" and "BO look: <fact>", and "BO done" at the end.
 //
 // With bo_maps 1 it plays one round with the first boss on each map that the server loads: the round starts, both live for
@@ -93,6 +93,7 @@ public APLRes AskPluginLoad2(Handle self, bool late, char[] error, int length)
 public void OnPluginStart()
 {
 	g_cvMaps = CreateConVar("bo_maps", "0", "One round on each map instead of one round with each boss");
+	g_cvX10Bots = CreateConVar("bo_x10_bots", "0", "tf2x10_includebots of the live map config");
 	Conditions_Start();
 	HookEvent("teamplay_round_win", Event_Win);
 }
@@ -112,9 +113,7 @@ public void OnMapStart()
 Action Timer_Start(Handle timer)
 {
 	ServerCommand("sm_cvar ff2_game_raids 0");
-	ServerCommand("tf2x10_enabled 1");
-	ServerCommand("tf2x10_healthcap 2100");
-	ServerCommand("sm_tf2x10_setmod vshff2");
+	X10_Config();
 	bool here = false; // still, from the last map
 	char name[MAX_NAME_LENGTH];
 	for (int client = 1; client <= MaxClients; client++)
@@ -427,6 +426,7 @@ void Begin(int boss, int player)
 	Check(model[0] != '\0' && StrContains(model, "error") == -1 && FileExists(model, true), "%s: has the model %s", g_sName, model);
 	LogMessage("BO look: %s: %d health against one player, %d weapons, in team %d", g_sName, GetClientHealth(boss), Weapons(boss), GetClientTeam(boss));
 	Check(Weapons(boss) > 0, "%s: has a weapon", g_sName);
+	X10_Check(boss, player);
 	SetEntityHealth(player, HEALTH);
 	SDKHook(player, SDKHook_OnTakeDamageAlivePost, OnHurt);
 	Together(boss, player);
