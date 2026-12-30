@@ -14,8 +14,8 @@ import {
 	MarketListingModel,
 	StoreItemModel,
 } from "@hype/db";
-import { createdAtOf, createdIsoOf } from "@hype/db/lib/created-at";
-import { cursorPage } from "@hype/db/lib/pagination";
+import { createdIsoOf } from "@hype/db/lib/created-at";
+import { cursorPage, decodeCursor } from "@hype/db/lib/pagination";
 import { getBalances } from "@hype/db/lib/wallet";
 import { Effect } from "effect";
 
@@ -52,7 +52,7 @@ const NUMERIC_RE = /^\d{1,12}$/;
 
 export interface ListingLean {
 	_id: ObjectId;
-	/** Absent on rows of the legacy import (see createdAtOf). */
+	/** Absent on rows of the legacy import (see createdIsoOf). */
 	createdAt?: Date | null;
 	forItems?: boolean | null;
 	itemId: ObjectId;
@@ -349,6 +349,27 @@ export const listingsForItem = (
 ): Promise<CursorPage<ListingView>> =>
 	runPromise(listingsForItemEffect(itemId, cursor, limit, options));
 
+/** Cursor value of a listing without `createdAt`: a number, never a date. */
+const NO_DATE = 0;
+
+/**
+ * The rest of a player's listings after a cursor. The ones without
+ * `createdAt` sort last, by `_id`, and match no range of dates.
+ */
+const afterOfUserEffect = (cursor?: string) =>
+	Effect.map(
+		cursorFilterEffect(cursor, "createdAt", -1),
+		(after): Record<string, unknown> => {
+			const last = decodeCursor(cursor);
+			if (!last) {
+				return after;
+			}
+			return last.value === NO_DATE
+				? { _id: { $lt: toObjectId(last.id) }, createdAt: null }
+				: { $or: [after, { createdAt: null }] };
+		}
+	);
+
 /** load_user_listings.php: the caller's active listings, newest first. */
 /** A player's active listings; `viewerId` (default: the player) as in toListingViews. */
 export const listingsOfUserEffect = Effect.fn("market.listingsOfUser")(
@@ -358,7 +379,7 @@ export const listingsOfUserEffect = Effect.fn("market.listingsOfUser")(
 		limit = 50,
 		viewerId: Id | null = userId
 	) {
-		const after = yield* cursorFilterEffect(cursor, "createdAt", -1);
+		const after = yield* afterOfUserEffect(cursor);
 		const own = String(viewerId) === String(userId);
 		const docs = yield* fromPromise(() =>
 			MarketListingModel.find({
@@ -380,7 +401,7 @@ export const listingsOfUserEffect = Effect.fn("market.listingsOfUser")(
 		);
 		const page = cursorPage(docs, limit, (d) => ({
 			id: d._id,
-			v: createdAtOf(d),
+			v: d.createdAt ?? NO_DATE,
 		}));
 		const listings: CursorPage<ListingView> = {
 			items: yield* toListingViewsEffect(page.items, viewerId),

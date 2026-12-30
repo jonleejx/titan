@@ -16,6 +16,7 @@ import {
 	buyListing,
 	createListing,
 	listingOverview,
+	listingsOfUser,
 	removeListing,
 } from "./listings";
 import {
@@ -248,6 +249,33 @@ describe("marketplace listings", () => {
 		);
 		expect((await balanceOf(buyer)).credits).toBe(sold ? 4000 : 5000);
 		expect((await balanceOf(seller)).credits).toBe(sold ? 1000 : 0);
+	});
+
+	test("the next page has the listings of the old site, which have no date", async () => {
+		const { userId: sellerId } = await makeTrader("seller");
+		const { _id: itemId } = await makeItem(1000);
+		const row = { itemId, price: 500, sellerId, status: "active" };
+		const { insertedIds } = await MarketListingModel.collection.insertMany([
+			{ ...row, createdAt: new Date("2026-01-02T00:00:00.000Z") },
+			{ ...row, createdAt: new Date("2026-01-01T00:00:00.000Z") },
+			{ ...row },
+			{ ...row },
+			{ ...row },
+		]);
+		const ids = Object.values(insertedIds).map(String);
+		// Newest first: the dated ones, then the others from the last to the first.
+		const inOrder = [ids[0], ids[1], ids[4], ids[3], ids[2]];
+		for (const limit of [1, 2, 3]) {
+			const seen: string[] = [];
+			let cursor: string | undefined;
+			do {
+				// biome-ignore lint/performance/noAwaitInLoops: one page after the other
+				const page = await listingsOfUser(sellerId, cursor, limit);
+				seen.push(...page.items.map(({ id }) => id));
+				cursor = page.nextCursor ?? undefined;
+			} while (cursor && seen.length < 10);
+			expect(seen).toEqual(inOrder.map(String));
+		}
 	});
 });
 
