@@ -233,6 +233,15 @@ stock bool Space_Aside(const float pos[3], const float owner[3], const float own
 	return true;
 }
 
+/**
+ * A pet whose last step aside had to end, as there was no more room, is as good as out of its owner's way: it stays
+ * there while they stand still (they `moved` this far since). A second step would be a way back (#5491).
+ */
+stock bool Space_Stays(float from, float least, float moved)
+{
+	return moved < SPACE_GAP && from > least - SPACE_GAP;
+}
+
 /** Turns the place `to` round `pos`, radians. */
 stock void Space_Turn(const float pos[3], float to[3], float turn)
 {

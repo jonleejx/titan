@@ -4,6 +4,8 @@
 #define NPC_FAR             1024.0 // further than this: next to the owner again, as the flying pets
 #define NPC_STEP            18.0   // the highest step it walks up, as players do
 #define NPC_WIDE            10.0   // half as wide as its body: less, and it sees a way past a corner that it gets stuck on
+#define NPC_TALL            30.0   // as high as its body
+#define NPC_FREE            1.0    // this much room around its body where it is put
 #define NPC_STEP_LONG       12.0   // one step of Npc_Walkable
 #define NPC_SUNK            2.0    // this far in the floor: put on it
 #define NPC_DROP            128.0  // the floor is looked for this far under a place next to the owner
@@ -26,9 +28,11 @@ public bool Npc_Ground(int entity, int mask)
 }
 
 /** A box as wide as a pet's body goes from `from` to `to`; true when it hits something, then `hit` is where. */
-static bool Npc_Sweep(const float from[3], const float to[3], float height, float hit[3], bool &inside, float &flat)
+static bool Npc_Sweep(const float from[3], const float to[3], float height, float hit[3], bool &inside, float &flat, float wide = NPC_WIDE)
 {
-	float mins[3] = { -NPC_WIDE, -NPC_WIDE, 0.0 }, maxs[3] = { NPC_WIDE, NPC_WIDE, 0.0 };
+	float mins[3], maxs[3];
+	maxs[0] = maxs[1] = wide;
+	mins[0] = mins[1] = -wide;
 	maxs[2] = height;
 	Handle trace = TR_TraceHullFilterEx(from, to, mins, maxs, MASK_NPCSOLID, Npc_Ground);
 	TR_GetEndPosition(hit, trace);
@@ -51,6 +55,20 @@ bool Npc_Floor(const float pos[3], float deep, float floor[3])
 	to = pos;
 	to[2] -= deep;
 	return Npc_Sweep(from, to, NPC_STEP, floor, inside, flat) && !inside && flat >= 0.7;
+}
+
+/**
+ * There is room for a pet's body at `pos`. One that is put against a wall counts as in it: when it moves, the engine
+ * takes it back to where it was free last, and for a new pet that is the middle of the map (titantf/titan#5491).
+ */
+static bool Npc_Fits(const float pos[3])
+{
+	float at[3], hit[3], flat;
+	bool inside;
+	at = pos;
+	at[2] += NPC_STEP; // over the steps and the slope that it stands on
+	Npc_Sweep(at, at, NPC_TALL - NPC_STEP, hit, inside, flat, NPC_WIDE + NPC_FREE);
+	return !inside;
 }
 
 /** A pet can walk straight from `from` to `to`: every step on the way is one that players walk up or down too. */
@@ -132,7 +150,7 @@ bool Npc_GroundNear(int client, int type, const float goal[3], float pos[3])
 		}
 		else if (!Npc_Floor(near, NPC_DROP, pos))
 			continue;
-		if (Space_Length(pos[0] - goal[0], pos[1] - goal[1]) < least)
+		if (Space_Length(pos[0] - goal[0], pos[1] - goal[1]) < least || !Npc_Fits(pos))
 			continue;
 		to = pos;
 		to[2] += 48.0;

@@ -68,6 +68,7 @@ interface Space {
 	) => void;
 	Space_Start: (grow: number) => number;
 	Space_StartFar: (grow: number) => number;
+	Space_Stays: (from: number, least: number, moved: number) => boolean;
 	Space_Stop: (grow: number) => number;
 }
 
@@ -411,6 +412,16 @@ describe.each(CASES)("%s is never inside its owner", (_, long, wide, scale) => {
 		// Once it goes, it goes on a bit further than it must, so it does not start again at once.
 		expect(aside([least + 5, 0, 0], still, true)).toBe(true);
 		expect(aside([least + 20, 0, 0], still, true)).toBe(false);
+	});
+
+	test("with a wall behind it, it goes no second time while they stand (#5491)", () => {
+		const { least } = petBeside(long, wide, scale);
+		expect(space.Space_Stays(least - 5, least, 0)).toBe(true);
+		// They moved, or it is still well inside them: it tries again.
+		expect(space.Space_Stays(least - 5, least, 30)).toBe(false);
+		expect(space.Space_Stays(least - 30, least, 0)).toBe(false);
+		expect(PACE).toContain("going && !stands ? -1 : 0");
+		expect(PACE).toContain("g_AsideEnded[client] && Space_Stays(");
 	});
 });
 

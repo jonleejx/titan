@@ -188,7 +188,7 @@ int Npc_SpawnNear(int client, int type, float pos[3])
 	}
 	ActivateEntity(pet);
 
-	float mins[3] = { -NPC_WIDE, -NPC_WIDE, 0.0 }, maxs[3] = { NPC_WIDE, NPC_WIDE, 30.0 };
+	float mins[3] = { -NPC_WIDE, -NPC_WIDE, 0.0 }, maxs[3] = { NPC_WIDE, NPC_WIDE, NPC_TALL };
 	npc.SetBodyMins(mins);
 	npc.SetBodyMaxs(maxs);
 	npc.flStepSize = NPC_STEP;
