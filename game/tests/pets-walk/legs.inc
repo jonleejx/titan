@@ -255,7 +255,7 @@ void Legs_Watch(int client, int pet)
 	Leg leg;
 	leg = g_Leg[client];
 	float now = GetGameTime(), tick = GetTickInterval(), pos[3], ang[3];
-	GetEntPropVector(pet, Prop_Data, "m_vecAbsOrigin", pos);
+	GetEntPropVector(pet, Prop_Data, "m_vecOrigin", pos);
 	GetEntPropVector(pet, Prop_Data, "m_angRotation", ang);
 	float cycle = GetEntPropFloat(pet, Prop_Data, "m_flCycle");
 	int sequence = GetEntProp(pet, Prop_Send, "m_nSequence");
