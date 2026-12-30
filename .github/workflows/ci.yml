@@ -25,8 +25,8 @@ name: CI
 #   side-14 to -19                 trials too, only while more than 7 machines are free (#2980)
 #   side-8, side-9                 one browser suite (e2e-one), so a slow one never holds up a trial
 #   full-1, full-2                 a hand-started run of this file: 4 hours of work, about 2 hours in all
-#   game-server-tests-1 to -4      the tests on a real game server; the busiest ones take the emptiest line (server-lines.yml, #2980)
-#   game-server-tests-long, -long-2  its long measurements (10 to 90 minutes each); waves of missions and the cost of plugins take the emptiest
+#   game-server-tests-1 to -4      the tests on a real game server, each in the emptiest line (server-lines.yml, #2980)
+#   game-server-tests-long, -long-2  its long measurements (10 to 90 minutes each), each in the emptiest of the two
 #   suites-1 to -3                 the game and desktop suites (suites.yml), own lines per caller
 # A new heavy workflow joins one of these lines (`concurrency` with `queue: max`).
 #
