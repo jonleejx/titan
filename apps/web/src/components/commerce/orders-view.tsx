@@ -125,7 +125,7 @@ export function OrdersView({ query = "" }: { query?: string }) {
 	const showSearch = searching || !data || data.total > 0;
 
 	return (
-		<PageContainer className="max-w-3xl">
+		<PageContainer>
 			<PageHeader
 				actions={
 					<>

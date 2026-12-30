@@ -114,14 +114,14 @@ function NoReply({ detail }: { detail: ThreadDetail }) {
 	const { thread, viewer } = detail;
 	if (thread.archived || thread.locked) {
 		return (
-			<Text className="px-4 pt-3 text-center text-muted text-sm">
+			<Text className="px-4 py-3 text-center text-muted text-sm">
 				This thread is {thread.archived ? "archived" : "locked"}. No further
 				replies allowed.
 			</Text>
 		);
 	}
 	return viewer.signedIn ? null : (
-		<View className="px-3 pt-2">
+		<View className="px-4 py-2">
 			<Button onPress={() => router.push("/me")} variant="secondary">
 				<Button.Label>Sign in to reply</Button.Label>
 			</Button>
