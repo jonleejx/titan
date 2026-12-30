@@ -207,6 +207,9 @@ jobs:
           NODE_ENV: production
           NEXT_SKIP_TYPECHECK: "1"
         run: bunx turbo run build --filter=server --filter=web --filter=fumadocs --filter=desktop
+      # As in ci.yml it does not hold a release, but it turns CI OK red: seen here, before the push.
+      - name: Web bundle budget
+        run: bun run check:bundle || echo "::warning title=Web bundle budget::A page loads too much JavaScript. CI OK goes red with this change."
 
   plugins:
     name: "Game plugins and their contract, side-${{ fromJSON(needs.lines.outputs.lines)['plugins'] }}"

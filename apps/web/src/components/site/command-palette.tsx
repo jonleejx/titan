@@ -20,6 +20,7 @@ import { SEARCH_MAX } from "@/components/core/site-search";
 import { useSiteSearch } from "@/components/core/use-site-search";
 import { visibleAdminNavGroups } from "@/config/admin-nav";
 import { isNavVisible, type NavEntry, navGroups } from "@/config/nav";
+import { navKeywords } from "@/config/nav-keywords";
 import { useFlags } from "@/hooks/use-flags";
 import { useMe } from "@/hooks/use-me";
 import { openNavHref } from "@/lib/open-nav-href";
@@ -209,7 +210,7 @@ export function CommandPalette({
 							{items.flatMap((item) => [
 								<CommandItem
 									key={item.href}
-									keywords={item.keywords}
+									keywords={navKeywords(item.href)}
 									onSelect={() => openEntry(item)}
 									value={`${group.title} ${item.title}`}
 								>
@@ -224,7 +225,7 @@ export function CommandPalette({
 									.map((child) => (
 										<CommandItem
 											key={child.href}
-											keywords={child.keywords}
+											keywords={navKeywords(child.href)}
 											onSelect={() => go(child.href)}
 											value={`${item.title} ${child.title}`}
 										>
