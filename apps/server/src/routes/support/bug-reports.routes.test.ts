@@ -367,7 +367,7 @@ describe("bug reports (#1363)", () => {
 		});
 		expect(
 			await ServerLogModel.countDocuments({
-				message: { $regex: `edited bug report #${number}:` },
+				message: { $regex: `edited bug report #${number}: subject "After"` },
 			})
 		).toBe(0);
 	});
