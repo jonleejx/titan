@@ -2,7 +2,7 @@
 
 // The posts on the first screen of a feed ask for their pictures first (#1459).
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 
 import { feedPlace, LeadPost } from "@/components/social/lead-post";
 import { ItemLink } from "@/components/social/post-items";
@@ -51,6 +51,30 @@ test("an item on the first screen comes first, one further down does not", () =>
 		).toContain("first");
 	}
 	expect(renderToStaticMarkup(item)).toContain("later");
+});
+
+test("the tile of the first screen comes with the text, not after it", async () => {
+	const link = <ItemLink item={tag} size={96} />;
+	// The site's tile is long enough for React to send it later, hidden.
+	setItemSlots({
+		Tile: () => <i title={"x".repeat(600)}>tile</i>,
+	} as unknown as ItemSlots);
+	const early = async (place: "below" | "screen") => {
+		const page = await renderToReadableStream(
+			<LeadPost value={place}>{link}</LeadPost>,
+			{ progressiveChunkSize: 1 }
+		);
+		await page.allReady;
+		const html = await new Response(page).text();
+		expect(html).toContain("<div hidden");
+		return html.slice(0, html.indexOf("<div hidden"));
+	};
+	try {
+		expect(await early("screen")).toContain("tile</i>");
+		expect(await early("below")).not.toContain("tile</i>");
+	} finally {
+		setItemSlots({ Tile } as unknown as ItemSlots);
+	}
 });
 
 test("a photo of the first post loads at once, one of the next post waits", () => {
