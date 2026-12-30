@@ -313,13 +313,15 @@ describe("staff add, edit, delete", () => {
 		const race = spyOn(
 			SponsorshipRequestModel,
 			"exists"
-		).mockImplementationOnce((async () => {
-			await SponsorshipRequestModel.updateOne(
-				{ _id: added.id },
-				{ $set: { approvedAt: new Date(), status: "approved" } }
-			);
-			return null;
-		}) as never);
+		).mockImplementationOnce((() => ({
+			session: async () => {
+				await SponsorshipRequestModel.updateOne(
+					{ _id: added.id },
+					{ $set: { approvedAt: new Date(), status: "approved" } }
+				);
+				return null;
+			},
+		})) as never);
 		try {
 			await expect(
 				updateSponsorship(added.id, mod, {
