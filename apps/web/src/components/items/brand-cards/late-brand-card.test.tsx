@@ -48,12 +48,22 @@ test("a small tile sends a small still picture, not the drawing", () => {
 	expect(html).not.toContain("<svg");
 });
 
-test("the card a page is about is drawn with the HTML", async () => {
-	// The first one loads the code of the card; the next ones have it.
+test("a tile that comes first asks for its still early, and stays a still", async () => {
 	await import("./brand-card");
 	tile(true);
 	await sleep(0);
 	const html = tile(true);
+	expect(html).toContain("/art/brand-cards/titan-plus-pass.png.webp");
+	expect(html).toContain('loading="eager"');
+	expect(html).not.toContain("<svg");
+});
+
+test("the card a page is about is drawn with the HTML", async () => {
+	// The first one loads the code of the card; the next ones have it.
+	await import("./brand-card");
+	tile(true, 320);
+	await sleep(0);
+	const html = tile(true, 320);
 	expect(html).toContain("<svg");
 	expect(html).toContain("Access Pass");
 });
