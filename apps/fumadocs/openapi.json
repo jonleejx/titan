@@ -20198,8 +20198,8 @@
 				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"enabled":{"type":"boolean"}},"required":["enabled"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["discord"],
 				"summary": "Report one member's Discord role check",
-				"description": "Server-to-server (the Discord bot service): `Authorization: Bearer <token>` whose sha256 is in DISCORD_BOT_API_TOKEN_SHA256. Reports one member: ok (roles are as they should be), absent (not in the server) or failed (Discord refused), and how many managed roles they hold now.",
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"discordId":{"type":"string","pattern":"^\\d{15,22}$"},"held":{"type":"integer","minimum":0,"maximum":250},"outcome":{"type":"string","enum":["ok","absent","failed"]}},"required":["discordId","held","outcome"]}}},"required":true},
+				"description": "Server-to-server (the Discord bot service): `Authorization: Bearer <token>` whose sha256 is in DISCORD_BOT_API_TOKEN_SHA256. Reports one member: ok (roles are as they should be), absent (not in the server) or failed (Discord refused), and how many managed roles they hold now. With their Discord name, the link takes it over.",
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"discordId":{"type":"string","pattern":"^\\d{15,22}$"},"held":{"type":"integer","minimum":0,"maximum":250},"outcome":{"type":"string","enum":["ok","absent","failed"]},"username":{"type":"string","minLength":1,"maxLength":64}},"required":["discordId","held","outcome"]}}},"required":true},
 				"security": [{"bearer":[]}],
 				"x-required-role": "discord-bot"
 			}

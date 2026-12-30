@@ -250,6 +250,25 @@ describe("roles", () => {
 		await linkDiscord(ID.bravo, String(userId));
 	});
 
+	test("a changed Discord name reaches the link, a report without one keeps it", async () => {
+		const named = (discordId: string, username: string) =>
+			post("/roles/report", { discordId, held: 0, outcome: "ok", username });
+		const nameOf = async (discordId: string) =>
+			(await discordLink(discordId))?.username;
+		const other = await nameOf(ID.alpha);
+		await named(ID.bravo, "bravo_old");
+		expect(await nameOf(ID.bravo)).toBe("bravo_old");
+		await named(ID.bravo, "bravo_new");
+		expect(await nameOf(ID.bravo)).toBe("bravo_new");
+		await report(ID.bravo, 0);
+		expect(await nameOf(ID.bravo)).toBe("bravo_new");
+		expect(await nameOf(ID.alpha)).toBe(other);
+		// Somebody without a link gets none, and an empty name is refused.
+		await named(ID.nobody, "stranger");
+		expect(await discordLink(ID.nobody)).toBeNull();
+		expect((await named(ID.bravo, "")).status).toBe(400);
+	});
+
 	test("a report must name a Discord id and a known outcome", async () => {
 		expect((await report("12", 0)).status).toBe(400);
 		expect((await report(ID.bravo, 0, "maybe")).status).toBe(400);

@@ -274,6 +274,8 @@ async function rest(
  * has now. A member the rules no longer cover is forgotten once nothing is
  * left, and looked at again at once while something is. A subscriber is
  * looked at again right after Titan+ ends, so the role goes on time.
+ * `username`: their Discord name now. The link has the one from the day it was
+ * made, and the profile shows it (social/profile-links.ts).
  */
 export async function recordRoleCheck(
 	rules: RoleRules,
@@ -281,9 +283,21 @@ export async function recordRoleCheck(
 		discordId,
 		held,
 		outcome,
-	}: { discordId: string; held: number; outcome: RoleOutcome },
+		username,
+	}: {
+		discordId: string;
+		held: number;
+		outcome: RoleOutcome;
+		username?: string;
+	},
 	now = new Date()
 ): Promise<void> {
+	if (username) {
+		await AccountModel.updateOne(
+			{ ...DISCORD, accountId: discordId, username: { $ne: username } },
+			{ $set: { username } }
+		);
+	}
 	const { kept, plusEnds } = await standing(rules, discordId, now);
 	// Kept for the Titan+ page's Discord row (plus-role.ts).
 	const report = { checkedAt: now, held, outcome };
