@@ -209,6 +209,21 @@ test("invite, join, ready, hand over and leave, from one server", async () => {
 	expect(await PartyModel.countDocuments()).toBe(0);
 });
 
+test("a server made for the party takes it out of the queue", async () => {
+	const sim = await twoPlayers();
+	await dustbowl(0);
+	await together(sim);
+	await does(sim, B, { action: "ready" });
+	await does(sim, A, { action: "pick", target: DUSTBOWL });
+	expect((await does(sim, A, { action: "play" })).play.kind).toBe("queue");
+	expect(await ServerQueueModel.countDocuments()).toBeGreaterThan(0);
+
+	await does(sim, A, { action: "pick", target: "map:cp_dustbowl" });
+	await does(sim, B, { action: "ready" });
+	expect((await does(sim, A, { action: "play" })).play.kind).toBe("challenge");
+	expect(await ServerQueueModel.countDocuments({ matchId: null })).toBe(0);
+});
+
 test("an invite can be declined", async () => {
 	const sim = await twoPlayers();
 	const partyId = (await does(sim, A, { action: "start" })).party?.id ?? "";
