@@ -155,7 +155,8 @@ describe("super jackpot", () => {
 			"DELETION_STARTED"
 		);
 		expect(await codeOf(createCoinflip(u, 1, 100))).toBe("DELETION_STARTED");
-		expect((await JackpotModel.findById(_id).lean())?.participants).toEqual([]);
+		const jp = await JackpotModel.findById(_id).lean();
+		expect(jp?.participants).toHaveLength(0);
 		expect(await coinsOf(u)).toBe(1000);
 
 		await AccountDeletionModel.updateOne(
