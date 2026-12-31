@@ -24,14 +24,7 @@ import {
 import type { App } from "../../../app";
 import { clearGameDb, setupGameTests } from "../testing/setup";
 import { createSimServer, type SimServer } from "../testing/sim";
-import {
-	give,
-	joined,
-	profileOf,
-	run,
-	sectionOf,
-	storeItem,
-} from "./items.fixtures";
+import { give, profileOf, run, sectionOf, storeItem } from "./items.fixtures";
 
 const A = "76561198000004321";
 const MEDIC = 7;
@@ -88,9 +81,10 @@ async function website() {
 	};
 }
 
-async function setup() {
+async function setup(joinedAgo = 0) {
 	const sim = await createSimServer(app);
-	await joined(sim, A);
+	sim.connect(A, "Player", sim.now() - joinedAgo);
+	await sim.flush();
 	return { call: await website(), sim };
 }
 
@@ -461,6 +455,20 @@ describe("moments", () => {
 		// A preset of this server goes first.
 		await call("PUT", `/servers/${sim.serverId}`, { preset: 5 });
 		expect(await play(MEDIC)).toMatchObject({ changed: false, preset: 5 });
+	});
+
+	test("a moment from before a choice on the website changes nothing", async () => {
+		const { call, sim } = await setup(120);
+		await call("PATCH", "/presets/3", { classes: [MEDIC] });
+		await call("PATCH", "/active", { preset: 2 });
+		const late = await run(
+			sim,
+			"items.loadout.moment",
+			A,
+			{ class: MEDIC, when: "class" },
+			{ occurredAt: sim.now() - 30 }
+		);
+		expect(late?.result).toMatchObject({ changed: false, preset: 2 });
 	});
 
 	test("a random preset is another one than now", async () => {

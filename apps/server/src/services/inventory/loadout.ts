@@ -400,8 +400,10 @@ export async function clearPreset(owner: Owner, preset: number) {
 }
 
 /**
- * Writes the preset in use as it is; the caller knows that it exists. In a
- * transaction pass its session: the write waits for it otherwise.
+ * Writes the preset in use as it is, with the time of the choice, so an older
+ * switch from a game server that arrives later does not win. The caller knows
+ * that the preset exists. In a transaction pass its session: the write waits
+ * for it otherwise.
  */
 export async function saveActivePreset(
 	owner: Owner,
@@ -410,7 +412,12 @@ export async function saveActivePreset(
 ): Promise<void> {
 	await ProfileModel.updateOne(
 		{ userId: owner.userId },
-		{ $set: { "gameSettings.loadoutPreset": preset } },
+		{
+			$set: {
+				"gameSettings.loadoutPreset": preset,
+				"gameSettingsUpdatedAt.loadoutPreset": new Date(),
+			},
+		},
 		session ? { session } : {}
 	);
 	// Another preset may hold another title (or none).

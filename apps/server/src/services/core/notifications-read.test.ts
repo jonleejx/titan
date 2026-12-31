@@ -55,6 +55,25 @@ describe("POST /api/core/notifications/read with `row`", () => {
 		expect(await unread(player)).toEqual(ids.slice(29));
 	});
 
+	test("reads the older reposts of the same post", async () => {
+		const player = await makePlayer();
+		const [postId, otherId] = [newId(), newId()];
+		const rows = await NotificationModel.insertMany(
+			[postId, postId, otherId].map((id, i) => ({
+				category: "activity" as const,
+				createdAt: new Date(START + i * 60_000),
+				message: `Player ${i} reposted your post.`,
+				payload: { href: `/activity/${id}`, postId: id, targetId: id },
+				recipientId: player.id,
+				title: "New Repost",
+				type: "social.repost",
+			}))
+		);
+		const [, newest, other] = rows.map((row) => String(row._id));
+		expect(await mark(player, { ids: [newest], row: true })).toBe(2);
+		expect(await unread(player)).toEqual([String(other)]);
+	});
+
 	test("leaves other posts, other kinds and other players alone", async () => {
 		const [player, stranger] = [await makePlayer(), await makePlayer()];
 		const postId = newId();

@@ -164,7 +164,11 @@ async function layerFor(
 		: preset;
 }
 
-/** When the player last chose a preset, for "last write wins". */
+/**
+ * When the player last chose a preset, for "last write wins". In whole seconds,
+ * as the game stamps its events: a choice on the website is not newer than a
+ * switch in game within the same second (#1166).
+ */
 export function presetStamp(
 	profile: { gameSettingsUpdatedAt?: unknown } | null | undefined
 ): Date | null {
@@ -174,7 +178,9 @@ export function presetStamp(
 		| undefined;
 	const at =
 		stamps instanceof Map ? stamps.get("loadoutPreset") : stamps?.loadoutPreset;
-	return at instanceof Date ? at : null;
+	return at instanceof Date
+		? new Date(Math.floor(at.getTime() / 1000) * 1000)
+		: null;
 }
 
 /**

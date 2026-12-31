@@ -7,10 +7,9 @@ import { Textarea } from "@hype/ui/components/textarea";
 import { useFormErrors } from "@/hooks/use-form-errors";
 import { useSessionDraft } from "@/hooks/use-session-draft";
 import { toast } from "@/lib/toast";
+import { appealReplyKey, EMPTY_REPLY } from "./ban-appeal-unsent";
 import { SendError } from "./send-error";
 import { banAppealError, useBanAppealSubmit } from "./use-ban-appeal-submit";
-
-const EMPTY = { message: "" };
 
 /** The answer box under an open appeal. Plain text: uploads stay locked. */
 export function BanAppealReply({
@@ -22,8 +21,8 @@ export function BanAppealReply({
 }) {
 	// An appeal has one player, so its number keeps accounts apart.
 	const [{ message }, setDraft, clearDraft] = useSessionDraft(
-		`titan:ban-appeal-reply:${number}`,
-		EMPTY
+		appealReplyKey(number),
+		EMPTY_REPLY
 	);
 	const form = useFormErrors();
 	const reply = useBanAppealSubmit<
@@ -34,7 +33,7 @@ export function BanAppealReply({
 		if (sent.message === message) {
 			// Both: the box may close now, before an empty draft is saved.
 			clearDraft();
-			setDraft(EMPTY);
+			setDraft(EMPTY_REPLY);
 		}
 		toast.success("Your reply has been sent.");
 	});

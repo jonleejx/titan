@@ -34,12 +34,17 @@ export type ForumSearchParams = Promise<
 const first = (v: string | string[] | undefined) =>
 	(Array.isArray(v) ? v[0] : v) ?? "";
 
-async function loadPinned(enabled: boolean): Promise<ThreadListItem[]> {
+/** The pinned threads, of one category on its page: its feed leaves them out. */
+async function loadPinned(
+	enabled: boolean,
+	category: string | undefined
+): Promise<ThreadListItem[]> {
 	if (!enabled) {
 		return [];
 	}
 	const { items } = await apiGet<{ items: ThreadListItem[] }>(
-		"/api/forum/threads/pinned"
+		"/api/forum/threads/pinned",
+		{ category }
 	);
 	return items;
 }
@@ -167,7 +172,7 @@ export async function ForumListPage({
 			needsSearch
 				? { initial: null, signInRequired: false }
 				: loadFeed(feed, categoryRef, q, search),
-			loadPinned(showPinned && !categoryRef),
+			loadPinned(showPinned, categoryRef),
 		]);
 	// Categories are a shared, cached read (apiGetPublic). The overview and
 	// feeds do not depend on them, so their threads load in parallel; only a

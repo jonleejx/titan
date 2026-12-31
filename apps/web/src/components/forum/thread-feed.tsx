@@ -15,7 +15,7 @@ import { forumNewThreadsKey } from "@/lib/live/query-keys";
 import { livePoll } from "@/lib/query-policy";
 
 import { FEED_EMPTY_TEXT } from "./feed-empty";
-import { withLiveThreads } from "./live-threads";
+import { liveArrivals, liveStart, withLiveThreads } from "./live-threads";
 import type { SearchQuery } from "./search-options";
 import { ThreadCard } from "./thread-card";
 import type {
@@ -27,12 +27,6 @@ import type {
 
 /** Legacy auto-refresh every 10 s; now only while the live stream is down. */
 const LIVE_INTERVAL_MS = 10_000;
-
-const newestId = (items: ThreadListItem[]) =>
-	items.reduce<string | null>(
-		(max, t) => (max === null || t.id > max ? t.id : max),
-		null
-	);
 
 /** The feed's card list: the real threads, or the samples its skeleton is measured from. */
 export function ThreadRows({
@@ -68,14 +62,14 @@ function LiveUpdates({
 }: {
 	feed: "new" | "recent";
 	category: string | null;
-	initialAfter: string | null;
+	initialAfter: string;
 	onNew: (items: ThreadListItem[]) => void;
 }) {
 	const [after, setAfter] = useState(initialAfter);
 	const { data } = useQuery({
 		queryFn: () =>
 			api.get<NewThreadsResponse>("/api/forum/threads/new", {
-				after: after ?? undefined,
+				after,
 				category,
 				feed,
 			}),
@@ -145,8 +139,11 @@ export function ThreadFeed({
 
 	const addFresh = (incoming: ThreadListItem[]) =>
 		setFresh((prev) => {
-			const known = new Set([...prev, ...loaded].map((t) => t.id));
-			const added = incoming.filter((t) => !known.has(t.id));
+			const known = new Set(prev.map((t) => t.id));
+			const added = liveArrivals(incoming, loaded, {
+				feed: feed === "recent" ? "recent" : "new",
+				hasMore: query.hasNextPage,
+			}).filter((t) => !known.has(t.id));
 			return added.length > 0 ? [...added, ...prev] : prev;
 		});
 
@@ -157,7 +154,7 @@ export function ThreadFeed({
 					<LiveUpdates
 						category={category}
 						feed={feed}
-						initialAfter={null}
+						initialAfter={liveStart(loaded)}
 						onNew={addFresh}
 					/>
 				) : null}
@@ -177,7 +174,7 @@ export function ThreadFeed({
 				<LiveUpdates
 					category={category}
 					feed={feed}
-					initialAfter={newestId(loaded)}
+					initialAfter={liveStart(loaded)}
 					onNew={addFresh}
 				/>
 			) : null}

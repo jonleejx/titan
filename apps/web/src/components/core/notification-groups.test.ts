@@ -78,6 +78,41 @@ describe("notification rows", () => {
 		expect(rows[1]?.actors).toEqual([]);
 	});
 
+	test("every player who asks to join a guild keeps their own row", () => {
+		const asks = (id: string, name: string) =>
+			note(id, {
+				actor: actor(name),
+				href: "/guilds/HYPE",
+				message: `${name} asked to join [HYPE] Hype.`,
+				title: "New join request",
+				type: "guild.request",
+			});
+		const rows = groupNotifications([
+			asks("1", "Ana"),
+			asks("2", "Bo"),
+			asks("3", "Ana"),
+		]);
+		expect(rows.map((r) => r.ids)).toEqual([["1", "3"], ["2"]]);
+	});
+
+	test("invites to different parties keep their own rows", () => {
+		const invites = (id: string, name: string, partyId: string) =>
+			note(id, {
+				actor: actor(name),
+				href: "/servers#party",
+				message: `${name} invited you to their party.`,
+				partyId,
+				title: "Party invite",
+				type: "party.invite",
+			});
+		const rows = groupNotifications([
+			invites("1", "Ana", "a"),
+			invites("2", "Bo", "b"),
+			invites("3", "Cy", "a"),
+		]);
+		expect(rows.map((r) => r.ids)).toEqual([["1", "3"], ["2"]]);
+	});
+
 	test("a gone player never joins a group", () => {
 		const gone = note("1", {
 			actor: { avatar: null, name: null, steamId: null },

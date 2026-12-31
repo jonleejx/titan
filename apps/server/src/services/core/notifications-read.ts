@@ -21,6 +21,7 @@ const ONE_ROW_TYPES = [
 	"forum.reaction",
 	"social.comment_like",
 	"social.like",
+	"social.repost",
 ];
 
 /** What of a payload says which post, thread or comment it is about. */
