@@ -310,7 +310,7 @@ static void Drive_Unstick(int client, const float origin[3], const float step[3]
 		g_Walk[client].dodgeUntil = now + 0.4;
 		g_Walk[client].dodgeDir = GetURandomFloat() < 0.5 ? -1.0 : 1.0;
 	}
-	if (g_Walk[client].stuck == 4 || g_Walk[client].stuck == 7)
+	if (g_Walk[client].stuck == (g_Goal[client].kind == Goal_Flee ? 2 : 4) || g_Walk[client].stuck == 7)
 	{
 		Hang_At(client, origin, false);
 		Nav_Forget(client);

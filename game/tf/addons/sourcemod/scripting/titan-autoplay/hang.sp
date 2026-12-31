@@ -23,6 +23,10 @@ void Hang_At(int client, const float from[3], bool moved)
 		g_Goal[client].next = 0.0;
 		g_iHangLeft++;
 	}
+	else if (kind == Goal_Flee)
+	{
+		Goal_Shun(client); // with a boss behind it, another way at once (#6319)
+	}
 }
 
 /** High in the air, thrown there by a blast or a train: there is no route from here, so it asks when it is down. */

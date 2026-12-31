@@ -3759,6 +3759,14 @@
 			"plugin": "titan-autoplay"
 		},
 		{
+			"default": "1",
+			"description": "The bots that fill Slender Fortress run from a boss that is near (#6319): 0 off, 1 on",
+			"max": "1",
+			"min": "0",
+			"name": "titan_slender_bots_flee",
+			"plugin": "titan-autoplay"
+		},
+		{
 			"default": null,
 			"description": "Partner key from titan.tf staff (tpk_...). Keep it secret",
 			"max": null,
