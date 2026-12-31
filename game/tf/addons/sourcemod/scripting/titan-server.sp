@@ -45,6 +45,7 @@
 // hookkeep.sp keeps hooks on weapons in place between rounds, else each round start freezes the server (#2632).
 // freezes.sp logs each frame of 100 ms or more while people play (#2505).
 // hitloop.sp stops hits that cause each other without end, which fill the stack and crash the server (#2837).
+// arrows.sp empties the list of arrows that a bow keeps like a stickybomb launcher, else a fast bow crashes the server (#6316).
 // mapslots.sp keeps the "force melee" zones of maps from closing menus (#2585).
 // mapprops.sp mends props, pickups and skies of maps that nobody ever shipped, and offers files that are missing (#3709, #3887, #4200).
 // mapsounds.sp gives sounds of maps that nobody has a sound of the game, and old voice lines their mp3 (#5370, #5371).
@@ -163,6 +164,7 @@
 #include "titan-server/navguns.sp"
 #include "titan-server/resized.sp"
 #include "titan-server/hookkeep.sp"
+#include "titan-server/arrows.sp"
 #include "titan-server/mapslots-pure.sp"
 #include "titan-server/mapslots.sp"
 #include "titan-server/mapprops-pure.sp"
@@ -253,6 +255,7 @@ public void OnPluginStart()
 	NavGuns_Init();
 	Resized_Init();
 	HookKeep_Init();
+	Arrows_Init();
 	Freezes_Init();
 	HitLoop_Init();
 	AfkVotes_Init();
@@ -380,6 +383,7 @@ public void OnEntityCreated(int entity, const char[] classname)
 	NetLimits_OnEntityCreated(entity, classname);
 	IdleMaps_OnEntityCreated(entity, classname);
 	HookKeep_OnEntityCreated(entity, classname);
+	Arrows_OnEntityCreated(entity, classname);
 }
 
 public void OnEntityDestroyed(int entity)
