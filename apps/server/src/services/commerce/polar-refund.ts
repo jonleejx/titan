@@ -27,6 +27,7 @@ import { revertGemPack } from "./gem-pack";
 import { revertGiftCard } from "./gift-card-refund";
 import { linkCheckout } from "./payment-outcome";
 import { shortenPlus } from "./plus";
+import { takeFromEnds } from "./plus-ends";
 import { type Fulfilled, type PolarSlug, userIdOf } from "./polar";
 import { endOrderCopies } from "./refund-copies";
 import type { ClientSession, ObjectId } from "./types";
@@ -138,8 +139,9 @@ async function revertExchange(
 
 /**
  * Titan+: take back the time the payment gave, less what a revocation of the
- * subscription already took (./polar-subscription). The donation row goes with
- * the refund, so loyalty must not count the revocation a second time.
+ * subscription (./polar-subscription) or staff who ended Titan+ (./plus-ends)
+ * already took. The donation row goes with the refund, so loyalty must not
+ * count either a second time.
  */
 async function revertPlus(
 	payment: RefundedPayment & { userId: ObjectId },
@@ -150,7 +152,9 @@ async function revertPlus(
 		return;
 	}
 	const taken = typeof revokedMs === "number" ? revokedMs : 0;
-	await shortenPlus(payment.userId, grantedMs - taken, session);
+	const left = grantedMs - taken;
+	const ended = await takeFromEnds(payment.userId, payment._id, left, session);
+	await shortenPlus(payment.userId, left - ended, session);
 	if (taken > 0 && payment.polarSubscriptionId) {
 		await PlusSubscriptionModel.updateOne(
 			{ polarSubscriptionId: payment.polarSubscriptionId },

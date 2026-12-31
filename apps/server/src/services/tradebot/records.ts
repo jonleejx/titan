@@ -217,6 +217,7 @@ export interface PaymentLean {
 	refined?: number;
 	refund?: {
 		automatic?: boolean;
+		endedMs?: number;
 		flaggedAt?: Date;
 		flaggedById?: ObjectId;
 		note?: string;
@@ -233,6 +234,24 @@ export interface PaymentLean {
 	userId: ObjectId;
 	verifiedAt?: Date;
 }
+
+/** What a refund really took back. */
+export interface Revoked {
+	/** Titan+ time that was gone already: staff had ended it. */
+	endedMs: number;
+	/** Gems or credits already spent, so not taken (staff were told). */
+	owedAmount: number;
+	revokedAmount: number;
+	revokedMs: number;
+}
+
+/** What an earlier refund of the payment took back; zeros without one. */
+export const takenBefore = ({ refund }: PaymentLean): Revoked => ({
+	endedMs: refund?.endedMs ?? 0,
+	owedAmount: refund?.owedAmount ?? 0,
+	revokedAmount: refund?.revokedAmount ?? 0,
+	revokedMs: refund?.revokedMs ?? 0,
+});
 
 export const serializePayment = (p: PaymentLean) => ({
 	assetIds: p.assetIds,

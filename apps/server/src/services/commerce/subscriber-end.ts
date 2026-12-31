@@ -4,6 +4,8 @@
 // revocations use: it only moves `Profile.plusUntil` and never touches a
 // payment, an order or a donation. Lifetime is left alone by `shortenPlus`
 // on purpose, so ending it is a separate, explicitly confirmed write.
+// What went is stored in `Profile.plusEnds` in the same commit, so the loyalty
+// crest counts only the months that were really used (./plus-ends).
 //
 // Refused, because ending here would not hold or would mislead:
 //  - staff: Titan Plus comes with the role and the role sync gives it back;
@@ -28,10 +30,18 @@ import { checkRolesOfUser } from "../discord-bot/role-nudge";
 import { syncRoleTitlesSoon } from "../titles/role-sync-soon";
 import { CommerceError } from "./errors";
 import { isLifetime, shortenPlus } from "./plus";
+import { lifetimeEnd, type PlusEnd, timedEnd } from "./plus-ends";
+import {
+	type LoyaltyRecords,
+	lifetimeGiftAt,
+	lifetimeStart,
+	loadLoyaltyRecords,
+} from "./plus-loyalty";
 import { hasChargingPlus } from "./staff-perk";
 import type { ClientSession, ObjectId } from "./types";
 
 interface Target {
+	plusEnds?: PlusEnd[];
 	plusUntil?: Date | null;
 	steamId: string;
 	userId: ObjectId;
@@ -76,6 +86,29 @@ async function dropPlusFlags(
 	return true;
 }
 
+/**
+ * Since when the player used the lifetime Titan+ that ends now: the day staff
+ * gave it, or for the Titan+ role the start the crest counts from. Null when
+ * neither is on record (what a removed staff role left behind).
+ */
+async function lifetimeSince(
+	target: Target,
+	grant: Grant | null,
+	records: LoyaltyRecords,
+	now: Date
+): Promise<number | null> {
+	const giftAt = await lifetimeGiftAt(target.userId);
+	const lastEnd = target.plusEnds?.at(-1)?.at.getTime() ?? 0;
+	// A gift from before the last end was counted then.
+	if (giftAt !== null && giftAt > lastEnd) {
+		return giftAt;
+	}
+	if (!(grant?.flags.includes("r") && isGrantActive(grant, now))) {
+		return null;
+	}
+	return records.firstAt ?? (await lifetimeStart(target.userId));
+}
+
 export interface EndPlusInput {
 	actor: StaffActor;
 	/** Must be true to end a lifetime Titan Plus. */
@@ -98,7 +131,7 @@ export async function endPlus(
 	const [target, user] = await Promise.all([
 		ProfileModel.findOne(
 			{ userId },
-			{ plusUntil: 1, steamId: 1, userId: 1 }
+			{ plusEnds: 1, plusUntil: 1, steamId: 1, userId: 1 }
 		).lean<Target>(),
 		UserModel.findById(userId, { role: 1 }).lean<{ role?: string }>(),
 	]);
@@ -138,8 +171,16 @@ export async function endPlus(
 		);
 	}
 
+	// Read before the end: it can delete the role that says since when.
+	const records = await loadLoyaltyRecords(userId, before, now);
+	const since = lifetime
+		? await lifetimeSince(target, grant, records, now)
+		: null;
+
 	return await withTransaction(async (session) => {
+		let end: PlusEnd;
 		if (lifetime) {
+			end = lifetimeEnd(records, since, now);
 			const res = await ProfileModel.updateOne(
 				{ plusUntil: { $gte: PLUS_LIFETIME }, userId },
 				{ $set: { plusUntil: now } },
@@ -161,7 +202,13 @@ export async function endPlus(
 			if (removed <= 0) {
 				throw conflict("PLUS_CHANGED", "Titan Plus changed. Reload the list.");
 			}
+			end = timedEnd(records, removed, now);
 		}
+		await ProfileModel.updateOne(
+			{ userId },
+			{ $push: { plusEnds: end } },
+			{ session }
+		);
 		const droppedFlags = await dropPlusFlags(grant, now, session);
 		const after = await ProfileModel.findOne({ userId }, { plusUntil: 1 })
 			.session(session)

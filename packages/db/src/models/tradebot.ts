@@ -218,6 +218,8 @@ const keyPaymentSchema = new Schema(
 		refund: {
 			/** Set by the bot's post-fulfil verification (Steam rolled the trade back). */
 			automatic: Boolean,
+			/** Titan+ time staff had already ended, so not taken again (#6163). */
+			endedMs: Number,
 			flaggedAt: Date,
 			flaggedById: { ref: "User", type: ObjectId },
 			note: String,

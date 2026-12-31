@@ -10,6 +10,7 @@ import {
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { shortenPlus } from "../commerce/plus";
+import { takeFromEnds } from "../commerce/plus-ends";
 import type { ClientSession, ObjectId } from "../commerce/types";
 import { notify } from "../commerce/users";
 import type { TradebotConfig } from "./config";
@@ -23,9 +24,11 @@ import {
 	type Id,
 	type OrderLean,
 	type PaymentLean,
+	type Revoked,
 	type SerializedKeyOrder,
 	serializeOrder,
 	serializePayment,
+	takenBefore,
 	upsertOfferRecord,
 	VERIFY_WINDOW_MS,
 } from "./records";
@@ -40,14 +43,6 @@ interface RefundOptions {
 	reversal?: string;
 	/** Take back what the payment gave: Titan+ time, gems or credits. */
 	revokePlus: boolean;
-}
-
-/** What a refund really took back. */
-interface Revoked {
-	/** Gems or credits already spent, so not taken (staff were told). */
-	owedAmount: number;
-	revokedAmount: number;
-	revokedMs: number;
 }
 
 /** Set the refund flag (or, on an already flagged payment, the revoked part). */
@@ -136,6 +131,7 @@ async function markLedgersRefunded(
 /** Take back what the payment gave, as far as it is still there. */
 async function revokePayment(
 	payment: PaymentLean,
+	endedMs: number,
 	now: Date,
 	session: ClientSession
 ): Promise<Revoked> {
@@ -143,13 +139,13 @@ async function revokePayment(
 		(payment.payout ?? 0) > 0
 			? await takeBackPayout(payment, session)
 			: { owed: 0, taken: 0 };
+	const leftMs = payment.grantedMs - endedMs;
 	return {
+		endedMs,
 		owedAmount: back.owed,
 		revokedAmount: back.taken,
 		revokedMs:
-			payment.grantedMs > 0
-				? await shortenPlus(payment.userId, payment.grantedMs, session, now)
-				: 0,
+			leftMs > 0 ? await shortenPlus(payment.userId, leftMs, session, now) : 0,
 	};
 }
 
@@ -225,11 +221,11 @@ function refundPayment(
 		}
 		assertNotOwnPayment(payment, options.adminId);
 		const flagged = Boolean(payment.refund?.flaggedAt);
-		const before: Revoked = {
-			owedAmount: payment.refund?.owedAmount ?? 0,
-			revokedAmount: payment.refund?.revokedAmount ?? 0,
-			revokedMs: payment.refund?.revokedMs ?? 0,
-		};
+		const before = takenBefore(payment);
+		if (!flagged) {
+			const { grantedMs, paymentOrderId: order, userId } = payment;
+			before.endedMs = await takeFromEnds(userId, order, grantedMs, session);
+		}
 		const revoke =
 			options.revokePlus &&
 			(payment.grantedMs > 0 || (payment.payout ?? 0) > 0) &&
@@ -242,7 +238,7 @@ function refundPayment(
 			);
 		}
 		const revoked = revoke
-			? await revokePayment(payment, now, session)
+			? await revokePayment(payment, before.endedMs, now, session)
 			: before;
 		await writeRefundFlag(payment, flagged, revoked, options, now, session);
 		if (!flagged) {
