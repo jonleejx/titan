@@ -148,6 +148,14 @@ export function SitePage({
 	// webview's own error page would flash when offline.
 	const drawn = useRef<boolean>(false);
 	const answered = useRef<boolean>(false);
+	// Whether a page has finished loading since this one was opened, and which
+	// load is the newest.
+	const finished = useRef<boolean>(false);
+	const newest = useRef<number>(0);
+	// The visit whose page lost titan.tf while it was open: the view is still
+	// on that page, so it loads again instead of starting over at `path`.
+	const opened = useRef<object | null>(null);
+	const lost = useRef<object | null>(null);
 	const ready = useCallback(() => {
 		if (drawn.current && answered.current) {
 			setPhase("ready");
@@ -162,22 +170,30 @@ export function SitePage({
 		}
 		let stale = false;
 		let stopLooking: (() => void) | undefined;
+		const keep = lost.current === visit;
+		lost.current = null;
+		opened.current = visit;
+		finished.current = false;
+		newest.current += 1;
 		drawn.current = false;
 		answered.current = false;
 		setPhase("loading");
 		setBusy(true);
 		setTitle("");
 		const background = cssColorHex("--background") ?? "#000000";
-		inOrder(() =>
-			stale
-				? Promise.resolve(null)
+		inOrder(() => {
+			if (stale) {
+				return Promise.resolve(null);
+			}
+			return keep
+				? call("site_view_reload")
 				: call("site_view_open", {
 						area: boxOf(element),
 						background,
 						dark: openedDark.current,
 						path,
-					})
-		).catch((error: unknown) => {
+					});
+		}).catch((error: unknown) => {
 			if (!stale) {
 				setPhase("offline");
 				toast.error(errorMessage(error));
@@ -194,11 +210,13 @@ export function SitePage({
 					ready();
 				} else {
 					setPhase("offline");
+					lost.current = keep ? visit : null;
 					stopLooking = whenAnswered(() => call("site_reachable"), again);
 				}
 			});
 		return () => {
 			stale = true;
+			newest.current += 1;
 			stopLooking?.();
 		};
 	}, [again, path, ready, round, visit]);
@@ -221,15 +239,30 @@ export function SitePage({
 		}
 	}, [dark]);
 
+	// Reload, or a link on the page, without a connection: the load ends on the
+	// webview's own error page, and nothing says that it failed.
+	const checkLoad = useCallback(async () => {
+		const load = newest.current;
+		const reachable = await call("site_reachable").catch(() => false);
+		if (!reachable && load === newest.current) {
+			lost.current = opened.current;
+			again();
+		}
+	}, [again]);
 	const onLoading = useCallback(
 		(loading: boolean) => {
 			setBusy(loading);
+			newest.current += 1;
 			if (!loading) {
+				if (finished.current && answered.current) {
+					checkLoad();
+				}
+				finished.current = true;
 				drawn.current = true;
 				ready();
 			}
 		},
-		[ready]
+		[checkLoad, ready]
 	);
 	useEvent("site://loading", onLoading);
 	const onTitle = useCallback(
@@ -253,7 +286,11 @@ export function SitePage({
 		const limit = setTimeout(() => setPhase("failed"), OPEN_LIMIT_MS);
 		return () => clearTimeout(limit);
 	}, [phase]);
-	useEvent("auth://changed", again);
+	const onAuth = useCallback(() => {
+		lost.current = null;
+		again();
+	}, [again]);
+	useEvent("auth://changed", onAuth);
 	const onBack = useCallback(() => {
 		if (phase === "offline" || phase === "failed") {
 			again();

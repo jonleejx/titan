@@ -113,6 +113,29 @@ test("offline: the launcher says so and tries again", async ({ page }) => {
 	expect(await seriousViolations(page)).toEqual([]);
 });
 
+test("a reload without a connection says so, and the same page comes back by itself (#6166)", async ({
+	page,
+}) => {
+	await open(page, "site/activity", ["no-auto-update", "site-lost"]);
+	await expect(title(page)).toHaveText("Home");
+	await expect(view(page)).toBeVisible();
+	const opens = await view(page).getAttribute("data-mock-opens");
+	await page.getByRole("button", { name: "Reload" }).click();
+	await expect(page.getByRole("alert")).toContainText("Can't reach titan.tf");
+	await expect(view(page)).toBeHidden();
+	await page.getByRole("button", { name: "Try again" }).click();
+	await expect(page.getByRole("alert")).toContainText("Can't reach titan.tf");
+	await expect(view(page)).toBeHidden();
+
+	await page.evaluate(() =>
+		(window as unknown as { siteBack: () => void }).siteBack()
+	);
+	await expect(view(page)).toBeVisible({ timeout: 15_000 });
+	await expect(page.getByRole("alert")).toHaveCount(0);
+	// The page the player was on, not a new start at the first one.
+	await expect(view(page)).toHaveAttribute("data-mock-opens", opens ?? "");
+});
+
 test("a page sent elsewhere ends with Try again", async ({ page }) => {
 	await open(page, "site/activity", ["no-auto-update", "site-redirect"]);
 	await expect(page.getByRole("alert")).toContainText("This page didn't open");
