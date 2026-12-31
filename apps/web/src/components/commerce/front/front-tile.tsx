@@ -124,7 +124,7 @@ export function FrontTile({
 							className={cn(
 								"font-medium text-sm",
 								wide &&
-									"@xs:font-display @xs:font-extrabold @md:text-3xl @xs:text-2xl @xs:uppercase @xs:leading-none"
+									"@xs:font-display @xs:font-extrabold @md:text-3xl @sm:text-2xl @xs:text-xl @xs:uppercase @xs:leading-none"
 							)}
 							name={shownName(item)}
 						/>
