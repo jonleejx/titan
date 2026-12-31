@@ -43,6 +43,7 @@ const recorder = () => {
 
 const failure = (job: string) => ({
 	error: "boom",
+	everWorked: true,
 	host: "api-1:42",
 	job,
 	schedule: "*/5 * * * *",
@@ -190,6 +191,13 @@ describe("in the staff tickets channel", () => {
 		);
 		expect(claims[0]?.[3]).toMatchObject({ failingForMs: 9 * hour });
 		expect(posts[0]?.body).toContain("has not worked for at least 9 hours");
+	});
+
+	test("a new job that fails does not say for how long (#6311)", async () => {
+		const { options, posts } = staffRecorder();
+		await alertJobFailure({ ...failure("draw-x"), everWorked: false }, options);
+		expect(posts[0]?.body).toContain("fails and has not worked once yet.");
+		expect(posts[0]?.body).not.toContain("minutes");
 	});
 
 	test("a job's own alert is posted at once, also when Discord takes it later", async () => {

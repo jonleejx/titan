@@ -196,6 +196,8 @@ async function execute(
 	job: Job,
 	trigger: JobTrigger,
 	timeoutMs: number,
+	/** The job worked at least once before this run. */
+	everWorked: boolean,
 	slot?: Date
 ): Promise<JobRunResult> {
 	const startedAt = new Date();
@@ -278,6 +280,7 @@ async function execute(
 		if (status === "error") {
 			alertJobFailure({
 				error: message,
+				everWorked,
 				host: INSTANCE_ID,
 				job: job.name,
 				schedule: job.schedule,
@@ -307,7 +310,13 @@ export async function runJob(
 	if (!lock) {
 		return { ran: false, reason: "locked" };
 	}
-	const run = execute(job, trigger, timeoutMs, options.slot);
+	const run = execute(
+		job,
+		trigger,
+		timeoutMs,
+		Boolean(lock.lastSuccessAt),
+		options.slot
+	);
 	running.add(run);
 	try {
 		return await run;

@@ -122,7 +122,9 @@ export async function settleServerBoostLevels(
 		});
 		if (change) {
 			changes.push(change);
-			log.info({ action: "server_boost.level", ...change });
+			// Not as `level`: that is the logger's own field, and a number in it throws.
+			const { level: to, ...rest } = change;
+			log.info({ action: "server_boost.level", ...rest, to });
 		}
 	}
 	return changes;

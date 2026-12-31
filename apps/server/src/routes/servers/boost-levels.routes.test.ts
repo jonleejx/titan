@@ -1,5 +1,6 @@
 // The levels of boosted servers (#6311): what the game gets, and who is told.
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
+import { log } from "evlog";
 
 import type { TestUser } from "../market/testing/posts-http";
 import {
@@ -125,6 +126,22 @@ describe("levels (#6311)", () => {
 		const counts = await Promise.all([...early, ...late].map(told));
 		expect(counts).toEqual([2, 1, 1, 1]);
 		expect(await settleServerBoostLevels()).toEqual([]);
+	});
+
+	test("the log line leaves the logger's own `level` alone", async () => {
+		const info = spyOn(log, "info");
+		try {
+			await boostWith(await makeServer(), 1);
+			const lines = (info.mock.calls as unknown[][])
+				.map(([line]) => line as Record<string, unknown>)
+				.filter((line) => line.action === "server_boost.level");
+			expect(lines).toHaveLength(1);
+			expect(lines[0]).toMatchObject({ boosts: 1, from: 0, to: 1 });
+			// A number here made the live job fail after it had told everybody.
+			expect(lines[0]).not.toHaveProperty("level");
+		} finally {
+			info.mockRestore();
+		}
 	});
 
 	test("Titan+ that ends or starts changes the level with no boost placed", async () => {

@@ -285,6 +285,8 @@ export async function sendJobAlert(
 
 export interface JobFailure {
 	error: string;
+	/** False for a job that has not worked once: how long it fails is not known. */
+	everWorked: boolean;
 	host: string;
 	job: string;
 	/** The job's cron schedule: how often it runs. */
@@ -301,6 +303,10 @@ export function alertJobFailure(
 		failure.schedule,
 		options.now ?? Date.now()
 	);
+	// A new job can be minutes old, so no length for it (#6311).
+	const since = failure.everWorked
+		? `has not worked for at least ${lengthText(failingForMs)}`
+		: "has not worked once yet";
 	return sendJobAlert(
 		{
 			failingForMs,
@@ -313,7 +319,7 @@ export function alertJobFailure(
 				failure.error.slice(0, 1500),
 				"```",
 			],
-			staff: `This job of the website fails and has not worked for at least ${lengthText(failingForMs)}. It tries again at its next run. The reason is in the site's log.`,
+			staff: `This job of the website fails and ${since}. It tries again at its next run. The reason is in the site's log.`,
 			title: `Job failed: ${failure.job}`,
 		},
 		options
