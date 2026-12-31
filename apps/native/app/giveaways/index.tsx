@@ -22,7 +22,7 @@ function GiveawayItem({ giveaway }: { giveaway: GiveawayRow }) {
 	return (
 		<Pressable
 			accessibilityHint="Opens the giveaway"
-			accessibilityLabel={`${giveaway.title}, worth ${formatCredits(giveaway.pot)} credits, ${entries}, ends in ${formatCountdown(giveaway.endsAt, now)}`}
+			accessibilityLabel={`${giveaway.title}${giveaway.guild ? ", guild only" : ""}, worth ${formatCredits(giveaway.pot)} credits, ${entries}, ends in ${formatCountdown(giveaway.endsAt, now)}`}
 			accessibilityRole="button"
 			className="flex-row items-center gap-3 border-border border-b px-4 py-3 active:opacity-60"
 			onPress={() =>
@@ -38,6 +38,7 @@ function GiveawayItem({ giveaway }: { giveaway: GiveawayRow }) {
 					{giveaway.title}
 				</Text>
 				<Text className="text-muted text-xs" numberOfLines={1}>
+					{giveaway.guild ? "Guild only · " : ""}
 					{plural(giveaway.items.length, "item")} · {entries}
 				</Text>
 			</View>

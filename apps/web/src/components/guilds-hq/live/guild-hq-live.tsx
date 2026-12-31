@@ -9,7 +9,7 @@ import { MessagesSquareIcon } from "lucide-react";
 import type { Route } from "next";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useMemo } from "react";
+import { type ComponentProps, useMemo } from "react";
 
 import { TodoMark } from "@/components/site/section-count";
 import { SectionVisit } from "@/components/site/section-visit";
@@ -18,6 +18,7 @@ import { MoreByButton } from "@/components/updates/more-by-button";
 import type { GuildLinks } from "../guilds-nav";
 import { HqView } from "../hq/hq-view";
 import { activityFrom } from "./activity-from";
+import type { GuildGiveaways as Giveaways } from "./guild-giveaways";
 import { GuildPosts, type GuildPostsPage } from "./guild-posts";
 import { hqFromDetail } from "./hq-from-detail";
 import { hqRivalParts } from "./rival-trophies";
@@ -33,6 +34,10 @@ const GuildActions = dynamic(() =>
 );
 const MyGuildContracts = dynamic(() =>
 	import("./my-guild-contracts").then((m) => m.MyGuildContracts)
+);
+/* Members only: the giveaways of the guild that run now (#6337). */
+const GuildGiveaways = dynamic(() =>
+	import("./guild-giveaways").then((m) => m.GuildGiveaways)
 );
 /* Root in a guild they are not in: the same cards, nothing to take. */
 const GuildContractsLive = dynamic(() =>
@@ -55,6 +60,7 @@ export function GuildHqLive({
 	boardTotal = null,
 	contracts = null,
 	detail,
+	giveaways = null,
 	nowMs,
 	posts = null,
 	rivalTrophies = null,
@@ -66,6 +72,8 @@ export function GuildHqLive({
 	/** This week's picked contracts; null for a viewer who may not read them. */
 	contracts?: GuildContractWeek | null;
 	detail: GuildDetail;
+	/** The running guild-only giveaways; null when they were not read. */
+	giveaways?: ComponentProps<typeof Giveaways>["initial"];
 	nowMs: number;
 	/** The newest guild posts; null when they were not read. */
 	posts?: GuildPostsPage | null;
@@ -147,6 +155,7 @@ export function GuildHqLive({
 	return (
 		<HqView
 			contractsSlot={contractsSlot}
+			giveawaysSlot={own ? <GuildGiveaways initial={giveaways} /> : null}
 			headerActions={header}
 			hq={hq}
 			links={links}

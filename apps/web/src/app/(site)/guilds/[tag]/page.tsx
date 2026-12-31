@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import type { GiveawayRow } from "@/components/casino/types";
 import { GuildHqLive } from "@/components/guilds-hq/live/guild-hq-live";
 import type { GuildPostsPage } from "@/components/guilds-hq/live/guild-posts";
 import { breadcrumbList, JsonLd } from "@/components/seo/json-ld";
@@ -62,14 +63,18 @@ export default async function GuildPage({ params }: Props) {
 	// The week's picked contracts, the rival and the trophies are for members and root.
 	const api = `/api/guilds/${encodeURIComponent(detail.guild.tag)}`;
 	const member = Boolean(detail.viewer.rank) || detail.viewer.staff.manage;
-	const [contracts, rivalTrophies, activity, posts, board] = await Promise.all([
-		member ? apiGetOrNull<GuildContractWeek>(`${api}/contracts`) : null,
-		member ? apiGetOrNull<GuildRivalTrophies>(`${api}/rival-trophies`) : null,
-		apiGetOrNull<GuildActivity>(`${api}/activity`, { limit: LOG_LINES }),
-		apiGetOrNull<GuildPostsPage>(`${api}/posts`, { limit: POSTS }),
-		// Only its total is used: "#3 of 24 guilds".
-		apiGetOrNull<PageResult<GuildSummary>>("/api/guilds", { limit: 1 }),
-	]);
+	const [contracts, rivalTrophies, activity, posts, board, giveaways] =
+		await Promise.all([
+			member ? apiGetOrNull<GuildContractWeek>(`${api}/contracts`) : null,
+			member ? apiGetOrNull<GuildRivalTrophies>(`${api}/rival-trophies`) : null,
+			apiGetOrNull<GuildActivity>(`${api}/activity`, { limit: LOG_LINES }),
+			apiGetOrNull<GuildPostsPage>(`${api}/posts`, { limit: POSTS }),
+			// Only its total is used: "#3 of 24 guilds".
+			apiGetOrNull<PageResult<GuildSummary>>("/api/guilds", { limit: 1 }),
+			detail.viewer.guildTag === detail.guild.tag
+				? apiGetOrNull<{ items: GiveawayRow[] }>("/api/casino/giveaways")
+				: null,
+		]);
 	const { guild } = detail;
 	return (
 		<>
@@ -87,6 +92,12 @@ export default async function GuildPage({ params }: Props) {
 				boardTotal={board?.total ?? null}
 				contracts={contracts}
 				detail={detail}
+				giveaways={
+					giveaways && {
+						// Only the members of the guild are sent these.
+						items: giveaways.items.filter((giveaway) => giveaway.guild),
+					}
+				}
 				nowMs={nowMs}
 				posts={posts}
 				rivalTrophies={rivalTrophies}

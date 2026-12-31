@@ -27,6 +27,7 @@ import {
 	SponsoredQuestModel,
 	TradeOfferModel,
 	VoteBetModel,
+	WITH_GUILD_ONLY,
 } from "@hype/db";
 
 import { CHARGING_SUBSCRIPTION } from "../../commerce/staff-perk";
@@ -88,7 +89,10 @@ export async function getBlockers(
 			ended: false,
 			"participants.userId": userId,
 		}),
-		GiveawayModel.countDocuments({ hostId: userId, status: "active" }),
+		GiveawayModel.countDocuments({
+			hostId: userId,
+			status: "active",
+		}).setOptions(WITH_GUILD_ONLY),
 		HireJobModel.countDocuments({ busyIds: userId, open: true }),
 		MarketAuctionModel.countDocuments({
 			$or: [{ sellerId: userId }, { leaderId: userId }],

@@ -32,6 +32,16 @@ const guildEventSchema = new Schema(
 		byId: { ref: "User", type: ObjectId },
 		/** Contract name at the time (picked, contract_done). */
 		contract: { type: String },
+		/** The guild-only giveaway (giveaway, giveaway_won), as it was then. */
+		giveaway: {
+			type: new Schema(
+				{
+					number: { required: true, type: Number },
+					title: { required: true, type: String },
+				},
+				{ _id: false }
+			),
+		},
 		guildId: { ref: "Guild", required: true, type: ObjectId },
 		/** How the member got the item (drop). */
 		how: { enum: GUILD_DROP_HOWS, type: String },

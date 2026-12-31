@@ -18,6 +18,7 @@ import {
 	View,
 } from "react-native";
 
+import { GuildSwitches } from "@/components/guild-switches";
 import { NewHere } from "@/components/new-mark";
 import { PushDeviceRow } from "@/components/push-device-row";
 import {
@@ -408,6 +409,7 @@ export default function NotificationSettingsScreen() {
 					</View>
 
 					<WishlistSwitches onChange={update.mutate} prefs={data} />
+					<GuildSwitches onChange={update.mutate} prefs={data} />
 
 					<SectionTitle action={<NewHere anchor="notification-topics" />}>
 						Categories

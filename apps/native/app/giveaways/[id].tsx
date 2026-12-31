@@ -75,9 +75,18 @@ function entryNote(g: GiveawayDetail, signedIn: boolean): string | null {
 	if (g.entered) {
 		return "You're entered";
 	}
-	return g.maxEntries > 0 && g.entryCount >= g.maxEntries
-		? "This giveaway is full"
-		: null;
+	if (g.readOnly) {
+		return "Only members of the guild can enter";
+	}
+	if (g.maxEntries > 0 && g.entryCount >= g.maxEntries) {
+		return "This giveaway is full";
+	}
+	if (!g.canEnterAt) {
+		return null;
+	}
+	return new Date(g.canEnterAt) < new Date(g.endsAt)
+		? `You can enter after 24 hours in the guild, from ${formatDateTime(g.canEnterAt)}`
+		: "You joined the guild too late for this one";
 }
 
 export default function GiveawayScreen() {
@@ -117,7 +126,10 @@ export default function GiveawayScreen() {
 		>
 			<Stack.Screen options={{ title: `Giveaway #${g.number}` }} />
 			<View className="gap-2 px-4 pt-5">
-				<Pill inverted={active}>{active ? "Active" : "Ended"}</Pill>
+				<View className="flex-row gap-2">
+					<Pill inverted={active}>{active ? "Active" : "Ended"}</Pill>
+					{g.guild ? <Pill>Guild only</Pill> : null}
+				</View>
 				<Text className="font-bold text-foreground text-xl">{g.title}</Text>
 				{g.host ? (
 					<View className="flex-row items-center gap-2">

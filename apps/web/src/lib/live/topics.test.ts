@@ -46,6 +46,7 @@ const CONVERTED = [
 	"components/events/events-home.tsx",
 	"components/events/upcoming.tsx",
 	"components/forum/thread-feed.tsx",
+	"components/guilds-hq/live/guild-giveaways.tsx",
 	"components/guilds-hq/live/my-guild-contracts.tsx",
 	"components/home-widgets/widgets/events.tsx",
 	"components/home-widgets/widgets/friends.tsx",

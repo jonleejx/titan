@@ -139,18 +139,28 @@ const publicRoutes: LiveRoute[] = [
 	},
 	{
 		collection: nameOf(GiveawayModel),
-		hints: (_doc, change) => [{ topic: "giveaways", ...withId(keyOf(change)) }],
+		// A guild-only one (#6337) is not named to the others who listen.
+		hints: (doc, change) => [
+			{
+				topic: "giveaways",
+				...(doc?.guildOnly ? {} : withId(keyOf(change))),
+			},
+		],
 		name: "giveaways",
+		needs: ["guildOnly"],
 		operations: ANY_CHANGE,
 	},
 	...[GiveawayEntryModel, GiveawayItemModel].map(
 		(model): LiveRoute => ({
 			collection: nameOf(model),
 			hints: (doc) => [
-				{ topic: "giveaways", ...withId(idOf(doc, "giveawayId")) },
+				{
+					topic: "giveaways",
+					...(doc?.guildOnly ? {} : withId(idOf(doc, "giveawayId"))),
+				},
 			],
 			name: `giveaways:${nameOf(model)}`,
-			needs: ["giveawayId"],
+			needs: ["giveawayId", "guildOnly"],
 			operations: ADDED_OR_REMOVED,
 		})
 	),

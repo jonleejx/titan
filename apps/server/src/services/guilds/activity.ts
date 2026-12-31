@@ -36,6 +36,7 @@ interface EventLean {
 	byId?: ObjectId | null;
 	contract?: string | null;
 	createdAt: Date;
+	giveaway?: GuildEvent["giveaway"] | null;
 	how?: GuildDropHow | null;
 	itemId?: ObjectId | null;
 	kind: GuildEvent["kind"];
@@ -216,6 +217,7 @@ export async function guildActivity(
 				by: player(r.byId),
 				contract: r.contract ?? null,
 				drop,
+				...(r.giveaway ? { giveaway: r.giveaway } : {}),
 				id: String(r._id),
 				kind: r.kind,
 				...(r.level ? { level: r.level } : {}),

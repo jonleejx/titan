@@ -19,6 +19,7 @@ import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMe } from "@/hooks/use-me";
+import { useMyGuild } from "@/hooks/use-my-guild";
 import { useKeptDraft } from "@/hooks/use-session-draft";
 import { api } from "@/lib/api-client";
 import { draftKey } from "@/lib/form-draft";
@@ -29,6 +30,10 @@ import { formatLength } from "./format";
 import { itemsLine } from "./pick-limit";
 import { StakePicker, useInvalidateStakeItems } from "./stake-picker";
 import type { GiveawayOptions } from "./types";
+
+/** Who can enter: everyone, or the members of the host's guild (#6337). */
+const EVERYONE = "everyone";
+const GUILD = "guild";
 
 export function NewGiveawayDialog({
 	open,
@@ -45,16 +50,21 @@ export function NewGiveawayDialog({
 	const [message, setMessage] = useState("");
 	const [entries, setEntries] = useState("0");
 	const [length, setLength] = useState("3600");
+	const [audience, setAudience] = useState(EVERYONE);
+	const guild = useMyGuild(open).data?.membership?.guild;
+	const guildOnly = Boolean(guild) && audience === GUILD;
 	const [items, setItems] = useState<CasinoItem[]>([]);
 	// Not the items: they can be sold or traded by the time the player is back.
 	const clearDraft = useKeptDraft(
 		draftKey("giveaway-draft", me.data?.user.id),
-		{ entries, length, message, title },
+		{ audience, entries, length, message, title },
 		(kept) => {
 			setTitle(kept.title);
 			setMessage(kept.message);
 			setEntries(kept.entries);
 			setLength(kept.length);
+			// A draft from before the choice has none.
+			setAudience(kept.audience ?? EVERYONE);
 		}
 	);
 	const options = useQuery({
@@ -68,6 +78,7 @@ export function NewGiveawayDialog({
 			api.post<{ id: string; number: number }>("/api/casino/giveaways", {
 				itemIds: items.map((item) => item.id),
 				durationSec: Number(length),
+				guildOnly,
 				maxEntries: Number(entries || 0),
 				message,
 				title,
@@ -79,6 +90,7 @@ export function NewGiveawayDialog({
 			setMessage("");
 			setEntries("0");
 			setLength("3600");
+			setAudience(EVERYONE);
 			setItems([]);
 			clearDraft();
 			onOpenChange(false);
@@ -154,6 +166,26 @@ export function NewGiveawayDialog({
 							/>
 						</div>
 					</div>
+					{guild ? (
+						<div className="space-y-1.5">
+							<Label htmlFor="ga-audience">Who can enter</Label>
+							<OptionSelect
+								id="ga-audience"
+								onValueChange={setAudience}
+								options={[
+									{ label: "Everyone", value: EVERYONE },
+									{ label: `My guild, [${guild.tag}]`, value: GUILD },
+								]}
+								value={audience}
+							/>
+							{guildOnly ? (
+								<p className="text-muted-foreground text-xs">
+									Only members see it, and they can enter after 24 hours in the
+									guild. You can't change this after the start.
+								</p>
+							) : null}
+						</div>
+					) : null}
 					{open ? (
 						<StakePicker
 							bulk

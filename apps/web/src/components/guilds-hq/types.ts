@@ -250,6 +250,12 @@ export type ActivityEntry = { at: string; id: string } & (
 			player: HqPlayer;
 	  }
 	| { contract: string; kind: "picked" | "pinned"; player: HqPlayer }
+	| {
+			/** A guild-only giveaway: `number` is its page. */
+			giveaway: { number: number; title: string };
+			kind: "giveaway" | "giveaway_won";
+			player: HqPlayer;
+	  }
 	| { kind: "level"; level: number; unlock: string }
 	| { ahead: boolean; kind: "rival"; rival: string }
 );

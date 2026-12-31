@@ -3,10 +3,13 @@ import {
 	ArrowDownCircleIcon,
 	ArrowUpCircleIcon,
 	CrownIcon,
+	GiftIcon,
 	PinIcon,
 	SwordsIcon,
 	Trash2Icon,
 } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { LevelNum, Num } from "@/components/core/num";
@@ -201,6 +204,23 @@ export function logLine(entry: ActivityEntry): LineParts {
 			};
 		case "drop":
 			return dropParts(entry);
+		case "giveaway":
+		case "giveaway_won":
+			return {
+				icon: <GiftIcon aria-hidden="true" className={ICON} />,
+				text: (
+					<>
+						<Who player={entry.player} />{" "}
+						{entry.kind === "giveaway" ? "started" : "won"} the giveaway{" "}
+						<Link
+							className="font-semibold hover:underline"
+							href={`/arcade/giveaways/${entry.giveaway.number}` as Route}
+						>
+							{plainText(entry.giveaway.title)}
+						</Link>
+					</>
+				),
+			};
 		case "picked":
 		case "pinned":
 			return {

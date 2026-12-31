@@ -16,6 +16,7 @@ export interface StoredNotificationPrefs {
 	activity?: boolean | null;
 	categories?: Partial<Record<PushCategory, boolean | null>> | null;
 	eventReminders?: boolean | null;
+	guildGiveaways?: boolean | null;
 	launcher?: boolean | null;
 	launcherQuietInGame?: boolean | null;
 	newVotes?: boolean | null;
@@ -90,14 +91,15 @@ const REWARD_TYPES: ReadonlySet<string> = new Set([
 	"tournament.won",
 ]);
 /**
- * Asked for one by one (the event, Storm and wishlist switches, a server's own
- * bell, the Interested button), so no category switch applies. ./alerts.ts,
- * storms/notices, servers/interested and wishlist/notices create them only
- * when wanted.
+ * Asked for one by one (the event, Storm, wishlist and guild giveaway switches,
+ * a server's own bell, the Interested button), so no category switch applies.
+ * ./alerts.ts, storms/notices, servers/interested, wishlist/notices and
+ * casino/giveaway-guild create them only when wanted.
  */
 const OWN_SWITCH_TYPES: ReadonlySet<string> = new Set([
 	"event.starting_soon",
 	"event.storm_soon",
+	"guild.giveaway",
 	"server.seeding",
 	"servers.interested",
 	"wishlist.back",
@@ -139,6 +141,7 @@ export function resolvePrefs(
 	return {
 		categories,
 		eventReminders: stored?.eventReminders ?? true,
+		guildGiveaways: stored?.guildGiveaways ?? true,
 		launcher: stored?.launcher ?? true,
 		launcherQuietInGame: stored?.launcherQuietInGame ?? true,
 		newVotes: stored?.newVotes ?? true,
@@ -160,6 +163,7 @@ export function resolvePrefs(
 /** Switches that are one stored field each. */
 const FLAGS = [
 	"eventReminders",
+	"guildGiveaways",
 	"launcher",
 	"launcherQuietInGame",
 	"newVotes",

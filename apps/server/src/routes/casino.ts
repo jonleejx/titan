@@ -38,15 +38,15 @@ import { historySort, listFilter } from "../lib/list-options-query";
 import { listSearchQ } from "../lib/list-search-query";
 import { describe } from "../lib/route-meta";
 import { arcadeOverview } from "../services/arcade/overview";
+import { createGiveaway } from "../services/casino/giveaway";
+import { joinGiveaway } from "../services/casino/giveaway-join";
 import {
-	createGiveaway,
 	giveawayDetail,
 	giveawayEntries,
 	giveawayStatuses,
 	listActiveGiveaways,
 	listEndedGiveaways,
-} from "../services/casino/giveaway";
-import { joinGiveaway } from "../services/casino/giveaway-join";
+} from "../services/casino/giveaway-reads";
 import { giveawaysFor } from "../services/casino/giveaway-viewer";
 import { casinoLeaderboard } from "../services/casino/hub";
 import { buyRandomTickets } from "../services/casino/lottery-batch";
@@ -391,13 +391,16 @@ export const casinoRoutes = new Hono<AppEnv>()
 		),
 		async (c) => {
 			const { after } = c.req.valid("query");
-			const rows = await listActiveGiveaways({ afterNumber: after });
-			return c.json({ items: await giveawaysFor(rows, viewerOf(c)) });
+			const viewer = viewerOf(c);
+			const rows = await listActiveGiveaways({ afterNumber: after, viewer });
+			return c.json({ items: await giveawaysFor(rows, viewer) });
 		}
 	)
 	/** GET /api/casino/giveaways/ended?cursor=&limit= — history, 15 per page (CursorPage). */
 	.get("/giveaways/ended", validate("query", historySchema), async (c) =>
-		c.json(await listEndedGiveaways(c.req.valid("query")))
+		c.json(
+			await listEndedGiveaways({ ...c.req.valid("query"), viewer: viewerOf(c) })
+		)
 	)
 	/** GET /api/casino/giveaways/status?ids=a,b — status / end time / entries. */
 	.get(
@@ -413,7 +416,9 @@ export const casinoRoutes = new Hono<AppEnv>()
 			})
 		),
 		async (c) =>
-			c.json({ items: await giveawayStatuses(c.req.valid("query").ids) })
+			c.json({
+				items: await giveawayStatuses(c.req.valid("query").ids, viewerOf(c)),
+			})
 	)
 	/** POST /api/casino/giveaways: host a giveaway with inventory items. */
 	.post(
@@ -429,6 +434,8 @@ export const casinoRoutes = new Hono<AppEnv>()
 				// createGiveaway, which names the limit; the body limit bounds it here.
 				itemIds: z.array(objectId),
 				durationSec: z.number().int().positive(),
+				// True: only members of the host's guild see and enter it (#6337).
+				guildOnly: z.boolean().default(false),
 				maxEntries: z.number().int().min(0).max(GIVEAWAY_RULES.maxEntries),
 				message: z.string().max(GIVEAWAY_RULES.maxMessage).default(""),
 				title: z.string().trim().min(1).max(GIVEAWAY_RULES.maxTitle),
@@ -453,9 +460,13 @@ export const casinoRoutes = new Hono<AppEnv>()
 		}
 	)
 	/** GET /api/casino/giveaways/:id/entries */
-	.get("/giveaways/:id/entries", validate("param", idParam), async (c) =>
-		c.json({ items: await giveawayEntries(c.req.valid("param").id) })
-	)
+	.get("/giveaways/:id/entries", validate("param", idParam), async (c) => {
+		const items = await giveawayEntries(c.req.valid("param").id, viewerOf(c));
+		if (!items) {
+			throw notFound("Giveaway not found");
+		}
+		return c.json({ items });
+	})
 	/** POST /api/casino/giveaways/:id/join */
 	.post(
 		"/giveaways/:id/join",

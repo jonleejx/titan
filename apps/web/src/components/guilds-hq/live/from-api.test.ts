@@ -66,6 +66,22 @@ describe("the guild log's lines from the API", () => {
 		]);
 	});
 
+	test("a guild giveaway says who started or won which one", () => {
+		const giveaway = { number: 12, title: "Keys for all" };
+		const log = activityFrom([
+			event("w", "giveaway_won", { giveaway, player: player("2") }),
+			event("s", "giveaway", { giveaway }),
+			event("x", "giveaway"),
+		]);
+		expect(log.map((e) => e.id)).toEqual(["w", "s"]);
+		expect(log[0]).toMatchObject({
+			giveaway,
+			kind: "giveaway_won",
+			player: { name: "Player 2" },
+		});
+		expect(log[1]).toMatchObject({ giveaway, kind: "giveaway" });
+	});
+
 	test("a line with a part missing is left out", () => {
 		expect(
 			activityFrom([

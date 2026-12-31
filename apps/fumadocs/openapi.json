@@ -9271,7 +9271,7 @@
 				"tags": ["casino"],
 				"summary": "Host a giveaway with inventory items",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"itemIds":{"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"durationSec":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"maxEntries":{"type":"integer","minimum":0,"maximum":99999999},"message":{"default":"","type":"string","maxLength":5000},"title":{"type":"string","minLength":1,"maxLength":120}},"required":["itemIds","durationSec","maxEntries","title"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"itemIds":{"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"durationSec":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"guildOnly":{"default":false,"type":"boolean"},"maxEntries":{"type":"integer","minimum":0,"maximum":99999999},"message":{"default":"","type":"string","maxLength":5000},"title":{"type":"string","minLength":1,"maxLength":120}},"required":["itemIds","durationSec","maxEntries","title"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -19121,8 +19121,22 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"categories":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"boolean"}},"eventReminders":{"type":"boolean"},"launcher":{"type":"boolean"},"launcherQuietInGame":{"type":"boolean"},"newVotes":{"type":"boolean"},"push":{"type":"boolean"},"quietHours":{"type":"object","properties":{"enabled":{"type":"boolean"},"end":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"start":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"timezone":{"type":"string"}},"required":["enabled","end","start","timezone"],"additionalProperties":false},"showPrivateText":{"type":"boolean"},"stormReminders":{"type":"boolean"},"voteResults":{"type":"boolean"},"wishlistBack":{"type":"boolean"},"wishlistSale":{"type":"boolean"}},
-									"required": ["categories","eventReminders","launcher","launcherQuietInGame","newVotes","push","quietHours","showPrivateText","stormReminders","voteResults","wishlistBack","wishlistSale"],
+									"properties": {
+										"categories": {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"boolean"}},
+										"eventReminders": {"type":"boolean"},
+										"guildGiveaways": {"type":"boolean"},
+										"launcher": {"type":"boolean"},
+										"launcherQuietInGame": {"type":"boolean"},
+										"newVotes": {"type":"boolean"},
+										"push": {"type":"boolean"},
+										"quietHours": {"type":"object","properties":{"enabled":{"type":"boolean"},"end":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"start":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"timezone":{"type":"string"}},"required":["enabled","end","start","timezone"],"additionalProperties":false},
+										"showPrivateText": {"type":"boolean"},
+										"stormReminders": {"type":"boolean"},
+										"voteResults": {"type":"boolean"},
+										"wishlistBack": {"type":"boolean"},
+										"wishlistSale": {"type":"boolean"}
+									},
+									"required": ["categories","eventReminders","guildGiveaways","launcher","launcherQuietInGame","newVotes","push","quietHours","showPrivateText","stormReminders","voteResults","wishlistBack","wishlistSale"],
 									"additionalProperties": false
 								}
 							}
@@ -19144,8 +19158,22 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"categories":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"boolean"}},"eventReminders":{"type":"boolean"},"launcher":{"type":"boolean"},"launcherQuietInGame":{"type":"boolean"},"newVotes":{"type":"boolean"},"push":{"type":"boolean"},"quietHours":{"type":"object","properties":{"enabled":{"type":"boolean"},"end":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"start":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"timezone":{"type":"string"}},"required":["enabled","end","start","timezone"],"additionalProperties":false},"showPrivateText":{"type":"boolean"},"stormReminders":{"type":"boolean"},"voteResults":{"type":"boolean"},"wishlistBack":{"type":"boolean"},"wishlistSale":{"type":"boolean"}},
-									"required": ["categories","eventReminders","launcher","launcherQuietInGame","newVotes","push","quietHours","showPrivateText","stormReminders","voteResults","wishlistBack","wishlistSale"],
+									"properties": {
+										"categories": {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"boolean"}},
+										"eventReminders": {"type":"boolean"},
+										"guildGiveaways": {"type":"boolean"},
+										"launcher": {"type":"boolean"},
+										"launcherQuietInGame": {"type":"boolean"},
+										"newVotes": {"type":"boolean"},
+										"push": {"type":"boolean"},
+										"quietHours": {"type":"object","properties":{"enabled":{"type":"boolean"},"end":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"start":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"timezone":{"type":"string"}},"required":["enabled","end","start","timezone"],"additionalProperties":false},
+										"showPrivateText": {"type":"boolean"},
+										"stormReminders": {"type":"boolean"},
+										"voteResults": {"type":"boolean"},
+										"wishlistBack": {"type":"boolean"},
+										"wishlistSale": {"type":"boolean"}
+									},
+									"required": ["categories","eventReminders","guildGiveaways","launcher","launcherQuietInGame","newVotes","push","quietHours","showPrivateText","stormReminders","voteResults","wishlistBack","wishlistSale"],
 									"additionalProperties": false
 								}
 							}
@@ -19161,7 +19189,21 @@
 						"application/json": {
 							"schema": {
 								"type": "object",
-								"properties": {"categories":{"type":"object","propertyNames":{"type":"string","enum":["activity","store","forum","support","system","team","market","trading","casino","items"]},"additionalProperties":{"type":"boolean"}},"eventReminders":{"type":"boolean"},"launcher":{"type":"boolean"},"launcherQuietInGame":{"type":"boolean"},"newVotes":{"type":"boolean"},"push":{"type":"boolean"},"quietHours":{"type":"object","properties":{"enabled":{"type":"boolean"},"end":{"type":"integer","minimum":0,"maximum":1439},"start":{"type":"integer","minimum":0,"maximum":1439},"timezone":{"type":"string","maxLength":64}}},"showPrivateText":{"type":"boolean"},"stormReminders":{"type":"boolean"},"voteResults":{"type":"boolean"},"wishlistBack":{"type":"boolean"},"wishlistSale":{"type":"boolean"}}
+								"properties": {
+									"categories": {"type":"object","propertyNames":{"type":"string","enum":["activity","store","forum","support","system","team","market","trading","casino","items"]},"additionalProperties":{"type":"boolean"}},
+									"eventReminders": {"type":"boolean"},
+									"guildGiveaways": {"type":"boolean"},
+									"launcher": {"type":"boolean"},
+									"launcherQuietInGame": {"type":"boolean"},
+									"newVotes": {"type":"boolean"},
+									"push": {"type":"boolean"},
+									"quietHours": {"type":"object","properties":{"enabled":{"type":"boolean"},"end":{"type":"integer","minimum":0,"maximum":1439},"start":{"type":"integer","minimum":0,"maximum":1439},"timezone":{"type":"string","maxLength":64}}},
+									"showPrivateText": {"type":"boolean"},
+									"stormReminders": {"type":"boolean"},
+									"voteResults": {"type":"boolean"},
+									"wishlistBack": {"type":"boolean"},
+									"wishlistSale": {"type":"boolean"}
+								}
 							}
 						}
 					},
@@ -28767,8 +28809,9 @@
 															{"type":"null"}
 														]
 													},
+													"giveaway": {"type":"object","properties":{"number":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"title":{"type":"string"}},"required":["number","title"],"additionalProperties":false},
 													"id": {"type":"string"},
-													"kind": {"type":"string","enum":["founded","joined","left","kicked","promoted","demoted","owner","picked","contract_done","drop","post_removed","level"]},
+													"kind": {"type":"string","enum":["founded","joined","left","kicked","promoted","demoted","owner","picked","contract_done","drop","post_removed","level","giveaway","giveaway_won"]},
 													"level": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 													"medal": {"anyOf":[{"type":"string","enum":["bronze","silver","gold"]},{"type":"null"}]},
 													"player": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"},"userId":{"type":"string"}},"required":["avatar","name","steamId","userId"],"additionalProperties":false},{"type":"null"}]},

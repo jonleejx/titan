@@ -16,6 +16,7 @@ import {
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { opensEveryPage } from "../../lib/owner-or-root";
+import { endGuildGiveaways } from "../casino/giveaway-guild";
 import { getActiveBan } from "../core/bans";
 import { dropGuildPlots } from "../farm/guild-plots";
 import { guildLeavesStadiums } from "../inventory/pets/stadium-exits";
@@ -335,6 +336,12 @@ export async function deleteGuild(
 	// Its pet stadiums are free, and every pet comes home (#3613).
 	await guildLeavesStadiums(guild._id, session);
 	await guildChatDeleted(
+		guild._id,
+		members.map((m) => m.userId),
+		session
+	);
+	// Its own giveaways end without a draw, the hosts get their items (#6337).
+	await endGuildGiveaways(
 		guild._id,
 		members.map((m) => m.userId),
 		session

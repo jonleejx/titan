@@ -36,6 +36,7 @@ import {
 } from "@hype/db";
 import { isDuplicateKeyError } from "@hype/db/lib/errors";
 
+import { leaveGuildGiveaways } from "../casino/giveaway-members";
 import { memberLeavesStadiums } from "../inventory/pets/stadium-exits";
 import {
 	guildChatMemberChanged,
@@ -404,6 +405,7 @@ export async function removeMember(
 	);
 	await guildChatMemberLeft(guild._id, member.userId, session);
 	await memberLeavesStadiums(guild._id, member.userId, session);
+	await leaveGuildGiveaways(guild._id, member.userId, session);
 }
 
 /** User ids of the owner and the officers (join request notifications). */
