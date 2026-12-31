@@ -33,7 +33,9 @@ const boostsPage = (freeAt: string) => {
 const serverPage = (xpEndsAt: string) =>
 	renderWithSwitches(
 		<ServerBoostPanel
-			server={server(1, { boost: { boosts: 1, players: [], xpEndsAt } })}
+			server={server(1, {
+				boost: { boosts: 1, level: 1, mode: "play", players: [], xpEndsAt },
+			})}
 		/>,
 		null
 	);

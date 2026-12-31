@@ -4,6 +4,11 @@
 // the plugins and economy/titan-plus.mdx by scripts/game/docs-gen.test.ts.
 
 import { PLUS_HEART } from "@hype/contracts/role-marks";
+import {
+	SERVER_BOOST_LEVELS,
+	SERVER_BOOST_WAIT_DAYS,
+	SERVER_BOOST_XP_HOURS,
+} from "@hype/contracts/server-boosts-rules";
 
 export type PerkRarity = "rare" | "epic" | "legendary" | "mythic";
 
@@ -127,8 +132,7 @@ export const GAME_PERKS: Perk[] = [
 	},
 	{
 		art: "/art/tf2/skins/resupply-locker.webp",
-		description:
-			"Boost two servers, or one twice. Everyone on a server you boost earns 20% more XP for 48 hours. You can place each boost again after 7 days. If your Titan+ ends, they sleep until you have it again.",
+		description: `Boost two servers, or one twice. Everyone on a server you boost earns at least ${SERVER_BOOST_LEVELS[0].xpPct}% more XP for ${SERVER_BOOST_XP_HOURS} hours. Boosts of all members add up: they raise the server's level, up to Level ${SERVER_BOOST_LEVELS.length}, for more XP and perks. You can place each boost again after ${SERVER_BOOST_WAIT_DAYS} days. If your Titan+ ends, they sleep until you have it again.`,
 		rarity: "legendary",
 		title: "2 server boosts",
 	},

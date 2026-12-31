@@ -396,10 +396,11 @@ public Action:OnPlayerChat(client, const String:command[], argc)
 public OnClientDisconnect(client)
 {
 	//Find this client in the array of clients who have entered RTV.
-	new index = FindClientNomination(client);
+	new index;
 
 	//Remove the client from the nomination pool if the client is in the pool to begin with.
-	if (index != -1)
+	//titan (#6311): all of the client's nominations, a boosted server lets a player make more than one.
+	while ((index = FindClientNomination(client)) != -1)
 	{
 		new Handle:nomination = GetArrayCell(nominations_arr, index);
 
@@ -4367,9 +4368,10 @@ bool:InternalNominateMap(Handle:kv, const String:map[], const String:group[], cl
 	SetTrieString(nomination, "nom_group", group);
 
 	//Remove the client's old nomination, if it exists.
+	//titan (#6311): the oldest one, when the client has as many as the server's boost level allows.
 	new index = FindClientNomination(client);
 
-	if (index != -1)
+	if (index != -1 && CountClientNominations(client) > ExtraNominations())
 	{
 		new Handle:oldNom = GetArrayCell(nominations_arr, index);
 		decl String:oldName[MAP_LENGTH];
@@ -4400,10 +4402,38 @@ bool:InternalNominateMap(Handle:kv, const String:map[], const String:group[], cl
 	return true;
 }
 
-//Returns the index of the given client in the nomination pool. -1 is returned if the client isn't in the pool.
+//Returns the index of the given client's oldest nomination in the pool. -1 is returned if the client isn't in the pool.
+//titan (#6311): the oldest one; the order of the pool depends on where nominations are displayed.
 FindClientNomination(client)
 {
 	new buffer;
+	new found = -1;
+	new arraySize = GetArraySize(nominations_arr);
+	new bool:oldestFirst = GetConVarBool(cvar_mapnom_display);
+
+	for (new i = 0; i < arraySize; i++)
+	{
+		GetTrieValue(GetArrayCell(nominations_arr, i), "client", buffer);
+
+		if (buffer == client)
+		{
+			found = i;
+
+			if (oldestFirst)
+			{
+				break;
+			}
+		}
+	}
+
+	return found;
+}
+
+//titan (#6311): how many maps the client has in the nomination pool.
+CountClientNominations(client)
+{
+	new buffer;
+	new count = 0;
 	new arraySize = GetArraySize(nominations_arr);
 
 	for (new i = 0; i < arraySize; i++)
@@ -4412,11 +4442,19 @@ FindClientNomination(client)
 
 		if (buffer == client)
 		{
-			return i;
+			count++;
 		}
 	}
 
-	return -1;
+	return count;
+}
+
+//titan (#6311): the nominations a player has on top of the one, from the server's boost level. titan-server
+//sets the convar; without it there are none.
+ExtraNominations()
+{
+	new Handle:cvar = FindConVar("titan_extra_nominations");
+	return cvar == INVALID_HANDLE ? 0 : GetConVarInt(cvar);
 }
 
 //Utility function to find the index of a map in the nomination pool.

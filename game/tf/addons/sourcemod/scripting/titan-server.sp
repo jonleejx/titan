@@ -28,6 +28,7 @@
 // idle-name.sp gives one of them the name of the titan Steam bot while that is idle (#1332). dropwatch.sp
 // logs the moment a player's game goes silent before a "timed out" (#1453), dropgroup.sp the scene when three or more do together,
 // droploading.sp when three or more do while they load a map.
+// boostlevel.sp puts the boost level of the server in its name, nominations.sp gives a high level more nominated maps (#6311).
 // reserved.sp keeps the last free slots for Titan+ members and staff (#1479).
 // door.sp lets only signed-up players in for the first minutes of an event (#385).
 // netlimits.sp keeps values in the range TF2 can send, so the console stays readable (#1580).
@@ -99,6 +100,9 @@
 #include "titan-server/names.sp"
 #include "titan-server/globals.sp"
 #include "titan-server/util.sp"
+#include "titan-server/boostlevel.sp"
+#include "titan-server/nominations_pure.sp"
+#include "titan-server/nominations.sp"
 #include "titan-server/cvars.sp"
 #include "titan-server/idle.sp"
 #include "titan-server/idle-maps.sp"
@@ -259,6 +263,7 @@ public void OnPluginStart()
 	NetLimits_Init();
 	Challenge_Init();
 	VoiceChat_Init();
+	Nominations_Init();
 	AutoExecConfig(true, "titan-server");
 	LogMessage("titan-server: menu sweep, news stays open after Read it");
 }
@@ -272,6 +277,7 @@ public void OnPluginEnd()
 	LauncherLog_OnPluginEnd();
 	NetLimits_RestoreEyes();
 	Resized_OnPluginEnd();
+	Nominations_OnPluginEnd();
 }
 
 public void OnAllPluginsLoaded()
@@ -388,6 +394,7 @@ public void OnConfigsExecuted()
 	Template_OnConfigsExecuted();
 	AfkVotes_OnConfigsExecuted();
 	VoteTally_OnConfigsExecuted();
+	Nominations_OnConfigsExecuted();
 }
 
 public bool OnClientConnect(int client, char[] rejectmsg, int maxlen)
@@ -460,6 +467,8 @@ public void TitanAPI_OnBootstrap()
 	Sponsor_OnBootstrap();
 	Content_OnBootstrap();
 	Version_OnBootstrap();
+	BoostLevel_OnBootstrap();
+	Nominations_OnBootstrap();
 }
 
 public void TitanAPI_OnStateChanged(TitanApiState oldState, TitanApiState newState)

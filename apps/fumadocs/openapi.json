@@ -26797,6 +26797,7 @@
 								"schema": {
 									"type": "object",
 									"properties": {
+										"boostRev": {"type":"string","maxLength":32},
 										"cursor": {"type":"string","pattern":"^[A-Za-z0-9._-]{1,64}$"},
 										"hot": {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}},
 										"notices": {"type":"array","items":{"type":"object","properties":{"data":{},"eventId":{"type":"string"},"kind":{"type":"string"},"steamId":{"type":["string","null"]}},"required":["data","kind","steamId"],"additionalProperties":false}},
@@ -27814,6 +27815,7 @@
 								"schema": {
 									"type": "object",
 									"properties": {
+										"boostRev": {"type":"string","maxLength":32},
 										"cursor": {"type":"string","pattern":"^[A-Za-z0-9._-]{1,64}$"},
 										"hot": {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}},
 										"notices": {"type":"array","items":{"type":"object","properties":{"data":{},"eventId":{"type":"string"},"kind":{"type":"string"},"steamId":{"type":["string","null"]}},"required":["data","kind","steamId"],"additionalProperties":false}},
@@ -57523,8 +57525,19 @@
 											"type": "array",
 											"items": {
 												"type": "object",
-												"properties": {"boosts":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"placedAt":{"type":"string"},"player":{"type":"object","properties":{"avatar":{"type":"string"},"level":{"type":"number"},"name":{"type":"string"},"nameColor":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","level","name","nameColor","steamId"],"additionalProperties":{}}},"required":["id","placedAt","player"],"additionalProperties":false}},"map":{"type":"string"},"name":{"type":"string"},"players":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"region":{"type":"string"},"serverId":{"type":"string"},"slots":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"xpEndsAt":{"type":["string","null"]}},
-												"required": ["boosts","map","name","players","region","serverId","slots","xpEndsAt"],
+												"properties": {
+													"boosts": {"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"placedAt":{"type":"string"},"player":{"type":"object","properties":{"avatar":{"type":"string"},"level":{"type":"number"},"name":{"type":"string"},"nameColor":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","level","name","nameColor","steamId"],"additionalProperties":{}}},"required":["id","placedAt","player"],"additionalProperties":false}},
+													"level": {"type":"integer","minimum":0,"maximum":3},
+													"map": {"type":"string"},
+													"mode": {"type":"string","enum":["dodgeball","idle","play"]},
+													"name": {"type":"string"},
+													"players": {"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},
+													"region": {"type":"string"},
+													"serverId": {"type":"string"},
+													"slots": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+													"xpEndsAt": {"type":["string","null"]}
+												},
+												"required": ["boosts","level","map","mode","name","players","region","serverId","slots","xpEndsAt"],
 												"additionalProperties": false
 											}
 										},

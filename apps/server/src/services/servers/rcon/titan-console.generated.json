@@ -663,6 +663,14 @@
 			"plugin": "titan-supply"
 		},
 		{
+			"default": "0",
+			"description": "Unix time of the next supply drop of the server's boost level, 0 = none. Set by the plugin.",
+			"max": null,
+			"min": null,
+			"name": "titan_supply_boost_next",
+			"plugin": "titan-supply"
+		},
+		{
 			"default": "50",
 			"description": "Chance in percent that a trash bag to search appears each time its interval is over; 0 turns them off",
 			"max": "100",
@@ -1604,6 +1612,14 @@
 			"max": null,
 			"min": null,
 			"name": "titan_server_web_url",
+			"plugin": "titan-server"
+		},
+		{
+			"default": "0",
+			"description": "Maps more that can be nominated per map vote, from the server's boost level. Set by the plugin.",
+			"max": null,
+			"min": null,
+			"name": "titan_extra_nominations",
 			"plugin": "titan-server"
 		},
 		{

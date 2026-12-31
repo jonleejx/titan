@@ -273,7 +273,7 @@ export function MyBoosts({
 					<h2 className="font-semibold text-lg">Your boosts</h2>
 					<p className="text-muted-foreground text-sm">
 						{mine.plus
-							? "Put them on two servers, or both on one."
+							? "Put them on two servers, or both on one. Boosts on one server add up to its level."
 							: "Your Titan+ has ended. Your boosts sleep and come back with it."}
 					</p>
 				</div>

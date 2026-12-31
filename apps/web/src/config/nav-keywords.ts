@@ -185,7 +185,7 @@ const KEYWORDS: Record<string, string[]> = {
 		"parties",
 		"group",
 	],
-	"/servers/boosts": ["server boost", "xp boost", "titan+"],
+	"/servers/boosts": ["server boost", "server level", "xp boost", "titan+"],
 	"/servers/sponsored": ["hosting", "startups", "sponsor", "server hosting"],
 	"/servers/sponsored/billing": ["billing"],
 	"/settings": ["preferences", "account", "options"],
