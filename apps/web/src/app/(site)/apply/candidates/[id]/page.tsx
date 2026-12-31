@@ -14,6 +14,7 @@ import {
 	roleOf,
 	SupportMeter,
 } from "@/components/apply/candidate-card";
+import { candidateSeo } from "@/components/apply/candidate-seo";
 import { SupportActions } from "@/components/apply/support-actions";
 import { ViewerDate } from "@/components/core/viewer-date";
 import { PlayerName } from "@/components/flair/player-name";
@@ -25,7 +26,7 @@ import { SIDE_TITLE } from "@/components/site/section-title";
 import { PersonAvatar } from "@/components/support/person-chip";
 import { load } from "@/components/support/server-api";
 import { SupportTabs } from "@/components/support/support-tabs";
-import { describe, NOINDEX, privateMetadata } from "@/lib/seo";
+import { NOINDEX } from "@/lib/seo";
 import { getMe } from "@/lib/session";
 
 interface Props {
@@ -42,15 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	if (!res.ok) {
 		return { ...NOINDEX, title: "Candidate not found" };
 	}
-	const { person, pitch, position } = res.data.candidate;
-	const role = roleOf(position)?.title ?? "staff";
-	return privateMetadata({
-		description: describe(
-			`${person.name} applies for ${role} on Titan. ${pitch}`
-		),
-		path: `/apply/candidates/${id}`,
-		title: `${person.name} for ${role} · Staff candidates`,
-	});
+	return candidateSeo(res.data.candidate);
 }
 
 const SUFFIX: Record<number, string> = { 1: "st", 2: "nd", 3: "rd" };
