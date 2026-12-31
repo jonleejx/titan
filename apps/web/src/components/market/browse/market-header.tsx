@@ -143,7 +143,7 @@ export function MarketHeader({
 					label={t("Search the Market")}
 					max={BROWSE_SEARCH_MAX}
 					onChange={onSearch}
-					placeholder={t("Search by item name or quality")}
+					placeholder={t("Item name or quality")}
 					remote
 					value={q}
 				/>
