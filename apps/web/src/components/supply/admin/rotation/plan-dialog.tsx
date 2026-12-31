@@ -4,7 +4,6 @@ import {
 	SUPPLY_DROP_LIMITS,
 	type SupplyDropAdmin,
 	type SupplyDropItemRef,
-	type SupplyDropPlan,
 	type SupplyDropPlanInput,
 } from "@hype/contracts/supply-drop";
 import { Button } from "@hype/ui/components/button";
@@ -19,17 +18,13 @@ import {
 import { Label } from "@hype/ui/components/label";
 import { OptionSelect } from "@hype/ui/components/option-select";
 import { XIcon } from "lucide-react";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { api } from "@/lib/api-client";
 
 import { itemName } from "./item-line";
 import { PlanSearch } from "./plan-search";
-import {
-	dateLabel,
-	longDayLabel,
-	planOf,
-	unsavedDays,
-} from "./rotation-format";
+import { dateLabel, longDayLabel } from "./rotation-format";
+import { useDayPlans } from "./use-day-plans";
 import { ROTATION_API, useRotationWrite } from "./use-rotation";
 
 const MAX = SUPPLY_DROP_LIMITS.planItems;
@@ -99,14 +94,8 @@ export function PlanDialog({
 	onClose: () => void;
 }) {
 	const dayId = useId();
-	const [day, setDay] = useState(initialDay);
-	// What staff changed, by day. A day that is not here shows its saved plan.
-	const [edits, setEdits] = useState<Record<string, SupplyDropPlan>>({});
-	const { pins, skips } = edits[day] ?? planOf(view.plans, day);
-	const change = (patch: Partial<SupplyDropPlan>) =>
-		setEdits({ ...edits, [day]: { day, pins, skips, ...patch } });
-	const unsaved = unsavedDays(edits, view.plans);
-	const waiting = unsaved.filter((d) => d !== day);
+	const { change, day, pins, saved, setDay, skips, unsaved, waiting } =
+		useDayPlans(view.plans, initialDay, onClose);
 	const planned = new Set(view.plans.map((p) => p.day));
 	const empty = pins.length + skips.length === 0;
 	const save = useRotationWrite(
@@ -117,16 +106,6 @@ export function PlanDialog({
 				? `Plan of ${dateLabel(day)} cleared`
 				: `Plan of ${dateLabel(day)} saved`
 	);
-	/** The saved day is done; one that still waits to be saved is shown next. */
-	const saved = () => {
-		const [next] = waiting;
-		if (!next) {
-			onClose();
-			return;
-		}
-		setEdits(({ [day]: _done, ...rest }) => rest);
-		setDay(next);
-	};
 	const dayNote = (d: string) => {
 		if (unsaved.includes(d)) {
 			return " (not saved)";
@@ -162,38 +141,40 @@ export function PlanDialog({
 							picked; skipped items are not. Up to {MAX} of each.
 						</DialogDescription>
 					</DialogHeader>
-					<div className="space-y-1">
-						<Label htmlFor={dayId}>Day (UTC)</Label>
-						<OptionSelect
-							id={dayId}
-							onValueChange={setDay}
-							options={days.map((d) => ({
-								label: `${longDayLabel(d, view.today)}${dayNote(d)}`,
-								value: d,
-							}))}
-							value={day}
+					<fieldset className="min-w-0 space-y-4" disabled={save.isPending}>
+						<div className="space-y-1">
+							<Label htmlFor={dayId}>Day (UTC)</Label>
+							<OptionSelect
+								id={dayId}
+								onValueChange={setDay}
+								options={days.map((d) => ({
+									label: `${longDayLabel(d, view.today)}${dayNote(d)}`,
+									value: d,
+								}))}
+								value={day}
+							/>
+						</div>
+						<Chosen
+							empty="Nothing pinned: the rotation picks at random."
+							items={pins}
+							onRemove={(id) => change({ pins: without(pins, id) })}
+							title="Pinned"
 						/>
-					</div>
-					<Chosen
-						empty="Nothing pinned: the rotation picks at random."
-						items={pins}
-						onRemove={(id) => change({ pins: without(pins, id) })}
-						title="Pinned"
-					/>
-					<Chosen
-						empty="Nothing skipped."
-						items={skips}
-						onRemove={(id) => change({ skips: without(skips, id) })}
-						title="Skipped"
-					/>
-					<PlanSearch
-						chosen={new Set([...pins, ...skips].map((i) => i.id))}
-						onPin={(item) => change({ pins: [...pins, item] })}
-						onSkip={(item) => change({ skips: [...skips, item] })}
-						pinsFull={pins.length >= MAX}
-						settings={view.settings}
-						skipsFull={skips.length >= MAX}
-					/>
+						<Chosen
+							empty="Nothing skipped."
+							items={skips}
+							onRemove={(id) => change({ skips: without(skips, id) })}
+							title="Skipped"
+						/>
+						<PlanSearch
+							chosen={new Set([...pins, ...skips].map((i) => i.id))}
+							onPin={(item) => change({ pins: [...pins, item] })}
+							onSkip={(item) => change({ skips: [...skips, item] })}
+							pinsFull={pins.length >= MAX}
+							settings={view.settings}
+							skipsFull={skips.length >= MAX}
+						/>
+					</fieldset>
 					{waiting.length > 0 ? (
 						<p className="text-muted-foreground text-sm" role="status">
 							Not saved yet: {waiting.map(dateLabel).join("; ")}. Each day is

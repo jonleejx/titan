@@ -3,7 +3,6 @@
 import type {
 	SupplyDropItemSearch,
 	SupplyDropPick,
-	SupplyDropPlan,
 	SupplyDropSettings,
 } from "@hype/contracts/supply-drop";
 
@@ -73,24 +72,36 @@ export function soldLabel(
 	return `${sold} of ${total} sold`;
 }
 
+/** What staff pinned and skipped for one day, here or in the daily deals. */
+export interface DayPlan<Item extends { id: string }> {
+	day: string;
+	pins: Item[];
+	skips: Item[];
+}
+
+/** What staff changed, by day. A day that is not here has its saved plan. */
+export type PlanEdits<Item extends { id: string }> = Readonly<
+	Record<string, DayPlan<Item>>
+>;
+
 /** The plan of `day`, or an empty one. */
-export const planOf = (
-	plans: readonly SupplyDropPlan[],
+export const planOf = <Item extends { id: string }>(
+	plans: readonly DayPlan<Item>[],
 	day: string
-): SupplyDropPlan =>
+): DayPlan<Item> =>
 	plans.find((p) => p.day === day) ?? { day, pins: [], skips: [] };
 
 /** The same items in another order are still the same plan. */
 const sameItems = (
-	a: SupplyDropPlan["pins"],
-	b: SupplyDropPlan["pins"]
+	a: readonly { id: string }[],
+	b: readonly { id: string }[]
 ): boolean =>
 	a.length === b.length && a.every((i) => b.some((j) => j.id === i.id));
 
 /** The days whose picks are not what is saved, first day first. */
-export const unsavedDays = (
-	edits: Readonly<Record<string, SupplyDropPlan>>,
-	plans: readonly SupplyDropPlan[]
+export const unsavedDays = <Item extends { id: string }>(
+	edits: PlanEdits<Item>,
+	plans: readonly DayPlan<Item>[]
 ): string[] =>
 	Object.values(edits)
 		.filter((edit) => {
@@ -101,6 +112,17 @@ export const unsavedDays = (
 		})
 		.map((edit) => edit.day)
 		.sort();
+
+/** `day` was saved: the day that waits next and what is left, or null. */
+export function afterSave<Item extends { id: string }>(
+	edits: PlanEdits<Item>,
+	plans: readonly DayPlan<Item>[],
+	day: string
+): { day: string; edits: PlanEdits<Item> } | null {
+	const { [day]: _done, ...rest } = edits;
+	const [next] = unsavedDays(rest, plans);
+	return next ? { day: next, edits: rest } : null;
+}
 
 type SearchItem = SupplyDropItemSearch["items"][number];
 

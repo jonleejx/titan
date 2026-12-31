@@ -4,6 +4,7 @@ import type { SupplyDropPlan } from "@hype/contracts/supply-drop";
 
 import {
 	addDays,
+	afterSave,
 	clockSkew,
 	dayLabel,
 	daysFrom,
@@ -70,6 +71,22 @@ describe("rotation days", () => {
 				plans
 			)
 		).toEqual(["2026-12-20", "2026-12-22"]);
+	});
+
+	test("after a save the window goes to a day that still waits (#6240)", () => {
+		const plan = (day: string, ...ids: string[]) => ({
+			day,
+			pins: ids.map((id) => ({ id })),
+			skips: [],
+		});
+		const first = plan("2026-12-20", "hat");
+		const second = plan("2026-12-21", "scarf");
+		const edits = { "2026-12-20": first, "2026-12-21": second };
+		expect(afterSave(edits, [first], "2026-12-20")).toEqual({
+			day: "2026-12-21",
+			edits: { "2026-12-21": second },
+		});
+		expect(afterSave(edits, [first, second], "2026-12-20")).toBeNull();
 	});
 
 	test("the server clock and the sales of a day", () => {
