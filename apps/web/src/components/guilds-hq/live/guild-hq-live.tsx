@@ -21,6 +21,7 @@ import { HqView } from "../hq/hq-view";
 import { activityFrom } from "./activity-from";
 import type { GuildEvents as Events } from "./guild-events";
 import type { GuildGiveaways as Giveaways } from "./guild-giveaways";
+import type { GuildPool as Pool } from "./guild-pool";
 import { GuildPosts, type GuildPostsPage } from "./guild-posts";
 import { hqFromDetail } from "./hq-from-detail";
 import { hqRivalParts } from "./rival-trophies";
@@ -44,6 +45,10 @@ const GuildEvents = dynamic(() =>
 /* Members only: the giveaways of the guild that run now (#6337). */
 const GuildGiveaways = dynamic(() =>
 	import("./guild-giveaways").then((m) => m.GuildGiveaways)
+);
+/* Members only: the items they put together to give away (#6339). */
+const GuildPool = dynamic(() =>
+	import("./guild-pool").then((m) => m.GuildPool)
 );
 /* Root in a guild they are not in: the same cards, nothing to take. */
 const GuildContractsLive = dynamic(() =>
@@ -69,6 +74,7 @@ export function GuildHqLive({
 	events = null,
 	giveaways = null,
 	nowMs,
+	pool = null,
 	posts = null,
 	rivalTrophies = null,
 }: {
@@ -84,6 +90,8 @@ export function GuildHqLive({
 	/** The running guild-only giveaways; null when they were not read. */
 	giveaways?: ComponentProps<typeof Giveaways>["initial"];
 	nowMs: number;
+	/** The prize pool; null when it was not read. */
+	pool?: ComponentProps<typeof Pool>["initial"];
 	/** The newest guild posts; null when they were not read. */
 	posts?: GuildPostsPage | null;
 	/** This week's rival and the shelf; null for a viewer who may not read them. */
@@ -175,6 +183,7 @@ export function GuildHqLive({
 							plans={guildCan(viewer.rank, "events")}
 						/>
 						<GuildGiveaways initial={giveaways} />
+						<GuildPool initial={pool} />
 					</>
 				) : null
 			}

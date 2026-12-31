@@ -22,12 +22,15 @@ import { notifyAll } from "../guilds/guards";
 import { heldRefs } from "../social/held-items";
 import { GUILD_GIVEAWAY_NOTICE } from "./giveaway-members";
 import { GUILD_GIVEAWAY_REF } from "./giveaway-post";
-import { returnToHost } from "./giveaway-return";
+import { giveawayLock, returnToHost } from "./giveaway-return";
+import { emptyPool, returnToPool } from "./guild-pool";
 import type { GiveawayDoc, ObjectId, Session } from "./types";
 
 interface NewGiveaway {
 	_id: ObjectId;
 	endsAt: Date;
+	/** The items are from the prize pool of the guild (#6339). */
+	fromPool?: boolean;
 	guildId: ObjectId;
 	items: { bankItemId: string; price: number }[];
 	number: number;
@@ -123,7 +126,14 @@ export async function announceToGuild(
 	await logGuildEvent(
 		g.guildId,
 		"giveaway",
-		{ giveaway: { number: g.number, title: g.title }, userId: host.id },
+		{
+			giveaway: {
+				...(g.fromPool ? { fromPool: true } : {}),
+				number: g.number,
+				title: g.title,
+			},
+			userId: host.id,
+		},
 		session
 	);
 	const guild = await GuildModel.findById(
@@ -140,7 +150,7 @@ export async function announceToGuild(
 	await notifyAll(
 		audience.map((recipientId) => ({
 			href: `/casino/giveaways/${g.number}`,
-			message: `${profile?.name || "A member"} started a giveaway for your guild: ${g.title}`,
+			message: `${profile?.name || "A member"} started a giveaway ${g.fromPool ? "from the prize pool of" : "for"} your guild: ${g.title}`,
 			recipientId,
 			senderId: host.id,
 			tag: guild?.tag ?? "",
@@ -153,7 +163,8 @@ export async function announceToGuild(
 
 /**
  * The guild is disbanded: its giveaways end without a draw and every host gets
- * the items back. `members` lose the notifications about them.
+ * the items back. What is in its prize pool, or was given away from it, goes
+ * back to the members who added it. `members` lose the notifications about them.
  */
 export async function endGuildGiveaways(
 	guildId: ObjectId,
@@ -172,7 +183,15 @@ export async function endGuildGiveaways(
 			{ $set: { endedAt: new Date(), status: "ended" } },
 			{ returnDocument: "after", session }
 		).lean<GiveawayDoc>();
-		if (g) {
+		if (g?.fromPool) {
+			// Back in the pool, which goes to its givers below.
+			await returnToPool(g, giveawayLock(g), session);
+			await GiveawayModel.updateOne(
+				{ _id },
+				{ $set: { entryCount: 0, returnedToHost: true } },
+				{ session }
+			);
+		} else if (g) {
 			await returnToHost(
 				g,
 				"Your guild was disbanded and your giveaway ended without a draw",
@@ -180,6 +199,7 @@ export async function endGuildGiveaways(
 			);
 		}
 	}
+	await emptyPool(guildId, session);
 	await NotificationModel.deleteMany(
 		{ recipientId: { $in: [...members] }, type: GUILD_GIVEAWAY_NOTICE },
 		{ session }

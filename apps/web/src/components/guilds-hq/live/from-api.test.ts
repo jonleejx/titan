@@ -82,6 +82,18 @@ describe("the guild log's lines from the API", () => {
 		expect(log[1]).toMatchObject({ giveaway, kind: "giveaway" });
 	});
 
+	test("items for the prize pool are named", () => {
+		const log = activityFrom([
+			event("p", "pool_added", { items: ["Fancy Hat", "Scarf"] }),
+			event("q", "pool_added"),
+		]);
+		expect(log).toHaveLength(1);
+		expect(log[0]).toMatchObject({
+			items: ["Fancy Hat", "Scarf"],
+			kind: "pool_added",
+		});
+	});
+
 	test("a line with a part missing is left out", () => {
 		expect(
 			activityFrom([

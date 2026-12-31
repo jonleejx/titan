@@ -67,6 +67,7 @@ import {
 	verifySafe,
 } from "../services/casino/safe-reads";
 import { stakeableGroups, stakeablePage } from "../services/casino/stake-list";
+import { guildPoolRoutes } from "./casino-guild-pool";
 import { safeAdminRoutes } from "./casino-safe-admin";
 
 const hashSchema = z.object({
@@ -436,6 +437,8 @@ export const casinoRoutes = new Hono<AppEnv>()
 				durationSec: z.number().int().positive(),
 				// True: only members of the host's guild see and enter it (#6337).
 				guildOnly: z.boolean().default(false),
+				// True: the items are from the prize pool of the guild (#6339).
+				fromPool: z.boolean().default(false),
 				maxEntries: z.number().int().min(0).max(GIVEAWAY_RULES.maxEntries),
 				message: z.string().max(GIVEAWAY_RULES.maxMessage).default(""),
 				title: z.string().trim().min(1).max(GIVEAWAY_RULES.maxTitle),
@@ -477,4 +480,5 @@ export const casinoRoutes = new Hono<AppEnv>()
 		validate("param", idParam),
 		async (c) => c.json(await joinGiveaway(actor(c), c.req.valid("param").id))
 	)
+	.route("/guild-pool", guildPoolRoutes)
 	.route("/admin/safe", safeAdminRoutes);

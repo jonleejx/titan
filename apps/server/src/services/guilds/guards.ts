@@ -160,6 +160,7 @@ const ACTION_TEXT: Record<GuildAction, string> = {
 	land: "buy or plant guild land",
 	leave: "leave it",
 	moderate: "pin or remove posts",
+	pool: "give away what is in its prize pool",
 	post: "write posts",
 	promote: "change ranks",
 	requests: "answer join requests",

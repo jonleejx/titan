@@ -1,6 +1,7 @@
 "use client";
 
 import type { CasinoItem } from "@hype/contracts/casino";
+import { GUILD_POOL } from "@hype/contracts/guild-pool";
 import { Button } from "@hype/ui/components/button";
 import {
 	Dialog,
@@ -17,7 +18,7 @@ import { Textarea } from "@hype/ui/components/textarea";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { useMe } from "@/hooks/use-me";
 import { useMyGuild } from "@/hooks/use-my-guild";
 import { useKeptDraft } from "@/hooks/use-session-draft";
@@ -28,20 +29,111 @@ import { toast } from "@/lib/toast";
 
 import { formatLength } from "./format";
 import { itemsLine } from "./pick-limit";
-import { StakePicker, useInvalidateStakeItems } from "./stake-picker";
+import {
+	PoolPicker,
+	StakePicker,
+	useInvalidateStakeItems,
+} from "./stake-picker";
 import type { GiveawayOptions } from "./types";
 
 /** Who can enter: everyone, or the members of the host's guild (#6337). */
 const EVERYONE = "everyone";
 const GUILD = "guild";
 
+/** The words that differ when the prizes are from the guild's prize pool. */
+const FROM_INVENTORY = {
+	about:
+		"Items leave your inventory until a random entrant wins them. If nobody enters, they go back to your inventory.",
+	draft: "giveaway-draft",
+	placeholder: "I'm rich so I'm sharing it with you guys!",
+};
+const FROM_POOL = {
+	about:
+		"A random member of your guild wins items from the prize pool. Members can enter after 24 hours in the guild. You cannot enter it yourself. If nobody wins, the items go back to the pool.",
+	draft: "guild-pool-giveaway-draft",
+	placeholder: "This week's prize",
+};
+
+function AudienceField({
+	onChange,
+	tag,
+	value,
+}: {
+	onChange: (value: string) => void;
+	tag: string;
+	value: string;
+}) {
+	return (
+		<div className="space-y-1.5">
+			<Label htmlFor="ga-audience">Who can enter</Label>
+			<OptionSelect
+				id="ga-audience"
+				onValueChange={onChange}
+				options={[
+					{ label: "Everyone", value: EVERYONE },
+					{ label: `My guild, [${tag}]`, value: GUILD },
+				]}
+				value={value}
+			/>
+			{value === GUILD ? (
+				<p className="text-muted-foreground text-xs">
+					Only members see it, and they can enter after 24 hours in the guild.
+					You can't change this after the start.
+				</p>
+			) : null}
+		</div>
+	);
+}
+
+function EntriesField({
+	onChange,
+	value,
+}: {
+	onChange: (value: string) => void;
+	value: string;
+}) {
+	return (
+		<div className="space-y-1.5">
+			<Label htmlFor="ga-entries">Maximum entries (0 for infinite)</Label>
+			<Input
+				id="ga-entries"
+				inputMode="numeric"
+				onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
+				value={value}
+			/>
+		</div>
+	);
+}
+
+/** Prizes out of the prize pool of the guild, or out of the inventory. */
+const GiveawayPicker = ({
+	pool,
+	...props
+}: Omit<ComponentProps<typeof StakePicker>, "bulk"> & {
+	pool?: readonly CasinoItem[];
+}) =>
+	pool ? (
+		<PoolPicker {...props} bulk items={pool} />
+	) : (
+		<StakePicker {...props} bulk />
+	);
+
+/** How long it can run: a giveaway from the pool at least an hour. */
+const lengthsFor = (lengths: readonly number[], fromPool: boolean) =>
+	fromPool ? lengths.filter((s) => s >= GUILD_POOL.minLengthSec) : lengths;
+
 export function NewGiveawayDialog({
 	open,
 	onOpenChange,
+	pool,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	/** The prize pool of the viewer's guild: the prizes come from it (#6339). */
+	pool?: readonly CasinoItem[];
 }) {
+	const fromPool = pool !== undefined;
+	const words = fromPool ? FROM_POOL : FROM_INVENTORY;
 	const router = useRouter();
 	const queryClient = useQueryClient();
 	const invalidateStakeItems = useInvalidateStakeItems();
@@ -52,11 +144,11 @@ export function NewGiveawayDialog({
 	const [length, setLength] = useState("3600");
 	const [audience, setAudience] = useState(EVERYONE);
 	const guild = useMyGuild(open).data?.membership?.guild;
-	const guildOnly = Boolean(guild) && audience === GUILD;
+	const guildOnly = fromPool || (Boolean(guild) && audience === GUILD);
 	const [items, setItems] = useState<CasinoItem[]>([]);
 	// Not the items: they can be sold or traded by the time the player is back.
 	const clearDraft = useKeptDraft(
-		draftKey("giveaway-draft", me.data?.user.id),
+		draftKey(words.draft, me.data?.user.id),
 		{ audience, entries, length, message, title },
 		(kept) => {
 			setTitle(kept.title);
@@ -78,6 +170,7 @@ export function NewGiveawayDialog({
 			api.post<{ id: string; number: number }>("/api/casino/giveaways", {
 				itemIds: items.map((item) => item.id),
 				durationSec: Number(length),
+				fromPool: fromPool || undefined,
 				guildOnly,
 				maxEntries: Number(entries || 0),
 				message,
@@ -103,6 +196,7 @@ export function NewGiveawayDialog({
 	const maxItems = options.data?.maxItems;
 	const entriesValue = Number(entries || 0);
 	const tooMany = maxItems !== undefined && items.length > maxItems;
+	const picker = { maxItems, onChange: setItems, picked: items };
 	const valid =
 		title.trim().length > 0 &&
 		items.length > 0 &&
@@ -115,10 +209,7 @@ export function NewGiveawayDialog({
 			<DialogContent className="sm:max-w-3xl">
 				<DialogHeader>
 					<DialogTitle>New giveaway</DialogTitle>
-					<DialogDescription>
-						Items leave your inventory until a random entrant wins them. If
-						nobody enters, they go back to your inventory.
-					</DialogDescription>
+					<DialogDescription>{words.about}</DialogDescription>
 				</DialogHeader>
 				<div className="grid gap-3">
 					<div className="space-y-1.5">
@@ -127,7 +218,7 @@ export function NewGiveawayDialog({
 							id="ga-title"
 							maxLength={options.data?.maxTitle ?? 120}
 							onChange={(e) => setTitle(e.target.value)}
-							placeholder="I'm rich so I'm sharing it with you guys!"
+							placeholder={words.placeholder}
 							value={title}
 						/>
 					</div>
@@ -142,58 +233,31 @@ export function NewGiveawayDialog({
 						/>
 					</div>
 					<div className="grid gap-3 sm:grid-cols-2">
-						<div className="space-y-1.5">
-							<Label htmlFor="ga-entries">
-								Maximum entries (0 for infinite)
-							</Label>
-							<Input
-								id="ga-entries"
-								inputMode="numeric"
-								onChange={(e) => setEntries(e.target.value.replace(/\D/g, ""))}
-								value={entries}
-							/>
-						</div>
+						{fromPool ? null : (
+							<EntriesField onChange={setEntries} value={entries} />
+						)}
 						<div className="space-y-1.5">
 							<Label htmlFor="ga-length">Length</Label>
 							{/* A bottom drawer on a phone (OptionSelect). */}
 							<OptionSelect
 								id="ga-length"
 								onValueChange={setLength}
-								options={(options.data?.lengths ?? [Number(length)]).map(
-									(s) => ({ label: formatLength(s), value: String(s) })
-								)}
+								options={lengthsFor(
+									options.data?.lengths ?? [Number(length)],
+									fromPool
+								).map((s) => ({ label: formatLength(s), value: String(s) }))}
 								value={length}
 							/>
 						</div>
 					</div>
-					{guild ? (
-						<div className="space-y-1.5">
-							<Label htmlFor="ga-audience">Who can enter</Label>
-							<OptionSelect
-								id="ga-audience"
-								onValueChange={setAudience}
-								options={[
-									{ label: "Everyone", value: EVERYONE },
-									{ label: `My guild, [${guild.tag}]`, value: GUILD },
-								]}
-								value={audience}
-							/>
-							{guildOnly ? (
-								<p className="text-muted-foreground text-xs">
-									Only members see it, and they can enter after 24 hours in the
-									guild. You can't change this after the start.
-								</p>
-							) : null}
-						</div>
-					) : null}
-					{open ? (
-						<StakePicker
-							bulk
-							maxItems={maxItems}
-							onChange={setItems}
-							picked={items}
+					{guild && !fromPool ? (
+						<AudienceField
+							onChange={setAudience}
+							tag={guild.tag}
+							value={audience}
 						/>
 					) : null}
+					{open ? <GiveawayPicker {...picker} pool={pool} /> : null}
 				</div>
 				<DialogFooter className="sm:items-center">
 					<Button

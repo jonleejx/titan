@@ -305,6 +305,8 @@ const giveawaySchema = new Schema(
 		/** startedAt + durationSec (indexed for the draw job). */
 		endsAt: { required: true, type: Date }, // date + length
 		entryCount: { default: 0, type: Number }, // COUNT(giveaway_entry)
+		/** True: the items are from the prize pool of the guild (#6339). */
+		fromPool: { type: Boolean },
 		/** The guild whose members can enter (#6337); only with `guildOnly`. */
 		guildId: { ref: "Guild", type: ObjectId },
 		/** True, or left out: a giveaway for everyone. Never changes. */
@@ -317,7 +319,7 @@ const giveawaySchema = new Schema(
 		message: { default: "", type: String }, // message (markdown, rendered + sanitised on read)
 		number: { required: true, type: Number }, // id
 		pot: { default: 0, min: 0, type: Number }, // sum ($ → cents)
-		/** True when nobody entered and the items went back to the host. */
+		/** True when nobody won and the items went back to the host, or the pool. */
 		returnedToHost: { default: false, type: Boolean },
 		serverSeed: { required: true, select: false, type: String },
 		serverSeedHash: { required: true, type: String },

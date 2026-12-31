@@ -113,6 +113,7 @@ async function toRows(docs: GiveawayDoc[]): Promise<GiveawayRow[]> {
 		endedAt: d.endedAt ? isoDate(d.endedAt) : null,
 		endsAt: isoDate(d.endsAt),
 		entryCount: entries.get(String(d._id)) ?? 0,
+		...(d.fromPool ? { fromPool: true } : {}),
 		// A disbanded guild has no name left; staff still see that it was one.
 		...(d.guildOnly
 			? {

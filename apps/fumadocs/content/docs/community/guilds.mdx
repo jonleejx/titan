@@ -95,8 +95,8 @@ page so you can find one.
 | Rank | Can do |
 | --- | --- |
 | Guildmaster | Everything below, plus change the settings, promote and demote, remove Officers, hand the guild over and disband it |
-| Officer | Plan guild events, invite players, answer join requests, remove members, pin and remove guild posts, remove chat messages and stop a member from writing in the chat |
-| Member | Write guild posts, chat, leave |
+| Officer | Plan guild events, give away items from the prize pool, invite players, answer join requests, remove members, pin and remove guild posts, remove chat messages and stop a member from writing in the chat |
+| Member | Write guild posts, chat, add items to the prize pool, leave |
 
 The API keeps the stored rank values `owner` (Guildmaster), `officer` (Officer) and
 `member` (Member); only the names you see changed.
@@ -140,6 +140,25 @@ time as for guild XP. If you leave or are removed before the draw, you are left 
 
 When a guild is disbanded its running giveaways end without a draw, and the items go back to the
 hosts.
+
+## Prize pool
+
+Every guild has a prize pool on its page. Members put items in, and the guild gives them away to its
+members.
+
+- Any member can press **Add items** and add up to **50** items at a time that they are allowed to
+  give away. **You cannot take them back.** The pool holds up to 1,000 items.
+- Items leave the pool in one way only: a guild-only giveaway that an Officer or the Guildmaster
+  starts with **Give items away**. Nobody can take items out for themselves.
+- Whoever starts the giveaway cannot enter it. The members who added the items can.
+- It runs for at least an hour and takes any number of entries, so everyone has time to enter.
+- If nobody wins, the items go back to the pool.
+- Items only, no credits or gems. Items from a member with a trade ban stay in the pool until the ban
+  is over.
+- What a member added stays in the pool when they leave the guild. When the guild is disbanded, each
+  item goes back to the member who added it, also from a giveaway that still runs.
+
+Only members see the pool, what is in it and who added it.
 
 ## Guild events
 
@@ -285,6 +304,7 @@ with the times:
 - each new guild level and what it gave
 - posts that an Officer or the Guildmaster removed (members only)
 - guild giveaways that started, and who won them (members only)
+- items that a member added to the prize pool (members only)
 - items of **Legendary** quality or better that a member found while playing or unboxed. A
   player with a private profile or a private inventory is left out.
 

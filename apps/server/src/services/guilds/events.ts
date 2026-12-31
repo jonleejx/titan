@@ -37,7 +37,9 @@ export interface GuildEventInput {
 	byId?: Id | null;
 	contract?: string;
 	/** The guild-only giveaway (giveaway, giveaway_won). */
-	giveaway?: { number: number; title: string };
+	giveaway?: { fromPool?: boolean; number: number; title: string };
+	/** Names of the items put in the prize pool (pool_added). */
+	items?: string[];
 	/** The guild level reached (level). */
 	level?: number;
 	medal?: "bronze" | "silver" | "gold";
@@ -61,6 +63,7 @@ export async function logGuildEvent(
 				...(input.byId ? { byId: toId(input.byId) } : {}),
 				...(input.contract ? { contract: input.contract } : {}),
 				...(input.giveaway ? { giveaway: input.giveaway } : {}),
+				...(input.items ? { items: input.items } : {}),
 				...(input.level ? { level: input.level } : {}),
 				...(input.medal ? { medal: input.medal } : {}),
 				...(input.userId ? { userId: toId(input.userId) } : {}),

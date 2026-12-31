@@ -9271,7 +9271,7 @@
 				"tags": ["casino"],
 				"summary": "Host a giveaway with inventory items",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"itemIds":{"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"durationSec":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"guildOnly":{"default":false,"type":"boolean"},"maxEntries":{"type":"integer","minimum":0,"maximum":99999999},"message":{"default":"","type":"string","maxLength":5000},"title":{"type":"string","minLength":1,"maxLength":120}},"required":["itemIds","durationSec","maxEntries","title"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"itemIds":{"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"durationSec":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"guildOnly":{"default":false,"type":"boolean"},"fromPool":{"default":false,"type":"boolean"},"maxEntries":{"type":"integer","minimum":0,"maximum":99999999},"message":{"default":"","type":"string","maxLength":5000},"title":{"type":"string","minLength":1,"maxLength":120}},"required":["itemIds","durationSec","maxEntries","title"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -9282,6 +9282,133 @@
 		"/api/casino/giveaways/ended": {"get":{"operationId":"get_api_casino_giveaways_ended","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["casino"],"parameters":[{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":512}},{"in":"query","name":"limit","required":false,"schema":{"default":15,"type":"integer","minimum":1,"maximum":50}}]}},
 		"/api/casino/giveaways/options": {"get":{"operationId":"get_api_casino_giveaways_options","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["casino"]}},
 		"/api/casino/giveaways/status": {"get":{"operationId":"get_api_casino_giveaways_status","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["casino"],"parameters":[{"in":"query","name":"ids","required":true,"schema":{"type":"string","maxLength":2600}}]}},
+		"/api/casino/guild-pool": {
+			"get": {
+				"operationId": "get_api_casino_guild_pool",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"canGive": {"type":"boolean"},
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"customName": {"type":["string","null"]},
+													"customText": {"type":["string","null"]},
+													"gift": {"anyOf":[{"type":"object","properties":{"at":{"type":"string"},"giver":{"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"nameColor":{"type":"string"},"steamId":{"type":["string","null"]}},"required":["avatar","name","nameColor","steamId"],"additionalProperties":false},{"type":"null"}]},"kind":{"type":"string","enum":["gift","giveaway","staff-grant"]},"via":{"anyOf":[{"type":"string","enum":["shop","secret-santa","birthday","giveaway","staff","supply","basket-of-eggs","stack-of-chests","gift_wrap","giftapult","trade"]},{"type":"null"}]}},"required":["at","giver","kind","via"],"additionalProperties":false},{"type":"null"}]},
+													"head": {
+														"anyOf": [
+															{
+																"type": "object",
+																"properties": {
+																	"class": {"type":"string","enum":["scout","soldier","pyro","demoman","heavy","engineer","medic","sniper","spy"]},
+																	"items": {"type":"array","items":{"type":"object","properties":{"def":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"effect":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"model":{"type":["string","null"]},"paint":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"quality":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"style":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]}},"required":["def","effect","model","paint","quality","style"],"additionalProperties":false}},
+																	"team": {"type":"string","enum":["red","blu"]},
+																	"amountCents": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+																	"claimedAt": {"type":"string"},
+																	"server": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+																	"victim": {"type":"object","properties":{"name":{"type":"string"},"steamId":{"type":"string"}},"required":["name","steamId"],"additionalProperties":false}
+																},
+																"required": ["class","items","team","amountCents","claimedAt","server","victim"],
+																"additionalProperties": false
+															},
+															{"type":"null"}
+														]
+													},
+													"level": {"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},
+													"opensAt": {"type":["string","null"]},
+													"paint": {"anyOf":[{"type":"object","properties":{"at":{"type":"string"},"key":{"type":"string"},"spec":{"type":"string"}},"required":["at","key","spec"],"additionalProperties":false},{"type":"null"}]},
+													"pet": {
+														"anyOf": [
+															{
+																"type": "object",
+																"properties": {
+																	"born": {"type":"string"},
+																	"colour": {"type":"string"},
+																	"effect": {"type":"string"},
+																	"gender": {"type":"string","enum":["female","male"]},
+																	"generation": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+																	"grownAt": {"type":["string","null"]},
+																	"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+																	"level": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+																	"litters": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+																	"mood": {"type":"string","enum":["calm","playful","shy","brave","lazy","curious"]},
+																	"name": {"type":"string"},
+																	"parents": {"type":"array","items":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},
+																	"perks": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["key","tenths"],"additionalProperties":false}},
+																	"rarity": {"type":"string","enum":["Common","Uncommon","Rare","Epic","Legendary","Mythic"]},
+																	"restsUntil": {"type":["string","null"]},
+																	"size": {"type":"number"},
+																	"skin": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+																	"species": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+																	"speciesName": {"type":"string"},
+																	"stats": {"type":"object","properties":{"attack":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"defence":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"health":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["attack","defence","health"],"additionalProperties":false},
+																	"title": {"type":"string"}
+																},
+																"required": ["born","colour","effect","gender","generation","grownAt","hunger","level","litters","mood","name","parents","perks","rarity","restsUntil","size","skin","species","speciesName","stats","title"],
+																"additionalProperties": false
+															},
+															{"type":"null"}
+														]
+													},
+													"serial": {"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},
+													"shiny": {"type":"boolean"},
+													"strange": {"anyOf":[{"type":"object","properties":{"kills":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["kills"],"additionalProperties":false},{"type":"null"}]},
+													"styles": {"anyOf":[{"type":"object","properties":{"level":{"type":["number","null"]},"offered":{"type":"array","items":{"type":"string","enum":["level","still","quiet"]}},"picked":{"type":"array","items":{"type":"string","enum":["level","still","quiet"]}}},"required":["level","offered","picked"],"additionalProperties":false},{"type":"null"}]},
+													"titleKey": {"type":"string"},
+													"titleSize": {"anyOf":[{"type":"object","properties":{"at":{"type":"string"},"percent":{"type":"number"}},"required":["at","percent"],"additionalProperties":false},{"type":"null"}]},
+													"unusual": {"anyOf":[{"type":"object","properties":{"id":{"type":"number"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false},{"type":"null"}]},
+													"weaponName": {"type":["string","null"]},
+													"wear": {"anyOf":[{"type":"object","properties":{"left":{"type":"integer","minimum":0,"maximum":9007199254740991},"max":{"type":"integer","minimum":1,"maximum":9007199254740991},"name":{"type":"string"},"percent":{"type":"integer","minimum":0,"maximum":200}},"required":["left","max","name","percent"],"additionalProperties":false},{"type":"null"}]},
+													"wrap": {"anyOf":[{"type":"object","properties":{"at":{"type":"string"},"by":{"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"nameColor":{"type":"string"},"steamId":{"type":["string","null"]}},"required":["avatar","name","nameColor","steamId"],"additionalProperties":false},{"type":"null"}]},"self":{"type":"boolean"}},"required":["at","by","self"],"additionalProperties":false},{"type":"null"}]},
+													"colouredName": {"type":"string"},
+													"description": {"type":"string"},
+													"effect": {"type":["string","null"]},
+													"id": {"type":"string"},
+													"image": {"type":"string"},
+													"itemId": {"type":"string"},
+													"name": {"type":"string"},
+													"price": {"type":"number"},
+													"quality": {"type":"string"},
+													"type": {"type":"string"},
+													"addedAt": {"type":"string"},
+													"giver": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string"},"name":{"type":"string"},"nameColor":{"type":"string"},"steamId":{"type":"string"}},"required":["avatar","id","name","nameColor","steamId"],"additionalProperties":false},{"type":"null"}]}
+												},
+												"required": ["description","id","image","name","price","quality","type","addedAt","giver"],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": ["canGive","items"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["casino"],
+				"summary": "The prize pool of your guild",
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			},
+			"post": {
+				"operationId": "post_api_casino_guild_pool",
+				"responses": {"201":{"content":{"application/json":{"schema":{"type":"object","properties":{"added":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"total":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["added","total"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["casino"],
+				"summary": "Put items in the prize pool of your guild",
+				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"itemIds":{"minItems":1,"maxItems":50,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["itemIds"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
 		"/api/casino/leaderboard": {"get":{"operationId":"get_api_casino_leaderboard","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["casino"]}},
 		"/api/casino/lottery": {"get":{"operationId":"get_api_casino_lottery","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["casino"]}},
 		"/api/casino/lottery/{id}/contribute": {
@@ -28811,9 +28938,10 @@
 															{"type":"null"}
 														]
 													},
-													"giveaway": {"type":"object","properties":{"number":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"title":{"type":"string"}},"required":["number","title"],"additionalProperties":false},
+													"giveaway": {"type":"object","properties":{"fromPool":{"type":"boolean"},"number":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"title":{"type":"string"}},"required":["number","title"],"additionalProperties":false},
 													"id": {"type":"string"},
-													"kind": {"type":"string","enum":["founded","joined","left","kicked","promoted","demoted","owner","picked","contract_done","drop","post_removed","level","giveaway","giveaway_won"]},
+													"items": {"type":"array","items":{"type":"string"}},
+													"kind": {"type":"string","enum":["founded","joined","left","kicked","promoted","demoted","owner","picked","contract_done","drop","post_removed","level","giveaway","giveaway_won","pool_added"]},
 													"level": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 													"medal": {"anyOf":[{"type":"string","enum":["bronze","silver","gold"]},{"type":"null"}]},
 													"player": {"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"steamId":{"type":"string"},"userId":{"type":"string"}},"required":["avatar","name","steamId","userId"],"additionalProperties":false},{"type":"null"}]},

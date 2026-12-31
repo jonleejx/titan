@@ -1,4 +1,5 @@
 import type { GuildContractWeek } from "@hype/contracts/guild-contracts";
+import type { GuildPool } from "@hype/contracts/guild-pool";
 import type { GuildRivalTrophies } from "@hype/contracts/guild-rivals";
 import type { GuildActivity } from "@hype/contracts/guild-social";
 import type { GuildDetail, GuildSummary } from "@hype/contracts/guilds";
@@ -66,24 +67,33 @@ export default async function GuildPage({ params }: Props) {
 	const api = `/api/guilds/${encodeURIComponent(detail.guild.tag)}`;
 	const member = Boolean(detail.viewer.rank) || detail.viewer.staff.manage;
 	const own = detail.viewer.guildTag === detail.guild.tag;
-	const [contracts, rivalTrophies, activity, posts, board, giveaways, events] =
-		await Promise.all([
-			member ? apiGetOrNull<GuildContractWeek>(`${api}/contracts`) : null,
-			member ? apiGetOrNull<GuildRivalTrophies>(`${api}/rival-trophies`) : null,
-			apiGetOrNull<GuildActivity>(`${api}/activity`, { limit: LOG_LINES }),
-			apiGetOrNull<GuildPostsPage>(`${api}/posts`, { limit: POSTS }),
-			// Only its total is used: "#3 of 24 guilds".
-			apiGetOrNull<PageResult<GuildSummary>>("/api/guilds", { limit: 1 }),
-			own
-				? apiGetOrNull<{ items: GiveawayRow[] }>("/api/casino/giveaways")
-				: null,
-			own
-				? apiGetOrNull<{ items: EventItem[] }>(
-						"/api/events/range",
-						guildEventsRange(nowMs)
-					)
-				: null,
-		]);
+	const [
+		contracts,
+		rivalTrophies,
+		activity,
+		posts,
+		board,
+		giveaways,
+		events,
+		pool,
+	] = await Promise.all([
+		member ? apiGetOrNull<GuildContractWeek>(`${api}/contracts`) : null,
+		member ? apiGetOrNull<GuildRivalTrophies>(`${api}/rival-trophies`) : null,
+		apiGetOrNull<GuildActivity>(`${api}/activity`, { limit: LOG_LINES }),
+		apiGetOrNull<GuildPostsPage>(`${api}/posts`, { limit: POSTS }),
+		// Only its total is used: "#3 of 24 guilds".
+		apiGetOrNull<PageResult<GuildSummary>>("/api/guilds", { limit: 1 }),
+		own
+			? apiGetOrNull<{ items: GiveawayRow[] }>("/api/casino/giveaways")
+			: null,
+		own
+			? apiGetOrNull<{ items: EventItem[] }>(
+					"/api/events/range",
+					guildEventsRange(nowMs)
+				)
+			: null,
+		own ? apiGetOrNull<GuildPool>("/api/casino/guild-pool") : null,
+	]);
 	const { guild } = detail;
 	return (
 		<>
@@ -109,6 +119,7 @@ export default async function GuildPage({ params }: Props) {
 					}
 				}
 				nowMs={nowMs}
+				pool={pool}
 				posts={posts}
 				rivalTrophies={rivalTrophies}
 			/>

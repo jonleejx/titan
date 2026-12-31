@@ -48,6 +48,8 @@ export const copiesOf = <T extends { id: string; serial?: number | null }>(
 const GIVEAWAY = { name: "A giveaway", todo: "create it" };
 /** A lottery contribution, for `itemsLine`. */
 export const CONTRIBUTION = { name: "A contribution", todo: "send it" };
+/** Items a member adds to the prize pool of their guild, for `itemsLine`. */
+export const POOL_ADD = { name: "One add", todo: "add them" };
 
 /**
  * "1,200 of up to 5,000 items", or what to remove when there are too many.

@@ -264,8 +264,11 @@ function GiveawayBody({ g }: { g: GiveawayDetail }) {
 								</p>
 								{g.returnedToHost ? (
 									<p>
-										There was no winner. The items went back to the host's
-										inventory.
+										There was no winner. The items went back to{" "}
+										{g.fromPool
+											? "the prize pool of the guild"
+											: "the host's inventory"}
+										.
 									</p>
 								) : (
 									<p className="arcade-pop-in flex items-center gap-2">

@@ -3,6 +3,8 @@
 // load_new_giveaways.php, view_giveaway.php, get_giveaway_status.php).
 // Hosting and the draw are here, entering in ./giveaway-join, the pages and
 // lists in ./giveaway-reads.
+import { GUILD_POOL } from "@hype/contracts/guild-pool";
+import { guildCan } from "@hype/contracts/guilds-limits";
 import {
 	GIVEAWAY_RULES,
 	GiveawayEntryModel,
@@ -25,6 +27,7 @@ import { logGuildEvent } from "../guilds/events";
 import {
 	ACTIVITY_TYPES,
 	dollars,
+	type ItemView,
 	nextRoundNumber,
 	recordActivity,
 } from "./common";
@@ -33,6 +36,7 @@ import { dropEntrantsWhoCannotWin } from "./giveaway-entrants";
 import { announceToGuild } from "./giveaway-guild";
 import { invalidateGiveawayList } from "./giveaway-reads";
 import { giveawayLock, returnToHost } from "./giveaway-return";
+import { noGuild, takeFromPool } from "./guild-pool";
 import { holdItems, releaseGiveawayWin } from "./round-holds";
 import type { GiveawayDoc, ObjectId, Session } from "./types";
 
@@ -41,9 +45,11 @@ const count = (n: number) => n.toLocaleString("en-US");
 
 export interface CreateGiveawayInput {
 	durationSec: number;
+	/** The items are from the prize pool of the host's guild (#6339). */
+	fromPool?: boolean;
 	/** Only members of the host's guild see and enter it (#6337). */
 	guildOnly?: boolean;
-	/** Inventory row ids of the host. */
+	/** Inventory row ids of the host, or items of the prize pool. */
 	itemIds: string[];
 	maxEntries: number;
 	message: string;
@@ -51,12 +57,47 @@ export interface CreateGiveawayInput {
 }
 
 /** The guild of a host who gives something away to their guild alone. */
-async function guildOfHost(hostId: string, session: Session) {
+async function guildOfHost(
+	hostId: string,
+	{ fromPool, guildOnly }: CreateGiveawayInput,
+	session: Session
+) {
+	if (!(guildOnly || fromPool)) {
+		return;
+	}
 	const membership = await claimMembership(hostId, session);
 	if (!membership) {
-		throw new CasinoError(403, "NO_GUILD", "You are not in a guild.");
+		throw noGuild();
+	}
+	if (fromPool && !guildCan(membership.rank, "pool")) {
+		throw new CasinoError(
+			403,
+			"RANK",
+			"Only an Officer or the Guildmaster can give away items from the prize pool."
+		);
 	}
 	return membership.guildId;
+}
+
+/** Whoever starts one from the prize pool cannot arrange who is in time for it. */
+function assertPoolRules(input: CreateGiveawayInput): void {
+	if (!input.fromPool) {
+		return;
+	}
+	if (input.durationSec < GUILD_POOL.minLengthSec) {
+		throw new CasinoError(
+			400,
+			"POOL_LENGTH",
+			"A giveaway from the prize pool runs for at least an hour."
+		);
+	}
+	if (input.maxEntries !== 0) {
+		throw new CasinoError(
+			400,
+			"POOL_ENTRIES",
+			"A giveaway from the prize pool takes any number of entries."
+		);
+	}
 }
 
 /** new_giveaway.php: hold the host's items, create the giveaway, tell the feed or the guild. */
@@ -81,6 +122,7 @@ export async function createGiveaway(
 	) {
 		throw new CasinoError(400, "MISSING", "Invalid maximum entries.");
 	}
+	assertPoolRules(input);
 	if (input.itemIds.length === 0) {
 		throw new CasinoError(400, "MIN", "You have not added any items!");
 	}
@@ -94,9 +136,7 @@ export async function createGiveaway(
 	}
 	return await withTransaction(async (session) => {
 		await assertNotTradeBanned({ userId: user.id }, [], new Date(), session);
-		const guildId = input.guildOnly
-			? await guildOfHost(user.id, session)
-			: undefined;
+		const guildId = await guildOfHost(user.id, input, session);
 		const guildMark = guildId ? { guildOnly: true } : {};
 		const number = await nextRoundNumber("seq:giveaway", session);
 		const serverSeed = generateServerSeed();
@@ -108,6 +148,7 @@ export async function createGiveaway(
 					clientSeed: generateClientSeed(),
 					durationSec: input.durationSec,
 					endsAt,
+					...(input.fromPool ? { fromPool: true } : {}),
 					guildId,
 					...guildMark,
 					hostId: user.id,
@@ -127,12 +168,10 @@ export async function createGiveaway(
 		if (!doc) {
 			throw new Error("createGiveaway: insert failed");
 		}
-		const items = await holdItems(
-			user.id,
-			input.itemIds,
-			giveawayLock(doc),
-			session
-		);
+		const items: (ItemView & { giverId?: ObjectId })[] =
+			guildId && input.fromPool
+				? await takeFromPool(guildId, input.itemIds, giveawayLock(doc), session)
+				: await holdItems(user.id, input.itemIds, giveawayLock(doc), session);
 		const pot = items.reduce((acc, i) => acc + i.price, 0);
 		await GiveawayItemModel.insertMany(
 			items.map((i) => ({
@@ -141,8 +180,9 @@ export async function createGiveaway(
 				giveawayId: doc._id,
 				...guildMark,
 				price: i.price,
-				steamId: user.steamId ?? undefined,
-				userId: user.id,
+				...(i.giverId
+					? { userId: i.giverId }
+					: { steamId: user.steamId ?? undefined, userId: user.id }),
 			})),
 			{ session }
 		);
@@ -156,6 +196,7 @@ export async function createGiveaway(
 				{
 					_id: doc._id,
 					endsAt,
+					fromPool: input.fromPool,
 					guildId,
 					items: items.map((i) => ({ bankItemId: i.id, price: i.price })),
 					number,
@@ -211,7 +252,7 @@ export async function resolveGiveaway(
 		{ session }
 	);
 	if (entryCount === 0) {
-		// Nobody entered, or nobody who did can win: the host gets the items back.
+		// Nobody entered, or nobody who did can win: the items go back.
 		await returnToHost(g, "Your giveaway had no winner", session);
 		return { number: g.number, returned: true, winnerId: String(g.hostId) };
 	}

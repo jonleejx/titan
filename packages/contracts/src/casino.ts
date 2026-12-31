@@ -295,6 +295,8 @@ export interface GiveawayRow {
 	/** The viewer is in it. Only on the active list, for a signed-in player. */
 	entered?: boolean;
 	entryCount: number;
+	/** Its items are from the prize pool of the guild (#6339). */
+	fromPool?: boolean;
 	/** The guild whose members alone see and enter it (#6337). Absent: everyone. */
 	guild?: Pick<PostGuild, "color" | "name" | "tag">;
 	host: CasinoUser | null;
@@ -305,6 +307,7 @@ export interface GiveawayRow {
 	maxEntries: number;
 	number: number;
 	pot: number;
+	/** Nobody won: the items went back to the host, or to the prize pool. */
 	returnedToHost: boolean;
 	startedAt: string;
 	status: "active" | "ended";

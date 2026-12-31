@@ -36,6 +36,8 @@ const guildEventSchema = new Schema(
 		giveaway: {
 			type: new Schema(
 				{
+					/** Its items are from the prize pool (#6339). */
+					fromPool: { type: Boolean },
 					number: { required: true, type: Number },
 					title: { required: true, type: String },
 				},
@@ -47,6 +49,8 @@ const guildEventSchema = new Schema(
 		how: { enum: GUILD_DROP_HOWS, type: String },
 		/** The rare item (drop). */
 		itemId: { ref: "StoreItem", type: ObjectId },
+		/** Names of the items put in the prize pool (pool_added), one per copy. */
+		items: { default: undefined, type: [String] },
 		kind: { enum: GUILD_EVENT_KINDS, required: true, type: String },
 		/** The guild level reached (level). */
 		level: { type: Number },

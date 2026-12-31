@@ -28,6 +28,7 @@ describe("guild permissions", () => {
 			land: ["owner", "officer"],
 			leave: ["officer", "member"],
 			moderate: ["owner", "officer"],
+			pool: ["owner", "officer"],
 			post: ["owner", "officer", "member"],
 			promote: ["owner"],
 			requests: ["owner", "officer"],

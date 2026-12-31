@@ -171,6 +171,7 @@ export const GUILD_REQUEST_NOTIFY_HOURS = 24;
  * - promote: make a member officer or an officer member (owner)
  * - transfer: hand the guild to another member (owner)
  * - disband: delete the guild (owner)
+ * - pool: give away what is in the prize pool (officer, owner)
  * - events: plan, change and cancel the guild's own events (officer, owner)
  * - leave: leave the guild (officer, member; the owner transfers or disbands)
  */
@@ -183,6 +184,7 @@ export type GuildAction =
 	| "land"
 	| "leave"
 	| "moderate"
+	| "pool"
 	| "post"
 	| "promote"
 	| "requests"
@@ -197,6 +199,7 @@ const ACTION_RANKS: Record<GuildAction, readonly GuildRank[]> = {
 	land: ["owner", "officer"],
 	leave: ["officer", "member"],
 	moderate: ["owner", "officer"],
+	pool: ["owner", "officer"],
 	post: ["owner", "officer", "member"],
 	promote: ["owner"],
 	requests: ["owner", "officer"],

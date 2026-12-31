@@ -13,6 +13,8 @@ import { claimMembership, type Membership } from "../guilds/claim";
 import { CasinoError, isDuplicateKey } from "./errors";
 import { resolveGiveaway } from "./giveaway";
 import { invalidateGiveawayList } from "./giveaway-reads";
+import { giveawayLock } from "./giveaway-return";
+import { giversOf } from "./guild-pool";
 import type { Session } from "./types";
 
 /** The first 24 hours in a guild give no entry, as they give no guild XP. */
@@ -39,6 +41,7 @@ async function joinable(user: Entrant, giveawayId: string, session: Session) {
 		{ _id: giveawayId },
 		{
 			endsAt: 1,
+			fromPool: 1,
 			guildId: 1,
 			guildOnly: 1,
 			hostId: 1,
@@ -65,10 +68,12 @@ async function joinable(user: Entrant, giveawayId: string, session: Session) {
 		assertLongEnough(membership);
 	}
 	// The prize of a banned host stays where it is: nobody enters after
-	// the ban (../core/bans.ts, ../core/trade-bans.ts).
+	// the ban (../core/bans.ts, ../core/trade-bans.ts). So does what a banned
+	// member put in the prize pool (#6339).
+	const givers = g.fromPool ? await giversOf(giveawayLock(g), session) : [];
 	await assertMayTrade(
 		{ steamId: user.steamId, userId: user.id },
-		[{ steamId: g.hostSteamId, userId: g.hostId }],
+		[{ steamId: g.hostSteamId, userId: g.hostId }, ...givers],
 		new Date(),
 		session
 	);
