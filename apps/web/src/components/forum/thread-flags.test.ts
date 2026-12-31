@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { flagsToSend, tagsToSend } from "./thread-flags";
+import { flagsToSend, reactionsToSend, tagsToSend } from "./thread-flags";
 
 const OPEN = { locked: false, pinned: false };
 
@@ -18,6 +18,14 @@ describe("flagsToSend", () => {
 			locked: false,
 		});
 	});
+});
+
+test("the reactions switch is sent when it was changed (#6345)", () => {
+	expect(reactionsToSend(true)).toEqual({});
+	expect(reactionsToSend(false)).toEqual({ allowReactions: false });
+	const off = { allowReactions: false };
+	expect(reactionsToSend(false, off)).toEqual({});
+	expect(reactionsToSend(true, off)).toEqual({ allowReactions: true });
 });
 
 describe("tagsToSend", () => {
