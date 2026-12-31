@@ -15,6 +15,9 @@
 // gzip) in the first load of every route, most of which never parse with zod.
 // instrumentation-client.test.ts proves zod still reads the flag.
 
+// First: the code after it calls what it adds.
+import "@/lib/old-browser";
+
 import { startBackFirst } from "@/lib/back-first";
 import { keepNextHistory } from "@/lib/next-history";
 
