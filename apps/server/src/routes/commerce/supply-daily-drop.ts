@@ -138,6 +138,7 @@ export const supplyDailyDropRoutes = new Hono<AppEnv>()
 				{ code: "PLAN_DAY_OUT_OF_RANGE", status: 400 },
 				{ code: "NOT_PINNABLE", status: 400 },
 				{ code: "ROTATION_DONE", status: 409 },
+				{ code: "CHANGED_MEANWHILE", status: 409 },
 			],
 			response: supplyDropAdminSchema,
 			summary: "Pin or skip items on one day of the daily rotation",

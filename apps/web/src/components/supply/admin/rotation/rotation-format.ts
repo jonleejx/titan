@@ -79,9 +79,18 @@ export interface DayPlan<Item extends { id: string }> {
 	skips: Item[];
 }
 
-/** What staff changed, by day. A day that is not here has its saved plan. */
+/** A day's plan as a save sends it: the ids of its items. */
+export interface PlanIds {
+	pins: string[];
+	skips: string[];
+}
+
+/**
+ * What staff changed, by day. A day that is not here has its saved plan.
+ * `seen`: the saved plan the changes started from.
+ */
 export type PlanEdits<Item extends { id: string }> = Readonly<
-	Record<string, DayPlan<Item>>
+	Record<string, DayPlan<Item> & { seen?: PlanIds }>
 >;
 
 /** The plan of `day`, or an empty one. */
@@ -90,6 +99,14 @@ export const planOf = <Item extends { id: string }>(
 	day: string
 ): DayPlan<Item> =>
 	plans.find((p) => p.day === day) ?? { day, pins: [], skips: [] };
+
+export const planIds = ({
+	pins,
+	skips,
+}: Record<keyof PlanIds, readonly { id: string }[]>): PlanIds => ({
+	pins: pins.map((item) => item.id),
+	skips: skips.map((item) => item.id),
+});
 
 /** The same items in another order are still the same plan. */
 const sameItems = (

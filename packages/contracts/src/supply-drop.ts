@@ -371,13 +371,22 @@ export type SupplyDropPoolPatchInput = z.input<
 	typeof supplyDropPoolPatchSchema
 >;
 
+const planFields = {
+	pins: z.array(idSchema).max(SUPPLY_DROP_LIMITS.planItems),
+	skips: z.array(idSchema).max(SUPPLY_DROP_LIMITS.planItems),
+};
+
 /**
  * PUT /api/commerce/admin/supply/daily-drop/plans/:day. Pins are items of
  * the drop pool. Empty lists clear the day.
  */
 export const supplyDropPlanInputSchema = z.object({
-	pins: z.array(idSchema).max(SUPPLY_DROP_LIMITS.planItems),
-	skips: z.array(idSchema).max(SUPPLY_DROP_LIMITS.planItems),
+	...planFields,
+	/**
+	 * The plan the window started from. When somebody else changed it
+	 * meanwhile the save is refused: 409 CHANGED_MEANWHILE (#6245).
+	 */
+	seen: z.object(planFields).optional(),
 });
 export type SupplyDropPlanInput = z.input<typeof supplyDropPlanInputSchema>;
 

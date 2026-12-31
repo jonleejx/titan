@@ -42,6 +42,7 @@ import {
 import { dayBounds, dayKey } from "./daily-sales-pick";
 import { CommerceError } from "./errors";
 import { cleanItemName, isShopItem, type StoreItemLean } from "./items";
+import { assertPlanSeen, type StoredPlan } from "./plan-conflict";
 import { mergeSettings } from "./settings-conflict";
 import { sortBy } from "./sort";
 import type { ObjectId } from "./types";
@@ -336,6 +337,15 @@ export async function putSalePlan(
 		}
 	}
 	await withTransaction(async (session) => {
+		await assertPlanSeen({
+			day,
+			itemsById,
+			seen: input.seen,
+			sent: { pins, skips },
+			stored: await ShopDailySalePlanModel.findOne({ day })
+				.session(session)
+				.lean<StoredPlan>(),
+		});
 		if (pins.length + skips.length === 0) {
 			await ShopDailySalePlanModel.deleteOne({ day }, { session });
 		} else {

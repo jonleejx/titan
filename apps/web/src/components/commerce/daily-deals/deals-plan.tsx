@@ -28,6 +28,7 @@ import {
 import {
 	dateLabel,
 	longDayLabel,
+	planIds,
 } from "@/components/supply/admin/rotation/rotation-format";
 import { useDayPlans } from "@/components/supply/admin/rotation/use-day-plans";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -215,8 +216,18 @@ export function PlanDialog({
 }) {
 	const dayId = useId();
 	const today = view.today.day;
-	const { change, day, pins, saved, setDay, skips, unsaved, waiting } =
-		useDayPlans(view.plans, initialDay, onClose);
+	const {
+		change,
+		day,
+		pins,
+		refused,
+		saved,
+		seen,
+		setDay,
+		skips,
+		unsaved,
+		waiting,
+	} = useDayPlans(view.plans, initialDay, onClose);
 	const planned = new Set(view.plans.map((plan) => plan.day));
 	const empty = pins.length + skips.length === 0;
 	const save = useSavePlan();
@@ -243,12 +254,8 @@ export function PlanDialog({
 					onSubmit={(e) => {
 						e.preventDefault();
 						save.mutate(
-							{
-								day,
-								pins: pins.map((item) => item.id),
-								skips: skips.map((item) => item.id),
-							},
-							{ onSuccess: saved }
+							{ ...planIds({ pins, skips }), day, seen },
+							{ onError: refused, onSuccess: saved }
 						);
 					}}
 				>

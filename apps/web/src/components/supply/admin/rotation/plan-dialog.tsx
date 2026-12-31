@@ -23,7 +23,7 @@ import { api } from "@/lib/api-client";
 
 import { itemName } from "./item-line";
 import { PlanSearch } from "./plan-search";
-import { dateLabel, longDayLabel } from "./rotation-format";
+import { dateLabel, longDayLabel, planIds } from "./rotation-format";
 import { useDayPlans } from "./use-day-plans";
 import { ROTATION_API, useRotationWrite } from "./use-rotation";
 
@@ -94,8 +94,18 @@ export function PlanDialog({
 	onClose: () => void;
 }) {
 	const dayId = useId();
-	const { change, day, pins, saved, setDay, skips, unsaved, waiting } =
-		useDayPlans(view.plans, initialDay, onClose);
+	const {
+		change,
+		day,
+		pins,
+		refused,
+		saved,
+		seen,
+		setDay,
+		skips,
+		unsaved,
+		waiting,
+	} = useDayPlans(view.plans, initialDay, onClose);
 	const planned = new Set(view.plans.map((p) => p.day));
 	const empty = pins.length + skips.length === 0;
 	const save = useRotationWrite(
@@ -129,8 +139,8 @@ export function PlanDialog({
 					onSubmit={(e) => {
 						e.preventDefault();
 						save.mutate(
-							{ pins: pins.map((i) => i.id), skips: skips.map((i) => i.id) },
-							{ onSuccess: saved }
+							{ ...planIds({ pins, skips }), seen },
+							{ onError: refused, onSuccess: saved }
 						);
 					}}
 				>

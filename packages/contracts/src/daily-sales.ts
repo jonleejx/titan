@@ -90,10 +90,19 @@ export const dailySaleDayParamSchema = z.object({
 	day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u, "Invalid day"),
 });
 
-/** PUT /api/commerce/admin/daily-sales/plans/:day. Empty lists clear the day. */
-export const dailySalePlanInputSchema = z.object({
+const planFields = {
 	pins: z.array(idSchema).max(DAILY_SALE_LIMITS.planItems),
 	skips: z.array(idSchema).max(DAILY_SALE_LIMITS.planItems),
+};
+
+/** PUT /api/commerce/admin/daily-sales/plans/:day. Empty lists clear the day. */
+export const dailySalePlanInputSchema = z.object({
+	...planFields,
+	/**
+	 * The plan the window started from. When somebody else changed it
+	 * meanwhile the save is refused: 409 CHANGED_MEANWHILE (#6245).
+	 */
+	seen: z.object(planFields).optional(),
 });
 export type DailySalePlanInput = z.input<typeof dailySalePlanInputSchema>;
 

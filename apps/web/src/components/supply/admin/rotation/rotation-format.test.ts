@@ -10,6 +10,7 @@ import {
 	daysFrom,
 	longDayLabel,
 	pinBlock,
+	planIds,
 	planOf,
 	soldLabel,
 	unsavedDays,
@@ -34,6 +35,10 @@ describe("rotation days", () => {
 		expect(planOf([], "2026-12-20")).toEqual({
 			day: "2026-12-20",
 			pins: [],
+			skips: [],
+		});
+		expect(planIds({ pins: [{ id: "a" }, { id: "b" }], skips: [] })).toEqual({
+			pins: ["a", "b"],
 			skips: [],
 		});
 	});

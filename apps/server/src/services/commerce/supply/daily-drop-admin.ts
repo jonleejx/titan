@@ -31,6 +31,7 @@ import { logStaffAction, type StaffActor } from "../../admin/logs";
 import { dayBounds, dayKey } from "../daily-sales-pick";
 import { CommerceError } from "../errors";
 import { cleanItemName, type StoreItemLean } from "../items";
+import { assertPlanSeen, type StoredPlan } from "../plan-conflict";
 import { mergeSettings } from "../settings-conflict";
 import { sortBy } from "../sort";
 import type { ObjectId } from "../types";
@@ -376,6 +377,15 @@ export async function putDropPlan(
 				"Today's rotation is already on sale. Plan a later day."
 			);
 		}
+		await assertPlanSeen({
+			day,
+			itemsById,
+			seen: input.seen,
+			sent: { pins, skips },
+			stored: await SupplyDropPlanModel.findOne({ day })
+				.session(session)
+				.lean<StoredPlan>(),
+		});
 		if (pins.length + skips.length === 0) {
 			await SupplyDropPlanModel.deleteOne({ day }, { session });
 		} else {

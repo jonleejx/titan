@@ -29,6 +29,7 @@ import {
 	dayLabel,
 	daysFrom,
 	longDayLabel,
+	planIds,
 } from "@/components/supply/admin/rotation/rotation-format";
 import { TimeLeft } from "@/components/supply/time-left";
 import { api } from "@/lib/api-client";
@@ -242,7 +243,12 @@ function Plans({ view }: { view: DailySalesAdmin }) {
 									aria-label={`Clear ${dateLabel(plan.day)}`}
 									busy={save.isPending}
 									onClick={() =>
-										save.mutate({ day: plan.day, pins: [], skips: [] })
+										save.mutate({
+											day: plan.day,
+											pins: [],
+											seen: planIds(plan),
+											skips: [],
+										})
 									}
 									size="sm"
 									variant="ghost"

@@ -79,6 +79,7 @@ export const dailySalesAdminRoutes = new Hono<AppEnv>()
 				{ code: "PIN_AND_SKIP", status: 400 },
 				{ code: "NOT_PINNABLE", status: 400 },
 				{ code: "ITEM_NOT_FOUND", status: 404 },
+				{ code: "CHANGED_MEANWHILE", status: 409 },
 			],
 			response: dailySalesAdminSchema,
 			summary: "Pin or skip items on one day of the daily shop deals",
