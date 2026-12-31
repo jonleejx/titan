@@ -53,6 +53,29 @@ test.describe("HUDs page", () => {
 		await expect(again).toHaveCount(0);
 	});
 
+	test("the builder's starts come by themselves once titan.tf is back", async ({
+		page,
+	}) => {
+		await open(page, "huds", [
+			"no-auto-update",
+			"hud-down",
+			"offline",
+			"back-online",
+		]);
+		const build = page.getByRole("region", { name: "Build your own" });
+		const again = build.getByRole("button", { name: "Retry" });
+		await expect(again).toBeVisible({ timeout: 15_000 });
+		await page.evaluate(() => {
+			window.history.replaceState(null, "", "/?mock=no-auto-update#huds");
+			window.dispatchEvent(new Event("online"));
+		});
+		await expect(page.getByText("Back online")).toBeVisible();
+		await expect(
+			build.getByRole("button", { name: /TF2|Titan|HUD/u }).first()
+		).toBeVisible();
+		await expect(again).toHaveCount(0);
+	});
+
 	test("while TF2 runs the window waits, and goes on once it is closed", async ({
 		page,
 	}) => {

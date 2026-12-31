@@ -1,5 +1,6 @@
 // Browser mock of src-tauri/src/{account,chat,window_chrome}.rs. Scenarios:
 // `notifications-error`, `chat-error`, `chat-offline`, `chat-send-fails`,
+// `chat-answer-lost` (the first line is posted, its answer never comes),
 // `chat-blocked`, `chat-empty`, `chat-no-channels`, `emotes-error`, `caption-custom` (the UI
 // draws the window buttons over the page, Windows), `caption-overlay`
 // (macOS), `big-balances`, `sign-in-waits` (the browser never comes back),
@@ -206,11 +207,18 @@ export function createAccountMock(
 		listed = [];
 	}
 	const pending = new Map<string, ChatMessage[]>();
-	mockLines((text) => {
-		const item = message("global", KIWI, text, 0, DE);
-		messages.set("global", [...(messages.get("global") ?? []), item]);
-		return { emotes: EMOTES, item };
-	});
+	const inGlobal = () => messages.get("global") ?? [];
+	mockLines(
+		(text) => {
+			const item = message("global", KIWI, text, 0, DE);
+			messages.set("global", [...inGlobal(), item]);
+			return { emotes: EMOTES, item };
+		},
+		(text) => {
+			const left = inGlobal().filter((m) => m.message !== text);
+			messages.set("global", left);
+		}
+	);
 	const visible = mockBlocks(scenarios.has("chat-blocked") ? [RIVET] : []);
 	const PAGE = 14;
 	let sendFailed = false;
@@ -234,6 +242,8 @@ export function createAccountMock(
 		os: os as string,
 	}));
 
+	const noAnswer = () =>
+		fail("NETWORK", "Couldn't connect. Check your internet and try again.");
 	const requireSession = () => {
 		if (!session.account()) {
 			throw fail("NOT_SIGNED_IN", "Sign in first.");
@@ -261,10 +271,7 @@ export function createAccountMock(
 		chat_channels: () => {
 			requireSession();
 			if (scenarios.has("chat-error")) {
-				throw fail(
-					"NETWORK",
-					"Couldn't connect. Check your internet and try again."
-				);
+				throw noAnswer();
 			}
 			return {
 				channels: listed.map((c) => {
@@ -312,10 +319,7 @@ export function createAccountMock(
 		chat_emotes: () => {
 			requireSession();
 			if (scenarios.has("emotes-error")) {
-				throw fail(
-					"NETWORK",
-					"Couldn't connect. Check your internet and try again."
-				);
+				throw noAnswer();
 			}
 			return { items: EMOTE_ITEMS, quota: null, waiting: [] };
 		},
@@ -339,10 +343,7 @@ export function createAccountMock(
 				};
 			}
 			if (scenarios.has("chat-offline")) {
-				throw fail(
-					"NETWORK",
-					"Couldn't connect. Check your internet and try again."
-				);
+				throw noAnswer();
 			}
 			const fresh = pending.get(channel) ?? [];
 			pending.delete(channel);
@@ -390,13 +391,14 @@ export function createAccountMock(
 			// The first send is lost on the way (its Retry goes through).
 			if (scenarios.has("chat-send-fails") && !sendFailed) {
 				sendFailed = true;
-				throw fail(
-					"NETWORK",
-					"Couldn't connect. Check your internet and try again."
-				);
+				throw noAnswer();
 			}
 			const item = message(channel, ME, clean, 0, "");
 			messages.set(channel, [...(messages.get(channel) ?? []), item]);
+			if (scenarios.has("chat-answer-lost") && !sendFailed) {
+				sendFailed = true;
+				throw noAnswer();
+			}
 			// Someone answers, picked up by the next poll.
 			setTimeout(() => {
 				const list = pending.get(channel) ?? [];

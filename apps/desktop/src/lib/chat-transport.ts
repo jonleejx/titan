@@ -9,7 +9,7 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import type { ChatStreamHandlers, ChatTransport } from "./chat-stream";
 import { openChatStream } from "./chat-stream";
 import { onMockBlocks } from "./mock-blocks";
-import { onMockLine } from "./mock-chat-lines";
+import { onMockLine, onMockResync } from "./mock-chat-lines";
 import { isTauri } from "./tauri";
 
 /** Frames of the `chat_stream` command's channel (`LiveFrame` in live.rs). */
@@ -71,6 +71,7 @@ export function listenToChannel(
 					handlers.onMessage(line);
 				}
 			}),
+			onMockResync(handlers.onResync),
 		];
 		return () => {
 			for (const stop of stops) {

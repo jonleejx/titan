@@ -27,6 +27,8 @@ import {
 	withEmotes,
 	withoutPlayers,
 } from "./chat";
+import { linesShown } from "./chat-answers";
+import { readSpan } from "./chat-span";
 import type { StreamStatus } from "./chat-stream";
 import { readGap } from "./chat-stream";
 import { listenToChannel } from "./chat-transport";
@@ -77,6 +79,13 @@ export function useChatFeed(channel: string) {
 	 * `cursor.after` past them, this stays.
 	 */
 	const gap = useRef<string | null>(null);
+	/** Ids on screen, for `rereadShown`. */
+	const shownIds = useRef<string[]>([]);
+	/** Live updates were away: lines deleted meanwhile may still show (#6209). */
+	const unchecked = useRef(false);
+	useEffect(() => {
+		shownIds.current = items.map((item) => item.id);
+	}, [items]);
 
 	const open = useQuery({
 		gcTime: 0,
@@ -108,7 +117,8 @@ export function useChatFeed(channel: string) {
 		setViewers(openData.viewers);
 		setLive(openData.cursor.live ?? null);
 		setReady(true);
-	}, [openData, ready]);
+		linesShown(channel, openData.items);
+	}, [channel, openData, ready]);
 
 	/** New lines from the stream or a poll, each shown once, in id order. */
 	const addFresh = useCallback(
@@ -126,8 +136,9 @@ export function useChatFeed(channel: string) {
 			if (theirs && away()) {
 				setMarkerBefore((prev) => prev ?? theirs.id);
 			}
+			linesShown(channel, fresh);
 		},
-		[]
+		[channel]
 	);
 
 	/** Join, leave and hop lines not shown yet; returns them. */
@@ -175,9 +186,44 @@ export function useChatFeed(channel: string) {
 		[addFresh, addEvents, addMaps]
 	);
 
+	/**
+	 * The loaded part again. After a block or an unblock: lines of a player who
+	 * was blocked were never sent. They are old, so no marker and no cursor.
+	 * `dropGone`: lines titan.tf no longer has leave the screen.
+	 */
+	const rereadShown = useCallback(
+		async (stopped: () => boolean, dropGone = false) => {
+			const { before } = cursor.current;
+			if (!before) {
+				return;
+			}
+			await readSpan({
+				apply: ({ emotes: newEmotes, gone, items: page }) => {
+					const lines = unseen(page, seen.current);
+					if (lines.length > 0) {
+						setEmotes((prev) => withEmotes(prev, newEmotes));
+						setItems((prev) => [...prev, ...lines].sort(byId));
+					}
+					if (dropGone && gone.size > 0) {
+						// A blocked player's lines can come back with an unblock.
+						for (const id of gone) {
+							seen.current.delete(id);
+						}
+						setItems((prev) => prev.filter((m) => !gone.has(m.id)));
+					}
+				},
+				oldest: before,
+				read: (after) => call("chat_messages", { after, channel }),
+				shown: () => shownIds.current,
+				stopped,
+			});
+		},
+		[channel]
+	);
+
 	const catchUp = useCallback(
-		(stopped: () => boolean) =>
-			readGap({
+		async (stopped: () => boolean) => {
+			await readGap({
 				after: gap.current ?? cursor.current.after,
 				apply: applyRead,
 				read: (after) =>
@@ -187,34 +233,21 @@ export function useChatFeed(channel: string) {
 						eventsAfter: cursor.current.eventsAfter,
 					}),
 				stopped,
-			}),
-		[applyRead, channel]
-	);
-
-	/**
-	 * The loaded part again after a block or an unblock: lines of a player who
-	 * was blocked were never sent. They are old, so no marker and no cursor.
-	 */
-	const readSpan = useCallback(
-		async (stopped: () => boolean) => {
-			const { before } = cursor.current;
-			if (!before) {
+			});
+			if (!unchecked.current || stopped()) {
 				return;
 			}
-			await readGap({
-				after: before,
-				apply: (data: MessagesResponse) => {
-					const lines = unseen(data.items, seen.current);
-					if (lines.length > 0) {
-						setEmotes((prev) => withEmotes(prev, data.emotes));
-						setItems((prev) => [...prev, ...lines].sort(byId));
-					}
-				},
-				read: (after) => call("chat_messages", { after, channel }),
-				stopped,
-			});
+			unchecked.current = false;
+			let done = false;
+			try {
+				await rereadShown(stopped, true);
+				done = !stopped();
+			} finally {
+				// Cut off: the next catch-up does it.
+				unchecked.current ||= !done;
+			}
 		},
-		[channel]
+		[applyRead, channel, rereadShown]
 	);
 
 	const activity = useActivity();
@@ -248,7 +281,7 @@ export function useChatFeed(channel: string) {
 			onBlocks: (blocks) => {
 				setHidden(new Set(blocks.hidden));
 				// Offline: they are there the next time the channel opens.
-				readSpan(() => stopped).catch(() => undefined);
+				rereadShown(() => stopped).catch(() => undefined);
 			},
 			onDelete: ({ id }) => remove(id),
 			onMap: ({ item }) => addMaps([item]),
@@ -260,8 +293,10 @@ export function useChatFeed(channel: string) {
 			},
 			onMessage: ({ emotes: newEmotes, item }) => addFresh([item], newEmotes),
 			onPresence: ({ item }) => addEvents([item]),
-			// Missed events: read all that came after the last line shown.
+			// Missed events: read all that came after the last line shown, and
+			// look which of the lines shown were deleted.
 			onResync: () => {
+				unchecked.current = true;
 				gap.current ??= cursor.current.after;
 				catchUp(() => stopped).catch(() => {
 					if (!stopped) {
@@ -283,9 +318,9 @@ export function useChatFeed(channel: string) {
 		addEvents,
 		addMaps,
 		catchUp,
-		readSpan,
 		refetchPoll,
 		remove,
+		rereadShown,
 	]);
 
 	/** `beforePrepend` runs when the older lines are here, just before they show. */
