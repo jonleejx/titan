@@ -74,6 +74,7 @@ export const WRITES_NEED_STEAM: readonly string[] = [
 	"POST /api/market/posts/:id/bump",
 	"POST /api/market/posts/:id/close",
 	"POST /api/market/posts/:id/offers",
+	"POST /api/market/posts/:id/open",
 	"POST /api/market/trades",
 	"POST /api/market/trades/:id/accept",
 	"POST /api/market/trades/:id/cancel",

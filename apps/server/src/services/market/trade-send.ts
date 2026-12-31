@@ -239,7 +239,13 @@ const createOffer = Effect.fnUntraced(function* (
 			const { postId } = input;
 			if (postId) {
 				yield* tryFromPromise(
-					() => assertPostOfferRoom(postId, senderId, requestId, session),
+					() =>
+						assertPostOfferRoom(
+							postId,
+							{ partnerId, senderId },
+							requestId,
+							session
+						),
 					isMarketError
 				);
 			}

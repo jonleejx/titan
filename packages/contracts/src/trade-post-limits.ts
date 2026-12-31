@@ -30,12 +30,13 @@ export const TRADE_POST_BROADCAST_MINUTES = 10;
 export const TRADE_POST_STATUSES = ["open", "closed", "traded"] as const;
 export type TradePostStatus = (typeof TRADE_POST_STATUSES)[number];
 
-/** Why a post is closed: by its owner, by the expiry job, because every item left the inventory, or by staff. */
+/** Why a post is closed: by its owner, by the expiry job, because every item left the inventory, by staff, or because its owner is not in the guild it was for any more. */
 export const TRADE_POST_CLOSE_REASONS = [
 	"owner",
 	"expired",
 	"items_gone",
 	"staff",
+	"guild",
 ] as const;
 export type TradePostCloseReason = (typeof TRADE_POST_CLOSE_REASONS)[number];
 

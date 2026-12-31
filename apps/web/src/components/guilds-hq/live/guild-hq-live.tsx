@@ -23,6 +23,7 @@ import type { GuildEvents as Events } from "./guild-events";
 import type { GuildGiveaways as Giveaways } from "./guild-giveaways";
 import type { GuildPool as Pool } from "./guild-pool";
 import { GuildPosts, type GuildPostsPage } from "./guild-posts";
+import type { GuildTradePosts as TradePosts } from "./guild-trade-posts";
 import { hqFromDetail } from "./hq-from-detail";
 import { hqRivalParts } from "./rival-trophies";
 import { withoutViewer } from "./without-viewer";
@@ -49,6 +50,10 @@ const GuildGiveaways = dynamic(() =>
 /* Members only: the items they put together to give away (#6339). */
 const GuildPool = dynamic(() =>
 	import("./guild-pool").then((m) => m.GuildPool)
+);
+/* Members only: the trade posts that are for the guild alone (#6340). */
+const GuildTradePosts = dynamic(() =>
+	import("./guild-trade-posts").then((m) => m.GuildTradePosts)
 );
 /* Root in a guild they are not in: the same cards, nothing to take. */
 const GuildContractsLive = dynamic(() =>
@@ -77,6 +82,7 @@ export function GuildHqLive({
 	pool = null,
 	posts = null,
 	rivalTrophies = null,
+	tradePosts = null,
 }: {
 	/** The newest lines of the guild log; null when it was not read. */
 	activity?: GuildActivity | null;
@@ -96,6 +102,8 @@ export function GuildHqLive({
 	posts?: GuildPostsPage | null;
 	/** This week's rival and the shelf; null for a viewer who may not read them. */
 	rivalTrophies?: GuildRivalTrophies | null;
+	/** The guild-only trade posts; null when they were not read. */
+	tradePosts?: ComponentProps<typeof TradePosts>["initial"];
 }) {
 	const { guild, viewer } = detail;
 	const hq = useMemo(
@@ -184,6 +192,7 @@ export function GuildHqLive({
 						/>
 						<GuildGiveaways initial={giveaways} />
 						<GuildPool initial={pool} />
+						<GuildTradePosts initial={tradePosts} />
 					</>
 				) : null
 			}

@@ -10,6 +10,7 @@ import Link from "next/link";
 
 import { UserChip as PlayerChip } from "@/components/core/user-chip";
 import { ViewerDate } from "@/components/core/viewer-date";
+import { GuildOnlyMark } from "@/components/guilds/guild-only-mark";
 import { BackLink } from "@/components/site/back-link";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { RelativeTime } from "@/components/site/relative-time";
@@ -232,7 +233,12 @@ export function PostDetail({
 		<PageContainer className="space-y-4">
 			<BackLink href={BOARD_HREF as Route}>The Outpost</BackLink>
 			<PageHeader
-				badge={open && !stopped ? <OpenChip /> : <PostState post={post} />}
+				badge={
+					<>
+						{open && !stopped ? <OpenChip /> : <PostState post={post} />}
+						{post.guildOnly ? <GuildOnlyMark /> : null}
+					</>
+				}
 				className="pb-0"
 				description={statusLine(open, stopped)}
 				title="Trade post"

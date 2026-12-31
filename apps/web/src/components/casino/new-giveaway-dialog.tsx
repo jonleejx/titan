@@ -19,6 +19,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { type ComponentProps, useState } from "react";
+
+import { AudienceField } from "@/components/guilds/audience-field";
 import { useMe } from "@/hooks/use-me";
 import { useMyGuild } from "@/hooks/use-my-guild";
 import { useKeptDraft } from "@/hooks/use-session-draft";
@@ -53,37 +55,6 @@ const FROM_POOL = {
 	draft: "guild-pool-giveaway-draft",
 	placeholder: "This week's prize",
 };
-
-function AudienceField({
-	onChange,
-	tag,
-	value,
-}: {
-	onChange: (value: string) => void;
-	tag: string;
-	value: string;
-}) {
-	return (
-		<div className="space-y-1.5">
-			<Label htmlFor="ga-audience">Who can enter</Label>
-			<OptionSelect
-				id="ga-audience"
-				onValueChange={onChange}
-				options={[
-					{ label: "Everyone", value: EVERYONE },
-					{ label: `My guild, [${tag}]`, value: GUILD },
-				]}
-				value={value}
-			/>
-			{value === GUILD ? (
-				<p className="text-muted-foreground text-xs">
-					Only members see it, and they can enter after 24 hours in the guild.
-					You can't change this after the start.
-				</p>
-			) : null}
-		</div>
-	);
-}
 
 function EntriesField({
 	onChange,
@@ -252,9 +223,12 @@ export function NewGiveawayDialog({
 					</div>
 					{guild && !fromPool ? (
 						<AudienceField
-							onChange={setAudience}
+							guildOnly={guildOnly}
+							id="ga-audience"
+							label="Who can enter"
+							note="Only members see it, and they can enter after 24 hours in the guild. You can't change this after the start."
+							onChange={(own) => setAudience(own ? GUILD : EVERYONE)}
 							tag={guild.tag}
-							value={audience}
 						/>
 					) : null}
 					{open ? <GiveawayPicker {...picker} pool={pool} /> : null}

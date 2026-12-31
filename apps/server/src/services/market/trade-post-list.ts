@@ -11,13 +11,14 @@ import type {
 	TradePostSort,
 	TradePostStatus,
 } from "@hype/contracts/trade-posts";
-import { InventoryItemModel, TradePostModel } from "@hype/db";
+import { InventoryItemModel, TradePostModel, WITH_GUILD_ONLY } from "@hype/db";
 import { cursorFilter, cursorPage } from "@hype/db/lib/pagination";
 
 import { NOT_BROKEN } from "../inventory/broken";
 import { storeCatalog } from "../inventory/catalog-cache";
 import { NOT_WRAPPED } from "../inventory/wrapped";
 import { displayName, type Id, MarketError, toObjectId } from "./common";
+import { guildOf, inSightOf, ofGuild, opensPost } from "./guild-posts";
 import { offerStateOf, offersOfPost } from "./trade-post-offers";
 import { type ItemSearch, withoutHiddenMatches } from "./trade-post-sight";
 import { hasSummary, wantsSummary } from "./trade-post-text";
@@ -36,6 +37,8 @@ const CATALOG_PAGE = 30;
 export interface BoardQuery {
 	cursor?: string;
 	fulfil?: boolean;
+	/** Only the posts the viewer's guild shows its own members. */
+	guild?: boolean;
 	has?: string;
 	item?: string;
 	limit: number;
@@ -97,12 +100,28 @@ export async function searchedItemIds(search: string) {
 		.map((item) => toObjectId(item.id));
 }
 
+/** Which posts the viewer may find at all; null: none of what they ask for. */
+async function sightOf(
+	{ guild }: BoardQuery,
+	viewerId: Id | null
+): Promise<Record<string, unknown> | null> {
+	const guildId = await guildOf(viewerId);
+	if (guild) {
+		return guildId ? ofGuild(guildId) : null;
+	}
+	return inSightOf(guildId);
+}
+
 /** The board's filter, or null when it cannot match anything. */
 async function boardFilter(
 	query: BoardQuery,
 	viewerId: Id | null
 ): Promise<Record<string, unknown> | null> {
-	const and: Record<string, unknown>[] = [{ status: "open" }];
+	const sight = await sightOf(query, viewerId);
+	if (!sight) {
+		return null;
+	}
+	const and: Record<string, unknown>[] = [{ status: "open" }, sight];
 	if (query.user) {
 		and.push({ steamId: query.user });
 	}
@@ -171,7 +190,8 @@ async function itemSearches(query: BoardQuery): Promise<ItemSearch[]> {
 }
 
 /**
- * The public board: open posts, recently bumped (or newest) first. A post
+ * The board: open posts, recently bumped (or newest) first, with the ones the
+ * viewer's guild shows its members alone (#6340). A post
  * whose every item has left the poster's inventory is left out (the sweep
  * closes it within minutes), so a page can be a little shorter than `limit`.
  */
@@ -188,9 +208,11 @@ export async function listBoard(
 			? await withoutHiddenMatches(found, () => itemSearches(query), viewerId)
 			: found;
 	const field = sortField(query.sort);
-	const docs = await TradePostModel.find({
-		$and: [filter, cursorFilter(query.cursor, field, -1)],
-	})
+	const docs = await TradePostModel.find(
+		{ $and: [filter, cursorFilter(query.cursor, field, -1)] },
+		null,
+		WITH_GUILD_ONLY
+	)
 		.sort([
 			[field, -1],
 			["_id", -1],
@@ -214,15 +236,19 @@ export async function listOwnPosts(
 	userId: Id,
 	query: { cursor?: string; limit: number; status?: TradePostStatus }
 ): Promise<TradePostPage> {
-	const docs = await TradePostModel.find({
-		$and: [
-			{
-				userId: toObjectId(userId),
-				...(query.status ? { status: query.status } : {}),
-			},
-			cursorFilter(query.cursor, "createdAt", -1),
-		],
-	})
+	const docs = await TradePostModel.find(
+		{
+			$and: [
+				{
+					userId: toObjectId(userId),
+					...(query.status ? { status: query.status } : {}),
+				},
+				cursorFilter(query.cursor, "createdAt", -1),
+			],
+		},
+		null,
+		WITH_GUILD_ONLY
+	)
 		.sort({ createdAt: -1, _id: -1 })
 		.limit(query.limit + 1)
 		.lean<PostLean[]>();
@@ -236,18 +262,21 @@ export async function listOwnPosts(
 	};
 }
 
+/** Open posts for everyone: the same number for every reader. */
 export const countOpenPosts = (): Promise<number> =>
 	TradePostModel.countDocuments({ status: "open" });
 
 /**
  * One post by id or share code. A post that staff closed is hidden from
- * everyone but its owner and staff. Offers are listed for the owner only.
+ * everyone but its owner and staff, a guild-only post also from whoever is not
+ * in its guild. Offers are listed for the owner only.
  */
 export async function getPostDetail(
 	ref: string,
 	viewer: { id: Id; isStaff: boolean } | null
 ): Promise<TradePostDetail> {
-	const post = await findPostByRef(ref);
+	const found = await findPostByRef(ref, WITH_GUILD_ONLY);
+	const post = found && (await opensPost(found, viewer)) ? found : null;
 	const isOwner = Boolean(
 		post && viewer && String(post.userId) === String(viewer.id)
 	);
@@ -273,10 +302,14 @@ export async function getPostDetail(
 	};
 }
 
-/** The post behind an id or code, for the owner-only and offer routes. */
-export async function requirePost(ref: string): Promise<PostLean> {
-	const post = await findPostByRef(ref);
-	if (!post) {
+/** The post behind an id or code, for a player who makes an offer from it. */
+export async function requirePost(
+	ref: string,
+	viewerId: Id | null = null
+): Promise<PostLean> {
+	const post = await findPostByRef(ref, WITH_GUILD_ONLY);
+	const viewer = viewerId === null ? null : { id: viewerId, isStaff: false };
+	if (!(post && (await opensPost(post, viewer)))) {
 		throw new MarketError(404, "NOT_FOUND", "This trade post does not exist.");
 	}
 	return post;

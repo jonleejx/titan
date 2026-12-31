@@ -21,6 +21,7 @@ import { getActiveBan } from "../core/bans";
 import { cancelGuildEvents } from "../events/guild-exits";
 import { dropGuildPlots } from "../farm/guild-plots";
 import { guildLeavesStadiums } from "../inventory/pets/stadium-exits";
+import { disbandGuildPosts } from "../market/guild-post-exits";
 import {
 	guildChatDeleted,
 	guildChatMemberChanged,
@@ -353,6 +354,8 @@ export async function deleteGuild(
 		members.map((m) => m.userId),
 		session
 	);
+	// Its own trade posts close (#6340).
+	await disbandGuildPosts(guild._id, session);
 	await deleteGuildSocial(guild._id, byId, session);
 	await withdrawAnnouncement(guild._id, byId, session);
 	await notifyAll(
