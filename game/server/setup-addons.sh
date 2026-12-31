@@ -337,7 +337,7 @@ addons_install() {
 	# The #708 game modes (M_*, titantf/titan#593). Extensions load only when a mode plugin asks for them:
 	# Source Scramble for mannvsmann (ctf_), BotController for jse_jumpbot (jump_), LoadSoundScript for tfgo
 	# (de_), tank.ext for Stop That Tank (pl_, plr_; its plugin stays the archive's, its gamedata is this repo's).
-	# MannVsMann and Randomizer: phrases, configs and MannVsMann's plugin from the release, gamedata from this repo (setup.sh,
+	# MannVsMann and Randomizer: phrases and configs from the release, gamedata from this repo (setup.sh,
 	# the same files). Gun Game: tfgungame-redux with its weapon list, the archive's had none. steamtools-noop:
 	# chill/trade_.cfg loads it before portalmod_gun, which calls SteamTools (never installed) when a map starts.
 	if [[ -n ${M_SS:-} ]]; then
@@ -360,7 +360,11 @@ addons_install() {
 		[[ -f $SM/extensions/socket.ext.so ]] || tf2_install "$M_SOCK" "$SM/extensions/"
 		as_tf2 mkdir -p "$SM/plugins/disabled/mannvsmann" "$SM/plugins/disabled/randomizer" "$SM/plugins/disabled/gungame" "$SM/plugins/disabled/jump" \
 			"$SM/configs/randomizer" "$SM/translations/ru" "$SM/translations/pt" "$TF/scripts/items"
-		tf2_install "$x/mvm/$a/plugins/mannvsmann.smx" "$SM/plugins/disabled/mannvsmann/"
+		# MannVsMann is our build of the release's source: no script error for a sound of a player who left (plugins/mannvsmann, #6331).
+		bash "$G/scripts/compile-mannvsmann.sh" "$BUILD/sm/addons/sourcemod/scripting/spcomp64" "$x/mannvsmann.smx" >>"$LOG" 2>&1 \
+			|| { say "MannVsMann compile FAILED (see $LOG)"; exit 1; }
+		chmod a+r "$x/mannvsmann.smx"
+		tf2_install "$x/mannvsmann.smx" "$SM/plugins/disabled/mannvsmann/"
 		tf2_install "$x/mvm/$a/translations/mannvsmann.phrases.txt" "$x/rnd/$a/translations/randomizer.phrases.txt" "$M_GG_TR" "$SM/translations/"
 		tf2_install "$x/mvm/scripts/items/mvm_upgrades_custom.txt" "$TF/scripts/items/"
 		# Randomizer is our build of the release's source: no class gets a weapon it has no pose for (plugins/randomizer, #2904).
