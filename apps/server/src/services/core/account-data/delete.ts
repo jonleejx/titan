@@ -30,6 +30,7 @@ import { refundBountiesOn } from "../../game/casino/bounty-refund";
 import { leaveGuildForDeletion } from "../../guilds/account-deletion";
 import { playerLeavesStadiums } from "../../inventory/pets/stadium-exits";
 import { eraseLiveTrades } from "../../market/live-trade-close";
+import { eraseAppsOf } from "../../oauth-apps/apps";
 import { eraseDrafts } from "../../social/draft-pictures";
 import { leaveAllGroups } from "../../social/groups/leave";
 import { dropDiscordRelays } from "../../support/relay-drop";
@@ -332,6 +333,15 @@ async function leaveTogether(userId: mongoose.Types.ObjectId, tally: Tally) {
 	}
 }
 
+/** Before the plans: what others share with their apps names only the app. */
+async function eraseApps(userId: mongoose.Types.ObjectId, tally: Tally) {
+	try {
+		bump(tally.deleted, "oauthClient", await eraseAppsOf(userId));
+	} catch {
+		tally.failed.push("oauthClient");
+	}
+}
+
 /**
  * Erase the account of `subject`: every planned collection, then the account
  * itself. When a step on the player's own rows fails, the account is left in
@@ -405,14 +415,17 @@ export async function eraseAccount(
 	} catch {
 		tally.failed.push("event_registrations");
 	}
+	await eraseApps(subject.userId, tally);
 	await endRaid(subject.userId, tally);
 	// Rows that stay for the retry: a member whose guild still counts them,
 	// referrals whose new player was not told, answers an event still counts,
-	// and a raid with coins of another player.
+	// apps other players still share with, and a raid with coins of another
+	// player.
 	const kept = [
 		"event_registrations",
 		"fortune_boards",
 		"guild_members",
+		"oauthClient",
 		"referrals",
 	].filter((name) => tally.failed.includes(name));
 	for (const plan of active.filter((p) => !kept.includes(p.collection))) {
