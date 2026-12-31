@@ -45,8 +45,8 @@ import {
 } from "@/components/site/infinite-list";
 import { QueryView } from "@/components/site/query-state";
 import { api } from "@/lib/api-client";
-import { formatDateTime } from "@/lib/format";
 import { toast } from "@/lib/toast";
+import { formatViewerDateTime } from "@/lib/utc";
 
 import { CouponEditDialog } from "./admin-coupon-edit";
 import type { AdminCoupon, CouponState } from "./exchange/types";
@@ -320,7 +320,9 @@ export function AdminCoupons({ isRoot }: { isRoot: boolean }) {
 												{usesLabel(c)}
 											</StackCell>
 											<StackCell label="Expires">
-												{c.expiresAt ? formatDateTime(c.expiresAt) : "Never"}
+												{c.expiresAt
+													? formatViewerDateTime(c.expiresAt)
+													: "Never"}
 											</StackCell>
 											<StackCell>
 												<div className="flex justify-end gap-1.5">

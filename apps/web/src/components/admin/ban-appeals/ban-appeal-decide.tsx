@@ -25,6 +25,7 @@ import {
 	type ChoiceText,
 	useReasonDraft,
 } from "@/components/admin/kit/answer-form";
+import { StaffTime } from "@/components/admin/kit/staff-time";
 import {
 	BAN_LENGTHS,
 	BAN_UNITS,
@@ -34,7 +35,6 @@ import {
 	customLengthProblem,
 } from "@/components/admin/people/ban-length";
 import { SimpleSelect } from "@/components/admin/simple-select";
-import { ViewerDate } from "@/components/core/viewer-date";
 import { toast } from "@/lib/toast";
 
 import { useDecideBanAppeal } from "./use-ban-appeals";
@@ -124,7 +124,8 @@ function EndsField({
 					{ends ? (
 						<>
 							{" "}
-							Without this it ends <ViewerDate at={ends} format="time" />.
+							Without this it ends{" "}
+							<StaffTime date={ends} line relative={false} />.
 						</>
 					) : null}
 				</FieldDescription>

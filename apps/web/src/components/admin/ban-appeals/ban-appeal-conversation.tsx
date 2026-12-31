@@ -13,7 +13,7 @@ import { ReplyIcon } from "lucide-react";
 import { useId } from "react";
 
 import { CaseSection, FoldSection } from "@/components/admin/kit/case-card";
-import { ViewerDate } from "@/components/core/viewer-date";
+import { StaffTime } from "@/components/admin/kit/staff-time";
 import { MarkdownEditor } from "@/components/social/markdown-editor";
 import { useFormErrors } from "@/hooks/use-form-errors";
 import { useMe } from "@/hooks/use-me";
@@ -137,10 +137,11 @@ export function StaffNotes({ appeal }: { appeal: AdminBanAppealDetail }) {
 						<li className="min-w-0" key={note.id}>
 							<p className="flex flex-wrap items-baseline gap-x-2">
 								<span className="font-medium">{note.author}</span>
-								<ViewerDate
-									at={note.createdAt}
+								<StaffTime
 									className="text-muted-foreground text-xs"
-									format="time"
+									date={note.createdAt}
+									line
+									relative={false}
 								/>
 							</p>
 							<p className="whitespace-pre-wrap break-words">{note.text}</p>

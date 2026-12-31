@@ -32,7 +32,7 @@ import {
 	QueryState,
 	SkeletonList,
 } from "@/components/site/query-state";
-import { formatDate } from "@/lib/format";
+import { formatViewerDate } from "@/lib/utc";
 
 import {
 	DATE_OPTIONS,
@@ -176,7 +176,7 @@ function Row({ row }: { row: ApplicationRow }) {
 					{positionText(row.position)}
 				</span>
 				<span className="text-muted-foreground">
-					{formatDate(row.createdAt)}
+					{formatViewerDate(row.createdAt)}
 				</span>
 				<Eligible row={row} />
 				<span className="flex flex-wrap gap-1">

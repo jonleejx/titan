@@ -39,9 +39,9 @@ import {
 import { RelativeTime } from "@/components/site/relative-time";
 import { api } from "@/lib/api-client";
 import { useAttemptKey } from "@/lib/attempt-keys";
-import { formatDate } from "@/lib/format";
 import { changeLists } from "@/lib/instant-save";
 import { toast } from "@/lib/toast";
+import { formatViewerDate } from "@/lib/utc";
 
 export const IP_BANS_KEY = ["admin", "ip-bans"] as const;
 
@@ -164,12 +164,14 @@ export function IpBanList({
 
 function endText(row: IpBanRow): string {
 	if (row.liftedAt) {
-		return `Lifted by ${row.liftedBy?.name ?? "staff"} on ${formatDate(row.liftedAt)}`;
+		return `Lifted by ${row.liftedBy?.name ?? "staff"} on ${formatViewerDate(row.liftedAt)}`;
 	}
 	if (!row.active) {
 		return row.player ? "Ended with the player's ban" : "Ran out";
 	}
-	return row.expiresAt ? `Until ${formatDate(row.expiresAt)}` : "Permanent";
+	return row.expiresAt
+		? `Until ${formatViewerDate(row.expiresAt)}`
+		: "Permanent";
 }
 
 function IpBanCard({ row, canLift }: { row: IpBanRow; canLift: boolean }) {

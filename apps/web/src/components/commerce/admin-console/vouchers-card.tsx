@@ -40,8 +40,8 @@ import { Credits, Num } from "@/components/core/num";
 import { ReasonDialog } from "@/components/core/reason-dialog";
 import { QueryView } from "@/components/site/query-state";
 import { api } from "@/lib/api-client";
-import { formatDateTime } from "@/lib/format";
 import { toast } from "@/lib/toast";
+import { formatViewerDateTime } from "@/lib/utc";
 
 import { toastError } from "../use-api-error";
 import { coversText, discountText } from "../voucher-text";
@@ -165,7 +165,7 @@ function VoucherRow({ row }: { row: AdminVoucher }) {
 			<StackCell className="tabular-nums" label="Taken off">
 				<Credits cents={row.givenCents} />
 			</StackCell>
-			<StackCell label="Ends">{formatDateTime(row.expiresAt)}</StackCell>
+			<StackCell label="Ends">{formatViewerDateTime(row.expiresAt)}</StackCell>
 			<StackCell label="State">
 				<Badge variant={state.variant}>{state.label}</Badge>
 			</StackCell>

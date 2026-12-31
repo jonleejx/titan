@@ -25,9 +25,9 @@ import { zonePlace } from "@/lib/zone";
 
 const STATUSES: [ServerStatus, string][] = [
 	["active", "Active"],
-	["pending_setup", "Pending Setup"],
-	["pending_payment", "Pending Payment"],
-	["pending_cancellation", "Pending Cancellation"],
+	["pending_setup", "Pending setup"],
+	["pending_payment", "Pending payment"],
+	["pending_cancellation", "Pending cancellation"],
 	["expired", "Expired"],
 	["cancelled", "Cancelled"],
 ];

@@ -349,7 +349,8 @@ export function LedgerChartPanel({
 }: {
 	currency: LedgerCurrency;
 	from?: string;
-	onCurrencyChange: (currency: LedgerCurrency) => void;
+	/** Left out where the page picks the currency: no second row of them. */
+	onCurrencyChange?: (currency: LedgerCurrency) => void;
 	/** `/api/commerce/ledger/chart` or the staff one of a player. */
 	path: string;
 	to?: string;
@@ -380,26 +381,30 @@ export function LedgerChartPanel({
 		>
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<h2 className="font-semibold text-base" id={headingId}>
-					Balance over time
+					{onCurrencyChange
+						? "Balance over time"
+						: `${CURRENCY_LABELS[currency]} over time`}
 				</h2>
-				<fieldset className="flex flex-wrap gap-1">
-					<legend className="sr-only">Currency shown in the chart</legend>
-					{LEDGER_CURRENCIES.map((c) => (
-						<Button
-							aria-pressed={c === currency}
-							key={c}
-							onClick={() => {
-								setActive(null);
-								onCurrencyChange(c);
-							}}
-							size="sm"
-							type="button"
-							variant={c === currency ? "secondary" : "ghost"}
-						>
-							{CURRENCY_LABELS[c]}
-						</Button>
-					))}
-				</fieldset>
+				{onCurrencyChange ? (
+					<fieldset className="flex flex-wrap gap-1">
+						<legend className="sr-only">Currency shown in the chart</legend>
+						{LEDGER_CURRENCIES.map((c) => (
+							<Button
+								aria-pressed={c === currency}
+								key={c}
+								onClick={() => {
+									setActive(null);
+									onCurrencyChange(c);
+								}}
+								size="sm"
+								type="button"
+								variant={c === currency ? "secondary" : "ghost"}
+							>
+								{CURRENCY_LABELS[c]}
+							</Button>
+						))}
+					</fieldset>
+				) : null}
 			</div>
 			<QueryView
 				data={data}

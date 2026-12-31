@@ -13,7 +13,6 @@ import { StaffTime } from "@/components/admin/kit/staff-time";
 import { StatusPill } from "@/components/admin/kit/status-pill";
 import { toastError } from "@/components/commerce/use-api-error";
 import { ReasonDialog } from "@/components/core/reason-dialog";
-import { ViewerDate } from "@/components/core/viewer-date";
 import { api } from "@/lib/api-client";
 import { useAttemptKey } from "@/lib/attempt-keys";
 import { toast } from "@/lib/toast";
@@ -45,7 +44,7 @@ export function TradeBanDetails({
 						{ban.expiresAt ? (
 							<>
 								{ban.active ? "until" : "was until"}{" "}
-								<ViewerDate at={ban.expiresAt} format="time" />
+								<StaffTime date={ban.expiresAt} line relative={false} />
 							</>
 						) : (
 							"no end date"
