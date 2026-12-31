@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { MessagesResponse } from "@hype/contracts/chat";
 
-import { goneLines, idBefore, readSpan } from "./chat-span";
+import { readSpan } from "./chat-span";
 
 const PAGE = 2;
 
@@ -70,18 +70,4 @@ describe("reading the loaded lines again", () => {
 		});
 		expect(gone).toEqual([]);
 	});
-});
-
-test("a page says nothing about lines past its end", () => {
-	const first = page(ids(1, 2, 3, 4), id(0));
-	expect([...goneLines(ids(1, 2, 3, 4), id(0), first)]).toEqual([]);
-	const nowhere = { ...first, cursor: { ...first.cursor, after: null } };
-	expect([...goneLines(ids(1, 9), id(0), nowhere)]).toEqual([]);
-});
-
-test("the id before another", () => {
-	expect(idBefore("6ade8b360000000000000010")).toBe("6ade8b36000000000000000f");
-	expect(idBefore("6ade8b370000000000000000")).toBe("6ade8b36ffffffffffffffff");
-	expect(idBefore(id(0))).toBe(id(0));
-	expect(idBefore("other")).toBe("other");
 });

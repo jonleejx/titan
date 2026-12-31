@@ -29,9 +29,9 @@ export interface GapPlace {
 }
 
 /** Runs `work` after `ms`; the answer calls it off. */
-type Later = (work: () => void, ms: number) => () => void;
+export type Later = (work: () => void, ms: number) => () => void;
 
-const later: Later = (work, ms) => {
+export const later: Later = (work, ms) => {
 	const timer = setTimeout(work, ms);
 	return () => clearTimeout(timer);
 };

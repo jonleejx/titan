@@ -1,45 +1,10 @@
 // Reads the loaded part of a channel again, for what changed in it while live
 // updates were away: lines that were deleted (#6209) or can be shown now.
 import type { MessagesResponse } from "@hype/contracts/chat";
+import { goneLines, idBefore } from "@hype/site/components/chat/loaded-lines";
 
 import { laterId } from "./chat";
 import { readGap } from "./chat-stream";
-
-const OBJECT_ID = /^[0-9a-f]{24}$/iu;
-
-/** The id right before `id`, so that a read after it starts with `id`. */
-export function idBefore(id: string): string {
-	const value = OBJECT_ID.test(id) ? BigInt(`0x${id}`) : BigInt(0);
-	return value > BigInt(0)
-		? (value - BigInt(1)).toString(16).padStart(24, "0")
-		: id;
-}
-
-/**
- * Lines of `shown` that titan.tf no longer has, by one page read after `after`.
- * Nothing is said about lines past the end of the page, and `shown` has to be
- * from before the page was asked for: a line may come in while it is read.
- */
-export function goneLines(
-	shown: readonly string[],
-	after: string,
-	{
-		cursor,
-		hasMore,
-		items,
-	}: Pick<MessagesResponse, "cursor" | "hasMore" | "items">
-): ReadonlySet<string> {
-	if (hasMore && !cursor.after) {
-		return new Set();
-	}
-	const end = hasMore ? cursor.after : null;
-	const there = new Set(items.map((item) => item.id));
-	return new Set(
-		shown.filter(
-			(id) => id > after && (end === null || id <= end) && !there.has(id)
-		)
-	);
-}
 
 type Page = MessagesResponse & { gone: ReadonlySet<string> };
 
