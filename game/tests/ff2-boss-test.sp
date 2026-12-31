@@ -1,5 +1,5 @@
-// Test plugin of game/tests/ff2-climb.sh (titantf/titan#6298): what a sniper rifle, the Disciplinary Action and
-// the Kunai do in a fight against a boss of the real Freak Fortress 2 with tf2x10. Never on a live server.
+// Test plugin of game/tests/ff2-climb.sh (titantf/titan#6298): what a sniper rifle, the Disciplinary Action, the
+// Market Gardener and the Kunai do in a fight against a boss of the real Freak Fortress 2 with tf2x10. Never on a live server.
 //
 // Bots join and stand still. When a round runs, this plugin gives one of them the number of a weapon and lets it hit the
 // boss. It starts by itself and logs "CL ok: <check>", "CL FAILED: <check>", "CL look: <fact>" and "CL done".
@@ -21,6 +21,7 @@
 native int FF2_GetBossIndex(int client);
 native int FF2_GetRoundState();
 native float FF2_GetClientGlow(int client);
+native bool TF2Attrib_SetByName(int entity, const char[] name, float value);
 
 enum
 {
@@ -30,7 +31,8 @@ enum
 	Step_Shovel,
 	Step_Whip,
 	Step_Rocket,
-	Step_RocketLate,
+	Step_Ground,
+	Step_Air,
 	Step_Kunai,
 	Step_Decay,
 	Step_Done
@@ -45,14 +47,24 @@ bool g_bAttack;
 float g_flLook[3];   // of the boss and of the one behind him
 int g_iStab;         // damage of the last backstab, 0 for none since the step began
 int g_iHealth;       // of the Spy
-int g_iSwings;       // of the Spy since the step began
 float g_flSwitched;  // when the soldier had the rocket launcher in the hand
+float g_flReady;     // how long until it could fire then
+float g_flCrits;     // when he last had crits
+bool g_bAir;         // he is to hit in a rocket jump
+float g_flHang[3];   // where he hangs in it
+int g_iTexts[2];     // Market Gardener texts since the step began: the soldier's and the boss's
+int g_iDonks[2];     // and sounds
+int g_iOthers;       // texts and sounds that came to anybody else
+bool g_bCrit;        // the last hit was a crit
+bool g_bJump;        // and he was in a rocket jump then
+
+#include "ff2-boss-test/garden.sp"
 
 public Plugin myinfo =
 {
 	name = "Titan test: hits on the boss",
 	author = "Titan",
-	description = "What three weapons do in a fight against a boss",
+	description = "What four weapons do in a fight against a boss",
 	version = "1.0.0",
 	url = "https://titan.tf"
 };
@@ -60,6 +72,8 @@ public Plugin myinfo =
 public void OnPluginStart()
 {
 	HookEvent("player_hurt", OnHurt);
+	HookUserMessage(GetUserMessageId("HudMsg"), OnText);
+	AddNormalSoundHook(OnSound);
 }
 
 public void OnMapStart()
@@ -176,7 +190,6 @@ bool Behind(int boss, int client)
 			TF2_RemoveCondition(client, TFCond_Cloaked); // a Spy bot cloaks before its turn, and cannot stab then
 			TF2_RemoveCondition(client, TFCond_Disguised);
 			g_iStab = 0;
-			g_iSwings = 0;
 			SDKUnhook(client, SDKHook_WeaponCanSwitchTo, OnSwitch);
 			SDKHook(client, SDKHook_WeaponCanSwitchTo, OnSwitch);
 			g_bAttack = true;
@@ -197,9 +210,11 @@ void OnHurt(Event event, const char[] name, bool dontBroadcast)
 	{
 		return;
 	}
-	if (event.GetInt("custom") == TF_CUSTOM_BACKSTAB)
+	if (event.GetInt("custom") == TF_CUSTOM_BACKSTAB || g_iStep == Step_Ground || g_iStep == Step_Air)
 	{
 		g_iStab = event.GetInt("damageamount");
+		g_bCrit = event.GetBool("crit");
+		g_bJump = TF2_IsPlayerInCondition(GetClientOfUserId(g_iWho), TFCond_BlastJumping);
 		g_bAttack = false;
 	}
 }
@@ -210,62 +225,7 @@ Action OnSwitch(int client, int weapon)
 	return g_bAttack && weapon != GetPlayerWeaponSlot(client, g_iSlot) ? Plugin_Handled : Plugin_Continue;
 }
 
-/** The Spy, once a second while no stab has come. */
-void Watch(int boss, int client)
-{
-	static float last;
-	float now = GetGameTime();
-	if (now - last < 1.0 && now >= last)
-	{
-		return;
-	}
-	last = now;
-	int weapon = GetPlayerWeaponSlot(client, g_iSlot);
-	LogMessage("CL look: %.1f s: next stab in %.2f, next attack in %.2f, visible in %.2f, buttons %d, conditions %d, ready %d, boss %d health", now - g_flSince,
-		GetEntPropFloat(weapon, Prop_Send, "m_flNextPrimaryAttack") - now, GetEntPropFloat(client, Prop_Send, "m_flNextAttack") - now,
-		GetEntPropFloat(client, Prop_Send, "m_flInvisChangeCompleteTime") - now, GetClientButtons(client),
-		GetEntProp(client, Prop_Send, "m_nPlayerCond"), GetEntProp(weapon, Prop_Send, "m_bReadyToBackstab"), GetClientHealth(boss));
-}
-
-/** Why no stab came: what the knife reaches, and what keeps the boss safe. */
-void Missed(int boss, int client)
-{
-	float eye[3], look[3], ahead[3];
-	GetClientEyePosition(client, eye);
-	GetClientEyeAngles(client, look);
-	GetAngleVectors(look, ahead, NULL_VECTOR, NULL_VECTOR);
-	ScaleVector(ahead, 48.0);
-	AddVectors(eye, ahead, ahead);
-	Handle trace = TR_TraceRayFilterEx(eye, ahead, MASK_SOLID, RayType_EndPoint, NotSelf, client);
-	int hit = TR_DidHit(trace) ? TR_GetEntityIndex(trace) : -1;
-	delete trace;
-	float at[3], low[3], high[3];
-	GetClientAbsOrigin(boss, at);
-	GetClientMins(boss, low);
-	GetClientMaxs(boss, high);
-	LogMessage("CL look: %d swings, the knife reaches %d and the boss is %d, look %.0f %.0f of %.0f %.0f, eye %.0f %.0f %.0f", g_iSwings, hit,
-		boss, look[0], look[1], g_flLook[0], g_flLook[1], eye[0], eye[1], eye[2]);
-	LogMessage("CL look: boss at %.0f %.0f %.0f, %.0f wide, %.0f high, teams %d and %d, takedamage %d, uber %d, preround %d", at[0], at[1],
-		at[2], high[0] - low[0], high[2] - low[2], GetClientTeam(boss), GetClientTeam(client), GetEntProp(boss, Prop_Data, "m_takedamage"),
-		TF2_IsPlayerInCondition(boss, TFCond_Ubercharged) || TF2_IsPlayerInCondition(boss, TFCond_UberchargedHidden),
-		GameRules_GetProp("m_bInWaitingForPlayers", 1));
-}
-
-bool NotSelf(int entity, int mask, int self)
-{
-	return entity != self;
-}
-
-public Action TF2_CalcIsAttackCritical(int client, int weapon, char[] name, bool &result)
-{
-	if (g_bAttack && GetClientUserId(client) == g_iWho)
-	{
-		g_iSwings++;
-	}
-	return Plugin_Continue;
-}
-
-/** There was a backstab. False while there is none yet. */
+/** There was a hit, for the Spy a backstab. False while there is none yet. */
 bool Stabbed(int boss, const char[] what)
 {
 	if (g_iStab == 0)
@@ -276,15 +236,10 @@ bool Stabbed(int boss, const char[] what)
 			float from[3], to[3];
 			GetClientAbsOrigin(client, from);
 			GetClientAbsOrigin(boss, to);
-			Check(false, "%s: there is a backstab (%.0f units apart, knife in the hand %d, cloaked %d, next attack in %.1f)", what,
+			Check(false, "%s: there is a hit (%.0f units apart, knife in the hand %d, cloaked %d, next attack in %.1f)", what,
 				GetVectorDistance(from, to), Holds(client), TF2_IsPlayerInCondition(client, TFCond_Cloaked),
 				GetEntPropFloat(GetPlayerWeaponSlot(client, g_iSlot), Prop_Send, "m_flNextPrimaryAttack") - GetGameTime());
-			Missed(boss, client);
 			Finish();
-		}
-		else
-		{
-			Watch(boss, GetClientOfUserId(g_iWho));
 		}
 		return false;
 	}
@@ -364,6 +319,7 @@ void Step(int boss, int client, float waited)
 			}
 			Check(Holds(client) && !Crits(client), "the shovel gives no crits");
 			Item(client, TFWeaponSlot_Melee, 447);
+			TF2Attrib_SetByName(GetPlayerWeaponSlot(client, TFWeaponSlot_Melee), "deploy time decreased", 0.05); // as in the weapon list
 			Go(Step_Whip);
 		}
 		case Step_Whip:
@@ -379,31 +335,25 @@ void Step(int boss, int client, float waited)
 		}
 		case Step_Rocket:
 		{
-			if (g_flSwitched == 0.0 && Holds(client))
+			if (waited < 2.0)
 			{
-				g_flSwitched = GetGameTime();
+				return;
 			}
-			if (waited > 3.0 || (g_flSwitched > 0.0 && GetGameTime() - g_flSwitched > 0.45))
-			{
-				Check(g_flSwitched > 0.0 && Crits(client), "the crits are still there half a second after the switch to the rocket launcher");
-				Go(Step_RocketLate);
-			}
+			float crits = g_flCrits - g_flSwitched;
+			Check(g_flSwitched > 0.0 && crits > 0.33 && crits < 0.5, "the crits stay 0.4 seconds after the switch to the rocket launcher (%.2f)", crits);
+			Check(g_flReady < 0.3, "the rocket launcher can fire before that (after %.2f)", g_flReady);
+			g_iSlot = TFWeaponSlot_Melee;
+			Item(client, TFWeaponSlot_Melee, 416);
+			TF2Attrib_SetByName(GetPlayerWeaponSlot(client, TFWeaponSlot_Melee), "mod crit while airborne", 1.0);
+			Go(Step_Ground);
 		}
-		case Step_RocketLate:
+		case Step_Ground:
 		{
-			if (waited < 1.0)
-			{
-				return;
-			}
-			Check(!Crits(client), "the crits are gone one and a half seconds after it");
-			if (!Turn(TFClass_Spy, TFWeaponSlot_Melee))
-			{
-				Check(false, "there is a Spy");
-				Finish();
-				return;
-			}
-			Item(GetClientOfUserId(g_iWho), TFWeaponSlot_Melee, 356);
-			Go(Step_Kunai);
+			Garden(boss, client, waited, false);
+		}
+		case Step_Air:
+		{
+			Garden(boss, client, waited, true);
 		}
 		case Step_Kunai:
 		{
@@ -471,12 +421,25 @@ public Action OnPlayerRunCmd(int client, int &buttons, int &impulse, float vel[3
 	}
 	if (who == g_iWho)
 	{
+		bool ready = !g_bAir || Hang(client);
+		if (g_iStep == Step_Rocket && Holds(client))
+		{
+			if (g_flSwitched == 0.0)
+			{
+				g_flSwitched = GetGameTime();
+				g_flReady = GetEntPropFloat(GetPlayerWeaponSlot(client, g_iSlot), Prop_Send, "m_flNextPrimaryAttack") - g_flSwitched;
+			}
+			if (Crits(client))
+			{
+				g_flCrits = GetGameTime();
+			}
+		}
 		int held = GetPlayerWeaponSlot(client, g_iSlot);
 		if (held > 0 && GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon") != held)
 		{
 			weapon = held; // take it in the hand
 		}
-		else if (g_bAttack)
+		else if (g_bAttack && ready)
 		{
 			buttons = IN_ATTACK;
 		}

@@ -478,6 +478,12 @@ describe("FF2 Rewrite 1.3.319 (titantf/titan#626)", () => {
 			expect(list).toContain(`\n\t"${rifle}"`);
 			expect(boss).toContain(`index != ${rifle}`);
 		}
+		// Only a crit in the air is a market garden, and only the two players hear of it.
+		expect(boss).toContain(
+			'event.GetBool("crit") && TF2_IsPlayerInCondition(attacker, TFCond_BlastJumping)'
+		);
+		expect(boss.match(/EmitGameSoundToClient\(/g)).toHaveLength(2);
+		expect(boss).not.toContain("ToAll(");
 	});
 
 	test("the FF2 gamedata is the release's", () => {
