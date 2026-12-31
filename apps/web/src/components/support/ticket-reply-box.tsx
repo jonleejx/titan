@@ -12,6 +12,7 @@ import {
 	type TicketMode,
 	ticketPath,
 } from "@/components/support/close-ticket";
+import { ticketChanged } from "@/components/support/ticket-lists";
 import { useSubmit } from "@/components/support/use-submit";
 import { useKeptAttempt } from "@/hooks/use-kept-attempt";
 import { useMe } from "@/hooks/use-me";
@@ -66,9 +67,7 @@ export function TicketReplyBox({
 	);
 	const changed = () => {
 		onChanged?.();
-		if (staleKey) {
-			queryClient.invalidateQueries({ queryKey: staleKey });
-		}
+		ticketChanged(queryClient, staleKey);
 		router.refresh();
 	};
 	// Closing was refused: show the new answer, the typed text stays.

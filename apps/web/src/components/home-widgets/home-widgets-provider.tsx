@@ -23,6 +23,7 @@ import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api-client";
 import {
 	type ArrangedWidgets,
+	afterSave,
 	arrangeWidgets,
 	newerLayout,
 } from "@/lib/home-widgets";
@@ -89,7 +90,9 @@ export function HomeWidgetsProvider({
 		staleTime: 60_000,
 	});
 	const [local, setLocal] = useState<NavLayout | null>(null);
-	const [editing, setEditing] = useState(false);
+	/** The last edit made here, also while an older one is being saved. */
+	const own = useRef<NavLayout | null>(null);
+	const [editing, setEditingHere] = useState(false);
 	const layout = signedIn
 		? newerLayout(local, data ? data.home : initial)
 		: null;
@@ -112,6 +115,7 @@ export function HomeWidgetsProvider({
 			if (!(next && owner) || next === before) {
 				return;
 			}
+			own.current = next;
 			latest.current = next;
 			setLocal(next);
 			saves.later(async () => {
@@ -122,11 +126,15 @@ export function HomeWidgetsProvider({
 				// Coming straight back to home shows the edit, not the old layout.
 				keep(next);
 				try {
-					keep(
-						await api.put<NavLayout>(navLayoutPath("home"), next, {
-							keepalive: true,
-						})
-					);
+					const stored = await api.put<NavLayout>(navLayoutPath("home"), next, {
+						keepalive: true,
+					});
+					// An edit made during this save stays, with its own save to come.
+					const kept = afterSave(own.current, next, stored);
+					own.current = kept;
+					latest.current = kept;
+					setLocal(kept);
+					keep(kept);
 				} catch {
 					toast.error(
 						t(
@@ -139,6 +147,18 @@ export function HomeWidgetsProvider({
 		[client, owner, queryKey, saves, t]
 	);
 
+	const setEditing = useCallback<HomeWidgetsState["setEditing"]>(
+		(open) => {
+			setEditingHere(open);
+			if (open) {
+				// A save sends the whole layout: start from what another tab or
+				// device saved since this page loaded.
+				client.invalidateQueries({ queryKey });
+			}
+		},
+		[client, queryKey]
+	);
+
 	const value = useMemo<HomeWidgetsState>(
 		() => ({
 			...arrangeWidgets(layout),
@@ -148,7 +168,7 @@ export function HomeWidgetsProvider({
 			setEditing,
 			signedIn,
 		}),
-		[edit, editing, layout, signedIn]
+		[edit, editing, layout, setEditing, signedIn]
 	);
 	return <Ctx value={value}>{children}</Ctx>;
 }

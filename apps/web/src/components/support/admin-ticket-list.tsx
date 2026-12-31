@@ -40,6 +40,7 @@ import { listHref } from "@/lib/search-query";
 import { roleOf } from "@/lib/staff-role";
 import { adminTicketPath } from "./format";
 import { TicketBulkDialog } from "./ticket-bulk-dialog";
+import { STAFF_TICKETS_KEY } from "./ticket-lists";
 import { TicketTable } from "./ticket-table";
 
 const ACTIONS: readonly BulkAction<TicketBulkAction>[] = [
@@ -131,7 +132,7 @@ export function AdminTicketList({
 		key: (t) => t.id,
 		path: "/api/support/admin/tickets",
 		query: { category, group, limit, q, queue, sort, status, user },
-		queryKey: ["support", "tickets", "admin"],
+		queryKey: STAFF_TICKETS_KEY,
 	});
 	const ids = useMemo(() => items.map((t) => String(t.number)), [items]);
 	const selection = useBulkSelection(
