@@ -243,6 +243,33 @@ export function AllGameCards({ flags }: { flags: FeatureFlags }) {
 					title="Crash"
 				/>
 			) : null}
+			{flags.mines ? (
+				<GameCard
+					art="/art/site/mines.svg"
+					description="Find the gems and cash out before you hit a mine."
+					game="mines"
+					href="/arcade/mines"
+					title="Mines"
+				/>
+			) : null}
+			{flags.plinko ? (
+				<GameCard
+					art="/art/site/plinko.svg"
+					description="Drop a ball through the pegs and get what its slot pays."
+					game="plinko"
+					href="/arcade/plinko"
+					title="Plinko"
+				/>
+			) : null}
+			{flags.slide ? (
+				<GameCard
+					art="/art/site/slide.svg"
+					description="Pick a target and win when the reel gets that far."
+					game="slide"
+					href="/arcade/slide"
+					title="Slide"
+				/>
+			) : null}
 			<OpenGameCards flags={flags} />
 			<GameCard
 				art="/arcade/fortune/crate.webp"
