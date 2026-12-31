@@ -24438,14 +24438,15 @@
 						"description": "Success"
 					},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`INVALID_EMOTE`","x-error-codes":["INVALID_EMOTE"]},
-					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`THREAD_ARCHIVED`; `THREAD_LOCKED`","x-error-codes":["THREAD_ARCHIVED","THREAD_LOCKED"]},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BLOCKED`; `REACTIONS_OFF`; `THREAD_ARCHIVED`; `THREAD_LOCKED`","x-error-codes":["BLOCKED","REACTIONS_OFF","THREAD_ARCHIVED","THREAD_LOCKED"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`COMMENT_NOT_FOUND`; `THREAD_NOT_FOUND`","x-error-codes":["COMMENT_NOT_FOUND","THREAD_NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`TOO_MANY_REACTIONS`","x-error-codes":["TOO_MANY_REACTIONS"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["forum"],
 				"summary": "Set an emote reaction on a reply on or off (adding pays the daily react reward); retry-safe",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^(?:[a-f0-9]{24}|\\d{1,10})$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":false,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"emoteId":{"type":"string","pattern":"^[a-f0-9]{24}$"},"reacted":{"type":"boolean"}},"required":["emoteId","reacted"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"emoteId":{"type":"string"},"reacted":{"type":"boolean"}},"required":["emoteId","reacted"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -24942,7 +24943,7 @@
 				"tags": ["forum"],
 				"summary": "Create a thread (pays the daily forum-thread reward)",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"locked":{"type":"boolean"},"message":{"type":"string","maxLength":60000},"pinned":{"type":"boolean"},"poll":{"anyOf":[{"type":"object","properties":{"length":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"options":{"maxItems":10,"type":"array","items":{"type":"string","maxLength":400}},"question":{"type":"string","maxLength":600}},"required":["length","options","question"]},{"type":"null"}]},"tagIds":{"default":[],"maxItems":10,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"title":{"type":"string","maxLength":400}},"required":["message","title"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"allowReactions":{"type":"boolean"},"locked":{"type":"boolean"},"message":{"type":"string","maxLength":60000},"pinned":{"type":"boolean"},"poll":{"anyOf":[{"type":"object","properties":{"length":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"options":{"maxItems":10,"type":"array","items":{"type":"string","maxLength":400}},"question":{"type":"string","maxLength":600}},"required":["length","options","question"]},{"type":"null"}]},"tagIds":{"default":[],"maxItems":10,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"title":{"type":"string","maxLength":400}},"required":["message","title"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -24955,7 +24956,7 @@
 				"responses": {"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["forum"],
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^(?:[a-f0-9]{24}|\\d{1,10})$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":false,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"locked":{"type":"boolean"},"message":{"type":"string","maxLength":60000},"pinned":{"type":"boolean"},"tagIds":{"maxItems":10,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"title":{"type":"string","maxLength":400}},"required":["message","title"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"allowReactions":{"type":"boolean"},"locked":{"type":"boolean"},"message":{"type":"string","maxLength":60000},"pinned":{"type":"boolean"},"tagIds":{"maxItems":10,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"title":{"type":"string","maxLength":400}},"required":["message","title"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -25096,6 +25097,18 @@
 				"x-required-role": "user"
 			}
 		},
+		"/api/forum/threads/{id}/options": {
+			"patch": {
+				"operationId": "patch_api_forum_threads_id_options",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"allowReactions":{"type":"boolean"}},"required":["allowReactions"],"additionalProperties":false}}},"description":"Success"},"403":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FORBIDDEN`; `THREAD_ARCHIVED`; `THREAD_LOCKED`","x-error-codes":["FORBIDDEN","THREAD_ARCHIVED","THREAD_LOCKED"]},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`THREAD_NOT_FOUND`","x-error-codes":["THREAD_NOT_FOUND"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["forum"],
+				"summary": "Turn reactions on a thread and its replies off or on",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^(?:[a-f0-9]{24}|\\d{1,10})$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":false,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"allowReactions":{"type":"boolean"}},"required":["allowReactions"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
 		"/api/forum/threads/{id}/poll/vote": {
 			"post": {
 				"operationId": "post_api_forum_threads_id_poll_vote",
@@ -25115,7 +25128,7 @@
 				"tags": ["forum"],
 				"summary": "Toggle an emote reaction (adding pays the daily react reward)",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^(?:[a-f0-9]{24}|\\d{1,10})$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"emoteId":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"required":["emoteId"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"emoteId":{"type":"string"}},"required":["emoteId"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			},
@@ -25125,7 +25138,7 @@
 				"tags": ["forum"],
 				"summary": "Set an emote reaction on or off (adding pays the daily react reward); retry-safe",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^(?:[a-f0-9]{24}|\\d{1,10})$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":false,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"emoteId":{"type":"string","pattern":"^[a-f0-9]{24}$"},"reacted":{"type":"boolean"}},"required":["emoteId","reacted"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"emoteId":{"type":"string"},"reacted":{"type":"boolean"}},"required":["emoteId","reacted"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -29537,7 +29550,11 @@
 				"requestBody": {
 					"content": {
 						"application/json": {
-							"schema": {"type":"object","properties":{"content":{"type":"string","minLength":1,"maxLength":5000},"guildOnly":{"type":"boolean"},"approveReplies":{"type":"boolean"},"replyAudience":{"type":"string","enum":["anyone","followers","following","friends","guild","mentioned"]},"linkCard":{"description":"false: the author removed the link preview before posting.","type":"boolean"},"quotedPostId":{"type":"string","pattern":"^[a-f\\d]{24}$"},"poll":{"anyOf":[{"type":"object","properties":{"length":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"options":{"maxItems":10,"type":"array","items":{"type":"string","maxLength":400}},"question":{"type":"string","maxLength":600}},"required":["length","options","question"]},{"type":"null"}]}},"required":["content","guildOnly"]}
+							"schema": {
+								"type": "object",
+								"properties": {"content":{"type":"string","minLength":1,"maxLength":5000},"guildOnly":{"type":"boolean"},"allowReactions":{"type":"boolean"},"approveReplies":{"type":"boolean"},"replyAudience":{"type":"string","enum":["anyone","followers","following","friends","guild","mentioned"]},"linkCard":{"description":"false: the author removed the link preview before posting.","type":"boolean"},"quotedPostId":{"type":"string","pattern":"^[a-f\\d]{24}$"},"poll":{"anyOf":[{"type":"object","properties":{"length":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"options":{"maxItems":10,"type":"array","items":{"type":"string","maxLength":400}},"question":{"type":"string","maxLength":600}},"required":["length","options","question"]},{"type":"null"}]}},
+								"required": ["content","guildOnly"]
+							}
 						}
 					},
 					"required": true
@@ -61249,12 +61266,39 @@
 				"x-required-role": "user"
 			}
 		},
+		"/api/social/comments/{id}/reactions": {
+			"put": {
+				"operationId": "put_api_social_comments_id_reactions",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"reacted":{"type":"boolean"},"reactions":{"type":"array","items":{"type":"object","properties":{"count":{"type":"number"},"emote":{"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"mine":{"type":"boolean"},"name":{"type":"string"}},"required":["id","image","mine","name"],"additionalProperties":false},"mine":{"type":"boolean"},"reactors":{"type":"array","items":{"type":"string"}}},"required":["count","emote","mine","reactors"],"additionalProperties":false}}},"required":["reacted","reactions"],"additionalProperties":false}}},"description":"Success"},
+					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`INVALID_EMOTE`","x-error-codes":["INVALID_EMOTE"]},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BLOCKED`; `FORBIDDEN`; `REACTIONS_OFF`","x-error-codes":["BLOCKED","FORBIDDEN","REACTIONS_OFF"]},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`TOO_MANY_REACTIONS`","x-error-codes":["TOO_MANY_REACTIONS"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["social"],
+				"summary": "Set your reaction on a comment on or off; retry-safe",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":false,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"emoteId":{"type":"string"},"reacted":{"type":"boolean"}},"required":["emoteId","reacted"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
 		"/api/social/counts": {
 			"get": {
 				"operationId": "get_api_social_counts",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"commentCount":{"type":"number"},"id":{"type":"string"},"likeCount":{"type":"number"}},"required":["commentCount","id","likeCount"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"commentCount":{"type":"number"},"id":{"type":"string"},"likeCount":{"type":"number"},"reactions":{"type":"array","items":{"type":"object","properties":{"count":{"type":"number"},"emote":{"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"mine":{"type":"boolean"},"name":{"type":"string"}},"required":["id","image","mine","name"],"additionalProperties":false},"mine":{"type":"boolean"},"reactors":{"type":"array","items":{"type":"string"}}},"required":["count","emote","mine","reactors"],"additionalProperties":false}}},"required":["commentCount","id","likeCount"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
 				"tags": ["social"],
-				"summary": "Likes and comment counts now, for up to 50 posts and comments (comma-separated ids); those the viewer may not read are left out",
+				"summary": "Likes, comment counts and reactions now, for up to 50 posts and comments (comma-separated ids); those the viewer may not read are left out",
 				"parameters": [{"in":"query","name":"ids","required":false,"schema":{"default":"","type":"string","maxLength":1250}}]
 			}
 		},
@@ -61273,6 +61317,7 @@
 											"items": {
 												"type": "object",
 												"properties": {
+													"allowReactions": {"type":"boolean"},
 													"approveReplies": {"type":"boolean"},
 													"audience": {"type":"string","enum":["public","guild","guild-public"]},
 													"box": {"type":["string","null"]},
@@ -61287,7 +61332,7 @@
 													"thread": {"anyOf":[{"type":"object","properties":{"locked":{"type":"boolean"},"pinned":{"type":"boolean"},"poll":{"anyOf":[{"type":"object","properties":{"length":{"type":"integer","minimum":0,"maximum":9007199254740991},"options":{"maxItems":20,"type":"array","items":{"type":"string","maxLength":200}},"question":{"type":"string","maxLength":300}},"required":["length","options","question"],"additionalProperties":false},{"type":"null"}]},"tagIds":{"maxItems":10,"type":"array","items":{"type":"string","maxLength":64}},"title":{"type":"string","maxLength":200}},"required":["locked","pinned","poll","tagIds","title"],"additionalProperties":false},{"type":"null"}]},
 													"updatedAt": {"type":"string"}
 												},
-												"required": ["approveReplies","audience","box","cardOff","guestbook","id","kind","pictures","replyAudience","replyTo","text","thread","updatedAt"],
+												"required": ["allowReactions","approveReplies","audience","box","cardOff","guestbook","id","kind","pictures","replyAudience","replyTo","text","thread","updatedAt"],
 												"additionalProperties": false
 											}
 										}
@@ -61327,6 +61372,7 @@
 								"schema": {
 									"type": "object",
 									"properties": {
+										"allowReactions": {"type":"boolean"},
 										"approveReplies": {"type":"boolean"},
 										"audience": {"type":"string","enum":["public","guild","guild-public"]},
 										"box": {"type":["string","null"]},
@@ -61341,7 +61387,7 @@
 										"thread": {"anyOf":[{"type":"object","properties":{"locked":{"type":"boolean"},"pinned":{"type":"boolean"},"poll":{"anyOf":[{"type":"object","properties":{"length":{"type":"integer","minimum":0,"maximum":9007199254740991},"options":{"maxItems":20,"type":"array","items":{"type":"string","maxLength":200}},"question":{"type":"string","maxLength":300}},"required":["length","options","question"],"additionalProperties":false},{"type":"null"}]},"tagIds":{"maxItems":10,"type":"array","items":{"type":"string","maxLength":64}},"title":{"type":"string","maxLength":200}},"required":["locked","pinned","poll","tagIds","title"],"additionalProperties":false},{"type":"null"}]},
 										"updatedAt": {"type":"string"}
 									},
-									"required": ["approveReplies","audience","box","cardOff","guestbook","id","kind","pictures","replyAudience","replyTo","text","thread","updatedAt"],
+									"required": ["allowReactions","approveReplies","audience","box","cardOff","guestbook","id","kind","pictures","replyAudience","replyTo","text","thread","updatedAt"],
 									"additionalProperties": false
 								}
 							}
@@ -61361,6 +61407,7 @@
 							"schema": {
 								"type": "object",
 								"properties": {
+									"allowReactions": {"type":"boolean"},
 									"approveReplies": {"default":false,"type":"boolean"},
 									"audience": {"default":"public","type":"string","enum":["public","guild","guild-public"]},
 									"box": {"default":null,"anyOf":[{"type":"string","maxLength":160,"pattern":"^[a-z]+(?::[^\\s:<>]+){0,2}$"},{"type":"null"}]},
@@ -61398,6 +61445,7 @@
 											"items": {
 												"type": "object",
 												"properties": {
+													"allowReactions": {"type":"boolean"},
 													"approveReplies": {"type":"boolean"},
 													"audience": {"type":"string","enum":["public","guild","guild-public"]},
 													"box": {"type":["string","null"]},
@@ -61412,7 +61460,7 @@
 													"thread": {"anyOf":[{"type":"object","properties":{"locked":{"type":"boolean"},"pinned":{"type":"boolean"},"poll":{"anyOf":[{"type":"object","properties":{"length":{"type":"integer","minimum":0,"maximum":9007199254740991},"options":{"maxItems":20,"type":"array","items":{"type":"string","maxLength":200}},"question":{"type":"string","maxLength":300}},"required":["length","options","question"],"additionalProperties":false},{"type":"null"}]},"tagIds":{"maxItems":10,"type":"array","items":{"type":"string","maxLength":64}},"title":{"type":"string","maxLength":200}},"required":["locked","pinned","poll","tagIds","title"],"additionalProperties":false},{"type":"null"}]},
 													"updatedAt": {"type":"string"}
 												},
-												"required": ["approveReplies","audience","box","cardOff","guestbook","id","kind","pictures","replyAudience","replyTo","text","thread","updatedAt"],
+												"required": ["allowReactions","approveReplies","audience","box","cardOff","guestbook","id","kind","pictures","replyAudience","replyTo","text","thread","updatedAt"],
 												"additionalProperties": false
 											}
 										}
@@ -62643,7 +62691,9 @@
 				"tags": ["social"],
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"requestBody": {
-					"content": {"application/json":{"schema":{"type":"object","properties":{"content":{"type":"string","minLength":1,"maxLength":5000},"approveReplies":{"type":"boolean"},"replyAudience":{"type":"string","enum":["anyone","followers","following","friends","guild","mentioned"]},"linkCard":{"description":"false: the author removed the link preview before posting.","type":"boolean"},"poll":{"anyOf":[{"type":"object","properties":{"length":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"options":{"maxItems":10,"type":"array","items":{"type":"string","maxLength":400}},"question":{"type":"string","maxLength":600}},"required":["length","options","question"]},{"type":"null"}]},"quotedPostId":{"type":"string","pattern":"^[a-f\\d]{24}$"}},"required":["content"]}}},
+					"content": {
+						"application/json": {"schema":{"type":"object","properties":{"content":{"type":"string","minLength":1,"maxLength":5000},"allowReactions":{"type":"boolean"},"approveReplies":{"type":"boolean"},"replyAudience":{"type":"string","enum":["anyone","followers","following","friends","guild","mentioned"]},"linkCard":{"description":"false: the author removed the link preview before posting.","type":"boolean"},"poll":{"anyOf":[{"type":"object","properties":{"length":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"options":{"maxItems":10,"type":"array","items":{"type":"string","maxLength":400}},"question":{"type":"string","maxLength":600}},"required":["length","options","question"]},{"type":"null"}]},"quotedPostId":{"type":"string","pattern":"^[a-f\\d]{24}$"}},"required":["content"]}}
+					},
 					"required": true
 				},
 				"security": [{"session":[]}],
@@ -62825,11 +62875,11 @@
 		"/api/social/posts/{id}/options": {
 			"patch": {
 				"operationId": "patch_api_social_posts_id_options",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"options":{"type":"object","properties":{"approveReplies":{"type":"boolean"},"guildOnly":{"type":["boolean","null"]},"replyAudience":{"type":"string","enum":["anyone","followers","following","friends","guild","mentioned"]}},"required":["approveReplies","guildOnly","replyAudience"],"additionalProperties":false}},"required":["options"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"options":{"type":"object","properties":{"allowReactions":{"type":"boolean"},"approveReplies":{"type":"boolean"},"guildOnly":{"type":["boolean","null"]},"replyAudience":{"type":"string","enum":["anyone","followers","following","friends","guild","mentioned"]}},"required":["allowReactions","approveReplies","guildOnly","replyAudience"],"additionalProperties":false}},"required":["options"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["social"],
-				"summary": "Change who can reply to a post",
+				"summary": "Change who can reply to a post and whether people can react",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":false,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"approveReplies":{"type":"boolean"},"replyAudience":{"type":"string","enum":["anyone","followers","following","friends","guild","mentioned"]},"guildOnly":{"type":"boolean"}}}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"allowReactions":{"type":"boolean"},"approveReplies":{"type":"boolean"},"replyAudience":{"type":"string","enum":["anyone","followers","following","friends","guild","mentioned"]},"guildOnly":{"type":"boolean"}}}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -62854,6 +62904,25 @@
 			}
 		},
 		"/api/social/posts/{id}/profile-visit": {"post":{"operationId":"post_api_social_posts_id_profile_visit","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"counted":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["counted"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["social"],"summary":"Count a profile visit from a post","parameters":[{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}]}},
+		"/api/social/posts/{id}/reactions": {
+			"put": {
+				"operationId": "put_api_social_posts_id_reactions",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"reacted":{"type":"boolean"},"reactions":{"type":"array","items":{"type":"object","properties":{"count":{"type":"number"},"emote":{"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"mine":{"type":"boolean"},"name":{"type":"string"}},"required":["id","image","mine","name"],"additionalProperties":false},"mine":{"type":"boolean"},"reactors":{"type":"array","items":{"type":"string"}}},"required":["count","emote","mine","reactors"],"additionalProperties":false}}},"required":["reacted","reactions"],"additionalProperties":false}}},"description":"Success"},
+					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`INVALID_EMOTE`","x-error-codes":["INVALID_EMOTE"]},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BLOCKED`; `FORBIDDEN`; `REACTIONS_OFF`","x-error-codes":["BLOCKED","FORBIDDEN","REACTIONS_OFF"]},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`TOO_MANY_REACTIONS`","x-error-codes":["TOO_MANY_REACTIONS"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["social"],
+				"summary": "Set your reaction on a post on or off; retry-safe",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":false,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"emoteId":{"type":"string"},"reacted":{"type":"boolean"}},"required":["emoteId","reacted"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
 		"/api/social/posts/{id}/repost": {
 			"put": {
 				"operationId": "put_api_social_posts_id_repost",
@@ -62964,7 +63033,7 @@
 				"responses": {"201":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["social"],
 				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^\\d{17}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"content":{"type":"string","minLength":1,"maxLength":5000},"approveReplies":{"type":"boolean"},"replyAudience":{"type":"string","enum":["anyone","followers","following","friends","guild","mentioned"]},"linkCard":{"description":"false: the author removed the link preview before posting.","type":"boolean"}},"required":["content"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"content":{"type":"string","minLength":1,"maxLength":5000},"allowReactions":{"type":"boolean"},"approveReplies":{"type":"boolean"},"replyAudience":{"type":"string","enum":["anyone","followers","following","friends","guild","mentioned"]},"linkCard":{"description":"false: the author removed the link preview before posting.","type":"boolean"}},"required":["content"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}

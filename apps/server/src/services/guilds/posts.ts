@@ -228,6 +228,7 @@ export async function createGuildPost(
 		input.content,
 		{ guildId: guild._id, only: input.guildOnly },
 		{
+			allowReactions: input.allowReactions,
 			approveReplies: input.approveReplies,
 			linkCard: input.linkCard,
 			poll: input.poll,

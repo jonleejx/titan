@@ -50,6 +50,7 @@ const LIKE_TYPES: ReadonlySet<string> = new Set([
 	"social.award",
 	"social.comment_like",
 	"social.like",
+	"social.reaction",
 	"social.repost",
 ]);
 /**
