@@ -19,11 +19,12 @@ import {
 	type Typist,
 } from "@/components/chat/chat-stream";
 import { withoutAuthors } from "@/components/chat/message-groups";
+import { accountKey } from "@/hooks/use-account-value";
 import { useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api-client";
 import { livePoll } from "@/lib/query-policy";
 import { toast } from "@/lib/toast";
-import { takeAccountReads } from "./chat-reads";
+import { CHAT_READS, takeAccountReads } from "./chat-reads";
 import { AWAY_LINES, keepNewest, READING_LINES } from "./feed-limit";
 import { CATCH_UP_MAX_PAGES, createGapReader } from "./gap-reader";
 import {
@@ -145,7 +146,7 @@ export function useChannelFeed(
 				`/api/chat/channels/${encodeURIComponent(channelId)}`
 			);
 			// Before the lines are shown: the divider goes by these marks.
-			takeAccountReads(opening.reads);
+			takeAccountReads(accountKey(CHAT_READS, me), opening.reads);
 			return opening;
 		},
 		queryKey: ["chat", "open", channelId],
