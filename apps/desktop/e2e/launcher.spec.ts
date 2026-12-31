@@ -134,7 +134,8 @@ test.describe("chat", () => {
 		await box.fill("gg");
 		await page.getByRole("button", { name: "Emotes and emoji" }).click();
 		for (const title of ["My Emotes", "My Favourites", "All Emotes"]) {
-			await expect(page.getByText(title, { exact: true })).toBeVisible();
+			// By role: the loading blocks hold an unseen copy while they fade.
+			await expect(page.getByRole("region", { name: title })).toBeVisible();
 		}
 		await expect(
 			page.getByRole("button", { name: "Manage emotes" })
