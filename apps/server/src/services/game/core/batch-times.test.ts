@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { createBatchTimes } from "./batch-times";
+import { createBatchTimes, createEventParts } from "./batch-times";
 
 describe("the times of an event batch", () => {
 	test("each step has its own time, and the slowest event is named", () => {
@@ -21,6 +21,36 @@ describe("the times of an event batch", () => {
 			slowest: { ms: 30, type: "session.start" },
 			steps: { bind: 12, events: 40, read: 8 },
 		});
+	});
+
+	test("the slowest event says where its time went", () => {
+		let clock = 0;
+		const now = () => clock;
+		const times = createBatchTimes(now);
+		const parts = createEventParts(now);
+		parts.run();
+		clock = 40;
+		parts.add("xp", 0);
+		clock = 43;
+		parts.add("stat", 40);
+		times.event("counters.delta", 0, parts);
+		expect(times.view().slowest).toEqual({
+			ms: 43,
+			parts: { xp: 40 },
+			type: "counters.delta",
+		});
+	});
+
+	test("a transaction that ran twice adds its parts up and says so", () => {
+		let clock = 0;
+		const parts = createEventParts(() => clock);
+		parts.run();
+		clock = 30;
+		parts.add("xp", 0);
+		parts.run();
+		clock = 50;
+		parts.add("xp", 30);
+		expect(parts.view()).toEqual({ runs: 2, xp: 50 });
 	});
 
 	test("a batch without events names none", () => {

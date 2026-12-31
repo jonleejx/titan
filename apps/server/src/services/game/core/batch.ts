@@ -23,7 +23,7 @@ import { applyEvent } from "./apply";
 import { batchLeaves } from "./batch-leaves";
 import type { BatchState } from "./batch-state";
 import { teamReports } from "./batch-teams";
-import type { BatchTimes } from "./batch-times";
+import { type BatchTimes, createEventParts } from "./batch-times";
 import { countDevRefusedStarts, flagDevServerStrangers } from "./dev-guard";
 import { formatIssues } from "./event-checks";
 import { storeInvalidEnvelope } from "./event-rows";
@@ -430,9 +430,10 @@ async function applyBatch(
 				continue;
 			}
 			const began = performance.now();
+			const parts = createEventParts();
 			// biome-ignore lint/performance/noAwaitInLoops: a player's events apply in seq order
-			const result = await applyEvent(b, env);
-			options.times?.event(env.type, began);
+			const result = await applyEvent(b, env, parts);
+			options.times?.event(env.type, began, parts);
 			results[index] = result;
 			if (result.status === "retry") {
 				blocked.set(env.seq, env.id);
