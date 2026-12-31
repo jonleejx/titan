@@ -4,7 +4,6 @@
 import type { AgeStatus } from "@hype/contracts/age";
 import type {
 	ChannelList,
-	EmotesResponse,
 	MessagesResponse,
 	OpenChannelResponse,
 	PostMessageResponse,
@@ -367,7 +366,6 @@ export interface Commands
 	chat_channels: { args: undefined; result: ChannelList };
 	/** Staff only (the server checks the role). */
 	chat_delete: { args: { id: string }; result: { ok: boolean } };
-	chat_emotes: { args: undefined; result: EmotesResponse };
 	chat_messages: {
 		args: {
 			after?: string | null;

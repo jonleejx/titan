@@ -7,11 +7,11 @@ import { useCallback, useState } from "react";
 import { emoteSrc } from "@/components/chat/emote-text";
 
 /**
- * A user-provided emote image (arbitrary hosts) that falls back to the smile
+ * A reaction's picture: a user-provided emote (arbitrary hosts) that falls back to the smile
  * icon when it is missing or fails to load — also when it failed before
  * hydration, which fires no React onError.
  */
-export function EmoteImage({
+export function ReactionImage({
 	name,
 	src,
 	className = "size-4",

@@ -108,7 +108,6 @@ const COMMANDS: &[&str] = &[
     "chat_messages",
     "chat_send",
     "chat_delete",
-    "chat_emotes",
     "chat_stream",
     "chat_stream_close",
     "window_chrome",

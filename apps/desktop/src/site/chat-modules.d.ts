@@ -56,6 +56,19 @@ declare module "@hype/site/components/chat/chat-drafts" {
 	): readonly [ChatDraft, (next: ChatDraft) => void];
 }
 
+declare module "@hype/site/components/chat/emote-picker" {
+	import type { EmoteLite } from "@hype/contracts/forum";
+	import type { ComponentType, ReactElement, ReactNode } from "react";
+
+	export const EmotePicker: ComponentType<{
+		children?: ReactNode;
+		onPick: (emote: EmoteLite) => void;
+		trigger: ReactElement;
+	}>;
+
+	export function emoteAsText(emote: EmoteLite): string;
+}
+
 declare module "@hype/site/components/chat/use-lasts" {
 	import type { ChatStreamEvents } from "@hype/contracts/chat";
 	import type { LiveLasts } from "@hype/site/components/chat/channel-last";

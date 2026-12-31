@@ -361,7 +361,6 @@ pub fn run() {
             chat::chat_messages,
             chat::chat_send,
             chat::chat_delete,
-            chat::chat_emotes,
             chat::chat_stream,
             chat::chat_stream_close,
             window_chrome::window_chrome,
