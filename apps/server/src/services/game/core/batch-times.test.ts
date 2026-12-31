@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { createBatchTimes, createEventParts } from "./batch-times";
+import { createBatchTimes, createEventParts, watchStalls } from "./batch-times";
 
 describe("the times of an event batch", () => {
 	test("each step has its own time, and the slowest event is named", () => {
@@ -51,6 +51,20 @@ describe("the times of an event batch", () => {
 		clock = 50;
 		parts.add("xp", 30);
 		expect(parts.view()).toEqual({ runs: 2, xp: 50 });
+	});
+
+	test("work that held up the process shows as a stall", () => {
+		let clock = 0;
+		const watch = watchStalls(() => clock);
+		clock = 260;
+		expect(watch.stop()).toBe(250);
+	});
+
+	test("a process that kept running has no stall", () => {
+		let clock = 0;
+		const watch = watchStalls(() => clock);
+		clock = 8;
+		expect(watch.stop()).toBe(0);
 	});
 
 	test("a batch without events names none", () => {

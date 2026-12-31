@@ -51,6 +51,40 @@ export function createEventParts(
 	};
 }
 
+/** How often a stall watch looks at the clock. */
+const WATCH_TICK_MS = 10;
+
+export interface StallWatch {
+	/** Ends the watch; the longest stall in whole ms. */
+	stop: () => number;
+}
+
+/**
+ * Watches for the longest time the process was held up by one piece of work.
+ * Every step of a slow batch is slow at once (#1459): with a long stall the
+ * process itself was busy, without one the batch waited for the database.
+ * Stop it always: its timer runs until then.
+ */
+export function watchStalls(
+	now: () => number = () => performance.now()
+): StallWatch {
+	let last = now();
+	let longest = 0;
+	const look = () => {
+		const at = now();
+		longest = Math.max(longest, at - last - WATCH_TICK_MS);
+		last = at;
+	};
+	const timer = setInterval(look, WATCH_TICK_MS);
+	return {
+		stop() {
+			clearInterval(timer);
+			look();
+			return Math.round(longest);
+		},
+	};
+}
+
 export interface BatchTimes {
 	/** An event was applied; `began` is its `performance.now()`. */
 	event: (type: string, began: number, parts?: EventParts) => void;

@@ -22,6 +22,7 @@ import {
 import { runAfterCommit } from "./after-commit";
 import type { BatchState } from "./batch-state";
 import type { EventParts } from "./batch-times";
+import { currentUsage } from "./budgets";
 import { resolveActor } from "./event-actor";
 import { firstSeen } from "./event-attempts";
 import {
@@ -74,7 +75,12 @@ export async function applyEvent(
 		}
 		const d = def as GameEventDef;
 		const payload = checkEnvelope(b, env, d);
-		await checkClock(b, env, d);
+		// The budget use of this hour is read next to the clock's reads: neither
+		// needs the other's answer (#1459).
+		const [usage] = await Promise.all([
+			currentUsage(b.server._id, b.receivedAt),
+			checkClock(b, env, d),
+		]);
 		gapSkipped = await checkChain(b, env);
 		const occurredAt = new Date(env.occurredAt * 1000);
 		// Retry windows start when the server first saw the event.
@@ -84,14 +90,7 @@ export async function applyEvent(
 				: b.receivedAt;
 		const profile = await resolveActor(b, env, payload, occurredAt, seenAt);
 		userId = (profile?.userId as ObjectId | undefined) ?? null;
-		const { serverKey, usage } = await checkLimits(
-			b,
-			env,
-			d,
-			payload,
-			occurredAt,
-			seenAt
-		);
+		const serverKey = await checkLimits(b, env, d, payload, occurredAt, seenAt);
 
 		// The effect.
 		const started = performance.now();
