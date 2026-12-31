@@ -29,7 +29,8 @@ import {
 	SkeletonList,
 } from "@/components/site/query-state";
 import { api } from "@/lib/api-client";
-import { formatDateTime, formatNumberFull } from "@/lib/format";
+import { formatNumberFull } from "@/lib/format";
+import { formatViewerDateTime } from "@/lib/utc";
 
 import { PoolBonusForm } from "./bonus-form";
 import { GOAL_KEY, GOAL_PATH, PoolGoalForm, WeekGoalForm } from "./goal-forms";
@@ -96,7 +97,7 @@ function ThisWeek({ week }: { week: Week }) {
 							</Button>
 						)
 					}
-					hint={`Week ${week.week}, ends ${formatDateTime(week.endsAt)}.${week.completed ? " The goal is met, so it stays as it is." : ""}`}
+					hint={`Week ${week.week}, ends ${formatViewerDateTime(week.endsAt)}.${week.completed ? " The goal is met, so it stays as it is." : ""}`}
 					title={week.name}
 				/>
 				<div className="mt-4 flex flex-wrap items-center gap-3">

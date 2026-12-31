@@ -13,6 +13,7 @@ import {
 	selectTriggerClass,
 } from "@hype/ui/components/select";
 import { useIsMobile } from "@hype/ui/hooks/use-mobile";
+import { controlName } from "@hype/ui/lib/control-name";
 import { cn } from "cn";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import {
@@ -236,15 +237,6 @@ export function OptionSelect<T extends string>({
 	);
 }
 
-/** What the page calls the control, for the drawer's title. */
-function nameOf(button: HTMLButtonElement | null): string {
-	return (
-		button?.getAttribute("aria-label") ||
-		button?.labels?.[0]?.textContent?.replace(/\s*\*\s*$/, "").trim() ||
-		"Choose"
-	);
-}
-
 const KEY_STEPS: Record<string, (at: number, count: number) => number> = {
 	ArrowDown: (at, count) => Math.min(at + 1, count - 1),
 	ArrowUp: (at) => Math.max(at - 1, 0),
@@ -308,7 +300,7 @@ function PhoneSelect<T extends string>({
 	const listId = `${id}-list`;
 
 	const show = () => {
-		setTitle(nameOf(button.current));
+		setTitle(controlName(button.current));
 		setOpen(true);
 	};
 

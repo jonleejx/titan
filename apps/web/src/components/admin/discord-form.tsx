@@ -147,7 +147,7 @@ export function DiscordForm({
 						</FieldDescription>
 					</Field>
 					<Field>
-						<FieldLabel htmlFor="dc-url">Url</FieldLabel>
+						<FieldLabel htmlFor="dc-url">URL</FieldLabel>
 						<Input
 							id="dc-url"
 							onChange={(e) => setUrl(e.target.value)}

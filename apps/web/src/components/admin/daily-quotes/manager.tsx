@@ -7,17 +7,12 @@ import type {
 	StaffDailyQuotes,
 } from "@hype/contracts/daily-quotes";
 import { Button } from "@hype/ui/components/button";
-import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyTitle,
-} from "@hype/ui/components/empty";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { StatusPill } from "@/components/admin/kit/status-pill";
+import { EmptyState } from "@/components/admin/kit/surface";
 import { ConfirmButton } from "@/components/core/confirm-button";
 import { firstLoadError, QueryState } from "@/components/site/query-state";
 import { api } from "@/lib/api-client";
@@ -207,14 +202,10 @@ export function DailyQuotesManager() {
 		>
 			<QueryState
 				empty={
-					<Empty>
-						<EmptyHeader>
-							<EmptyTitle>No quotes</EmptyTitle>
-							<EmptyDescription>
-								The Today menu shows no quote until you add one.
-							</EmptyDescription>
-						</EmptyHeader>
-					</Empty>
+					<EmptyState
+						hint="The Today menu shows no quote until you add one."
+						title="No quotes"
+					/>
 				}
 				error={firstLoadError(query)}
 				errorTitle="Couldn't load the quotes"

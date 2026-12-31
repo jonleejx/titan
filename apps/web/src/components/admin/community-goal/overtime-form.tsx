@@ -17,10 +17,10 @@ import {
 } from "@hype/contracts/season-rewards";
 import { Button } from "@hype/ui/components/button";
 import { Field, FieldLabel } from "@hype/ui/components/field";
+import { OptionSelect } from "@hype/ui/components/option-select";
 import { type FormEvent, useId, useState } from "react";
 
 import { Panel, PanelTitle } from "@/components/admin/kit/surface";
-import { SimpleSelect } from "@/components/admin/simple-select";
 import { MIN_REASON_LENGTH } from "@/components/core/reason-dialog";
 
 import { LimitField } from "./bonus-form";
@@ -116,9 +116,9 @@ function StagesForm({
 						/>
 						<Field>
 							<FieldLabel htmlFor={tierId}>Kind of chest</FieldLabel>
-							<SimpleSelect
+							<OptionSelect
 								id={tierId}
-								onChange={(tier) => change(i, { tier })}
+								onValueChange={(tier) => change(i, { tier })}
 								options={TIERS}
 								value={row.tier}
 							/>

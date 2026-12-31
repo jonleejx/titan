@@ -17,6 +17,8 @@ import { OptionSelect } from "@hype/ui/components/option-select";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { gatewayName } from "@/components/support/format";
+import { invoiceStatusLabel } from "@/components/support/status-badge";
 import { useSubmit } from "@/components/support/use-submit";
 import { useZonedInput } from "@/hooks/use-zoned-input";
 import { api } from "@/lib/api-client";
@@ -209,7 +211,10 @@ export function InvoiceForm({
 						<OptionSelect
 							id="i-gateway"
 							onValueChange={set("txGateway")}
-							options={GATEWAYS.map((g) => ({ label: g, value: g }))}
+							options={GATEWAYS.map((g) => ({
+								label: g === "-" ? "None" : gatewayName(g),
+								value: g,
+							}))}
 							value={v.txGateway}
 						/>
 					</Field>
@@ -238,7 +243,7 @@ export function InvoiceForm({
 						id="i-status"
 						onValueChange={set("status")}
 						options={STATUSES.map((s) => ({
-							label: s.replace("_", " "),
+							label: invoiceStatusLabel(s),
 							value: s,
 						}))}
 						value={v.status}

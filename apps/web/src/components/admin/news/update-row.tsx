@@ -155,7 +155,7 @@ function UpdateActions({
 				>
 					<EllipsisIcon aria-hidden />
 				</DropdownMenuTrigger>
-				<DropdownMenuContent align="end" className="w-52">
+				<DropdownMenuContent align="end" className="w-52" phoneTitle="Actions">
 					<DropdownMenuItem onClick={() => onEdit({ mode: "edit", row })}>
 						<PencilIcon aria-hidden /> Edit
 					</DropdownMenuItem>

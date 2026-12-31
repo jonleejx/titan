@@ -8,17 +8,12 @@ import {
 	type ChatReplaceRules,
 } from "@hype/contracts/chat-replace";
 import { Button } from "@hype/ui/components/button";
-import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyTitle,
-} from "@hype/ui/components/empty";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { StatusPill } from "@/components/admin/kit/status-pill";
+import { EmptyState } from "@/components/admin/kit/surface";
 import { ConfirmButton } from "@/components/core/confirm-button";
 import { firstLoadError, QueryState } from "@/components/site/query-state";
 import { api } from "@/lib/api-client";
@@ -221,14 +216,10 @@ export function ChatReplaceManager() {
 		>
 			<QueryState
 				empty={
-					<Empty>
-						<EmptyHeader>
-							<EmptyTitle>No rules</EmptyTitle>
-							<EmptyDescription>
-								Everyone reads chat as it was typed.
-							</EmptyDescription>
-						</EmptyHeader>
-					</Empty>
+					<EmptyState
+						hint="Everyone reads chat as it was typed."
+						title="No rules"
+					/>
 				}
 				error={firstLoadError(query)}
 				errorTitle="Couldn't load the rules"

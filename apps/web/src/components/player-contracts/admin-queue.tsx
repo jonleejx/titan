@@ -19,9 +19,11 @@ import {
 import { Badge } from "@hype/ui/components/badge";
 import { Button } from "@hype/ui/components/button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { BriefcaseIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { EmptyState } from "@/components/admin/kit/surface";
 import { CurrencyText } from "@/components/core/currency-amount";
 import { Credits } from "@/components/core/num";
 import { ReasonDialog } from "@/components/core/reason-dialog";
@@ -233,7 +235,7 @@ export function PlayerContractQueueView({
 					search={
 						<ListSearch
 							label="Search bounties"
-							placeholder="Search by name, text, author or SteamID"
+							placeholder="Name, text, author or SteamID"
 						/>
 					}
 				>
@@ -258,9 +260,10 @@ export function PlayerContractQueueView({
 				/>
 			) : null}
 			{!query && items.length === 0 ? (
-				<p className="rounded-xl bg-muted/40 p-6 text-center text-muted-foreground text-sm">
-					Nothing here.
-				</p>
+				<EmptyState
+					icon={BriefcaseIcon}
+					title={`No ${BOUNTY_QUEUE_PAGES[tab].label.toLowerCase()} bounties`}
+				/>
 			) : null}
 			{items.length > 0 ? (
 				<ul className="space-y-3">

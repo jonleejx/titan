@@ -8,14 +8,8 @@ import type {
 } from "@hype/contracts/seasonal-events";
 import { Badge } from "@hype/ui/components/badge";
 import { Button } from "@hype/ui/components/button";
-import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyTitle,
-} from "@hype/ui/components/empty";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { PlusIcon, Trash2Icon } from "lucide-react";
+import { CalendarIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
 import { ConfirmButton } from "@/components/core/confirm-button";
@@ -27,6 +21,7 @@ import { errorMessage } from "@/lib/error-message";
 import { changeLists } from "@/lib/instant-save";
 import { toast } from "@/lib/toast";
 
+import { EmptyState } from "../kit/surface";
 import { Section, TableSkeleton } from "../shared";
 import { SeasonalEventForm } from "./seasonal-form";
 
@@ -150,14 +145,11 @@ export function SeasonalEventsManager() {
 		>
 			<QueryState
 				empty={
-					<Empty>
-						<EmptyHeader>
-							<EmptyTitle>No seasonal events</EmptyTitle>
-							<EmptyDescription>
-								Add the first one and it shows on the Seasonal events page.
-							</EmptyDescription>
-						</EmptyHeader>
-					</Empty>
+					<EmptyState
+						hint="Add the first one and it shows on the Seasonal events page."
+						icon={CalendarIcon}
+						title="No seasonal events"
+					/>
 				}
 				error={firstLoadError(query)}
 				errorTitle="Couldn't load the events"

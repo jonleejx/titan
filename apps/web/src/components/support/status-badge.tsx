@@ -69,6 +69,9 @@ const INVOICE: Record<InvoiceStatus, [Tone, string]> = {
 	pending_setup: ["info", "Pending Setup"],
 };
 
+/** What an invoice's status is called, for the list to pick it from. */
+export const invoiceStatusLabel = (status: InvoiceStatus) => INVOICE[status][1];
+
 export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
 	const [tone, label] = INVOICE[status] ?? ["muted", status];
 	return <StatusBadge label={label} tone={tone} />;

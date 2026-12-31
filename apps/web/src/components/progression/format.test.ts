@@ -8,8 +8,8 @@ const START = "2026-01-05T00:00:00.000Z";
 const END = "2026-02-05T00:00:00.000Z";
 
 describe("formatLongDate", () => {
-	test("legacy F d, Y in UTC", () => {
-		expect(formatLongDate(START)).toBe("January 05, 2026");
+	test("day, short month and year in UTC", () => {
+		expect(formatLongDate(START)).toBe("5 Jan 2026");
 	});
 
 	test("a campaign imported without dates sends '': no RangeError", () => {
@@ -20,15 +20,13 @@ describe("formatLongDate", () => {
 
 describe("formatDateRange", () => {
 	test("start and end", () => {
-		expect(formatDateRange(START, END)).toBe(
-			"January 05, 2026 to February 05, 2026"
-		);
+		expect(formatDateRange(START, END)).toBe("5 Jan 2026 to 5 Feb 2026");
 	});
 
 	test("a missing date is left out", () => {
 		expect(formatDateRange("", "")).toBe("");
-		expect(formatDateRange(START, "")).toBe("From January 05, 2026");
-		expect(formatDateRange("", END)).toBe("Until February 05, 2026");
+		expect(formatDateRange(START, "")).toBe("From 5 Jan 2026");
+		expect(formatDateRange("", END)).toBe("Until 5 Feb 2026");
 	});
 });
 
@@ -37,9 +35,7 @@ describe("passDates", () => {
 		const { endsAt, startsAt } = passDates("2026-01-05", "2026-02-05");
 		expect(startsAt).toBe("2026-01-05T00:00:00.000Z");
 		expect(endsAt).toBe("2026-02-05T23:59:59.000Z");
-		expect(formatDateRange(startsAt, endsAt)).toBe(
-			"January 05, 2026 to February 05, 2026"
-		);
+		expect(formatDateRange(startsAt, endsAt)).toBe("5 Jan 2026 to 5 Feb 2026");
 	});
 
 	test("a pass of one day is not over when it starts", () => {

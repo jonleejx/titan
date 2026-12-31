@@ -7,7 +7,12 @@ import { Button, buttonVariants } from "@hype/ui/components/button";
 import Link from "next/link";
 
 import { StatusPill } from "@/components/admin/kit/status-pill";
-import { Panel, PanelTitle, StatTile } from "@/components/admin/kit/surface";
+import {
+	EmptyState,
+	Panel,
+	PanelTitle,
+	StatTile,
+} from "@/components/admin/kit/surface";
 import { ReasonDialog } from "@/components/core/reason-dialog";
 import { QueryState, SkeletonList } from "@/components/site/query-state";
 import { TugRope } from "@/components/tug-of-war/tug-rope";
@@ -150,9 +155,7 @@ export function TugAdminView() {
 							))}
 						</ul>
 					) : (
-						<p className="text-muted-foreground text-sm">
-							No event has been held yet.
-						</p>
+						<EmptyState className="py-8" title="No event has been held yet" />
 					)}
 				</section>
 			</div>

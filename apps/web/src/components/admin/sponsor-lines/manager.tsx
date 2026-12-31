@@ -7,17 +7,12 @@ import type {
 	StaffSponsorLines,
 } from "@hype/contracts/sponsor-lines";
 import { Button } from "@hype/ui/components/button";
-import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyTitle,
-} from "@hype/ui/components/empty";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { PlusIcon } from "lucide-react";
+import { BadgeDollarSignIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { StatusPill } from "@/components/admin/kit/status-pill";
+import { EmptyState } from "@/components/admin/kit/surface";
 import { ConfirmButton } from "@/components/core/confirm-button";
 import { ReasonDialog } from "@/components/core/reason-dialog";
 import { firstLoadError, QueryState } from "@/components/site/query-state";
@@ -197,14 +192,11 @@ export function SponsorLinesManager() {
 		>
 			<QueryState
 				empty={
-					<Empty>
-						<EmptyHeader>
-							<EmptyTitle>No sponsor lines</EmptyTitle>
-							<EmptyDescription>
-								Nothing shows in chat until a sponsor orders a line.
-							</EmptyDescription>
-						</EmptyHeader>
-					</Empty>
+					<EmptyState
+						hint="Nothing shows in chat until a sponsor orders a line."
+						icon={BadgeDollarSignIcon}
+						title="No sponsor lines"
+					/>
 				}
 				error={firstLoadError(query)}
 				errorTitle="Couldn't load the sponsor lines"

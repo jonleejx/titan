@@ -1,24 +1,20 @@
-import { safeDateFormat, validDate } from "@/lib/utc";
+import {
+	formatUtcDate,
+	safeDateFormat,
+	UNKNOWN_DATE,
+	validDate,
+} from "@/lib/utc";
 import { zonedFormat } from "@/lib/zone";
 
-const dateFmt = safeDateFormat(
-	new Intl.DateTimeFormat("en-US", {
-		day: "2-digit",
-		month: "long",
-		timeZone: "UTC",
-		year: "numeric",
-	})
-);
-
 /**
- * "January 05, 2026" (legacy `date("F d, Y")`). "Unknown" when the row has
+ * "5 Jan 2026" in UTC, as on the other staff pages. "Unknown" when the row has
  * no date (a campaign imported without dates sends "").
  */
 export const formatLongDate = (iso: string | null | undefined): string =>
-	dateFmt.format(iso);
+	formatUtcDate(iso) || UNKNOWN_DATE;
 
 /**
- * A campaign's dates: "January 05, 2026 to February 05, 2026". A date the
+ * A campaign's dates: "5 Jan 2026 to 5 Feb 2026". A date the
  * campaign does not have (one was imported without dates) is left out.
  */
 export function formatDateRange(start: string, end: string): string {

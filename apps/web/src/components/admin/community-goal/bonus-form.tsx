@@ -14,9 +14,9 @@ import type {
 } from "@hype/contracts/community-goals";
 import { Field, FieldDescription, FieldLabel } from "@hype/ui/components/field";
 import { Input } from "@hype/ui/components/input";
+import { OptionSelect } from "@hype/ui/components/option-select";
 import { type FormEvent, useId, useState } from "react";
 
-import { SimpleSelect } from "@/components/admin/simple-select";
 import { MIN_REASON_LENGTH } from "@/components/core/reason-dialog";
 
 import { FormButtons, ReasonField, useSave } from "./goal-forms";
@@ -127,9 +127,9 @@ export function PoolBonusForm({
 			<div className="grid gap-4 sm:grid-cols-3">
 				<Field>
 					<FieldLabel htmlFor={kindId}>Bonus</FieldLabel>
-					<SimpleSelect
+					<OptionSelect
 						id={kindId}
-						onChange={pick}
+						onValueChange={pick}
 						options={CHOICES}
 						value={kind}
 					/>

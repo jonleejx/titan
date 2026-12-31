@@ -34,8 +34,12 @@ const toDraft = (c?: Category): Draft => ({
 	priority: String(c?.priority ?? 0),
 });
 
-/** From 640px on the tags are a table: every row and the names above it. */
-const COLUMNS = "sm:grid-cols-[0.75rem_1fr_2fr_6rem_4.5rem_5.5rem]";
+/**
+ * From 640px on the tags are a table: every row and the names above it. The
+ * name has room for "General Discussion" on a tablet too.
+ */
+const COLUMNS =
+	"sm:grid-cols-[0.75rem_minmax(10rem,1fr)_2fr_5rem_4.5rem_5.5rem]";
 
 const Dot = ({ className, color }: { className?: string; color: string }) => (
 	<span
