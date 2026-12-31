@@ -16,9 +16,12 @@ import {
 	createInvoiceDoc,
 	DAY_MS,
 	type InvoiceDoc,
+	invoiceDue,
+	invoiceExpiresAt,
 	invoiceHref,
 	isDuplicateKey,
 	type OrderDoc,
+	orderEnded,
 } from "./shared";
 
 const DATE_FMT = new Intl.DateTimeFormat("en-US", {
@@ -32,8 +35,17 @@ const DATE_FMT = new Intl.DateTimeFormat("en-US", {
 
 /** Issues the renewal invoice of one order; false when its cycle has one. */
 async function issueRenewal(order: OrderDoc, now: Date): Promise<boolean> {
+	const due = order.nextPaymentAt;
 	const exists = await StartupInvoiceModel.exists({
-		cycleDue: order.nextPaymentAt,
+		$or: [
+			{ cycleDue: due },
+			// The first invoice of the order is for its first date (`invoiceDue`).
+			{
+				cycleDue: { $exists: false },
+				issuedAt: new Date(due.getTime() - INVOICE_WINDOW_MS),
+				status: { $nin: ["cancelled", "expired"] },
+			},
+		],
 		orderId: order._id,
 	});
 	if (exists) {
@@ -44,7 +56,7 @@ async function issueRenewal(order: OrderDoc, now: Date): Promise<boolean> {
 			const plan = STARTUP_PLAN_INFO[order.plan];
 			const invoice = await createInvoiceDoc(
 				{
-					cycleDue: order.nextPaymentAt,
+					cycleDue: due,
 					description: `Server Sponsor (${order.region})`,
 					issuedAt: now,
 					itemId: plan?.itemId ?? `startup_${order.plan.toLowerCase()}`,
@@ -107,24 +119,19 @@ export async function issueRenewalInvoices(now = new Date()) {
 
 const RENEWAL_ITEMS = [...STARTUP_RENEWAL_ITEM_IDS];
 
-type BilledInvoice = InvoiceDoc & { cycleDue?: Date };
-
 /**
  * Staff moved the server's next payment past the date this invoice is for: the
  * cycle was marked as paid, or the sponsor got a delay. The invoice of the new
- * date decides about the server then. An invoice without a cycle is due when it
- * expires, as the first one of an order is. A new order has no later invoice,
- * so its first one always counts.
+ * date decides about the server then. A new order has no later invoice, so its
+ * first one always counts.
  */
 function cycleMovedOn(
 	order: Pick<OrderDoc, "nextPaymentAt" | "status">,
-	invoice: Pick<BilledInvoice, "cycleDue" | "issuedAt">
+	invoice: Pick<InvoiceDoc, "cycleDue" | "issuedAt">
 ): boolean {
-	const due =
-		invoice.cycleDue?.getTime() ??
-		invoice.issuedAt.getTime() + INVOICE_WINDOW_MS;
 	return (
-		order.status !== "pending_payment" && order.nextPaymentAt.getTime() > due
+		order.status !== "pending_payment" &&
+		order.nextPaymentAt > invoiceDue(invoice)
 	);
 }
 
@@ -180,16 +187,13 @@ async function expireInvoice(
 			status: "pending_payment",
 		})
 			.session(session)
-			.lean<BilledInvoice>();
+			.lean<InvoiceDoc>();
 		if (!invoice) {
 			return null;
 		}
 		const order = await StartupOrderModel.findById(invoice.orderId)
 			.session(session)
 			.lean<OrderDoc>();
-		if (!order || order.status === "cancelled") {
-			return null;
-		}
 		const upd = await StartupInvoiceModel.updateOne(
 			{ _id, status: "pending_payment" },
 			{ $set: { status: "expired" } },
@@ -197,6 +201,11 @@ async function expireInvoice(
 		);
 		if (upd.modifiedCount === 0) {
 			return null;
+		}
+		// A server that is over has nothing left to end, and its sponsor owes
+		// nothing: the invoice expires without a message.
+		if (!order || orderEnded(order)) {
+			return { cancel: false };
 		}
 		const lapse = expiryOutcome(order, invoice.itemId);
 		const { cancel, message } =
@@ -256,7 +265,7 @@ export async function expireOverdueInvoices(now = new Date()) {
 }
 
 /** Sends one invoice's reminder; false when it needs none. */
-async function remind(inv: BilledInvoice, now: Date): Promise<boolean> {
+async function remind(inv: InvoiceDoc, now: Date): Promise<boolean> {
 	return await withTransaction(async (session) => {
 		const order = await StartupOrderModel.findById(inv.orderId)
 			.session(session)
@@ -264,7 +273,7 @@ async function remind(inv: BilledInvoice, now: Date): Promise<boolean> {
 		if (
 			!order ||
 			order.status === "pending_cancellation" ||
-			order.status === "cancelled" ||
+			orderEnded(order) ||
 			cycleMovedOn(order, inv)
 		) {
 			return false;
@@ -277,10 +286,10 @@ async function remind(inv: BilledInvoice, now: Date): Promise<boolean> {
 		if (claimed.modifiedCount === 0) {
 			return false;
 		}
-		const due = inv.cycleDue ?? order.nextPaymentAt;
+		const expires = invoiceExpiresAt(inv);
 		const days = Math.max(
 			0,
-			Math.round((due.getTime() - now.getTime()) / DAY_MS)
+			Math.round((expires.getTime() - now.getTime()) / DAY_MS)
 		);
 		const host = order.hostname || `#${order.number}`;
 		await notifyUser(
@@ -288,7 +297,7 @@ async function remind(inv: BilledInvoice, now: Date): Promise<boolean> {
 			{
 				category: "system",
 				href: invoiceHref(inv.number),
-				message: `This is a reminder to make prompt payment for your sponsored's next billing cycle (${host}). Late payment will result in cancellation. The invoice will expire in ${days} days on ${DATE_FMT.format(due)} UTC.`,
+				message: `This is a reminder to make prompt payment for your sponsored's next billing cycle (${host}). Late payment will result in cancellation. The invoice will expire in ${days} days on ${DATE_FMT.format(expires)} UTC.`,
 				ref: inv.number,
 				title: `Invoice #${inv.number} Reminder`,
 				type: "support.invoice.reminder",
@@ -312,7 +321,7 @@ export async function sendInvoiceReminders(now = new Date()) {
 		itemId: { $in: RENEWAL_ITEMS },
 		reminderSentAt: { $exists: false },
 		status: "pending_payment",
-	}).lean<BilledInvoice[]>();
+	}).lean<InvoiceDoc[]>();
 	const failures = new Failures();
 	let sent = 0;
 	for (const inv of invoices) {

@@ -1,6 +1,8 @@
 // The billing jobs of sponsored servers when one of them fails (#6136): the
 // other sponsors still get their invoice, reminder and expiry, and the next run
-// does the one that is left, once. The rules themselves are in support.test.ts.
+// does the one that is left, once. Then which invoices count: those of a server
+// that is over, and the first one of an order. The other rules are in
+// support.test.ts.
 import {
 	beforeEach,
 	describe,
@@ -22,6 +24,7 @@ import {
 	issueRenewalInvoices,
 	sendInvoiceReminders,
 } from "./billing-jobs";
+import { getInvoice, getServer } from "./views";
 
 const DAY = 86_400_000;
 const later = (days: number) => new Date(Date.now() + days * DAY);
@@ -38,6 +41,13 @@ beforeEach(async () => {
 });
 
 let number = 0;
+
+const owner = (userId: string) => ({
+	name: "Player",
+	role: "user",
+	steamId: null,
+	userId,
+});
 
 /** An active server; with `issuedAt`, its next payment has an unpaid invoice. */
 async function sponsor(nextPaymentAt: Date, issuedAt?: Date): Promise<string> {
@@ -132,4 +142,67 @@ describe("a sponsor whose turn fails does not keep back the others", () => {
 		expect(await cancelled()).toBe(2);
 		expect(await told("support.invoice.expired")).toEqual(users);
 	});
+});
+
+describe("the open invoice of a server that is over", () => {
+	test.each(["cancelled", "expired"] as const)("%s", async (status) => {
+		const user = await sponsor(later(6), later(-4));
+		await StartupOrderModel.updateOne({ number }, { $set: { status } });
+
+		expect((await sendInvoiceReminders()).sent).toBe(0);
+		expect(await getInvoice(number, owner(user))).toMatchObject({
+			display: "expired",
+			pay: null,
+			payBy: null,
+		});
+
+		const end = later(7);
+		expect(await expireOverdueInvoices(end)).toEqual({
+			cancelled: 0,
+			checked: 1,
+			expired: 1,
+		});
+		expect((await expireOverdueInvoices(end)).checked).toBe(0);
+		expect((await StartupOrderModel.findOne({ number }))?.status).toBe(status);
+		expect(await NotificationModel.countDocuments()).toBe(0);
+	});
+});
+
+describe("the first invoice of an order is for its first payment date", () => {
+	/** Set up by staff, who did not move the payment date on yet. */
+	async function firstInvoice(status: "expired" | "paid") {
+		const next = later(6);
+		const user = await sponsor(next, new Date(next.getTime() - 10 * DAY));
+		await StartupInvoiceModel.updateOne(
+			{ number },
+			{ $set: { status }, $unset: { cycleDue: 1 } }
+		);
+		return owner(user);
+	}
+
+	test("paid: no second invoice and nothing to pay on the server page", async () => {
+		const me = await firstInvoice("paid");
+		expect((await issueRenewalInvoices()).issued).toBe(0);
+		expect((await getServer(number, me)).billing).toBeNull();
+
+		// The next date is billed as always.
+		await StartupOrderModel.updateOne(
+			{ number },
+			{ $set: { nextPaymentAt: later(8) } }
+		);
+		expect((await issueRenewalInvoices()).issued).toBe(1);
+		expect((await getServer(number, me)).billing?.dueSoon).toBe(true);
+	});
+
+	test("expired: a server staff opened again is billed", async () => {
+		await firstInvoice("expired");
+		expect((await issueRenewalInvoices()).issued).toBe(1);
+	});
+});
+
+test("a reminder names the day the invoice expires, not the payment date", async () => {
+	const user = await sponsor(later(0), later(-4));
+	expect((await sendInvoiceReminders()).sent).toBe(1);
+	const note = await NotificationModel.findOne({ recipientId: user });
+	expect(note?.message).toContain("expire in 6 days");
 });
