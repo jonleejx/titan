@@ -34,9 +34,8 @@ import { type FormErrors, useFormErrors } from "@/hooks/use-form-errors";
 import { useRecordDraft } from "@/hooks/use-record-draft";
 import { toast } from "@/lib/toast";
 
+import { type AppealEdit, editsOf } from "./ban-appeal-edit";
 import { useCreateBanAppeal, useUpdateBanAppeal } from "./use-ban-appeals";
-
-type OpenStatus = (typeof OPEN_BAN_APPEAL_STATUSES)[number];
 
 const OPEN_OPTIONS = OPEN_BAN_APPEAL_STATUSES.map((value) => ({
 	label: BAN_APPEAL_STATUS_TEXT[value],
@@ -205,11 +204,6 @@ export function AddBanAppealButton() {
 	);
 }
 
-interface AppealEdit {
-	message: string;
-	status: OpenStatus;
-}
-
 function EditBanAppeal({
 	appeal,
 	onClose,
@@ -218,7 +212,7 @@ function EditBanAppeal({
 	onClose: () => void;
 }) {
 	const text = `${useId()}-message`;
-	const { clearDraft, draft, setDraft } = useRecordDraft<AppealEdit>(
+	const { clearDraft, draft, setDraft, start } = useRecordDraft<AppealEdit>(
 		"staff-ban-appeal",
 		appeal.number,
 		() => ({
@@ -237,20 +231,23 @@ function EditBanAppeal({
 		drop();
 		toast.success("Appeal saved.");
 	});
+	const save = () => {
+		const edits = editsOf(start, draft, byStaff);
+		if (Object.keys(edits).length === 0) {
+			drop();
+			return;
+		}
+		update.mutate(edits);
+	};
 	return (
 		<EditorDialog
 			busy={update.isPending}
 			description="Changes are logged in the staff log."
 			onCancel={drop}
 			onClose={onClose}
-			onSubmit={form.onSubmit(
-				() =>
-					update.mutate({
-						status,
-						...(byStaff ? { message: message.trim() } : {}),
-					}),
-				() => ({ [text]: byStaff ? messageProblem(message) : null })
-			)}
+			onSubmit={form.onSubmit(save, () => ({
+				[text]: byStaff ? messageProblem(message) : null,
+			}))}
 			submitLabel={update.isPending ? "Saving…" : "Save"}
 			title={`Edit appeal #${appeal.number}`}
 		>
