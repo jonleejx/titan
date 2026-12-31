@@ -45,7 +45,7 @@ GOALS = "configs/mvm-challenges"
 GOALS_RE = re.compile(rf"^addons/sourcemod/({GOALS}/[A-Za-z0-9][A-Za-z0-9._-]{{0,91}}\.cfg)$")
 # The lists that titan's plugins read and setup.sh always replaces (#2590): the pets, the sounds and files each map loads,
 # the game modes. Replaced only where the server has the file; what a server or the staff portal owns is not in here.
-LISTS_RE = re.compile(r"^addons/sourcemod/(configs/(pets\.cfg|titan/(precache\.default\.txt|content-defaults\.txt"
+LISTS_RE = re.compile(r"^addons/sourcemod/(configs/((pets|sb_weapons)\.cfg|titan/(precache\.default\.txt|content-defaults\.txt"
                       r"|bootstrap\.default\.json|modes/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.ini)))$")
 # The boss files of Slender Fortress with their folders (#2726) and of Freak Fortress with its boss list, difficulties and
 # loadouts (#5070): replaced and added, only on a server that has the folder (setup-addons.sh makes it). Every name

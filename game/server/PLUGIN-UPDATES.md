@@ -88,7 +88,7 @@ betherobot, ...) keep the 1.0 or 2.0 they were compiled with.
   `characters.cfg` (the boss list), `modifiers.cfg` (the difficulties) and `loadout.cfg` of `data/freak_fortress_2`. The
   boss files of the Freak Fortress release that this repo does not have still come with `setup-addons.sh`, and so do new
   models and sounds. A server installed before this needs `plugin-pull-install.sh` once more.
-- The `titan` line also replaces the lists its plugins read (#2590): `configs/pets.cfg`,
+- The `titan` line also replaces the lists its plugins read (#2590): `configs/pets.cfg`, `configs/sb_weapons.cfg` (Smash),
   `configs/titan/precache.default.txt`, `content-defaults.txt`, `bootstrap.default.json` and `configs/titan/modes/*.ini`,
   from the same checked zip, with the same backup and rollback, and only where the server has the file. Do not edit these
   on a server: `setup.sh` and the next release put the repo's file back. A server installed before this needs

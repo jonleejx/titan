@@ -41,7 +41,7 @@ DEST_RE = re.compile(r"^(disabled/((slender|randomizer|mannvsmann|jump|deathrun|
 EXTRA_RE = re.compile(r"^((gamedata|translations)/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.txt"
                       r"|translations/[a-z]{2,3}(_[a-z])?/titan-[a-z0-9-]{1,60}\.phrases\.txt"
                       r"|configs/mvm-challenges/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.cfg"
-                      r"|configs/pets\.cfg|configs/titan/(precache\.default|content-defaults)\.txt"
+                      r"|configs/(pets|sb_weapons)\.cfg|configs/titan/(precache\.default|content-defaults)\.txt"
                       r"|configs/titan/bootstrap\.default\.json|configs/titan/modes/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.ini)$")
 # The boss files of Slender Fortress (#2726) and Freak Fortress (#5070). Slender Fortress loads every file of its
 # folders, so a rollback takes a new one away again; titan-tf2loadout does so with its custom weapons (#886)
