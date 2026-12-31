@@ -42,8 +42,7 @@ export interface RelayTicket {
 }
 
 export type RelayEvent =
-	| { close: boolean; kind: "reply"; message: string }
-	| { kind: "closed" };
+	{ close: boolean; kind: "reply"; message: string } | { kind: "closed" };
 
 export interface RelayItem {
 	/** The guild invite the message is about: add Accept and Decline. */

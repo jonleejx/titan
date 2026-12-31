@@ -56,9 +56,7 @@ export interface BadgeSheetRequest {
 }
 
 export type BadgeWindowRequest =
-	| BadgeFamilyRequest
-	| BadgeLadderRequest
-	| BadgeSheetRequest;
+	BadgeFamilyRequest | BadgeLadderRequest | BadgeSheetRequest;
 
 /** Which badges a request opens, in one word (for tests and styles). */
 export function requestKind(request: BadgeWindowRequest): string {

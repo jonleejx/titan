@@ -2,12 +2,7 @@ import { cn } from "@hype/ui/lib/utils";
 
 /** A community picture in public/landing/scenes (960 x 540 WebP). */
 export type SceneFile =
-	| "engineer"
-	| "heavy"
-	| "kitchen"
-	| "noticeboard"
-	| "scout"
-	| "veterans";
+	"engineer" | "heavy" | "kitchen" | "noticeboard" | "scout" | "veterans";
 
 /**
  * One community picture on a page that has nothing else to show: an error, a

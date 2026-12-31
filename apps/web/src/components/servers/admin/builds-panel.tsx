@@ -38,11 +38,7 @@ import { PLACE_SORTS, placeText } from "./server-list-tools";
 import { ServerPlaceName } from "./server-place-name";
 
 type BuildStatus =
-	| "ahead"
-	| "behind"
-	| "current"
-	| "unpublished"
-	| "unreported";
+	"ahead" | "behind" | "current" | "unpublished" | "unreported";
 
 interface ServerBuild extends StaffServerPlace {
 	dev: boolean;

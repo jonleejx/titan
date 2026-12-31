@@ -59,17 +59,10 @@ export const STAFF_UPDATES_KEY = ["admin", "updates"] as const;
 
 /** What the dialog is open for; `row` is the update being edited. */
 export type UpdateEditor =
-	| { mode: "new" }
-	| { mode: "edit"; row: StaffUpdateRow };
+	{ mode: "new" } | { mode: "edit"; row: StaffUpdateRow };
 
 type SwitchKey =
-	| "dated"
-	| "discord"
-	| "email"
-	| "game"
-	| "hidden"
-	| "launcher"
-	| "site";
+	"dated" | "discord" | "email" | "game" | "hidden" | "launcher" | "site";
 
 /** One switch with its words, and a line under it when that helps. */
 function SwitchRow({

@@ -133,9 +133,7 @@ export async function duplicateStaffItem(
 }
 
 type BulkPlan =
-	| { skip: string }
-	| { retire: true }
-	| { set: Partial<StaffItemValues> };
+	{ skip: string } | { retire: true } | { set: Partial<StaffItemValues> };
 
 /** What a bulk action does to one item, or why it leaves it alone. */
 export function bulkPlan(

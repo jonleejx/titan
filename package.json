@@ -116,7 +116,7 @@
     "steam-appticket": "2.0.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@hype/config": "workspace:*",
     "@types/bun": "catalog:",
     "husky": "9.1.7",

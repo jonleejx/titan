@@ -12,14 +12,7 @@
 
 /** The material a card is made of. */
 export type BrandMaterial =
-	| "blue"
-	| "yellow"
-	| "red"
-	| "green"
-	| "steel"
-	| "gold"
-	| "obsidian"
-	| "holo";
+	"blue" | "yellow" | "red" | "green" | "steel" | "gold" | "obsidian" | "holo";
 
 export type BrandCardSpec =
 	| { kind: "plus" }

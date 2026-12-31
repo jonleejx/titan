@@ -116,8 +116,7 @@ export async function startDefence(
 }
 
 type Verdict =
-	| Extract<DefenceReplay, { ok: true }>
-	| { ok: false; reason: string };
+	Extract<DefenceReplay, { ok: true }> | { ok: false; reason: string };
 
 /**
  * Why the orders cannot stand, or what they held: an expired run, a fight

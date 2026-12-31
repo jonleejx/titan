@@ -72,10 +72,7 @@ export type WorldDrawing =
 	| "thirdPerson";
 
 export type PreviewDrawing =
-	| ChatDrawing
-	| HudDrawing
-	| SiteDrawing
-	| WorldDrawing;
+	ChatDrawing | HudDrawing | SiteDrawing | WorldDrawing;
 
 /** What a preview shows: where a switch stands, or the value of a choice. */
 export type PreviewValue = boolean | number | string;

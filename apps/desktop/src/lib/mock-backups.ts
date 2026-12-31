@@ -2,9 +2,7 @@
 import type { Commands, Events } from "./types";
 
 type BackupCommand =
-	| "backup_custom_folder"
-	| "list_backups"
-	| "restore_custom_backup";
+	"backup_custom_folder" | "list_backups" | "restore_custom_backup";
 
 type BackupCommands = {
 	[K in BackupCommand]: (

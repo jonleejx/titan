@@ -131,11 +131,7 @@ export interface PackSummary {
 export type PackTarget = "tf" | "pictures";
 
 export type PackStatus =
-	| "not_installed"
-	| "installed"
-	| "outdated"
-	| "disabled"
-	| "removed";
+	"not_installed" | "installed" | "outdated" | "disabled" | "removed";
 
 export interface PackView {
 	busy: boolean;

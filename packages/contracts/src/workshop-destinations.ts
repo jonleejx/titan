@@ -20,10 +20,7 @@ export const isWorkshopItemCategory = (type: string): boolean =>
 export type WorkshopCurrency = "credits" | "gems";
 
 export type WorkshopDestinationKind =
-	| "battlepass"
-	| "chest"
-	| "shop"
-	| "supply";
+	"battlepass" | "chest" | "shop" | "supply";
 
 export interface WorkshopDestination {
 	/** Currencies its price can be set in; empty = it has no price. */

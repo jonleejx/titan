@@ -313,10 +313,7 @@ export function eventNode(event: EventInput): SchemaNode {
 }
 
 export type ArticleType =
-	| "Article"
-	| "BlogPosting"
-	| "NewsArticle"
-	| "TechArticle";
+	"Article" | "BlogPosting" | "NewsArticle" | "TechArticle";
 
 export interface ArticleInput {
 	/** The writer; the site itself when unknown. */

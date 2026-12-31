@@ -122,13 +122,7 @@ export interface HeldRow {
 
 /** Outcome of one replay. After `full`, the row's `field` is the full budget. */
 export type ReplayOutcome =
-	| "applied"
-	| "full"
-	| "gaveUp"
-	| "oversize"
-	| "rejected"
-	| "retry"
-	| "taken";
+	"applied" | "full" | "gaveUp" | "oversize" | "rejected" | "retry" | "taken";
 
 /** Thrown inside the transaction when the row is no longer held (replayed elsewhere). */
 class NoLongerHeld extends Error {}
