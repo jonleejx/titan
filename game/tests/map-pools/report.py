@@ -20,7 +20,7 @@ SAY = re.compile(r"MPP SAY (\w+) state (\d+) waiting (\d) arena (\d) red (\d+)/(
 
 def pools(path):
     """{map: (title, [groups])} of the groups that are not commented out."""
-    maps, group, depth = {}, None, 0
+    maps, group, depth, spelled = {}, None, 0, {} # a file name on the server has the capitals of the list
     with open(path, encoding="utf-8") as cycle:
         for line in cycle:
             line = line.split("//")[0].strip()
@@ -29,7 +29,8 @@ def pools(path):
                     group = entry[1]
                 elif depth == 2 and entry[2]:
                     title = re.search(r'"display"\s*"([^"]+)"', line)
-                    maps.setdefault(entry[1].lower(), (title[1] if title else entry[1], []))[1].append(group)
+                    name = spelled.setdefault(entry[1].lower(), entry[1])
+                    maps.setdefault(name, (title[1] if title else entry[1], []))[1].append(group)
             depth += line.count("{") - line.count("}")
     return maps
 
@@ -43,7 +44,7 @@ def choose(path, part, only):
     elif only:
         maps = {name: maps.get(name, (name, ["not in the vote"])) for name in only.split()}
     at, parts = map(int, part.split("/"))
-    names = sorted(maps)
+    names = sorted(maps, key=str.lower)
     random.Random(6320).shuffle(names)
     names = names[at - 1::parts]
     if not names or at > parts:

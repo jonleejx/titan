@@ -128,7 +128,7 @@ Workshop maps never come from the FastDL. The Hub's `umc_mapcycle.txt` lists the
 `"workshop_<id>" { "display" "<map> (Group)" }`; when one of the commands above (or `sm_fetchmap`)
 names such a map by its name, in any letter case and with or without the group suffix, the plugin
 runs it again with the id (`workshop/<id>`, or `workshop_<id>` for `sm_nominate`), and the game
-downloads the map from the Steam Workshop before it loads (`[TF Workshop] ... download queued`).
+downloads the map first (`[TF Workshop] ... download queued`): a map change waits for that, 60 seconds at most (titantf/titan#6327).
 `workshop_<id>` and `workshop/<id>` work as typed. A map already on disk under exactly the typed
 name loads from disk. `sm_workshopmaps` (change-map flag) lists every Workshop name the plugin knows
 with its id; it rereads the map cycle and the Workshop folder at most every 10 seconds. A name that
@@ -351,7 +351,7 @@ The old Titan Hub ran every game mode on one server: on each map, a loader ran t
   BotController 0.1.0.29 and `socket.ext` v0.2 if none (`jse_jumpbot`, `jump_`), LoadSoundScript 1.1.0 (`tfgo`, `de_`), `tank.ext` of
   Stop That Tank 1.6.0 (`pl_`, `plr_`; two bytes of the extension are corrected after the unzip, titantf/titan#3579; the plugin stays the archive's, `gamedata/tank.txt` is this repo's),
   Randomizer 1.11.3.282 (`koth_`; the plugin is our build, [plugins/randomizer](plugins/randomizer/README.md), titantf/titan#2904), JSE Tracker 0.3.4 (`jump_`, our build, [plugins/jse-tracker](plugins/jse-tracker/README.md), titantf/titan#3540) and tfgungame-redux at commit 5644108 (`gg_` plugin maps, with its
-  weapon list `data/gungame-data.txt`). The gamedata of MannVsMann and Randomizer is this repo's, the
+  weapon list `data/gungame-data.txt` and its rounds `configs/gungame-series.cfg`, titantf/titan#6326). The gamedata of MannVsMann and Randomizer is this repo's, the
   release's files. `plugins/steamtools-noop.sp` gives `portalmod_gun` the one SteamTools native it calls
   (`Steam_SetGameDescription`, a no-op); `chill/trade_.cfg` loads it just before the portal gun.
 

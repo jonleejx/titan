@@ -166,6 +166,7 @@ addons_fetch() {
 		u=https://raw.githubusercontent.com/Serafeline/tfgungame-redux/5644108dccf1feef7ba551bc57033c65e5419c1a/addons/sourcemod
 		M_GG=$(pinned "$u/plugins/tfgungame.smx" d7123ed0eb116f6077f4ec1fe2861c93858f78752f52110f03e39b7ab8e06d7e) || exit 1
 		M_GG_DATA=$(pinned "$u/data/gungame-data.txt" 9fbebe275a2600292476785a46de4e759ddfcce3c38154d67857a057132e9e79) || exit 1
+		M_GG_CFG=$(pinned "$u/configs/gungame-series.cfg" 80175b9aa0d87e289bb697ada05793ae260d943d4464d0b1e6cf8bd569deb08b) || exit 1
 		M_GG_GD=$(pinned "$u/gamedata/tf2gungame.txt" 22f9b85622a3c211ba8f1cab6399375381324f7412eea6231a6204b60ec189d1) || exit 1
 		M_GG_TR=$(pinned "$u/translations/tfgungame.phrases.txt" 090f0c19eb19bf1531054409e1ea27cd62fdc858c51c115687e84ce1bac68ffb) || exit 1
 	fi
@@ -377,7 +378,7 @@ addons_install() {
 		# jse_core makes data/jse with mode 0x775, not 0775: tf2 can't write there, no jump bot recordings (#4143). chmod repairs it.
 		as_tf2 mkdir -p "$SM/data/jse"; as_tf2 chmod 755 "$SM/data/jse"; as_tf2 mkdir -p "$SM/data/jse/jumpbot/.cache"
 		tf2_install "$M_GG" "$SM/plugins/disabled/gungame/"
-		tf2_install "$M_GG_DATA" "$SM/data/"; tf2_install "$M_GG_GD" "$SM/gamedata/"
+		tf2_install "$M_GG_DATA" "$SM/data/"; tf2_install "$M_GG_CFG" "$SM/configs/"; tf2_install "$M_GG_GD" "$SM/gamedata/"
 		s=$BUILD/sm/addons/sourcemod/scripting
 		"$s/spcomp64" "$G/server/plugins/steamtools-noop.sp" -i"$s/include" -i"$G/tf/addons/sourcemod/scripting/include" -E -O2 -v0 -o"$x/steamtools-noop.smx" >>"$LOG" 2>&1 \
 			|| { say "steamtools-noop compile FAILED (see $LOG)"; exit 1; }

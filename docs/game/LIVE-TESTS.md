@@ -152,7 +152,7 @@ Steps: `game/tests/hookkeep.sh`.
 
 ## The first Workshop map after a server start (throwaway server)
 
-`.github/workflows/workshop-first.yml` downloads Steam Workshop maps on a GitHub-hosted runner. The first download after a start makes Steam write reports of itself while the game waits ([#5205](https://github.com/titantf/titan/issues/5205)); without titan-mapfetch the test has to show that, else it shows nothing. With titan-mapfetch the reports come right after the start, and the next download writes none. It runs when `workshop.sp` changes, or by hand:
+`.github/workflows/workshop-first.yml` downloads Steam Workshop maps on a GitHub-hosted runner. The first download after a start makes Steam write reports of itself while the game waits ([#5205](https://github.com/titantf/titan/issues/5205)); without titan-mapfetch the test has to show that, else it shows nothing. With titan-mapfetch the reports come right after the start, and the next download writes none. Then it asks for two map changes ([#6327](https://github.com/titantf/titan/issues/6327)): to a Workshop map that Steam cannot deliver (the server has to stay as it is) and to one that is not here (download first, then the change). It runs when `workshop.sp` changes, or by hand:
 
 ```sh
 gh workflow run workshop-first.yml

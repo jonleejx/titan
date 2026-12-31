@@ -160,7 +160,8 @@ play() { # map; RESULT gets what happened. 1: the server has to start again
 	send "mpp_change"; send "changelevel $name"
 	wait_new 120 "MPP MAP .*${map#workshop_}" || { [[ $? == 2 ]] && { note crash-load; return 1; }
 		if since | grep -q 'MPP END'; then note hang-load; return 1; fi
-		note no-load; return 0; }
+		if since | grep -qi "download failed.*${map#workshop_} "; then note no-download; else note no-load; fi # Steam's fault: play it again
+		return 0; }
 	sleep 6
 	alive || { note crash-config; return 1; }
 	mark
