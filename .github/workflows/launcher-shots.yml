@@ -39,7 +39,8 @@
 # launcher off, and home once more when it is back.
 # `looks` measures and shoots what looked wrong before 0.2.66: the HUD builder,
 # the Feed's tabs, Downloads, Sounds, the side menu and the season at midnight
-# (scripts/ci/launcher-looks.mjs).
+# (scripts/ci/launcher-looks.mjs), and that the place in a chat and the saved theme
+# are kept (scripts/ci/launcher-keeps.mjs).
 # `cut` with `from` breaks off the update's download once, takes the picture of
 # what the player reads, waits until the launcher has the update after all and
 # stops there: the launcher's report is then in the server's log
@@ -166,6 +167,7 @@ jobs:
             scripts/ci/launcher-outdated.mjs
             scripts/ci/launcher-join.mjs
             scripts/ci/launcher-looks.mjs
+            scripts/ci/launcher-keeps.mjs
             scripts/ci/launcher-steam.cs
             scripts/ci/launcher-desktop-shots.ps1
           sparse-checkout-cone-mode: false
@@ -381,6 +383,9 @@ jobs:
         run: |
           Set-Location "$env:RUNNER_TEMP\shots-run"
           node launcher-looks.mjs
+          $looks = $LASTEXITCODE
+          node launcher-keeps.mjs
+          if ($looks -or $LASTEXITCODE) { exit 1 }
       - name: A stand-in for Steam
         if: inputs.join || inputs.outdated
         shell: pwsh
