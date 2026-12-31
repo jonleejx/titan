@@ -94,7 +94,7 @@ def report(folders):
                     plugins[f"{plugin}: {why.strip()[:140]}"].add(name)
             blamed = BLAME.findall(text)
             for what, plugin in zip(EXCEPTION.findall(text), blamed):
-                error = errors[plugin, what[:120]]
+                error = errors[plugin, re.sub(r"index -?\d{3,}", "index N", what)[:120]] # else a random number is a new error every time
                 error[0] += 1
                 error[1].add(name)
             says = {say[0]: say[1:] for say in SAY.findall(text)}
@@ -107,6 +107,8 @@ def report(folders):
                 measure = f"{red}/{reds} and {blue}/{blues} | {edicts} | {fps} | {longest}"
                 if edicts > 1900 or fps < 50 or longest > 1000:
                     bad = True
+                if 4 * (red + blue) < reds + blues: # something kills them, over and over
+                    what, bad = "few bots alive" if what == "ok" else f"{what}, few bots alive", True
             else:
                 measure = "| | | "
             loaded = re.search(r"MPP MAP .* after ([\d.]+) s", text)

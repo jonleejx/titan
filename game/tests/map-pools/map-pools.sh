@@ -166,6 +166,7 @@ play() { # map; RESULT gets what happened. 1: the server has to start again
 	alive || { note crash-config; return 1; }
 	mark
 	send 'sm_cvar tf_bot_quota_mode normal'; send 'sm_cvar tf_bot_quota 0'; send 'sm_cvar tf_bot_keep_class_after_death 1'
+	send 'sm_cvar tf_bot_reevaluate_class_in_spawnroom 0' # else a bot looks for another class and dies on its way there
 	send 'sm_cvar mp_autoteambalance 0'; send 'sm_cvar mp_teams_unbalance_limit 0'; send 'sm_cvar mp_bonusroundtime 5'
 	for i in {0..11}; do if ((i % 2)); then side=blue; else side=red; fi; send "tf_bot_add 1 ${classes[i]} $side noquota"; done
 	sleep 4
