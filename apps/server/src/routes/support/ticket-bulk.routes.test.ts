@@ -120,6 +120,35 @@ describe("who may run bulk actions", () => {
 });
 
 describe("close and reopen", () => {
+	test("close and delete leave a ticket the player answered since the list was loaded", async () => {
+		const a = await ticket();
+		const doc = await SupportTicketModel.findOne({ number: a }).orFail().lean();
+		const reply = await SupportReplyModel.create({
+			message: "One more thing",
+			ticketId: doc._id,
+			userId: player.id,
+		});
+		const at = new Date(reply.get("createdAt")).getTime();
+		const shown = (ms: number) => ({ [a]: new Date(at + ms).toISOString() });
+		const why = "has a new answer from the player, read it first";
+		for (const action of ["close", "delete"]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one action after the other
+			const result = await bulkOk(staff.admin, {
+				action,
+				numbers: [a],
+				shown: shown(-1),
+			});
+			expect(result).toEqual({ changed: [], skipped: [{ number: a, why }] });
+		}
+		expect((await loaded(a))?.status).toBe(open);
+		const seen = await bulkOk(staff.admin, {
+			action: "close",
+			numbers: [a],
+			shown: shown(0),
+		});
+		expect(seen.changed).toEqual([a]);
+	});
+
 	test("closes the open ones, skips the closed one, tells each owner, logs each", async () => {
 		const a = await ticket();
 		const b = await ticket({ status: userReply });

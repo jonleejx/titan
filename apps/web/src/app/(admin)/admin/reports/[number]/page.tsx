@@ -91,6 +91,7 @@ export default async function ReportPage({
 				<ReportDetailView
 					canDelete={hasRole(me.user.role, "admin")}
 					initial={res.data}
+					seen={thread.ok ? answersSeen(thread.data) : undefined}
 					viewerId={me.user.id}
 				/>
 			) : (

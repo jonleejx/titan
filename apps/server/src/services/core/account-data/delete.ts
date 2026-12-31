@@ -24,6 +24,7 @@ import { checkRolesOfDiscord } from "../../discord-bot/role-nudge";
 import { eraseRsvps } from "../../events/rsvp";
 import { eraseDesigns } from "../../flair/own-theme/pictures";
 import { erasePieces } from "../../flair/pieces/pictures";
+import { endRaidForDeletion } from "../../fortune/account-deletion";
 import { eraseWaitingFiles } from "../../gallery/videos-upload";
 import { refundBountiesOn } from "../../game/casino/bounty-refund";
 import { leaveGuildForDeletion } from "../../guilds/account-deletion";
@@ -262,6 +263,15 @@ async function reopenReferrals(
 	}
 }
 
+/** Before the plans: their open Fort Fortune raid holds coins of another player (#6158). */
+async function endRaid(userId: mongoose.Types.ObjectId, tally: Tally) {
+	try {
+		await endRaidForDeletion(userId);
+	} catch {
+		tally.failed.push("fortune_boards");
+	}
+}
+
 /** Sign the player out everywhere: site sessions and app/device sessions. */
 async function signOutEverywhere(userId: mongoose.Types.ObjectId) {
 	await Promise.all([
@@ -395,11 +405,16 @@ export async function eraseAccount(
 	} catch {
 		tally.failed.push("event_registrations");
 	}
+	await endRaid(subject.userId, tally);
 	// Rows that stay for the retry: a member whose guild still counts them,
-	// referrals whose new player was not told, and answers an event still counts.
-	const kept = ["event_registrations", "guild_members", "referrals"].filter(
-		(name) => tally.failed.includes(name)
-	);
+	// referrals whose new player was not told, answers an event still counts,
+	// and a raid with coins of another player.
+	const kept = [
+		"event_registrations",
+		"fortune_boards",
+		"guild_members",
+		"referrals",
+	].filter((name) => tally.failed.includes(name));
 	for (const plan of active.filter((p) => !kept.includes(p.collection))) {
 		try {
 			// biome-ignore lint/performance/noAwaitInLoops: one collection at a time keeps the load low

@@ -356,7 +356,8 @@ export async function handleOrderRefunded(order: PolarOrder): Promise<void> {
 
 /**
  * A lost chargeback of an order that was never fulfilled: like
- * `tombstoneUnfulfilled`, but the dispute names nothing except the order.
+ * `tombstoneUnfulfilled`, but the dispute names nothing except the order. One
+ * that failed is refunded too, or Billing says "Not delivered" for good (#6160).
  */
 async function tombstoneLost(
 	polarOrderId: string,
@@ -364,7 +365,7 @@ async function tombstoneLost(
 	session: ClientSession
 ): Promise<void> {
 	await PaymentOrderModel.updateOne(
-		{ polarOrderId, status: "processing" },
+		{ polarOrderId, status: { $in: ["failed", "processing"] } },
 		{ $set: { refundedCents, status: "refunded" } },
 		{ session }
 	);

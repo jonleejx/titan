@@ -317,6 +317,28 @@ async function deleteStep(
 	};
 }
 
+/**
+ * Whether the player answered after the staff list showed this ticket. An
+ * answer that is stored at this very moment writes the same ticket, so one of
+ * the two transactions runs again and sees the other.
+ */
+async function answeredSince(
+	input: TicketBulkInput,
+	t: TicketDoc,
+	session: ClientSession
+): Promise<boolean> {
+	const shown = input.shown?.[t.number];
+	if (!shown || (input.action !== "close" && input.action !== "delete")) {
+		return false;
+	}
+	const answer = await SupportReplyModel.exists({
+		createdAt: { $gt: new Date(shown) },
+		staff: { $ne: true },
+		ticketId: t._id,
+	}).session(session);
+	return answer !== null;
+}
+
 /** Check and change one ticket inside its transaction. */
 function stepFor(
 	actor: BulkActor,
@@ -356,6 +378,7 @@ function stepFor(
 function changeTicket(
 	number: number,
 	staff: StaffActor,
+	input: TicketBulkInput,
 	change: (t: TicketDoc, session: ClientSession) => Promise<Step>
 ): Promise<Step> {
 	return withTransaction(async (session): Promise<Step> => {
@@ -369,6 +392,9 @@ function changeTicket(
 			.lean<TicketDoc>();
 		if (!t) {
 			return { skip: "not found" };
+		}
+		if (await answeredSince(input, t, session)) {
+			return { skip: "has a new answer from the player, read it first" };
 		}
 		const out = await change(t, session);
 		if ("done" in out) {
@@ -429,7 +455,7 @@ export async function bulkTickets(
 		let step: Step;
 		try {
 			// biome-ignore lint/performance/noAwaitInLoops: one transaction per ticket, in order
-			step = await changeTicket(number, staff, (t, session) =>
+			step = await changeTicket(number, staff, input, (t, session) =>
 				stepFor(actor, input, assignee, tag, t, session)
 			);
 		} catch (error) {

@@ -8,6 +8,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	applicationCategory,
 	STAFF_POSITIONS,
+	SUPPORT_RULES,
 } from "@hype/contracts/staff-applications";
 import { ELIGIBILITY_RULES } from "@hype/contracts/staff-eligibility";
 import { mongoose, TICKET_STATUS } from "@hype/db";
@@ -254,6 +255,25 @@ describe("edits", () => {
 			position: "card-designer",
 			type: "Card designer Application (December 2026)",
 		});
+	});
+
+	test("listing one without an end date gives players the usual days to back it", () => {
+		const before = Date.now();
+		const { changed, set } = applicationChanges(doc({ listed: false }), {
+			listed: true,
+		});
+		const days = SUPPORT_RULES.windowDays * 86_400_000;
+		expect(changed).toEqual(["listed"]);
+		expect(Number(set.supportClosesAt)).toBeGreaterThanOrEqual(before + days);
+		expect(Number(set.supportClosesAt)).toBeLessThanOrEqual(Date.now() + days);
+	});
+
+	test("listing one again does not make its time longer", () => {
+		expect(
+			applicationChanges(doc({ listed: false, supportClosesAt: appliedAt }), {
+				listed: true,
+			})
+		).toEqual({ changed: ["listed"], set: { listed: true } });
 	});
 
 	test("Accept and Decline only decide an undecided one", () => {

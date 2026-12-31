@@ -163,7 +163,11 @@ export async function updateReport(
 		);
 		// Closing notifies the player and relays it, like a reply that closes.
 		const after = closes
-			? await storeTicketClose(number, actor, { asStaff: true, session })
+			? await storeTicketClose(number, actor, {
+					asStaff: true,
+					seen: input.seen,
+					session,
+				})
 			: null;
 		return { afterClose: after, reopened: reopens };
 	});

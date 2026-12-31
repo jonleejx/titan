@@ -347,7 +347,11 @@ export async function updateBugReport(
 		);
 		// Closing notifies the player and relays it, like the ticket page.
 		const after = closing
-			? await storeTicketClose(number, actor, { asStaff: true, session })
+			? await storeTicketClose(number, actor, {
+					asStaff: true,
+					seen: input.seen,
+					session,
+				})
 			: null;
 		return { afterClose: after, reopened: wasClosed };
 	});

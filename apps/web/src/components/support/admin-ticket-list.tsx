@@ -156,7 +156,15 @@ export function AdminTicketList({
 		? {
 				filter: { category, group, q: q || undefined, queue, status, user },
 			}
-		: { numbers: selection.ids.map(Number) };
+		: {
+				numbers: selection.ids.map(Number),
+				// A player who answered after this list was loaded keeps the ticket.
+				shown: Object.fromEntries(
+					items
+						.filter((t) => selection.isPicked(String(t.number)))
+						.map((t) => [t.number, t.lastReplyAt ?? t.createdAt])
+				),
+			};
 
 	return (
 		<>

@@ -66099,6 +66099,7 @@
 					},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`INVALID_ISSUE`","x-error-codes":["INVALID_ISSUE"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NEW_ANSWER`","x-error-codes":["NEW_ANSWER"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["support"],
@@ -66107,7 +66108,19 @@
 				"requestBody": {
 					"content": {
 						"application/json": {
-							"schema": {"type":"object","properties":{"area":{"anyOf":[{"type":"string","enum":["website","forum","discord","servers","gamemodes","mvm","items","quests","maps","exploits","map-exploits","other"]},{"type":"null"}]},"category":{"type":"string","enum":["Bug Report","General Bug","Website Bug","Forum Bug","Mann vs Machine Bug","Server Bug","Gamemode Bug","Item/Loot Bug","Quest Bug","Item Bug","Map Bug","Map Exploit","Gamebreaking Exploit","Website Exploit","Forum Exploit"]},"issue":{"type":"string","maxLength":200},"message":{"type":"string","minLength":1,"maxLength":8000},"severity":{"anyOf":[{"type":"string","enum":["low","medium","high","critical"]},{"type":"null"}]},"status":{"type":"string","enum":["open","waiting","closed"]},"subject":{"type":"string","minLength":1,"maxLength":150}}}
+							"schema": {
+								"type": "object",
+								"properties": {
+									"area": {"anyOf":[{"type":"string","enum":["website","forum","discord","servers","gamemodes","mvm","items","quests","maps","exploits","map-exploits","other"]},{"type":"null"}]},
+									"category": {"type":"string","enum":["Bug Report","General Bug","Website Bug","Forum Bug","Mann vs Machine Bug","Server Bug","Gamemode Bug","Item/Loot Bug","Quest Bug","Item Bug","Map Bug","Map Exploit","Gamebreaking Exploit","Website Exploit","Forum Exploit"]},
+									"issue": {"type":"string","maxLength":200},
+									"message": {"type":"string","minLength":1,"maxLength":8000},
+									"seen": {"type":"integer","minimum":0,"maximum":9007199254740991},
+									"severity": {"anyOf":[{"type":"string","enum":["low","medium","high","critical"]},{"type":"null"}]},
+									"status": {"type":"string","enum":["open","waiting","closed"]},
+									"subject": {"type":"string","minLength":1,"maxLength":150}
+								}
+							}
 						}
 					},
 					"required": true
@@ -66363,12 +66376,13 @@
 						"description": "Success"
 					},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NEW_ANSWER`","x-error-codes":["NEW_ANSWER"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["support"],
 				"summary": "Edit a report: subject, text, category, status (staff log)",
 				"parameters": [{"in":"path","name":"number","required":true,"schema":{"type":"integer","exclusiveMinimum":0,"maximum":2147483647}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"category":{"type":"string","enum":["Player Report","Cheating","Griefing","Harrassment","Spam","Abusive Chat","Abuse of Power","Report Post","Report Comment","Report Thread","Report Contract","Report Trade Post","Report Trade","Report Profile Theme","Report Profile Design","Report Message","Report Picture"]},"message":{"type":"string","minLength":1,"maxLength":8000},"status":{"type":"string","enum":["open","waiting","closed"]},"subject":{"type":"string","minLength":1,"maxLength":150}}}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"category":{"type":"string","enum":["Player Report","Cheating","Griefing","Harrassment","Spam","Abusive Chat","Abuse of Power","Report Post","Report Comment","Report Thread","Report Contract","Report Trade Post","Report Trade","Report Profile Theme","Report Profile Design","Report Message","Report Picture"]},"message":{"type":"string","minLength":1,"maxLength":8000},"seen":{"type":"integer","minimum":0,"maximum":9007199254740991},"status":{"type":"string","enum":["open","waiting","closed"]},"subject":{"type":"string","minLength":1,"maxLength":150}}}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "mod"
 			}
@@ -66771,7 +66785,12 @@
 								"oneOf": [
 									{
 										"type": "object",
-										"properties": {"action":{"type":"string","enum":["close","reopen","delete"]},"filter":{"description":"Every ticket the staff list filter matches","type":"object","properties":{"category":{"type":"string","minLength":1,"maxLength":100},"group":{"type":"string","enum":["bugs","reports","exploits","payments","bans","applications","general","map-bugs","map-exploits","map-requests"]},"q":{"type":"string","maxLength":100},"queue":{"type":"string","enum":["support","maps"]},"status":{"type":"string","enum":["needs-reply","waiting","closed","all","open"]},"user":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"numbers":{"description":"Ticket numbers","minItems":1,"maxItems":500,"type":"array","items":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}}},
+										"properties": {
+											"action": {"type":"string","enum":["close","reopen","delete"]},
+											"filter": {"description":"Every ticket the staff list filter matches","type":"object","properties":{"category":{"type":"string","minLength":1,"maxLength":100},"group":{"type":"string","enum":["bugs","reports","exploits","payments","bans","applications","general","map-bugs","map-exploits","map-requests"]},"q":{"type":"string","maxLength":100},"queue":{"type":"string","enum":["support","maps"]},"status":{"type":"string","enum":["needs-reply","waiting","closed","all","open"]},"user":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},
+											"numbers": {"description":"Ticket numbers","minItems":1,"maxItems":500,"type":"array","items":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}},
+											"shown": {"description":"By ticket number: its last reply (or creation) on the list. Close and delete skip a ticket with a newer answer of the player","type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}}
+										},
 										"required": ["action"]
 									},
 									{
@@ -66780,7 +66799,8 @@
 											"action": {"type":"string","const":"assign"},
 											"assigneeId": {"anyOf":[{"type":"string","pattern":"^[a-f0-9]{24}$"},{"type":"null"}],"description":"null: nobody"},
 											"filter": {"description":"Every ticket the staff list filter matches","type":"object","properties":{"category":{"type":"string","minLength":1,"maxLength":100},"group":{"type":"string","enum":["bugs","reports","exploits","payments","bans","applications","general","map-bugs","map-exploits","map-requests"]},"q":{"type":"string","maxLength":100},"queue":{"type":"string","enum":["support","maps"]},"status":{"type":"string","enum":["needs-reply","waiting","closed","all","open"]},"user":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},
-											"numbers": {"description":"Ticket numbers","minItems":1,"maxItems":500,"type":"array","items":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}}
+											"numbers": {"description":"Ticket numbers","minItems":1,"maxItems":500,"type":"array","items":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}},
+											"shown": {"description":"By ticket number: its last reply (or creation) on the list. Close and delete skip a ticket with a newer answer of the player","type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}}
 										},
 										"required": ["action","assigneeId"]
 									},
@@ -66790,7 +66810,8 @@
 											"action": {"type":"string","const":"priority"},
 											"priority": {"type":"string","enum":["low","normal","high","urgent"]},
 											"filter": {"description":"Every ticket the staff list filter matches","type":"object","properties":{"category":{"type":"string","minLength":1,"maxLength":100},"group":{"type":"string","enum":["bugs","reports","exploits","payments","bans","applications","general","map-bugs","map-exploits","map-requests"]},"q":{"type":"string","maxLength":100},"queue":{"type":"string","enum":["support","maps"]},"status":{"type":"string","enum":["needs-reply","waiting","closed","all","open"]},"user":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},
-											"numbers": {"description":"Ticket numbers","minItems":1,"maxItems":500,"type":"array","items":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}}
+											"numbers": {"description":"Ticket numbers","minItems":1,"maxItems":500,"type":"array","items":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}},
+											"shown": {"description":"By ticket number: its last reply (or creation) on the list. Close and delete skip a ticket with a newer answer of the player","type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}}
 										},
 										"required": ["action","priority"]
 									},
@@ -66800,13 +66821,20 @@
 											"action": {"type":"string","const":"status"},
 											"status": {"type":"string","enum":["needs-reply","waiting"]},
 											"filter": {"description":"Every ticket the staff list filter matches","type":"object","properties":{"category":{"type":"string","minLength":1,"maxLength":100},"group":{"type":"string","enum":["bugs","reports","exploits","payments","bans","applications","general","map-bugs","map-exploits","map-requests"]},"q":{"type":"string","maxLength":100},"queue":{"type":"string","enum":["support","maps"]},"status":{"type":"string","enum":["needs-reply","waiting","closed","all","open"]},"user":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},
-											"numbers": {"description":"Ticket numbers","minItems":1,"maxItems":500,"type":"array","items":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}}
+											"numbers": {"description":"Ticket numbers","minItems":1,"maxItems":500,"type":"array","items":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}},
+											"shown": {"description":"By ticket number: its last reply (or creation) on the list. Close and delete skip a ticket with a newer answer of the player","type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}}
 										},
 										"required": ["action","status"]
 									},
 									{
 										"type": "object",
-										"properties": {"action":{"type":"string","const":"tag"},"tag":{"type":"string","minLength":1,"maxLength":32},"filter":{"description":"Every ticket the staff list filter matches","type":"object","properties":{"category":{"type":"string","minLength":1,"maxLength":100},"group":{"type":"string","enum":["bugs","reports","exploits","payments","bans","applications","general","map-bugs","map-exploits","map-requests"]},"q":{"type":"string","maxLength":100},"queue":{"type":"string","enum":["support","maps"]},"status":{"type":"string","enum":["needs-reply","waiting","closed","all","open"]},"user":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"numbers":{"description":"Ticket numbers","minItems":1,"maxItems":500,"type":"array","items":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}}},
+										"properties": {
+											"action": {"type":"string","const":"tag"},
+											"tag": {"type":"string","minLength":1,"maxLength":32},
+											"filter": {"description":"Every ticket the staff list filter matches","type":"object","properties":{"category":{"type":"string","minLength":1,"maxLength":100},"group":{"type":"string","enum":["bugs","reports","exploits","payments","bans","applications","general","map-bugs","map-exploits","map-requests"]},"q":{"type":"string","maxLength":100},"queue":{"type":"string","enum":["support","maps"]},"status":{"type":"string","enum":["needs-reply","waiting","closed","all","open"]},"user":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},
+											"numbers": {"description":"Ticket numbers","minItems":1,"maxItems":500,"type":"array","items":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}},
+											"shown": {"description":"By ticket number: its last reply (or creation) on the list. Close and delete skip a ticket with a newer answer of the player","type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}}
+										},
 										"required": ["action","tag"]
 									}
 								]

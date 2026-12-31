@@ -71,6 +71,7 @@ export default async function BugReportPage({
 				<BugReportDetailView
 					canDelete={hasRole(me.user.role, "admin")}
 					initial={res.data}
+					seen={thread.ok ? answersSeen(thread.data) : undefined}
 				/>
 			) : (
 				<StaffDenied status={res.status} />

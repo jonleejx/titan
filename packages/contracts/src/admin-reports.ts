@@ -86,6 +86,12 @@ export type ReportCreateInput = z.input<typeof reportCreateInput>;
 export const reportUpdateInput = z.object({
 	category: z.enum(REPORT_CATEGORIES).optional(),
 	message: z.string().trim().min(1).max(REPORT_LIMITS.message).optional(),
+	/**
+	 * With status "closed": how many of the player's answers the page showed.
+	 * With a newer one the edit is a 409 `NEW_ANSWER`; left out, nothing is
+	 * checked.
+	 */
+	seen: z.number().int().min(0).optional(),
 	status: z.enum(BUG_REPORT_SET_STATUSES).optional(),
 	subject: z.string().trim().min(1).max(REPORT_LIMITS.subject).optional(),
 });

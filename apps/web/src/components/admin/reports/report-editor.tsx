@@ -29,6 +29,7 @@ import {
 	type PickedPlayer,
 	PlayerField,
 } from "@/components/admin/pickers/player-field";
+import { isNewAnswer } from "@/components/support/close-ticket";
 import { type FormErrors, useFormErrors } from "@/hooks/use-form-errors";
 import { useRecordDraft } from "@/hooks/use-record-draft";
 import { changedFields } from "@/lib/changed-fields";
@@ -246,9 +247,11 @@ const bodyOf = (d: Draft) => ({
 function EditReport({
 	onClose,
 	report,
+	seen,
 }: {
 	onClose: () => void;
 	report: ReportDetail;
+	seen: number | undefined;
 }) {
 	const router = useRouter();
 	const { clearDraft, draft, form, ids, set, start } = useDraftForm(
@@ -273,7 +276,18 @@ function EditReport({
 			drop();
 			return;
 		}
-		update.mutate(changed);
+		update.mutate(
+			changed.status === "closed" ? { ...changed, seen } : changed,
+			{
+				onError: (error) => {
+					if (isNewAnswer(error)) {
+						// Out of the way of the new answer; the draft stays.
+						onClose();
+						router.refresh();
+					}
+				},
+			}
+		);
 	};
 	return (
 		<EditorDialog
@@ -301,7 +315,14 @@ function EditReport({
 }
 
 /** "Edit": subject, text, category and status. */
-export function EditReportButton({ report }: { report: ReportDetail }) {
+export function EditReportButton({
+	report,
+	seen,
+}: {
+	report: ReportDetail;
+	/** The player's answers on the page (`answersSeen`). */
+	seen?: number | undefined;
+}) {
 	const [open, setOpen] = useState(false);
 	return (
 		<>
@@ -313,7 +334,11 @@ export function EditReportButton({ report }: { report: ReportDetail }) {
 				Edit
 			</Button>
 			{open ? (
-				<EditReport onClose={() => setOpen(false)} report={report} />
+				<EditReport
+					onClose={() => setOpen(false)}
+					report={report}
+					seen={seen}
+				/>
 			) : null}
 		</>
 	);

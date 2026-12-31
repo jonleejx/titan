@@ -40,10 +40,15 @@ import {
 	PlayerField,
 } from "@/components/admin/pickers/player-field";
 import { useRecordDraft } from "@/hooks/use-record-draft";
-import { changedFields } from "@/lib/changed-fields";
 import { toast } from "@/lib/toast";
 
-import { ROLE_OPTIONS, STATUS_OPTIONS } from "./application-text";
+import {
+	applicationEdits,
+	type EditDraft,
+	isUndecided,
+	ROLE_OPTIONS,
+	STATUS_OPTIONS,
+} from "./application-text";
 import { useCreateApplication, useUpdateApplication } from "./use-applications";
 
 const POSITION_OPTIONS = ROLE_OPTIONS.filter(
@@ -240,13 +245,6 @@ export function AddApplicationButton() {
 	);
 }
 
-interface EditDraft {
-	listed: boolean;
-	pitch: string;
-	position: StaffPosition;
-	status: ApplicationStatus;
-}
-
 const draftOf = (a: ApplicationDetail): EditDraft => ({
 	listed: a.listed,
 	pitch: a.pitch,
@@ -268,6 +266,8 @@ function EditApplication({
 		application.id,
 		() => draftOf(application)
 	);
+	// As the window opened: the page behind it loads again while it is open.
+	const [wasUndecided] = useState(() => isUndecided(application));
 	const set = (patch: Partial<EditDraft>) =>
 		setDraft((d) => ({ ...d, ...patch }));
 	const drop = () => {
@@ -282,13 +282,7 @@ function EditApplication({
 	});
 	const candidacy = isCandidatePosition(draft.position);
 	const save = () => {
-		// Only what this form changed: others may decide while it is open.
-		const { listed, pitch, ...changed } = changedFields(draft, start);
-		const body = {
-			...changed,
-			...(candidacy && listed !== undefined ? { listed } : {}),
-			...(candidacy && pitch !== undefined ? { pitch } : {}),
-		};
+		const body = applicationEdits(draft, start, wasUndecided);
 		if (Object.keys(body).length === 0) {
 			drop();
 			return;
