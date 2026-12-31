@@ -237,7 +237,7 @@ export function AllGameCards({ flags }: { flags: FeatureFlags }) {
 			{flags.crash ? (
 				<GameCard
 					art="/art/site/crash.svg"
-					description="Watch the multiplier climb and cash out before the rocket crashes."
+					description="Watch the multiplier climb and cash out before it crashes."
 					game="crash"
 					href="/arcade/crash"
 					title="Crash"

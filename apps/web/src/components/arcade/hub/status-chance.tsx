@@ -214,7 +214,7 @@ export function crashStatus(crash: Of<"crash">): GameStatus {
 						to={crash.startsAt}
 					/>
 				) : (
-					<span>the rocket is flying</span>
+					<span>in the air now</span>
 				)}
 			</>
 		),
