@@ -319,7 +319,7 @@ const REVIEW: Record<ReviewAction, ReviewStep> = {
 		conflict: "Only submitted follow ups can be rejected",
 		from: "submitted",
 		message:
-			"Your previous follow up submission was rejected. A subsequent follow up has been requested for an action you performed in the last 7 days. You must briefly describe what happened and why you took this action.",
+			"Your previous follow up submission was rejected. A subsequent follow up has been requested for an action you performed. You must briefly describe what happened and why you took this action.",
 		title: "Moderation Activity — Rejected",
 		to: "rejected",
 	},
@@ -327,7 +327,7 @@ const REVIEW: Record<ReviewAction, ReviewStep> = {
 		conflict: "A follow up was already requested for this log",
 		from: { $ne: "required" },
 		message:
-			"A follow up has been requested for an action you performed in the last 7 days. You must briefly describe what happened and why you took this action.",
+			"A follow up has been requested for an action you performed. You must briefly describe what happened and why you took this action.",
 		title: "Moderation Activity — Action Required",
 		to: "required",
 	},

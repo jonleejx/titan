@@ -304,6 +304,17 @@ function recheckOf(
 		: {};
 }
 
+/** It asks for less than before; a new goal starts everybody at zero. */
+function asksLess(
+	{ goal, id, points }: EditStepInput,
+	known: ReadonlyMap<string, StepRow>
+): boolean {
+	const row = goal ? null : known.get(id ?? "");
+	return row
+		? goalsOf(row).some((was, i) => (points[i] ?? was.points) < was.points)
+		: false;
+}
+
 /** Takes the steps out that the form dropped; never one a player finished. */
 async function removeSteps(
 	steps: readonly StepRow[],
@@ -444,6 +455,10 @@ export async function saveChallengeSet(
 					newPlayersOnly,
 					rewardRequirement,
 					...recheckOf(input, set, known),
+					// Who has that much already is owed the step (./full-steps.ts, #6286).
+					...(input.steps.some((step) => asksLess(step, known)) && {
+						fullRecheck: new Date(),
+					}),
 				},
 			},
 			{ session }

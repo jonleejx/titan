@@ -149,6 +149,13 @@ const datedLater = (c: Pick<ChallengeDoc, "unlockAt">, now: Date) =>
 	Number.isFinite(unlockTime(c.unlockAt)) &&
 	unlockTime(c.unlockAt) >= now.getTime();
 
+/**
+ * A finished step is full, also when staff changed its amount since (#6287):
+ * its row keeps the number it was finished with.
+ */
+const progressOf = (c: ChallengeDoc, row: RowDoc | undefined): number =>
+	row?.status === "completed" ? c.points : (row?.progress ?? 0);
+
 function challengeView(
 	c: ChallengeDoc,
 	row: RowDoc | undefined,
@@ -187,7 +194,7 @@ function challengeView(
 		owned: Boolean(row),
 		pinned: row?.pinned ?? false,
 		points: c.points,
-		progress: row?.progress ?? 0,
+		progress: progressOf(c, row),
 		...(row?.rewardLimited && { rewardLimited: row.rewardLimited }),
 		rewards: rewardMap.get(String(c._id)) ?? [],
 		rules: stepRules(c),
@@ -228,7 +235,7 @@ function setView(set: SetDoc, ctx: HubContext): HubSet {
 			statuses.push(row.status as UserChallengeStatus);
 			if (!view.locked) {
 				points += c.points;
-				progress += row.progress;
+				progress += progressOf(c, row);
 			}
 		}
 		return view;
