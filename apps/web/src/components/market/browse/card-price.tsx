@@ -7,15 +7,18 @@ const DIGIT = /[\d$]/;
 /** The first character after the Latin ones: from here on, one em each. */
 const AFTER_LATIN = "\u0250";
 
-/** The width of one character of the display font at its heaviest, in em. */
+/**
+ * The width of one character of the display font at its heaviest, in em, with
+ * room to spare: some browsers round each one to a whole pixel.
+ */
 function charEm(char: string): number {
 	if (NARROW.test(char)) {
-		return 0.26;
+		return 0.32;
 	}
 	if (DIGIT.test(char)) {
-		return 0.71;
+		return 0.75;
 	}
-	return char < AFTER_LATIN ? 0.75 : 1;
+	return char < AFTER_LATIN ? 0.8 : 1;
 }
 
 /** The coin is 1em wide and the gap after it 0.25em. */
