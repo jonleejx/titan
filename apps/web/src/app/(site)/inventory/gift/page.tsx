@@ -65,8 +65,9 @@ export default async function BirthdayGiftPage({
 			<PageHeader description={t(DESCRIPTION)} title={t("Birthday gifts")} />
 			<GiftSendView
 				initialFriends={friends}
-				key={target ?? "pick"}
+				key={`${me.user.id}:${target ?? "pick"}`}
 				to={target}
+				viewer={me.user.id}
 			/>
 			<SentGifts initial={sent} />
 		</PageContainer>

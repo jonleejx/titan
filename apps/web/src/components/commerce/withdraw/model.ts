@@ -64,6 +64,10 @@ const isCount = (value: unknown): value is number =>
 	Number(value) > 0 &&
 	Number(value) <= MAX_WITHDRAW_ITEMS;
 
+/** Where a player's picks are kept: a browser can be shared. */
+export const picksKey = (userId: string): string =>
+	`titan.withdraw.picks:${userId}`;
+
 /** The picks kept in the browser; anything else in there is left out. */
 export function parsePicks(stored: string | null): Picks {
 	if (!stored) {

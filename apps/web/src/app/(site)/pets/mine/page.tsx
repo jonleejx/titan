@@ -23,15 +23,14 @@ export default async function MyPetsPage({
 	searchParams: Promise<PageSearchParams>;
 }) {
 	const [params, me] = await Promise.all([searchParams, getMe()]);
-	const filters = parseMineFilters(params);
 	return (
 		<PageContainer className="max-w-7xl">
 			<PageHeader description={MY_PETS_ABOUT} title="My pets" />
 			{me ? (
-				<MyPets initialFilters={filters} />
+				<MyPets />
 			) : (
 				<SignInRequired
-					callbackURL={mineHref(filters)}
+					callbackURL={mineHref(parseMineFilters(params))}
 					description="Sign in to see your pets."
 				/>
 			)}

@@ -20,6 +20,7 @@ import {
 	parsePicks,
 	pickCount,
 	pickLines,
+	picksKey,
 	removeOne,
 	requirementsTitle,
 	setCount,
@@ -138,6 +139,10 @@ describe("picks", () => {
 		const picks = { gone: 2, hat: 5, key: 1 };
 		expect(goneCount(picks, [HAT, KEY])).toBe(4);
 		expect(trimPicks(picks, [HAT, KEY])).toEqual({ hat: 3, key: 1 });
+	});
+
+	test("are kept for each player", () => {
+		expect(picksKey("a")).not.toBe(picksKey("b"));
 	});
 
 	test("from the browser's storage are checked", () => {
