@@ -9,6 +9,7 @@
  * marked read or unread one by one.
  */
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import {
 	type InfiniteData,
 	type UseInfiniteQueryResult,
@@ -257,7 +258,14 @@ export function NotificationCenter({
 					<ResultCount summary={summary.data} unreadOnly={view.unread} />
 					<div className="flex items-center gap-1">
 						{anyFilter ? (
-							<Button onClick={clearAll} size="xs" variant="ghost">
+							<Button
+								onClick={(event) => {
+									keepFocusNear(event);
+									clearAll();
+								}}
+								size="xs"
+								variant="ghost"
+							>
 								<XIcon />
 								Clear filters
 							</Button>

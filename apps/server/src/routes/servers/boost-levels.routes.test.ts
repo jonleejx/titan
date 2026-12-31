@@ -18,7 +18,7 @@ import {
 	setupBoosts,
 } from "./testing/boosts-http";
 
-const { NotificationModel } = await import("@hype/db");
+const { GameServerModel, NotificationModel } = await import("@hype/db");
 const { seedLive } = await import("../../services/servers/live-state/testing");
 const { settleServerBoostLevels } = await import(
 	"../../services/servers/boosts/levels"
@@ -126,6 +126,29 @@ describe("levels (#6311)", () => {
 		const counts = await Promise.all([...early, ...late].map(told));
 		expect(counts).toEqual([2, 1, 1, 1]);
 		expect(await settleServerBoostLevels()).toEqual([]);
+	});
+
+	test("a boost placed while the job runs: the level stays, told once", async () => {
+		const server = await makeServer();
+		await boostWith(server, 3);
+		let late: TestUser[] = [];
+		// The job reads its servers first: the fourth boost comes right then.
+		const find = spyOn(GameServerModel, "find").mockImplementationOnce((() => ({
+			select: () => ({
+				lean: async () => {
+					late = await boostWith(server, 1);
+					return await GameServerModel.find({ _id: server }).lean();
+				},
+			}),
+		})) as never);
+		try {
+			expect(await settleServerBoostLevels()).toEqual([]);
+			expect(late).toHaveLength(1);
+			expect(await settleServerBoostLevels()).toEqual([]);
+			expect(await told(late[0] as TestUser)).toBe(1);
+		} finally {
+			find.mockRestore();
+		}
 	});
 
 	test("the log line leaves the logger's own `level` alone", async () => {

@@ -39,10 +39,7 @@ interface LevelChange {
 }
 
 /** The change of this server's level since it was last seen; null without one. */
-async function settleOne(
-	node: LevelNode,
-	now: Date
-): Promise<LevelChange | null> {
+async function settleOne(node: LevelNode): Promise<LevelChange | null> {
 	const live = (await loadLive([node._id])).get(String(node._id));
 	const server =
 		cleanHostname(live?.hostname ?? "") ||
@@ -52,6 +49,9 @@ async function settleOne(
 		const row = await ServerBoostLevelModel.findOne({ serverId: node._id })
 			.session(session)
 			.lean();
+		// Read after the row: a boost placed since the run began has set the level
+		// already. Without it the level would fall, and rise again with a message.
+		const now = new Date();
 		const boosts = await countingBoosts([node._id], now);
 		const level = serverBoostLevel(boosts.length);
 		const from = row?.level ?? 0;
@@ -100,8 +100,7 @@ async function settleOne(
  * `server-boost-levels` job does for boosts that fell asleep or woke.
  */
 export async function settleServerBoostLevels(
-	serverIds?: readonly ObjectId[],
-	now = new Date()
+	serverIds?: readonly ObjectId[]
 ): Promise<LevelChange[]> {
 	const nodes = await GameServerModel.find({
 		...LISTED_SERVERS,
@@ -111,7 +110,7 @@ export async function settleServerBoostLevels(
 		.lean<LevelNode[]>();
 	const changes: LevelChange[] = [];
 	for (const node of nodes) {
-		const settle = () => settleOne(node, now);
+		const settle = () => settleOne(node);
 		// biome-ignore lint/performance/noAwaitInLoops: a handful of servers, one transaction each
 		const change = await settle().catch((error: unknown) => {
 			// Two first runs: the second one finds the row of the first.

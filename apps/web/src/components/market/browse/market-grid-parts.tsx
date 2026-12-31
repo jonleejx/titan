@@ -3,6 +3,7 @@
 import type { BrowsePage } from "@hype/contracts/market-browse";
 import { Button } from "@hype/ui/components/button";
 import { Skeleton } from "@hype/ui/components/skeleton";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import { SignInLink } from "@/components/site/sign-in-link";
 import { useT } from "@/i18n/provider";
@@ -61,7 +62,16 @@ export function EmptyGrid({
 	if (isFiltered(filters)) {
 		return (
 			<MarketNotice
-				action={<Button onClick={onClear}>{t("Show everything")}</Button>}
+				action={
+					<Button
+						onClick={(event) => {
+							keepFocusNear(event);
+							onClear();
+						}}
+					>
+						{t("Show everything")}
+					</Button>
+				}
 				title={t("Nothing matches")}
 			>
 				{noMatchWords(filters, t)}

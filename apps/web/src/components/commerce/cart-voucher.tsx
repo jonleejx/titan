@@ -6,8 +6,9 @@ import { Button } from "@hype/ui/components/button";
 import { Input } from "@hype/ui/components/input";
 import { Label } from "@hype/ui/components/label";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useFormErrors } from "@/hooks/use-form-errors";
+import { useRefocusOnChange } from "@/hooks/use-refocus";
 import { api } from "@/lib/api-client";
 import { countLabel, formatDateTime } from "@/lib/format";
 
@@ -170,14 +171,26 @@ function AddVoucher({ busy, set }: { busy: boolean; set: SetVoucher }) {
  */
 export function CartVoucherBox({ voucher }: { voucher?: CartVoucher }) {
 	const { isPending, set } = useSetVoucher();
-	if (voucher) {
-		return (
-			<InCart
-				busy={isPending}
-				onRemove={() => set({ remove: true })}
-				voucher={voucher}
-			/>
-		);
-	}
-	return <AddVoucher busy={isPending} set={set} />;
+	const box = useRef<HTMLElement>(null);
+	// The pressed button makes way for the voucher, or for the form. The box and
+	// not its field: that would open the keyboard of a phone.
+	useRefocusOnChange(voucher?.id ?? null, box);
+	return (
+		<section
+			aria-label="Voucher"
+			className="space-y-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+			ref={box}
+			tabIndex={-1}
+		>
+			{voucher ? (
+				<InCart
+					busy={isPending}
+					onRemove={() => set({ remove: true })}
+					voucher={voucher}
+				/>
+			) : (
+				<AddVoucher busy={isPending} set={set} />
+			)}
+		</section>
+	);
 }

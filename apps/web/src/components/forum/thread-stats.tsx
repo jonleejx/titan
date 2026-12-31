@@ -5,6 +5,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@hype/ui/components/tooltip";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import {
 	EyeIcon,
@@ -71,7 +72,15 @@ export function Reactions({
 							canReact && !r.mine && "hover:bg-tint-strong",
 							!canReact && "cursor-default"
 						)}
-						onClick={canReact ? () => onToggle(r) : undefined}
+						onClick={
+							canReact
+								? (event) => {
+										// The last one to take it back removes the emote.
+										keepFocusNear(event);
+										onToggle(r);
+									}
+								: undefined
+						}
 						type="button"
 					>
 						<EmoteImage name={r.emote.name} src={r.emote.image} />
