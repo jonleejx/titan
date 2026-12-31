@@ -156,6 +156,7 @@ export function BoardControls({
 			<div className="md:max-xl:w-full">
 				<ToggleGroup
 					aria-label="Sort"
+					className="flex-wrap"
 					onValueChange={(v) => {
 						const [next] = v as string[];
 						if (next) {

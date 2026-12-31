@@ -199,8 +199,9 @@ function StepRow({
 						STEP_INNER,
 						"block w-full space-y-2 rounded-xl py-2.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
 						current ? "bg-tint" : "hover:bg-tint",
-						step.state === "done" && "opacity-60",
-						step.state === "locked" && "opacity-75"
+						// By colour, not by opacity: faded grey text cannot be read.
+						(step.state === "done" || step.state === "locked") &&
+							"text-muted-foreground"
 					)}
 					onClick={onOpen}
 					type="button"

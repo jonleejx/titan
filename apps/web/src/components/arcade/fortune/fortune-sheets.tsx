@@ -56,7 +56,7 @@ function FortuneSheet({
 	return (
 		<Dialog onOpenChange={onOpenChange} open={open}>
 			<DialogContent
-				className="ff-sheet gap-0 overflow-hidden p-0 sm:max-w-xl"
+				className="ff-sheet flex flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
 				showCloseButton={false}
 			>
 				<DialogHeader className="ff-sheet-head gap-1.5 py-4 pr-14 pl-5">
