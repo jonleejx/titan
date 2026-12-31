@@ -7,6 +7,7 @@ import type { BrowseGroup } from "@hype/contracts/market-browse";
 
 import { renderWithSwitches } from "@/lib/testing/render-with-switches";
 
+import { lineEm } from "./card-price";
 import { MarketCard } from "./market-card";
 import { ShelfCard } from "./shelf";
 
@@ -59,4 +60,21 @@ test("the market data is above the price, so a row's prices are level", () => {
 		expect(html).toContain(line);
 		expect(html.indexOf(line)).toBeLessThan(html.indexOf("mt-auto"));
 	}
+});
+
+test("a long price gets smaller, so that it is whole on the narrowest card", () => {
+	// Measured in the browser at 24px: the digits alone, then 1.25em of coin.
+	for (const [price, px] of [
+		["$1.00", 72.8],
+		["$130.00", 106.2],
+		["$1,000.00", 128.8],
+		["For items", 141.2],
+	] as const) {
+		expect(lineEm(price, false)).toBeGreaterThanOrEqual(px / 24);
+		expect(lineEm(price, true)).toBeCloseTo(lineEm(price, false) + 1.25, 1);
+	}
+	// 120px is a card of the grid at 320px: a price up to $99.99 stays over 20px.
+	expect(120 / lineEm("$99.99", true)).toBeGreaterThan(20);
+	const html = renderWithSwitches(<MarketCard group={GROUP} />, null);
+	expect(html).toContain(`--line-em:${lineEm("$25.00", true)}`);
 });
