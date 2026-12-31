@@ -34,6 +34,7 @@ import {
 
 import { SponsorshipCard } from "./sponsorship-card";
 import { periodText, STATUS_TONE } from "./sponsorship-text";
+import { usePeriodText } from "./use-period-text";
 import {
 	activeFilters,
 	type SponsorshipFilters,
@@ -63,17 +64,22 @@ const AMOUNT_OPTIONS: { label: string; value: SponsorshipAmountFilter }[] = [
 
 interface ControlsProps {
 	filters: SponsorshipFilters;
+	/** The text in the period box, ahead of the address while typing. */
+	period: string;
 	/** The text in the server box, ahead of the address while typing. */
 	server: string;
 	setFilters: (patch: SponsorshipPatch) => void;
+	setPeriod: (text: string) => void;
 	setServer: (text: string) => void;
 }
 
 /** Status, amount, period and server: in place on a computer, in the sheet on a phone. */
 function FilterControls({
 	filters,
+	period,
 	server,
 	setFilters,
+	setPeriod,
 	setServer,
 }: ControlsProps) {
 	const id = useId();
@@ -99,9 +105,10 @@ function FilterControls({
 				<Input
 					className="h-9 w-44"
 					id={`${id}-period`}
-					onChange={(e) => setFilters({ period: e.target.value })}
+					onChange={(e) => setPeriod(e.target.value)}
+					placeholder="YYYY-MM"
 					type="month"
-					value={filters.period}
+					value={period}
 				/>
 			</label>
 			<SearchField
@@ -116,7 +123,7 @@ function FilterControls({
 }
 
 function PhoneFilters(props: ControlsProps) {
-	const { filters, setFilters, setServer } = props;
+	const { filters, setFilters, setPeriod, setServer } = props;
 	const [open, setOpen] = useState(false);
 	const mounted = useOpenedOnce(open);
 	const active = activeFilters(filters);
@@ -131,6 +138,7 @@ function PhoneFilters(props: ControlsProps) {
 				<FilterSheet
 					canClear={active > 0}
 					onClear={() => {
+						setPeriod("");
 						setServer("");
 						setFilters({ amount: "", period: "", "server-q": "", status: "" });
 					}}
@@ -202,7 +210,17 @@ export function SponsorshipList() {
 	const [server, setServer] = useSearchText(filters.server, (next) =>
 		setFilters({ "server-q": next })
 	);
-	const controls = { filters, server, setFilters, setServer };
+	const [period, setPeriod] = usePeriodText(filters.period, (next) =>
+		setFilters({ period: next })
+	);
+	const controls = {
+		filters,
+		period,
+		server,
+		setFilters,
+		setPeriod,
+		setServer,
+	};
 	const { items, query } = useSponsorshipList(filters);
 	useNothingHidden(memory, query.isSuccess && items.length === 0);
 	const filtered = Boolean(filters.sponsor) || activeFilters(filters) > 0;

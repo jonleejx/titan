@@ -56,13 +56,17 @@ const LIMIT_PERIODS: { label: string; value: SupplyLimitPeriod }[] = [
 function Row({
 	label,
 	hint,
+	id: given,
 	children,
 }: {
 	label: string;
 	hint?: string;
+	/** For a field the form checks itself; else the row makes its own. */
+	id?: string;
 	children: (id: string) => ReactNode;
 }) {
-	const id = useId();
+	const own = useId();
+	const id = given ?? own;
 	return (
 		<div className="space-y-1">
 			<Label htmlFor={id}>{label}</Label>
@@ -94,6 +98,9 @@ export function OfferForm({
 	const itemsId = `${ids}-items`;
 	const endsId = `${ids}-ends`;
 	const startsId = `${ids}-starts`;
+	const stockId = `${ids}-stock`;
+	const limitId = `${ids}-limit`;
+	const hoursId = `${ids}-hours`;
 	const { clearDraft, draft, setDraft } = useRecordDraft<OfferDraft>(
 		"supply-offer",
 		offer?.id,
@@ -154,9 +161,12 @@ export function OfferForm({
 		const errors = draftErrors(draft, editing, Date.now());
 		return {
 			[endsId]: errors.ends,
+			[hoursId]: errors.hours,
 			[itemsId]: errors.items,
+			[limitId]: errors.limit,
 			[priceId]: errors.price,
 			[startsId]: errors.starts,
+			[stockId]: errors.stock,
 		};
 	};
 
@@ -276,6 +286,7 @@ export function OfferForm({
 						{editing ? null : (
 							<Row
 								hint="Leave empty for unlimited. Restock adds units later."
+								id={stockId}
 								label="Stock"
 							>
 								{(id) => (
@@ -284,23 +295,35 @@ export function OfferForm({
 										id={id}
 										max={SUPPLY_MAX_STOCK}
 										min={1}
-										onChange={(e) => set("stock", e.target.value)}
+										onChange={(e) => {
+											set("stock", e.target.value);
+											form.clear(id);
+										}}
 										type="number"
 										value={draft.stock}
+										{...form.invalid(id)}
 									/>
 								)}
 							</Row>
 						)}
-						<Row hint="Leave empty for no limit." label="Limit per player">
+						<Row
+							hint="Leave empty for no limit."
+							id={limitId}
+							label="Limit per player"
+						>
 							{(id) => (
 								<Input
 									className="tabular-nums"
 									id={id}
 									max={SUPPLY_MAX_PER_PLAYER}
 									min={1}
-									onChange={(e) => set("limit", e.target.value)}
+									onChange={(e) => {
+										set("limit", e.target.value);
+										form.clear(id);
+									}}
 									type="number"
 									value={draft.limit}
+									{...form.invalid(id)}
 								/>
 							)}
 						</Row>
@@ -369,6 +392,7 @@ export function OfferForm({
 						</div>
 						<Row
 							hint="At least 24 (1 day). An item the shop does not sell takes as long as its rarity does in the daily drop (rotation settings)."
+							id={hoursId}
 							label="Delivery time in hours"
 						>
 							{(id) => (
@@ -377,10 +401,14 @@ export function OfferForm({
 									id={id}
 									max={SUPPLY_MAX_DELIVERY_HOURS}
 									min={SUPPLY_MIN_DELIVERY_HOURS}
-									onChange={(e) => set("hours", e.target.value)}
+									onChange={(e) => {
+										set("hours", e.target.value);
+										form.clear(id);
+									}}
 									required
 									type="number"
 									value={draft.hours}
+									{...form.invalid(id)}
 								/>
 							)}
 						</Row>

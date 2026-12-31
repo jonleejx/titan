@@ -37,9 +37,12 @@ function useStaffAction<T>(run: (input: T) => Promise<unknown>, done: string) {
 	const client = useQueryClient();
 	return useMutation({
 		mutationFn: run,
+		// Also after an error: it may have been saved, or changed by someone else.
+		onSettled: () => {
+			client.invalidateQueries({ queryKey: SANTA_KEY });
+		},
 		onSuccess: () => {
 			toast.success(done);
-			client.invalidateQueries({ queryKey: SANTA_KEY });
 		},
 	});
 }

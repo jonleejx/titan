@@ -7,9 +7,12 @@ import type { LostPick } from "./lost-picks";
 
 /** Names the picks that cannot go any more, and takes them out on request. */
 export function LostPicksNote({
+	into = "gift",
 	lost,
 	onTakeOut,
 }: {
+	/** What the picks are for, as the note calls it. */
+	into?: "gift" | "offer";
 	lost: readonly LostPick[];
 	/** Gets the ids of all of them. */
 	onTakeOut: (ids: string[]) => void;
@@ -25,8 +28,8 @@ export function LostPicksNote({
 			<div className="min-w-0 flex-1 basis-56">
 				<p className="font-semibold">
 					{lost.length === 1
-						? "This item cannot go into the gift now:"
-						: "These items cannot go into the gift now:"}
+						? `This item cannot go into the ${into} now:`
+						: `These items cannot go into the ${into} now:`}
 				</p>
 				<ul className="mt-1 space-y-0.5">
 					{lost.map(({ item, reason }) => (

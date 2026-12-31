@@ -19,6 +19,7 @@ import { useState } from "react";
 import { RecipientPicker } from "@/components/commerce/recipient-picker";
 import { CurrencyAmount } from "@/components/core/currency-amount";
 import { CreditsIcon, GemsIcon } from "@/components/core/currency-icon";
+import type { PickerItem } from "@/components/items/picker/model";
 import { MARKET_KEY } from "@/components/market/use-market-action";
 import { useFormErrors } from "@/hooks/use-form-errors";
 import { useMe } from "@/hooks/use-me";
@@ -120,7 +121,7 @@ export function SendDialog({
 	const [link, setLink] = useState("");
 	const [credits, setCredits] = useState("");
 	const [gems, setGems] = useState("");
-	const [items, setItems] = useState<string[]>([]);
+	const [items, setItems] = useState<PickerItem[]>([]);
 	const [note, setNote] = useState("");
 
 	const setting = useQuery({
@@ -151,7 +152,7 @@ export function SendDialog({
 				message: note,
 				myCredits: (cents ?? 0) / 100,
 				myGems: gemCount,
-				myItems: items,
+				myItems: items.map(({ id }) => id),
 				partner: recipient?.id ?? "",
 				secret: needsLink ? tradeSecretOf(link) : "",
 			};
@@ -170,6 +171,12 @@ export function SendDialog({
 					`That trade link does not match ${recipient?.name ?? "this player"}. Ask them for a fresh one.`
 				);
 				return;
+			}
+			if (error instanceof ApiError && error.code === "ITEM_UNAVAILABLE") {
+				// Load the items again: SendItems then names the ones that are gone.
+				queryClient.invalidateQueries({
+					queryKey: [...MARKET_KEY, "inventory"],
+				});
 			}
 			toastError(error);
 		},

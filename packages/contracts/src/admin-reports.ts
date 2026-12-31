@@ -149,6 +149,11 @@ export const reportedItemSchema = z.object({
 		.nullable(),
 	can: z.object({ remove: z.boolean(), restore: z.boolean() }),
 	createdAt: z.string(),
+	/**
+	 * When its text was last changed, a quick fix too. Not there when it never
+	 * was, or for a kind without an edit history.
+	 */
+	editedAt: z.string().optional(),
 	/** Where it is on the site; null when staff cannot open it. */
 	href: z.string().nullable(),
 	id: z.string(),

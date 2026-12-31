@@ -39,6 +39,7 @@ import {
 	reasonWords,
 } from "@/components/admin/posts/words";
 import { ReasonDialog } from "@/components/core/reason-dialog";
+import { EditHistoryButton } from "@/components/social/edit-history";
 import { countLabel } from "@/lib/format";
 
 import { REPORTS_KEY } from "./report-text";
@@ -95,6 +96,9 @@ const ELSEWHERE: Partial<Record<ContentReportType, ReactNode>> = {
 	trade_rating:
 		"Staff remove a rating in the trades of the player it is about.",
 };
+
+/** A guestbook post keeps its edit history as a post. */
+const historyOf = (kind: StaffKind) => (kind === "wall" ? "post" : kind);
 
 const nounOf = (kind: StaffKind): string =>
 	kind === "reply" || kind === "thread" ? kind : KIND_NOUN[kind];
@@ -274,7 +278,21 @@ function Item({
 				<Fact label="Written">
 					<StaffTime date={item.createdAt} />
 				</Fact>
+				{item.editedAt ? (
+					<Fact label="Edited">
+						<StaffTime date={item.editedAt} />
+					</Fact>
+				) : null}
 			</dl>
+			{item.editedAt && item.staffKind ? (
+				<div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+					<NoActionNote>
+						This is the text as it is now. What it said before is in its edit
+						history.
+					</NoActionNote>
+					<EditHistoryButton id={item.id} type={historyOf(item.staffKind)} />
+				</div>
+			) : null}
 			{item.href ? <SiteLink href={item.href} /> : null}
 			{item.staffKind || elsewhere ? (
 				<div className="flex flex-wrap items-center gap-2">
