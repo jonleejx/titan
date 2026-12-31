@@ -136,6 +136,13 @@ describe("review and approve replies", () => {
 		const { comment, reward } = await addComment(writer, postId, "wait for me");
 		expect(comment.awaitingApproval).toBe(true);
 		expect(reward).toBeNull();
+		// The author's notification opens the post at the reply that waits.
+		const asked = await NotificationModel.findOne({
+			title: "Reply to approve",
+		}).lean();
+		expect(asked?.payload).toMatchObject({
+			href: `/activity/${postId}#comment-${comment.id}`,
+		});
 		expect(await ReplyModel.countDocuments({ postId })).toBe(0);
 		expect((await PostModel.findById(postId).lean())?.commentCount).toBe(0);
 

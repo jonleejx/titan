@@ -149,6 +149,11 @@ describe("the time to say who invited you", () => {
 });
 
 describe("the page behind an invite link", () => {
+	test("names who invites without the colour codes of their Steam name", async () => {
+		const friend = await player({ name: "<#ef8141>Heavy" });
+		expect((await referralInvite(friend.steamId)).player.name).toBe("Heavy");
+	});
+
 	test("has no server when the player left or theirs is not listed", async () => {
 		const friend = await player();
 		const server = await GameServerModel.create({
