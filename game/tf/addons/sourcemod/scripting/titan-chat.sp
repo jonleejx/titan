@@ -93,6 +93,7 @@
 #include "titan-chat/tips_data.sp"
 #include "titan-chat/tips-pure.sp"
 #include "titan-chat/tips.sp"
+#include "titan-chat/slender_light.sp"
 #include "titan-chat/didyoumean-pure.sp"
 #include "titan-chat/didyoumean.sp"
 #include "titan-chat/bots.sp"
@@ -136,6 +137,7 @@ public void OnPluginStart()
 	Global_Init();
 	Report_Init();
 	Tips_Init();
+	SlenderLight_Init();
 	Dym_Init();
 	DiscordAdvert_Init();
 	Sponsor_Init();
@@ -249,6 +251,7 @@ public void OnClientConnected(int client)
 public void OnClientPutInServer(int client)
 {
 	Dm_OnPutInServer(client);
+	SlenderLight_OnPutInServer(client);
 	ItemMessages_OnPutInServer(client);
 	Bubbles_OnPutInServer(client);
 	Couples_Reset(client);
