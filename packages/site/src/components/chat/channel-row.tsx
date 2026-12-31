@@ -119,6 +119,7 @@ function LastTime({ channel: { last } }: { channel: ChatChannel }) {
 			className="shrink-0 text-muted-foreground text-xs"
 			date={last.at}
 			past
+			short
 			withTitle
 		/>
 	) : null;

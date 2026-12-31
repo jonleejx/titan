@@ -98,6 +98,7 @@ export function ChatRow({
 								className="ml-auto shrink-0 text-muted-foreground text-xs"
 								date={at}
 								past
+								short
 								withTitle
 							/>
 						) : null}
