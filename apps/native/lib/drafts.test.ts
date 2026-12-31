@@ -77,6 +77,13 @@ describe("drafts", () => {
 		const req = { body, method: "POST", path: "/api/forum/threads" };
 		expect(await restorePosted(storage, "u1", req)).toBe(true);
 		expect(await loadDraft(storage, key, EMPTY)).toEqual(body);
+		await saveDraft(storage, key, EMPTY);
+		const off = { ...req, body: { ...body, allowReactions: false } };
+		await restorePosted(storage, "u1", off);
+		expect(await loadDraft(storage, key, { ...EMPTY, reactions: "" })).toEqual({
+			...body,
+			reactions: "off",
+		});
 		await saveDraft(storage, key, { ...EMPTY, title: "Newer" });
 		expect(await restorePosted(storage, "u1", req)).toBe(false);
 		expect((await loadDraft(storage, key, EMPTY))?.title).toBe("Newer");

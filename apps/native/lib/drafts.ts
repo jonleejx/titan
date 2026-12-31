@@ -79,6 +79,7 @@ function postedDraft(req: {
 		return null;
 	}
 	const sent = req.body as {
+		allowReactions?: boolean;
 		content?: string;
 		message?: string;
 		replyTo?: string | null;
@@ -87,7 +88,8 @@ function postedDraft(req: {
 	};
 	if (req.path === THREADS) {
 		const { message = "", tagIds = [], title = "" } = sent;
-		return { box: "thread", draft: { message, tagIds, title } };
+		const reactions = sent.allowReactions === false ? "off" : "";
+		return { box: "thread", draft: { message, reactions, tagIds, title } };
 	}
 	const thread = COMMENTS.exec(req.path)?.[1];
 	if (!thread) {
