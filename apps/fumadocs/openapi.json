@@ -11958,12 +11958,13 @@
 					},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAN_DAY_OUT_OF_RANGE`; `PIN_AND_SKIP`; `NOT_PINNABLE`","x-error-codes":["PLAN_DAY_OUT_OF_RANGE","PIN_AND_SKIP","NOT_PINNABLE"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ITEM_NOT_FOUND`","x-error-codes":["ITEM_NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`CHANGED_MEANWHILE`","x-error-codes":["CHANGED_MEANWHILE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["commerce"],
 				"summary": "Pin or skip items on one day of the daily shop deals",
 				"parameters": [{"in":"path","name":"day","required":true,"schema":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"pins":{"maxItems":24,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"skips":{"maxItems":24,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["pins","skips"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"pins":{"maxItems":24,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"skips":{"maxItems":24,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"seen":{"type":"object","properties":{"pins":{"maxItems":24,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"skips":{"maxItems":24,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["pins","skips"]}},"required":["pins","skips"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "root"
 			}
@@ -12705,13 +12706,13 @@
 						"description": "Success"
 					},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PLAN_DAY_OUT_OF_RANGE`; `NOT_PINNABLE`","x-error-codes":["PLAN_DAY_OUT_OF_RANGE","NOT_PINNABLE"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ROTATION_DONE`","x-error-codes":["ROTATION_DONE"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ROTATION_DONE`; `CHANGED_MEANWHILE`","x-error-codes":["ROTATION_DONE","CHANGED_MEANWHILE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["commerce"],
 				"summary": "Pin or skip items on one day of the daily rotation",
 				"parameters": [{"in":"path","name":"day","required":true,"schema":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"pins":{"maxItems":8,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"skips":{"maxItems":8,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["pins","skips"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"pins":{"maxItems":8,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"skips":{"maxItems":8,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"seen":{"type":"object","properties":{"pins":{"maxItems":8,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"skips":{"maxItems":8,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}},"required":["pins","skips"]}},"required":["pins","skips"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
