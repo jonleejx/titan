@@ -45,6 +45,8 @@ import {
 	staffApplicationMarkdown,
 	submitStaffApplication,
 } from "./submissions";
+import { applicationChanges } from "./submissions/application-admin";
+import type { ApplicationDoc } from "./submissions/application-list";
 import type { Actor } from "./tickets";
 
 const DB_URL = process.env.SUPPORT_TEST_DATABASE_URL ?? SERVER_TEST_DB_URL;
@@ -183,6 +185,38 @@ describe("accepting a card designer", () => {
 			$set: { status: "reviewing" },
 			$unset: { decidedAt: 1 },
 		});
+		expect((await acceptCardDesigner(number, admin)).status).toBe("accepted");
+	});
+
+	test("one that staff decline after the accept is no longer accepted, and can be again", async () => {
+		const user = await player();
+		const admin = await player("admin");
+		const { number } = await submitStaffApplication(
+			user,
+			"card-designer",
+			designerInput()
+		);
+		await acceptCardDesigner(number, admin);
+		const ticket = await ApplicationThreadModel.findOne({ number }).lean();
+		const ofTicket = { ticketId: ticket?._id };
+		const setStatus = async (status: "rejected" | "reviewing") => {
+			const row = await StaffApplicationModel.findOne(ofTicket)
+				.orFail()
+				.lean<ApplicationDoc>();
+			await StaffApplicationModel.updateOne(ofTicket, {
+				$set: applicationChanges(row, { status }).set,
+			});
+		};
+		await setStatus("rejected");
+		expect(await getCardDesignerReview(number)).toMatchObject({
+			acceptedAt: null,
+			acceptedBy: null,
+			status: "pending",
+		});
+		expect(await code(acceptCardDesigner(number, admin))).toBe(
+			"ALREADY_DECIDED"
+		);
+		await setStatus("reviewing");
 		expect((await acceptCardDesigner(number, admin)).status).toBe("accepted");
 	});
 

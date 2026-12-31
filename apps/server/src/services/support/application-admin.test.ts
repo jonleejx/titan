@@ -245,6 +245,24 @@ describe("edits", () => {
 		).toEqual({ pitch: "New pitch" });
 	});
 
+	test("another status takes back the accept of a card designer", () => {
+		const accepted = doc({
+			acceptedAt: appliedAt,
+			decidedAt: appliedAt,
+			listed: false,
+			position: "card-designer",
+			status: "accepted",
+		});
+		for (const status of ["rejected", "reviewing"] as const) {
+			const { changed, set } = applicationChanges(accepted, { status });
+			expect(changed).toEqual(["status"]);
+			expect(set).toMatchObject({ acceptedAt: null, acceptedBy: null, status });
+		}
+		expect(applicationChanges(accepted, { status: "accepted" }).set).toEqual(
+			{}
+		);
+	});
+
 	test("a move renames the type; a move to card designer unlists", () => {
 		const { changed, set } = applicationChanges(doc(), {
 			position: "card-designer",

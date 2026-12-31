@@ -163,7 +163,13 @@ export async function createApplication(
 }
 
 /** Fields that only follow another change, so an edit does not name them. */
-const FOLLOWING_FIELDS = ["decidedAt", "supportClosesAt", "type"];
+const FOLLOWING_FIELDS = [
+	"acceptedAt",
+	"acceptedBy",
+	"decidedAt",
+	"supportClosesAt",
+	"type",
+];
 
 /**
  * The candidate page shows nobody without an end date. One added by staff, or
@@ -187,6 +193,16 @@ function decisionDate(current: ApplicationDoc, status: ApplicationStatus) {
 	return current.decidedAt ? { decidedAt: null } : {};
 }
 
+/**
+ * Any other status than accepted takes back the accept of a card designer
+ * (./card-designer-review.ts), so its panel follows and they can be accepted
+ * again. The title stays: staff take it on the player's page.
+ */
+const acceptTakenBack = (current: ApplicationDoc, status: ApplicationStatus) =>
+	current.acceptedAt && status !== "accepted"
+		? { acceptedAt: null, acceptedBy: null }
+		: {};
+
 /** The `$set` of an edit and the names of the fields it changes. */
 export function applicationChanges(
 	current: ApplicationDoc,
@@ -196,7 +212,11 @@ export function applicationChanges(
 	const position = input.position ?? positionOf(current);
 	if (input.status !== undefined && input.status !== current.status) {
 		set.status = input.status;
-		Object.assign(set, decisionDate(current, input.status));
+		Object.assign(
+			set,
+			decisionDate(current, input.status),
+			acceptTakenBack(current, input.status)
+		);
 	}
 	if (input.position !== undefined && input.position !== positionOf(current)) {
 		set.position = input.position;
