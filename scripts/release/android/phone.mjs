@@ -12,10 +12,12 @@ const SCREEN_FILE = "/sdcard/screen.xml";
 const MAX_BYTES = 64 * 1024 * 1024;
 const NODE = /<node [^>]*>/gu;
 const BOUNDS = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/u;
-const TEXT = / text="([^"]*)"/u;
-const LABEL = / content-desc="([^"]*)"/u;
+// Words with a quotation mark in them stand between single ones.
+const TEXT = / text=(?:"([^"]*)"|'([^']*)')/u;
+const LABEL = / content-desc=(?:"([^"]*)"|'([^']*)')/u;
 const PACKAGE = / package="([^"]*)"/u;
 const READ_TRIES = 6;
+const quoted = (found) => found?.[1] ?? found?.[2] ?? "";
 
 const execute = promisify(execFile);
 export async function adb(args, encoding = "utf8") {
@@ -48,9 +50,9 @@ export async function read() {
 			return nodes
 				.map((node) => ({
 					app: PACKAGE.exec(node)?.[1] ?? "",
-					label: LABEL.exec(node)?.[1] ?? "",
+					label: quoted(LABEL.exec(node)),
 					place: BOUNDS.exec(node)?.slice(1).map(Number) ?? [0, 0, 0, 0],
-					text: TEXT.exec(node)?.[1] ?? "",
+					text: quoted(TEXT.exec(node)),
 				}))
 				.filter(({ label, text }) => label || text);
 		}

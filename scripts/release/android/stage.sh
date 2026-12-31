@@ -68,8 +68,9 @@ emulator() {
 	mkdir -p "$HOME/.android"
 	[ -f "$HOME/.android/adbkey" ] || "$adb" keygen "$HOME/.android/adbkey"
 	"$adb" start-server
+	# Its own name servers: with the runner's, steamcommunity.com is this run's copy.
 	nohup "$ANDROID_HOME/emulator/emulator" -avd check -no-window -no-audio -no-boot-anim \
-		-no-snapshot -gpu swiftshader_indirect -memory 4096 > "$stage/emulator.log" 2>&1 < /dev/null &
+		-no-snapshot -dns-server 1.1.1.1,8.8.8.8 -gpu swiftshader_indirect -memory 4096 > "$stage/emulator.log" 2>&1 < /dev/null &
 	for _ in $(seq 1 120); do
 		if [ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; then
 			"$adb" shell input keyevent KEYCODE_WAKEUP

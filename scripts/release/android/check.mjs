@@ -33,7 +33,8 @@ const SIGN_IN = /^Sign in with Steam$/u;
 const CONTINUE = /^Continue$/u;
 const ME_TAB = /^Me\b/u;
 const PLAYER = /Pyrolysis/u;
-const STEAM_PAGE = /steamcommunity\.com|Steam/u;
+/** On Steam's login form only: Chrome's own error page also names the address. */
+const STEAM_FORM = /^sign in with account name$/iu;
 /** Words of a page that failed (StateView and ErrorFallback of the app). */
 const BROKEN =
 	/^(?:Something went wrong|You're offline|You&apos;re offline|No longer here|Sign in required)/u;
@@ -143,8 +144,8 @@ async function onLiveSite() {
 	await see(SIGN_IN);
 	await shot("live-05-me");
 	await tap(SIGN_IN);
-	await see(STEAM_PAGE, 90);
-	await sleep(8000);
+	await see(STEAM_FORM, 120);
+	await sleep(3000);
 	await shot("live-06-steam-login");
 	const screen = await read();
 	if (!screen.some(({ app }) => app === CHROME)) {
