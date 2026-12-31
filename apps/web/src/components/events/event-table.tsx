@@ -21,6 +21,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { PencilIcon, RepeatIcon } from "lucide-react";
 import Link from "next/link";
 import { Num } from "@/components/core/num";
+import { GuildOnlyMark } from "@/components/guilds/guild-only-mark";
 import {
 	InfiniteEnd,
 	nextPageParam,
@@ -99,6 +100,7 @@ export function EventRows({
 								{e.title}
 							</Link>
 							{e.recurring ? <RepeatMark /> : null}
+							{e.guild ? <GuildOnlyMark /> : null}
 							{showRsvp ? <RsvpIcon response={e.myRsvp} /> : null}
 							<StatusBadge event={e} />
 						</div>
@@ -216,6 +218,7 @@ export function EventTable({
 											{e.title}
 										</Link>
 										{e.recurring ? <RepeatMark /> : null}
+										{e.guild ? <GuildOnlyMark /> : null}
 										{showRsvp ? <RsvpIcon response={e.myRsvp} /> : null}
 										<StatusBadge event={e} />
 									</div>

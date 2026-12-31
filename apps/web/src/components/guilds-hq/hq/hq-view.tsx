@@ -27,22 +27,22 @@ const ContractsSection = dynamic(() =>
 export function HqView({
 	actions,
 	contractsSlot,
-	giveawaysSlot,
 	headerActions,
 	hq,
 	links,
+	membersSlot,
 	postsSlot,
 }: {
 	/** Picking and pinning contracts; absent, the HQ is read only. */
 	actions?: HqActions;
 	/** The guild's picked contracts (members), drawn under the banner. */
 	contractsSlot?: ReactNode;
-	/** The guild-only giveaways that run now (members), above the posts. */
-	giveawaysSlot?: ReactNode;
 	/** Join, leave and staff buttons of the guild core, next to the tabs. */
 	headerActions?: ReactNode;
 	hq: GuildHq;
 	links: GuildLinks;
+	/** What only members find here, above the posts: events and giveaways. */
+	membersSlot?: ReactNode;
 	/** The guild's posts, drawn above the panels. */
 	postsSlot?: ReactNode;
 }) {
@@ -76,7 +76,7 @@ export function HqView({
 						week={week}
 					/>
 				) : null}
-				{giveawaysSlot}
+				{membersSlot}
 				{postsSlot}
 				<HqPanels
 					actions={actions}

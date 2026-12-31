@@ -11,9 +11,11 @@ import {
 	NotificationModel,
 	ProfileModel,
 	PushOnceModel,
+	WITH_GUILD_ONLY,
 } from "@hype/db";
 import { isDuplicateKeyError } from "@hype/db/lib/errors";
 import { withTransaction } from "@hype/db/lib/tx";
+import { EVENT_REMINDER_NOTICE, stillInGuild } from "../events/guild-exits";
 import { cleanHostname, isSeeding, prettyMapName } from "../servers/format";
 import { liveRows } from "../servers/live-state/read";
 
@@ -57,7 +59,8 @@ async function withoutReminderOptOuts<T extends { userId: ObjectId }>(
  * per (event, start time): the PushOnce claim and the notifications commit
  * together, so reruns and concurrent runners skip it. Each occurrence of a
  * recurring series is its own event (own startAt and RSVPs). Players who
- * switched off `notificationPrefs.eventReminders` get nothing.
+ * switched off `notificationPrefs.eventReminders` get nothing, and only the
+ * members its guild has now hear of a guild-only event (#6338).
  */
 export async function runEventReminders({
 	now = new Date(),
@@ -75,7 +78,8 @@ export async function runEventReminders({
 			$lte: new Date(now.getTime() + EVENT_REMINDER_LEAD_MS),
 		},
 	})
-		.select({ startAt: 1, title: 1 })
+		.setOptions(WITH_GUILD_ONLY)
+		.select({ guildId: 1, guildOnly: 1, startAt: 1, title: 1 })
 		.limit(200)
 		.lean();
 	for (const event of events) {
@@ -104,7 +108,12 @@ export async function runEventReminders({
 					{ userId: 1 },
 					{ session }
 				).lean();
-				const regs = await withoutReminderOptOuts(rsvps, session);
+				const regs = await withoutReminderOptOuts(
+					event.guildOnly
+						? await stillInGuild(rsvps, event.guildId, session)
+						: rsvps,
+					session
+				);
 				if (regs.length === 0) {
 					return 0;
 				}
@@ -118,7 +127,7 @@ export async function runEventReminders({
 						},
 						recipientId: r.userId,
 						title: "Event starting soon",
-						type: "event.starting_soon",
+						type: EVENT_REMINDER_NOTICE,
 					})),
 					{ session }
 				);

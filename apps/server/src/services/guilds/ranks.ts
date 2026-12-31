@@ -18,6 +18,7 @@ import { withTransaction } from "@hype/db/lib/tx";
 import { opensEveryPage } from "../../lib/owner-or-root";
 import { endGuildGiveaways } from "../casino/giveaway-guild";
 import { getActiveBan } from "../core/bans";
+import { cancelGuildEvents } from "../events/guild-exits";
 import { dropGuildPlots } from "../farm/guild-plots";
 import { guildLeavesStadiums } from "../inventory/pets/stadium-exits";
 import {
@@ -342,6 +343,12 @@ export async function deleteGuild(
 	);
 	// Its own giveaways end without a draw, the hosts get their items (#6337).
 	await endGuildGiveaways(
+		guild._id,
+		members.map((m) => m.userId),
+		session
+	);
+	// So are its own coming events: they are cancelled (#6338).
+	await cancelGuildEvents(
 		guild._id,
 		members.map((m) => m.userId),
 		session

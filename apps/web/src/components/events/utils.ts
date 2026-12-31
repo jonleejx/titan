@@ -184,6 +184,14 @@ export const isOver = (
 	now = Date.now()
 ): boolean => endTime(e) < now;
 
+/** Asks `/api/events/range` for the coming events of the viewer's guild (#6338). */
+export const guildEventsRange = (now: number) => ({
+	filter: "guild",
+	from: new Date(now).toISOString(),
+	// The longest range the API takes.
+	to: new Date(now + 100 * DAY_MS).toISOString(),
+});
+
 /**
  * The event as it is at `now`. `live` is what it was when the server answered:
  * on a page left open it gets old. Same rule as `isLive` of the server.

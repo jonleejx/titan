@@ -9,9 +9,9 @@ import { GiveawayEntryModel, GiveawayModel, WITH_GUILD_ONLY } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { assertMayTrade } from "../core/trade-bans";
+import { claimMembership, type Membership } from "../guilds/claim";
 import { CasinoError, isDuplicateKey } from "./errors";
 import { resolveGiveaway } from "./giveaway";
-import { claimMembership, type Membership } from "./giveaway-members";
 import { invalidateGiveawayList } from "./giveaway-reads";
 import type { Session } from "./types";
 

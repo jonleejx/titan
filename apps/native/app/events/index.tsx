@@ -24,7 +24,7 @@ function EventRow({ event }: { event: EventItem }) {
 	return (
 		<Pressable
 			accessibilityHint="Opens the event"
-			accessibilityLabel={`${event.title}. ${when}. ${event.counts.yes} going${event.myRsvp ? `. You: ${RSVP_LABEL[event.myRsvp]}` : ""}`}
+			accessibilityLabel={`${event.title}${event.guild ? ", guild only" : ""}. ${when}. ${event.counts.yes} going${event.myRsvp ? `. You: ${RSVP_LABEL[event.myRsvp]}` : ""}`}
 			accessibilityRole="button"
 			className="flex-row items-center gap-3 border-border border-b px-4 py-3 active:opacity-60"
 			onPress={() =>
@@ -39,6 +39,7 @@ function EventRow({ event }: { event: EventItem }) {
 					{when}
 				</Text>
 				<Text className="text-muted text-xs">
+					{event.guild ? "Guild only · " : ""}
 					{event.counts.yes} going · {event.counts.maybe} maybe
 				</Text>
 			</View>

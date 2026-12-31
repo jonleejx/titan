@@ -1,8 +1,6 @@
 // Who is in the draw of a guild-only giveaway (#6337): members of its guild
 // who were in it for 24 hours when they entered, as for guild XP. Whoever
-// hosts or enters writes their own member row in the same transaction, and
-// leaving deletes that row, so of two at the same moment one runs again with
-// what the other left behind.
+// hosts or enters claims their membership (../guilds/claim).
 // Database only: services/guilds/guards imports it.
 import { countsForGuild } from "@hype/contracts/guilds-rules";
 import {
@@ -17,24 +15,6 @@ import type { ObjectId, Session } from "./types";
 
 /** The notification of a new guild-only giveaway. It goes with the guild. */
 export const GUILD_GIVEAWAY_NOTICE = "guild.giveaway";
-
-export interface Membership {
-	guildId: ObjectId;
-	joinedAt: Date;
-}
-
-/** The guild a player is in, for a host or an entrant (`guildId`: this one). */
-export async function claimMembership(
-	userId: string,
-	session: Session,
-	guildId?: ObjectId | null
-): Promise<Membership | null> {
-	return await GuildMemberModel.findOneAndUpdate(
-		{ userId, ...(guildId ? { guildId } : {}) },
-		{ $set: { updatedAt: new Date() } },
-		{ projection: { guildId: 1, joinedAt: 1 }, session }
-	).lean<Membership>();
-}
 
 /** Of these entries, the ones of players who are not in the guild any more. */
 export async function entriesOutsideGuild<

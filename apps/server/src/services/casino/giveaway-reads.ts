@@ -17,6 +17,7 @@ import {
 } from "@hype/db";
 import { verifySeed } from "@hype/db/lib/fair";
 import { renderContentMarkdown } from "../core/format";
+import type { Membership } from "../guilds/claim";
 import { guildPostAccess } from "../guilds/post-access";
 import { loadPostGuilds } from "../social/post-guilds";
 import { cached, clearCache } from "../stats/cache";
@@ -29,7 +30,6 @@ import {
 	userSummaries,
 } from "./common";
 import { giveawayEntryCounts } from "./giveaway-entry-counts";
-import type { Membership } from "./giveaway-members";
 import { giveawayCommentCounts, giveawayPostId } from "./giveaway-post";
 import type { GiveawayDoc, ObjectId } from "./types";
 

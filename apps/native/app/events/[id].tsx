@@ -179,8 +179,12 @@ function EventActions({
 		: " · offline";
 	return (
 		<View className="gap-2 px-4 pt-5">
-			{/* Local reminders need a phone: none on the web target. */}
-			{phase !== "upcoming" || event.deleted || Platform.OS === "web" ? null : (
+			{/* Local reminders need a phone: none on the web target. A guild's
+			    event has only the one we send: it stops when a member leaves. */}
+			{phase !== "upcoming" ||
+			event.deleted ||
+			event.guild ||
+			Platform.OS === "web" ? null : (
 				<Button
 					accessibilityHint={`Schedules a notification on this device ${REMINDER_MINUTES} minutes before the start`}
 					className="h-auto min-h-12"
@@ -246,6 +250,7 @@ function EventHeader({
 						<Pill inverted>Live now</Pill>
 					) : null}
 					{phase === "ended" ? <Pill>Ended</Pill> : null}
+					{event.guild ? <Pill>Guild only</Pill> : null}
 					{event.pending && !event.deleted ? <Pill>Pending review</Pill> : null}
 					{shownTags(event.tags).map((tag) => (
 						<Pill key={tag}>{tag}</Pill>

@@ -8,7 +8,9 @@ import {
 } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 
-import { type Actor, EventError, type EventLean, mustLoad } from "./access";
+import { claimMembership } from "../guilds/claim";
+import { type Actor, EventError, type EventLean } from "./access";
+import { loadAnyEvent } from "./guild-viewer";
 import type { ObjectIdT, Session } from "./types";
 
 const { ObjectId } = mongoose.Types;
@@ -57,7 +59,7 @@ export function counterDelta(
  * Set (or clear with `null`) the viewer's RSVP. One registration per user and
  * event (unique index); counters on the event move in the same transaction.
  * Server-side checks the legacy page skipped: registration must be enabled and
- * the event publicly visible.
+ * the event publicly visible. Only the guild's members answer its own events.
  */
 /** Popular events see many concurrent RSVPs on one counter document. */
 const RSVP_TX = { maxRetries: 30 };
@@ -73,7 +75,14 @@ export async function setRsvp(
 	const userId = new ObjectId(actor.userId);
 	const run = () =>
 		withTransaction(async (session) => {
-			const event = await mustLoad(eventId, session);
+			const event = await loadAnyEvent(eventId, session);
+			if (
+				!event ||
+				(event.guildOnly &&
+					!(await claimMembership(actor.userId, session, event.guildId)))
+			) {
+				throw new EventError("NOT_FOUND", "Event not found");
+			}
 			if (event.deleted || event.pending) {
 				throw new EventError("INVALID_STATE", "This event is not public");
 			}

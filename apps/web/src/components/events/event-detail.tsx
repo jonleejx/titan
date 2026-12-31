@@ -24,6 +24,7 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { ZoneText } from "@/components/core/zone-text";
+import { GuildOnlyMark } from "@/components/guilds/guild-only-mark";
 import { BackLink } from "@/components/site/back-link";
 import { Prose } from "@/components/site/prose";
 import { SIDE_TITLE } from "@/components/site/section-title";
@@ -254,7 +255,7 @@ function Extras({ detail }: { detail: EventDetail }) {
 	);
 }
 
-/** The rating of an event that took place: nothing before its end. */
+/** The rating of an event for everyone that took place: nothing before its end. */
 function Rating({
 	detail: { event, permissions },
 	ended,
@@ -264,7 +265,7 @@ function Rating({
 	ended: boolean;
 	signedIn: boolean;
 }) {
-	return ended && !(event.pending || event.deleted) ? (
+	return ended && !(event.pending || event.deleted || event.guild) ? (
 		<EventFeedback
 			eventId={event.id}
 			expected={
@@ -293,6 +294,25 @@ function perksOf({ agentTags, event }: EventDetail) {
 		});
 	}
 	return perks;
+}
+
+/** "Guild only", "Ended" and "Recurring", over the title. */
+function EventMarks({ ended, event }: { ended: boolean; event: Detail }) {
+	if (!(event.recurring || ended || event.guild)) {
+		return null;
+	}
+	return (
+		<div className="flex flex-wrap items-center gap-1.5">
+			{event.guild ? <GuildOnlyMark className="mr-1.5" /> : null}
+			{ended ? <span className={CHIP}>Ended</span> : null}
+			{event.recurring ? (
+				<span className={CHIP}>
+					<RepeatIcon className="size-3" />
+					Recurring
+				</span>
+			) : null}
+		</div>
+	);
 }
 
 /**
@@ -362,17 +382,7 @@ export function EventDetailView({ detail: loaded }: { detail: EventDetail }) {
 
 				<div className="min-w-0 space-y-8">
 					<header className="space-y-4">
-						{event.recurring || ended ? (
-							<div className="flex flex-wrap gap-1.5">
-								{ended ? <span className={CHIP}>Ended</span> : null}
-								{event.recurring ? (
-									<span className={CHIP}>
-										<RepeatIcon className="size-3" />
-										Recurring
-									</span>
-								) : null}
-							</div>
-						) : null}
+						<EventMarks ended={ended} event={event} />
 						<h1 className="text-balance font-display font-extrabold text-[clamp(2rem,8.6vw,3.25rem)] uppercase leading-[0.92]">
 							{event.title}
 						</h1>

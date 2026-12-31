@@ -143,7 +143,7 @@ async function refundRejected(
 }
 
 /** The host's notice and the staff log row of a removal by staff. */
-async function reportStaffRemoval(
+export async function reportStaffRemoval(
 	actor: Actor,
 	event: LoadedEvent,
 	why: string,
@@ -171,7 +171,7 @@ async function reportStaffRemoval(
 }
 
 /** What must hold before staff remove an event of somebody else. */
-async function assertStaffMayRemove(
+export async function assertStaffMayRemove(
 	actor: Actor,
 	{ event, root }: { event: LoadedEvent; root: LoadedEvent },
 	{ all, waiting, why }: { all: boolean; waiting: boolean; why: string },
@@ -194,7 +194,7 @@ async function assertStaffMayRemove(
 	}
 }
 
-interface Removal {
+export interface Removal {
 	all: boolean;
 	reason: string;
 	/** Staff reject an event that waited for review on their page. */

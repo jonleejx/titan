@@ -20,6 +20,7 @@ import {
 import { withTransaction } from "@hype/db/lib/tx";
 import { cleanText } from "../../lib/sanitize";
 import { assertNotTradeBanned } from "../core/trade-bans";
+import { claimMembership } from "../guilds/claim";
 import { logGuildEvent } from "../guilds/events";
 import {
 	ACTIVITY_TYPES,
@@ -30,7 +31,6 @@ import {
 import { CasinoError } from "./errors";
 import { dropEntrantsWhoCannotWin } from "./giveaway-entrants";
 import { announceToGuild } from "./giveaway-guild";
-import { claimMembership } from "./giveaway-members";
 import { invalidateGiveawayList } from "./giveaway-reads";
 import { giveawayLock, returnToHost } from "./giveaway-return";
 import { holdItems, releaseGiveawayWin } from "./round-holds";

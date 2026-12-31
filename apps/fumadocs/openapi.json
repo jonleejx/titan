@@ -20450,7 +20450,7 @@
 				"responses": {"201":{"content":{"application/json":{"schema":{}}},"description":"Success"},"400":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`INSUFFICIENT_FUNDS`","x-error-codes":["INSUFFICIENT_FUNDS"]},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PRICE_CHANGED`","x-error-codes":["PRICE_CHANGED"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["events"],
 				"summary": "Create an event",
-				"description": "Players' events start pending moderator review; staff events are public. Admins may create recurring series. A player pays the event fee: `gems` is the price they were shown (GET /api/events/fee), another price is refused with `PRICE_CHANGED`. Staff pay nothing. The gems go back when staff reject the event.",
+				"description": "Players' events start pending moderator review; staff events are public. Admins may create recurring series. A player pays the event fee: `gems` is the price they were shown (GET /api/events/fee), another price is refused with `PRICE_CHANGED`. Staff pay nothing. The gems go back when staff reject the event. `guildOnly` makes an event for the members of your guild alone: only its officers and the Guildmaster can, it needs no review and costs nothing.",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"requestBody": {
 					"content": {
@@ -20580,6 +20580,7 @@
 									"description": {"default":"","type":"string","maxLength":20000},
 									"endAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},
 									"gems": {"type":"integer","minimum":0,"maximum":9007199254740991},
+									"guildOnly": {"default":false,"type":"boolean"},
 									"hostId": {"default":null,"anyOf":[{"type":"string","pattern":"^[a-f0-9]{24}$"},{"type":"null"}]},
 									"link": {"default":"","type":"string","maxLength":500},
 									"repeatEnd": {
@@ -20738,6 +20739,7 @@
 									"description": {"default":"","type":"string","maxLength":20000},
 									"endAt": {"anyOf":[{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"},{"type":"string","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z)|(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)$","description":"Deprecated: zone-less = UTC"}]},
 									"gems": {"type":"integer","minimum":0,"maximum":9007199254740991},
+									"guildOnly": {"default":false,"type":"boolean"},
 									"hostId": {"default":null,"anyOf":[{"type":"string","pattern":"^[a-f0-9]{24}$"},{"type":"null"}]},
 									"link": {"default":"","type":"string","maxLength":500},
 									"repeatEnd": {
@@ -21242,7 +21244,7 @@
 				"responses": {"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["events"],
 				"parameters": [
-					{"in":"query","name":"filter","required":false,"schema":{"default":"all","type":"string","enum":["all","going"]}},
+					{"in":"query","name":"filter","required":false,"schema":{"default":"all","type":"string","enum":["all","going","guild"]}},
 					{
 						"in": "query",
 						"name": "from",

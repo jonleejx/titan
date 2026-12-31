@@ -4,6 +4,7 @@ import type { GuildContractWeek } from "@hype/contracts/guild-contracts";
 import type { GuildRivalTrophies } from "@hype/contracts/guild-rivals";
 import type { GuildActivity } from "@hype/contracts/guild-social";
 import type { GuildDetail } from "@hype/contracts/guilds";
+import { guildCan } from "@hype/contracts/guilds-limits";
 import { Button } from "@hype/ui/components/button";
 import { MessagesSquareIcon } from "lucide-react";
 import type { Route } from "next";
@@ -18,6 +19,7 @@ import { MoreByButton } from "@/components/updates/more-by-button";
 import type { GuildLinks } from "../guilds-nav";
 import { HqView } from "../hq/hq-view";
 import { activityFrom } from "./activity-from";
+import type { GuildEvents as Events } from "./guild-events";
 import type { GuildGiveaways as Giveaways } from "./guild-giveaways";
 import { GuildPosts, type GuildPostsPage } from "./guild-posts";
 import { hqFromDetail } from "./hq-from-detail";
@@ -34,6 +36,10 @@ const GuildActions = dynamic(() =>
 );
 const MyGuildContracts = dynamic(() =>
 	import("./my-guild-contracts").then((m) => m.MyGuildContracts)
+);
+/* Members only: the events the guild plans for itself (#6338). */
+const GuildEvents = dynamic(() =>
+	import("./guild-events").then((m) => m.GuildEvents)
 );
 /* Members only: the giveaways of the guild that run now (#6337). */
 const GuildGiveaways = dynamic(() =>
@@ -60,6 +66,7 @@ export function GuildHqLive({
 	boardTotal = null,
 	contracts = null,
 	detail,
+	events = null,
 	giveaways = null,
 	nowMs,
 	posts = null,
@@ -72,6 +79,8 @@ export function GuildHqLive({
 	/** This week's picked contracts; null for a viewer who may not read them. */
 	contracts?: GuildContractWeek | null;
 	detail: GuildDetail;
+	/** The coming events of the guild alone; null when they were not read. */
+	events?: ComponentProps<typeof Events>["initial"];
 	/** The running guild-only giveaways; null when they were not read. */
 	giveaways?: ComponentProps<typeof Giveaways>["initial"];
 	nowMs: number;
@@ -155,10 +164,20 @@ export function GuildHqLive({
 	return (
 		<HqView
 			contractsSlot={contractsSlot}
-			giveawaysSlot={own ? <GuildGiveaways initial={giveaways} /> : null}
 			headerActions={header}
 			hq={hq}
 			links={links}
+			membersSlot={
+				own ? (
+					<>
+						<GuildEvents
+							initial={events}
+							plans={guildCan(viewer.rank, "events")}
+						/>
+						<GuildGiveaways initial={giveaways} />
+					</>
+				) : null
+			}
 			postsSlot={
 				posts ? (
 					<SectionVisit section={viewer.rank ? "guild-posts" : null}>

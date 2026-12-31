@@ -23,6 +23,7 @@ describe("guild permissions", () => {
 			contracts: ["owner", "officer"],
 			disband: ["owner"],
 			edit: ["owner"],
+			events: ["owner", "officer"],
 			invite: ["owner", "officer"],
 			land: ["owner", "officer"],
 			leave: ["officer", "member"],
