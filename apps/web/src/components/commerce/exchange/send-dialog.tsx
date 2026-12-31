@@ -35,6 +35,12 @@ import type { GiftSetting } from "./types";
 
 const SECRET_ONLY = /^[0-9a-zA-Z]{6,64}$/;
 const DIGITS = /^\d+$/;
+/** Refusals about a picked item: the list that is loaded is out of date. */
+const ITEM_REFUSALS = new Set([
+	"ITEM_ON_HOLD",
+	"ITEM_UNAVAILABLE",
+	"NOT_TRADABLE",
+]);
 
 /** The secret of a pasted Titan trade link (or the bare secret itself). */
 export function tradeSecretOf(input: string): string {
@@ -172,8 +178,8 @@ export function SendDialog({
 				);
 				return;
 			}
-			if (error instanceof ApiError && error.code === "ITEM_UNAVAILABLE") {
-				// Load the items again: SendItems then names the ones that are gone.
+			if (error instanceof ApiError && ITEM_REFUSALS.has(error.code)) {
+				// Load the items again: SendItems then names the ones that cannot go.
 				queryClient.invalidateQueries({
 					queryKey: [...MARKET_KEY, "inventory"],
 				});

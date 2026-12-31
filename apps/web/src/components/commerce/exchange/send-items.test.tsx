@@ -59,6 +59,16 @@ describe("SendItems", () => {
 		expect(html).not.toContain("Remove Dead Ringer");
 	});
 
+	test("names a picked item that is on hold, with the reason (#6244)", () => {
+		const trade = "On hold until 3 January.";
+		const html = markup([KEPT, { ...SOLD, refusals: { trade } }]);
+		expect(html).toContain("This item cannot go into the offer now:");
+		expect(html).toContain("Dead Ringer");
+		expect(html).toContain(trade);
+		expect(html).toContain("Remove Ambassador");
+		expect(html).not.toContain("Remove Dead Ringer");
+	});
+
 	test("says nothing while every pick is there, or the list still loads", () => {
 		for (const html of [markup([KEPT, SOLD]), markup()]) {
 			expect(html).toContain("Remove Ambassador");

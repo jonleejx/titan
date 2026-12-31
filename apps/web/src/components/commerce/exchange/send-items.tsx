@@ -22,17 +22,19 @@ import { api } from "@/lib/api-client";
 import { countLabel, formatNumber } from "@/lib/format";
 import { idTime } from "@/lib/object-id";
 
-/** One inventory copy as the shared item picker lists it. */
+/** One inventory copy as the shared item picker lists it: greyed out with the reason when it cannot be traded (#6244). */
 const toPickerItem = (e: InventoryEntry): PickerItem => ({
 	...marketPickerItem(e.inventoryItemId, e.item),
 	addedAt: idTime(e.inventoryItemId),
+	blocked: e.refusals?.trade ?? null,
 });
 
 /**
  * Items to send, picked from the sender's own inventory with the site's
  * shared item picker (#937). Shows what is picked; the picker opens on
  * demand (a bottom drawer on a phone) so the send dialog stays short. A pick
- * that was sold, listed or traded meanwhile is named with a way to take it out.
+ * that was sold, listed or traded meanwhile, or that is on hold now, is named
+ * with a way to take it out.
  */
 export function SendItems({
 	selected,
