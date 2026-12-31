@@ -132,7 +132,7 @@ tf2x1000 gives stats to people only, so the test builds it with bots counted as 
 
 ## Weapon hooks and a plugin update (throwaway server)
 
-`.github/workflows/hookkeep.yml` unloads titan-server's weapon hooks and then the last plugin with SourceMod's critical hit forward, as a plugin update does at a map change, and looks whether the server stays up ([#5181](https://github.com/titantf/titan/issues/5181)). It does so with the version before the fix too, which has to stop: else the test shows nothing. It runs when these hooks change, or by hand:
+`.github/workflows/hookkeep.yml` unloads titan-server's weapon hooks and then the last plugin with SourceMod's critical hit forward, as a plugin update does at a map change, and looks whether the server stays up ([#5181](https://github.com/titantf/titan/issues/5181)). It also swaps the plugin at two real map changes while another plugin keeps SourceMod's hook on. It does so with the version before the fix too, which has to stop: else the test shows nothing. It runs when these hooks change, or by hand:
 
 ```sh
 gh workflow run hookkeep.yml
