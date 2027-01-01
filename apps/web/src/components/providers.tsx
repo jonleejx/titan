@@ -23,6 +23,7 @@ import { holdPage } from "@/lib/left-account";
 import { ME_QUERY_KEY } from "@/lib/live/query-keys";
 import { goWithoutPart } from "@/lib/missing-part";
 import { optionalPart, setGoWithout } from "@/lib/optional-part";
+import { keepAnswerAges } from "@/lib/page-answer";
 import {
 	type ErrorEffects,
 	mutationErrorEffects,
@@ -275,6 +276,7 @@ function makeQueryClient(hooks: QueryClientHooks = {}) {
 			},
 		}),
 	});
+	keepAnswerAges(client);
 	return client;
 }
 
