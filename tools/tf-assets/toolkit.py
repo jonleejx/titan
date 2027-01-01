@@ -8,6 +8,7 @@ items.py (the catalog and the lists) and trade_goods.py.
 import concurrent.futures
 import os
 import subprocess
+import sys
 import time
 
 from vpk import Vpk, textures_vpk
@@ -103,6 +104,18 @@ def optimize(args, env, src, dst, flags):
         return (result.stderr or result.stdout or "gltf-transform failed").strip()[-300:]
     os.remove(src)
     return None
+
+
+def behind_others():
+    """Puts this process behind everything else the PC does."""
+    if sys.platform == "win32":
+        import ctypes
+
+        kernel = ctypes.windll.kernel32
+        kernel.GetCurrentProcess.restype = ctypes.c_void_p
+        kernel.SetPriorityClass(ctypes.c_void_p(kernel.GetCurrentProcess()), 0x4000)  # below normal
+    else:
+        os.nice(10)
 
 
 def read_list(paths):

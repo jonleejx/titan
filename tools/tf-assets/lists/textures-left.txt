@@ -1,0 +1,3 @@
+models/workshop/player/items/demo/sum23_blast_bowl_style1/sum23_blast_bowl_style1_blue_color
+models/workshop/player/items/demo/sum23_blast_bowl_style2/sum23_blast_bowl_style2_blue_color
+models/workshop/player/items/engineer/hwn2018_aimbot_assistant_s2/hwn2018_aimbot_assistant_s2_1_blue_color

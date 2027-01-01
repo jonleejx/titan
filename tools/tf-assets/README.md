@@ -280,7 +280,8 @@ gold medal), the texture is made whiter there, for the stage multiplies.
 ## Colour under the alpha
 
 ```sh
-python tools/tf-assets/retexture.py --out E:\party-tf\assets --models E:\party-tf\lists\models-all.txt --skins
+python tools/tf-assets/retexture.py --out E:\party-tf\assets --models E:\party-tf\lists\models-all.txt --skins --leave tools/tf-assets/lists/textures-left.txt
+python tools/tf-assets/texture_check.py --out E:\party-tf\assets --models E:\party-tf\lists\models-all.txt --skins --leave tools/tf-assets/lists/textures-left.txt
 ```
 
 TF2 reads an item texture's alpha as a paint and tint mask, not as
@@ -297,6 +298,14 @@ texture whiter, as `item_models.py` does. Run it after
 site. `--loose <folder>` reads game files from that folder before the VPKs,
 for an install whose textures VPK has no archives, such as a dedicated
 server.
+
+`lists/textures-left.txt` names the BLU textures that stay as they are, because
+paint and glass share them. `texture_check.py` compares every alpha texture
+with the game's and lists what is off (`--report <file>.json` keeps all the
+numbers). It only reads, and exits 1 when something is off or cannot be
+compared. Models that are not in the game files, such as the taunt props, are
+listed as not compared. Both take under two minutes for all items; `--jobs`
+says how many textures they do at a time.
 
 Shared by the tools: `vpk.py` (reading the VPKs), `vdf.py` (Valve's KeyValues text), `mdl.py` (an MDL's
 materials, included models and sequences), `mdl_anim.py` (an MDL's bones and
