@@ -234,6 +234,7 @@ export const exchangeRoutes = new Hono<AppEnv>()
 				{ code: "TRADE_URL_REQUIRED", status: 400 },
 				{ code: "ORDER_TOO_LARGE", status: 400 },
 				{ code: "REQUIREMENTS_NOT_MET", status: 403 },
+				{ code: "DELETION_STARTED", status: 409 },
 				{ code: "ITEMS_TAKEN", status: 409 },
 				{ code: "PRICE_CHANGED", status: 409 },
 				{ code: "ITEM_DELIVERY_CLOSED", status: 503 },
