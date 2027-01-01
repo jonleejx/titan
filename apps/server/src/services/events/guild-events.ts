@@ -5,7 +5,7 @@
 // ./guild-viewer. Leaving and disbanding: ./guild-exits.
 import { GUILD_EVENTS_MAX } from "@hype/contracts/events";
 import { guildCan } from "@hype/contracts/guilds-limits";
-import { EventModel, mongoose, WITH_GUILD_ONLY } from "@hype/db";
+import { EventModel, GuildModel, mongoose, WITH_GUILD_ONLY } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { claimMembership } from "../guilds/claim";
@@ -18,7 +18,7 @@ import {
 	reportStaffRemoval,
 } from "./moderation";
 import { normalizeTags, raidTagPolicy } from "./raid-tag";
-import type { Session } from "./types";
+import type { ObjectIdT, Session } from "./types";
 import type { EventInput } from "./validation";
 
 const { ObjectId } = mongoose.Types;
@@ -48,6 +48,34 @@ export async function isGuildEvent(id: string): Promise<boolean> {
 	return Boolean((await loadAnyEvent(id))?.guildOnly);
 }
 
+/**
+ * Refuses one more coming event for a guild that has the most it can have. It
+ * writes the guild's row: of two officers at once one runs again, and then
+ * counts what the other planned.
+ */
+async function assertRoom(guildId: ObjectIdT, session: Session): Promise<void> {
+	const now = new Date();
+	await GuildModel.updateOne(
+		{ _id: guildId },
+		{ $set: { updatedAt: now } },
+		{ session }
+	);
+	const coming = await EventModel.countDocuments({
+		deleted: false,
+		endAt: { $gt: now },
+		guildId,
+		guildOnly: true,
+	})
+		.setOptions(WITH_GUILD_ONLY)
+		.session(session);
+	if (coming >= GUILD_EVENTS_MAX) {
+		throw new EventError(
+			"INVALID_STATE",
+			`Your guild has ${GUILD_EVENTS_MAX} coming events, the most it can have. Cancel one or wait until one is over.`
+		);
+	}
+}
+
 export async function createGuildEvent(
 	actor: Actor,
 	input: EventInput
@@ -57,20 +85,7 @@ export async function createGuildEvent(
 		if (!(seat && guildCan(seat.rank, "events"))) {
 			throw onlyOfficers();
 		}
-		const coming = await EventModel.countDocuments({
-			deleted: false,
-			endAt: { $gt: new Date() },
-			guildId: seat.guildId,
-			guildOnly: true,
-		})
-			.setOptions(WITH_GUILD_ONLY)
-			.session(session);
-		if (coming >= GUILD_EVENTS_MAX) {
-			throw new EventError(
-				"INVALID_STATE",
-				`Your guild has ${GUILD_EVENTS_MAX} coming events, the most it can have. Cancel one or wait until one is over.`
-			);
-		}
+		await assertRoom(seat.guildId, session);
 		const [event] = await EventModel.create(
 			[
 				{
@@ -112,6 +127,12 @@ export async function updateGuildEvent(
 		const { event, manages } = await claimEvent(actor, id, session);
 		if (!manages) {
 			throw onlyOfficers();
+		}
+		// An old event with a new date is a coming one again.
+		const now = new Date();
+		const wasComing = !!event.endAt && event.endAt > now;
+		if (event.guildId && !(event.deleted || wasComing) && input.endAt > now) {
+			await assertRoom(event.guildId, session);
 		}
 		const updated = await EventModel.findOneAndUpdate(
 			{ _id: event._id, deleted: false },

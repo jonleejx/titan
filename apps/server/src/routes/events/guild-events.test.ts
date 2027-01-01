@@ -241,20 +241,31 @@ describe("planning", () => {
 		);
 	});
 
-	test("a guild has a limit of coming events", async () => {
+	test("a guild has a limit of coming events, also for an old one and two at once", async () => {
 		const { guildId } = await GuildMemberModel.findOne({
 			userId: owner.id,
 		}).orFail();
-		await EventModel.insertMany(
-			Array.from({ length: GUILD_EVENTS_MAX }, () => ({
-				endAt: at(3 * HOUR),
-				guildId,
-				guildOnly: true,
-				startAt: at(HOUR),
-				title: TITLE,
-			}))
+		const row = (end: number) => ({
+			endAt: at(end),
+			guildId,
+			guildOnly: true,
+			startAt: at(end - HOUR),
+			title: TITLE,
+		});
+		const old = await EventModel.create(row(-HOUR));
+		const [coming] = await EventModel.insertMany(
+			Array.from({ length: GUILD_EVENTS_MAX - 1 }, () => row(3 * HOUR))
 		);
-		expect((await events("POST", "", owner, form())).status).toBe(409);
+		const both = await Promise.all(
+			[owner, officer].map((user) => events("POST", "", user, form()))
+		);
+		expect(both.map((res) => res.status).sort()).toEqual([201, 409]);
+		const edit = async (id: unknown, more = {}) =>
+			(await events("PATCH", `/${id}`, owner, form(more))).status;
+		expect(await edit(old._id)).toBe(409);
+		expect(await edit(coming?._id)).toBe(200);
+		const past = { endAt: at(-HOUR), startAt: at(-2 * HOUR) };
+		expect(await edit(old._id, past)).toBe(200);
 	});
 });
 
