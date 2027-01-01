@@ -85,6 +85,7 @@
 #include "titan-hud/building-titles.sp"
 #include "titan-hud/unusual_data.sp"
 #include "titan-hud/unusual-pure.sp"
+#include "titan-hud/unusual-round.sp"
 #include "titan-hud/unusual.sp"
 #include "titan-hud/disguise.sp"
 #include "titan-hud/gravestones-pure.sp"
@@ -128,6 +129,7 @@ public void OnPluginStart()
 	HookEvent("player_dropobject", Event_BTitleBuilt);
 	HookEvent("player_carryobject", Event_BTitleCarried);
 	HookEvent("teamplay_round_start", Event_GraveRoundStart, EventHookMode_PostNoCopy);
+	HookEvent("teamplay_round_win", Event_UnusualRoundWin, EventHookMode_PostNoCopy);
 
 	for (int client = 1; client <= MaxClients; client++)
 	{

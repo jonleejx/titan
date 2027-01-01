@@ -311,7 +311,7 @@ static bool Backbling_Put(int client)
 	SetEntProp(prop, Prop_Send, "m_fEffects", BACKBLING_EFFECTS);
 	TeleportEntity(prop, pos, NULL_VECTOR, NULL_VECTOR);
 	DispatchSpawn(prop);
-	SetEntPropFloat(prop, Prop_Send, "m_flModelScale", s_Backblings[row].scale * size);
+	SetEntPropFloat(prop, Prop_Send, "m_flModelScale", Titan_ModelScale(s_Backblings[row].model, s_Backblings[row].scale * size));
 	Titan_SetParent(client, prop, BACKBLING_ATTACHMENT);
 	// With a parent these two are the place on the attachment.
 	pos[0] = s_Backblings[row].x * size;

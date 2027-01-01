@@ -200,7 +200,7 @@ int NewPet(int type, const char[] classname, const float pos[3])
  */
 static void LowOrigin(int client, int type, int pet)
 {
-	float scale = Pet_Scale(client, type);
+	float scale = Pet_Drawn(type, Pet_Scale(client, type));
 	if (scale > 0.0)
 	{
 		char value[16];
@@ -216,7 +216,7 @@ static void LowOrigin(int client, int type, int pet)
 void PetLook(int client, int type, int pet)
 {
 	Parts_Skin(pet, type, Pet_Skin(client, type));
-	float scale = Pet_Scale(client, type);
+	float scale = Pet_Drawn(type, Pet_Scale(client, type));
 	if (scale > 0.0)
 		SetEntPropFloat(pet, Prop_Send, "m_flModelScale", scale);
 	if (g_Pet[type].lift < 0.0)

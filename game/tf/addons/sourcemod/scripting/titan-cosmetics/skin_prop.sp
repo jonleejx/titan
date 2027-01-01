@@ -232,11 +232,14 @@ void SkinProp_OnDestroyed(int entity)
 	}
 }
 
-/** The plugin goes: without its hook the prop would stand in the player's own view. */
+/**
+ * The plugin goes, and every skin with it (#6890): the next copy of the plugin knows none of them, so a hidden body
+ * would stay hidden under a disguise. Without its hook a prop would also stand in the player's own view.
+ */
 void SkinProp_OnPluginEnd(int client)
 {
 	SkinViewers_OnPluginEnd(client);
-	if (g_eSkinMode[client] == SkinMode_Prop && IsClientInGame(client))
+	if (g_eSkinMode[client] != SkinMode_None && IsClientInGame(client))
 	{
 		SkinApply_Remove(client);
 	}

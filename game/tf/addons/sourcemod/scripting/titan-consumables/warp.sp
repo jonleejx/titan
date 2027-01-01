@@ -3,7 +3,7 @@
 // room (inside a func_respawnroom, or a robot under its MvM spawn shield).
 // The landing spot is a free player-sized space beside the target, in its
 // line of sight and over ground, so nobody ends up stuck in a wall or in
-// another player. Refused (not spent) while dead, off RED/BLU, during a
+// another player, and never in a spawn room or where the map hurts (#6926). Refused (not spent) while dead, off RED/BLU, during a
 // Space Warp or in setup time, when a spawn may be locked (#2459); refunded when
 // no player has a free spot next to them. Giants land further away (#2630).
 // Normal servers and MvM only (Slots_ModeAllows).
@@ -65,6 +65,7 @@ static bool Warp_FindSpot(int client, int target, float spot[3])
 	}
 	eye = base;
 	eye[2] += 40.0;
+	TitanSpots_ReadMap();
 	float first = GetRandomFloat(0.0, 360.0);
 	for (int i = 0; i < WARP_TRIES; i++)
 	{
@@ -87,7 +88,12 @@ static bool Warp_FindSpot(int client, int target, float spot[3])
 		below = spot;
 		below[2] -= 96.0;
 		TR_TraceRayFilter(spot, below, MASK_PLAYERSOLID, RayType_EndPoint, Warp_TraceWorld, 0);
-		if (TR_DidHit())
+		if (!TR_DidHit())
+		{
+			continue;
+		}
+		TR_GetEndPosition(below); // where they stand after the short drop
+		if (!TitanSpots_InTrigger(below, TITAN_SPOTS_HURTS, 0.0) && !TitanSpots_InTrigger(below, TITAN_SPOTS_ROOMS, 0.0))
 		{
 			return true;
 		}

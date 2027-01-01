@@ -188,6 +188,7 @@ public void OnPluginEnd()
 	{
 		Titan_DisguiseReset(client);
 		SkinProp_OnPluginEnd(client);
+		Zombie_Unzombify(client);
 		Medal_Remove(client);
 	}
 	Respawn_OnPluginEnd();

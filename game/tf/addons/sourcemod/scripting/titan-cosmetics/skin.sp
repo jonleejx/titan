@@ -31,6 +31,14 @@ void Skin_OnMapStart()
 	SkinCast_OnMapStart();
 	SkinFitted_OnMapStart();
 	SkinTail_OnMapStart();
+	// Loaded in the middle of a map: the skins go on again (#6890). At a real map start nobody is in the game yet.
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (Cosmetics_IsHuman(client) && g_Cos[client].loaded)
+		{
+			SkinApply_Refresh(client, true);
+		}
+	}
 }
 
 void Skin_Init()

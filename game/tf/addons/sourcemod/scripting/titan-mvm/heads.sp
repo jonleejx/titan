@@ -173,7 +173,7 @@ static void Heads_Spawn(int robot, int class, int size)
 	float scale = Heads_Model(class, size, model, sizeof(model));
 	float origin[3];
 	GetClientAbsOrigin(robot, origin);
-	int head = Heads_CreateProp(model, scale, Heads_Skin(size), origin);
+	int head = Heads_CreateProp(model, Titan_ModelScale(model, scale), Heads_Skin(size), origin);
 	if (head != -1)
 	{
 		Heads_Put(head, class, size);

@@ -191,6 +191,12 @@ static void SkinStatue_ForceIce(int client, bool on)
 	SetEntProp(client, Prop_Send, "m_nForcedSkin", on ? STATUE_ICE_SKIN : s_iForcedBefore[client][1]);
 }
 
+/** The ice skin is forced on the player's own model now: the zombie skin leaves it alone (zombie.sp). */
+bool SkinStatue_Forced(int client)
+{
+	return s_bForced[client];
+}
+
 /** Puts the statue `model` on the player's bones, in the skin of `kind`; -1 when it cannot. */
 int SkinStatue_GiveBody(int client, int kind, const char[] model)
 {

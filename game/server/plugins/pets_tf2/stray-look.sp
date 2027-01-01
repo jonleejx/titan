@@ -90,11 +90,11 @@ bool Stray_Put()
 	if (g_Pet[type].lift < 0.0) // its origin is under the floor (LowOrigin in pet.sp, #1865)
 	{
 		char value[16];
-		FormatEx(value, sizeof value, "%.3f 0", scale);
+		FormatEx(value, sizeof value, "%.3f 0", Pet_Drawn(type, scale));
 		SetVariantString(value);
 		AcceptEntityInput(pet, "SetModelScale");
 	}
-	SetEntPropFloat(pet, Prop_Send, "m_flModelScale", scale);
+	SetEntPropFloat(pet, Prop_Send, "m_flModelScale", Pet_Drawn(type, scale));
 	SetEntityRenderMode(pet, RENDER_TRANSADD);
 	if (g_Stray.dyed && g_Pet[type].canBeColored)
 		SetEntityRenderColor(pet, g_Stray.colour[0], g_Stray.colour[1], g_Stray.colour[2], 255);

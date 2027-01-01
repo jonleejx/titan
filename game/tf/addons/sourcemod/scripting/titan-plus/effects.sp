@@ -62,19 +62,6 @@ void Effects_SetFlags(int edict)
 	}
 }
 
-/**
- * The owner sees their own effects only with a third-person camera, read from the
- * player: titan-cosmetics' !tp / !fp (and the spawn restore of the `thirdPerson`
- * setting) set m_nForceTauntCam, taunts use the taunt camera. A cached copy of
- * the setting was used before; it was read once per connect and !tp / !fp do not
- * refresh it, so a player who turned third person on never saw their own lost
- * trails.
- */
-bool Effects_InThirdPerson(int client)
-{
-	return GetEntProp(client, Prop_Send, "m_nForceTauntCam") != 0 || TF2_IsPlayerInCondition(client, TFCond_Taunting);
-}
-
 /** The owner is in game, alive and not hidden: read once per tick for all points and viewers. */
 static bool Effects_OwnerShown(int owner)
 {
@@ -97,6 +84,14 @@ public Action Hook_CustomTrailTransmit(int entity, int viewer)
 	return viewer > 0 && viewer <= MaxClients && g_bLowPerformance[viewer] ? Plugin_Handled : Plugin_Continue;
 }
 
+/**
+ * Nobody gets the effects in their own eyes: the owner only sees them with a
+ * third-person camera, a spectator not while they look out of the owner's eyes
+ * (#6891). Titan_SeesFromOutside reads the camera from the player. A cached copy
+ * of the `thirdPerson` setting was used before; it was read once per connect and
+ * !tp / !fp do not refresh it, so a player who turned third person on never saw
+ * their own lost trails.
+ */
 public Action Hook_EffectTransmit(int entity, int viewer)
 {
 	Effects_SetFlags(entity);
@@ -109,5 +104,5 @@ public Action Hook_EffectTransmit(int entity, int viewer)
 	{
 		return Plugin_Handled;
 	}
-	return (owner == viewer && !Effects_InThirdPerson(viewer)) ? Plugin_Handled : Plugin_Continue;
+	return Titan_SeesFromOutside(viewer, owner) ? Plugin_Continue : Plugin_Handled;
 }

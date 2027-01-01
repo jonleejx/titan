@@ -150,7 +150,9 @@ void Floor_SpawnGems(const float origin[3], int count, int source)
 		{
 			strcopy(model, sizeof(model), g_GemHoliday[holiday].model);
 		}
-		int entity = Floor_CreatePickup(model, g_GemHoliday[holiday].scale, "bday_confetti_colors", "vo/null.mp3");
+		char scale[16];
+		Supply_ModelScale(g_GemHoliday[holiday], model, scale, sizeof(scale));
+		int entity = Floor_CreatePickup(model, scale, "bday_confetti_colors", "vo/null.mp3");
 		if (entity == -1)
 		{
 			return;

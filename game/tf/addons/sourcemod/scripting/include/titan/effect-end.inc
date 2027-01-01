@@ -17,6 +17,8 @@
 #define EFFECT_END_NAME "titan_ending"
 /** Seconds it is hidden, and then seconds it is sent stopped: enough updates for a player with a bad connection. */
 #define EFFECT_END_STEP 0.5
+/** Seconds without new effects after Titan_EffectsRoundEnd(): the next round starts in them. */
+#define EFFECT_ROUND_QUIET 3.0
 
 enum struct EffectEnding
 {

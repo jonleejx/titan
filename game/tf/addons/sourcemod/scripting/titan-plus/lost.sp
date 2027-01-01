@@ -81,6 +81,7 @@ public Action Timer_LostRoundEnd(Handle timer)
 	{
 		Lost_Remove(client);
 	}
+	Disguise_RoundEnd();
 	return Plugin_Stop;
 }
 

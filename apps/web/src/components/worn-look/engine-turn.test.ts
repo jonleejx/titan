@@ -103,6 +103,21 @@ describe("worn look turn", () => {
 		expect(turn.busy()).toBe(false);
 	});
 
+	test("a figure held still and let go stays as it was put", () => {
+		const { listeners, turn } = turnOf("spin");
+		const pointer = (type: string, clientX: number) =>
+			listeners.get(type)?.({ clientX, pointerId: 1 });
+		pointer("pointerdown", 0);
+		pointer("pointermove", 40);
+		const held = run(turn, 0, 10);
+		expect(held).not.toBeCloseTo(REST_YAW);
+		pointer("pointerup", 40);
+		expect(turn.busy()).toBe(false);
+		// The spin waits from the moment the finger lifts.
+		expect(run(turn, 10, FIRST_SPIN_AFTER - 1)).toBeCloseTo(held, 5);
+		expect(run(turn, 10, 3)).toBeGreaterThan(held);
+	});
+
 	test("a figure that does not turn holds its rest angle", () => {
 		const { turn } = turnOf("none");
 		expect(run(turn, 0, 30)).toBe(REST_YAW);

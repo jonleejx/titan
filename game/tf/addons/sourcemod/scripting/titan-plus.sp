@@ -281,13 +281,20 @@ public void Event_PlayerDeath(Event event, const char[] name, bool dontBroadcast
 	Lost_Remove(client);
 }
 
-/** Lost trails last until death; a team change ends them too (#331). */
+/**
+ * Lost trails last until death; a team change ends them too (#331). The Titan+ trail ends with a move to spectator:
+ * no death comes with it when staff or the AFK check does it (#6886).
+ */
 public void Event_PlayerTeam(Event event, const char[] name, bool dontBroadcast)
 {
 	int client = GetClientOfUserId(event.GetInt("userid"));
 	if (Plus_IsHuman(client))
 	{
 		Lost_Remove(client);
+		if (event.GetInt("team") == view_as<int>(TFTeam_Spectator))
+		{
+			Trail_Remove(client);
+		}
 	}
 }
 

@@ -9,6 +9,17 @@ void Trail_Init()
 {
 	HookEvent("player_spawn", Event_TrailSpawn);
 	HookEvent("player_death", Event_TrailDeath);
+	HookEvent("player_team", Event_TrailTeam);
+}
+
+/** Moved to spectator by staff or as AFK: no death comes with it, and the trail would follow the free camera (#6886). */
+public void Event_TrailTeam(Event event, const char[] name, bool dontBroadcast)
+{
+	int client = GetClientOfUserId(event.GetInt("userid"));
+	if (event.GetInt("team") == view_as<int>(TFTeam_Spectator) && Effects_IsHuman(client))
+	{
+		Trail_Remove(client);
+	}
 }
 
 /** Only real material paths (the function comes from the item catalogue). */

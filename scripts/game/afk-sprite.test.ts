@@ -85,6 +85,18 @@ describe("AFK sprite in titan-effects", () => {
 		);
 	});
 
+	test("a pick or a removal drops the emote that waits since the spawn (#6887)", () => {
+		for (const signature of [
+			"bool Emote_Use(",
+			"public int Emote_RandomOrRemoveHandler(",
+		]) {
+			expect(body(emote, signature)).toContain("s_iEmotePicks[client]++;");
+		}
+		expect(body(emote, "public Action Timer_CreateEmote(")).toContain(
+			"picks == s_iEmotePicks[client]"
+		);
+	});
+
 	test("the return path clears the sprite", () => {
 		const back = body(sprite, "void TitanAfk_OnChanged(");
 		expect(back.slice(back.indexOf("if (!afk)"))).toContain(

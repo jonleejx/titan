@@ -75,6 +75,11 @@ class Models:
             [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]])
         return turn @ rest[:, :3], turn @ rest[:, 3] + np.array(move)
 
+    def drawn(self, path, scale):
+        """How big players see a model at this m_flModelScale: TF2's client scales a model of one bone twice (#6858)."""
+        flags, bones = struct.unpack_from("<ii", self.vpk.read(path), 152)
+        return scale * scale if bones == 1 and not flags & STATIC_PROP else scale
+
     def points(self, path):
         if path in self.cache:
             return self.cache[path]
@@ -182,7 +187,7 @@ def main(tf, dump, out):
     for prop in props:
         name, boxes = f"{prop['name']} at {prop['yaw']:.0f}°", np.array(prop["box"])
         raw, colours = models.points(prop["model"])
-        points = turned(raw * prop["scale"], prop["yaw"])
+        points = turned(raw * models.drawn(prop["model"], prop["scale"]), prop["yaw"])
         skin = np.concatenate([points, points], 1)
         cells = []
         for k, (kind, half, tolerance) in enumerate((("walk", PLAYER_HALF, 0.6), ("shot", 0.0, 0.6))):
@@ -214,7 +219,7 @@ def main(tf, dump, out):
             draw(points, colours, boxes, os.path.join(out, prop["name"] + ".png"), name, prop["floor"])
     for name, model, scale, box in gems:
         raw, colours = models.points(model)
-        points = raw * scale
+        points = raw * models.drawn(model, scale)
         off = np.abs(np.concatenate([points.min(0), points.max(0)]) - box)
         table.append(f"| {name} (pickup) | 1 | area against the model: at most {off.max():.1f} off | |")
         if off.max() > 6:

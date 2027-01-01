@@ -1,6 +1,7 @@
 // pets_tf2: the hats on a pet (titantf/titan#1998), up to three on each other. They are items: what is in the Pet Hat
 // slots (loadout.slots.pethat1 to 3, titan-api), whichever pet is out. The hats are those of titan/minihats.inc, also
-// on buildings (buildinghats); where they stand on a pet is "hat" in pets.cfg, or "hat_on" for a head that moves.
+// on buildings (buildinghats); where they stand on a pet is "hat" in pets.cfg, or "hat_on" or "hat_bone" for a head that
+// moves.
 // - They are read with the Pet slot (item.sp) and go on and off the pet that is out.
 // - Looks only: nothing hits a hat, and it hides, shows and goes with its pet.
 // - Every hat, and the effect of an Unusual one, is an entity more. While edicts are short the effects go first, then
@@ -19,6 +20,23 @@ static int s_Hat[(MAXPLAYERS + 1) * MINIHAT_LIMIT] = { INVALID_ENT_REFERENCE, ..
 static int s_Shine[(MAXPLAYERS + 1) * MINIHAT_LIMIT] = { INVALID_ENT_REFERENCE, ... };
 static float s_Over[MAXPLAYERS + 1]; // the top of the hats that are out, units above the pet's origin; 0 = none
 static bool s_Told[MAXPLAYERS + 1];  // the log line for these hats was written
+
+/**
+ * Runs in a hat whose pet has a bone to follow (#6858): B is the bone, P the place measured from it, F and U the
+ * directions of the hat's front and top there. Players interpolate between the places. StudioFrameAdvance puts the
+ * bones of the pet where they are now; asked twice in a frame it does nothing, so three hats cost as much as one. Q is
+ * the other place and directions of "hat_flip", for while the first ones are upside down. A
+ * model without that bone, as that of a hurt owner may be, keeps the place the plugin gave.
+ */
+static const char FOLLOW[] =
+	"function W(v,f,l,u){return f*v.x+l*v.y+u*v.z}"
+... "function T(){local p=self.GetMoveParent();if(p==null)return 1;if(NetProps.GetPropInt(p,\"m_fEffects\")&32)return 0.3;"
+... "local b=p.LookupBone(B);if(b<0)return 1;p.StudioFrameAdvance();"
+... "local a=p.GetBoneAngles(b),f=a.Forward(),u=a.Up(),l=u.Cross(f);"
+... "local o=P,g=F,h=U,d=57.29578;if(Q&&W(U,f,l,u).z<0){o=Q[0];g=Q[1];h=Q[2]}"
+... "local n=W(g,f,l,u),t=W(h,f,l,u),m=t.Cross(n);self.SetAbsOrigin(p.GetBoneOrigin(b)+W(o,f,l,u));"
+... "self.SetAbsAngles(QAngle(-atan2(n.z,sqrt(n.x*n.x+n.y*n.y))*d,atan2(n.y,n.x)*d,atan2(m.z,t.z)*d));"
+... "NetProps.SetPropFloat(self,\"m_flSimulationTime\",Time());return 0.05}";
 
 /** A new connection. */
 void Hats_Reset(int client)
@@ -120,6 +138,7 @@ static void Put(int client, int pet, int type, int hat, const float origin[3])
 {
 	// The model for a hurt owner, or a Mini-Me of another class, may not have the head of the first one.
 	bool on = g_Pet[type].hatOn[0] != '\0' && LookupEntityAttachment(pet, g_Pet[type].hatOn) > 0;
+	bool bone = g_Pet[type].hatBone[0] != '\0';
 	float at[3], angles[3], pos[3], scale = Scale(client, type);
 	for (int i = 0; i < 3; i++)
 	{
@@ -130,6 +149,45 @@ static void Put(int client, int pet, int type, int hat, const float origin[3])
 		angles[1] = g_Pet[type].hatTurn;
 	MiniHat_Turn(at, angles, origin, pos);
 	MiniHat_Put(hat, pet, on ? g_Pet[type].hatOn : "", pos, angles);
+	if (bone)
+		Follow(type, hat, origin, scale);
+}
+
+/** From now on the hat goes where the bone of the pet's head goes. */
+static void Follow(int type, int hat, const float origin[3], float scale)
+{
+	char place[160], flip[160] = "null", code[480];
+	FromBone(g_Pet[type].hatOnAt, g_Pet[type].hatOnTurn, origin, scale, "P<-%s;F<-%s;U<-%s", place, sizeof place);
+	if (g_Pet[type].hatFlip[6] != 0.0)
+	{
+		float at[3], turn[3];
+		for (int i = 0; i < 3; i++)
+		{
+			at[i] = g_Pet[type].hatFlip[i];
+			turn[i] = g_Pet[type].hatFlip[3 + i];
+		}
+		FromBone(at, turn, origin, scale, "[%s,%s,%s]", flip, sizeof flip);
+	}
+	SetVariantString(FOLLOW);
+	AcceptEntityInput(hat, "RunScriptCode");
+	FormatEx(code, sizeof code, "B<-\"%s\";%s;Q<-%s;AddThinkToEnt(self,\"T\");T()", g_Pet[type].hatBone, place, flip);
+	SetVariantString(code);
+	AcceptEntityInput(hat, "RunScriptCode");
+}
+
+/** Where a hat stands from a bone, and the directions of its front and top, as three vectors of the script. */
+static void FromBone(const float from[3], const float turn[3], const float origin[3], float scale, const char[] form, char[] text, int size)
+{
+	float at[3], pos[3], ahead[3], up[3];
+	char v[3][48];
+	for (int i = 0; i < 3; i++)
+		at[i] = from[i] * scale;
+	MiniHat_Turn(at, turn, origin, pos);
+	GetAngleVectors(turn, ahead, NULL_VECTOR, up);
+	FormatEx(v[0], sizeof v[], "Vector(%.3f,%.3f,%.3f)", pos[0], pos[1], pos[2]);
+	FormatEx(v[1], sizeof v[], "Vector(%.4f,%.4f,%.4f)", ahead[0], ahead[1], ahead[2]);
+	FormatEx(v[2], sizeof v[], "Vector(%.4f,%.4f,%.4f)", up[0], up[1], up[2]);
+	FormatEx(text, size, form, v[0], v[1], v[2]);
 }
 
 /** The hats go to `pet`: the entity that takes the place of the old one (walk.sp), or the same one with another model. */

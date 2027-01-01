@@ -187,6 +187,24 @@ describe("choices of game servers on the account (#1828)", () => {
 		);
 	});
 
+	test("the zombie skin gives way to a disguise and shows an uber (#6888)", () => {
+		const skin = body(ZOMBIE, "void Zombie_Skin(");
+		const disguised = skin.indexOf("if (SkinApply_Disguised(client))");
+		expect(disguised).toBeGreaterThan(0);
+		expect(skin.indexOf('"m_bForcedSkin", 0)')).toBeGreaterThan(disguised);
+		expect(skin.indexOf('"m_bForcedSkin", 1)')).toBeGreaterThan(
+			skin.indexOf("TFCond_Ubercharged)")
+		);
+		expect(body(ZOMBIE, "void Zombie_Zombify(")).toContain(
+			"Zombie_Skin(client);"
+		);
+		const condition = body(
+			scripting("titan-cosmetics", "skin_apply.sp"),
+			"void SkinApply_OnCondition("
+		);
+		expect(condition.split("Zombie_Skin(client);")).toHaveLength(3);
+	});
+
 	test("!pitch has normal among its steps and does not answer itself", () => {
 		const pitch = setting("voicePitch");
 		const steps = pitch?.type === "choice" ? pitch.options : [];

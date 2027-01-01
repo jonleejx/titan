@@ -109,3 +109,27 @@ describe("the prop skins (#367)", () => {
 		);
 	});
 });
+
+describe("a reload of the plugin during a map (#6890)", () => {
+	const main = read("titan-cosmetics.sp");
+
+	test("every skin comes off, not only a prop", () => {
+		const end = body(main, "public void OnPluginEnd(");
+		const skins = end.indexOf("SkinProp_OnPluginEnd(client);");
+		expect(skins).toBeGreaterThan(0);
+		expect(end.indexOf("Zombie_Unzombify(client);")).toBeGreaterThan(skins);
+		expect(body(PROP, "void SkinProp_OnPluginEnd(")).toContain(
+			"if (g_eSkinMode[client] != SkinMode_None && IsClientInGame(client))"
+		);
+	});
+
+	test("the skins go on again once the models of the map are ready", () => {
+		const start = body(
+			read("titan-cosmetics/skin.sp"),
+			"void Skin_OnMapStart()"
+		);
+		expect(start.indexOf("SkinApply_Refresh(client, true);")).toBeGreaterThan(
+			start.indexOf("SkinTail_OnMapStart();")
+		);
+	});
+});

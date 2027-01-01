@@ -104,6 +104,35 @@ void Zombie_OnDisconnect(int client)
 	g_iVoodoo[client] = INVALID_ENT_REFERENCE;
 }
 
+/**
+ * The number of the zombie skin on the living player. TF2 draws a forced number before all else (C_TFPlayer::GetSkin),
+ * so it goes while a disguise is on, and an uber has a number of its own (#6888). Called when one of them starts or ends.
+ */
+void Zombie_Skin(int client)
+{
+	if (!g_bZombie[client] || Cosmetics_ZombieMode() || Zombie_NotHere(client) || SkinStatue_Forced(client))
+	{
+		return;
+	}
+	if (SkinApply_Disguised(client))
+	{
+		SetEntProp(client, Prop_Send, "m_bForcedSkin", 0);
+		return;
+	}
+	int skin = TF2_GetPlayerClass(client) == TFClass_Spy ? 22 : 4;
+	if (GetClientTeam(client) == view_as<int>(TFTeam_Blue))
+	{
+		skin++;
+	}
+	if (TF2_IsPlayerInCondition(client, TFCond_Ubercharged) || TF2_IsPlayerInCondition(client, TFCond_UberchargedCanteen)
+		|| TF2_IsPlayerInCondition(client, TFCond_UberchargedOnTakeDamage))
+	{
+		skin += 2;
+	}
+	SetEntProp(client, Prop_Send, "m_bForcedSkin", 1);
+	SetEntProp(client, Prop_Send, "m_nForcedSkin", skin);
+}
+
 void Zombie_Zombify(int client)
 {
 	if (!IsPlayerAlive(client) || Zombie_NotHere(client))
@@ -112,19 +141,7 @@ void Zombie_Zombify(int client)
 	}
 	delete g_hZombieTimer[client];
 	g_hZombieTimer[client] = CreateTimer(1.0, Timer_ZombieDelay, GetClientUserId(client));
-	SetEntProp(client, Prop_Send, "m_bForcedSkin", 1);
-	bool spy = TF2_GetPlayerClass(client) == TFClass_Spy;
-	switch (GetClientTeam(client))
-	{
-		case 2:
-		{
-			SetEntProp(client, Prop_Send, "m_nForcedSkin", spy ? 22 : 4);
-		}
-		case 3:
-		{
-			SetEntProp(client, Prop_Send, "m_nForcedSkin", spy ? 23 : 5);
-		}
-	}
+	Zombie_Skin(client);
 	if (g_bAttrib)
 	{
 		TF2Attrib_SetByName(client, "player skin override", 1.0);

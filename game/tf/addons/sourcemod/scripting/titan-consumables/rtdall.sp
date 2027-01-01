@@ -198,13 +198,13 @@ bool RtdAll_LuckyPerk(int client, RtdPerk perk)
 	return found;
 }
 
-/** Living players on RED and BLU (bots included): RTD can only force perks on them. */
+/** Living players on RED and BLU (bots included): RTD can only force perks on them. Two players in a Showdown fight alone (#6924). */
 int RtdAll_Targets(int[] targets)
 {
 	int count = 0;
 	for (int i = 1; i <= MaxClients; i++)
 	{
-		if (Cons_IsValid(i) && IsPlayerAlive(i) && GetClientTeam(i) >= 2)
+		if (Cons_IsValid(i) && IsPlayerAlive(i) && GetClientTeam(i) >= 2 && ShowGuard_Side(i) == -1)
 		{
 			targets[count++] = i;
 		}

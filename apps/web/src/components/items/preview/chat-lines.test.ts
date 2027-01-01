@@ -99,6 +99,14 @@ describe("name tags", () => {
 		]);
 	});
 
+	test("paint colours a tag without a colour of its own", () => {
+		const painted = {
+			...tag("Name Tag: Sir", ""),
+			paint: { key: "x", spec: "FF69B4" },
+		};
+		expect(lines(painted)[0]?.[0]).toEqual({ color: "#ff69b4", text: "Sir" });
+	});
+
 	test("a painted copy shows its paint", () => {
 		const solid = {
 			...tag("Name Tag: PRO"),

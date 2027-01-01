@@ -8,6 +8,7 @@
 
 #include "harness.sp"
 #include <titan/giant>
+#include <titan/minihats>
 
 public Plugin myinfo =
 {
@@ -29,6 +30,8 @@ public void OnPluginStart()
 	Tests_Run("Titan_GiantWeaponScale", Test_WeaponScale);
 	Tests_Run("Titan_GiantHandScale", Test_HandScale);
 	Tests_Run("Titan_WeaponDropHeight", Test_DropHeight);
+	Tests_Run("Titan_ModelScale", Test_ModelScale);
+	Tests_Run("mini hats of one bone", Test_MiniHats);
 	Tests_End();
 }
 
@@ -75,6 +78,29 @@ void Test_WeaponScale()
 	AssertTrue("a giant's size is kept", Titan_GiantWeaponScale(1.75) == 1.75);
 	AssertTrue("a small giant's weapon is normal", Titan_GiantWeaponScale(0.5) == 1.0);
 	AssertTrue("capped", Titan_GiantWeaponScale(9.0) == TITAN_GIANT_WEAPON_MAX);
+}
+
+/** A model of one bone is seen at the square of its scale, so it gets the root (titan/onebone.inc). */
+void Test_ModelScale()
+{
+	static const char sword[] = "models/weapons/c_models/c_claymore/c_claymore.mdl";
+	float drawn = Titan_ModelScale(sword, 1.75);
+	AssertTrue("a giant's sword of one bone is seen at 1.75", FloatAbs(drawn * drawn - 1.75) < 0.001);
+	AssertTrue("its own size stays", Titan_ModelScale(sword, 1.0) == 1.0);
+	AssertTrue("many bones", Titan_ModelScale("models/player/heavy.mdl", 1.75) == 1.75);
+	AssertTrue("a static prop", Titan_ModelScale("models/props_gameplay/orange_cone001.mdl", 0.6) == 0.6);
+	AssertTrue("no such file", Titan_ModelScale("models/titan_no_such_model.mdl", 2.0) == 2.0);
+}
+
+/** The rows of titan/minihats.inc name the hats of one bone as their models are (#6858). */
+void Test_MiniHats()
+{
+	for (int row = 0; row < MiniHat_Count(); row++)
+	{
+		char model[80];
+		MiniHat_Model(row, model, sizeof(model));
+		AssertTrue(model, Titan_ModelScale(model, 0.25) == MiniHat_Scale(row, 0.25));
+	}
 }
 
 void Test_HandScale()

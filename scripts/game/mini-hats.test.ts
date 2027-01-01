@@ -30,6 +30,7 @@ const DEFINE = /^#define (\w+)\s+([\d.]+)/gm;
 const PET_BLOCK = /^\t"(\d+)"\n\t\{\n([\s\S]*?)\n\t\}/gm;
 const HAT = /^\t\t"hat"\s+"([^"]*)"$/m;
 const HAT_ON = /^\t\t"hat_on"\s+"(\S+) ([^"]*)"$/m;
+const HAT_BONE = /^\t\t"hat_bone"\s+"((?:-?[\d.]+ ){6})(\S[^"]*)"$/m;
 /** What a plugin would touch to change more than looks. */
 const CHANGES_BUILDING =
 	/m_iHealth|m_iMaxHealth|SDKHook_OnTakeDamage|m_vecMaxs/;
@@ -95,6 +96,26 @@ describe("the hats in the plugins", () => {
 		}
 	});
 
+	test("are as big as the stand asks, also those of one bone (#6858)", () => {
+		const one = [...rows.matchAll(ROW)].filter(([, , , numbers]) =>
+			numbers?.split(", ")[5]?.startsWith("true")
+		);
+		expect(one.length).toBe(18);
+		expect(body(rows, "stock float MiniHat_Scale(")).toContain(
+			"s_MiniHats[row].one ? OneBone_Scale(size) : size"
+		);
+		expect(body(worn, "stock int MiniHat_Make(")).toContain(
+			'"m_flModelScale", MiniHat_Scale(row, scale)'
+		);
+		// The place of the hat and of its effect are off by the same.
+		expect(body(rows, "stock void MiniHat_Place(")).toContain(
+			"MiniHat_Shift(row, scale, origin, 1.0);"
+		);
+		expect(body(rows, "stock void MiniHat_Middle(")).toContain(
+			"MiniHat_Shift(row, scale, middle, -1.0);"
+		);
+	});
+
 	test("come from three loadout slots each", () => {
 		for (const [ids, key, source] of [
 			[PET_HAT_SLOT_IDS, "pethat", pets],
@@ -140,7 +161,31 @@ describe("hats on a pet", () => {
 					true,
 				]);
 			}
+			// One of the two, and the plugin reads the numbers before the bone.
+			if (block?.includes('"hat_bone"')) {
+				const on = numbersOf(HAT_BONE.exec(block)?.[1]?.trim(), " ");
+				expect([id, on.length, on.every(Number.isFinite)]).toEqual([
+					id,
+					6,
+					true,
+				]);
+				expect([id, block.includes('"hat_on"')]).toEqual([id, false]);
+			}
 		}
+	});
+
+	test("have the size its hats are placed for (#6858)", () => {
+		const dir = "game/server/plugins/pets_tf2/";
+		for (const [file, size] of [
+			["pet.sp", "scale"],
+			["stray-look.sp", "Pet_Drawn(type, scale)"],
+		] as const) {
+			const scales = [
+				...read(dir + file).matchAll(/"m_flModelScale", (.+)\);/g),
+			].map((m) => m[1]);
+			expect([file, ...new Set(scales)]).toEqual([file, size]);
+		}
+		expect(read(`${dir}pet.sp`)).not.toContain("= Pet_Scale(");
 	});
 
 	test("hide, show and go with it", () => {

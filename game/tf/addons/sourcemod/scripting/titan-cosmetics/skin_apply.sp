@@ -457,6 +457,7 @@ void SkinApply_OnCondition(int client, TFCond condition, bool added)
 			Skin_OnDisguise(client, added);
 		}
 		SkinApply_Refresh(client, false);
+		Zombie_Skin(client);
 	}
 	else if (condition == TFCond_Taunting)
 	{
@@ -470,5 +471,6 @@ void SkinApply_OnCondition(int client, TFCond condition, bool added)
 	else if (SkinProp_UberCondition(condition))
 	{
 		SkinProp_OnUber(client);
+		Zombie_Skin(client);
 	}
 }

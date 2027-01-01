@@ -1,7 +1,7 @@
 // titan-seasonal: Halloween spells (legacy titan/event/halloween/spell/function.sp).
 // Every 20 s in Halloween (MvM, Attack on Teufort, cp_orange, Hightower) each
 // living human's spellbook gets a random spell with 1–5 charges (rare
-// spells 1 in 36). Every 3–5 min, on those maps with ≥ 4 players, rare spell
+// spells 1 in 36); a rare spell stays until it is cast (#6898). Every 3–5 min, on those maps with ≥ 4 players, rare spell
 // pickups appear at up to three spots from the shared spot finder (#948)
 // after a short show: only spots saved this map, never two close together (#129);
 // `sm_spawnspells` (root) spawns one where you stand. Touching one plays the
@@ -20,7 +20,7 @@ static const char g_sSpellNames[][] =
 
 float g_flRareSpellPos[3][3];
 bool g_bRareSpellPosSet[3];
-static float s_flRollSound[MAXPLAYERS + 1]; // game time of the last rolling sound
+static float s_flRollSound[MAXPLAYERS + 1]; // game time of the last rolling sound: TF2 rolls the rare spell then
 
 void Spells_Init()
 {
@@ -67,6 +67,11 @@ public Action Timer_HalloweenSpells(Handle timer)
 	{
 		int owner = GetEntPropEnt(book, Prop_Send, "m_hOwnerEntity");
 		if (!Seasonal_IsHuman(owner) || !IsPlayerAlive(owner))
+		{
+			continue;
+		}
+		if (Spells_KeepsBook(GetEntProp(book, Prop_Send, "m_iSelectedSpellIndex"), GetEntProp(book, Prop_Send, "m_iSpellCharges"),
+			GetGameTime() - s_flRollSound[owner] < RARESPELL_ROLL_SECONDS))
 		{
 			continue;
 		}

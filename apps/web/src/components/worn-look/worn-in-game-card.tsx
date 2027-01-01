@@ -83,6 +83,8 @@ function WornStage({
 	useEffect(() => {
 		if (spec) {
 			setShown(spec);
+			// One class that failed says nothing about the next: it is tried anew.
+			setStage((was) => (was === "failed" ? "loading" : was));
 		}
 	}, [spec]);
 	const failed = !offer && (noModels || stage === "failed");

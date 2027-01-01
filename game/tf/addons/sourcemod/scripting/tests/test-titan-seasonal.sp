@@ -7,7 +7,7 @@
 // the snow's boxes and limits (seasonal-snowfall.sp and seasonal-snowfar.sp, #1326), the themes of a map
 // (seasonal-themes.sp, #330, #1768), the falling leaves and the rain (seasonal-fall.sp, #1857), the New Year contract (seasonal-newyear-contract.sp, #1684)
 // and the timed event effects (seasonal-effects.sp, #381, #391); one reward for one boss and the boss of the season (titan-seasonal/boss_pure.sp, #1926, #534); and the server
-// XP meter (seasonal-xpmeter.sp, #127).
+// XP meter (seasonal-xpmeter.sp, #127); and the rare spell that stays in the book (#6898).
 // Run by `bun run game:test:sm`.
 #pragma semicolon 1
 #pragma newdecls required
@@ -61,6 +61,7 @@ public void OnPluginStart()
 	Tests_Run("Holiday_ApplyForced single", Test_ForcedSingle);
 	Tests_Run("Holiday_ApplyForced groups", Test_ForcedGroups);
 	Tests_Run("Holiday_ApplyForced out of range", Test_ForcedOutOfRange);
+	Tests_Run("A rare spell stays in the book", Test_KeepsBook);
 	Tests_Run("New Year calendar", Test_NewYearCalendar);
 	Tests_Run("New Year next midnight", Test_NewYearNextMidnight);
 	Tests_Run("New Year places", Test_NewYearPlaces);
@@ -170,6 +171,16 @@ void Test_ForcedOutOfRange()
 
 // The New Year midnights into 2027 (#1243): 2027-01-01 00:00 UTC is 1798761600.
 #define TEST_NY_2027 1798761600
+
+void Test_KeepsBook()
+{
+	AssertTrue("a rare spell with a charge", Spells_KeepsBook(7, 1, false));
+	AssertTrue("the last rare spell", Spells_KeepsBook(11, 5, false));
+	AssertTrue("TF2 rolls the rare spell", Spells_KeepsBook(-2, 0, true));
+	AssertFalse("a rare spell that is cast", Spells_KeepsBook(7, 0, false));
+	AssertFalse("a common spell", Spells_KeepsBook(6, 5, false));
+	AssertFalse("an empty book", Spells_KeepsBook(-1, 0, false));
+}
 
 void Test_NewYearCalendar()
 {

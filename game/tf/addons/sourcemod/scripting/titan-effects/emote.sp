@@ -15,6 +15,8 @@ bool g_bRandomEmote[MAXPLAYERS + 1];
 float g_fEmoteActionAt[MAXPLAYERS + 1] = { -1.0, ... };
 /** The live anchor carries the AFK sprite (the name above can be cleared while it still hangs there). */
 bool g_bEmoteAfkDrawn[MAXPLAYERS + 1];
+/** Counts what the player picks or removes: an emote that waits for its timer is dropped after a newer choice (#6887). */
+static int s_iEmotePicks[MAXPLAYERS + 1];
 
 void Emote_Init()
 {
@@ -22,6 +24,7 @@ void Emote_Init()
 	RegConsoleCmd("emote", Command_Emotes, "Use or pick an equipped emote: emote [1-8]");
 	HookEvent("player_spawn", Event_EmoteSpawn);
 	HookEvent("player_death", Event_EmoteDeath);
+	HookEvent("player_team", Event_EmoteTeam);
 	HookEvent("player_hurt", Event_EmoteHurt);
 	HookEvent("player_builtobject", Event_EmoteBuilt);
 	CreateTimer(1.0, Timer_EmoteAfkSweep, _, TIMER_REPEAT);
@@ -50,6 +53,7 @@ bool Emote_Use(int client, const char[] itemFunction)
 	{
 		return false;
 	}
+	s_iEmotePicks[client]++;
 	AfkSprite_Forget(client);
 	if (g_iEmoteAnchor[client] != INVALID_ENT_REFERENCE)
 	{
@@ -162,6 +166,7 @@ public int Emote_RandomOrRemoveHandler(Menu menu, MenuAction action, int client,
 	{
 		PrintToChat(client, "%s Emote removed.", CHAT_TAG);
 		g_bRandomEmote[client] = false; // else the next spawn brings one back
+		s_iEmotePicks[client]++;
 		AfkSprite_Forget(client);
 		Emote_Remove(client, true);
 	}
@@ -254,6 +259,16 @@ public void Event_EmoteDeath(Event event, const char[] name, bool dontBroadcast)
 	}
 }
 
+/** Moved to spectator without a death: like the trail (trail.sp). The next spawn brings the emote back. */
+public void Event_EmoteTeam(Event event, const char[] name, bool dontBroadcast)
+{
+	int client = GetClientOfUserId(event.GetInt("userid"));
+	if (event.GetInt("team") == view_as<int>(TFTeam_Spectator) && Effects_IsHuman(client))
+	{
+		Emote_Remove(client, false);
+	}
+}
+
 /** AFK by `!afk` or by the idle detector (include/titan/afk.inc). */
 static bool Emote_IsIdle(int client)
 {
@@ -335,6 +350,7 @@ static void Emote_CreateLater(int client, const char[] sprite, float delay)
 	DataPack pack;
 	CreateDataTimer(delay, Timer_CreateEmote, pack, TIMER_FLAG_NO_MAPCHANGE);
 	pack.WriteCell(GetClientUserId(client));
+	pack.WriteCell(s_iEmotePicks[client]);
 	pack.WriteString(sprite);
 }
 
@@ -342,9 +358,10 @@ public Action Timer_CreateEmote(Handle timer, DataPack pack)
 {
 	pack.Reset();
 	int client = GetClientOfUserId(pack.ReadCell());
+	int picks = pack.ReadCell();
 	char sprite[PLATFORM_MAX_PATH];
 	pack.ReadString(sprite, sizeof(sprite));
-	if (Effects_IsHuman(client))
+	if (Effects_IsHuman(client) && picks == s_iEmotePicks[client])
 	{
 		Emote_Create(client, sprite);
 	}

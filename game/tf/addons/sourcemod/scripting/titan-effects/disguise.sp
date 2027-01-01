@@ -149,6 +149,11 @@ public Action Hook_DisguiseTransmit(int entity, int viewer)
 	{
 		return Plugin_Handled;
 	}
+	// Like the real emotes: not with outdated Titan content (#6889).
+	if (g_Settings[viewer].contentOff)
+	{
+		return Plugin_Handled;
+	}
 	// Like the real trail: not in Low Performance Mode.
 	return g_Settings[viewer].lowPerformance && EntRefToEntIndex(g_iTrailCopy[spy]) == entity ? Plugin_Handled : Plugin_Continue;
 }

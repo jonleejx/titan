@@ -37,6 +37,20 @@ void Supply_Box(const SupplyModel row, float mins[3], float maxs[3])
 	}
 }
 
+/**
+ * The "modelscale" at which players see `model` as big as the row's boxes. The
+ * plain gems have no boxes: their number was picked by how they look.
+ */
+void Supply_ModelScale(const SupplyModel row, const char[] model, char[] scale, int maxlen)
+{
+	if (row.count == 0)
+	{
+		strcopy(scale, maxlen, row.scale);
+		return;
+	}
+	FormatEx(scale, maxlen, "%.3f", Titan_ModelScale(model, StringToFloat(row.scale)));
+}
+
 /** Height of a visible prop's origin above its carrier's origin, so both stand on the same floor. */
 float Supply_Lift(const SupplyModel row)
 {
@@ -94,7 +108,9 @@ int Supply_CreateVisible(int carrier, const SupplyModel row, const char[] model,
 	DispatchKeyValueVector(visible, "angles", ang);
 	DispatchKeyValue(visible, "solid", "2");
 	DispatchKeyValue(visible, "model", model);
-	DispatchKeyValue(visible, "modelscale", row.scale);
+	char scale[16];
+	Supply_ModelScale(row, model, scale, sizeof(scale));
+	DispatchKeyValue(visible, "modelscale", scale);
 	if (skin >= 0)
 	{
 		SetEntProp(visible, Prop_Send, "m_nSkin", skin);
@@ -163,7 +179,7 @@ void Supply_SetCollisionBox(int entity, const SupplyModel row, float yaw = 0.0)
 	SetEntProp(entity, Prop_Send, "m_usSolidFlags", GetEntProp(entity, Prop_Send, "m_usSolidFlags") & ~0x0004); // clear FSOLID_NOT_SOLID
 	if (HasEntProp(entity, Prop_Send, "m_vecMinsPreScaled"))
 	{
-		float scale = StringToFloat(row.scale);
+		float scale = GetEntPropFloat(entity, Prop_Send, "m_flModelScale");
 		float pre[3];
 		for (int k = 0; k < 3; k++)
 		{

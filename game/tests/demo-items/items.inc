@@ -246,7 +246,7 @@ void Pet_Give(int client)
 		}
 		MiniHat_Model(i, model, sizeof(model));
 		MiniHat_Place(i, PET_HAT_WIDTH, top, scale, at);
-		int hat = Prop_New(model, scale, pos);
+		int hat = Prop_New(model, MiniHat_Scale(i, scale), pos);
 		if (hat == -1)
 		{
 			continue;

@@ -102,7 +102,7 @@ stock int MiniHat_Make(int row, float scale, bool blue, const char[] name)
 	DispatchKeyValue(hat, "targetname", name);
 	DispatchKeyValue(hat, "solid", "0"); // nothing hits it: not the sight line of a sentry, not a shot
 	DispatchSpawn(hat);
-	SetEntPropFloat(hat, Prop_Send, "m_flModelScale", scale);
+	SetEntPropFloat(hat, Prop_Send, "m_flModelScale", MiniHat_Scale(row, scale));
 	SetEntProp(hat, Prop_Send, "m_nSkin", blue ? 1 : 0);
 	return hat;
 }

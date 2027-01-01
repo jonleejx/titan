@@ -155,7 +155,7 @@ static void Unusual_Create(int slot, int parent, const char[] system, float heig
 	{
 		s_bSeen[slot][viewer] = false;
 	}
-	if (Titan_PrecacheParticle(system) == INVALID_STRING_INDEX)
+	if (g_bUnusualQuiet || Titan_PrecacheParticle(system) == INVALID_STRING_INDEX)
 	{
 		return;
 	}

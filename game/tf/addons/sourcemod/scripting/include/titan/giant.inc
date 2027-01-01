@@ -9,6 +9,7 @@
 #define _titan_giant_included
 
 #include <sdktools>
+#include <titan/common/model>
 
 /** A robot drawn at least this big is a giant even without the miniboss flag. */
 #define TITAN_GIANT_MIN_SCALE 1.5
@@ -129,7 +130,8 @@ stock float Titan_WeaponDropHeight(float scale, float lowest)
 }
 
 /**
- * Draw a dropped weapon (any animating entity, after its spawn) at `scale`.
+ * Draw a dropped weapon (any animating entity, after its spawn) at `scale`,
+ * also one whose model has a single bone (the Eyelander, the Frying Pan).
  * Returns the height above the floor that keeps it out of the ground.
  */
 stock float Titan_SetWeaponSize(int entity, float scale)
@@ -140,10 +142,12 @@ stock float Titan_SetWeaponSize(int entity, float scale)
 	}
 	float mins[3];
 	GetEntPropVector(entity, Prop_Send, "m_vecMins", mins); // before the input: it scales the bounds too
-	char value[16];
-	FormatEx(value, sizeof(value), "%.2f 0", scale);
+	char model[PLATFORM_MAX_PATH], value[16];
+	GetEntPropString(entity, Prop_Data, "m_ModelName", model, sizeof(model));
+	float drawn = Titan_ModelScale(model, scale);
+	FormatEx(value, sizeof(value), "%.2f 0", drawn);
 	SetVariantString(value);
 	AcceptEntityInput(entity, "SetModelScale");
-	SetEntPropFloat(entity, Prop_Send, "m_flModelScale", scale);
+	SetEntPropFloat(entity, Prop_Send, "m_flModelScale", drawn);
 	return Titan_WeaponDropHeight(scale, mins[2]);
 }

@@ -324,13 +324,19 @@ float Pet_Size(int client)
 	return size > 0.0 ? size : 1.0;
 }
 
-/** The model scale to set, 0 = the model stays as it is. */
+/** How big players see it, times its model; 0 = as the model is. */
 float Pet_Scale(int client, int type)
 {
 	float size = Pet_Size(client);
 	if (g_Pet[type].modelScale > 0.0)
 		return g_Pet[type].modelScale * size;
 	return size == 1.0 ? 0.0 : size;
+}
+
+/** The m_flModelScale for that size (titan/onebone.inc, #6858). */
+float Pet_Drawn(int type, float size)
+{
+	return g_Pet[type].oneBone ? OneBone_Scale(size) : size;
 }
 
 float Pet_Lift(int client, int type)

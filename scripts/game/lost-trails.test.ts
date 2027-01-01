@@ -193,6 +193,28 @@ describe("Unusual effects on one player (#4622)", () => {
 	});
 });
 
+describe("who sees lost trails, and their end", () => {
+	test("not in the eyes of the owner or of a first-person spectator (#6891)", () => {
+		expect(
+			body(
+				read(`${PLUGIN}/effects.sp`),
+				"public Action Hook_EffectTransmit(int entity, int viewer)"
+			)
+		).toContain("Titan_SeesFromOutside(viewer, owner)");
+	});
+
+	test("the copies on a disguised Spy end with the round too (#6892)", () => {
+		expect(
+			body(LOST, "public Action Timer_LostRoundEnd(Handle timer)")
+		).toContain("Disguise_RoundEnd();");
+		expectOrder(
+			body(DISGUISE, "static void Disguise_Draw(int spy)"),
+			"if (s_bLostQuiet)",
+			"Lost_Create(spy"
+		);
+	});
+});
+
 describe("the numbers on the site (#1817)", () => {
 	const perk = GAME_PERKS.find((p) => p.title === "Lost trails");
 	const texts: [string, string][] = [

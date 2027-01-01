@@ -38,6 +38,7 @@
 #include <titan/common/entity>
 #include <titan/effect-end>
 #include <titan/common/hudplace>
+#include <titan/common/model>
 #include <titan/common/particle>
 #include <titan/common/shimmer>
 #include <titan/common/string>

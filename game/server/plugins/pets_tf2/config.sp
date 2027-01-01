@@ -1,5 +1,7 @@
 // pets_tf2: configs/pets.cfg, read at a map start when the file is new (the old build read it again for every pet).
 
+#include <titan/common/model>
+
 static int g_ConfigTime; // when the file in use was written
 static ArrayList g_Downloads; // its "Downloads": the game forgets the download list at every map change
 
@@ -126,6 +128,7 @@ void LoadConfig()
 		g_Pet[i].heightCustom = kv.GetNum("height_custom");
 		g_Pet[i].skin = kv.GetNum("skin");
 		g_Pet[i].modelScale = kv.GetFloat("modelscale");
+		g_Pet[i].oneBone = Titan_ModelOneBone(g_Pet[i].model);
 		ReadHat(kv, i);
 		g_Pet[i].sizeMin = kv.GetNum("size_min", SIZE_MIN);
 		g_Pet[i].sizeMax = kv.GetNum("size_max", SIZE_MAX);
@@ -152,7 +155,28 @@ void LoadConfig()
 	LogMessage("pets_tf2 %s: %d pets for staff on this server", TITAN_VERSION, staff);
 }
 
-/** Where its hats stand (hats.sp, #1998): "hat" "x y z width turn", and "hat_on" "attachment x y z pitch yaw roll". */
+/** The six numbers at the start of a value, and where the rest starts; 0 if there are fewer. */
+static int SixNumbers(char[] value, float numbers[6])
+{
+	TrimString(value);
+	char word[16];
+	int at = 0;
+	for (int i = 0; i < 6; i++)
+	{
+		if (value[at] == '\0')
+			return 0;
+		int next = BreakString(value[at], word, sizeof word);
+		numbers[i] = StringToFloat(word);
+		at = next == -1 ? strlen(value) : at + next;
+	}
+	return at;
+}
+
+/**
+ * Where its hats stand (hats.sp, #1998): "hat" "x y z width turn", and for a head that moves "hat_on"
+ * "attachment x y z pitch yaw roll" or "hat_bone" "x y z pitch yaw roll bone" (#6858), with "hat_flip"
+ * "x y z pitch yaw roll" for while that one is upside down.
+ */
 static void ReadHat(KeyValues kv, int type)
 {
 	char value[128], words[7][NAME_LEN];
@@ -170,6 +194,22 @@ static void ReadHat(KeyValues kv, int type)
 		g_Pet[type].hatOnAt[i] = count == 7 ? StringToFloat(words[1 + i]) : 0.0;
 		g_Pet[type].hatOnTurn[i] = count == 7 ? StringToFloat(words[4 + i]) : 0.0;
 	}
+
+	kv.GetString("hat_bone", value, sizeof value);
+	float numbers[6];
+	int name = SixNumbers(value, numbers);
+	g_Pet[type].hatBone[0] = '\0';
+	if (name)
+		strcopy(g_Pet[type].hatBone, NAME_LEN, value[name]);
+	for (int i = 0; i < 3 && g_Pet[type].hatBone[0] != '\0'; i++)
+	{
+		g_Pet[type].hatOnAt[i] = numbers[i];
+		g_Pet[type].hatOnTurn[i] = numbers[3 + i];
+	}
+	kv.GetString("hat_flip", value, sizeof value);
+	g_Pet[type].hatFlip[6] = SixNumbers(value, numbers) ? 1.0 : 0.0;
+	for (int i = 0; i < 6; i++)
+		g_Pet[type].hatFlip[i] = numbers[i];
 }
 
 /** What a pet does and the other models it has for it (acts.sp, #1605); none of these keys = nothing. */

@@ -57,6 +57,8 @@ export function BackblingStage({
 	const wanted = reached && !hold && (asked || !keepsStill());
 	const [cls, setCls] = useState<TfClass>("scout");
 	const [ready, setReady] = useState(false);
+	/** It is on his back: its own model can fail where the class loads. */
+	const worn = useRef(true);
 	const back = backblingWorn(slug, cls, paint);
 	return (
 		<div className={cn("grid gap-2", className)}>
@@ -92,10 +94,13 @@ export function BackblingStage({
 							ready || "opacity-0"
 						)}
 						label={`${name} on the back of the ${classTitle(cls)}`}
+						onFigure={({ complete }) => {
+							worn.current = complete;
+						}}
 						onState={(state) => {
 							// The class before stays until the next one is in.
 							if (state !== "loading") {
-								setReady(state === "ready");
+								setReady(state === "ready" && worn.current);
 							}
 						}}
 						spec={{ back, cls, unusual, yaw: FROM_BEHIND }}

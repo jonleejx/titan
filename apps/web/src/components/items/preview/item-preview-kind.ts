@@ -6,6 +6,7 @@
 import { isAfkSprite, isAfkSpriteItemType } from "@hype/contracts/afk-sprites";
 import { BACKBLING_ITEM_TYPE, backblingOf } from "@hype/contracts/backblings";
 import { itemEffectOf } from "@hype/contracts/item-effects";
+import type { ItemPaint } from "@hype/contracts/item-paint";
 import { itemTypeExplanation } from "@hype/contracts/item-schema";
 import { MINI_HAT_FUNCTION_FORMAT } from "@hype/contracts/mini-hat-names";
 import { isMiniHatType } from "@hype/contracts/mini-hat-type";
@@ -76,6 +77,8 @@ export interface PreviewSubject {
 	/** The item's picture path: a trail's or emote's is its sprite. */
 	image?: string | null;
 	name: string;
+	/** The paint on this copy of a name tag (#1357). */
+	paint?: ItemPaint | null;
 	/** The copy's serial, when the place shows one copy. */
 	serial?: number | null;
 	type?: string | null;
@@ -234,8 +237,8 @@ function plainPreviewKind(item: PreviewSubject): ItemPreviewKind {
 	if (itemSound(type, fn)) {
 		return "sound";
 	}
-	const { colouredName, name } = item;
-	if (isChatItem({ colouredName, function: fn, name, type })) {
+	const { colouredName, name, paint } = item;
+	if (isChatItem({ colouredName, function: fn, name, paint, type })) {
 		return "chat";
 	}
 	if (isTitleItemType(type)) {

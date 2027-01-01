@@ -1,6 +1,6 @@
 // titan-seasonal: the pure part of the holiday calendar: the Holiday enum, the
 // bootstrap key of each holiday and what a forced `titan_force_holiday` value
-// switches on. Included by titan-seasonal.sp before globals.sp, and by
+// switches on; and which spellbook the Halloween spells leave alone. Included by titan-seasonal.sp before globals.sp, and by
 // tests/test-titan-seasonal.sp, which runs these functions inside SourceMod
 // (`bun run game:test:sm`). Needs <sourcemod> first.
 
@@ -25,6 +25,17 @@ stock const char g_sHolidayKeys[][] =
 	"lunar", "valentines", "aprilFools", "aprilFoolsPhase1", "rickMay", "birthday",
 	"halloween", "halloweenPhase1", "christmas", "christmasPhase1", "christmasPhase2"
 };
+
+#define SPELL_FIRST_RARE 7 // TF2's spell index: Ball O' Lightning and every spell after it are rare
+
+/**
+ * The 20 second spell leaves this book alone: it holds a rare spell that is not cast yet, or TF2 is
+ * still rolling the one of a pickup (#6898).
+ */
+stock bool Spells_KeepsBook(int spell, int charges, bool rolling)
+{
+	return rolling || (spell >= SPELL_FIRST_RARE && charges > 0);
+}
 
 /** Bootstrap path `seasonal.active.<key>` of a holiday. */
 void Holiday_ActivePath(Holiday holiday, char[] path, int maxlen)

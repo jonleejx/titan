@@ -2,13 +2,15 @@
 // titan/item/function/event.sp (teamplay_round_start, player_spawn,
 // player_death) plus the Saxxy re-gold on spawn from titan/event.sp, and the
 // Party Popper's confetti on every kill (party.sp) and the Halloween spells after
-// every spawn and resupply (spells.sp).
+// every spawn and resupply (spells.sp). A living player who is moved to spectator
+// fires no death, so that move ends what a death ends (#6925).
 
 void Events_Init()
 {
 	HookEvent("teamplay_round_start", Event_RoundStart, EventHookMode_PostNoCopy);
 	HookEvent("player_spawn", Event_PlayerSpawn);
 	HookEvent("player_death", Event_PlayerDeath);
+	HookEvent("player_team", Event_PlayerTeam);
 	HookEvent("post_inventory_application", Event_Inventory);
 }
 
@@ -40,6 +42,15 @@ public void Event_PlayerDeath(Event event, const char[] name, bool dontBroadcast
 	Party_OnPlayerDeath(event);
 	int client = GetClientOfUserId(event.GetInt("userid"));
 	if (Cons_IsHuman(client) && !(event.GetInt("death_flags") & TF_DEATHFLAG_DEADRINGER)) // a feigned death goes on with the Space Warp
+	{
+		Player_OnDeath(client);
+	}
+}
+
+public void Event_PlayerTeam(Event event, const char[] name, bool dontBroadcast)
+{
+	int client = GetClientOfUserId(event.GetInt("userid"));
+	if (event.GetInt("team") == view_as<int>(TFTeam_Spectator) && !event.GetBool("disconnect") && Cons_IsHuman(client))
 	{
 		Player_OnDeath(client);
 	}

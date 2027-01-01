@@ -111,9 +111,11 @@ export function isChatItem(item: ChatItem): boolean {
 		return parseNameDye(fn) !== null;
 	}
 	if (NAME_TAG_TYPES.has(type)) {
+		// Paint gives a tag without a colour of its own one, in game too.
 		const coloured =
+			Boolean(item.paint) ||
 			HEX6.test(fn) ||
-			parseTitleGradient(item.paint?.spec ?? fn) !== null ||
+			parseTitleGradient(fn) !== null ||
 			firstColour(shownName(item)) !== "";
 		return coloured && tagRuns(item).length > 0;
 	}

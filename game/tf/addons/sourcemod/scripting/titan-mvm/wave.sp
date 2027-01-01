@@ -6,6 +6,8 @@
 // robots' bomb only; a holiday that ends while the map is running gives the bomb
 // its own model back (wave-flag-pure.sp). In Fast mode (fast.sp, #1150) the announcement says so.
 
+#include <titan/common/model>
+
 static const char g_sFlagAprilFools[][] = { "models/props_lakeside_event/bomb_temp.mdl" };
 static const char g_sFlagHalloween[][] = { "models/props_halloween/jackolantern_02.mdl" };
 // The Christmas gift is the stock Smissmas pickup gift: its origin is at its
@@ -137,7 +139,7 @@ void Wave_FlagModel(int entity)
 		strcopy(model, sizeof(model), g_sFlagChristmas[GetRandomInt(0, sizeof(g_sFlagChristmas) - 1)]);
 		scale = FLAG_SCALE_CHRISTMAS;
 	}
-	Wave_SetBomb(entity, model, scale);
+	Wave_SetBomb(entity, model, Titan_ModelScale(model, scale));
 }
 
 static void Wave_SetBomb(int entity, const char[] model, float scale)

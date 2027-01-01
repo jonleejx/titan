@@ -22,7 +22,7 @@ void Stand_Find(HatKind kind, int level, SetStand stand)
 		}
 		else if (level == 2)
 		{
-			SetStandAt(stand, 4.6, 0.0, 2.4, 12.0, 0.0);
+			SetStandAt(stand, 2.2, 0.1, -1.0, 14.0, 0.0); // on the drum (#6858)
 		}
 		else
 		{

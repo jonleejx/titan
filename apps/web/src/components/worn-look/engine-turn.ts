@@ -12,6 +12,11 @@ export const FIRST_SPIN_AFTER = 4;
 /** ...and starts again this long after a drag. */
 const SPIN_AFTER = 1.5;
 const DRAG_RADIANS_PER_PX = 0.011;
+/**
+ * How fast a drag forgets its speed while the finger rests, so a figure held
+ * still and let go stays as it was put (tf-stage's turn.ts does the same).
+ */
+const REST_PER_SECOND = 21;
 
 /**
  * Drag to turn, with a little carry after the finger lifts, plus what the
@@ -68,7 +73,11 @@ export function createTurn(canvas: HTMLCanvasElement, options: ViewerOptions) {
 	canvas.addEventListener("pointercancel", onUp);
 
 	const carry = (dt: number) => {
-		if (!dragging && Math.abs(velocity) > 0.001) {
+		if (dragging) {
+			velocity *= Math.exp(-dt * REST_PER_SECOND);
+			return;
+		}
+		if (Math.abs(velocity) > 0.001) {
 			userYaw += velocity * dt;
 			velocity *= Math.exp(-dt * 3.2);
 			dirty = 2;
@@ -116,7 +125,8 @@ export function createTurn(canvas: HTMLCanvasElement, options: ViewerOptions) {
 		},
 		step: (dt: number, time: number): number | null => {
 			asked = false;
-			idle += dt;
+			// A figure held still is not left alone yet.
+			idle = dragging ? 0 : idle + dt;
 			carry(dt);
 			let sway = 0;
 			if (options.animate) {

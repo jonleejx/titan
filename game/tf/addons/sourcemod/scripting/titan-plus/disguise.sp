@@ -23,6 +23,8 @@ static char s_sLostCopied[MAXPLAYERS + 1][LOST_POINTS][LOST_VALUE_MAX];   // par
 /** What is drawn of it. */
 static int s_iTrailCopy[MAXPLAYERS + 1] = { INVALID_ENT_REFERENCE, ... };
 static int s_iLostCopy[MAXPLAYERS + 1][LOST_POINTS];
+/** The next round is about to start: no lost trail copies (Disguise_RoundEnd). */
+static bool s_bLostQuiet;
 /** The attachment points of each class model, 0 is not there. */
 static int s_iAttachment[DISGUISE_CLASSES][LOST_POINTS - 1];
 static bool s_bAttachmentRead[DISGUISE_CLASSES];
@@ -144,6 +146,10 @@ static void Disguise_Draw(int spy)
 			Disguise_Limit(trail, spy);
 		}
 	}
+	if (s_bLostQuiet)
+	{
+		return;
+	}
 	float zero[3];
 	int class = GetEntProp(spy, Prop_Send, "m_nDisguiseClass");
 	for (int i = 0; i < LOST_POINTS; i++)
@@ -251,6 +257,20 @@ void Disguise_RenewLost()
 			Disguise_RemoveLost(spy, i);
 		}
 	}
+}
+
+/** Like the real ones (Timer_LostRoundEnd): the copies end before the next round, and come back in it (#6892). */
+void Disguise_RoundEnd()
+{
+	s_bLostQuiet = true;
+	Disguise_RenewLost();
+	CreateTimer(EFFECT_ROUND_QUIET, Timer_DisguiseRound);
+}
+
+public Action Timer_DisguiseRound(Handle timer)
+{
+	s_bLostQuiet = false;
+	return Plugin_Stop;
 }
 
 static void Disguise_Kill(int ref)

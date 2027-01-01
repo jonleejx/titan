@@ -8,14 +8,11 @@
 //     while the server is short of edicts and stops on a failed create; userid 0 is skipped. Pets that are out
 //     are removed quietly when the free edicts run low, and MvM keeps a larger margin so robots always spawn
 //     (pets_tf2/room.sp). One log line per map at most.
-//   - Pets without an idle sound ("sound_idle" "") played an empty sound ("EmitAmbientSound: sound not
-//     precached"); pets.cfg was read again for every pet; the sound timer kept a client index.
-//   - #48: the Seals (pets 1-8) use models/props_selbyen/seal*.mdl, which is not in TF2's own files (it comes
-//     with pd_selbyen) and pets.cfg's Downloads was empty, so players never got it and could not see their seal.
+//   - Pets without an idle sound played an empty one, and pets.cfg was read again for every pet.
+//   - #48: the models of the Seals (pets 1-8) come with pd_selbyen, not with TF2, so nobody could see them.
 //     The seal files are put in the download table (FastDL serves them) of each map while a seal was out here in the
-//     last 24 hours (#1690: a new player waits for every file of that table). A pet whose model the
-//     server does not have at all is left out of the menu and not spawned. A pet that could not spawn because
-//     the server was short of edicts is tried again every few seconds instead of waiting for the next life.
+//     last 24 hours (#1690: a new player waits for every file of that table). A pet whose model the server does not
+//     have is left out of the menu. One that could not spawn for lack of edicts is tried again every few seconds.
 //   - #1378: with the CBaseNPC extension and a nav mesh, ground pets walk to their owner on the nav mesh as
 //     NextBots (pets_tf2/walk.sp) and fly as before when they cannot. CBaseNPC is optional (pets_tf2/cbasenpc.sp):
 //     without it, or on a map without a nav mesh, every pet flies. pets_nextbot 0 makes them all fly. One line
@@ -43,10 +40,11 @@
 //   - #2011: a pet that walks had none of what a flying one has: no run pose, so robots stood still as they went, no
 //     hop, height or front of its own. Both have the same now (motion.sp, walk-look.sp). One line per map: "[pets]
 //     walk: 161 of 161 pets move as they go, 72 by the walk of their model and 89 by code".
+//   - #6858: players see a model of one bone at the square of its scale, as 19 pets and 18 hats have (Pet_Drawn), and
+//     hats stay on a head that moves without an attachment ("hat_bone").
 //   - #366: a pet that is an item can be shown as a player skin its owner may use (pets_tf2/looks.sp).
 //   - #935: another plugin can lend a player a pet until the map ends (pets_tf2/loan.sp).
-//   - #2017: a pet has a gender and an age: a baby is smaller, and on its birthday confetti falls over it (age.sp). The
-//     list of !pets says how long it rests after a litter, how many it had, and when an egg is ready (own-menu.sp).
+//   - #2017: a pet has a gender and an age (age.sp), and the list of !pets tells of its litters and eggs (own-menu.sp).
 //   - #2965: in a Slender round whose survivors do not see each other they get no pet of each other (pets_tf2/alone.sp).
 //   - #3610: now and then a stray pet stands on the map; who feeds it may adopt it (pets_tf2/stray.sp, stray-look.sp,
 //     stray-menu.sp). The website rolls. One line per map: "[pets] strays: ready on <map>, ...".
@@ -157,12 +155,15 @@ enum struct PetInfo
 	bool staff; // only for staff with its flag (access.sp)
 	bool canBeColored;
 	bool missing; // the server does not have the model: not offered, not spawned (#48)
-	float modelScale;
+	float modelScale; // the size at which players see it, times the one of its model
+	bool oneBone;     // its model is drawn at the square of its scale (Pet_Drawn in item.sp)
 	float hat[4];             // where hats stand (hats.sp): units of the model from its origin, and how wide; 0 = nowhere
 	float hatTurn;            // which way they look there
 	char hatOn[NAME_LEN];     // the attachment of a head that moves, "" = none
 	float hatOnAt[3];         // and where they stand and look, measured from it
 	float hatOnTurn[3];
+	char hatBone[NAME_LEN];   // the bone of a head that moves and has no attachment; then those two are measured from it
+	float hatFlip[7];         // another place and direction while that one is upside down; the last is 1 if there is one
 	int sizeMin; // the smallest and biggest an item of it can be, percent of modelScale (item.sp)
 	int sizeMax;
 }

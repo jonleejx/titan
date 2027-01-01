@@ -99,6 +99,13 @@ describe("itemPreviewKind", () => {
 		expect(hasItemPreview({ function: fn, name, type })).toBe(kind !== "none");
 	});
 
+	test("a name tag without a colour previews once it is painted", () => {
+		const tag = { function: "", name: "Name Tag: Sir", type: "Name Tag" };
+		expect(itemPreviewKind(tag)).toBe("none");
+		const paint = { key: "titan-teal", spec: "4FE3D0" };
+		expect(itemPreviewKind({ ...tag, paint })).toBe("chat");
+	});
+
 	test("a robot head shows its model, once it has its own picture", () => {
 		const head = { name: "Giant Soldier Robot Head", type: "Robot Head" };
 		const image = "art/items/robot-head-soldier-giant.webp";
