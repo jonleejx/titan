@@ -39,6 +39,9 @@ int g_iStep;
 int g_iWait;
 int g_iFails;
 int g_iEvents;
+int g_iKitTick[MAXPLAYERS + 1];
+int g_iKits[MAXPLAYERS + 1];      // in that tick
+int g_iKitsMost;                  // since auto-upgrade started
 int g_iScout;
 int g_iSoldier;
 int g_iOut = -1;      // takes a number from a script: its "speed"
@@ -59,6 +62,20 @@ public void OnPluginStart()
 {
 	RegServerCmd("uptest", Command_Test);
 	HookEvent("upgrades_file_changed", OnListForAll);
+	HookEvent("post_inventory_application", OnKit);
+}
+
+/** TF2 gives a player their whole kit (titantf/titan#6866). */
+public void OnKit(Event event, const char[] name, bool dontBroadcast)
+{
+	int client = GetClientOfUserId(event.GetInt("userid"));
+	if (client < 1 || (client != g_iScout && client != g_iSoldier))
+	{
+		return;
+	}
+	g_iKits[client] = GetGameTickCount() == g_iKitTick[client] ? g_iKits[client] + 1 : 1;
+	g_iKitTick[client] = GetGameTickCount();
+	g_iKitsMost = g_iKits[client] > g_iKitsMost ? g_iKits[client] : g_iKitsMost;
 }
 
 public void OnMapStart()
@@ -226,6 +243,7 @@ Action Tick(Handle timer)
 		case 28:
 		{
 			LogMessage("UPTEST auto-upgrade starts in the wave");
+			g_iKitsMost = 0;
 			FakeClientCommand(g_iScout, "sm_autoupgrade on");
 			FakeClientCommand(g_iSoldier, "sm_autoupgrade on");
 		}
@@ -246,6 +264,7 @@ Action Tick(Handle timer)
 		{
 			Check(Fighting(), "still the same wave after auto-upgrade");
 			LogMessage("UPTEST auto-upgrade stops");
+			Check(g_iKitsMost == 1, "auto-upgrade gives the kit once per batch, not after each level (most in one tick: %d)", g_iKitsMost);
 			FakeClientCommand(g_iScout, "sm_autoupgrade off");
 			FakeClientCommand(g_iSoldier, "sm_autoupgrade off");
 			Refund(g_iScout, "Scout");

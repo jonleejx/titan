@@ -53,6 +53,7 @@ static bool s_bAutoHeld[MAXPLAYERS + 1];   // cash waits because of another clas
 
 #include "autoupgrade-tries.sp"
 #include "autoupgrade-known.sp"
+#include "autoupgrade-kit.sp"
 #include "autoupgrade-extended.sp"
 #include "autoupgrade-rest.sp"
 
@@ -389,10 +390,12 @@ static void AutoUpgrade_Session(int client, bool begin)
 		{
 			SetEntProp(client, Prop_Send, "m_bInUpgradeZone", 1);
 		}
+		AutoKit_Begin(client);
 		kv = new KeyValues("MvM_UpgradesBegin");
 	}
 	else
 	{
+		AutoKit_End(client);
 		kv = new KeyValues("MvM_UpgradesDone");
 		kv.SetNum("num_upgrades", 0);
 	}

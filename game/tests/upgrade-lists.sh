@@ -204,6 +204,7 @@ else
 	check "a refund was measured with it on" "UPTEST refund own Scout"
 	check "a refund was measured with it off" "UPTEST refund off Scout"
 fi
+[[ $WHAT == maps ]] || check "auto-upgrade holds the kit back in a batch" "autoupgrade: \S+ gets the kit once, not [0-9]+ times"
 smlog | grep -E "UPTEST (ok|FAIL|refund|wrong)" | sed 's/^.*UPTEST //' | tee "$OUT/uptest.txt" || true
 BAD=$((BAD + $(grep -c '^FAIL' "$OUT/uptest.txt" || true)))
 cat $SM/logs/errors_*.log 2>/dev/null | cut -c1-220 | sort | uniq -c | head -n 30 || true

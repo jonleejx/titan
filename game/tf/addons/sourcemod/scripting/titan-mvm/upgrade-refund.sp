@@ -50,6 +50,7 @@ static DynamicDetour s_hUpRefundAll;
 static DynamicDetour s_hUpRefundKit;
 static DynamicDetour s_hUpRefundReport;
 static Handle s_hUpRefundCall;
+static bool s_bUpRefundHolds;                    // the kit can be held back and given later
 static int s_iUpRefund;                          // whose refund runs now, 0 nobody's
 static int s_iUpRefundKits;
 static int s_iUpRefundReports;                   // steps for which TF2 wanted to add it all up
@@ -86,6 +87,7 @@ void UpRefund_Init()
 			s_hUpRefundCall != null, s_hUpRefundAll != null, s_hUpRefundKit != null);
 		return;
 	}
+	s_bUpRefundHolds = true;
 	if (s_hUpRefundReport == null || !s_hUpRefundReport.Enable(Hook_Pre, UpRefund_OnReport))
 	{
 		LogError("titan-mvm: a full refund adds up all upgrades after each step, which is slow (gamedata tf2.titan.txt) (#1675)");
@@ -118,8 +120,24 @@ public MRESReturn UpRefund_OnStart(int station, DHookParam params)
 	return MRES_Ignored;
 }
 
+/** Auto-upgrade holds the kit back too (autoupgrade-kit.sp, #6866). */
+bool UpRefund_CanHold()
+{
+	return s_bUpRefundHolds;
+}
+
+/** TF2's own call, for a kit that was held back. */
+void UpRefund_GiveKit(int client, bool fill)
+{
+	SDKCall(s_hUpRefundCall, client, fill);
+}
+
 public MRESReturn UpRefund_OnKit(int client, DHookParam params)
 {
+	if (AutoKit_Holds(client, params.Get(1)))
+	{
+		return MRES_Supercede;
+	}
 	if (s_iUpRefund == 0 || client != s_iUpRefund)
 	{
 		return MRES_Ignored;
@@ -171,7 +189,7 @@ public void UpRefund_Kit(DataPack pack)
 	delete pack;
 	if (client > 0 && IsClientInGame(client) && IsPlayerAlive(client))
 	{
-		SDKCall(s_hUpRefundCall, client, fill);
+		UpRefund_GiveKit(client, fill);
 	}
 }
 
