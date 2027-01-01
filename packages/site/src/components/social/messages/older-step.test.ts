@@ -2,6 +2,8 @@
 import { afterEach, expect, test } from "bun:test";
 import { InfiniteQueryObserver, QueryClient } from "@tanstack/react-query";
 
+import { settle } from "@/lib/live/settle-test-kit";
+
 import { type Asked, askedAt, olderStep } from "./older-step";
 
 interface Page {
@@ -18,9 +20,6 @@ interface Read {
 }
 
 const KEY = ["a-conversation"];
-
-/** Lets invalidations, fetches and the driver below come to rest. */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 const open: (() => void)[] = [];
 afterEach(() => {

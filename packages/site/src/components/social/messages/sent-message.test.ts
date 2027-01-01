@@ -12,6 +12,7 @@ import {
 	groupChatKey,
 	MESSAGES_KEY,
 } from "@/lib/live/query-keys";
+import { settle } from "@/lib/live/settle-test-kit";
 
 import { type MessagePage, showSent } from "./sent-message";
 
@@ -24,9 +25,6 @@ const page = (...ids: string[]): Page => ({
 	emotes: {},
 	items: ids.map((id) => ({ id })),
 });
-
-/** Lets invalidations, fetches and TanStack's batched notifications finish. */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 /** An open conversation whose reads are answered by hand. */
 function open(queryKey: QueryKey) {

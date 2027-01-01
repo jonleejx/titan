@@ -13,9 +13,7 @@ import {
 } from "@/lib/live/query-keys";
 import { LIVE_PAUSED_META } from "@/lib/live/topics";
 import { createLiveCacheSync } from "./cache-sync";
-
-/** Lets invalidations, fetches and TanStack's batched notifications finish. */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+import { settle } from "./settle-test-kit";
 
 /** A mounted query that counts its fetches. */
 function watch(
