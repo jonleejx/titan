@@ -17,10 +17,13 @@ process.env.DISCORD_BOT_API_TOKEN_SHA256 = TOKEN_HASHES;
 process.env.DISCORD_ROLE_RULES = `level:5=${ROLE.five}, plus=${ROLE.plus}`;
 process.env.DISCORD_ACTIVITY_CREDITS = "";
 
-const { call, linkDiscord, userIds } = await bootBotApi();
-const { DiscordRoleStateModel, ProfileModel } = await import("@hype/db");
+const { call, linkDiscord, steamIds, userIds } = await bootBotApi();
+const { BanModel, DiscordRoleStateModel, ProfileModel, UserModel } =
+	await import("@hype/db");
+const { clearEndedBans } = await import("../admin/ended-bans");
 const { extendPlus, shortenPlus } = await import("../commerce/plus");
 const { savePlayerSettings } = await import("../core/player-settings");
+const { liftOnSite } = await import("../discord-bans/site");
 const { parseRoleRules } = await import("./community-settings");
 const { checkRolesOfUserNow } = await import("./role-nudge");
 const { dueMembers, recordRoleCheck } = await import("./role-sync");
@@ -144,6 +147,37 @@ describe("the Titan+ role", () => {
 		expect(await rolesOf(ID.alpha)).toEqual([]);
 		await report(ID.alpha, 0);
 		expect(await nextAt(ID.alpha)).toBeUndefined();
+	});
+
+	test("it comes back at once when a ban is lifted or runs out", async () => {
+		await setPlus("Alpha", new Date(Date.now() + DAY));
+		const ban = await BanModel.create({
+			discordUserId: ID.alpha,
+			origin: "discord",
+			permanent: true,
+			reason: "raiding",
+			steamId: steamIds.Alpha,
+			userId: userIds.Alpha,
+		});
+		expect(await rolesOf(ID.alpha)).toEqual([]);
+		await report(ID.alpha, 0);
+		expect(await nextAt(ID.alpha)).toBeGreaterThan(Date.now());
+		await liftOnSite([String(ban._id)], new Date());
+		expect(await dueAtOnce(ID.alpha)).toBe(true);
+		expect(await rolesOf(ID.alpha)).toEqual([ROLE.plus]);
+		await report(ID.alpha, 1);
+
+		// A timed ban that ended by itself (admin/ended-bans.ts).
+		await UserModel.updateOne(
+			{ _id: userIds.Alpha },
+			{ $set: { banExpires: new Date(Date.now() - 1000), banned: true } }
+		);
+		await clearEndedBans();
+		expect(await dueAtOnce(ID.alpha)).toBe(true);
+
+		await setPlus("Alpha", new Date(0));
+		expect(await rolesOf(ID.alpha)).toEqual([]);
+		await report(ID.alpha, 0);
 	});
 
 	test("an unlink on the website takes it back, a new link brings it", async () => {

@@ -287,19 +287,18 @@ async function clearUserBan(
 	targetSteamId: string,
 	session: mongoose.ClientSession
 ): Promise<boolean> {
-	const user = await UserModel.findOneAndUpdate(
+	const user = await UserModel.findOne(
 		{ banned: true, movedAt: null, steamId: targetSteamId },
-		{
-			$set: {
-				banExpires: null,
-				banned: false,
-				banReason: null,
-				updatedAt: new Date(),
-			},
-		},
-		{ projection: { _id: 1 }, session }
-	).lean();
-	return Boolean(user);
+		{ _id: 1 }
+	)
+		.session(session)
+		.lean();
+	if (!user?._id) {
+		return false;
+	}
+	// No Ban row for every server is left: without a SteamID it only clears.
+	await mirrorActiveBan(user._id, null, new Date(), session);
+	return true;
 }
 
 /** Staff log, the actor's notice and the admin Discord post of an in-game unban. */

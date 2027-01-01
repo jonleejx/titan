@@ -9,6 +9,7 @@ import { activeBanFilter, longestActiveBan } from "@hype/db/lib/bans";
 
 import { forgetBanLockouts } from "../../lib/ban-gate";
 import { logEvent } from "../../lib/request-log";
+import { checkRolesOfUser } from "../discord-bot/role-nudge";
 import { bumpRevs, revFromDate } from "../game/core/revs";
 import { queueStaffRefresh } from "./staff-sync";
 
@@ -18,7 +19,8 @@ type Id = string | mongoose.Types.ObjectId;
 /**
  * Mirror the longest active Ban row onto the user (or clear the mirror when
  * none is left), so the sign-in check and getActiveBan agree. An account a
- * player was moved away from (#246) stays locked whatever its bans say.
+ * player was moved away from (#246) stays locked whatever its bans say. The
+ * Discord roles follow the ban once the transaction is over.
  */
 export async function mirrorActiveBan(
 	userId: Id,
@@ -41,6 +43,7 @@ export async function mirrorActiveBan(
 		},
 		{ session }
 	);
+	checkRolesOfUser(userId, session);
 }
 
 /**
