@@ -1,11 +1,19 @@
 // An unban that waited in the queue of a server that was offline lifts what was
-// there when staff gave it, never a ban they gave after it.
+// there when staff gave it, never a ban they gave after it. A ban that waited
+// there counts, also when the website closed the session of its giver meanwhile.
 import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { BanModel, IpBanModel, UserModel } from "@hype/db";
+import {
+	BanModel,
+	GameEventModel,
+	GamePresenceModel,
+	IpBanModel,
+	UserModel,
+} from "@hype/db";
 
 import type { App } from "../../../app";
 import type { SimServer } from "../testing/sim";
 import {
+	banPayload,
 	MOD,
 	PLAYER,
 	resetServerAdmin,
@@ -39,6 +47,54 @@ async function lateUnban(
 	const row = sim.emit(type, MOD, payload, { occurredAt: sim.now() - 20 });
 	return resultOf(sim, await sim.flush(), row);
 }
+
+describe("a ban from 5 minutes ago, of a giver whose session is closed (#6804)", () => {
+	/** The giver joined `minutes` ago and left the website's sight after that. */
+	async function closedSession(minutes: number, endedBy: "event" | "sweep") {
+		const sim = await staffed(app);
+		const ago = (m: number) => new Date(Date.now() - m * MINUTE_MS);
+		const endedAt = ago(endedBy === "sweep" ? minutes - 0.5 : 1);
+		await GamePresenceModel.updateOne(
+			{ steamId: MOD },
+			{
+				$set: {
+					endedAt,
+					endedBy,
+					lastSeenAt: endedAt,
+					startedAt: ago(minutes),
+				},
+			}
+		);
+		await GamePresenceModel.updateOne(
+			{ steamId: PLAYER },
+			{ $set: { startedAt: ago(30) } }
+		);
+		// What the server sent before the ban is older than the ban.
+		await GameEventModel.updateMany({}, { $set: { occurredAt: ago(minutes) } });
+		return async (type: string, payload: Record<string, unknown>) => {
+			const row = sim.emit(type, MOD, payload, {
+				occurredAt: sim.now() - 5 * 60,
+			});
+			return resultOf(sim, await sim.flush(), row);
+		};
+	}
+
+	test.each(["sweep", "event"] as const)("counts, closed by %s", async (by) => {
+		const send = await closedSession(30, by);
+		expect((await send("admin.ban", banPayload())).status).toBe("applied");
+		expect(await BanModel.distinct("steamId")).toEqual([PLAYER]);
+	});
+
+	test("the giver had only just joined: one ban, no address", async () => {
+		const send = await closedSession(6, "sweep");
+		const refused = { code: "ACTOR_NOT_ESTABLISHED", status: "rejected" };
+		const withIp = banPayload(PLAYER, 60, { withIp: true });
+		expect(await send("admin.ban", withIp)).toMatchObject(refused);
+		expect((await send("admin.ban", banPayload())).status).toBe("applied");
+		expect(await send("admin.ban", banPayload())).toMatchObject(refused);
+		expect(await BanModel.countDocuments()).toBe(1);
+	});
+});
 
 describe("a late unban", () => {
 	test("leaves a ban the same staff member gave after it", async () => {
