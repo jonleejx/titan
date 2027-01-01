@@ -24,7 +24,7 @@ const STAGES = "/og/sections";
  * Part of a stage card's address. Raise it when the pictures were taken
  * again: Discord, Steam and X keep the picture of an address they know.
  */
-const SHOTS_VERSION = 2;
+const SHOTS_VERSION = 3;
 
 /** Keys are paths without the leading slash. */
 export const SECTION_CARDS = {
