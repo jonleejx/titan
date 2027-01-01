@@ -176,3 +176,18 @@ export async function networkGaggedAmong(
 	).lean<{ key: string }[]>();
 	return new Set(rows.flatMap((row) => owners.get(row.key) ?? []));
 }
+
+/**
+ * Lines for the game servers, without the website lines of players who are
+ * gagged or muted in game: those stay on the website.
+ */
+export async function withoutGagged<
+	T extends { steamId: string; web?: boolean },
+>(rows: T[]): Promise<T[]> {
+	const web = rows.filter((row) => row.web === true);
+	if (web.length === 0) {
+		return rows;
+	}
+	const gagged = await networkGaggedAmong(web.map((row) => row.steamId));
+	return rows.filter((row) => !(row.web && gagged.has(row.steamId)));
+}
