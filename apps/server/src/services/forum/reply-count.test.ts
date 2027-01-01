@@ -80,6 +80,34 @@ describe("the reply count of a thread", () => {
 });
 
 describe("the nightly reindex", () => {
+	test("shows an imported reply that was saved under another reply", async () => {
+		const threadId = await makeThread();
+		const top = await makeReply(threadId);
+		const first = await makeReply(threadId, { parentId: top });
+		const second = await makeReply(threadId, { parentId: first });
+		const third = await makeReply(threadId, { parentId: second });
+		const listed = async () => {
+			const page = await listComments(String(threadId), null);
+			return page.items.flatMap((c) => [c, ...c.replies]).length;
+		};
+		expect(await listed()).toBe(2);
+
+		await reindexForum();
+		expect(await listed()).toBe(4);
+		const thread = await ForumThreadModel.findById(threadId).lean();
+		expect(thread?.commentCount).toBe(4);
+		const saved = async (id: mongoose.Types.ObjectId) => {
+			const reply = await ForumCommentModel.findById(id).lean();
+			return [String(reply?.parentId), String(reply?.inReplyToId)];
+		};
+		expect(await saved(second)).toEqual([String(top), String(first)]);
+		expect(await saved(third)).toEqual([String(top), String(second)]);
+		// A plain reply stays as it was, and a second run changes nothing.
+		await reindexForum();
+		expect(await saved(first)).toEqual([String(top), "undefined"]);
+		expect(await saved(third)).toEqual([String(top), String(second)]);
+	});
+
 	test("puts the last activity at the newest reply that shows", async () => {
 		const threadId = await makeThread();
 		const later = (minutes: number) => new Date(Date.now() + minutes * 60_000);
