@@ -167,12 +167,12 @@ export async function announceToGuild(
  * back to the members who added it. `members` lose the notifications about them.
  */
 export async function endGuildGiveaways(
-	guildId: ObjectId,
+	guild: { _id: ObjectId; ownerId: ObjectId },
 	members: readonly ObjectId[],
 	session: Session
 ): Promise<void> {
 	const running = await GiveawayModel.find(
-		{ guildId, guildOnly: true, status: "active" },
+		{ guildId: guild._id, guildOnly: true, status: "active" },
 		{ _id: 1 },
 		{ session, ...WITH_GUILD_ONLY }
 	).lean<{ _id: ObjectId }[]>();
@@ -199,7 +199,7 @@ export async function endGuildGiveaways(
 			);
 		}
 	}
-	await emptyPool(guildId, session);
+	await emptyPool(guild, session);
 	await NotificationModel.deleteMany(
 		{ recipientId: { $in: [...members] }, type: GUILD_GIVEAWAY_NOTICE },
 		{ session }

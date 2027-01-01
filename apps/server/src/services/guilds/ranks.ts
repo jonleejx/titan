@@ -344,7 +344,7 @@ export async function deleteGuild(
 	);
 	// Its own giveaways end without a draw, the hosts get their items (#6337).
 	await endGuildGiveaways(
-		guild._id,
+		guild,
 		members.map((m) => m.userId),
 		session
 	);

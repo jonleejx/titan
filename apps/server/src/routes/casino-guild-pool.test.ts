@@ -346,6 +346,20 @@ describe("the giver deletes their account", () => {
 		clearCache();
 	};
 
+	test("the Guildmaster gets it when the guild is disbanded", async () => {
+		await pooled();
+		await pooled(member, [300]);
+		await erase(giver);
+		expect((await disband()).status).toBeLessThan(300);
+		expect(await inPool()).toHaveLength(0);
+		const all = [giver, member, owner];
+		expect(await Promise.all(all.map(itemsOf))).toEqual([0, 1, 2]);
+		const told = await NotificationModel.distinct("recipientId", {
+			type: "guild.pool.returned",
+		});
+		expect(told.map(String).sort()).toEqual([member.id, owner.id].sort());
+	});
+
 	test("what they gave stays in the pool, without their name", async () => {
 		const ids = await pooled();
 		await erase(giver);

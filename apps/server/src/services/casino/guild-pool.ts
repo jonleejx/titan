@@ -2,7 +2,8 @@
 // pool is a held copy, held by the guild, and its row still names the member
 // who put it in. It leaves in one way, into a guild-only giveaway an Officer
 // or the Guildmaster starts (./giveaway.ts). It comes back when nobody wins,
-// and a disbanded guild gives every item back to the member who added it.
+// and a disbanded guild gives every item back to the member who added it, or to
+// its Guildmaster when that member deleted their account.
 import { GUILD_POOL, type GuildPool } from "@hype/contracts/guild-pool";
 import { type GuildRank, guildCan } from "@hype/contracts/guilds-limits";
 import {
@@ -10,13 +11,14 @@ import {
 	GuildMemberModel,
 	GuildModel,
 	NotificationModel,
+	UserModel,
 } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { assertNotTradeBanned } from "../core/trade-bans";
 import { claimMembership } from "../guilds/claim";
 import { logGuildEvent } from "../guilds/events";
-import { releaseHeldItems } from "../inventory/holds";
+import { awardHeldItems, releaseHeldItems } from "../inventory/holds";
 import { heldCopies, withCopy } from "../inventory/item-copies";
 import { holdFilter } from "../inventory/item-gateway-hold";
 import { transferBlocked } from "../market/transfer-guard";
@@ -222,26 +224,61 @@ export async function returnToPool(
 	);
 }
 
-/** The guild is disbanded: each item goes back to the member who added it. */
+const itemCount = (count: number) =>
+	count === 1 ? "the item" : `the ${count} items`;
+
+/**
+ * The guild is disbanded: each item goes back to the member who added it. What
+ * is from a deleted account goes to the Guildmaster, who cannot delete theirs.
+ */
 export async function emptyPool(
-	guildId: ObjectId,
+	guild: { _id: ObjectId; ownerId: ObjectId },
 	session: Session
 ): Promise<void> {
-	const pool = poolLock(guildId);
-	const back = new Map<string, number>();
-	for (const { userId } of await rowsHeldBy(pool, session)) {
-		back.set(String(userId), (back.get(String(userId)) ?? 0) + 1);
-	}
-	if (back.size === 0) {
+	const pool = poolLock(guild._id);
+	const rows = await rowsHeldBy(pool, session);
+	if (rows.length === 0) {
 		return;
+	}
+	const users = await UserModel.find(
+		{ _id: { $in: [guild.ownerId, ...rows.map(({ userId }) => userId)] } },
+		{ steamId: 1 },
+		{ session }
+	).lean<{ _id: ObjectId; steamId?: string | null }[]>();
+	const steamIds = new Map(users.map((u) => [String(u._id), u.steamId]));
+	const back = new Map<string, number>();
+	const left: ObjectId[] = [];
+	for (const { _id, userId } of rows) {
+		const giver = String(userId);
+		if (steamIds.has(giver)) {
+			back.set(giver, (back.get(giver) ?? 0) + 1);
+		} else {
+			left.push(_id);
+		}
+	}
+	const notices = [...back].map(([recipientId, count]) => ({
+		message: `Your guild was disbanded, so we returned ${itemCount(count)} you added to its prize pool to your inventory.`,
+		recipientId,
+	}));
+	if (left.length > 0) {
+		const recipientId = String(guild.ownerId);
+		await awardHeldItems(
+			pool,
+			{ steamId: steamIds.get(recipientId), userId: recipientId },
+			session,
+			{ scope: { ids: left } }
+		);
+		notices.push({
+			message: `Your guild was disbanded, so you got ${itemCount(left.length)} in its prize pool from players who deleted their account.`,
+			recipientId,
+		});
 	}
 	await releaseHeldItems(pool, session);
 	await NotificationModel.insertMany(
-		[...back].map(([recipientId, count]) => ({
+		notices.map((notice) => ({
+			...notice,
 			category: "system",
-			message: `Your guild was disbanded, so we returned ${count === 1 ? "the item" : `the ${count} items`} you added to its prize pool to your inventory.`,
 			payload: { href: "/inventory" },
-			recipientId,
 			title: "Prize pool",
 			type: "guild.pool.returned",
 		})),
