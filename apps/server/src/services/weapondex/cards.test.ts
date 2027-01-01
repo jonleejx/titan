@@ -1,7 +1,7 @@
 // The cards of the Weapondex (#4586): each weapon once, none left out.
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import type { WeaponDexCard } from "@hype/contracts/weapons/dex";
-import { mongoose, ServerMissionModel } from "@hype/db";
+import { MissionPoolModel, mongoose, ServerMissionModel } from "@hype/db";
 
 import { setupHistoryDb } from "../inventory/history-test-helpers";
 import { WEAPON_POOL } from "../inventory/random-weapons/pool";
@@ -64,6 +64,20 @@ test("the robots are read again only when the missions change (#5724)", async ()
 		source: "maker",
 		tier: "advanced",
 		waves: 1,
+	});
+	// On no pool yet, so no server plays it.
+	expect(await again()).toBe(first);
+	await MissionPoolModel.create({
+		entries: [
+			{
+				map: "mvm_decoy",
+				mission: "mvm_decoy_adv_one_more",
+				on: true,
+				weight: 1,
+			},
+		],
+		forAll: true,
+		name: "All",
 	});
 	expect(await again()).not.toBe(first);
 });
