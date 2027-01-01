@@ -222,6 +222,10 @@ export const settingsRoutes = new Hono<AppEnv>()
 			if (body.bio !== undefined) {
 				$set.bio = cleanText(body.bio, 5000);
 			}
+			if (body.username || body.statusText || body.bio) {
+				// The profile is set up: Home stops asking for it.
+				$set["settings.setupCompleted"] = true;
+			}
 			if (body.language !== undefined) {
 				$set["settings.language"] = body.language;
 			}

@@ -317,6 +317,22 @@ describe("/api/core/settings", () => {
 		expect(await shown(untouched)).toBe(false);
 	});
 
+	test("a saved profile takes the welcome card off Home", async () => {
+		const user = await makeUser();
+		const save = async (body: Record<string, string>) => {
+			const path = "/api/core/settings/general";
+			expect((await call("PATCH", path, user, body)).status).toBe(200);
+			const home = await call("GET", "/api/core/home", user);
+			const { viewer } = (await home.json()) as {
+				viewer: { needsSetup: boolean };
+			};
+			return viewer.needsSetup;
+		};
+		// The site sends the browser's zone by itself: not the player's doing.
+		expect(await save({ detectedTimezone: "Europe/Amsterdam" })).toBe(true);
+		expect(await save({ statusText: "hello" })).toBe(false);
+	});
+
 	test("the trade link has the saved key, also after an empty one (#4370)", async () => {
 		const user = await makeUser({ secretKey: "" });
 		const res = await call("GET", "/api/core/settings", user);
