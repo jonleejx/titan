@@ -85,7 +85,7 @@ function record() {
 	}).observe({ buffered: true, durationThreshold: 16, type: "event" });
 }
 
-const TILES = '[data-long-list="tiles"] > button';
+const TILES = '[data-long-list="tiles"] button';
 const WINDOW = '[role="dialog"]';
 const GREY = ':is([data-slot="skeleton"], [skullet-rect])';
 
@@ -148,13 +148,19 @@ async function openTile(page, device) {
 		}
 	}, TILES);
 	await page.waitForTimeout(1000);
+	// Asked of the screen: the box of every tile would lay them all out.
 	const at = await page.evaluate((tiles) => {
-		const middle = window.innerHeight / 2;
-		const boxes = [...document.querySelectorAll(tiles)].map((tile) =>
-			tile.getBoundingClientRect()
-		);
-		const box = boxes.find(({ bottom }) => bottom > middle) ?? boxes.at(-1);
-		return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+		for (const off of [0, 20, -20, 60, -60]) {
+			for (let x = 5; x < window.innerWidth; x += 10) {
+				const y = window.innerHeight / 2 + off;
+				const tile = document.elementFromPoint(x, y)?.closest(tiles);
+				if (tile) {
+					const box = tile.getBoundingClientRect();
+					return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+				}
+			}
+		}
+		throw new Error("no item in the middle of the screen");
 	}, TILES);
 	const opened = await timed(
 		page,
@@ -206,6 +212,21 @@ async function narrow(page, type) {
 		})
 	);
 	return { cleared, filter, search, unfiltered };
+}
+
+/** The first Tab from the first tile: browsers look for the next stop then. */
+async function firstTab(page) {
+	await toTop(page);
+	await page.evaluate(
+		(tiles) => document.querySelector(tiles).focus({ preventScroll: true }),
+		TILES
+	);
+	return await timed(
+		page,
+		() => page.keyboard.press("Tab"),
+		(tiles) => document.activeElement !== document.querySelector(tiles),
+		TILES
+	);
 }
 
 /** In the page: frames a second while it is scrolled for three seconds. */
@@ -317,6 +338,8 @@ async function visit(browser, device, mode, { id, type }) {
 		const frames = await page.evaluate(scrollFrames);
 		step = "opening an item far down";
 		const openDeep = await openTile(page, device);
+		step = "the first Tab far down";
+		const tab = await firstTab(page);
 		await cdp.send("HeapProfiler.enable");
 		await cdp.send("HeapProfiler.collectGarbage");
 		const { usedSize } = await cdp.send("Runtime.getHeapUsage");
@@ -335,6 +358,7 @@ async function visit(browser, device, mode, { id, type }) {
 			open,
 			openDeep,
 			pages,
+			tab,
 		};
 	} catch (error) {
 		throw new Error(`${step}: ${error}`, { cause: error });
@@ -386,6 +410,7 @@ function rowsOf(results) {
 			`Open an item at ${DEPTH} items`,
 			stepOf(results, ({ openDeep }) => openDeep),
 		],
+		[`First Tab at ${DEPTH} items`, stepOf(results, ({ tab }) => tab)],
 		...LISTS.map(([title, key]) => [
 			`${title} at ${DEPTH} items`,
 			stepOf(results, ({ many }) => many[key]),

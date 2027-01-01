@@ -12,7 +12,7 @@ import { type ReactNode, useState } from "react";
 import { ArcadeAgeGate } from "@/components/age/arcade-age-gate";
 import { PlayRewardPop } from "@/components/arcade/play-reward";
 import { BackpackCosmetics } from "@/components/flair/backpack-cosmetics";
-import { ItemGrid, ItemGridSkeleton } from "@/components/items/item-tile";
+import { ItemGridSkeleton } from "@/components/items/item-tile";
 import { MyPetsLink } from "@/components/pets/mine/my-pets-link";
 import { firstLoadError, QueryState } from "@/components/site/query-state";
 import { RememberedList } from "@/components/site/remembered-list";
@@ -38,7 +38,7 @@ import { useDebounced } from "./hooks";
 import { InventoryUnavailable, NoItems } from "./inventory-empty";
 import { ModeAlert, ModeToggles, useQuickAction } from "./inventory-modes";
 import { InventoryFrame, OneItemChip, resultText } from "./inventory-parts";
-import { InventoryTile } from "./inventory-tile";
+import { InventoryTiles } from "./inventory-tiles";
 import {
 	ItemWindows,
 	openItem,
@@ -73,9 +73,6 @@ const EGG_LISTS: ReadonlySet<string> = new Set([
 	PET_EGG_ITEM_TYPE,
 	PET_ITEM_TYPE,
 ]);
-
-/** Tiles above the fold get eager, high-priority images. */
-const PRIORITY_TILES = 4;
 
 /** inventory.php + load_inventory_items.php */
 export function InventoryBrowser({
@@ -341,20 +338,14 @@ function ItemsView({
 				onRetry={() => query.refetch()}
 				skeleton={<ItemGridSkeleton fill />}
 			>
-				<ItemGrid fill>
-					{items.map((row, index) => (
-						<InventoryTile
-							grouped={grouped}
-							key={row.id}
-							leaving={leaving.has(row.id)}
-							onPick={pick}
-							owner={owner}
-							priority={index < PRIORITY_TILES}
-							row={row}
-							selected={row.id === shownId}
-						/>
-					))}
-				</ItemGrid>
+				<InventoryTiles
+					grouped={grouped}
+					items={items}
+					leaving={leaving}
+					onPick={pick}
+					owner={owner}
+					shownId={shownId}
+				/>
 			</QueryState>
 			{/* Endless scroll: the next page loads as the grid's end comes near. */}
 			<LoadMoreItems query={query} />

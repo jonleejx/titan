@@ -6,7 +6,7 @@ import { unusualLine } from "@hype/contracts/unusual-effects";
 import { isBrokenWear } from "@hype/contracts/weapon-wear";
 import { cn } from "@hype/ui/lib/utils";
 import { HeartIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import { headLabel } from "@/components/bounty-heads/head-text";
 import { PopIcon } from "@/components/core/micro/pop-icon";
@@ -415,27 +415,32 @@ export function ItemStrip<T extends TileItem>({
 /** A tile in an `ItemGrid` with `fill`. */
 export const FILL_TILE = { size: "fill", sizes: "96px" } as const;
 
+/** The columns of an `ItemGrid` with `fill`. */
+export const FILL_GRID =
+	"grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]";
+
 export function ItemGrid({
 	children,
 	className,
 	fill = false,
+	ref,
 }: {
 	children: ReactNode;
 	className?: string;
 	/** The tiles (`FILL_TILE`) share the whole row: no strip stays free (#3638). */
 	fill?: boolean;
+	ref?: Ref<HTMLDivElement>;
 }) {
 	return (
 		// The tighter gap on a phone fits a fourth tile in a 390 px wide row.
 		<div
 			className={cn(
 				"gap-1.5 sm:gap-2",
-				fill
-					? "grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]"
-					: "flex flex-wrap",
+				fill ? FILL_GRID : "flex flex-wrap",
 				className
 			)}
 			data-long-list="tiles"
+			ref={ref}
 		>
 			{children}
 		</div>
