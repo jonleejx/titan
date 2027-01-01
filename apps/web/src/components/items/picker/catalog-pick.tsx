@@ -58,7 +58,10 @@ export interface CatalogPickerDialogProps<T> {
 	meta?: (item: T) => ReactNode;
 	/** The server answers from this many letters on. */
 	minSearch: number;
-	/** The most items one search answers with: at this many there can be more. */
+	/**
+	 * The most items one search answers with, the closest names first: at this
+	 * many there can be more.
+	 */
 	mostFound?: number;
 	onOpenChange: (open: boolean) => void;
 	/** Tap on an item: pick it, or drop it when it is picked. */
@@ -142,7 +145,8 @@ export function CatalogPickerDialog<T>({
 	}
 	return (
 		<ItemPickerDialog
-			defaultSort="name"
+			// "scattergun" finds the plain one first, not "Australium Scattergun".
+			defaultSort={mostFound === undefined ? "name" : "given"}
 			description={description}
 			empty={<p className="text-muted-foreground text-sm">{emptyText}</p>}
 			error={results.error}
