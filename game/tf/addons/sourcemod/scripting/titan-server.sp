@@ -274,6 +274,7 @@ public void OnPluginStart()
 
 public void OnPluginEnd()
 {
+	Template_Undo();
 	Cvars_OnPluginEnd();
 	Edicts_OnPluginEnd();
 	ContentOff_OnPluginEnd();
@@ -302,6 +303,8 @@ public void OnLibraryRemoved(const char[] name)
 	if (StrEqual(name, TITAN_API_LIBRARY))
 	{
 		g_bApi = false;
+		Rcon_OnApiGone();
+		Content_DropFetch();
 	}
 }
 
