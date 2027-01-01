@@ -86,6 +86,7 @@
   "Copy the client secret": "Client-Secret kopieren",
   "Copy {name}": "{name} kopieren",
   "Couldn't load it. Retry": "Konnte nicht geladen werden. Erneut versuchen",
+  "Couldn't load more players": "Weitere Spieler konnten nicht geladen werden",
   "Couldn't load this setting. Reload the page to try again.": "Diese Einstellung konnte nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",
   "Couldn't load your Titan+ settings": "Deine Titan+-Einstellungen konnten nicht geladen werden",
   "Couldn't load your account data settings": "Die Einstellungen zu deinen Kontodaten konnten nicht geladen werden",

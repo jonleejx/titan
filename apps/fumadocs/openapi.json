@@ -62072,7 +62072,7 @@
 				},
 				"tags": ["social"],
 				"summary": "Send a message to a guild or group chat",
-				"parameters": [{"in":"path","name":"chat","required":true,"schema":{"type":"string","pattern":"^(?:guild|[a-f0-9]{24})$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"parameters": [{"in":"path","name":"chat","required":true,"schema":{"type":"string","pattern":"^(?:guild|[a-f0-9]{24})$"}},{"in":"query","name":"chatId","required":false,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"mentions":{"maxItems":5,"type":"array","items":{"type":"string","pattern":"^\\d{17}$"}},"text":{"type":"string","minLength":1,"maxLength":1000}},"required":["text"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"

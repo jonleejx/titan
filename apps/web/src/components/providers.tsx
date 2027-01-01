@@ -217,6 +217,10 @@ function makeQueryClient(hooks: QueryClientHooks = {}) {
 	};
 	client = new QueryClient({
 		defaultOptions: {
+			// Without a connection an action fails at once and says so. The
+			// library's own default holds it back without a word and sends it
+			// later, when nobody expects it any more (#6670).
+			mutations: { networkMode: "always" },
 			queries: {
 				refetchOnWindowFocus: false,
 				retry: shouldRetryQuery,

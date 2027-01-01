@@ -91,6 +91,7 @@ export const SETTINGS_MESSAGES: readonly string[] = [
 	"Copy the client secret",
 	"Copy {name}",
 	"Couldn't load it. Retry",
+	"Couldn't load more players",
 	"Couldn't load this setting. Reload the page to try again.",
 	"Couldn't load your Titan+ settings",
 	"Couldn't load your account data settings",

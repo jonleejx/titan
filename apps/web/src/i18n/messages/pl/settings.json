@@ -86,6 +86,7 @@
   "Copy the client secret": "Kopiuj client secret",
   "Copy {name}": "Kopiuj {name}",
   "Couldn't load it. Retry": "Nie udało się wczytać. Spróbuj ponownie",
+  "Couldn't load more players": "Nie udało się wczytać kolejnych graczy",
   "Couldn't load this setting. Reload the page to try again.": "Nie udało się wczytać tego ustawienia. Odśwież stronę, aby spróbować ponownie.",
   "Couldn't load your Titan+ settings": "Nie udało się wczytać ustawień Titan+",
   "Couldn't load your account data settings": "Nie udało się wczytać ustawień danych konta",
