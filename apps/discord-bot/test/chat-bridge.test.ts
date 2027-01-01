@@ -271,6 +271,24 @@ describe("a restart", () => {
 		expect(sent.map((s) => s.body)).toEqual([{}, { cursor: "c1" }]);
 	});
 
+	test("newer lines are posted when Discord has the message of before", async () => {
+		// Discord took "line a" under the nonce "a", and the answer got lost.
+		const discord = fakeDiscord((call) => {
+			const { nonce } = call.body as { nonce?: string };
+			const content = nonce === "a" ? "line a" : contentOf(call);
+			return { json: { content }, status: 200 };
+		});
+		const { bridge } = setup(
+			[{ cursor: "c1", lines: [line("a"), line("b"), line("c")] }],
+			discord
+		);
+		await bridge.pass();
+		expect(discord.posts().map(contentOf)).toEqual([
+			"line a\nline b\nline c",
+			"line b\nline c",
+		]);
+	});
+
 	test("an open listen call does not hold a stop", async () => {
 		const { bridge, lines, sent } = setup([{ cursor: "c1", lines: [] }, OPEN]);
 		await bridge.pass();
