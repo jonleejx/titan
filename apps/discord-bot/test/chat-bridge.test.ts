@@ -354,6 +354,20 @@ describe("a restart", () => {
 		expect(texts()).toEqual(["first", "second"]);
 	});
 
+	test("the gap is read again while Discord does not answer", async () => {
+		const answers = [0, 503];
+		const discord = fakeDiscord(() => ({
+			json: [written({ id: idFrom(5000) })],
+			status: answers.shift() ?? 200,
+		}));
+		const { bridge, lines, sent } = setup([], discord);
+		bridge.onEvent("READY", {});
+		await bridge.settled();
+		expect(discord.calls).toHaveLength(3);
+		expect(sent).toHaveLength(1);
+		expect(lines).toEqual([]);
+	});
+
 	test("says once that it may not read the channel", async () => {
 		const { bridge, lines, sent } = setup(
 			[],

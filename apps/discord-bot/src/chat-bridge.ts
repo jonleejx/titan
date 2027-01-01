@@ -385,11 +385,17 @@ export function createChatBridge(deps: ChatBridgeDeps): ChatBridge {
 	 * What people wrote while no session was open. These carry no nickname, so
 	 * they show under the display name.
 	 */
-	async function readMissed(): Promise<void> {
+	async function readMissed(attempt = 0): Promise<void> {
 		const { json, status } = await send({
 			method: "GET",
 			path: `/channels/${channelId}/messages?limit=${MISSED_LIMIT}`,
 		});
+		const wait = HAND_WAITS_MS[attempt];
+		const lost = status === 0 || status >= 500;
+		if (lost && wait && !closing.signal.aborted) {
+			await Promise.race([sleep(wait), stopped]);
+			return readMissed(attempt + 1);
+		}
 		const ok = status >= 200 && status < 300;
 		note("reading the channel", ok ? "" : `Discord answered ${status}`);
 		const since = Date.now() - MISSED_MS;
