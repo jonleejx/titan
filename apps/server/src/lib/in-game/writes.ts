@@ -391,6 +391,7 @@ export const WRITES_ALLOWED: readonly string[] = [
 	"POST /api/support/reports/player",
 	"POST /api/support/tickets",
 	"POST /api/support/tickets/:number/close",
+	"POST /api/support/tickets/:number/read",
 	"POST /api/support/tickets/:number/replies",
 	"DELETE /api/support/tickets/:number/topic",
 	"PUT /api/support/tickets/:number/topic",
