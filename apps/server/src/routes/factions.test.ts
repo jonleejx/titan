@@ -311,4 +311,25 @@ describe("settings and disband", () => {
 			})
 		).toBe(2);
 	});
+
+	test("a request or invite at the moment of a disband does not outlive it", async () => {
+		for (const kind of ["request", "invite", "request", "invite"]) {
+			// biome-ignore-start lint/performance/noAwaitInLoops: one faction after another
+			const [owner, player] = await Promise.all([makeUser(), makeUser()]);
+			const faction = await createFaction(owner, { joinMode: "request" });
+			const [disbanded] = await Promise.all([
+				call("DELETE", `/${faction.tag}`, owner),
+				kind === "request"
+					? call("POST", `/${faction.tag}/join`, player)
+					: call("POST", `/${faction.tag}/invites`, owner, {
+							body: { steamId: player.steamId },
+						}),
+			]);
+			expect(disbanded.status).toBe(200);
+			expect(
+				await FactionPendingModel.countDocuments({ userId: player.id })
+			).toBe(0);
+			// biome-ignore-end lint/performance/noAwaitInLoops: one faction after another
+		}
+	});
 });

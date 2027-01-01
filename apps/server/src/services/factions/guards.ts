@@ -233,6 +233,25 @@ export async function removeMember(
 	);
 }
 
+/**
+ * Write the faction in the transaction that files an invite or a request. A
+ * disband at the same moment then meets this write and one of the two runs
+ * again, so no pending row outlives its faction.
+ */
+export async function holdFaction(
+	faction: FactionLean,
+	session: Session
+): Promise<void> {
+	const held = await FactionModel.updateOne(
+		{ _id: faction._id },
+		{ $set: { updatedAt: new Date() } },
+		opts(session)
+	);
+	if (held.matchedCount === 0) {
+		throw factionChanged();
+	}
+}
+
 export const openPending = (now: Date) => ({ expiresAt: { $gt: now } });
 
 export async function officerIds(

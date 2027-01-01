@@ -32,6 +32,7 @@ import {
 import {
 	addMember,
 	type FactionActor,
+	holdFaction,
 	loadFactionByTag,
 	mapDuplicate,
 	nameTaken,
@@ -188,6 +189,7 @@ async function fileRequest(
 			`You already have ${FACTION_MAX_OPEN_REQUESTS} open join requests. Cancel one first.`
 		);
 	}
+	await holdFaction(faction, session);
 	// Upsert: a lapsed row the TTL monitor has not removed yet is reused.
 	await FactionPendingModel.updateOne(
 		{ factionId: faction._id, userId: oid(actor.id) },
@@ -364,6 +366,7 @@ export async function invitePlayer(
 				);
 			}
 		}
+		await holdFaction(faction, session);
 		await FactionPendingModel.updateOne(
 			{ factionId: faction._id, userId: target.userId },
 			{

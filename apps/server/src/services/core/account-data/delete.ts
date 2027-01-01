@@ -22,6 +22,7 @@ import { deleteChatLinesQuietly } from "../../chat/live/quiet-delete";
 import { eraseWeddings } from "../../chat/weddings";
 import { checkRolesOfDiscord } from "../../discord-bot/role-nudge";
 import { eraseRsvps } from "../../events/rsvp";
+import { leaveFactionForDeletion } from "../../factions/account-deletion";
 import { eraseDesigns } from "../../flair/own-theme/pictures";
 import { erasePieces } from "../../flair/pieces/pictures";
 import { endRaidForDeletion } from "../../fortune/account-deletion";
@@ -315,15 +316,20 @@ async function leaveDiscord(discordIds: readonly string[]): Promise<void> {
 }
 
 /**
- * Leave the guild, every group and every pet stadium (#3613). The plans only
- * see rows: a guild counts its members, a group needs a new owner, and a
- * stadium without pets is free.
+ * Leave the guild, the faction, every group and every pet stadium (#3613).
+ * The plans only see rows: a guild and a faction count their members, a group
+ * needs a new owner, and a stadium without pets is free.
  */
 async function leaveTogether(userId: mongoose.Types.ObjectId, tally: Tally) {
 	try {
 		await leaveGuildForDeletion(userId);
 	} catch {
 		tally.failed.push("guild_members");
+	}
+	try {
+		await leaveFactionForDeletion(userId);
+	} catch {
+		tally.failed.push("faction_members");
 	}
 	try {
 		await leaveAllGroups(userId);
@@ -421,12 +427,13 @@ export async function eraseAccount(
 	}
 	await eraseApps(subject.userId, tally);
 	await endRaid(subject.userId, tally);
-	// Rows that stay for the retry: a member whose guild still counts them,
+	// Rows that stay for the retry: a member whose guild or faction still counts them,
 	// referrals whose new player was not told, answers an event still counts,
 	// apps other players still share with, and a raid with coins of another
 	// player.
 	const kept = [
 		"event_registrations",
+		"faction_members",
 		"fortune_boards",
 		"guild_members",
 		"oauthClient",
