@@ -8,7 +8,6 @@ import {
 	EmptyHeader,
 	EmptyTitle,
 } from "@hype/ui/components/empty";
-import { Skeleton } from "@hype/ui/components/skeleton";
 import {
 	Table,
 	TableBody,
@@ -27,7 +26,11 @@ import {
 	nextPageParam,
 	uniqueItems,
 } from "@/components/site/infinite-list";
-import { firstLoadError, QueryState } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryState,
+	SkeletonList,
+} from "@/components/site/query-state";
 import { RelativeTime } from "@/components/site/relative-time";
 import { api } from "@/lib/api-client";
 import { RsvpIcon, TagList } from "./event-card";
@@ -163,7 +166,12 @@ export function EventTable({
 				isEmpty={false}
 				loading={isPending}
 				onRetry={() => refetch()}
-				skeleton={<Skeleton className="h-48 w-full" />}
+				skeleton={
+					<div aria-busy className="space-y-2">
+						<span className="sr-only">Loading events</span>
+						<SkeletonList className="h-20 rounded-lg xl:h-10" count={5} />
+					</div>
+				}
 			>
 				{null}
 			</QueryState>
