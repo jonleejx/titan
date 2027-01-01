@@ -4,6 +4,7 @@
 import { colouredName } from "@hype/contracts/colour-codes";
 import { itemSearchMatcher } from "@hype/contracts/item-search";
 import type { MarketItem } from "@hype/contracts/market";
+import { TRADE_POST_CATALOG_SHOWN } from "@hype/contracts/trade-post-limits";
 import type {
 	TradePost,
 	TradePostDetail,
@@ -31,9 +32,6 @@ import {
 	toPostViews,
 } from "./trade-post-views";
 
-/** Items the "Wants" picker shows for a search. */
-const CATALOG_PAGE = 30;
-
 export interface BoardQuery {
 	cursor?: string;
 	fulfil?: boolean;
@@ -54,10 +52,14 @@ const EMPTY_PAGE: TradePostPage = { items: [], nextCursor: null };
 const sortField = (sort: TradePostSort) =>
 	sort === "newest" ? "createdAt" : "bumpedAt";
 
-/** The catalogue items `search` finds (in-memory catalogue, no collection scan). */
+/**
+ * The catalogue items `search` finds (in-memory catalogue, no collection scan).
+ * The closest names come first: all of them hold the words, so the shorter the
+ * name, the less else is in it, and the plain "Scattergun" is not left out.
+ */
 export async function searchCatalog(
 	search: string | undefined,
-	limit = CATALOG_PAGE
+	limit = TRADE_POST_CATALOG_SHOWN
 ): Promise<MarketItem[]> {
 	const found = itemSearchMatcher(search);
 	const catalog = await storeCatalog();
@@ -84,7 +86,9 @@ export async function searchCatalog(
 	return hits
 		.sort(
 			(a, b) =>
-				a.name.localeCompare(b.name) || a.quality.localeCompare(b.quality)
+				a.name.length - b.name.length ||
+				a.name.localeCompare(b.name) ||
+				a.quality.localeCompare(b.quality)
 		)
 		.slice(0, limit);
 }

@@ -241,6 +241,8 @@ export const TRADE_POST_OFFER_STATES = [
 	"stopped",
 	/** A guild-only post, and the viewer (staff) is not in that guild. */
 	"guild",
+	/** The viewer or the poster blocked the other. */
+	"blocked",
 ] as const;
 export type TradePostOfferState = (typeof TRADE_POST_OFFER_STATES)[number];
 

@@ -41499,7 +41499,7 @@
 										"maxGems": {"type":"number"},
 										"partner": {"type":"object","properties":{"avatar":{"type":"string"},"legacyId":{"type":["number","string","null"]},"name":{"type":"string"},"nameColor":{"type":"string"},"steamId":{"type":"string"},"userId":{"type":"string"}},"required":["avatar","legacyId","name","nameColor","steamId","userId"],"additionalProperties":false},
 										"postId": {"type":"string"},
-										"state": {"type":"string","enum":["ok","signed_out","self","closed","offers_off","pending","stopped","guild"]},
+										"state": {"type":"string","enum":["ok","signed_out","self","closed","offers_off","pending","stopped","guild","blocked"]},
 										"taxPercent": {"type":"integer","minimum":0,"maximum":50}
 									},
 									"required": ["canRequestCredits","canRequestGems","items","maxCredits","maxGems","partner","postId","state"],
@@ -41803,7 +41803,7 @@
 									"type": "object",
 									"properties": {
 										"canModerate": {"type":"boolean"},
-										"offerState": {"type":"string","enum":["ok","signed_out","self","closed","offers_off","pending","stopped","guild"]},
+										"offerState": {"type":"string","enum":["ok","signed_out","self","closed","offers_off","pending","stopped","guild","blocked"]},
 										"offers": {"anyOf":[{"type":"array","items":{"type":"object","properties":{"createdAt":{"type":"string"},"id":{"type":"string"},"ref":{"type":"string"},"sender":{"type":"object","properties":{"avatar":{"type":"string"},"legacyId":{"type":["number","string","null"]},"name":{"type":"string"},"nameColor":{"type":"string"},"steamId":{"type":"string"},"userId":{"type":"string"}},"required":["avatar","legacyId","name","nameColor","steamId","userId"],"additionalProperties":false},"status":{"type":"string","enum":["pending","accepted","declined","cancelled","expired","invalid"]}},"required":["createdAt","id","ref","sender","status"],"additionalProperties":false}},{"type":"null"}]},
 										"post": {
 											"type": "object",
@@ -45793,9 +45793,10 @@
 													"favourite": {"type":"boolean"},
 													"food": {"type":"number"},
 													"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+													"inLoadout": {"type":"boolean"},
 													"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 												},
-												"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+												"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","inLoadout","perksNow"],
 												"additionalProperties": false
 											}
 										},
@@ -45854,9 +45855,10 @@
 														"favourite": {"type":"boolean"},
 														"food": {"type":"number"},
 														"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+														"inLoadout": {"type":"boolean"},
 														"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 													},
-													"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+													"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","inLoadout","perksNow"],
 													"additionalProperties": false
 												},
 												{"type":"null"}
@@ -45992,9 +45994,10 @@
 												"favourite": {"type":"boolean"},
 												"food": {"type":"number"},
 												"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+												"inLoadout": {"type":"boolean"},
 												"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 											},
-											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","inLoadout","perksNow"],
 											"additionalProperties": false
 										}
 									},
@@ -46064,9 +46067,10 @@
 												"favourite": {"type":"boolean"},
 												"food": {"type":"number"},
 												"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+												"inLoadout": {"type":"boolean"},
 												"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 											},
-											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","inLoadout","perksNow"],
 											"additionalProperties": false
 										}
 									},
@@ -46141,9 +46145,10 @@
 															"favourite": {"type":"boolean"},
 															"food": {"type":"number"},
 															"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+															"inLoadout": {"type":"boolean"},
 															"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 														},
-														"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+														"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","inLoadout","perksNow"],
 														"additionalProperties": false
 													},
 													"reason": {"anyOf":[{"type":"string","enum":["SAME_PET","SAME_GENDER","RELATED","LITTER_LIMIT","BABY","RESTING","NOT_FED"]},{"type":"null"}]}
@@ -46188,9 +46193,10 @@
 												"favourite": {"type":"boolean"},
 												"food": {"type":"number"},
 												"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+												"inLoadout": {"type":"boolean"},
 												"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 											},
-											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","inLoadout","perksNow"],
 											"additionalProperties": false
 										},
 										"reason": {"anyOf":[{"type":"string","enum":["LITTER_LIMIT","BABY","RESTING","NOT_FED"]},{"type":"null"}]}
@@ -46271,9 +46277,10 @@
 												"favourite": {"type":"boolean"},
 												"food": {"type":"number"},
 												"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+												"inLoadout": {"type":"boolean"},
 												"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 											},
-											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","inLoadout","perksNow"],
 											"additionalProperties": false
 										}
 									},
@@ -46464,9 +46471,10 @@
 												"favourite": {"type":"boolean"},
 												"food": {"type":"number"},
 												"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+												"inLoadout": {"type":"boolean"},
 												"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 											},
-											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","inLoadout","perksNow"],
 											"additionalProperties": false
 										}
 									},
@@ -46608,9 +46616,10 @@
 													"favourite": {"type":"boolean"},
 													"food": {"type":"number"},
 													"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+													"inLoadout": {"type":"boolean"},
 													"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 												},
-												"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+												"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","inLoadout","perksNow"],
 												"additionalProperties": false
 											}
 										},
@@ -46953,9 +46962,10 @@
 												"favourite": {"type":"boolean"},
 												"food": {"type":"number"},
 												"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+												"inLoadout": {"type":"boolean"},
 												"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 											},
-											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+											"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","inLoadout","perksNow"],
 											"additionalProperties": false
 										}
 									},
@@ -47108,9 +47118,10 @@
 																	"favourite": {"type":"boolean"},
 																	"food": {"type":"number"},
 																	"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+																	"inLoadout": {"type":"boolean"},
 																	"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 																},
-																"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+																"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","inLoadout","perksNow"],
 																"additionalProperties": false
 															}
 														},
@@ -47214,9 +47225,10 @@
 															"favourite": {"type":"boolean"},
 															"food": {"type":"number"},
 															"hunger": {"type":"string","enum":["fed","hungry","starving"]},
+															"inLoadout": {"type":"boolean"},
 															"perksNow": {"type":"array","items":{"type":"object","properties":{"key":{"type":"string","enum":["xp","credits","contracts","luck","present","wear","cash"]},"tenths":{"type":"number"}},"required":["key","tenths"],"additionalProperties":false}}
 														},
-														"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","perksNow"],
+														"required": ["born","colour","effect","favouriteFood","gender","generation","grownAt","id","item","level","litters","mood","name","nextLevelXp","parents","perks","rarity","restsUntil","serial","size","skin","species","speciesName","stats","title","unusual","xp","earnedTitles","equipped","favourite","food","hunger","inLoadout","perksNow"],
 														"additionalProperties": false
 													},
 													"place": {"type":["string","null"]},

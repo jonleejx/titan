@@ -34,6 +34,7 @@ import { createdIsoOf } from "@hype/db/lib/created-at";
 
 import { brokenAmong, NOT_BROKEN } from "../inventory/broken";
 import { inventoryCopies } from "../inventory/item-copies";
+import { eitherBlocked } from "../social/block-checks";
 import {
 	type Actor,
 	asCopy,
@@ -123,6 +124,9 @@ export async function offerStateOf(
 	if (String(post.userId) === String(viewerId)) {
 		return "self";
 	}
+	if (await eitherBlocked(viewerId, post.userId)) {
+		return "blocked";
+	}
 	if (!(await isForViewer(post, viewerId))) {
 		return "guild";
 	}
@@ -140,6 +144,11 @@ const STATE_ERRORS: Record<
 	Exclude<TradePostOfferState, "ok" | "signed_out">,
 	[400 | 403 | 409, string, string]
 > = {
+	blocked: [
+		403,
+		"BLOCKED",
+		"One of you blocked the other, so you can't trade with this player.",
+	],
 	closed: [409, "POST_CLOSED", "This trade post is closed."],
 	guild: [
 		403,

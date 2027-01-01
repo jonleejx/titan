@@ -136,6 +136,7 @@ const OFFER_COPY: Record<
 	Exclude<TradePostOfferState, "ok" | "self">,
 	string
 > = {
+	blocked: "One of you blocked the other, so you can't trade with this player.",
 	closed: "This post is closed. Offers can no longer be made from it.",
 	guild: "Only members of the poster's guild can make an offer.",
 	offers_off:

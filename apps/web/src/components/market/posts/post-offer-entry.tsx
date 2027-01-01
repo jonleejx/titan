@@ -23,6 +23,10 @@ const BLOCKED: Record<
 	Exclude<TradePostOfferState, "ok">,
 	{ text: string; title: string }
 > = {
+	blocked: {
+		text: "One of you blocked the other. Look for another post on the board.",
+		title: "You can't trade with this player",
+	},
 	closed: {
 		text: "Offers can no longer be made from it. Look for another post on the board.",
 		title: "This trade post is closed",

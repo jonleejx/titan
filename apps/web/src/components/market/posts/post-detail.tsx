@@ -199,13 +199,20 @@ function OpenChip() {
 	);
 }
 
-function statusLine(open: boolean, stopped: boolean): string {
+function statusLine(
+	open: boolean,
+	stopped: boolean,
+	allowOffers: boolean
+): string {
 	if (!open) {
 		return "This post is no longer on the board.";
 	}
-	return stopped
-		? "Nothing on this post can be traded any more."
-		: "Open to offers. Nothing on this post is held: items and currency only move when the poster accepts a trade offer.";
+	if (stopped) {
+		return "Nothing on this post can be traded any more.";
+	}
+	return allowOffers
+		? "Open to offers. Nothing on this post is held: items and currency only move when the poster accepts a trade offer."
+		: "Offers from this post are off. Nothing on it is held.";
 }
 
 /**
@@ -240,7 +247,7 @@ export function PostDetail({
 					</>
 				}
 				className="pb-0"
-				description={statusLine(open, stopped)}
+				description={statusLine(open, stopped, post.allowOffers)}
 				title="Trade post"
 			/>
 			{data.staffReason ? (
