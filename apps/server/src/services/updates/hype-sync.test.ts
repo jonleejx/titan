@@ -323,6 +323,26 @@ describe("syncHypeRecords", () => {
 		expect(await summaryAt("2027-03-01T00:00:00Z")).toEqual([over]);
 	});
 
+	test("a Secret Santa round says its gifts opened only once they have", async () => {
+		await SecretSantaEventModel.collection.insertOne({
+			deliverAt: day("2027-01-24"),
+			opensAt: day("2026-12-25"),
+			signupOpensAt: day("2026-11-20"),
+			status: "active",
+			year: 2026,
+		});
+		const summaryAt = async (now: Date) => {
+			await syncHypeRecords(now);
+			return (await rows()).map((r) => r.summary);
+		};
+		expect(await summaryAt(NOW)).toEqual([
+			"The gift exchange of 2026: joining opened 20 November, gifts open 25 December.",
+		]);
+		expect(await summaryAt(day("2026-12-25"))).toEqual([
+			"The gift exchange of 2026: joining opened 20 November, gifts opened 25 December.",
+		]);
+	});
+
 	test("a re-run changes nothing; an edit updates the row; a hidden record loses it", async () => {
 		const blog = await BlogPostModel.create({
 			content: "First words.",

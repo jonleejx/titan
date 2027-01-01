@@ -235,7 +235,7 @@ async function seasonalRows(now: Date): Promise<Row[]> {
 				kind: "hype-pages",
 				url: "/secret-santa",
 			},
-			summary: `The gift exchange of ${r.year}: joining opened ${dayLabel(r.signupOpensAt)}, gifts opened ${dayLabel(r.opensAt)}.`,
+			summary: `The gift exchange of ${r.year}: joining opened ${dayLabel(r.signupOpensAt)}, ${r.opensAt <= now ? "gifts opened" : "gifts open"} ${dayLabel(r.opensAt)}.`,
 			title,
 			type: "event",
 		};
