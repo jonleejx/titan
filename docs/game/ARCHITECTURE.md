@@ -165,7 +165,7 @@ Therefore **all `titan-api` SQLite access is synchronous on the main thread**: p
 `BEGIN`/`COMMIT`. Nothing is ever formatted into SQL text (payloads contain player text).
 `titan-api` never issues a threaded query on this connection, so no `SQL_LockDatabase`
 is needed. The file is opened once in `OnPluginStart` with
-`SQLite_UseDatabase("titan_local", err)`, then
+`Wal_Open("titan_local")` (`titan-api/wal.sp`): for the game alone, others get "database is locked". Then
 `PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=50;`. A small
 transaction costs tens of microseconds, but waits while ext4 writes its journal for other files
 (50 to 300 ms), so our servers give `data/sqlite` its own small file system
