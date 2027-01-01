@@ -128,6 +128,9 @@ jobs:
       - name: The CI scripts' own tests (scripts/ci)
         if: ${{ !cancelled() }}
         run: bun test scripts/ci
+      - name: The page crawler's own tests (tools/route-crawler)
+        if: ${{ !cancelled() }}
+        run: bun test tools/route-crawler/test
       # High/critical advisories fail unless accepted in .github/audit-allowlist.txt (owner, expiry, reason);
       # moderate/low ones in the trade bot's runtime closure are warnings (scripts/supply/audit-gate.ts).
       - name: Audit gate (bun audit + allowlist)
