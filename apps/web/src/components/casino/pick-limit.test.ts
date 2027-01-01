@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
+import { ApiError } from "@/lib/api-client";
 import {
 	addAll,
 	CONTRIBUTION,
 	copiesOf,
 	itemsLine,
+	picksAfterRefusal,
 	stillThere,
 	togglePick,
 } from "./pick-limit";
@@ -97,5 +99,22 @@ describe("itemsLine", () => {
 	test("without a known limit, just the count", () => {
 		expect(itemsLine(1, undefined)).toBe("1 item");
 		expect(itemsLine(2, undefined)).toBe("2 items");
+	});
+});
+
+describe("picksAfterRefusal", () => {
+	test("starts again when an item is gone: no list shows it to take it out", () => {
+		const gone = new ApiError(409, "ITEM_UNAVAILABLE", "No longer available");
+		expect(picksAfterRefusal(rows(3), gone)).toEqual([]);
+	});
+
+	test("keeps the pick for the next try after any other error", () => {
+		const picked = rows(3);
+		for (const error of [
+			new TypeError("Failed to fetch"),
+			new ApiError(409, "LOTTERY_ENDED", "This lottery has ended."),
+		]) {
+			expect(picksAfterRefusal(picked, error)).toBe(picked);
+		}
 	});
 });

@@ -18,7 +18,7 @@ import { ME_QUERY_KEY } from "@/lib/live/query-keys";
 import { toastSignedOut } from "@/lib/signed-out";
 import { toast } from "@/lib/toast";
 import { putView } from "../tables/put-view";
-import type { HeldRound, SoloRound } from "./solo-state";
+import { type HeldRound, type SoloRound, withRound } from "./solo-state";
 
 /** What a game shows its player; the same shape for all three. */
 export interface SoloView<Round extends SoloRound> {
@@ -110,6 +110,12 @@ export function useSoloAction<
 		},
 		onSuccess: (view, body) => {
 			attempt.reset();
+			// No live hint tells the lists of rounds of this one: they are read
+			// again when the player opens them.
+			queryClient.invalidateQueries({
+				queryKey: soloKey(game),
+				refetchType: "none",
+			});
 			putView(queryClient, viewKey(game), view);
 			onDone(view, body);
 		},
@@ -157,13 +163,15 @@ export function useHeldRounds<Round extends SoloRound>() {
 		queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
 	};
 	const hold = (round: Round) => {
-		setHeld((before) =>
-			[...before, { answeredAt: Date.now(), landed: false, round }].slice(-KEPT)
-		);
+		const answeredAt = Date.now();
+		setHeld((before) => withRound(before, round, answeredAt).slice(-KEPT));
 		timers.current.set(
 			round.number,
 			setTimeout(() => land(round.number), LAND_BY_MS)
 		);
+		// A read that is on its way may be from before this bet, and one that just
+		// came in may have it already. Only one from now on is sure to have it.
+		queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
 	};
 	return { held, hold, land };
 }

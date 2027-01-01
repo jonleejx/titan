@@ -20,6 +20,7 @@ import {
 	roundMark,
 	SOLO_CHIPS,
 	slideOdds,
+	withRound,
 } from "./solo-state";
 
 const BASE = {
@@ -139,6 +140,17 @@ describe("the balance while a ball falls", () => {
 		expect(
 			shownBalance({ balance: 109, held: held({}), readAt: 300, waiting: 0 })
 		).toBe(90);
+	});
+
+	// A double press sends one bet, but both presses get its answer.
+	test("a round that is told twice is one bet", () => {
+		const once = withRound([], PLINKO, 200);
+		const twice = withRound(once, PLINKO, 201);
+		expect(twice).toEqual(held({}));
+		expect(
+			shownBalance({ balance: 100, held: twice, readAt: 100, waiting: 0 })
+		).toBe(90);
+		expect(withRound(twice, { ...PLINKO, number: 8 }, 202)).toHaveLength(2);
 	});
 });
 

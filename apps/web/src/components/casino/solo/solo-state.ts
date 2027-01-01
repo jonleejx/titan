@@ -139,6 +139,16 @@ export interface HeldRound<Round extends SoloRound> extends HeldCoins {
 	round: Round;
 }
 
+/** With a round that was just answered; once, also when that is told twice. */
+export const withRound = <Round extends SoloRound>(
+	held: readonly HeldRound<Round>[],
+	round: Round,
+	answeredAt: number
+): readonly HeldRound<Round>[] =>
+	held.some((one) => one.round.number === round.number)
+		? held
+		: [...held, { answeredAt, landed: false, round }];
+
 /** What stands in the list of last rounds, in hundredths. */
 export function roundMark(round: SoloRound): {
 	multiplier: number;

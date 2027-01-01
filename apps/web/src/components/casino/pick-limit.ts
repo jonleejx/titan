@@ -1,6 +1,7 @@
 // How many items a pick may hold (a giveaway takes up to GIVEAWAY_RULES.maxItems,
 // a lottery contribution up to LOTTERY_RULES.maxItems): picks up to the
 // limit ("Add all"), and the line under the form that names it.
+import { ApiError } from "@/lib/api-client";
 import { formatNumberFull } from "@/lib/format";
 
 /**
@@ -39,6 +40,14 @@ export const stillThere = <T extends { id: string }>(
 	const there = new Set(list.map((i) => i.id));
 	return picked.filter((i) => there.has(i.id));
 };
+
+/**
+ * The picks after the server refused them. An item that is gone (sold or
+ * traded in another tab) is in no list any more, so nobody could take it out:
+ * the pick starts again. Any other error keeps it for the next try.
+ */
+export const picksAfterRefusal = <T>(picked: T[], error: unknown): T[] =>
+	error instanceof ApiError && error.code === "ITEM_UNAVAILABLE" ? [] : picked;
 
 /** Every copy of every group as an item of its own ("Select all"), with its own number. */
 export const copiesOf = <T extends { id: string; serial?: number | null }>(
