@@ -6,6 +6,7 @@ import type {
 import { quoted } from "@hype/contracts/item-tags";
 import { itemTypeName } from "@hype/contracts/item-type-names";
 import { strangeLine } from "@hype/contracts/strange";
+import { useQueryClient } from "@tanstack/react-query";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Button } from "heroui-native/button";
 import { useEffect } from "react";
@@ -37,7 +38,7 @@ import { formatCredits, formatCreditsFull, htmlToText } from "@/lib/format";
 import { isStuckItem, itemElsewhere } from "@/lib/inventory";
 import { copyMarks, copyName } from "@/lib/item-copy";
 import { openScreen } from "@/lib/navigate";
-import { paths } from "@/lib/query-keys";
+import { keys, paths } from "@/lib/query-keys";
 
 // A crash in this screen keeps the header / tab bar and offers "Go home".
 export { ErrorFallback as ErrorBoundary } from "@/components/error-fallback";
@@ -223,17 +224,25 @@ export default function InventoryItemScreen() {
 	const inspect = useApi<InspectResult>(
 		userId && id ? paths.inventoryItem(id) : null
 	);
+	const queryClient = useQueryClient();
 	const opened = inspect.data !== undefined;
 	// Opening a new copy takes its "new" mark off, as on the website (#226).
+	// The list under this page still shows the mark, so it loads again (#6481).
 	// The item itself opened fine, so a failure says nothing.
 	useEffect(() => {
 		if (opened && id) {
-			apiFetch(paths.inventorySeen, {
+			apiFetch<{ updated: number }>(paths.inventorySeen, {
 				body: { ids: [id] },
 				method: "POST",
-			}).catch(() => undefined);
+			})
+				.then(({ updated }) =>
+					updated > 0
+						? queryClient.invalidateQueries({ queryKey: keys.inventory() })
+						: undefined
+				)
+				.catch(() => undefined);
 		}
-	}, [id, opened]);
+	}, [id, opened, queryClient]);
 
 	if (!userId) {
 		return <SignInPrompt message="Sign in to manage your items." />;

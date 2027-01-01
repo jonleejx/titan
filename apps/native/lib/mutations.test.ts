@@ -122,6 +122,25 @@ describe("replayed mutations report their outcome", () => {
 		]);
 	});
 
+	test("a session that ended on the server reads as signed out", async () => {
+		onReplayOutcome(() => undefined)(); // drain the earlier tests' outcomes
+		const restored = await restoredClient({
+			...attempt("user-a"),
+			req: { method: "POST", path: "/api/forum/threads/t1/comments" },
+		});
+		restored.wire(
+			"user-a",
+			new ApiError(401, "UNAUTHORIZED", "Sign in required")
+		);
+		onlineManager.setOnline(true);
+		await restored.after.resumePausedMutations().catch(() => undefined);
+		const seen: ReplayOutcome[] = [];
+		onReplayOutcome((outcome) => seen.push(outcome))();
+		expect(seen.map(replayCopy)).toEqual([
+			"Your forum reply failed and your text is saved: You were signed out",
+		]);
+	});
+
 	test("success and failure reach the shell, also when it subscribes late", async () => {
 		onReplayOutcome(() => undefined)(); // drain the earlier tests' outcomes
 		const buy: ApiAttempt = {

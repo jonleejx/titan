@@ -18,6 +18,7 @@ import {
 	ApiError,
 	attemptFinished,
 	type HttpMethod,
+	isUnauthorized,
 	outcomeUncertain,
 } from "./request";
 
@@ -297,6 +298,9 @@ export interface ReplayDeps {
 	send: (req: ApiRequest, idempotencyKey: string) => Promise<unknown>;
 }
 
+/** Why an action that waited for a connection was not sent. */
+const SIGNED_OUT = "You were signed out";
+
 /**
  * Give every `["api-mutation", …]` mutation a `mutationFn` built from its
  * attempt, so mutations restored from AsyncStorage can run (live hook
@@ -317,7 +321,7 @@ export function registerMutationReplay(
 				throw new ReplayDroppedError();
 			}
 			if (userId === null) {
-				throw new ReplayNotSentError("You were signed out");
+				throw new ReplayNotSentError(SIGNED_OUT);
 			}
 			if (a.userId !== userId) {
 				throw new ReplayDroppedError();
@@ -327,7 +331,14 @@ export function registerMutationReplay(
 					"It waited more than a day for a connection, so it was not sent"
 				);
 			}
-			return deps.send(a.req, a.key);
+			try {
+				return await deps.send(a.req, a.key);
+			} catch (error) {
+				// The app still held the session, the server had ended it (#6439).
+				throw isUnauthorized(error)
+					? new ReplayNotSentError(SIGNED_OUT)
+					: error;
+			}
 		},
 		onError: async (error: Error, attempt: unknown) => {
 			const made = attempt as ApiAttempt | undefined;
