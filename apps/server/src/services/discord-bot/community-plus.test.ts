@@ -21,6 +21,7 @@ const { call, linkDiscord, steamIds, userIds } = await bootBotApi();
 const { BanModel, DiscordRoleStateModel, ProfileModel, UserModel } =
 	await import("@hype/db");
 const { clearEndedBans } = await import("../admin/ended-bans");
+const { withTransaction } = await import("@hype/db/lib/tx");
 const { extendPlus, shortenPlus } = await import("../commerce/plus");
 const { savePlayerSettings } = await import("../core/player-settings");
 const { liftOnSite } = await import("../discord-bans/site");
@@ -174,6 +175,21 @@ describe("the Titan+ role", () => {
 		);
 		await clearEndedBans();
 		expect(await dueAtOnce(ID.alpha)).toBe(true);
+
+		await setPlus("Alpha", new Date(0));
+		expect(await rolesOf(ID.alpha)).toEqual([]);
+		await report(ID.alpha, 0);
+	});
+
+	test("a purchase asks for the look only once it is saved", async () => {
+		await withTransaction(async (session) => {
+			await extendPlus(userIds.Alpha, DAY, session);
+			// A look now would still see no Titan+.
+			await new Promise((r) => setTimeout(r, 200));
+			expect(await nextAt(ID.alpha)).toBeUndefined();
+		});
+		expect(await dueAtOnce(ID.alpha)).toBe(true);
+		expect(await rolesOf(ID.alpha)).toEqual([ROLE.plus]);
 
 		await setPlus("Alpha", new Date(0));
 		expect(await rolesOf(ID.alpha)).toEqual([]);
