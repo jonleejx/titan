@@ -8,8 +8,6 @@ import {
 	layersOf,
 	PRESET_ID_MAX,
 } from "@hype/contracts/loadout-presets";
-import { isMiniHatSlot, MINI_HAT_SLOT_IDS } from "@hype/contracts/mini-hats";
-import { otherNameTagSlot } from "@hype/contracts/name-tags";
 import { PET_SLOT_ID } from "@hype/contracts/pets";
 import { TITLE_SLOT_ID } from "@hype/contracts/player-titles";
 import { isWornMedal, WORN_MEDAL_SLOT_ID } from "@hype/contracts/worn-medals";
@@ -46,7 +44,7 @@ import {
 } from "./pets/pet-slot";
 import { takeOffLostPetTitles } from "./pets/title-slot";
 import { assertOwnPreset, invalidPreset } from "./presets/list";
-import { chosenAfter } from "./slot-choice";
+import { chosenAfter, partnerSlots } from "./slot-choice";
 import { NOT_WRAPPED, refuseIfWrapped } from "./wrapped";
 
 type ObjectId = mongoose.Types.ObjectId;
@@ -265,10 +263,8 @@ export function equipItem(
 }
 
 /**
- * One name tag is never worn in both name tag slots, and one mini hat copy
- * (#1998) never in two of the six hat slots: equipping it into one takes it out
- * of the other (same preset), in the same transaction. Returns the slot it was
- * taken from, or null.
+ * Takes a name tag or mini hat out of the other slot it is in (`partnerSlots`),
+ * in the same transaction. Returns that slot, or null.
  */
 async function moveFromPartnerSlot(
 	owner: Owner,
@@ -277,24 +273,15 @@ async function moveFromPartnerSlot(
 	copy: { _id: ObjectId; itemId: ObjectId },
 	session: ClientSession
 ): Promise<number | null> {
-	const inPreset = { preset, userId: owner.userId };
-	if (isMiniHatSlot(slot)) {
-		const others = MINI_HAT_SLOT_IDS.filter((one) => one !== slot);
-		const taken = await LoadoutSlotModel.findOneAndDelete(
-			{ ...inPreset, inventoryId: copy._id, slot: { $in: others } },
-			{ session }
-		).lean();
-		return taken?.slot ?? null;
-	}
-	const other = otherNameTagSlot(slot);
-	if (other === null) {
+	const partner = partnerSlots(slot, copy);
+	if (!partner) {
 		return null;
 	}
-	const res = await LoadoutSlotModel.deleteOne(
-		{ ...inPreset, itemId: copy.itemId, slot: other },
+	const taken = await LoadoutSlotModel.findOneAndDelete(
+		{ ...partner, preset, userId: owner.userId },
 		{ session }
-	);
-	return res.deletedCount > 0 ? other : null;
+	).lean();
+	return taken?.slot ?? null;
 }
 
 /**

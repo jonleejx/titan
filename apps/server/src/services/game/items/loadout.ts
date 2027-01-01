@@ -201,10 +201,8 @@ export function titleChanged(
 async function refuseOlder(
 	ctx: EventCtx,
 	userId: ObjectId,
-	layer: number,
-	slot: number
+	where: Parameters<typeof isChosenAfter>[1]
 ): Promise<void> {
-	const where = { layer, slot };
 	if (await isChosenAfter(userId, where, ctx.occurredAt, ctx.session)) {
 		ctx.reject("NEWER_CHOICE", "A newer choice is in this slot.");
 	}
@@ -255,7 +253,7 @@ async function equipRandom(
 		classType,
 		ctx.session
 	);
-	await refuseOlder(ctx, owner.userId, layer, spec.id);
+	await refuseOlder(ctx, owner.userId, { layer, slot: spec.id });
 	await randomizeSlot(owner, layer, spec.id, ctx.session, ctx.occurredAt);
 	await rollRandomSlots(ctx, owner, layer, { only: [key] });
 	await dropShuffled(owner.userId, preset, layer, key, ctx.session);
@@ -295,7 +293,8 @@ export function registerLoadoutEvents(): void {
 			return ctx.reject("NOT_EQUIPPABLE", "This item cannot be equipped.");
 		}
 		const layer = await layerFor(owner.userId, preset, key, p.class, session);
-		await refuseOlder(ctx, owner.userId, layer, spec.id);
+		const where = { copy: row ?? undefined, layer, slot: spec.id };
+		await refuseOlder(ctx, owner.userId, where);
 		await equipItem(owner, p.inventoryId as string, layer, spec.id, {
 			chosenAt: ctx.occurredAt,
 		});
@@ -324,7 +323,7 @@ export function registerLoadoutEvents(): void {
 			p.class,
 			session
 		);
-		await refuseOlder(ctx, owner.userId, layer, spec.id);
+		await refuseOlder(ctx, owner.userId, { layer, slot: spec.id });
 		await unequipSlot(owner, layer, spec.id);
 		await dropRoll(owner.userId, layer, p.slot, session);
 		await dropShuffled(owner.userId, preset, layer, p.slot, session);
