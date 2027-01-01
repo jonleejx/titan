@@ -69,6 +69,7 @@ SP=$TMP/ff2/addons/sourcemod/scripting
 	grep -q 'titan#5934' "$SP/freak_fortress_2/core/sdkhooks.sp" && grep -q 'titan#5936' "$SP/freak_fortress_2/core/weapons.sp" &&
 	grep -q 'titan#6117' "$SP/freak_fortress_2/core/music.sp" && grep -q 'titan#6531' "$SP/freak_fortress_2/core/menu.sp" &&
 	(( $(grep -c 'titan#6531' "$SP/freak_fortress_2/core/preference.sp") == 3 )) &&
+	grep -q 'titan#6833' "$SP/freak_fortress_2/vscript.sp" && grep -q 'VScript_MapStart' "$SP/freak_fortress_2.sp" &&
 	grep -A2 'titan#6298' "$SP/freak_fortress_2/core/client.sp" | grep -q 'GetBool("crits", value' ||
 	die "respawn.patch changed nothing"
 # The revision of the release for all that FF2 compares and shows, our build only in the plugin's own version.
