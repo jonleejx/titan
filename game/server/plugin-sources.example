@@ -15,6 +15,7 @@ delay 30
 # Machine-Attacks stable   (every server with Machine Attacks maps, titantf/titan#1201)
 # Zombie-Mod stable        (the Multi-Mod server: setup-addons.sh puts the plugin in plugins/disabled, titantf/titan#1755)
 # Bowling stable           (the Multi-Mod and the Idle server, titantf/titan#5375)
+# Total-Mayhem stable      (the Multi-Mod server, for its deathmatch and minigame maps, titantf/Total-Mayhem#2)
 # titan stable
 # Not Weapon-Multipliers on a server that setup.sh built: its tf2x10/tf2x1000 need the TF2Items extension, titan's own
 # builds (game/server/plugins) do not.
