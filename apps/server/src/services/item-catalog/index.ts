@@ -27,7 +27,9 @@ import {
 } from "../commerce/item-sales";
 import { itemRefFilter } from "../commerce/items";
 import { legacyIdFilter } from "../inventory/catalog";
+import { storeCatalog } from "../inventory/catalog-cache";
 import { chestDropFilter } from "../inventory/chests";
+import { bookItemIds } from "../inventory/collection-sections";
 import { ownCopy } from "../inventory/own-copy";
 import { listedByItem } from "../inventory/staff-items/facts";
 import { sellableCopyId } from "../market/sellable-copy";
@@ -315,15 +317,17 @@ export async function catalogDetail(
 		itemCirculation(String(doc._id)),
 		itemSales(String(doc._id)),
 	]);
-	const [variants, setItems, live] = await Promise.all([
+	const [variants, setItems, live, book] = await Promise.all([
 		related({ $or: [{ _id: family }, { parentId: family }] }, id),
 		series ? related(legacyIdFilter(series.set), id) : [],
 		liveWays(String(doc._id), listed),
+		storeCatalog([String(doc._id)]),
 	]);
 	const ways = live ?? [];
 	return {
 		chest: chestDropFilter(doc, false) !== null,
 		circulation,
+		inBook: bookItemIds(book).has(String(doc._id)),
 		item: {
 			...toCatalogItem(doc, ways),
 			market: listed ? { listed: listed.n, lowest: listed.lowest } : NO_MARKET,

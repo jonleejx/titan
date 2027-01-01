@@ -11,6 +11,7 @@ import {
 	PRESETS_GUARD,
 	type PresetMoment,
 	type PresetUndo,
+	presetNameFits,
 	presetNameKey,
 	presetNameOf,
 	presetOfLayer,
@@ -197,15 +198,18 @@ async function copyWhole(
 	to.perClass = from.perClass;
 }
 
-/** "Medic 2" for a copy of "Medic", within the length of a name. */
+/** "Medic 2" for a copy of "Medic", within the room a name has. */
 function copyName(list: PresetList, name: string): string {
 	const used = new Set(
 		list.presets.map((one) => presetNameKey(presetNameOf(one)))
 	);
 	for (let n = 2; ; n += 1) {
 		const end = ` ${n}`;
-		const next =
-			[...name].slice(0, PRESET_NAME_MAX - end.length).join("") + end;
+		const kept = [...name].slice(0, PRESET_NAME_MAX - end.length);
+		while (!presetNameFits(kept.join("") + end)) {
+			kept.pop();
+		}
+		const next = kept.join("") + end;
 		if (!used.has(presetNameKey(next))) {
 			return next;
 		}

@@ -1,5 +1,6 @@
 // The cards of the Weapondex (#4586): each weapon once, none left out.
 import { afterEach, beforeEach, expect, test } from "bun:test";
+import type { WeaponDexCard } from "@hype/contracts/weapons/dex";
 
 import { setupHistoryDb } from "../inventory/history-test-helpers";
 import { WEAPON_POOL } from "../inventory/random-weapons/pool";
@@ -48,6 +49,24 @@ test("a weapon that nobody can get says so", async () => {
 		expect(obtainable).toBe(sources.includes("finds") || drops === true);
 		expect(tiers.length > 0).toBe(obtainable);
 	}
+});
+
+test("the robots of a weapon are on its page once each, as counted (#6476)", async () => {
+	const count = ({ robots }: WeaponDexCard) => robots?.robots ?? 0;
+	const [most] = (await weaponDexCards()).sort((a, b) => count(b) - count(a));
+	if (!most) {
+		throw new Error("no cards");
+	}
+	const shown: string[] = [];
+	for (let page = 1, pages = 1; page <= pages; page += 1) {
+		// biome-ignore lint/performance/noAwaitInLoops: a page after the other
+		const found = await weaponRobots(most.id, { drops: false, page });
+		({ pages } = found);
+		expect(found.total).toBe(count(most));
+		shown.push(...found.robots.map((robot) => JSON.stringify(robot)));
+	}
+	expect(shown).toHaveLength(count(most));
+	expect(new Set(shown).size).toBe(shown.length);
 });
 
 test("the filter by robot finds the weapons on the robots' own list", async () => {

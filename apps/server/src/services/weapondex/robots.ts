@@ -44,6 +44,8 @@ interface Carried {
 	/** What the robot is called. */
 	name: string;
 	noDrop: WeaponNoDrop | null;
+	/** What its row shows: two robots with the same are one row (#6476). */
+	shows: string;
 }
 
 export interface RobotIndex {
@@ -70,13 +72,18 @@ function linesOf(mission: string): string[] | undefined {
 	return (twin ? MISSIONS[twin] : text)?.split("\n").filter(Boolean);
 }
 
+type Weapon = MissionWeapons["robots"][number]["weapons"][number];
+
+const statsOf = (attributes: Weapon["attributes"]) =>
+	statLines(attributes.map(([stat, value]) => ({ name: stat, value })));
+
 /** A robot without a name of its own has the one of its class. */
 const robotName = ({ cls, name }: MissionRobot): string =>
 	name || cls.charAt(0).toUpperCase() + cls.slice(1);
 
 function noDropOf(
 	{ buster }: MissionRobot,
-	{ use }: MissionWeapons["robots"][number]["weapons"][number],
+	{ use }: Weapon,
 	entity: string
 ): WeaponNoDrop | null {
 	if (buster) {
@@ -88,25 +95,72 @@ function noDropOf(
 	return isHoldable(entity) ? null : "weapon";
 }
 
+/** The stats as they show; the files repeat the same few over and over. */
+const shownStats = new Map<string, string>();
+
+function statsText(attributes: Weapon["attributes"]): string {
+	if (attributes.length === 0) {
+		return "";
+	}
+	const raw = JSON.stringify(attributes);
+	const known = shownStats.get(raw);
+	if (known !== undefined) {
+		return known;
+	}
+	const text = statsOf(attributes)
+		.map((stat) => stat.text)
+		.join("\n");
+	shownStats.set(raw, text);
+	return text;
+}
+
 function carriedOn(mission: string, line: string): Carried[] {
 	return robotsOf(line).flatMap((robot) =>
 		robot.weapons.flatMap((weapon, at) => {
 			const card = cardWeapon(weapon.id);
-			return card
-				? [
-						{
-							at,
-							card: card.id,
-							custom: weapon.attributes.length > 0,
-							line,
-							mission,
-							name: robotName(robot),
-							noDrop: noDropOf(robot, weapon, card.entity),
-						},
-					]
-				: [];
+			if (!card) {
+				return [];
+			}
+			const name = robotName(robot);
+			const noDrop = noDropOf(robot, weapon, card.entity);
+			return [
+				{
+					at,
+					card: card.id,
+					custom: weapon.attributes.length > 0,
+					line,
+					mission,
+					name,
+					noDrop,
+					shows: JSON.stringify([
+						card.id,
+						name,
+						robot.cls,
+						robot.giant,
+						weapon.use,
+						waveText(robot.waves),
+						weapon.title,
+						noDrop,
+						statsText(weapon.attributes),
+					]),
+				},
+			];
 		})
 	);
+}
+
+/** The rows of a mission, those that show the same as one. */
+function rowsOn(mission: string, lines: readonly string[]): Carried[] {
+	const rows = new Map<string, Carried>();
+	for (const row of lines.flatMap((line) => carriedOn(mission, line))) {
+		const same = rows.get(row.shows);
+		if (same) {
+			same.custom ||= row.custom;
+		} else {
+			rows.set(row.shows, row);
+		}
+	}
+	return [...rows.values()];
 }
 
 async function readIndex(): Promise<RobotIndex> {
@@ -126,7 +180,7 @@ async function readIndex(): Promise<RobotIndex> {
 			continue;
 		}
 		missions.set(id, { id, map, name });
-		for (const row of lines.flatMap((line) => carriedOn(id, line))) {
+		for (const row of rowsOn(id, lines)) {
 			names.add(row.name);
 			const rows = byCard.get(row.card);
 			if (rows) {
@@ -226,9 +280,7 @@ async function robotView(
 			mission: { id: played.id, name: played.name },
 			name,
 			noDrop,
-			stats: statLines(
-				weapon.attributes.map(([stat, value]) => ({ name: stat, value }))
-			),
+			stats: statsOf(weapon.attributes),
 			title: weapon.title ?? null,
 			use: weapon.use,
 			waves: waveText(robot.waves).replaceAll(" ", ", "),

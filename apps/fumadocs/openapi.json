@@ -25224,7 +25224,7 @@
 				},
 				"tags": ["gallery"],
 				"summary": "One page of a picture wall (weare or history) or of the players' screenshots of maps (maps, one map with map=), newest first (or last added first with order=added), with the totals per year",
-				"parameters": [{"in":"path","name":"set","required":true,"schema":{"type":"string","enum":["weare","history","maps"]}},{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":64,"pattern":"^[0-9A-Za-z_-]+$"}},{"in":"query","name":"limit","required":false,"schema":{"default":500,"type":"integer","minimum":1,"maximum":1000}},{"in":"query","name":"map","required":false,"schema":{"type":"string","maxLength":100,"pattern":"^\\w[\\w.-]{0,127}$"}},{"in":"query","name":"order","required":false,"schema":{"type":"string","const":"added"}},{"in":"query","name":"year","required":false,"schema":{"type":"integer","minimum":2000,"maximum":2100}}]
+				"parameters": [{"in":"path","name":"set","required":true,"schema":{"type":"string","enum":["weare","history","maps"]}},{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":64,"pattern":"^[0-9A-Za-z_-]+$"}},{"in":"query","name":"limit","required":false,"schema":{"default":500,"type":"integer","minimum":1,"maximum":1000}},{"in":"query","name":"map","required":false,"schema":{"type":"string","maxLength":100,"pattern":"^\\w[\\w.!-]{0,127}$"}},{"in":"query","name":"order","required":false,"schema":{"type":"string","const":"added"}},{"in":"query","name":"year","required":false,"schema":{"type":"integer","minimum":2000,"maximum":2100}}]
 			}
 		},
 		"/api/gallery/submissions": {
@@ -34492,6 +34492,7 @@
 									"properties": {
 										"chest": {"type":"boolean"},
 										"circulation": {"type":"object","properties":{"copies":{"type":"number"},"owners":{"type":"number"}},"required":["copies","owners"],"additionalProperties":false},
+										"inBook": {"type":"boolean"},
 										"item": {
 											"type": "object",
 											"properties": {
@@ -34534,7 +34535,7 @@
 										"variants": {"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"image":{"type":"string"},"name":{"type":"string"},"quality":{"type":"string"},"slug":{"type":"string"},"type":{"type":"string"}},"required":["id","image","name","quality","slug","type"],"additionalProperties":false}},
 										"ways": {"type":"array","items":{"type":"object","properties":{"chance":{"type":["number","null"]},"detail":{"type":"string"},"href":{"type":["string","null"]},"label":{"type":"string"},"price":{"anyOf":[{"type":"object","properties":{"amount":{"type":"number"},"currency":{"type":"string","enum":["credits","gems"]}},"required":["amount","currency"],"additionalProperties":false},{"type":"null"}]},"source":{"type":"string","enum":["shop","supply","giftShop","battlePass","campaign","contract","craft","chest","event","drop","reward","title","staff","market","workshop"]},"state":{"type":"string","enum":["now","past","info"]}},"required":["chance","detail","href","label","price","source","state"],"additionalProperties":false}}
 									},
-									"required": ["chest","circulation","item","sales","setItems","variants","ways"],
+									"required": ["chest","circulation","inBook","item","sales","setItems","variants","ways"],
 									"additionalProperties": false
 								}
 							}
@@ -36195,7 +36196,7 @@
 				},
 				"tags": ["maps"],
 				"summary": "One map: pictures, rating, play numbers, top players, records and heatmap",
-				"parameters": [{"in":"path","name":"name","required":true,"schema":{"type":"string","pattern":"^\\w[\\w.-]{0,127}$"}}]
+				"parameters": [{"in":"path","name":"name","required":true,"schema":{"type":"string","pattern":"^\\w[\\w.!-]{0,127}$"}}]
 			}
 		},
 		"/api/maps/covers": {"get":{"operationId":"get_api_maps_covers","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"covers":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}},"required":["covers"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["maps"],"summary":"Every map's picture, by lower-case BSP name"}},
@@ -55499,7 +55500,7 @@
 				},
 				"tags": ["servers"],
 				"summary": "What players wrote about a map with !feedback, newest first",
-				"parameters": [{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":512}},{"in":"query","name":"limit","required":false,"schema":{"default":20,"type":"integer","minimum":1,"maximum":100}},{"in":"query","name":"map","required":true,"schema":{"type":"string","pattern":"^\\w[\\w.-]{0,127}$"}}],
+				"parameters": [{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":512}},{"in":"query","name":"limit","required":false,"schema":{"default":20,"type":"integer","minimum":1,"maximum":100}},{"in":"query","name":"map","required":true,"schema":{"type":"string","pattern":"^\\w[\\w.!-]{0,127}$"}}],
 				"security": [{"session":[]}],
 				"x-required-role": "mod"
 			}
@@ -58740,7 +58741,7 @@
 		},
 		"/api/servers/join": {"get":{"operationId":"get_api_servers_join","responses":{"302":{"description":"Redirect","headers":{"Location":{"schema":{"type":"string"}}}},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"summary":"Join a server by its titan.tf name","description":"Redirects to steam://connect/<ip:port> of a titan.tf server name, because Steam can't join by name.","parameters":[{"in":"query","name":"address","required":true,"schema":{"type":"string","maxLength":260}}]}},
 		"/api/servers/maps": {"get":{"operationId":"get_api_servers_maps","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"parameters":[{"in":"query","name":"scope","required":false,"schema":{"default":"year","type":"string","enum":["year","newest","all"]}}]}},
-		"/api/servers/maps/info/{map}": {"get":{"operationId":"get_api_servers_maps_info_map","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"parameters":[{"in":"path","name":"map","required":true,"schema":{"type":"string","pattern":"^\\w[\\w.-]{0,127}$"}}]}},
+		"/api/servers/maps/info/{map}": {"get":{"operationId":"get_api_servers_maps_info_map","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"parameters":[{"in":"path","name":"map","required":true,"schema":{"type":"string","pattern":"^\\w[\\w.!-]{0,127}$"}}]}},
 		"/api/servers/maps/requests": {
 			"post": {
 				"operationId": "post_api_servers_maps_requests",
