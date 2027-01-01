@@ -188,7 +188,10 @@ export const later = (from: Date, days: number): Date =>
 
 /** The settings as staff have them; everything else is the default. */
 export async function setRun(
-	settings: Omit<Partial<HuntSettings>, "queue"> & { queue?: Id[] }
+	settings: Omit<Partial<HuntSettings>, "queue"> & {
+		dropsFrom?: Date | null;
+		queue?: Id[];
+	}
 ): Promise<void> {
 	await HuntSettingsModel.updateOne(
 		{ key: "hunt" },

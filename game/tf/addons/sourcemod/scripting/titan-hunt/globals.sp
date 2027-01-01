@@ -1,4 +1,5 @@
-// titan-hunt: shared state. One card at most is here at a time.
+// titan-hunt: shared state. One card at most is hidden here at a time; the
+// dropped ones are in ground.sp.
 
 #define HUNT_POLL_SECONDS 30.0
 #define HUNT_FIRST_SECONDS 10.0     // the first question on a new map

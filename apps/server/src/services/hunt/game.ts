@@ -1,7 +1,8 @@
 // The Hunt (#387) as the game servers see it: which card this server hides
-// now, and the two events. A card has one copy: the claim is
-// one conditional write in the transaction that gives the item, so of two
-// players at once one gets it and the other is told it is gone.
+// now, what lies on its ground, and the events of a hidden card. A card has
+// one copy: the claim is one conditional write in the transaction that gives
+// the item, so of two players at once one gets it and the other is told it is
+// gone. A card that a dead holder dropped (./drop.ts) is claimed the same way.
 import { huntCardName } from "@hype/contracts/hunt";
 import { HuntCardModel, HuntModel, InventoryItemModel } from "@hype/db";
 import type {
@@ -14,6 +15,8 @@ import type { z } from "zod";
 
 import type { EventCtx } from "../game/core/registry";
 import { areaText, canHide } from "./clues";
+import { dropsForGame, groundOn } from "./drop";
+import { dropNews } from "./drop-notice";
 import {
 	cardsOf,
 	closePlacement,
@@ -23,6 +26,7 @@ import {
 	runningHunt,
 } from "./hunts";
 import { huntNews, unix } from "./news";
+import { huntSettings } from "./settings";
 
 /** `GET /api/game/v1/hunt`. Asking also says that the server is still there. */
 export async function gameHunt(
@@ -30,11 +34,14 @@ export async function gameHunt(
 	map: string,
 	now: Date = new Date()
 ): Promise<HuntGameResponse> {
-	const hunt = await runningHunt();
+	const [hunt, settings] = await Promise.all([runningHunt(), huntSettings()]);
 	const cards = hunt ? await cardsOf(hunt._id) : [];
+	const news = await huntNews(hunt, cards, now);
 	const answer: HuntGameResponse = {
 		card: null,
-		news: await huntNews(hunt, cards, now),
+		drops: await dropsForGame(hunt, cards, settings, now),
+		ground: await groundOn(cards, serverId, map, now),
+		news: [...news, ...(hunt ? dropNews(settings, now) : [])].slice(-8),
 		now: unix(now),
 	};
 	const mine = cards.find(
@@ -123,10 +130,15 @@ export async function applyHuntCardClaim(
 	const now = ctx.receivedAt;
 	const card = await HuntCardModel.findOneAndUpdate(
 		{
+			$or: [
+				{
+					"placement.id": p.placement,
+					"placement.serverId": ctx.server._id,
+				},
+				{ "drop.id": p.placement, "drop.serverId": ctx.server._id },
+			],
 			foundBy: null,
 			huntId: hunt._id,
-			"placement.id": p.placement,
-			"placement.serverId": ctx.server._id,
 		},
 		{
 			$set: {
@@ -152,11 +164,19 @@ export async function applyHuntCardClaim(
 			result: mine ? "yours" : "gone",
 		};
 	}
+	const dropped = card.drop?.id === p.placement ? card.drop : null;
 	// Staff ending the hunt at the same moment writes this row too: one of the
-	// two starts over and sees what the other did.
+	// two starts over and sees what the other did. Only a card that was hidden
+	// makes the next one wait.
 	const open = await HuntModel.updateOne(
 		{ _id: hunt._id, state: "running" },
-		{ $set: { nextAt: new Date(now.getTime() + hunt.gapMinutes * MINUTE_MS) } },
+		dropped
+			? { $inc: { moves: 1 } }
+			: {
+					$set: {
+						nextAt: new Date(now.getTime() + hunt.gapMinutes * MINUTE_MS),
+					},
+				},
 		{ session }
 	);
 	if (open.matchedCount === 0) {
@@ -189,7 +209,9 @@ export async function applyHuntCardClaim(
 		{ _id: card._id },
 		{
 			$set: {
-				foundMap: card.placement?.map ?? null,
+				drop: null,
+				foundMap: dropped?.map ?? card.placement?.map ?? null,
+				pickedUp: dropped !== null,
 				placement: null,
 				serial: copy.serial,
 			},

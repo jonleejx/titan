@@ -2,13 +2,20 @@
 // a minute. The answer has a card only for the one server that hides it now,
 // and news lines for every server. The server puts the card down, says where
 // (`hunt.card.placed`), and names the player who takes it (`hunt.card.claim`).
-// The website decides who gets it: there is one copy.
+// The website decides who gets it: there is one copy. A holder who dies drops
+// their cards there (`hunt.card.drop`, #6859), and taking one is the same claim.
 import { z } from "zod";
 
 import { defineEvent } from "../../registry";
 
 /** Name of one hiding place of one card. */
 const HuntPlacementId = z.string().min(1).max(31);
+
+/** Cards of a hunt, so also the most that lie on one server. */
+export const HUNT_CARDS_MAX = 9;
+
+/** Names one death on one server, made up by the plugin. */
+const HuntDeathId = z.string().min(1).max(31);
 
 export const HuntGameQuery = z.object({
 	/** The map that runs now (GetCurrentMap). */
@@ -28,6 +35,35 @@ export const HuntCardGameSchema = z.object({
 });
 export type HuntCardGame = z.infer<typeof HuntCardGameSchema>;
 
+/** A card on the ground of this server. */
+export const HuntGroundSchema = z.object({
+	card: z.number().int().min(1).max(HUNT_CARDS_MAX),
+	/** The `death` the plugin sent: it knows where that was. */
+	death: HuntDeathId,
+	/** Claim it with this as the `placement`. */
+	drop: HuntPlacementId,
+	/** Seconds until it goes back into play. */
+	left: z.number().int().min(0),
+	/** "Scout Card". */
+	name: z.string().max(63),
+});
+export type HuntGround = z.infer<typeof HuntGroundSchema>;
+
+export const HuntDropsGameSchema = z.object({
+	/** Who holds cards of this hunt, on any server or on none. */
+	holders: z
+		.array(
+			z.object({
+				cards: z.number().int().min(1).max(HUNT_CARDS_MAX),
+				steamId: z.string().max(31),
+			})
+		)
+		.max(HUNT_CARDS_MAX),
+	/** How long a card lies on the ground. */
+	seconds: z.number().int(),
+});
+export type HuntDropsGame = z.infer<typeof HuntDropsGameSchema>;
+
 export const HuntNewsSchema = z.object({
 	/** Unix seconds. */
 	at: z.number().int(),
@@ -44,6 +80,10 @@ export const HUNT_NEWS_SECONDS = 300;
 export const HuntGameResponseSchema = z.object({
 	/** The card this server hides now; null: take a card that is out away. */
 	card: HuntCardGameSchema.nullable(),
+	/** Cards drop when their holder dies; null while they don't. */
+	drops: HuntDropsGameSchema.nullable(),
+	/** What lies here now. Take a dropped card that is not in it away. */
+	ground: z.array(HuntGroundSchema).max(HUNT_CARDS_MAX),
 	/** Lines of the last five minutes, oldest first. */
 	news: z.array(HuntNewsSchema).max(8),
 	/** Unix seconds of this answer. */
@@ -104,7 +144,7 @@ export const HuntCardClaimResult = z.object({
 export const huntCardClaim = defineEvent({
 	class: "value",
 	description:
-		"A player touched the card of The Hunt (#387). There is one copy: the first claim gets it, every later one is `gone`. The game server only sends players who are alive, on a team, not AFK and no bot.",
+		"A player touched the card of The Hunt (#387), or one that a dead holder dropped (#6859: `placement` is its `drop`). There is one copy: the first claim gets it, every later one is `gone`. The game server only sends players who are alive, on a team, not AFK and no bot.",
 	domain: "presentation-gamemodes",
 	emitters: ["titan-hunt"],
 	immediate: true,
@@ -112,4 +152,33 @@ export const huntCardClaim = defineEvent({
 	payload: HuntCardClaimPayload,
 	result: HuntCardClaimResult,
 	type: "hunt.card.claim",
+});
+
+/** Why the cards drop. Everything but `death` happened in a fight. */
+export const HUNT_DROP_WHY = ["death", "left", "team", "class"] as const;
+
+export const HuntCardDropPayload = z.object({
+	death: HuntDeathId,
+	/** The map that runs now (GetCurrentMap), as in `GET /hunt`. */
+	map: z.string().min(1).max(128),
+	why: z.enum(HUNT_DROP_WHY),
+});
+export type HuntCardDrop = z.infer<typeof HuntCardDropPayload>;
+
+export const HuntCardDropResult = z.object({
+	/** What lies there now; empty: the player had none, nothing falls. */
+	cards: z.array(HuntGroundSchema).max(HUNT_CARDS_MAX),
+});
+
+export const huntCardDrop = defineEvent({
+	class: "value",
+	description:
+		"A player who holds cards of The Hunt died, or left a fight (#6859). All their cards of the running hunt leave them and lie on this server until somebody takes them (`hunt.card.claim`) or the time is up. Put cards down only after this answer: without it the player keeps them. The same `death` again gets the same answer.",
+	domain: "presentation-gamemodes",
+	emitters: ["titan-hunt"],
+	immediate: true,
+	limits: { perPlayerPerMinute: 20, perServerPerMinute: 60 },
+	payload: HuntCardDropPayload,
+	result: HuntCardDropResult,
+	type: "hunt.card.drop",
 });

@@ -13,20 +13,40 @@ import {
 	type CatalogItemDef,
 	ensureReleasedItems,
 } from "../inventory/released-items";
+import { utcText } from "./drop-rules";
 import type { Id } from "./hunts";
 
-/** The rule of #2027 in one line; `days` is null while no card goes back. */
-const ruleText = (days: number | null): string =>
-	days === null
+/** What the text of a card says besides its name. */
+export interface CardRules {
+	/** Days without play until it goes back; null while no card does. */
+	days: number | null;
+	/** It drops when its holder dies, from then on (#6859); null when not. */
+	dropsFrom: Date | null;
+}
+
+/** The rule of #6859 in one line. */
+function dropText(from: Date | null): string {
+	if (!from) {
+		return "";
+	}
+	return from > new Date()
+		? ` From ${utcText(from)} UTC it drops when its holder dies, and any player can pick it up.`
+		: " It drops when its holder dies, and any player can pick it up.";
+}
+
+/** The rules of #2027 and #6859, one line each. */
+const ruleText = ({ days, dropsFrom }: CardRules): string =>
+	dropText(dropsFrom) +
+	(days === null
 		? ""
-		: ` While the hunt runs, a card whose holder does not play for ${HUNT_KEEP_MINUTES} minutes in ${days} days goes back into play.`;
+		: ` While the hunt runs, a card whose holder does not play for ${HUNT_KEEP_MINUTES} minutes in ${days} days goes back into play.`);
 
-const cardText = (hunt: number, name: string, days: number | null): string =>
-	`The only ${name} of hunt ${hunt}. Hold all nine first and you win.${ruleText(days)}`;
+const cardText = (hunt: number, name: string, rules: CardRules): string =>
+	`The only ${name} of hunt ${hunt}. Hold all nine first and you win.${ruleText(rules)}`;
 
-const huntCardItems = (hunt: number, days: number | null): CatalogItemDef[] =>
+const huntCardItems = (hunt: number, rules: CardRules): CatalogItemDef[] =>
 	HUNT_CARDS.map(({ card, image, name }) => ({
-		description: cardText(hunt, name, days),
+		description: cardText(hunt, name, rules),
 		function: "hunt-card",
 		image,
 		legacyId: huntCardLegacyId(hunt, card),
@@ -39,9 +59,9 @@ const huntCardItems = (hunt: number, days: number | null): CatalogItemDef[] =>
 /** Adds the nine cards of a hunt when they are missing; all nine, in order. */
 export async function ensureHuntCards(
 	hunt: number,
-	days: number | null
+	rules: CardRules
 ): Promise<{ card: number; itemId: Id }[]> {
-	await ensureReleasedItems(huntCardItems(hunt, days));
+	await ensureReleasedItems(huntCardItems(hunt, rules));
 	const rows = await StoreItemModel.find(
 		{
 			legacyId: {
@@ -66,7 +86,7 @@ export async function ensureHuntCards(
 /** The rule changed while this hunt runs: its cards say the new one. */
 export async function rewriteCardText(
 	hunt: number,
-	days: number | null
+	rules: CardRules
 ): Promise<void> {
 	await StoreItemModel.bulkWrite(
 		HUNT_CARDS.map(({ card, name }) => ({
@@ -75,7 +95,7 @@ export async function rewriteCardText(
 					legacyId: huntCardLegacyId(hunt, card),
 					type: HUNT_CARD_TYPE,
 				},
-				update: { $set: { description: cardText(hunt, name, days) } },
+				update: { $set: { description: cardText(hunt, name, rules) } },
 			},
 		}))
 	);

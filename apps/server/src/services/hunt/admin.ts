@@ -260,7 +260,7 @@ export async function cancelHunt(
 		}
 		await HuntCardModel.updateMany(
 			{ huntId: hunt._id },
-			{ $set: { placement: null } },
+			{ $set: { drop: null, placement: null } },
 			{ session }
 		);
 		await logStaffAction(

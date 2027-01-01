@@ -1,7 +1,9 @@
 // The Hunt (#387), every minute: ends a hunt whose time is up, starts the
-// next one, takes cards back from holders who stopped playing (#2027), hides
-// the next card, and tells Discord. A missed or repeated run changes nothing
+// next one, takes cards back from holders who stopped playing (#2027) and off
+// the ground (#6859), hides the next card, and tells holders and Discord. A missed or repeated run changes nothing
 // twice, and one step that fails does not hold up the others.
+import { returnDropped } from "../services/hunt/drop";
+import { tellDropsSoon } from "../services/hunt/drop-notice";
 import { endDueHunt } from "../services/hunt/end";
 import { announceHunt, announceWin } from "../services/hunt/notices";
 import { tendHunt } from "../services/hunt/place";
@@ -60,11 +62,21 @@ async function tend(ctx: JobContext) {
 	return stats;
 }
 
+async function returnFromGround(ctx: JobContext) {
+	const back = await returnDropped();
+	if (back > 0) {
+		ctx.log("nobody took these cards of The Hunt: back in play", { back });
+	}
+	return back;
+}
+
 /** In the order they run. */
 const STEPS: [string, (ctx: JobContext) => Promise<unknown>][] = [
 	["ended", end],
 	["started", start],
 	["returns", returnCards],
+	["ground", returnFromGround],
+	["dropsSoon", () => tellDropsSoon()],
 	["tended", tend],
 	["told", () => announceHunt()],
 	["won", () => announceWin()],

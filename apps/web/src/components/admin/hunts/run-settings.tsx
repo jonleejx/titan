@@ -3,6 +3,7 @@
 import type { HuntItem, HuntRunView, StaffHunts } from "@hype/contracts/hunt";
 import { HUNT_KEEP_MINUTES } from "@hype/contracts/hunt-limits";
 import {
+	HUNT_DROP_NOTICE_HOURS,
 	HUNT_RUN_LIMITS,
 	type HuntSettingsSave,
 } from "@hype/contracts/hunt-run";
@@ -69,6 +70,15 @@ const RETURN_NUMBERS: readonly NumberRow[] = [
 		label: "New holder",
 		text: "A new holder has at least this long to play.",
 		unit: "hours",
+	},
+];
+
+const DROP_NUMBERS: readonly NumberRow[] = [
+	{
+		field: "dropSeconds",
+		label: "Time on the ground",
+		text: "After this a card nobody took goes back into play.",
+		unit: "seconds",
 	},
 ];
 
@@ -212,8 +222,15 @@ function nextLine(run: HuntRunView): string {
 		: "One hunt runs at a time. The next one starts after its rest.";
 }
 
+/** When cards drop, in words. */
+function dropsLine({ dropsFrom }: HuntRunView): string {
+	return dropsFrom
+		? `On. Cards drop from ${formatViewerDateTime(dropsFrom)}.`
+		: `The cards of the running hunt fall to the ground when their holder dies, for any player to take. While a hunt runs, players get a notice first and it starts ${HUNT_DROP_NOTICE_HOURS} hours after you save.`;
+}
+
 /**
- * What the hunts do by themselves (#2027): both switches, the days and the
+ * What the hunts do by themselves (#2027, #6859): the switches, the days and the
  * queue of prizes, saved together. What is typed stays when `run` changes.
  */
 export function HuntRunSettings({
@@ -298,6 +315,18 @@ export function HuntRunSettings({
 					/>
 				</SettingRow>
 				<NumberRows draft={draft} onChange={set} rows={RETURN_NUMBERS} />
+				<SettingRow
+					description={dropsLine(run)}
+					id="hunts-drops"
+					label="Drop cards at death"
+				>
+					<Switch
+						aria-label="Drop cards at death"
+						checked={draft.drops}
+						onCheckedChange={(drops) => set({ drops })}
+					/>
+				</SettingRow>
+				<NumberRows draft={draft} onChange={set} rows={DROP_NUMBERS} />
 				<div className="pt-3">
 					<Button
 						busy={busy}

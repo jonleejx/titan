@@ -30,10 +30,10 @@ import { ensureHuntCards } from "./cards";
 import { HUNT_ACTOR, type Id, lastEnded, runningHunt } from "./hunts";
 import { checkPrize } from "./prizes";
 import {
+	cardRulesOf,
 	type HuntSettingsDoc,
 	huntSettings,
 	nextStartAt,
-	returnDaysOf,
 } from "./settings";
 
 type Session = mongoose.ClientSession;
@@ -48,7 +48,7 @@ export async function prepareStart(
 	number: number,
 	settings: HuntSettingsDoc
 ): Promise<{ card: number; itemId: Id }[]> {
-	const cards = await ensureHuntCards(number, returnDaysOf(settings));
+	const cards = await ensureHuntCards(number, cardRulesOf(settings));
 	await ensureTitleDefinition({
 		color: HUNT_TITLE_COLOR,
 		key: HUNT_TITLE_KEY,

@@ -3,11 +3,12 @@ import type {
 	HuntCardPlace,
 	HuntCardView,
 	HuntClueKind,
+	HuntDrops,
 	HuntMine,
 	HuntNow,
 	HuntView,
 } from "@hype/contracts/hunt";
-import { HUNT_KEEP_MINUTES } from "@hype/contracts/hunt-limits";
+import { HUNT_KEEP_MINUTES, secondsText } from "@hype/contracts/hunt-limits";
 
 import { ordinal } from "@/components/casino/format";
 
@@ -32,12 +33,15 @@ export function countdown(at: string | null, now: number): string | null {
 	return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-export type CardState = "found" | "hidden" | "out";
+export type CardState = "found" | "ground" | "hidden" | "out";
 
-/** Found by somebody, out on a server right now, or still to come. */
+/** Found by somebody, on the ground, out on a server right now, or still to come. */
 export function cardState(card: HuntCardView, now: HuntNow): CardState {
 	if (card.foundAt) {
 		return "found";
+	}
+	if (card.ground) {
+		return "ground";
 	}
 	return now.phase === "hidden" && now.card === card.card ? "out" : "hidden";
 }
@@ -57,7 +61,12 @@ export function nowTitle(hunt: HuntView): string {
 			? "The first card is coming"
 			: "The next card is coming";
 	}
-	return phase === "race" ? "All nine are found" : "The hunt is over";
+	if (phase === "race") {
+		return hunt.cards.some(({ ground }) => ground)
+			? "The last cards are on the ground"
+			: "All nine are found";
+	}
+	return "The hunt is over";
 }
 
 /** The clues in the order they come. */
@@ -121,11 +130,22 @@ export const heldLine = (held: number, total: number): string =>
 		? `You have all ${total} cards`
 		: `You have ${held} of ${total} cards`;
 
-/** The rules; `returnDays` is null while no card goes back into play. */
-export const huntRules = (returnDays: number | null): string[] => [
+/**
+ * The rules; `returnDays` is null while no card goes back into play, `drops`
+ * while none falls when its holder dies.
+ */
+export const huntRules = (
+	returnDays: number | null,
+	drops: HuntDrops | null = null
+): string[] => [
 	"One card at a time is hidden on one of our game servers. There is only one of each.",
 	"Clues show up here one after the other: the game mode, the map, then the area.",
 	"Walk into the card to pick it up. You can trade, sell or give it away.",
+	...(drops?.on
+		? [
+				`When you die on a Titan server, your cards drop on the ground. Any player can pick them up for ${secondsText(drops.seconds)}, you too, then they go back into play. Leaving in a fight counts as dying.`,
+			]
+		: []),
 	"The first player who has all nine cards at once claims the win. If the time is up first, the player with the most cards wins.",
 	...(returnDays === null
 		? []

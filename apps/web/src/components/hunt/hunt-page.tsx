@@ -1,6 +1,11 @@
 "use client";
 
-import type { HuntAnswer, HuntCard, HuntView } from "@hype/contracts/hunt";
+import type {
+	HuntAnswer,
+	HuntCard,
+	HuntDrops,
+	HuntView,
+} from "@hype/contracts/hunt";
 import { Skeleton } from "@hype/ui/components/skeleton";
 import { useEffect } from "react";
 
@@ -9,6 +14,7 @@ import { useMe } from "@/hooks/use-me";
 import { announce } from "@/lib/a11y";
 
 import { HuntCards, HuntCardsToCome } from "./hunt-cards";
+import { DropsNotice } from "./hunt-ground";
 import { HuntEnds, HuntNowPanel, NextHunt } from "./hunt-now";
 import {
 	HuntClaim,
@@ -32,10 +38,12 @@ const COLUMNS =
 /** No hunt has run yet: what it will be, and nothing made up. */
 function NoHunt({
 	cards,
+	drops,
 	next,
 	returnDays,
 }: {
 	cards: readonly HuntCard[];
+	drops: HuntDrops | null;
 	next: Next;
 	returnDays: number | null;
 }) {
@@ -54,7 +62,7 @@ function NoHunt({
 					</p>
 				</section>
 			)}
-			<HuntSteps returnDays={returnDays} />
+			<HuntSteps drops={drops} returnDays={returnDays} />
 			<div className="mx-auto max-w-3xl">
 				<HuntCardsToCome cards={cards} />
 			</div>
@@ -63,10 +71,12 @@ function NoHunt({
 }
 
 function Hunt({
+	drops,
 	hunt,
 	next,
 	returnDays,
 }: {
+	drops: HuntDrops | null;
 	hunt: HuntView;
 	next: Next;
 	returnDays: number | null;
@@ -97,6 +107,7 @@ function Hunt({
 				</p>
 				{hunt.endsAt && !won ? <HuntEnds at={hunt.endsAt} /> : null}
 			</div>
+			<DropsNotice drops={drops} over={won} />
 			<div className={COLUMNS}>
 				<div className="space-y-4">
 					{won ? <HuntWon claimed={claimed} hunt={hunt} mine={iWon} /> : null}
@@ -108,7 +119,7 @@ function Hunt({
 				</div>
 				<HuntPrize prize={hunt} />
 			</div>
-			<HuntSteps returnDays={returnDays} />
+			<HuntSteps drops={drops} returnDays={returnDays} />
 			{won ? (
 				<div className="mx-auto max-w-3xl">
 					<HuntCards held={held} hunt={hunt} />
@@ -172,10 +183,18 @@ export function HuntPage({
 	const answer = query.data ?? initial;
 	const hunt = answer?.hunt ?? null;
 	const next = answer?.next ?? null;
+	const drops = answer?.drops ?? null;
 	const returnDays = answer?.returnDays ?? null;
 	return (
 		<QueryState
-			empty={<NoHunt cards={cards} next={next} returnDays={returnDays} />}
+			empty={
+				<NoHunt
+					cards={cards}
+					drops={drops}
+					next={next}
+					returnDays={returnDays}
+				/>
+			}
 			error={answer ? null : query.error}
 			errorTitle="Couldn't load the hunt"
 			isEmpty={hunt === null}
@@ -185,6 +204,7 @@ export function HuntPage({
 		>
 			{hunt ? (
 				<Hunt
+					drops={drops}
 					hunt={hunt}
 					key={hunt.number}
 					next={next}

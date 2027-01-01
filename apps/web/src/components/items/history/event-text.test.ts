@@ -199,6 +199,9 @@ describe("item history wording", () => {
 		expect(text({ event: "revoked", from, via: "hunt-return" })).toBe(
 			"Went back into play in The Hunt"
 		);
+		expect(text({ event: "revoked", from, via: "hunt-drop" })).toBe(
+			"Fell to the ground in The Hunt when its holder died"
+		);
 	});
 
 	test("upgrades: the same copy with its owner", () => {

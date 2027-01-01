@@ -2,11 +2,13 @@
 // when they linked it and let Titan message them. Both are written in the
 // caller's transaction, so nobody hears of something that did not happen.
 import { HUNT_PATH, huntCardName } from "@hype/contracts/hunt";
-import { HUNT_KEEP_MINUTES } from "@hype/contracts/hunt-limits";
+import { HUNT_KEEP_MINUTES, secondsText } from "@hype/contracts/hunt-limits";
 import { AccountModel, type mongoose, SupportRelayModel } from "@hype/db";
+import type { HuntCardDrop } from "@hype/game-contract";
 
 import { notify } from "../core/notifications";
 import { SITE_URL } from "../support/constants";
+import { type DropRule, utcText } from "./drop-rules";
 import type { Id } from "./hunts";
 
 type Session = mongoose.ClientSession;
@@ -17,16 +19,8 @@ interface Note {
 	type: string;
 }
 
-const TIME = new Intl.DateTimeFormat("en-GB", {
-	day: "numeric",
-	hour: "2-digit",
-	minute: "2-digit",
-	month: "long",
-	timeZone: "UTC",
-});
-
 export const warnNote = (card: number, leavesAt: Date): Note => ({
-	message: `Play ${HUNT_KEEP_MINUTES} minutes on a Titan server before ${TIME.format(leavesAt)} UTC, or the ${huntCardName(card)} goes back into play and anybody can find it.`,
+	message: `Play ${HUNT_KEEP_MINUTES} minutes on a Titan server before ${utcText(leavesAt)} UTC, or the ${huntCardName(card)} goes back into play and anybody can find it.`,
 	title: `Play to keep your ${huntCardName(card)}`,
 	type: "hunt.card.leaves",
 });
@@ -39,6 +33,45 @@ export const backNote = (card: number, why: "banned" | "idle"): Note => ({
 	title: `Your ${huntCardName(card)} went back into play`,
 	type: "hunt.card.left",
 });
+
+export const dropNote = ({ from, seconds }: DropRule): Note => ({
+	message: `From ${utcText(from)} UTC, a Hunt Card drops on the ground when its holder dies on a Titan server. Any player can take it for ${secondsText(seconds)}, then it goes back into play.`,
+	title: "Your Hunt Cards will drop when you die",
+	type: "hunt.drops.soon",
+});
+
+const DROP_WHY: Record<HuntCardDrop["why"], string> = {
+	class: "You changed your class in a fight, which counts as a death.",
+	death: "You died.",
+	left: "You left in a fight, which counts as a death.",
+	team: "You changed your team in a fight, which counts as a death.",
+};
+
+/** The cards of this player fell: on the site only, they saw it in the game. */
+export async function tellDropped(
+	userId: Id,
+	cards: readonly number[],
+	why: HuntCardDrop["why"],
+	seconds: number,
+	session: Session
+): Promise<void> {
+	const [card = 1] = cards;
+	const [what, rest] =
+		cards.length === 1
+			? [`your ${huntCardName(card)}`, "it goes back into play"]
+			: [`${cards.length} Hunt Cards`, "they go back into play"];
+	await notify(
+		{
+			category: "items",
+			href: HUNT_PATH,
+			message: `${DROP_WHY[why]} Any player can pick up what you dropped for ${secondsText(seconds)}, you too. After that ${rest}.`,
+			recipientId: userId,
+			title: `You dropped ${what}`,
+			type: "hunt.card.dropped",
+		},
+		session
+	);
+}
 
 export async function tellHolder(
 	userId: Id,

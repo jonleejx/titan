@@ -1,3 +1,4 @@
+import type { HuntDrops } from "@hype/contracts/hunt";
 import {
 	ChevronDownIcon,
 	FootprintsIcon,
@@ -27,7 +28,13 @@ const STEPS: readonly { Icon: LucideIcon; text: string; title: string }[] = [
 ];
 
 /** How to play in three steps, and all the rules for who wants them. */
-export function HuntSteps({ returnDays }: { returnDays: number | null }) {
+export function HuntSteps({
+	drops,
+	returnDays,
+}: {
+	drops: HuntDrops | null;
+	returnDays: number | null;
+}) {
 	return (
 		<section aria-labelledby="hunt-rules" className="space-y-4">
 			<h2
@@ -59,7 +66,7 @@ export function HuntSteps({ returnDays }: { returnDays: number | null }) {
 					All the rules
 				</summary>
 				<ul className="max-w-prose list-disc space-y-2 pt-1 pl-5 text-sm">
-					{huntRules(returnDays).map((rule) => (
+					{huntRules(returnDays, drops).map((rule) => (
 						<li className="text-pretty" key={rule}>
 							{rule}
 						</li>

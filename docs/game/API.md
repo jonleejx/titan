@@ -64,6 +64,7 @@ Base path `/api/game/v1`, `Authorization: Bearer <server token>`. Design and rul
 | `hire.offer` | [hire](./api/hire.md) | `value` | yes |
 | `hire.offerClose` | [hire](./api/hire.md) | `value` | yes |
 | `hunt.card.claim` | [presentation-gamemodes](./api/presentation-gamemodes.md) | `value` | yes |
+| `hunt.card.drop` | [presentation-gamemodes](./api/presentation-gamemodes.md) | `value` | yes |
 | `hunt.card.placed` | [presentation-gamemodes](./api/presentation-gamemodes.md) | `progress` | yes |
 | `items.delete` | [items](./api/items.md) | `value` | no |
 | `items.equip` | [items](./api/items.md) | `settings` | no |

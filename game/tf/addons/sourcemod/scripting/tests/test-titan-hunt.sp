@@ -1,5 +1,6 @@
 // Tests of the pure parts of titan-hunt (titan-hunt/hunt_pure.sp, #387): where
-// a card may lie, what the clue says, who touches it and which news are new.
+// a card may lie, what the clue says, who touches it and which news are new, and
+// of cards that drop (titan-hunt/drop_pure.sp, #6859).
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -7,6 +8,7 @@
 
 #include "harness.sp"
 #include "../titan-hunt/hunt_pure.sp"
+#include "../titan-hunt/drop_pure.sp"
 
 public Plugin myinfo =
 {
@@ -26,6 +28,12 @@ public void OnPluginStart()
 	Tests_Run("Hunt_Near", Test_Near);
 	Tests_Run("Hunt_Touches", Test_Touches);
 	Tests_Run("Hunt_NewsSee", Test_NewsSee);
+	Tests_Run("Drop_InFight", Test_InFight);
+	Tests_Run("Drop_Clock", Test_Clock);
+	Tests_Run("Drop_Lit", Test_Lit);
+	Tests_Run("Drop_Around", Test_Around);
+	Tests_Run("Drop_IsOver", Test_Over);
+	Tests_Run("drop sounds", Test_DropSounds);
 	Tests_End();
 }
 
@@ -133,4 +141,90 @@ void Test_NewsSee()
 	}
 	AssertFalse("the newest are kept", Hunt_NewsSee(id));
 	AssertTrue("the oldest made room, the website has dropped it too", Hunt_NewsSee("card-1-out"));
+}
+
+void Test_InFight()
+{
+	AssertFalse("never hit", Drop_InFight(500.0, 0.0));
+	AssertTrue("hit just now", Drop_InFight(500.0, 500.0));
+	AssertTrue("ten seconds ago", Drop_InFight(500.0, 490.0));
+	AssertFalse("longer ago", Drop_InFight(500.0, 489.0));
+}
+
+static void Clock_Is(int left, const char[] clock)
+{
+	char text[16];
+	Drop_Clock(left, text, sizeof(text));
+	AssertTrue(clock, StrEqual(text, clock));
+}
+
+static void Words_Are(int seconds, const char[] words)
+{
+	char text[24];
+	Drop_Words(seconds, text, sizeof(text));
+	AssertTrue(words, StrEqual(text, words));
+}
+
+void Test_Clock()
+{
+	Clock_Is(120, "2:00");
+	Clock_Is(65, "1:05");
+	Clock_Is(9, "0:09");
+	Clock_Is(-3, "0:00");
+	Words_Are(120, "2 minutes");
+	Words_Are(60, "1 minute");
+	Words_Are(90, "90 seconds");
+}
+
+void Test_Lit()
+{
+	AssertTrue("a fresh card stays on", Drop_Lit(119.7));
+	AssertTrue("until the last seconds", Drop_Lit(15.1));
+	AssertTrue("then on", Drop_Lit(10.6));
+	AssertFalse("and off", Drop_Lit(10.3));
+	AssertTrue("and on", Drop_Lit(10.1));
+}
+
+static float Flat_Away(const float a[2], const float b[2])
+{
+	return SquareRoot(Pow(a[0] - b[0], 2.0) + Pow(a[1] - b[1], 2.0));
+}
+
+void Test_Around()
+{
+	float spots[DROP_PLACES][2];
+	int count = 0;
+	while (count < DROP_PLACES && Drop_Around(count, spots[count]))
+	{
+		count++;
+	}
+	AssertEq("three rings for eight cards", count, DROP_PLACES);
+	float more[2], next[2];
+	AssertFalse("then there is no room", Drop_Around(DROP_PLACES, more));
+	AssertFalse("for the next one too", Drop_Around(DROP_PLACES + 1, next));
+	AssertTrue("but they do not lie in each other", Flat_Away(more, next) > 20.0);
+	bool apart = true;
+	for (int i = 0; i < count; i++)
+	{
+		for (int j = 0; j < i; j++)
+		{
+			apart = apart && Flat_Away(spots[i], spots[j]) > HUNT_TOUCH_SIDE;
+		}
+	}
+	AssertTrue("a player touches one at a time", apart);
+}
+
+void Test_Over()
+{
+	AssertFalse("new", Drop_IsOver("drop-1"));
+	Drop_SetOver("drop-1");
+	AssertTrue("over", Drop_IsOver("drop-1"));
+	AssertFalse("another one", Drop_IsOver("drop-2"));
+	AssertFalse("none", Drop_IsOver(""));
+}
+
+void Test_DropSounds()
+{
+	AssertTrue("a card falls", FileExists("sound/items/gift_drop.wav", true));
+	AssertTrue("a card is picked up", FileExists("sound/items/gift_pickup.wav", true));
 }

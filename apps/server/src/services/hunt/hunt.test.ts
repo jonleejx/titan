@@ -141,6 +141,7 @@ describe("without a running hunt", () => {
 		expect(await tendHunt()).toEqual({ closed: 0, hidden: 0, returned: 0 });
 		expect(await poll(sim)).toMatchObject({ card: null, news: [] });
 		expect(await publicHunt()).toEqual({
+			drops: null,
 			hunt: null,
 			next: null,
 			returnDays: null,

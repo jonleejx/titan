@@ -26,6 +26,8 @@ export interface HuntDoc {
 	_id: Id;
 	/** Time our servers were all away (./watch.ts). */
 	downMs?: number;
+	/** Holders who know that cards will drop (./drop-notice.ts). */
+	dropsTold?: Id[];
 	endedAt?: Date | null;
 	/** It ends then, also when nobody has all nine (./end.ts). */
 	endsAt?: Date | null;
@@ -73,10 +75,24 @@ export interface HuntPlacement {
 	serverId: Id;
 }
 
+/** A card that lies where its holder died (./drop.ts). */
+export interface HuntDrop {
+	at: Date;
+	by: Id;
+	byName: string;
+	bySteamId: string;
+	death: string;
+	id: string;
+	map: string;
+	serverId: Id;
+	until: Date;
+}
+
 export interface HuntCardDoc {
 	_id: Id;
 	backAt?: Date | null;
 	card: number;
+	drop?: HuntDrop | null;
 	foundAt?: Date | null;
 	foundBy?: Id | null;
 	foundMap?: string | null;
@@ -86,6 +102,8 @@ export interface HuntCardDoc {
 	huntId: Id;
 	itemId: Id;
 	lastServerId?: Id | null;
+	/** Taken from the ground. */
+	pickedUp?: boolean;
 	placement?: HuntPlacement | null;
 	serial?: number | null;
 	watch?: HuntWatch | null;
@@ -152,23 +170,25 @@ export async function heldCards(
 
 /**
  * The card that is out, else the next one to hide. A card that came back into
- * play waits until the one that is out is found.
+ * play waits until the one that is out is found; one on the ground is neither.
  */
 export const nextCard = (
 	cards: readonly HuntCardDoc[]
 ): HuntCardDoc | undefined =>
 	cards.find((card) => !card.foundBy && card.placement) ??
-	cards.find((card) => !card.foundBy);
+	cards.find((card) => !(card.foundBy || card.drop));
 
 /** What a card is written to when anybody may find it again. */
 export const backInPlay = (now: Date) => ({
 	backAt: now,
+	drop: null,
 	foundAt: null,
 	foundBy: null,
 	foundMap: null,
 	foundName: null,
 	foundPlacement: null,
 	foundSteamId: null,
+	pickedUp: false,
 	placement: null,
 	serial: null,
 	watch: null,

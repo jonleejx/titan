@@ -1,6 +1,6 @@
 // titan-hunt: the two events. `hunt.card.placed` tells the website the card is
-// out, `hunt.card.claim` who walked into it. The website decides: only its
-// answer takes the card off the map.
+// out, `hunt.card.claim` who walked into it, or into one that a holder dropped.
+// The website decides: only its answer takes the card off the map.
 
 #define HUNT_CLAIM_SECONDS 20.0    // an answer that takes longer is given up, the card stays
 #define HUNT_AGAIN_SECONDS 5.0     // the same player tries again after a lost answer
@@ -12,6 +12,9 @@ static bool s_Waiting;             // one claim at a time
 static float s_WaitUntil;
 static int s_ClaimSerial;
 static int s_ClaimUser;
+static char s_ClaimId[HUNT_PLACEMENT_LEN]; // the placement or the drop
+static char s_ClaimName[HUNT_NAME_LEN];
+static bool s_ClaimDropped;        // about a card on the ground (ground.sp), not the hidden one
 static int s_PlacedSerial;
 static float s_PlacedNext;
 static float s_NextTry[MAXPLAYERS + 1];
@@ -21,11 +24,14 @@ void Claim_ResetClient(int client)
 	s_NextTry[client] = 0.0;
 }
 
-/** The card went or another one came: answers still on their way are not about it. */
+/** The hidden card went or another one came: answers still on their way are not about it. */
 void Claim_Reset()
 {
-	s_Waiting = false;
-	s_ClaimSerial++;
+	if (!s_ClaimDropped)
+	{
+		s_Waiting = false;
+		s_ClaimSerial++;
+	}
 	s_PlacedSerial++;
 	s_PlacedNext = 0.0;
 	g_Confirmed = false;
@@ -73,7 +79,7 @@ static bool Claim_MayTake(int client)
 		&& !TF2_IsPlayerInCondition(client, TFCond_HalloweenGhostMode) && !TitanAfk_Is(client);
 }
 
-/** Who touches the card now? Asked ten times a second, only while a card is out. */
+/** Who touches a card now? Asked ten times a second, only while one is out. */
 void Claim_Check(float now)
 {
 	if (s_Waiting && now < s_WaitUntil)
@@ -89,8 +95,13 @@ void Claim_Check(float now)
 			continue;
 		}
 		GetClientAbsOrigin(client, feet);
-		if (Hunt_Touches(feet, g_Spot) && Claim_MayTake(client))
+		char id[HUNT_PLACEMENT_LEN], name[HUNT_NAME_LEN];
+		bool hidden = g_Out && g_Confirmed && Hunt_Touches(feet, g_Spot);
+		if ((hidden || Ground_Touched(feet, id, sizeof(id), name, sizeof(name))) && Claim_MayTake(client))
 		{
+			s_ClaimDropped = !hidden;
+			strcopy(s_ClaimId, sizeof(s_ClaimId), hidden ? g_Placement : id);
+			strcopy(s_ClaimName, sizeof(s_ClaimName), hidden ? g_CardName : name);
 			Claim_Send(client, now);
 			return;
 		}
@@ -105,7 +116,7 @@ static void Claim_Send(int client, float now)
 	s_ClaimUser = GetClientUserId(client);
 	s_ClaimSerial++;
 	JSONObject payload = new JSONObject();
-	payload.SetString("placement", g_Placement);
+	payload.SetString("placement", s_ClaimId);
 	bool sent = TitanAPI_EmitWithCallback(client, TITAN_EV_HUNT_CARD_CLAIM, payload, TITAN_EV_HUNT_CARD_CLAIM_FLAGS, Claim_OnAnswer, s_ClaimSerial);
 	delete payload;
 	if (!sent && s_Waiting)
@@ -125,7 +136,7 @@ static void Claim_Failed(int client)
 
 public void Claim_OnAnswer(TitanEventStatus status, const char[] eventId, const char[] code, JSONObject result, any data)
 {
-	if (data != s_ClaimSerial || !g_Out || status == TitanEvent_Retry)
+	if (data != s_ClaimSerial || status == TitanEvent_Retry)
 	{
 		return; // about an older card or claim, or titan-api sends it again
 	}
@@ -137,7 +148,7 @@ public void Claim_OnAnswer(TitanEventStatus status, const char[] eventId, const 
 	}
 	if (status == TitanEvent_Rejected)
 	{
-		LogMessage("[hunt] Claim of %s refused: %s", g_CardName, code);
+		LogMessage("[hunt] Claim of %s refused: %s", s_ClaimName, code);
 		if (client > 0)
 		{
 			s_NextTry[client] = GetEngineTime() + HUNT_REFUSED_SECONDS;
@@ -165,13 +176,28 @@ public void Claim_OnAnswer(TitanEventStatus status, const char[] eventId, const 
 	{
 		if (client > 0)
 		{
-			Titan_PrintToChat(client, "You found the %s%s%s! It is in your backpack. Cards found so far: %d of %d.", TITAN_COLOR_GOLD, g_CardName, TITAN_COLOR_DEFAULT, result.GetInt("found"), HUNT_CARDS);
+			s_NextTry[client] = 0.0; // there may be more cards on the ground
+			Holders_Add(client);
+			if (s_ClaimDropped)
+			{
+				Titan_PrintToChat(client, "The %s%s%s is in your backpack now.", TITAN_COLOR_GOLD, s_ClaimName, TITAN_COLOR_DEFAULT);
+			}
+			else
+			{
+				Titan_PrintToChat(client, "You found the %s%s%s! It is in your backpack. Cards found so far: %d of %d.", TITAN_COLOR_GOLD, s_ClaimName, TITAN_COLOR_DEFAULT, result.GetInt("found"), HUNT_CARDS);
+			}
+			PrecacheSound(HUNT_SOUND_FOUND, true);
 			EmitSoundToClient(client, HUNT_SOUND_FOUND);
 		}
 	}
 	else if (client > 0)
 	{
 		Titan_PrintToChat(client, "This card is gone already.");
+	}
+	if (s_ClaimDropped)
+	{
+		Ground_Taken(s_ClaimId, s_ClaimName, StrEqual(answer, "yours") ? client : 0);
+		return;
 	}
 	Card_Done();
 }

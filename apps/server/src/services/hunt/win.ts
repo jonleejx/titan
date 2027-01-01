@@ -71,14 +71,14 @@ async function pay(
 	);
 }
 
-/** No card is out any more once a hunt has ended. */
+/** No card is out or on the ground any more once a hunt has ended. */
 export const clearPlacements = async (
 	huntId: Id,
 	session: Session
 ): Promise<void> => {
 	await HuntCardModel.updateMany(
 		{ huntId },
-		{ $set: { placement: null } },
+		{ $set: { drop: null, placement: null } },
 		{ session }
 	);
 };

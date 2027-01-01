@@ -3,7 +3,8 @@
 // who holds all nine wins an Iconic item, gems and a title. A card can be
 // traded, sold or given away, and still counts for whoever holds it then.
 // Hunts can start and end by themselves, and a card whose holder stopped
-// playing can go back into play (#2027, ./hunt-run.ts).
+// playing can go back into play (#2027, ./hunt-run.ts). They can also drop when
+// their holder dies, for any player to pick up (#6859).
 //
 //   GET   /api/hunt                         public  the hunt that runs, else the last one won
 //   GET   /api/hunt/mine                    user    which of its cards I hold
@@ -16,8 +17,8 @@
 //   GET   /api/admin/hunts/cards            admin   found cards, and when each goes back
 //   PUT   /api/admin/hunts/settings         admin   what runs by itself, and the queue of prizes
 //
-// The game servers read `GET /api/game/v1/hunt` and send `hunt.card.placed`
-// and `hunt.card.claim` (@hype/game-contract).
+// The game servers read `GET /api/game/v1/hunt` and send `hunt.card.placed`,
+// `hunt.card.claim` and `hunt.card.drop` (@hype/game-contract).
 import { z } from "zod";
 
 import { huntSettingsSchema, objectIdText } from "./hunt-run";
@@ -142,6 +143,14 @@ export const huntHolderSchema = z.object({
 });
 export type HuntHolder = z.infer<typeof huntHolderSchema>;
 
+/** A card that lies where its holder died. It never says on which server. */
+export const huntGroundSchema = z.object({
+	/** Who dropped it; null when that account is gone. */
+	by: playerRefSchema.nullable(),
+	/** ISO time from which it goes back into play. */
+	until: z.string(),
+});
+
 export const huntCardViewSchema = z.object({
 	card: cardNumber,
 	/** ISO time it was found; null while it is still to find. */
@@ -150,6 +159,8 @@ export const huntCardViewSchema = z.object({
 	foundBy: playerRefSchema.nullable(),
 	/** The map it was found on. */
 	foundMap: z.string().nullable(),
+	/** Set while it lies on the ground. */
+	ground: huntGroundSchema.nullable(),
 	/** Who holds it now; null while nobody has it. */
 	holder: huntHolderSchema.nullable(),
 	image: z.string(),
@@ -211,7 +222,20 @@ export const huntViewSchema = z.object({
 });
 export type HuntView = z.infer<typeof huntViewSchema>;
 
+/** Cards drop when their holder dies. */
+export const huntDropsSchema = z.object({
+	/** ISO time; until then players get the notice. */
+	from: z.string(),
+	/** Is that time past? */
+	on: z.boolean(),
+	/** How long a card lies on the ground. */
+	seconds: z.number().int(),
+});
+export type HuntDrops = z.infer<typeof huntDropsSchema>;
+
 export const huntAnswerSchema = z.object({
+	/** Null while staff have it off. */
+	drops: huntDropsSchema.nullable(),
 	hunt: huntViewSchema.nullable(),
 	/** The hunt after this one; null while one runs or staff start them by hand. */
 	next: z
@@ -251,6 +275,8 @@ export type HuntClaimResult = z.infer<typeof huntClaimResultSchema>;
 export const huntRunViewSchema = huntSettingsSchema
 	.omit({ queue: true })
 	.extend({
+		/** Cards drop from then on; null while that is off. */
+		dropsFrom: z.string().nullable(),
 		/** When the next one starts; null while one runs or `auto` is off. */
 		nextAt: z.string().nullable(),
 		/** The prizes of the hunts to come, the next one first. */

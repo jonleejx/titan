@@ -91,6 +91,18 @@
 			radial-gradient(circle at 50% 38%, #a5d8f5, #4d89b0 45%, #234b68 90%);
 		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
 	}
+	.hunt-slot[data-state="ground"] .hunt-float {
+		animation: none;
+	}
+	/* On the ground: bright, for it waits for anybody, but still. */
+	.hunt-card[data-state="ground"] {
+		background:
+			linear-gradient(to top, rgb(46 30 6 / 0.9), transparent 38%),
+			radial-gradient(circle at 50% 38%, #ffe7a8, #d9a032 45%, #7a5312 90%);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.45),
+			inset 0 0 0 0.1875rem rgb(255 236 180 / 0.4);
+	}
 
 	/* The rays behind a found class. */
 	.hunt-card[data-state="found"]::before {

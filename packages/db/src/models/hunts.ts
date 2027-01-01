@@ -3,8 +3,9 @@
 // `serial` names that copy for good, so whoever holds the item with this
 // serial holds the card. `placement` says where a card is out now; it is empty
 // between two cards. `watch` is the clock of whoever holds the card: a holder
-// who stopped playing loses it (#2027). One settings row says what the hunts
-// do by themselves (apps/server services/hunt).
+// who stopped playing loses it (#2027). `drop` is set while a card lies where
+// its holder died (#6859). One settings row says what the hunts do by
+// themselves (apps/server services/hunt).
 import {
 	HUNT_CARD_COUNT,
 	HUNT_GAP_DEFAULT,
@@ -35,6 +36,8 @@ const huntSchema = new Schema(
 	{
 		/** Time our servers were all away: it counts for no holder. */
 		downMs: { default: 0, type: Number },
+		/** Holders who got the notice that cards will drop (#6859). */
+		dropsTold: { default: [], type: [ObjectId] },
 		endedAt: { default: null, type: Date },
 		/** It ends then, also when nobody has all nine. */
 		endsAt: { default: null, type: Date },
@@ -46,6 +49,8 @@ const huntSchema = new Schema(
 		name: { required: true, type: String },
 		/** When the next card may be hidden. */
 		nextAt: { default: null, type: Date },
+		/** Cards that fell or were picked up: each writes this row. */
+		moves: { default: 0, type: Number },
 		/** 1 for the first hunt; its page, items and logs name it so. */
 		number: { max: HUNT_NUMBER_MAX, min: 1, required: true, type: Number },
 		/** The Iconic item the winner gets; needed to start. */
@@ -93,6 +98,25 @@ const huntPlacementSchema = new Schema(
 	{ _id: false }
 );
 
+const huntDropSchema = new Schema(
+	{
+		at: { required: true, type: Date },
+		/** Who dropped it. */
+		by: { ref: "User", required: true, type: ObjectId },
+		byName: { default: "", type: String },
+		bySteamId: { default: "", type: String },
+		/** The death it fell at, as the game server named it. */
+		death: { required: true, type: String },
+		/** Names this one drop; the claim must name it too. */
+		id: { required: true, type: String },
+		map: { required: true, type: String },
+		serverId: { ref: "GameServer", required: true, type: ObjectId },
+		/** It goes back into play then. */
+		until: { required: true, type: Date },
+	},
+	{ _id: false }
+);
+
 const huntWatchSchema = new Schema(
 	{
 		/** Seconds of play the holder had on `day` when `idleSince` was set. */
@@ -124,6 +148,8 @@ const huntCardSchema = new Schema(
 		/** Last time it went back into play; the news line of that. */
 		backAt: { default: null, type: Date },
 		card: { max: HUNT_CARD_COUNT, min: 1, required: true, type: Number },
+		/** Where it lies since its holder died; nobody has it then. */
+		drop: { default: null, type: huntDropSchema },
 		foundAt: { default: null, type: Date },
 		foundBy: { default: null, ref: "User", type: ObjectId },
 		foundMap: { default: null, type: String },
@@ -135,6 +161,8 @@ const huntCardSchema = new Schema(
 		itemId: { ref: "StoreItem", required: true, type: ObjectId },
 		/** The server it was on last: the next one is another, when there is one. */
 		lastServerId: { default: null, ref: "GameServer", type: ObjectId },
+		/** It was taken from the ground, not found by its clues. */
+		pickedUp: { default: false, type: Boolean },
 		placement: { default: null, type: huntPlacementSchema },
 		/** Serial of the one copy. */
 		serial: { default: null, type: Number },
@@ -154,6 +182,13 @@ huntCardSchema.index(
 		unique: true,
 	}
 );
+huntCardSchema.index(
+	{ "drop.id": 1 },
+	{
+		partialFilterExpression: { "drop.id": { $type: "string" } },
+		unique: true,
+	}
+);
 
 export const HuntCardModel = defineModel("HuntCard", huntCardSchema);
 export type HuntCardRow = InferSchemaType<typeof huntCardSchema>;
@@ -170,6 +205,10 @@ const whole = (name: Exclude<keyof typeof HUNT_RUN_LIMITS, "queue">) => ({
 const huntSettingsSchema = new Schema(
 	{
 		auto: { default: HUNT_RUN_DEFAULTS.auto, type: Boolean },
+		dropSeconds: whole("dropSeconds"),
+		drops: { default: HUNT_RUN_DEFAULTS.drops, type: Boolean },
+		/** Cards drop from then on; set when staff turn it on. */
+		dropsFrom: { default: null, type: Date },
 		/** Staff know that no prize was left after this hunt. */
 		emptyAfter: { default: null, type: Number },
 		key: { default: HUNT_SETTINGS_KEY, type: String, unique: true },

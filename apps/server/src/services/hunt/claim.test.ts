@@ -280,6 +280,7 @@ describe("what staff do", () => {
 		const open = await app.request("/api/hunt");
 		expect(open.status).toBe(200);
 		expect(await open.json()).toEqual({
+			drops: null,
 			hunt: null,
 			next: null,
 			returnDays: null,

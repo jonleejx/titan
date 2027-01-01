@@ -122,7 +122,7 @@ async function hide(
 		return false;
 	}
 	const res = await HuntCardModel.updateOne(
-		{ _id: card._id, foundBy: null, placement: null },
+		{ _id: card._id, drop: null, foundBy: null, placement: null },
 		{
 			$set: {
 				lastServerId: pick.serverId,

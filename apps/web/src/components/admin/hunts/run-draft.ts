@@ -12,12 +12,15 @@ export type RunNumber = Exclude<keyof typeof HUNT_RUN_LIMITS, "queue">;
 /** Numbers stay text while they are typed. */
 export type RunDraft = Record<RunNumber, string> & {
 	auto: boolean;
+	drops: boolean;
 	queue: HuntItem[];
 	returns: boolean;
 };
 
 export const runDraftOf = (run: HuntRunView): RunDraft => ({
 	auto: run.auto,
+	dropSeconds: String(run.dropSeconds),
+	drops: run.drops,
 	lengthDays: String(run.lengthDays),
 	newHolderHours: String(run.newHolderHours),
 	queue: run.queue,
@@ -50,6 +53,8 @@ export function runNumberWrong(draft: RunDraft, field: RunNumber): boolean {
 export function runInputOf(draft: RunDraft): HuntSettings | null {
 	const { success, data } = huntSettingsInputSchema.safeParse({
 		auto: draft.auto,
+		dropSeconds: runNumber("dropSeconds", draft.dropSeconds),
+		drops: draft.drops,
 		lengthDays: runNumber("lengthDays", draft.lengthDays),
 		newHolderHours: runNumber("newHolderHours", draft.newHolderHours),
 		queue: draft.queue.map(({ itemId }) => itemId),

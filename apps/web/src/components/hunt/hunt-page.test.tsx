@@ -42,6 +42,7 @@ function huntWith(found: number, change: Partial<HuntView> = {}): HuntView {
 			foundAt: card <= found ? "2026-12-25T10:00:00.000Z" : null,
 			foundBy: card <= found ? FINDER : null,
 			foundMap: card <= found ? "cp_dustbowl" : null,
+			ground: null,
 			holder:
 				card <= found
 					? { auctionId: null, place: "inventory", player: FINDER }
@@ -112,7 +113,13 @@ function Seeded({
 const answerOf = (
 	hunt: HuntView | null,
 	change: Partial<HuntAnswer> = {}
-): HuntAnswer => ({ hunt, next: null, returnDays: null, ...change });
+): HuntAnswer => ({
+	drops: null,
+	hunt,
+	next: null,
+	returnDays: null,
+	...change,
+});
 
 const page = (hunt: HuntView | null, change?: Partial<HuntAnswer>) =>
 	render(<HuntPage cards={HUNT_CARDS} initial={answerOf(hunt, change)} />);
@@ -320,5 +327,29 @@ describe("the player's own cards", () => {
 		);
 		expect(html).toContain("Play to keep your cards");
 		expect(html).toContain(`dateTime="${LATER}"`);
+	});
+});
+
+describe("cards that drop", () => {
+	const drops = (on: boolean) => ({ from: LATER, on, seconds: 120 });
+
+	test("one on the ground says so, with the time left and who dropped it", () => {
+		const hunt = huntWith(1);
+		const cards = hunt.cards.map((card) =>
+			card.card === 2 ? { ...card, ground: { by: BUYER, until: LATER } } : card
+		);
+		const html = page({ ...hunt, cards }, { drops: drops(true) });
+		expect(html).toContain("On the ground");
+		expect(html).toContain("left to pick it up");
+		expect(html).toContain("Dropped by");
+		expect(html).toContain("Buyer");
+		expect(html).toContain("for 2 minutes, you too");
+	});
+
+	test("before they drop the page tells from when, and not after", () => {
+		const title = "New: cards drop when you die";
+		expect(page(huntWith(1), { drops: drops(false) })).toContain(title);
+		expect(page(huntWith(1), { drops: drops(true) })).not.toContain(title);
+		expect(page(huntWith(1))).not.toContain(title);
 	});
 });

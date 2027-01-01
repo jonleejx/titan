@@ -84,7 +84,7 @@ export interface ItemEnd {
 	/** `revoked`: the site took back what a role or a result gave (titles, #945; Hunt Cards, #2027). */
 	event: "used" | "destroyed" | "revoked";
 	ref?: ItemRef;
-	/** `opened`, `applied`, `collection`, `craft`, `in-game`, `shop-sell`, `deleted`, `refund`, `tickets`, `hunt-return`; `worn-out` only before #1599 kept broken weapons. */
+	/** `opened`, `applied`, `collection`, `craft`, `in-game`, `shop-sell`, `deleted`, `refund`, `tickets`, `hunt-drop`, `hunt-return`; `worn-out` only before #1599 kept broken weapons. */
 	via: string;
 }
 

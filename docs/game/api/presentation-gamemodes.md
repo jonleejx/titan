@@ -589,7 +589,7 @@ Result:
 
 ### `hunt.card.claim`
 
-A player touched the card of The Hunt (#387). There is one copy: the first claim gets it, every later one is `gone`. The game server only sends players who are alive, on a team, not AFK and no bot.
+A player touched the card of The Hunt (#387), or one that a dead holder dropped (#6859: `placement` is its `drop`). There is one copy: the first claim gets it, every later one is `gone`. The game server only sends players who are alive, on a team, not AFK and no bot.
 
 | class | immediate | deadline | scope | v | limits | retention | emitters |
 |---|---|---|---|---|---|---|---|
@@ -649,6 +649,101 @@ Result:
     "card",
     "found",
     "result"
+  ]
+}
+```
+
+### `hunt.card.drop`
+
+A player who holds cards of The Hunt died, or left a fight (#6859). All their cards of the running hunt leave them and lie on this server until somebody takes them (`hunt.card.claim`) or the time is up. Put cards down only after this answer: without it the player keeps them. The same `death` again gets the same answer.
+
+| class | immediate | deadline | scope | v | limits | retention | emitters |
+|---|---|---|---|---|---|---|---|
+| `value` | yes | 20 s | player | 1 | 20/min per player, 60/min per server | 400 d | titan-hunt |
+
+Payload:
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "death": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 31
+    },
+    "map": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "why": {
+      "type": "string",
+      "enum": [
+        "death",
+        "left",
+        "team",
+        "class"
+      ]
+    }
+  },
+  "required": [
+    "death",
+    "map",
+    "why"
+  ]
+}
+```
+
+Result:
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "cards": {
+      "maxItems": 9,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "card": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9
+          },
+          "death": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 31
+          },
+          "drop": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 31
+          },
+          "left": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 63
+          }
+        },
+        "required": [
+          "card",
+          "death",
+          "drop",
+          "left",
+          "name"
+        ]
+      }
+    }
+  },
+  "required": [
+    "cards"
   ]
 }
 ```

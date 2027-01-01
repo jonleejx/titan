@@ -285,6 +285,10 @@ export const EVENT_KINDS: Record<string, EventKind> = {
 		text: (e) => say("Taken back from ", who(e.from), " by the site"),
 		tone: "end",
 	},
+	// #6859: its holder died; whoever took it from the ground has a new copy.
+	"revoked:hunt-drop": quiet(RotateCcwIcon, "Dropped", () => [
+		"Fell to the ground in The Hunt when its holder died",
+	]),
 	// #2027: its holder stopped playing. The card says no name.
 	"revoked:hunt-return": quiet(RotateCcwIcon, "Back in play", () => [
 		"Went back into play in The Hunt",

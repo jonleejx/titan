@@ -9,6 +9,7 @@ import {
 } from "@hype/contracts/hunt-run";
 import {
 	HUNT_SETTINGS_KEY,
+	HuntModel,
 	HuntSettingsModel,
 	mongoose,
 	StoreItemModel,
@@ -19,7 +20,8 @@ import { nowText } from "../../lib/unseen-changes";
 import { logStaffAction, type StaffActor } from "../admin/logs";
 import { mergeSettings } from "../commerce/settings-conflict";
 import { DAY_MS } from "../game/players-chat/util";
-import { rewriteCardText } from "./cards";
+import { type CardRules, rewriteCardText } from "./cards";
+import { dropsStart } from "./drop-rules";
 import {
 	type HuntDoc,
 	type Id,
@@ -33,6 +35,8 @@ import { checkPrize } from "./prizes";
 type Session = mongoose.ClientSession;
 
 export interface HuntSettingsDoc extends Omit<HuntSettings, "queue"> {
+	/** Cards drop from then on (./drop-rules.ts); null while that is off. */
+	dropsFrom: Date | null;
 	/** Staff know that no prize was left after this hunt. */
 	emptyAfter: number | null;
 	queue: Id[];
@@ -49,6 +53,9 @@ export async function huntSettings(
 	const base = HUNT_RUN_DEFAULTS;
 	return {
 		auto: row?.auto ?? base.auto,
+		dropSeconds: row?.dropSeconds ?? base.dropSeconds,
+		drops: row?.drops ?? base.drops,
+		dropsFrom: row?.dropsFrom ?? null,
 		emptyAfter: row?.emptyAfter ?? null,
 		lengthDays: row?.lengthDays ?? base.lengthDays,
 		newHolderHours: row?.newHolderHours ?? base.newHolderHours,
@@ -63,6 +70,12 @@ export async function huntSettings(
 /** Days without play until a card goes back; null when none does. */
 export const returnDaysOf = (settings: HuntSettingsDoc): number | null =>
 	settings.returns ? settings.returnDays : null;
+
+/** The rules the cards say in their text. */
+export const cardRulesOf = (settings: HuntSettingsDoc): CardRules => ({
+	days: returnDaysOf(settings),
+	dropsFrom: settings.drops ? settings.dropsFrom : null,
+});
 
 /** When the hunt after `last` may start: at once when there was none. */
 export const nextStartAt = (
@@ -95,6 +108,7 @@ export async function huntRun(now: Date = new Date()): Promise<HuntRunView> {
 	]);
 	return {
 		...rest,
+		dropsFrom: iso(rest.dropsFrom),
 		nextAt: iso(next?.at),
 		queue: queue.flatMap((id) => items.get(String(id)) ?? []),
 	};
@@ -102,6 +116,8 @@ export async function huntRun(now: Date = new Date()): Promise<HuntRunView> {
 
 const NAMES = [
 	"auto",
+	"dropSeconds",
+	"drops",
 	"lengthDays",
 	"newHolderHours",
 	"restDays",
@@ -125,6 +141,8 @@ async function queueText(ids: readonly Id[], session: Session) {
 /** What a refused save says of a setting that somebody else changed. */
 const SETTING_NOW: Record<string, (value: unknown) => string> = {
 	auto: (on) => nowText("Start hunts", on ? "on" : "off"),
+	dropSeconds: (n) => nowText("Time on the ground", `${n} seconds`),
+	drops: (on) => nowText("Drop cards at death", on ? "on" : "off"),
 	lengthDays: (n) => nowText("Longest hunt", `${n} days`),
 	newHolderHours: (n) => nowText("New holder", `${n} hours`),
 	queue: () => "The list of prizes is different now",
@@ -147,7 +165,7 @@ const withQueueText = ({ queue, ...rest }: HuntSettings): QueueAsText => ({
 /** What to store when a form that started from `seen` sends `sent`. */
 function mergedSettings(
 	{ seen, ...sent }: HuntSettingsSave,
-	{ emptyAfter: _, queue, ...stored }: HuntSettingsDoc
+	{ dropsFrom: _from, emptyAfter: _, queue, ...stored }: HuntSettingsDoc
 ): QueueAsText {
 	return mergeSettings<QueueAsText>({
 		contract: {
@@ -174,9 +192,10 @@ function mergedSettings(
  */
 export async function saveHuntSettings(
 	actor: StaffActor,
-	input: HuntSettingsSave
+	input: HuntSettingsSave,
+	now: Date = new Date()
 ): Promise<void> {
-	const returnDays = await withTransaction(async (session) => {
+	const rules = await withTransaction(async (session) => {
 		const before = await huntSettings(session);
 		const { queue: wanted, ...next } = mergedSettings(input, before);
 		const queue = idsIn(wanted).map((id) => new mongoose.Types.ObjectId(id));
@@ -194,13 +213,22 @@ export async function saveHuntSettings(
 		if (before.queue.map(String).join() !== queue.map(String).join()) {
 			changes.push(await queueText(queue, session));
 		}
-		const rule = next.returns ? next.returnDays : null;
 		if (changes.length === 0) {
-			return rule;
+			return cardRulesOf(before);
+		}
+		const running = await runningHunt(session);
+		const dropsFrom = dropsStart(before, next.drops, running !== null, now);
+		if (running && next.drops && !before.drops) {
+			// A new time: every holder hears of it.
+			await HuntModel.updateOne(
+				{ _id: running._id },
+				{ $set: { dropsTold: [] } },
+				{ session }
+			);
 		}
 		await HuntSettingsModel.updateOne(
 			{ key: HUNT_SETTINGS_KEY },
-			{ $set: { ...next, queue, updatedBy: actor.id } },
+			{ $set: { ...next, dropsFrom, queue, updatedBy: actor.id } },
 			{ session, upsert: true }
 		);
 		await logStaffAction(
@@ -208,11 +236,11 @@ export async function saveHuntSettings(
 			`changed what The Hunt does by itself (${changes.join("; ")})`,
 			{ session }
 		);
-		return rule;
+		return cardRulesOf({ ...before, ...next, dropsFrom, queue });
 	});
 	// The cards of the running hunt say the rule in their text.
 	const hunt = await runningHunt();
 	if (hunt) {
-		await rewriteCardText(hunt.number, returnDays);
+		await rewriteCardText(hunt.number, rules);
 	}
 }

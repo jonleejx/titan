@@ -7,6 +7,7 @@ import {
 	HUNT_TITLE_TEXT,
 	type HuntAnswer,
 	type HuntCardView,
+	type HuntDrops,
 	type HuntHolder,
 	type HuntMine,
 	type HuntNow,
@@ -17,6 +18,7 @@ import { HuntModel, MarketAuctionModel } from "@hype/db";
 
 import { cluesOf } from "./clues";
 import { type CardCopy, findCopies } from "./copy";
+import { dropRuleOf } from "./drop-rules";
 import { rankedHands } from "./hands";
 import {
 	cardsOf,
@@ -31,7 +33,12 @@ import {
 	winnerCardsOf,
 } from "./hunts";
 import { huntPeople } from "./players";
-import { huntSettings, nextHunt, returnDaysOf } from "./settings";
+import {
+	type HuntSettingsDoc,
+	huntSettings,
+	nextHunt,
+	returnDaysOf,
+} from "./settings";
 import { leavesOf } from "./watch";
 
 type People = Map<string, PlayerRef>;
@@ -86,6 +93,12 @@ function cardView(
 		foundAt: iso(card.foundAt),
 		foundBy: personOf(people, card.foundBy),
 		foundMap: card.foundMap ?? null,
+		ground: card.drop
+			? {
+					by: personOf(people, card.drop.by),
+					until: card.drop.until.toISOString(),
+				}
+			: null,
 		holder: holderView(copy, people),
 		image: look?.image ?? "",
 		itemId: String(card.itemId),
@@ -156,6 +169,11 @@ async function huntView(hunt: HuntDoc, now: Date): Promise<HuntView> {
 				? [{ name: foundName, steamId: foundSteamId, userId: foundBy }]
 				: []
 		),
+		...cards.flatMap(({ drop }) =>
+			drop
+				? [{ name: drop.byName, steamId: drop.bySteamId, userId: drop.by }]
+				: []
+		),
 		...copies.filter((copy) => copy !== null),
 		...(hunt.winner ? [hunt.winner] : []),
 	]);
@@ -185,6 +203,18 @@ async function huntView(hunt: HuntDoc, now: Date): Promise<HuntView> {
 	};
 }
 
+/** The rule of #6859, also while it is still to come. */
+function dropsView(settings: HuntSettingsDoc, now: Date): HuntDrops | null {
+	const rule = dropRuleOf(settings);
+	return (
+		rule && {
+			from: rule.from.toISOString(),
+			on: rule.from <= now,
+			seconds: rule.seconds,
+		}
+	);
+}
+
 /** `GET /api/hunt`. */
 export async function publicHunt(now: Date = new Date()): Promise<HuntAnswer> {
 	const [hunt, settings] = await Promise.all([huntToShow(), huntSettings()]);
@@ -194,6 +224,7 @@ export async function publicHunt(now: Date = new Date()): Promise<HuntAnswer> {
 	]);
 	const prizes = await itemsById([next?.prizeItemId]);
 	return {
+		drops: dropsView(settings, now),
 		hunt: view,
 		next: next && {
 			at: next.at.toISOString(),

@@ -1,5 +1,6 @@
 // titan-hunt: what the website says. `GET /hunt?map=` answers with the card
-// that is hidden on this server, or none, and the news of the last minutes.
+// that is hidden on this server, or none, the dropped cards that lie here, who
+// holds cards, and the news of the last minutes.
 
 static bool s_Asking;
 static float s_AskedAt;
@@ -17,7 +18,7 @@ void Board_Poll()
 		Card_Remove();
 	}
 	if (!g_bApi || !TitanAPI_IsOnline() || (s_Asking && now - s_AskedAt < HUNT_POLL_LIMIT)
-		|| (!g_Out && Titan_CountPlayers() == 0))
+		|| (!g_Out && !Ground_Any() && Titan_CountPlayers() == 0))
 	{
 		return;
 	}
@@ -40,11 +41,13 @@ public void Board_OnAnswer(int httpStatus, JSON body, const char[] error, any da
 	}
 	JSONObject state = view_as<JSONObject>(body);
 	Board_News(state);
+	Board_Holders(state);
 	if (data != s_Map)
 	{
 		return;
 	}
 	s_AnswerAt = GetEngineTime();
+	Board_Ground(state);
 	if (!state.HasKey("card") || state.IsNull("card"))
 	{
 		Card_Remove();
@@ -58,6 +61,30 @@ public void Board_OnAnswer(int httpStatus, JSON body, const char[] error, any da
 	int number = card.GetInt("card");
 	delete card;
 	Card_Set(number, placement, name);
+}
+
+/** Who drops cards at their death; nobody while `drops` is null. */
+static void Board_Holders(JSONObject state)
+{
+	if (!state.HasKey("drops") || state.IsNull("drops"))
+	{
+		Holders_Read(null);
+		return;
+	}
+	JSONObject drops = view_as<JSONObject>(state.Get("drops"));
+	Holders_Read(drops);
+	delete drops;
+}
+
+static void Board_Ground(JSONObject state)
+{
+	if (!state.HasKey("ground") || state.IsNull("ground"))
+	{
+		return;
+	}
+	JSONArray ground = view_as<JSONArray>(state.Get("ground"));
+	Ground_Sync(ground, s_AskedAt);
+	delete ground;
 }
 
 /** One chat line per news, on every server: a card is out, someone found it, someone won. */

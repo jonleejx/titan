@@ -15,6 +15,7 @@ import { auctionHref } from "@/components/market/auctions/views";
 import { mapHref, prettyMap } from "@/components/servers/rotation-model";
 import { PlayerCell } from "@/components/stats/player-cell";
 
+import { GroundCard } from "./hunt-ground";
 import { type CardState, cardState, PLACE_WORDS } from "./hunt-words";
 
 import "./hunt.css";
@@ -237,6 +238,7 @@ export function HuntCards({
 								{state === "out" ? (
 									<p className="font-semibold text-sm">Out there now</p>
 								) : null}
+								{card.ground ? <GroundCard ground={card.ground} /> : null}
 								{state === "hidden" ? (
 									<p className="text-muted-foreground text-sm">Not found yet</p>
 								) : null}

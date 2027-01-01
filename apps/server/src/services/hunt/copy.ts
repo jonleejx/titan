@@ -347,7 +347,8 @@ export async function endCardCopy(
 	card: CardKey & Pick<HuntCardDoc, "huntId">,
 	copy: CardCopy,
 	now: Date,
-	session: Session
+	session: Session,
+	via: "hunt-drop" | "hunt-return" = "hunt-return"
 ): Promise<boolean> {
 	if (!(await closePlace(copy, now, session))) {
 		return false;
@@ -357,7 +358,7 @@ export async function endCardCopy(
 		{
 			event: "revoked",
 			ref: { id: card.huntId, type: HUNT_REF },
-			via: "hunt-return",
+			via,
 		},
 		session
 	);

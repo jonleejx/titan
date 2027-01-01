@@ -156,7 +156,8 @@ export async function huntNews(
 	const found = cards.filter((card) => card.foundBy).length;
 	for (const card of doc ? cards : []) {
 		const name = huntCardName(card.card);
-		if (card.foundAt && card.foundAt >= since) {
+		// Who took one from the ground is only said on that server (#6859).
+		if (card.foundAt && card.foundAt >= since && !card.pickedUp) {
 			news.push({
 				at: unix(card.foundAt),
 				id: `hunt:${card.foundPlacement}:found`,

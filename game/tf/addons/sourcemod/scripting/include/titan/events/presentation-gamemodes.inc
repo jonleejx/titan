@@ -40,6 +40,11 @@
 #define TITAN_EV_HUNT_CARD_CLAIM_CLASS "value"
 #define TITAN_EV_HUNT_CARD_CLAIM_FLAGS (TitanEmit_Immediate | TitanEmit_FailIfOffline)
 
+// hunt.card.drop [value] immediate, v1
+#define TITAN_EV_HUNT_CARD_DROP "hunt.card.drop"
+#define TITAN_EV_HUNT_CARD_DROP_CLASS "value"
+#define TITAN_EV_HUNT_CARD_DROP_FLAGS (TitanEmit_Immediate | TitanEmit_FailIfOffline)
+
 // hunt.card.placed [progress] immediate server-scoped, v1
 #define TITAN_EV_HUNT_CARD_PLACED "hunt.card.placed"
 #define TITAN_EV_HUNT_CARD_PLACED_CLASS "progress"

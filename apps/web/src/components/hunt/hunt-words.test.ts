@@ -63,6 +63,7 @@ const CARDS = HUNT_CARDS.map(({ card, image, name }) => ({
 	foundAt: null,
 	foundBy: null,
 	foundMap: null,
+	ground: null,
 	holder: null,
 	image,
 	itemId: String(card),

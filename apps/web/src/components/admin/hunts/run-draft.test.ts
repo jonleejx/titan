@@ -21,6 +21,7 @@ const prize = (letter: string): HuntItem => ({
 const [A, B, C] = [prize("a"), prize("b"), prize("c")];
 const RUN: HuntRunView = {
 	...HUNT_RUN_DEFAULTS,
+	dropsFrom: null,
 	nextAt: null,
 	queue: [A, B],
 };

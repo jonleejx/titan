@@ -4,13 +4,17 @@
 // this plugin asks `GET /hunt` what is hidden here, puts the card on the map,
 // says where it lies (`hunt.card.placed`, the clues of the hunt page) and names
 // the player who walks into it (`hunt.card.claim`).
+// A holder who dies drops their cards (#6859): the website ends the copies and
+// says which cards lie here, for any player who touches them (`hunt.card.drop`).
 // Without a hunt it only asks, twice a minute while players are here: no
 // entity, no hook, no search of the map.
 //
 // Modules (titan-hunt/*.sp): hunt_pure (rules without the game, tested by
-// tests/test-titan-hunt.sp), globals, clue (which part of the map), claim (the
-// two events and their answers), card (the card in the world), board (what the
-// website says, and its news in chat).
+// tests/test-titan-hunt.sp), drop_pure (the same for dropped cards), globals,
+// prop (how a card looks), place (where players can walk), clue (which part of the map), claim (the
+// two events and their answers), card (the hidden card in
+// the world), holders (who holds cards), ground (the dropped cards), fall (deaths
+// and leaving a fight), board (what the website says, and its news in chat).
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -24,19 +28,28 @@
 #include <titan/common/chat>
 #include <titan/common/entity>
 #include <titan/common/tf2>
+#include <titan/common/worldtext>
 #include <titan/events/presentation-gamemodes>
 #include <titan/nopay>
 #include <titan/spots>
+#include <titan/spots/snap>
 #undef REQUIRE_PLUGIN
 #include <titan/afk>
+#include <titan/chat>
 #include <titan/modes>
 #define REQUIRE_PLUGIN
 
 #include "titan-hunt/hunt_pure.sp"
+#include "titan-hunt/drop_pure.sp"
 #include "titan-hunt/globals.sp"
+#include "titan-hunt/prop.sp"
+#include "titan-hunt/place.sp"
 #include "titan-hunt/clue.sp"
 #include "titan-hunt/claim.sp"
 #include "titan-hunt/card.sp"
+#include "titan-hunt/holders.sp"
+#include "titan-hunt/ground.sp"
+#include "titan-hunt/fall.sp"
 #include "titan-hunt/board.sp"
 
 public Plugin myinfo =
@@ -51,6 +64,7 @@ public Plugin myinfo =
 public void OnPluginStart()
 {
 	g_bApi = LibraryExists(TITAN_API_LIBRARY);
+	Fall_Init();
 	CreateTimer(HUNT_POLL_SECONDS, Timer_Poll, _, TIMER_REPEAT);
 }
 
@@ -63,11 +77,13 @@ public void OnMapEnd()
 {
 	Board_MapEnd();
 	Card_MapEnd();
+	Ground_MapEnd();
 }
 
 public void OnPluginEnd()
 {
 	Card_Remove();
+	Ground_RemoveAll();
 	TitanSpots_Cleanup(); // the spot finder's script entity
 }
 
@@ -86,12 +102,16 @@ public void OnLibraryRemoved(const char[] name)
 		// Nobody can claim it now. The next answer of the website brings it back.
 		g_bApi = false;
 		Card_Remove();
+		Ground_RemoveAll();
+		Holders_Clear();
 	}
 }
 
-public void OnClientDisconnect(int client)
+public void OnClientPutInServer(int client)
 {
 	Claim_ResetClient(client);
+	Fall_ResetClient(client);
+	Holders_ResetClient(client);
 }
 
 public Action Timer_Poll(Handle timer)

@@ -5,8 +5,9 @@
 //   settings, per-key last-write-wins), `dodgeball.kill`, `dodgeball.speed`,
 //   `mvm.wave`, `mvm.wave.cash`, `mvm.mission.complete`, `legend.wave.lost`,
 //   `legend.killed` (class progress) and `seasonal.boss.defeated` (class value, reward kernel);
-// - `hunt.card.placed` (class progress) and `hunt.card.claim` (class value):
-//   The Hunt (#387, ../../hunt/game.ts);
+// - `hunt.card.placed` (class progress), `hunt.card.claim` and
+//   `hunt.card.drop` (class value): The Hunt (#387, #6859, ../../hunt/game.ts
+//   and ../../hunt/drop.ts);
 // - `deathrun.run` (class progress) and `deathrun.area` (class admin): Deathrun
 //   times (#4164, ./deathrun.ts);
 // - the `legend:<legendId>` counter prefix (Defeat the 7 Legends, ./legends.ts);
@@ -31,6 +32,7 @@ import {
 	dodgeballSpeed,
 	EventEffectsServerSectionSchema,
 	huntCardClaim,
+	huntCardDrop,
 	huntCardPlaced,
 	legendKilled,
 	legendLoot,
@@ -47,6 +49,7 @@ import {
 } from "@hype/game-contract";
 import { giveArmageddonNukes } from "../../events/armageddon";
 import { eventEffectsFor } from "../../events/event-effects-schedule";
+import { applyHuntCardDrop } from "../../hunt/drop";
 import { applyHuntCardClaim, applyHuntCardPlaced } from "../../hunt/game";
 import { applyLegendLoot } from "../../legends/loot-life";
 import {
@@ -108,6 +111,7 @@ export function register(): void {
 	registerEvent(legendLoot, (ctx, p) => applyLegendLoot(ctx, p));
 	registerEvent(huntCardPlaced, (ctx, p) => applyHuntCardPlaced(ctx, p));
 	registerEvent(huntCardClaim, (ctx, p) => applyHuntCardClaim(ctx, p));
+	registerEvent(huntCardDrop, (ctx, p) => applyHuntCardDrop(ctx, p));
 	registerEvent(deathrunRun, (ctx, p) => applyDeathrunRun(ctx, p));
 	registerEvent(deathrunArea, (ctx, p) => applyDeathrunArea(ctx, p));
 	registerCounterPrefix("legend", applyLegendCounters);

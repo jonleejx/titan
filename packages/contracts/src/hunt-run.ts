@@ -8,6 +8,8 @@ export const objectIdText = z
 	.regex(/^[0-9a-f]{24}$/iu, "Not an item id.");
 
 export const HUNT_RUN_LIMITS = {
+	/** How long a card lies on the ground (#6859). */
+	dropSeconds: { max: 600, min: 30 },
 	lengthDays: { max: 90, min: 7 },
 	newHolderHours: { max: 14 * 24, min: 1 },
 	/** Prizes in the queue. */
@@ -18,9 +20,11 @@ export const HUNT_RUN_LIMITS = {
 	warnDays: { max: 29, min: 1 },
 } as const;
 
-/** Both switches are off until staff turn them on. */
+/** Every switch is off until staff turn it on. */
 export const HUNT_RUN_DEFAULTS = {
 	auto: false,
+	dropSeconds: 120,
+	drops: false,
 	lengthDays: 28,
 	newHolderHours: 48,
 	restDays: 7,
@@ -28,6 +32,9 @@ export const HUNT_RUN_DEFAULTS = {
 	returns: false,
 	warnDays: 4,
 } as const;
+
+/** While a hunt runs, players hear this long before that cards will drop. */
+export const HUNT_DROP_NOTICE_HOURS = 24;
 
 /** Staff hear of it when this many prizes are left. */
 export const HUNT_QUEUE_LOW = 2;
@@ -38,6 +45,10 @@ const whole = ({ max, min }: { max: number; min: number }) =>
 export const huntSettingsSchema = z.object({
 	/** Hunts start by themselves, with the first prize of the queue. */
 	auto: z.boolean(),
+	/** Seconds a dropped card lies on the ground. */
+	dropSeconds: whole(HUNT_RUN_LIMITS.dropSeconds),
+	/** Cards drop when their holder dies (#6859). */
+	drops: z.boolean(),
 	/** A hunt ends after this many days, also without nine cards. */
 	lengthDays: whole(HUNT_RUN_LIMITS.lengthDays),
 	/** A new holder has at least this long to play. */
