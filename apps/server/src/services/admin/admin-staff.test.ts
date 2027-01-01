@@ -228,6 +228,41 @@ describe("staff roles (RoleGrant is the only store)", () => {
 		expect(await plusUntil(imported.id)).toBe(PLUS_LIFETIME.getTime());
 	});
 
+	test("the Titan+ of a role follows an end date that is new or earlier", async () => {
+		const plusUntil = async (userId: mongoose.Types.ObjectId) =>
+			(await ProfileModel.findOne({ userId }).lean())?.plusUntil?.getTime();
+		const until = (
+			u: { id: mongoose.Types.ObjectId; steamId: string },
+			expiresAt: Date | null
+		) =>
+			upsertStaff(u.id, u.steamId, {
+				expiresAt,
+				flags: "o",
+				nickname: "",
+				role: "mod",
+			});
+		const inDays = (days: number) => new Date(Date.now() + days * 86_400_000);
+		const mod = await makeUser();
+		await until(mod, null);
+		expect(await plusUntil(mod.id)).toBe(PLUS_LIFETIME.getTime());
+		for (const end of [inDays(30), inDays(7), inDays(60)]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one change after another
+			await until(mod, end);
+			expect(await plusUntil(mod.id)).toBe(end.getTime());
+		}
+
+		// Titan+ they paid for stays, as when the role is removed.
+		const payer = await makeUser();
+		await DonationModel.create({
+			months: 1,
+			steamId: payer.steamId,
+			userId: payer.id,
+		});
+		await until(payer, null);
+		await until(payer, inDays(30));
+		expect(await plusUntil(payer.id)).toBe(PLUS_LIFETIME.getTime());
+	});
+
 	test("users without a SteamID cannot be made staff", async () => {
 		await expect(
 			upsertStaff(new mongoose.Types.ObjectId(), undefined, {

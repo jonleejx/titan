@@ -199,6 +199,14 @@ export async function upsertStaff(
 	} else {
 		unset.expiresAt = 1;
 	}
+	const endsSooner =
+		!!input.expiresAt && (!prev?.expiresAt || prev.expiresAt > input.expiresAt);
+	if (prev && !ranOut && endsSooner) {
+		// Before the grant changes: its rule reads the one that runs now. The
+		// Titan+ of the role must not outlast an end date that is new or earlier;
+		// syncRoleGrant gives it again, until that date.
+		await endStaffPerk(userId);
+	}
 	await RoleGrantModel.updateOne(
 		{ steamId },
 		{ $set: set, ...(Object.keys(unset).length ? { $unset: unset } : {}) },
