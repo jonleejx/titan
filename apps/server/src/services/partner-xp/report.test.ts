@@ -100,8 +100,8 @@ describe("the server's hourly cap", () => {
 		await fillThisHour(_id);
 		await send(_id, 0);
 		await updatePartnerServer(STAFF, String(_id), { status: "active" });
-		expect(await send(_id, 0, "second")).toBe(0);
-		expect(await send(_id, 0, "third")).toBe(0);
+		expect(await send(_id, 0, "report-second")).toBe(0);
+		expect(await send(_id, 0, "report-third")).toBe(0);
 		expect(await send(_id, 2)).toBe(LINE_XP);
 		expect(await statusOf(_id)).toBe("active");
 	});
@@ -110,7 +110,7 @@ describe("the server's hourly cap", () => {
 		const { _id } = await partner();
 		await fillThisHour(_id);
 		await Promise.allSettled([
-			...["a", "b", "c", "d"].map((id) => send(_id, 0, id)),
+			...["a", "b", "c", "d"].map((n) => send(_id, 0, `report-race-${n}`)),
 			revokePartnerServer(STAFF, String(_id)),
 		]);
 		expect(await statusOf(_id)).toBe("revoked");
