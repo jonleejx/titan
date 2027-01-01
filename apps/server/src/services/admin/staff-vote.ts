@@ -232,7 +232,7 @@ type VoteNews = Omit<ReviewMessage, "type">;
 
 /**
  * Hourly care of one open vote: hand it to root once when it is overdue, or
- * remind the voters who have not voted, once.
+ * remind the voters who have not voted and are still staff, once.
  */
 export async function careForVote(
 	kind: VoteKind,
@@ -270,8 +270,12 @@ export async function careForVote(
 			if (!(await once("remindedAt", session))) {
 				return;
 			}
+			const staff = await activeStaff(session);
+			const voters = new Set(doc.eligibleIds.map(String));
 			await notifyEach(
-				doc.eligibleIds.filter((id) => !voted.has(String(id))),
+				staff.flatMap(({ id }) =>
+					voters.has(id) && !voted.has(id) ? [id] : []
+				),
 				{ ...news.reminder(), type: `${kind.type}.reminder` },
 				session
 			);

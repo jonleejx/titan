@@ -4,6 +4,8 @@ import { beforeAll, expect, spyOn, test } from "bun:test";
 import {
 	BanAppealModel,
 	BanReviewModel,
+	NotificationModel,
+	UserModel,
 	WorkshopReviewModel,
 	WorkshopReviewSettingsModel,
 	WorkshopSubmissionModel,
@@ -122,4 +124,22 @@ test("a submission whose vote cannot be opened does not hold up the others", asy
 
 	expect((await sweepWorkshopReviews(LATER)).opened).toBe(1);
 	expect(await opened()).toBe(2);
+});
+
+test("a voter who is no staff any more is not reminded", async () => {
+	const stays = await makeUser("mod");
+	const left = await makeUser("mod");
+	const player = await banned(60);
+	const review = await BanReviewModel.findOne({ userId: player.id }).lean();
+	expect(review?.eligibleIds.map(String)).toContain(left.id);
+	await UserModel.updateOne({ _id: left.id }, { $set: { role: "user" } });
+
+	await sweepBanReviews(LATER);
+	const reminders = (recipientId: string) =>
+		NotificationModel.countDocuments({
+			recipientId,
+			type: "ban-review.reminder",
+		});
+	expect(await reminders(stays.id)).toBe(1);
+	expect(await reminders(left.id)).toBe(0);
 });
