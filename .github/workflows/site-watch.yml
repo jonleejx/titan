@@ -5,7 +5,9 @@
 # own alerts (apps/server/src/jobs/alert.ts), so it cannot report that it is
 # gone itself. Opens one issue when
 #   - the API does not answer (/api/servers, which also needs the database), or
-#   - it answers, but no game server got a heartbeat through in 5 minutes.
+#   - it answers, but no game server got a heartbeat through in 5 minutes,
+# and one of its own when a page (PAGES below) or its first script does not load
+# (#4176): the API can be fine while nobody can open the site.
 # Three looks 40 seconds apart must all fail, so a deploy does not count. Then a
 # second machine must fail the same way: one with a bad connection of its own
 # opened #1610 while the API answered every request. When it works again the
@@ -20,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: Address to look at instead of the live API (a try-out writes no issue)
+        description: Site to look at instead of https://titan.tf (a try-out writes no issue)
         default: ""
 
 permissions:
@@ -45,27 +47,29 @@ jobs:
           SECOND: ${{ github.job == 'confirm' }}
         with:
           script: |
-            const LIVE = "https://titan.tf/api/servers";
-            const TITLE = "titan.tf is unreachable for the game servers";
-            const MARK = "<!-- site-watch -->";
+            const PAGES = ["/", "/servers", "/market", "/docs"];
             const SILENT_MS = 5 * 60 * 1000;
             const LOOKS = 3;
             const tryOut = Boolean(process.env.TRY_URL);
-            const url = process.env.TRY_URL || LIVE;
+            const site = (process.env.TRY_URL || "https://titan.tf").replace(/\/+$/, "");
             const { owner, repo } = context.repo;
 
-            // null when all is well, else one sentence with the problem.
-            const look = async () => {
+            const get = (path) =>
+              fetch(site + path, {
+                headers: { "cache-control": "no-cache", "user-agent": "titan-site-watch" },
+                signal: AbortSignal.timeout(15_000),
+              });
+            const why = (err) => err.cause?.code ?? err.name;
+
+            // Each look gives null when all is well, else one sentence with the problem.
+            const lookApi = async () => {
               let body;
               try {
-                const res = await fetch(url, {
-                  headers: { "cache-control": "no-cache", "user-agent": "titan-site-watch" },
-                  signal: AbortSignal.timeout(15_000),
-                });
+                const res = await get("/api/servers");
                 if (!res.ok) return `The API answered with status ${res.status}.`;
                 body = await res.json();
               } catch (err) {
-                return `The API did not answer (${err.cause?.code ?? err.name}).`;
+                return `The API did not answer (${why(err)}).`;
               }
               const beats = (body.servers ?? [])
                 .map((s) => Date.parse(s.lastHeartbeatAt ?? ""))
@@ -79,57 +83,109 @@ jobs:
               return null;
             };
 
-            let problem = null;
-            for (let i = 1; i <= LOOKS; i++) {
-              problem = await look();
-              if (!problem) break;
-              core.warning(`look ${i} of ${LOOKS}: ${problem}`);
-              if (i < LOOKS) await new Promise((done) => setTimeout(done, 40_000));
-            }
-            if (problem && process.env.SECOND !== "true") {
-              core.setOutput("problem", problem);
+            const lookPage = async (path) => {
+              try {
+                const res = await get(path);
+                // Cloudflare asks this machine to prove it is a person: says nothing about the site.
+                if (res.headers.get("cf-mitigated")) {
+                  core.warning(`${path}: Cloudflare asked for a check, so this page was not seen`);
+                  return null;
+                }
+                if (!res.ok) return `${path} answered with status ${res.status}`;
+                const html = await res.text();
+                if (!html.includes("</html>")) return `${path} was cut off`;
+                const script = html.match(/<script[^>]*\ssrc="(\/[^"]+)"/)?.[1];
+                if (!script) return `${path} came without its scripts`;
+                const js = await get(script);
+                if (!js.ok) return `a script of ${path} answered with status ${js.status}`;
+                await js.text();
+                core.info(`fine: ${path}`);
+                return null;
+              } catch (err) {
+                return `${path} did not load (${why(err)})`;
+              }
+            };
+            const lookPages = async () => {
+              const bad = (await Promise.all(PAGES.map(lookPage))).filter(Boolean);
+              return bad.length ? `${bad.length} of ${PAGES.length} pages failed: ${bad.join(", ")}.` : null;
+            };
+
+            const CHECKS = [
+              {
+                look: lookApi,
+                mark: "<!-- site-watch -->",
+                title: "titan.tf is unreachable for the game servers",
+                labels: ["type:bug", "priority:critical", "area:api", "area:infra"],
+                effect: "In-game actions that need titan.tf wait or fail on every server.",
+                done: "The API answers again and the cause is written here.",
+              },
+              {
+                look: lookPages,
+                mark: "<!-- site-watch-pages -->",
+                title: "Pages of titan.tf do not open",
+                labels: ["type:bug", "priority:critical", "area:web", "area:infra"],
+                effect: "Visitors cannot open these pages.",
+                done: "The pages open again and the cause is written here.",
+              },
+            ];
+            const lookThrice = async (check) => {
+              let problem = null;
+              for (let i = 1; i <= LOOKS; i++) {
+                problem = await check.look();
+                if (!problem) break;
+                core.warning(`look ${i} of ${LOOKS}: ${problem}`);
+                if (i < LOOKS) await new Promise((done) => setTimeout(done, 40_000));
+              }
+              return { ...check, problem };
+            };
+            const seen = await Promise.all(CHECKS.map(lookThrice));
+            const problems = seen.map((c) => c.problem).filter(Boolean).join(" ");
+            if (problems && process.env.SECOND !== "true") {
+              core.setOutput("problem", problems);
               core.notice("A second machine looks before this counts.");
               return;
             }
             if (tryOut) {
-              core.notice(problem ? `Would open an issue: ${problem}` : "Would do nothing: all is well.");
+              core.notice(problems ? `Would open an issue: ${problems}` : "Would do nothing: all is well.");
               return;
             }
 
-            const open = (await github.paginate(github.rest.issues.listForRepo, {
+            const issues = (await github.paginate(github.rest.issues.listForRepo, {
               owner, repo, state: "open", creator: "github-actions[bot]", per_page: 100,
-            })).find((i) => !i.pull_request && i.body?.includes(MARK));
+            })).filter((i) => !i.pull_request);
             const now = new Date().toISOString().slice(0, 16).replace("T", " ");
-            const say = (body) =>
-              github.rest.issues.createComment({ owner, repo, issue_number: open.number, body });
-            // The body keeps whether it is down now, so each change is told once.
-            const setState = (state) =>
-              github.rest.issues.update({
-                owner, repo, issue_number: open.number,
-                body: open.body.replace(/<!-- state:\w+ -->/, `<!-- state:${state} -->`),
-              });
-            const isDown = open?.body.includes("<!-- state:down -->");
+            for (const { problem, mark, title, labels, effect, done } of seen) {
+              const open = issues.find((i) => i.body?.includes(mark));
+              const say = (body) =>
+                github.rest.issues.createComment({ owner, repo, issue_number: open.number, body });
+              // The body keeps whether it is down now, so each change is told once.
+              const setState = (state) =>
+                github.rest.issues.update({
+                  owner, repo, issue_number: open.number,
+                  body: open.body.replace(/<!-- state:\w+ -->/, `<!-- state:${state} -->`),
+                });
+              const isDown = open?.body.includes("<!-- state:down -->");
 
-            if (problem && !open) {
-              const issue = await github.rest.issues.create({
-                owner, repo, title: TITLE,
-                labels: ["type:bug", "priority:critical", "area:api", "area:infra"],
-                body: [
-                  MARK, "<!-- state:down -->",
-                  `**Problem.** ${problem} Seen from outside at ${now} UTC, three times in a row, by two machines.`,
-                  "",
-                  "**Effect.** In-game actions that need titan.tf wait or fail on every server.",
-                  "",
-                  "**Done when.** The API answers again and the cause is written here.",
-                ].join("\n"),
-              });
-              core.error(`opened #${issue.data.number}: ${problem}`);
-            } else if (problem && !isDown) {
-              await say(`Down again at ${now} UTC. ${problem}`);
-              await setState("down");
-            } else if (!problem && isDown) {
-              await say(`Working again at ${now} UTC. Write the cause here, then close this by hand.`);
-              await setState("up");
+              if (problem && !open) {
+                const issue = await github.rest.issues.create({
+                  owner, repo, title, labels,
+                  body: [
+                    mark, "<!-- state:down -->",
+                    `**Problem.** ${problem} Seen from outside at ${now} UTC, three times in a row, by two machines.`,
+                    "",
+                    `**Effect.** ${effect}`,
+                    "",
+                    `**Done when.** ${done}`,
+                  ].join("\n"),
+                });
+                core.error(`opened #${issue.data.number}: ${problem}`);
+              } else if (problem && !isDown) {
+                await say(`Down again at ${now} UTC. ${problem}`);
+                await setState("down");
+              } else if (!problem && isDown) {
+                await say(`Working again at ${now} UTC. Write the cause here, then close this by hand.`);
+                await setState("up");
+              }
             }
 
   confirm:
