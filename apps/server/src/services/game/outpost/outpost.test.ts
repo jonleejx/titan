@@ -10,6 +10,7 @@ import {
 	ProfileModel,
 	StoreItemModel,
 	Tf2ListingModel,
+	TradePostModel,
 } from "@hype/db";
 import {
 	OutpostListingResponse,
@@ -194,6 +195,26 @@ describe("GET /outpost", () => {
 			{ $set: { isTradable: false } }
 		);
 		expect(idsOf(await list(sim))).toEqual([]);
+	});
+
+	test("a post whose item can't be traded any more stays for its gems", async () => {
+		const sim = await serverWithPlayers(site());
+		const post = await titanPost(SELLER, 5);
+		await TradePostModel.updateOne({ _id: post.id }, { $set: { hasGems: 5 } });
+		const copy = await InventoryItemModel.findById(post.itemId).lean();
+		await StoreItemModel.updateOne(
+			{ _id: copy?.itemId },
+			{ $set: { isTradable: false } }
+		);
+		const { items } = await list(sim);
+		expect(items).toHaveLength(1);
+		expect(items[0]).toMatchObject({ has: "5 gems", id: post.id });
+		const path = `/outpost/titan/${post.id}`;
+		expect((await sim.request("GET", path)).status).toBe(200);
+		// Sold since: the sweep closes the post, gems or not.
+		await InventoryItemModel.deleteOne({ _id: post.itemId });
+		expect(idsOf(await list(sim))).toEqual([]);
+		expect((await sim.request("GET", path)).status).toBe(404);
 	});
 
 	test("needs a game server token, a real cursor and a SteamID64", async () => {
