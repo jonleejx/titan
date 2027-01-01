@@ -15,7 +15,7 @@ except ImportError:
     Image = None
 
 FILES = {
-    "materials/a/glow.vmt": b'"SpriteCard" { "$basetexture" "A\\Glow" "$additive" "1" "$overbrightfactor" "2" }',
+    "materials/a/glow.vmt": b'"SpriteCard" {\n "$basetexture" "A\\Glow"\n "$additive" "1"\n "$overbrightfactor" "2"\n}',
     "materials/a/haze.vmt": b'"Refract" {\n "$normalmap" "a/haze_normal"\n "$refractamount" "-.2"\n'
     b' "$refracttint" "{255 0 128}"\n}',
     "materials/a/lost.vmt": b'"SpriteCard" { "$basetexture" "a/nowhere" }',
