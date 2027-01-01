@@ -39,6 +39,7 @@ import {
 } from "./mission-queries";
 import { placesText } from "./mission-words";
 import { UploadMissionDialog } from "./upload-mission-dialog";
+import { UploadedMissions } from "./uploaded-missions";
 
 /** A pool with its places in words; null when it plays nowhere. */
 interface PoolRow extends MissionPoolSummary {
@@ -220,6 +221,7 @@ export function MissionPoolsView({ canEdit }: { canEdit: boolean }) {
 				pools={pools.data.items}
 				targets={targets.data.items}
 			/>
+			<UploadedMissions canEdit={canEdit} />
 		</div>
 	);
 }

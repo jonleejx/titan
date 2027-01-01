@@ -56191,6 +56191,17 @@
 				"x-required-role": "admin"
 			}
 		},
+		"/api/servers/admin/mission-uploads/{name}": {
+			"delete": {
+				"operationId": "delete_api_servers_admin_mission_uploads_name",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true}},"required":["ok"],"additionalProperties":false}}},"description":"Success"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`MISSION_IN_POOLS`: A mission pool still has this mission, on or off; `MISSION_NOT_UPLOADED`: A player made this mission; staff did not upload it","x-error-codes":["MISSION_IN_POOLS","MISSION_NOT_UPLOADED"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["servers"],
+				"summary": "Take an uploaded mission that no mission pool has out of the library",
+				"parameters": [{"in":"path","name":"name","required":true,"schema":{"type":"string","minLength":1,"maxLength":63}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "admin"
+			}
+		},
 		"/api/servers/admin/missions": {
 			"get": {
 				"operationId": "get_api_servers_admin_missions",
@@ -61209,10 +61220,7 @@
 				"summary": "Send your blog draft to staff for review",
 				"description": "With the `updatedAt` of the version the writer read, it is refused when the draft was saved again since.",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {
-					"content": {"application/json":{"schema":{"type":"object","properties":{"updatedAt":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}}}}},
-					"required": true
-				},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"updatedAt":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}}}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}

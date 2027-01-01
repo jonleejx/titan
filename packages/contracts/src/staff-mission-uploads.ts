@@ -17,6 +17,9 @@ import {
 } from "./staff-mission-pools";
 
 export const MISSION_UPLOADS_PATH = "/api/servers/admin/mission-uploads";
+/** One uploaded mission; DELETE takes it out of the library. */
+export const missionUploadPath = (mission: string): string =>
+	`${MISSION_UPLOADS_PATH}/${encodeURIComponent(mission)}`;
 /**
  * The text goes as JSON, where a quote, a tab and a line end each take two
  * characters; the rest is for the name and the places.

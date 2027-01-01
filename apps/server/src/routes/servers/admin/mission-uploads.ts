@@ -1,6 +1,7 @@
 // One mission file for a map the servers already have (titantf/titan#690):
 // an admin uploads it and picks where it plays. The checks and the way into
-// the mission pools: ../../../services/servers/mission-pools/upload.
+// the mission pools: ../../../services/servers/mission-pools/upload. The way out
+// of the library again: .../mission-pools/remove-upload.
 import { MISSION_TIERS } from "@hype/contracts/staff-map-pools";
 import {
 	MISSION_FILE_MAX_BYTES,
@@ -25,12 +26,21 @@ import { describe } from "../../../lib/route-meta";
 import { staffActorOf } from "../../../lib/staff-audit";
 import { logStaffAction } from "../../../services/admin/logs";
 import { assertServersWithinScope } from "../../../services/admin/server-scope";
-import { MISSION_NAME_TAKEN } from "../../../services/servers/mission-pools/shared";
+import { removeUploadedMission } from "../../../services/servers/mission-pools/remove-upload";
+import {
+	MISSION_IN_POOLS,
+	MISSION_NAME_TAKEN,
+	MISSION_NOT_UPLOADED,
+} from "../../../services/servers/mission-pools/shared";
 import {
 	MISSION_NEEDS_FIXES,
 	uploadMission,
 } from "../../../services/servers/mission-pools/upload";
-import type { LogSave } from "../../../services/servers/templates/shared";
+import type {
+	LogSave,
+	MayChange,
+} from "../../../services/servers/templates/shared";
+import { okResponse } from "./staff-content";
 
 const target = z.discriminatedUnion("scope", [
 	z.object({ scope: z.literal("global") }),
@@ -51,45 +61,67 @@ const resultResponse = z.object({
 	}),
 }) satisfies z.ZodType<MissionUploadResult>;
 
-/** The staff log rows of the upload, written in its transaction. */
+/** The staff log rows of the change, written in its transaction. */
 const logAs =
 	(c: Context<AppEnv>): LogSave =>
 	(action, session) =>
 		logStaffAction(staffActorOf(c), action, { session });
 
-export const missionUploadRoutes = new Hono<AppEnv>().post(
-	"/mission-uploads",
-	describe({
-		errors: [MISSION_NAME_TAKEN, MISSION_NEEDS_FIXES],
-		response: resultResponse,
-		status: 201,
-		summary: "Upload a mission file for a map the servers have",
-	}),
-	requireRole("admin"),
-	rateLimit({ key: "servers.mission-uploads", max: 30, windowMs: 60_000 }),
-	idempotent(),
-	validate(
-		"json",
-		z.object({
-			file: z.string().trim().min(1).max(200),
-			targets: z
-				.array(target)
-				.min(1, "Pick where the mission plays")
-				.max(MISSION_UPLOAD_TARGETS_MAX),
-			text: z
-				.string()
-				.min(1, "The file is empty")
-				.max(MISSION_FILE_MAX_BYTES, "The file is too big"),
-		})
-	),
-	async (c) =>
-		c.json(
-			await uploadMission(
-				c.req.valid("json"),
+/** Staff limited to some servers change only what those play. */
+const withinScope =
+	(c: Context<AppEnv>): MayChange =>
+	(serverIds) =>
+		assertServersWithinScope(staffActorOf(c), serverIds);
+
+export const missionUploadRoutes = new Hono<AppEnv>()
+	.post(
+		"/mission-uploads",
+		describe({
+			errors: [MISSION_NAME_TAKEN, MISSION_NEEDS_FIXES],
+			response: resultResponse,
+			status: 201,
+			summary: "Upload a mission file for a map the servers have",
+		}),
+		requireRole("admin"),
+		rateLimit({ key: "servers.mission-uploads", max: 30, windowMs: 60_000 }),
+		idempotent(),
+		validate(
+			"json",
+			z.object({
+				file: z.string().trim().min(1).max(200),
+				targets: z
+					.array(target)
+					.min(1, "Pick where the mission plays")
+					.max(MISSION_UPLOAD_TARGETS_MAX),
+				text: z
+					.string()
+					.min(1, "The file is empty")
+					.max(MISSION_FILE_MAX_BYTES, "The file is too big"),
+			})
+		),
+		async (c) =>
+			c.json(
+				await uploadMission(c.req.valid("json"), logAs(c), withinScope(c)),
+				201
+			)
+	)
+	.delete(
+		"/mission-uploads/:name",
+		describe({
+			errors: [MISSION_IN_POOLS, MISSION_NOT_UPLOADED],
+			response: okResponse,
+			summary:
+				"Take an uploaded mission that no mission pool has out of the library",
+		}),
+		requireRole("admin"),
+		idempotent(),
+		validate("param", z.object({ name: z.string().trim().min(1).max(63) })),
+		async (c) => {
+			await removeUploadedMission(
+				c.req.valid("param").name,
 				logAs(c),
-				// Staff limited to some servers change only what those play.
-				(serverIds) => assertServersWithinScope(staffActorOf(c), serverIds)
-			),
-			201
-		)
-);
+				withinScope(c)
+			);
+			return c.json({ ok: true });
+		}
+	);

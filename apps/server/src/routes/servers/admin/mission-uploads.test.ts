@@ -1,6 +1,6 @@
 // A mission file staff upload for a map that is there already
-// (titantf/titan#690): what is taken, what is refused and in which words, and
-// where it plays after that.
+// (titantf/titan#690): what is taken, what is refused and in which words, where
+// it plays after that, and how it goes out again.
 import {
 	afterAll,
 	beforeAll,
@@ -154,5 +154,82 @@ describe("what is refused", () => {
 		expect(res.status).toBe(403);
 		expect(await errorCode(res)).toBe("OUTSIDE_STAFF_SCOPE");
 		expect(await ServerMissionModel.countDocuments({ name: NAME })).toBe(0);
+	});
+});
+
+describe("out of the library again", () => {
+	const remove = (name = NAME, app = admin) =>
+		send(app, "DELETE", `${PATH}/${name}`);
+	const stored = () => ServerMissionModel.countDocuments({ name: NAME });
+	/** Out of every pool, as staff do it in the pool's editor. */
+	const leavePools = () =>
+		MissionPoolModel.updateMany({}, { $pull: { entries: { mission: NAME } } });
+
+	test("only once no pool has it, on or off; then the name is free", async () => {
+		expect((await upload()).status).toBe(201);
+		const pool = (await MissionPoolModel.findOne().lean())?.name ?? "";
+		const inUse = await remove();
+		expect(inUse.status).toBe(409);
+		const { error } = (await inUse.json()) as {
+			error: { code: string; message: string };
+		};
+		expect(error.code).toBe("MISSION_IN_POOLS");
+		expect(error.message).toContain(`is still in ${pool}.`);
+		await MissionPoolModel.updateMany(
+			{},
+			{ $set: { "entries.$[].on": false } }
+		);
+		expect((await remove()).status).toBe(409);
+		expect(await stored()).toBe(1);
+
+		await leavePools();
+		const other = "mvm_alps_adv_stays";
+		expect((await upload({ file: `${other}.pop` })).status).toBe(201);
+		const pools = await MissionPoolModel.find().lean();
+		expect((await remove(NAME.toUpperCase())).status).toBe(200);
+		expect(await stored()).toBe(0);
+		// Nothing else changed.
+		expect(await ServerMissionModel.countDocuments({ name: other })).toBe(1);
+		expect(await MissionPoolModel.find().lean()).toEqual(pools);
+		expect(
+			(await logMessages()).some((line) =>
+				line.includes(`removed the uploaded mission ${NAME} for mvm_alps`)
+			)
+		).toBe(true);
+
+		expect((await remove()).status).toBe(404);
+		expect((await upload()).status).toBe(201);
+	});
+
+	test("not for a mission of a player or one that ships", async () => {
+		expect((await upload()).status).toBe(201);
+		await leavePools();
+		await ServerMissionModel.updateOne({ name: NAME }, { source: "maker" });
+		const res = await remove();
+		expect(res.status).toBe(409);
+		expect(await errorCode(res)).toBe("MISSION_NOT_UPLOADED");
+		expect((await remove("mvm_alps_int_siege_of_the_week")).status).toBe(404);
+		expect(await stored()).toBe(1);
+	});
+
+	test("only by admins who look after every server", async () => {
+		const server = await addServer();
+		await GameServerModel.create({
+			address: "203.0.113.8:27015",
+			region: "SEA",
+		});
+		expect((await upload()).status).toBe(201);
+		await leavePools();
+		expect((await remove(NAME, buildApp("mod"))).status).toBe(403);
+		await RoleGrantModel.create({
+			flags: "b",
+			nickname: "limited",
+			servers: [server],
+			steamId: STAFF_STEAM,
+		});
+		const res = await remove();
+		expect(res.status).toBe(403);
+		expect(await errorCode(res)).toBe("OUTSIDE_STAFF_SCOPE");
+		expect(await stored()).toBe(1);
 	});
 });

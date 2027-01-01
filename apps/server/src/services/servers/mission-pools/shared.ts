@@ -37,6 +37,18 @@ export const MISSION_NAME_TAKEN = {
 	status: 409,
 };
 
+export const MISSION_IN_POOLS = {
+	code: "MISSION_IN_POOLS",
+	description: "A mission pool still has this mission, on or off",
+	status: 409,
+};
+
+export const MISSION_NOT_UPLOADED = {
+	code: "MISSION_NOT_UPLOADED",
+	description: "A player made this mission; staff did not upload it",
+	status: 409,
+};
+
 /** Store the saved state as a version; drop the oldest over the limit. */
 export async function keepMissionPoolVersion(
 	doc: MissionPoolDoc,
