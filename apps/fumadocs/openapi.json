@@ -326,6 +326,20 @@
 				"x-required-role": "admin"
 			}
 		},
+		"/api/admin/anticheat-detections/{steamId}": {
+			"get": {
+				"operationId": "get_api_admin_anticheat_detections_steamId",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"firstAt":{"type":"string"},"id":{"type":"string"},"kinds":{"type":"array","items":{"type":"object","properties":{"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"label":{"type":"string"},"lagging":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["count","label","lagging"],"additionalProperties":false}},"lastAt":{"type":"string"},"name":{"type":"string"},"server":{"type":"string"}},"required":["firstAt","id","kinds","lastAt","name","server"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}}},"description":"Success"},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["admin"],
+				"summary": "What the anti-cheat saw a Steam account do, newest first",
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656119\\d{10}$"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "mod"
+			}
+		},
 		"/api/admin/applications": {
 			"get": {
 				"operationId": "get_api_admin_applications",
