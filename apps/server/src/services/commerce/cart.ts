@@ -12,6 +12,7 @@ import {
 } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 import { isCreditLine, priceMixedCart, type ShownCart } from "./cart-currency";
+import { unitsInCart } from "./cart-units";
 import { MAX_CART_UNITS } from "./constants";
 import { assertShownPrice, CommerceError } from "./errors";
 import {
@@ -21,6 +22,7 @@ import {
 	type StoreItemLean,
 	serializeItem,
 	shopPriceOf,
+	soldInShopFilter,
 } from "./items";
 import {
 	executePurchase,
@@ -32,7 +34,12 @@ import {
 	purchaseOnce,
 } from "./purchase";
 import { otherTotalsOf } from "./purchase-amounts";
-import { assertOnSale, endedInCart, isInShopNow } from "./sale-window";
+import {
+	assertOnSale,
+	endedInCart,
+	inShopFilter,
+	isInShopNow,
+} from "./sale-window";
 import { sortBy } from "./sort";
 import type { ClientSession, ObjectId } from "./types";
 import {
@@ -119,9 +126,9 @@ export async function getCart(userId: Id) {
 	};
 }
 
-export function getCartCount(userId: Id): Promise<number> {
-	return CartItemModel.countDocuments({ userId });
-}
+/** The same number as `count` of the cart. */
+export const getCartCount = (userId: Id): Promise<number> =>
+	unitsInCart(userId, inShopFilter());
 
 const notPurchasable = () =>
 	new CommerceError(400, "NOT_PURCHASABLE", "This item is not purchasable");
@@ -150,7 +157,7 @@ async function assertRoomFor(more: number, userId: Id, session: ClientSession) {
 		{ $currentDate: { updatedAt: true } },
 		{ session, timestamps: false }
 	);
-	const count = await CartItemModel.countDocuments({ userId }, { session });
+	const count = await unitsInCart(userId, soldInShopFilter, session);
 	if (count + more > MAX_CART_UNITS) {
 		throw cartFull();
 	}

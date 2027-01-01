@@ -15161,7 +15161,7 @@
 				"x-required-role": "user"
 			}
 		},
-		"/api/commerce/gift-setting/{userId}": {"get":{"operationId":"get_api_commerce_gift_setting_userId","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"openGifts":{"type":"boolean"}},"required":["openGifts"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["commerce"],"summary":"Whether a player takes gift-only trade offers from anyone","parameters":[{"in":"path","name":"userId","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],"security":[{"session":[]}],"x-required-role":"user"}},
+		"/api/commerce/gift-setting/{userId}": {"get":{"operationId":"get_api_commerce_gift_setting_userId","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"needsLink":{"type":"boolean"},"openGifts":{"type":"boolean"}},"required":["needsLink","openGifts"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["commerce"],"summary":"Whether a player takes gift-only trade offers from anyone, and if the caller needs their trade URL","parameters":[{"in":"path","name":"userId","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],"security":[{"session":[]}],"x-required-role":"user"}},
 		"/api/commerce/gifts": {"get":{"operationId":"get_api_commerce_gifts","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["commerce"]}},
 		"/api/commerce/gifts/giftcard": {
 			"post": {
@@ -61196,12 +61196,17 @@
 					},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FORBIDDEN`; `NOT_A_WRITER`","x-error-codes":["FORBIDDEN","NOT_A_WRITER"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`DRAFT_IN_REVIEW`; `DRAFT_PUBLISHED`","x-error-codes":["DRAFT_IN_REVIEW","DRAFT_PUBLISHED"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`DRAFT_IN_REVIEW`; `DRAFT_PUBLISHED`; `DRAFT_CHANGED`","x-error-codes":["DRAFT_IN_REVIEW","DRAFT_PUBLISHED","DRAFT_CHANGED"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["social"],
 				"summary": "Send your blog draft to staff for review",
+				"description": "With the `updatedAt` of the version the writer read, it is refused when the draft was saved again since.",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {
+					"content": {"application/json":{"schema":{"type":"object","properties":{"updatedAt":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}}}}},
+					"required": true
+				},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
