@@ -22,6 +22,7 @@ import { ItemInspectHost } from "../inspect/item-inspect-host";
 import { AddToBookHost } from "../places/add-to-book";
 import { ITEM_PREVIEW_ID, itemPreviewHandle } from "./handle";
 import { isUnderWindow } from "./hover-press";
+import { waitsForScroll, watchScroll } from "./hover-scroll";
 import { ItemPreviewCard } from "./item-preview-card";
 import { staysHeld } from "./touch-hold";
 
@@ -42,6 +43,7 @@ export function ItemPreviewHost() {
 			close();
 		}
 	}, [pathname]);
+	useEffect(() => watchScroll(document), []);
 	return (
 		<>
 			<HoverCardPrimitive.Root
@@ -50,6 +52,14 @@ export function ItemPreviewHost() {
 					// It is above every window: not for a tile behind one (#1806).
 					if (open && isUnderWindow(details.trigger)) {
 						details.cancel();
+						return;
+					}
+					// The tiles move, not the mouse. The card of the last one goes.
+					if (waitsForScroll(open, details.reason, details.trigger)) {
+						details.cancel();
+						if (itemPreviewHandle.isOpen) {
+							queueMicrotask(close);
+						}
 						return;
 					}
 					if (staysHeld(open, details.reason)) {
