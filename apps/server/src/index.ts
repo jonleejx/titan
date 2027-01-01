@@ -21,7 +21,6 @@ import { warmReads } from "./lib/warm-reads";
 import { WARM_LOADS, warmStart } from "./lib/warm-start";
 import { closeChatStreams } from "./routes/chat/stream";
 import { startAchievementSync } from "./services/achievements/sync-soon";
-import { startKeepingPacks } from "./services/challenges/keep-packs";
 import { startEmailPipeline } from "./services/email";
 import { logGameError } from "./services/game/core/log";
 import {
@@ -30,6 +29,7 @@ import {
 } from "./services/game/core/rev-watcher";
 import { liveSnapshot, startLive, stopLive } from "./services/live/runtime";
 import { startMedalSync } from "./services/medals/sync-soon";
+import { startKeepingHub } from "./services/progression/hub/keep-hub";
 
 /**
  * Keep idle keep-alive sockets open longer than any proxy in front of us
@@ -70,7 +70,7 @@ if (ENV.NODE_ENV !== "test") {
 // Before the jobs, which would compete with these reads.
 if (ENV.NODE_ENV !== "test") {
 	await warmStart({ ...WARM_LOADS, pages: () => warmReads(app) });
-	startKeepingPacks();
+	startKeepingHub();
 }
 
 if (ENV.JOBS_ENABLED !== false && ENV.NODE_ENV !== "test") {

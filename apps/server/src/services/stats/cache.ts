@@ -127,6 +127,27 @@ export function cached<T>(
 	return store(key, ttlMs, staleMs, load(key, compute));
 }
 
+/** Whether `key` has a value, or one on its way, that `cached` answers with. */
+export const isHeld = (key: string): boolean =>
+	(entries.get(key)?.staleUntil ?? 0) > Date.now();
+
+/**
+ * Puts an old `value` under `key`: for `staleMs` it answers, and the first
+ * `cached` call that gets it starts the load of a new one.
+ */
+export function holdStale<T>(key: string, value: T, staleMs: number): void {
+	const now = Date.now();
+	entries.delete(key);
+	makeRoom(now);
+	entries.set(key, {
+		expires: now,
+		ready: true,
+		refreshing: false,
+		staleUntil: now + staleMs,
+		value: Promise.resolve(value),
+	});
+}
+
 function store<T>(
 	key: string,
 	ttlMs: number,

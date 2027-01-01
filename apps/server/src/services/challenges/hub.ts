@@ -6,7 +6,12 @@
 // (./campaign-steps.ts, #2000).
 
 import type { RewardSpan } from "@hype/contracts/challenge-reward-limit";
-import type { Hub, HubChallenge, HubSet } from "@hype/contracts/challenges";
+import type {
+	Hub,
+	HubChallenge,
+	HubSet,
+	HubStepRules,
+} from "@hype/contracts/challenges";
 import { contractWords } from "@hype/contracts/law-words";
 import { compareStepNames } from "@hype/contracts/step-order";
 import {
@@ -83,6 +88,59 @@ interface RowDoc {
 	status: string;
 }
 
+const ROW_FIELDS = {
+	challengeId: 1,
+	completedAt: 1,
+	fixedRewards: 1,
+	objectiveProgress: 1,
+	pinned: 1,
+	progress: 1,
+	receivedAt: 1,
+	rewardLimited: 1,
+	setId: 1,
+	status: 1,
+} as const;
+
+/**
+ * What the player has of these packs. Their other rows, of every pack there
+ * ever was, are not read (#3182).
+ */
+const playerRows = (userId: Id | string, setIds: Id[]) =>
+	UserChallengeModel.find({ setId: { $in: setIds }, userId }, ROW_FIELDS).lean<
+		RowDoc[]
+	>();
+
+/** Module code and filter of a step, as the game counts it. */
+interface StepLaw {
+	filter: unknown;
+	module: string;
+}
+
+/** A step in the words and with the rules that players see. */
+interface ShownStep extends ChallengeDoc {
+	law: StepLaw;
+	rules: HubStepRules | undefined;
+}
+
+const shownBefore = new WeakMap<ChallengeDoc, ShownStep>();
+
+/**
+ * Names and texts say who counts, as the game shows them (#1607). The same for
+ * every player, so each stored step is worked out once: reading the rules of
+ * them all took time on every visit (#3182).
+ */
+function shownStep(c: ChallengeDoc, module: string): ShownStep {
+	const before = shownBefore.get(c);
+	if (before?.law.module === module) {
+		return before;
+	}
+	const { description, filter, name } = challengeLaw(c, module);
+	const law = { filter, module };
+	const step = { ...c, description, law, name, rules: stepRules(c) };
+	shownBefore.set(c, step);
+	return step;
+}
+
 function groupBy<T>(items: T[], key: (item: T) => string): Map<string, T[]> {
 	const out = new Map<string, T[]>();
 	for (const item of items) {
@@ -157,7 +215,7 @@ const progressOf = (c: ChallengeDoc, row: RowDoc | undefined): number =>
 	row?.status === "completed" ? c.points : (row?.progress ?? 0);
 
 function challengeView(
-	c: ChallengeDoc,
+	c: ShownStep,
 	row: RowDoc | undefined,
 	{ modules, now, rewardMap }: HubContext
 ): HubChallenge {
@@ -197,14 +255,14 @@ function challengeView(
 		progress: progressOf(c, row),
 		...(row?.rewardLimited && { rewardLimited: row.rewardLimited }),
 		rewards: rewardMap.get(String(c._id)) ?? [],
-		rules: stepRules(c),
+		rules: c.rules,
 		status: (row?.status as UserChallengeStatus | undefined) ?? null,
 		unlockAt: isoOrNull(c.unlockAt),
 	};
 }
 
 interface HubContext {
-	challengesBySet: Map<string, ChallengeDoc[]>;
+	challengesBySet: Map<string, ShownStep[]>;
 	/** Sets none of whose steps can be played any more. */
 	ended: Set<string>;
 	events: Map<string, EventDoc>;
@@ -293,12 +351,6 @@ function setView(set: SetDoc, ctx: HubContext): HubSet {
 	};
 }
 
-/** Module code and filter of a step, as the game counts it. */
-interface StepLaw {
-	filter: unknown;
-	module: string;
-}
-
 /** What the reads of the hub know about its packs besides the hub itself. */
 interface HubContent {
 	/** Set id → names of the packs to finish first. */
@@ -336,29 +388,20 @@ export async function readPacks(
 ): Promise<{ categories: Hub["categories"]; content: HubContent }> {
 	// What the packs hold is read for the packs of last time, at once (#3182).
 	const reads = startPackReads();
-	// What the player has needs only their id: it does not wait for the packs.
-	const [packs, rows, art] = await Promise.all([
-		timedPart("packsStored", storedPacks(now, reads)),
-		UserChallengeModel.find(
-			{ userId },
-			{
-				challengeId: 1,
-				completedAt: 1,
-				fixedRewards: 1,
-				objectiveProgress: 1,
-				pinned: 1,
-				progress: 1,
-				receivedAt: 1,
-				rewardLimited: 1,
-				setId: 1,
-				status: 1,
-			}
-		).lean<RowDoc[]>(),
+	const { allSteps, categories, enabled, events, hosts, requirements } =
+		await timedPart("packsStored", storedPacks(now, reads));
+	const setIds = enabled.map((s) => s._id);
+	const [rows, art] = await Promise.all([
+		timedPart(
+			"packsMine",
+			playerRows(userId, [
+				...setIds,
+				...requirements.map((r) => r.requiredSetId),
+			])
+		),
 		// A pack without its picture still shows, with its group's.
 		packArt().catch(() => new Map<string, string>()),
 	]);
-	const { allSteps, categories, enabled, events, hosts, requirements } = packs;
-	const setIds = enabled.map((s) => s._id);
 
 	const ended = new Set<string>();
 	const stored: ChallengeDoc[] = [];
@@ -381,14 +424,9 @@ export async function readPacks(
 		prerequisitesOf(requirements, rows, reads),
 	]);
 
-	// Names and texts say who counts, as the game shows them (#1607).
-	const laws = new Map<string, StepLaw>();
-	const challenges = stored.map((c): ChallengeDoc => {
-		const module = law.modules.get(String(c.lawModuleId)) ?? "";
-		const { description, filter, name } = challengeLaw(c, module);
-		laws.set(String(c._id), { filter, module });
-		return { ...c, description, name };
-	});
+	const challenges = stored.map((c) =>
+		shownStep(c, law.modules.get(String(c.lawModuleId)) ?? "")
+	);
 	const ctx: HubContext = {
 		challengesBySet: groupBy(challenges, (c) => String(c.setId)),
 		ended,
@@ -402,29 +440,35 @@ export async function readPacks(
 		rowByChallenge: new Map(rows.map((r) => [String(r.challengeId), r])),
 		setRewardMap: payouts.setRewardMap,
 	};
-	const setsByCategory = groupBy(
-		// In reading order: "Ep 2" before "Ep 10".
-		[...sets]
-			.sort((a, b) => compareStepNames(a.name, b.name) || comparePosition(a, b))
-			.map((set) => setView(set, ctx)),
-		(s) => s.categoryId
-	);
+	// Work and no reads: its time is the server's own.
+	const build = () => {
+		const setsByCategory = groupBy(
+			// In reading order: "Ep 2" before "Ep 10".
+			[...sets]
+				.sort(
+					(a, b) => compareStepNames(a.name, b.name) || comparePosition(a, b)
+				)
+				.map((set) => setView(set, ctx)),
+			(s) => s.categoryId
+		);
 
-	return {
-		categories: categories.map((c) => ({
-			banner: c.banner ?? "",
-			description: unescapeNewlines(contractWords(c.description ?? "")),
-			id: String(c._id),
-			name: contractWords(c.name),
-			sets: setsByCategory.get(String(c._id)) ?? [],
-		})),
-		content: {
-			after: packsBefore(requirements, required.names),
-			descriptions: law.descriptions,
-			finishedAt: finishedAtOf(rows),
-			laws,
-		},
+		return {
+			categories: categories.map((c) => ({
+				banner: c.banner ?? "",
+				description: unescapeNewlines(contractWords(c.description ?? "")),
+				id: String(c._id),
+				name: contractWords(c.name),
+				sets: setsByCategory.get(String(c._id)) ?? [],
+			})),
+			content: {
+				after: packsBefore(requirements, required.names),
+				descriptions: law.descriptions,
+				finishedAt: finishedAtOf(rows),
+				laws: new Map(challenges.map((c) => [String(c._id), c.law])),
+			},
+		};
 	};
+	return timedPart("packsBuild", Promise.resolve().then(build));
 }
 
 export async function buildHub(

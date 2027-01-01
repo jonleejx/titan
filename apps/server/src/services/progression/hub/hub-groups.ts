@@ -11,6 +11,7 @@ import {
 } from "@hype/db";
 import { groupDay, groupDayEnd } from "@hype/game-contract";
 
+import { keptRows } from "../../../lib/kept-rows";
 import type { BattlepassStatus } from "../../game/quests-law/battlepass";
 import {
 	type GroupDef,
@@ -29,6 +30,23 @@ import { type HubShared, hubShared } from "./hub-shared";
 const NO_PASS: BattlepassStatus = { campaign: null, level: 0, xp: 0 };
 /** Own parts read: a player rarely adds to more than a few servers a day. */
 const MAX_PARTS = 200;
+
+const openKept = keptRows<{ day: number; defs: GroupDef[] }>();
+
+/** Keeps the open group contracts for the next pages (./keep-hub.ts). */
+export const keepOpenGroups = (now: Date): Promise<void> =>
+	openKept.keep(async () => ({
+		day: groupDay(now),
+		defs: await openGroupQuests(now),
+	}));
+
+/** The open group contracts, the same for everybody: others each day. */
+export function openGroups(now: Date): Promise<GroupDef[]> {
+	const kept = openKept.get();
+	return kept?.day === groupDay(now)
+		? Promise.resolve(kept.defs)
+		: openGroupQuests(now);
+}
 
 interface ServerRow {
 	_id: unknown;
@@ -134,7 +152,7 @@ const partyEnd = (party: GroupParty | null): string | null =>
 export async function groupContracts(
 	owner: QuestOwner | null,
 	now: Date,
-	open = openGroupQuests(now),
+	open = openGroups(now),
 	readPass = hubShared(owner?.userId ?? null, now).pass
 ): Promise<HubGroup[]> {
 	// What the player has does not wait for which contracts are open (#3182).

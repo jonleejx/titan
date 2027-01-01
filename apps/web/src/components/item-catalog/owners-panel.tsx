@@ -1,6 +1,9 @@
 "use client";
 
-import { CATALOG_OWNERS_PAGE } from "@hype/contracts/item-catalog";
+import {
+	CATALOG_OWNERS_LISTED,
+	CATALOG_OWNERS_PAGE,
+} from "@hype/contracts/item-catalog";
 import type {
 	CatalogDetail,
 	CatalogOwners,
@@ -17,7 +20,7 @@ import {
 } from "@/components/site/infinite-list";
 import { useIsSample } from "@/components/site/skullet";
 import { api } from "@/lib/api-client";
-import { countLabel } from "@/lib/format";
+import { countLabel, formatNumberFull } from "@/lib/format";
 
 import { PANEL, PANEL_TITLE } from "./panel";
 
@@ -65,10 +68,13 @@ function OwnerRows({ rows }: { rows: CatalogOwners["items"] }) {
 	);
 }
 
-/** What stands under the list: private owners, or nobody at all. */
+/** What stands under the list: who is not in it, or nobody at all. */
 function ownersNote(owners: number, named: number): string | null {
 	if (owners === 0) {
 		return "Nobody owns this item yet.";
+	}
+	if (owners > CATALOG_OWNERS_LISTED) {
+		return `The list goes through the ${formatNumberFull(CATALOG_OWNERS_LISTED)} players with the most copies. Private inventories are not named. The totals count everybody.`;
 	}
 	if (named === 0) {
 		return "Everyone who owns it keeps their inventory private.";

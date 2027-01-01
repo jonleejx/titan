@@ -178,19 +178,21 @@ describe("GET /api/items/catalog/:ref/owners", () => {
 		});
 	});
 
-	test("the count is the same when the owners are read in parts", async () => {
-		await setPrivate(three, "privateInventory", true);
+	test("only the first owners are listed, and the totals count everybody (#2032)", async () => {
 		const id = new mongoose.Types.ObjectId(itemId);
-		const whole = await loadHolders(id);
-		expect(whole).toMatchObject({
+		expect(await loadHolders(id, 2)).toEqual({
 			copies: 10,
-			namedCopies: [4, 2, 1],
+			namedCopies: [4, 3],
+			namedIds: [hidden, three].map((user) => user.id).join(""),
 			owners: 4,
 		});
-		for (const part of [1, 2, 3, 4]) {
-			// biome-ignore lint/performance/noAwaitInLoops: one size at a time keeps failures readable
-			expect(await loadHolders(id, part)).toEqual(whole);
-		}
+		await setPrivate(three, "privateInventory", true);
+		expect(await loadHolders(id, 2)).toEqual({
+			copies: 10,
+			namedCopies: [4],
+			namedIds: hidden.id,
+			owners: 4,
+		});
 	});
 
 	test("an item nobody owns has an empty list", async () => {

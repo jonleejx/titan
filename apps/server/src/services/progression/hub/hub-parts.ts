@@ -16,8 +16,26 @@ import {
 	type RewardView,
 } from "@hype/game-contract";
 
+import { keptRows } from "../../../lib/kept-rows";
+
 export const isoOf = (d: Date | null | undefined): string | null =>
 	d ? d.toISOString() : null;
+
+const readModuleTexts = async (
+	filter: Record<string, unknown>
+): Promise<Map<string, string>> => {
+	const rows = await LawModuleModel.find(filter, {
+		code: 1,
+		description: 1,
+	}).lean();
+	return new Map(rows.map((r) => [r.code, r.description ?? ""]));
+};
+
+const moduleTexts = keptRows<Map<string, string>>();
+
+/** Keeps the text of every module for the next pages (./keep-hub.ts). */
+export const keepModuleTexts = (): Promise<void> =>
+	moduleTexts.keep(() => readModuleTexts({}));
 
 /** Public descriptions of Titan Law modules by code (the LAW modules page). */
 export async function moduleDescriptions(
@@ -27,11 +45,10 @@ export async function moduleDescriptions(
 	if (wanted.length === 0) {
 		return new Map();
 	}
-	const rows = await LawModuleModel.find(
-		{ code: { $in: wanted } },
-		{ code: 1, description: 1 }
-	).lean();
-	return new Map(rows.map((r) => [r.code, r.description ?? ""]));
+	const kept = moduleTexts.get();
+	return kept && wanted.every((code) => kept.has(code))
+		? new Map(wanted.map((code) => [code, kept.get(code) ?? ""]))
+		: await readModuleTexts({ code: { $in: wanted } });
 }
 
 export function ruleOf(

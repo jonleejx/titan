@@ -214,7 +214,8 @@ export type CatalogOwnersQuery = z.infer<typeof catalogOwnersQuerySchema>;
 
 /**
  * Who owns an item, most copies first. Players with a private inventory or
- * profile count in `copies` and `owners` only: they are never in `items`.
+ * profile count in `copies` and `owners` only: they are never in `items`. The
+ * same goes for owners past the first `CATALOG_OWNERS_LISTED`.
  */
 export const catalogOwnersSchema = z.object({
 	/** Copies in every backpack, private ones too. */

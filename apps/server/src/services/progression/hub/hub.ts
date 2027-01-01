@@ -13,10 +13,9 @@ import { QUESTS } from "@hype/game-contract";
 import { timedPart } from "../../../lib/request-log";
 import { calculateLevel } from "../../core/level";
 import { placesOf } from "../../game/challenges-contracts/config";
-import { openGroupQuests } from "../../game/quests-law/group-defs";
 import { loadActive } from "../../game/quests-law/quest-rows";
 import { heldChallenges } from "./hub-challenges";
-import { groupContracts } from "./hub-groups";
+import { groupContracts, openGroups } from "./hub-groups";
 import { nextRestockAt } from "./hub-parts";
 import { lockedPlusQuests } from "./hub-plus-quests";
 import { heldQuests } from "./hub-quests";
@@ -40,7 +39,7 @@ async function profileParts(
 	// The board starts with the id and needs the level only at its end; which
 	// group contracts are open needs nothing of the player (#3182).
 	const early = id ? boardReads(id, now, shared) : undefined;
-	const open = openGroupQuests(now);
+	const open = openGroups(now);
 	// Nobody waits for them when the profile cannot be read.
 	early?.first.catch(() => undefined);
 	open.catch(() => undefined);

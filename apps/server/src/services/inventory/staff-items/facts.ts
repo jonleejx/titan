@@ -31,7 +31,8 @@ import {
 } from "@hype/db";
 import { BASKET_OF_EGGS_IDS, STACK_OF_CHESTS_TABLE } from "@hype/game-contract";
 
-import { cached, clearCache, STALE_MS } from "../../stats/cache";
+import { clearCache, STALE_MS } from "../../stats/cache";
+import { cachedAndSaved, SLOW_COUNT_OWNERS } from "../../stats/saved-count";
 import {
 	CARD_SERIES,
 	DROP_EXCLUDED_FUNCTION_RE,
@@ -77,16 +78,18 @@ export async function ownedOf(
  * `ownedOf`, kept for a minute: one count for the staff page, the item's page,
  * its card and the shop. It walks every holder of the item, up to 3 s for the
  * common ones, so for an hour past its minute the last count still answers
- * while the next one runs (#1459, #4617, #5284).
+ * while the next one runs (#1459, #4617, #5284). The count of a common item is
+ * saved too, so the first visitor after a release does not wait (#2032).
  */
 export const ownedKept = (
 	itemId: ObjectId
 ): Promise<{ copies: number; players: number }> =>
-	cached(
+	cachedAndSaved(
 		`${OWNED_CACHE_PREFIX}${itemId}`,
 		OWNED_TTL_MS,
 		() => ownedOf(itemId),
-		STALE_MS
+		STALE_MS,
+		({ players }) => players >= SLOW_COUNT_OWNERS
 	);
 
 /** Active market listings per item id: how many and the lowest price. */

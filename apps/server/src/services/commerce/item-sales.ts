@@ -215,8 +215,9 @@ export const itemSales = (id: string): Promise<ItemSales> =>
 	);
 
 /**
- * How many copies of an item exist and how many players own one, about an hour
- * old at most. Totals of everybody, private players too: they name nobody.
+ * How many copies of an item exist and how many players own one: about an hour
+ * old at most, or the last saved count when a release has just emptied the
+ * memory. Totals of everybody, private players too: they name nobody.
  */
 export async function itemCirculation(
 	id: string

@@ -7,6 +7,7 @@
 import type {
 	ChallengeCompletion,
 	HubObjective,
+	HubStepRules,
 } from "@hype/contracts/challenges";
 import type { mongoose } from "@hype/db";
 import type { ChallengesSection } from "@hype/game-contract";
@@ -106,6 +107,29 @@ export function sectionObjectives(
 	};
 }
 
+interface ShownObjective {
+	module: string;
+	name: string;
+	rules: HubStepRules | undefined;
+}
+
+const shownBefore = new WeakMap<StoredObjective, ShownObjective>();
+
+/** Its name and rules on the Campaign page, worked out once (#3182). */
+function shownObjective(
+	objective: StoredObjective,
+	module: string
+): ShownObjective {
+	const before = shownBefore.get(objective);
+	if (before?.module === module) {
+		return before;
+	}
+	const { filter, name } = challengeLaw(objective, module);
+	const shown = { module, name, rules: stepRules({ filter }) };
+	shownBefore.set(objective, shown);
+	return shown;
+}
+
 /** The same for the Campaign page. A finished "all" challenge has them full. */
 export function hubObjectives(
 	challenge: WithObjectives,
@@ -124,13 +148,13 @@ export function hubObjectives(
 		completion,
 		objectives: objectives.map((objective, n) => {
 			const module = modules.get(String(objective.lawModuleId)) ?? "";
-			const { filter, name } = challengeLaw(objective, module);
+			const { name, rules } = shownObjective(objective, module);
 			const goal = objectiveGoal(objective);
 			return {
 				goal,
 				name,
 				progress: full ? goal : (progress[n] ?? 0),
-				rules: stepRules({ filter }),
+				rules,
 			};
 		}),
 	};

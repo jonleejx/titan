@@ -114,6 +114,16 @@ test("kept campaigns cost a page only the player's own rows", async () => {
 
 	setSystemTime(START);
 	const fresh = await readPacks(player, START);
+	// A row of a pack that is gone changes nothing.
+	await UserChallengeModel.create({
+		challengeId: new mongoose.Types.ObjectId(),
+		progress: 9,
+		setId: new mongoose.Types.ObjectId(),
+		status: "completed",
+		steamId: "76561198000000001",
+		userId: player,
+	});
+	expect(await readPacks(player, START)).toEqual(fresh);
 	await keepPacks(START);
 	const steps = await allStepsDuring(async () => {
 		expect(await readPacks(player, START)).toEqual(fresh);
