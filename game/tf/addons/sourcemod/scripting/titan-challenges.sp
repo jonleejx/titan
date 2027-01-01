@@ -38,6 +38,7 @@
 #include <titan/common/number>
 #include <titan/common/utf8>
 #include <titan/common/contract-hint>
+#include <titan/common/contract-chat>
 #include <titan/common/format>
 #include <titan/common/entity>
 #include <titan/common/tf2>
