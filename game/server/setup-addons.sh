@@ -191,10 +191,10 @@ addons_fetch() {
 	if [[ $TITAN_MODE == x1000 && $TITAN_GAMEMODES == 1 ]]; then
 		D_ZIP=$(pinned https://github.com/titantf/Deathrun-Rebalance/releases/download/v1.0.3/deathrun-rebalance.zip c363fba727b72f61625b66d38e0a15eaa8304a6cc18cff08836fe47730b59281) || exit 1
 	fi
-	# TITAN_GAMEMODES=1 on x1000: Zombie Mod (titantf/Zombie-Mod v1.0.20, release of 24 Dec 2026, titantf/titan#110):
+	# TITAN_GAMEMODES=1 on x1000: Zombie Mod (titantf/Zombie-Mod v1.0.22, release of 1 Jan 2027, titantf/titan#110):
 	# plugin, class and weapon stats, gamedata and texts, all from the release zip.
 	if [[ $TITAN_MODE == x1000 && $TITAN_GAMEMODES == 1 ]]; then
-		Z_ZIP=$(pinned https://github.com/titantf/Zombie-Mod/releases/download/v1.0.20/zombie-mod.zip 44852f438a622357b99cd354ae0ee303ed85e493a4398acf63d8371517a50a3c) || exit 1
+		Z_ZIP=$(pinned https://github.com/titantf/Zombie-Mod/releases/download/v1.0.22/zombie-mod.zip f52556c9ec36a98e27575bdb361ea89c864aa281bf9cf6d56ae13b72a75f9da7) || exit 1
 	fi
 	# TITAN_GAMEMODES=1 on x1000: the extensions Slender Fortress needs (titantf/titan#43), CBaseNPC 1.15.4.130
 	# (titantf fork of TF2-DMB 1.15.4.126, 32-bit only) and CollisionHook 1.4.0.102 (voided, SourceMod 1.12 build,

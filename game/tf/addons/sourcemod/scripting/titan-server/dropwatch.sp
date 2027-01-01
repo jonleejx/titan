@@ -22,7 +22,7 @@
 // the item numbers of the weapons, * = in the hands: a Scout's game can hang
 // right after the spawn, and only some weapons seem to do it (#2073).
 // cl_ragdoll_physics_enable=0 is the setting of the game that crashed while it
-// made a dead body (#1453). Three or more players at once also get one "[Drop] group:" line (dropgroup.sp),
+// made a dead body (#1453). Three or more players at once also get two "[Drop] group" lines (dropgroup.sp),
 // and those who crash while they load a map one "[Drop] loading group:" line (droploading.sp).
 
 #define DROPWATCH_TICK 1.0
@@ -43,6 +43,7 @@ static float s_fDropWave;
 
 void DropWatch_Init()
 {
+	DropGroup_Init();
 	HookEvent("player_disconnect", Event_DropWatchDisconnect, EventHookMode_Pre);
 	HookEvent("player_spawn", Event_DropWatchSpawn);
 	HookEvent("teamplay_round_start", Event_DropWatchRound, EventHookMode_PostNoCopy);
@@ -61,6 +62,7 @@ void DropWatch_OnMapStart()
 {
 	s_fDropRound = 0.0;
 	s_fDropWave = 0.0;
+	DropGroup_Happened("map_start");
 	DropLoading_OnMapStart();
 }
 
@@ -157,7 +159,7 @@ public Action Timer_DropWatch(Handle timer)
 	{
 		DropGroup_OnSilent(s_fDropSilent, now - DROPWATCH_QUIET, now);
 	}
-	DropGroup_Tick(now);
+	DropGroup_Tick(s_fDropSilent, now);
 	DropLoading_Tick(s_fDropSilent, now, DROPWATCH_QUIET);
 	return Plugin_Continue;
 }

@@ -131,6 +131,10 @@ public Action Timer_SpawnSupplyDrop(Handle timer, any retry)
 /** Announce and drop a supply drop at `spot`; logged with its season model for server log proof. False = no room for it. */
 bool SupplyDrop_Launch(const float spot[3], const char[] why)
 {
+	if (!Titan_CanSpawnEntity())
+	{
+		return false; // before the message: a full server must not announce a drop that cannot come (#6906)
+	}
 	if (Util_Holiday() == HOLIDAY_APRILFOOLS)
 	{
 		PrintCenterTextAll("A bomb has landed on the map. Destroy it!\nHold M2 + M3 to look at the bomb.");

@@ -21,7 +21,7 @@
 // titan-mapfetch takes as a missing next map, downloads from FastDL and holds the map change for. Only
 // when that download fails (TitanMapfetch_OnFetched) does the episode after it come next; the error log
 // gets "Machine Attacks episode ... skipped" and staff in game are told, once an hour per map. Without
-// titan-mapfetch a missing episode is passed over as before.
+// titan-mapfetch a missing episode is passed over as before. An episode on hold (titantf/titan#1453) is passed over too.
 #pragma semicolon 1
 #pragma newdecls required
 #include <sourcemod>
@@ -29,6 +29,8 @@
 #include <sdktools>
 #include <dhooks>
 #include <titan/common/tag>
+
+#include "titan-episodes/held.sp"
 
 #define MAP_LEN 64
 // Until the change: an RTV (2 s) or an admin's sm_map (3 s) that is under way goes first.
@@ -334,11 +336,11 @@ void EpisodeEnded(const char[] ask, const char[] asked, const char[] here)
 	}
 }
 
-// A rotation map that can come next: on disk, or titan-mapfetch can download it and its download did
-// not fail on this map.
+// A rotation map that can come next: not on hold, and on disk, or titan-mapfetch can download it and its
+// download did not fail on this map.
 bool Playable(const char[] map)
 {
-	return IsMapValid(map) || (FindConVar("titan_mapfetch_port") != null && !g_hFailed.ContainsKey(map));
+	return !OnHold(map) && (IsMapValid(map) || (FindConVar("titan_mapfetch_port") != null && !g_hFailed.ContainsKey(map)));
 }
 
 // The map of an episode in the mapcycle file, or of the one after it (the first one after the last).

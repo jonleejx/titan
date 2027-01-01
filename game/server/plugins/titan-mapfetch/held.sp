@@ -10,7 +10,7 @@
 // lists are the same (scripts/game/held-maps.test.ts).
 //
 // One server may play a map on hold again for a watched trial: configs/titan-map-trial.txt there
-// (titan/common/map-trial).
+// (titan/common/map-trial). The file is read at every question, so without it the hold is back at once.
 
 static const char HELD[][] = {
 	"mvm_ma_ep7_3_v3 it crashes players' games",
@@ -47,6 +47,14 @@ int HeldAt(const char[] map)
 		at = HeldName(own);
 	}
 	return at;
+}
+
+// bool TitanMapfetch_IsHeld(const char[] map)
+public any Native_IsHeld(Handle plugin, int params)
+{
+	char map[PLATFORM_MAX_PATH];
+	GetNativeString(1, map, sizeof(map));
+	return HeldAt(map) != -1;
 }
 
 static int HeldName(const char[] name)

@@ -37,7 +37,8 @@
 // Other plugins hear how every download ended: public void TitanMapfetch_OnFetched(const char[] maps,
 // bool ok, const char[] reason), called before the next map is decided, so a plugin may set another
 // one. titan-episodes (titantf/titan#1273) sets a missing episode as sm_nextmap and moves on to the
-// episode after it only when the download failed.
+// episode after it only when the download failed. native bool TitanMapfetch_IsHeld(const char[] map) tells
+// whether a map is on hold here now, so titan-episodes passes over one.
 //
 // Standalone: needs only SourceMod 1.12 and REST in Pawn (game/vendor/lock.json).
 #pragma semicolon 1

@@ -389,7 +389,7 @@ describe("stuck MvM robots (#1543)", () => {
 	});
 
 	test("robot Spies do not hide in RED's spawn where the map misses the door filter (#4211, #4571)", () => {
-		expect(body(main, "public void OnMapInit(")).toContain(
+		expect(body(doors, "public void OnMapInit(")).toContain(
 			"NavFix_OnMapInit(mapName);"
 		);
 		expect(navfix).toContain('#include "titan-mvm/navfix-doors.sp"');

@@ -3,6 +3,7 @@
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max)
 {
 	CreateNative("TitanMapfetch_Downloading", Native_Downloading);
+	CreateNative("TitanMapfetch_IsHeld", Native_IsHeld);
 	return APLRes_Success;
 }
 

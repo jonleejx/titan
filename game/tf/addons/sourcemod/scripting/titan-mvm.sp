@@ -19,7 +19,7 @@
 // Cash or a Cash Pack stays after a lost wave (TitanMvm_GiveCash, #1327). cash-carry, -pure: a Cash Pack used in setup
 // carries over when the mission changes first (#1539). cash-reach: every class collects money from as far as a Scout
 // (#2903). bullets and bullet-limit: a gun fires at most 3 times its bullets, with the same damage. On Machine Attacks
-// maps: ma-weapon-bans (#1453). upgrade-net: a big upgrade buy no longer overflows the player's connection (#900).
+// maps: ma-weapon-bans (#1453). quiet: fewer effects on a map that crashed players' games (#1453). upgrade-net: a big upgrade buy no longer overflows the player's connection (#900).
 // upgrade-refund: a full refund gives the kit once, not once for each upgrade step (#1675). upgrade-sum: a buy adds up
 // what the player spent once, not once for each upgrade they own (#3476). inspect-cash: the real cash of
 // the player you inspect, in chat (#1327). sentry-refill, -pure: a dispenser slowly refills the shells and rockets of
@@ -132,6 +132,7 @@
 #include "titan-mvm/cash-reach.sp"
 #include "titan-mvm/bullets.sp"
 #include "titan-mvm/bullet-limit.sp"
+#include "titan-mvm/quiet.sp"
 #include "titan-mvm/upgrade-net.sp"
 #include "titan-mvm/upgrade-refund.sp"
 #include "titan-mvm/upgrade-sum.sp"
@@ -321,11 +322,6 @@ public void OnLibraryRemoved(const char[] name)
 	}
 }
 
-public void OnMapInit(const char[] mapName)
-{
-	NavFix_OnMapInit(mapName);
-}
-
 public void OnMapStart()
 {
 	Novus_OnMapStart();
@@ -377,6 +373,7 @@ public void OnConfigsExecuted()
 	UpLists_OnConfigsExecuted();
 	UpExt_OnConfigsExecuted();
 	Buffs_OnConfigsExecuted();
+	Quiet_OnConfigsExecuted();
 }
 
 public void OnMapEnd()
@@ -395,6 +392,7 @@ public void OnMapEnd()
 	Spells_OnMapEnd();
 	Perks_OnMapEnd();
 	Buffs_OnMapEnd();
+	Quiet_Off();
 	// TF2 sets up the next map's robots with tf_mvm_max_invaders: the server's own value.
 	Scale_EndMap();
 }
@@ -416,11 +414,13 @@ public void OnPluginEnd()
 	Guide_OnPluginEnd();
 	UpLists_OnPluginEnd();
 	Bullets_End();
+	Quiet_Off();
 }
 
 public void OnClientPutInServer(int client)
 {
 	Bullets_ClientIn(client);
+	Quiet_ClientIn(client);
 }
 
 public void OnClientDisconnect_Post(int client)

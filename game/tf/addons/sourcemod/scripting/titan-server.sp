@@ -82,6 +82,7 @@
 #include <titan/common/contentfile>
 #include <titan/common/fit>
 #include <titan/common/loading>
+#include <titan/common/map-trial>
 #include <titan/common/entity>
 #include <titan/common/tf2>
 #include <titan/site>

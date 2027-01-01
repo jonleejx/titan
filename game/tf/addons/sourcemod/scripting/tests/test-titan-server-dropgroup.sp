@@ -23,6 +23,7 @@ public void OnPluginStart()
 	Tests_Run("three together", Test_Three);
 	Tests_Run("three, but not together", Test_Apart);
 	Tests_Run("one group, one line", Test_Once);
+	Tests_Run("deaths just before a group", Test_Deaths);
 	Tests_Run("a second group later", Test_Again);
 	Tests_Run("games that crash while they load", Test_Loading);
 	Tests_Run("a silent game gives its seat back", Test_GivenUp);
@@ -71,6 +72,13 @@ void Test_Apart()
 	silent[2] = 0.0;
 	silent[3] = 0.0;
 	AssertTrue("the others came back", DropGroup_Step(silent, sizeof(silent), 100.0, noted) == DropGroup_None);
+}
+
+void Test_Deaths()
+{
+	float deaths[5] = { 0.0, 89.0, 90.0, 99.5, 100.5 };
+	AssertEq("only the last 10 seconds, and none after", DropGroup_Deaths(deaths, sizeof(deaths), 100.0, 10.0), 2);
+	AssertEq("an empty place is no death", DropGroup_Deaths(deaths, sizeof(deaths), 5.0, 10.0), 0);
 }
 
 void Test_Once()

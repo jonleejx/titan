@@ -46,6 +46,25 @@ test("a server's trial file lifts the hold and gives the missions back on that s
 	);
 });
 
+test("a group of crashed games ends a trial, and the episodes pass over a map on hold", () => {
+	const group = readFileSync(
+		join(
+			PLUGINS,
+			"../../tf/addons/sourcemod/scripting/titan-server/dropgroup.sp"
+		),
+		"utf8"
+	).replaceAll("\r\n", "\n");
+	const end = fn(group, "static void DropGroup_EndTrial(");
+	expect(end).toContain("down >= DROPGROUP_MIN && Titan_OnMapTrial(map)");
+	expect(end).toContain("Titan_EndMapTrial()");
+	expect(NEXT).toContain(
+		'CreateNative("TitanMapfetch_IsHeld", Native_IsHeld);'
+	);
+	expect(fn(read("titan-episodes.sp"), "bool Playable(")).toContain(
+		"!OnHold(map)"
+	);
+});
+
 test("a Workshop map is on hold by its id and by its own name (packages/contracts/src/held-maps.ts does the same)", () => {
 	const at = fn(HELD, "int HeldAt(");
 	expect(at).toContain('StrContains(name, " (")');

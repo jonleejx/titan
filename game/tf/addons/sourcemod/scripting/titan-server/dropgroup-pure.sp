@@ -50,6 +50,17 @@ bool DropGroup_Has(float silent, float newest)
 	return silent != 0.0 && FloatAbs(newest - silent) <= DROPGROUP_WINDOW;
 }
 
+/** How many of the times in `deaths` (0 = empty place) lie in the `within` seconds before `newest`. */
+int DropGroup_Deaths(const float[] deaths, int count, float newest, float within)
+{
+	int found = 0;
+	for (int i = 0; i < count; i++)
+	{
+		found += deaths[i] != 0.0 && deaths[i] <= newest && newest - deaths[i] <= within ? 1 : 0;
+	}
+	return found;
+}
+
 /** Is a last packet at `silent` (0 = answers, or an empty place) near the one at `noted`? */
 bool DropLoading_Has(float silent, float noted)
 {

@@ -7,7 +7,7 @@
 // enter, and walk against its walls. Such a trigger gets a RED filter of our own, before the map's
 // entities exist. Triggers that open no door, and names without "red", stay as the map has them.
 //
-// titan-mvm.sp calls NavFix_OnMapInit.
+// OnMapInit is at the end of this file.
 
 #define NAVFIX_RED_FILTER "titan_filter_red"
 
@@ -85,4 +85,10 @@ static bool NavFix_HasName(const char[] name)
 		delete entry;
 	}
 	return found;
+}
+
+/** The forward of the whole plugin: nothing else in it needs the map's entities before they spawn. */
+public void OnMapInit(const char[] mapName)
+{
+	NavFix_OnMapInit(mapName);
 }

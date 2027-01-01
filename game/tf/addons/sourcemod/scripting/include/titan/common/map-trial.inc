@@ -33,3 +33,20 @@ stock bool Titan_OnMapTrial(const char[] name)
 	delete file;
 	return found;
 }
+
+/** Ends every trial on this server: the maps are on hold again from now on. False when there is no file. */
+stock bool Titan_EndMapTrial()
+{
+	char path[PLATFORM_MAX_PATH], ended[PLATFORM_MAX_PATH];
+	BuildPath(Path_SM, path, sizeof(path), TITAN_MAP_TRIAL_PATH);
+	FormatEx(ended, sizeof(ended), "%s.ended", path);
+	if (!FileExists(path))
+	{
+		return false;
+	}
+	if (!RenameFile(ended, path))
+	{
+		DeleteFile(path);
+	}
+	return !FileExists(path);
+}
