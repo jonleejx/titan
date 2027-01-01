@@ -50,11 +50,14 @@ export interface KeyStorage {
 /**
  * The part of the API a path belongs to: `/api/party` of
  * `/api/party/3/join`. `/api/core` holds unrelated things (the presence
- * heartbeat, ban appeals), so there it is one step longer.
+ * heartbeat, ban appeals), so there it is one step longer. So it is for the
+ * drafts, which save themselves: that is no change to the comment in them,
+ * whose answer may be the one that got lost.
  */
 export function apiArea(path: string): string {
 	const steps = path.replace(QUERY, "").split("/");
-	return steps.slice(0, steps[2] === "core" ? 4 : 3).join("/");
+	const longer = steps[2] === "core" || steps[3] === "drafts";
+	return steps.slice(0, longer ? 4 : 3).join("/");
 }
 
 export interface UnansweredRequest {

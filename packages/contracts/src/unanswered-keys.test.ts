@@ -81,6 +81,24 @@ describe("a press after a lost answer", () => {
 		expect(await press("/api/party/3/join")).not.toBe(join);
 	});
 
+	test("the draft of a comment that saves itself does not make it forget", async () => {
+		const { press } = client();
+		const body = { content: "Nice map" };
+		const first = await press("/api/social/posts/1/comments", LOST, { body });
+		await press("/api/social/drafts/2", undefined, { method: "PUT" });
+		expect(await press("/api/social/posts/1/comments", LOST, { body })).toBe(
+			first
+		);
+		// A draft written again after a lost delete is deleted for real.
+		const gone = await press("/api/social/drafts/2", LOST, {
+			method: "DELETE",
+		});
+		await press("/api/social/drafts/2", undefined, { method: "PUT" });
+		expect(
+			await press("/api/social/drafts/2", undefined, { method: "DELETE" })
+		).not.toBe(gone);
+	});
+
 	test("is forgotten after ten minutes", async () => {
 		let time = 0;
 		const { press } = client(() => time);
@@ -250,4 +268,5 @@ test("the area of a path", () => {
 	expect(apiArea("/api/party")).toBe("/api/party");
 	expect(apiArea("/api/core/bans/appeal/replies")).toBe("/api/core/bans");
 	expect(apiArea("/api/core/presence")).toBe("/api/core/presence");
+	expect(apiArea("/api/social/drafts/2?posted=1")).toBe("/api/social/drafts");
 });
