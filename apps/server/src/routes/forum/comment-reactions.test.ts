@@ -192,6 +192,48 @@ describe("a reaction on a reply", () => {
 		await expectRefused(await react(bob, newId()), 404, "COMMENT_NOT_FOUND");
 	});
 
+	test("with an emote that was deleted since is taken back (#6364)", async () => {
+		const emoteId = newId();
+		const toThread = (method: string, body: object) =>
+			call(method, `/api/forum/threads/${threadId}/reactions`, bob, {
+				emoteId,
+				...body,
+			});
+		await EmoteModel.create({
+			_id: oid(emoteId),
+			creatorId: oid(alice.id),
+			image: "/emotes/gone.png",
+			name: "gone",
+			steamId: alice.steamId,
+		});
+		await answerOf(await react(bob, replyId, { emoteId }));
+		await answerOf(await toThread("PUT", { reacted: true }));
+		await EmoteModel.deleteOne({ _id: oid(emoteId) });
+
+		const gone = { reacted: false, reactions: [], reward: null };
+		expect(
+			await answerOf(await react(bob, replyId, { emoteId, reacted: false }))
+		).toEqual(gone);
+		expect(await answerOf(await toThread("POST", {}))).toEqual(gone);
+		// Sent again with its state: still off.
+		expect(await answerOf(await toThread("PUT", { reacted: false }))).toEqual(
+			gone
+		);
+		const thread = await ForumThreadModel.findById(threadId).lean();
+		expect(thread?.reactionCount).toBe(0);
+		// Nobody adds it again.
+		await expectRefused(
+			await react(bob, replyId, { emoteId }),
+			400,
+			"INVALID_EMOTE"
+		);
+		await expectRefused(
+			await toThread("PUT", { reacted: true }),
+			400,
+			"INVALID_EMOTE"
+		);
+	});
+
 	test("is refused on a deleted reply and on what is under it", async () => {
 		const nested = await makeNested();
 		await ForumCommentModel.updateOne({ _id: replyId }, { deleted: 1 });

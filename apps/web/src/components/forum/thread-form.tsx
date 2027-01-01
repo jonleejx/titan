@@ -29,6 +29,7 @@ import { ReactionsSwitch } from "./reactions-switch";
 import { MAX_TAGS, TagSelect } from "./tag-select";
 import { THREAD_MAX_LENGTH, textProblem } from "./text-check";
 import { ThreadDrafts } from "./thread-drafts";
+import { reactionsFromDraft, reactionsToSend } from "./thread-flags";
 import type { Category } from "./types";
 import { useForumViewer } from "./use-forum-viewer";
 import { NEW_THREAD_BOX, useNewThread } from "./use-new-thread";
@@ -75,9 +76,14 @@ function EditedThread({ categories, initial }: Required<ThreadFormProps>) {
 	);
 	const clearDraft = useKeptDraft(
 		draftKey("thread-edit", me?.user.id, `${initial.id}:${version}`),
-		{ allowReactions, message, tagIds: thread.tagIds, title: thread.title },
-		({ allowReactions: allow, message: text, ...kept }) => {
-			setAllowReactions(allow);
+		{
+			message,
+			reactions: reactionsToSend(allowReactions, initial),
+			tagIds: thread.tagIds,
+			title: thread.title,
+		},
+		({ message: text, reactions, ...kept }) => {
+			setAllowReactions(reactionsFromDraft(reactions, initial));
 			setMessage(text);
 			setThread((now) => ({ ...now, ...kept }));
 		}

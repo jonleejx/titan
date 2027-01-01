@@ -28,6 +28,7 @@ import {
 	reactionKey,
 	reactionKeyBesideLike,
 	reactionsOff,
+	storedKey,
 } from "./reaction-key";
 import { claimDailyForumReward } from "./rewards";
 import { findThread, type ThreadDoc, type Viewer } from "./shared";
@@ -40,6 +41,8 @@ type Reactor = Viewer & { name?: string };
 /** One player's one emote on a thread or a reply. */
 interface Reaction {
 	add: (session: ClientSession) => Promise<void>;
+	/** Throws for what nobody can react with (any more); asked before adding. */
+	assertReal: () => Promise<unknown>;
 	exists: (session: ClientSession) => Promise<boolean>;
 	/** Everyone's reactions there, as the answer shows them. */
 	groups: () => Promise<ReactionGroup[]>;
@@ -109,6 +112,7 @@ async function setReaction(
 		} else if ((await reaction.remove(session)) || desired === false) {
 			return { reacted: false, reward: null };
 		}
+		await reaction.assertReal();
 		await assertNotBlocked(userId, reaction.note.recipientId);
 		assertFits(await reaction.reacted(session), emoteId);
 		await reaction.add(session);
@@ -141,7 +145,7 @@ export async function toggleReaction(
 ): Promise<ToggleReactionResponse> {
 	const thread = await findThread(param);
 	assertReactable(thread);
-	const { emoji, emoteId } = await reactionKey(reactionId);
+	const { emoji, emoteId } = storedKey(reactionId);
 	const userId = new Types.ObjectId(viewer.id);
 	const key = {
 		emoteId,
@@ -161,6 +165,7 @@ export async function toggleReaction(
 				await ForumReactionModel.create([{ ...key, emoji }], { session });
 				await count(1, session);
 			},
+			assertReal: () => reactionKey(reactionId),
 			exists: async (session) =>
 				Boolean(await ForumReactionModel.exists(key).session(session)),
 			groups: () => threadReactions(thread._id, viewer.id),
@@ -213,7 +218,7 @@ export async function setReplyReaction(
 		throw commentNotFound();
 	}
 	assertReactable(await findThread(String(comment.threadId)));
-	const { emoji, emoteId } = await reactionKeyBesideLike(reactionId);
+	const { emoji, emoteId } = storedKey(reactionId);
 	const userId = new Types.ObjectId(viewer.id);
 	const key = {
 		commentId: comment._id,
@@ -227,6 +232,7 @@ export async function setReplyReaction(
 					session,
 				});
 			},
+			assertReal: () => reactionKeyBesideLike(reactionId),
 			exists: async (session) =>
 				Boolean(await ForumCommentReactionModel.exists(key).session(session)),
 			groups: async () =>

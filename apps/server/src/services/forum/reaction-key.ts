@@ -31,6 +31,15 @@ export const emojiId = (emoji: string): ObjectId =>
 			.toString("hex")
 	);
 
+/**
+ * The key reaction `id` is stored under, also of an emote that was deleted
+ * since: that one can still be taken back (#6364).
+ */
+export const storedKey = (id: string): ReactionKey =>
+	isEmojiReaction(id)
+		? { emoji: id, emoteId: emojiId(id) }
+		: { emoteId: new Types.ObjectId(id) };
+
 /** The stored key of reaction `id`; throws for what nobody can react with. */
 export async function reactionKey(id: string): Promise<ReactionKey> {
 	if (isEmojiReaction(id)) {

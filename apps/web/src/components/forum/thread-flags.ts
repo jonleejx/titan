@@ -33,6 +33,15 @@ export const reactionsToSend = (
 	allowReactions === (opened?.allowReactions ?? true) ? {} : { allowReactions };
 
 /**
+ * The switch of an edit that comes back from its draft. The draft keeps only a
+ * change of it (`reactionsToSend`): the thread's menu may have set it since.
+ */
+export const reactionsFromDraft = (
+	kept: { allowReactions?: boolean },
+	opened: { allowReactions: boolean }
+): boolean => kept.allowReactions ?? opened.allowReactions;
+
+/**
  * The categories, unless an edit left them as they were when it `opened`:
  * staff may have moved the thread since, and that stays (#6141).
  */
