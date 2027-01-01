@@ -140,12 +140,20 @@ async function otherList(page, act) {
 
 /** Opens the window of a tile in the middle of the screen, then closes it. */
 async function openTile(page, device) {
+	// On a fresh page the list starts below the screen, where no tap lands.
+	await page.evaluate((tiles) => {
+		const first = document.querySelector(tiles);
+		if (first.getBoundingClientRect().top > window.innerHeight / 2) {
+			first.scrollIntoView({ behavior: "instant", block: "center" });
+		}
+	}, TILES);
+	await page.waitForTimeout(1000);
 	const at = await page.evaluate((tiles) => {
 		const middle = window.innerHeight / 2;
 		const boxes = [...document.querySelectorAll(tiles)].map((tile) =>
 			tile.getBoundingClientRect()
 		);
-		const box = boxes.find(({ top }) => top > middle) ?? boxes[0];
+		const box = boxes.find(({ bottom }) => bottom > middle) ?? boxes.at(-1);
 		return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 	}, TILES);
 	const opened = await timed(
@@ -246,6 +254,7 @@ async function scrollDown(page) {
 async function visit(browser, device, mode, { id, type }) {
 	const line = await slowLine(device);
 	let context;
+	let step = "the first load";
 	try {
 		context = await browser.newContext({
 			colorScheme: "dark",
@@ -279,10 +288,14 @@ async function visit(browser, device, mode, { id, type }) {
 		const loaded = await page.evaluate(() => performance.now());
 		await page.waitForTimeout(Math.max(4000, 15_000 - loaded));
 		const load = await page.evaluate(() => ({ ...window.__backpack }));
+		step = "opening an item on the first page";
 		const open = await openTile(page, device);
+		step = "search and filter on the first page";
 		const few = await narrow(page, type);
+		step = "scrolling down";
 		const pages = await scrollDown(page);
 		const frames = await page.evaluate(scrollFrames);
+		step = "opening an item far down";
 		const openDeep = await openTile(page, device);
 		await cdp.send("HeapProfiler.enable");
 		await cdp.send("HeapProfiler.collectGarbage");
@@ -290,6 +303,7 @@ async function visit(browser, device, mode, { id, type }) {
 		const elements = await page.evaluate(
 			() => document.querySelectorAll("*").length
 		);
+		step = "search and filter far down";
 		const many = await narrow(page, type);
 		return {
 			elements,
@@ -302,6 +316,8 @@ async function visit(browser, device, mode, { id, type }) {
 			openDeep,
 			pages,
 		};
+	} catch (error) {
+		throw new Error(`${step}: ${error}`, { cause: error });
 	} finally {
 		await context?.close();
 		line.close();
