@@ -2,8 +2,8 @@
 // Staff gag or mute a player on one server. titan-admin sends it with its
 // length (`admin.comms`, setNetworkGag) and every titan server reads the marks
 // back in the `comms` section; cross-server chat stops the player's lines too.
-// The `admin.log` event of the same action marks the player for
-// NETWORK_GAG_MS, unless a mark is there already. A mark ends with its undo
+// The `admin.log` line of a mute marks nobody: a group gets one line per player
+// too, and that mute stays on its server. A mark ends with its undo
 // (ungag, unmute, unsilence) or at `resetAt` (the `rate_limits` TTL removes
 // the row). Each change also keeps its time (LAST_CHANGE_MS): a server that was
 // offline sends its queue later, and an older change never undoes a newer one.
@@ -58,7 +58,10 @@ async function notChangedSince(
 	return marks.filter((mark) => !newer.includes(changeKey(mark, steamId)));
 }
 
-/** Marks or clears what a logged action is about, unless a newer change is there. */
+/**
+ * Marks for NETWORK_GAG_MS or clears what an action is about, unless a newer
+ * change is there. For tests: the game servers send a length (setNetworkGag).
+ */
 export async function markNetworkGag(
 	steamId: string,
 	change: NetworkGagChange,

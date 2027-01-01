@@ -15,14 +15,16 @@
 // A server without the `admin` capability sends the same three kinds through
 // POST /server/staff-alert (staff-alert.ts, #3159); both share one open alert.
 // A recognised kick, mute, gag, silence or warning (`action`) pays the actor
-// admin XP, and its undo can take it back (admin-xp/hooks-comms.ts).
+// admin XP, and its undo can take it back (admin-xp/hooks-comms.ts). The line
+// mutes nobody on the other servers: a mute of a group (`sm_mute @all`) writes
+// one line per player but stays on its server. `admin.comms` (./comms.ts) is
+// sent for the ones that hold everywhere.
 import type { mongoose } from "@hype/db";
 import { GameAlertModel, ServerLogModel } from "@hype/db";
 import { adminLog } from "@hype/game-contract";
 import { log as logger } from "evlog";
 
 import { gameCommXp } from "../../admin-xp/hooks-comms";
-import { markNetworkGag, networkGagChange } from "../../chat/network-gags";
 import { registerEvent, storePayloadAs } from "../core/registry";
 import type { GameServerCtx } from "../core/types";
 import { hideIps, hidePayloadIps } from "./ip-bans";
@@ -182,11 +184,6 @@ export function registerAdminLog(): void {
 			ctx.afterCommit(() => announceSkip(skip, ctx.server.name, text));
 		}
 		gameCommXp(ctx, p);
-		// A gag or mute here also keeps the player's lines off the other servers (#813).
-		const gag = networkGagChange(p.action);
-		if (gag && p.targetSteamId) {
-			await markNetworkGag(p.targetSteamId, gag, ctx.occurredAt);
-		}
 		ctx.audit({
 			kind: p.kind,
 			...(p.targetSteamId ? { targetSteamId: p.targetSteamId } : {}),

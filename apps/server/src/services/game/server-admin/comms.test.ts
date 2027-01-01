@@ -108,6 +108,28 @@ describe("admin.comms", () => {
 		expect(minutesLeft((await comms(sim)).gagUntil)).toBe(10);
 	});
 
+	test("the staff log lines of a group mute or lift change nothing", async () => {
+		const sim = await staffed(app);
+		const logLine = async (action: "mute" | "unmute") => {
+			const row = sim.emit("admin.log", MOD, {
+				action,
+				kind: "action",
+				message: `"Mod" ${action}d "Victim"`,
+				name: "Mod",
+				targetSteamId: PLAYER,
+			});
+			expect(resultOf(sim, await sim.flush(), row).status).toBe("applied");
+		};
+		// sm_mute @all: one line per player and no admin.comms.
+		await logLine("mute");
+		expect(await comms(sim)).toEqual(NONE);
+		expect(await isNetworkGagged(PLAYER)).toBe(false);
+		// sm_unmute @all leaves the longer mute staff gave this player.
+		await send(sim, "mute", 180);
+		await logLine("unmute");
+		expect(minutesLeft((await comms(sim)).muteUntil)).toBe(180);
+	});
+
 	test("an older gag, lift or log line that arrives late changes nothing", async () => {
 		const late = await staffed(app);
 		const sim = await createSimServer(app, { name: "Titan.TF | Two" });

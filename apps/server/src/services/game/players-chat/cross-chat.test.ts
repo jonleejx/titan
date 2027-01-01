@@ -160,10 +160,9 @@ describe("auto cross-server chat (#813)", () => {
 		two.connect(C, "Charlie");
 		await Promise.all([one.flush(), two.flush()]);
 		const staff = async (action: "gag" | "ungag") => {
-			one.emit("admin.log", A, {
-				action,
-				kind: "action",
-				message: `${action} on Bravo`,
+			one.emit("admin.comms", null, {
+				kind: "gag",
+				minutes: action === "gag" ? 60 : 0,
 				targetSteamId: B,
 			});
 			await one.flush();
