@@ -273,6 +273,8 @@ describe("statistics overview", () => {
 			{ createdAt: ago(3 * days), ip, server: "titan.tf HK | MvM" },
 			{ createdAt: ago(2 * days), ip: gone, server: "titan.tf EU | Old" },
 			{ createdAt: ago(days), ip: gone, server: "titan.tf EU | New" },
+			// It could not read its own name yet: an address is no name.
+			{ createdAt: ago(days / 2), ip: gone, server: gone },
 		].map((row) => ({ ...row, steamId: "1" }));
 		await seed(ServerConnectModel, rows);
 		await seed(
