@@ -205,10 +205,7 @@ static void Load_Waves(KeyValues kv, const char[] path)
 					continue;
 				}
 				Load_Spawn(kv, spawn, 0);
-				if (spawn.units.Count() > 0.0)
-				{
-					spawns.PushArray(spawn);
-				}
+				spawns.PushArray(spawn); // also one without robots: others wait for it (#6763)
 			}
 			while (kv.GotoNextKey());
 			kv.GoBack();
