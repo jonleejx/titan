@@ -17,7 +17,8 @@ import {
 import { assertCriticalIndexes } from "./lib/indexes";
 import { startMemoryWatch } from "./lib/memory-watch";
 import { createShutdown } from "./lib/shutdown";
-import { warmStart } from "./lib/warm-start";
+import { warmReads } from "./lib/warm-reads";
+import { WARM_LOADS, warmStart } from "./lib/warm-start";
 import { closeChatStreams } from "./routes/chat/stream";
 import { startAchievementSync } from "./services/achievements/sync-soon";
 import { startEmailPipeline } from "./services/email";
@@ -67,7 +68,7 @@ if (ENV.NODE_ENV !== "test") {
 
 // Before the jobs, which would compete with these reads.
 if (ENV.NODE_ENV !== "test") {
-	await warmStart();
+	await warmStart({ ...WARM_LOADS, pages: () => warmReads(app) });
 }
 
 if (ENV.JOBS_ENABLED !== false && ENV.NODE_ENV !== "test") {
