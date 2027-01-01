@@ -5,7 +5,7 @@
 #define TALK_WATCH_SECONDS 0.5
 #define TALK_RANGE 600.0
 #define TALK_NEAR 250.0
-#define TALK_HEAD 88.0
+#define TALK_HEAD 122.0             // over his name (sign.sp)
 #define TALK_SECONDS 6.0
 #define TALK_PAUSE_SECONDS 4.0
 #define TALK_HOVER_SECONDS 40.0
@@ -33,6 +33,8 @@ public Action Timer_Watch(Handle timer)
 	{
 		if (g_Merchant[who].out && Spawn_Stands(who, now))
 		{
+			Sign_Watch(who);
+			Look_Pick(who);
 			Talk_Look(who, now);
 		}
 	}
@@ -44,7 +46,7 @@ static void Talk_Look(int who, float now)
 {
 	for (int client = 1; client <= MaxClients; client++)
 	{
-		if (!Merchants_IsPlayer(client) || TitanAfk_Is(client))
+		if (!Merchants_IsPlayer(client) || TitanAfk_Is(client) || Titan_IsHidden(client)) // his bubble would give a Spy away
 		{
 			continue;
 		}

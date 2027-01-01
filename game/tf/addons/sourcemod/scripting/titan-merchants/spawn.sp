@@ -47,6 +47,9 @@ static void Spawn_Clear(int who)
 	g_Merchant[who].out = false;
 	g_Merchant[who].egg = false;
 	g_Merchant[who].toldGone = false;
+	g_Merchant[who].head = 0.0;
+	g_Merchant[who].turning = false;
+	g_Merchant[who].looksAt = 0;
 	g_Merchant[who].prop = INVALID_ENT_REFERENCE;
 	g_Merchant[who].backAt = 0.0;
 	g_Merchant[who].quietUntil = 0.0;
@@ -196,6 +199,7 @@ static int Spawn_Place()
 			}
 			g_Merchant[who].at = at;
 			g_Merchant[who].yaw = Spawn_Yaw(at);
+			g_Merchant[who].feet = g_Merchant[who].yaw;
 			g_Merchant[who].out = Spawn_Put(who);
 		}
 		if (g_Merchant[who].out)
@@ -211,6 +215,7 @@ static int Spawn_Place()
 	if (standing > 0)
 	{
 		Talk_Watch();
+		Look_Start();
 	}
 	return standing;
 }
@@ -270,7 +275,7 @@ static bool Spawn_Put(int who)
 		return false;
 	}
 	float angles[3];
-	angles[1] = g_Merchant[who].yaw;
+	angles[1] = g_Merchant[who].feet;
 	DispatchKeyValue(prop, "targetname", "titan_merchant");
 	DispatchKeyValue(prop, "model", model);
 	DispatchKeyValue(prop, "solid", "0");
@@ -288,14 +293,16 @@ static bool Spawn_Put(int who)
 	SetVariantString(idle);
 	AcceptEntityInput(prop, "SetAnimation");
 	Spawn_Straight(prop);
+	Look_Show(who, prop);
 	g_Merchant[who].prop = EntIndexToEntRef(prop);
 	g_Merchant[who].backAt = 0.0;
 	g_Merchant[who].toldGone = false;
 	bool armed = Spawn_Arm(who, prop);
+	int texts = Sign_Hang(who, prop);
 	GetCurrentMap(map, sizeof(map));
-	LogMessage("[merchants] %s stands at %.0f %.0f %.0f on %s (%s, sequence %d, weapon %s)", g_sMerchantName[who],
+	LogMessage("[merchants] %s stands at %.0f %.0f %.0f on %s (%s, sequence %d, weapon %s, text %d of %d)", g_sMerchantName[who],
 		g_Merchant[who].at[0], g_Merchant[who].at[1], g_Merchant[who].at[2], map, idle,
-		GetEntProp(prop, Prop_Send, "m_nSequence"), armed ? "yes" : "no");
+		GetEntProp(prop, Prop_Send, "m_nSequence"), armed ? "yes" : "no", texts, MERCHANT_SIGN_PARTS);
 	return true;
 }
 
@@ -388,7 +395,7 @@ static void Spawn_Take(int who)
 	int prop = EntRefToEntIndex(g_Merchant[who].prop);
 	if (prop != INVALID_ENT_REFERENCE && prop > MaxClients)
 	{
-		RemoveEntity(prop); // and the weapon with it
+		RemoveEntity(prop); // and with it what hangs on it: the weapon, the texts
 	}
 	g_Merchant[who].prop = INVALID_ENT_REFERENCE;
 }

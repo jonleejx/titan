@@ -1,6 +1,6 @@
 // Tests of the pure parts of titan-merchants (titan-merchants/merchants_pure.sp,
 // #340) and of its generated lines: where merchants may stand, who looks at one,
-// the payload's way and the easter egg.
+// the payload's way, the easter egg, and whom he looks at and how (#6847).
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -29,6 +29,10 @@ public void OnPluginStart()
 	Tests_Run("Merchants_Aims", Test_Aims);
 	Tests_Run("TitanTrack_LineDistance", Test_LineDistance);
 	Tests_Run("Merchants_Poke", Test_Poke);
+	Tests_Run("Merchants_SignParts", Test_SignParts);
+	Tests_Run("Merchants_Nearest", Test_Nearest);
+	Tests_Run("Merchants_Turn", Test_Turn);
+	Tests_Run("HeadPose", Test_HeadPose);
 	Tests_Run("Models", Test_Models);
 	Tests_Run("Lines", Test_Lines);
 	Tests_Run("Titan_MergeOnto", Test_MergeOnto);
@@ -130,6 +134,87 @@ void Test_Poke()
 	pokes = MERCHANT_POKES - 1;
 	AssertFalse("a pause breaks the row", Merchants_Poke(pokes, MERCHANT_POKE_SECONDS + 1.0));
 	AssertEq("this one counts", pokes, 1);
+}
+
+void Test_SignParts()
+{
+	AssertEq("standing in him", Merchants_SignParts(20.0), 0);
+	AssertEq("close by: how to open his menu too", Merchants_SignParts(120.0), MERCHANT_SIGN_PARTS);
+	AssertEq("from a distance: name and job", Merchants_SignParts(1500.0), MERCHANT_SIGN_PARTS - 1);
+	AssertEq("across the map", Merchants_SignParts(3000.0), 0);
+}
+
+void Test_Nearest()
+{
+	float far[5] = { -1.0, -1.0, -1.0, -1.0, -1.0 };
+	AssertEq("nobody", Merchants_Nearest(far, 4, 0), 0);
+	AssertEq("the one he looked at is gone", Merchants_Nearest(far, 4, 2), 0);
+	far[2] = 300.0;
+	far[4] = 200.0;
+	AssertEq("the nearest", Merchants_Nearest(far, 4, 0), 4);
+	far[2] = 180.0;
+	AssertEq("he stays with the one he looks at", Merchants_Nearest(far, 4, 4), 4);
+	far[2] = 100.0;
+	AssertEq("until another is clearly nearer", Merchants_Nearest(far, 4, 4), 2);
+	far[1] = 10.0;
+	far[2] = -1.0;
+	AssertEq("player 1 counts", Merchants_Nearest(far, 4, 2), 1);
+}
+
+void Test_Turn()
+{
+	AssertTrue("the short way over 180", FloatAbs(Merchants_Way(170.0, -170.0) - 20.0) < 0.01);
+	AssertTrue("and back", FloatAbs(Merchants_Way(-170.0, 170.0) + 20.0) < 0.01);
+
+	float feet, head;
+	bool turning;
+	AssertTrue("he starts to turn", Merchants_Turn(feet, head, turning, 30.0, false, 0.1));
+	AssertTrue("a step, not a jump", head > 0.0 && head < 30.0);
+	for (int i = 0; i < 20; i++)
+	{
+		Merchants_Turn(feet, head, turning, 30.0, false, 0.1);
+	}
+	AssertTrue("only his head for a small turn", feet == 0.0 && FloatAbs(head - 30.0) < 0.01);
+	AssertFalse("and then he is still", Merchants_Turn(feet, head, turning, 30.0, false, 0.1));
+
+	Merchants_Turn(feet, head, turning, 170.0, false, 0.1);
+	AssertTrue("his feet follow a big one", turning && feet > 0.0);
+	float most;
+	for (int i = 0; i < 40; i++)
+	{
+		Merchants_Turn(feet, head, turning, 170.0, false, 0.1);
+		most = head > most ? head : most;
+	}
+	AssertTrue("his head within its limit", most <= MERCHANT_HEAD_MOST);
+	AssertTrue("he faces them", FloatAbs(Merchants_Way(feet + head, 170.0)) < 1.0);
+
+	for (int i = 0; i < 40; i++)
+	{
+		Merchants_Turn(feet, head, turning, 10.0, true, 0.1);
+	}
+	AssertTrue("back to his own direction, feet and head", FloatAbs(feet - 10.0) < 0.6 && FloatAbs(head) < 0.6);
+}
+
+/** body_yaw is pose 1 of every merchant's model, and the game sends it as Merchants_HeadPose says. */
+void Test_HeadPose()
+{
+	AssertTrue("straight ahead is the middle", FloatAbs(Merchants_HeadPose(0.0) - 0.5) < 0.001);
+	char model[PLATFORM_MAX_PATH];
+	for (int who = 0; who < MERCHANT_COUNT; who++)
+	{
+		FormatEx(model, sizeof(model), "models/player/%s.mdl", g_sMerchantClass[who]);
+		int prop = Merge_Prop(model);
+		AssertTrue("prop made", prop != -1);
+		if (prop == -1)
+		{
+			continue;
+		}
+		SetVariantString("self.SetPoseParameter(self.LookupPoseParameter(\"body_yaw\"),-30.0)");
+		AcceptEntityInput(prop, "RunScriptCode");
+		float sent = GetEntPropFloat(prop, Prop_Send, "m_flPoseParameter", 1);
+		RemoveEntity(prop);
+		AssertTrue("30 degrees to his left", FloatAbs(sent - Merchants_HeadPose(30.0)) < 0.01);
+	}
 }
 
 void Test_Models()

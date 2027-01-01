@@ -6,7 +6,11 @@ enum struct Merchant
 	bool egg;            // his easter egg is on
 	bool toldGone;       // the log has why he is not back yet
 	float at[3];         // his feet
-	float yaw;
+	float yaw;           // his own direction
+	float feet;          // the yaw his prop has now
+	float head;          // how far his head is turned from it, to the left is more
+	bool turning;        // his feet are on the way
+	int looksAt;         // the player he looks at, 0 for nobody
 	int prop;            // entity reference
 	float backAt;        // game time to put him back after the map was cleared, 0.0 = he stands
 	float quietUntil;    // game time his bubble is up, and a little longer
