@@ -482,7 +482,8 @@ bash "$G/server/server-archive.sh" check 2>>"$LOG" | while read -r l; do say "$l
 
 # ------------------------------------------------------------------ 8. (re)start the game
 if ! systemctl is-active -q titan-tf2.service; then
-	systemctl start titan-tf2.service; say "started titan-tf2"
+	if [[ -e $R/health-hold ]]; then say "titan-tf2 stays stopped: staff hold it down ($R/health-hold, #6460)"
+	else systemctl start titan-tf2.service; say "started titan-tf2"; fi
 elif [[ $RESTART == no ]]; then
 	say "restart skipped (--no-restart): new files load on the next start"
 else
