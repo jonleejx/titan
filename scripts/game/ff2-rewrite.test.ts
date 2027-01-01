@@ -375,7 +375,9 @@ describe("FF2 Rewrite 1.3.319 (titantf/titan#626)", () => {
 		const release = addons.indexOf(
 			'tf2_install "$p"/plugins/*.smx "$d/freakfortress/"'
 		);
-		const fix = addons.indexOf(" freakfortress/ff2r_danmaku_abilities; do");
+		const fix = addons.indexOf(
+			" freakfortress/ff2r_{gray,danmaku,epic}_abilities; do"
+		);
 		expect(release).toBeGreaterThan(0);
 		expect(fix).toBeGreaterThan(release);
 	});
@@ -387,7 +389,9 @@ describe("FF2 Rewrite 1.3.319 (titantf/titan#626)", () => {
 		const release = addons.indexOf(
 			'tf2_install "$p"/plugins/*.smx "$d/freakfortress/"'
 		);
-		const fix = addons.indexOf(" freakfortress/ff2r_gray_abilities ");
+		const fix = addons.indexOf(
+			" freakfortress/ff2r_{gray,danmaku,epic}_abilities; do"
+		);
 		expect(release).toBeGreaterThan(0);
 		expect(fix).toBeGreaterThan(release);
 	});
