@@ -67,7 +67,19 @@ static Action Timer_Write(Handle timer)
 	}
 	PrintToServer("%d writes beside the save, the longest %.1f ms", s_Written, s_Longest * 1000.0);
 	Tests_Run("The save ends and no write fails", Test_Ended);
-	Tests_Run("The WAL starts again", Test_Restarted);
+	Tests_Run("A save starts while the game writes nothing", Test_StartQuiet);
+	s_Ticks = 0;
+	CreateTimer(0.1, Timer_Quiet, _, TIMER_REPEAT);
+	return Plugin_Stop;
+}
+
+static Action Timer_Quiet(Handle timer)
+{
+	if (Wal_IsSaving() && ++s_Ticks < 300)
+	{
+		return Plugin_Continue;
+	}
+	Tests_Run("The save starts the WAL again, not the game", Test_Restarted);
 	Tests_Run("Every row is there", Test_Rows);
 	Tests_Run("A save in the game frame still works", Test_Checkpoint);
 	Tests_Run("The database opens again", Test_Reopen);
@@ -121,13 +133,22 @@ static void Test_Ended()
 	AssertEq("no write failed", s_Written, s_Ticks);
 }
 
+static void Test_StartQuiet()
+{
+	AssertTrue("many pages change", SQL_FastQuery(g_DB, "UPDATE t SET v = v WHERE v NOT LIKE 'late %'"));
+	Wal_SaveBeside();
+	AssertTrue("the save runs", Wal_IsSaving());
+}
+
 static void Test_Restarted()
 {
-	// The write after the last pass begins the WAL again, so it holds only what came after it.
-	SQL_FastQuery(g_DB, "UPDATE t SET v = 'last' WHERE id = 399");
+	AssertTrue("the save ended", !Wal_IsSaving());
+	// The game has written nothing since. The commit that starts the WAL again waits for the disk, so it must be there already (#2834).
 	int frames = Number("PRAGMA wal_checkpoint(PASSIVE)", 1);
 	PrintToServer("%d pages in the WAL", frames);
-	AssertTrue("the WAL is short again", frames > 0 && frames < ROWS);
+	AssertEq("the WAL holds one page", frames, 1);
+	AssertEq("calls wait for a lock as long as before", Number("PRAGMA busy_timeout"), 50);
+	AssertTrue("the game writes on", SQL_FastQuery(g_DB, "UPDATE t SET v = 'last' WHERE id = 399"));
 }
 
 static void Test_Rows()

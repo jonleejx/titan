@@ -26,6 +26,10 @@
 #define WAL_SAVE_SECONDS 600
 /** A checkpoint this long with players on is logged. */
 #define WAL_SLOW_MS 100
+/** PRAGMA busy_timeout of the game's connection: how long a call waits for a lock. */
+#define STORE_BUSY_MS "50"
+/** The same while the second connection starts the WAL again. */
+#define WAL_RESTART_BUSY_MS "1000"
 
 static char s_WalPath[PLATFORM_MAX_PATH];
 
@@ -198,7 +202,8 @@ static void Wal_NextPass()
 /**
  * One pass copies what the WAL held at its start. Commits made meanwhile need
  * another, much shorter pass. When a pass finds nothing new, the next commit
- * starts the WAL again from its beginning, and the file stops growing.
+ * starts the WAL again from its beginning, and the file stops growing
+ * (Wal_RestartBeside).
  */
 static void Wal_OnPass(Database db, DBResultSet rs, const char[] error, any data)
 {
@@ -220,7 +225,37 @@ static void Wal_OnPass(Database db, DBResultSet rs, const char[] error, any data
 	}
 	LogMessage("%s saved a %d KB WAL beside the game in %d ms, %d passes, %d pages left", PLUGIN_TAG, FileSize(s_WalPath) / 1024,
 		RoundToNearest((GetEngineTime() - s_SaveStart) * 1000.0), s_Pass, frames - copied);
+	if (copied < frames)
+	{
+		s_Pass = 0;
+		return;
+	}
+	Wal_RestartBeside();
+}
+
+/**
+ * The commit that starts the WAL again waits until the disk has its new header.
+ * In a game frame that holds up all players (#2834), so the second connection
+ * makes that commit. It changes no data: nothing reads user_version.
+ *
+ * It holds the write lock while it waits. A commit of the game in that moment
+ * waits for it, as it did for its own header, instead of failing after 50 ms.
+ */
+static void Wal_RestartBeside()
+{
+	SQL_FastQuery(g_DB, "PRAGMA busy_timeout=" ... WAL_RESTART_BUSY_MS);
+	s_SaveDB.Query(Wal_OnRestart, "PRAGMA user_version=1", _, DBPrio_Low);
+}
+
+static void Wal_OnRestart(Database db, DBResultSet rs, const char[] error, any data)
+{
+	SQL_FastQuery(g_DB, "PRAGMA busy_timeout=" ... STORE_BUSY_MS);
 	s_Pass = 0;
+	if (error[0] != '\0')
+	{
+		// No harm: the next commit of the game starts the WAL again, as before.
+		LogMessage("%s the WAL was not started again beside the game: %s", PLUGIN_TAG, error);
+	}
 }
 
 /**
