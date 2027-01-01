@@ -69,4 +69,15 @@ describe("x10 weapons", () => {
 		expect(check).toBeGreaterThan(0);
 		expect(hook.indexOf("Timer_RegenRazorback")).toBeGreaterThan(check);
 	});
+
+	test("a Dead Ringer feign keeps what a real death resets (#6375)", () => {
+		const plugin = read("server/plugins/tf2x10.sp");
+		const from = plugin.indexOf("public Action OnPlayerDeath(");
+		const death = plugin.slice(from, plugin.indexOf("\n}\n", from));
+		expect(death).toContain(
+			'bool feign = (GetEventInt(event, "death_flags") & TF_DEATHFLAG_DEADRINGER) != 0;'
+		);
+		expect(death).toContain("\tif (!feign)\n\t{\n\t\tResetVariables(client);");
+		expect(death.match(/ResetVariables\(/gu)).toHaveLength(1);
+	});
 });

@@ -2975,6 +2975,8 @@
 	}
 	"402" //Bazaar Bargain
 	{
+		"faster reload rate"	"0.5"
+		"fire rate bonus"	"0.5"
 		"maxammo primary increased"	"1000"
 		"damage bonus HIDDEN"	"13.3"
 	}

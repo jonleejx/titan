@@ -180,7 +180,7 @@
   "Hot Hand | 1181 | damage penalty=0.8 | speed_boost_on_hit=10000 | fire rate bonus=0.25 | damage bonus HIDDEN=6.69",
   "Thermal Thruster | 1179 | item_meter_charge_rate=0.03 | thermal_thruster_air_launch=1 | self dmg push force increased=1000 | airblast vertical pushback scale=1000 | damage bonus HIDDEN=20",
   "Holy Mackerel | 221,999 | fire rate bonus=0.4 | damage bonus HIDDEN=8.57",
-  "Bazaar Bargain | 402 | maxammo primary increased=1000 | damage bonus HIDDEN=13.3",
+  "Bazaar Bargain | 402 | faster reload rate=0.5 | fire rate bonus=0.5 | maxammo primary increased=1000 | damage bonus HIDDEN=13.3",
   "Gloves of Running Urgently (MvM) | 1184 | move speed bonus=301 | damage penalty=1 | damage bonus HIDDEN=18.4",
   "Bonk! | 46 | effect bar recharge rate increased=0.0001",
   "Bonk | 1145 | effect bar recharge rate increased=0.0001",

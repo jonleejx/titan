@@ -95,6 +95,7 @@ bool chargingClassic[MAXPLAYERS + 1];
 bool hasDied[MAXPLAYERS + 1]; // since the last time the player got their items
 
 float chargeBegin[MAXPLAYERS + 1];
+float buildingOffUntil[2049]; // by entity index: when a building that a charged Cow Mangler shot hit comes back on
 
 Handle hudText;
 Handle equipWearable;
@@ -2057,12 +2058,15 @@ public void OnTakeDamagePost(int client, int attacker, int inflictor, float dama
 	}
 }
 
+#define BUILDING_OFF 40.0 // seconds: 4 x 10
+
 public Action OnTakeDamage_Object(int building, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
 {
 	if(cvarEnabled.BoolValue && IsValidEntity(building) && damagecustom == TF_CUSTOM_PLASMA_CHARGED)
 	{
+		buildingOffUntil[building] = GetGameTime() + BUILDING_OFF;
 		CreateTimer(4.1, Timer_DisableBuilding, EntIndexToEntRef(building), TIMER_FLAG_NO_MAPCHANGE);  //Wait 4 seconds for the default disable to end, then set ours
-		CreateTimer(40.0, Timer_EnableBuilding, EntIndexToEntRef(building), TIMER_FLAG_NO_MAPCHANGE);  //4 x 10 = 40
+		CreateTimer(BUILDING_OFF, Timer_EnableBuilding, EntIndexToEntRef(building), TIMER_FLAG_NO_MAPCHANGE);  //4 x 10 = 40
 	}
 	return Plugin_Continue;
 }
@@ -2077,11 +2081,16 @@ public Action Timer_DisableBuilding(Handle timer, any buildingRef)
 	return Plugin_Continue;
 }
 
+/** A later hit has its own timer, and a building with a Sapper comes back when TF2 takes the Sapper off (#6376). */
 public Action Timer_EnableBuilding(Handle timer, any buildingRef)
 {
 	int building = EntRefToEntIndex(buildingRef);
 	if(IsValidEntity(building) && building > MaxClients)
 	{
+		if(GetGameTime() + 0.1 < buildingOffUntil[building] || GetEntProp(building, Prop_Send, "m_bHasSapper"))
+		{
+			return Plugin_Continue;
+		}
 		SetEntProp(building, Prop_Send, "m_bDisabled", 0);
 	}
 	return Plugin_Continue;

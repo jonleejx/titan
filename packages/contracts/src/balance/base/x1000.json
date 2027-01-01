@@ -109,6 +109,7 @@
   "Conniver's Kunai | 356 | hidden maxhealth non buffed=-179999",
   "Half-Zatoichi | 357 | restore health on kill=20000",
   "Shahanshah | 401 | dmg bonus while half dead=251 | dmg penalty while half alive=0",
+  "Bazaar Bargain | 402 | faster reload rate=0.5 | fire rate bonus=0.5 | maxammo primary increased=1000",
   "Persian Persuader | 404 | charge recharge rate increased=101 | maxammo primary reduced=-4 | maxammo secondary reduced=-4 | charge meter on hit=1",
   "Ali Baba's Wee Booties | 405 | mult charge turn control=101 | max health additive bonus=25000 | move speed bonus=100 | kill refills meter=1",
   "Splendid Screen | 406 | charge impact damage increased=701 | charge recharge rate increased=101 | Attack not cancel charge=1",

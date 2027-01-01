@@ -51,7 +51,7 @@ const base = parse(read("tf/addons/sourcemod/configs/x1000.default.txt"));
 const FACTOR = "damage bonus HIDDEN";
 const MVM_LIST = /^tf2x1000_list\s+"?mvm/mu;
 /** Not in the default list by id: they take the class entry there. */
-const EXTRA = ["221", "402", "999", "1184"];
+const EXTRA = ["221", "999", "1184"];
 /** Extra damage factors that made one hit kill anything in the default list, and the most they get. */
 const LIMITS: [string, number][] = [
 	["damage bonus while disguised", 2],
