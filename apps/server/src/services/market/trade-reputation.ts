@@ -79,6 +79,12 @@ async function reputationsOf(
 	return out;
 }
 
+/** One player's reputation, by user id. */
+export async function reputationOf(userId: ObjectId): Promise<TradeReputation> {
+	const byUser = await reputationsOf([userId]);
+	return byUser.get(String(userId)) ?? none();
+}
+
 /** GET /api/market/reputation?players=: the scores a page shows, in one read. */
 export async function readReputations(
 	steamIds: readonly string[]
@@ -225,8 +231,8 @@ export async function playerReputation(
 	const { userId } = profile;
 	const visible = canViewRatings(profile, viewer);
 	const own = viewer?.id === String(userId);
-	const [byUser, page] = await Promise.all([
-		reputationsOf([userId]),
+	const [reputation, page] = await Promise.all([
+		reputationOf(userId),
 		visible
 			? ratingPage(userId, viewer, cursor)
 			: { items: [], nextCursor: null },
@@ -236,6 +242,6 @@ export async function playerReputation(
 		canRemove: isModerator(viewer) && !own,
 		canReport: own,
 		private: !visible,
-		reputation: byUser.get(String(userId)) ?? none(),
+		reputation,
 	};
 }

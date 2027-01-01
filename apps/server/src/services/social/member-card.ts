@@ -13,12 +13,18 @@ import { memberTotal, titan3ActivityAt } from "@hype/db/lib/member-numbers";
 
 import { isPlusActive, USER_BADGE_LABELS, userBadge } from "../core/user-cards";
 import { isUndercover } from "./badge-choices";
-import { loadProfileDoc } from "./profiles";
+import { loadProfileDoc, type ProfileDocLean } from "./profiles";
 
 export async function memberCardOf(
 	steamId: string
 ): Promise<MemberCardResponse> {
-	const profile = await loadProfileDoc(steamId);
+	return await cardOfProfile(await loadProfileDoc(steamId));
+}
+
+/** `memberCardOf` for a caller that has just read the profile. */
+export async function cardOfProfile(
+	profile: ProfileDocLean
+): Promise<MemberCardResponse> {
 	const [user, total] = await Promise.all([
 		UserModel.findById(profile.userId)
 			.select({ name: 1, role: 1, titan3FirstSeenAt: 1, titan3Number: 1 })

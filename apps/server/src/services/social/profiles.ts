@@ -381,7 +381,14 @@ export async function getProfilePage(
 	steamId: string,
 	viewer: Viewer | null
 ): Promise<PrivateProfileView | ProfilePage> {
-	const profile = await loadProfileDoc(steamId);
+	return await pageOfProfile(await loadProfileDoc(steamId), viewer);
+}
+
+/** `getProfilePage` for a caller that has just read the profile. */
+export async function pageOfProfile(
+	profile: ProfileDocLean,
+	viewer: Viewer | null
+): Promise<PrivateProfileView | ProfilePage> {
 	if (!canViewProfile(profile, viewer)) {
 		return await privateView(profile, viewer);
 	}

@@ -1,6 +1,6 @@
 /**
- * What `read` answers within `ms`, else undefined: also when it fails. For
- * parts a page can show without, so a slow read never holds the page back.
+ * What `read` answers within `ms`, else undefined. For parts an answer can go
+ * without, so a slow read never holds the rest back.
  */
 export async function inTime<T>(
 	read: Promise<T>,
@@ -11,7 +11,7 @@ export async function inTime<T>(
 		timer = setTimeout(resolve, ms, undefined);
 	});
 	try {
-		return await Promise.race([read.catch(() => undefined), late]);
+		return await Promise.race([read, late]);
 	} finally {
 		clearTimeout(timer);
 	}

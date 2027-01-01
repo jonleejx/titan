@@ -77,6 +77,14 @@ export async function followCounts(
 			"No player with that Steam ID."
 		);
 	}
+	return await countsOfProfile(profile, viewer);
+}
+
+/** `followCounts` for a caller that has just read the profile. */
+export async function countsOfProfile(
+	profile: Parameters<typeof canViewFriends>[0] & { steamId: string },
+	viewer: Viewer | null
+): Promise<FollowCounts> {
 	const { userId } = profile;
 	const [followers, { following, friends }] = await Promise.all([
 		followerCount(String(userId)),

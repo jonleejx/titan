@@ -1,5 +1,3 @@
-/// <reference types="bun" />
-
 import { describe, expect, test } from "bun:test";
 
 import { inTime } from "./in-time";
@@ -15,9 +13,8 @@ describe("inTime", () => {
 		expect(await inTime(never, 5)).toBeUndefined();
 	});
 
-	test("a failed read is left out, not thrown", async () => {
-		expect(
-			await inTime(Promise.reject(new Error("no answer")), 50)
-		).toBeUndefined();
+	test("a failed read fails", async () => {
+		const failed = Promise.reject(new Error("no answer"));
+		await expect(inTime(failed, 50)).rejects.toThrow("no answer");
 	});
 });

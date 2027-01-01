@@ -3,7 +3,6 @@ import type { BirthdayGiftList } from "@hype/contracts/birthday-gifts";
 import type { BlockStatus } from "@hype/contracts/blocks";
 import type { FollowCounts } from "@hype/contracts/follows";
 import { htmlToPlainText } from "@hype/contracts/html-text";
-import type { MemberCardResponse } from "@hype/contracts/member-card";
 import type { PlayerMissionTimes } from "@hype/contracts/mission-times";
 import type { Eligibility } from "@hype/contracts/staff-eligibility";
 import { Alert, AlertDescription } from "@hype/ui/components/alert";
@@ -11,7 +10,6 @@ import { LockIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { cache } from "react";
 
 import { AchievementsBoardLazy } from "@/components/achievements/board-lazy";
 import {
@@ -33,11 +31,9 @@ import { inTheme, ProfileFrame } from "@/components/social/profile-frame";
 import { ProfileHeader } from "@/components/social/profile-header";
 import {
 	deathrunOf,
-	featuredStatsOf,
 	legendStatsOf,
-	profileLateOf,
+	readProfile,
 	STEAMID64_RE,
-	sponsoredOf,
 } from "@/components/social/profile-reads";
 import { bansOf, readSide } from "@/components/social/profile-side";
 import { ProfileSidebar } from "@/components/social/profile-sidebar";
@@ -45,7 +41,7 @@ import { ProfileSponsoredSlot } from "@/components/social/profile-sponsored-slot
 import type { ProfileRecords } from "@/components/social/profile-statistics";
 import { ProfileStatisticsLazy } from "@/components/social/profile-statistics-lazy";
 import { ProfileTabs } from "@/components/social/profile-tabs";
-import type { FeedPage, ProfileActivity } from "@/components/social/types";
+import type { FeedPage } from "@/components/social/types";
 import { StaffViewLazy } from "@/components/staff-profile/staff-view-lazy";
 import { StaffViewSwitch } from "@/components/staff-profile/staff-view-switch";
 import { MoreByButton } from "@/components/updates/more-by-button";
@@ -56,7 +52,7 @@ import {
 	profileHref,
 	profileTitle,
 } from "@/config/profile-pages";
-import { apiGet, apiGetOrNull, apiGetPublicOrNull } from "@/lib/api";
+import { apiGet, apiGetPublicOrNull } from "@/lib/api";
 import { isLateProfile } from "@/lib/profile-visit";
 import { pageMetadata } from "@/lib/seo";
 import {
@@ -68,13 +64,6 @@ import {
 import { getMe } from "@/lib/session";
 import { hasSessionCookie } from "@/lib/session-cookie";
 import { roleOf } from "@/lib/staff-role";
-
-/** Request-cached so generateMetadata and the page share one profile build. */
-const load = cache((steamId: string) =>
-	STEAMID64_RE.test(steamId)
-		? apiGetOrNull<ProfileRead>(`/api/social/profiles/${steamId}`)
-		: Promise.resolve(null)
-);
 
 /** The bio as plain text (spoilers masked), "" for a private profile. */
 const bioText = (data: ProfileRead) =>
@@ -88,10 +77,11 @@ export async function profileMetadata(
 	steamId: string,
 	place: ProfilePlace
 ): Promise<Metadata> {
-	const data = await load(steamId);
-	if (!data) {
+	const read = await readProfile(steamId);
+	if (!read) {
 		notFound();
 	}
+	const { data } = read;
 	const { name, steamId: id } = data.user;
 	const own =
 		place === "activity"
@@ -226,12 +216,7 @@ async function guardPlace(
  */
 function loadProfilePage(steamId: string, place: ProfilePlace, late: boolean) {
 	return Promise.all([
-		load(steamId),
-		STEAMID64_RE.test(steamId)
-			? apiGet<FollowCounts>(`/api/social/follows/${steamId}/counts`).catch(
-					() => null
-				)
-			: null,
+		readProfile(steamId),
 		place === "activity" && !late && STEAMID64_RE.test(steamId)
 			? apiGet<FeedPage>("/api/social/feed", {
 					author: steamId,
@@ -239,31 +224,16 @@ function loadProfilePage(steamId: string, place: ProfilePlace, late: boolean) {
 					scope: "all",
 				}).catch(() => undefined)
 			: undefined,
-		// The year of play under the header. A private profile answers 403
-		// here, and the page shows its own notice instead.
-		STEAMID64_RE.test(steamId)
-			? apiGet<ProfileActivity>(
-					`/api/social/profiles/${steamId}/activity`
-				).catch(() => null)
-			: null,
 		// The owner's presents from friends (birthday banner), first page.
 		ownPresents(steamId),
 		// The sections of the left column that need a read of their own.
 		!late && STEAMID64_RE.test(steamId)
 			? readSide(steamId, apiGet, apiGetPublicOrNull)
 			: null,
-		// The Titan 3 player card behind the hero's "#042" chip.
-		STEAMID64_RE.test(steamId)
-			? apiGetPublicOrNull<MemberCardResponse>(
-					`/api/social/profiles/${steamId}/card`
-				).catch(() => null)
-			: null,
 		// Only the Statistics tab shows these; opened later, it asks itself.
 		place === "statistics" && STEAMID64_RE.test(steamId)
 			? legendStatsOf(steamId)
 			: null,
-		featuredStatsOf(steamId),
-		sponsoredOf(steamId),
 		staffProgressOf(steamId),
 		blockedOf(steamId),
 		// Their best times on the MvM missions (#1443). Outside these two tabs
@@ -275,8 +245,6 @@ function loadProfilePage(steamId: string, place: ProfilePlace, late: boolean) {
 				).catch(() => null)
 			: null,
 		place === "statistics" ? deathrunOf(steamId) : null,
-		// The chips that wrapped the header onto new rows when they came late.
-		STEAMID64_RE.test(steamId) ? profileLateOf(steamId) : undefined,
 	]);
 }
 
@@ -310,25 +278,20 @@ export async function ProfilePage({
 	);
 	const [
 		read,
-		follows,
 		feed,
-		activity,
 		received,
 		side,
-		card,
 		legends,
-		featured,
-		sponsored,
 		staffProgress,
 		blocked,
 		missions,
 		deathrun,
-		late,
 	] = await loadProfilePage(steamId, place, lateParts);
 	if (!read) {
 		notFound();
 	}
-	const data = inTheme(read, trying);
+	const data = inTheme(read.data, trying);
+	const { activity, card, featured, follows, late, sponsored } = read;
 	if (!("stats" in data)) {
 		// The Ban Board is public, so a private profile shows its bans too.
 		const bans = side ? side.bans : await bansOf(steamId, apiGetPublicOrNull);

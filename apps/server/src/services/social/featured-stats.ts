@@ -177,7 +177,8 @@ export const streakToday = ({ days, from, to }: ProfileActivity): number =>
 async function sourceValues(
 	source: Source,
 	profile: FeaturedProfile,
-	viewer: Viewer | null
+	viewer: Viewer | null,
+	activity?: Promise<ProfileActivity>
 ): Promise<Values> {
 	switch (source) {
 		case "playtime": {
@@ -200,7 +201,11 @@ async function sourceValues(
 			};
 		}
 		case "streak":
-			return { streak: streakToday(await profileActivity(profile.steamId)) };
+			return {
+				streak: streakToday(
+					await (activity ?? profileActivity(profile.steamId))
+				),
+			};
 		case "levels": {
 			const { body } = await levelsOfProfile(profile.steamId, profile, viewer);
 			return levelValues(body);
@@ -242,11 +247,12 @@ async function sourceValues(
 export async function readFeaturedValues(
 	profile: FeaturedProfile,
 	keys: readonly FeaturedStatKey[],
-	viewer: Viewer | null
+	viewer: Viewer | null,
+	activity?: Promise<ProfileActivity>
 ): Promise<Values> {
 	const sources = [...new Set(keys.map(sourceOf))];
 	const parts = await Promise.all(
-		sources.map((source) => sourceValues(source, profile, viewer))
+		sources.map((source) => sourceValues(source, profile, viewer, activity))
 	);
 	const values: Values = {};
 	for (const part of parts) {
@@ -281,7 +287,18 @@ export async function featuredStatsFor(
 	steamId: string,
 	viewer: Viewer | null
 ): Promise<{ body: FeaturedStatsView; shared: boolean }> {
-	const profile = await loadProfile({ steamId });
+	return await featuredStatsOf(await loadProfile({ steamId }), viewer);
+}
+
+/**
+ * `featuredStatsFor` for a caller that has just read the profile, and maybe
+ * its `activity`, so that one answer does not read them twice (#1459).
+ */
+export async function featuredStatsOf(
+	profile: FeaturedProfile,
+	viewer: Viewer | null,
+	activity?: Promise<ProfileActivity>
+): Promise<{ body: FeaturedStatsView; shared: boolean }> {
 	const shared = canViewProfile(profile, null);
 	if (!canViewProfile(profile, viewer)) {
 		return { body: { picked: false, tiles: [] }, shared };
@@ -299,7 +316,8 @@ export async function featuredStatsFor(
 			await readFeaturedValues(
 				profile,
 				featuredKeysToRead(saved, profile.settings),
-				viewer
+				viewer,
+				activity
 			)
 		)
 	);

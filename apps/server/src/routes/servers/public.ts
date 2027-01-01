@@ -73,6 +73,10 @@ import {
 } from "../../services/servers/map-request-thread";
 import { SERVERS_NOW_TTL_MS, serversNow } from "../../services/servers/now";
 import { loadRotations } from "../../services/servers/rotations";
+import {
+	serverList,
+	sponsoredServers,
+} from "../../services/servers/server-list";
 import { getServerStats } from "../../services/servers/stats";
 import { isSiteName, steamLink } from "../../services/servers/steam-link";
 import { cached } from "../../services/stats/cache";
@@ -90,22 +94,6 @@ const regionQuery = z.object({
 		.enum(["asia", "hk", "eu", "us", "br", "uk", "au", "ru", "dev", ""])
 		.optional(),
 });
-
-/** Freshness of the shared server-browser payload (A2S polls every 15 s, plugin events at once). */
-export const SERVER_LIST_TTL_MS = 2000;
-
-/**
- * The full list's views, viewer-independent and polled every 5 s by every
- * open browser tab: one computation per SERVER_LIST_TTL_MS per process
- * (in-flight dedupe). The serialised body of each region (at most 9) lives on
- * the same entry, so it expires with the views it was built from.
- */
-const serverList = () =>
-	cached("servers:views", SERVER_LIST_TTL_MS, async () => ({
-		...(await getServerViews()),
-		bodies: new Map<string, string>(),
-		computedAt: new Date().toISOString(),
-	}));
 
 export const publicRoutes = new Hono<AppEnv>()
 	/** GET /api/servers?region=asia|hk|eu|us|br|uk|au|ru|dev — full browser payload. */
@@ -207,11 +195,8 @@ export const publicRoutes = new Hono<AppEnv>()
 		validate("param", z.object({ steamId: steamId64Schema })),
 		async (c) => {
 			const { steamId } = c.req.valid("param");
-			const { views } = await serverList();
 			c.header("Cache-Control", "no-store");
-			return c.json({
-				servers: views.filter((view) => view.sponsor?.steamId === steamId),
-			});
+			return c.json({ servers: await sponsoredServers(steamId) });
 		}
 	)
 	/** GET /api/servers/random — connect targets for the random auto-join tool. */

@@ -15,7 +15,7 @@ import { optionalPart } from "@/lib/optional-part";
 import { livePoll } from "@/lib/query-policy";
 
 /** GET /api/servers/sponsored-by/:steamId */
-export interface SponsoredServers {
+interface SponsoredServers {
 	servers: ServerView[];
 }
 

@@ -24,26 +24,18 @@ export const SHARED_READS: readonly string[] = [
 
 /** What the profile page of one player and its tabs read (web `profile-page.tsx`). */
 export const profileReads = (steamId: string): string[] => [
-	`/api/social/profiles/${steamId}`,
-	`/api/social/profiles/${steamId}/activity`,
+	`/api/social/profiles/${steamId}?parts=1`,
 	`/api/social/profiles/${steamId}/bans?type=all`,
-	`/api/social/profiles/${steamId}/card`,
 	`/api/social/profiles/${steamId}/deathrun`,
-	`/api/social/profiles/${steamId}/featured-stats`,
-	`/api/social/profiles/${steamId}/levels`,
 	`/api/social/profiles/${steamId}/missions`,
-	`/api/social/follows/${steamId}/counts`,
 	`/api/social/feed?author=${steamId}&scope=all`,
 	`/api/bounty-heads/players/${steamId}`,
 	`/api/chat/couples/${steamId}`,
 	`/api/inventory/collection/${steamId}`,
 	`/api/inventory/users/${steamId}/items`,
 	`/api/legends/stats/players/${steamId}`,
-	`/api/market/reputation?players=${steamId}`,
 	`/api/medals/players/${steamId}`,
 	`/api/pets/book/${steamId}`,
-	`/api/progression/seasons/players/${steamId}`,
-	`/api/servers/sponsored-by/${steamId}`,
 	`/api/titles/players/${steamId}`,
 	`/api/worn-look/players/${steamId}`,
 ];

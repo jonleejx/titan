@@ -52,6 +52,7 @@ import {
 	recentChat,
 } from "../../services/social/profile-extras";
 import { loadProfileOwner } from "../../services/social/profile-owner";
+import { profileWithParts } from "../../services/social/profile-parts";
 import { listProfileReplies } from "../../services/social/profile-replies";
 import {
 	canViewTrades,
@@ -173,10 +174,11 @@ export const profileRoutes = new Hono<AppEnv>()
 			return c.json({ steamId: ref.steamId });
 		}
 	)
-	/** GET /profiles/:steamId → profile view (or { viewable: false } when private). */
+	/** GET /profiles/:steamId?parts=1 → profile view (or { viewable: false } when private), with its first screen. */
 	.get("/:steamId", validate("param", steamIdParam), async (c) => {
 		const { steamId } = c.req.valid("param");
-		return c.json(await getProfilePage(steamId, viewerOf(c)));
+		const read = c.req.query("parts") ? profileWithParts : getProfilePage;
+		return c.json(await read(steamId, viewerOf(c)));
 	})
 	/** GET /profiles/:steamId/levels → career, season, collector and battle pass levels. */
 	.get(

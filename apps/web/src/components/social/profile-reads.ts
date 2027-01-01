@@ -1,19 +1,11 @@
 import type { DeathrunRecordList } from "@hype/contracts/deathrun";
-import {
-	type FeaturedStatsView,
-	featuredStatsPath,
-} from "@hype/contracts/featured-stats";
 import type { LegendPlayerStats } from "@hype/contracts/legends-stats";
-import type { PlayerLevelsResponse } from "@hype/contracts/player-levels";
-import type { PlayerSeasonsResponse } from "@hype/contracts/progression";
-import type {
-	Reputations,
-	TradeReputation,
-} from "@hype/contracts/trade-reputation";
+import type { ProfileParts } from "@hype/contracts/profile-parts";
+import { cache } from "react";
 
-import type { SponsoredServers } from "@/components/social/profile-sponsored-slot";
-import { apiGet } from "@/lib/api";
-import { inTime } from "./in-time";
+import type { ServerView } from "@/components/servers/types";
+import { apiGet, apiGetOrNull } from "@/lib/api";
+import type { ProfileRead } from "@/lib/seo-schema-social";
 
 export const STEAMID64_RE = /^\d{17}$/u;
 
@@ -38,63 +30,36 @@ export function deathrunOf(
 		: Promise.resolve(null);
 }
 
-/** The page waits this long for them, then the browser asks as it did before. */
-const WAIT_MS = 400;
+/** The chips that wrapped the header onto new rows when they came late: what
+ * is missing here, its component reads itself. */
+export type ProfileLate = Pick<ProfileParts, "levels" | "seasons" | "trade">;
 
 /**
- * What the profile header used to ask for only after it was on screen. Each
- * can add a row to it, and everything below then moved down: the level chips,
- * the season rank badges and the trade score. A field is missing when its
- * read failed or took too long; its component then reads it itself.
+ * The profile and what its first screen shows, in one read (#1459). Null for
+ * an unknown player. Request-cached: generateMetadata and the page share it.
  */
-export interface ProfileLate {
-	levels?: PlayerLevelsResponse;
-	seasons?: PlayerSeasonsResponse;
-	/** Null for a player without a trade score. */
-	trade?: TradeReputation | null;
-}
-
-/** Reads all of it side by side, for the first HTML of the profile. */
-export async function profileLateOf(steamId: string): Promise<ProfileLate> {
-	const [levels, seasons, trade] = await Promise.all([
-		inTime(
-			apiGet<PlayerLevelsResponse>(`/api/social/profiles/${steamId}/levels`),
-			WAIT_MS
-		),
-		inTime(
-			apiGet<PlayerSeasonsResponse>(
-				`/api/progression/seasons/players/${steamId}`
-			),
-			WAIT_MS
-		),
-		inTime(
-			apiGet<Reputations>(`/api/market/reputation?players=${steamId}`).then(
-				({ players }) => players[steamId] ?? null
-			),
-			WAIT_MS
-		),
-	]);
-	return { levels, seasons, trade };
-}
-
-/** The stats the player features in the hero (#963), read live. */
-export function featuredStatsOf(
-	steamId: string
-): Promise<FeaturedStatsView | null> {
-	return STEAMID64_RE.test(steamId)
-		? apiGet<FeaturedStatsView>(featuredStatsPath(steamId)).catch(() => null)
-		: Promise.resolve(null);
-}
-
-/** The servers they sponsor now (#1169); null when none (no section). */
-export async function sponsoredOf(
-	steamId: string
-): Promise<SponsoredServers | null> {
-	if (!STEAMID64_RE.test(steamId)) {
+export const readProfile = cache(async (steamId: string) => {
+	const answer = STEAMID64_RE.test(steamId)
+		? await apiGetOrNull<ProfileRead & { parts?: ProfileParts<ServerView> }>(
+				`/api/social/profiles/${steamId}`,
+				{ parts: 1 }
+			)
+		: null;
+	if (!answer) {
 		return null;
 	}
-	const sponsored = await apiGet<SponsoredServers>(
-		`/api/servers/sponsored-by/${steamId}`
-	).catch(() => null);
-	return sponsored && sponsored.servers.length > 0 ? sponsored : null;
-}
+	const { parts = {}, ...data } = answer;
+	const { levels, seasons, sponsored, trade } = parts;
+	return {
+		/** The year of play under the header; none for a private profile. */
+		activity: parts.activity ?? null,
+		/** The Titan 3 card behind the hero's "#042" chip. */
+		card: parts.card ?? null,
+		data,
+		featured: parts.featured ?? null,
+		follows: parts.follows ?? null,
+		late: { levels, seasons, trade } satisfies ProfileLate,
+		/** The servers they sponsor, null when there are none (#1169). */
+		sponsored: sponsored?.servers.length ? sponsored : null,
+	};
+});

@@ -235,10 +235,16 @@ export async function playerSeasonsFor(
 ): Promise<{ body: PlayerSeasonsResponse; shared: boolean }> {
 	const profile = await ProfileModel.findOne({ steamId })
 		.select({ "settings.privateProfile": 1, userId: 1 })
-		.lean<{
-			settings?: { privateProfile?: boolean } | null;
-			userId: mongoose.Types.ObjectId;
-		}>();
+		.lean<Parameters<typeof canViewProfile>[0]>();
+	return await seasonsOfProfile(steamId, profile, viewer);
+}
+
+/** `playerSeasonsFor` for a caller that has just read the profile. */
+export async function seasonsOfProfile(
+	steamId: string,
+	profile: Parameters<typeof canViewProfile>[0] | null,
+	viewer: Viewer | null
+): Promise<{ body: PlayerSeasonsResponse; shared: boolean }> {
 	// No profile, or one everybody may view: the same answer for every viewer.
 	if (!profile || canViewProfile(profile, null)) {
 		return { body: await playerSeasons(steamId), shared: true };
