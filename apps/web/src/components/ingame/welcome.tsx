@@ -74,6 +74,14 @@ function Figure({ label, value }: { label: string; value: number }) {
 	);
 }
 
+/** The line over the name: the join makes the account, so a first visit is signed in too. */
+function greetingOf(me: WelcomeData["me"]): string {
+	if (!me) {
+		return "Hang out, and";
+	}
+	return me.starting ? "Welcome," : "Welcome back,";
+}
+
 /** The Titan blue half: the greeting, the figures and a piece of community art. */
 function Greeting({ data }: { data: WelcomeData }) {
 	const { me, registered, servers, serversOpen } = data;
@@ -118,7 +126,7 @@ function Greeting({ data }: { data: WelcomeData }) {
 						"mt-4 text-[clamp(2.4rem,11cqw,5.5rem)] leading-[0.88]"
 					)}
 				>
-					{me ? "Welcome back," : "Hang out, and"}
+					{greetingOf(me)}
 					<br />
 					<span className="mt-[0.08em] inline-block max-w-full -rotate-2 truncate rounded-[0.08em] bg-[var(--tl-on-titan)] px-[0.14em] pt-[0.04em] align-top text-[var(--tl-titan)] normal-case">
 						{me ? me.name : "HAVE FUN."}

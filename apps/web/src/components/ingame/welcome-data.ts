@@ -21,7 +21,13 @@ export interface WelcomeTile {
 
 export interface WelcomeData {
 	/** The signed-in player (the MOTD sign-in), null for a visitor. */
-	me: { gems: number; level: number; name: string } | null;
+	me: {
+		gems: number;
+		level: number;
+		name: string;
+		/** Still on the level everybody starts at: not "back" yet. */
+		starting: boolean;
+	} | null;
 	/** Players signed up, for a visitor; null when the home read failed. */
 	registered: number | null;
 	servers: BrowserResponse | null;
@@ -100,7 +106,13 @@ export async function readWelcome(reads: WelcomeReads): Promise<WelcomeData> {
 	]);
 	return {
 		me: me
-			? { gems: me.balances.gems, level: me.level, name: me.user.name }
+			? {
+					gems: me.balances.gems,
+					level: me.level,
+					name: me.user.name,
+					// A rebirth goes back to level 1 too.
+					starting: me.level <= 1 && !me.rebirths,
+				}
 			: null,
 		registered: home?.stats.totalUsers ?? null,
 		servers,

@@ -61,7 +61,31 @@ describe("welcome page", () => {
 					user: { name: "Ari", role: "user" },
 				} as unknown as Awaited<ReturnType<WelcomeReads["me"]>>),
 		});
-		expect(data.me).toEqual({ gems: 5, level: 12, name: "Ari" });
+		expect(data.me).toEqual({
+			gems: 5,
+			level: 12,
+			name: "Ari",
+			starting: false,
+		});
 		expect(asked).toBe(0);
+	});
+
+	test("only a player on their first level is not welcomed back", async () => {
+		const starting = async (level: number, rebirths?: number) => {
+			const data = await readWelcome({
+				...DOWN,
+				me: () =>
+					Promise.resolve({
+						balances: { gems: 0 },
+						level,
+						rebirths,
+						user: { name: "Ari", role: "user" },
+					} as unknown as Awaited<ReturnType<WelcomeReads["me"]>>),
+			});
+			return data.me?.starting;
+		};
+		expect(await starting(1)).toBe(true);
+		expect(await starting(2)).toBe(false);
+		expect(await starting(1, 1)).toBe(false);
 	});
 });
