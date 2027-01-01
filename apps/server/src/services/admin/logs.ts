@@ -24,6 +24,7 @@ import { escapeRegex } from "@hype/db/lib/text";
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { AdminError } from "./errors";
+import { stillStaff } from "./still-staff";
 
 type Id = string | mongoose.Types.ObjectId;
 
@@ -259,18 +260,31 @@ function missingEntry(
 
 /**
  * Root ("Team Activity") view: the follow-up queue (required/submitted of any
- * age, excluding map ratings) and every other log of the last 7 days.
- * `entry` is in it however old it is.
+ * age, excluding map ratings) and every other log of the last 7 days. What was
+ * asked of somebody who left the staff waits for nobody, so it is no part of
+ * the queue. `entry` is in it however old it is.
  */
 export async function listTeamActivity(entry?: string, now = new Date()) {
 	const rows = await activityRows({}, REVIEW_WAITING, now, {
 		message: { $not: RATED_LOG },
 	});
 	rows.push(...(await missingEntry(rows, entry)));
-	const waits = (r: { status?: string | null }) =>
-		REVIEW_WAITING.includes(r.status as ServerLogStatus);
+	const staff = await stillStaff(
+		rows.flatMap((r) => (r.status === "required" ? [r.actorId] : []))
+	);
+	const waits = (r: ServerLogDoc) =>
+		r.status === "submitted" ||
+		(r.status === "required" && staff.has(String(r.actorId)));
 	const queue = rows.filter((r) => waits(r) && !RATED_LOG.test(r.message));
-	const past = rows.filter((r) => !waits(r));
+	const past = rows
+		.filter(
+			(r) =>
+				!waits(r) &&
+				(r.status !== "required" ||
+					r.createdAt >= since(now) ||
+					String(r._id) === entry?.toLowerCase())
+		)
+		.sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
 	return { past: past.map(toServerLogDto), queue: queue.map(toServerLogDto) };
 }
 
@@ -339,8 +353,8 @@ const myEntryPath = (logId: Id) => `/admin?activity=mine&entry=${logId}`;
 /**
  * Root reviews a log: `request` (→ required; allowed from any status except
  * required), `accept` (submitted → accepted) or `reject` (submitted →
- * rejected). An entry without a staff account cannot be asked for: nobody
- * could answer it. The owner is notified only when the transition actually happened
+ * rejected). An entry without a staff account, or of somebody who left the
+ * staff, cannot be asked for: nobody could answer it. The owner is notified only when the transition actually happened
  * (legacy notified even on failure).
  */
 export function reviewFollowup(
@@ -350,13 +364,24 @@ export function reviewFollowup(
 ) {
 	const step = REVIEW[action];
 	return withTransaction(async (session) => {
-		const filter: Record<string, unknown> = {
-			_id: logId,
-			status: step.from,
-			...(action === "request" ? { actorId: { $ne: null } } : {}),
-		};
+		const log = await ServerLogModel.findById(logId, { actorId: 1 })
+			.session(session)
+			.lean();
+		if (!log) {
+			throw new AdminError(404, "NOT_FOUND", "Log not found");
+		}
+		if (
+			action === "request" &&
+			(await stillStaff([log.actorId], session)).size === 0
+		) {
+			throw new AdminError(
+				409,
+				"NO_STAFF_MEMBER",
+				"Nobody can answer this entry: it is not by anyone who is on the staff now."
+			);
+		}
 		const updated = await ServerLogModel.findOneAndUpdate(
-			filter,
+			{ _id: logId, status: step.from },
 			{
 				$set: {
 					reviewedAt: new Date(),
@@ -367,19 +392,6 @@ export function reviewFollowup(
 			{ returnDocument: "after", session }
 		).lean();
 		if (!updated) {
-			const log = await ServerLogModel.findById(logId, { actorId: 1 })
-				.session(session)
-				.lean();
-			if (!log) {
-				throw new AdminError(404, "NOT_FOUND", "Log not found");
-			}
-			if (action === "request" && !log.actorId) {
-				throw new AdminError(
-					409,
-					"NO_STAFF_MEMBER",
-					"Nobody can answer this entry: no staff member is linked to it."
-				);
-			}
 			throw new AdminError(409, "INVALID_STATUS", step.conflict);
 		}
 		if (updated.actorId) {
