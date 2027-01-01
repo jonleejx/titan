@@ -79,6 +79,7 @@
 #include "titan-admin/late.sp"
 #include "titan-admin/ipbans.sp"
 #include "titan-admin/anticheat.sp"
+#include "titan-admin/comms_group.sp"
 #include "titan-admin/comms.sp"
 #include "titan-admin/log.sp"
 #include "titan-admin/plus.sp"
