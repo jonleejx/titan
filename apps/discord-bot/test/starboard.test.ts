@@ -174,6 +174,15 @@ describe("starboard: who can see the channel", () => {
 		expect(await postsOn({ [CHAT]: { ...thread, type: 12 } })).toBe(0);
 	});
 
+	test("an age-restricted channel is not posted, unless the starboard is one too", async () => {
+		const adult = { nsfw: true };
+		const thread = { parent_id: THREAD_PARENT, type: 11 };
+		expect(await postsOn({ [CHAT]: adult })).toBe(0);
+		expect(await postsOn({ [CHAT]: thread, [THREAD_PARENT]: adult })).toBe(0);
+		expect(await postsOn({ [CHAT]: adult, [STARS]: adult })).toBe(1);
+		expect(await postsOn({ [STARS]: adult })).toBe(1);
+	});
+
 	test("nothing is posted when Discord does not say who can see it", async () => {
 		expect(await postsOn({}, { status: 403 })).toBe(0);
 		expect(
