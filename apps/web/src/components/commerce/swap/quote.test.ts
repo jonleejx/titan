@@ -104,6 +104,42 @@ describe("both sides", () => {
 	});
 });
 
+describe("farm time", () => {
+	const byKey = pair("keys", "farm");
+	const byMetal = pair("refined", "farm");
+
+	test("has a fixed rate, and all perks together get half the time", () => {
+		const god = facts({ farmPerk: "god" });
+		expect(swapQuote(byKey, "1", god)).toMatchObject({
+			get: 36_000,
+			pay: 1,
+			ready: true,
+		});
+		expect(swapQuote(byKey, "1", facts()).get).toBe(18_000);
+		expect(swapQuote(byMetal, "2", god).get).toBe(1080);
+		expect(assetText("farm", 5400)).toBe("1 hour 30 minutes of farm time");
+	});
+
+	test("needs no gem price of a key, and stops at what one order takes", () => {
+		const none = { ...config.exchange, maxKeys: 0 };
+		const now = facts({
+			trade: { bot: true, config, open: true, rates: none },
+		});
+		expect(maxAmount(byKey, now)).toBe(100);
+		expect(swapQuote(byKey, "101", now)).toMatchObject({
+			ready: false,
+			reason: "The most in one order is 100 TF2 keys.",
+		});
+		expect(maxAmount(byMetal, now)).toBe(200);
+	});
+
+	test("Titan+ has every perk already", () => {
+		const quote = swapQuote(byKey, "1", facts({ plus: true }));
+		expect(quote).toMatchObject({ closed: true, ready: false });
+		expect(quote.reason).toContain("Titan+ includes every farm perk");
+	});
+});
+
 describe("Max", () => {
 	test("gems count in, and stock caps what is paid by card", () => {
 		expect(maxAmount(convert, facts())).toBe(12_500);

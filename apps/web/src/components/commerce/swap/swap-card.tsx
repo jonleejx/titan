@@ -5,6 +5,7 @@
 // exchange exists. The Exchange page and the Coloured gems page (#2026) each
 // bring their own pairs and their own sums.
 
+import { botFarmTimeText } from "@hype/contracts/bot-farm-time";
 import { Button } from "@hype/ui/components/button";
 import { Input } from "@hype/ui/components/input";
 import { PopoverSheet } from "@hype/ui/components/popover-sheet";
@@ -49,6 +50,9 @@ function sizeOf(text: string): string {
 function amountText(asset: Asset, amount: number): string {
 	if (asset === "credits") {
 		return formatCreditsFull(amount);
+	}
+	if (asset === "farm") {
+		return botFarmTimeText(amount);
 	}
 	return asset === "card" ? formatUsd(amount) : formatNumberFull(amount);
 }

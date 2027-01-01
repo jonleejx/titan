@@ -63,6 +63,12 @@ export const FEATURE_FLAGS = {
 			"The trade bot takes new orders: keys and metal for gems, credits or Titan+. Off pauses new orders only: the site refuses them and tells players not to send items. Orders made before the pause are still accepted, checked, paid out, refunded and cancelled as usual. Withdrawals have their own switch, Trade bot withdrawals.",
 		name: "Trade bot orders",
 	},
+	botFarmOrders: {
+		default: FEATURE_FLAG_DEFAULTS.botFarmOrders,
+		description:
+			"The trade bot sells farm time of the Idle server (!farmshop) for keys and metal. Off hides it on the Exchange page and refuses new orders for it; orders made before are still accepted, checked, paid out, refunded and cancelled as usual. While botOrders is off, nothing is sold at all.",
+		name: "Trade bot farm time",
+	},
 	botWithdrawals: {
 		default: FEATURE_FLAG_DEFAULTS.botWithdrawals,
 		description:

@@ -1,7 +1,7 @@
 // Logging on to Steam: with the stored refresh token, or the password and a
-// mobile code, and again after an error. A rejected token without a password,
-// a Steam Guard code the bot cannot make and another login that keeps taking
-// the account are fatal. Secrets are never logged here.
+// mobile code, and again after an error or when no web session came. A rejected
+// token without a password, a Steam Guard code the bot cannot make and another
+// login that keeps taking the account are fatal. Secrets are never logged here.
 import type { Logger } from "pino";
 import type SteamUser from "steam-user";
 
@@ -16,6 +16,14 @@ import type { TokenStore } from "./token-store";
 /** Kicked off by another login this often within the window → stop instead of flapping. */
 const ELSEWHERE_MAX = 3;
 const ELSEWHERE_WINDOW_MS = 10 * 60_000;
+/**
+ * Online this long without a web session → sign in again. steam-user renews the
+ * token before it starts the web sign-in; an error there, or no answer, ends
+ * that step for good.
+ */
+const WEB_SESSION_WAIT_MS = 60_000;
+/** steam-user ends a log-off after 4 s by itself, and refuses a sign-on before that. */
+const LOG_OFF_MS = 5000;
 
 interface SteamLogonDeps {
 	client: SteamUser;
@@ -40,8 +48,10 @@ export class SteamLogon {
 	private readonly playing: SteamLogonDeps["playing"];
 	private readonly status: HealthStatus;
 	private readonly tokens: TokenStore;
-	private usingRefreshToken = false;
+	/** The refresh token of the last sign-in; null: it was the password. */
+	private usedToken: string | null = null;
 	private loginAttempt = 0;
+	/** The next sign-in or, while online, the wait for the web session. */
 	private reloginTimer: ReturnType<typeof setTimeout> | null = null;
 	private readonly elsewhere: number[] = [];
 
@@ -57,20 +67,46 @@ export class SteamLogon {
 		this.tokens = deps.tokens;
 	}
 
-	/** Read through a method: the flag changes from event handlers. */
-	private loggedInWithToken(): boolean {
-		return this.usingRefreshToken;
+	/** steam-user `loggedOn`: the web session must follow. */
+	online(): void {
+		this.status.loggedOn = true;
+		this.status.webSessionAt = null;
+		this.stop();
+		this.reloginTimer = setTimeout(() => {
+			this.reloginTimer = null;
+			this.scheduleRelogin(10_000, "no-web-session");
+		}, WEB_SESSION_WAIT_MS);
 	}
 
-	/** steam-user `loggedOn`: the next problem starts with a short wait again. */
-	succeeded(): void {
+	/**
+	 * The web session works. Only now the next problem starts with a short wait
+	 * again: sign-ins that never get this far must not come fast.
+	 */
+	ready(): void {
+		this.status.webSessionAt = Date.now();
+		if (!this.status.loggedOn) {
+			return; // it came late: the next sign-in goes on
+		}
 		this.loginAttempt = 0;
+		this.stop();
 	}
 
-	/** The bot stops: no login any more. */
+	/**
+	 * steam-user `disconnected` or `error`. Nothing to wait for any more, but the
+	 * sign-in after the bot's own log-off (already offline here) goes on.
+	 */
+	offline(): void {
+		if (this.status.loggedOn) {
+			this.stop();
+		}
+		this.status.loggedOn = false;
+	}
+
+	/** No planned login any more. */
 	stop(): void {
 		if (this.reloginTimer) {
 			clearTimeout(this.reloginTimer);
+			this.reloginTimer = null;
 		}
 	}
 
@@ -79,7 +115,7 @@ export class SteamLogon {
 			return;
 		}
 		const refreshToken = this.tokens.read();
-		this.usingRefreshToken = Boolean(refreshToken);
+		this.usedToken = refreshToken;
 		if (!(refreshToken || hasPasswordLogin(this.config))) {
 			this.fatal("no-refresh-token", {
 				hint: "run `bun run login` to store a refresh token",
@@ -115,8 +151,44 @@ export class SteamLogon {
 		this.log.warn({ delayMs: delay, reason }, "scheduling Steam re-login");
 		this.reloginTimer = setTimeout(() => {
 			this.reloginTimer = null;
-			this.logOn();
+			this.relogin();
 		}, delay);
+	}
+
+	/** Still online (no web session came): a clean log-off first. */
+	private relogin(): void {
+		if (!this.status.loggedOn) {
+			this.logOn();
+			return;
+		}
+		this.log.info("logging off from Steam before the new sign-in");
+		this.status.loggedOn = false;
+		this.reloginTimer = setTimeout(() => {
+			this.reloginTimer = null;
+			this.logOn();
+		}, LOG_OFF_MS);
+		this.client.logOff();
+	}
+
+	/** Only the refused token is deleted; another one in the store gets its turn. */
+	private onTokenRejected(eresult: number): void {
+		const stored = this.tokens.read();
+		if (stored && stored !== this.usedToken) {
+			this.log.warn("refresh token rejected; the store has another one");
+			this.scheduleRelogin(5000, "other-token-stored");
+			return;
+		}
+		this.tokens.clear();
+		if (!hasPasswordLogin(this.config)) {
+			// token-only mode: never fall back to a password the host does not have
+			this.fatal("refresh-token-rejected", {
+				eresult,
+				hint: "run `bun run login` to store a new refresh token",
+			});
+			return;
+		}
+		this.log.warn("refresh token rejected; falling back to password login");
+		this.scheduleRelogin(5000, "token-rejected");
 	}
 
 	private onLoggedInElsewhere(): void {
@@ -181,24 +253,14 @@ export class SteamLogon {
 		});
 
 		client.on("error", (err) => {
-			this.status.loggedOn = false;
+			this.offline();
 			if (this.isStopped()) {
 				return;
 			}
 			const eresult = (err as { eresult?: number }).eresult ?? 0;
 			this.log.error({ eresult, message: err.message }, "Steam client error");
-			if (this.loggedInWithToken() && TOKEN_REJECTED.has(eresult)) {
-				this.tokens.clear();
-				if (!hasPasswordLogin(this.config)) {
-					// token-only mode: never fall back to a password the host does not have
-					this.fatal("refresh-token-rejected", {
-						eresult,
-						hint: "run `bun run login` to store a new refresh token",
-					});
-					return;
-				}
-				this.log.warn("refresh token rejected; falling back to password login");
-				this.scheduleRelogin(5000, "token-rejected");
+			if (this.usedToken && TOKEN_REJECTED.has(eresult)) {
+				this.onTokenRejected(eresult);
 			} else if (THROTTLED.has(eresult)) {
 				this.scheduleRelogin(10 * 60_000, "rate-limited");
 			} else if (eresult === EResult.LoggedInElsewhere) {

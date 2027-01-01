@@ -2661,7 +2661,7 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"items":{"type":"array","items":{"type":"object","properties":{"default":{"type":"boolean"},"description":{"type":"string"},"enabled":{"type":"boolean"},"key":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]},"updatedAt":{"type":["string","null"]},"updatedBy":{"type":["string","null"]}},"required":["default","description","enabled","key","updatedAt","updatedBy"],"additionalProperties":false}}},
+									"properties": {"items":{"type":"array","items":{"type":"object","properties":{"default":{"type":"boolean"},"description":{"type":"string"},"enabled":{"type":"boolean"},"key":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]},"updatedAt":{"type":["string","null"]},"updatedBy":{"type":["string","null"]}},"required":["default","description","enabled","key","updatedAt","updatedBy"],"additionalProperties":false}}},
 									"required": ["items"],
 									"additionalProperties": false
 								}
@@ -2682,14 +2682,14 @@
 				"operationId": "put_api_admin_flags_key",
 				"responses": {
 					"200": {
-						"content": {"application/json":{"schema":{"type":"object","properties":{"default":{"type":"boolean"},"description":{"type":"string"},"enabled":{"type":"boolean"},"key":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]},"updatedAt":{"type":["string","null"]},"updatedBy":{"type":["string","null"]}},"required":["default","description","enabled","key","updatedAt","updatedBy"],"additionalProperties":false}}},
+						"content": {"application/json":{"schema":{"type":"object","properties":{"default":{"type":"boolean"},"description":{"type":"string"},"enabled":{"type":"boolean"},"key":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]},"updatedAt":{"type":["string","null"]},"updatedBy":{"type":["string","null"]}},"required":["default","description","enabled","key","updatedAt","updatedBy"],"additionalProperties":false}}},
 						"description": "Success"
 					},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["admin"],
 				"summary": "Turn a feature flag on or off",
-				"parameters": [{"in":"path","name":"key","required":true,"schema":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"parameters": [{"in":"path","name":"key","required":true,"schema":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"enabled":{"type":"boolean"}},"required":["enabled"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
@@ -17567,9 +17567,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"propertyNames": {"type":"string","enum":["challengeNow","crossServerChat","botOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]},
+									"propertyNames": {"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]},
 									"additionalProperties": {"type":"boolean"},
-									"required": ["challengeNow","crossServerChat","botOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]
+									"required": ["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]
 								}
 							}
 						},
@@ -76542,12 +76542,25 @@
 		"/api/tradebot/orders": {
 			"post": {
 				"operationId": "post_api_tradebot_orders",
-				"responses": {"201":{"content":{"application/json":{"schema":{}}},"description":"Success"},"400":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`TRADE_URL_REQUIRED`","x-error-codes":["TRADE_URL_REQUIRED"]},"503":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BOT_ORDERS_PAUSED`","x-error-codes":["BOT_ORDERS_PAUSED"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"201":{"content":{"application/json":{"schema":{}}},"description":"Success"},"400":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`TRADE_URL_REQUIRED`","x-error-codes":["TRADE_URL_REQUIRED"]},"503":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`BOT_ORDERS_PAUSED`; `BOT_FARM_ORDERS_OFF`","x-error-codes":["BOT_ORDERS_PAUSED","BOT_FARM_ORDERS_OFF"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["tradebot"],
 				"summary": "Start an order paid with TF2 keys or Refined Metal",
 				"description": "201 with a new order; 200 with the caller's existing open order (the stored `idempotencyKey` is the second guard behind `Idempotency-Key`).",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"anyOf":[{"type":"object","properties":{"amount":{"type":"integer","exclusiveMinimum":0,"maximum":200},"give":{"type":"string","enum":["keys","refined"]},"want":{"type":"string","enum":["gems","credits"]},"way":{"type":"string","enum":["bot","self"]}},"required":["amount","give","want"]},{"type":"object","properties":{"months":{"type":"integer","exclusiveMinimum":0,"maximum":120},"way":{"type":"string","enum":["bot","self"]}},"required":["months"]}]}}},"required":true},
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"anyOf": [
+									{"type":"object","properties":{"amount":{"type":"integer","exclusiveMinimum":0,"maximum":200},"give":{"type":"string","enum":["keys","refined"]},"want":{"type":"string","enum":["gems","credits"]},"way":{"type":"string","enum":["bot","self"]}},"required":["amount","give","want"]},
+									{"type":"object","properties":{"months":{"type":"integer","exclusiveMinimum":0,"maximum":120},"way":{"type":"string","enum":["bot","self"]}},"required":["months"]},
+									{"type":"object","properties":{"amount":{"type":"integer","exclusiveMinimum":0,"maximum":200},"give":{"type":"string","enum":["keys","refined"]},"perk":{"type":"string","enum":["all","fire_rate","ammo","god","crit","speed","teleport"]},"want":{"type":"string","const":"farm"},"way":{"type":"string","enum":["bot","self"]}},"required":["amount","give","perk","want"]}
+								]
+							}
+						}
+					},
+					"required": true
+				},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}

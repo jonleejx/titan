@@ -1,6 +1,6 @@
 // Items received → the order is paid, exactly once per trade offer and per
 // order, in one transaction: Titan+ through the commerce grant function, gems
-// and credits through ./exchange-credit.
+// and credits through ./exchange-credit, farm time through ./farm-time.
 
 import type { BotItem } from "@hype/contracts/bot-exchange";
 import {
@@ -20,6 +20,7 @@ import { getProfileByUserId } from "../commerce/users";
 import type { TradebotConfig } from "./config";
 import { TradebotError, wrapError } from "./errors";
 import { creditExchangeOrder } from "./exchange-credit";
+import { giveFarmTime } from "./farm-time";
 import { itemsRequired, orderTerms } from "./products";
 import {
 	type Id,
@@ -311,6 +312,7 @@ async function createLedgerRow(
 				note: input.note ?? "",
 				orderId: order._id,
 				payout: terms.payout,
+				...(terms.perk ? { perk: terms.perk } : {}),
 				product: terms.product,
 				receivedAt: input.receivedAt,
 				refined: terms.give === "refined" ? count : 0,
@@ -366,16 +368,26 @@ async function payPlus(ctx: PaymentContext, keys: number): Promise<PaidOut> {
 	};
 }
 
+/** Give the player what the order pays. */
+async function payOut(ctx: PaymentContext, count: number, at: Date) {
+	const { product } = orderTerms(ctx.order);
+	if (product === "plus") {
+		return payPlus(ctx, count);
+	}
+	if (product === "farm") {
+		await giveFarmTime(ctx.order, ctx.session);
+		return {};
+	}
+	return creditExchangeOrder(ctx.order, at, ctx.session);
+}
+
 /** Pay the order out, ledger row, order → fulfilled, offer record (inside the fulfil transaction). */
 async function recordPayment(ctx: PaymentContext): Promise<FulfilResult> {
 	const { order, session, tradeOfferId } = ctx;
 	const count =
 		ctx.input.source === "bot" ? ctx.assetIds.length : itemsRequired(order);
 	const fulfilledAt = new Date();
-	const paid: PaidOut =
-		orderTerms(order).product === "plus"
-			? await payPlus(ctx, count)
-			: await creditExchangeOrder(order, fulfilledAt, session);
+	const paid: PaidOut = await payOut(ctx, count, fulfilledAt);
 	const payment = await createLedgerRow(ctx, count, paid);
 	// Guard on the status AND the offer read in this transaction: a concurrent
 	// claim makes this a write conflict (retried) instead of an overwrite.
@@ -421,7 +433,7 @@ async function recordPayment(ctx: PaymentContext): Promise<FulfilResult> {
  * Items received → pay the order out exactly once per trade offer / order:
  * order → fulfilled, KeyPayment ledger row, and either PaymentOrder + Titan+
  * grant (commerce grantPlusPurchase: months, first-time bonus, donation,
- * notification, activity) or the gems / credits, all in one transaction.
+ * notification, activity) or the gems, credits or farm time, in one transaction.
  */
 export async function fulfilOrder(
 	input: FulfilInput,

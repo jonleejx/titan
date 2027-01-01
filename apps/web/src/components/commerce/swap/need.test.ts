@@ -71,7 +71,12 @@ const need = (amount: number, currency: NeedCurrency): SwapNeed => ({
 	back: "/cart",
 	currency,
 });
-const all = offeredPairs({ cards: true, keysForGems: true, trades: true });
+const all = offeredPairs({
+	cards: true,
+	farm: true,
+	keysForGems: true,
+	trades: true,
+});
 
 describe("the amount filled in", () => {
 	test("is rounded up, so at least the need comes back", () => {

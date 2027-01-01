@@ -5,9 +5,15 @@ import type {
 } from "@hype/contracts/bot-exchange";
 import {
 	BOT_ITEM_NAMES,
+	BOT_ORDER_MAX_KEYS,
 	type BotItem,
 	type BotProduct,
 } from "@hype/contracts/bot-exchange-limits";
+import {
+	type BotFarmPerk,
+	botFarmSeconds,
+	botFarmText,
+} from "@hype/contracts/bot-farm-time";
 
 import { formatCreditsFull, formatNumberFull } from "@/lib/format";
 
@@ -41,10 +47,14 @@ export const steamItemsLabel = (give: BotItem, count: number): string =>
 export function productLabel(
 	product: BotProduct,
 	payout: number,
-	months: number
+	months: number,
+	perk?: BotFarmPerk | null
 ): string {
 	if (product === "gems") {
 		return exact(payout, "gem");
+	}
+	if (product === "farm") {
+		return botFarmText(payout, perk);
 	}
 	return product === "credits"
 		? formatCreditsFull(payout, { unit: true })
@@ -127,8 +137,8 @@ export const orderGives = (o: Pick<KeyOrder, "give" | "itemCount">) =>
 	itemsLabel(o.give, o.itemCount);
 
 export const orderGets = (
-	o: Pick<KeyOrder, "months" | "payout" | "product">
-): string => productLabel(o.product, o.payout, o.months);
+	o: Pick<KeyOrder, "months" | "payout" | "perk" | "product">
+): string => productLabel(o.product, o.payout, o.months, o.perk);
 
 /** A heap that grows with the amount (public/art/tf2). */
 export function itemArt(give: BotItem, count: number): string {
@@ -144,12 +154,14 @@ export function itemArt(give: BotItem, count: number): string {
 
 export const PRODUCT_ART: Record<BotProduct, string> = {
 	credits: "/art/currency/credits.webp",
+	farm: "/art/tf2/wrench.webp",
 	gems: "/art/currency/gems.webp",
 	plus: "/art/tf2/service-medal.webp",
 };
 
 export const PRODUCT_NAMES: Record<BotProduct, string> = {
 	credits: "Credits",
+	farm: "Farm time",
 	gems: "Gems",
 	plus: "Titan+",
 };
@@ -160,6 +172,8 @@ export const PRODUCT_NAMES: Record<BotProduct, string> = {
 export interface Choice {
 	amount: number;
 	give: BotItem;
+	/** Farm time only: which perk it is for. */
+	perk?: BotFarmPerk;
 	want: BotProduct;
 }
 
@@ -171,6 +185,9 @@ export function itemsFor(config: TradebotConfig, want: BotProduct): BotItem[] {
 	if (want === "credits") {
 		return ["refined"];
 	}
+	if (want === "farm") {
+		return ["keys", "refined"];
+	}
 	return config.exchange.maxKeys > 0 ? ["keys", "refined"] : ["refined"];
 }
 
@@ -179,27 +196,35 @@ export function maxAmount(config: TradebotConfig, choice: Choice): number {
 	if (choice.want === "plus") {
 		return config.maxMonths;
 	}
-	return choice.give === "keys"
-		? config.exchange.maxKeys
-		: config.exchange.maxRefined;
+	if (choice.give === "refined") {
+		return config.exchange.maxRefined;
+	}
+	return choice.want === "farm" ? BOT_ORDER_MAX_KEYS : config.exchange.maxKeys;
 }
 
 const gemsPer = (config: TradebotConfig, give: BotItem) =>
 	give === "keys" ? config.exchange.gemsPerKey : config.exchange.gemsPerRefined;
 
-/** Both sides of the trade and the request for it, or null when not offered. */
-export function quote(
-	config: TradebotConfig,
-	choice: Choice
-): {
+interface Quote {
 	count: number;
 	give: string;
-	/** Months of Titan+ the player gets; 0 for gems and credits. */
+	/** Months of Titan+ the player gets; 0 for the rest. */
 	months: number;
-	/** Gems, or credits in cents; 0 for Titan+. */
+	/** Gems, credits in cents or seconds of farm time; 0 for Titan+. */
 	payout: number;
 	request: BotOrderRequest;
-} | null {
+}
+
+const farmQuote = ({ amount, give, perk = "all" }: Choice): Quote => ({
+	count: amount,
+	give: itemsLabel(give, amount),
+	months: 0,
+	payout: botFarmSeconds(perk, give, amount),
+	request: { amount, give, perk, want: "farm" },
+});
+
+/** Both sides of the trade and the request for it, or null when not offered. */
+export function quote(config: TradebotConfig, choice: Choice): Quote | null {
 	const { amount, give, want } = choice;
 	if (
 		!Number.isInteger(amount) ||
@@ -218,6 +243,9 @@ export function quote(
 			payout: 0,
 			request: { months: amount },
 		};
+	}
+	if (want === "farm") {
+		return farmQuote(choice);
 	}
 	const pack = config.exchange.creditPackages.find((p) => p.refined === amount);
 	if (want === "credits" && !pack) {
@@ -321,6 +349,7 @@ export function orderPollInterval(
 
 const GIVEN: Record<BotProduct, string> = {
 	credits: "Credits added",
+	farm: "Farm time added",
 	gems: "Gems added",
 	plus: "Titan+ activated",
 };

@@ -183,8 +183,16 @@ export class FakePayoutBackend implements PayoutBackend {
 	}) {
 		await this.call(`release:${input.reason}`);
 		const row = this.find(input.orderId);
-		row.offerIds = [...new Set([...row.offerIds, ...(input.offerIds ?? [])])];
-		if (row.state !== "sending" && row.state !== "sent") {
+		const offerIds = input.offerIds ?? [];
+		// A refused offer says nothing about the one that was recorded.
+		const moves =
+			row.state === "sending" ||
+			(row.state === "sent" && input.reason !== "OFFER_REFUSED");
+		if (!moves && offerIds.length === 0 && row.reason !== input.reason) {
+			throw new BackendError(409, "PAYOUT_NOT_OPEN", "no");
+		}
+		row.offerIds = [...new Set([...row.offerIds, ...offerIds])];
+		if (!moves) {
 			return; // closed or taken back: only the offers are kept
 		}
 		row.state = input.reason === "ESCROW" ? "returned" : "review";

@@ -1,9 +1,9 @@
-// Gems, credits and Titan+ for TF2 keys or Refined Metal, through the Steam
+// Gems, credits, Titan+ and farm time for TF2 keys or Refined Metal, through the Steam
 // trade bot. Mounted at /api/tradebot by ./index.ts.
 //
 //   user   GET  /config                 public prices, plans and exchange rates
 //          GET  /orders/current         my open (or just-closed) order
-//          POST /orders                 { give, amount, want } or { months }, way? + Idempotency-Key header (503 while staff pause new orders: `botOrders` in /admin/flags)
+//          POST /orders                 { give, amount, want, perk? } or { months }, way? + Idempotency-Key header (503 while staff pause new orders: `botOrders` in /admin/flags)
 //          POST /orders/:id/{cancel,offer,self}  offer = the bot sends me one, self = I send the items (./tradebot-order-offers.ts)
 //          GET  /donations              what I gave to the bot
 //          GET  /trade-hold             my Steam trade hold (./tradebot-trades.ts)
@@ -121,6 +121,7 @@ tradebotRoutes.post(
 		errors: [
 			{ code: "TRADE_URL_REQUIRED", status: 400 },
 			{ code: "BOT_ORDERS_PAUSED", status: 503 },
+			{ code: "BOT_FARM_ORDERS_OFF", status: 503 },
 		],
 		status: 201,
 		summary: "Start an order paid with TF2 keys or Refined Metal",

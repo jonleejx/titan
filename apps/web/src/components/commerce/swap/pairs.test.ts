@@ -19,7 +19,12 @@ import {
 	swapHref,
 } from "./pairs";
 
-const ALL: Offer = { cards: true, keysForGems: true, trades: true };
+const ALL: Offer = {
+	cards: true,
+	farm: true,
+	keysForGems: true,
+	trades: true,
+};
 const all = offeredPairs(ALL);
 const pair = (pay: Parameters<typeof findPair>[0], get: typeof pay): Pair => {
 	const found = findPair(pay, get);
@@ -37,13 +42,20 @@ describe("what is offered", () => {
 			"refined-credits",
 			"keys-plus",
 			"keys-gems",
+			"keys-farm",
+			"refined-farm",
 			"card-keys",
 			"card-refined",
 		]);
 	});
 
 	test("gems always convert; the rest follows the site", () => {
-		const none = { cards: false, keysForGems: false, trades: false };
+		const none = {
+			cards: false,
+			farm: false,
+			keysForGems: false,
+			trades: false,
+		};
 		expect(offeredPairs(none).map(pairKey)).toEqual(["gems-credits"]);
 		const trades = offeredPairs({ ...none, trades: true });
 		expect(trades.map(pairKey)).toEqual([
@@ -54,6 +66,11 @@ describe("what is offered", () => {
 		]);
 		expect(isOffered(pair("card", "keys"), trades)).toBe(false);
 		expect(isOffered(pair("keys", "plus"), trades)).toBe(true);
+		expect(assetsOf("get", trades)).not.toContain("farm");
+		// Farm time is a Steam trade: without trades there is none.
+		expect(offeredPairs({ ...none, farm: true }).map(pairKey)).toEqual([
+			"gems-credits",
+		]);
 	});
 });
 
@@ -167,6 +184,7 @@ describe("picking an asset", () => {
 			"refined",
 			"keys",
 			"plus",
+			"farm",
 		]);
 	});
 });

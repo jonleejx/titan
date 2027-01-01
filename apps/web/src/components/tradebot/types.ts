@@ -7,6 +7,7 @@ import type {
 	BotProduct,
 	BotRates,
 } from "@hype/contracts/bot-exchange";
+import type { BotFarmPerk } from "@hype/contracts/bot-farm-time";
 
 export type KeyOrderStatus =
 	| "pending"
@@ -28,6 +29,8 @@ export interface TradebotConfig {
 	enabled: boolean;
 	/** What the bot pays for keys and Refined Metal right now. */
 	exchange: BotRates;
+	/** Farm time of the Idle server is for sale too (`botFarmOrders`). */
+	farmOrders?: boolean;
 	keysPerMonth: number;
 	keysPerYear: number | null;
 	maxMonths: number;
@@ -64,8 +67,10 @@ export interface KeyOrder {
 		message: string;
 	} | null;
 	months: number;
-	/** Gems, or credits in cents; 0 for Titan+. */
+	/** Gems, credits in cents or seconds of farm time; 0 for Titan+. */
 	payout: number;
+	/** Farm time only: which perk it is for. */
+	perk: BotFarmPerk | null;
 	plusUntil: string | null;
 	product: BotProduct;
 	refundedAt: string | null;
@@ -93,6 +98,7 @@ export interface AdminKeyPayment {
 	note: string;
 	orderId: string;
 	payout: number;
+	perk: BotFarmPerk | null;
 	plusUntil: string | null;
 	product: BotProduct;
 	receivedAt: string;
@@ -106,7 +112,7 @@ export interface AdminKeyPayment {
 		/** Gems or credits that were already spent, so not taken back. */
 		owedAmount: number;
 		reason: "CHARGEBACK" | "STEAM_ROLLBACK" | string;
-		/** Gems or credits actually taken back. */
+		/** Gems, credits or farm time actually taken back. */
 		revokedAmount: number;
 		/** Titan+ actually removed (0 = nothing revoked). */
 		revokedMs: number;

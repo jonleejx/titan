@@ -1,6 +1,6 @@
 // What a bot order gives and gets. The rates are the exchange's own: 900 gems
 // per Refined Metal, the credit packages, and Titan+ in keys. A key has no
-// gem rate of its own, so it is worth the Refined Metal its shop price buys.
+// gem rate of its own, so it is worth the Refined Metal it trades for (./key-rate).
 import {
 	BOT_ORDER_MAX_KEYS,
 	type BotItem,
@@ -8,27 +8,34 @@ import {
 	type BotProduct,
 	type BotRates,
 } from "@hype/contracts/bot-exchange";
+import {
+	type BotFarmPerk,
+	botFarmSeconds,
+	botFarmText,
+} from "@hype/contracts/bot-farm-time";
 import { METAL_ORDER_MAX_REFINED } from "@hype/contracts/exchange-hub";
 
 import {
 	BUY_GEMS_PER_REFINED,
 	MAX_EXCHANGE_AMOUNT,
 } from "../commerce/constants";
-import { getStock } from "../commerce/exchange";
 import {
 	METAL_CREDIT_PACKAGES,
 	metalOrderValue,
 } from "../commerce/metal-orders";
 import { priceInKeys, type TradebotConfig } from "./config";
 import { TradebotError } from "./errors";
+import { keyGemRate } from "./key-rate";
 
 /** The fixed terms of an order: what is given, what is paid out. */
 export interface OrderTerms {
 	give: BotItem;
 	keysRequired: number;
 	months: number;
-	/** Gems, or credits in cents. */
+	/** Gems, credits in cents, or seconds of farm time. */
 	payout: number;
+	/** Farm time only: which perk it is for. */
+	perk: BotFarmPerk | null;
 	product: BotProduct;
 	refinedRequired: number;
 }
@@ -39,6 +46,7 @@ export interface TermsLean {
 	keysRequired: number;
 	months: number;
 	payout?: number | null;
+	perk?: BotFarmPerk | null;
 	product?: BotProduct | null;
 	refinedRequired?: number | null;
 }
@@ -48,6 +56,7 @@ export const orderTerms = (o: TermsLean): OrderTerms => ({
 	keysRequired: o.keysRequired,
 	months: o.months,
 	payout: o.payout ?? 0,
+	perk: o.perk ?? null,
 	product: o.product ?? "plus",
 	refinedRequired: o.refinedRequired ?? 0,
 });
@@ -73,20 +82,17 @@ export const walletText = (
 		? plural(amount, "gem", "gems")
 		: `$${(amount / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })} in credits`;
 
-export const payoutText = (o: OrderTerms): string =>
-	o.product === "plus"
+export function payoutText(o: OrderTerms): string {
+	if (o.product === "farm") {
+		return botFarmText(o.payout, o.perk);
+	}
+	return o.product === "plus"
 		? `${plural(o.months, "month", "months")} of Titan+`
 		: walletText(o.product, o.payout);
-
-/** Gems for one key at today's shop prices; 0 while either price is unset. */
-export const gemsPerKey = (keyCents: number, refinedCents: number): number =>
-	keyCents > 0 && refinedCents > 0
-		? Math.floor((BUY_GEMS_PER_REFINED * keyCents) / refinedCents)
-		: 0;
+}
 
 export async function botRates(): Promise<BotRates> {
-	const stock = await getStock();
-	const perKey = gemsPerKey(stock.key.priceCents, stock.refined.priceCents);
+	const perKey = await keyGemRate();
 	return {
 		creditPackages: METAL_CREDIT_PACKAGES,
 		gemsPerKey: perKey,
@@ -116,6 +122,7 @@ async function gemsForKeys(keys: number): Promise<OrderTerms> {
 		keysRequired: keys,
 		months: 0,
 		payout: keys * rates.gemsPerKey,
+		perk: null,
 		product: "gems",
 		refinedRequired: 0,
 	};
@@ -134,8 +141,30 @@ function plusTerms(months: number, config: TradebotConfig): OrderTerms {
 		keysRequired: priceInKeys(months, config),
 		months,
 		payout: 0,
+		perk: null,
 		product: "plus",
 		refinedRequired: 0,
+	};
+}
+
+/** Farm time of the Idle server has a fixed rate (@hype/contracts/bot-farm-time). */
+function farmTerms({
+	amount,
+	give,
+	perk,
+}: Extract<BotOrderRequest, { want: "farm" }>): OrderTerms {
+	const max = give === "keys" ? BOT_ORDER_MAX_KEYS : METAL_ORDER_MAX_REFINED;
+	if (amount > max) {
+		throw invalidAmount(`Choose between 1 and ${itemsText(give, max)}`);
+	}
+	return {
+		give,
+		keysRequired: give === "keys" ? amount : 0,
+		months: 0,
+		payout: botFarmSeconds(perk, give, amount),
+		perk,
+		product: "farm",
+		refinedRequired: give === "refined" ? amount : 0,
 	};
 }
 
@@ -147,10 +176,13 @@ export function termsFor(
 	if ("months" in request) {
 		return plusTerms(request.months, config);
 	}
-	const { amount, give, want } = request;
-	if (!Number.isInteger(amount) || amount < 1) {
+	if (!Number.isInteger(request.amount) || request.amount < 1) {
 		throw invalidAmount("Choose at least 1");
 	}
+	if (request.want === "farm") {
+		return farmTerms(request);
+	}
+	const { amount, give, want } = request;
 	if (give === "keys") {
 		if (want === "credits") {
 			throw invalidAmount("Credits are sold for Refined Metal only");
@@ -162,6 +194,7 @@ export function termsFor(
 		keysRequired: 0,
 		months: 0,
 		payout: metalOrderValue({ refined: amount, want }).amount,
+		perk: null,
 		product: want,
 		refinedRequired: amount,
 	};
@@ -174,5 +207,6 @@ export function sameTerms(order: TermsLean, request: BotOrderRequest): boolean {
 		? o.product === "plus" && o.months === request.months
 		: o.product === request.want &&
 				o.give === request.give &&
+				o.perk === ("perk" in request ? request.perk : null) &&
 				itemsRequired(o) === request.amount;
 }

@@ -100,6 +100,7 @@ export function OrdersTab() {
 								<ProductAmount
 									months={o.months}
 									payout={o.payout}
+									perk={o.perk}
 									product={o.product}
 								/>
 							</StackCell>

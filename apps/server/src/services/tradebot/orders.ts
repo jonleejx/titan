@@ -13,7 +13,8 @@ import { isSteamId64 } from "@hype/db/lib/steamid";
 
 import { isDuplicateKey } from "../commerce/errors";
 import { assertTradeUrl } from "../commerce/trade-url";
-import { getProfileByUserId } from "../commerce/users";
+import { type CommerceProfile, getProfileByUserId } from "../commerce/users";
+import { isPlusActive } from "../core/badges";
 import { isFlagEnabledFresh } from "../core/flags";
 import { botStatus } from "./bot-status";
 import { generateOrderCode } from "./code";
@@ -148,16 +149,47 @@ const blockedFromKeys = (userId: Id, steamId: string) =>
 	});
 
 /**
- * Staff can pause new orders (`botOrders` in /admin/flags). Read past the
- * cache, so the pause works at once. Only createOrder asks: an order made
- * before the pause goes on as usual.
+ * Staff can pause new orders (`botOrders` in /admin/flags), and farm time has
+ * its own switch (`botFarmOrders`). Read past the cache, so a switch works at
+ * once. Only createOrder asks: an order made before goes on as usual.
  */
-async function assertTakingOrders(): Promise<void> {
+async function assertTakingOrders(
+	product: OrderTerms["product"]
+): Promise<void> {
 	if (!(await isFlagEnabledFresh("botOrders"))) {
 		throw new TradebotError(
 			503,
 			"BOT_ORDERS_PAUSED",
 			"Trades are paused right now. Please don't send any items to the bot, and try again later."
+		);
+	}
+	if (product === "farm" && !(await isFlagEnabledFresh("botFarmOrders"))) {
+		throw new TradebotError(
+			503,
+			"BOT_FARM_ORDERS_OFF",
+			"The bot doesn't trade farm time right now. Please don't send any items to it."
+		);
+	}
+}
+
+/** Titan+ for life needs no more months, and Titan+ includes every farm perk. */
+function assertNotOwned(
+	{ product }: OrderTerms,
+	{ plusUntil }: CommerceProfile,
+	now: Date
+): void {
+	if (product === "plus" && plusUntil && plusUntil >= PLUS_LIFETIME) {
+		throw new TradebotError(
+			409,
+			"PLUS_LIFETIME",
+			"You already have lifetime Titan+"
+		);
+	}
+	if (product === "farm" && isPlusActive(plusUntil, now)) {
+		throw new TradebotError(
+			409,
+			"PLUS_INCLUDED",
+			"Your Titan+ includes every farm perk"
 		);
 	}
 }
@@ -186,18 +218,8 @@ export async function createOrder(
 			order: serializeOrder(sameRequest(replay, input), config),
 		};
 	}
-	await assertTakingOrders();
-	if (
-		terms.product === "plus" &&
-		profile.plusUntil &&
-		profile.plusUntil >= PLUS_LIFETIME
-	) {
-		throw new TradebotError(
-			409,
-			"PLUS_LIFETIME",
-			"You already have lifetime Titan+"
-		);
-	}
+	await assertTakingOrders(terms.product);
+	assertNotOwned(terms, profile, now);
 	if (await blockedFromKeys(userId, profile.steamId)) {
 		throw new TradebotError(
 			403,
@@ -242,7 +264,7 @@ export async function createOrder(
 		bot.sendsOffers &&
 		tradeTokenOf(profile.tradeUrl ?? "", profile.steamId) !== null;
 	// Again: asking Steam takes a while, and staff may have paused meanwhile.
-	await assertTakingOrders();
+	await assertTakingOrders(terms.product);
 	const result = await insertOrder(
 		{
 			...terms,

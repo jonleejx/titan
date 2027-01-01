@@ -14,6 +14,7 @@ import {
 	sendsFor,
 } from "@/components/tradebot/panel/bot-offer-view";
 import { DonateCard } from "@/components/tradebot/panel/donate-card";
+import { FarmPerkField } from "@/components/tradebot/panel/farm-perk-field";
 import { OrderCard } from "@/components/tradebot/panel/order-card";
 import { TradeHoldNotice } from "@/components/tradebot/panel/trade-hold";
 import { isOpen } from "@/components/tradebot/panel/view";
@@ -132,6 +133,12 @@ function Exchange({ data, swap }: { data: ExchangeOverview; swap: Swap }) {
 			>
 				{(reasonId) => (
 					<>
+						{pair.get === "farm" && !quote.closed ? (
+							<FarmPerkField
+								onChange={swap.setFarmPerk}
+								perk={facts.farmPerk ?? "all"}
+							/>
+						) : null}
 						{trade && !facts.trade ? null : (
 							<SwapDetails
 								facts={facts}

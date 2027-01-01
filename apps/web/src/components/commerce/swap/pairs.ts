@@ -15,6 +15,7 @@ const EXCHANGE_ASSETS = [
 	"refined",
 	"keys",
 	"plus",
+	"farm",
 	"card",
 ] as const;
 type ExchangeAsset = (typeof EXCHANGE_ASSETS)[number];
@@ -52,6 +53,7 @@ export const ASSET_NAMES: Record<Asset, string> = {
 	bluegems: COLOURED_GEMS.blue.name,
 	card: "Card",
 	credits: "Credits",
+	farm: "Farm time",
 	gems: "Gems",
 	greengems: COLOURED_GEMS.green.name,
 	keys: "TF2 keys",
@@ -78,6 +80,8 @@ const PAIRS: readonly Pair[] = [
 	{ get: "credits", kind: "trade", pay: "refined" },
 	{ get: "plus", kind: "trade", pay: "keys" },
 	{ get: "gems", kind: "trade", pay: "keys" },
+	{ get: "farm", kind: "trade", pay: "keys" },
+	{ get: "farm", kind: "trade", pay: "refined" },
 	{ get: "keys", kind: "card", pay: "card" },
 	{ get: "refined", kind: "card", pay: "card" },
 ];
@@ -91,6 +95,8 @@ export const findPair = (pay: Asset, get: Asset): Pair | null =>
 export interface Offer {
 	/** The card checkout is on, and the player may pay by card. */
 	cards: boolean;
+	/** The bot gives farm time of the Idle server (#1754). */
+	farm: boolean;
 	/** The bot gives gems for keys. */
 	keysForGems: boolean;
 	/** Trades are set up: by the bot, or checked by staff. */
@@ -105,6 +111,7 @@ export function offeredPairs(offer: Offer): Pair[] {
 		if (pair.kind === "trade") {
 			return (
 				offer.trades &&
+				(pair.get !== "farm" || offer.farm) &&
 				(pair.pay !== "keys" || pair.get !== "gems" || offer.keysForGems)
 			);
 		}
@@ -262,6 +269,7 @@ export function pickNote(
 
 const ONE_WAY: Partial<Record<Asset, string>> = {
 	credits: "Credits can't be turned back into gems or metal.",
+	farm: "Farm time can't be turned back into keys or metal.",
 	plus: "Titan+ time can't be turned back into keys.",
 };
 

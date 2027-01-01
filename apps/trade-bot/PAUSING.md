@@ -8,6 +8,9 @@ until an admin turns it on again. Who switched it and when is in the staff log.
   Titan+ page say that trades are paused and that nobody should send items.
 - An order made before the pause goes on as usual: its offer is accepted,
   checked and paid, and holds, releases, refunds and cancelling still work.
+- Farm time of the Idle server for keys and metal has a switch of its own,
+  `botFarmOrders`, off until staff turn it on. Off refuses new farm time orders
+  only (`503 BOT_FARM_ORDERS_OFF`) and hides them on the Exchange page.
 - The bot itself is not told and changes nothing. Gifts are still handled as
   before (see the [README](README.md#orders-and-donations)), only the link to give items is hidden on the site.
 - Withdrawals are not touched, they have their own switch (see

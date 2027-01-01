@@ -1,5 +1,5 @@
 // Pure rules of the trade bot admin (unit-tested in admin-rules.test.ts).
-import type { BotPayoutRow } from "@hype/contracts/bot-exchange";
+import type { BotPayoutRow, BotProduct } from "@hype/contracts/bot-exchange";
 
 import { productLabel } from "../panel/view";
 import type { AdminKeyPayment, KeyOrderStatus } from "../types";
@@ -134,7 +134,7 @@ export const STATUS_VARIANT: Record<
 
 const DAY_MS = 86_400_000;
 
-/** What a flagged payment lost again: Titan+ days, gems or credits. */
+/** What a flagged payment lost again: Titan+ days, gems, credits or farm time. */
 function revokedLabel({ product, refund }: AdminKeyPayment): string {
 	if (refund?.revokedMs) {
 		return `Titan+ revoked (${Math.round(refund.revokedMs / DAY_MS)}d)`;
@@ -171,6 +171,25 @@ export const canRevoke = ({ grantedMs, payout, refund }: AdminKeyPayment) =>
 			!(refund.revokedMs || refund.revokedAmount || refund.owedAmount) &&
 			(grantedMs > 0 || payout > 0)
 	);
+
+/** What a reversed trade took back: credits, farm time or gems, never Titan+. */
+export const caseProduct = (product: string): Exclude<BotProduct, "plus"> =>
+	product === "credits" || product === "farm" ? product : "gems";
+
+/**
+ * What a reversed trade left owed. The server reads it from the ledger of gems
+ * and credits. Farm time is not in there: what was not taken back was used.
+ */
+export const caseOwed = (row: {
+	owed: number;
+	payout: number;
+	product: string;
+	revoked: number;
+	status: string;
+}): number =>
+	row.product === "farm" && row.status === "reversed"
+		? Math.max(0, row.payout - row.revoked)
+		: row.owed;
 
 /** A withdrawal this viewer may hand to the bot (the server decides, and checks it again). */
 export const canApprove = (row: BotPayoutRow, enabled: boolean) =>

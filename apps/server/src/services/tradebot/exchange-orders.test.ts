@@ -3,6 +3,7 @@
 // the order, and what happens when Steam reverses the trade.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
+import { specKey } from "@hype/contracts/tf2-trading/item-spec";
 import {
 	ExchangeOrderModel,
 	KeyPaymentModel,
@@ -13,6 +14,7 @@ import {
 	NotificationModel,
 	ProfileModel,
 	StockModel,
+	Tf2ItemPriceModel,
 	UserModel,
 } from "@hype/db";
 import { debit, getBalances } from "@hype/db/lib/wallet";
@@ -27,7 +29,7 @@ import { claimOrder, matchOrder } from "./bot-orders";
 import { type TradebotConfig, tradebotConfigFromEnv } from "./config";
 import { type FulfilInput, fulfilOrder } from "./fulfil";
 import { createOrder, expireStaleOrders } from "./orders";
-import { botRates, gemsPerKey } from "./products";
+import { botRates } from "./products";
 import { adminFulfil, recordTradeVerification } from "./refunds";
 
 const config: TradebotConfig = {
@@ -79,6 +81,22 @@ async function claimed(request: Request) {
 	return { fulfil, order, tradeOfferId, user };
 }
 
+/** The key has traded for this much scrap for days. */
+async function marketKeyAt(scrap: number) {
+	const spec = { defindex: 5021, quality: "unique" } as const;
+	const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
+	await Tf2ItemPriceModel.create({
+		expiresAt: daysAgo(-1),
+		fetchedAt: new Date(),
+		key: specKey(spec),
+		nextFetchAt: daysAgo(-1),
+		priority: 0,
+		saleHighs: [3, 2].map((days) => ({ at: daysAgo(days), scrap })),
+		scrap,
+		spec,
+	});
+}
+
 const gemsOf = async (userId: mongoose.Types.ObjectId) =>
 	(await getBalances(userId))?.gems ?? 0;
 
@@ -106,10 +124,8 @@ afterAll(async () => {
 });
 
 describe("what an order pays", () => {
-	test("a key is worth the refined its shop price buys; no price, no trade", async () => {
-		expect(gemsPerKey(169, 4)).toBe(38_025);
-		expect(gemsPerKey(0, 4)).toBe(0);
-		expect(gemsPerKey(169, 0)).toBe(0);
+	// With one: ./key-rate.test.ts.
+	test("without a market price a key is worth the refined its shop price buys", async () => {
 		const rates = await botRates();
 		expect(rates.gemsPerKey).toBe(38_025);
 		expect(rates.gemsPerRefined).toBe(900);
@@ -296,8 +312,11 @@ describe("one offer pays once", () => {
 			want: "gems",
 		});
 		await StockModel.updateOne({ type: "key" }, { priceCents: 400 });
+		await marketKeyAt(667);
+		expect((await botRates()).gemsPerKey).toBe(66_700);
 		await fulfilOrder(fulfil, config);
 		await StockModel.updateOne({ type: "key" }, { priceCents: 169 });
+		await Tf2ItemPriceModel.deleteMany({});
 		expect(await gemsOf(user.userId)).toBe(38_025);
 	});
 
@@ -387,7 +406,8 @@ describe("a trade Steam reverses", () => {
 		await UserModel.collection.insertOne({ _id: admin, role: "admin" });
 		const { fulfil, tradeOfferId, user } = await claimed(request);
 		await fulfilOrder(fulfil, config);
-		const currency = "want" in request ? request.want : "gems";
+		const currency =
+			"want" in request && request.want !== "farm" ? request.want : "gems";
 		await debit(user.userId, currency, spent, { reason: "exchange.sell" });
 		await recordTradeVerification({ tradeOfferId, tradeStatus: 7 });
 		const textOf = async (recipientId: typeof admin, type: string) =>

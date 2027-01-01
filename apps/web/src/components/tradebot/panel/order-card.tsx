@@ -311,6 +311,7 @@ export function OrderCard({ onDone, paused, ...rest }: OrderCardProps) {
 						<ProductAmount
 							months={order.months}
 							payout={order.payout}
+							perk={order.perk}
 							product={order.product}
 						/>
 					}

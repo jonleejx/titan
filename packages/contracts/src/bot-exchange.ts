@@ -4,6 +4,7 @@
 import { z } from "zod";
 
 import { BOT_ITEMS } from "./bot-exchange-limits";
+import { BOT_FARM_PERKS } from "./bot-farm-time";
 import { METAL_ORDER_MAX_REFINED } from "./exchange-hub";
 import { exchangeOrderItemSchema } from "./item-withdrawals";
 import { withdrawalRequirementSchema } from "./withdrawal-requirements";
@@ -11,13 +12,11 @@ import { withdrawalRequirementSchema } from "./withdrawal-requirements";
 export {
 	BOT_ITEM_NAMES,
 	BOT_ITEMS,
+	BOT_ORDER_MAX_KEYS,
 	BOT_PRODUCTS,
 	type BotItem,
 	type BotProduct,
 } from "./bot-exchange-limits";
-
-/** Most keys one order may ask for. */
-export const BOT_ORDER_MAX_KEYS = 100;
 
 /** Who makes the Steam offer: the bot sends one to accept, or the player sends the items with the code. */
 export const BOT_ORDER_WAYS = ["bot", "self"] as const;
@@ -27,7 +26,7 @@ export type BotOffersOff = "busy" | "off" | "offline";
 /** Without a choice the bot sends one whenever it can. */
 const way = z.enum(BOT_ORDER_WAYS).optional();
 
-/** Titan+ is asked for in months (paid with keys), gems and credits in items. */
+/** Titan+ is asked for in months (paid with keys), the rest in items. */
 export const botOrderRequestSchema = z.union([
 	z.object({
 		amount: z.number().int().positive().max(METAL_ORDER_MAX_REFINED),
@@ -36,6 +35,13 @@ export const botOrderRequestSchema = z.union([
 		way,
 	}),
 	z.object({ months: z.number().int().positive().max(120), way }),
+	z.object({
+		amount: z.number().int().positive().max(METAL_ORDER_MAX_REFINED),
+		give: z.enum(BOT_ITEMS),
+		perk: z.enum(BOT_FARM_PERKS),
+		want: z.literal("farm"),
+		way,
+	}),
 ]);
 export type BotOrderRequest = z.infer<typeof botOrderRequestSchema>;
 

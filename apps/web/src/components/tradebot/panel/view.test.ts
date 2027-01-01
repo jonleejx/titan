@@ -72,6 +72,7 @@ const order = (o: Partial<KeyOrder> = {}): KeyOrder => ({
 	lastDecline: null,
 	months: 0,
 	payout: 4500,
+	perk: null,
 	plusUntil: null,
 	product: "gems",
 	refundedAt: null,
@@ -115,6 +116,25 @@ describe("a new trade", () => {
 			want: "credits",
 		});
 		expect(credits(4)).toBeNull();
+	});
+
+	test("farm time has a fixed rate, and all perks cost twice as much", () => {
+		const farm = { amount: 1, give: "keys", want: "farm" } as const;
+		expect(quote(config, { ...farm, perk: "god" })).toEqual({
+			count: 1,
+			give: "1 key",
+			months: 0,
+			payout: 36_000,
+			request: { ...farm, perk: "god" },
+		});
+		expect(quote(config, farm)?.payout).toBe(18_000);
+		expect(
+			quote(config, { ...farm, give: "refined", perk: "ammo" })?.payout
+		).toBe(540);
+		expect(quote(config, { ...farm, amount: 101 })).toBeNull();
+		// The gem price of a key does not matter here.
+		const none = { ...config, exchange: { ...config.exchange, maxKeys: 0 } };
+		expect(itemsFor(none, "farm")).toEqual(["keys", "refined"]);
 	});
 
 	test("nothing is offered for a wrong amount or a wrong item", () => {
@@ -210,6 +230,9 @@ describe("a live order", () => {
 		expect(orderGets(order({ months: 3, payout: 0, product: "plus" }))).toBe(
 			"3 months of Titan+"
 		);
+		expect(
+			orderGets(order({ payout: 270, perk: "all", product: "farm" }))
+		).toBe("4 minutes 30 seconds of farm time (All perks)");
 	});
 
 	test("goes through waiting, checking, done", () => {

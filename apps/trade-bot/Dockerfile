@@ -14,7 +14,12 @@ COPY . .
 RUN bun install --frozen-lockfile --production --ignore-scripts --filter trade-bot
 
 FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS runtime
-ENV NODE_ENV=production \
+# Bun keeps a looked-up address for 30 s. During a site release the address
+# behind the backend's name changes twice within a minute, and the bot would
+# go on asking a server that is gone (#6361). 0 = look it up for every
+# connection. Bun reads this once, when it starts.
+ENV BUN_CONFIG_DNS_TIME_TO_LIVE_SECONDS=0 \
+    NODE_ENV=production \
     DATA_DIR=/data \
     HEALTH_HOST=0.0.0.0 \
     HEALTH_PORT=8080

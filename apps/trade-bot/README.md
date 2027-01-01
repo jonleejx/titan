@@ -110,9 +110,9 @@ back. Everything unclear goes to staff (`review`): the bot never sends twice.
   is open or accepted. That is logged with the offers known.
 - **Before each send** the bot looks for an offer with the same text since the
   day of the order, reads the player's gem payments of the last 30 days on Steam
-  again, and asks the backend once more. An offer that pays no withdrawal is
-  saved on the order and cancelled until Steam shows it closed (alerts
-  `payout.leftover_accepted`, `payout.leftover_in_escrow`).
+  again, and asks the backend once more. An offer that pays no withdrawal, or that
+  Steam shows after the bot gave up, is saved on the order and cancelled until it is closed
+  (alerts `payout.found_late`, `payout.leftover_accepted`, `payout.leftover_in_escrow`).
 - **After a send** it sends nothing else until the backend has the offer id. While
   the offer waits for the player, the bot asks the backend about it on every look:
   a clear no cancels it, no answer changes nothing.
@@ -121,8 +121,8 @@ back. Everything unclear goes to staff (`review`): the bot never sends twice.
 
 - The bot reports what it can send (`POST /bot/stock`, `src/stock.ts`) every 90
   seconds and after an offer changed: every tradable item that is in none of its
-  open offers, by asset id and Steam name. Only while `PAYOUTS_ENABLED` is on. If
-  Steam does not answer it reports nothing, never an empty list.
+  open offers and not waiting for its credit, by asset id and Steam name. Only while
+  `PAYOUTS_ENABLED` is on. Without a clear answer it reports nothing, never an empty list.
 - An order has either `refined` or `items` (at most 50). The bot sends exactly
   those assets. If one is missing, not tradable, promised in another offer or has
   another name, it sends nothing and staff get the order (`ITEMS_GONE`).
@@ -353,15 +353,15 @@ bun test                                             # no Steam login in tests
 ```
 
 Before the first start, `bun run login` stores the refresh token; starts and
-reconnects use it. If Steam rejects it the bot stops with a non-zero exit (or,
-with the legacy password fallback configured, logs in with password + TOTP).
-Rate-limited logins back off (≥ 10 min).
+reconnects use it. If Steam rejects it only that token is deleted, a newer one in `DATA_DIR` is tried, and without one
+the bot stops with a non-zero exit (or, with the legacy password fallback configured, logs in with password + TOTP).
+Rate-limited logins back off (≥ 10 min). Online for a minute without a web session: it signs in again, with growing pauses (10 s to 30 min).
 
 Every fatal condition (wrong account, email Steam Guard, rejected token,
 another instance, a sent offer, an uncaught exception) stops the processor,
 timers, Steam and the health server and exits **non-zero** (1; 70 for a crash,
 75 when another instance holds the lease, 78 for bad config), so
-`Restart=on-failure` and exit-code alerts work.
+`Restart=on-failure` and exit-code alerts work. These steps start at once; the exit waits up to 5 s for alerts.
 
 ### Docker
 
@@ -377,8 +377,8 @@ world-readable) and contains only `package.json`, `src/` and production
 `Dockerfile.dockerignore` *and* the root `.dockerignore`, for builders that do
 not read per-Dockerfile ignore files). Keep the compose secrets directory
 outside the repository (`/etc/hype-trade-bot/secrets`). The compose example
-sets `read_only: true`, drops all capabilities and mounts only the `/data`
-volume (0700) writable.
+sets `read_only: true`, drops all capabilities and mounts only the `/data` volume (0700) writable. The image sets
+`BUN_CONFIG_DNS_TIME_TO_LIVE_SECONDS=0`: the API's address changes in a release. An unanswered heartbeat is repeated within its round.
 
 **Exactly one** instance per Steam account is enforced: a lock file in
 `DATA_DIR` and a backend lease (`POST /bot/heartbeat`, renewed every 30 s,

@@ -36,7 +36,10 @@ export interface PayoutSteam {
 	}) => Promise<{ me: number; them: number }>;
 	/** Offers sent since `since` (ms) that carry exactly this message. */
 	findSent: (message: string, since: number) => Promise<SentOffer[]>;
-	/** Every tradable TF2 item of the bot that is in no open offer. */
+	/**
+	 * Every tradable TF2 item of the bot that is in no open offer and came with no
+	 * payment that waits for its credit. Throws when that can't be told.
+	 */
 	freeItems: () => Promise<OfferItem[]>;
 	/** Create and send one offer. "pending" = it waits for a confirmation on the phone. */
 	sendItems: (input: {
@@ -62,6 +65,9 @@ export function freeRefined(
 		.filter((i) => isRefinedItem(i) && !reserved.has(i.assetid))
 		.map((i) => i.assetid);
 }
+
+/** Asset ids that are not free yet; gets the ids of the offers that are out. */
+export type LeaveOut = (live: ReadonlySet<string>) => Promise<Iterable<string>>;
 
 type Done<T extends unknown[]> = (err: Error | null, ...values: T) => void;
 
@@ -131,6 +137,7 @@ export class SteamPayouts implements PayoutSteam {
 	private readonly enabled: boolean;
 	private readonly isStopped: () => boolean;
 	private readonly manager: PayoutManager;
+	private notFree: LeaveOut = () => Promise.resolve([]);
 
 	constructor(options: {
 		backpack: Pick<Backpack, "read">;
@@ -148,6 +155,11 @@ export class SteamPayouts implements PayoutSteam {
 	onOfferChange(listener: () => void): void {
 		this.manager.on("sentOfferChanged", listener);
 		this.manager.on("receivedOfferChanged", listener);
+	}
+
+	/** Items freeItems() leaves out as well (./uncredited). */
+	leaveOut(notFree: LeaveOut): void {
+		this.notFree = notFree;
 	}
 
 	private sentOffers(filter: number, since: Date): Promise<PayoutOffer[]> {
@@ -224,17 +236,18 @@ export class SteamPayouts implements PayoutSteam {
 	}
 
 	async freeItems(): Promise<OfferItem[]> {
-		// The offers second: one made during the backpack read still counts.
+		// The offers second: one made during the backpack read still counts. The
+		// payments last: what came in before that read is on their lists by now.
 		const inventory = await this.backpack.read();
 		const sent = await this.sentOffers(ACTIVE_ONLY, new Date());
-		const promised = new Set(
-			sent
-				.filter((o) => LIVE_SENT_STATES.has(o.state))
-				.flatMap((o) => o.itemsToGive.map((i) => String(i.assetid)))
-		);
+		const live = sent.filter((o) => LIVE_SENT_STATES.has(o.state));
+		const taken = new Set([
+			...live.flatMap((o) => o.itemsToGive.map((i) => String(i.assetid))),
+			...(await this.notFree(new Set(live.map((o) => String(o.id))))),
+		]);
 		return inventory
 			.map(mapItem)
-			.filter((i) => i.tradable === true && !promised.has(i.assetid));
+			.filter((i) => i.tradable === true && !taken.has(i.assetid));
 	}
 
 	async sendItems(input: {

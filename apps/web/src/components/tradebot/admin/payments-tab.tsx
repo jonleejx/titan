@@ -120,6 +120,7 @@ export function PaymentsTab() {
 								<ProductAmount
 									months={p.months}
 									payout={p.payout}
+									perk={p.perk}
 									product={p.product}
 								/>
 								{p.bonusMonth ? " +1" : ""}

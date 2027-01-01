@@ -10,8 +10,8 @@
 // ends unclear, the bot looks for the offer by its text and otherwise leaves the
 // withdrawal to staff; it never tries a second send. It also looks for an offer
 // with the same text before it sends. Gems go back only when Steam shows a final
-// state in which the metal never left. Offers that pay no withdrawal are taken
-// back (./payout-leftovers).
+// state in which the metal never left. Offers that pay no withdrawal, or show up
+// after the bot gave up on them, are taken back (./payout-leftovers).
 import type { Logger } from "pino";
 
 import { BackendError, isRetryable } from "./backend";
@@ -26,7 +26,8 @@ import type {
 import { PayoutChecks, type PayoutSenderOptions } from "./payout-checks";
 import { choose, contents, givenAssets } from "./payout-choice";
 import { PayoutEnd } from "./payout-end";
-import { isOfferOf, LeftoverOffers } from "./payout-leftovers";
+import { LeftoverOffers } from "./payout-leftovers";
+import { asSending, findOffers, isOfferOf } from "./payout-match";
 import type { PayoutSteam, SentOffer } from "./steam-payouts";
 import { FAILED_STATES, RETURN_REASON, stateName } from "./trade-wait";
 import { type OfferItem, OfferState } from "./validator";
@@ -35,8 +36,6 @@ import { type OfferItem, OfferState } from "./validator";
 const UNCLEAR_AFTER_MS = 10 * 60_000;
 /** Offers nobody confirmed or accepted are taken back after this long. */
 const OFFER_MAX_AGE_MS = 3 * 24 * 60 * 60_000;
-/** Steam's clock and ours may differ by this much when looking for an offer. */
-const CLOCK_SLACK_MS = 10 * 60_000;
 
 export class PayoutSender {
 	private readonly options: PayoutSenderOptions;
@@ -77,8 +76,11 @@ export class PayoutSender {
 		this.leftovers = new LeftoverOffers({
 			alert: options.alert,
 			backend: options.backend,
+			isOpen: (orderId) => this.opened.some((p) => p.orderId === orderId),
 			logger: options.logger,
+			now: this.now,
 			steam: options.steam,
+			withRetry: (fn) => this.withRetry(fn),
 		});
 	}
 
@@ -227,13 +229,8 @@ export class PayoutSender {
 
 	private async release(orderId: string, reason: string): Promise<void> {
 		await this.withRetry(() => this.backend.releasePayout({ orderId, reason }));
+		this.opened = this.opened.filter((p) => p.orderId !== orderId);
 		this.alarm("payout.released", { orderId, reason });
-	}
-
-	/** Offers with the text of a withdrawal, from the day it was ordered. */
-	private findOffers(payout: PayoutOrder): Promise<SentOffer[]> {
-		const since = Date.parse(payout.since) || CLOCK_SLACK_MS;
-		return this.steam.findSent(payout.message, since - CLOCK_SLACK_MS);
 	}
 
 	/** Staff get the withdrawal with every offer found; the open ones are cancelled. */
@@ -270,7 +267,7 @@ export class PayoutSender {
 		this.options.onWork?.();
 		let earlier: SentOffer[];
 		try {
-			earlier = await this.findOffers(payout);
+			earlier = await findOffers(this.steam, payout);
 		} catch (error) {
 			this.log.warn({ err: error, orderId }, "earlier offers not checked");
 			await this.release(orderId, "NOT_PREPARED");
@@ -313,6 +310,8 @@ export class PayoutSender {
 			});
 		} catch (error) {
 			// It may exist all the same: recover() looks for it, nothing is resent.
+			this.opened = [...this.opened, asSending(payout)];
+			this.leftovers.unclear(payout);
 			this.alarm("payout.send_unclear", {
 				message: (error as Error).message,
 				orderId,
@@ -344,6 +343,7 @@ export class PayoutSender {
 		const { assetIds, payout, tradeOfferId } = sent;
 		const { orderId } = payout;
 		this.known.add(tradeOfferId);
+		this.leftovers.found(orderId);
 		this.unrecorded.set(tradeOfferId, sent);
 		try {
 			await this.withRetry(() =>
@@ -408,7 +408,7 @@ export class PayoutSender {
 			return; // it did, and the bot has the id: recordWaiting() goes on with it
 		}
 		const claimedAt = payout.claimedAt ? Date.parse(payout.claimedAt) : 0;
-		const found = await this.findOffers(payout);
+		const found = await findOffers(this.steam, payout);
 		const [offer] = found;
 		if (offer && found.length === 1 && isOfferOf(offer, payout)) {
 			await this.record({
@@ -428,6 +428,7 @@ export class PayoutSender {
 			await this.releaseOffers(payout, found, "OFFER_MISMATCH");
 			return;
 		}
+		this.leftovers.unclear(payout);
 		if (this.now() - claimedAt > UNCLEAR_AFTER_MS) {
 			await this.release(orderId, "SEND_UNCLEAR");
 		}

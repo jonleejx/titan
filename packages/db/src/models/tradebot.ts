@@ -1,6 +1,6 @@
 // Work package: tradebot
 //
-// Gems, credits and Titan+ paid with TF2 keys or Refined Metal through the
+// Gems, credits, Titan+ and farm time paid with TF2 keys or Refined Metal through the
 // Steam trade bot (apps/trade-bot). New collections only (no legacy tables):
 //   key_payment_orders  — a user's intent to give N items for a product (code shown in the UI)
 //   key_payments        — ledger of received items (one per fulfilled trade offer)
@@ -20,7 +20,7 @@ const keys = (...pairs: [string, 1 | -1][]): Record<string, 1 | -1> =>
 /** What the player gives, and what the order pays. */
 export const KEY_ORDER_ITEMS = ["keys", "refined"] as const;
 export type KeyOrderItem = (typeof KEY_ORDER_ITEMS)[number];
-export const KEY_ORDER_PRODUCTS = ["plus", "gems", "credits"] as const;
+export const KEY_ORDER_PRODUCTS = ["plus", "gems", "credits", "farm"] as const;
 export type KeyOrderProduct = (typeof KEY_ORDER_PRODUCTS)[number];
 
 /** Who makes the Steam offer for an order (BOT_ORDER_WAYS). */
@@ -106,12 +106,14 @@ const keyPaymentOrderSchema = new Schema(
 			reason: String,
 			tradeOfferId: String,
 		},
-		/** Titan+ orders only (0 for gems and credits). */
+		/** Titan+ orders only (0 for the rest). */
 		months: { min: 0, required: true, type: Number },
 		/** true while pending/accepted — unique per user (one open order). */
 		open: { type: Boolean },
-		/** Gems, or credits in cents, fixed when the order was made (0 for Titan+). */
+		/** Gems, credits in cents or seconds of farm time, fixed when the order was made (0 for Titan+). */
 		payout: { default: 0, min: 0, type: Number },
+		/** Farm time orders only: which perk it is for (BOT_FARM_PERKS). */
+		perk: { type: String },
 		plusUntil: { type: Date },
 		product: { default: "plus", enum: KEY_ORDER_PRODUCTS, type: String },
 		/** Refined Metal to give (0 when the order is paid with keys). */
@@ -209,8 +211,10 @@ const keyPaymentSchema = new Schema(
 		},
 		/** commerce PaymentOrder written by the Titan+ grant (billing history). */
 		paymentOrderId: { ref: "PaymentOrder", type: ObjectId },
-		/** Gems, or credits in cents, that were added (0 for Titan+). */
+		/** Gems, credits in cents or seconds of farm time that were added (0 for Titan+). */
 		payout: { default: 0, min: 0, type: Number },
+		/** Farm time orders only: which perk it was for. */
+		perk: { type: String },
 		plusUntil: { type: Date },
 		product: { default: "plus", enum: KEY_ORDER_PRODUCTS, type: String },
 		receivedAt: { default: Date.now, type: Date },

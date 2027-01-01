@@ -1,5 +1,6 @@
 // After a payment: refunds, trades Steam rolls back, and the staff tools.
 
+import { botFarmText } from "@hype/contracts/bot-farm-time";
 import {
 	DonationModel,
 	ExchangeOrderModel,
@@ -17,6 +18,7 @@ import type { TradebotConfig } from "./config";
 import { recordDonationStatus } from "./donations";
 import { TradebotError } from "./errors";
 import { takeBackPayout } from "./exchange-credit";
+import { takeBackFarmTime } from "./farm-time";
 import { type FulfilResult, fulfilOrder } from "./fulfil";
 import { STILL_PAID, toVerify } from "./payments-verify";
 import { walletText } from "./products";
@@ -41,7 +43,7 @@ interface RefundOptions {
 	reason: "CHARGEBACK" | "STEAM_ROLLBACK";
 	/** What Steam did to the trade: the payer is told in the same commit. */
 	reversal?: string;
-	/** Take back what the payment gave: Titan+ time, gems or credits. */
+	/** Take back what the payment gave: Titan+ time, gems, credits or farm time. */
 	revokePlus: boolean;
 }
 
@@ -135,9 +137,11 @@ async function revokePayment(
 	now: Date,
 	session: ClientSession
 ): Promise<Revoked> {
+	const takeBack =
+		payment.product === "farm" ? takeBackFarmTime : takeBackPayout;
 	const back =
 		(payment.payout ?? 0) > 0
-			? await takeBackPayout(payment, session)
+			? await takeBack(payment, session)
 			: { owed: 0, taken: 0 };
 	const leftMs = payment.grantedMs - endedMs;
 	return {
@@ -150,9 +154,10 @@ async function revokePayment(
 }
 
 const REVERSED_TEXT = {
-	credits: "the credits",
-	gems: "the gems",
-	plus: "the Titan+ months",
+	credits: "the credits you got for it were",
+	farm: "the farm time you got for it was",
+	gems: "the gems you got for it were",
+	plus: "the Titan+ months you got for it were",
 } as const;
 
 /** What the player reads: taken back, or already spent and so not taken. */
@@ -160,11 +165,12 @@ function takenBackText(
 	product: keyof typeof REVERSED_TEXT,
 	{ owedAmount: owed, revokedAmount: taken }: Revoked
 ): string {
-	const all = `, so ${REVERSED_TEXT[product]} you got for it were taken back`;
+	const all = `, so ${REVERSED_TEXT[product]} taken back`;
 	if (product === "plus" || owed === 0) {
 		return `${all}.`;
 	}
-	const spent = walletText(product, owed);
+	const spent =
+		product === "farm" ? botFarmText(owed) : walletText(product, owed);
 	return taken > 0
 		? `${all}, except ${spent} you had already spent. Staff will contact you.`
 		: `. You had already spent the ${spent} you got for it, so staff will contact you.`;
@@ -204,8 +210,8 @@ function assertNotOwnPayment(
 /**
  * Flag a payment refunded: removes its Donation (monthly goal, top
  * supporters, billing), marks the PaymentOrder refunded and the order, and
- * optionally revokes what it gave: Titan+ time, gems or credits (recording
- * what was actually removed). A flagged payment can still be revoked later, once.
+ * optionally revokes what it gave: Titan+ time, gems, credits or farm time
+ * (recording what was actually removed). A flagged payment can still be revoked later, once.
  */
 function refundPayment(
 	paymentId: Id,

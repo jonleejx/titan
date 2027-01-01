@@ -3,6 +3,7 @@
 // What the swap card knows (#1734): the pair in the address, what the site
 // offers, the player's open trade, and the amount typed for each pair.
 
+import type { BotFarmPerk } from "@hype/contracts/bot-farm-time";
 import { useQuery } from "@tanstack/react-query";
 import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -82,12 +83,18 @@ export function useSwap(data: ExchangeOverview, meta: CommerceMeta) {
 	// Kept for each pair, also while the trade URL is saved.
 	const [amounts, setAmounts] = useState<Record<string, string>>({});
 
+	const [farmPerk, setFarmPerk] = useState<BotFarmPerk>("all");
+
 	const { config, terms } = trades;
 	const asked = pairFromAddress(params.get("pay"), params.get("get"));
 	const kind = asked.pair?.kind;
 	// An exchange the address asks for stays, with the reason it is closed.
 	const offered = offeredPairs({
 		cards: !minor && (meta.checkout.exchange || kind === "card"),
+		// Hidden while it is switched off, but an order made before stays.
+		farm:
+			trades.orderPair?.get === "farm" ||
+			(config ? config.farmOrders === true : asked.pair?.get === "farm"),
 		keysForGems:
 			(terms?.rates.maxKeys ?? 0) > 0 ||
 			(asked.pair?.pay === "keys" && asked.pair.get === "gems"),
@@ -99,9 +106,11 @@ export function useSwap(data: ExchangeOverview, meta: CommerceMeta) {
 
 	const facts: SwapFacts = {
 		cards: meta.checkout.exchange,
+		farmPerk,
 		gemCreditCents: meta.sellGemCreditCents,
 		gems: data.wallets.gems,
 		lifetime: Boolean(plus.data?.status?.lifetime),
+		plus: Boolean(plus.data?.status?.active),
 		stock: data.stock,
 		trade: terms,
 	};
@@ -146,6 +155,7 @@ export function useSwap(data: ExchangeOverview, meta: CommerceMeta) {
 		pair,
 		quote: swapQuote(pair, raw, facts),
 		raw,
+		setFarmPerk,
 		setPair: (next: Pair) =>
 			window.history.replaceState(null, "", swapHref(next, need)),
 		setRaw,

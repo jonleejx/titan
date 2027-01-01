@@ -17,20 +17,17 @@ import {
 import { FarmPerkTimeModel, ProfileModel } from "@hype/db";
 import { debit } from "@hype/db/lib/wallet";
 import {
-	FARM_ALL_PERKS,
 	FARM_PERK_TIME_NOTICE,
-	FARM_PERKS,
 	FARM_POOLS,
 	FARM_TARGET_TOP_SIZE,
 	type FarmPerkState,
-	type FarmPool,
 	type FarmTargetTopResponse,
 	farmPerksBuy,
 	farmPerksSet,
 } from "@hype/game-contract";
 
 import { isPlusActive } from "../../core/badges";
-import { actor, namesOf, type Player } from "../casino/common";
+import { actor, namesOf } from "../casino/common";
 import { playPaysNothing } from "../core/idle-server";
 import {
 	type CounterEntryInput,
@@ -41,43 +38,22 @@ import {
 import type { ObjectId } from "../core/types";
 import { serverBoostState } from "../economy/boosts";
 import { utcDay } from "../presentation-gamemodes/common";
-import { farmPerkCost, type TargetTime, targetReward } from "./perks-rules";
+import {
+	addPerkTime,
+	EMPTY_PERKS,
+	isPool,
+	lockPerks,
+	type PerkRow,
+	savePerks,
+} from "./perk-time";
+import { farmPerkCost, targetReward } from "./perks-rules";
 
 /** Counter key part of time stood as a target. */
 const TARGET = "target";
 /** Counter key of kills of our own target. */
 const TARGET_KILL = "farmkill:target";
-const DEFAULT_RATE = 5;
-
-interface PerkRow extends TargetTime {
-	mask: number;
-	rate: number;
-	/** A plain object: the rows are read lean. */
-	seconds: Partial<Record<FarmPool, number>>;
-	setAt: Date | null;
-	/** Kills of our own target. */
-	targetKills: number;
-}
-
-const EMPTY: PerkRow = {
-	earnDay: "",
-	earnedSeconds: 0,
-	mask: 0,
-	rate: DEFAULT_RATE,
-	seconds: {},
-	setAt: null,
-	targetKills: 0,
-	targetSeconds: 0,
-};
 
 type Session = EventCtx["session"] | null;
-
-const isPool = (id: string): id is FarmPool =>
-	(FARM_POOLS as readonly string[]).includes(id);
-
-/** The bits a purchase switches on: its perk, or all of them. */
-const bitsOf = (pool: FarmPool): number =>
-	pool === "all" ? FARM_ALL_PERKS : 2 ** FARM_PERKS.indexOf(pool);
 
 async function wallet(userId: ObjectId, at: Date, session: Session) {
 	const doc = await ProfileModel.findOne(
@@ -110,7 +86,7 @@ async function stateOf(
 /** The player's farm perks, for the menu and the display in game. */
 export async function readFarmPerks(userId: ObjectId): Promise<FarmPerkState> {
 	const row = await FarmPerkTimeModel.findOne({ userId }).lean<PerkRow>();
-	return stateOf(userId, { ...EMPTY, ...row }, new Date(), null);
+	return stateOf(userId, { ...EMPTY_PERKS, ...row }, new Date(), null);
 }
 
 /** Who killed our own target most often, for the top 10 of `!farmshop`. */
@@ -131,32 +107,6 @@ export async function readFarmTop(): Promise<FarmTargetTopResponse> {
 	};
 }
 
-/** The player's row, created on first use and locked for this transaction. */
-async function lockRow(ctx: EventCtx, player: Player): Promise<PerkRow> {
-	const row = await FarmPerkTimeModel.findOneAndUpdate(
-		{ userId: player.userId },
-		{
-			$inc: { v: 1 },
-			$setOnInsert: { steamId: player.steamId, userId: player.userId },
-		},
-		{ returnDocument: "after", session: ctx.session, upsert: true }
-	).lean<PerkRow>();
-	return { ...EMPTY, ...row };
-}
-
-async function save(
-	ctx: EventCtx,
-	userId: ObjectId,
-	fields: Partial<PerkRow>
-): Promise<void> {
-	const set: Record<string, unknown> = { ...fields };
-	await FarmPerkTimeModel.updateOne(
-		{ userId },
-		{ $set: set },
-		{ session: ctx.session }
-	);
-}
-
 /** How many times the farm time a target earns here: the Idle perk of Level 3. */
 async function targetTimes({ receivedAt, server }: EventCtx): Promise<number> {
 	const { boostLevel = 0 } = await serverBoostState(server, receivedAt);
@@ -172,7 +122,7 @@ async function onFarmTime(ctx: EventCtx, entries: CounterEntryInput[]) {
 		return { ignored: entries.map(({ key }) => key) };
 	}
 	const player = actor(ctx);
-	const row = await lockRow(ctx, player);
+	const row = await lockPerks(player, ctx.session);
 	const { plus } = await wallet(player.userId, ctx.receivedAt, ctx.session);
 	const seconds = { ...row.seconds };
 	let stood = 0;
@@ -192,7 +142,7 @@ async function onFarmTime(ctx: EventCtx, entries: CounterEntryInput[]) {
 	);
 	seconds.all = (seconds.all ?? 0) + paid;
 	const next = { ...row, ...earned, seconds };
-	await save(ctx, player.userId, { ...earned, seconds });
+	await savePerks(player.userId, { ...earned, seconds }, ctx.session);
 	if (paid > 0) {
 		ctx.notice(player.steamId, FARM_PERK_TIME_NOTICE, {
 			seconds: paid,
@@ -211,9 +161,13 @@ async function onFarmKill(ctx: EventCtx, entries: CounterEntryInput[]) {
 		return { ignored: entries.map(({ key }) => key) };
 	}
 	const player = actor(ctx);
-	const row = await lockRow(ctx, player);
+	const row = await lockPerks(player, ctx.session);
 	const kills = known.reduce((sum, { delta }) => sum + delta, 0);
-	await save(ctx, player.userId, { targetKills: row.targetKills + kills });
+	await savePerks(
+		player.userId,
+		{ targetKills: row.targetKills + kills },
+		ctx.session
+	);
 	const ignored = entries
 		.filter((entry) => !known.includes(entry))
 		.map(({ key }) => key);
@@ -234,7 +188,7 @@ export function registerFarmPerks(): void {
 		if (plus) {
 			return ctx.reject("PLUS_INCLUDED", "Titan+ includes every farm perk");
 		}
-		const row = await lockRow(ctx, player);
+		const row = await lockPerks(player, ctx.session);
 		const costGems = farmPerkCost(perk, minutes);
 		const balance = await debit(player.userId, "gems", costGems, {
 			meta: { eventId: ctx.eventId, minutes, perk },
@@ -243,31 +197,28 @@ export function registerFarmPerks(): void {
 			session: ctx.session,
 		});
 		ctx.hot(player.steamId, "wallet.gems", balance);
-		const change = {
-			// biome-ignore lint/suspicious/noBitwiseOperators: a set of perks
-			mask: row.mask | bitsOf(perk),
-			seconds: {
-				...row.seconds,
-				[perk]: (row.seconds[perk] ?? 0) + minutes * 60,
-			},
-		};
-		await save(ctx, player.userId, change);
+		const next = await addPerkTime(
+			player,
+			row,
+			perk,
+			minutes * 60,
+			ctx.session
+		);
 		return {
 			costGems,
-			state: await stateOf(
-				player.userId,
-				{ ...row, ...change },
-				ctx.receivedAt,
-				ctx.session
-			),
+			state: await stateOf(player.userId, next, ctx.receivedAt, ctx.session),
 		};
 	});
 
 	registerEvent(farmPerksSet, async (ctx, { mask, rate }) => {
 		const player = actor(ctx);
-		const row = await lockRow(ctx, player);
+		const row = await lockPerks(player, ctx.session);
 		if (!row.setAt || row.setAt <= ctx.occurredAt) {
-			await save(ctx, player.userId, { mask, rate, setAt: ctx.occurredAt });
+			await savePerks(
+				player.userId,
+				{ mask, rate, setAt: ctx.occurredAt },
+				ctx.session
+			);
 		}
 		return {};
 	});

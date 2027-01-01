@@ -90,7 +90,7 @@ function CardAction(props: PlaceProps) {
 
 /** An order for the bot: it sends an offer, or the page shows the code and the trade link. */
 function BotAction(props: PlaceProps) {
-	const { pair, quote, trades } = props.swap;
+	const { facts, pair, quote, trades } = props.swap;
 	const { way } = trades;
 	const { create } = trades.bot;
 	const start = () => {
@@ -98,10 +98,11 @@ function BotAction(props: PlaceProps) {
 		const offer =
 			trades.config &&
 			(pay === "keys" || pay === "refined") &&
-			(get === "plus" || get === "gems" || get === "credits")
+			(get === "plus" || get === "gems" || get === "credits" || get === "farm")
 				? botQuote(trades.config, {
 						amount: quote.amount,
 						give: pay,
+						perk: facts.farmPerk,
 						want: get,
 					})
 				: null;

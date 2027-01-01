@@ -44,6 +44,7 @@ const order = (
 	lastDecline: null,
 	months: 0,
 	payout: 4500,
+	perk: null,
 	plusUntil: null,
 	product: "gems",
 	refundedAt: null,

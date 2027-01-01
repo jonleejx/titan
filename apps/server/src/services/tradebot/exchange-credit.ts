@@ -26,7 +26,12 @@ export async function creditExchangeOrder(
 ): Promise<{ exchangeOrderId: ObjectId }> {
 	const terms = orderTerms(order);
 	const { payout, product } = terms;
-	if (!Number.isSafeInteger(payout) || payout <= 0 || product === "plus") {
+	if (
+		!Number.isSafeInteger(payout) ||
+		payout <= 0 ||
+		product === "plus" ||
+		product === "farm"
+	) {
 		throw new TradebotError(422, "INVALID_PAYOUT", "This order pays nothing");
 	}
 	const given = itemsText(terms.give, itemsRequired(terms));
@@ -76,11 +81,11 @@ export interface TakenBack {
 	taken: number;
 }
 
-/** Tell every admin/root that a reversed bot trade left gems or credits owed. */
-async function tellStaffOwed(
+/** Tell every admin/root what a reversed bot trade left owed (`what`: "500 gems"). */
+export async function tellStaffOwed(
 	payment: PaymentLean,
 	owed: number,
-	currency: "credits" | "gems",
+	what: string,
 	session: ClientSession
 ): Promise<void> {
 	const staff = await UserModel.find(
@@ -94,7 +99,7 @@ async function tellStaffOwed(
 		// biome-ignore lint/performance/noAwaitInLoops: writes share one transaction session
 		await notify(
 			{
-				message: `Steam reversed bot trade ${payment.tradeOfferId}, but the player had already spent ${walletText(currency, owed)}. Their balance stays at 0; review it in Admin, Steam trade bot, Problem trades.`,
+				message: `Steam reversed bot trade ${payment.tradeOfferId}, but the player had already spent ${what}. Their balance stays at 0; review it in Admin, Steam trade bot, Problem trades.`,
 				payload: {
 					href: "/admin/trade-bot/problem-trades?view=reversed",
 					keyPaymentId: String(payment._id),
@@ -150,7 +155,7 @@ export async function takeBackPayout(
 			],
 			{ session }
 		);
-		await tellStaffOwed(payment, owed, currency, session);
+		await tellStaffOwed(payment, owed, walletText(currency, owed), session);
 	}
 	return { owed, taken };
 }

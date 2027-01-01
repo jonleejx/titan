@@ -20,7 +20,7 @@ export const DECLINE_MESSAGES: Record<string, string> = {
 	GIVES_ITEMS:
 		"The offer asked for items from the bot. Only give items, do not ask for any.",
 	IN_ESCROW:
-		"Steam is holding this trade (trade hold of up to 15 days). Your gems or credits come only once Steam hands the items to the bot; if the trade is cancelled, nothing is taken.",
+		"Steam is holding this trade (trade hold of up to 15 days). You are paid only once Steam hands the items to the bot; if the trade is cancelled, nothing is taken.",
 	INVALID_ITEM: "The offer contained items that are not part of your order.",
 	ITEMS_MISSING:
 		"Your Steam backpack does not hold enough tradable items for this order. Get them first, then ask for a new offer.",
@@ -36,7 +36,7 @@ export const DECLINE_MESSAGES: Record<string, string> = {
 		"The bot took its offer back because the order did not need it any more.",
 	NOT_TRADABLE: "One or more items in the offer are not tradable.",
 	OFFER_ACCEPTED:
-		"The bot accepted your offer. Your gems or credits come as soon as Steam finishes the trade and the items are in the bot's backpack.",
+		"The bot accepted your offer. You are paid as soon as Steam finishes the trade and the items are in the bot's backpack.",
 	OFFER_ACTIVE: "The bot is checking your offer. Keep it open on Steam.",
 	ORDER_ALREADY_PAID:
 		"This order was already paid. Create a new order to trade more.",
@@ -73,7 +73,7 @@ export const DECLINE_MESSAGES: Record<string, string> = {
 	STEAM_INVALID_ITEMS:
 		"Some items in the offer were no longer in your backpack, so Steam stopped the trade. Check your items and send a new offer.",
 	STEAM_REVERSED:
-		"Steam reversed this trade after it finished, so the gems or credits it gave were taken back. Contact support if this is a mistake.",
+		"Steam reversed this trade after it finished, so what you got for it was taken back. Contact support if this is a mistake.",
 	STEAM_ROLLED_BACK:
 		"Steam rolled the trade back, so the items went back to you and nothing was paid. Send a new offer.",
 	STEAM_UNAVAILABLE:

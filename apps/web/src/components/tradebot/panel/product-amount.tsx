@@ -1,4 +1,5 @@
 import type { BotProduct } from "@hype/contracts/bot-exchange";
+import type { BotFarmPerk } from "@hype/contracts/bot-farm-time";
 
 import { CurrencyIcon } from "@/components/core/currency-icon";
 import { formatCreditsFull, formatNumberFull } from "@/lib/format";
@@ -7,20 +8,23 @@ import { productLabel } from "./view";
 
 /**
  * `productLabel` to look at: gems and credits as their icon and number, Titan+
- * in words. A trade always shows the exact number, never "90K", so this does
+ * and farm time in words. A trade always shows the exact number, never "90K", so this does
  * not use CurrencyAmount.
  */
 export function ProductAmount({
 	months,
 	payout,
+	perk,
 	product,
 }: {
 	months: number;
 	payout: number;
+	/** Farm time only: which perk it is for. */
+	perk?: BotFarmPerk | null;
 	product: BotProduct;
 }) {
-	const words = productLabel(product, payout, months);
-	if (product === "plus") {
+	const words = productLabel(product, payout, months, perk);
+	if (product === "plus" || product === "farm") {
 		return words;
 	}
 	return (

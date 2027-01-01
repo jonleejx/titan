@@ -7,6 +7,7 @@ import { type Asset, isColouredGem } from "./pairs";
 
 const ART = {
 	credits: "/art/currency/credits-96.webp",
+	farm: "/art/tf2/wrench.webp",
 	gems: "/art/currency/gems-96.webp",
 	keys: "/art/tf2/crate-key.webp",
 	plus: "/art/tf2/service-medal.webp",

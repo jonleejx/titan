@@ -11,6 +11,8 @@ import {
 	canFulfil,
 	canRevoke,
 	canTakeBack,
+	caseOwed,
+	caseProduct,
 	isOfferIdValid,
 	LIST_SORTS,
 	ORDER_FILTERS,
@@ -34,6 +36,7 @@ const payment = (p: Partial<AdminKeyPayment> = {}): AdminKeyPayment => ({
 	note: "",
 	orderId: "o1",
 	payout: 0,
+	perk: null,
 	plusUntil: null,
 	product: "plus",
 	receivedAt: new Date(0).toISOString(),
@@ -194,6 +197,37 @@ describe("trade bot admin rules", () => {
 		expect(canRevoke({ ...gems, refund: refund() })).toBe(true);
 		expect(canRevoke({ ...gems, refund: refund({ revokedAmount: 500 }) })).toBe(
 			false
+		);
+	});
+
+	test("farm time used before a reversal is owed, and is not gems", () => {
+		const row = {
+			owed: 0,
+			payout: 1080,
+			product: "farm",
+			revoked: 300,
+			status: "reversed",
+		};
+		expect(caseProduct(row.product)).toBe("farm");
+		expect(caseOwed(row)).toBe(780);
+		expect(caseOwed({ ...row, revoked: 1080 })).toBe(0);
+		// An order that is only held or closed owes nothing.
+		expect(caseOwed({ ...row, revoked: 0, status: "held" })).toBe(0);
+		// Gems and credits: what the ledger says, also after staff cleared it.
+		expect(caseOwed({ ...row, product: "gems" })).toBe(0);
+		expect(caseOwed({ ...row, owed: 500, product: "credits" })).toBe(500);
+		expect(caseProduct("credits")).toBe("credits");
+		expect(
+			refundSummary(
+				payment({
+					grantedMs: 0,
+					payout: 1080,
+					product: "farm",
+					refund: refund({ owedAmount: 780, revokedAmount: 300 }),
+				})
+			).revoked
+		).toBe(
+			"5 minutes of farm time taken back, 13 minutes of farm time already spent"
 		);
 	});
 

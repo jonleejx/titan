@@ -1,56 +1,28 @@
 // Offers that carry the text of a withdrawal but do not pay it: the backend
-// refused them, or they turned up next to the order. Each one is reported to
-// the backend (staff see it on the order), cancelled while it is open, and
-// looked at again on every tick until Steam shows that it is closed.
+// refused them, they turned up next to the order, or Steam showed them after the
+// bot had given up on the send (./payout-late). Each one is reported to the
+// backend (staff see it on the order), cancelled while it is open, and looked at
+// again on every tick until Steam shows that it is closed.
 import type { Logger } from "pino";
 
 import { BackendError, isRetryable } from "./backend";
 import { audit } from "./logger";
-import type { LeftoverOffer, PayoutBackend } from "./payout-backend";
+import type {
+	LeftoverOffer,
+	PayoutBackend,
+	PayoutOrder,
+} from "./payout-backend";
+import { type LateOfferOptions, LateOffers } from "./payout-late";
+import { isOfferOf, type OfferedOrder } from "./payout-match";
 import type { AlertFn } from "./processor";
-import type { PayoutSteam, SentOffer } from "./steam-payouts";
+import type { PayoutSteam } from "./steam-payouts";
 import { stateName } from "./trade-wait";
-import {
-	isRefinedItem,
-	KEY_APPID,
-	KEY_CONTEXTID,
-	type OfferItem,
-	OfferState,
-} from "./validator";
-
-type LeftoverOrder = Omit<LeftoverOffer, "tradeOfferId">;
-
-/** These very assets and no other; Steam may list them in another order. */
-function areItemsOf(
-	given: OfferItem[],
-	items: NonNullable<LeftoverOrder["items"]>
-): boolean {
-	const ids = new Set(
-		given
-			.filter((i) => i.appid === KEY_APPID && i.contextid === KEY_CONTEXTID)
-			.map((i) => i.assetid)
-	);
-	return (
-		given.length === items.length &&
-		ids.size === items.length &&
-		items.every((i) => ids.has(i.assetId))
-	);
-}
-
-/** Exactly what this withdrawal gives, for its player, for nothing in return. */
-export const isOfferOf = (offer: SentOffer, order: LeftoverOrder): boolean =>
-	offer.message === order.message &&
-	offer.partner === order.steamId &&
-	offer.itemsToReceive === 0 &&
-	(order.items?.length
-		? order.refined === 0 && areItemsOf(offer.itemsToGive, order.items)
-		: offer.itemsToGive.length === order.refined &&
-			offer.itemsToGive.every(isRefinedItem));
+import { OfferState } from "./validator";
 
 interface Entry {
 	done: boolean;
 	escrowTold: boolean;
-	order: LeftoverOrder;
+	order: OfferedOrder;
 	/** This bot made it; unknown until Steam was asked. */
 	ours: boolean | undefined;
 	reason: string;
@@ -59,7 +31,7 @@ interface Entry {
 
 export interface LeftoverInput {
 	offerId: string;
-	order: LeftoverOrder;
+	order: OfferedOrder;
 	ours: boolean;
 	reason: string;
 	/** The backend has the offer id already. */
@@ -70,24 +42,38 @@ export class LeftoverOffers {
 	private readonly alert: AlertFn;
 	private readonly backend: PayoutBackend;
 	private readonly entries = new Map<string, Entry>();
+	private readonly late: LateOffers;
 	/** What the backend listed after the start; null until it answered. */
 	private listed: LeftoverOffer[] | null = null;
 	private readonly log: Logger;
 	private readonly steam: PayoutSteam;
 
-	constructor(options: {
-		alert: AlertFn;
-		backend: PayoutBackend;
-		logger: Logger;
-		steam: PayoutSteam;
-	}) {
+	constructor(
+		options: LateOfferOptions & {
+			alert: AlertFn;
+			backend: PayoutBackend;
+			steam: PayoutSteam;
+		}
+	) {
 		this.alert = options.alert;
 		this.backend = options.backend;
+		this.late = new LateOffers(options);
 		this.log = options.logger;
 		this.steam = options.steam;
 	}
 
+	/** Steam did not say whether the offer of this withdrawal exists. */
+	unclear(payout: PayoutOrder): void {
+		this.late.remember(payout);
+	}
+
+	/** The offer of this withdrawal was found. */
+	found(orderId: string): void {
+		this.late.forget(orderId);
+	}
+
 	add(input: LeftoverInput): void {
+		this.late.forget(input.order.orderId);
 		this.entries.set(input.offerId, {
 			done: false,
 			escrowTold: false,
@@ -101,10 +87,21 @@ export class LeftoverOffers {
 	/** Whether this offer is one that the bot made itself and is taking back. */
 	async ours(offerId: string): Promise<boolean> {
 		try {
-			await this.load();
-			const entry = this.entries.get(offerId);
+			let entry = this.entries.get(offerId);
 			if (!entry) {
-				return false;
+				// Before the first question to the backend: it may be away.
+				const order = await this.late.remembered(offerId);
+				if (order) {
+					return await this.takeBack(offerId, order, false);
+				}
+				await this.load();
+				entry = this.entries.get(offerId);
+			}
+			if (!entry) {
+				const order = await this.late.released(offerId, (id) =>
+					this.hasOffer(id)
+				);
+				return order !== null && (await this.takeBack(offerId, order, true));
 			}
 			entry.ours ??= isOfferOf(
 				await this.steam.sentOffer(offerId),
@@ -117,12 +114,52 @@ export class LeftoverOffers {
 		}
 	}
 
+	/** Whether an offer of this withdrawal is known here; another is not ours. */
+	private hasOffer(orderId: string): boolean {
+		return [...this.entries.values()].some(
+			(entry) => entry.order.orderId === orderId
+		);
+	}
+
+	/** A late offer: staff hear of it once, and it is closed from here on. */
+	private addLate(
+		offerId: string,
+		order: OfferedOrder,
+		reported: boolean
+	): void {
+		if (this.entries.get(offerId)?.ours !== undefined) {
+			return; // Steam named it twice
+		}
+		this.add({ offerId, order, ours: true, reason: "OFFER_REFUSED", reported });
+		this.alarm("payout.found_late", {
+			orderId: order.orderId,
+			tradeOfferId: offerId,
+		});
+	}
+
+	/** Closes a late offer now, not on the next tick: nobody may accept it. */
+	private async takeBack(
+		offerId: string,
+		order: OfferedOrder,
+		reported: boolean
+	): Promise<true> {
+		this.addLate(offerId, order, reported);
+		const entry = this.entries.get(offerId);
+		if (entry) {
+			await this.close(offerId, entry);
+		}
+		return true;
+	}
+
 	/** Report and close what is still open. Never throws. */
 	async run(): Promise<void> {
 		try {
 			await this.load();
 		} catch (error) {
 			this.log.warn({ err: error }, "leftover offers not loaded");
+		}
+		for (const { offerId, order } of await this.late.look()) {
+			this.addLate(offerId, order, false);
 		}
 		for (const [offerId, entry] of this.entries) {
 			// biome-ignore lint/performance/noAwaitInLoops: one offer at a time (Steam rate limits)
@@ -189,6 +226,9 @@ export class LeftoverOffers {
 		const fields = { orderId: entry.order.orderId, tradeOfferId: offerId };
 		try {
 			const { state } = await this.steam.sentOffer(offerId);
+			if (entry.done) {
+				return; // another look was faster
+			}
 			if (
 				state === OfferState.Active ||
 				state === OfferState.CreatedNeedsConfirmation

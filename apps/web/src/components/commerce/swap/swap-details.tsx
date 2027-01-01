@@ -6,7 +6,13 @@ import { formatNumberFull } from "@/lib/format";
 
 import { formatUsd } from "../format";
 import type { Pair } from "./pairs";
-import { assetText, packBonus, type SwapFacts, type SwapQuote } from "./quote";
+import {
+	assetText,
+	farmSeconds,
+	packBonus,
+	type SwapFacts,
+	type SwapQuote,
+} from "./quote";
 
 export interface SwapRow {
 	label: string;
@@ -50,6 +56,12 @@ function tradeRate(
 					value: `1 month = ${assetText("keys", trade.config.keysPerMonth)}`,
 				}
 			: null;
+	}
+	if (pair.get === "farm") {
+		return {
+			label: "Rate",
+			value: `${assetText(pair.pay, 1)} = ${assetText("farm", farmSeconds(pair, 1, facts))}`,
+		};
 	}
 	if (pair.get === "credits") {
 		const bonus = packBonus(quote, facts);

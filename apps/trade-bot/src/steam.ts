@@ -261,9 +261,8 @@ export class SteamBot implements SteamPort {
 			if (this.isStopped()) {
 				return;
 			}
-			this.logon.succeeded();
+			this.logon.online();
 			this.friendsLoaded = false;
-			this.status.loggedOn = true;
 			const steamId = client.steamID?.getSteamID64();
 			if (steamId !== this.config.BOT_STEAM_ID) {
 				this.fatal("wrong-steam-account", {
@@ -309,7 +308,7 @@ export class SteamBot implements SteamPort {
 					this.scheduleWebRetry();
 					return;
 				}
-				this.status.webSessionAt = Date.now();
+				this.logon.ready();
 				this.log.info("web session ready, trade offer polling active");
 				this.handlers.onReady();
 				this.gameDetails.apply();
@@ -318,7 +317,7 @@ export class SteamBot implements SteamPort {
 
 		client.on("disconnected", (eresult, msg) => {
 			this.friendsLoaded = false;
-			this.status.loggedOn = false;
+			this.logon.offline();
 			// steam-user reconnects by itself (autoRelogin) for non-fatal disconnects.
 			this.log.warn({ eresult, msg }, "disconnected from Steam");
 		});

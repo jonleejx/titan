@@ -179,6 +179,10 @@ describe("what the site is told", () => {
 			mode: "bot",
 			ordersPaused: true,
 		});
+		// Farm time stays hidden until staff switch it on.
+		expect((await siteConfig(config)).farmOrders).toBe(false);
+		await setFlag("botFarmOrders", true, admin);
+		expect((await siteConfig(config)).farmOrders).toBe(true);
 		// A bot that is switched off is off, not paused by this switch.
 		expect(await siteConfig({ ...config, enabled: false })).toMatchObject({
 			mode: "paused",

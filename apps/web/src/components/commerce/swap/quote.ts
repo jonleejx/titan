@@ -2,6 +2,15 @@
 // may ask for, and the reason when it cannot go on (#1734). Every rate comes
 // from the server. Pure rules, tested in quote.test.ts.
 import type { BotRates } from "@hype/contracts/bot-exchange";
+import {
+	BOT_ORDER_MAX_KEYS,
+	type BotItem,
+} from "@hype/contracts/bot-exchange-limits";
+import {
+	type BotFarmPerk,
+	botFarmSeconds,
+	botFarmTimeText,
+} from "@hype/contracts/bot-farm-time";
 import { currencyWords } from "@/components/core/currency-words";
 import { keysFor, type TradebotConfig } from "@/components/tradebot/types";
 import { wholeAmount } from "@/lib/amount";
@@ -59,10 +68,14 @@ export function tradeTerms(
 export interface SwapFacts {
 	/** The card checkout works. */
 	cards: boolean;
+	/** Which perk farm time is for; all of them without a choice. */
+	farmPerk?: BotFarmPerk;
 	gemCreditCents: number;
 	gems: number;
 	/** Titan+ for life: more months would buy nothing. */
 	lifetime: boolean;
+	/** Titan+ is on: it includes every farm perk. */
+	plus?: boolean;
 	stock: ExchangeOverview["stock"];
 	/** Null when trades could not be read. */
 	trade: TradeTerms | null;
@@ -103,6 +116,8 @@ export function assetText(asset: Asset, amount: number): string {
 			return exact(amount, "gem");
 		case "credits":
 			return formatCreditsFull(amount, { unit: true });
+		case "farm":
+			return `${botFarmTimeText(amount)} of farm time`;
 		case "keys":
 			return exact(amount, "TF2 key");
 		case "plus":
@@ -116,6 +131,16 @@ export function assetText(asset: Asset, amount: number): string {
 
 const stockOf = (pair: Pair, { stock }: SwapFacts) =>
 	pair.get === "keys" ? stock.key : stock.refined;
+
+const farmItem = ({ pay }: Pair): BotItem =>
+	pay === "keys" ? "keys" : "refined";
+
+/** Seconds of farm time that `amount` items buy. */
+export const farmSeconds = (
+	pair: Pair,
+	amount: number,
+	{ farmPerk = "all" }: Pick<SwapFacts, "farmPerk">
+): number => botFarmSeconds(farmPerk, farmItem(pair), amount);
 
 /** The most of the typed side one order takes, whatever the balance. */
 export function mostOf(pair: Pair, facts: SwapFacts): number {
@@ -134,6 +159,9 @@ export function mostOf(pair: Pair, facts: SwapFacts): number {
 			0,
 			...(trade?.rates.creditPackages ?? []).map((p) => p.refined)
 		);
+	}
+	if (pair.get === "farm" && pair.pay === "keys") {
+		return trade ? BOT_ORDER_MAX_KEYS : 0;
 	}
 	return (
 		(pair.pay === "keys" ? trade?.rates.maxKeys : trade?.rates.maxRefined) ?? 0
@@ -171,6 +199,9 @@ function otherSide(
 				?.creditsCents ?? null
 		);
 	}
+	if (pair.get === "farm") {
+		return farmSeconds(pair, amount, facts);
+	}
 	const rate =
 		pair.pay === "keys" ? trade.rates.gemsPerKey : trade.rates.gemsPerRefined;
 	return rate ? amount * rate : null;
@@ -196,9 +227,12 @@ function whyPaused(trade: TradeTerms | null): string {
 		: "Trades are paused.";
 }
 
-function tradeClosed(pair: Pair, { lifetime, trade }: SwapFacts) {
+function tradeClosed(pair: Pair, { lifetime, plus, trade }: SwapFacts) {
 	if (pair.get === "plus" && lifetime) {
 		return "You already have lifetime Titan+, so there is nothing to pay for. Thank you for your support!";
+	}
+	if (pair.get === "farm" && plus) {
+		return "Your Titan+ includes every farm perk, so there is nothing to pay for.";
 	}
 	const byKeys = pair.pay === "keys";
 	if (

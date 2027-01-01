@@ -120,7 +120,9 @@ export class OrderOfferLedger {
 	/**
 	 * Whether an offer sent from the bot's account is one of ours for an order.
 	 * It must give nothing AND belong to an order; anything else, also "could not
-	 * check", is an intruder's.
+	 * check", is an intruder's. Without an answer from Steam the number of an open
+	 * order is enough: the backend has it from this bot alone, which writes down
+	 * only offers that give nothing, and an offer on Steam never changes.
 	 */
 	async owns(
 		offerId: string,
@@ -129,6 +131,7 @@ export class OrderOfferLedger {
 		if (this.known.has(offerId)) {
 			return true;
 		}
+		const named = this.opened.some((o) => o.tradeOfferId === offerId);
 		try {
 			const offer = await this.withRetry(
 				() => this.steam.sentOffer(offerId),
@@ -155,8 +158,8 @@ export class OrderOfferLedger {
 			await this.withRetry(() => this.refresh());
 			return this.isOpen(offer) || (await this.adoptLate(offer));
 		} catch (error) {
-			this.log.error({ err: error, offerId }, "sent offer not verified");
-			return false;
+			this.log.error({ err: error, named, offerId }, "sent offer not verified");
+			return named;
 		}
 	}
 

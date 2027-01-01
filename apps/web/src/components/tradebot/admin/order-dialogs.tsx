@@ -24,6 +24,7 @@ export function FulfilOrderDialog({ actions }: { actions: OrderActions }) {
 						<ProductAmount
 							months={fulfilFor.months}
 							payout={fulfilFor.payout}
+							perk={fulfilFor.perk}
 							product={fulfilFor.product}
 						/>
 					) : null}{" "}

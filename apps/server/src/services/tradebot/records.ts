@@ -6,6 +6,7 @@ import type {
 	BotOrderOffer,
 	BotProduct,
 } from "@hype/contracts/bot-exchange";
+import type { BotFarmPerk } from "@hype/contracts/bot-farm-time";
 import {
 	type KeyOrderBotOfferState,
 	type KeyOrderWay,
@@ -72,6 +73,7 @@ export interface OrderLean {
 	} | null;
 	months: number;
 	payout?: number | null;
+	perk?: BotFarmPerk | null;
 	plusUntil?: Date | null;
 	product?: BotProduct | null;
 	refinedRequired?: number | null;
@@ -185,6 +187,8 @@ export function serializeOrder(
 			: null,
 		months: o.months,
 		payout: terms.payout,
+		/** Farm time only: which perk it is for. */
+		perk: terms.perk,
 		plusUntil: isoOrNull(o.plusUntil),
 		product: terms.product,
 		refundedAt: isoOrNull(o.refundedAt),
@@ -211,6 +215,7 @@ export interface PaymentLean {
 	orderId: ObjectId;
 	paymentOrderId?: ObjectId;
 	payout?: number;
+	perk?: BotFarmPerk;
 	plusUntil?: Date;
 	product?: BotProduct;
 	receivedAt: Date;
@@ -239,7 +244,7 @@ export interface PaymentLean {
 export interface Revoked {
 	/** Titan+ time that was gone already: staff had ended it. */
 	endedMs: number;
-	/** Gems or credits already spent, so not taken (staff were told). */
+	/** Gems, credits or farm time already spent, so not taken (staff were told). */
 	owedAmount: number;
 	revokedAmount: number;
 	revokedMs: number;
@@ -264,6 +269,7 @@ export const serializePayment = (p: PaymentLean) => ({
 	note: p.note ?? "",
 	orderId: String(p.orderId),
 	payout: p.payout ?? 0,
+	perk: p.perk ?? null,
 	plusUntil: isoOrNull(p.plusUntil),
 	product: p.product ?? "plus",
 	receivedAt: p.receivedAt.toISOString(),

@@ -9,6 +9,7 @@ export const FEATURE_FLAG_DEFAULTS = {
 	challengeNow: true,
 	crossServerChat: true,
 	botOrders: true,
+	botFarmOrders: false,
 	botWithdrawals: true,
 	wearLoadouts: true,
 	mine: false,

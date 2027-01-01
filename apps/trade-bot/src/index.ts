@@ -28,6 +28,7 @@ import { SteamBot } from "./steam";
 import { STOCK_INTERVAL_MS, StockReporter } from "./stock";
 import { startTicketsChat } from "./tickets-chat";
 import { createTokenStore } from "./token-store";
+import { uncreditedItems } from "./uncredited";
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
 const LATE_CREDIT_CHECK_MS = 60_000;
@@ -101,12 +102,13 @@ async function main() {
 	for (const warning of warnings) {
 		logger.warn({ config: true }, warning);
 	}
-	const alert = createAlerter({ logger, url: config.ALERT_WEBHOOK_URL });
 	const life = createLifecycle({
-		alert: (event, fields) => alert(event, fields),
+		alert: createAlerter({ logger, url: config.ALERT_WEBHOOK_URL }),
 		exit: (code) => process.exit(code),
 		logger,
 	});
+	/** The process does not end while one is on its way (lifecycle.ts). */
+	const { alert } = life;
 	process.on("SIGTERM", () => life.shutdown("SIGTERM"));
 	process.on("SIGINT", () => life.shutdown("SIGINT"));
 	process.on("unhandledRejection", (reason) => {
@@ -190,7 +192,11 @@ async function main() {
 		logger,
 		tokens: {
 			clear: () => tokens.clear(),
-			read: () => tokens.read(),
+			read: () => {
+				const token = tokens.read();
+				scrubber.add(token); // `bun run login` may have stored a new one
+				return token;
+			},
 			write: (t) => {
 				scrubber.add(t);
 				tokens.write(t);
@@ -232,6 +238,9 @@ async function main() {
 		steam: steam.payouts,
 	});
 	steam.payouts.onOfferChange(() => stock.changed());
+	steam.payouts.leaveOut((live) =>
+		uncreditedItems({ backend, live, orderOffers: backend.orderOffers, steam })
+	);
 	life.onStop("stock", () => stock.stop());
 	const orders = new OfferProcessor({
 		alert: (event, fields) => alert(event, fields),

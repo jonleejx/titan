@@ -1,4 +1,5 @@
 // Signed client for the backend bot API (/api/tradebot/bot/*).
+import { exchange } from "./backend-fetch";
 import type {
 	DonationBackend,
 	DonationDecision,
@@ -149,7 +150,10 @@ export interface HeartbeatPayload {
 
 /** Single-instance lease + liveness (POST /bot/heartbeat). */
 export interface LeaseBackend {
-	heartbeat: (input: HeartbeatPayload) => Promise<{ leaseTtlMs: number }>;
+	heartbeat: (
+		input: HeartbeatPayload,
+		timeoutMs?: number
+	) => Promise<{ leaseTtlMs: number }>;
 	releaseLease: (instanceId: string) => Promise<void>;
 }
 
@@ -233,38 +237,32 @@ export class BackendClient
 	private async request<T>(
 		method: "GET" | "POST",
 		path: string,
-		payload?: unknown
+		payload?: unknown,
+		timeoutMs = this.timeoutMs
 	): Promise<T> {
 		const fullPath = `${new URL(this.baseUrl).pathname.replace(TRAILING_SLASHES, "")}${PREFIX}${path}`;
 		const body = payload === undefined ? "" : JSON.stringify(payload);
-		const headers = signedHeaders({
+		const res = await exchange({
 			body,
-			hmacSecret: this.hmacSecret,
+			fetch: this.fetchImpl,
+			headers: () =>
+				signedHeaders({
+					body,
+					hmacSecret: this.hmacSecret,
+					method,
+					now: this.now(),
+					path: fullPath,
+					token: this.token,
+				}),
 			method,
-			now: this.now(),
-			path: fullPath,
-			token: this.token,
-		});
-		let res: Response;
-		try {
-			res = await this.fetchImpl(`${new URL(this.baseUrl).origin}${fullPath}`, {
-				body: method === "GET" ? undefined : body,
-				headers: {
-					...headers,
-					accept: "application/json",
-					...(method === "GET" ? {} : { "content-type": "application/json" }),
-				},
-				method,
-				redirect: "error",
-				signal: AbortSignal.timeout(this.timeoutMs),
-			});
-		} catch (error) {
+			timeoutMs,
+			url: `${new URL(this.baseUrl).origin}${fullPath}`,
+		}).catch((error: unknown) => {
 			throw networkError(error);
-		}
-		const text = await res.text();
+		});
 		let json: unknown = null;
 		try {
-			json = text ? JSON.parse(text) : null;
+			json = res.text ? JSON.parse(res.text) : null;
 		} catch {
 			json = null;
 		}
@@ -330,8 +328,13 @@ export class BackendClient
 		return this.request<{ marked: boolean }>("POST", "/trades/escrow", input);
 	}
 
-	heartbeat(input: HeartbeatPayload) {
-		return this.request<{ leaseTtlMs: number }>("POST", "/heartbeat", input);
+	heartbeat(input: HeartbeatPayload, timeoutMs?: number) {
+		return this.request<{ leaseTtlMs: number }>(
+			"POST",
+			"/heartbeat",
+			input,
+			timeoutMs
+		);
 	}
 
 	async releaseLease(instanceId: string): Promise<void> {
