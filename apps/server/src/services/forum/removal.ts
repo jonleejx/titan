@@ -6,6 +6,7 @@ import { FORUM_DELETED, ForumCommentModel, NotificationModel } from "@hype/db";
 
 import type { LogTarget } from "../admin/logs";
 import { adminXpForRemoval } from "../admin-xp/hooks-site";
+import { withdrawPosts } from "../discord-feeds/withdraw";
 import type { ClientSession, ObjectId } from "./mongo";
 import { quote, threadHref } from "./notify";
 import type { Viewer } from "./shared";
@@ -58,7 +59,8 @@ export const threadUpdateLog = (
 /**
  * Takes the notifications of a deleted thread, or of one comment and the
  * replies under it, out of every inbox, as the feed does (#4427). An award and
- * the word that staff removed something stay.
+ * the word that staff removed something stay. What our Discord channel shows of
+ * them is taken back too (#6871).
  */
 export async function dropNotices(
 	threadId: ObjectId,
@@ -78,6 +80,13 @@ export async function dropNotices(
 			...(commentId ? { "payload.commentId": { $in: ids } } : {}),
 		},
 		{ session }
+	);
+	await withdrawPosts(
+		"forum",
+		commentId
+			? ids.map((id) => `comment:${id}`)
+			: [`thread:${String(threadId)}`],
+		session
 	);
 }
 

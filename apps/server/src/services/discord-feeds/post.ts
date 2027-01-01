@@ -62,7 +62,7 @@ export function targetOf(feed: DiscordFeed, deps: PostDeps): FeedTarget | null {
 }
 
 /** The webhook to use when Discord refuses the bot, if there is one. */
-function fallbackOf(feed: DiscordFeed, deps: PostDeps): string | null {
+export function fallbackOf(feed: DiscordFeed, deps: PostDeps): string | null {
 	if (deps.fallback !== undefined) {
 		return deps.fallback;
 	}

@@ -1,11 +1,13 @@
-// Work package: discord feeds: the retry of posts Discord refused for now,
-// and the outside news (TF2 blog, Steam group, X). Both do nothing while no
-// feed has a webhook. Registered in ./pkg-social.ts.
+// Work package: discord feeds: the retry of posts Discord refused for now, the
+// messages about things that were removed, and the outside news (TF2 blog,
+// Steam group, X). They do nothing while no feed has a webhook. Registered in
+// ./pkg-social.ts.
 import { retryPosts } from "../services/discord-feeds/post";
 import {
 	checkSources,
 	NEWS_FAILING_AFTER,
 } from "../services/discord-feeds/sources";
+import { takeBackPosts } from "../services/discord-feeds/withdraw";
 import {
 	getServersConfig,
 	isDiscordWebhookUrl,
@@ -19,10 +21,15 @@ export const discordFeedRetryJob = defineJob({
 	async run(ctx) {
 		// The webhook for calls for players is on the servers settings page.
 		const { seedWebhookUrl: seeds } = await getServersConfig();
-		const result = await retryPosts({
+		const deps = {
 			signal: ctx.signal,
 			webhooks: isDiscordWebhookUrl(seeds) ? { seeds } : {},
-		});
+		};
+		const takenBack = await takeBackPosts(deps);
+		if (takenBack > 0) {
+			ctx.log("taken back", { takenBack });
+		}
+		const result = await retryPosts(deps);
 		if (result.sent + result.queued + result.failed + result.cutOff > 0) {
 			ctx.log("retried", { ...result });
 		}

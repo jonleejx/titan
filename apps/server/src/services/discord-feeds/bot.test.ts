@@ -10,6 +10,7 @@ import {
 	test,
 } from "bun:test";
 import { DiscordFeedPostModel, mongoose } from "@hype/db";
+import { withTransaction } from "@hype/db/lib/tx";
 
 import {
 	clearTestDatabase,
@@ -21,6 +22,7 @@ import { botMessage, botToken, DISCORD_API } from "./bot";
 import { cardMessage } from "./card";
 import { postToFeed, retryPosts } from "./post";
 import { type FeedTarget, feedChannels, feedTarget } from "./webhooks";
+import { takeBackPosts, withdrawPosts } from "./withdraw";
 
 const WEBHOOK = "https://discord.com/api/webhooks/1/test";
 const OTHER_WEBHOOK = "https://discord.com/api/webhooks/2/other";
@@ -327,5 +329,55 @@ describe("posting as the bot", () => {
 		const again = await postToFeed("events", "a", card(), {}, deps);
 		expect(again).toBe("duplicate");
 		expect(calls).toHaveLength(1);
+	});
+});
+
+describe("taking a post back (#6871)", () => {
+	const withdraw = (key: string) =>
+		withTransaction((session) => withdrawPosts("events", [key], session));
+
+	test("a sent message is deleted once, by the webhook when that sent it", async () => {
+		const gone = () => new Response(null, { status: 204 });
+		const missing = Response.json({ code: 10_008 }, { status: 404 });
+		const sent = Response.json({ id: "42" });
+		const { calls, fetchImpl } = discord(0, sent, missing, gone());
+		const target = bot("953456789012345678");
+		const deps = { fallback: WEBHOOK, fetchImpl, now: NOW, target };
+		await postToFeed("events", "a", card(), {}, deps);
+		expect(await takeBackPosts({ ...deps, now: after(MINUTE) })).toBe(0);
+
+		await withdraw("a");
+		const later = { ...deps, now: after(2 * MINUTE) };
+		expect(await takeBackPosts(later)).toBe(1);
+		const deletes = calls.filter((c) => c.method === "DELETE");
+		expect(deletes.map((c) => c.url)).toEqual([
+			`${DISCORD_API}/channels/953456789012345678/messages/42`,
+			`${WEBHOOK}/messages/42`,
+		]);
+		expect(deletes[0]?.headers.get("authorization")).toBe("Bot bot-token");
+		expect(deletes[1]?.headers.get("authorization")).toBeNull();
+		expect((await rowOf("a"))?.state).toBe("withdrawn");
+		expect(await takeBackPosts(later)).toBe(0);
+	});
+
+	test("a busy Discord is asked again, a waiting post is never sent", async () => {
+		const busy = () =>
+			Response.json({}, { headers: { "retry-after": "30" }, status: 429 });
+		const sent = Response.json({ id: "42" });
+		const { calls, fetchImpl } = discord(0, sent, busy(), busy());
+		const target: FeedTarget = { kind: "webhook", url: WEBHOOK };
+		const deps = { fetchImpl, now: NOW, target };
+		await postToFeed("events", "a", card(), {}, deps);
+		expect(await postToFeed("events", "b", card(), {}, deps)).toBe("queued");
+		await withdraw("a");
+		await withdraw("b");
+		expect((await rowOf("b"))?.state).toBe("withdrawn");
+		const retry = await retryPosts({ ...deps, now: after(60 * MINUTE) });
+		expect(retry.sent).toBe(0);
+
+		expect(await takeBackPosts({ ...deps, now: after(2 * MINUTE) })).toBe(0);
+		expect((await rowOf("a"))?.state).toBe("withdrawing");
+		expect(await takeBackPosts({ ...deps, now: after(3 * MINUTE) })).toBe(1);
+		expect(calls.filter((c) => c.method === "DELETE")).toHaveLength(2);
 	});
 });

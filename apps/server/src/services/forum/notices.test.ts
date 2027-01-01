@@ -4,6 +4,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import {
 	createDb,
+	DiscordFeedPostModel,
 	ForumCommentModel,
 	ForumThreadModel,
 	mongoose,
@@ -97,6 +98,44 @@ test("a deleted reply or thread leaves every inbox", async () => {
 	// Only the word that staff removed it is left.
 	await deleteThread(staff, id);
 	expect(await told()).toEqual(["forum.removed"]);
+});
+
+test("a removed reply or thread is taken back from Discord (#6871)", async () => {
+	const author = await makeUser();
+	const { id } = await createThread(author, {
+		message: "hello",
+		tagIds: [],
+		title: "told on Discord",
+	});
+	const top = await createComment(author, id, { content: "first" });
+	const reply = await createComment(author, id, {
+		content: `!reply ${top.comment.id} second`,
+	});
+	const other = await createComment(author, id, { content: "third" });
+	const row = (key: string, state: "queued" | "sent") => ({
+		feed: "forum" as const,
+		key,
+		staleAt: new Date(Date.now() + 60_000),
+		state,
+		...(state === "sent" ? { messageId: "42" } : { body: { content: "x" } }),
+	});
+	await DiscordFeedPostModel.insertMany([
+		row(`thread:${id}`, "sent"),
+		row(`comment:${top.comment.id}`, "sent"),
+		row(`comment:${reply.comment.id}`, "queued"),
+		row(`comment:${other.comment.id}`, "sent"),
+	]);
+	const states = async () => {
+		const rows = await DiscordFeedPostModel.find({ feed: "forum" })
+			.sort({ _id: 1 })
+			.lean();
+		return rows.map((r) => r.state);
+	};
+
+	await deleteComment(author, top.comment.id);
+	expect(await states()).toEqual(["sent", "withdrawing", "withdrawn", "sent"]);
+	await deleteThread(author, id);
+	expect((await states())[0]).toBe("withdrawing");
 });
 
 test("a comment nobody sees takes no likes (#4477)", async () => {

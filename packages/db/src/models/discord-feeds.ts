@@ -33,7 +33,8 @@ export type DiscordFeed = (typeof DISCORD_FEEDS)[number];
  * sending: being posted now. queued: waits for the retry job. sent: Discord
  * took it. failed: given up. unknown: no answer, so it may have been posted
  * and is never sent again. skipped: it was there before the feed was
- * switched on.
+ * switched on. withdrawing: what it is about was removed, so the message waits
+ * to be deleted on Discord. withdrawn: that is done, or it was never sent.
  */
 export const DISCORD_FEED_POST_STATES = [
 	"sending",
@@ -42,6 +43,8 @@ export const DISCORD_FEED_POST_STATES = [
 	"failed",
 	"unknown",
 	"skipped",
+	"withdrawing",
+	"withdrawn",
 ] as const;
 export type DiscordFeedPostState = (typeof DISCORD_FEED_POST_STATES)[number];
 

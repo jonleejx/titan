@@ -1,7 +1,10 @@
 // The notifications of posts and comments that are gone (#4427): their link is
 // dead and they quote what was taken away, so every removal takes them out of
-// the inboxes. Database only, so the guild services can import it.
+// the inboxes, and their copy in our Discord channel is taken back (#6871).
+// Database only, so the guild services can import it.
 import { type mongoose, NotificationModel } from "@hype/db";
+
+import { withdrawPosts } from "../discord-feeds/withdraw";
 
 type Session = mongoose.ClientSession;
 
@@ -24,6 +27,8 @@ export async function dropNotices(
 		},
 		{ session }
 	);
+	const key = commentId ? `comment:${id}` : `post:${String(postId)}`;
+	await withdrawPosts("activity", [key], session);
 }
 
 /** Those of posts removed together (a disbanded guild). */
@@ -37,5 +42,10 @@ export async function dropNoticesOfPosts(
 	await NotificationModel.deleteMany(
 		{ "payload.postId": { $in: posts.map((p) => String(p._id)) }, type: KEPT },
 		{ session }
+	);
+	await withdrawPosts(
+		"activity",
+		posts.map((p) => `post:${String(p._id)}`),
+		session
 	);
 }
