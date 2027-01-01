@@ -2,9 +2,11 @@
 // play time instead of the wall clock: every playtime flush of the game
 // (players-chat `onPlaytime`, inside the `counters.delta` transaction) adds
 // the player's seconds (AFK included, #799) to every active run (#1858). Display only: nothing is
-// paid from it.
+// paid from it. Nothing in the event reads it or ends a run after this, so it
+// is saved with the last writes of the event (#1459).
 import { ContractRunModel } from "@hype/db";
 
+import { writeLast } from "../core/last-writes";
 import type { EventCtx } from "../core/registry";
 
 /** Add `seconds` to the player's active runs (runs from before tracking stay unset). */
@@ -16,13 +18,14 @@ export async function addContractPlaytime(
 	if (add <= 0 || !ctx.userId) {
 		return;
 	}
-	await ContractRunModel.updateMany(
-		{
+	await writeLast(ctx, {
+		filter: {
 			playedSeconds: { $exists: true },
 			status: "active",
 			userId: ctx.userId,
 		},
-		{ $inc: { playedSeconds: add } },
-		{ session: ctx.session }
-	);
+		model: ContractRunModel.modelName,
+		name: "updateMany",
+		update: { $inc: { playedSeconds: add } },
+	});
 }

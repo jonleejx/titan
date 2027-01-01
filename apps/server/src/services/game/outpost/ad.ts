@@ -120,9 +120,10 @@ async function adOf(
 	if (gagged || !trader) {
 		return null;
 	}
-	const [{ views }, looks] = await Promise.all([
+	const [{ views }, looks, hideFrom] = await Promise.all([
 		outpostViews({ kind: "all", limit: TURN_LISTINGS }, [steamId]),
 		mentionLooks([steamId]),
+		blockedHere(trader, present),
 	]);
 	const turn = trader.plus ? Math.floor(now.getTime() / TURN_MS) : 0;
 	const view = views[turn % Math.max(views.length, 1)];
@@ -139,7 +140,7 @@ async function adOf(
 		}) ?? NARROWEST;
 	return {
 		...listItem(view, width),
-		hideFrom: await blockedHere(trader, present),
+		hideFrom,
 		plus: trader.plus,
 		styledName,
 	};

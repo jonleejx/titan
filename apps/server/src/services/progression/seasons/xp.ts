@@ -198,28 +198,41 @@ export interface SeasonStatsInput {
 }
 
 /**
- * Add game stats to the player's stats of the season running at `now` (#472),
- * in the caller's transaction. A row made here has no XP yet: the XP board
- * and the freeze skip it until the first XP grant (which also sets the country).
- * Returns the season number, or null when nothing was added.
+ * The write (an upsert) that adds game stats to the player's stats of the
+ * season running at `now` (#472). Null when there is nothing to add. A row made
+ * by it has no XP yet: the XP board and the freeze skip it until the first XP
+ * grant (which also sets the country).
  */
-export async function addSeasonStats(
-	input: SeasonStatsInput
-): Promise<number | null> {
+export async function seasonStatsWrite(input: SeasonStatsInput) {
 	const inc = statsInc(input.inc);
 	if (Object.keys(inc).length === 0) {
 		return null;
 	}
-	const { session } = input;
-	const season = await seasonAt(input.now, session);
+	const season = await seasonAt(input.now, input.session);
 	if (season.number < 1) {
 		return null;
 	}
 	const userId = new mongoose.Types.ObjectId(String(input.userId));
-	await SeasonPlayerModel.updateOne(
-		{ season: season.number, userId },
-		{ $inc: inc, $set: { steamId: input.steamId } },
-		{ ...opts(session), upsert: true }
-	);
-	return season.number;
+	return {
+		filter: { season: season.number, userId },
+		update: { $inc: inc, $set: { steamId: input.steamId } },
+	};
+}
+
+/**
+ * Save `seasonStatsWrite` in the caller's transaction. Returns the season
+ * number, or null when nothing was added.
+ */
+export async function addSeasonStats(
+	input: SeasonStatsInput
+): Promise<number | null> {
+	const write = await seasonStatsWrite(input);
+	if (!write) {
+		return null;
+	}
+	await SeasonPlayerModel.updateOne(write.filter, write.update, {
+		...opts(input.session),
+		upsert: true,
+	});
+	return write.filter.season;
 }

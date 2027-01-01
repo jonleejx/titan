@@ -42,6 +42,7 @@ import { handleFailure } from "./event-failure";
 import { checkInTransaction, checkLimits } from "./event-limits";
 import { payloadHash } from "./event-payload";
 import { eventRowFields } from "./event-rows";
+import { holdLastWrites, saveLastWrites } from "./last-writes";
 import { getEventHandler, storedPayload } from "./registry";
 import { answerStored, findStoredRow } from "./stored-answers";
 import { runEventTransaction } from "./tx";
@@ -157,6 +158,7 @@ export async function applyEvent(
 					state: attempt,
 					usage,
 				});
+				holdLastWrites(ctx);
 				const raw = await (reg as NonNullable<typeof reg>).handler(
 					ctx,
 					payload,
@@ -174,11 +176,9 @@ export async function applyEvent(
 					);
 				}
 				const result = checked.data as unknown;
-				await GameEventModel.updateOne(
-					{ _id: gameEventId },
-					{ $set: attemptRecord(attempt, result, started) },
-					{ session }
-				);
+				const ended = performance.now();
+				await saveLastWrites(ctx, attemptRecord(attempt, result, started));
+				parts?.add("last", ended);
 				written = performance.now();
 				return result;
 			},

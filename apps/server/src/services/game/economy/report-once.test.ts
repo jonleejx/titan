@@ -56,6 +56,11 @@ const stepsOf = (sim: SimServer) =>
 		expect(statusesOf(await sim.flush())).toEqual(["applied"]);
 	});
 
+/** What the report saves at its end, in one step (../core/last-writes.ts). */
+const LAST_WITH_SEASON =
+	"bulkWrite.ContractRun+SeasonPlayer+GamePresence+GameEvent";
+const LAST_AFTER_XP = "bulkWrite.ContractRun+GamePresence+GameEvent";
+
 const countOf = (steps: readonly string[], collection: string) =>
 	steps.filter((step) => step.startsWith(`${collection}.`)).length;
 
@@ -70,7 +75,8 @@ describe("one small report", () => {
 		await sim.flush();
 		queue(1, SMALL);
 		const steps = await stepsOf(sim);
-		expect(countOf(steps, "season_players")).toBe(1);
+		expect(countOf(steps, "season_players")).toBe(0);
+		expect(timesOf(steps, LAST_WITH_SEASON)).toBe(1);
 		// The pet they wear is looked up with the profile of the event.
 		expect(timesOf(steps, "profiles.findOne")).toBe(0);
 		expect((await seasonOf())?.stats).toMatchObject({
@@ -90,7 +96,9 @@ describe("one small report", () => {
 		expect(countOf(steps, "game_playtime_days")).toBe(1);
 		// The XP boosts use the session that the report read.
 		expect(timesOf(steps, "game_presences.findOne")).toBe(1);
-		expect(timesOf(steps, "game_presences.updateOne")).toBe(1);
+		// The season went with the XP; their session is saved at the end.
+		expect(timesOf(steps, "game_presences.updateOne")).toBe(0);
+		expect(timesOf(steps, LAST_AFTER_XP)).toBe(1);
 
 		const season = await seasonOf();
 		expect(season?.stats).toMatchObject({

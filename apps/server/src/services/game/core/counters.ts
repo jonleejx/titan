@@ -16,6 +16,7 @@ import { catalogue, countersDelta, LIMITS } from "@hype/game-contract";
 
 import { dayLimits, MISSION_XP_KEY } from "./day-limits";
 import { refuseIdleCounters } from "./idle-server";
+import { writeLast } from "./last-writes";
 import { type PlayerState, playerStateOf } from "./player-state";
 import {
 	type CounterEntryInput,
@@ -337,13 +338,14 @@ export function registerCounters(): void {
 		await saveSeasonStats(ctx);
 		ctx.parts?.add("season", seasonBegan);
 		if (credit.presenceId) {
-			await GamePresenceModel.updateOne(
-				{ _id: credit.presenceId },
-				{
+			await writeLast(ctx, {
+				filter: { _id: credit.presenceId },
+				model: GamePresenceModel.modelName,
+				name: "updateOne",
+				update: {
 					$set: { credited: credit.credited, creditedTo: credit.creditedTo },
 				},
-				{ session: ctx.session }
-			);
+			});
 		}
 		if (clamped.length > 0) {
 			ctx.audit({ clamped: true });

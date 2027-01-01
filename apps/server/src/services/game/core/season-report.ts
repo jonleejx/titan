@@ -1,19 +1,22 @@
 // What one report of the game adds to the player's season (#4611): the stats,
 // the amounts, the play time and the XP are parts of the same `season_players`
 // row. While `counters.delta` runs, the stats wait here, and are saved with the
-// XP of the same report, or at its end when it brings no XP. So a report writes
-// the row once instead of once for each part.
+// XP of the same report, or with its last writes (last-writes.ts) when it has no
+// XP. So a report writes the row once instead of once for each part.
 //
 // Nothing is kept from one event to the next: the stats belong to the context
 // of one run of the event's transaction. A run that fails takes them with it,
 // and the next run counts them again. Everywhere else they are saved at once.
-import type { SeasonStatKey } from "@hype/db";
+import { SeasonPlayerModel, type SeasonStatKey } from "@hype/db";
 
 import {
 	addSeasonStats,
 	countsForSeason,
+	type SeasonStatsInput,
+	seasonStatsWrite,
 	seasonXpTime,
 } from "../../progression/seasons/xp";
+import { writeLast } from "./last-writes";
 import type { EventCtx } from "./registry";
 import type { ObjectId } from "./types";
 
@@ -26,19 +29,20 @@ export function holdSeasonStats(ctx: EventCtx): void {
 	waiting.set(ctx, {});
 }
 
-async function save(ctx: EventCtx, inc: SeasonStats): Promise<void> {
+/** `inc` for the season of the event's player, null without a player. */
+function statsOf(ctx: EventCtx, inc: SeasonStats): SeasonStatsInput | null {
 	const { steamId, userId } = ctx;
 	if (!(steamId && userId)) {
-		return;
+		return null;
 	}
-	await addSeasonStats({
+	return {
 		inc,
 		// The same rule as the season XP: a finished season does not change.
 		now: seasonXpTime(ctx.occurredAt, ctx.receivedAt),
 		session: ctx.session,
 		steamId,
 		userId,
-	});
+	};
 }
 
 /** Add game stats of the event's player to their season. */
@@ -48,7 +52,10 @@ export async function countSeasonStats(
 ): Promise<void> {
 	const held = waiting.get(ctx);
 	if (!held) {
-		await save(ctx, inc);
+		const stats = statsOf(ctx, inc);
+		if (stats) {
+			await addSeasonStats(stats);
+		}
 		return;
 	}
 	for (const [name, value] of Object.entries(inc)) {
@@ -76,11 +83,22 @@ export function seasonStatsTaken(ctx: EventCtx): void {
 	}
 }
 
-/** Save what no season XP took along; later stats are saved at once. */
+/**
+ * Save what no season XP took along, with the last writes of the event. Stats
+ * counted after this are saved at once.
+ */
 export async function saveSeasonStats(ctx: EventCtx): Promise<void> {
 	const held = waiting.get(ctx);
 	waiting.delete(ctx);
-	if (held) {
-		await save(ctx, held);
+	const stats = held ? statsOf(ctx, held) : null;
+	const write = stats ? await seasonStatsWrite(stats) : null;
+	if (write) {
+		await writeLast(ctx, {
+			filter: write.filter,
+			model: SeasonPlayerModel.modelName,
+			name: "updateOne",
+			update: write.update,
+			upsert: true,
+		});
 	}
 }

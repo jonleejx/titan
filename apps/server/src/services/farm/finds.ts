@@ -8,10 +8,35 @@ import {
 	type FarmCropId,
 	farmDay,
 } from "@hype/contracts/farm-catalog";
+import { FarmPlotModel } from "@hype/db";
 
 import type { FarmCtx } from "./context";
 import { loadPlot, type ObjectId, savePlot } from "./plot";
 import { rollPlayFind } from "./rolls";
+
+/**
+ * Bank `seconds` in one step when that is all there is to do: the plot already
+ * counted today, can find more, and no roll is due yet. That is nearly every
+ * report of the game (#1459). False, with nothing changed, for all others. The
+ * version goes up as with `savePlot`, so a stale copy is still refused.
+ */
+async function bankOnly(
+	ctx: FarmCtx,
+	userId: ObjectId,
+	seconds: number
+): Promise<boolean> {
+	const banked = await FarmPlotModel.updateOne(
+		{
+			findCount: { $lt: FARM_RULES.playFindsPerDay },
+			findDay: farmDay(ctx.now),
+			playSeconds: { $lt: FARM_RULES.playRollSeconds - seconds },
+			userId,
+		},
+		{ $inc: { playSeconds: seconds, v: 1 } },
+		{ session: ctx.session }
+	);
+	return banked.matchedCount === 1;
+}
 
 export async function addPlaySeconds(
 	ctx: FarmCtx,
@@ -19,6 +44,9 @@ export async function addPlaySeconds(
 	seconds: number
 ): Promise<FarmCropId[]> {
 	if (!(Number.isFinite(seconds) && seconds > 0)) {
+		return [];
+	}
+	if (await bankOnly(ctx, userId, Math.floor(seconds))) {
 		return [];
 	}
 	const plot = await loadPlot(userId, ctx.session, ctx.now);

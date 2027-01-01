@@ -1,7 +1,8 @@
 // One report of play time reads the player's state row and their session once,
 // and saves each once (#4610), whatever counts in it: the daily limits, the
 // pet, the eggs, the items and the rewards. All of it once when it is sent
-// again, and none of it when a later part fails.
+// again, and none of it when a later part fails. The session is saved with the
+// last writes of the report (../core/last-writes.test.ts).
 //
 // Run: bun test src/services/game/economy/play-state.test.ts
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
@@ -92,17 +93,17 @@ async function stepsOf(sim: SimServer) {
 }
 
 describe("one report of play time", () => {
-	const once = ["findOne", "updateOne"];
+	const once = {
+		game_player_states: ["findOne", "updateOne"],
+		game_presences: ["findOne"],
+	};
 
 	test("reads and saves the player's state and their session once", async () => {
 		const { now, sim } = await start();
 		await wearPet(A, { food: 80, xp: 0 });
 		// Too short to pay anything: a payment has steps of its own.
 		report(sim, { "playtime:red": 10 }, { from: now - 540, to: now - 530 });
-		expect(await stepsOf(sim)).toEqual({
-			game_player_states: once,
-			game_presences: once,
-		});
+		expect(await stepsOf(sim)).toEqual(once);
 		expect(await accrualOf(A)).toMatchObject({
 			econSeconds: 10,
 			itemXp: 10,
@@ -115,10 +116,7 @@ describe("one report of play time", () => {
 			{ "amount:damage": 50, "playtime:red": 10 },
 			{ from: now - 530, to: now - 520 }
 		);
-		expect(await stepsOf(sim)).toEqual({
-			game_player_states: once,
-			game_presences: once,
-		});
+		expect(await stepsOf(sim)).toEqual(once);
 		expect(await totalsOf()).toMatchObject({ "playtime:red": 20 });
 		expect((await accrualOf(A)).petSec).toBe(20);
 	});

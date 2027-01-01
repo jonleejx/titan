@@ -1,6 +1,8 @@
 // The database steps a test makes (#4611), to show that a game report reads
 // and saves together, and that a page asks for nothing twice (#3182).
+// A bulk write over several collections is one step, `bulkWrite.<models>`.
 // Test-only; never imported by the app.
+import { spyOn } from "bun:test";
 import { mongoose } from "@hype/db";
 
 const inTransaction = (args: readonly unknown[]): boolean =>
@@ -25,9 +27,24 @@ async function record(
 			}
 		}
 	);
+	// Mongoose tells its debug function nothing of these.
+	const { connection } = mongoose;
+	const send = connection.bulkWrite.bind(connection);
+	const sendCounted = (
+		writes: { model: string }[],
+		options: { session?: unknown }
+	) => {
+		if (counts([options])) {
+			steps.push(`bulkWrite.${writes.map(({ model }) => model).join("+")}`);
+		}
+		return send(writes as never, options as never);
+	};
+	const bulkWrites = spyOn(connection, "bulkWrite");
+	bulkWrites.mockImplementation(sendCounted as never);
 	try {
 		await run();
 	} finally {
+		bulkWrites.mockRestore();
 		mongoose.set("debug", false);
 	}
 	return steps;
