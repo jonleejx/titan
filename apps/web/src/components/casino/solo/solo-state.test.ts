@@ -4,6 +4,7 @@ import { describe, expect, test } from "bun:test";
 import type { MinesRound, PlinkoRound, SlideRound } from "@hype/contracts/solo";
 import { SOLO_GAMES, SOLO_TABLES } from "@hype/contracts/solo-rules";
 
+import { shownBalance } from "@/lib/held-coins";
 import {
 	choiceText,
 	coinsOf,
@@ -18,7 +19,6 @@ import {
 	resultText,
 	roundMark,
 	SOLO_CHIPS,
-	shownBalance,
 	slideOdds,
 } from "./solo-state";
 

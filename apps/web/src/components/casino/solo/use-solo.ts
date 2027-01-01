@@ -13,6 +13,7 @@ import {
 	outcomeUncertain,
 } from "@/lib/api-client";
 import { useAttemptKey } from "@/lib/attempt-keys";
+import { tellHeldCoins } from "@/lib/held-coins";
 import { ME_QUERY_KEY } from "@/lib/live/query-keys";
 import { toastSignedOut } from "@/lib/signed-out";
 import { toast } from "@/lib/toast";
@@ -130,9 +131,11 @@ export function useHeldRounds<Round extends SoloRound>() {
 	const [held, setHeld] = useState<readonly HeldRound<Round>[]>([]);
 	const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
+	useEffect(() => tellHeldCoins(held), [held]);
 	useEffect(() => {
 		const running = timers.current;
 		return () => {
+			tellHeldCoins([]);
 			for (const timer of running.values()) {
 				clearTimeout(timer);
 			}
