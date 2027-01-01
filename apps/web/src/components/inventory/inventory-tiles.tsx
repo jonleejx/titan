@@ -81,8 +81,9 @@ const TileBlock = memo(
 	({ height, ...props }: TilesProps & { height: number }) => (
 		<div
 			className={`col-span-full gap-1.5 [content-visibility:auto] [overflow-clip-margin:0.75rem] sm:gap-2 ${FILL_GRID}`}
-			// No `auto`: after a resize it would keep the height from before.
-			style={{ containIntrinsicBlockSize: height }}
+			// Not `contain-intrinsic-size`: with `content-visibility: auto` browsers
+			// prefer the height from before, also after a resize.
+			style={{ height }}
 		>
 			<Tiles {...props} priority={0} />
 		</div>
