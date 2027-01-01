@@ -1,6 +1,7 @@
 // The item gateway for one unit of a row that is used, sold back or deleted.
 // A row of the old site can hold several units (./old-stack.ts): the other
-// units stay with their owner (#5051).
+// units stay with their owner (#5051). Also the write that holds a row in place
+// while its owner puts it on (#6699).
 import { InventoryItemModel } from "@hype/db";
 
 import { NOT_BROKEN } from "./broken";
@@ -9,6 +10,23 @@ import type { InventoryRowLean } from "./item-gateway-rows";
 import { type ItemEnd, recordItemEvents } from "./item-history";
 import type { ClientSession } from "./items";
 import { NOT_STACK } from "./old-stack";
+import { NOT_WRAPPED } from "./wrapped";
+
+/**
+ * Write one row that matches `filter` without a change to the item. For a
+ * feature that only works while its player has the item: a sale of that row at
+ * the same moment then conflicts, and one of the two runs again.
+ */
+export async function touchUnit(
+	filter: Record<string, unknown>,
+	session: ClientSession
+): Promise<void> {
+	await InventoryItemModel.findOneAndUpdate(
+		{ ...filter, ...NOT_WRAPPED, quantity: { $gt: 0 } },
+		{ $set: { updatedAt: new Date() } },
+		{ session }
+	);
+}
 
 /**
  * Take one unit for good from the rows that match `filter`: a single copy

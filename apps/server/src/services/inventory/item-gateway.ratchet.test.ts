@@ -159,7 +159,7 @@ const ALLOWED: Record<string, { reason: string; writes: string[] }> = {
 	},
 	"services/inventory/item-gateway-unit.ts": {
 		reason:
-			"the gateway for one unit that is used, sold back or deleted: an old stack stays, one lower (#5051); a single copy ends through endCopy",
+			"the gateway for one unit that is used, sold back or deleted: an old stack stays, one lower (#5051); a single copy ends through endCopy. Also a write that changes nothing but the moment, so that a sale at the same time conflicts (#6699)",
 		writes: ["InventoryItemModel.findOneAndUpdate"],
 	},
 	"services/inventory/item-gateway-upgrade.ts": {
