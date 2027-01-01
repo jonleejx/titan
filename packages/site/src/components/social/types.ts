@@ -386,6 +386,8 @@ export interface ProfileView extends ProfileBirthday {
 	canComment: boolean;
 	canEdit: boolean;
 	casino: CasinoStats;
+	/** What the Contractor coin reads; optional for older API answers. */
+	contractorCoin?: { contracts: number; tier: number };
 	/** Contributor badge (commits to titantf on GitHub), null when not one. */
 	contributor?: { repos: ContributorRepo[] } | null;
 	/** Display name ("Singapore"), '' when unknown. */
