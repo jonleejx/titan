@@ -8,6 +8,7 @@ import { itemTypeName } from "@hype/contracts/item-type-names";
 import { strangeLine } from "@hype/contracts/strange";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Button } from "heroui-native/button";
+import { useEffect } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 import { CurrencyAmount, CurrencyIcon } from "@/components/currency-amount";
@@ -30,11 +31,12 @@ import {
 } from "@/hooks/use-inventory-actions";
 import { useUserId } from "@/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
-import { isNotFound } from "@/lib/api";
+import { apiFetch, isNotFound } from "@/lib/api";
 import { showAlert } from "@/lib/dialog";
 import { formatCredits, formatCreditsFull, htmlToText } from "@/lib/format";
 import { isStuckItem, itemElsewhere } from "@/lib/inventory";
 import { copyMarks, copyName } from "@/lib/item-copy";
+import { openScreen } from "@/lib/navigate";
 import { paths } from "@/lib/query-keys";
 
 // A crash in this screen keeps the header / tab bar and offers "Go home".
@@ -140,7 +142,7 @@ function SellButtons({
 			{item.favourite || actions.refusals?.market ? null : (
 				<Button
 					onPress={() =>
-						router.push({
+						openScreen({
 							params: { item: item.id },
 							pathname: "/market/sell",
 						})
@@ -221,6 +223,17 @@ export default function InventoryItemScreen() {
 	const inspect = useApi<InspectResult>(
 		userId && id ? paths.inventoryItem(id) : null
 	);
+	const opened = inspect.data !== undefined;
+	// Opening a new copy takes its "new" mark off, as on the website (#226).
+	// The item itself opened fine, so a failure says nothing.
+	useEffect(() => {
+		if (opened && id) {
+			apiFetch(paths.inventorySeen, {
+				body: { ids: [id] },
+				method: "POST",
+			}).catch(() => undefined);
+		}
+	}, [id, opened]);
 
 	if (!userId) {
 		return <SignInPrompt message="Sign in to manage your items." />;

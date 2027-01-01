@@ -23,6 +23,7 @@ import { useApiMutation } from "@/hooks/use-api-mutation";
 import { useLiveRefresh } from "@/hooks/use-live";
 import { useUserId } from "@/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
+import { isNotFound } from "@/lib/api";
 import { keyedByOccurrence } from "@/lib/cache";
 import { formatCountdown, formatDateTime, htmlToText } from "@/lib/format";
 import { copyMarks, copyName } from "@/lib/item-copy";
@@ -89,6 +90,26 @@ function entryNote(g: GiveawayDetail, signedIn: boolean): string | null {
 		: "You joined the guild too late for this one";
 }
 
+function GiveawayHead({ active, g }: { active: boolean; g: GiveawayDetail }) {
+	return (
+		<View className="gap-2 px-4 pt-5">
+			<View className="flex-row gap-2">
+				<Pill inverted={active}>{active ? "Active" : "Ended"}</Pill>
+				{g.guild ? <Pill>Guild only</Pill> : null}
+			</View>
+			<Text className="font-bold text-foreground text-xl">{g.title}</Text>
+			{g.host ? (
+				<View className="flex-row items-center gap-2">
+					<Avatar size={20} uri={g.host.avatar} />
+					<Text className="flex-1 text-muted text-sm">
+						Hosted by {g.host.name}
+					</Text>
+				</View>
+			) : null}
+		</View>
+	);
+}
+
 export default function GiveawayScreen() {
 	const now = useNow();
 	const { id } = useLocalSearchParams<{ id: string }>();
@@ -102,11 +123,14 @@ export default function GiveawayScreen() {
 	const join = useJoinGiveaway(id ?? "");
 
 	const g = detail.data;
-	if (!g) {
+	// Left the guild it is for: `detail.error` is empty while an old answer is
+	// kept, and the page would still offer to join.
+	const gone = isNotFound(detail.failure) ? detail.failure : null;
+	if (!g || gone) {
 		return (
 			<View className="flex-1 bg-background">
 				<StateView
-					error={detail.error}
+					error={gone ?? detail.error}
 					loading={detail.loading}
 					onRetry={detail.refresh}
 				/>
@@ -125,21 +149,7 @@ export default function GiveawayScreen() {
 			}
 		>
 			<Stack.Screen options={{ title: `Giveaway #${g.number}` }} />
-			<View className="gap-2 px-4 pt-5">
-				<View className="flex-row gap-2">
-					<Pill inverted={active}>{active ? "Active" : "Ended"}</Pill>
-					{g.guild ? <Pill>Guild only</Pill> : null}
-				</View>
-				<Text className="font-bold text-foreground text-xl">{g.title}</Text>
-				{g.host ? (
-					<View className="flex-row items-center gap-2">
-						<Avatar size={20} uri={g.host.avatar} />
-						<Text className="flex-1 text-muted text-sm">
-							Hosted by {g.host.name}
-						</Text>
-					</View>
-				) : null}
-			</View>
+			<GiveawayHead active={active} g={g} />
 
 			<View className="mt-4 border-border border-t">
 				<InfoRow

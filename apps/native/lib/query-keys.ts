@@ -74,6 +74,8 @@ export const paths = {
 	inventoryFavourite: (id: string) =>
 		`/api/inventory/items/${enc(id)}/favourite`,
 	inventoryItem: (id: string) => `/api/inventory/items/${enc(id)}`,
+	/** Takes the "new" mark off the copies in `ids`. */
+	inventorySeen: "/api/inventory/items/seen",
 	inventorySell: (id: string) => `/api/inventory/items/${enc(id)}/sell`,
 	itemListings: (ref: string) => `/api/market/listings/item/${enc(ref)}`,
 	/** The sellers of one item for credits, page by page. */

@@ -21,7 +21,7 @@ import { useUserId } from "@/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
 import { useRsvp } from "@/hooks/use-rsvp";
 import { announceOnIos } from "@/lib/announce";
-import { assetUrl } from "@/lib/api";
+import { assetUrl, isNotFound } from "@/lib/api";
 import {
 	connectUrlFor,
 	type EventPhase,
@@ -336,11 +336,14 @@ export default function EventScreen() {
 	const now = useNow();
 
 	const { data } = detail;
-	if (!data) {
+	// Left the guild it is for: `detail.error` is empty while an old answer is
+	// kept, and the page would still offer to join.
+	const gone = isNotFound(detail.failure) ? detail.failure : null;
+	if (!data || gone) {
 		return (
 			<View className="flex-1 bg-background">
 				<StateView
-					error={detail.error}
+					error={gone ?? detail.error}
 					loading={detail.loading}
 					onRetry={detail.refresh}
 				/>

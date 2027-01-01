@@ -1,5 +1,4 @@
 import type { EventItem, LiveAndSoon } from "@hype/contracts/events";
-import { router } from "expo-router";
 import { Pressable, SectionList, Text, View } from "react-native";
 
 import { Pill, Refresh, SectionTitle, StateView } from "@/components/ui";
@@ -13,6 +12,7 @@ import {
 	RSVP_LABEL,
 	upcomingWindow,
 } from "@/lib/events";
+import { openScreen } from "@/lib/navigate";
 import { paths } from "@/lib/query-keys";
 
 // A crash in this screen keeps the header / tab bar and offers "Go home".
@@ -28,7 +28,7 @@ function EventRow({ event }: { event: EventItem }) {
 			accessibilityRole="button"
 			className="flex-row items-center gap-3 border-border border-b px-4 py-3 active:opacity-60"
 			onPress={() =>
-				router.push({ params: { id: event.id }, pathname: "/events/[id]" })
+				openScreen({ params: { id: event.id }, pathname: "/events/[id]" })
 			}
 		>
 			<View className="flex-1 gap-0.5">

@@ -66,6 +66,53 @@ export async function saveDraft(
 	}
 }
 
+/** The texts of a draft that were sent, by field. */
+export type SentTexts = Record<string, string>;
+
+/** Whether the box still holds the texts that were sent, and no newer ones. */
+export const holdsSent = (draft: DraftFields, sent: SentTexts): boolean =>
+	Object.entries(sent).every(([name, text]) => {
+		const value = draft[name];
+		return typeof value === "string" && value.trim() === text.trim();
+	});
+
+/** Remove the saved copy of what is sent now, but nothing newer. */
+export async function dropSent(
+	storage: DraftStorage,
+	key: string,
+	sent: SentTexts
+): Promise<void> {
+	try {
+		const saved: unknown = JSON.parse((await storage.getItem(key)) ?? "null");
+		if (
+			typeof saved === "object" &&
+			saved !== null &&
+			holdsSent(saved as DraftFields, sent)
+		) {
+			await storage.removeItem(key);
+		}
+	} catch {
+		// It stays saved: the player can delete it.
+	}
+}
+
+/** Save the draft unless its box holds something newer: then false. */
+export async function keepDraft(
+	storage: DraftStorage,
+	key: string,
+	draft: DraftFields
+): Promise<boolean> {
+	try {
+		if (isBlank(draft) || (await storage.getItem(key))) {
+			return false;
+		}
+		await storage.setItem(key, JSON.stringify(draft));
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 const THREADS = "/api/forum/threads";
 const COMMENTS = /^\/api\/forum\/threads\/([^/]+)\/comments$/;
 
@@ -117,19 +164,9 @@ export async function restorePosted(
 	req: { body?: unknown; method: string; path: string }
 ): Promise<boolean> {
 	const posted = postedDraft(req);
-	if (!posted) {
-		return false;
-	}
-	const key = draftKey(userId, posted.box);
-	try {
-		if (await storage.getItem(key)) {
-			return false;
-		}
-		await storage.setItem(key, JSON.stringify(posted.draft));
-		return true;
-	} catch {
-		return false;
-	}
+	return posted
+		? await keepDraft(storage, draftKey(userId, posted.box), posted.draft)
+		: false;
 }
 
 /** Forget every draft on this phone (sign-out, another account). */

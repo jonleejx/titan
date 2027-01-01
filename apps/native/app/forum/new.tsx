@@ -17,6 +17,7 @@ import { useInsertAtCursor } from "@/hooks/use-insert-at-cursor";
 import { useUserId } from "@/hooks/use-me";
 import {
 	FORUM_MAX_TAGS,
+	knownTags,
 	rewardMessage,
 	THREAD_MESSAGE_MAX,
 	THREAD_TITLE_MAX,
@@ -43,14 +44,14 @@ const EMPTY: {
 };
 
 function Categories({
+	items,
 	onChange,
 	value,
 }: {
+	items: ForumCategoryDto[];
 	onChange: (ids: string[]) => void;
 	value: string[];
 }) {
-	const categories = useApi<Items<ForumCategoryDto>>(paths.forumCategories);
-	const items = categories.data?.items ?? [];
 	if (items.length === 0) {
 		return null;
 	}
@@ -98,7 +99,9 @@ function Categories({
 export default function NewThreadScreen() {
 	const userId = useUserId();
 	const { clear, draft, failed, sending, update } = useDraft("thread", EMPTY);
-	const { message, reactions, tagIds, title } = draft;
+	const { message, reactions, title } = draft;
+	const categories = useApi<Items<ForumCategoryDto>>(paths.forumCategories);
+	const tagIds = knownTags(draft.tagIds, categories.data?.items);
 	const box = useRef<TextAreaRef | null>(null);
 	const { insert, onSelectionChange } = useInsertAtCursor({
 		box,
@@ -126,11 +129,11 @@ export default function NewThreadScreen() {
 		invalidate: () => [keys.forumThreads()],
 		once: true,
 		onError: failed,
-		onMutate: sending,
+		onMutate: (body) => sending({ message: body.message, title: body.title }),
 		// Here, not per call: the toast's "Try again" must also leave the form,
 		// or the same thread could be posted twice.
-		onSuccess: ({ id }) => {
-			clear();
+		onSuccess: ({ id }, body) => {
+			clear({ message: body.message, title: body.title });
 			if (open.current) {
 				router.replace({ params: { id }, pathname: "/forum/[id]" });
 			}
@@ -161,6 +164,7 @@ export default function NewThreadScreen() {
 					value={title}
 				/>
 				<Categories
+					items={categories.data?.items ?? []}
 					onChange={(ids) => update({ tagIds: ids })}
 					value={tagIds}
 				/>

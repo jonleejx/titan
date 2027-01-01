@@ -28,6 +28,7 @@ import {
 	forumRows,
 	postedOffPage,
 } from "@/lib/forum";
+import { openScreen } from "@/lib/navigate";
 import { keys, paths } from "@/lib/query-keys";
 import type { Box } from "@/lib/reactions";
 import type { ForumComment, ForumCommentList, ThreadDetail } from "@/lib/types";
@@ -180,7 +181,7 @@ function NoReply({ detail }: { detail: ThreadDetail }) {
 	}
 	return viewer.signedIn ? null : (
 		<View className="px-4 py-2">
-			<Button onPress={() => router.push("/me")} variant="secondary">
+			<Button onPress={() => openScreen("/me")} variant="secondary">
 				<Button.Label>Sign in to reply</Button.Label>
 			</Button>
 		</View>

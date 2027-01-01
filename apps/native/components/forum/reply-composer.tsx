@@ -62,10 +62,10 @@ export function ReplyComposer({
 		],
 		once: true,
 		onError: failed,
-		onMutate: sending,
+		onMutate: (body) => sending({ text: body.content }),
 		// Also after the toast's "Try again": the text must not be sent twice.
-		onSuccess: ({ comment }) => {
-			clear();
+		onSuccess: ({ comment }, body) => {
+			clear({ text: body.content });
 			onPosted(comment);
 		},
 		request: (body) => ({

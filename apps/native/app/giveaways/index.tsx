@@ -1,5 +1,4 @@
 import type { GiveawayRow } from "@hype/contracts/casino";
-import { router } from "expo-router";
 import { FlatList, Pressable, Text, View } from "react-native";
 
 import { CurrencyAmount } from "@/components/currency-amount";
@@ -8,6 +7,7 @@ import { useApi } from "@/hooks/use-api";
 import { useLiveRefresh } from "@/hooks/use-live";
 import { useNow } from "@/hooks/use-now";
 import { formatCountdown, formatCredits, plural } from "@/lib/format";
+import { openScreen } from "@/lib/navigate";
 import { paths } from "@/lib/query-keys";
 
 // A crash in this screen keeps the header / tab bar and offers "Go home".
@@ -26,7 +26,7 @@ function GiveawayItem({ giveaway }: { giveaway: GiveawayRow }) {
 			accessibilityRole="button"
 			className="flex-row items-center gap-3 border-border border-b px-4 py-3 active:opacity-60"
 			onPress={() =>
-				router.push({
+				openScreen({
 					params: { id: giveaway.id },
 					pathname: "/giveaways/[id]",
 				})
@@ -85,7 +85,7 @@ export default function GiveawaysScreen() {
 					<LinkRow
 						icon="ticket-outline"
 						label="Lottery"
-						onPress={() => router.push("/lottery")}
+						onPress={() => openScreen("/lottery")}
 					/>
 				</View>
 			}
