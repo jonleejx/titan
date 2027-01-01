@@ -7,6 +7,7 @@ import {
 	type mongoose,
 } from "@hype/db";
 
+import { keptRows } from "../../lib/kept-rows";
 import { SHARE_MS, shareRead } from "../../lib/share-read";
 import { type PackReads, startPackReads } from "./pack-reads";
 import { shownNow } from "./season-preview";
@@ -37,25 +38,34 @@ export interface SetDoc {
 	unlockAt?: Date | null;
 }
 
-/** Both at once (#3182), one read for the requests of the same moment. */
+/** Both at once (#3182). */
+const readBoth = (now: Date) =>
+	Promise.all([
+		ChallengeCategoryModel.find({ enabled: true })
+			.sort({ legacyId: 1, name: 1 })
+			.lean(),
+		ChallengeSetModel.find({ enabled: true, ...shownNow(now) }).lean<
+			SetDoc[]
+		>(),
+	]);
+
+/** One read for the requests of the same moment. */
 const categoriesAndPacks = shareRead(
-	(now: Date) =>
-		Promise.all([
-			ChallengeCategoryModel.find({ enabled: true })
-				.sort({ legacyId: 1, name: 1 })
-				.lean(),
-			ChallengeSetModel.find({ enabled: true, ...shownNow(now) }).lean<
-				SetDoc[]
-			>(),
-		]),
+	readBoth,
 	(a, b) => Math.abs(a.getTime() - b.getTime()) <= SHARE_MS
 );
+
+const kept = keptRows<Awaited<ReturnType<typeof readBoth>>>();
+
+/** Reads them again and keeps them for the next requests (./keep-packs.ts). */
+export const keepCategoriesAndPacks = (now: Date): Promise<void> =>
+	kept.keep(() => readBoth(now));
 
 export async function storedPacks(
 	now: Date,
 	reads: PackReads = startPackReads()
 ) {
-	const [categories, live] = await categoriesAndPacks(now);
+	const [categories, live] = kept.get() ?? (await categoriesAndPacks(now));
 	// A pack in a category that is off is left out.
 	const shown = new Set(categories.map((c) => String(c._id)));
 	const enabled = live.filter((s) => shown.has(String(s.categoryId)));

@@ -21,6 +21,7 @@ import { warmReads } from "./lib/warm-reads";
 import { WARM_LOADS, warmStart } from "./lib/warm-start";
 import { closeChatStreams } from "./routes/chat/stream";
 import { startAchievementSync } from "./services/achievements/sync-soon";
+import { startKeepingPacks } from "./services/challenges/keep-packs";
 import { startEmailPipeline } from "./services/email";
 import { logGameError } from "./services/game/core/log";
 import {
@@ -69,6 +70,7 @@ if (ENV.NODE_ENV !== "test") {
 // Before the jobs, which would compete with these reads.
 if (ENV.NODE_ENV !== "test") {
 	await warmStart({ ...WARM_LOADS, pages: () => warmReads(app) });
+	startKeepingPacks();
 }
 
 if (ENV.JOBS_ENABLED !== false && ENV.NODE_ENV !== "test") {

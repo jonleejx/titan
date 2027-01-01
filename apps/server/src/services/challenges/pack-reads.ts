@@ -1,8 +1,8 @@
 // The reads behind the stored packs of the challenges hub (./hub.ts), started
 // together for the ids of the last request (../../lib/read-ahead.ts). One after
 // the other they were five waits: packs, steps, rewards, items (#3182).
-// Everything here is the same for every player, and requests of the same moment
-// share the rows: do not change them.
+// Everything here is the same for every player, and requests share the rows: do
+// not change them.
 import {
 	ChallengeModel,
 	ChallengeRequirementModel,
@@ -149,3 +149,21 @@ export const startPackReads = () => ({
 });
 
 export type PackReads = ReturnType<typeof startPackReads>;
+
+/** Reads the rows of the last request again and keeps them (./keep-packs.ts). */
+export const keepPackReads = (): Promise<unknown> =>
+	Promise.all(
+		[
+			events,
+			hosts,
+			modules,
+			requiredSets,
+			requiredSteps,
+			requirements,
+			setItems,
+			setRewards,
+			stepItems,
+			stepRewards,
+			steps,
+		].map((rows) => rows.keep())
+	);

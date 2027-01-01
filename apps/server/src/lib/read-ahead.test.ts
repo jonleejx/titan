@@ -64,6 +64,28 @@ describe("readAhead", () => {
 		expect(await start()([])).toEqual([]);
 	});
 
+	test("kept rows are used without a read, until the next keep", async () => {
+		const { reads, rows, start } = table({ a: "A", b: "B", c: "C" });
+		await start()(["a", "b"]);
+		await start.keep();
+		reads.length = 0;
+		rows.a = "changed";
+		expect(await start()(["a", "c"])).toEqual([
+			{ id: "a", name: "A" },
+			{ id: "c", name: "C" },
+		]);
+		// Only what was not kept.
+		expect(reads).toEqual([["c"]]);
+
+		await start.keep();
+		reads.length = 0;
+		expect(await start()(["a", "c"])).toEqual([
+			{ id: "a", name: "changed" },
+			{ id: "c", name: "C" },
+		]);
+		expect(reads).toEqual([]);
+	});
+
 	test("a failed early read fails the request that needs it, not the next", async () => {
 		const database: { broken: boolean } = { broken: false };
 		const start = readAhead<Row>(
