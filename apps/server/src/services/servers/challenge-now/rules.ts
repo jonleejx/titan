@@ -98,11 +98,20 @@ export function isOn(
 	);
 }
 
+// A server is read anew and never changed, and the list of what can be played
+// asks each one about a hundred contracts (#5724): what follows from its state
+// alone is worked out once, and goes with it.
+const nowOn = new WeakMap<ChallengeServer, Place>();
+
 /** What is on there now, by its real names. */
 export function placeNow(server: ChallengeServer): Place {
+	const known = nowOn.get(server);
+	if (known) {
+		return known;
+	}
 	const map =
 		server.maps.find((name) => isOn(server, name, null)) ?? server.map;
-	return {
+	const place: Place = {
 		map,
 		mission:
 			server.missions
@@ -110,6 +119,8 @@ export function placeNow(server: ChallengeServer): Place {
 				?.find((mission) => isOn(server, map, mission)) ?? null,
 		modes: server.modesOn(map),
 	};
+	nowOn.set(server, place);
+	return place;
 }
 
 /** Does what is on there now count for the target? */
@@ -123,27 +134,61 @@ const askedMission = (target: PlaceTarget, place: Place) =>
 /** Names go into a console command: nothing but a plain file name. */
 const PLAIN_NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
 
-/** Every place on a server that fits the target. */
-export const placesOf = (
-	server: ChallengeServer,
-	target: PlaceTarget
-): Place[] =>
-	server.maps
-		.flatMap((map) =>
-			placesOnMap(
-				target,
-				map,
-				server.modesOn(map),
-				server.missions.get(map.toLowerCase())
-			)
+/** A map a server may play, with its missions and modes there. */
+interface PoolMap {
+	map: string;
+	missions: readonly string[] | undefined;
+	modes: readonly string[];
+}
+
+const poolOf = (server: ChallengeServer): PoolMap[] =>
+	server.maps.map((map) => ({
+		map,
+		missions: server.missions.get(map.toLowerCase()),
+		modes: server.modesOn(map),
+	}));
+
+const fitting = (target: PlaceTarget, pool: readonly PoolMap[]): Place[] =>
+	pool
+		.flatMap(({ map, missions, modes }) =>
+			placesOnMap(target, map, modes, missions)
 		)
 		.filter(({ map, mission }) => PLAIN_NAME.test(`${map}${mission ?? ""}`));
 
+/** Every place on a server that fits the target. */
+const placesOf = (server: ChallengeServer, target: PlaceTarget): Place[] =>
+	fitting(target, poolOf(server));
+
+const pools = new WeakMap<Servers, PoolMap[]>();
+
+/** The maps of all servers. Most pools are the same: each map is in it once. */
+function poolOfAll(servers: Servers): PoolMap[] {
+	const known = pools.get(servers);
+	if (known) {
+		return known;
+	}
+	const found = new Map<string, PoolMap>();
+	for (const one of [...servers.values()].flatMap(poolOf)) {
+		const key = JSON.stringify([one.map, one.modes, one.missions ?? null]);
+		if (!found.has(key)) {
+			found.set(key, one);
+		}
+	}
+	const pool = [...found.values()];
+	pools.set(servers, pool);
+	return pool;
+}
+
+/** Every place some server can change to that fits the target. */
+export const placesAnywhere = (
+	servers: Servers,
+	target: PlaceTarget
+): Place[] => fitting(target, poolOfAll(servers));
+
 /** Can some server run it, once it is free? */
 export const canRun = (servers: Servers, target: PlaceTarget): boolean =>
-	[...servers.values()].some(
-		(server) => runsNow(server, target) || placesOf(server, target).length > 0
-	);
+	[...servers.values()].some((server) => runsNow(server, target)) ||
+	placesAnywhere(servers, target).length > 0;
 
 /** The nearest first; one without a ping counts as a middling one. */
 function byPing(

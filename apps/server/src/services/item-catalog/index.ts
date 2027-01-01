@@ -35,7 +35,7 @@ import { ownedCounts } from "../inventory/owned-counts";
 import { listedByItem } from "../inventory/staff-items/facts";
 import { sellableCopyId } from "../market/sellable-copy";
 import type { TradableDef } from "../market/tradable";
-import { BRIEF_STALE_MS, cached } from "../stats/cache";
+import { BRIEF_STALE_MS, cached, clearCache } from "../stats/cache";
 import { readHistory } from "./history-ways";
 import {
 	type CatalogEntry,
@@ -57,14 +57,22 @@ import { howToGetOf, marketWay, tidyWays } from "./ways";
 type ObjectId = mongoose.Types.ObjectId;
 
 /**
- * How long one read of every definition is shared. A reload takes about 135 MB
- * for a moment (#5724), so not every minute: an item's own page reads its price,
- * its market listings and an item made since then by itself.
+ * How long one list of every definition is shared. An item's own page reads
+ * its price, its market listings and an item made since then by itself.
  */
 export const CATALOG_SNAPSHOT_TTL_MS = 5 * 60_000;
+/**
+ * To make the list takes about 135 MB for a moment (#5724). While no
+ * definition changed the last one is used again, for this long at most: a
+ * reward, a sale's end and a market listing change no definition.
+ */
+const BUILT_TTL_MS = 15 * 60_000;
+/** A definition's own time can be this much before the write is read. */
+const WRITE_SLACK_MS = 10_000;
 /** How long the small reads of one item are shared (as the HTTP cache). */
 const ITEM_TTL_MS = 60_000;
 const SNAPSHOT_KEY = "items:catalog:snapshot";
+const BUILT_KEY = "items:catalog:built";
 const LISTED_KEY = "items:catalog:listed:";
 const NEW_ITEM_KEY = "items:catalog:new:";
 /** Related items a detail page shows at most (variants, set members). */
@@ -81,6 +89,8 @@ interface Snapshot {
 	known: ReadonlySet<string>;
 	/** Listed items no part of the site is known to give (the staff list). */
 	noSource: string[];
+	/** When it began to read, in ms. */
+	readAt: number;
 	/** The ways to get every definition, by item id (./sources). */
 	ways: ReadonlyMap<string, CatalogWay[]>;
 }
@@ -99,7 +109,8 @@ async function heldRetiredIds(
 	return new Set(ids.map(String));
 }
 
-async function loadSnapshot(): Promise<Snapshot> {
+async function buildSnapshot(): Promise<Snapshot> {
+	const readAt = Date.now();
 	const [docs, sales] = await Promise.all([
 		StoreItemModel.find({}, CATALOG_FIELDS).lean<CatalogDoc[]>(),
 		allItemSales(),
@@ -132,8 +143,24 @@ async function loadSnapshot(): Promise<Snapshot> {
 		facets: catalogFacets(all),
 		known: new Set(docs.map((doc) => String(doc._id))),
 		noSource,
+		readAt,
 		ways,
 	};
+}
+
+const builtSnapshot = () => cached(BUILT_KEY, BUILT_TTL_MS, buildSnapshot);
+
+/** The last list while it still holds, else a new one. */
+async function loadSnapshot(): Promise<Snapshot> {
+	const last = await builtSnapshot();
+	const changed = await StoreItemModel.exists({
+		updatedAt: { $gte: new Date(last.readAt - WRITE_SLACK_MS) },
+	});
+	if (!changed) {
+		return last;
+	}
+	clearCache(BUILT_KEY);
+	return await builtSnapshot();
 }
 
 // Every item popover reads it too: past its time the last snapshot still

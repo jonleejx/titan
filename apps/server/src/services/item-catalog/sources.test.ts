@@ -293,6 +293,23 @@ describe("an item made after the snapshot (#3722)", () => {
 	});
 });
 
+test("the list is made again once a definition changed (#5724)", async () => {
+	const item = await makeItem({ price: 0 });
+	const id = String(item._id);
+	await StoreItemModel.collection.updateMany(
+		{},
+		{ $set: { updatedAt: inDays(-1) } }
+	);
+	expect(await noSourceItemIds()).toContain(id);
+	await makePass(item._id, { ...OLD_PASS, endsAt: inDays(5) });
+	// Past its time, with the definitions as they were: the same list.
+	clearCache("items:catalog:snapshot");
+	expect(await noSourceItemIds()).toContain(id);
+	await StoreItemModel.updateOne({ _id: item._id }, { description: "New" });
+	clearCache("items:catalog:snapshot");
+	expect(await noSourceItemIds()).not.toContain(id);
+});
+
 test("pets are not listed, but their type stays in the filter (#3608)", async () => {
 	const hat = await makeItem({ price: 500 });
 	const pet = await makeItem({ price: 0, type: "Pet" });

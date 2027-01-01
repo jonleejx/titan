@@ -42,7 +42,7 @@ import {
 	canRun,
 	isOn,
 	placeNow,
-	placesOf,
+	placesAnywhere,
 	runsNow,
 	type Servers,
 } from "../challenge-now/rules";
@@ -144,11 +144,12 @@ const sizesOf = (target: InterestedTarget) => ({
 });
 
 /** Every place of ours that counts for it, as it is on or could be. */
-const spotsOf = (world: Servers, play: PlaceTarget): Spot[] =>
-	[...world.values()].flatMap((server) => [
-		...(runsNow(server, play) ? [placeNow(server)] : []),
-		...placesOf(server, play),
-	]);
+const spotsOf = (world: Servers, play: PlaceTarget): Spot[] => [
+	...[...world.values()]
+		.filter((server) => runsNow(server, play))
+		.map(placeNow),
+	...placesAnywhere(world, play),
+];
 
 const busiest = <T extends JoinServer>(servers: readonly T[]): T | undefined =>
 	[...servers].sort((a, b) => b.playing.size - a.playing.size)[0];

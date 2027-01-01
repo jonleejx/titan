@@ -144,6 +144,50 @@ describe("where a contract is played", () => {
 	});
 });
 
+describe("many contracts on the same servers (#5724)", () => {
+	const DECOY = ["mvm_decoy", "mvm_decoy_advanced"];
+	const mvm = (id: string, missions: string[], asked: string[] = []) =>
+		server(id, {
+			map: "mvm_coaltown",
+			maps: ["mvm_coaltown", "mvm_decoy"],
+			missions: new Map([
+				["mvm_coaltown", ["mvm_coaltown"]],
+				["mvm_decoy", missions],
+			]),
+			modesOn: (map) => {
+				asked.push(map);
+				return ["MvM"];
+			},
+		});
+
+	test("the modes of a server's maps are worked out once", () => {
+		const asked: string[] = [];
+		const all = world(mvm("a", DECOY, asked), mvm("b", DECOY, asked));
+		const decoy = contract({ filters: [onMap("mvm_decoy")] });
+		expect(contractPlace(decoy, all)?.map).toBe("mvm_decoy");
+		const once = asked.length;
+		for (const map of ["mvm_decoy", "mvm_coaltown", "mvm_decoy_advanced"]) {
+			expect(
+				contractPlace(contract({ filters: [onMap(map)] }), all)
+			).not.toBeNull();
+		}
+		expect(asked).toHaveLength(once);
+	});
+
+	test("a mission only the second server has is still found", () => {
+		const all = world(mvm("a", ["mvm_decoy"]), mvm("b", DECOY));
+		const advanced = contract({ filters: [onMap("mvm_decoy_advanced")] });
+		expect(contractPlace(advanced, all)?.map).toBe("mvm_decoy");
+	});
+
+	test("a map without missions on the first server is played on the second", () => {
+		const all = world(mvm("a", []), mvm("b", DECOY));
+		const decoy = contract({ filters: [onMap("mvm_decoy")] });
+		expect(contractPlace(decoy, all)?.map).toBe("mvm_decoy");
+		expect(contractPlace(decoy, world(mvm("a", []), mvm("c", [])))).toBeNull();
+	});
+});
+
 describe("a time to beat", () => {
 	test("reads as minutes, with hours when there are some", () => {
 		expect(clockText(581.9)).toBe("9:41");

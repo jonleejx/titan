@@ -30,6 +30,17 @@ const MVM_MAP = /^mvm_/i;
 const NOT_ALNUM = /[^a-z0-9]/g;
 const squash = (text: string) => text.toLowerCase().replace(NOT_ALNUM, "");
 
+/**
+ * The modes a tag names, by the tag's squashed text. Worked out once: the list
+ * of what can be played asks for every map of every server (#5724).
+ */
+const MODES_BY_TAG = new Map<string, GameMode[]>();
+for (const mode of GAME_MODES) {
+	for (const key of new Set([squash(mode.id), squash(mode.name)])) {
+		MODES_BY_TAG.set(key, [...(MODES_BY_TAG.get(key) ?? []), mode]);
+	}
+}
+
 const AOT = "Attack on Teufort";
 
 /**
@@ -49,13 +60,13 @@ export function serverModes(tags: readonly string[], map = ""): GameMode[] {
 	for (const tag of tags) {
 		const key = squash(tag);
 		const named = TAG_MODES.get(key);
-		for (const mode of GAME_MODES) {
-			const runs = named
-				? named.includes(mode.name) && runsOnMap(mode, map)
-				: squash(mode.id) === key || squash(mode.name) === key;
-			if (runs) {
-				out.add(mode);
-			}
+		const modes = named
+			? GAME_MODES.filter(
+					(mode) => named.includes(mode.name) && runsOnMap(mode, map)
+				)
+			: (MODES_BY_TAG.get(key) ?? []);
+		for (const mode of modes) {
+			out.add(mode);
 		}
 	}
 	return [...out];

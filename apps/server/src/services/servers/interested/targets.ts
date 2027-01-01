@@ -42,7 +42,7 @@ export function missionsOf(
 		for (const [map, names] of missions) {
 			for (const mission of names) {
 				const key = interestedKey({ kind: "mission", map, mission });
-				if (parseInterested(key)) {
+				if (!found.has(key) && parseInterested(key)) {
 					found.set(key, { map, mission });
 				}
 			}
@@ -83,11 +83,14 @@ async function playlists(now: Date): Promise<PickTarget[]> {
 const byTitle = (a: PickTarget, b: PickTarget) =>
 	a.title.localeCompare(b.title) || a.map.localeCompare(b.map);
 
-function mapTargets(world: Servers): PickTarget[] {
-	const maps = [...mapsOf(world)];
-	const titles = mapNames(maps.map(([, map]) => map));
+/** `titles` are the names of `maps`, by file (mapNames). */
+function mapTargets(
+	world: Servers,
+	maps: ReadonlyMap<string, string>,
+	titles: ReadonlyMap<string, string>
+): PickTarget[] {
 	const playable = playableMaps(world);
-	return maps
+	return [...maps]
 		.filter(
 			([name]) =>
 				playable.has(name) &&
@@ -107,10 +110,10 @@ function mapTargets(world: Servers): PickTarget[] {
 
 /** The missions by name, and those with a time to beat, most played first. */
 async function missionTargets(
-	world: Servers
+	world: Servers,
+	titles: ReadonlyMap<string, string>
 ): Promise<{ missions: PickTarget[]; records: PickTarget[] }> {
 	const played = await missionRecords();
-	const titles = mapNames(mapsOf(world).values());
 	const found = await Promise.all(
 		missionsOf(world.values()).map(async ({ map, mission }) => {
 			const { id, name } = await missionNamed({ map, popfile: mission });
@@ -222,14 +225,16 @@ export const pickTargets = (now = new Date()): Promise<PickTargets> =>
 		TTL_MS,
 		async () => {
 			const world = await openWorld(now);
+			const maps = mapsOf(world);
+			const titles = mapNames(maps.values());
 			const [modes, { missions, records }, contracts] = await Promise.all([
 				playlists(now),
-				missionTargets(world),
+				missionTargets(world, titles),
 				contractTargets(world, now),
 			]);
 			const items = [
 				...modes,
-				...mapTargets(world),
+				...mapTargets(world, maps, titles),
 				...missions,
 				...contracts,
 				...records,
