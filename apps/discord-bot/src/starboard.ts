@@ -24,6 +24,7 @@ import { everybodySees } from "./channel-access";
 import type { DiscordSend } from "./discord-queue";
 import { field, snowflake } from "./dm-reply";
 import { type Embed, jumpLink, type Post, userName } from "./guild-logs";
+import { firstImage } from "./starboard-image";
 import { clip } from "./text";
 
 export const STAR = "⭐";
@@ -36,8 +37,6 @@ const MAX_PAGES = 10;
 /** Starred messages remembered; the oldest go first. */
 const MAX_TRACKED = 2000;
 const STAR_COLOR = 0xff_ac_33;
-const IMAGE_TYPE = /^image\//;
-const IMAGE_NAME = /\.(png|jpe?g|gif|webp)$/i;
 const REACTION_EVENTS = new Set([
 	"MESSAGE_REACTION_ADD",
 	"MESSAGE_REACTION_REMOVE",
@@ -91,25 +90,6 @@ export function starCount(message: unknown): number {
 	});
 	const count = field(star, "count");
 	return typeof count === "number" ? count : 0;
-}
-
-function firstImage(message: unknown): string | null {
-	const attachments = field(message, "attachments");
-	if (!Array.isArray(attachments)) {
-		return null;
-	}
-	for (const a of attachments) {
-		const url = field(a, "url");
-		const type = field(a, "content_type");
-		const name = String(field(a, "filename") ?? "");
-		if (
-			typeof url === "string" &&
-			(IMAGE_TYPE.test(String(type ?? "")) || IMAGE_NAME.test(name))
-		) {
-			return url;
-		}
-	}
-	return null;
 }
 
 /** The starboard post for a message with `count` stars. */
