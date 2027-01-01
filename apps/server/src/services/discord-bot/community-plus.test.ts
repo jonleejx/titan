@@ -22,6 +22,7 @@ const { BanModel, DiscordRoleStateModel, ProfileModel, UserModel } =
 	await import("@hype/db");
 const { clearEndedBans } = await import("../admin/ended-bans");
 const { withTransaction } = await import("@hype/db/lib/tx");
+const { removeStaff, upsertStaff } = await import("../admin/staff");
 const { extendPlus, shortenPlus } = await import("../commerce/plus");
 const { savePlayerSettings } = await import("../core/player-settings");
 const { liftOnSite } = await import("../discord-bans/site");
@@ -105,6 +106,26 @@ describe("the Titan+ role", () => {
 			// Shares, but the profile is private: Titan+ only.
 			{ discordId: ID.hidden, roles: [ROLE.plus] },
 		]);
+	});
+
+	test("a staff role brings it at once, and takes it along when it ends", async () => {
+		await report(ID.bravo, 1);
+		expect(await nextAt(ID.bravo)).toBeGreaterThan(Date.now());
+		const bravo = await ProfileModel.findOne({
+			userId: userIds.Bravo,
+		}).lean();
+		await upsertStaff(userIds.Bravo, bravo?.steamId, {
+			expiresAt: null,
+			flags: "",
+			nickname: "",
+			role: "mod",
+		});
+		expect(await dueAtOnce(ID.bravo)).toBe(true);
+		expect(await rolesOf(ID.bravo)).toEqual([ROLE.plus, ROLE.five]);
+		await report(ID.bravo, 2);
+		await removeStaff(userIds.Bravo, bravo?.steamId);
+		expect(await dueAtOnce(ID.bravo)).toBe(true);
+		expect(await rolesOf(ID.bravo)).toEqual([ROLE.five]);
 	});
 
 	test("it is looked at again right after Titan+ ends, then taken back", async () => {
