@@ -95,7 +95,7 @@ function Numbers({
 	return (
 		<div className="space-y-8">
 			<Section
-				description="Got in: at least 1 minute on a team or watching. Got in and played 10 minutes are measured against everyone who connected. Back means played again on a later day, measured against those who got in, on days that are over."
+				description="A player counts once a day, with the server, mode, map and launcher of the first join that day. Got in: at least 1 minute on a team or watching. Got in and played 10 minutes are measured against everyone who connected. Back means played again on a later day, measured against those who got in, on days that are over."
 				title="The path of a player"
 			>
 				<PathPanels data={data} />

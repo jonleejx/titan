@@ -18,8 +18,10 @@ import {
 	ReferralModel,
 	type ReferralStatus,
 	ServerConnectModel,
+	ServerDisconnectModel,
 } from "@hype/db";
 
+import { PLAY_RUN_BREAK_MS } from "../game/core/play-run";
 import { serverModes } from "../game/server-admin/hop-modes";
 import {
 	countRows,
@@ -98,7 +100,57 @@ async function readJoins(day: string): Promise<DayJoin[]> {
 	return joins;
 }
 
-/** Earlier joins, play time and later joins of up to CHUNK players. */
+interface LaterJoins {
+	_id: { day: string; steamId: string };
+	times: Date[];
+}
+
+/**
+ * The later days a player began a new visit on. Another server or a reconnect
+ * soon after midnight goes on with the visit of the day before (#6878).
+ */
+async function newVisits(
+	day: string,
+	steamIds: string[],
+	later: readonly LaterJoins[]
+): Promise<string[]> {
+	const next = dayAfter(day, 1);
+	const leaves = await ServerDisconnectModel.find(
+		{
+			createdAt: {
+				$gte: new Date(startOf(next).getTime() - PLAY_RUN_BREAK_MS),
+				$lt: startOf(dayAfter(next, 1)),
+			},
+			steamId: { $in: steamIds },
+		},
+		{ _id: 0, createdAt: 1, steamId: 1 }
+	)
+		.limit(MAX_JOINS)
+		.maxTimeMS(MAX_MS)
+		.lean<{ createdAt: Date; steamId: string }[]>();
+	if (leaves.length === MAX_JOINS) {
+		throw new Error(`player-return: more than ${MAX_JOINS} leaves on ${next}`);
+	}
+	const leftAt = new Map<string, number[]>();
+	for (const { createdAt, steamId } of leaves) {
+		const times = leftAt.get(steamId) ?? [];
+		times.push(createdAt.getTime());
+		leftAt.set(steamId, times);
+	}
+	const isNew = (steamId: string, joined: number): boolean =>
+		!leftAt
+			.get(steamId)
+			?.some((left) => left <= joined && joined - left <= PLAY_RUN_BREAK_MS);
+	return later
+		.filter(
+			({ _id, times }) =>
+				_id.day !== next ||
+				times.some((time) => isNew(_id.steamId, time.getTime()))
+		)
+		.map(({ _id }) => dayPlayer(_id.day, _id.steamId));
+}
+
+/** Earlier joins, play time and later visits of up to CHUNK players. */
 async function readPlayers(day: string, steamIds: string[]) {
 	const end = dayAfter(day, LAST_BACK_WINDOW);
 	const playLimit = steamIds.length * (LAST_BACK_WINDOW + 1);
@@ -119,7 +171,7 @@ async function readPlayers(day: string, steamIds: string[]) {
 			.limit(playLimit)
 			.maxTimeMS(MAX_MS)
 			.lean<DayPlay[]>(),
-		ServerConnectModel.aggregate<{ _id: { day: string; steamId: string } }>([
+		ServerConnectModel.aggregate<LaterJoins>([
 			{
 				$match: {
 					createdAt: {
@@ -135,13 +187,14 @@ async function readPlayers(day: string, steamIds: string[]) {
 						day: { $dateToString: { date: "$createdAt", format: "%Y-%m-%d" } },
 						steamId: "$steamId",
 					},
+					times: { $push: "$createdAt" },
 				},
 			},
 		]).option({ maxTimeMS: MAX_MS }),
 	]);
 	return {
 		known: known.map((row) => row._id),
-		later: later.map((row) => dayPlayer(row._id.day, row._id.steamId)),
+		later: await newVisits(day, steamIds, later),
 		plays,
 	};
 }
@@ -259,19 +312,26 @@ export async function saveDay(counted: CountedDay): Promise<void> {
 	});
 }
 
-/** Referrals of saved days whose status changed since. */
+/** Referrals of saved days that changed or were deleted since. */
 async function refreshReferrals(now: Date): Promise<number> {
 	const to = lastDay(now);
 	const from = dayAfter(to, 1 - REFERRAL_DAYS);
 	const referrals = await readReferrals(from, to);
-	if (referrals.size === 0) {
-		return 0;
-	}
-	const result = await PlayerReturnDayModel.bulkWrite(
-		[...referrals].map(([day, counts]) => ({
+	const result = await PlayerReturnDayModel.bulkWrite([
+		...[...referrals].map(([day, counts]) => ({
 			updateOne: { filter: { day }, update: { $set: { referrals: counts } } },
-		}))
-	);
+		})),
+		// A referral is deleted with the account: a day without one is at zero (#6879).
+		{
+			updateMany: {
+				filter: {
+					day: { $gte: from, $lte: to, $nin: [...referrals.keys()] },
+					"referrals.invited": { $gt: 0 },
+				},
+				update: { $set: { referrals: { ...NO_REFERRALS } } },
+			},
+		},
+	]);
 	return result.modifiedCount;
 }
 

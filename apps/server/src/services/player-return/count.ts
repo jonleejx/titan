@@ -52,7 +52,7 @@ export interface DayInput {
 	joins: readonly DayJoin[];
 	/** Players with a join on record before the day. */
 	known: ReadonlySet<string>;
-	/** `dayPlayer()` of every later day a player joined on. */
+	/** `dayPlayer()` of every later day a player began a new visit on. */
 	laterJoins: ReadonlySet<string>;
 	modesOf: (serverId: string, map: string) => string[];
 	/** Play time of the day and the days of the windows. */
@@ -124,6 +124,18 @@ export function countRows(input: DayInput): DayRow[] {
 		return row;
 	};
 
+	// A visit over midnight is one visit: without a new one on the next day, the
+	// play time of that day belongs to this one too (#6877).
+	const playOf = (steamId: string) => {
+		const first = plays.get(dayPlayer(day, steamId));
+		const next = dayPlayer(dayAfter(day, 1), steamId);
+		const rest = laterJoins.has(next) ? undefined : plays.get(next);
+		return {
+			awake: awake(first) + awake(rest),
+			total: seconds(first?.total) + seconds(rest?.total),
+		};
+	};
+
 	// Came back: joined again on a later day of the window, and played.
 	const cameBack = (steamId: string, window: BackWindow): boolean => {
 		for (let n = 1; n <= window; n += 1) {
@@ -143,12 +155,12 @@ export function countRows(input: DayInput): DayRow[] {
 		}
 		seen.add(join.steamId);
 		row.connected += 1;
-		const play = plays.get(dayPlayer(day, join.steamId));
-		if (seconds(play?.total) < GOT_IN_SECONDS) {
+		const play = playOf(join.steamId);
+		if (play.total < GOT_IN_SECONDS) {
 			continue;
 		}
 		row.gotIn += 1;
-		if (awake(play) >= STAYED_SECONDS) {
+		if (play.awake >= STAYED_SECONDS) {
 			row.played10 += 1;
 		}
 		for (const window of BACK_WINDOWS) {

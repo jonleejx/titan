@@ -59,6 +59,28 @@ describe("getting in and staying", () => {
 		expect(row).toMatchObject({ connected: 5, gotIn: 3, played10: 1 });
 	});
 
+	test("a visit over midnight keeps its play time, a new visit has its own", () => {
+		const next = "2026-12-14";
+		const row = one({
+			joins: ["over", "afk", "again"].map((id) => join(id)),
+			laterJoins: new Set([dayPlayer(next, "again")]),
+			plays: [
+				play("over", 30),
+				play("over", 900, next),
+				play("afk", 300),
+				play("afk", 900, next, 800),
+				play("again", 30),
+				play("again", 900, next),
+			],
+		});
+		expect(row).toMatchObject({
+			back1: 0,
+			connected: 3,
+			gotIn: 2,
+			played10: 1,
+		});
+	});
+
 	test("a player with two joins counts once, where they joined first", () => {
 		const rows = count({
 			joins: [join("a"), join("a", { serverId: "s2" }), join("a")],

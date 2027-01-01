@@ -22,7 +22,7 @@ import {
 
 const SEGMENT_HINTS: Record<PlayerSegment, string> = {
 	new: "No join on record before that day",
-	returning: "Joined before that day",
+	returning: "Joined before that day, counted once for each day they joined",
 };
 
 /** The percent with its count, or the count alone for a small group. */

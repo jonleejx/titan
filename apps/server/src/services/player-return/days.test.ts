@@ -21,6 +21,7 @@ import {
 	ReferralModel,
 	type ReferralStatus,
 	ServerConnectModel,
+	ServerDisconnectModel,
 } from "@hype/db";
 
 import { clearGameDb, setupGameTests } from "../game/testing/setup";
@@ -48,6 +49,8 @@ const joinAt = (
 		steamId,
 		...patch,
 	});
+const leaveAt = (steamId: string, iso: string) =>
+	ServerDisconnectModel.create({ createdAt: new Date(iso), steamId });
 const playOn = (steamId: string, day: string, total: number) =>
 	GamePlaytimeDayModel.create({
 		day,
@@ -72,6 +75,7 @@ beforeAll(async () => {
 		"PlayerReturnDay",
 		"Referral",
 		"ServerConnect",
+		"ServerDisconnect",
 	]);
 }, 120_000);
 
@@ -107,6 +111,34 @@ describe("a counted day", () => {
 		expect(rows.find((row) => row.segment === "returning")).toMatchObject({
 			connected: 1,
 			gotIn: 0,
+		});
+	});
+
+	test("another server just after midnight is the same visit", async () => {
+		await Promise.all([
+			// Changes server at 00:05 and goes on.
+			joinAt(A, "2026-12-13T23:55:00Z"),
+			leaveAt(A, "2026-12-14T00:04:00Z"),
+			joinAt(A, "2026-12-14T00:05:00Z"),
+			playOn(A, "2026-12-13", 300),
+			playOn(A, "2026-12-14", 3000),
+			// Does the same, and comes back in the evening.
+			joinAt(B, "2026-12-13T23:40:00Z"),
+			leaveAt(B, "2026-12-13T23:59:00Z"),
+			joinAt(B, "2026-12-14T00:01:00Z"),
+			leaveAt(B, "2026-12-14T00:30:00Z"),
+			joinAt(B, "2026-12-14T19:00:00Z"),
+			playOn(B, "2026-12-13", 1140),
+			playOn(B, "2026-12-14", 3000),
+		]);
+		const { rows } = await countDay("2026-12-13", NOW);
+		expect(rows).toHaveLength(1);
+		expect(rows[0]).toMatchObject({
+			back1: 1,
+			back7: 1,
+			connected: 2,
+			gotIn: 2,
+			played10: 2,
 		});
 	});
 
@@ -156,6 +188,13 @@ describe("the nightly run", () => {
 		const saved = await PlayerReturnDayModel.findOne({ day: "2026-12-13" });
 		expect(saved?.referrals).toMatchObject({ invited: 1, paid: 1, waiting: 0 });
 		expect(saved?.countedAt).toEqual(NOW);
+
+		// Deleted with the account of the invited player.
+		await ReferralModel.deleteOne({ _id: referral._id });
+		expect(await saveRecentDays(late)).toMatchObject({ referralDays: 1 });
+		const empty = await PlayerReturnDayModel.findOne({ day: "2026-12-13" });
+		expect(empty?.referrals).toMatchObject({ invited: 0, paid: 0, waiting: 0 });
+		expect(await saveRecentDays(late)).toMatchObject({ referralDays: 0 });
 	});
 });
 
