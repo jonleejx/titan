@@ -9,7 +9,8 @@
 //   - they get out of a closed spawn room: on achievement_engineer the only way out is a teleport at the
 //     spawn point, which a navigation mesh cannot show, so a new bot goes through it by itself;
 //   - they do not stay stuck: a mesh is made as if every door is open, so a bot can run into the door of a room
-//     that a player locked from the inside. A bot that gets nowhere spawns again.
+//     that a player locked from the inside. A bot that gets nowhere spawns again. One that never got out of its spawn
+//     room would only stand there again, so it goes to a teammate who did (titantf/titan#6147).
 // The log says how many players and bots there are each time that changes.
 // Bots need maps/<map>.nav made for this build of the map, and a map without it gets no bots: .github/workflows/nav-mesh.yml makes one and tries these rules on it.
 
@@ -25,6 +26,9 @@
 #define IDLE_BOTS_STUCK_UNITS 250.0
 #define IDLE_BOTS_STUCK_LOOKS 6
 
+/** A bot this close to where it spawned never got out; a teammate further away than that did. */
+#define IDLE_BOTS_ROOM 700.0
+
 /** What a bot holds down to walk somewhere. */
 #define IDLE_BOTS_WALKS (IN_FORWARD | IN_BACK | IN_MOVELEFT | IN_MOVERIGHT)
 
@@ -36,6 +40,7 @@ static bool s_bIdleBotsOn;
 static int s_IdleBotsSeen;   // the last count in the log, packed
 static float s_IdleBotPlace[MAXPLAYERS + 1][3];   // where the bot was when it last got somewhere
 static int s_IdleBotLooks[MAXPLAYERS + 1];        // looks since then
+static float s_IdleBotHome[MAXPLAYERS + 1][3];    // where it spawned, after the teleport of IdleBots_LeaveSpawn
 
 void IdleBots_Init()
 {
@@ -240,18 +245,23 @@ public void Event_IdleBotSpawn(Event event, const char[] name, bool dontBroadcas
 	if (s_bIdleBotsOn)
 	{
 		s_IdleBotLooks[GetClientOfUserId(event.GetInt("userid"))] = 0;
-		RequestFrame(IdleBots_LeaveSpawn, event.GetInt("userid"));
+		RequestFrame(Frame_IdleBotSpawned, event.GetInt("userid"));
+	}
+}
+
+public void Frame_IdleBotSpawned(any userid)
+{
+	int client = GetClientOfUserId(userid);
+	if (client > 0 && IsClientInGame(client) && IsFakeClient(client) && IsPlayerAlive(client))
+	{
+		IdleBots_LeaveSpawn(client);
+		GetClientAbsOrigin(client, s_IdleBotHome[client]);
 	}
 }
 
 /** Through the teleport next to the spawn point, if the map has one there. */
-public void IdleBots_LeaveSpawn(any userid)
+static void IdleBots_LeaveSpawn(int client)
 {
-	int client = GetClientOfUserId(userid);
-	if (client < 1 || !IsClientInGame(client) || !IsFakeClient(client) || !IsPlayerAlive(client))
-	{
-		return;
-	}
 	float pos[3], origin[3], best = IDLE_BOTS_EXIT;
 	GetClientAbsOrigin(client, pos);
 	int door = -1, entity = -1;
@@ -290,6 +300,27 @@ public void IdleBots_LeaveSpawn(any userid)
 	}
 }
 
+/** A bot of the same team who got out of the spawn room and stands on firm ground, 0 none. Teammates can stand in each other. */
+static int IdleBots_Outside(int bot)
+{
+	float pos[3];
+	int found, seen;
+	for (int mate = 1; mate <= MaxClients; mate++)
+	{
+		if (mate == bot || !IsClientInGame(mate) || !IsFakeClient(mate) || !IsPlayerAlive(mate) || IdleBots_Spares(mate)
+			|| GetClientTeam(mate) != GetClientTeam(bot) || (GetEntityFlags(mate) & (FL_ONGROUND | FL_DUCKING)) != FL_ONGROUND)
+		{
+			continue;
+		}
+		GetClientAbsOrigin(mate, pos);
+		if (GetVectorDistance(pos, s_IdleBotHome[bot]) > IDLE_BOTS_ROOM && GetRandomInt(0, seen++) == 0)
+		{
+			found = mate;
+		}
+	}
+	return found;
+}
+
 /** Engineers and Snipers stay in one place on purpose, but then they stand still: one that keeps walking is stuck. */
 static void IdleBots_Unstick(int bot)
 {
@@ -310,8 +341,18 @@ static void IdleBots_Unstick(int bot)
 	}
 	if (++s_IdleBotLooks[bot] > IDLE_BOTS_STUCK_LOOKS)
 	{
-		LogMessage("Idle bots: %N got nowhere at %.0f %.0f %.0f and spawns again", bot, pos[0], pos[1], pos[2]);
-		TF2_RespawnPlayer(bot);
+		static const char classes[][] = { "no class", "Scout", "Sniper", "Soldier", "Demoman", "Medic", "Heavy", "Pyro", "Spy", "Engineer" }; // TFClassType
+		int mate = GetVectorDistance(pos, s_IdleBotHome[bot]) < IDLE_BOTS_ROOM ? IdleBots_Outside(bot) : 0;
+		LogMessage("Idle bots: %N got nowhere at %.0f %.0f %.0f and %s (%s %s, %d health)", bot, pos[0], pos[1], pos[2],
+			mate > 0 ? "goes to a teammate" : "spawns again", GetClientTeam(bot) == view_as<int>(TFTeam_Red) ? "RED" : "BLU", classes[view_as<int>(class)], GetClientHealth(bot));
+		if (mate == 0)
+		{
+			TF2_RespawnPlayer(bot);
+			return;
+		}
+		GetClientAbsOrigin(mate, pos);
+		TeleportEntity(bot, pos, NULL_VECTOR, NULL_VECTOR);
+		s_IdleBotLooks[bot] = 0;
 	}
 }
 

@@ -5,7 +5,8 @@
 //
 // So one or two players keep what they had. Each player after the second adds titan_mvm_scale_aot percent robot
 // health, times the difficulty of the mission: an advanced one has x1.65 for 3 players, x3.6 for 6 and x6.2
-// for 10, about half of what mvm_ maps have. Robots hit as hard as before, and none are taken out of a wave.
+// for 10, about half of what mvm_ maps have. Robots also hit titan_mvm_scale_aot_damage percent harder for each of
+// those players: x1.05 for 3, x1.2 for 6 and x1.4 for 10, the same in every mission. None are taken out of a wave.
 //
 // Bosses: what a mission gives more than titan_mvm_scale_x1000_big health (10,000) keeps its own health until a
 // plain robot of that size would have more (Scale_BossHealth), so a 40,000 health Pyro is the same for up to
@@ -20,13 +21,16 @@
 #define SCALE_AOT_FREE 2
 
 static ConVar s_cvAot;
+static ConVar s_cvAotDamage;
 int g_iScaleAot;          // players the robots are scaled for on an Attack on Teufort map, 0 off
 static bool s_bAotTank;   // TF2 makes a tank: its multiplier is 1.0 for a moment
 
 void ScaleAot_Init()
 {
 	s_cvAot = CreateConVar("titan_mvm_scale_aot", "50", "Attack on Teufort maps with TF2x1000: percent robot health added per player after the second, times the difficulty of the mission (0 off)", _, true, 0.0, true, 500.0);
+	s_cvAotDamage = CreateConVar("titan_mvm_scale_aot_damage", "5", "Attack on Teufort maps with TF2x1000: percent robot damage added per player after the second (0 off; needs titan_mvm_scale_aot)", _, true, 0.0, true, 100.0);
 	s_cvAot.AddChangeHook(Scale_OnCvarChanged);
+	s_cvAotDamage.AddChangeHook(Scale_OnCvarChanged);
 }
 
 /** The players to scale for, 0 when this map is not Attack on Teufort with TF2x1000. */
@@ -41,7 +45,13 @@ float ScaleAot_Health(int players, int tier)
 	return Scale_TeamHealth(players, SCALE_AOT_FREE, s_cvAot.FloatValue, Titan_TierFactor(tier));
 }
 
-void ScaleAot_Log(int tier, float health)
+/** Robot damage for `players`, in a mission of any difficulty: a harder one has stronger robots already. */
+float ScaleAot_Damage(int players)
+{
+	return Scale_TeamHealth(players, SCALE_AOT_FREE, s_cvAotDamage.FloatValue, 1.0);
+}
+
+void ScaleAot_Log(int tier, float health, float damage)
 {
 	char difficulty[16];
 	Titan_TierName(tier, difficulty, sizeof(difficulty));
@@ -51,16 +61,16 @@ void ScaleAot_Log(int tier, float health)
 	{
 		cv.GetString(list, sizeof(list));
 	}
-	LogMessage("MvM scale on Attack on Teufort: %d players with x1000 weapons (list \"%s\"), robot health x%.2f, damage x1.00, tanks by Attack on Teufort, %s mission", g_iScaleAot, list, health, difficulty);
+	LogMessage("MvM scale on Attack on Teufort: %d players with x1000 weapons (list \"%s\"), robot health x%.2f, damage x%.2f, tanks by Attack on Teufort, %s mission", g_iScaleAot, list, health, damage, difficulty);
 }
 
-/** At a wave start, only when the robots have more health than in the mission. */
+/** At a wave start, only when the robots have more health than in the mission: "Robots at 360% health and 120% damage for 6 players." */
 void ScaleAot_Announce()
 {
 	int health = RoundToNearest(ScaleX1000_Multiplier() * 100.0);
 	if (g_iScaleAot > 0 && health > 100)
 	{
-		Titan_PrintPlainAll("\x07ADFF2FRobots at %d%% health for %d players.", health, g_iScaleAot);
+		Titan_PrintPlainAll("\x07ADFF2FRobots at %d%% health and %d%% damage for %d players.", health, RoundToNearest(ScaleAot_Damage(g_iScaleAot) * 100.0), g_iScaleAot);
 	}
 }
 

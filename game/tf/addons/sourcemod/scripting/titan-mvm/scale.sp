@@ -289,7 +289,7 @@ void Scale_Update()
 	g_iScaleTier = tier;
 	g_fScaleProgress = progress;
 	health.FloatValue = aot > 0 ? ScaleAot_Health(aot, tier) : Scale_Health(defenders) * progress;
-	damage.FloatValue = Scale_Damage(defenders);
+	damage.FloatValue = aot > 0 ? ScaleAot_Damage(aot) : Scale_Damage(defenders);
 	Scale_SetAlive(alive);
 	// The robots per wave follow defenders who join mid-wave too (only up).
 	Scale_WaveDefenders(defenders);
@@ -297,7 +297,7 @@ void Scale_Update()
 	ScaleResult_Look();
 	if (aot > 0)
 	{
-		ScaleAot_Log(tier, health.FloatValue);
+		ScaleAot_Log(tier, health.FloatValue, damage.FloatValue);
 	}
 	if (defenders > 0)
 	{

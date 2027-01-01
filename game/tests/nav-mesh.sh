@@ -321,7 +321,8 @@ grep -aE '<BOT><(Red|Blue)>" stuck ' /tmp/play.log | sed -E 's/.*position "(-?[0
 sed -nE 's/^.*" killed "(.*)<[0-9]+><BOT>.*/\1/p' <<<"$KILLS" | sort | uniq -c | sort -rn
 echo "plugin errors:"; cat $SM/logs/errors_*.log 2>/dev/null | cut -c1-200 | sort | uniq -c | sort -rn | head -n 20 || true
 smlog | grep -aE 'Idle |detour' | tail -n 30 || true
-AGAIN=$(smlog | grep -acE 'Idle bots: .* spawns again' || true)
+smlog | grep -aoE 'got nowhere at .*' | sort | uniq -c | sort -rn | head -n 40 || true
+AGAIN=$(smlog | grep -acE 'Idle bots: .* got nowhere' || true)
 # No bot stays stuck: the longest run of stuck lines of one bot with no spawn in between, in seconds.
 LONGEST=$(python3 - /tmp/play.log <<'END'
 import re, sys
@@ -347,7 +348,7 @@ END
 )
 LATE=$(awk -v from="$(date -d "-$((FIGHT / 2)) seconds" +%H:%M:%S)" '$4 >= from' <<<"$KILLS" | grep -c . || true)
 echo "kills in the last $((FIGHT / 2)) seconds: $LATE; flags brought home: $(grep -acE '<BOT><.*"flagevent" \(event "captured"' /tmp/play.log || true)"
-echo "bots that spawned again: $AGAIN; longest time stuck: $LONGEST seconds"
+echo "bots that got nowhere: $AGAIN; longest time stuck: $LONGEST seconds"
 keep
 [[ $DUMMY == 0 ]] || die "bots killed the AFK dummies $DUMMY times"
 ! cat $SM/logs/errors_*.log 2>/dev/null | grep -aqE 'Idle bots: .*detour is missing' || die "a detour is missing"
@@ -368,7 +369,7 @@ cat >>"$GITHUB_STEP_SUMMARY" <<END
 | Our own account as a target (#1950) | $TARGET in the match with it, no Titan Bot beside it, and it left for a trade |
 | Kills in $FIGHT seconds | RED $RED, BLU $BLU |
 | Bots killed an AFK stand-in | $DUMMY times |
-| Bots stuck | $STUCK log lines, $LONGEST seconds at most; $AGAIN spawned again |
+| Bots stuck | $STUCK log lines, $LONGEST seconds at most; $AGAIN got nowhere and were moved |
 | $MAP.nav | $(stat -c %s "$OUT/$MAP.nav") bytes, sha256 \`$(sha256sum "$OUT/$MAP.nav" | cut -d' ' -f1)\` |
 END
 send quit

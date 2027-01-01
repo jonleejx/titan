@@ -79,7 +79,7 @@ int Scale_BigHealth(float base, float factor, float from, float share)
 }
 
 /**
- * Robot health for `players` on Attack on Teufort maps with x1000 (#6343): the first `free` players change nothing, each
+ * Robot health, or damage with `tier` 1.0, for `players` on Attack on Teufort maps with x1000 (#6343): the first `free` players change nothing, each
  * one after them adds `percent` percent times the mission's difficulty factor `tier`.
  */
 float Scale_TeamHealth(int players, int free, float percent, float tier)

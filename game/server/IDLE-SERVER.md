@@ -178,7 +178,7 @@ quests and challenges, because `bowl_alley_rc1` is in no other map list. It give
 
 One bot leaves for each player who joins a team, so there is always a free slot, and an empty server has no bots.
 Bots leave AFK players alone: they do not aim at them, and a stray hit does nothing. Players can still attack AFK
-players (`titan-server/idle-bots.sp`). A bot that gets nowhere for 30 seconds, such as at a locked door, spawns again. Bots
+players (`titan-server/idle-bots.sp`). A bot that gets nowhere for 30 seconds, such as at a locked door, spawns again, or goes to a teammate when it never got out of its spawn room. Bots
 do not go for the flag, so they keep fighting; players can still take it. The log line `Idle bots: ...` counts players and bots when that changes.
 
 Bots need a navigation mesh, `maps/<map>.nav`; without one, or with one made

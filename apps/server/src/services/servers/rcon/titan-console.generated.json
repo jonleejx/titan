@@ -2071,6 +2071,14 @@
 			"plugin": "titan-mvm"
 		},
 		{
+			"default": "5",
+			"description": "Attack on Teufort maps with TF2x1000: percent robot damage added per player after the second (0 off; needs titan_mvm_scale_aot)",
+			"max": "100",
+			"min": "0",
+			"name": "titan_mvm_scale_aot_damage",
+			"plugin": "titan-mvm"
+		},
+		{
 			"default": "20",
 			"description": "Robot and tank health factor on top of the defender scaling while TF2x1000 is on",
 			"max": "200",

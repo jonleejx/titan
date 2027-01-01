@@ -296,6 +296,10 @@ describe("robots, tanks and Legends with TF2x1000 (#1464, #1466)", () => {
 	test("Attack on Teufort maps have a scaling of their own with x1000 only, mvm_ maps never (#6343)", () => {
 		expect(scale).toContain('#include "scale-aot.sp"');
 		expect(aot).toContain('CreateConVar("titan_mvm_scale_aot", "50", ');
+		expect(aot).toContain('CreateConVar("titan_mvm_scale_aot_damage", "5", ');
+		expect(body(scale, "void Scale_Update()")).toContain(
+			"aot > 0 ? ScaleAot_Damage(aot) : Scale_Damage(defenders);"
+		);
 		const players = body(aot, "int ScaleAot_Players(bool on)");
 		for (const need of ["Scale_X1000()", "Mvm_IsAOT()", "Mvm_Playing()"]) {
 			expect(players).toContain(need);

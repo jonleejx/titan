@@ -300,6 +300,9 @@ void Test_TeamHealth()
 	AssertEq("six, expert", RoundToNearest(Scale_TeamHealth(6, 2, 50.0, 1.5) * 100.0), 400);
 	AssertEq("ten, advanced", RoundToNearest(Scale_TeamHealth(10, 2, 50.0, 1.3) * 100.0), 620);
 	AssertEq("0 percent is off", RoundToNearest(Scale_TeamHealth(10, 2, 0.0, 1.3) * 100.0), 100);
+	AssertEq("damage for two", RoundToNearest(Scale_TeamHealth(2, 2, 5.0, 1.0) * 100.0), 100);
+	AssertEq("damage for three", RoundToNearest(Scale_TeamHealth(3, 2, 5.0, 1.0) * 100.0), 105);
+	AssertEq("damage for ten", RoundToNearest(Scale_TeamHealth(10, 2, 5.0, 1.0) * 100.0), 140);
 	AssertEq("a plain robot", Scale_BossHealth(300.0, 3.6, 10000.0), 1080);
 	AssertEq("one at the limit", Scale_BossHealth(10000.0, 3.6, 10000.0), 36000);
 	AssertEq("a boss of 40,000 keeps its health", Scale_BossHealth(40000.0, 3.6, 10000.0), 40000);
