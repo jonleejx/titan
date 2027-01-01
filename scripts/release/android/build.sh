@@ -3,9 +3,26 @@
 # signature: sign.sh puts the real one on it. Needs `bun install` before it and
 # a GitHub Ubuntu runner (it removes tools to make room).
 #   build.sh <folder for the APK>
+# Push notifications (#6347) need EAS_PROJECT_ID (the Expo project) and
+# GOOGLE_SERVICES_BASE64 (Firebase's google-services.json in base64). With
+# neither, the app says that push is not available; only one is an error.
 set -euo pipefail
 out="${1:?usage: build.sh <out>}"
 mkdir -p "$out"
+
+if [ -n "${EAS_PROJECT_ID:-}${GOOGLE_SERVICES_BASE64:-}" ]; then
+	if ! grep -qxE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}' <<< "${EAS_PROJECT_ID:-}"; then
+		echo "::error::EAS_PROJECT_ID is missing or not a project id"
+		exit 1
+	fi
+	export GOOGLE_SERVICES_FILE="$RUNNER_TEMP/google-services.json"
+	if ! base64 -d <<< "${GOOGLE_SERVICES_BASE64:-}" > "$GOOGLE_SERVICES_FILE" ||
+		! jq -es 'any(.[].client[]; .client_info.android_client_info.package_name == "tf.titan.hype")' \
+			"$GOOGLE_SERVICES_FILE" > /dev/null; then
+		echo "::error::GOOGLE_SERVICES_BASE64 is missing or not for tf.titan.hype"
+		exit 1
+	fi
+fi
 
 # React Native 0.88 builds with Java 17.
 export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
@@ -40,4 +57,14 @@ if grep -q '^application-debuggable' <<< "$info"; then
 	echo "::error::this is a debug build"
 	exit 1
 fi
+push=off
+if [ -n "${GOOGLE_SERVICES_FILE:-}" ]; then
+	# Without either, the app starts and no push ever arrives.
+	"$tools/aapt2" dump resources "$apk" > "$RUNNER_TEMP/resources.txt"
+	grep -q 'string/google_app_id' "$RUNNER_TEMP/resources.txt"
+	unzip -p "$apk" assets/app.config |
+		jq -e --arg id "$EAS_PROJECT_ID" '.extra.eas.projectId == $id' > /dev/null
+	push=on
+fi
+echo "Push notifications: $push" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 ls -l "$apk"

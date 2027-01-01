@@ -1,7 +1,9 @@
 // Build-time Expo config on top of app.json. EAS_PROJECT_ID (from `eas init`,
 // or the EAS project page) is injected into `extra.eas.projectId`: push
-// tokens need it (lib/push.ts), also in local `expo run:*` builds. Build
-// config reads process.env directly (like next.config.ts / wxt.config.ts).
+// tokens need it (lib/push.ts), also in local `expo run:*` builds. Android
+// also needs Firebase: GOOGLE_SERVICES_FILE is the path of its
+// google-services.json. Build config reads process.env directly (like
+// next.config.ts / wxt.config.ts).
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
 /** URLs the bundle inlines (apps/native/.env.schema). */
@@ -51,10 +53,15 @@ function versionCode(version = "1.0.0"): number {
 export default ({ config }: ConfigContext): ExpoConfig => {
 	checkReleaseUrls(process.env.EAS_BUILD_PROFILE);
 	const projectId = process.env.EAS_PROJECT_ID?.trim();
+	const googleServicesFile = process.env.GOOGLE_SERVICES_FILE?.trim();
 	const extra = config.extra ?? {};
 	return {
 		...config,
-		android: { ...config.android, versionCode: versionCode(config.version) },
+		android: {
+			...config.android,
+			...(googleServicesFile ? { googleServicesFile } : {}),
+			versionCode: versionCode(config.version),
+		},
 		extra: projectId ? { ...extra, eas: { ...extra.eas, projectId } } : extra,
 		name: config.name ?? "titan.tf",
 		slug: config.slug ?? "hype",

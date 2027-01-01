@@ -283,8 +283,19 @@ Players download the Android app as an `.apk` from this repository's releases
 Every version is signed with the same key, because Android refuses an update
 with another one. It is in the environment `android-release`, with a copy
 outside GitHub; never make a new one. `scripts/release/android/certificate.sha256`
-is its public fingerprint, and a file with another one is not released. This
-build has no push notifications: they need a Firebase project.
+is its public fingerprint, and a file with another one is not released.
+
+Push notifications (#6347) need two settings of this repository. With neither,
+the app is built without push; with only one the build stops.
+
+- Variable `EAS_PROJECT_ID`: the id of the project on expo.dev.
+- Secret `GOOGLE_SERVICES_BASE64`: `google-services.json` of a Firebase project
+  with the Android app `tf.titan.hype`. Every APK holds this file; as a secret
+  its API key stays out of the public build log:
+  `base64 -w0 google-services.json | gh secret set GOOGLE_SERVICES_BASE64`.
+
+Firebase's service account key goes only into the Expo project (Credentials,
+Android, FCM V1), never into this repository.
 
 ### Stores (not in use)
 

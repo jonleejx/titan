@@ -5,7 +5,9 @@
 #
 #   build -> sign -> check -> publish
 #
-#   build    no secret, read-only token. Installs packages and builds.
+#   build    read-only token, and no secret but Firebase's file for push. Every
+#            APK holds that file; as a secret it stays out of the public log.
+#            Installs packages and builds.
 #   sign     the signing key (environment `android-release`, android-v* tags
 #            only), read-only token. Installs and builds nothing. Every version
 #            must carry this same key: Android refuses an update with another.
@@ -83,6 +85,9 @@ jobs:
           package-manager-cache: false
       - run: bun install --frozen-lockfile
       - name: Build the app
+        env: # push (#6347)
+          EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+          GOOGLE_SERVICES_BASE64: ${{ secrets.GOOGLE_SERVICES_BASE64 }}
         run: bash scripts/release/android/build.sh "$RUNNER_TEMP/apk"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
