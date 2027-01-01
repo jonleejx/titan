@@ -54,6 +54,7 @@ import {
 	joinLine,
 	onEveryServer,
 	shownStart,
+	startsSoon,
 } from "./utils";
 import { ViewTracker } from "./view-tracker";
 
@@ -171,6 +172,7 @@ function RegisterCard({
 					initial={event.myRsvp}
 					live={event.live}
 					signedIn={signedIn}
+					soon={startsSoon(event, now)}
 				/>
 			) : null}
 			{open && !event.canRegister ? (

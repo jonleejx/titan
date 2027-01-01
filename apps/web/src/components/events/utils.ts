@@ -245,6 +245,18 @@ export const RSVP_LABELS: Record<RsvpResponse, string> = {
 	yes: "Going",
 };
 
+/** Kept by the push-event-reminders job (EVENT_REMINDER_LEAD_MS). */
+export const REMINDER_NOTE = "We will remind you 30 minutes before it starts.";
+
+/** True when that moment has passed and the event has not started (#6443). */
+export function startsSoon(
+	event: Pick<EventItem, "startAt">,
+	now: number
+): boolean {
+	const left = Date.parse(event.startAt) - now;
+	return left > 0 && left < 30 * 60_000;
+}
+
 export { steamConnectUrl } from "@/lib/steam-connect";
 
 /** What an event without a banner of its own shows: the landing page's line-up. */
