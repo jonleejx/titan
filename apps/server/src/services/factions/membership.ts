@@ -33,6 +33,7 @@ import {
 	addMember,
 	type FactionActor,
 	holdFaction,
+	holdRequests,
 	loadFactionByTag,
 	mapDuplicate,
 	nameTaken,
@@ -178,6 +179,7 @@ async function fileRequest(
 	if ((faction.memberCount ?? 0) >= FACTION_MEMBER_CAP) {
 		throw factionFull(FACTION_MEMBER_CAP);
 	}
+	await holdRequests(actor, session);
 	const open = await FactionPendingModel.countDocuments(
 		{ kind: "request", userId: oid(actor.id), ...openPending(now) },
 		opts(session)

@@ -5,6 +5,7 @@
 // (factionCan / canKickRank) is exercised through the API, both the allowed
 // and the refused side.
 import { describe, expect, test } from "bun:test";
+import { FACTION_MAX_OPEN_REQUESTS } from "@hype/contracts/factions-limits";
 
 import {
 	call,
@@ -15,6 +16,7 @@ import {
 	FactionModel,
 	FactionPendingModel,
 	makeUser,
+	mongoose,
 	NotificationModel,
 	rankOf,
 } from "./factions-test-kit";
@@ -146,6 +148,28 @@ describe("join, request, invite", () => {
 		expect(
 			await FactionPendingModel.countDocuments({ userId: player.id })
 		).toBe(0);
+	});
+
+	test("two requests at once do not pass the limit of open ones", async () => {
+		const player = await makeUser();
+		const expiresAt = new Date(Date.now() + 86_400_000);
+		await FactionPendingModel.insertMany(
+			Array.from({ length: FACTION_MAX_OPEN_REQUESTS - 1 }, () => ({
+				expiresAt,
+				factionId: new mongoose.Types.ObjectId(),
+				kind: "request",
+				steamId: player.steamId,
+				userId: player.id,
+			}))
+		);
+		const owners = [await makeUser(), await makeUser()];
+		const two = await Promise.all(
+			owners.map((owner) => createFaction(owner, { joinMode: "request" }))
+		);
+		const answers = await Promise.all(
+			two.map(({ tag }) => call("POST", `/${tag}/join`, player))
+		);
+		expect(answers.map((res) => res.status).sort()).toEqual([200, 409]);
 	});
 
 	test("declined and withdrawn requests leave no row", async () => {

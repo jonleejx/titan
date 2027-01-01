@@ -30,6 +30,7 @@ import {
 } from "@hype/db";
 import { isDuplicateKeyError } from "@hype/db/lib/errors";
 
+import { lockSends } from "../support/mongo";
 import type { FactionLean, MemberLean } from "./dto";
 import {
 	alreadyInFaction,
@@ -251,6 +252,13 @@ export async function holdFaction(
 		throw factionChanged();
 	}
 }
+
+/**
+ * Before the player's open requests are counted: of two requests at once, also
+ * to two factions, one runs again and then counts the other.
+ */
+export const holdRequests = (actor: FactionActor, session: Session) =>
+	lockSends(`faction-requests:${actor.id}`, session);
 
 export const openPending = (now: Date) => ({ expiresAt: { $gt: now } });
 
