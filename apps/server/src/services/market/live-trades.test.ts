@@ -303,6 +303,23 @@ describe("at the table", () => {
 		expect(await readTable(id, stranger.userId)).toBeNull();
 	});
 
+	test("an old stack stays off the table (#6582)", async () => {
+		const red = await onlineUser("red");
+		const blu = await onlineUser("blu");
+		const hat = await makeItem();
+		const row = await giveItem(red, hat._id);
+		await InventoryItemModel.updateOne(
+			{ _id: row._id },
+			{ $set: { quantity: 3 } }
+		);
+		const id = await openTable(red, blu);
+		expect(
+			await codeOf(
+				press(red, id, { itemId: String(row._id), type: "add_item" })
+			)
+		).toBe("ITEM_STACK");
+	});
+
 	test("changes at the same moment are all kept", async () => {
 		const { blu, id, red } = await dealt();
 		await Promise.all([

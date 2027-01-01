@@ -65,7 +65,9 @@ describe("an old stack", () => {
 			event: "destroyed",
 			itemId: item._id,
 		}).lean();
-		expect(ends).toHaveLength(1);
+		// Every unit has its own end, under its own serial (#6581).
+		expect(ends).toHaveLength(3);
+		expect(new Set(ends.map((end) => end.serial)).size).toBe(3);
 	});
 
 	test("sold several times at once never pays for more than it holds", async () => {
