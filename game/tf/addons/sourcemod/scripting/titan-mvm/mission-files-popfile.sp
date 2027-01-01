@@ -3,16 +3,21 @@
 
 #define MISSION_FILES_LINE 2048
 
-/** Queues the custom files a popfile names: models, materials, icons, sounds, particles, #base. */
-void MissionFiles_ReadPopfile(const char[] path)
+/**
+ * Queues the custom files a popfile names: models, materials, icons, sounds, particles, #base. Reads at most `lines`
+ * lines from the place `at` on and moves it; 0 reads to the end. True when nothing is left.
+ */
+bool MissionFiles_ReadPopfile(const char[] path, int &at, int lines)
 {
-	if (!PopLines_Open(path))
+	if (!PopLines_Open(path, "GAME", at))
 	{
 		MissionFiles_Missing(path);
-		return;
+		return true;
 	}
+	int left = lines;
+	bool more;
 	char line[MISSION_FILES_LINE], key[64], value[PLATFORM_MAX_PATH], other[PLATFORM_MAX_PATH];
-	while (PopLines_Next(line, sizeof(line)))
+	while ((lines == 0 || left-- > 0) && (more = PopLines_Next(line, sizeof(line))))
 	{
 		MissionFiles_Uncomment(line);
 		TrimString(line);
@@ -36,7 +41,9 @@ void MissionFiles_ReadPopfile(const char[] path)
 			MissionFiles_ScanLine(line);
 		}
 	}
+	at = PopLines_At();
 	PopLines_Close();
+	return !more;
 }
 
 /** Every ClassIcon of a line: some missions write a whole robot on one line (titantf/titan#2257). */

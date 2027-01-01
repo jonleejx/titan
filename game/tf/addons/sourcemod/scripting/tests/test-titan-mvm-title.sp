@@ -28,6 +28,7 @@ public void OnPluginStart()
 	Tests_Run("Title_OfMap", Test_OfMap);
 	Tests_Run("Title_Find", Test_Find);
 	Tests_Run("PopLines_Next", Test_Lines);
+	Tests_Run("PopLines_At", Test_LinesInParts);
 	Tests_End();
 }
 
@@ -124,4 +125,57 @@ void Test_Lines()
 	AssertTrue("all of them", lines > POPLINES_BLOCK / sizeof(line));
 	AssertFalse("nothing after it is closed", PopLines_Next(line, sizeof(line)));
 	AssertFalse("no such file", PopLines_Open(path));
+}
+
+/** The same lines when the file is closed after every few of them and opened again at that place. */
+void Test_LinesInParts()
+{
+	char path[PLATFORM_MAX_PATH], line[64];
+	BuildPath(Path_SM, path, sizeof(path), "data/titan-mvm-parts-test.pop");
+	File file = OpenFile(path, "w");
+	file.WriteString("WaveSchedule\r\n\n{\n", false);
+	for (int i = 0; i < 600; i++)
+	{
+		file.WriteLine("\tTFBot %d // a robot", i);
+	}
+	file.WriteString("}", false);
+	delete file;
+
+	ArrayList whole = new ArrayList(ByteCountToCells(sizeof(line)));
+	PopLines_Open(path);
+	while (PopLines_Next(line, sizeof(line)))
+	{
+		whole.PushString(line);
+	}
+	PopLines_Close();
+	int at, next, parts;
+	bool same = true, more = true;
+	char expected[64];
+	while (more && same && parts < 1000)
+	{
+		same = PopLines_Open(path, "GAME", at);
+		for (int i = 0; i < 7 && same && more; i++)
+		{
+			more = PopLines_Next(line, sizeof(line));
+			if (more)
+			{
+				same = next < whole.Length;
+				if (same)
+				{
+					whole.GetString(next++, expected, sizeof(expected));
+					same = StrEqual(line, expected);
+				}
+			}
+		}
+		at = PopLines_At();
+		PopLines_Close();
+		parts++;
+	}
+	int lines = whole.Length;
+	delete whole;
+	DeleteFile(path);
+	AssertEq("lines of the file", lines, 604);
+	AssertTrue("the same lines", same);
+	AssertEq("all of them", next, lines);
+	AssertEq("no place without a file", PopLines_At(), 0);
 }

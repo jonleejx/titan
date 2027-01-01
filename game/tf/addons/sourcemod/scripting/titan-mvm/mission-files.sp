@@ -20,8 +20,12 @@
 
 static const char g_sMissionFilesTypes[][] = { ".mdl", ".vmt", ".vtf", ".wav", ".mp3", ".pcf" };
 
+/** Lower-case mission -> files of its own (MissionFiles_Weigh). */
+static StringMap g_hMissionFilesWeights;
 StringMap g_hMissionFilesSeen;
 ArrayList g_hMissionFilesQueue;
+/** Goes up with every new search: the one before it has lost its queue. */
+int g_iMissionFilesSearch;
 ArrayList g_hMissionFilesFolders;
 int g_iMissionFilesDownloads;
 /** The files found now go in the download list; the others are counted in g_iMissionFilesLater. */
@@ -40,6 +44,7 @@ char g_sMissionFilesFull[PLATFORM_MAX_PATH + 32];
 
 void MissionFiles_OnMapStart()
 {
+	MissionWalk_Stop();
 	ArrayList popfiles = Mvm_Playing() ? Mission_CurrentPopfiles() : null;
 	if (popfiles == null || popfiles.Length == 0)
 	{
@@ -96,31 +101,32 @@ void MissionFiles_OnMapStart()
 	delete g_hMissionFilesQueue;
 }
 
-/** Players switched to this mission: its files go in the download list too. */
-void MissionFiles_AddMission(const char[] popfile)
+/** The files MissionFiles_Weigh counted for a mission before; false when it did not yet. */
+bool MissionFiles_Weight(const char[] popfile, int &files)
 {
-	g_bMissionFilesBare = MissionFiles_Weigh(popfile) > OFFER_MOST;
-	MissionFiles_Reset();
-	g_bMissionFilesOffer = true;
-	MissionFiles_QueueMission(popfile);
-	MissionFiles_Work(0);
-	delete g_hMissionFilesSeen;
-	delete g_hMissionFilesQueue;
+	char key[PLATFORM_MAX_PATH];
+	strcopy(key, sizeof(key), popfile);
+	Mission_Lower(key);
+	return g_hMissionFilesWeights != null && g_hMissionFilesWeights.GetValue(key, files);
+}
+
+void MissionFiles_KeepWeight(const char[] popfile, int files)
+{
+	if (g_hMissionFilesWeights == null)
+	{
+		g_hMissionFilesWeights = new StringMap();
+	}
+	char key[PLATFORM_MAX_PATH];
+	strcopy(key, sizeof(key), popfile);
+	Mission_Lower(key);
+	g_hMissionFilesWeights.SetValue(key, files);
 }
 
 /** How many files of its own a mission would put in the download list. Remembered: the search reads every one. */
 int MissionFiles_Weigh(const char[] popfile)
 {
-	static StringMap weights;
-	if (weights == null)
-	{
-		weights = new StringMap();
-	}
-	char key[PLATFORM_MAX_PATH];
-	strcopy(key, sizeof(key), popfile);
-	Mission_Lower(key);
 	int files;
-	if (weights.GetValue(key, files))
+	if (MissionFiles_Weight(popfile, files))
 	{
 		return files;
 	}
@@ -130,7 +136,7 @@ int MissionFiles_Weigh(const char[] popfile)
 	MissionFiles_Work(0);
 	g_bMissionFilesCount = false;
 	files = g_iMissionFilesDownloads;
-	weights.SetValue(key, files);
+	MissionFiles_KeepWeight(popfile, files);
 	delete g_hMissionFilesSeen;
 	delete g_hMissionFilesQueue;
 	return files;
@@ -150,14 +156,16 @@ int MissionFiles_Work(int from)
 	int i = from;
 	for (; i < g_hMissionFilesQueue.Length; i++)
 	{
+		int at;
 		g_hMissionFilesQueue.GetString(i, entry, sizeof(entry));
-		MissionFiles_Process(entry);
+		MissionFiles_Process(entry, at, 0);
 	}
 	return i;
 }
 
 void MissionFiles_Reset()
 {
+	g_iMissionFilesSearch++;
 	delete g_hMissionFilesSeen;
 	g_hMissionFilesSeen = new StringMap();
 	delete g_hMissionFilesQueue;
@@ -205,19 +213,19 @@ void MissionFiles_Queue(const char[] path, bool quiet)
 	g_hMissionFilesQueue.PushString(entry);
 }
 
-void MissionFiles_Process(const char[] entry)
+/** Looks at one file of the queue; `at` and `lines` are those of MissionFiles_ReadPopfile. True when it is done. */
+bool MissionFiles_Process(const char[] entry, int &at, int lines)
 {
 	bool quiet = entry[0] == '?';
 	char path[PLATFORM_MAX_PATH];
 	strcopy(path, sizeof(path), entry[quiet ? 1 : 0]);
 	if (MissionFiles_EndsWith(path, ".pop"))
 	{
-		MissionFiles_ReadPopfile(path);
-		return;
+		return MissionFiles_ReadPopfile(path, at, lines);
 	}
 	if (MissionFiles_IsStockPicture(path))
 	{
-		return;
+		return true;
 	}
 	char disk[PLATFORM_MAX_PATH], name[PLATFORM_MAX_PATH];
 	int found = MissionFiles_Find(path, disk, name);
@@ -227,7 +235,7 @@ void MissionFiles_Process(const char[] entry)
 	}
 	if (found != 1)
 	{
-		return;
+		return true;
 	}
 	MissionFiles_Download(name);
 	if (MissionFiles_EndsWith(name, ".mdl"))
@@ -246,6 +254,7 @@ void MissionFiles_Process(const char[] entry)
 	{
 		PrecacheGeneric(name, true);
 	}
+	return true;
 }
 
 /**

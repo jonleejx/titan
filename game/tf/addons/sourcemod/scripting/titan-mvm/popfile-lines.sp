@@ -9,12 +9,25 @@ static char s_PopBlock[POPLINES_BLOCK];
 static int s_iPopAt;  // the next byte of the block
 static int s_iPopLen; // the bytes in the block
 
-/** False when there is no such file. It may be loose, in the map or in a VPK. `search` is OpenFile's search path. */
-bool PopLines_Open(const char[] path, const char[] search = "GAME")
+/**
+ * False when there is no such file. It may be loose, in the map or in a VPK. `search` is OpenFile's search path.
+ * `from` is a place PopLines_At gave: the lines go on there.
+ */
+bool PopLines_Open(const char[] path, const char[] search = "GAME", int from = 0)
 {
 	PopLines_Close();
 	s_PopFile = OpenFile(path, "r", true, search);
+	if (s_PopFile != null && from > 0 && !s_PopFile.Seek(from, SEEK_SET))
+	{
+		PopLines_Close();
+	}
 	return s_PopFile != null;
+}
+
+/** The place in the open file where the next line starts. */
+int PopLines_At()
+{
+	return s_PopFile == null ? 0 : s_PopFile.Position - (s_iPopLen - s_iPopAt);
 }
 
 /** The next line with its line end; false after the last one. The rest of a line that does not fit is the next line. */
@@ -49,5 +62,9 @@ static bool PopLines_Fill()
 {
 	s_iPopAt = 0;
 	s_iPopLen = s_PopFile == null ? 0 : s_PopFile.ReadString(s_PopBlock, sizeof(s_PopBlock), sizeof(s_PopBlock));
+	if (s_iPopLen < 0)
+	{
+		s_iPopLen = 0;
+	}
 	return s_iPopLen > 0;
 }

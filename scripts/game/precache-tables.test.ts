@@ -89,8 +89,8 @@ describe("precache table room (#1579)", () => {
 	test("a mission of many files leaves its robot pictures out of the download list (#1690)", () => {
 		const files = read("titan-mvm/mission-files.sp");
 		// After a switch, and for the mission a map starts with. Counting resets the search, so it comes first.
-		expect(files).toContain(
-			"g_bMissionFilesBare = MissionFiles_Weigh(popfile) > OFFER_MOST;\n\tMissionFiles_Reset();"
+		expect(read("titan-mvm/mission-files-walk.sp")).toContain(
+			"g_bMissionFilesBare = files > OFFER_MOST;\n\tMissionFiles_Reset();"
 		);
 		expect(files).toContain(
 			"if (MissionOffer_Wants(name) && MissionFiles_Weigh(name) > OFFER_MOST)\n\t\t{\n\t\t\tg_bMissionFilesBare = true;\n\t\t}\n\t}\n\tMissionFiles_Reset();"

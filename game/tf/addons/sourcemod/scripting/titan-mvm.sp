@@ -7,15 +7,14 @@
 // Modules (titan-mvm/*.sp), those whose name does not say enough:
 // scale-big: less of the x1000 factor for robots with very high health. scale-result: one log line for every wave that
 // ends, on every map (#1855). tank-line and tank-line-pure: the health of a new tank in chat and in the HUD (#1694).
-// mission-files: custom files of the map's missions, downloaded and precached (#890, #1690). mission-pool, -list and
+// mission-files: custom files of the map's missions, downloaded and precached (#890, #1690); -walk: after a switch. mission-pool, -list and
 // -files: the missions staff switched on for this server, and files that do not ship with it (#1488). ma-intel lets RED
 // humans take the buff intel of the Machine Attacks maps (#987); ma-bonus, -pure: one on other maps (#1792). chaos, -*:
 // Chaos mode in every MvM game (#1645), voted on with !chaos, with an effect vote every minute (#693). chaos-mission:
 // where Chaos may run, judged on the mission running now (#1291). ma-vanilla: which Machine Attacks features run on the
 // map (#307, #1345), with a log line per map; ma-robots: robot settings there that TF2 refuses (#5436); ma-pens: robots in a pen wall (#5730). ready: AFK
-// defenders are readied up between waves (#1154). fast: 30,000
-// starting cash and waves that ready up on their own (!fastmode, #1150). stall: staff alert for a wave that is stuck
-// (#411). cash: MvM cash past TF2's 30,000 cap (CTFPlayer::AddCurrency detour, #1381). cash-keep: cash given by Set
+// defenders are readied up between waves (#1154). fast: 30,000 starting cash and waves that ready up on their own (!fastmode, #1150).
+// stall: staff alert for a wave that is stuck (#411). cash: MvM cash past TF2's 30,000 cap (CTFPlayer::AddCurrency detour, #1381). cash-keep: cash given by Set
 // Cash or a Cash Pack stays after a lost wave (TitanMvm_GiveCash, #1327). cash-carry, -pure: a Cash Pack used in setup
 // carries over when the mission changes first (#1539). cash-reach: every class collects money from as far as a Scout
 // (#2903). bullets and bullet-limit: a gun fires at most 3 times its bullets, with the same damage. On Machine Attacks
@@ -107,6 +106,7 @@
 #include "titan-mvm/upgrade-files.sp"
 #include "titan-mvm/mission-files.sp"
 #include "titan-mvm/mission-files-assets.sp"
+#include "titan-mvm/mission-files-walk.sp"
 #include "titan-mvm/scale-pure.sp"
 #include "titan-mvm/scale.sp"
 #include "titan-mvm/scale-x1000.sp"

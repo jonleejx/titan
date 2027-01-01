@@ -7,13 +7,13 @@
 // Half of the missions bring 10 files or fewer, but one in twenty more than 200, a wait of a minute for a new player.
 // So a map does not start by chance with a mission of more than OFFER_MOST files. Players can still switch to it.
 //
-// After a switch to another mission its files go in the list at once, for everyone who joins from then on. Players
+// After a switch to another mission its files go in the list within seconds (mission-files-walk.sp), for everyone who joins from then on. Players
 // who are here already and do not have Titan Launcher are told how to get them. The missions switched to are kept in
 // OFFER_FILE without player data, "<unix time> <mission>" per line.
 //
 // Log lines (grep "mission files:"):
 //   mission files: <mission> brings <n> files of its own, so this map starts with <mission> (<n> files)
-//   mission files: a switch to <mission> put <n> more files in the download list
+//   mission files: a switch to <mission> put <n> more files in the download list, in <n> frames of at most <ms> ms
 
 #include <titan/common/launcher-files>
 #include "mission-files-offer-pure.sp"
@@ -120,6 +120,10 @@ bool MissionOffer_Wants(const char[] popfile)
 
 public Action MissionOffer_Look(Handle timer)
 {
+	if (MissionWalk_Running())
+	{
+		return Plugin_Continue; // a newer switch waits for the files of this one
+	}
 	char running[PLATFORM_MAX_PATH];
 	Mvm_Popfile(running, sizeof(running));
 	if (running[0] == '\0' || StrEqual(running, s_sOfferLast, false))
@@ -146,22 +150,16 @@ public Action MissionOffer_Look(Handle timer)
 	if (!s_OfferListed.GetValue(key, listed))
 	{
 		s_OfferListed.SetValue(key, true);
-		MissionOffer_Add(running);
+		MissionWalk_Start(running);
 	}
 	return Plugin_Continue;
 }
 
-static void MissionOffer_Add(const char[] popfile)
+/** The files of a mission somebody switched to are in the download list now (mission-files-walk.sp). */
+void MissionOffer_Added(const char[] popfile, int added, int frames, float longest)
 {
-	int table = FindStringTable("downloadables");
-	if (table == INVALID_STRING_TABLE)
-	{
-		return;
-	}
-	int before = GetStringTableNumStrings(table);
-	MissionFiles_AddMission(popfile);
-	int added = GetStringTableNumStrings(table) - before;
-	LogMessage("mission files: a switch to %s put %d more files in the download list", popfile, added);
+	LogMessage("mission files: a switch to %s put %d more files in the download list, in %d frames of at most %.1f ms",
+		popfile, added, frames, longest);
 	if (added <= 0)
 	{
 		return;
