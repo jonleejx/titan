@@ -308,6 +308,19 @@ describe("an invite", () => {
 		expect((await list(ben)).groups).toEqual([]);
 	});
 
+	test("waits in no bell after a block, either way", async () => {
+		const [ana, ben, cleo] = await Promise.all([player(), player(), player()]);
+		await Promise.all([askFirst(ben), askFirst(cleo)]);
+		const { id } = await start(ana, [ben, cleo]);
+		const waiting = () =>
+			Promise.all([inviteBells(ben, id), inviteBells(cleo, id)]);
+		expect(await waiting()).toEqual([1, 1]);
+		await block(ben, ana);
+		await block(ana, cleo);
+		expect(await waiting()).toEqual([0, 0]);
+		expect((await list(ben)).invites).toEqual([]);
+	});
+
 	test("is only for the player it names", async () => {
 		const [ana, ben, eve] = await Promise.all([player(), player(), player()]);
 		await askFirst(ben);

@@ -297,7 +297,9 @@ describe("who can write", () => {
 	test("a block stops both, and the conversation stays readable", async () => {
 		const [ana, ben] = await pair();
 		await written(ana, ben, "before the block");
+		expect(await bells(ana, ben, { read: false })).toBe(1);
 		await block(ben, ana);
+		expect(await bells(ana, ben, { read: false })).toBe(0);
 		await refused(await write(ana, ben, "again"), 403, "BLOCKED");
 		await refused(await write(ben, ana, "again"), 403, "BLOCKED");
 		expect((await read(ana, ben)).stop).toBe("blocked");

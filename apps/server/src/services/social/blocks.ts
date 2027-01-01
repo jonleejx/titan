@@ -3,7 +3,7 @@
 // Blocking removes the follows between the two players, both ways, so the
 // blocked player leaves the blocker's Following feed and followers list, and
 // ends the friend requests, the party and guild invites and the marriage
-// proposals between them.
+// proposals between them. The bells that wait for an answer are read.
 import {
 	BLOCK_MAX,
 	type BlockListPage,
@@ -23,12 +23,15 @@ import { cursorFilter, cursorPage } from "@hype/db/lib/pagination";
 import { log } from "evlog";
 
 import { endProposals } from "../chat/weddings";
+import { markSeenElsewhere } from "../core/notifications-read";
 import { endGuildInvites } from "../guilds/blocked";
 import { endPartyAsks } from "../servers/party/blocked";
 import { type AuthorSummary, loadAuthors } from "./authors";
 import { SocialError } from "./errors";
 import { userBySteamId } from "./follows";
 import { clearFriendRequestBell, quietly } from "./friend-notices";
+import { GROUP_INVITE_NOTICE } from "./groups/bells";
+import { MESSAGE_NOTICE } from "./messages/send";
 import { countUnfollows } from "./profile-insights/unfollows";
 
 type ObjectId = mongoose.Types.ObjectId;
@@ -80,6 +83,27 @@ async function insertBlock(blockerId: ObjectId, blockedId: ObjectId) {
 }
 
 /**
+ * Reads the bells of what a block hides: the group invites between the two,
+ * and for the one who blocked the other's private messages. They would wait
+ * for an invite that is not in the list and a message that no longer counts.
+ */
+async function clearHiddenBells(
+	blockerId: ObjectId,
+	blockedId: ObjectId
+): Promise<void> {
+	await Promise.all([
+		markSeenElsewhere(blockerId, {
+			senderId: blockedId,
+			type: { $in: [GROUP_INVITE_NOTICE, MESSAGE_NOTICE] },
+		}),
+		markSeenElsewhere(blockedId, {
+			senderId: blockerId,
+			type: GROUP_INVITE_NOTICE,
+		}),
+	]);
+}
+
+/**
  * Blocks, then ends what was open between the two. That part runs for a block
  * that exists too: a call that broke off after the block left it undone, and
  * pressing Block again has to finish it (#6663).
@@ -104,6 +128,7 @@ async function addBlock(blockerId: ObjectId, blockedId: ObjectId) {
 		endProposals(blockerId, blockedId),
 		quietly(clearFriendRequestBell(blockerId, blockedId)),
 		quietly(clearFriendRequestBell(blockedId, blockerId)),
+		quietly(clearHiddenBells(blockerId, blockedId)),
 	]);
 }
 
