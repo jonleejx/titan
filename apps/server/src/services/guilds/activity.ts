@@ -104,7 +104,21 @@ async function backfillJoins(guild: GuildLean): Promise<void> {
 	}
 }
 
-/** The viewer is a member of `guild`. */
+/** The guilds whose missing lines this process has written. */
+const backfilled = new Set<string>();
+
+/**
+ * Once per guild: everybody who joins now gets a line with it, so there is
+ * nothing to look for on the next visits (#1459).
+ */
+async function backfillOnce(guild: GuildLean): Promise<void> {
+	const key = String(guild._id);
+	if (!backfilled.has(key)) {
+		await backfillJoins(guild);
+		backfilled.add(key);
+	}
+}
+
 /** Who reads the members' lines of the log too: a member, and root (#5077). */
 async function readsAll(
 	guild: GuildLean,
@@ -186,20 +200,37 @@ export async function guildActivity(
 	{ cursor, limit }: { cursor?: string; limit: number }
 ): Promise<GuildActivity> {
 	const guild = await loadGuildByTag(tag);
-	const [all, hidden] = await Promise.all([
+	const linesWithout = async (
+		filled: Promise<[boolean, unknown]>,
+		finders: readonly ObjectId[]
+	) => {
+		const [all] = await filled;
+		return await GuildEventModel.find({
+			$nor: [{ kind: "drop", userId: { $in: finders } }],
+			guildId: guild._id,
+			...(cursor ? { _id: { $lt: oid(cursor) } } : {}),
+			...(all ? {} : { kind: { $nin: [...GUILD_MEMBER_EVENT_KINDS] } }),
+		})
+			.sort({ _id: -1 })
+			.limit(limit + 1)
+			.lean<EventLean[]>();
+	};
+	const ready = Promise.all([
 		readsAll(guild, viewer),
-		hiddenFinders(guild._id),
-		cursor ? undefined : backfillJoins(guild),
+		cursor ? undefined : backfillOnce(guild),
 	]);
-	const rows = await GuildEventModel.find({
-		$nor: [{ kind: "drop", userId: { $in: hidden } }],
-		guildId: guild._id,
-		...(cursor ? { _id: { $lt: oid(cursor) } } : {}),
-		...(all ? {} : { kind: { $nin: [...GUILD_MEMBER_EVENT_KINDS] } }),
-	})
-		.sort({ _id: -1 })
-		.limit(limit + 1)
-		.lean<EventLean[]>();
+	// Most pages hold no find of a player who hides theirs, so the lines are
+	// read while that is looked up, and again only for a page that does (#1459).
+	const [hidden, lines] = await Promise.all([
+		hiddenFinders(guild._id),
+		linesWithout(ready, []),
+	]);
+	const hiding = new Set(hidden.map(String));
+	const rows = lines.some(
+		(r) => r.kind === "drop" && hiding.has(String(r.userId))
+	)
+		? await linesWithout(ready, hidden)
+		: lines;
 	const page = rows.slice(0, limit);
 	const [cards, drops] = await Promise.all([
 		loadUserCards(page.flatMap((r) => [r.userId, r.byId])),

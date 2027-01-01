@@ -10,7 +10,7 @@ import {
 	type SitemapCollection,
 } from "@hype/contracts/seo-sitemap";
 
-import { cached } from "../stats/cache";
+import { cached, STALE_MS } from "../stats/cache";
 import { oneAtATime } from "./one-at-a-time";
 import { newestDate } from "./sitemap-dates";
 import {
@@ -34,8 +34,17 @@ const CACHE_PREFIX = "seo-sitemap:";
 /** Profile pages are built one after the other, however many are asked for. */
 const buildProfilePage = oneAtATime();
 
+/**
+ * After that the last list is still answered while a new one is read (#1459).
+ * Not for the profile pages: a player who hides must leave those on time.
+ */
 const small = (type: SmallCollection): Promise<SourceRow[]> =>
-	cached(`${CACHE_PREFIX}${type}`, SITEMAP_TTL_MS, SMALL_SOURCES[type]);
+	cached(
+		`${CACHE_PREFIX}${type}`,
+		SITEMAP_TTL_MS,
+		SMALL_SOURCES[type],
+		STALE_MS
+	);
 
 function smallChunks(
 	type: SmallCollection,

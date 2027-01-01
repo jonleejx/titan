@@ -124,17 +124,34 @@ async function releaseVersion(): Promise<string | null> {
 	}
 }
 
-async function readSiteVersion(): Promise<SiteVersion> {
-	const [server, web, version] = await Promise.all([
-		ownBuild(),
+const DOCS_UNKNOWN = "docs address unknown (web build not read)";
+/** Where the docs were at the last read. */
+let lastDocsUrl: string | null = null;
+
+/** The web's build and the docs', whose address is in the web's. */
+async function webAndDocs() {
+	// The address hardly ever changes: both are asked at once (#1459).
+	const guess = lastDocsUrl;
+	const [web, guessed] = await Promise.all([
 		fetchBuild(SITE_ORIGIN),
-		releaseVersion(),
+		guess ? fetchBuild(guess) : null,
 	]);
 	const docsUrl = typeof web === "string" ? null : (web.docsUrl ?? null);
+	if (!(docsUrl && ORIGIN_RE.test(docsUrl))) {
+		return { docs: DOCS_UNKNOWN, web };
+	}
+	lastDocsUrl = docsUrl;
 	const docs =
-		docsUrl && ORIGIN_RE.test(docsUrl)
-			? await fetchBuild(docsUrl)
-			: "docs address unknown (web build not read)";
+		guessed && docsUrl === guess ? guessed : await fetchBuild(docsUrl);
+	return { docs, web };
+}
+
+async function readSiteVersion(): Promise<SiteVersion> {
+	const [server, { docs, web }, version] = await Promise.all([
+		ownBuild(),
+		webAndDocs(),
+		releaseVersion(),
+	]);
 	const commit = server?.commit ?? null;
 	const source = commit ? (server?.source ?? null) : null;
 	return {

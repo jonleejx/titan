@@ -218,39 +218,52 @@ async function tagOf(guildId: ObjectId | undefined): Promise<string | null> {
 	return row?.tag ?? null;
 }
 
+/**
+ * What `viewer` is in `guild`, and what only its officers see. One chain of
+ * its own, next to the members (#1459).
+ */
+async function viewerOf(guild: GuildLean, viewer: GuildViewer | null) {
+	const member = viewer
+		? await GuildMemberModel.findOne({
+				userId: new mongoose.Types.ObjectId(viewer.id),
+			})
+				.select("guildId rank")
+				.lean<{ guildId: ObjectId; rank: GuildRank }>()
+		: null;
+	const inThis = member && String(member.guildId) === String(guild._id);
+	const rank = inThis ? member.rank : null;
+	// Root runs the members and settings of every guild (#5077); the owner does already.
+	const manage = rank !== "owner" && opensEveryPage(shownRole(viewer?.role));
+	// Officers, the owner and root see the open invites and requests.
+	const showPending =
+		manage || guildCan(rank, "invite") || guildCan(rank, "requests");
+	const [pending, guildTag] = await Promise.all([
+		showPending ? pendingOf(guild) : null,
+		inThis ? guild.tag : tagOf(member?.guildId),
+	]);
+	return { guildTag, inAny: Boolean(member), manage, pending, rank };
+}
+
 /** GET /api/guilds/:tag */
 export async function getGuildDetail(
 	tag: string,
 	viewer: GuildViewer | null
 ): Promise<GuildDetail> {
 	const guild = await loadGuildByTag(tag);
-	const viewerId = viewer ? new mongoose.Types.ObjectId(viewer.id) : null;
-	const [members, position, viewerMember, viewerPending] = await Promise.all([
+	const [members, position, seenBy, viewerPending] = await Promise.all([
 		membersOf(guild),
 		leaderboardPosition(guild),
-		viewerId
-			? GuildMemberModel.findOne({ userId: viewerId })
-					.select("guildId rank")
-					.lean<{ guildId: ObjectId; rank: GuildRank }>()
-			: null,
-		viewerId
+		viewerOf(guild, viewer),
+		viewer
 			? GuildPendingModel.findOne({
 					expiresAt: { $gt: new Date() },
 					guildId: guild._id,
-					userId: viewerId,
+					userId: new mongoose.Types.ObjectId(viewer.id),
 				})
 					.select("kind")
 					.lean<{ kind: "invite" | "request" }>()
 			: null,
 	]);
-	const inThis =
-		viewerMember && String(viewerMember.guildId) === String(guild._id);
-	const rank = inThis ? viewerMember.rank : null;
-	// Root runs the members and settings of every guild (#5077); the owner does already.
-	const manage = rank !== "owner" && opensEveryPage(shownRole(viewer?.role));
-	// Officers, the owner and root see the open invites and requests.
-	const showPending =
-		manage || guildCan(rank, "invite") || guildCan(rank, "requests");
 	const owner = members.find((m) => m.rank === "owner");
 	return {
 		guild: {
@@ -266,16 +279,16 @@ export async function getGuildDetail(
 				: null,
 		},
 		members,
-		pending: showPending ? await pendingOf(guild) : null,
+		pending: seenBy.pending,
 		viewer: {
-			canJoin: Boolean(viewer) && !viewerMember,
-			guildTag: inThis ? guild.tag : await tagOf(viewerMember?.guildId),
+			canJoin: Boolean(viewer) && !seenBy.inAny,
+			guildTag: seenBy.guildTag,
 			pending: viewerPending?.kind ?? null,
-			rank,
+			rank: seenBy.rank,
 			signedIn: Boolean(viewer),
 			staff: {
 				disband: hasRole(shownRole(viewer?.role), "admin"),
-				manage,
+				manage: seenBy.manage,
 				rename: hasRole(shownRole(viewer?.role), "mod"),
 			},
 			userId: viewer?.id ?? null,

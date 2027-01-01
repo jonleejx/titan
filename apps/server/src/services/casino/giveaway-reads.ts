@@ -259,17 +259,22 @@ export async function giveawayDetail(
 	if (!doc || access === "none") {
 		return null;
 	}
-	const [row] = await toRows([doc]);
-	if (!row) {
-		return null;
-	}
-	const [entered, postId, member] = await Promise.all([
+	// All at once: none of these needs the row (#1459).
+	const [[row], entered, postId, member] = await Promise.all([
+		toRows([doc]),
 		viewer
 			? GiveawayEntryModel.exists({ giveawayId: doc._id, userId: viewer.id })
 			: null,
-		giveawayPostId(row.id, doc.startedAt ?? doc.endsAt, Boolean(doc.guildOnly)),
+		giveawayPostId(
+			String(doc._id),
+			doc.startedAt ?? doc.endsAt,
+			Boolean(doc.guildOnly)
+		),
 		doc.guildOnly && access === "write" ? membershipOf(viewer) : null,
 	]);
+	if (!row) {
+		return null;
+	}
 	const ended = doc.status === "ended";
 	return {
 		...row,

@@ -100,25 +100,28 @@ export async function ownViews(
 /** One page of a player's own pets, the worn one, and what they can feed, hatch and put on. */
 export async function myPets(userId: Id, page: number): Promise<PetsResponse> {
 	const filter = livePets({ userId });
-	const [wornId, total, stock, titles] = await Promise.all([
-		activePet(userId),
-		InventoryItemModel.countDocuments(filter),
-		petStock(userId),
-		petTitleStock(userId),
-	]);
-	const [rows, wornOne] = await Promise.all([
+	const [rows, wornId, total, stock, titles] = await Promise.all([
 		InventoryItemModel.find(filter, PET_ROW_FIELDS)
 			.sort({ "pet.xp": -1, _id: 1 })
 			.skip((page - 1) * PETS_PER_PAGE)
 			.limit(PETS_PER_PAGE)
 			.lean<PetRow[]>(),
-		wornRow(userId, wornId),
+		activePet(userId),
+		InventoryItemModel.countDocuments(filter),
+		petStock(userId),
+		petTitleStock(userId),
 	]);
 	const worn = String(wornId ?? "");
-	const [pets, wornViews] = await Promise.all([
-		ownViews(userId, rows, worn),
-		ownViews(userId, wornOne ? [wornOne] : [], worn),
-	]);
+	// The worn pet is mostly on the page already; only another one is read
+	// for itself (#1459).
+	const onPage = rows.some((row) => String(row._id) === worn);
+	const wornOne = onPage ? null : await wornRow(userId, wornId);
+	const views = await ownViews(
+		userId,
+		wornOne ? [...rows, wornOne] : rows,
+		worn
+	);
+	const pets = wornOne ? views.filter((pet) => pet.id !== worn) : views;
 	return {
 		...stock,
 		page,
@@ -126,7 +129,7 @@ export async function myPets(userId: Id, page: number): Promise<PetsResponse> {
 		pets,
 		titles,
 		total,
-		worn: wornViews[0] ?? null,
+		worn: views.find((pet) => pet.id === worn) ?? null,
 	};
 }
 
