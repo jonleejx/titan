@@ -151,7 +151,7 @@ export function ModerationToolbar({ detail }: { detail: EventDetail }) {
 			const base = `/api/events/${event.id}`;
 			switch (action.kind) {
 				case "approve":
-					return api.post(`${base}/approve`);
+					return api.post(`${base}/approve`, { version: event.version });
 				case "restore":
 					return api.post(`${base}/restore`, { all: action.all });
 				default:

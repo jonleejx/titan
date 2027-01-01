@@ -20937,7 +20937,17 @@
 				"x-required-role": "user"
 			}
 		},
-		"/api/events/{id}/approve": {"post":{"operationId":"post_api_events_id_approve","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["events"],"parameters":[{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],"security":[{"session":[]}],"x-required-role":"mod"}},
+		"/api/events/{id}/approve": {
+			"post": {
+				"operationId": "post_api_events_id_approve",
+				"responses": {"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["events"],
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"version":{"type":"string","maxLength":40}}}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "mod"
+			}
+		},
 		"/api/events/{id}/delete": {
 			"post": {
 				"operationId": "post_api_events_id_delete",
@@ -21118,7 +21128,8 @@
 													"series": {"anyOf":[{"type":"object","properties":{"dates":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"interval":{"type":"string","enum":["day","week","month","year"]},"next":{"anyOf":[{"type":"object","properties":{"endAt":{"type":["string","null"]},"id":{"type":"string"},"startAt":{"type":"string"}},"required":["endAt","id","startAt"],"additionalProperties":false},{"type":"null"}]},"upcoming":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["dates","interval","next","upcoming"],"additionalProperties":false},{"type":"null"}]},
 													"startAt": {"type":"string"},
 													"state": {"type":"string","enum":["pending","upcoming","live","past","removed"]},
-													"title": {"type":"string"}
+													"title": {"type":"string"},
+													"version": {"type":"string"}
 												},
 												"required": ["allDay","banner","canEdit","canRemove","counts","createdAt","deleted","endAt","host","id","pending","remarks","reviewedAt","reviewedBy","series","startAt","state","title"],
 												"additionalProperties": false

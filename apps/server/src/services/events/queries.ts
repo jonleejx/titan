@@ -2,11 +2,7 @@
 // participated / admin review) and DTO serialization.
 
 import { isAgentTagsTag } from "@hype/contracts/agent-tags";
-import type {
-	EventDetail,
-	EventItem,
-	EventRecap,
-} from "@hype/contracts/events";
+import type { EventItem, EventRecap } from "@hype/contracts/events";
 import {
 	EventBoostModel,
 	EventModel,
@@ -17,15 +13,13 @@ import {
 } from "@hype/db";
 import { createdIsoOf } from "@hype/db/lib/created-at";
 import { type PageParams, pageResult } from "@hype/db/lib/pagination";
+import { versionOf } from "../../lib/edit-version";
 import { previewSource } from "../../lib/sanitize";
-import { asShown } from "../../lib/staff-buttons";
 import { loadPostGuilds } from "../social/post-guilds";
 import {
 	type Actor,
-	canEdit,
 	canView,
 	type EventLean,
-	isHost,
 	isStaff,
 	mineFilter,
 	type PublicProfile,
@@ -36,14 +30,9 @@ import { agentTagsLeft } from "./agent-tags";
 import { campaignForEdit } from "./campaign";
 import { bannersOf } from "./campaign-picture";
 import { eventContracts } from "./contracts";
-import {
-	foundBy,
-	type GuildEventAccess,
-	guildEventAccess,
-	ofGuild,
-	seatOf,
-} from "./guild-viewer";
+import { foundBy, guildEventAccess, ofGuild, seatOf } from "./guild-viewer";
 import { integrations, safely } from "./integrations";
+import { permissionsOf } from "./permissions";
 import { goingProfiles, packRecap } from "./recap";
 import { rsvpMap } from "./rsvp";
 import {
@@ -342,26 +331,6 @@ export async function participatedEvents(viewer: Actor, page: PageParams) {
 
 /* --------------------------------- detail --------------------------------- */
 
-/** The buttons on the page of an event; its guild runs a guild-only one. */
-function permissionsOf(
-	event: EventLean,
-	viewer: Actor | null,
-	access: GuildEventAccess | null
-): EventDetail["permissions"] {
-	const shown = asShown(viewer);
-	return access
-		? {
-				canEdit: access.manages && !event.deleted,
-				canModerate: isStaff(shown) && !event.deleted,
-				isHost: access.manages,
-			}
-		: {
-				canEdit: canEdit(shown, event),
-				canModerate: isStaff(shown),
-				isHost: isHost(viewer, event),
-			};
-}
-
 export async function eventDetail(
 	event: EventLean,
 	viewer: Actor | null,
@@ -437,6 +406,9 @@ export async function eventDetail(
 			remarks: staff || permissions.isHost ? event.remarks : "",
 			repeatEnd: event.repeatEnd ? event.repeatEnd.toISOString() : null,
 			rootId: String(rootId),
+			...(permissions.canModerate
+				? { version: versionOf(event) ?? undefined }
+				: {}),
 		},
 		going,
 		permissions,

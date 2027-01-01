@@ -72,6 +72,7 @@ import { announceNewEvent } from "../services/events/reports";
 import { setRsvp } from "../services/events/rsvp";
 import { canEditSeries, dateInReview } from "../services/events/series-review";
 import {
+	approveSchema,
 	discordEventValuesSchema,
 	eventInputSchema,
 	pastEventContractsSchema,
@@ -365,17 +366,19 @@ export const eventsRoutes = new Hono<AppEnv>()
 	)
 
 	/**
-	 * POST /api/events/:id/approve (staff): approves the whole series, notifies
-	 * the host. 409 INVALID_STATE when it no longer waits for review.
+	 * POST /api/events/:id/approve { version? } (staff): approves the whole
+	 * series, notifies the host. 409 INVALID_STATE when it no longer waits for
+	 * review, or when the host changed it after `version` was read.
 	 */
 	.post(
 		"/:id/approve",
 		requireRole("mod"),
 		idempotent(),
 		validate("param", idParam),
+		validate("json", approveSchema),
 		async (c) => {
 			const { id } = c.req.valid("param");
-			const result = await approveEvent(mustActor(c), id);
+			const result = await approveEvent(mustActor(c), id, c.req.valid("json"));
 			postNewEvent(c, id);
 			return c.json(result);
 		}

@@ -173,6 +173,8 @@ export interface EventDetail {
 		remarks: string;
 		repeatEnd: string | null;
 		rootId: string;
+		/** Its last change, for staff: sent back with an approval. */
+		version?: string;
 	};
 	/** The newest players who answered Going (the first few, for the avatar stack). */
 	going?: PublicProfile[];

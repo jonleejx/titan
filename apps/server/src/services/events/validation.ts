@@ -119,6 +119,11 @@ export const eventInputSchema = z
 	);
 export type EventInput = z.infer<typeof eventInputSchema>;
 
+/** The `version` of the event staff read; left out by an older page. */
+export const approveSchema = z.object({
+	version: z.string().max(40).optional(),
+});
+
 export const reasonSchema = z.object({
 	all: z.boolean().default(false),
 	reason: z.string().trim().max(1000).default(""),

@@ -18,6 +18,7 @@ import { EventModel } from "@hype/db";
 import { createdIsoOf } from "@hype/db/lib/created-at";
 import { type PageParams, pageResult } from "@hype/db/lib/pagination";
 import { escapeRegex } from "@hype/db/lib/text";
+import { versionOf } from "../../lib/edit-version";
 
 import {
 	type Actor,
@@ -330,6 +331,7 @@ function toRow(
 		startAt: e.startAt.toISOString(),
 		state: stateOf(e, review, next, now),
 		title: e.title,
+		version: versionOf(e) ?? undefined,
 	};
 }
 
