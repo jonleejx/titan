@@ -163,10 +163,24 @@ function rowsOn(mission: string, lines: readonly string[]): Carried[] {
 	return [...rows.values()];
 }
 
+/** The last index, and the missions it was made from. */
+let made: { from: string; index: RobotIndex } | null = null;
+
+/**
+ * The robots of the missions in play. Only the servers' lists change while the
+ * server runs: with the same missions the last index stays. Making it reads
+ * every robot again, a second of work and a jump in memory (#5724).
+ */
 async function readIndex(): Promise<RobotIndex> {
 	const listed = [...(await catalogue()).values()]
 		.filter(({ unused }) => !unused)
 		.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+	const from = JSON.stringify(
+		listed.map(({ id, map, name }) => [id, map, name])
+	);
+	if (made?.from === from) {
+		return made.index;
+	}
 	const byCard: RobotIndex["byCard"] = new Map();
 	const missions: RobotIndex["missions"] = new Map();
 	const names = new Set<string>();
@@ -190,11 +204,13 @@ async function readIndex(): Promise<RobotIndex> {
 			}
 		}
 	}
-	return {
+	const index: RobotIndex = {
 		byCard,
 		missions,
 		names: [...names].sort((a, b) => a.localeCompare(b)),
 	};
+	made = { from, index };
+	return index;
 }
 
 export const robotIndex = (): Promise<RobotIndex> =>

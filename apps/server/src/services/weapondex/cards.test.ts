@@ -1,6 +1,7 @@
 // The cards of the Weapondex (#4586): each weapon once, none left out.
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import type { WeaponDexCard } from "@hype/contracts/weapons/dex";
+import { mongoose, ServerMissionModel } from "@hype/db";
 
 import { setupHistoryDb } from "../inventory/history-test-helpers";
 import { WEAPON_POOL } from "../inventory/random-weapons/pool";
@@ -22,6 +23,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	setRandomWeaponsForTests(false);
+	clearCache("mission-times:");
 	clearCache("weapondex:");
 });
 
@@ -40,6 +42,30 @@ test("every card has an address of its own", async () => {
 	const slugs = (await weaponDexCards()).map(({ slug }) => slug);
 	expect(new Set(slugs).size).toBe(slugs.length);
 	expect(slugs.filter((slug) => !slug || TAKEN.includes(slug))).toEqual([]);
+});
+
+test("the robots are read again only when the missions change (#5724)", async () => {
+	const first = await robotIndex();
+	const again = () => {
+		clearCache("mission-times:");
+		clearCache("weapondex:");
+		return robotIndex();
+	};
+	expect(await again()).toBe(first);
+	await ServerMissionModel.create({
+		bytes: 5,
+		label: "One More",
+		makerId: new mongoose.Types.ObjectId(),
+		map: "mvm_decoy",
+		name: "mvm_decoy_adv_one_more",
+		needsRafmod: false,
+		popfile: "pop\n\n",
+		sha256: "a".repeat(64),
+		source: "maker",
+		tier: "advanced",
+		waves: 1,
+	});
+	expect(await again()).not.toBe(first);
 });
 
 test("a weapon that nobody can get says so", async () => {
