@@ -83,6 +83,7 @@ const REWARD_TYPES: ReadonlySet<string> = new Set([
 	"flair.season-reward",
 	"medal.earned",
 	"season.reward",
+	"social.temperature_of_love",
 	"title.awarded",
 	"title.granted",
 	"tournament.advanced",
@@ -112,6 +113,36 @@ interface NotificationKind {
 	type: string;
 }
 
+/**
+ * Rows stored as `system` or `support` say who wrote them, not what they are
+ * about. These types have a switch of their own: what the shop brought, and
+ * rewards.
+ */
+const GENERAL_SWITCHES: readonly (readonly [string, PushCategory])[] = [
+	["exchange.", "store"],
+	["gempack.", "store"],
+	["giftcard.", "store"],
+	["plus.", "store"],
+	["casino.giveaway.won", "items"],
+	["legends.", "items"],
+	["referral.", "items"],
+];
+
+/** What the Support switch names: answers to tickets and ban appeals. */
+const SUPPORT_TYPES = ["ban-appeal.", "support."] as const;
+
+/** The switch of a row stored as `system` or `support`. */
+function generalSwitchOf({ category, type }: NotificationKind): PushCategory {
+	const own = GENERAL_SWITCHES.find(([start]) => type.startsWith(start));
+	if (own) {
+		return own[1];
+	}
+	return category === "support" &&
+		SUPPORT_TYPES.some((start) => type.startsWith(start))
+		? "support"
+		: "system";
+}
+
 /** The category whose switch a notification obeys (also its group on a device). */
 export function switchCategoryOf(row: NotificationKind): PushCategory {
 	if (LIKE_TYPES.has(row.type)) {
@@ -123,7 +154,13 @@ export function switchCategoryOf(row: NotificationKind): PushCategory {
 	if (REWARD_TYPES.has(row.type)) {
 		return "items";
 	}
-	return row.category && isPushCategory(row.category) ? row.category : "system";
+	const { category } = row;
+	return category &&
+		isPushCategory(category) &&
+		category !== "support" &&
+		category !== "system"
+		? category
+		: generalSwitchOf(row);
 }
 
 /**
