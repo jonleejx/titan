@@ -68,6 +68,7 @@ jobs:
             scripts/ci/web-speed.mjs
             scripts/ci/web-speed-frames.mjs
             scripts/ci/web-speed-line.mjs
+            scripts/ci/web-speed-scroll.mjs
             scripts/ci/web-speed-why.mjs
             scripts/ci/web-speed-net.mjs
             scripts/ci/web-speed-restyle.mjs

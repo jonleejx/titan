@@ -23,3 +23,61 @@ index f8c6ea8aea2efce00c173a5dee27721c0f3e780e..8b80ee9f7ef6e0fbb264fd597a300d45
      "./types": {
        "import": {
          "types": "./types/index.d.mts",
+diff --git a/utils/popups/popupStoreUtils.js b/utils/popups/popupStoreUtils.js
+index 4b2ff44685e71fd14d14b41bd20d91469b822f56..560094acb017ace5da8becb431cd75b24f82bbb5 100644
+--- a/utils/popups/popupStoreUtils.js
++++ b/utils/popups/popupStoreUtils.js
+@@ -94,11 +94,21 @@ function PopupHandleAttachment({
+   }, [handle, store]);
+   return null;
+ }
++// titan.tf patch: every trigger listens to the store, so one update for each trigger that came or went
++// while the popup was open cost (triggers x triggers). Now once for all of a commit.
++const pendingTriggerCounts = new WeakSet();
+ function syncTriggerCount(store) {
+-  const triggerCount = store.context.triggerElements.size;
+-  if (store.select('open') && store.state.triggerCount !== triggerCount) {
+-    store.set('triggerCount', triggerCount);
++  if (!store.select('open') || pendingTriggerCounts.has(store)) {
++    return;
+   }
++  pendingTriggerCounts.add(store);
++  queueMicrotask(() => {
++    pendingTriggerCounts.delete(store);
++    const triggerCount = store.context.triggerElements.size;
++    if (store.select('open') && store.state.triggerCount !== triggerCount) {
++      store.set('triggerCount', triggerCount);
++    }
++  });
+ }
+ 
+ /**
+diff --git a/utils/popups/popupStoreUtils.mjs b/utils/popups/popupStoreUtils.mjs
+index 3bda439fe78dc5fb4b0209054d386de7cf09a7da..5cb9bf348830004a0ab805d100fbb6e4e578d9eb 100644
+--- a/utils/popups/popupStoreUtils.mjs
++++ b/utils/popups/popupStoreUtils.mjs
+@@ -76,11 +76,21 @@ export function PopupHandleAttachment({
+   }, [handle, store]);
+   return null;
+ }
++// titan.tf patch: every trigger listens to the store, so one update for each trigger that came or went
++// while the popup was open cost (triggers x triggers). Now once for all of a commit.
++const pendingTriggerCounts = new WeakSet();
+ function syncTriggerCount(store) {
+-  const triggerCount = store.context.triggerElements.size;
+-  if (store.select('open') && store.state.triggerCount !== triggerCount) {
+-    store.set('triggerCount', triggerCount);
++  if (!store.select('open') || pendingTriggerCounts.has(store)) {
++    return;
+   }
++  pendingTriggerCounts.add(store);
++  queueMicrotask(() => {
++    pendingTriggerCounts.delete(store);
++    const triggerCount = store.context.triggerElements.size;
++    if (store.select('open') && store.state.triggerCount !== triggerCount) {
++      store.set('triggerCount', triggerCount);
++    }
++  });
+ }
+ 
+ /**

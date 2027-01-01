@@ -12,6 +12,7 @@ import { cpus } from "node:os";
 import { chromium } from "playwright-core";
 
 import { slowLine } from "./web-speed-line.mjs";
+import { scrolling } from "./web-speed-scroll.mjs";
 
 const SITE = "https://titan.tf";
 const PLAYER_LINK = /\/u\/(\d{17})/g;
@@ -229,24 +230,6 @@ async function firstTab(page) {
 	);
 }
 
-/** In the page: frames a second while it is scrolled for three seconds. */
-function scrollFrames() {
-	return new Promise((resolve) => {
-		const start = performance.now();
-		let frames = 0;
-		const step = (now) => {
-			if (now - start >= 3000) {
-				resolve((frames * 1000) / (now - start));
-				return;
-			}
-			frames += 1;
-			window.scrollBy({ behavior: "instant", top: -24 });
-			requestAnimationFrame(step);
-		};
-		requestAnimationFrame(step);
-	});
-}
-
 /** In the page: the end of the list on the screen, not that of the page. */
 const showEnd = ({ button, tiles }) => {
 	const more = [...document.querySelectorAll("main button")].find(
@@ -333,9 +316,19 @@ async function visit(browser, device, mode, { id, type }) {
 		const open = await openTile(page, device);
 		step = "search and filter on the first page";
 		const few = await narrow(page, type);
+		step = "scrolling on the first page";
+		await page.evaluate(
+			(tiles) =>
+				document
+					.querySelector(tiles)
+					.scrollIntoView({ behavior: "instant", block: "center" }),
+			TILES
+		);
+		await page.waitForTimeout(1000);
+		const scrollFew = await scrolling(page, cdp, 20);
 		step = "scrolling down";
 		const pages = await scrollDown(page, device);
-		const frames = await page.evaluate(scrollFrames);
+		const scrollMany = await scrolling(page, cdp);
 		step = "opening an item far down";
 		const openDeep = await openTile(page, device);
 		step = "the first Tab far down";
@@ -351,13 +344,14 @@ async function visit(browser, device, mode, { id, type }) {
 		return {
 			elements,
 			few,
-			frames,
 			heap: usedSize / 1_048_576,
 			load,
 			many,
 			open,
 			openDeep,
 			pages,
+			scrollFew,
+			scrollMany,
 			tab,
 		};
 	} catch (error) {
@@ -378,6 +372,12 @@ const stepOf = (results, pick) => {
 	const of = (key) => median(results.map((result) => pick(result)[key]));
 	return `${seconds(of("time"))}, block ${milliseconds(of("longest"))}, press ${milliseconds(of("press"))}`;
 };
+/** A scroll as "49 fps, page busy 60% (script 5%, style and layout 20%)". */
+const scrollOf = (results, pick) => {
+	const of = (key) => median(results.map((result) => pick(result)[key]));
+	const percent = (key) => `${Math.round(of(key) * 100)}%`;
+	return `${of("frames").toFixed(0)} fps, page busy ${percent("busy")} (script ${percent("script")}, style and layout ${percent("layout")})`;
+};
 const LISTS = [
 	["Search", "search"],
 	["Search cleared", "cleared"],
@@ -397,14 +397,12 @@ function rowsOf(results) {
 			`${title}, first page`,
 			stepOf(results, ({ few }) => few[key]),
 		]),
+		["Scrolling, first page", scrollOf(results, ({ scrollFew }) => scrollFew)],
 		["Second page of the list", stepOf(results, ({ pages }) => pages[0])],
 		[`Page at ${DEPTH} items`, stepOf(results, last)],
 		[
 			`Scrolling at ${DEPTH} items`,
-			number(
-				({ frames }) => frames,
-				(value) => `${value.toFixed(0)} fps`
-			),
+			scrollOf(results, ({ scrollMany }) => scrollMany),
 		],
 		[
 			`Open an item at ${DEPTH} items`,
