@@ -48981,7 +48981,7 @@
 				"responses": {"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["progression"],
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"rewards":{"maxItems":2000,"type":"array","items":{"type":"object","properties":{"itemId":{"type":"string","pattern":"^[a-f0-9]{24}$"},"level":{"type":"integer","minimum":0,"maximum":1000}},"required":["itemId","level"]}},"version":{"type":"string","minLength":1,"maxLength":64}},"required":["rewards","version"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"rewards":{"maxItems":2000,"type":"array","items":{"type":"object","properties":{"itemId":{"type":"string","pattern":"^[a-f0-9]{24}$"},"level":{"type":"integer","minimum":1,"maximum":1000}},"required":["itemId","level"]}},"version":{"type":"string","minLength":1,"maxLength":64}},"required":["rewards","version"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}

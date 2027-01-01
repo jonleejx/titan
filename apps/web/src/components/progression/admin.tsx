@@ -22,6 +22,7 @@ import {
 	useAdminMutation,
 } from "./admin-shared";
 import { formatDateRange, passDates } from "./format";
+import { PassRewards } from "./pass-rewards";
 import { SeasonEndAdmin } from "./season-end-admin";
 import { SeasonPlansAdmin } from "./season-plans-admin";
 import { SeasonRewardsAdmin } from "./season-rewards-admin";
@@ -144,13 +145,16 @@ export function ProgressionAdmin({ data }: { data: AdminOverview }) {
 										</p>
 										<CampaignDates end={c.endsAt} start={c.startsAt} />
 									</div>
-									<EnabledSwitch
-										enabled={c.enabled}
-										label={`${c.name} enabled`}
-										onSwitch={(enabled) =>
-											toggleCampaign.mutateAsync({ enabled, id: c.id })
-										}
-									/>
+									<div className="flex shrink-0 items-center gap-3">
+										<PassRewards campaign={c} />
+										<EnabledSwitch
+											enabled={c.enabled}
+											label={`${c.name} enabled`}
+											onSwitch={(enabled) =>
+												toggleCampaign.mutateAsync({ enabled, id: c.id })
+											}
+										/>
+									</div>
 								</li>
 							))}
 						</ul>
