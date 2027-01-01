@@ -331,6 +331,31 @@ describe("at the table", () => {
 		expect(mine?.items[0]).toMatchObject({ tradable: true, value: 1000 });
 	});
 
+	test("an item the shop sells for gems counts for what the gems are worth", async () => {
+		const red = await onlineUser("red");
+		const gems = { currency: "gems", currencyPrice: 20 };
+		const inGems = await giveItem(red, (await makeItem(0, gems))._id);
+		const notSold = await giveItem(red, (await makeItem(0))._id);
+		const id = await openTable(red, await onlineUser("blu"));
+		await press(
+			red,
+			id,
+			{ itemId: String(inGems._id), type: "add_item" },
+			{ itemId: String(notSold._id), type: "add_item" }
+		);
+		const items = (await readTable(id, red.userId))?.items ?? [];
+		const byId = new Map(items.map((one) => [one.inventoryItemId, one]));
+		// 20 gems are worth $6.00.
+		expect(byId.get(String(inGems._id))).toMatchObject({
+			value: 600,
+			valueSource: "shop",
+		});
+		expect(byId.get(String(notSold._id))).toMatchObject({
+			value: null,
+			valueSource: null,
+		});
+	});
+
 	test("a report without news writes no new revision; a new presence does", async () => {
 		const { id, red } = await dealt();
 		const before = (await tableOf(id)).rev;
