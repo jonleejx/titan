@@ -58,6 +58,7 @@ describe("itemWays", () => {
 			{ retiredAt: NOW },
 			{ saleEndsAt: 1 },
 			{ function: "Item_StackOfChests", sold: 3 },
+			{ limitSold: 10, shopLimit: 10 },
 		];
 		for (const over of past) {
 			const { soldIn, sources } = row(over);
