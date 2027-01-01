@@ -15,6 +15,7 @@ import {
 	reportLive,
 } from "./lib/health";
 import { assertCriticalIndexes } from "./lib/indexes";
+import { startMemoryWatch } from "./lib/memory-watch";
 import { createShutdown } from "./lib/shutdown";
 import { warmStart } from "./lib/warm-start";
 import { closeChatStreams } from "./routes/chat/stream";
@@ -127,6 +128,9 @@ const server = serve({
 // the probe lands (/healthz → jobs.overdue).
 reportJobs(() => overdueJobs());
 markReady();
+if (ENV.NODE_ENV !== "test") {
+	startMemoryWatch();
+}
 
 // Register the signal handlers once per process.
 if (!registry.__hypeShutdownRegistered) {
