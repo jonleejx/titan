@@ -1587,6 +1587,7 @@
 	{
 		"airblast cost decreased"	"0.001"
 		"mult airblast refire time"	"0.02"
+		"airblast vertical pushback scale"	"1000"
 		"airblast_destroy_projectile"	"1"
 	}
 	"751" //Cleaner's Carbine

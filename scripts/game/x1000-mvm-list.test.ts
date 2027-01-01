@@ -154,6 +154,14 @@ describe("x1000.mvm.txt (#1517)", () => {
 		}
 	});
 
+	test("the normal Sapper works like the default list's (#6810)", () => {
+		// The default list on a server can be an older one: this list says it too.
+		const name = "sapper damage penalty hidden";
+		expect(mvm.weapons.get("736")?.get(name)).toBe(
+			base.weapons.get("735")?.get(name) ?? "missing"
+		);
+	});
+
 	test("no value makes the upgrade station draw thousands of boxes (#2073)", () => {
 		// A player's game draws one box for each step between nothing and the value, also far over the
 		// upgrade's cap. Bonk! at -61999 was 413,000 boxes, and the game stopped as the station's list came.
