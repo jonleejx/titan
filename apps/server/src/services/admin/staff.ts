@@ -16,6 +16,7 @@ import {
 } from "@hype/db";
 import { isAllServers, normalizeServers } from "@hype/db/lib/server-scope";
 
+import { sameValue } from "../../lib/unseen-changes";
 import { endStaffPerk } from "../commerce/staff-perk-end";
 import {
 	clearGrantExpiryCache,
@@ -98,6 +99,38 @@ export interface StaffRecord {
 	role: StaffRole;
 	servers: string[];
 	steamId: string;
+}
+
+/** The settings of a role that a form started from. */
+export interface SeenRole {
+	expiresAt: Date | null;
+	flags: string;
+	servers: string[];
+}
+
+/**
+ * Refuses an edit that would undo what another owner set while the form was
+ * open. A role without a grant has no flags, no end and every server.
+ */
+export async function assertRoleSeen(
+	steamId: string | undefined,
+	seen: SeenRole
+): Promise<void> {
+	const grant = steamId
+		? (await staffGrantsBySteamId([steamId])).get(steamId)
+		: undefined;
+	const now = { expiresAt: null, flags: "", servers: ["*"], ...grant };
+	if (
+		now.flags !== seen.flags ||
+		!sameValue(now.expiresAt, seen.expiresAt) ||
+		!sameValue(now.servers, normalizeServers(seen.servers))
+	) {
+		throw new AdminError(
+			409,
+			"CHANGED_MEANWHILE",
+			"Another owner changed this role after you opened it. Nothing was saved. Close this window and open it again."
+		);
+	}
 }
 
 /** The servers where `steamId` has staff flags now (see StaffRecord.previousServers). */
