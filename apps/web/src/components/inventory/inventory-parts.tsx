@@ -3,6 +3,7 @@
 // The words and the small parts of an inventory page (inventory-browser.tsx).
 import { plainText } from "@hype/contracts/colour-codes";
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -116,7 +117,10 @@ export function OneItemChip({
 		<Button
 			aria-label={t("Show every item again")}
 			className="h-7 rounded-full px-2.5 text-xs"
-			onClick={onClear}
+			onClick={(event) => {
+				keepFocusNear(event);
+				onClear();
+			}}
 			size="sm"
 			variant="secondary"
 		>

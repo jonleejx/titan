@@ -4,6 +4,7 @@
 // side, and what you voted in words.
 import { Button } from "@hype/ui/components/button";
 import { ThumbsDownIcon, ThumbsUpIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { useVote, type VoteState } from "@/components/workshop/vote-control";
@@ -17,11 +18,14 @@ const MINE: Record<VoteState["myVote"], string | null> = {
 };
 
 export function SuggestionVote({
+	editedAt,
 	id,
 	initial,
 	own,
 	signIn,
 }: {
+	/** When its creator last changed it, which cleared the votes. */
+	editedAt: string | null;
 	id: string;
 	initial: VoteState;
 	/** The viewer's own suggestion: shown, not votable. */
@@ -29,10 +33,13 @@ export function SuggestionVote({
 	/** In place of the buttons, for somebody who is not signed in. */
 	signIn?: ReactNode;
 }) {
+	const router = useRouter();
 	const { cast, state } = useVote(
 		id,
 		initial,
-		`/api/balance/suggestions/${id}/vote`
+		`/api/balance/suggestions/${id}/vote`,
+		// Refused: edited or over by now, so the page shows what it is today.
+		{ editedAt, onRefused: () => router.refresh() }
 	);
 	const mine = MINE[state.myVote];
 	const buttons = (

@@ -29,6 +29,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@hype/ui/components/dropdown-menu";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { MoreHorizontalIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -280,15 +281,23 @@ function PendingRows({
 						{row.kind === "request" ? (
 							<div className="flex gap-2">
 								<Button
+									aria-label={`Accept the request of ${row.player.name}`}
 									busy={busy}
-									onClick={() => accept.mutate(row.player.userId)}
+									onClick={(event) => {
+										keepFocusNear(event);
+										accept.mutate(row.player.userId);
+									}}
 									size="sm"
 								>
 									Accept
 								</Button>
 								<Button
+									aria-label={`Decline the request of ${row.player.name}`}
 									busy={busy}
-									onClick={() => decline.mutate(row.player.userId)}
+									onClick={(event) => {
+										keepFocusNear(event);
+										decline.mutate(row.player.userId);
+									}}
 									size="sm"
 									variant="outline"
 								>
@@ -297,8 +306,12 @@ function PendingRows({
 							</div>
 						) : (
 							<Button
+								aria-label={`Withdraw invite of ${row.player.name}`}
 								busy={busy}
-								onClick={() => revoke.mutate(row.player.userId)}
+								onClick={(event) => {
+									keepFocusNear(event);
+									revoke.mutate(row.player.userId);
+								}}
 								size="sm"
 								variant="outline"
 							>

@@ -2,6 +2,7 @@
 
 import { Badge } from "@hype/ui/components/badge";
 import { PlainInput } from "@hype/ui/components/plain-input";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { XIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -38,7 +39,10 @@ export function EventTagsInput({
 					{t}
 					<button
 						aria-label={`Remove ${t}`}
-						onClick={() => onChange(value.filter((x) => x !== t))}
+						onClick={(event) => {
+							keepFocusNear(event);
+							onChange(value.filter((x) => x !== t));
+						}}
 						type="button"
 					>
 						<XIcon aria-hidden="true" className="size-3" />

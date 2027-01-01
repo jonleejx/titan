@@ -2,6 +2,7 @@
 
 import { Button } from "@hype/ui/components/button";
 import { PlainInput } from "@hype/ui/components/plain-input";
+import { keepFocusAfterQuestion, keepFocusNear } from "@hype/ui/lib/focus-near";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import {
@@ -44,6 +45,7 @@ const ReasonDialogView = dynamic(
 /** Confirmation dialog that asks for a reason (close / delete). */
 export function ReasonDialog({
 	trigger,
+	extraAction,
 	onConfirm,
 	...text
 }: ReasonDialogText & {
@@ -57,14 +59,28 @@ export function ReasonDialog({
 		preload: preloadChunk(loadReasonView),
 		trigger,
 	});
+	// The row of the button can go away with the answer.
+	const keepPlace = () => keepFocusAfterQuestion(opener.ref.current);
 	return (
 		<>
 			{opener.node}
 			{mounted ? (
 				<ReasonDialogView
 					{...text}
+					extraAction={
+						extraAction && {
+							...extraAction,
+							onConfirm: (reason) => {
+								keepPlace();
+								extraAction.onConfirm(reason);
+							},
+						}
+					}
 					finalFocus={opener.ref}
-					onConfirm={onConfirm}
+					onConfirm={(reason) => {
+						keepPlace();
+						onConfirm(reason);
+					}}
 					open={isOpen}
 					setOpen={setOpen}
 				/>
@@ -109,9 +125,12 @@ export function StringListInput({
 						value={value}
 					/>
 					<Button
-						aria-label="Remove"
+						aria-label={`Remove ${placeholder?.(index) || `option ${index + 1}`}`}
 						disabled={disabled || values.length <= min}
-						onClick={() => onChange(values.filter((_, i) => i !== index))}
+						onClick={(event) => {
+							keepFocusNear(event);
+							onChange(values.filter((_, i) => i !== index));
+						}}
 						size="icon"
 						type="button"
 						variant="ghost"
@@ -160,9 +179,13 @@ export function TagsInput({
 		<div className="flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-transparent bg-input px-1.5 py-1">
 			{value.map((tag) => (
 				<button
+					aria-label={`Remove ${tag}`}
 					className="pointer-coarse:min-h-[44px] rounded-md bg-secondary px-1.5 wrap-anywhere pointer-coarse:px-3 py-0.5 text-xs hover:line-through"
 					key={tag}
-					onClick={() => onChange(value.filter((t) => t !== tag))}
+					onClick={(event) => {
+						keepFocusNear(event);
+						onChange(value.filter((t) => t !== tag));
+					}}
 					type="button"
 				>
 					{tag} ×

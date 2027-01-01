@@ -34,6 +34,38 @@ const canFocus = (el: HTMLElement) =>
 	el.getClientRects().length > 0;
 
 /**
+ * Remembers where the button is among the stops around it. The function it
+ * gives back then watches the button, and moves the focus once it is gone.
+ */
+function watchPlace(button: HTMLElement): () => void {
+	const place =
+		button.closest<HTMLElement>("[role='dialog'], main") ?? document.body;
+	const stops = [...place.querySelectorAll<HTMLElement>(STOPS)];
+	const at = stops.indexOf(button);
+	return () => {
+		const until = performance.now() + PATIENCE_MS;
+		const look = () => {
+			const active = document.activeElement;
+			if (active && active !== document.body && active !== button) {
+				return;
+			}
+			if (button.isConnected && !button.matches(":disabled")) {
+				if (performance.now() < until) {
+					requestAnimationFrame(look);
+				}
+				return;
+			}
+			// A disabled button is still there: go on from it, not back.
+			const next =
+				nearestStop(stops, at, canFocus, button.isConnected) ??
+				[...place.querySelectorAll<HTMLElement>(STOPS)].find(canFocus);
+			next?.focus();
+		};
+		requestAnimationFrame(look);
+	};
+}
+
+/**
  * Call first in the button's onClick. Only for a press with the keyboard (or a
  * screen reader): a mouse or a finger needs no focus, and on a phone a field
  * that takes it would open the keyboard. Leaves the focus alone where the
@@ -45,32 +77,32 @@ export function keepFocusNear(event: {
 	detail: number;
 }): void {
 	const button = event.currentTarget;
-	if (event.detail !== 0 || document.activeElement !== button) {
+	if (event.detail === 0 && document.activeElement === button) {
+		watchPlace(button)();
+	}
+}
+
+/**
+ * The same for a button that asks first ("Cancel this order?"): call it as the
+ * answer is given, with the button that asked. The question closes and gives
+ * the focus back to that button, which then goes away with its row.
+ */
+export function keepFocusAfterQuestion(button: HTMLElement | null): void {
+	const active = document.activeElement;
+	const question = active?.closest("[role='alertdialog'], [role='dialog']");
+	if (!(button && question && active?.matches(":focus-visible"))) {
 		return;
 	}
-	const place =
-		button.closest<HTMLElement>("[role='dialog'], main") ?? document.body;
-	const stops = [...place.querySelectorAll<HTMLElement>(STOPS)];
-	const at = stops.indexOf(button);
+	const start = watchPlace(button);
 	const until = performance.now() + PATIENCE_MS;
-	const look = () => {
-		const active = document.activeElement;
-		if (active && active !== document.body && active !== button) {
-			return;
+	const wait = () => {
+		if (!question.isConnected) {
+			start();
+		} else if (performance.now() < until) {
+			requestAnimationFrame(wait);
 		}
-		if (button.isConnected && !button.matches(":disabled")) {
-			if (performance.now() < until) {
-				requestAnimationFrame(look);
-			}
-			return;
-		}
-		// A disabled button is still there: go on from it, not back.
-		const next =
-			nearestStop(stops, at, canFocus, button.isConnected) ??
-			[...place.querySelectorAll<HTMLElement>(STOPS)].find(canFocus);
-		next?.focus();
 	};
-	requestAnimationFrame(look);
+	requestAnimationFrame(wait);
 }
 
 const isNew = (el: HTMLElement) =>

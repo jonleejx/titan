@@ -59,10 +59,11 @@
 	.lobby-secondary {
 		background: oklch(1 0 0 / 0.12);
 	}
-	.lobby-secondary:not(:disabled):hover {
+	.lobby-secondary:not(:disabled, [aria-disabled="true"]):hover {
 		background: oklch(1 0 0 / 0.2);
 	}
-	.lobby-secondary:disabled {
+	.lobby-secondary:disabled,
+	.lobby-secondary[aria-disabled="true"] {
 		cursor: default;
 		opacity: 0.55;
 	}

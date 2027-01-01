@@ -6,6 +6,7 @@ import {
 	LISTING_WANT_MAX_QUANTITY,
 } from "@hype/contracts/market-exchange-limits";
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { MinusIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -149,9 +150,10 @@ export function SellForItems({
 								</div>
 								<Button
 									aria-label={t("Remove {name}", { name })}
-									onClick={() =>
-										onChange(wants.filter((w) => w.item.id !== want.item.id))
-									}
+									onClick={(event) => {
+										keepFocusNear(event);
+										onChange(wants.filter((w) => w.item.id !== want.item.id));
+									}}
 									size="icon-xs"
 									type="button"
 									variant="ghost"

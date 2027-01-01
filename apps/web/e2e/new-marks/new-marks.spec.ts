@@ -5,6 +5,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { BASE_URL } from "../env";
 import { clearRewards, openSession, type Session } from "../flows/helpers";
+import { quietNetwork } from "../quiet-network";
 import { onlyLocal, SLOW } from "../social-proof/kit";
 import {
 	DESKTOP,
@@ -34,6 +35,7 @@ const SEEDED = [
 	"orders",
 	"outpost",
 	"sold",
+	"updates",
 	"votes",
 	"weapon-votes",
 	"withdrawals",
@@ -291,6 +293,20 @@ test("Workshop and forum: answers on your submissions, new votes and weapon vote
 	await expect(weapons).toHaveURL(OTHER_URL);
 	await newIn(weapons.getByRole("main"));
 	await shoot(weapons, "weapon-votes-other");
+});
+
+test("Updates: an old year or a search is no visit, the newest are (#6687)", async () => {
+	const { api } = session;
+	const noVisit = async (view: string) => {
+		await quietNetwork(await open(`/updates?${view}`), 15_000);
+		const news = (await newsOf(api)).get("updates");
+		expect(news?.count, view).toBeGreaterThan(0);
+	};
+	await noVisit("year=2025");
+	await noVisit("q=payload");
+	await noVisit("sort=oldest");
+	await open("/updates?sort=newest");
+	await expectSeen(api, "updates");
 });
 
 test("Market: a sale, a filled order, one that ran out and an offer", async () => {

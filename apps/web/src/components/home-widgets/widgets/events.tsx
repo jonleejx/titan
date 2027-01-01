@@ -73,11 +73,15 @@ function RemindToggle({ event }: { event: EventItem }) {
 	const Icon = on ? BellRingIcon : BellIcon;
 	return (
 		<button
+			aria-disabled={remind.isPending || undefined}
 			aria-label={t("Remind me about {title}", { title: event.title })}
 			aria-pressed={on}
-			className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 aria-pressed:text-brand-text"
-			disabled={remind.isPending}
-			onClick={() => remind.mutate(on ? null : "maybe")}
+			className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-50 aria-pressed:text-brand-text"
+			onClick={() => {
+				if (!remind.isPending) {
+					remind.mutate(on ? null : "maybe");
+				}
+			}}
 			title={
 				on ? t("Notification 30 minutes before it starts") : t("Remind me")
 			}

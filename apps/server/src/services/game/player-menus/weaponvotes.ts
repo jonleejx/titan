@@ -43,7 +43,8 @@ const READ_TEXT_BYTES = 370;
 
 const IDEA_PAGE = /^i:([a-f0-9]{24})$/u;
 const READ_PAGE = /^t:([a-f0-9]{24}):(\d{1,2})$/u;
-const VOTE_ACTION = /^(against|clear|for):([a-f0-9]{24})$/u;
+/** The last part is the edit the screen showed (`editOf`). */
+const VOTE_ACTION = /^(against|clear|for):([a-f0-9]{24})(?::(\d{1,15}))?$/u;
 const SPACES = /\s+/gu;
 
 const VALUES: Readonly<Record<string, VoteValue>> = {
@@ -232,12 +233,26 @@ function readingPages(text: string): string[] {
 	return [...pages, page];
 }
 
+/** The last edit of a suggestion in an action: its time, 0 for none. */
+const editOf = ({ edited }: BalanceSuggestion): number =>
+	edited ? Date.parse(edited.at) : 0;
+
+/** The edit an action names; undefined in one from before it did. */
+function seenEdit(edit: string | undefined): Date | null | undefined {
+	if (edit === undefined) {
+		return;
+	}
+	return edit === "0" ? null : new Date(Number(edit));
+}
+
 /** What the player can do with their vote. */
-function voteRows(id: string, mine: VoteValue): MenuRow[] {
+function voteRows(idea: BalanceSuggestion): MenuRow[] {
+	const { id, myVote: mine } = idea;
+	const on = `${id}:${editOf(idea)}`;
 	const rows: (MenuRow & { value: VoteValue })[] = [
-		{ id: `for:${id}`, kind: "act", text: "Vote for it", value: 1 },
-		{ id: `against:${id}`, kind: "act", text: "Vote against it", value: -1 },
-		{ id: `clear:${id}`, kind: "act", text: "Take your vote back", value: 0 },
+		{ id: `for:${on}`, kind: "act", text: "Vote for it", value: 1 },
+		{ id: `against:${on}`, kind: "act", text: "Vote against it", value: -1 },
+		{ id: `clear:${on}`, kind: "act", text: "Take your vote back", value: 0 },
 	];
 	return rows
 		.filter(({ value }) => value !== mine)
@@ -265,7 +280,7 @@ async function ideaScreen(player: MenuPlayer, id: string): Promise<MenuScreen> {
 	const long = bytes([...head, ...story].join("\n\n")) > VOTE_TEXT_BYTES;
 	return {
 		rows: [
-			...(open && !own ? voteRows(id, myVote) : []),
+			...(open && !own ? voteRows(idea) : []),
 			...(long
 				? [{ id: `t:${id}:0`, kind: "page", text: "Read all of it" } as const]
 				: []),
@@ -301,12 +316,17 @@ async function readScreen(
 
 export const weaponvotesMenu: PlayerMenu = {
 	async act({ actor }, { action }) {
-		const [, verb = "", id = ""] = VOTE_ACTION.exec(action) ?? [];
+		const [, verb = "", id = "", edit] = VOTE_ACTION.exec(action) ?? [];
 		const value = VALUES[verb];
 		if (value === undefined) {
 			throw noSuggestion();
 		}
-		const { downvotes, upvotes } = await voteOnSuggestion(actor, id, value);
+		const { downvotes, upvotes } = await voteOnSuggestion(
+			actor,
+			id,
+			value,
+			seenEdit(edit)
+		);
 		return {
 			message: `${DONE[value]}. Now ${upvotes} for, ${downvotes} against.`,
 			page: ideaPage(id),

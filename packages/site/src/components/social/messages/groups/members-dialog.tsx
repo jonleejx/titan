@@ -10,6 +10,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@hype/ui/components/dialog";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { UserMinusIcon, UserPlusIcon } from "lucide-react";
 
 import { ConfirmButton } from "@/components/core/confirm-button";
@@ -100,7 +101,10 @@ function InvitedRow({
 					<Button
 						aria-label={`Take back the invite of ${player.name}`}
 						busy={remove.isPending}
-						onClick={() => remove.mutate(player.steamId)}
+						onClick={(event) => {
+							keepFocusNear(event);
+							remove.mutate(player.steamId);
+						}}
 						size="sm"
 						variant="outline"
 					>

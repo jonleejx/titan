@@ -257,6 +257,27 @@ describe("voting", () => {
 		expect(await BalanceVoteModel.countDocuments()).toBe(1);
 	});
 
+	test("not with a screen from before an edit", async () => {
+		const id = await seed();
+		const old = (await screen(`i:${id}`)).rows[0]?.id ?? "";
+		const edited = {
+			after: damage("8"),
+			at: new Date(),
+			before: damage("11"),
+			reason: "It is too strong",
+		};
+		await BalanceSuggestionModel.updateOne(
+			{ _id: id },
+			{ $set: { after: damage("2"), edited } }
+		);
+		expect(await codeOf(await act(old))).toBe("409 BALANCE_EDITED");
+		expect(await votesOf(id)).toEqual([0, 0]);
+
+		const now = (await screen(`i:${id}`)).rows[0]?.id ?? "";
+		expect((await act(now)).status).toBe(200);
+		expect(await votesOf(id)).toEqual([1, 0]);
+	});
+
 	test("not on your own, one that is over, or one that is not there", async () => {
 		const own = await seed({ userId: await userIdOfA() });
 		const over = await seed({ closesAt: days(-0.1), list: "x10" });

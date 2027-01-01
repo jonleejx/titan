@@ -27,6 +27,7 @@ import {
 	DialogTitle,
 } from "@hype/ui/components/dialog";
 import { useIsMobile } from "@hype/ui/hooks/use-mobile";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -183,12 +184,13 @@ function Chosen({
 					</Button>
 					<Button
 						aria-label={`Remove ${labelOf(key)}`}
-						onClick={() =>
+						onClick={(event) => {
+							keepFocusNear(event);
 							onChange(
 								keys.filter((k) => k !== key),
 								`${labelOf(key)} removed`
-							)
-						}
+							);
+						}}
 						size="icon-sm"
 						variant="ghost"
 					>

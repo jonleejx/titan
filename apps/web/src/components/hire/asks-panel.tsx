@@ -2,6 +2,7 @@
 
 import type { HireJobView, HireMine } from "@hype/contracts/hire";
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 
 import {
 	GetCurrencyButton,
@@ -31,6 +32,7 @@ function AnswerButtons({
 	const answer = useAnswer(ask.id);
 	const iPay = sideOf(ask, steamId) === "hirer";
 	const missing = iPay ? Math.max(0, ask.totalGems - mine.gems) : 0;
+	const asker = iPay ? ask.target.name : ask.hirer.name;
 	return (
 		<div className="flex flex-wrap items-center gap-2">
 			{missing > 0 ? (
@@ -55,6 +57,7 @@ function AnswerButtons({
 							: "Titan takes the gems from the hirer now and holds them until the job ends."
 					}
 					disabled={late || mine.job !== null}
+					label={`Accept ${asker}`}
 					onConfirm={() => answer.mutate({ accept: true })}
 					title={
 						iPay
@@ -67,9 +70,13 @@ function AnswerButtons({
 				</ConfirmButton>
 			)}
 			<Button
+				aria-label={`Decline ${asker}`}
 				busy={answer.isPending}
 				disabled={late}
-				onClick={() => answer.mutate({ accept: false })}
+				onClick={(event) => {
+					keepFocusNear(event);
+					answer.mutate({ accept: false });
+				}}
 				size="sm"
 				variant="outline"
 			>
@@ -84,7 +91,10 @@ function TakeBack({ ask }: { ask: HireJobView }) {
 	return (
 		<Button
 			busy={end.isPending}
-			onClick={() => end.mutate(undefined)}
+			onClick={(event) => {
+				keepFocusNear(event);
+				end.mutate(undefined);
+			}}
 			size="sm"
 			variant="outline"
 		>

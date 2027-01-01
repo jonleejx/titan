@@ -5,6 +5,8 @@ import { Button } from "@hype/ui/components/button";
 import { Input } from "@hype/ui/components/input";
 import { useState } from "react";
 
+import { SearchStatus } from "@/components/core/search-status";
+
 import { amount } from "../words";
 
 const CATEGORY_NAMES: Record<GuildPoolContract["category"], string> = {
@@ -84,6 +86,11 @@ export function PickContractList({
 				placeholder="Search contracts"
 				type="search"
 				value={query}
+			/>
+			<SearchStatus
+				groups={[{ items: shown }]}
+				searching={false}
+				typed={query.trim() !== ""}
 			/>
 			{shown.length === 0 ? (
 				<p className="text-muted-foreground text-sm">

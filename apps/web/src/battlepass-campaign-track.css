@@ -66,10 +66,10 @@
 		border-radius: 9999px;
 		transition: background-color 160ms var(--micro-out);
 	}
-	.bpc-nav-btn:hover:not(:disabled) {
+	.bpc-nav-btn:hover:not([aria-disabled="true"]) {
 		background: color-mix(in oklab, var(--foreground) 14%, var(--muted));
 	}
-	.bpc-nav-btn:disabled {
+	.bpc-nav-btn[aria-disabled="true"] {
 		cursor: default;
 		opacity: 0.4;
 	}

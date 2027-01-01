@@ -3,6 +3,7 @@
 import type { MyGuildPending, MyGuilds } from "@hype/contracts/guilds";
 import { GUILD_RANK_LABELS } from "@hype/contracts/guilds-limits";
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import type { Route } from "next";
 import Link from "next/link";
 
@@ -58,13 +59,29 @@ function PendingRow({ row }: { row: MyGuildPending }) {
 			</div>
 			<div className="flex gap-2">
 				{row.kind === "invite" ? (
-					<Button busy={busy} onClick={() => accept.mutate()} size="sm">
+					<Button
+						aria-label={`Accept the invite to ${row.guild.name}`}
+						busy={busy}
+						onClick={(event) => {
+							keepFocusNear(event);
+							accept.mutate();
+						}}
+						size="sm"
+					>
 						Accept
 					</Button>
 				) : null}
 				<Button
+					aria-label={
+						row.kind === "invite"
+							? `Decline the invite to ${row.guild.name}`
+							: `Withdraw the request to ${row.guild.name}`
+					}
 					busy={busy}
-					onClick={() => drop.mutate()}
+					onClick={(event) => {
+						keepFocusNear(event);
+						drop.mutate();
+					}}
 					size="sm"
 					variant="secondary"
 				>

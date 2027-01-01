@@ -12,6 +12,7 @@ import {
 } from "@hype/contracts/secret-santa";
 import { Button } from "@hype/ui/components/button";
 import { useIsMobile } from "@hype/ui/hooks/use-mobile";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { useQuery } from "@tanstack/react-query";
 import { PlusIcon, XIcon } from "lucide-react";
 import Link from "next/link";
@@ -51,7 +52,10 @@ function Tray({
 					<button
 						aria-label={`Take ${item.name} out of the gift`}
 						className="absolute top-0.5 right-0.5 flex size-6 items-center justify-center rounded-full bg-background/90 text-foreground hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-						onClick={() => onRemove(item)}
+						onClick={(event) => {
+							keepFocusNear(event);
+							onRemove(item);
+						}}
 						type="button"
 					>
 						<XIcon aria-hidden="true" className="size-3.5" />

@@ -5,6 +5,7 @@ import type {
 	LegendBoardSort,
 	LegendSortOrder,
 } from "@hype/contracts/legends-stats";
+import { goToNew } from "@hype/ui/lib/focus-near";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import Link from "next/link";
@@ -82,9 +83,14 @@ function BoardEnd({
 			{failed ? <p role="alert">The next players did not load.</p> : null}
 			{canLoad ? (
 				<button
+					aria-disabled={loading || undefined}
 					className="rotl-boss-chip"
-					disabled={loading}
-					onClick={() => load()}
+					onClick={() => {
+						if (!loading) {
+							load();
+						}
+					}}
+					onFocus={goToNew}
 					type="button"
 				>
 					{loading ? "Loading more players" : "Load more players"}

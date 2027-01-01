@@ -10,6 +10,7 @@ import {
 	EmptyHeader,
 	EmptyTitle,
 } from "@hype/ui/components/empty";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import type { Route } from "next";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
@@ -96,7 +97,14 @@ export function FeedEmpty({
 	scope: FeedScope;
 }) {
 	const recent = (
-		<Button onClick={onRecent} size="sm" variant="outline">
+		<Button
+			onClick={(event) => {
+				keepFocusNear(event);
+				onRecent();
+			}}
+			size="sm"
+			variant="outline"
+		>
 			See recent posts
 		</Button>
 	);
@@ -109,7 +117,14 @@ export function FeedEmpty({
 		return (
 			<Nothing
 				actions={
-					<Button onClick={onReset} size="sm" variant="outline">
+					<Button
+						onClick={(event) => {
+							keepFocusNear(event);
+							onReset();
+						}}
+						size="sm"
+						variant="outline"
+					>
 						Reset filters
 					</Button>
 				}

@@ -3,6 +3,8 @@
 // (they say little on a card), and each line or list item that does not end
 // a sentence gets a full stop, so "- Faster loadouts / - New maps" reads
 // "Faster loadouts. New maps." and not "Faster loadouts New maps".
+import { decodeEntities } from "@hype/contracts/html-text";
+
 import { excerpt, previewSource } from "../../lib/sanitize";
 import { clip } from "./bbcode/convert";
 
@@ -29,13 +31,18 @@ function sentences(markdown: string): string {
 		.join("\n\n");
 }
 
-/** One line of plain text, or `fallback` when the record has no prose. */
+/**
+ * One line of plain text, or `fallback` when the record has no prose. An
+ * excerpt is escaped for HTML; a summary is shown as it is.
+ */
 export const markdownSummary = (
 	markdown: string | null | undefined,
 	fallback: string
 ): string =>
 	clip(
-		excerpt(sentences(previewSource(markdown ?? "")), READ_CHARS) || fallback
+		decodeEntities(
+			excerpt(sentences(previewSource(markdown ?? "")), READ_CHARS)
+		) || fallback
 	);
 
 const ESCAPED_BREAK_RE = /\\r\\n|\\n|\\r/g;

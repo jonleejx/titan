@@ -3,8 +3,14 @@
 // router kept from before and draws again on Back.
 import { describe, expect, test } from "bun:test";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+	AppRouterContext,
+	type AppRouterInstance,
+} from "next/dist/shared/lib/app-router-context.shared-runtime";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+
+import { SuggestionVote } from "@/components/balance/suggestions/suggestion-vote";
 
 import { FavouriteButton } from "./favourite-button";
 import { isNews, type Shared, withNews } from "./shared-choice";
@@ -82,6 +88,29 @@ describe("a list drawn again on Back", () => {
 		);
 		expect(html).toContain("Votes: 4 up, 0 down");
 		expect(html).toContain('aria-pressed="true"');
+	});
+
+	test("a vote that an edit cleared is not shown as yours any more", () => {
+		const id = "65f000000000000000000002";
+		const client = new QueryClient();
+		client.setQueryData(["vote", `/api/balance/suggestions/${id}/vote`], {
+			seen: ["0:0:0"],
+			state: { downvotes: 0, myVote: 1, upvotes: 1 },
+		});
+		const page = (editedAt: string | null) =>
+			draw(
+				client,
+				<AppRouterContext.Provider value={{} as AppRouterInstance}>
+					<SuggestionVote
+						editedAt={editedAt}
+						id={id}
+						initial={{ downvotes: 0, myVote: 0, upvotes: 0 }}
+						own={false}
+					/>
+				</AppRouterContext.Provider>
+			);
+		expect(page(null)).toContain("You voted for it.");
+		expect(page("2026-12-31T12:00:00.000Z")).not.toContain("You voted for it.");
 	});
 
 	test("numbers never seen before win", () => {

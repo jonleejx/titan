@@ -5,6 +5,7 @@
 // (#5204).
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
+import { activeInfo } from "../a11y/kit";
 import { DEMO_CDN } from "../env";
 import { type Api, clearRewards, me, runId } from "../flows/helpers";
 import { quietNetwork } from "../quiet-network";
@@ -64,28 +65,35 @@ async function become({ api, context }: Screen, key: string) {
 	await clearRewards(api);
 }
 
+/** The page with the player's devices, and the row of another one of them. */
+async function otherDevice(screen: Screen, device: string) {
+	const { api, page } = screen;
+	await become(screen, PLAYER);
+	await signIn(screen.context, PLAYER);
+	const name = `${device} ${runId()}`;
+	const list = await api.get<{ items: { current: boolean; id: string }[] }>(
+		SESSIONS
+	);
+	const other = list.body.items.find(({ current }) => !current);
+	const path = `${SESSIONS}/${other?.id}`;
+	await write(api, "PATCH", path, { name });
+	await page.goto("/settings/sessions");
+	const row = page
+		.locator("main div.flex-wrap")
+		.filter({ hasText: name })
+		.last();
+	await expect(row).toBeVisible(SLOW);
+	return { name, path, row };
+}
+
 walk(
 	"a revoked device leaves the list when the answer is lost",
 	"user",
 	async (screen) => {
 		const { api, page, press } = screen;
-		await become(screen, PLAYER);
-		await signIn(screen.context, PLAYER);
-		const name = `Old laptop ${runId()}`;
-		const list = await api.get<{ items: { current: boolean; id: string }[] }>(
-			SESSIONS
-		);
-		const other = list.body.items.find(({ current }) => !current);
-		await write(api, "PATCH", `${SESSIONS}/${other?.id}`, { name });
-
-		await page.goto("/settings/sessions");
-		const row = page
-			.locator("main div.flex-wrap")
-			.filter({ hasText: name })
-			.last();
-		await expect(row).toBeVisible(SLOW);
+		const { name, path, row } = await otherDevice(screen, "Old laptop");
 		await shootAt(screen, row, "5190-before");
-		await loseNextAnswer(page, `${SESSIONS}/${other?.id}`, "DELETE");
+		await loseNextAnswer(page, path, "DELETE");
 		const ask = page.getByRole("alertdialog", { name: "Revoke session?" });
 		await pressToOpen(
 			screen,
@@ -97,6 +105,30 @@ walk(
 		await expect(page.locator("main").getByText(name)).toHaveCount(0, SLOW);
 		await screen.shoot("5190-gone");
 		expect(await countMine(api, SESSIONS, name)).toBe(0);
+	}
+);
+
+walk(
+	"a device revoked with the keyboard leaves the focus on the page (#6744)",
+	"user",
+	async (screen) => {
+		const { page } = screen;
+		const { name, row } = await otherDevice(screen, "Old tablet");
+		const opener = row.getByRole("button", { name: "Revoke session" });
+		const ask = page.getByRole("alertdialog", { name: "Revoke session?" });
+		await expect(async () => {
+			if (!(await ask.isVisible())) {
+				await opener.press("Enter");
+			}
+			await expect(ask).toBeVisible({ timeout: 5000 });
+		}).toPass({ timeout: 45_000 });
+		const yes = ask.getByRole("button", { exact: true, name: "Revoke" });
+		await yes.press("Enter");
+		await expect(page.locator("main").getByText(name)).toHaveCount(0, SLOW);
+		await expect(ask).toHaveCount(0);
+		await expect
+			.poll(async () => (await activeInfo(page)).isBody, SLOW)
+			.toBe(false);
 	}
 );
 
@@ -220,8 +252,7 @@ walk(
 			name: "Add screenshot",
 		});
 		const removes = page.getByRole("button", {
-			exact: true,
-			name: "Remove row",
+			name: /^Remove row \d+$/,
 		});
 		const send = async (row: number) => {
 			const request = page.waitForRequest(

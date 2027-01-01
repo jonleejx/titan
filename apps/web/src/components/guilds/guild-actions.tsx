@@ -14,6 +14,7 @@ import {
 	AlertDialogTrigger,
 } from "@hype/ui/components/alert-dialog";
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
@@ -127,14 +128,20 @@ function JoinButtons({ detail }: { detail: Detail }) {
 				<Button
 					busy={join.isPending}
 					disabled={full}
-					onClick={() => join.mutate()}
+					onClick={(event) => {
+						keepFocusNear(event);
+						join.mutate();
+					}}
 					size="sm"
 				>
 					Accept invite
 				</Button>
 				<Button
 					busy={withdraw.isPending}
-					onClick={() => withdraw.mutate()}
+					onClick={(event) => {
+						keepFocusNear(event);
+						withdraw.mutate();
+					}}
 					size="sm"
 					variant="outline"
 				>
@@ -151,7 +158,10 @@ function JoinButtons({ detail }: { detail: Detail }) {
 					<Button
 						busy={join.isPending}
 						disabled={full}
-						onClick={() => join.mutate()}
+						onClick={(event) => {
+							keepFocusNear(event);
+							join.mutate();
+						}}
 						size="sm"
 					>
 						{state === "join" ? "Join" : "Ask to join"}
@@ -162,7 +172,10 @@ function JoinButtons({ detail }: { detail: Detail }) {
 			{viewer.pending === "request" ? (
 				<Button
 					busy={withdraw.isPending}
-					onClick={() => withdraw.mutate()}
+					onClick={(event) => {
+						keepFocusNear(event);
+						withdraw.mutate();
+					}}
 					size="sm"
 					variant="outline"
 				>

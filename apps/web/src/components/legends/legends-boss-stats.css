@@ -40,7 +40,7 @@
 	.rotl-boss-chip span {
 		color: var(--tf2-tan);
 	}
-	.rotl-boss-chip:hover:not(:disabled) {
+	.rotl-boss-chip:hover:not(:disabled, [aria-disabled="true"]) {
 		color: #fff;
 	}
 	.rotl-boss-chip[aria-pressed="true"] {
@@ -51,7 +51,8 @@
 	.rotl-boss-chip[aria-pressed="true"] span {
 		color: inherit;
 	}
-	.rotl-boss-chip:disabled {
+	.rotl-boss-chip:disabled,
+	.rotl-boss-chip[aria-disabled="true"] {
 		opacity: 0.45;
 	}
 	.rotl-boss-chip:focus-visible,

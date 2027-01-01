@@ -48,6 +48,7 @@ import { canEditVote, findVisibleVote, ownerMayClose } from "./vote-queries";
 import { editedQuiz, newQuiz, saveQuiz } from "./vote-quiz";
 import type { QuizInput } from "./vote-quiz-rules";
 import { countQuizBallot, endQuiz } from "./vote-quiz-settle";
+import { assertNotRemoved } from "./vote-removed";
 import { readableVote, rollPayout } from "./vote-rules";
 
 /* --------------------------------- writes --------------------------------- */
@@ -343,6 +344,7 @@ export async function closeVote(actor: Actor, id: string, reason: string) {
 	}
 	const result: ReviewResult = mod ? "closed_mod" : "closed";
 	const changed = await withTransaction(async (session) => {
+		await assertNotRemoved(vote._id, session);
 		const { modifiedCount } = await VoteModel.updateOne(
 			{
 				_id: vote._id,
@@ -389,6 +391,7 @@ export async function acceptVote(actor: Actor, id: string) {
 	}
 	const vote = readableVote(await findVisibleVote(id, actor));
 	const changed = await withTransaction(async (session) => {
+		await assertNotRemoved(vote._id, session);
 		const { modifiedCount } = await VoteModel.updateOne(
 			{ _id: vote._id, result: { $ne: "accepted" } },
 			{ $set: { result: "accepted" } },

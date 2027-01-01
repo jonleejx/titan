@@ -6,6 +6,7 @@
 // is.
 import { EVENT_CO_HOSTS_MAX } from "@hype/contracts/events";
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { useMutation } from "@tanstack/react-query";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -157,7 +158,10 @@ export function EventCoHostsField({
 								{canChange ? (
 									<Button
 										aria-label={`Remove ${profile?.name || "this co-host"}`}
-										onClick={() => onChange(ids.filter((i) => i !== id))}
+										onClick={(event) => {
+											keepFocusNear(event);
+											onChange(ids.filter((i) => i !== id));
+										}}
 										size="icon-sm"
 										type="button"
 										variant="ghost"

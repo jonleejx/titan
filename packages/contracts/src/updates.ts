@@ -16,6 +16,8 @@ import {
 	UPDATES_PAGE_SIZE,
 	UPDATES_QUERY_MAX,
 	UPDATES_SORTS,
+	UPDATES_YEAR_MAX,
+	UPDATES_YEAR_MIN,
 } from "./updates-limits";
 
 export * from "./updates-limits";
@@ -147,7 +149,12 @@ export const updatesQuerySchema = z.object({
 		.default(DEFAULT_UPDATES_SORT)
 		.describe("Order by date; a search (`q`) is by relevance instead"),
 	type: updateTypeSchema.optional(),
-	year: z.coerce.number().int().min(2000).max(2100).optional(),
+	year: z.coerce
+		.number()
+		.int()
+		.min(UPDATES_YEAR_MIN)
+		.max(UPDATES_YEAR_MAX)
+		.optional(),
 });
 export type UpdatesQuery = z.infer<typeof updatesQuerySchema>;
 

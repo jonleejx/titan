@@ -91,6 +91,9 @@ export type UpdateList = (typeof UPDATE_LISTS)[number];
 export const UPDATES_PAGE_SIZE = 24;
 /** Longest search term the hub accepts. */
 export const UPDATES_QUERY_MAX = 100;
+/** The years the hub can be narrowed to. */
+export const UPDATES_YEAR_MIN = 2000;
+export const UPDATES_YEAR_MAX = 2100;
 /** Longest summary (one line of plain text). */
 export const UPDATE_SUMMARY_MAX = 200;
 /** Longest slug. */

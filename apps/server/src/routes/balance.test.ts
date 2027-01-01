@@ -276,6 +276,14 @@ describe("your own suggestion", () => {
 		expect(
 			await NotificationModel.countDocuments({ recipientId: voterId })
 		).toBe(1);
+		// A page from before the edit shows the old values: no vote from it.
+		const voteSeeing = (editedAt?: string | null) =>
+			send(player(), "PUT", `/suggestions/${made.id}/vote`, {
+				editedAt,
+				value: 1,
+			});
+		expect((await voteSeeing(null)).status).toBe(409);
+		expect((await voteSeeing(now.edited?.at)).status).toBe(200);
 		// The old change is free for others, the new one is taken.
 		await suggested(bat("8"));
 		expect((await suggest(player(), bat("7"))).status).toBe(409);

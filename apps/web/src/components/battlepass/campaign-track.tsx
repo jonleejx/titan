@@ -142,7 +142,7 @@ export function CampaignTrack({
 	const stepTier = (by: number) => {
 		const next =
 			levels[Math.min(levels.length - 1, Math.max(0, tierIndex + by))];
-		if (next) {
+		if (next && next.level !== selected) {
 			onSelect(next.level, null);
 		}
 	};
@@ -167,18 +167,18 @@ export function CampaignTrack({
 				</p>
 				<div className="bpc-track-nav">
 					<button
+						aria-disabled={tierIndex <= 0 || undefined}
 						aria-label="Previous tier"
 						className="bpc-nav-btn"
-						disabled={tierIndex <= 0}
 						onClick={() => stepTier(-1)}
 						type="button"
 					>
 						<ChevronLeftIcon aria-hidden="true" />
 					</button>
 					<button
+						aria-disabled={tierIndex >= levels.length - 1 || undefined}
 						aria-label="Next tier"
 						className="bpc-nav-btn"
-						disabled={tierIndex >= levels.length - 1}
 						onClick={() => stepTier(1)}
 						type="button"
 					>

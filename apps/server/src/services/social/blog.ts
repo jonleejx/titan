@@ -2,6 +2,7 @@
 // creates a feed post (kind "blog") that carries the likes (legacy reused
 // post_likes the same way).
 
+import { decodeEntities } from "@hype/contracts/html-text";
 import { BlogPostModel, mongoose, PatchModel } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 import { excerpt } from "../../lib/sanitize";
@@ -124,7 +125,8 @@ export async function getBlog(
 		...toBlogCard(blog),
 		author: blog.authorId ? (authors.get(String(blog.authorId)) ?? null) : null,
 		content: blog.content ?? "",
-		description: excerpt(blog.content ?? "", 500),
+		// Plain text: the page and the share picture escape it themselves.
+		description: decodeEntities(excerpt(blog.content ?? "", 500)),
 		feedPostId: likes.feedPostId,
 		html: renderContentMarkdown(blog.content ?? ""),
 		likeCount: likes.likeCount,

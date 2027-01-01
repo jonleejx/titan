@@ -7,7 +7,7 @@
 //   GET    /api/balance/suggestions/:id
 //   PUT    /api/balance/suggestions/:id        change your own, for 24 hours
 //   DELETE /api/balance/suggestions/:id        take back your own
-//   PUT    /api/balance/suggestions/:id/vote   { value: 1 | -1 | 0 }
+//   PUT    /api/balance/suggestions/:id/vote   { value: 1 | -1 | 0, editedAt? }
 //
 // Nothing here changes what servers load: staff accept a change that passed
 // its vote (./servers/admin/balance-suggestions.ts).
@@ -29,6 +29,7 @@ import {
 	withdrawSuggestion,
 } from "../services/balance/own-suggestion";
 import {
+	BALANCE_EDITED,
 	BALANCE_OPEN_LIMIT,
 	BALANCE_OWN,
 	BALANCE_SUGGESTED,
@@ -51,6 +52,15 @@ import {
 } from "./balance-schemas";
 import { actorOf, idParam, optionalActor, text } from "./workshop/schemas";
 import { pageQuery, voteBody, voteResponse } from "./workshop/social-schemas";
+
+/** A vote also names the last edit its page showed, null for none. */
+const suggestionVoteBody = voteBody.extend({
+	editedAt: z.iso
+		.datetime({ offset: true })
+		.transform((at) => new Date(at))
+		.nullable()
+		.optional(),
+});
 
 const suggestionsQuery = pageQuery.extend({
 	sort: z.enum(BALANCE_SUGGESTION_SORTS).default("new"),
@@ -139,7 +149,7 @@ export const balanceRoutes = new Hono<AppEnv>()
 	.put(
 		"/suggestions/:id/vote",
 		describe({
-			errors: [BALANCE_OWN, BALANCE_VOTE_OVER],
+			errors: [BALANCE_EDITED, BALANCE_OWN, BALANCE_VOTE_OVER],
 			response: voteResponse,
 			summary: "Vote for or against a suggested weapon change, or clear it",
 		}),
@@ -147,15 +157,18 @@ export const balanceRoutes = new Hono<AppEnv>()
 		rateLimit({ key: "balance.vote", max: 60, windowMs: 60_000 }),
 		idempotent({ required: false }),
 		validate("param", idParam),
-		validate("json", voteBody),
-		async (c) =>
-			c.json(
+		validate("json", suggestionVoteBody),
+		async (c) => {
+			const { editedAt, value } = c.req.valid("json");
+			return c.json(
 				await voteOnSuggestion(
 					actorOf(c),
 					c.req.valid("param").id,
-					c.req.valid("json").value
+					value,
+					editedAt
 				)
-			)
+			);
+		}
 	)
 	.get(
 		"/:list",

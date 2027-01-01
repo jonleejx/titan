@@ -21,6 +21,7 @@ import {
 } from "@hype/db";
 import { pageResult } from "@hype/db/lib/pagination";
 
+import { escapeHtml } from "../../lib/sanitize";
 import { absoluteSiteUrl } from "../../lib/site";
 import { renderContentMarkdown, renderRichTextSync } from "../core/format";
 import {
@@ -379,6 +380,8 @@ export async function patchHref(patchNumber: string): Promise<string | null> {
 	return row ? entryHref(row) : null;
 }
 
+const HTML_SIGN_RE = /[&<>]/g;
+
 /** The newest entries for the RSS feed, blog posts and events included. */
 export async function rssEntries() {
 	const rows = await UpdateEntryModel.find(siteRows())
@@ -387,7 +390,8 @@ export async function rssEntries() {
 		.select("slug title summary date ref.kind ref.path")
 		.lean();
 	return rows.map((r) => ({
-		description: r.summary,
+		// Readers draw a description as HTML, so the plain text goes in escaped.
+		description: r.summary.replace(HTML_SIGN_RE, escapeHtml),
 		link: absoluteSiteUrl(entryHref(r)),
 		pubDate: r.date,
 		title: r.title,

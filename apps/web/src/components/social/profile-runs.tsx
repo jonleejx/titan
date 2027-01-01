@@ -14,6 +14,7 @@ import {
 	EmptyTitle,
 } from "@hype/ui/components/empty";
 import { useListMemory } from "@hype/ui/hooks/use-list-memory";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -83,7 +84,13 @@ function NoRuns({ onReset }: { onReset?: () => void }) {
 			</EmptyHeader>
 			{onReset ? (
 				<EmptyContent>
-					<Button onClick={onReset} variant="outline">
+					<Button
+						onClick={(event) => {
+							keepFocusNear(event);
+							onReset();
+						}}
+						variant="outline"
+					>
 						Show all runs
 					</Button>
 				</EmptyContent>

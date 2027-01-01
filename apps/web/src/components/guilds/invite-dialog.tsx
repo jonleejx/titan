@@ -21,10 +21,12 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@hype/ui/components/tabs";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { OnlineDot } from "@/components/core/presence-dot";
+import { SearchStatus } from "@/components/core/search-status";
 import { PlayerFace } from "@/components/guilds-hq/parts";
 import { ReadFlairName } from "@/components/player/read-flair-name";
 import { PlayerBadges } from "@/components/player/row-badges";
@@ -71,7 +73,10 @@ function CandidateRow({
 				<Button
 					aria-label={`Invite ${player.name}`}
 					busy={invite.isPending}
-					onClick={() => invite.mutate(player)}
+					onClick={(event) => {
+						keepFocusNear(event);
+						invite.mutate(player);
+					}}
 					size="sm"
 					variant="secondary"
 				>
@@ -123,6 +128,13 @@ function PlayerSearch({ tag }: { tag: string }) {
 					value={text}
 				/>
 			</Field>
+			<SearchStatus
+				groups={[{ items }]}
+				searching={
+					found.isPending || found.isPlaceholderData || q !== text.trim()
+				}
+				typed={q.length >= MIN_QUERY && !found.isError}
+			/>
 			{found.data?.source === "suggested" && items.length > 0 ? (
 				<p className="px-2 font-medium text-muted-foreground text-xs">
 					Recent and online
@@ -136,7 +148,7 @@ function PlayerSearch({ tag }: { tag: string }) {
 				</div>
 			) : null}
 			{found.isError ? (
-				<p className="px-2 text-muted-foreground text-sm">
+				<p className="px-2 text-muted-foreground text-sm" role="alert">
 					{errorMessage(found.error, "The search did not work. Try again.")}
 				</p>
 			) : null}

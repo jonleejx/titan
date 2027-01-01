@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 
@@ -41,7 +42,10 @@ export function GroupInvite({ invite }: { invite: ChatInviteView }) {
 						aria-label={`Accept the invite to ${name}`}
 						busy={answer.isPending && answer.variables === "accept"}
 						disabled={answer.isPending}
-						onClick={accept}
+						onClick={(event) => {
+							keepFocusNear(event);
+							accept();
+						}}
 						size="sm"
 					>
 						Accept
@@ -50,7 +54,10 @@ export function GroupInvite({ invite }: { invite: ChatInviteView }) {
 						aria-label={`Decline the invite to ${name}`}
 						busy={answer.isPending && answer.variables === "decline"}
 						disabled={answer.isPending}
-						onClick={() => answer.mutate("decline")}
+						onClick={(event) => {
+							keepFocusNear(event);
+							answer.mutate("decline");
+						}}
 						size="sm"
 						variant="outline"
 					>

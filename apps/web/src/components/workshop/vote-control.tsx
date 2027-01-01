@@ -44,25 +44,36 @@ const markOf = ({ downvotes, myVote, upvotes }: VoteState) =>
  * The viewer's vote on a submission: saved with an idempotent
  * PUT { value }, shown at once and rolled back if the server refuses.
  * Pressing the arrow that is already pressed takes the vote back.
+ * `edits` is for something whose votes an edit clears: a vote from before the
+ * last edit is not shown as the viewer's, and the server refuses a new one
+ * from a page that shows an older one.
  */
 export function useVote(
 	submissionId: string,
 	initial: VoteState,
-	path = `/api/workshop/submissions/${submissionId}/vote`
+	path = `/api/workshop/submissions/${submissionId}/vote`,
+	edits?: {
+		/** The last edit the page shows, null for none. */
+		editedAt: string | null;
+		onRefused: () => void;
+	}
 ) {
+	const editedAt = edits?.editedAt;
 	const { data: me } = useMe();
 	const [state, setState] = useSharedChoice({
 		initial,
 		mark: markOf(initial),
-		queryKey: ["vote", path],
+		queryKey: editedAt ? ["vote", path, editedAt] : ["vote", path],
 	});
 	const mutation = useMutation({
-		mutationFn: (value: VoteValue) => api.put<SetVoteResult>(path, { value }),
+		mutationFn: (value: VoteValue) =>
+			api.put<SetVoteResult>(path, { editedAt, value }),
 		onError: (error, _value, previous) => {
 			if (previous) {
 				setState(previous as VoteState);
 			}
 			socialErrorToast(error);
+			edits?.onRefused();
 		},
 		onMutate: (value) => {
 			const previous = state;

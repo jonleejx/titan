@@ -36,6 +36,7 @@ import { isDuplicateKeyError } from "@hype/db/lib/errors";
 import { pageResult } from "@hype/db/lib/pagination";
 import { withTransaction } from "@hype/db/lib/tx";
 
+import type { EditVersion } from "../../lib/edit-version";
 import { HttpError, notFound } from "../../lib/errors";
 import { isPlusActive } from "../core/badges";
 import {
@@ -71,6 +72,11 @@ export const BALANCE_OWN = {
 	code: "BALANCE_OWN",
 	description: "Nobody votes on their own suggestion",
 	status: 403,
+};
+export const BALANCE_EDITED = {
+	code: "BALANCE_EDITED",
+	description: "Its creator changed the suggestion since you opened it",
+	status: 409,
 };
 export const BALANCE_VOTE_OVER = {
 	code: "BALANCE_VOTE_OVER",
@@ -251,17 +257,21 @@ export async function suggestionDetail(
 /* -------------------------------- suggesting -------------------------------- */
 
 /** How many suggestions a player has open, and how many they can have. */
-export async function suggestionPlaces(actor: Actor): Promise<BalancePlaces> {
+export async function suggestionPlaces(
+	actor: Actor,
+	session: mongoose.ClientSession | null = null
+): Promise<BalancePlaces> {
 	const userId = toObjectId(actor.id);
 	const staff = isModerator(actor.role);
-	const [open, profile] = await Promise.all([
-		BalanceSuggestionModel.countDocuments({ status: "open", userId }),
-		staff
-			? null
-			: ProfileModel.findOne({ userId }, { plusUntil: 1 }).lean<{
-					plusUntil?: Date | null;
-				}>(),
-	]);
+	const open = await BalanceSuggestionModel.countDocuments({
+		status: "open",
+		userId,
+	}).session(session);
+	const profile = staff
+		? null
+		: await ProfileModel.findOne({ userId }, { plusUntil: 1 })
+				.session(session)
+				.lean<{ plusUntil?: Date | null }>();
 	return {
 		max: openLimit({ plus: isPlusActive(profile?.plusUntil), staff }),
 		open,
@@ -320,46 +330,71 @@ export async function createSuggestion(
 	input: Parameters<typeof checkedChange>[1] & { reason: string }
 ): Promise<BalanceSuggestion> {
 	const { after, before, openKey } = await checkedChange(list, input);
-	const places = await suggestionPlaces(actor);
-	if (placesLeft(places) === 0) {
-		throw new HttpError(
-			409,
-			BALANCE_OPEN_LIMIT.code,
-			`You can have ${places.max} suggestions open to votes at a time.`
-		);
-	}
-	const now = new Date();
+	const userId = toObjectId(actor.id);
+	let id: string;
 	try {
-		const doc = await BalanceSuggestionModel.create({
-			after,
-			before,
-			closesAt: voteEnd(now),
-			createdAt: now,
-			list,
-			openKey,
-			reason: input.reason,
-			userId: toObjectId(actor.id),
-			weaponId: input.id,
-		});
-		return await suggestionDetail(String(doc._id), actor);
+		id = await withTransaction(
+			async (session) => {
+				// Two suggestions of one player at once (two tabs) both write this row,
+				// so the second one counts the first.
+				await ProfileModel.updateOne(
+					{ userId },
+					{ $currentDate: { updatedAt: true } },
+					{ session, timestamps: false }
+				);
+				const places = await suggestionPlaces(actor, session);
+				if (placesLeft(places) === 0) {
+					throw new HttpError(
+						409,
+						BALANCE_OPEN_LIMIT.code,
+						`You can have ${places.max} suggestions open to votes at a time.`
+					);
+				}
+				const now = new Date();
+				const [doc] = await BalanceSuggestionModel.create(
+					[
+						{
+							after,
+							before,
+							closesAt: voteEnd(now),
+							createdAt: now,
+							list,
+							openKey,
+							reason: input.reason,
+							userId,
+							weaponId: input.id,
+						},
+					],
+					{ session }
+				);
+				if (!doc) {
+					throw new Error("Suggestion not created");
+				}
+				return String(doc._id);
+			},
+			{ maxRetries: SOCIAL_TX_RETRIES }
+		);
 	} catch (error) {
 		if (!isDuplicateKeyError(error)) {
 			throw error;
 		}
 		throw await suggestedAlready(list, openKey);
 	}
+	return await suggestionDetail(id, actor);
 }
 
 /* ---------------------------------- voting ---------------------------------- */
 
 /**
  * Sets the player's vote to `value` (1 for, -1 against, 0 none): the vote row
- * and the counters move together, and only while the vote runs.
+ * and the counters move together, and only while the vote runs. `seen`: the
+ * last edit (`edited.at`) the player saw, null for none. Not given: any.
  */
 export async function voteOnSuggestion(
 	actor: Actor,
 	id: string,
-	value: VoteValue
+	value: VoteValue,
+	seen?: EditVersion
 ): Promise<BalanceVoteResult> {
 	const userId = toObjectId(actor.id);
 	const suggestionId = toObjectId(id);
@@ -377,6 +412,17 @@ export async function voteOnSuggestion(
 						403,
 						BALANCE_OWN.code,
 						"You cannot vote on your own suggestion."
+					);
+				}
+				// An edit cleared the votes: one for the old values is not for the new.
+				if (
+					seen !== undefined &&
+					seen?.getTime() !== doc.edited?.at.getTime()
+				) {
+					throw new HttpError(
+						409,
+						BALANCE_EDITED.code,
+						"Its creator changed this suggestion. Look at it again before you vote."
 					);
 				}
 				const mine = await BalanceVoteModel.findOne({ suggestionId, userId })

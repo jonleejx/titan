@@ -18,9 +18,12 @@ import {
 } from "@hype/ui/components/dialog";
 import { Input } from "@hype/ui/components/input";
 import { useIsMobile } from "@hype/ui/hooks/use-mobile";
+import { goToNew } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import { CheckIcon, PlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+
+import { SearchStatus } from "@/components/core/search-status";
 
 import { Chosen, type FeaturedOption, Words } from "./featured-chosen";
 
@@ -101,6 +104,11 @@ function Choices({
 					value={search}
 				/>
 			) : null}
+			<SearchStatus
+				groups={[{ items: found }]}
+				searching={false}
+				typed={words !== ""}
+			/>
 			{found.length === 0 ? (
 				<p className="text-center text-muted-foreground text-sm">
 					Nothing matches.
@@ -131,6 +139,7 @@ function Choices({
 				<Button
 					className="w-full"
 					onClick={() => setLimit(limit + PAGE)}
+					onFocus={goToNew}
 					size="sm"
 					variant="outline"
 				>

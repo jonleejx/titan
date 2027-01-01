@@ -2,6 +2,7 @@
 
 import type { GuildDetail } from "@hype/contracts/guilds";
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { useQuery } from "@tanstack/react-query";
 
 import { useMyGuild } from "@/hooks/use-my-guild";
@@ -31,10 +32,25 @@ function AnswerButtons({
 	return (
 		// Above the row's own full-size link.
 		<div className="pointer-events-auto relative z-10 mt-2 flex w-fit gap-2">
-			<Button busy={busy} onClick={onAccept} size="sm">
+			<Button
+				busy={busy}
+				onClick={(event) => {
+					keepFocusNear(event);
+					onAccept();
+				}}
+				size="sm"
+			>
 				Accept
 			</Button>
-			<Button busy={busy} onClick={onDecline} size="sm" variant="outline">
+			<Button
+				busy={busy}
+				onClick={(event) => {
+					keepFocusNear(event);
+					onDecline();
+				}}
+				size="sm"
+				variant="outline"
+			>
 				Decline
 			</Button>
 		</div>

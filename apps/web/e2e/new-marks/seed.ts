@@ -40,6 +40,17 @@ const SEED = `
 		userId: other._id,
 	});
 
+	// The Updates: one of today.
+	await db.UpdateEntryModel.deleteMany({ title: NOTE });
+	await db.UpdateEntryModel.create({
+		date: ago(1),
+		slug: "marks-walk",
+		source: { id: "marks-walk", kind: "hype-blog", url: "https://titan.tf" },
+		summary: NOTE,
+		title: NOTE,
+		type: "patch",
+	});
+
 	// Chat: a private message of someone else that nobody read yet.
 	const pair = [String(userId), String(other._id)].sort().join(":");
 	const sides = [

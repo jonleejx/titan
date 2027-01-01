@@ -63,7 +63,7 @@ export function SuggestionEdited({
 /** The vote itself while it runs, the result after it. */
 export function SuggestionVotes({
 	signIn,
-	suggestion: { author, downvotes, id, myVote, status, upvotes },
+	suggestion: { author, downvotes, edited, id, myVote, status, upvotes },
 	viewerId,
 }: {
 	/** In place of the buttons, for somebody who is not signed in. */
@@ -73,6 +73,7 @@ export function SuggestionVotes({
 }) {
 	return status === "open" ? (
 		<SuggestionVote
+			editedAt={edited?.at ?? null}
 			id={id}
 			initial={{ downvotes, myVote, upvotes }}
 			own={viewerId === author.id}

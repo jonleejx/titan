@@ -4,6 +4,7 @@
 // approval", with Approve and Decline for the author or Withdraw for its writer.
 import { plainPlayerName } from "@hype/contracts/colour-codes";
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import { useMutation } from "@tanstack/react-query";
 import { CheckIcon, Trash2Icon, XIcon } from "lucide-react";
@@ -71,7 +72,10 @@ function HeldActions({
 					<Button
 						aria-label={`Approve ${plainPlayerName(comment.author.name)}'s reply`}
 						busy={busy}
-						onClick={() => approve.mutate()}
+						onClick={(event) => {
+							keepFocusNear(event);
+							approve.mutate();
+						}}
 						size="xs"
 						variant="ghost"
 					>
@@ -82,7 +86,10 @@ function HeldActions({
 						aria-label={`Decline ${plainPlayerName(comment.author.name)}'s reply`}
 						busy={busy}
 						className="text-muted-foreground"
-						onClick={() => drop.mutate()}
+						onClick={(event) => {
+							keepFocusNear(event);
+							drop.mutate();
+						}}
 						size="xs"
 						variant="ghost"
 					>
@@ -94,7 +101,10 @@ function HeldActions({
 				<Button
 					busy={busy}
 					className="text-muted-foreground"
-					onClick={() => drop.mutate()}
+					onClick={(event) => {
+						keepFocusNear(event);
+						drop.mutate();
+					}}
 					size="xs"
 					variant="ghost"
 				>

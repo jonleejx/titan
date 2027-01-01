@@ -3,6 +3,7 @@
 // What a profile features (#1430, #1613), in order: the top of
 // featured-picker.tsx.
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import {
 	ArrowDownIcon,
@@ -133,12 +134,13 @@ export function Chosen({
 					</Button>
 					<Button
 						aria-label={`Remove ${option.label}`}
-						onClick={() =>
+						onClick={(event) => {
+							keepFocusNear(event);
 							onChange(
 								ids.filter((id) => id !== option.id),
 								`${option.label} removed`
-							)
-						}
+							);
+						}}
 						size="icon-sm"
 						variant="ghost"
 					>

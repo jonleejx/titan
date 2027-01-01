@@ -1,5 +1,6 @@
 "use client";
 
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import {
 	ChevronLeftIcon,
@@ -179,7 +180,10 @@ function Card({
 						ROUND,
 						"absolute top-1.5 right-1.5 bg-background/90 hover:bg-background"
 					)}
-					onClick={onRemove}
+					onClick={(event) => {
+						keepFocusNear(event);
+						onRemove();
+					}}
 					onMouseDown={keepCaret}
 					type="button"
 				>

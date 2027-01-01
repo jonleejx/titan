@@ -359,6 +359,22 @@ test("GET /api/updates/rss: RSS 2.0 of the newest entries", async () => {
 	);
 });
 
+test("GET /api/updates/rss: a description is escaped for readers that draw HTML", async () => {
+	const row = await UpdateEntryModel.create({
+		date: day("2026-12-02"),
+		slug: "signs-2026-12-02",
+		source: { id: "signs", kind: "titan", url: "/updates/signs-2026-12-02" },
+		summary: "Spy & Sniper, ping < 50.",
+		title: "Signs",
+		type: "update",
+	});
+	const xml = await (await get("/api/updates/rss")).text();
+	await UpdateEntryModel.deleteOne({ _id: row._id });
+	expect(xml).toContain(
+		"<description>Spy &amp;amp; Sniper, ping &amp;lt; 50.</description>"
+	);
+});
+
 test("GET /api/updates/sitemap: every entry, blog posts too", async () => {
 	const { items } = await json<{
 		items: { href: string; lastModified: string; slug: string }[];

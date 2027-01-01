@@ -11,6 +11,7 @@ import {
 } from "@hype/contracts/birthday-gifts";
 import { Button } from "@hype/ui/components/button";
 import { useIsMobile } from "@hype/ui/hooks/use-mobile";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { XIcon } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useMemo, useRef, useState } from "react";
@@ -45,7 +46,10 @@ function Picked({
 					<button
 						aria-label={`Take ${item.name} out of the gift`}
 						className="absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full bg-background text-foreground shadow-sm hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-						onClick={() => onRemove(item)}
+						onClick={(event) => {
+							keepFocusNear(event);
+							onRemove(item);
+						}}
 						type="button"
 					>
 						<XIcon aria-hidden="true" className="size-3.5" />

@@ -4,6 +4,7 @@
 // Friends (which removes). Friends are players who follow each other, so they
 // stand beside or in place of the Follow button.
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import {
 	CheckIcon,
 	ClockIcon,
@@ -72,7 +73,10 @@ export function AnswerButtons({ name, steamId }: Player) {
 				aria-label={`Accept the friend request of ${name}`}
 				busy={sending === "accept"}
 				disabled={act.isPending}
-				onClick={() => act.mutate("accept")}
+				onClick={(event) => {
+					keepFocusNear(event);
+					act.mutate("accept");
+				}}
 				size="sm"
 				title={`You follow ${name} back, which makes you friends`}
 			>
@@ -83,7 +87,10 @@ export function AnswerButtons({ name, steamId }: Player) {
 				aria-label={`Decline the friend request of ${name}`}
 				busy={sending === "decline"}
 				disabled={act.isPending}
-				onClick={() => act.mutate("decline")}
+				onClick={(event) => {
+					keepFocusNear(event);
+					act.mutate("decline");
+				}}
 				size="sm"
 				title={`${name} is not told and still follows you`}
 				variant="outline"

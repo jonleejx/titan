@@ -4,6 +4,7 @@ import { interestedKey } from "@hype/contracts/interested-limits";
 import type { Party } from "@hype/contracts/party";
 import type { ServerQueueState } from "@hype/contracts/server-queue";
 import { Spinner } from "@hype/ui/components/spinner";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { CircleCheckIcon, LogOutIcon, UsersIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { leaderOf, readiness } from "@/components/servers/party/party-model";
@@ -56,9 +57,15 @@ function PickForParty({ playlist }: { playlist: Playlist }) {
 	const settings = usePartySettings();
 	return (
 		<button
+			aria-disabled={settings.isPending || undefined}
 			className={LOOK}
-			disabled={settings.isPending}
-			onClick={() => settings.mutate({ target: targetOf(playlist) })}
+			onClick={(event) => {
+				if (settings.isPending) {
+					return;
+				}
+				keepFocusNear(event);
+				settings.mutate({ target: targetOf(playlist) });
+			}}
 			type="button"
 		>
 			{settings.isPending ? (
@@ -81,18 +88,23 @@ function JoinQueue({
 }) {
 	const join = useJoinQueue();
 	const late = party ? readiness(party).waitingFor : [];
+	const off = join.isPending || late.length > 0;
 	return (
 		<>
 			<button
+				aria-disabled={off || undefined}
 				className={LOOK}
-				disabled={join.isPending || late.length > 0}
-				onClick={() =>
+				onClick={(event) => {
+					if (off) {
+						return;
+					}
+					keepFocusNear(event);
 					join.mutate({
 						serverIds: queueServerIds(playlist.rows),
 						target: targetOf(playlist),
 						title: playlist.name,
-					})
-				}
+					});
+				}}
 				type="button"
 			>
 				{join.isPending ? (
@@ -138,9 +150,15 @@ export function QueueButton({ playlist }: { playlist: Playlist }) {
 			<>
 				<SearchState state={queue} />
 				<button
+					aria-disabled={leave.isPending || undefined}
 					className={LOOK}
-					disabled={leave.isPending}
-					onClick={() => leave.mutate()}
+					onClick={(event) => {
+						if (leave.isPending) {
+							return;
+						}
+						keepFocusNear(event);
+						leave.mutate();
+					}}
 					type="button"
 				>
 					{leave.isPending ? (

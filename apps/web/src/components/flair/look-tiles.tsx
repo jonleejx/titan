@@ -88,6 +88,7 @@ export function ChoiceTile({
 	/** A short line under the name (where the item is worn, what it is for). */
 	note?: string;
 	selected?: boolean;
+	/** A choice is being saved: no press, but the keyboard stays here. */
 	disabled?: boolean;
 	children: ReactNode;
 	onClick: () => void;
@@ -105,18 +106,17 @@ export function ChoiceTile({
 	return (
 		<div className="flex w-20 flex-col items-center gap-1">
 			<button
-				aria-disabled={locked ? "true" : undefined}
+				aria-disabled={locked || disabled || undefined}
 				aria-label={locked ? `${name}, locked. ${lockText ?? ""}` : name}
 				aria-pressed={locked ? undefined : selected}
 				className={cn(
 					quality ? FILLED : EMPTY,
-					"disabled:cursor-not-allowed",
+					disabled && "cursor-not-allowed",
 					locked && "opacity-55 saturate-50",
 					selected &&
 						"ring-2 ring-foreground ring-offset-2 ring-offset-background"
 				)}
-				disabled={disabled}
-				onClick={onClick}
+				onClick={disabled ? undefined : onClick}
 				type="button"
 				{...(quality ? itemFrame(quality) : {})}
 				{...tryProps}

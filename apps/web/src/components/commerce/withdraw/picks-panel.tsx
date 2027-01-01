@@ -6,6 +6,7 @@
 import type { WithdrawItem } from "@hype/contracts/item-withdrawals";
 import { Button } from "@hype/ui/components/button";
 import { Input } from "@hype/ui/components/input";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import { MinusIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
@@ -122,7 +123,10 @@ function PickRow({
 					<div className="flex shrink-0 items-center gap-1">
 						<Button
 							aria-label={`One less ${item.name}`}
-							onClick={() => onRemove(item.key)}
+							onClick={(event) => {
+								keepFocusNear(event);
+								onRemove(item.key);
+							}}
 							size="icon-sm"
 							variant="outline"
 						>

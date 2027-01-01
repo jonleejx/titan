@@ -10,6 +10,7 @@ import {
 	mayHoldLink,
 } from "@hype/contracts/link-cards";
 import { isOwnHref, ownSitePath } from "@hype/contracts/own-site";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { XIcon } from "lucide-react";
@@ -273,7 +274,10 @@ export function LinkCard({
 				<button
 					aria-label={`Remove the preview of ${cardDomain(url) || "this link"}`}
 					className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm outline-none after:absolute after:-inset-1.5 hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
-					onClick={onRemove}
+					onClick={(event) => {
+						keepFocusNear(event);
+						onRemove();
+					}}
 					// Keep the caret, and a phone's keyboard, where they are.
 					onMouseDown={(event) => event.preventDefault()}
 					type="button"

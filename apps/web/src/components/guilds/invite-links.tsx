@@ -11,6 +11,7 @@ import { Button } from "@hype/ui/components/button";
 import { Field, FieldLabel } from "@hype/ui/components/field";
 import { OptionSelect } from "@hype/ui/components/option-select";
 import { Skeleton } from "@hype/ui/components/skeleton";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -71,6 +72,7 @@ function LinkRow({ link, tag }: { link: GuildLink; tag: string }) {
 			</div>
 			<div className="flex gap-2">
 				<Button
+					aria-label={`${copied ? "Copied" : "Copy"} ${path}`}
 					onClick={async () => {
 						if (!(await copy(`${window.location.origin}${path}`))) {
 							toast.error("Could not copy the link");
@@ -83,8 +85,12 @@ function LinkRow({ link, tag }: { link: GuildLink; tag: string }) {
 					{copied ? "Copied" : "Copy"}
 				</Button>
 				<Button
+					aria-label={`Cancel link ${path}`}
 					busy={cancel.isPending}
-					onClick={() => cancel.mutate()}
+					onClick={(event) => {
+						keepFocusNear(event);
+						cancel.mutate();
+					}}
 					size="sm"
 					variant="outline"
 				>

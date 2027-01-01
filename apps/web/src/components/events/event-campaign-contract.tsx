@@ -8,6 +8,7 @@ import { EVENT_CAMPAIGN_LIMITS as L } from "@hype/contracts/event-campaign-limit
 import type { PlayerContractOptions } from "@hype/contracts/player-contracts";
 import { Button } from "@hype/ui/components/button";
 import { Input } from "@hype/ui/components/input";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import {
 	ArrowDownIcon,
 	ArrowUpIcon,
@@ -170,7 +171,10 @@ export function CampaignContract({
 				</Button>
 				<Button
 					aria-label={`Remove contract ${n}`}
-					onClick={onRemove}
+					onClick={(event) => {
+						keepFocusNear(event);
+						onRemove();
+					}}
 					size="icon-sm"
 					type="button"
 					variant="ghost"

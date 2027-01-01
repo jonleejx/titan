@@ -15,6 +15,7 @@ import { useState } from "react";
 
 import { FilterChip } from "@/components/site/filter-chip";
 import { SearchField } from "@/components/site/search-field";
+import { countLabel } from "@/lib/format";
 
 import { kindLine } from "../interested/interested-model";
 import { WANT_KINDS } from "../interested/want-kinds";
@@ -24,6 +25,11 @@ import { usePickTargets } from "./use-party";
 
 const SEARCH = "Search everything to play";
 const LOADING = ["a", "b", "c", "d", "e"];
+
+/** What a screen reader is told once words or a kind narrow the list. */
+function foundLine(count: number): string {
+	return count === 0 ? "Nothing matches." : `${countLabel(count, "result")}.`;
+}
 
 function TargetRow({
 	onPick,
@@ -115,6 +121,9 @@ export function TargetPicker({
 						</FilterChip>
 					))}
 				</div>
+				<p className="sr-only" role="status">
+					{data && (text.trim() || kind) ? foundLine(found.length) : ""}
+				</p>
 				{isPending ? (
 					<div className="space-y-2">
 						{LOADING.map((row) => (

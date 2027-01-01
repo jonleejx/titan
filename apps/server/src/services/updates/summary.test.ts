@@ -31,6 +31,12 @@ describe("markdownSummary", () => {
 		expect(markdownSummary("Is it here? Yes!", "x")).toBe("Is it here? Yes!");
 	});
 
+	test("& and < read as they were written", () => {
+		expect(markdownSummary("Q&A tonight: Spy & Sniper, ping < 50.", "x")).toBe(
+			"Q&A tonight: Spy & Sniper, ping < 50."
+		);
+	});
+
 	test("emote codes are left out, times and labels stay", () => {
 		expect(markdownSummary(":success: To qualify, join us.", "x")).toBe(
 			"To qualify, join us."

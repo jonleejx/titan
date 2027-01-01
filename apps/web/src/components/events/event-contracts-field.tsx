@@ -2,6 +2,7 @@
 
 import type { PlayerContractSummary } from "@hype/contracts/player-contracts";
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { XIcon } from "lucide-react";
 
 import { CurrencyText } from "@/components/core/currency-amount";
@@ -61,7 +62,10 @@ export function EventContractsField({
 							</div>
 							<Button
 								aria-label={`Remove ${name} from the event`}
-								onClick={() => onRemove(id)}
+								onClick={(event) => {
+									keepFocusNear(event);
+									onRemove(id);
+								}}
 								size="icon-sm"
 								type="button"
 								variant="ghost"

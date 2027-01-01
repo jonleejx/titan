@@ -8,7 +8,6 @@ import { AdSlot } from "@/components/ads/ad-slot";
 import { breadcrumbList, JsonLd } from "@/components/seo/json-ld";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { RememberedList } from "@/components/site/remembered-list";
-import { SectionVisit } from "@/components/site/section-visit";
 import { UPDATES_PAGES } from "@/config/updates-pages";
 import { apiGetPublic } from "@/lib/api";
 import { pageMetadata } from "@/lib/seo";
@@ -21,8 +20,10 @@ import {
 	mayBeEmpty,
 	type RawHubParams,
 	readHubParams,
+	showsNewest,
 } from "./hub-params";
 import { HubResults } from "./hub-results";
+import { HubVisit } from "./hub-visit";
 
 export interface HubPageProps {
 	searchParams: Promise<RawHubParams>;
@@ -104,14 +105,14 @@ export async function UpdatesHub({
 				linkedBy="q type"
 				name={blog ? "blog" : "updates"}
 			>
-				<SectionVisit section={params.type ? null : "updates"}>
+				<HubVisit newest={showsNewest(params, facets.years[0]?.year)}>
 					<HubResults
 						data={data}
 						facets={facets}
 						params={params}
 						words={searchWords(params.q)}
 					/>
-				</SectionVisit>
+				</HubVisit>
 			</RememberedList>
 			<AdSlot />
 		</PageContainer>

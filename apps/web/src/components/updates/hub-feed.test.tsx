@@ -15,6 +15,7 @@ import {
 	hubTitle,
 	mayBeEmpty,
 	readHubParams,
+	showsNewest,
 } from "./hub-params";
 
 const card = (id: string, date: string): UpdateCard => ({
@@ -87,7 +88,7 @@ describe("what search engines may list", () => {
 		expect(hubNoindex(past, 24)).toBe(false);
 	});
 	test("a year or a label can be empty too, the plain lists are not asked", () => {
-		expect(mayBeEmpty(readHubParams({ year: "1999" }))).toBe(true);
+		expect(mayBeEmpty(readHubParams({ year: "2003" }))).toBe(true);
 		expect(mayBeEmpty(readHubParams({ type: "promo" }))).toBe(true);
 		expect(mayBeEmpty(readHubParams({}))).toBe(false);
 		expect(mayBeEmpty(readHubParams({}, true))).toBe(false);
@@ -96,6 +97,33 @@ describe("what search engines may list", () => {
 	test("a search and the oldest first stay out", () => {
 		expect(hubNoindex(readHubParams({ q: "sniper" }))).toBe(true);
 		expect(hubNoindex(readHubParams({ sort: "oldest" }))).toBe(true);
+	});
+});
+
+describe("the year in the address", () => {
+	test("a year the API refuses is dropped, so the list still shows", () => {
+		for (const year of ["0000", "1999", "2101", "9999", "20x7"]) {
+			expect(hubQuery(readHubParams({ year })).year).toBeUndefined();
+		}
+		expect(readHubParams({ year: "2000" }).year).toBe(2000);
+		expect(readHubParams({ year: "2100" }).year).toBe(2100);
+	});
+});
+
+describe("what counts as seeing the new updates", () => {
+	const shows = (raw: Record<string, string>) =>
+		showsNewest(readHubParams(raw), 2027);
+	test("the plain list and the year of the newest update", () => {
+		expect(shows({})).toBe(true);
+		expect(shows({ year: "2027" })).toBe(true);
+	});
+	test("not a view without them", () => {
+		expect(shows({ year: "2026" })).toBe(false);
+		expect(shows({ sort: "oldest" })).toBe(false);
+		expect(shows({ q: "sniper" })).toBe(false);
+		expect(shows({ page: "2" })).toBe(false);
+		expect(shows({ type: "fix" })).toBe(false);
+		expect(showsNewest(readHubParams({}, true), 2027)).toBe(false);
 	});
 });
 

@@ -2,6 +2,7 @@
 
 import { Button } from "@hype/ui/components/button";
 import { Input } from "@hype/ui/components/input";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { PlusIcon, XIcon } from "lucide-react";
 
 import { MAX_EVENT_BOOSTS } from "./event-form-values";
@@ -26,7 +27,7 @@ export function EventBoostsEditor({
 				// biome-ignore lint/suspicious/noArrayIndexKey: rows have no stable id
 				<div className="flex gap-2" key={i}>
 					<Input
-						aria-label="Bonus"
+						aria-label={`Bonus ${i + 1}`}
 						maxLength={64}
 						onChange={(e) =>
 							onChange(
@@ -39,8 +40,11 @@ export function EventBoostsEditor({
 						value={b.text}
 					/>
 					<Button
-						aria-label="Remove bonus"
-						onClick={() => onChange(value.filter((_, j) => j !== i))}
+						aria-label={`Remove bonus ${i + 1}`}
+						onClick={(event) => {
+							keepFocusNear(event);
+							onChange(value.filter((_, j) => j !== i));
+						}}
 						size="icon"
 						type="button"
 						variant="ghost"

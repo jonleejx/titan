@@ -7,12 +7,17 @@ import { createContext, type ReactNode, useContext, useMemo } from "react";
 import { addressList, useAddressMemory } from "./address-memory";
 import { useWantedUrl } from "./wanted-url";
 
-const Memory = createContext<{ changed: boolean; reset: () => void } | null>(
-	null
-);
+const Memory = createContext<{
+	changed: boolean;
+	reset: () => void;
+	settled: boolean;
+} | null>(null);
 
 /** True inside a RememberedList: its Reset does the work of a clear button. */
 export const useIsRemembered = () => useContext(Memory) !== null;
+
+/** False until the list around shows the view this visit opens with. */
+export const useListSettled = () => useContext(Memory)?.settled ?? true;
 
 /**
  * Around a list whose sort and filters live in the address: they are as the
@@ -69,7 +74,7 @@ export function RememberedList({
 		at
 	);
 	return (
-		<Memory.Provider value={{ changed, reset }}>
+		<Memory.Provider value={{ changed, reset, settled: state === "ready" }}>
 			<div
 				className={className}
 				style={state === "restoring" ? { visibility: "hidden" } : undefined}

@@ -2,6 +2,7 @@
 
 import { afterTradeTax } from "@hype/contracts/trade-tax-limits";
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { useQuery } from "@tanstack/react-query";
 import { SendIcon } from "lucide-react";
 import Link from "next/link";
@@ -119,6 +120,7 @@ function GiftRow({ offer }: { offer: TradeOffer }) {
 									be sent back from here.
 								</>
 							}
+							label={`Accept the gift from ${other.user.name}`}
 							onConfirm={() => action.mutate("accept")}
 							title={`Accept the gift from ${other.user.name}?`}
 							variant="default"
@@ -126,8 +128,12 @@ function GiftRow({ offer }: { offer: TradeOffer }) {
 							Accept
 						</ConfirmButton>
 						<Button
+							aria-label={`Decline the gift from ${other.user.name}`}
 							busy={action.isPending}
-							onClick={() => action.mutate("decline")}
+							onClick={(event) => {
+								keepFocusNear(event);
+								action.mutate("decline");
+							}}
 							size="sm"
 							variant="outline"
 						>
@@ -136,8 +142,12 @@ function GiftRow({ offer }: { offer: TradeOffer }) {
 					</>
 				) : (
 					<Button
+						aria-label={`Cancel offer to ${other.user.name}`}
 						busy={action.isPending}
-						onClick={() => action.mutate("cancel")}
+						onClick={(event) => {
+							keepFocusNear(event);
+							action.mutate("cancel");
+						}}
 						size="sm"
 						variant="outline"
 					>

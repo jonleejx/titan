@@ -18,6 +18,7 @@ import {
 import { OptionSelect } from "@hype/ui/components/option-select";
 import { Switch } from "@hype/ui/components/switch";
 import { useListMemory } from "@hype/ui/hooks/use-list-memory";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import { useId, useMemo } from "react";
 
@@ -204,7 +205,13 @@ function NothingShown({
 				</EmptyDescription>
 			</EmptyHeader>
 			<EmptyContent>
-				<Button onClick={onReset} variant="secondary">
+				<Button
+					onClick={(event) => {
+						keepFocusNear(event);
+						onReset();
+					}}
+					variant="secondary"
+				>
 					Show all recipes
 				</Button>
 			</EmptyContent>
@@ -362,7 +369,10 @@ export function BlueprintsView({
 							Showing {shown.length} of {blueprints.length} recipes.{" "}
 							<button
 								className="underline underline-offset-2 hover:text-foreground"
-								onClick={reset}
+								onClick={(event) => {
+									keepFocusNear(event);
+									reset();
+								}}
 								type="button"
 							>
 								Show all

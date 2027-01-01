@@ -2,6 +2,7 @@
 
 import type { Party, PartyMember, PartyPerson } from "@hype/contracts/party";
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import {
 	CheckIcon,
@@ -56,9 +57,13 @@ function Request({ person }: { person: PartyPerson }) {
 				asks to join
 			</p>
 			<Button
+				aria-label={`Let in ${name}`}
 				busy={answer.isPending}
 				className="bg-brand text-brand-foreground hover:bg-brand/90"
-				onClick={() => answer.mutate({ accept: true, steamId })}
+				onClick={(event) => {
+					keepFocusNear(event);
+					answer.mutate({ accept: true, steamId });
+				}}
 				size="sm"
 			>
 				Let in
@@ -67,7 +72,10 @@ function Request({ person }: { person: PartyPerson }) {
 				aria-label={`Turn ${name} down`}
 				className="rounded-full"
 				disabled={answer.isPending}
-				onClick={() => answer.mutate({ accept: false, steamId })}
+				onClick={(event) => {
+					keepFocusNear(event);
+					answer.mutate({ accept: false, steamId });
+				}}
 				size="icon-sm"
 				variant="ghost"
 			>

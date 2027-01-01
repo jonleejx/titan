@@ -1,6 +1,7 @@
 "use client";
 
 import { plainText } from "@hype/contracts/colour-codes";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import { PackageIcon } from "lucide-react";
 import { type RefObject, useLayoutEffect, useRef } from "react";
@@ -134,7 +135,10 @@ export function PackingBox({
 											})}
 											className="pack-slot w-full outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-white active:scale-95"
 											disabled={sealed}
-											onClick={() => onRemove(entry.id)}
+											onClick={(event) => {
+												keepFocusNear(event);
+												onRemove(entry.id);
+											}}
 											ref={(el) => {
 												if (el) {
 													slots.current.set(entry.id, el);

@@ -10,6 +10,7 @@ import { type ReactNode, useState } from "react";
 import { StillBadges } from "@/components/badges/badge-trigger";
 import type { MentionCandidate } from "@/components/core/mention-picker/use-mention-search";
 import { OnlineDot } from "@/components/core/presence-dot";
+import { SearchStatus } from "@/components/core/search-status";
 import { PlayerName } from "@/components/flair/player-name";
 import { PlayerLevel } from "@/components/player/player-level";
 import { PlayerPicture } from "@/components/player/player-picture";
@@ -89,7 +90,7 @@ export function CoHostSearch({
 }) {
 	const [text, setText] = useState("");
 	const q = useDebouncedValue(text.trim(), 300);
-	const { data, isError, refetch } = useQuery({
+	const { data, isError, isPending, isPlaceholderData, refetch } = useQuery({
 		// The last list stays up while the next one loads: no flicker.
 		placeholderData: keepPreviousData,
 		queryFn: ({ signal }) =>
@@ -134,6 +135,11 @@ export function CoHostSearch({
 				placeholder="Player name"
 				type="search"
 				value={text}
+			/>
+			<SearchStatus
+				groups={[{ items: hits }]}
+				searching={isPending || isPlaceholderData || q !== text.trim()}
+				typed={q !== "" && !isError}
 			/>
 			{results}
 		</div>

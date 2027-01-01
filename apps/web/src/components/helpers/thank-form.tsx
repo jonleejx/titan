@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import type { MentionCandidate } from "@/components/core/mention-picker/use-mention-search";
 import { RecentPlayerBody } from "@/components/core/recent-players";
+import { SearchStatus } from "@/components/core/search-status";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { api, errorMessage } from "@/lib/api-client";
 
@@ -16,6 +17,43 @@ import { type Helpers, useThankHelper } from "./use-helpers";
 const RESULTS = 8;
 
 type Picked = Pick<MentionCandidate, "name" | "steamId">;
+
+/** One hit. Off, it still takes the focus: the keyboard stays on the row. */
+function FoundPlayer({
+	onPick,
+	pending,
+	player,
+	sending,
+	thanked,
+}: {
+	onPick: () => void;
+	/** A thank is on its way, to this player or another. */
+	pending: boolean;
+	player: MentionCandidate;
+	sending: boolean;
+	thanked: boolean;
+}) {
+	const off = pending || thanked;
+	return (
+		<li>
+			<button
+				aria-disabled={off || undefined}
+				className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm outline-none hover:bg-tint focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:opacity-60 aria-disabled:hover:bg-transparent"
+				onClick={off ? undefined : onPick}
+				type="button"
+			>
+				<RecentPlayerBody player={player} />
+				{sending ? (
+					<Spinner className="text-muted-foreground" />
+				) : (
+					<span className="shrink-0 font-medium text-muted-foreground text-xs">
+						{thanked ? "Thanked" : "Thank"}
+					</span>
+				)}
+			</button>
+		</li>
+	);
+}
 
 /** Find the player who helped you, by name. Empty: whom you met lately. */
 export function ThankForm({ data }: { data: Helpers }) {
@@ -47,6 +85,13 @@ export function ThankForm({ data }: { data: Helpers }) {
 				type="search"
 				value={text}
 			/>
+			<SearchStatus
+				groups={[{ items: players }]}
+				searching={
+					search.isPending || search.isPlaceholderData || q !== text.trim()
+				}
+				typed={q !== "" && !search.isError}
+			/>
 			{search.isError ? (
 				<p className="px-2 text-destructive text-sm" role="alert">
 					{errorMessage(search.error, "The search did not work. Try again.")}
@@ -60,27 +105,19 @@ export function ThankForm({ data }: { data: Helpers }) {
 			{players.length > 0 ? (
 				<ul className="space-y-1">
 					{players.map((player) => (
-						<li key={player.steamId}>
-							<button
-								className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm outline-none hover:bg-tint focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60"
-								disabled={thank.isPending || thanked.has(player.steamId)}
-								onClick={() => {
-									setPicked({ name: player.name, steamId: player.steamId });
-									setAsking(true);
-								}}
-								type="button"
-							>
-								<RecentPlayerBody player={player} />
-								{thank.isPending &&
-								thank.variables.steamId === player.steamId ? (
-									<Spinner className="text-muted-foreground" />
-								) : (
-									<span className="shrink-0 font-medium text-muted-foreground text-xs">
-										{thanked.has(player.steamId) ? "Thanked" : "Thank"}
-									</span>
-								)}
-							</button>
-						</li>
+						<FoundPlayer
+							key={player.steamId}
+							onPick={() => {
+								setPicked({ name: player.name, steamId: player.steamId });
+								setAsking(true);
+							}}
+							pending={thank.isPending}
+							player={player}
+							sending={
+								thank.isPending && thank.variables.steamId === player.steamId
+							}
+							thanked={thanked.has(player.steamId)}
+						/>
 					))}
 				</ul>
 			) : null}

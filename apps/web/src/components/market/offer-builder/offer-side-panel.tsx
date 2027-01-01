@@ -2,6 +2,7 @@
 
 import { plainText } from "@hype/contracts/colour-codes";
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { XIcon } from "lucide-react";
 import { useRef } from "react";
 
@@ -33,7 +34,10 @@ function CurrencyChip({
 		<button
 			aria-label={label}
 			className="inline-flex h-10 items-center rounded-md border px-2 text-xs hover:bg-muted"
-			onClick={onRemove}
+			onClick={(event) => {
+				keepFocusNear(event);
+				onRemove();
+			}}
 			title={label}
 			type="button"
 		>

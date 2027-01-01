@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { clearTestDatabase } from "../../testing/db";
 import { db, makeUser, submitSound } from "../../testing/workshop-designer";
 import { deleteSubmission } from "./submissions";
+import { getVoteDetail } from "./vote-queries";
 import { acceptVote, closeVote, deleteVote } from "./votes";
 
 const { mongoose, NotificationModel, VoteModel, WorkshopSubmissionModel } = db;
@@ -74,6 +75,30 @@ describe("staff delete what a player made", () => {
 				type: "vote.removed",
 			},
 		]);
+	});
+
+	test("a removed vote can not be accepted or closed any more", async () => {
+		const author = await user();
+		const mod = await user("mod");
+		const id = await voteOf(author.id);
+		await deleteVote(mod, id, REASON, false);
+
+		const { permissions } = await getVoteDetail(id, mod, { countView: false });
+		expect(permissions).toMatchObject({ canAccept: false, canClose: false });
+		await expect(acceptVote(mod, id)).rejects.toThrow("was removed");
+		await expect(closeVote(mod, id, "off topic")).rejects.toThrow(
+			"was removed"
+		);
+		expect(await VoteModel.findById(id).lean()).toMatchObject({
+			remarks: REASON,
+			result: "pending",
+		});
+		expect(
+			await NotificationModel.countDocuments({
+				recipientId: author.id,
+				type: { $in: ["vote.accepted", "vote.closed"] },
+			})
+		).toBe(0);
 	});
 
 	test("the title of an old vote reads as on its page in every notice", async () => {

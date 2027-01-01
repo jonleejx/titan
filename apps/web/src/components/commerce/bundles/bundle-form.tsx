@@ -18,6 +18,7 @@ import {
 import { Input } from "@hype/ui/components/input";
 import { Label } from "@hype/ui/components/label";
 import { Textarea } from "@hype/ui/components/textarea";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { XIcon } from "lucide-react";
 import { useId, useState } from "react";
 
@@ -96,9 +97,10 @@ function DraftItems({
 							/>
 							<Button
 								aria-label={`Remove ${itemName(item)}`}
-								onClick={() =>
-									onChange(items.filter(({ id }) => id !== item.id))
-								}
+								onClick={(event) => {
+									keepFocusNear(event);
+									onChange(items.filter(({ id }) => id !== item.id));
+								}}
 								size="icon-sm"
 								type="button"
 								variant="ghost"

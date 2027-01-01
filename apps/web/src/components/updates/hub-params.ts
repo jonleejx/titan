@@ -8,6 +8,8 @@ import {
 	UPDATE_LABELS,
 	UPDATES_QUERY_MAX,
 	UPDATES_SORTS,
+	UPDATES_YEAR_MAX,
+	UPDATES_YEAR_MIN,
 	type UpdateLabel,
 	type UpdatesSort,
 	updateLabel,
@@ -39,9 +41,16 @@ const PAGE_RE = /^\d{1,5}$/;
 const labelOf = (value: string | undefined) =>
 	UPDATE_LABELS.find((label) => label.value === value)?.value;
 
+/** A year the API takes: it refuses any other one, and the page with it. */
+function yearOf(value: string | undefined): number | undefined {
+	const year = YEAR_RE.test(value ?? "") ? Number(value) : 0;
+	return year >= UPDATES_YEAR_MIN && year <= UPDATES_YEAR_MAX
+		? year
+		: undefined;
+}
+
 /** The list's state from its page (the blog has its own) and its query. */
 export function readHubParams(raw: RawHubParams, blog = false): HubParams {
-	const year = first(raw.year) ?? "";
 	const page = first(raw.page) ?? "";
 	return {
 		page: PAGE_RE.test(page)
@@ -50,7 +59,7 @@ export function readHubParams(raw: RawHubParams, blog = false): HubParams {
 		q: (first(raw.q) ?? "").trim().slice(0, UPDATES_QUERY_MAX),
 		sort: pickOption(first(raw.sort), UPDATES_SORTS, DEFAULT_UPDATES_SORT),
 		type: blog ? "blog" : labelOf(first(raw.type)),
-		year: YEAR_RE.test(year) ? Number(year) : undefined,
+		year: yearOf(first(raw.year)),
 	};
 }
 
@@ -60,6 +69,15 @@ const sortParam = (p: HubParams) =>
 
 /** The list shows the oldest entry first (a search has its own order). */
 export const oldestFirst = (p: HubParams) => p.sort === "oldest" && !p.q;
+
+/**
+ * The newest updates are on the page, so opening it counts as seeing them.
+ * `newestYear`: the year of the newest update.
+ */
+export const showsNewest = (p: HubParams, newestYear?: number) =>
+	!(p.type || p.q || oldestFirst(p)) &&
+	p.page === 1 &&
+	(p.year === undefined || p.year === newestYear);
 
 /** A page, year or label that may hold no entries at all. */
 export const mayBeEmpty = (p: HubParams) =>

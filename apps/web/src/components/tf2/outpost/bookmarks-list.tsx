@@ -7,6 +7,7 @@
 import type { CursorPage } from "@hype/contracts/pagination";
 import type { Bookmark, Listing } from "@hype/contracts/tf2-trading";
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import {
 	useInfiniteQuery,
 	useQueries,
@@ -35,7 +36,14 @@ function Gone({ onRemove }: { onRemove: () => void }) {
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card px-3 py-2.5 text-muted-foreground text-sm sm:px-4">
 			This trade is gone.
-			<Button onClick={onRemove} size="sm" variant="secondary">
+			<Button
+				onClick={(event) => {
+					keepFocusNear(event);
+					onRemove();
+				}}
+				size="sm"
+				variant="secondary"
+			>
 				Remove bookmark
 			</Button>
 		</div>

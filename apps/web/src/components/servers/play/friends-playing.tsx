@@ -105,9 +105,14 @@ export function FriendsPlaying({
 	if (friends.length === 0 && !open) {
 		return (
 			<button
+				aria-disabled={party.busy || undefined}
 				className={cn("playlist-all", waiting && "invisible")}
-				disabled={waiting || party.busy}
-				onClick={party.press}
+				disabled={waiting}
+				onClick={() => {
+					if (!party.busy) {
+						party.press();
+					}
+				}}
 				type="button"
 			>
 				<UsersIcon aria-hidden="true" className="size-4" />

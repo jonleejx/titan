@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@hype/ui/components/button";
+import { keepFocusAfterQuestion } from "@hype/ui/lib/focus-near";
 import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
 
@@ -47,6 +48,10 @@ export function ConfirmDialog({
 		preload: preloadChunk(loadView),
 		trigger,
 	});
+	const confirm = () => {
+		keepFocusAfterQuestion(opener.ref.current);
+		onConfirm();
+	};
 	return (
 		<>
 			{opener.node}
@@ -54,7 +59,7 @@ export function ConfirmDialog({
 				<ConfirmDialogView
 					{...text}
 					finalFocus={trigger ? opener.ref : undefined}
-					onConfirm={onConfirm}
+					onConfirm={confirm}
 					open={isOpen}
 					setOpen={setOpen}
 				/>

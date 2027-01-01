@@ -254,6 +254,22 @@ describe("comment likes", () => {
 	});
 });
 
+describe("blog description", () => {
+	test("& and < are plain text for the page's description", async () => {
+		const editor = await makeUser("desc-editor", {});
+		const id = await createBlog(editor, {
+			banner: "",
+			content: "Q&A tonight: Spy & Sniper, ping < 50.",
+			pinned: false,
+			title: "Q&A",
+			visible: true,
+		});
+		expect((await getBlog(id, null, false)).description).toBe(
+			"Q&A tonight: Spy & Sniper, ping < 50."
+		);
+	});
+});
+
 describe("blog views", () => {
 	test("detail reads are pure; POST view counts once per reader", async () => {
 		const editor = await makeUser("editor", {});

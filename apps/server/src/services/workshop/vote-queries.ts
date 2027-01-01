@@ -387,8 +387,8 @@ export async function getVoteDetail(
 			: null,
 		options: byText.map((o) => ({ id: o.id, text: o.text })),
 		permissions: {
-			canAccept: mod && result !== "accepted",
-			canClose: mod || (owner && ownerMayClose(result)),
+			canAccept: mod && !vote.deleted && result !== "accepted",
+			canClose: !vote.deleted && (mod || (owner && ownerMayClose(result))),
 			canEdit: canEditVote(vote, shown),
 			canSetBets: canSetVoteBets(vote, opts.length, { betsOpen, mod }),
 		},

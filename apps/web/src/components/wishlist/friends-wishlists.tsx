@@ -4,6 +4,7 @@
 // one wide warm card, the others two in a row.
 import type { FriendWishlists } from "@hype/contracts/wishlist";
 import { Button } from "@hype/ui/components/button";
+import { goToNew } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { CakeIcon, GiftIcon } from "lucide-react";
@@ -192,6 +193,7 @@ export function FriendsWishlists({
 				<Button
 					className="max-md:h-11 max-md:w-full"
 					onClick={() => setShown({ all: true })}
+					onFocus={goToNew}
 					variant="ghost"
 				>
 					Show all {friends.length}

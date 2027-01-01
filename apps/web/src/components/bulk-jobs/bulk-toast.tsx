@@ -76,10 +76,14 @@ function JobRow({
 				action={
 					running ? (
 						<button
+							aria-disabled={job.stopping || undefined}
 							aria-label={`Stop: ${title}`}
-							className={`${toastActionClass} disabled:opacity-60`}
-							disabled={job.stopping}
-							onClick={() => onStop(job.id)}
+							className={`${toastActionClass} aria-disabled:opacity-60`}
+							onClick={() => {
+								if (!job.stopping) {
+									onStop(job.id);
+								}
+							}}
 							type="button"
 						>
 							{job.stopping ? "Stopping…" : "Stop"}

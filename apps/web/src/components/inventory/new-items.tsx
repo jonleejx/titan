@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import {
 	type InfiniteData,
 	useMutation,
@@ -125,7 +126,10 @@ export function NewItemsBar({
 			</Button>
 			<Button
 				className="rounded-full max-md:h-10"
-				onClick={clear}
+				onClick={(event) => {
+					keepFocusNear(event);
+					clear();
+				}}
 				size="sm"
 				variant="ghost"
 			>

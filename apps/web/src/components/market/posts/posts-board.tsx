@@ -8,6 +8,7 @@ import {
 	EmptyHeader,
 	EmptyTitle,
 } from "@hype/ui/components/empty";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
@@ -62,7 +63,14 @@ function EmptyBoard({
 			</EmptyHeader>
 			<EmptyContent>
 				{filtered ? (
-					<Button onClick={onClear} size="sm" variant="secondary">
+					<Button
+						onClick={(event) => {
+							keepFocusNear(event);
+							onClear();
+						}}
+						size="sm"
+						variant="secondary"
+					>
 						Clear filters
 					</Button>
 				) : null}

@@ -9,6 +9,7 @@ import { Button } from "@hype/ui/components/button";
 import { Input } from "@hype/ui/components/input";
 import { Label } from "@hype/ui/components/label";
 import { Switch } from "@hype/ui/components/switch";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { SearchIcon, XIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { CurrencyIcon } from "@/components/core/currency-icon";
@@ -141,11 +142,12 @@ export function WantsEditor({
 							</span>
 							<Button
 								aria-label={`Remove ${item.quality} ${plainText(item.name)}`}
-								onClick={() =>
+								onClick={(event) => {
+									keepFocusNear(event);
 									onChange({
 										wantItems: draft.wantItems.filter((x) => x.id !== item.id),
-									})
-								}
+									});
+								}}
 								size="icon-sm"
 								type="button"
 								variant="ghost"

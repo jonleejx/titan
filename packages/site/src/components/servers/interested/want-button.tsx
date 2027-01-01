@@ -3,10 +3,11 @@
 import type { InterestedState } from "@hype/contracts/interested";
 import { INTERESTED_JOIN_PARAM } from "@hype/contracts/interested-limits";
 import { Button, buttonVariants } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { cn } from "@hype/ui/lib/utils";
 import { CheckIcon, HandIcon, XIcon, ZapIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { SignInLink } from "@/components/site/sign-in-link";
 import { useMe } from "@/hooks/use-me";
@@ -66,18 +67,24 @@ function Press({
 	const shared = {
 		"aria-label": `${words}: ${of}`,
 		"aria-pressed": on,
-		onClick: onPress,
+		onClick: (event: MouseEvent<HTMLElement>) => {
+			if (busy) {
+				return;
+			}
+			keepFocusNear(event);
+			onPress();
+		},
 		title,
 	};
 	return look === "lobby" ? (
 		<button
 			{...shared}
+			aria-disabled={busy || undefined}
 			className={cn(
 				"lobby-secondary min-h-11 w-full justify-center",
 				on && "bg-brand/35",
 				className
 			)}
-			disabled={busy}
 			type="button"
 		>
 			{children}
@@ -222,7 +229,10 @@ function OffButton({ look, state }: Pick<ActProps, "look" | "state">) {
 	return (
 		<Button
 			aria-label={`Take me off the list: ${state.title}`}
-			onClick={() => set(state, false)}
+			onClick={(event) => {
+				keepFocusNear(event);
+				set(state, false);
+			}}
 			size={look === "row" ? "icon-xs" : "icon-lg"}
 			title="Take me off the list"
 			variant="ghost"

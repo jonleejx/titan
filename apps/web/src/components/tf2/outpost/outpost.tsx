@@ -13,6 +13,7 @@
 // it is asked for, so the open trades do not wait for it (#1459).
 
 import { Button } from "@hype/ui/components/button";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { PlusIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -127,7 +128,10 @@ function OpenTrades({
 	const searching = address.item !== "" || (kind === "tf2" && hasLook(address));
 	const clear = (
 		<Button
-			onClick={() => goTo({ ...ANY_LOOK, item: "", side: "any" }, "replace")}
+			onClick={(event) => {
+				keepFocusNear(event);
+				goTo({ ...ANY_LOOK, item: "", side: "any" }, "replace");
+			}}
 			size="sm"
 			variant="secondary"
 		>

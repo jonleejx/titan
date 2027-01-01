@@ -15,6 +15,7 @@ import { Input } from "@hype/ui/components/input";
 import { ListReset } from "@hype/ui/components/list-reset";
 import { OptionSelect } from "@hype/ui/components/option-select";
 import { useListMemory } from "@hype/ui/hooks/use-list-memory";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { defineList, oneOf } from "@hype/ui/lib/list-memory";
 import Link from "next/link";
 import { useState } from "react";
@@ -45,7 +46,10 @@ export function EmotesPanel({ data }: { data: EmotesResponse }) {
 				<div className="space-y-3 py-8 text-center text-muted-foreground text-sm">
 					<p>No emotes match “{q.trim()}”.</p>
 					<Button
-						onClick={() => setQ("")}
+						onClick={(event) => {
+							keepFocusNear(event);
+							setQ("");
+						}}
 						size="sm"
 						type="button"
 						variant="outline"

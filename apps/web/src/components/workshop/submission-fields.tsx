@@ -6,6 +6,7 @@ import { Checkbox } from "@hype/ui/components/checkbox";
 import { Input } from "@hype/ui/components/input";
 import { Label } from "@hype/ui/components/label";
 import { OptionSelect } from "@hype/ui/components/option-select";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { withCurrency } from "@/components/core/currency-amount";
@@ -256,8 +257,11 @@ export function RowsEditor<T extends Record<string, string>>({
 						);
 					})}
 					<Button
-						aria-label="Remove row"
-						onClick={() => remove(i)}
+						aria-label={`Remove row ${i + 1}`}
+						onClick={(event) => {
+							keepFocusNear(event);
+							remove(i);
+						}}
 						size="icon"
 						type="button"
 						variant="ghost"

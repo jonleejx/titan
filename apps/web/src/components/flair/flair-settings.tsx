@@ -107,10 +107,10 @@ function Tile({
 	}
 	return (
 		<button
+			aria-disabled={disabled || undefined}
 			aria-pressed={selected}
 			className={className}
-			disabled={disabled}
-			onClick={onPick}
+			onClick={disabled ? undefined : onPick}
 			type="button"
 			{...tryProps}
 		>

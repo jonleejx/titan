@@ -2,11 +2,13 @@
 
 import { Button } from "@hype/ui/components/button";
 import { Input } from "@hype/ui/components/input";
+import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { useQuery } from "@tanstack/react-query";
 import { SearchIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { PickerShell } from "@/components/admin/pickers/picker-shell";
+import { SearchStatus } from "@/components/core/search-status";
 import { api } from "@/lib/api-client";
 
 import type { ChallengeSetOption } from "./types";
@@ -94,6 +96,11 @@ function PackList({
 				type="search"
 				value={text}
 			/>
+			<SearchStatus
+				groups={[{ items: found }]}
+				searching={loading}
+				typed={text.trim() !== ""}
+			/>
 			{body}
 		</div>
 	);
@@ -148,7 +155,10 @@ export function EventChallengeField({
 			{value ? (
 				<Button
 					className="shrink-0"
-					onClick={() => onChange(null)}
+					onClick={(event) => {
+						keepFocusNear(event);
+						onChange(null);
+					}}
 					type="button"
 					variant="outline"
 				>
