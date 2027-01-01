@@ -30,7 +30,7 @@ import { GIVEAWAYS_KEY } from "@/lib/live/query-keys";
 import { toast } from "@/lib/toast";
 
 import { formatLength } from "./format";
-import { itemsLine } from "./pick-limit";
+import { itemsLine, stillThere } from "./pick-limit";
 import {
 	PoolPicker,
 	StakePicker,
@@ -116,7 +116,9 @@ export function NewGiveawayDialog({
 	const [audience, setAudience] = useState(EVERYONE);
 	const guild = useMyGuild(open).data?.membership?.guild;
 	const guildOnly = fromPool || (Boolean(guild) && audience === GUILD);
-	const [items, setItems] = useState<CasinoItem[]>([]);
+	const [picks, setPicks] = useState<CasinoItem[]>([]);
+	// Another Officer can give an item of the pool away while this is open.
+	const items = pool ? stillThere(picks, pool) : picks;
 	// Not the items: they can be sold or traded by the time the player is back.
 	const clearDraft = useKeptDraft(
 		draftKey(words.draft, me.data?.user.id),
@@ -147,7 +149,13 @@ export function NewGiveawayDialog({
 				message,
 				title,
 			}),
-		onError: (error) => toast.error(error.message),
+		onError: (error) => {
+			toast.error(error.message);
+			if (fromPool) {
+				// A refused item can be gone from the pool: show what is left.
+				queryClient.invalidateQueries({ queryKey: GIVEAWAYS_KEY });
+			}
+		},
 		onSuccess: (res) => {
 			toast.success(`Giveaway #${res.number} created`);
 			setTitle("");
@@ -155,7 +163,7 @@ export function NewGiveawayDialog({
 			setEntries("0");
 			setLength("3600");
 			setAudience(EVERYONE);
-			setItems([]);
+			setPicks([]);
 			clearDraft();
 			onOpenChange(false);
 			queryClient.invalidateQueries({ queryKey: GIVEAWAYS_KEY });
@@ -167,7 +175,7 @@ export function NewGiveawayDialog({
 	const maxItems = options.data?.maxItems;
 	const entriesValue = Number(entries || 0);
 	const tooMany = maxItems !== undefined && items.length > maxItems;
-	const picker = { maxItems, onChange: setItems, picked: items };
+	const picker = { maxItems, onChange: setPicks, picked: items };
 	const valid =
 		title.trim().length > 0 &&
 		items.length > 0 &&

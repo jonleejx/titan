@@ -31,6 +31,7 @@ const {
 	WITH_GUILD_ONLY,
 } = db;
 const { drawExpiredGiveaways } = await import("../services/casino/giveaway");
+const { eraseAccount } = await import("../services/core/account-data/delete");
 const { heldRowsOf, inventoryOf, makeStakeItems } = await import(
 	"../services/casino/test-helpers"
 );
@@ -335,6 +336,37 @@ describe("every other way out is refused", () => {
 		expect((await call("POST", `/${guild.tag}/leave`, giver)).status).toBe(200);
 		expect(await itemsOf(giver)).toBe(0);
 		expect((await read(member)).items).toHaveLength(2);
+	});
+});
+
+describe("the giver deletes their account", () => {
+	const erase = async ({ id, steamId }: TestUser) => {
+		const { failed } = await eraseAccount({ steamId, userId: oid(id) });
+		expect(failed).toEqual([]);
+		clearCache();
+	};
+
+	test("what they gave stays in the pool, without their name", async () => {
+		const ids = await pooled();
+		await erase(giver);
+		expect((await inPool()).sort()).toEqual([...ids].sort());
+		expect((await read(member)).items.map((item) => item.giver)).toEqual([
+			null,
+			null,
+		]);
+		expect(await BankItemModel.exists({ steamId: giver.steamId })).toBeNull();
+		expect((await start(officer, ids)).status).toBeLessThan(300);
+	});
+
+	test("the winner of a running giveaway still gets every item", async () => {
+		const g = await given(await pooled());
+		expect((await enter(member, g)).status).toBe(200);
+		await erase(giver);
+		await expire(g);
+		await drawExpiredGiveaways();
+		expect(String((await stored(g)).winnerId)).toBe(member.id);
+		expect(await itemsOf(member)).toBe(2);
+		expect(await itemsOf(giver)).toBe(0);
 	});
 });
 

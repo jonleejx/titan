@@ -128,6 +128,28 @@ describe("reactions on a post", () => {
 		expect(await LedgerEntryModel.countDocuments({ userId: fan.id })).toBe(0);
 	});
 
+	test("an emote that was deleted since: taken back, not added again", async () => {
+		const [author, fan] = await Promise.all([makeUser(), makeUser()]);
+		const emote = await EmoteModel.create({
+			creatorId: author.id,
+			image: "/emotes/gone.png",
+			name: "gone",
+			steamId: author.steamId,
+		});
+		const emoteId = String(emote._id);
+		const id = await post(author);
+		const path = `posts/${id}`;
+		await answerOf(await react(fan, path, { emoteId }));
+		await EmoteModel.deleteOne({ _id: emote._id });
+		const off = await answerOf(
+			await react(fan, path, { emoteId, reacted: false })
+		);
+		expect(off).toEqual({ reacted: false, reactions: [] });
+		expect(await PostReactionModel.countDocuments({ postId: id })).toBe(0);
+		expect((await PostModel.findById(id).lean())?.reactionCount).toBe(0);
+		expect((await react(fan, path, { emoteId })).status).toBe(400);
+	});
+
 	test("only a real emoji or an emote that is there", async () => {
 		const [author, fan] = await Promise.all([makeUser(), makeUser()]);
 		const path = `posts/${await post(author)}`;

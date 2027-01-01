@@ -5,6 +5,7 @@ import {
 	CONTRIBUTION,
 	copiesOf,
 	itemsLine,
+	stillThere,
 	togglePick,
 } from "./pick-limit";
 
@@ -38,6 +39,15 @@ describe("togglePick", () => {
 		expect(full).toHaveLength(200);
 		expect(togglePick(full, { id: "over" }, 200)).toEqual(full);
 		expect(togglePick(full, { id: "i0" }, 200)).toHaveLength(199);
+	});
+});
+
+describe("stillThere", () => {
+	test("drops a pick that left the list, keeps the order of the others", () => {
+		const picked = [{ id: "i2" }, { id: "i1" }, { id: "i0" }];
+		const left = rows(3).filter((i) => i.id !== "i1");
+		expect(stillThere(picked, left).map((i) => i.id)).toEqual(["i2", "i0"]);
+		expect(stillThere(picked, [])).toEqual([]);
 	});
 });
 

@@ -144,8 +144,8 @@ const ALLOWED: Record<string, { reason: string; writes: string[] }> = {
 	},
 	"services/inventory/item-gateway-steam.ts": {
 		reason:
-			"the gateway for the SteamID64 on a copy: the medals of an account that was moved name its new SteamID64, in place (#246); no owner change, create or delete",
-		writes: ["InventoryItemModel.updateMany"],
+			"the gateway for the SteamID64 on a copy: the medals of an account that was moved name its new SteamID64, in place (#246), and the copies a deleted player gave to a prize pool name none (#6339); no owner change, create or delete",
+		writes: ["InventoryItemModel.updateMany", "BankItemModel.updateMany"],
 	},
 	"services/inventory/item-gateway-strange.ts": {
 		reason:

@@ -31,6 +31,15 @@ export const togglePick = <T extends { id: string }>(
 		? picked.filter((i) => i.id !== item.id)
 		: addAll(picked, [item], maxItems);
 
+/** The picks that are still in the list they came from: another player can take one first. */
+export const stillThere = <T extends { id: string }>(
+	picked: readonly T[],
+	list: readonly { id: string }[]
+): T[] => {
+	const there = new Set(list.map((i) => i.id));
+	return picked.filter((i) => there.has(i.id));
+};
+
 /** Every copy of every group as an item of its own ("Select all"), with its own number. */
 export const copiesOf = <T extends { id: string; serial?: number | null }>(
 	groups: readonly {

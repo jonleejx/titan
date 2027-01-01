@@ -25,13 +25,16 @@ import { priceLine } from "./stake-price";
 import type { GiveawayRow } from "./types";
 import { UserChip } from "./user-chip";
 
-function Outcome({ ended, row }: { ended?: boolean; row: GiveawayRow }) {
+/** When an active giveaway ends; who won an ended one, or where its items went. */
+export function Outcome({ ended, row }: { ended?: boolean; row: GiveawayRow }) {
 	if (!ended) {
 		return <Countdown to={row.endsAt} />;
 	}
 	if (row.returnedToHost) {
 		return (
-			<span className="text-muted-foreground text-xs">Returned to host</span>
+			<span className="text-muted-foreground text-xs">
+				{row.fromPool ? "Returned to the prize pool" : "Returned to host"}
+			</span>
 		);
 	}
 	return <UserChip user={row.winner} />;

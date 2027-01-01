@@ -1,6 +1,7 @@
 // Reactions on activity posts and their comments (#6345), next to the heart:
 // the forum's rules (../forum/reactions), where the post's author switched
 // them on. A comment follows the post it is under. They pay no gems.
+import { isEmojiReaction } from "@hype/contracts/emoji";
 import type { SocialReactionResponse } from "@hype/contracts/reactions";
 import {
 	mongoose,
@@ -84,6 +85,15 @@ interface Target {
 	postId: string;
 }
 
+/** An emote that was deleted since can still be taken back, not added. */
+const keyOf = async (
+	reactionId: string,
+	reacted: boolean
+): Promise<ReactionKey> =>
+	reacted || isEmojiReaction(reactionId)
+		? await reactionKeyBesideLike(reactionId)
+		: { emoteId: new ObjectId(reactionId) };
+
 /** The post as the reactor sees it, with its author's switch on. */
 async function openPost(viewer: Reactor, postId: string) {
 	const post = await getVisiblePost(postId, viewer, "write");
@@ -100,7 +110,7 @@ async function react(
 	reactionId: string,
 	reacted: boolean
 ): Promise<SocialReactionResponse> {
-	const key = await reactionKeyBesideLike(reactionId);
+	const key = await keyOf(reactionId, reacted);
 	const userId = new ObjectId(viewer.id);
 	const own = String(authorId) === viewer.id;
 	if (reacted && !own) {

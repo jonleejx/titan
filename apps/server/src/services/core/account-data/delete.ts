@@ -28,6 +28,7 @@ import { endRaidForDeletion } from "../../fortune/account-deletion";
 import { eraseWaitingFiles } from "../../gallery/videos-upload";
 import { refundBountiesOn } from "../../game/casino/bounty-refund";
 import { leaveGuildForDeletion } from "../../guilds/account-deletion";
+import { GIVEN_AWAY } from "../../inventory/item-gateway-steam";
 import { playerLeavesStadiums } from "../../inventory/pets/stadium-exits";
 import { eraseLiveTrades } from "../../market/live-trade-close";
 import { eraseAppsOf } from "../../oauth-apps/apps";
@@ -106,10 +107,13 @@ async function clearOwned(
 	}
 	const { collection } = plan.model;
 	if (plan.mode === "delete") {
+		// What they gave to a prize pool is not theirs any more (#6339).
+		const own =
+			plan.collection === "bank" ? { ...filter, $nor: [GIVEN_AWAY] } : filter;
 		const n =
 			plan.collection === "chat_messages"
 				? await deleteChat(filter, now)
-				: (await collection.deleteMany(filter)).deletedCount;
+				: (await collection.deleteMany(own)).deletedCount;
 		bump(tally.deleted, plan.collection, n);
 		return;
 	}
