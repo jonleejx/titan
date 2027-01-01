@@ -30,17 +30,46 @@ index c36c67b..2a6a061 100644
 +					if(GetClientTeam(players[i]) == MercTeam)
 +						continue;
 +
+diff --git a/addons/sourcemod/scripting/freak_fortress_2/core/menu.sp b/addons/sourcemod/scripting/freak_fortress_2/core/menu.sp
+index 3432f8c..d2430ed 100644
+--- a/addons/sourcemod/scripting/freak_fortress_2/core/menu.sp
++++ b/addons/sourcemod/scripting/freak_fortress_2/core/menu.sp
+@@ -498 +498 @@ static int Menu_AddPointsActionH(Menu menu, MenuAction action, int client, int c
+-						points = -100;
++						points = -500; // titan: what the menu says (titantf/titan#6531)
 diff --git a/addons/sourcemod/scripting/freak_fortress_2/core/music.sp b/addons/sourcemod/scripting/freak_fortress_2/core/music.sp
 index df91886..698e847 100644
 --- a/addons/sourcemod/scripting/freak_fortress_2/core/music.sp
 +++ b/addons/sourcemod/scripting/freak_fortress_2/core/music.sp
-@@ -282,0 +283,6 @@
+@@ -282,0 +283,6 @@ void Music_PlaySong(const int[] clients, int numClients, SoundEnum sound = {}, i
 +			else
 +			{
 +				// titan: who turned the music off hears no song, so no "Now Playing" line names one (titantf/titan#6117)
 +				name[0] = '\0';
 +				artist[0] = '\0';
 +			}
+diff --git a/addons/sourcemod/scripting/freak_fortress_2/core/preference.sp b/addons/sourcemod/scripting/freak_fortress_2/core/preference.sp
+index d9f8e48..ea8f11e 100644
+--- a/addons/sourcemod/scripting/freak_fortress_2/core/preference.sp
++++ b/addons/sourcemod/scripting/freak_fortress_2/core/preference.sp
+@@ -1154,0 +1155 @@ bool Preference_ClientDisconnect(int client)
++				{
+@@ -1155,0 +1157,3 @@ bool Preference_ClientDisconnect(int client)
++					// titan: the party keeps its boss under the new leader (titantf/titan#6531)
++					PartyMainBoss[newLeader] = PartyMainBoss[client];
++				}
+@@ -1489 +1493,2 @@ static bool InviteMenu(int client)
+-			int special = PartyMainBoss[PartyLeader[client]];
++			// titan: the boss of who invites, this player is in no party yet (titantf/titan#6531)
++			int special = PartyMainBoss[target];
+@@ -2428 +2433 @@ static int DifficultyMenuItemH(Menu menu, MenuAction action, int client, int cho
+-static bool GetDiffByName(const char[] name, char[] buffer, int length, int lang = -1)
++static bool GetDiffByName(const char[] search, char[] buffer, int length, int lang = -1)
+@@ -2429,0 +2435,4 @@ static bool GetDiffByName(const char[] name, char[] buffer, int length, int lang
++	// titan: both callers pass one array as name and buffer, so the first modifier always matched itself (titantf/titan#6531)
++	char name[64];
++	strcopy(name, sizeof(name), search);
++
 diff --git a/addons/sourcemod/scripting/freak_fortress_2/core/sdkhooks.sp b/addons/sourcemod/scripting/freak_fortress_2/core/sdkhooks.sp
 index 55ba7ea..ee5dbd8 100644
 --- a/addons/sourcemod/scripting/freak_fortress_2/core/sdkhooks.sp

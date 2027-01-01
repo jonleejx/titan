@@ -42,8 +42,12 @@ describe("Freak Fortress 2 build (#5209)", () => {
 		}
 	});
 
-	test("the patch changes only the respawns, a round that nobody survived, the Kunai (#5934), /ff2weapons (#5936) and the song's name (#6117)", () => {
-		expect(lines("-")).toEqual([]);
+	test("the patch changes only the respawns, a round that nobody survived, the Kunai (#5934), /ff2weapons (#5936), the song's name (#6117) and parties, modifiers and queue points (#6531)", () => {
+		expect(lines("-")).toEqual([
+			"points = -100;",
+			"int special = PartyMainBoss[PartyLeader[client]];",
+			"static bool GetDiffByName(const char[] name, char[] buffer, int length, int lang = -1)",
+		]);
 		expect(lines("+").filter((line) => line.startsWith("if("))).toEqual([
 			"if((reason == WINREASON_OPPONENTS_DEAD || reason == WINREASON_STALEMATE) && !Cvar[BossVsBoss].BoolValue)",
 			"if(TotalPlayersAlive() == 0)",
@@ -61,6 +65,16 @@ describe("Freak Fortress 2 build (#5209)", () => {
 		expect(added[0]?.trim()).toBe("+\t\t\telse");
 		expect(added.join("\n")).toContain("name[0] = '\\0';");
 		expect(added.join("\n")).toContain("artist[0] = '\\0';");
+	});
+
+	test("a party keeps its boss, and a modifier is found by its name (#6531)", () => {
+		const added = lines("+");
+		expect(added).toContain(
+			"PartyMainBoss[newLeader] = PartyMainBoss[client];"
+		);
+		expect(added).toContain("int special = PartyMainBoss[target];");
+		// Both callers pass one array as the name and as the buffer.
+		expect(added).toContain("strcopy(name, sizeof(name), search);");
 	});
 
 	test("robots fight the boss with x10 weapons too (#6109)", () => {

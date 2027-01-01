@@ -67,7 +67,8 @@ tr -d '\r' < "$DIR/respawn.patch" | (cd "$TMP/ff2" && GIT_CEILING_DIRECTORIES=$T
 SP=$TMP/ff2/addons/sourcemod/scripting
 (( $(grep -c '== MercTeam)$' "$SP/freak_fortress_2/core/gamemode.sp") == 2 )) && grep -q 'titan#5360' "$SP/freak_fortress_2/core/dhooks.sp" &&
 	grep -q 'titan#5934' "$SP/freak_fortress_2/core/sdkhooks.sp" && grep -q 'titan#5936' "$SP/freak_fortress_2/core/weapons.sp" &&
-	grep -q 'titan#6117' "$SP/freak_fortress_2/core/music.sp" ||
+	grep -q 'titan#6117' "$SP/freak_fortress_2/core/music.sp" && grep -q 'titan#6531' "$SP/freak_fortress_2/core/menu.sp" &&
+	(( $(grep -c 'titan#6531' "$SP/freak_fortress_2/core/preference.sp") == 3 )) ||
 	die "respawn.patch changed nothing"
 # The revision of the release for all that FF2 compares and shows, our build only in the plugin's own version.
 sed -i -e "s/^\(#define PLUGIN_VERSION_REVISION[[:space:]]*\)\".*\"/\1\"$REVISION\"/" \
