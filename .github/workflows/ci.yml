@@ -28,6 +28,7 @@ name: CI
 #   game-server-tests-1 to -4      the tests on a real game server, each in the emptiest line (server-lines.yml, #2980)
 #   game-server-tests-long, -long-2  its long measurements (10 to 90 minutes each), each in the emptiest of the two
 #   suites-1 to -3                 the game and desktop suites (suites.yml), own lines per caller
+#   web-build-cache                the website's build cache, after a push that found it old (web-cache.yml, #991)
 # A new heavy workflow joins one of these lines (`concurrency` with `queue: max`).
 #
 # The game and desktop suites run in suites.yml ("CI suites"), so
