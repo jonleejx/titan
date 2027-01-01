@@ -226,21 +226,41 @@ function scrollFrames() {
 	});
 }
 
-/** Down to `DEPTH` items, page after page, as a player who looks for the end. */
-async function scrollDown(page) {
+/** In the page: the end of the list on the screen, not that of the page. */
+const showEnd = ({ button, tiles }) => {
+	const more = [...document.querySelectorAll("main button")].find(
+		({ textContent }) => textContent.trim() === button
+	);
+	const end = more ?? [...document.querySelectorAll(tiles)].at(-1);
+	end.scrollIntoView({ behavior: "instant", block: "center" });
+	const { height, left, top, width } = end.getBoundingClientRect();
+	return more ? { x: left + width / 2, y: top + height / 2 } : null;
+};
+
+/**
+ * Down to `DEPTH` items, page after page. Beside the list, a player's side
+ * column can be the longer one, so the bottom of the page is not its end. On a
+ * phone that column is below the list, which then only grows by its button.
+ */
+async function scrollDown(page, device) {
+	const end = { button: "Load more items", tiles: TILES };
 	const pages = [];
 	let tiles = await countTiles(page);
 	while (tiles < DEPTH) {
+		let at = null;
+		if (device.phone) {
+			at = await page.evaluate(showEnd, end);
+			if (!at) {
+				throw new Error(`no button for more after ${tiles} items`);
+			}
+			await page.waitForTimeout(500);
+			at = await page.evaluate(showEnd, end);
+		}
 		pages.push(
 			await timed(
 				page,
 				() =>
-					page.evaluate(() =>
-						window.scrollTo({
-							behavior: "instant",
-							top: document.documentElement.scrollHeight,
-						})
-					),
+					at ? page.touchscreen.tap(at.x, at.y) : page.evaluate(showEnd, end),
 				({ before, selector }) =>
 					document.querySelectorAll(selector).length > before,
 				{ before: tiles, selector: TILES }
@@ -293,7 +313,7 @@ async function visit(browser, device, mode, { id, type }) {
 		step = "search and filter on the first page";
 		const few = await narrow(page, type);
 		step = "scrolling down";
-		const pages = await scrollDown(page);
+		const pages = await scrollDown(page, device);
 		const frames = await page.evaluate(scrollFrames);
 		step = "opening an item far down";
 		const openDeep = await openTile(page, device);
