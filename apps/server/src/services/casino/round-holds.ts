@@ -3,14 +3,16 @@
 // move a hold to the next round (lottery rollover). The inventory package
 // does the moves (../inventory/holds); these wrap them in casino errors and
 // return the round's item views.
-import { ProfileModel } from "@hype/db";
+import { BankItemModel, ProfileModel } from "@hype/db";
 import { InventoryError } from "../inventory/errors";
 import {
 	awardHeldItems,
 	type HeldAwardFound,
+	type HoldScope,
 	holdItems as holdInventoryItems,
 	reholdItems as reholdInventoryItems,
 } from "../inventory/holds";
+import { holdFilter } from "../inventory/item-gateway-hold";
 import { heldItemViews, type ItemView } from "./common";
 import { CasinoError } from "./errors";
 import type { ObjectId, Session } from "./types";
@@ -63,13 +65,18 @@ export async function holdItems(
 /**
  * Hand every item held by `ref` to the winner's inventory. `found`: a win,
  * so the items others staked reach the winner's found-items inbox;
- * `offFeed`: they stay off the public drops feed (`awardHeldItems`).
+ * `offFeed`: they stay off the public drops feed; `scope`: only these of them
+ * (`awardHeldItems`).
  */
 export async function awardRoundItems(
 	ref: LockRef,
 	to: { userId: Id; steamId?: string | null },
 	session: Session,
-	how: { found?: HeldAwardFound; offFeed?: boolean } = {}
+	how: {
+		found?: HeldAwardFound;
+		offFeed?: boolean;
+		scope?: HoldScope;
+	} = {}
 ): Promise<number> {
 	const moved = await awardHeldItems(
 		ref,
@@ -82,26 +89,35 @@ export async function awardRoundItems(
 
 /**
  * A giveaway win: the pot goes to the winner and reaches their found-items
- * inbox as a gift from the host. Silent: the "You won" notification is the
- * one notice. `offFeed`: a guild-only giveaway (#6337).
+ * inbox as a gift from who gave each item: the host, or the members who put it
+ * in the prize pool (#6339). Silent: the "You won" notification is the one
+ * notice. `offFeed`: a guild-only giveaway (#6337).
  */
 export async function releaseGiveawayWin(
 	ref: LockRef,
 	winner: { userId: Id; steamId?: string | null },
-	hostId: Id,
 	session: Session,
 	offFeed = false
-): Promise<number> {
-	const host = await ProfileModel.findOne(
-		{ userId: hostId },
-		{ name: 1 },
+): Promise<void> {
+	const givers: ObjectId[] = await BankItemModel.distinct(
+		"userId",
+		holdFilter(ref)
+	).session(session);
+	const profiles = await ProfileModel.find(
+		{ userId: { $in: givers } },
+		{ name: 1, userId: 1 },
 		{ session }
-	).lean<{ name?: string | null }>();
-	const from = { name: host?.name || "A player", userId: hostId };
-	return await awardRoundItems(ref, winner, session, {
-		found: { from, method: "gift", silent: true },
-		offFeed,
-	});
+	).lean<{ name?: string | null; userId: ObjectId }[]>();
+	const names = new Map(profiles.map((p) => [String(p.userId), p.name]));
+	for (const userId of givers) {
+		const from = { name: names.get(String(userId)) || "A player", userId };
+		// biome-ignore lint/performance/noAwaitInLoops: one transaction runs its writes one by one
+		await awardRoundItems(ref, winner, session, {
+			found: { from, method: "gift", silent: true },
+			offFeed,
+			scope: { userId },
+		});
+	}
 }
 
 /** Re-point the hold of held items to another holder (lottery rollover). */

@@ -98,6 +98,13 @@ describe("what everyone sees", () => {
 	});
 });
 
+test("an old stack counts with every copy in it", async () => {
+	const item = await trail();
+	const [stack] = await grantItems(owner, item._id, 2);
+	await InventoryItemModel.updateOne({ _id: stack }, { $set: { quantity: 3 } });
+	expect((await itemPlaces(String(item._id), me))?.owned).toBe(4);
+});
+
 describe("the collection book", () => {
 	test("an own copy can go in, with the XP it gives", async () => {
 		const item = await trail();

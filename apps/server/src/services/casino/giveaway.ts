@@ -271,7 +271,6 @@ export async function resolveGiveaway(
 	await releaseGiveawayWin(
 		giveawayLock(g),
 		winner,
-		g.hostId,
 		session,
 		Boolean(g.guildOnly)
 	);

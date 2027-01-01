@@ -5,8 +5,10 @@ import { plainText } from "@hype/contracts/colour-codes";
 import type { MomentKind } from "@hype/contracts/feed-settings";
 import { findFlairItem } from "@hype/contracts/flair-catalog";
 import { DELETED, type mongoose, PostModel } from "@hype/db";
+import { withTransaction } from "@hype/db/lib/tx";
 
 import { type MomentOptions, shareMoment } from "./moment-posts";
+import { dropNotices } from "./post-notices";
 import type { NamedThing, NamedThings, SystemPayloads } from "./system-posts";
 
 type Id = string | mongoose.Types.ObjectId;
@@ -102,7 +104,8 @@ const THING_GONE = "What this post was about is gone";
 
 /**
  * What a post is about is gone or private again (a deleted thread): it leaves
- * the post, and a post about nothing else leaves the feed.
+ * the post, and a post about nothing else leaves the feed with the
+ * notifications about it.
  */
 export async function withdrawThing(
 	kind: ThingKind,
@@ -110,37 +113,48 @@ export async function withdrawThing(
 	id: string,
 	session?: MomentOptions["session"]
 ): Promise<void> {
-	const post = await PostModel.findOne(postNaming(kind, userId, id))
-		.select("payload")
-		.session(session ?? null)
-		.lean<{
-			_id: mongoose.Types.ObjectId;
-			payload: Partial<NamedThings>;
-		} | null>();
-	if (!post) {
-		return;
-	}
-	const { count = 1, things = [], total = 1 } = post.payload;
-	const left = things.filter((thing) => thing.id !== id);
-	const change =
-		count > 1
-			? {
-					payload: {
-						count: count - 1,
-						things: left,
-						total: Math.max(total - (things.length - left.length), left.length),
-					},
-				}
-			: {
-					deleted: DELETED.author,
-					deletedAt: new Date(),
-					deletedById: userId,
-					deletedReason: THING_GONE,
+	await withTransaction(
+		async (tx) => {
+			const post = await PostModel.findOne(postNaming(kind, userId, id))
+				.select("payload")
+				.session(tx)
+				.lean<{
+					_id: mongoose.Types.ObjectId;
+					payload: Partial<NamedThings>;
+				} | null>();
+			if (!post) {
+				return;
+			}
+			const { count = 1, things = [], total = 1 } = post.payload;
+			if (count > 1) {
+				const left = things.filter((thing) => thing.id !== id);
+				const payload = {
+					count: count - 1,
+					things: left,
+					total: Math.max(total - (things.length - left.length), left.length),
 				};
-	await PostModel.updateOne(
-		{ _id: post._id },
-		{ $set: change },
-		{ session: session ?? undefined }
+				await PostModel.updateOne(
+					{ _id: post._id },
+					{ $set: { payload } },
+					{ session: tx }
+				);
+				return;
+			}
+			await PostModel.updateOne(
+				{ _id: post._id },
+				{
+					$set: {
+						deleted: DELETED.author,
+						deletedAt: new Date(),
+						deletedById: userId,
+						deletedReason: THING_GONE,
+					},
+				},
+				{ session: tx }
+			);
+			await dropNotices({ postId: post._id }, tx);
+		},
+		{ session }
 	);
 }
 

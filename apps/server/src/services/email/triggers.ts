@@ -21,6 +21,7 @@ import { type OfferLean, tradeRef } from "../market/trade-views";
 import { banThatHolds } from "./ban-that-holds";
 import { mailItem, type StoreItemLike } from "./mail-item";
 import { queueEmail } from "./queue";
+import { GIFT_ITEMS_MAX, TRADE_SIDE_MAX } from "./templates/commerce";
 import type { EnqueueEmailInput } from "./types";
 
 type Id = { toString: () => string } | string;
@@ -138,7 +139,7 @@ export function emailGift(
 		const buyer = await ProfileModel.findOne({ userId: String(buyerUserId) })
 			.select({ avatar: 1, name: 1 })
 			.lean<{ avatar?: string; name?: string }>();
-		const gifted = result.items.slice(0, 50);
+		const gifted = result.items.slice(0, GIFT_ITEMS_MAX);
 		const store = await storeItems(gifted.map((i) => i.id));
 		await queueEmail({
 			data: {
@@ -204,7 +205,10 @@ function tradedItem(
 	};
 }
 
-/** One side of a trade: its items (with their serials), then credits and gems. */
+/**
+ * One side of a trade: credits and gems, then its items (with their serials).
+ * The money comes first, so a side that is too long never loses it.
+ */
 function tradeSide(
 	rows: readonly TradeItemLean[],
 	store: Map<string, ItemLean>,
@@ -212,14 +216,14 @@ function tradeSide(
 	{ credits, gems }: { credits: number; gems: number }
 ) {
 	return [
+		...(credits > 0 ? [{ amount: credits, currency: "credits" as const }] : []),
+		...(gems > 0 ? [{ amount: gems, currency: "gems" as const }] : []),
 		...rows.flatMap((r) => {
 			const item = store.get(String(r.itemId));
 			const copy = copies.get(String(r.inventoryItemId));
 			return item ? [tradedItem(r, item, copy)] : [];
 		}),
-		...(credits > 0 ? [{ amount: credits, currency: "credits" as const }] : []),
-		...(gems > 0 ? [{ amount: gems, currency: "gems" as const }] : []),
-	].slice(0, 100);
+	].slice(0, TRADE_SIDE_MAX);
 }
 
 type OfferRecord = Pick<

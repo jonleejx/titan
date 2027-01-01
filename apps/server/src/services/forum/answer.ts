@@ -62,6 +62,21 @@ export async function answerOf(
 	return answer ?? null;
 }
 
+/** Whether the reply, and the comment it is under, are there in `session`. */
+async function stillShown(
+	comment: CommentDoc,
+	session: ClientSession
+): Promise<boolean> {
+	const ids = comment.parentId
+		? [comment._id, comment.parentId]
+		: [comment._id];
+	const there = await ForumCommentModel.countDocuments({
+		_id: { $in: ids },
+		deleted: FORUM_DELETED.none,
+	}).session(session);
+	return there === ids.length;
+}
+
 /** Marks reply `commentId` as the answer of the thread, or none (null). */
 export async function setAnswer(
 	viewer: Viewer,
@@ -100,6 +115,11 @@ export async function setAnswer(
 	const after = comment ? String(comment._id) : null;
 	if (before !== after) {
 		await withTransaction(async (session) => {
+			// Deleted since it was looked up: a delete writes the thread as well, so
+			// one that commits after this read makes this run again.
+			if (comment && !(await stillShown(comment, session))) {
+				throw commentNotFound();
+			}
 			const res = await ForumThreadModel.updateOne(
 				{ ...NOT_ARCHIVED, _id: thread._id, deleted: FORUM_DELETED.none },
 				comment

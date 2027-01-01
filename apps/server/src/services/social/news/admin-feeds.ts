@@ -21,6 +21,7 @@ import { withTransaction } from "@hype/db/lib/tx";
 
 import type { StaffActor } from "../../admin/logs";
 import { socialNotFound } from "../errors";
+import { dropNoticesOfPosts } from "../post-notices";
 import { markSeen } from "./dedupe";
 import { logFeedAction, recentFeedLog } from "./feed-log";
 import {
@@ -371,16 +372,24 @@ export async function deleteFeed(
 		let removed = 0;
 		let kept = 0;
 		if (removePosts) {
-			const res = await PostModel.updateMany(
+			const posts = await PostModel.find(
 				{ botId: bot._id, deleted: DELETED.visible, kind: "news" },
+				"_id",
+				{ session }
+			).lean();
+			const res = await PostModel.updateMany(
+				{ _id: { $in: posts.map((p) => p._id) }, deleted: DELETED.visible },
 				{
 					$set: {
 						deleted: DELETED.admin,
+						deletedAt: new Date(),
 						deletedById: new ObjectId(String(actor.id)),
 					},
+					$unset: { homePinnedAt: 1, homePinnedById: 1 },
 				},
 				{ session }
 			);
+			await dropNoticesOfPosts(posts, session);
 			removed = res.modifiedCount;
 		} else {
 			kept = await PostModel.countDocuments(

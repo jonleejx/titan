@@ -93,14 +93,18 @@ export interface StrikeResult {
 export const strikeLabel = (target: Pick<StrikeTarget, "name" | "steamId">) =>
 	`"${target.steamId}" (${target.name})`;
 
-/** An automatic permanent ban of this player is in force or on its way. */
+/**
+ * An automatic permanent ban of this player is in force or on its way. The ban
+ * of a strike that was taken back counts too: it stands while enough strikes
+ * are left.
+ */
 async function autoBanStands(
 	target: StrikeTarget,
 	now: Date,
 	session: Session
 ): Promise<boolean> {
 	const rows = await StrikeModel.find(
-		{ removedAt: null, userId: target.id },
+		{ userId: target.id },
 		{ autoBanIds: 1, pendingBan: 1 }
 	)
 		.session(session)

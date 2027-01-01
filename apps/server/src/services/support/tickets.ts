@@ -216,7 +216,9 @@ export async function getTicketThread(
 		.sort({ createdAt: 1, _id: 1 })
 		.lean();
 	const [people, section, topic] = await Promise.all([
-		loadPeople([ticket.userId, ...replies.map((r) => r.userId)]),
+		loadPeople([ticket.userId, ...replies.map((r) => r.userId)], {
+			forPublic: !asStaff,
+		}),
 		asStaff ? ticketSectionHref(ticket) : null,
 		ticketTopic(ticket),
 	]);

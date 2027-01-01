@@ -71,14 +71,17 @@ async function mutedKeys(
 
 /**
  * Every notification of the forum goes through here, so a muted thread sends
- * nothing: no reply to you, mention, like or reaction either (#1232).
+ * nothing: no reply to you, mention, like or reaction either (#1232). An old
+ * thread without an author has nobody to tell.
  */
 export async function notifyForum(
 	inputs: ForumNotificationInput[],
 	session?: ClientSession | null
 ): Promise<void> {
 	const toOthers = inputs.filter(
-		(n) => !n.senderId || String(n.senderId) !== String(n.recipientId)
+		(n) =>
+			n.recipientId &&
+			(!n.senderId || String(n.senderId) !== String(n.recipientId))
 	);
 	const muted = await mutedKeys(toOthers, session);
 	const docs = toOthers

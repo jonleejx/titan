@@ -18,7 +18,7 @@ import { storeCatalog } from "./catalog-cache";
 import { COLLECTION_REWARDS } from "./collection-data";
 import { slottingPaid } from "./collection-paid";
 import { bookItemIds } from "./collection-sections";
-import { oid } from "./owned-counts";
+import { oid, ownedCounts } from "./owned-counts";
 import { listedByItem } from "./staff-items/facts";
 import { unusualCopiesOf } from "./unusual-stacks";
 
@@ -57,9 +57,7 @@ async function ownPlaces(
 ): Promise<Pick<ItemPlaces, "book" | "owned" | "unusual">> {
 	const [copies, slotted, catalog, own, unusual] = await Promise.all([
 		// A present someone else wrapped is not counted: it is still a secret.
-		InventoryItemModel.countDocuments({
-			itemId: item._id,
-			userId,
+		ownedCounts(InventoryItemModel, userId, [item._id], {
 			"wrap.by": { $in: [null, userId] },
 		}),
 		CollectionSlotModel.exists({ itemId: item._id, userId }),
@@ -68,7 +66,7 @@ async function ownPlaces(
 		unusualCopiesOf(userId, item._id, userId),
 	]);
 	const owned = {
-		owned: copies,
+		owned: copies.get(String(item._id)) ?? 0,
 		...(unusual.length > 0 ? { unusual } : {}),
 	};
 	const collected = slotted !== null;

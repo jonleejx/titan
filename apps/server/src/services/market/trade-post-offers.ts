@@ -34,6 +34,7 @@ import { createdIsoOf } from "@hype/db/lib/created-at";
 
 import { brokenAmong, NOT_BROKEN } from "../inventory/broken";
 import { inventoryCopies } from "../inventory/item-copies";
+import { NOT_STACK } from "../inventory/old-stack";
 import { eitherBlocked } from "../social/block-checks";
 import {
 	type Actor,
@@ -358,6 +359,7 @@ export async function postOfferContext(
 				_id: { $in: post.has.map((h) => h.inventoryItemId) },
 				userId: post.userId,
 				...NOT_BROKEN,
+				...NOT_STACK,
 			},
 			{ favourite: 1, heldUntil: 1, itemId: 1 }
 		).lean(),

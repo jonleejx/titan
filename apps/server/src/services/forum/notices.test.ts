@@ -18,6 +18,7 @@ import {
 	SERVER_TEST_DB_URL,
 } from "../../testing/db";
 import { createComment, deleteComment, toggleCommentLike } from "./comments";
+import { toggleReaction } from "./reactions";
 import type { Viewer } from "./shared";
 import { createThread, deleteThread } from "./threads";
 
@@ -173,4 +174,24 @@ test("a comment nobody sees takes no likes (#4477)", async () => {
 			type: "forum.comment.like",
 		})
 	).toBe(1);
+});
+
+test("an old thread without an author takes a reaction", async () => {
+	const fan = await makeUser();
+	const now = new Date();
+	const { insertedId } = await ForumThreadModel.collection.insertOne({
+		createdAt: now,
+		deleted: 0,
+		lastActivityAt: now,
+		legacyId: 2,
+		message: "hello",
+		title: "no author",
+	});
+	const id = String(insertedId);
+	const on = await toggleReaction(fan, id, "👍", true);
+	expect(on.reacted).toBe(true);
+	expect(on.reactions[0]?.count).toBe(1);
+	expect(
+		await NotificationModel.countDocuments({ "payload.threadId": id })
+	).toBe(0);
 });

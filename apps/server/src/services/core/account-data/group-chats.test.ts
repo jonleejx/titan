@@ -7,6 +7,7 @@ import {
 	describe,
 	expect,
 	setDefaultTimeout,
+	spyOn,
 	test,
 } from "bun:test";
 
@@ -30,7 +31,9 @@ const { createGroup } = await import("../../social/groups/manage");
 const { sendGroupMessage } = await import("../../social/groups/send");
 const { exportFilter } = await import("./export-filter");
 const { accountPlans } = await import("./policy");
-const { requestDeletion, runDueDeletions } = await import("./requests");
+const { RETRY_MS, requestDeletion, runDueDeletions } = await import(
+	"./requests"
+);
 
 setDefaultTimeout(60_000);
 
@@ -47,21 +50,24 @@ async function makeUser() {
 	);
 }
 
-async function deleteAccount(user: { id: string; steamId: string }) {
-	const requestedAt = new Date();
-	await requestDeletion(
-		{ steamId: user.steamId, userId: user.id },
-		requestedAt
-	);
-	const now = new Date(
-		requestedAt.getTime() + (ACCOUNT_DELETION_WAIT_DAYS + 1) * DAY_MS
-	);
-	return await runDueDeletions({
+const runAt = (now: Date) =>
+	runDueDeletions({
 		alert: () => Promise.resolve(),
 		log: () => undefined,
 		now,
 		secret: "test-deletion-record-secret-0123456789",
 	});
+
+/** Asks for the deletion; the day after the wait is over. */
+async function dueDeletion(user: { id: string; steamId: string }) {
+	const requestedAt = new Date();
+	await requestDeletion(
+		{ steamId: user.steamId, userId: user.id },
+		requestedAt
+	);
+	return new Date(
+		requestedAt.getTime() + (ACCOUNT_DELETION_WAIT_DAYS + 1) * DAY_MS
+	);
 }
 
 beforeAll(async () => {
@@ -89,7 +95,7 @@ describe("a deleted account", () => {
 		});
 		await sendGroupMessage(oid(user.id), alone.id, "to nobody");
 
-		expect((await deleteAccount(user)).done).toBe(1);
+		expect((await runAt(await dueDeletion(user))).done).toBe(1);
 		const left = await GroupChatModel.find({}).lean();
 		expect(left.map((row) => String(row._id))).toEqual([shared.id]);
 		expect(String(left[0]?.ownerId)).toBe(other.id);
@@ -98,6 +104,33 @@ describe("a deleted account", () => {
 		expect(members.map((row) => String(row.userId))).toEqual([other.id]);
 		const messages = await GroupMessageModel.find({}).lean();
 		expect(messages.map((row) => row.text)).toEqual(["from the other"]);
+	});
+
+	test("leaves a group on the next run when the first could not", async () => {
+		const [user, other] = [await makeUser(), await makeUser()];
+		const { id } = await createGroup(oid(user.id), {
+			name: "Busy",
+			players: [other.steamId],
+		});
+		await sendGroupMessage(oid(other.id), id, "still here");
+		const due = await dueDeletion(user);
+		const busy = spyOn(GroupChatModel, "findOneAndUpdate");
+		busy.mockImplementation(() => {
+			throw new Error("write conflict");
+		});
+		try {
+			expect(await runAt(due)).toMatchObject({ done: 0, retry: 1 });
+		} finally {
+			busy.mockRestore();
+		}
+
+		const again = new Date(due.getTime() + RETRY_MS);
+		expect(await runAt(again)).toMatchObject({ done: 1 });
+		const group = await GroupChatModel.findById(id).lean();
+		expect(String(group?.ownerId)).toBe(other.id);
+		expect(group?.memberCount).toBe(1);
+		const members = await GroupChatMemberModel.find({ chatId: id }).lean();
+		expect(members.map((row) => String(row.userId))).toEqual([other.id]);
 	});
 });
 

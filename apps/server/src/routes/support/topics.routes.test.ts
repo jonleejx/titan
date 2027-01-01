@@ -187,6 +187,33 @@ describe("public support topics (#166)", () => {
 		expect(await rolesOf()).toEqual(["user", "user"]);
 	});
 
+	test("a player's ticket shows undercover staff as staff, without their rank", async () => {
+		const number = await opened();
+		const helper = await makeUser("mod", "Uma");
+		const path = `/api/support/admin/tickets/${number}`;
+		const sent = await call("POST", `${path}/replies`, {
+			body: { message: "Under Settings." },
+			user: helper,
+		});
+		expect(sent.ok).toBe(true);
+		const replyOf = async (url: string, user: SessionUser) => {
+			const thread = await json<TicketThread>(await call("GET", url, { user }));
+			const [reply] = thread.replies;
+			return { role: reply?.author.role, staff: reply?.staff };
+		};
+		const mine = () => replyOf(`${TICKETS}/${number}`, owner);
+		expect(await mine()).toEqual({ role: "mod", staff: true });
+		await ProfileModel.updateOne(
+			{ steamId: helper.steamId },
+			{ $set: { "settings.undercover": true } }
+		);
+		expect(await mine()).toEqual({ role: "user", staff: true });
+		expect(await replyOf(path, staff.mod)).toEqual({
+			role: "mod",
+			staff: true,
+		});
+	});
+
 	test("staff make private, allow again and lock; players cannot", async () => {
 		const number = await SupportTopicModel.findOne({ title: "Opened public" })
 			.lean()

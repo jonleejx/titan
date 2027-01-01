@@ -2,19 +2,24 @@
 // tell what is inside a wrapped present (#1351).
 //   bun test apps/server/src/services/market/trade-post-sight.test.ts
 import { describe, expect, test } from "bun:test";
-import { InventoryItemModel, TradePostModel } from "@hype/db";
+import { PRESENT_NAME } from "@hype/contracts/gift-wrap";
+import { InventoryItemModel, mongoose, TradePostModel } from "@hype/db";
+import { withTransaction } from "@hype/db/lib/tx";
 
 import { titanItemFilter } from "../game/outpost/item-search";
 import { invalidateStoreCatalog } from "../inventory/catalog-cache";
+import { holdItems } from "../inventory/holds";
 import type { Actor } from "./common";
 import {
 	input,
 	makeUser,
+	offerFrom,
 	ownItem,
 	setupTradePostDatabase,
 } from "./testing/trade-posts";
-import { type BoardQuery, listBoard } from "./trade-post-list";
+import { type BoardQuery, getPostDetail, listBoard } from "./trade-post-list";
 import { createPost } from "./trade-post-write";
+import { getOffer } from "./trade-views";
 
 setupTradePostDatabase();
 
@@ -34,6 +39,17 @@ const wrap = (inv: string, by: Actor) =>
 	InventoryItemModel.updateOne(
 		{ _id: inv },
 		{ $set: { wrap: { at: new Date(), by: by.userId } } }
+	);
+
+/** A giveaway takes the copy out of the inventory. */
+const hold = (owner: Actor, inv: string) =>
+	withTransaction((session) =>
+		holdItems(
+			owner.userId,
+			[inv],
+			{ refId: new mongoose.Types.ObjectId(), refType: "Giveaway" },
+			session
+		)
 	);
 
 describe("a present on a trade post", () => {
@@ -70,6 +86,53 @@ describe("a present on a trade post", () => {
 		await wrap(captain.inv, viewer);
 		expect(await idsOf({ q: "captain" }, poster)).toEqual([]);
 		expect(await idsOf({ q: "captain" }, viewer)).toEqual([]);
+	});
+
+	test("stays a present while a giveaway holds it", async () => {
+		const poster = await makeUser("poster");
+		const giver = await makeUser("giver");
+		const captain = await ownItem(poster, "Team Captain", "Unusual");
+		const post = await createPost(poster, input({ hasItems: [captain.inv] }));
+		await wrap(captain.inv, giver);
+		await hold(poster, captain.inv);
+		expect(await InventoryItemModel.countDocuments({})).toBe(0);
+
+		const detail = await getPostDetail(post.id, {
+			id: poster.userId,
+			isStaff: false,
+		});
+		expect(detail.post.has.items).toMatchObject([
+			{ gone: true, item: { id: "", name: PRESENT_NAME, price: 0 } },
+		]);
+		expect(JSON.stringify(detail.post)).not.toContain("Team Captain");
+		for (const as of [null, poster]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one reader after the other
+			expect(await idsOf({ q: "captain" }, as)).toEqual([]);
+			expect(await idsOf({ has: captain.item }, as)).toEqual([]);
+		}
+	});
+
+	test("stays a present in a trade offer while a giveaway holds it", async () => {
+		const poster = await makeUser("poster");
+		const giver = await makeUser("giver");
+		const sender = await makeUser("sender", { credits: 500 });
+		const captain = await ownItem(poster, "Team Captain", "Unusual");
+		const post = await createPost(poster, input({ hasItems: [captain.inv] }));
+		await wrap(captain.inv, giver);
+		const { id } = await offerFrom(sender, post.id, {
+			myCredits: 100,
+			theirItems: [captain.inv],
+		});
+		await hold(poster, captain.inv);
+
+		for (const reader of [poster, sender]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one reader after the other
+			const offer = await getOffer(reader.userId, id);
+			expect(offer.partner.items).toMatchObject([
+				{ item: { id: "", name: PRESENT_NAME, price: 0 }, serial: null },
+			]);
+			expect(JSON.stringify(offer)).not.toContain("Team Captain");
+		}
 	});
 
 	test("does not hide a post that fits by what everybody sees", async () => {

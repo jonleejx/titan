@@ -21,7 +21,8 @@ import type { ThreadDoc } from "./shared";
  * drift): viewCount, commentCount, reactionCount, lastActivityAt, tagIds,
  * comment likeCount, poll back-references. Imported replies saved under
  * another reply move under their top-level comment first, so that they show.
- * Idempotent.
+ * A thread that changes while this runs keeps its own counts until the next
+ * run. Idempotent.
  */
 export async function reindexForum(
 	log: (message: string) => void = () => undefined
@@ -30,6 +31,20 @@ export async function reindexForum(
 	if (lifted > 0) {
 		log(`moved ${lifted} replies under their top-level comment`);
 	}
+	// Before anything is counted: what a player does from here on is either in
+	// the counts below, or the thread is no longer as it was read.
+	const threads = await ForumThreadModel.find()
+		.select({
+			_id: 1,
+			commentCount: 1,
+			createdAt: 1,
+			lastActivityAt: 1,
+			pollId: 1,
+			reactionCount: 1,
+			tagIds: 1,
+			viewCount: 1,
+		})
+		.lean<ThreadCaches[]>();
 	const byThread = { $group: { _id: "$threadId", n: { $sum: 1 } } };
 	// Replies under a top-level comment that is gone do not show.
 	const gone = await goneComments();
@@ -39,8 +54,8 @@ export async function reindexForum(
 			parentId: { $nin: gone },
 		},
 	};
-	const [views, reactions, comments, activity, tags, likes, threads] =
-		await Promise.all([
+	const [views, reactions, comments, activity, tags, likes] = await Promise.all(
+		[
 			ForumViewModel.aggregate<CountRow>([byThread]),
 			ForumReactionModel.aggregate<CountRow>([byThread]),
 			ForumCommentModel.aggregate<CountRow>([shown, byThread]),
@@ -54,10 +69,8 @@ export async function reindexForum(
 			ForumCommentLikeModel.aggregate<CountRow>([
 				{ $group: { _id: "$commentId", n: { $sum: 1 } } },
 			]),
-			ForumThreadModel.find()
-				.select({ _id: 1, createdAt: 1, pollId: 1 })
-				.lean<Pick<ThreadDoc, "_id" | "createdAt" | "pollId">[]>(),
-		]);
+		]
+	);
 	const countOf = (rows: CountRow[]) =>
 		new Map(rows.map((r) => [String(r._id), r.n]));
 	const viewMap = countOf(views);
@@ -71,7 +84,14 @@ export async function reindexForum(
 		const last = activityMap.get(id);
 		return {
 			updateOne: {
-				filter: { _id: t._id },
+				filter: {
+					_id: t._id,
+					commentCount: t.commentCount ?? null,
+					lastActivityAt: t.lastActivityAt ?? null,
+					reactionCount: t.reactionCount ?? null,
+					tagIds: t.tagIds ?? null,
+					viewCount: t.viewCount ?? null,
+				},
 				update: {
 					$set: {
 						commentCount: commentMap.get(id) ?? 0,
@@ -123,6 +143,18 @@ export async function reindexForum(
 	log(`reindexed ${threads.length} threads, ${likes.length} liked comments`);
 	return { comments: likes.length, threads: threads.length };
 }
+
+type ThreadCaches = Pick<
+	ThreadDoc,
+	| "_id"
+	| "commentCount"
+	| "createdAt"
+	| "lastActivityAt"
+	| "pollId"
+	| "reactionCount"
+	| "tagIds"
+	| "viewCount"
+>;
 
 interface CountRow {
 	_id: ObjectId;

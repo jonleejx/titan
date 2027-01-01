@@ -3,6 +3,8 @@
 // (Shared/design/titan-emails-1212.md, section 3): every one of these shows
 // the thing itself (card art, item icons, the price as a big number), from the
 // real event record. A value that does not exist leaves its row out.
+import { MAX_CART_ITEMS } from "@hype/contracts/commerce";
+import { TRADE_MAX_ITEMS_PER_SIDE } from "@hype/contracts/market-limits";
 import { z } from "zod";
 
 import {
@@ -133,10 +135,13 @@ export const receipt: Template = (data, ctx) => {
 
 /* gift-received (account) -------------------------------------------------- */
 
+/** A whole cart can be one gift; the mail says how many items it has. */
+export const GIFT_ITEMS_MAX = MAX_CART_ITEMS;
+
 export const giftReceivedData = z.object({
 	fromAvatarUrl: url,
 	fromName: z.string().trim().max(64).default(""),
-	items: z.array(itemOrName).min(1).max(50),
+	items: z.array(itemOrName).min(1).max(GIFT_ITEMS_MAX),
 });
 
 export const giftReceived: Template = (data, ctx) => {
@@ -174,6 +179,10 @@ const tradeItemData = itemData.extend({
 	serial: z.number().int().min(1).nullable().default(null),
 });
 const tradeEntry = z.union([currencyData, tradeItemData]);
+
+/** The most entries of one side: a full side of items, credits and gems. */
+export const TRADE_SIDE_MAX = TRADE_MAX_ITEMS_PER_SIDE + 2;
+const tradeSide = z.array(tradeEntry).max(TRADE_SIDE_MAX).default([]);
 
 /** The other player and the offer's short reference, from the offer record. */
 const tradeParty = {
@@ -308,10 +317,10 @@ const dateRow = (rowLabel: string, iso: string | null, locale: string) =>
 export const tradeOfferData = z.object({
 	...tradeParty,
 	/** What they want from the player. */
-	asked: z.array(tradeEntry).max(100).default([]),
+	asked: tradeSide,
 	expiresAt: isoDate.nullable().default(null),
 	/** What they put in. */
-	offered: z.array(tradeEntry).max(100).default([]),
+	offered: tradeSide,
 	sentAt: isoDate.nullable().default(null),
 });
 
@@ -353,8 +362,8 @@ export const tradeCompletedData = z.object({
 	...tradeParty,
 	acceptedAt: isoDate.nullable().default(null),
 	/** What the player handed over and what they got, from the trade record. */
-	gave: z.array(tradeEntry).max(100).default([]),
-	got: z.array(tradeEntry).max(100).default([]),
+	gave: tradeSide,
+	got: tradeSide,
 	sentAt: isoDate.nullable().default(null),
 });
 

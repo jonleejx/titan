@@ -7,6 +7,7 @@ import {
 	GameEventModel,
 	GamePresenceModel,
 	IpBanModel,
+	TradeOfferModel,
 	UserModel,
 } from "@hype/db";
 
@@ -83,6 +84,32 @@ describe("a ban from 5 minutes ago, of a giver whose session is closed (#6804)",
 		const send = await closedSession(30, by);
 		expect((await send("admin.ban", banPayload())).status).toBe("applied");
 		expect(await BanModel.distinct("steamId")).toEqual([PLAYER]);
+	});
+
+	test("one that is over by now leaves the website account and its trade offers alone", async () => {
+		const send = await closedSession(30, "event");
+		const [partnerId, senderId] = await Promise.all([
+			userIdOf(MOD),
+			userIdOf(PLAYER),
+		]);
+		const offer = await TradeOfferModel.create({
+			money: 100,
+			partnerId,
+			senderId,
+		});
+		const offerStatus = async () =>
+			(await TradeOfferModel.findById(offer._id).lean())?.status;
+
+		const over = await send("admin.ban", banPayload(PLAYER, 3));
+		expect(over.status).toBe("applied");
+		expect(await BanModel.countDocuments({ steamId: PLAYER })).toBe(1);
+		expect(await offerStatus()).toBe("pending");
+		const user = await UserModel.findById(senderId).lean();
+		expect(user?.banned).not.toBe(true);
+
+		const running = await send("admin.ban", banPayload(PLAYER, 60));
+		expect(running.status).toBe("applied");
+		expect(await offerStatus()).toBe("cancelled");
 	});
 
 	test("the giver had only just joined: one ban, no address", async () => {

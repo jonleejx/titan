@@ -10,7 +10,13 @@ import {
 	MOMENT_KINDS,
 	type MomentKind,
 } from "@hype/contracts/feed-settings";
-import { DELETED, type mongoose, PostModel, ProfileModel } from "@hype/db";
+import {
+	DELETED,
+	type mongoose,
+	NotificationModel,
+	PostModel,
+	ProfileModel,
+} from "@hype/db";
 
 import { makeUser, setupTestDb } from "../commerce/test-helpers";
 import {
@@ -105,6 +111,17 @@ describe("who is posted about", () => {
 		if (!profile) {
 			throw new Error("no profile");
 		}
+		const posts = await visible(user);
+		const [levelUp, rebirth] = ["level_up", "rebirth"].map((kind) =>
+			String(posts.find((post) => post.kind === kind)?._id)
+		);
+		await NotificationModel.insertMany(
+			[levelUp, rebirth].map((postId) => ({
+				payload: { commentId: "c1", postId },
+				recipientId: other,
+				type: "social.comment_like",
+			}))
+		);
 		const patch = { feedRebirths: false };
 		const viewer = { plus: false, role: "user" };
 		assertMayChange(patch, viewer);
@@ -114,6 +131,9 @@ describe("who is posted about", () => {
 		);
 		expect((await visible(user)).map(({ kind }) => kind)).toEqual(["level_up"]);
 		expect(await visible(other)).toHaveLength(1);
+		// The notifications about what went go too, the others stay.
+		const notices = await NotificationModel.find({ recipientId: other }).lean();
+		expect(notices.map(({ payload }) => payload.postId)).toEqual([levelUp]);
 		await shareRebirth(user, { ...REBORN, from: 1, to: 2 }, {});
 		expect(await visible(user)).toHaveLength(1);
 	});

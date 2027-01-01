@@ -47,6 +47,26 @@ describe("offers made from a post", () => {
 		return { notOnPost, onPost, post, poster, sender };
 	}
 
+	test("an old stack does not go on a post, and a post that has one does not offer it", async () => {
+		const { onPost, post, poster, sender } = await setup();
+		await InventoryItemModel.updateOne(
+			{ _id: onPost.inv },
+			{ $set: { quantity: 3 } }
+		);
+		await expect(
+			createPost(poster, input({ hasItems: [onPost.inv] }))
+		).rejects.toMatchObject({ code: "ITEM_STACK", status: 409 });
+		// A post from before: an offer for the stack is always refused.
+		await expect(
+			offerFrom(sender, post.id, { theirItems: [onPost.inv] })
+		).rejects.toMatchObject({ code: "ITEM_STACK" });
+		const context = await postOfferContext(
+			await requirePost(post.id),
+			sender.userId
+		);
+		expect(context.items).toEqual([]);
+	});
+
 	test("opens an offer without a trade URL secret, tags it and shows it to the owner only", async () => {
 		const { onPost, post, poster, sender } = await setup();
 		const context = await postOfferContext(

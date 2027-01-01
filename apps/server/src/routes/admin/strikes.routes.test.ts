@@ -355,6 +355,27 @@ describe("taking a strike back", () => {
 		).toBe(1);
 	});
 
+	test("its ban still counts while it stands: no second one, and the vote goes on", async () => {
+		const player = await makeUser("user");
+		await given(staff.mod, player);
+		await given(staff.mod, player);
+		const third = await given(staff.mod, player);
+		await given(staff.mod, player);
+		const vote = await BanReviewModel.findOne({
+			status: "open",
+			userId: player.id,
+		}).lean();
+		expect(vote).not.toBeNull();
+		expect((await remove(staff.admin, third.id)).status).toBe(200);
+		expect(await given(staff.mod, player)).toMatchObject({
+			active: 4,
+			banned: true,
+		});
+		expect(await BanModel.countDocuments({ steamId: player.steamId })).toBe(1);
+		const after = await BanReviewModel.findById(vote?._id).lean();
+		expect(after?.status).toBe("open");
+	});
+
 	test("answers the open appeal, unless another ban is left", async () => {
 		const appealAfter = async (otherBan: boolean) => {
 			const player = await makeUser("user");

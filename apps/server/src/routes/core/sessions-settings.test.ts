@@ -447,6 +447,27 @@ describe("/api/core/settings", () => {
 		expect(await save(`4242x${seq}`)).toBe(200);
 	});
 
+	test("a name that opens another player's profile → 409, one saved before stays", async () => {
+		const a = await makeUser({ username: `Handle${seq}` });
+		const b = await makeUser({ plusUntil: plusUntil(), username: `b${seq}` });
+		const handle = (await profileOf(a.id))?.username ?? "";
+		const plus = async (customUrl: string) =>
+			(await call("PATCH", "/api/core/settings/plus", b, { customUrl })).status;
+		const general = async (as: TestUser, username: string) =>
+			(await call("PATCH", "/api/core/settings/general", as, { username }))
+				.status;
+		expect(await plus(handle.toLowerCase())).toBe(409);
+		expect((await profileOf(b.id))?.customUrl ?? null).toBeNull();
+		// Their own username is theirs, and so is a free one.
+		expect(await plus((await profileOf(b.id))?.username ?? "")).toBe(200);
+		expect(await plus(`free${seq}`)).toBe(200);
+		expect(await general(a, `FREE${seq}`)).toBe(409);
+		expect((await profileOf(a.id))?.username).toBe(handle);
+		await ProfileModel.updateOne({ userId: b.id }, { customUrl: handle });
+		expect(await plus(handle)).toBe(200);
+		expect(await general(a, handle)).toBe(200);
+	});
+
 	test("PATCH /privacy writes only the given flags; a bad trade URL → 400", async () => {
 		const a = await makeUser();
 		const res = await call("PATCH", "/api/core/settings/privacy", a, {

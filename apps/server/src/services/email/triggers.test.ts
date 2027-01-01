@@ -3,7 +3,9 @@
 // product that was paid for.
 //   cd apps/server && bun test src/services/email/triggers.test.ts
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { MAX_CART_ITEMS } from "@hype/contracts/commerce";
 import { PRESENT_NAME } from "@hype/contracts/gift-wrap";
+import { TRADE_MAX_ITEMS_PER_SIDE } from "@hype/contracts/market-limits";
 import {
 	InventoryItemModel,
 	mongoose,
@@ -24,8 +26,9 @@ import {
 } from "../../testing/db";
 import { mailItem } from "./mail-item";
 import { registerEmailEnqueue } from "./queue";
-import { tradeOfferData } from "./templates/commerce";
+import { giftReceivedData, tradeOfferData } from "./templates/commerce";
 import {
+	emailGift,
 	emailPresent,
 	emailReceipt,
 	emailTradeOffer,
@@ -144,6 +147,73 @@ describe("items in mail", () => {
 				serial: null,
 			})
 		);
+	});
+
+	test("a full side of a trade keeps its credits, gems and every item", async () => {
+		const sent: Record<string, unknown>[] = [];
+		registerEmailEnqueue(({ data }) => {
+			sent.push(data);
+			return Promise.reject(new Error("not sent in this test"));
+		});
+		const [senderId, partnerId, tradeId] = [newId(), newId(), newId()];
+		const item = await StoreItemModel.create({
+			name: "Full Side",
+			quality: "Legendary",
+			type: "Title",
+		});
+		await TradeItemModel.collection.insertMany(
+			Array.from({ length: TRADE_MAX_ITEMS_PER_SIDE }, (_, i) => ({
+				inventoryItemId: newId(),
+				itemId: item._id,
+				ownerId: senderId,
+				serial: 9_300_001 + i,
+				tradeId,
+			}))
+		);
+		await TradeOfferModel.collection.insertOne({
+			_id: tradeId,
+			createdAt: new Date(),
+			gems: 7,
+			money: 1500,
+			partnerGems: 0,
+			partnerId,
+			partnerMoney: 0,
+			senderId,
+			taxPercent: 0,
+		});
+
+		emailTradeOffer(tradeId);
+		await settleEmailTriggers();
+
+		expect(sent).toHaveLength(1);
+		const { offered } = tradeOfferData.parse(sent[0]);
+		expect(offered.filter((entry) => "currency" in entry)).toEqual([
+			{ amount: 1500, currency: "credits" },
+			{ amount: 7, currency: "gems" },
+		]);
+		expect(offered).toHaveLength(TRADE_MAX_ITEMS_PER_SIDE + 2);
+	});
+
+	test("a gift of a whole cart counts every item", async () => {
+		const sent: Record<string, unknown>[] = [];
+		registerEmailEnqueue(({ data }) => {
+			sent.push(data);
+			return Promise.reject(new Error("not sent in this test"));
+		});
+		emailGift(newId(), {
+			items: Array.from({ length: MAX_CART_ITEMS }, () => ({
+				id: String(newId()),
+				name: "Founder",
+			})),
+			purchaseId: String(newId()),
+			recipient: { id: String(newId()) },
+			replayed: false,
+		});
+		await settleEmailTriggers();
+
+		expect(sent).toHaveLength(1);
+		const { items } = giftReceivedData.parse(sent[0]);
+		expect(items).toHaveLength(MAX_CART_ITEMS);
 	});
 });
 

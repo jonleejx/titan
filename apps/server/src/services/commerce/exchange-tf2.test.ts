@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { ExchangeOrderModel, mongoose, StockModel } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 
+import { KEY } from "../tf2/prices/item-prices";
 import { key } from "../tf2/trading/testing/board";
 import {
 	createTf2Order,
@@ -20,7 +21,9 @@ import {
 	botConfig,
 	botHolds,
 	closeBotStock,
+	KEY_SCRAP,
 	openBotStock,
+	setPrice,
 } from "./testing/bot-stock";
 import { openWithdrawals } from "./testing/open-withdrawals";
 
@@ -161,6 +164,24 @@ test("a key that went for gems is not sold by card", async () => {
 	};
 	await createTf2Order(buyer, "key", 1, await readBotItems(off));
 	expect(await keysInStock()).toBe(9);
+});
+
+test("a key without a price in gems is still sold by card, each copy once", async () => {
+	await botHolds([key("1")]);
+	// backpack.tf gave no price for two days: no key leaves for gems.
+	await setPrice({ defindex: KEY }, KEY_SCRAP, 2 * 86_400_000);
+	expect(await keyRow()).toBeUndefined();
+	await createTf2Order(
+		await makeUser(),
+		"key",
+		1,
+		await readBotItems(botConfig)
+	);
+	expect(await keysInStock()).toBe(9);
+	// The bot has no second one, whatever the number in stock says.
+	await expect(
+		createTf2Order(await makeUser(), "key", 1, await readBotItems(botConfig))
+	).rejects.toMatchObject(GONE);
 });
 
 test("by card and for gems at the same moment: one of them gets the last key", async () => {

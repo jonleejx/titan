@@ -179,12 +179,15 @@ export const shuffleLayer = (
 			layer === id ? layersOf(id) : [layer],
 			session
 		);
+		// An equip that a game server sends late does not replace it (#6470).
+		const chosenAt = new Date();
 		await LoadoutSlotModel.bulkWrite(
 			picks.map(({ pick, slot }) => ({
 				updateOne: {
 					filter: { preset: layer, slot, userId },
 					update: {
 						$set: {
+							chosenAt,
 							inventoryId: pick.copyId,
 							itemId: pick.item._id,
 							steamId,

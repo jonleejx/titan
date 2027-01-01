@@ -119,7 +119,8 @@ function lengthText(minutes: number): string {
  * one), sign a banned staff member out and cancel their pending trade
  * offers. Returns the banned user id and the audit note of what was closed
  * (null and "" for a SteamID that has no website account yet: the ban is
- * mirrored at their first sign-in).
+ * mirrored at their first sign-in). Does nothing for a ban that waited in a
+ * server's queue until it was over.
  */
 export async function mirrorUserBan(
 	targetSteamId: string,
@@ -127,6 +128,9 @@ export async function mirrorUserBan(
 	now: Date,
 	session: mongoose.ClientSession
 ): Promise<{ note: string; userId: mongoose.Types.ObjectId | null }> {
+	if (ban.expiresAt <= new Date()) {
+		return { note: "", userId: null };
+	}
 	const user = await UserModel.findOne({ steamId: targetSteamId })
 		.select({ _id: 1 })
 		.session(session)

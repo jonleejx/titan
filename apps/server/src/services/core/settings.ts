@@ -5,6 +5,7 @@ import { ProfileModel } from "@hype/db";
 import { isDuplicateKeyError } from "@hype/db/lib/errors";
 import { z } from "zod";
 import { hasPlus } from "./badges";
+import { CASE_INSENSITIVE } from "./text-search";
 
 /* --------------------------------- general -------------------------------- */
 
@@ -347,15 +348,44 @@ export function generateSecretKey(length = 8): string {
 }
 
 /**
+ * True for a new username that is another player's custom URL, or the other way
+ * round. A name opens one profile, by either of the two (resolveProfile), and
+ * each unique index sees only its own field. A name saved before stays.
+ */
+async function isOthersHandle(
+	profileId: unknown,
+	field: "customUrl" | "username",
+	value: unknown
+): Promise<boolean> {
+	if (typeof value !== "string" || !value) {
+		return false;
+	}
+	const isName = field === "username";
+	const own = isName ? { username: value } : { customUrl: value };
+	const other = isName ? { customUrl: value } : { username: value };
+	const [theirs, saved] = await Promise.all([
+		ProfileModel.exists({ _id: { $ne: profileId }, ...other }).collation(
+			CASE_INSENSITIVE
+		),
+		ProfileModel.exists({ _id: profileId, ...own }).collation(CASE_INSENSITIVE),
+	]);
+	return Boolean(theirs && !saved);
+}
+
+/**
  * Apply a profile update guarded by a unique index (username, custom URL): a
  * duplicate is `409 <takenCode>` (stable code per field, never a generic
- * CONFLICT).
+ * CONFLICT). So is a name that another player has as the other of the two.
  */
 export async function updateProfileUnique(
 	profileId: unknown,
 	update: { $set: Record<string, unknown>; $unset?: Record<string, unknown> },
 	taken: { code: "USERNAME_TAKEN" | "CUSTOM_URL_TAKEN"; message: string }
 ): Promise<void> {
+	const field = taken.code === "USERNAME_TAKEN" ? "username" : "customUrl";
+	if (await isOthersHandle(profileId, field, update.$set[field])) {
+		throw new DomainError(409, taken.code, taken.message);
+	}
 	try {
 		await ProfileModel.updateOne(
 			{ _id: profileId },

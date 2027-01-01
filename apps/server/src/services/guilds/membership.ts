@@ -37,6 +37,7 @@ import {
 	addMember,
 	type GuildActor,
 	guildKeys,
+	holdGuild,
 	loadGuildByTag,
 	mapDuplicate,
 	nameClash,
@@ -218,6 +219,8 @@ async function fileRequest(
 	session: Session
 ): Promise<void> {
 	requireFreeSeat(guild);
+	// A disband at the same moment leaves no request behind.
+	await holdGuild(guild, session);
 	// Of two requests at once, also to two guilds, one counts the other.
 	await lockSends(`guild-requests:${actor.id}`, session);
 	const open = await GuildPendingModel.countDocuments(

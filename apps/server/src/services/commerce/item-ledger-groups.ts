@@ -29,11 +29,13 @@ const GONE_EVENTS = ["used", "destroyed"];
 const SHOP_GONE_VIAS = ["shop-sell", "refund"];
 const PLAYER_GONE_VIAS = [...SHOP_GONE_VIAS, "collection"];
 /**
- * A giveaway, a title the site hands on (#843), a released pet (#3610), the
- * prizes of an event campaign or a Workshop contract (#4851).
+ * A giveaway, the prize pool of a guild it may come from (#6339), a title the
+ * site hands on (#843), a released pet (#3610), the prizes of an event
+ * campaign or a Workshop contract (#4851).
  */
 const REWARD_HOLD_VIAS = [
 	"giveaway",
+	"guildpool",
 	TITLE_MOVE_VIA,
 	"straypet",
 	"challenge",

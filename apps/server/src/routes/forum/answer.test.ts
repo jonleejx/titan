@@ -1,6 +1,6 @@
 // PUT /api/forum/threads/:id/answer over HTTP (#1238): who may mark the
 // answer, where it shows, and when it goes away by itself.
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import type { ThreadDetail, ThreadFeedPage } from "@hype/contracts/forum";
 
 import {
@@ -177,6 +177,28 @@ describe("an answer that goes away", () => {
 		expect((await remove(bob, replyId)).status).toBe(200);
 		expect((await detail(threadId)).answer).toBeNull();
 		expect((await detail(threadId)).thread.solved).toBe(false);
+	});
+
+	test("deleted while it is being marked: it is not marked", async () => {
+		const { replyId, threadId } = await asked();
+		const real = ForumThreadModel.updateOne.bind(
+			ForumThreadModel
+		) as unknown as (...args: unknown[]) => Promise<unknown>;
+		// The reply was looked up; its author deletes it before the thread is
+		// written.
+		const spy = spyOn(ForumThreadModel, "updateOne").mockImplementationOnce(
+			(async (...args: unknown[]) => {
+				expect((await remove(bob, replyId)).status).toBe(200);
+				return await real(...args);
+			}) as never
+		);
+		try {
+			expect((await mark(alice, threadId, replyId)).status).toBe(404);
+		} finally {
+			spy.mockRestore();
+		}
+		expect((await detail(threadId)).thread.solved).toBe(false);
+		expect(await solvedIds()).not.toContain(threadId);
 	});
 
 	test("one that staff removed by mistake is the answer again once restored", async () => {

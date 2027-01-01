@@ -23,6 +23,7 @@ const VIAS = [
 	"buy-order",
 	"coinflip",
 	"giveaway",
+	"guildpool",
 	"lottery",
 	"mysterybox",
 	"secretsanta",
@@ -118,6 +119,12 @@ describe("item ledger groups", () => {
 		expect(itemLedgerGroup({ event: "traded", via: "trade-gift" })).toBe(
 			"trades"
 		);
+	});
+
+	test("an item in the prize pool of a guild is no casino game", () => {
+		for (const event of ["locked", "unlocked", "won"]) {
+			expect(itemLedgerGroup({ event, via: "guildpool" })).toBe("rewards");
+		}
 	});
 
 	test("direction: received, given away, used up, or neither", () => {

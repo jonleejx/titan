@@ -17,6 +17,7 @@ import { getBalances } from "@hype/db/lib/wallet";
 
 import { assertNotBroken } from "../inventory/broken";
 import { storeCatalog } from "../inventory/catalog-cache";
+import { ITEM_STACK, isStack, stackMessage } from "../inventory/old-stack";
 import {
 	type Actor,
 	MarketError,
@@ -173,7 +174,7 @@ export async function postFields(
 	// Ownership: every Has item is an inventory row of the poster, right now.
 	const rows = await InventoryItemModel.find(
 		{ _id: { $in: hasIds.map(toObjectId) }, userId },
-		{ heldUntil: 1, itemId: 1, "weapon.brokenAt": 1 },
+		{ heldUntil: 1, itemId: 1, quantity: 1, "weapon.brokenAt": 1 },
 		{ session }
 	).lean();
 	if (rows.length !== hasIds.length) {
@@ -185,6 +186,11 @@ export async function postFields(
 	}
 	for (const row of rows) {
 		assertNotBroken(row, "traded");
+	}
+	// Every offer that asks for an old stack is refused (./trade-send.ts).
+	const stack = rows.find(isStack);
+	if (stack) {
+		throw new MarketError(409, ITEM_STACK, stackMessage(stack, "traded"));
 	}
 	await assertCopiesMayLeave(
 		rows,

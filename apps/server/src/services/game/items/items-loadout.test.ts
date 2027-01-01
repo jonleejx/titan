@@ -31,8 +31,11 @@ let app: App;
 beforeAll(async () => {
 	app = await setupGameTests([
 		"GameLoadoutRoll",
+		"LoadoutPresets",
 		"LoadoutSlot",
+		"LoadoutUndo",
 		"Tf2ActiveLoadout",
+		"Tf2Creation",
 	]);
 }, 120_000);
 
@@ -228,6 +231,45 @@ describe("loadout events", () => {
 		// A switch after it counts, also within the same second.
 		expect(await switchTo(5, sim.now())).toMatchObject({ applied: true });
 		expect(await inUse()).toBe(5);
+	});
+
+	test("an older change that arrives late leaves a newer shuffle and a newer undo", async () => {
+		const { clearLayer } = await import("../../inventory/presets/edit");
+		const { shuffleLayer } = await import("../../inventory/presets/shuffle");
+		const { undoPresetChange } = await import("../../inventory/presets/undo");
+		const sim = await createSimServer(app);
+		sim.connect(A, "Player", sim.now() - 120);
+		await sim.flush();
+		const dye = async (name: string, favourite: boolean) =>
+			await give(A, (await storeItem({ name, type: "Chat Dye" }))._id, {
+				favourite,
+			});
+		const red = await dye("Red", false);
+		const blue = await dye("Blue", true);
+		const userId = (await profileOf(A))?.userId;
+		if (!userId) {
+			throw new Error("The player has no profile");
+		}
+		const owner = { steamId: A, userId };
+		const slot = LOADOUT_SLOTS.chatdye?.id ?? 0;
+		const late = { occurredAt: sim.now() - 30 };
+		const blueStays = async () => {
+			expect(
+				await run(sim, "items.equip", A, { inventoryId: red }, late)
+			).toMatchObject({ code: "NEWER_CHOICE", status: "rejected" });
+			expect(await run(sim, "items.unequipAll", A, {}, late)).toMatchObject({
+				result: { cleared: 0 },
+			});
+			const worn = await LoadoutSlotModel.findOne({ slot, userId }).lean();
+			expect(String(worn?.inventoryId)).toBe(blue);
+		};
+
+		await shuffleLayer(owner, 0, { from: "favourites", slots: [slot] });
+		await blueStays();
+
+		const { undoId } = await clearLayer(owner, 0);
+		await undoPresetChange(owner, undoId);
+		await blueStays();
 	});
 
 	test("an older change of a slot that arrives late leaves a newer choice", async () => {

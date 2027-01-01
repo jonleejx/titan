@@ -85,7 +85,7 @@ export async function createTf2Order(
 			throw new CommerceError(409, "NOT_AVAILABLE", "Not available right now");
 		}
 		if (bot && bot.delivery !== "off" && bot.readable) {
-			const free = await freeCopies(bot.copies, session);
+			const free = await freeCopies(bot.currency, session);
 			if (free.filter((copy) => stockTypeOf(copy) === kind).length < quantity) {
 				throw outOfStock();
 			}

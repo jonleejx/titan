@@ -228,8 +228,10 @@ export const undoPresetChange = (
 			slots.filter(({ preset }) => alive.has(preset)),
 			session
 		);
+		// Chosen now: an equip that a game server sends late is older (#6470).
+		const chosenAt = new Date();
 		await LoadoutSlotModel.insertMany(
-			rows.map((row) => ({ ...row, steamId, userId })),
+			rows.map((row) => ({ ...row, chosenAt, steamId, userId })),
 			{ session }
 		);
 		const saved = new Set(

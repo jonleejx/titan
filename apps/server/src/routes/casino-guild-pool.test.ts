@@ -2,6 +2,7 @@
 // out, and that no item is lost or doubled, also in a race.
 import { beforeEach, describe, expect, test } from "bun:test";
 import type { GiveawayRow } from "@hype/contracts/casino";
+import type { FoundItem } from "@hype/contracts/found";
 import { PRESENT_NAME } from "@hype/contracts/gift-wrap";
 import { GUILD_POOL, type GuildPool } from "@hype/contracts/guild-pool";
 import { NEW_MEMBER_WAIT_MS } from "@hype/contracts/guilds-rules";
@@ -241,6 +242,20 @@ describe("giving away", () => {
 		expect(String((await stored(g)).winnerId)).toBe(giver.id);
 		expect(await itemsOf(giver)).toBe(2);
 		expect(await heldRowsOf(g.id)).toHaveLength(0);
+	});
+
+	test("the winner is told who gave each item, not who started it", async () => {
+		const g = await given([...(await pooled()), ...(await pooled(owner))]);
+		expect((await enter(member, g)).status).toBe(200);
+		await expire(g);
+		await drawExpiredGiveaways();
+		expect(await itemsOf(member)).toBe(4);
+		const res = await callApi("GET", "/api/inventory/found", member);
+		const { items } = (await res.json()) as { items: FoundItem[] };
+		const gifts = items.filter(({ method }) => method === "gift");
+		expect(gifts.map(({ from }) => from).toSorted()).toEqual(
+			[giver.name, giver.name, owner.name, owner.name].toSorted()
+		);
 	});
 
 	test("nobody wins: the items lie in the pool again, still from their giver", async () => {

@@ -1,6 +1,6 @@
 // The reply count of a thread is what its page lists: replies at any depth,
 // without the deleted ones and without a branch whose top comment is deleted.
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import { ForumCommentModel, ForumThreadModel, mongoose } from "@hype/db";
 
 import { testDatabaseUrl } from "../../testing/db";
@@ -132,6 +132,39 @@ describe("the nightly reindex", () => {
 		await reindexForum();
 		expect(await saved(first)).toEqual([String(top), "undefined"]);
 		expect(await saved(third)).toEqual([String(top), String(second)]);
+	});
+
+	test("leaves a thread alone that got a reply while it ran", async () => {
+		const threadId = await makeThread();
+		const quiet = await makeThread();
+		await makeReply(quiet);
+		const createdAt = new Date(Date.now() + 60_000);
+		const real = ForumThreadModel.bulkWrite.bind(
+			ForumThreadModel
+		) as unknown as (...args: unknown[]) => Promise<unknown>;
+		// Everything is counted; the reply comes before the counts are written.
+		const spy = spyOn(ForumThreadModel, "bulkWrite").mockImplementationOnce(
+			(async (...args: unknown[]) => {
+				await makeReply(threadId, { createdAt });
+				await ForumThreadModel.updateOne(
+					{ _id: threadId },
+					{ $inc: { commentCount: 1 }, $set: { lastActivityAt: createdAt } }
+				);
+				return await real(...args);
+			}) as never
+		);
+		try {
+			await reindexForum();
+		} finally {
+			spy.mockRestore();
+		}
+		const thread = await ForumThreadModel.findById(threadId).lean();
+		expect(thread?.commentCount).toBe(1);
+		expect(thread?.lastActivityAt).toEqual(createdAt);
+		// The others are counted as ever.
+		expect((await ForumThreadModel.findById(quiet).lean())?.commentCount).toBe(
+			1
+		);
 	});
 
 	test("puts the last activity at the newest reply that shows", async () => {

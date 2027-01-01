@@ -3,7 +3,7 @@
 // the guild page, the leaderboard, staff tools) is guilds-ranks.test.ts.
 // Every permission rule of the rank table (guildCan / canKickRank) is
 // exercised through the API, both the allowed and the refused side.
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 
 import {
 	GUILD_BASE_SEATS,
@@ -249,6 +249,33 @@ describe("join, request, invite", () => {
 		);
 		expect(revoke.status).toBe(200);
 		expect(await GuildPendingModel.countDocuments({ userId: target.id })).toBe(
+			0
+		);
+	});
+});
+
+describe("a disband at the same moment", () => {
+	test("leaves no join request behind", async () => {
+		const [owner, player] = [await makeUser(), await makeUser()];
+		const guild = await createGuild(owner, { joinMode: "request" });
+		// The join has read the guild and looks for an open invite next: the
+		// owner disbands the guild right then.
+		const spy = spyOn(GuildPendingModel, "findOne").mockImplementationOnce(
+			(() => ({
+				lean: async () => {
+					const gone = await call("DELETE", `/${guild.tag}`, owner);
+					expect(gone.status).toBe(200);
+					return null;
+				},
+			})) as never
+		);
+		try {
+			const res = await call("POST", `/${guild.tag}/join`, player);
+			expect(res.status).toBe(404);
+		} finally {
+			spy.mockRestore();
+		}
+		expect(await GuildPendingModel.countDocuments({ userId: player.id })).toBe(
 			0
 		);
 	});

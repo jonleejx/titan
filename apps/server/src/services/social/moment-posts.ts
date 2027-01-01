@@ -17,8 +17,10 @@ import {
 	type MomentKind,
 } from "@hype/contracts/feed-settings";
 import { DELETED, type mongoose, PostModel, ProfileModel } from "@hype/db";
+import { withTransaction } from "@hype/db/lib/tx";
 
 import { queueGlobalLine } from "./global-lines";
+import { dropNoticesOfPosts } from "./post-notices";
 import { createSystemPost, type SystemPayloads } from "./system-posts";
 
 const HOUR_MS = 3_600_000;
@@ -202,7 +204,10 @@ export function switchedOff(
 	);
 }
 
-/** The player turned kinds off: their posts of those kinds leave the feed. */
+/**
+ * The player turned kinds off: their posts of those kinds leave the feed, and
+ * the notifications about them the inboxes.
+ */
 export async function withdrawMoments(
 	userId: Id,
 	kinds: readonly FeedKind[],
@@ -234,12 +239,20 @@ export async function withdrawMoments(
 		$or: theirs,
 		deleted: DELETED.visible,
 	};
-	await PostModel.updateMany(filter, {
-		$set: {
-			deleted: DELETED.author,
-			deletedAt: now,
-			deletedById: userId,
-			deletedReason: "The player turned this kind of post off",
-		},
+	await withTransaction(async (session) => {
+		const posts = await PostModel.find(filter, "_id", { session }).lean();
+		await PostModel.updateMany(
+			filter,
+			{
+				$set: {
+					deleted: DELETED.author,
+					deletedAt: now,
+					deletedById: userId,
+					deletedReason: "The player turned this kind of post off",
+				},
+			},
+			{ session }
+		);
+		await dropNoticesOfPosts(posts, session);
 	});
 }

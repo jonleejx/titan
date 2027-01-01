@@ -2,7 +2,13 @@
 // what leaves it again, and which purchases and places are news.
 import { beforeEach, describe, expect, test } from "bun:test";
 
-import { DELETED, GlobalLineModel, type mongoose, PostModel } from "@hype/db";
+import {
+	DELETED,
+	GlobalLineModel,
+	type mongoose,
+	NotificationModel,
+	PostModel,
+} from "@hype/db";
 
 import { makeUser, setupTestDb } from "../commerce/test-helpers";
 import {
@@ -48,6 +54,24 @@ describe("small events", () => {
 		});
 		await withdrawThing("thread_new", ana, BYE.id);
 		expect(await visible(ana)).toEqual([]);
+	});
+
+	test("the post that goes takes its notifications along", async () => {
+		const ana = await makeUser();
+		await shareThings("thread_new", ana, [HELLO]);
+		await shareThings("thread_new", ana, [BYE]);
+		const postId = String((await visible(ana))[0]?._id);
+		await NotificationModel.create({
+			payload: { commentId: "c1", postId },
+			recipientId: ana,
+			type: "social.comment_like",
+		});
+		const notices = () =>
+			NotificationModel.countDocuments({ "payload.postId": postId });
+		await withdrawThing("thread_new", ana, HELLO.id);
+		expect(await notices()).toBe(1);
+		await withdrawThing("thread_new", ana, BYE.id);
+		expect(await notices()).toBe(0);
 	});
 
 	test("one that is back shows its post again, not one the player deleted", async () => {

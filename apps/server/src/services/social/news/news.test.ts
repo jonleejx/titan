@@ -18,6 +18,7 @@ import {
 	NewsFeedLogModel,
 	NewsFeedModel,
 	NewsPrefsModel,
+	NotificationModel,
 	PostModel,
 	ProfileModel,
 	ServerLogModel,
@@ -410,11 +411,33 @@ describe("staff changes", () => {
 		expect(again.bot.slug).toBe("tf2-blog-2");
 		add("/a", 50, new Date(Date.now() + HOUR));
 		expect((await runAt(new Date(Date.now() + 3 * HOUR))).posted).toBe(1);
+		// A reply under it was told, and staff pinned it.
+		const post = await PostModel.findOneAndUpdate(
+			{ botId: again.bot.id },
+			{ $set: { homePinnedAt: new Date() } }
+		);
+		const ofPost = { "payload.postId": String(post?._id) };
+		await NotificationModel.create({
+			category: "activity",
+			payload: { postId: String(post?._id) },
+			push: false,
+			recipientId: player.id,
+			title: "New Reply",
+			type: "social.comment",
+		});
+		expect(await NotificationModel.countDocuments(ofPost)).toBe(1);
 		const removed = await deleteFeed(actor, again.id, true);
 		expect(removed.removedPosts).toBe(1);
+		// Gone like any post staff remove: dated, unpinned, out of the inboxes.
 		expect(
-			await PostModel.countDocuments({ botId: again.bot.id, deleted: 2 })
+			await PostModel.countDocuments({
+				botId: again.bot.id,
+				deleted: 2,
+				deletedAt: { $type: "date" },
+				homePinnedAt: { $exists: false },
+			})
 		).toBe(1);
+		expect(await NotificationModel.countDocuments(ofPost)).toBe(0);
 		expect(await NewsFeedLogModel.countDocuments({ action: "delete" })).toBe(2);
 	});
 });

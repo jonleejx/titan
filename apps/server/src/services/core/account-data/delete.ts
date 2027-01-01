@@ -422,14 +422,15 @@ export async function eraseAccount(
 	await eraseForumContent(subject.userId, tally);
 	await eraseApps(subject.userId, tally);
 	await endRaid(subject.userId, tally);
-	// Rows that stay for the retry: what a guild, a faction, an event or a forum
-	// thread still counts, referrals whose new player was not told, apps other
-	// players still share with, and a raid with coins of another player.
+	// Rows that stay for the retry: what a guild, a faction, a group, an event or
+	// a forum thread still counts, referrals whose new player was not told, apps
+	// other players still share with, and a raid with coins of another player.
 	const kept = [
 		"event_registrations",
 		"faction_members",
 		"forum_comments",
 		"fortune_boards",
+		"group_chat_members",
 		"guild_members",
 		"oauthClient",
 		"referrals",

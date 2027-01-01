@@ -28,7 +28,6 @@ import {
 } from "../core/list-search";
 import { peopleByWord } from "../core/list-search-people";
 import { searchedRows } from "../core/list-search-total";
-import { inventoryCopies } from "../inventory/item-copies";
 import { hidesItem } from "../inventory/present-view";
 
 import {
@@ -44,6 +43,7 @@ import {
 	unknownUser,
 } from "./common";
 import { offerMessage } from "./trade-message";
+import { copiesOnTrade } from "./trade-post-views";
 import { inRatingWindow, isRealTrade } from "./trade-rating-rules";
 import { offeredLooks } from "./trade-seen";
 import { offerTaxPercent } from "./trade-tax";
@@ -102,12 +102,7 @@ const toOfferViews = Effect.fnUntraced(function* (
 			loadUserSummariesEffect(offers.flatMap((o) => [o.senderId, o.partnerId])),
 			// Each copy as it is (#1621): a present shows as one unless the
 			// viewer wrapped it (#1351). A copy that is gone shows its item.
-			fromPromise(() =>
-				inventoryCopies(
-					tradeItems.map((t) => t.inventoryItemId),
-					viewerId
-				)
-			),
+			fromPromise(() => copiesOnTrade(tradeItems, viewerId)),
 			// The ratings the viewer gave (#1695).
 			fromPromise(() =>
 				TradeRatingModel.find(

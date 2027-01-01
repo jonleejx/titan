@@ -57,8 +57,19 @@ export interface StockCopy {
 	scrap: number;
 }
 
+/** A key or a piece of metal the bot holds, with or without a price in gems. */
+export interface CurrencyCopy {
+	assetId: string;
+	item: { spec: ItemSpec };
+}
+
 export interface BotItems {
 	copies: StockCopy[];
+	/**
+	 * Every key and Refined Metal: a card order pays the shop's price, so one
+	 * without a price in gems can still be sold by card.
+	 */
+	currency: CurrencyCopy[];
 	delivery: ItemDeliveryState;
 	/** False when Steam did not answer: `copies` is empty and says nothing. */
 	readable: boolean;
@@ -117,7 +128,7 @@ async function pricedCopies(
 	botSteamId: string,
 	names: ReadonlyMap<string, string> | null,
 	toShow: boolean
-): Promise<StockCopy[]> {
+): Promise<Pick<BotItems, "copies" | "currency">> {
 	const deps = tradingDeps();
 	const [backpack, catalog] = await Promise.all([
 		deps.backpack(botSteamId),
@@ -133,7 +144,7 @@ async function pricedCopies(
 		owned.map((item) => item.spec),
 		toShow
 	);
-	return owned.flatMap((item) => {
+	const copies = owned.flatMap((item) => {
 		const kind = catalog.item(item.spec.defindex)?.kind;
 		const scrap = priceOf(item.spec);
 		if (!(kind && scrap)) {
@@ -157,6 +168,10 @@ async function pricedCopies(
 			},
 		];
 	});
+	const currency = owned
+		.map(({ assetId, spec }) => ({ assetId, item: { spec } }))
+		.filter((copy) => stockTypeOf(copy) !== null);
+	return { copies, currency };
 }
 
 /** Everything the bot holds that has a price, held copies included. */
@@ -174,17 +189,17 @@ export async function readBotItems(
 		delivery = works && names ? "open" : "offline";
 	}
 	if (!config.botSteamId) {
-		return { copies: [], delivery: "off", readable: false };
+		return { copies: [], currency: [], delivery: "off", readable: false };
 	}
 	try {
 		return {
-			copies: await pricedCopies(config.botSteamId, names, delivery !== "open"),
+			...(await pricedCopies(config.botSteamId, names, delivery !== "open")),
 			delivery,
 			readable: true,
 		};
 	} catch (error) {
 		logEvent("warn", { action: "exchange.item-stock.unreadable" }, error);
-		return { copies: [], delivery, readable: false };
+		return { copies: [], currency: [], delivery, readable: false };
 	}
 }
 
@@ -239,10 +254,10 @@ async function owedCopies(
  * The copies nobody else gets: not in an order that is open, being looked at
  * or already delivered, and not owed to an order of keys or metal.
  */
-export async function freeCopies(
-	copies: StockCopy[],
+export async function freeCopies<Copy extends CurrencyCopy>(
+	copies: Copy[],
 	session?: ClientSession
-): Promise<StockCopy[]> {
+): Promise<Copy[]> {
 	if (copies.length === 0) {
 		return [];
 	}
@@ -272,7 +287,7 @@ export async function freeCopies(
 }
 
 /** What a copy is sold as by card: a key, refined metal, or not at all. */
-export function stockTypeOf({ item }: StockCopy): StockType | null {
+export function stockTypeOf({ item }: CurrencyCopy): StockType | null {
 	if (item.spec.defindex === TF2_KEY) {
 		return "key";
 	}
