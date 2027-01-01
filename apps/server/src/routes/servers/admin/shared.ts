@@ -34,6 +34,9 @@ export const lines = (input: string) =>
 		.map((l) => l.trim())
 		.filter(Boolean);
 
+/** A tag is also a mode that a role or a ban can name (serverScopeSchema). */
+const TAG_RE = /^[a-z0-9_-]+$/;
+
 export const serverSchema = z.object({
 	address: z
 		.string()
@@ -57,7 +60,18 @@ export const serverSchema = z.object({
 	playerAlertAbove: playerAlertAboveSchema.nullable().default(null),
 	region: z.enum(GAME_SERVER_REGIONS),
 	tags: z
-		.array(z.string().trim().toLowerCase().min(1).max(32))
+		.array(
+			z
+				.string()
+				.trim()
+				.toLowerCase()
+				.min(1)
+				.max(32)
+				.refine(
+					(tag) => TAG_RE.test(tag),
+					"Use only letters, numbers, - and _ in a tag"
+				)
+		)
 		.max(16)
 		.default([]),
 });

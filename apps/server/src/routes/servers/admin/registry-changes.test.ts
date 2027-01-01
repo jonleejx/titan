@@ -121,6 +121,16 @@ describe("a port that does not exist", () => {
 	});
 });
 
+describe("a tag", () => {
+	test("that no role or ban could name is refused", async () => {
+		const tags = async () => (await GameServerModel.findById(id).lean())?.tags;
+		expect((await patch({ tags: ["machine attacks"] })).status).toBe(400);
+		expect(await tags()).toEqual(["mvm"]);
+		expect((await patch({ tags: ["MvM", "high-tier_2"] })).status).toBe(200);
+		expect(await tags()).toEqual(["mvm", "high-tier_2"]);
+	});
+});
+
 describe("a deleted server", () => {
 	test("leaves every list that names it, and the others stay", async () => {
 		const other = await GameServerModel.create({
