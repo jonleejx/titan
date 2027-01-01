@@ -4,7 +4,12 @@ import {
 	type OtherTotal,
 	shopAmountsText,
 } from "@hype/contracts/shop-currency";
-import { CartItemModel, mongoose, StoreItemModel } from "@hype/db";
+import {
+	CartItemModel,
+	mongoose,
+	ProfileModel,
+	StoreItemModel,
+} from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 import { isCreditLine, priceMixedCart, type ShownCart } from "./cart-currency";
 import { MAX_CART_UNITS } from "./constants";
@@ -131,6 +136,26 @@ const cartFull = () =>
 const notInCart = () =>
 	new CommerceError(404, "NOT_IN_CART", "Item is not in your cart");
 
+/** Adds to one cart wait for each other: more tries than the default 5. */
+const CART_TX = { maxRetries: 20 };
+
+/**
+ * Refuses `more` units that do not fit. Two adds at once only insert, and
+ * neither counts what the other inserts: both write the profile first, so one
+ * of them runs again and counts the full cart.
+ */
+async function assertRoomFor(more: number, userId: Id, session: ClientSession) {
+	await ProfileModel.updateOne(
+		{ userId },
+		{ $currentDate: { updatedAt: true } },
+		{ session, timestamps: false }
+	);
+	const count = await CartItemModel.countDocuments({ userId }, { session });
+	if (count + more > MAX_CART_UNITS) {
+		throw cartFull();
+	}
+}
+
 /** add_cart.php / increment_cart.php / update_cart_item.php: +`amount` units, all or none. */
 export async function addToCart(userId: Id, itemRef: string, amount = 1) {
 	const profile = await getProfileByUserId(userId);
@@ -141,10 +166,7 @@ export async function addToCart(userId: Id, itemRef: string, amount = 1) {
 	assertOnSale([item]);
 	const { steamId } = profile;
 	await withTransaction(async (session) => {
-		const count = await CartItemModel.countDocuments({ userId }, { session });
-		if (count + amount > MAX_CART_UNITS) {
-			throw cartFull();
-		}
+		await assertRoomFor(amount, userId, session);
 		await CartItemModel.insertMany(
 			Array.from({ length: amount }, () => ({
 				itemId: item._id,
@@ -153,7 +175,7 @@ export async function addToCart(userId: Id, itemRef: string, amount = 1) {
 			})),
 			{ session }
 		);
-	});
+	}, CART_TX);
 	return { name: itemDisplayName(item) };
 }
 
@@ -183,12 +205,9 @@ export async function setCartQuantity(
 				throw notPurchasable();
 			}
 			assertOnSale([item]);
-			const count = await CartItemModel.countDocuments({ userId }, { session });
-			if (count + more > MAX_CART_UNITS) {
-				throw cartFull();
-			}
-			// Two changes or a checkout at once: both write this row, so one of
-			// them runs again on what the other left.
+			await assertRoomFor(more, userId, session);
+			// A checkout at once: both write this row, so one of them runs again
+			// on what the other left.
 			await CartItemModel.updateOne(
 				{ _id: oldest._id },
 				{ addedAt: new Date() },
@@ -207,7 +226,7 @@ export async function setCartQuantity(
 				{ session }
 			);
 		}
-	});
+	}, CART_TX);
 	return { name: itemDisplayName(item) };
 }
 
