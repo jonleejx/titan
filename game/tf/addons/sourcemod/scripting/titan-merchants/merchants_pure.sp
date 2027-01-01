@@ -76,6 +76,32 @@ bool Merchants_Poke(int &pokes, float since)
 	return true;
 }
 
+/**
+ * Which of `count` lines comes now, from 0. Never the one before (`last`, -1
+ * for none) when there is another. `roll` is random, 0.0 up to 1.0.
+ */
+int Merchants_Choice(int count, int last, float roll)
+{
+	if (count <= 1)
+	{
+		return 0;
+	}
+	bool skip = last >= 0 && last < count;
+	int pick = RoundToFloor(roll * float(skip ? count - 1 : count));
+	return skip && pick >= last ? pick + 1 : pick;
+}
+
+/** May he be heard now? Then not again for `pause` seconds. `next` is the game time it may be again. */
+bool Merchants_VoiceMay(float now, float &next, float pause)
+{
+	if (now < next)
+	{
+		return false;
+	}
+	next = now + pause;
+	return true;
+}
+
 /** How many of the texts over his head somebody this far away gets, from the first one on. */
 int Merchants_SignParts(float far)
 {

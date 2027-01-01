@@ -53,6 +53,7 @@ static void Spawn_Clear(int who)
 	g_Merchant[who].prop = INVALID_ENT_REFERENCE;
 	g_Merchant[who].backAt = 0.0;
 	g_Merchant[who].quietUntil = 0.0;
+	g_Merchant[who].voiceAt = 0.0;
 	g_Merchant[who].hoverAt = 0.0;
 	g_Merchant[who].pokes = 0;
 	g_Merchant[who].pokedAt = 0.0;
@@ -300,9 +301,10 @@ static bool Spawn_Put(int who)
 	bool armed = Spawn_Arm(who, prop);
 	int texts = Sign_Hang(who, prop);
 	GetCurrentMap(map, sizeof(map));
-	LogMessage("[merchants] %s stands at %.0f %.0f %.0f on %s (%s, sequence %d, weapon %s, text %d of %d)", g_sMerchantName[who],
+	LogMessage("[merchants] %s stands at %.0f %.0f %.0f on %s (%s, sequence %d, weapon %s, text %d of %d, voice %d of %d)", g_sMerchantName[who],
 		g_Merchant[who].at[0], g_Merchant[who].at[1], g_Merchant[who].at[2], map, idle,
-		GetEntProp(prop, Prop_Send, "m_nSequence"), armed ? "yes" : "no", texts, MERCHANT_SIGN_PARTS);
+		GetEntProp(prop, Prop_Send, "m_nSequence"), armed ? "yes" : "no", texts, MERCHANT_SIGN_PARTS,
+		Voice_Ready(who), Voice_Count(who));
 	return true;
 }
 

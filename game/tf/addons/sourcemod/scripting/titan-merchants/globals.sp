@@ -14,6 +14,7 @@ enum struct Merchant
 	int prop;            // entity reference
 	float backAt;        // game time to put him back after the map was cleared, 0.0 = he stands
 	float quietUntil;    // game time his bubble is up, and a little longer
+	float voiceAt;       // game time he may be heard again
 	float hoverAt;       // game time of his next line for somebody who only looks
 	int pokes;
 	float pokedAt;

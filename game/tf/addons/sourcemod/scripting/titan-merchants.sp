@@ -2,7 +2,8 @@
 // The Quartermaster (Supply Store), the Broker (Marketplace) and the Handler
 // (Contracts) stand on three random spots of the map. Look at one from nearby
 // and use him: his menu opens. He talks in a bubble only players nearby see.
-// His name and job float over his head, and he looks at who is near (#6847).
+// His name and job float over his head, he looks at who is near, and he speaks with
+// the voice of his class (#6847).
 //
 // They stand still, so each is a prop with a class model, its idle animation
 // and no collision, not a CBaseNPC bot: no player slot, nothing to hurt, no row
@@ -13,7 +14,8 @@
 // Modules (titan-merchants/*.sp): lines (generated from merchants.json), merchants_pure
 // (rules without the game, tested by tests/test-titan-merchants.sp), globals, sign (his
 // name over his head), look (he turns to players), spawn (on and off the map), talk (the
-// bubble), drop (the rare supply drop), use (looking at him and his menu).
+// bubble), voice (what goes with it), drop (the rare supply drop), use (looking at him
+// and his menu).
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -34,6 +36,7 @@
 #include <titan/spots/track>
 #undef REQUIRE_PLUGIN
 #include <titan/afk>
+#include <titan/api>
 #include <titan/chat>
 #include <titan/modes>
 #include <titan/supply>
@@ -45,6 +48,7 @@
 #include "titan-merchants/sign.sp"
 #include "titan-merchants/look.sp"
 #include "titan-merchants/spawn.sp"
+#include "titan-merchants/voice.sp"
 #include "titan-merchants/talk.sp"
 #include "titan-merchants/drop.sp"
 #include "titan-merchants/use.sp"
@@ -83,6 +87,7 @@ public void OnMapStart()
 		Merchants_ResetClient(client);
 	}
 	Drop_MapStart();
+	Voice_MapStart();
 	Spawn_MapStart();
 }
 

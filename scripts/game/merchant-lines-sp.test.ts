@@ -35,6 +35,11 @@ test("the plugin says every kind of line it carries", () => {
 	}
 });
 
+test("they speak only to players who want it", () => {
+	expect(source).toContain('TitanAPI_GetSetting(client, "merchantVoices", on)');
+	expect(source).toContain("Voice_Say(who, say, near, count)");
+});
+
 test("every menu is a command another plugin has", () => {
 	expect(source).toContain('"sm_%s", g_sMerchantPage[who]');
 	const players = read(

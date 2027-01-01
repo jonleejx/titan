@@ -302,6 +302,7 @@ export const NO_PREVIEW: Readonly<Record<string, string>> = {
 	mentionSound: SOUND,
 	mentionSoundVolume: SOUND,
 	mentionSounds: SOUND,
+	merchantVoices: SOUND,
 	music: SOUND,
 	mute: SOUND,
 	mvmAutoUpgrade: PLAY,

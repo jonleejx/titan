@@ -35,6 +35,9 @@ public void OnPluginStart()
 	Tests_Run("HeadPose", Test_HeadPose);
 	Tests_Run("Models", Test_Models);
 	Tests_Run("Lines", Test_Lines);
+	Tests_Run("Merchants_Choice", Test_Choice);
+	Tests_Run("Merchants_VoiceMay", Test_VoiceMay);
+	Tests_Run("Voices", Test_Voices);
 	Tests_Run("Titan_MergeOnto", Test_MergeOnto);
 	Tests_End();
 }
@@ -229,6 +232,51 @@ void Test_Models()
 		Merchants_Weapon(g_sMerchantClass[who], g_sMerchantEggHeld[who], model, sizeof(model));
 		AssertTrue("and the other one", FileExists(model, true));
 	}
+}
+
+void Test_Choice()
+{
+	AssertEq("one line", Merchants_Choice(1, 0, 0.9), 0);
+	AssertEq("the first time, any", Merchants_Choice(3, -1, 0.0), 0);
+	AssertEq("up to the last", Merchants_Choice(3, -1, 0.99), 2);
+	AssertEq("not the same again", Merchants_Choice(3, 0, 0.0), 1);
+	AssertEq("nor in the middle", Merchants_Choice(3, 1, 0.6), 2);
+	AssertEq("one before it stays", Merchants_Choice(3, 2, 0.6), 1);
+	AssertEq("two take turns", Merchants_Choice(2, 1, 0.99), 0);
+}
+
+void Test_VoiceMay()
+{
+	float next;
+	AssertTrue("the first one", Merchants_VoiceMay(10.0, next, 4.0));
+	AssertFalse("not over it", Merchants_VoiceMay(12.0, next, 4.0));
+	AssertTrue("after the pause", Merchants_VoiceMay(14.0, next, 4.0));
+	AssertFalse("and a pause again", Merchants_VoiceMay(17.9, next, 4.0));
+}
+
+/** TF2 has every voice line, and each is of his own class. */
+void Test_Voices()
+{
+	int all;
+	for (int who = 0; who < MERCHANT_COUNT; who++)
+	{
+		for (int say = 0; say < Say_Count; say++)
+		{
+			AssertEq("they follow each other", g_iMerchantVoiceFirst[who][say], all);
+			AssertTrue("each kind has one", g_iMerchantVoices[who][say] > 0);
+			for (int i = 0; i < g_iMerchantVoices[who][say]; i++)
+			{
+				char sample[PLATFORM_MAX_PATH];
+				int channel, level, pitch;
+				float volume;
+				bool there = GetGameSoundParams(g_sMerchantVoice[all + i], channel, level, volume, pitch, sample, sizeof(sample));
+				AssertTrue(g_sMerchantVoice[all + i], there && sample[0] != '\0');
+				AssertEq("his class", StrContains(g_sMerchantVoice[all + i], g_sMerchantClass[who], false), 0);
+			}
+			all += g_iMerchantVoices[who][say];
+		}
+	}
+	AssertEq("no voice line is left over", all, sizeof(g_sMerchantVoice));
 }
 
 void Test_Lines()
