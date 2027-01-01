@@ -13,6 +13,7 @@ import {
 import type { ObjectId } from "./mongo";
 import { Types } from "./mongo";
 import { liftNestedReplies } from "./nested-replies";
+import { goneComments } from "./reply-count";
 import type { ThreadDoc } from "./shared";
 
 /**
@@ -30,17 +31,12 @@ export async function reindexForum(
 		log(`moved ${lifted} replies under their top-level comment`);
 	}
 	const byThread = { $group: { _id: "$threadId", n: { $sum: 1 } } };
-	// Replies under a deleted top-level comment do not show (./reply-count.ts).
-	const gone = await ForumCommentModel.find({
-		deleted: { $ne: 0 },
-		parentId: null,
-	})
-		.select({ _id: 1 })
-		.lean<{ _id: ObjectId }[]>();
+	// Replies under a top-level comment that is gone do not show.
+	const gone = await goneComments();
 	const shown = {
 		$match: {
 			deleted: 0,
-			parentId: { $nin: gone.map((comment) => comment._id) },
+			parentId: { $nin: gone },
 		},
 	};
 	const [views, reactions, comments, activity, tags, likes, threads] =

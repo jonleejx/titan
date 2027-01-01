@@ -6,6 +6,7 @@ import { ForumCommentModel, ForumThreadModel, mongoose } from "@hype/db";
 import { testDatabaseUrl } from "../../testing/db";
 import { listComments } from "./comments";
 import { reindexForum } from "./maintenance";
+import { hiddenParents } from "./read-state";
 import { countReplies } from "./reply-count";
 
 const authorId = new mongoose.Types.ObjectId();
@@ -76,6 +77,31 @@ describe("the reply count of a thread", () => {
 		await reindexForum();
 		const thread = await ForumThreadModel.findById(threadId).lean();
 		expect(thread?.commentCount).toBe(3);
+	});
+
+	test("leaves out replies under a comment that went with its author", async () => {
+		const threadId = await makeThread();
+		const createdAt = new Date(Date.now() + 60_000);
+		const top = await makeReply(threadId, { createdAt });
+		const gone = await makeReply(threadId);
+		const under = await makeReply(threadId, {
+			createdAt: new Date(Date.now() + 120_000),
+			parentId: gone,
+		});
+		await ForumCommentModel.deleteOne({ _id: gone });
+
+		expect(await countReplies(threadId)).toBe(1);
+		const page = await listComments(String(threadId), null);
+		expect(page.total).toBe(1);
+		const hidden = await hiddenParents([top, gone], []);
+		expect([...hidden]).toEqual([String(gone)]);
+
+		await reindexForum();
+		const thread = await ForumThreadModel.findById(threadId).lean();
+		expect(thread?.commentCount).toBe(1);
+		expect(thread?.lastActivityAt).toEqual(createdAt);
+		// The reply itself stays as its author wrote it.
+		expect(await ForumCommentModel.exists({ _id: under })).not.toBeNull();
 	});
 });
 
