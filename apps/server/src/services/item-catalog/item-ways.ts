@@ -48,6 +48,7 @@ import {
 	otherCurrencyOf,
 	type StoreItemLean,
 	salePrice,
+	saleRulesOf,
 	shopPriceOf,
 } from "../commerce/items";
 import { givesRandomItem } from "../commerce/random-items";
@@ -120,7 +121,9 @@ function onSaleWay(doc: CatalogDoc, href: string): CatalogWay {
 
 function shopWays(doc: CatalogDoc): CatalogWay[] {
 	const href = doc.retiredAt ? null : shopPlace(doc);
-	if (href) {
+	// On the shop's page with a limit that is used up (#6705).
+	const soldOut = saleRulesOf(doc)?.left === 0;
+	if (href && !soldOut) {
 		return [onSaleWay(doc, href)];
 	}
 	const price = doc.price ?? 0;
@@ -128,7 +131,7 @@ function shopWays(doc: CatalogDoc): CatalogWay[] {
 	const lookalike = LOOKALIKE_FUNCTION.test(doc.function ?? "");
 	const over = doc.retiredAt || lookalike || saleStateOf(doc) === "ended";
 	const priced = price > 0 || otherCurrencyOf(doc) !== null;
-	const wasSold = (doc.sold ?? 0) > 0 || (over && priced);
+	const wasSold = soldOut || (doc.sold ?? 0) > 0 || (over && priced);
 	if (!wasSold) {
 		return [];
 	}

@@ -31,6 +31,7 @@ import { storeCatalog } from "../inventory/catalog-cache";
 import { chestDropFilter } from "../inventory/chests";
 import { bookItemIds } from "../inventory/collection-sections";
 import { ownCopy } from "../inventory/own-copy";
+import { ownedCounts } from "../inventory/owned-counts";
 import { listedByItem } from "../inventory/staff-items/facts";
 import { sellableCopyId } from "../market/sellable-copy";
 import type { TradableDef } from "../market/tradable";
@@ -367,14 +368,12 @@ export async function ownedCopies(
 	if (!doc) {
 		return null;
 	}
-	const [copies, copy, sellableId] = await Promise.all([
-		InventoryItemModel.countDocuments({
-			itemId: doc._id,
-			userId,
+	const [owned, copy, sellableId] = await Promise.all([
+		ownedCounts(InventoryItemModel, userId, [doc._id], {
 			"wrap.by": { $in: [null, userId] },
 		}),
 		ownCopy(doc, userId, copyId),
 		sellableCopyId(doc, userId),
 	]);
-	return { copies, copy, sellableId };
+	return { copies: owned.get(String(doc._id)) ?? 0, copy, sellableId };
 }

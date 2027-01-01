@@ -94,4 +94,7 @@ test("a present of somebody else is not counted, so it stays a surprise", async 
 	await give(def, { wrap: { at, by: toObjectId(userId) } });
 	await give(def);
 	expect(await mine()).toMatchObject({ copies: 2 });
+	// An old stack is as many copies as it holds (#6706).
+	await give(def, { quantity: 5 });
+	expect(await mine()).toMatchObject({ copies: 7 });
 });

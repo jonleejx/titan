@@ -67,6 +67,19 @@ describe("itemWays", () => {
 		}
 	});
 
+	test("a sold-out item was sold, until there are more (#6705)", () => {
+		const shopOf = (shopLimit: number) => {
+			const item = doc({ limitSold: 10, price: 500, shopLimit });
+			return itemWays(item, NOW).ways.find(({ source }) => source === "shop");
+		};
+		expect(shopOf(10)).toMatchObject({
+			label: "Was sold in the Shop",
+			state: "past",
+		});
+		expect(shopOf(11)).toMatchObject({ label: "Shop", state: "now" });
+		expect(shopOf(0)).toMatchObject({ label: "Shop", state: "now" });
+	});
+
 	test("an item that gives a random item is in no shop, whatever its price", () => {
 		const chests = { function: "Item_StackOfChests", price: 500 };
 		const never = itemWays(doc(chests), NOW).ways.map((way) => way.label);
