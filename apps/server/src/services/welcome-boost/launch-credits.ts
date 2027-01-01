@@ -121,11 +121,12 @@ async function launchPlayer(
 	const { now, report, rules, write } = run;
 	const stamped = (row.startCents ?? 0) > 0;
 	const cents = stamped ? (row.startCents ?? 0) : toCents(rules.startCredits);
+	const minutes = row.startMinutes ?? rules.startMinutes;
 	const played = Math.max(
 		row.activeSeconds ?? 0,
 		await playedSeconds(row.steamId)
 	);
-	const due = cents > 0 && played >= rules.startMinutes * 60;
+	const due = cents > 0 && played >= minutes * 60;
 	if (due) {
 		report.due += 1;
 		report.dueCents += cents;
@@ -144,6 +145,7 @@ async function launchPlayer(
 						activeSeconds: played,
 						creditPct: rules.newCreditPercent,
 						startCents: cents,
+						startMinutes: minutes,
 					},
 				},
 				{ session }
@@ -160,7 +162,7 @@ async function launchPlayer(
 		return (
 			fresh !== null &&
 			(await payWelcomeStart(fresh, {
-				minutes: rules.startMinutes,
+				minutes,
 				now,
 				session,
 			})) !== null

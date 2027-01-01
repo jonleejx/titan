@@ -82,9 +82,9 @@ export function UploadPage({
 				<UploadTargetsPanel
 					busy={busy}
 					canAdmin={canAdmin}
-					onSave={(targets, onSaved) =>
+					onSave={(targets, seen, onSaved) =>
 						change.mutate(
-							{ kind: "targets", revision, targets },
+							{ kind: "targets", revision: seen, targets },
 							{ onSuccess: onSaved }
 						)
 					}

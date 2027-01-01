@@ -9,7 +9,10 @@ import {
 } from "@hype/contracts/staff-plugin-uploads";
 
 import {
+	draftIsOld,
 	isMoving,
+	openDraft,
+	pickTargets,
 	runsText,
 	sameTargets,
 	savedText,
@@ -128,6 +131,36 @@ describe("servers", () => {
 				OPTIONS
 			)
 		).toBe("The same servers run it, chosen another way.");
+	});
+});
+
+describe("a choice of servers that is not saved yet", () => {
+	const on = (...serverIds: string[]) => ({ ...emptyTargets(), serverIds });
+	const now = { id: "u", revision: 4, targets: on("a") };
+	const theirs = { ...now, revision: 5, targets: on("a", "b") };
+
+	test("keeps the revision it started from, also with more ticks later", () => {
+		const first = pickTargets(null, now, on("a", "c"));
+		expect(first?.seen).toEqual({ id: "u", revision: 4 });
+		expect(draftIsOld(first, now)).toBe(false);
+		const next = pickTargets(first, theirs, on("a", "c", "d"));
+		expect(next?.seen).toEqual({ id: "u", revision: 4 });
+		expect(draftIsOld(next, theirs)).toBe(true);
+	});
+
+	test("is gone when it is what is saved", () => {
+		const draft = pickTargets(null, now, on("b", "a"));
+		expect(openDraft(draft, theirs)).toBeNull();
+		expect(pickTargets(draft, now, on("a"))).toBeNull();
+		expect(draftIsOld(null, theirs)).toBe(false);
+	});
+
+	test("for a new plugin is old once the files turn out to be a version", () => {
+		const draft = pickTargets(null, null, on("c"));
+		expect(draft).toEqual({ seen: null, targets: on("c") });
+		expect(openDraft(draft, null)).toBe(draft);
+		expect(draftIsOld(draft, null)).toBe(false);
+		expect(draftIsOld(draft, now)).toBe(true);
 	});
 });
 

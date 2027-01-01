@@ -13,6 +13,10 @@ type ObjectId = mongoose.Types.ObjectId;
 export const hashServerToken = (token: string): string =>
 	createHash("sha256").update(token).digest("hex");
 
+/** A new random plugin token; the caller stores only its hash. */
+export const newServerToken = (): string =>
+	`gs_${randomBytes(32).toString("base64url")}`;
+
 /** Seconds the previous token stays valid after a rotation (game API §9.1). */
 export const TOKEN_GRACE_SECONDS = 15 * 60;
 
@@ -38,7 +42,7 @@ export async function rotateServerToken(
 	now = new Date(),
 	{ keepGrace = false }: { keepGrace?: boolean } = {}
 ) {
-	const token = `gs_${randomBytes(32).toString("base64url")}`;
+	const token = newServerToken();
 	const current = await GameServerModel.findById(serverId)
 		.select("+apiKeyHash")
 		.lean();

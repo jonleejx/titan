@@ -7,6 +7,7 @@ import {
 	MapPoolModel,
 	MapPoolServerModel,
 	type mongoose,
+	ServerLogModel,
 	ServerTemplateModel,
 } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
@@ -14,6 +15,7 @@ import { withTransaction } from "@hype/db/lib/tx";
 import { AdminError } from "../admin/errors";
 import {
 	type LogTarget,
+	type LogUndo,
 	logStaffAction,
 	type MoveKind,
 	type MoveUndo,
@@ -35,6 +37,9 @@ const WORDS: Record<MoveKind, { none: string; one: string }> = {
 export const moveTarget = (kind: MoveKind, id: string): string =>
 	`${kind}:${id}`;
 
+/** `moveTarget` of both kinds: read through the index on `target`. */
+const MOVE_TARGETS = [/^map-pool-servers:/, /^template-servers:/];
+
 /** What a log line stores, so the change can be taken back. */
 export const movedServers = (
 	kind: MoveKind,
@@ -44,6 +49,67 @@ export const movedServers = (
 	target: moveTarget(kind, id),
 	undo: { id, kind, servers },
 });
+
+interface LogLine {
+	_id: unknown;
+	createdAt: Date;
+	undo?: LogUndo | null;
+}
+
+const isMove = (undo: LogUndo | null | undefined): undo is MoveUndo =>
+	undo?.kind === "map-pool-servers" || undo?.kind === "template-servers";
+
+/** The lines that moved servers, with what they moved. */
+const movesIn = (lines: readonly LogLine[]) =>
+	lines.flatMap(({ _id, createdAt, undo }) =>
+		isMove(undo)
+			? [
+					{
+						at: createdAt.getTime(),
+						id: String(_id),
+						kind: undo.kind,
+						serverIds: undo.servers.map(({ serverId }) => serverId),
+					},
+				]
+			: []
+	);
+
+/**
+ * The ids of those of these log lines that are too old to undo: a later line
+ * moved one of their servers, maybe on the page of another pool or template.
+ * Where the server is now does not tell, it can be back where it was.
+ */
+export async function movedAgain(
+	lines: readonly LogLine[]
+): Promise<Set<string>> {
+	const moves = movesIn(lines);
+	if (moves.length === 0) {
+		return new Set();
+	}
+	const filter: Record<string, unknown> = {
+		createdAt: { $gte: new Date(Math.min(...moves.map(({ at }) => at))) },
+		target: { $in: MOVE_TARGETS },
+		"undo.servers.serverId": {
+			$in: [...new Set(moves.flatMap(({ serverIds }) => serverIds))],
+		},
+	};
+	const later = movesIn(
+		await ServerLogModel.find(filter).select("createdAt undo").lean()
+	);
+	return new Set(
+		moves
+			.filter((move) =>
+				later.some(
+					(other) =>
+						other.id !== move.id &&
+						other.kind === move.kind &&
+						other.at >= move.at &&
+						other.serverIds.some((server) => move.serverIds.includes(server))
+				)
+			)
+			.map(({ id }) => id)
+	);
+}
 
 /** The map pool or template each server has now; one without is left out. */
 export async function placesNow(

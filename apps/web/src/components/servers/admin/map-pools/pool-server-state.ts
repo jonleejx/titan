@@ -36,6 +36,15 @@ export function playedPools({
 export const poolFromTemplate = (server: Pick<PoolServer, "template">) =>
 	Boolean(server.template?.poolId);
 
+/**
+ * It still has this pool as its own, but plays another one of its template.
+ * Nobody hears this pool there, yet it can't be deleted while it is set.
+ */
+export const hasUnplayedPool = (
+	server: Pick<PoolServer, "poolId" | "template">,
+	poolId: string
+): boolean => server.poolId === poolId && playedPoolId(server) !== poolId;
+
 /** Where a server stands with the pool it plays, as a pill. */
 export function serverState(
 	server: PoolServer,
@@ -61,8 +70,11 @@ export function serverState(
 	return { label: "Up to date", tone: "good" };
 }
 
-/** What a save of the server list does, for the confirmation. */
-export function assignText(on: number, off: number): string {
+/**
+ * What a save of the server list does, for the confirmation. `unplayed`:
+ * servers taken off that play the pool of their template anyway.
+ */
+export function assignText(on: number, off: number, unplayed = 0): string {
 	const parts = [
 		on > 0
 			? `${on === 1 ? "1 server starts" : `${on} servers start`} to use this pool.`
@@ -70,7 +82,12 @@ export function assignText(on: number, off: number): string {
 		off > 0
 			? `${off === 1 ? "1 server goes" : `${off} servers go`} back to ${off === 1 ? "its" : "their"} own rotation file.`
 			: "",
-		`A running server reads the change within ${POOL_READ_MINUTES} minutes. The map being played is not cut short.`,
+		unplayed > 0
+			? `${unplayed === 1 ? "1 server keeps" : `${unplayed} servers keep`} playing the pool of ${unplayed === 1 ? "its" : "their"} template.`
+			: "",
+		on + off > 0
+			? `A running server reads the change within ${POOL_READ_MINUTES} minutes. The map being played is not cut short.`
+			: "",
 	];
 	return parts.filter(Boolean).join(" ");
 }

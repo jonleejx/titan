@@ -89,6 +89,19 @@ function ServerTags({ server }: { server: RegistryServer }) {
 	);
 }
 
+/** What deleting the server does to its sponsor; nothing without one. */
+function sponsorOnDelete(
+	sponsor: RegistryServer["sponsor"]
+): string | undefined {
+	if (!sponsor) {
+		return;
+	}
+	const name = sponsor.ownerName || sponsor.ownerSteamId || "A player";
+	return sponsor.source === "order"
+		? `${name} sponsors this server with a paid order. Deleting the server does not end that order.`
+		: `${name} sponsors this server. The sponsorship ends with it.`;
+}
+
 /**
  * The icon buttons of a row. Each name and question says which server it is
  * for: without the row in sight, "Delete" alone could be any of them.
@@ -169,6 +182,7 @@ function RowActions({
 						busy={removing}
 						className="pointer-coarse:size-11 max-sm:size-11"
 						confirmLabel="Delete"
+						description={sponsorOnDelete(server.sponsor)}
 						destructive
 						label={`Delete ${name}`}
 						onConfirm={onDelete}

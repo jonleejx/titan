@@ -27,6 +27,8 @@ export interface StartRow {
 	endsAt: Date;
 	pct: number;
 	startCents: number;
+	/** As promised when it was given; null on older rows: the settings count. */
+	startMinutes?: number | null;
 	startsAt: Date;
 	steamId: string;
 	userId: mongoose.Types.ObjectId;
@@ -131,11 +133,12 @@ export async function countWelcomePlay(
 		return;
 	}
 	const rules = await welcomeBoostRules(session);
-	if (!rules.creditsOn || row.activeSeconds < rules.startMinutes * 60) {
+	const minutes = row.startMinutes ?? rules.startMinutes;
+	if (!rules.creditsOn || row.activeSeconds < minutes * 60) {
 		return;
 	}
 	const paid = await payWelcomeStart(row, {
-		minutes: rules.startMinutes,
+		minutes,
 		now: ctx.receivedAt,
 		session,
 	});

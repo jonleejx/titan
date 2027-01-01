@@ -105,6 +105,8 @@ export async function giveWelcomeBoost(
 	const withCredits = isNew && rules.creditsOn;
 	const creditPct = withCredits ? rules.newCreditPercent : 0;
 	const startCents = withCredits ? toCents(rules.startCredits) : 0;
+	const start =
+		startCents > 0 ? { cents: startCents, minutes: rules.startMinutes } : null;
 	await WelcomeBoostModel.updateOne(
 		{ steamId: player.steamId },
 		{
@@ -116,6 +118,7 @@ export async function giveWelcomeBoost(
 				lastPlayedAt,
 				pct,
 				startCents,
+				startMinutes: start?.minutes ?? null,
 				startsAt,
 				userId: player.userId,
 			},
@@ -124,8 +127,6 @@ export async function giveWelcomeBoost(
 	);
 	const until = untilText(endsAt, player.timezone);
 	const bonus = welcomeBonusText(pct, creditPct);
-	const start =
-		startCents > 0 ? { cents: startCents, minutes: rules.startMinutes } : null;
 	const startText = start
 		? ` Play ${minutesText(start.minutes)} and you get ${dollarsText(start.cents)} in credits. You can spend them at once, and send or trade credits when the boost ends.`
 		: "";

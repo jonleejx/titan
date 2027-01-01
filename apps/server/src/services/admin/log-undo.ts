@@ -14,7 +14,7 @@ import {
 	staffRestoreThread,
 	staffUpdateThread,
 } from "../forum/staff-actions";
-import { moveServersBack } from "../servers/server-moves";
+import { movedAgain, moveServersBack } from "../servers/server-moves";
 import { staffRestoreContent } from "../social/staff-actions";
 import { AdminError } from "./errors";
 import { liftIpBan } from "./ip-bans";
@@ -75,9 +75,10 @@ export async function toLogRowsWithUndo(
 	viewer: { role: Role }
 ): Promise<ServerLogRow[]> {
 	const open = docs.filter((d) => d.undo && d.target && !d.undoneAt);
-	const [roles, changed] = await Promise.all([
+	const [roles, changed, moved] = await Promise.all([
 		rolesOf(open.map((d) => d.actorId)),
 		lastChanges(open.map((d) => String(d.target))),
+		movedAgain(open),
 	]);
 	const undoOf = (d: LogDoc): ServerLogUndo | null => {
 		if (d.undoneAt) {
@@ -91,6 +92,7 @@ export async function toLogRowsWithUndo(
 		return last &&
 			mayReverse(d.undo, viewer.role) &&
 			last.getTime() <= d.createdAt.getTime() &&
+			!moved.has(String(d._id)) &&
 			!outranks(roles.get(String(d.actorId)), viewer.role)
 			? { state: "ready" }
 			: null;
@@ -197,6 +199,13 @@ export async function undoStaffAction(
 			409,
 			"CHANGED_SINCE",
 			"Staff changed this again later. Use its own page instead."
+		);
+	}
+	if ((await movedAgain([log])).size > 0) {
+		throw new AdminError(
+			409,
+			"CHANGED_SINCE",
+			"Staff moved one of these servers again later. Set it by hand."
 		);
 	}
 	const claim = await ServerLogModel.updateOne(

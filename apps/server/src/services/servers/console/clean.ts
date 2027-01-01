@@ -31,6 +31,10 @@ const NAMED_RE =
 const PASSWORD_RE =
 	/(?<head>;\s*password\s+)\S+|(?<quoted>\b(?:password|token|secret)["']?\s+)"[^"]*"?/gi;
 
+/** SourceMod's log of `sm_cvar`: `changed cvar (cvar "sv_password") (value "x")`. */
+const CVAR_LOG_RE =
+	/(?<head>\(cvar "[\w.]{0,60}(?:passw|token|secret|webhook|key|steamaccount)[\w.]{0,60}"\) \(value ).*$/gi;
+
 /** Rules that need no setting name, in this order. */
 const RULES: readonly [RegExp, string][] = [
 	[
@@ -97,6 +101,7 @@ function maskIpv6(ip: string): string {
 function hideSettings(line: string): string {
 	return redactRconOutput(
 		line
+			.replace(CVAR_LOG_RE, `$<head>${RCON_HIDDEN})`)
 			.replace(NAMED_RE, `$<head>${RCON_HIDDEN}`)
 			.replace(SETTING_RE, `$<head>${RCON_HIDDEN}`)
 			.replace(PASSWORD_RE, `$<head>$<quoted>${RCON_HIDDEN}`)

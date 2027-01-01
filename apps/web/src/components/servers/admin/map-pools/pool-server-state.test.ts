@@ -7,6 +7,7 @@ import type {
 
 import {
 	assignText,
+	hasUnplayedPool,
 	playedPoolId,
 	playedPools,
 	poolFromTemplate,
@@ -60,6 +61,15 @@ describe("a server on a template", () => {
 		const on = server({ template: { ...template, poolId: null } });
 		expect(playedPoolId(on)).toBe("p1");
 		expect(poolFromTemplate(on)).toBe(false);
+		expect(hasUnplayedPool(on, "p1")).toBe(false);
+	});
+
+	test("can still have a pool of its own that it does not play", () => {
+		expect(hasUnplayedPool(server({ template }), "p1")).toBe(true);
+		expect(hasUnplayedPool(server({ template }), "p2")).toBe(false);
+		// The template sets the same pool: it is played.
+		const same = server({ poolId: "p2", template });
+		expect(hasUnplayedPool(same, "p2")).toBe(false);
 	});
 });
 
@@ -97,6 +107,9 @@ describe("assignText", () => {
 		);
 		expect(assignText(2, 1)).toContain(
 			"2 servers start to use this pool. 1 server goes back to its own"
+		);
+		expect(assignText(0, 0, 1)).toBe(
+			"1 server keeps playing the pool of its template."
 		);
 	});
 });

@@ -7,6 +7,7 @@ import {
 	beforeEach,
 	describe,
 	expect,
+	spyOn,
 	test,
 } from "bun:test";
 
@@ -18,6 +19,9 @@ import {
 	errorCode,
 	freshData,
 	logMessages,
+	PLAYER_ID,
+	PLAYER_STEAM,
+	STAFF_ID,
 	send,
 } from "./maps-commands.testing";
 
@@ -32,7 +36,9 @@ const {
 	MissionPoolModel,
 	PluginUploadModel,
 	RconCommandModel,
+	ServerLogModel,
 	ServerTemplateModel,
+	SponsoredServerModel,
 } = db;
 const admin = buildApp("admin");
 let id = "";
@@ -131,7 +137,69 @@ describe("a tag", () => {
 	});
 });
 
+describe("a new server", () => {
+	test("that could not be saved in full leaves nothing behind", async () => {
+		const address = "10.0.0.8:27015";
+		const add = () =>
+			send(admin, "POST", "/admin/registry", { address, region: "SEA" });
+		const log = spyOn(ServerLogModel, "create").mockRejectedValue(
+			new Error("log down") as never
+		);
+		try {
+			expect((await add()).status).toBe(500);
+		} finally {
+			log.mockRestore();
+		}
+		expect(await GameServerModel.countDocuments({ address })).toBe(0);
+
+		const added = await add();
+		expect(added.status).toBe(201);
+		const { server, token } = (await added.json()) as {
+			server: { hasToken: boolean; id: string };
+			token: string;
+		};
+		expect(server.hasToken).toBe(true);
+		expect(String((await serverFromToken(token))?._id)).toBe(server.id);
+	});
+});
+
 describe("a deleted server", () => {
+	const remove = () =>
+		send(buildApp("root"), "DELETE", `/admin/registry/${id}`);
+	const sponsorRow = () =>
+		SponsoredServerModel.findOne({ gameServerId: id }).lean();
+
+	test("ends the sponsor staff gave it", async () => {
+		const sponsor = { ownerId: String(PLAYER_ID) };
+		const path = `/admin/registry/${id}/sponsor`;
+		const made = await send(buildApp("root"), "PUT", path, sponsor);
+		expect(made.status).toBe(200);
+		expect((await remove()).status).toBe(200);
+		const row = await sponsorRow();
+		expect(row?.active).toBe(false);
+		expect(row?.endedAt).toBeInstanceOf(Date);
+		expect(String(row?.removedById)).toBe(String(STAFF_ID));
+		expect((await logMessages()).at(-1)).toEndWith(
+			`and ended its sponsor (${PLAYER_STEAM})`
+		);
+	});
+
+	test("leaves the sponsor of a paid order to the sync job", async () => {
+		await SponsoredServerModel.create({
+			gameServerId: id,
+			orderId: new db.mongoose.Types.ObjectId(),
+			source: "order",
+			steamId: PLAYER_STEAM,
+			userId: PLAYER_ID,
+		});
+		expect((await remove()).status).toBe(200);
+		expect(await sponsorRow()).toMatchObject({
+			active: true,
+			endedAt: null,
+			removedById: null,
+		});
+	});
+
 	test("leaves every list that names it, and the others stay", async () => {
 		const other = await GameServerModel.create({
 			address: "10.0.0.6:27015",
@@ -157,8 +225,6 @@ describe("a deleted server", () => {
 		});
 		await RconCommandModel.create({ command: "say hi", serverId: id });
 
-		const remove = () =>
-			send(buildApp("root"), "DELETE", `/admin/registry/${id}`);
 		expect((await remove()).status).toBe(200);
 		const left = [
 			await ServerTemplateModel.findById(template._id).lean(),

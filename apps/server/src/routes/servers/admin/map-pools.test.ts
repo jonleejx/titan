@@ -36,6 +36,7 @@ const {
 	MapPoolServerModel,
 	MapPoolVersionModel,
 	NewMapModel,
+	ServerTemplateModel,
 } = db;
 const admin = buildApp("admin");
 const mod = buildApp("mod");
@@ -339,6 +340,26 @@ describe("servers", () => {
 		expect(await MapPoolVersionModel.countDocuments({ poolId: a.id })).toBe(0);
 		expect((await logMessages()).at(-1)).toContain("deleted map pool A");
 		expect((await send(admin, "DELETE", `${BASE}/${a.id}`)).status).toBe(404);
+	});
+
+	test("a server on a template with a pool can be taken off its own pool", async () => {
+		const server = await addServer("203.0.113.7:27015");
+		const own = await createPool("Own");
+		const played = await createPool("Of the template");
+		const path = `${BASE}/${own.id}`;
+		await send(admin, "PUT", `${path}/servers`, { serverIds: [server] });
+		await ServerTemplateModel.create({
+			name: "MvM",
+			poolId: played.id,
+			serverIds: [server],
+		});
+		expect((await send(admin, "DELETE", path)).status).toBe(409);
+		const off = await send(admin, "PUT", `${path}/servers`, {
+			serverIds: [],
+			was: [server],
+		});
+		expect(off.status).toBe(200);
+		expect((await send(admin, "DELETE", path)).status).toBe(200);
 	});
 
 	test("a server that is gone does not keep its pool", async () => {

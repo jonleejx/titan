@@ -119,6 +119,47 @@ export const withTarget = (
 	return { ...targets, [key]: on ? [...rest, id] : rest };
 };
 
+/** Which state of an upload staff saw; a save sends it. */
+interface SeenUpload {
+	id: string;
+	revision: number;
+}
+
+/** A choice of where it runs that is not saved yet. */
+export interface TargetsDraft {
+	/** The upload as the choice started; null = a new plugin. */
+	seen: SeenUpload | null;
+	targets: PluginUploadTargets;
+}
+
+type SavedTargets = SeenUpload & { targets: PluginUploadTargets };
+
+/** The draft, or null when it is what is saved now. */
+export const openDraft = (
+	draft: TargetsDraft | null,
+	now: SavedTargets | null
+): TargetsDraft | null =>
+	draft && now && sameTargets(draft.targets, now.targets) ? null : draft;
+
+/** The draft after a tick: it keeps the state the first tick started from. */
+export const pickTargets = (
+	draft: TargetsDraft | null,
+	now: SavedTargets | null,
+	targets: PluginUploadTargets
+): TargetsDraft | null => {
+	const start = now ? { id: now.id, revision: now.revision } : null;
+	return openDraft({ seen: draft ? draft.seen : start, targets }, now);
+};
+
+/** The upload changed after the draft started: saving would undo that change. */
+export const draftIsOld = (
+	draft: TargetsDraft | null,
+	now: SeenUpload | null
+): boolean =>
+	draft !== null &&
+	now !== null &&
+	(draft.seen?.id !== now.id || draft.seen.revision !== now.revision);
+
 /** Names of a few servers, then how many more. */
 function someNames(names: readonly string[]): string {
 	const shown = names.slice(0, 3).join(", ");
@@ -196,7 +237,7 @@ export function uploadForm(
 		targets,
 	}: {
 		keep: boolean;
-		seen?: { id: string; revision: number } | null;
+		seen?: SeenUpload | null;
 		targets?: PluginUploadTargets;
 	}
 ): FormData {

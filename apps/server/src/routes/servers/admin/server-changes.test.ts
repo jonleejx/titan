@@ -160,11 +160,73 @@ test("refused for all once one server was changed on another page", async () => 
 	await refused(await undo(admin, id), 409, "CHANGED_SINCE");
 	expect(await poolNow(a)).toBe(first);
 	expect(await poolNow(b)).toBe(second);
-	// Refused, so not used up: with the server back it works.
+	// Still refused with the server back: that was somebody's choice as well.
 	await undo(admin, (await newest("map-pools", second)).id);
-	expect((await undo(admin, id)).status).toBe(200);
-	expect(await poolNow(a)).toBeNull();
-	expect(await poolNow(b)).toBeNull();
+	expect(await poolNow(b)).toBe(first);
+	expect((await newest("map-pools", first)).state).toBe("changed");
+	await refused(await undo(admin, id), 409, "CHANGED_SINCE");
+	expect(await poolNow(a)).toBe(first);
+	expect(await poolNow(b)).toBe(first);
+});
+
+/** Where the server is, whatever the kind. */
+const placeNow = async (of: Of, serverId: string) => {
+	if (of === "map-pools") {
+		return await poolNow(serverId);
+	}
+	const on = await ServerTemplateModel.findOne({ serverIds: serverId }).lean();
+	return on ? String(on._id) : null;
+};
+
+for (const of of ["map-pools", "templates"] as const) {
+	const add = of === "map-pools" ? addPool : addTemplate;
+
+	test(`${of}: a server taken off goes back on with Undo`, async () => {
+		const [a, b] = [await addServer(), await addServer()];
+		const [one, two] = [await add("One"), await add("Two")];
+		await assign(of, one, [a]);
+		await assign(of, one, []);
+		const off = await newest(of, one);
+		// Another server moved meanwhile does not count.
+		await assign(of, two, [b]);
+		expect((await newest(of, one)).state).toBe("ready");
+		expect((await undo(admin, off.id)).status).toBe(200);
+		expect(await placeNow(of, a)).toBe(one);
+		expect(await placeNow(of, b)).toBe(two);
+	});
+
+	test(`${of}: no undo after a move on another page`, async () => {
+		const [a, b] = [await addServer(), await addServer()];
+		const [one, two] = [await add("One"), await add("Two")];
+		await assign(of, one, [a, b]);
+		await assign(of, one, []);
+		const off = await newest(of, one);
+		expect(off.state).toBe("ready");
+		// On no pool or template again, but now somebody chose that.
+		await assign(of, two, [a]);
+		await assign(of, two, []);
+		expect((await newest(of, one)).state).toBe("changed");
+		await refused(await undo(admin, off.id), 409, "CHANGED_SINCE");
+		expect(await placeNow(of, a)).toBeNull();
+		expect(await placeNow(of, b)).toBeNull();
+		// The newest change of the server can still be undone.
+		const last = await newest(of, two);
+		expect(last.state).toBe("ready");
+		expect((await undo(admin, last.id)).status).toBe(200);
+		expect(await placeNow(of, a)).toBe(two);
+	});
+}
+
+test("a move to a map pool leaves the undo of a template as it is", async () => {
+	const a = await addServer();
+	const [template, pool] = [await addTemplate("One"), await addPool("First")];
+	await assign("templates", template, [a]);
+	await assign("templates", template, []);
+	await assign("map-pools", pool, [a]);
+	const off = await newest("templates", template);
+	expect(off.state).toBe("ready");
+	expect((await undo(admin, off.id)).status).toBe(200);
+	expect(await templatesNow(a)).toEqual(["One"]);
 });
 
 test("only the last change; and not when what it had is gone", async () => {

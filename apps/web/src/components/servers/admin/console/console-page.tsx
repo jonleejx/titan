@@ -141,9 +141,11 @@ function ConsoleBody({
 	);
 	const shown = useMemo(() => {
 		const labels = new Set(filters.with.split(","));
-		const others = servers.filter(
-			(server) => server.id !== main.id && labels.has(server.label)
-		);
+		// By name: the list puts servers that are on first, and another order here
+		// would start the feed again when one goes off.
+		const others = servers
+			.filter((server) => server.id !== main.id && labels.has(server.label))
+			.sort((a, b) => a.label.localeCompare(b.label));
 		return [main, ...others].slice(0, CONSOLE_SERVERS_MAX);
 	}, [filters.with, main, servers]);
 	return (

@@ -14,7 +14,7 @@ import {
 } from "@hype/ui/components/dialog";
 import { Field, FieldLabel } from "@hype/ui/components/field";
 import { Input } from "@hype/ui/components/input";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ZonedDateTimeField } from "@/components/admin/news/utc-field";
 import { useFormErrors } from "@/hooks/use-form-errors";
@@ -49,47 +49,50 @@ export function NextUpdateDialog({
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }) {
-	const queryClient = useQueryClient();
-	const current = useQuery({
-		enabled: open,
-		queryFn: () =>
-			api.get<MapNextUpdate>("/api/maps/next-update", undefined, {
-				cache: "no-store",
-			}),
-		queryKey: NEXT_UPDATE_KEY,
-	});
 	return (
 		<Dialog onOpenChange={onOpenChange} open={open}>
 			<DialogContent className="sm:max-w-md">
-				{current.data ? (
-					<NextUpdateForm
-						current={current.data}
-						onDone={(next) => {
-							queryClient.setQueryData(NEXT_UPDATE_KEY, next);
-							onOpenChange(false);
-						}}
-					/>
-				) : (
-					<>
-						<DialogHeader>
-							<DialogTitle>Next map update</DialogTitle>
-							<DialogDescription>
-								The Maps page counts down to this time.
-							</DialogDescription>
-						</DialogHeader>
-						{current.isError ? (
-							<LoadError
-								error={current.error}
-								onRetry={() => current.refetch()}
-								title="Could not load the current date"
-							/>
-						) : (
-							<SkeletonRows className="h-11 rounded-lg" count={2} />
-						)}
-					</>
-				)}
+				<NextUpdateLoader onDone={() => onOpenChange(false)} />
 			</DialogContent>
 		</Dialog>
+	);
+}
+
+/** Mounts with every opening, so the form never starts from an older answer. */
+function NextUpdateLoader({ onDone }: { onDone: () => void }) {
+	const current = useQuery({
+		// Nothing is kept after closing: another admin may set a new date.
+		gcTime: 0,
+		// Using the signal also drops a read that is still on its way then.
+		queryFn: ({ signal }) =>
+			api.get<MapNextUpdate>("/api/maps/next-update", undefined, {
+				cache: "no-store",
+				signal,
+			}),
+		queryKey: NEXT_UPDATE_KEY,
+		staleTime: 0,
+	});
+	if (current.data) {
+		return <NextUpdateForm current={current.data} onDone={onDone} />;
+	}
+	return (
+		<>
+			<DialogHeader>
+				<DialogTitle>Next map update</DialogTitle>
+				<DialogDescription>
+					The Maps page counts down to this time.
+				</DialogDescription>
+			</DialogHeader>
+			{current.isError ? (
+				<LoadError
+					error={current.error}
+					onRetry={() => current.refetch()}
+					title="Could not load the current date"
+				/>
+			) : (
+				<SkeletonRows className="h-11 rounded-lg" count={2} />
+			)}
+		</>
 	);
 }
 
@@ -98,7 +101,7 @@ function NextUpdateForm({
 	onDone,
 }: {
 	current: MapNextUpdate;
-	onDone: (next: MapNextUpdate) => void;
+	onDone: () => void;
 }) {
 	const [opensAt] = useState(
 		() => current.at ?? fromViewerInput(daysAhead(7, viewerZone()))
@@ -115,7 +118,7 @@ function NextUpdateForm({
 			toast.success(
 				next.at ? "The Maps page now counts down to it." : "Countdown removed."
 			);
-			onDone(next);
+			onDone();
 		},
 	});
 	return (

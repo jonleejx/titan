@@ -17,6 +17,7 @@ import { ConfirmDialog } from "@/components/core/confirm-button";
 import { countLabel } from "@/lib/format";
 
 import { LoadError, SkeletonRows } from "../staff-list-parts";
+import { StartAgain } from "./start-again";
 import { TargetPicker } from "./target-picker";
 import { BackToUploads } from "./upload-actions";
 import { UploadFiles } from "./upload-files";
@@ -80,7 +81,7 @@ function WherePanel({
 	if (options) {
 		body = (
 			<TargetPicker
-				disabled={draft.busy}
+				disabled={draft.busy || draft.targetsOld}
 				onChange={draft.setPicked}
 				options={options}
 				targets={draft.targets}
@@ -102,6 +103,9 @@ function WherePanel({
 				title="Where it runs"
 			/>
 			<div className="mt-3">{body}</div>
+			{draft.targetsOld ? (
+				<StartAgain busy={draft.busy} onStart={draft.startAgain} />
+			) : null}
 		</Panel>
 	);
 }
@@ -114,13 +118,16 @@ function SaveBar({
 	draft: UploadDraft;
 	options: PluginUploadOptions | undefined;
 }) {
-	const { busy, check, query, targets } = draft;
+	const { busy, check, query, targets, targetsOld } = draft;
 	const checking = query.isFetching;
 	const ready = check?.ok === true && !checking && !query.error;
 	const servers = options ? serversOfTargets(targets, options).length : 0;
-	const text = query.error
-		? "Check the files again to save."
-		: saveText(checking ? undefined : check, servers);
+	let text = saveText(checking ? undefined : check, servers);
+	if (query.error) {
+		text = "Check the files again to save.";
+	} else if (ready && targetsOld) {
+		text = "This plugin has changed. Start again under Where it runs to save.";
+	}
 	return (
 		<div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 pb-3 md:bottom-0">
 			<div className="flex flex-col gap-3 rounded-xl bg-popover/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
@@ -134,7 +141,7 @@ function SaveBar({
 				<Button
 					busy={busy}
 					className="shrink-0"
-					disabled={!(ready && options)}
+					disabled={!(ready && options) || targetsOld}
 					onClick={draft.save}
 				>
 					{busy ? <Spinner /> : <SaveIcon data-icon="inline-start" />}

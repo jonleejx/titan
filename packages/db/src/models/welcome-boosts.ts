@@ -25,6 +25,11 @@ const welcomeBoostSchema = new Schema(
 		pct: { min: 0, required: true, type: Number },
 		/** The starting credits of a new player in cents; 0: none. */
 		startCents: { default: 0, min: 0, type: Number },
+		/**
+		 * Minutes of play the starting credits need, as the settings had it when
+		 * it was given. Null: none, or an older row, which takes the settings.
+		 */
+		startMinutes: { default: null, min: 1, type: Number },
 		/** Set by the transaction that pays them, and never again. */
 		startPaidAt: { default: null, type: Date },
 		startsAt: { required: true, type: Date },

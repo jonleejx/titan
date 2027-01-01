@@ -19,7 +19,14 @@ import { sendForm } from "@/lib/send-form";
 import { toast } from "@/lib/toast";
 
 import { addPicked, type PickedFile, pickedBytes } from "./picked-files";
-import { savedText, uploadForm } from "./upload-model";
+import {
+	draftIsOld,
+	openDraft,
+	pickTargets,
+	savedText,
+	type TargetsDraft,
+	uploadForm,
+} from "./upload-model";
 import { uploadCheckQuery, useKeepUpload } from "./upload-queries";
 
 /** Too much to send at all; the server checks the same limits. */
@@ -42,13 +49,14 @@ export function useUploadDraft(onSaved: (upload: PluginUploadDetail) => void) {
 	const [files, setFiles] = useState<PickedFile[]>([]);
 	const [keep, setKeep] = useState(true);
 	/** Null until staff pick: a next version starts with the servers it has. */
-	const [picked, setPicked] = useState<PluginUploadTargets | null>(null);
+	const [picked, setPicked] = useState<TargetsDraft | null>(null);
 	const tooMuch = sizeProblem(files);
 	const sending = files.length > 0 && !tooMuch;
 	const query = useQuery(uploadCheckQuery(files, keep, sending));
 	const check = sending ? query.data : undefined;
 	const existing = check?.existing ?? null;
-	const targets = picked ?? existing?.targets ?? emptyTargets();
+	const draft = openDraft(picked, existing);
+	const targets = draft?.targets ?? existing?.targets ?? emptyTargets();
 	const save = useMutation({
 		mutationFn: () =>
 			sendForm<PluginUploadDetail>(
@@ -103,8 +111,13 @@ export function useUploadDraft(onSaved: (upload: PluginUploadDetail) => void) {
 		/** The files go to the server: there are some, and not too many. */
 		sending,
 		setKeep,
-		setPicked,
+		setPicked: (next: PluginUploadTargets) =>
+			setPicked(pickTargets(draft, existing, next)),
+		/** Drops the choice of servers: back to the ones it has now. */
+		startAgain: () => setPicked(null),
 		targets,
+		/** The plugin changed after the servers were picked: no save with them. */
+		targetsOld: draftIsOld(draft, existing),
 		tooMuch,
 	};
 }

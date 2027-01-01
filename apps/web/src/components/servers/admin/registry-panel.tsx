@@ -39,7 +39,7 @@ import {
 	useListTools,
 } from "@/components/admin/kit/list-tools";
 import { useFormErrors } from "@/hooks/use-form-errors";
-import { ApiError, api } from "@/lib/api-client";
+import { ApiError, api, outcomeUncertain } from "@/lib/api-client";
 import { errorMessage } from "@/lib/error-message";
 import { toast } from "@/lib/toast";
 import { ListState } from "../list-state";
@@ -105,13 +105,22 @@ export function RegistryPanel({ role }: { role: string }) {
 	const save = useMutation({
 		mutationFn: (of: Editing) => sendForm(of, form),
 		onError: (error, of) => {
-			if (of === "new" && tokenGotLost(error)) {
-				toast.error(
-					"The server was added, but its plugin token did not reach this page. Make a new one with the key button of its row."
-				);
-				setEditing(null);
+			if (of === "new") {
+				// It may be saved all the same: the list shows if it is.
 				refresh();
-				return;
+				if (tokenGotLost(error)) {
+					toast.error(
+						"The server was added, but its plugin token did not reach this page. Make a new one with the key button of its row."
+					);
+					setEditing(null);
+					return;
+				}
+				if (outcomeUncertain(error)) {
+					toast.error(
+						"No clear answer came back. If the server is in the list now, it was added and only its plugin token is missing: make one with the key button of its row. If it is not there, save again."
+					);
+					return;
+				}
 			}
 			onError(error);
 			if (error instanceof ApiError && error.code === "SERVER_CHANGED") {

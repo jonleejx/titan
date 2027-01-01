@@ -116,6 +116,38 @@ describe("the starting credits", () => {
 		).toBe(1);
 	});
 
+	test("keeps the minutes it was given with when the setting changes", async () => {
+		await turnOn();
+		const sim = await createSimServer(app);
+		sim.connect(A);
+		await sim.flush();
+		expect(await boostOf(A)).toMatchObject({ startMinutes: 10 });
+		await turnOn({ startMinutes: 30 });
+		await WelcomeBoostModel.updateOne({ steamId: A }, { activeSeconds: 595 });
+		expect(await play(sim, { red: 8 })).toStartWith(
+			"You got $1,000 in credits for your first 10 minutes of play!"
+		);
+		expect(await creditsOf(A)).toBe(START_CENTS);
+	});
+
+	test("a boost from before the minutes were stored follows the setting", async () => {
+		await turnOn();
+		const sim = await createSimServer(app);
+		sim.connect(A);
+		await sim.flush();
+		await turnOn({ startMinutes: 30 });
+		await WelcomeBoostModel.updateOne(
+			{ steamId: A },
+			{ $set: { activeSeconds: 595 }, $unset: { startMinutes: 1 } }
+		);
+		expect(await play(sim, { red: 8 })).toBeUndefined();
+		expect(await creditsOf(A)).toBe(0);
+		await WelcomeBoostModel.updateOne({ steamId: A }, { activeSeconds: 1795 });
+		expect(await play(sim, { red: 8 })).toStartWith(
+			"You got $1,000 in credits for your first 30 minutes of play!"
+		);
+	});
+
 	test("two payouts of one row at once pay one time", async () => {
 		const a = await makeTrader("a");
 		const row = (await boost(a)).toObject() as unknown as StartRow;
@@ -318,6 +350,7 @@ describe("the launch", () => {
 			activeSeconds: 300,
 			creditPct: 50,
 			startCents: START_CENTS,
+			startMinutes: 10,
 			startPaidAt: null,
 		});
 

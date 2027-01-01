@@ -10,6 +10,7 @@ import {
 	type MapPoolSummary,
 	type MapPoolVersion,
 	POOL_VERSIONS_KEPT,
+	poolEntryKey,
 } from "@hype/contracts/staff-map-pools";
 import {
 	GameServerModel,
@@ -28,6 +29,7 @@ import { liveHostnames } from "./live-names";
 import { describePoolChange } from "./map-pools/changes";
 import { isMultimod, nextContent, type PoolContent } from "./map-pools/content";
 import { missionsNow } from "./map-pools/renames";
+import { finishedWeekEntries } from "./map-week/finished";
 import { assertSeen, type ServerListSave } from "./seen-list";
 import { movedServers, placesNow } from "./server-moves";
 import { templatesByServer } from "./templates/lookup";
@@ -320,6 +322,10 @@ async function idOf(id: string): Promise<Id> {
 	return found._id as Id;
 }
 
+/** Entries saved before groups came have none. */
+const keyOf = ({ group, map }: { group?: string; map: string }): string =>
+	poolEntryKey({ group: group ?? "", map });
+
 /** Make an older version the current one, as a new revision. */
 export async function restoreVersion(
 	id: string,
@@ -327,22 +333,34 @@ export async function restoreVersion(
 	version: number,
 	log: LogSave
 ): Promise<MapPool> {
+	const now = await MapPoolModel.findById(id)
+		.select("maps")
+		.lean<Pick<PoolDoc, "_id" | "maps">>();
+	if (!now) {
+		throw poolGone();
+	}
 	const old = await MapPoolVersionModel.findOne({
-		poolId: await idOf(id),
+		poolId: now._id,
 		revision: version,
-	}).lean<PoolContent>();
+	}).lean<PoolContent & { createdAt: Date }>();
 	if (!old) {
 		throw notFound("This version is no longer kept");
 	}
 	const { categories = [], description, name, type = "rotation" } = old;
+	// A map of the week that is over stays out, unless the pool has it now.
+	const over = await finishedWeekEntries(now._id, old.createdAt);
+	for (const entry of now.maps) {
+		over.delete(keyOf(entry));
+	}
+	const kept = old.maps.filter((entry) => !over.has(keyOf(entry)));
 	// A version from before a hold still comes back, without the held map (a
 	// Multi-Mod pool has it switched off).
 	const maps =
 		type === "multimod"
-			? old.maps.map((entry) =>
+			? kept.map((entry) =>
 					heldMap(entry.map) ? { ...entry, off: true } : entry
 				)
-			: old.maps
+			: kept
 					.filter((entry) => !heldMap(entry.map))
 					// Not what the same map has in a Multi-Mod pool now.
 					.map((entry) => ({ ...entry, note: "", off: false, options: [] }));

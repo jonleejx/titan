@@ -8,6 +8,7 @@ import {
 	expect,
 	test,
 } from "bun:test";
+import type { MapPool } from "@hype/contracts/staff-map-pools";
 import type { StaffMapWeek } from "@hype/contracts/staff-map-week";
 import { DAY_MS, utcWeek } from "@hype/contracts/utc-day";
 
@@ -36,6 +37,9 @@ const { updateLive } = await import(
 	"../../../services/servers/live-state/store"
 );
 const { listsMap } = await import("../../../services/servers/map-week/files");
+const { finishedWeekEntries } = await import(
+	"../../../services/servers/map-week/finished"
+);
 const { nextPick } = await import("../../../services/servers/map-week/pick");
 const { getMapWeek } = await import(
 	"../../../services/servers/map-week/public"
@@ -294,6 +298,58 @@ describe("the map pools", () => {
 		expect(row?.pools.map(({ state }) => state)).toEqual(["removed"]);
 	});
 
+	test("an old version comes back without the map of a week that is over", async () => {
+		const { pool } = await kothPool();
+		const path = `/admin/map-pools/${pool._id}`;
+		const save = async (method: string, to: string, body: unknown) => {
+			const res = await send(admin, method, to, body);
+			expect(res.status).toBe(200);
+			return (await res.json()) as MapPool;
+		};
+		const names = ({ maps }: MapPool) => maps.map(({ map }) => map);
+		await put("list", { maps: ["koth_first_b1", "pl_third_rc3"] });
+		await put("live", { live: true });
+		await runMapWeek(NOW);
+		await answer("PENDING:   (fs) koth_first_b1.bsp");
+		expect((await runMapWeek(NOW)).added).toBe(1);
+		// Version 2 has the map. During the week it comes back with it.
+		const [harvest, , first] =
+			(await MapPoolModel.findById(pool._id).lean())?.maps ?? [];
+		await save("PATCH", path, { maps: [harvest], revision: 2 });
+		const during = await save("POST", `${path}/restore`, {
+			revision: 3,
+			version: 2,
+		});
+		expect(names(during)).toContain("koth_first_b1");
+
+		await runMapWeek(NEXT);
+		await save("PATCH", path, { maps: [harvest], revision: 5 });
+		const after = await save("POST", `${path}/restore`, {
+			revision: 6,
+			version: 2,
+		});
+		expect(names(after)).toEqual(["koth_harvest_final", "koth_viaduct"]);
+
+		// Staff added it themselves: then it stays.
+		await save("PATCH", path, { maps: [harvest, first], revision: 7 });
+		const theirs = await save("POST", `${path}/restore`, {
+			revision: 8,
+			version: 2,
+		});
+		expect(names(theirs)).toEqual([
+			"koth_harvest_final",
+			"koth_viaduct",
+			"koth_first_b1",
+		]);
+		await save("PATCH", path, { maps: [harvest], revision: 9 });
+		// Version 8 is from after the week, so the map in it is theirs as well.
+		const own = await save("POST", `${path}/restore`, {
+			revision: 10,
+			version: 8,
+		});
+		expect(names(own)).toEqual(["koth_harvest_final", "koth_first_b1"]);
+	});
+
 	test("a server without the file keeps the map out, and staff see it", async () => {
 		const { pool } = await kothPool();
 		await put(`weeks/${WEEK}`, { map: "koth_first_b1" });
@@ -366,6 +422,11 @@ describe("the map pools", () => {
 				state: "had",
 			},
 		]);
+		// Once the week is over, no old version brings it back.
+		expect(await finishedWeekEntries(pool._id, NOW)).toEqual(new Set());
+		expect(await finishedWeekEntries(pool._id, NOW, NEXT)).toEqual(
+			new Set(["koth\nkoth_first_b1"])
+		);
 	});
 
 	test("switched off: only our entry comes out, edits of staff stay", async () => {

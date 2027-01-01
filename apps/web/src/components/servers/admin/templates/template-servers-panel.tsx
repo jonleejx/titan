@@ -16,6 +16,7 @@ import { RelativeTime } from "@/components/site/relative-time";
 
 import { LeaveGuard } from "../leave-guard";
 import { ServerPlaceName } from "../server-place-name";
+import { type ServerTicks, withTick } from "../server-ticks";
 import { assignText, serverPill } from "./template-draft";
 import { useAssignServers } from "./use-assign-servers";
 
@@ -87,7 +88,7 @@ export function TemplateServersPanel({
 	template: ServerTemplate;
 }) {
 	/** What was ticked or cleared here and is not saved yet. */
-	const [ticked, setTicked] = useState<Record<string, boolean>>({});
+	const [ticked, setTicked] = useState<ServerTicks>({});
 	const names = new Map(list.items.map((item) => [item.id, item.name]));
 	const { servers } = list;
 	const mine = (server: TemplateServer) => server.templateId === template.id;
@@ -119,7 +120,7 @@ export function TemplateServersPanel({
 							checked={isOn(server)}
 							key={server.id}
 							onCheck={(on) =>
-								setTicked((old) => ({ ...old, [server.id]: on }))
+								setTicked((old) => withTick(old, server.id, on, mine(server)))
 							}
 							other={
 								server.templateId && !mine(server)

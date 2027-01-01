@@ -28,6 +28,7 @@ import { poolCatalog } from "../map-pools/pool-catalog";
 import { templatesByServer } from "../templates/lookup";
 import { poolOf } from "../templates/resolve";
 import { serversWithMap } from "./files";
+import { STAFF_CHANGED } from "./finished";
 import {
 	fileRefusal,
 	isEntryOf,
@@ -41,8 +42,6 @@ type Session = mongoose.ClientSession;
 
 const SAVE_TRIES = 3;
 const NOT_FOUND = 404;
-const STAFF_CHANGED =
-	"Staff took it out or moved it, so the pool stays as it is.";
 const MESSAGE_MAX = 400;
 
 const log: LogSave = (text, session) =>

@@ -8,6 +8,7 @@ import {
 	ServersConfigModel,
 } from "@hype/db";
 import { isoOrNull } from "@hype/db/lib/created-at";
+import { withTransaction } from "@hype/db/lib/tx";
 import { Hono } from "hono";
 import { z } from "zod";
 import {
@@ -37,6 +38,8 @@ import { toGameServerDto } from "../../../services/servers/dto";
 import { byPlace, staffPlace } from "../../../services/servers/format";
 import {
 	forgetServerTokens,
+	hashServerToken,
+	newServerToken,
 	rotateServerToken,
 	TOKEN_GRACE_SECONDS,
 	TOKEN_IN_GRACE,
@@ -137,17 +140,23 @@ export const registryRoutes = new Hono<AppEnv>()
 			const body = c.req.valid("json");
 			await assertEveryServerScope(staffActorOf(c));
 			await assertAddressFree(body.address);
-			const doc = await GameServerModel.create(body);
-			const token = await rotateServerToken(doc._id);
-			await logStaffAction(
-				staffActorOf(c),
-				`registered game server ${serverLabel(doc)} (${doc.address}, ${String(doc._id)}, trust ${doc.trust}) and issued its plugin token`
-			);
-			// The token was issued after `doc` was read.
-			return c.json(
-				{ server: { ...toGameServerDto(doc), hasToken: true }, token },
-				201
-			);
+			const token = newServerToken();
+			// All or nothing: a server saved without its token or its log row
+			// would block its address for the next try.
+			const doc = await withTransaction(async (session) => {
+				const server = new GameServerModel({
+					...body,
+					apiKeyHash: hashServerToken(token),
+				});
+				await server.save({ session });
+				await logStaffAction(
+					staffActorOf(c),
+					`registered game server ${serverLabel(server)} (${server.address}, ${String(server._id)}, trust ${server.trust}) and issued its plugin token`,
+					{ session }
+				);
+				return server;
+			});
+			return c.json({ server: toGameServerDto(doc), token }, 201);
 		}
 	)
 	.patch(
