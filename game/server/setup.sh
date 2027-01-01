@@ -271,7 +271,7 @@ own=(titan-mapfetch titan-chattag); own+=(brofist sm_dev_cmds); [[ ${TITAN_LOCK:
 [[ $TITAN_GAMEMODES == mvm ]] && own+=(map-downloads)   # per-map downloads of the Memes vs Machines missions (#962, setup-potato-memes.sh)
 # cash: Set Cash 1.2.0 (#829, #1327), the archive has 1.1.0, which errors when a player leaves right after spawning.
 # buildinghats, tf2attributes: the archive's builds error on a removed building and on unload (#885). customvotes to votemute: tag and names in chat (#1729).
-for p in unrestricted_fov addcond pets_tf2 cash buildinghats tf2attributes default-dance smugdance customvotes extendmap pose preventnsfwsprays tradechat votemute engipads TF2_DrivableVehicles workshopbrowserstrip; do if [[ " $TITAN_HUB_PLUGINS " == *" $p "* && " ${own[*]} " != *" $p "* ]]; then own+=("$p"); fi; done   # engipads, TF2_DrivableVehicles: fixed for players who left (#593)
+for p in unrestricted_fov addcond pets_tf2 cash buildinghats tf2attributes default-dance smugdance customvotes extendmap pose preventnsfwsprays tradechat votemute engipads TF2_DrivableVehicles workshopbrowserstrip supersapper; do if [[ " $TITAN_HUB_PLUGINS " == *" $p "* && " ${own[*]} " != *" $p "* ]]; then own+=("$p"); fi; done   # engipads, TF2_DrivableVehicles: fixed for players who left (#593)
 [[ $TITAN_MODE == x1000 && $TITAN_GAMEMODES == 1 ]] && own+=(tf2x10)
 [[ $TITAN_GAMEMODES == 1 ]] && own+=(titan-ware sandbox-noupdater sandbox-limits qswf tpa)   # tpa: !tpa (#6106); qswf: floating dropped weapons, unload_gamemodes.cfg loads it (#3969); TF2Ware without sv_cheats (titantf/titan#636); Updater stand-in for Sandbox's /build (#970); Sandbox's prop limits (#3500)
 # Amplifier (#818): x1000 maps (map-cfg/load_base.cfg), FF2, trade_ and gm_ on the hub; every MvM map.

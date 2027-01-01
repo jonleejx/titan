@@ -27,7 +27,7 @@ export const LOCKED_PLUGINS = words(`
 	translationhook unrestricted_fov votemute vshbots_move
 	auto_steam_update autorecorder autoreload calladmin clientprefs discord
 	givebotscosmetics givebotsweapons idlesystem maprate nativevotes spec
-	supersprayhandler tf2spafixer tf_econ_data updater voicepitch
+	supersapper supersprayhandler tf2spafixer tf_econ_data updater voicepitch
 	workshopbrowserstrip zombiemod
 	admin-flatfile admin-sql-prefetch admin-sql-threaded adminhelp adminmenu
 	antiflood basebans basechat basecomm basecommands basetriggers basevotes

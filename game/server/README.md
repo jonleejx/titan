@@ -285,10 +285,10 @@ there once setup writes them.
   holds it back that long. With nobody on, the game clock stands still: it then sends the short name (#1894).
 - `mvm_headshots` (titantf/titan#593): a player's hitscan bullet to a robot's head is a critical hit,
   as on the old Titan MvM servers. Not for robots, sentries or melee.
-- `translationhook` (titantf/titan#593): English story subtitles on the Machine Attacks maps, on
-  screen and in chat, from `game/custom/mvm/maps_translation/<map>.cfg` (installed into
-  `configs/maps_translation/`). The AcceptInput offset is SourceMod's own, so the old
-  `gamedata/translationhook.txt` (offset 37, TF2 now has 39) is not used.
+- `supersapper` (titantf/titan#6849): a sapper takes 30 health a second from a robot; a sapped giant only has its melee weapon.
+- `translationhook` (titantf/titan#593): English story subtitles on the Machine Attacks maps, on screen and in chat, from
+  `game/custom/mvm/maps_translation/<map>.cfg` (installed into `configs/maps_translation/`). The AcceptInput offset is
+  SourceMod's own, so the old `gamedata/translationhook.txt` (offset 37, TF2 now has 39) is not used.
 - `titan-matalk` (titantf/titan#715): shorter waits between the story lines of the Machine Attacks
   maps. Before a map's entities spawn, it changes the delays and text fade times that
   `game/custom/mvm/ma-talk/<map>.cfg` lists (installed into `configs/ma-talk/`, replaced as a whole
