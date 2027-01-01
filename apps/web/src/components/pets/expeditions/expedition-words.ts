@@ -20,16 +20,16 @@ export const hoursText = (hours: number): string =>
 export const chanceText = (pct: number): string =>
 	`${pct >= 10 ? Math.round(pct) : Number(pct.toFixed(1))}%`;
 
-/** Under a pet in the picker: what the chance of a trip depends on. */
+/**
+ * Under a pet in the picker: what the chance of a trip depends on, next to the
+ * bars of its stats.
+ */
 export const tripFacts = ({
 	level,
 	mood,
 	name,
-	stats,
-}: Pick<OwnPet, "level" | "mood" | "name" | "stats">): string =>
-	[name, `Strength ${petPower(stats)}`, PET_MOOD_NAMES[mood], `Level ${level}`]
-		.filter(Boolean)
-		.join(", ");
+}: Pick<OwnPet, "level" | "mood" | "name">): string =>
+	[name, PET_MOOD_NAMES[mood], `Level ${level}`].filter(Boolean).join(", ");
 
 /** Why this pet stays home, or null. A hungry one can be picked and fed. */
 export function staysHome(

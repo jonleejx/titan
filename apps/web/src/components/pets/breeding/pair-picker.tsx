@@ -24,6 +24,7 @@ import {
 	type PetChoice,
 	petChoices,
 } from "../pet-choice";
+import { PetStatLegend } from "../pet-stat-bars";
 import { useBreedingOdds, useBreedPets, usePetPartners } from "./breeding-api";
 import { BreedingOdds, BreedingTerms } from "./breeding-odds";
 import { blockedBy, ownReason } from "./breeding-words";
@@ -35,7 +36,7 @@ import {
 	type Place,
 } from "./pair-places";
 import { PairSum } from "./pair-sum";
-import { ParentSlot } from "./parent-slot";
+import { OTHER_PET, ParentSlot } from "./parent-slot";
 import { YoungPlace } from "./young-place";
 
 const factsOf = ({ own }: PetChoice): string =>
@@ -213,6 +214,7 @@ function Pair({ petId, pets }: { petId: string | null; pets: PetsResponse }) {
 				foods={pets.foods}
 				loading={ids[place] !== null && !pair[place].own && answer.isPending}
 				onPick={nobody ? undefined : () => setPicking(place)}
+				other={place === "first" ? partner : first}
 				place={place}
 			/>
 		);
@@ -224,6 +226,9 @@ function Pair({ petId, pets }: { petId: string | null; pets: PetsResponse }) {
 				partner={slotOf("partner")}
 				young={<YoungPlace species={odds.data?.species} />}
 			/>
+			{first && partner ? (
+				<PetStatLegend className="text-center" who={OTHER_PET} />
+			) : null}
 			{answer.error ? (
 				<QueryError
 					error={answer.error}

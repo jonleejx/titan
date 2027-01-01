@@ -17,6 +17,7 @@ import { PlayerCell } from "@/components/stats/player-cell";
 import { TimeLeft } from "@/components/supply/time-left";
 import { countLabel, formatCreditsFull } from "@/lib/format";
 
+import { PetStatBars } from "../pet-stat-bars";
 import { GuardActions } from "./stadium-guard";
 import { HolderName, StadiumPetPicture } from "./stadium-holder";
 import { Battles, History, Rounds } from "./stadium-log";
@@ -55,9 +56,10 @@ function Guard({
 				<p className="break-words font-semibold">{familyName(pet)}</p>
 				{player ? <PlayerCell player={player} /> : null}
 				<p className="text-muted-foreground">
-					Strength {power}, {Math.round(food)}% food
-					{food < 100 ? ` (fights at ${stadiumStrengthPct(food)}%)` : ""}
+					{Math.round(food)}% food
+					{food < 100 ? `, fights at ${stadiumStrengthPct(food)}%` : ""}
 				</p>
+				<PetStatBars className="max-w-64" compact stats={{ strength: power }} />
 				<p className="text-muted-foreground">
 					Goes home in <TimeLeft onDone={onHome} serverNow={now} to={homeAt} />
 				</p>
@@ -132,6 +134,7 @@ function Moves({
 				<StadiumTeam
 					busy={challenge.isPending || place.isPending}
 					fight={fights}
+					guards={fights ? stadium.defenders.map(({ power }) => power) : []}
 					key={move.kind}
 					onSend={(petIds, onDone) => {
 						const [petId = ""] = petIds;

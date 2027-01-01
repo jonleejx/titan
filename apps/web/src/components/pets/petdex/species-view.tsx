@@ -1,5 +1,7 @@
 import { PRIVATE_PLAYER_NAME } from "@hype/contracts/item-history";
 import { playedMapName } from "@hype/contracts/map-names";
+import { petBattleBase } from "@hype/contracts/pets/battle-bases";
+import { petBestFrom } from "@hype/contracts/pets/battle-scale";
 import { PET_FOODS } from "@hype/contracts/pets/care";
 import {
 	type PetDexSale,
@@ -36,6 +38,7 @@ import { BackLink } from "@/components/site/back-link";
 import { PlayerLink } from "@/components/social/profile-hover";
 import { formatDayUtc, formatNumber } from "@/lib/format";
 
+import { PetStatBars } from "../pet-stat-bars";
 import { DEX_RARITIES } from "./dex-list";
 import { OwnCopies } from "./own-copies";
 import { SpeciesStage } from "./species-stage";
@@ -226,6 +229,22 @@ function StrayPanel({
 	);
 }
 
+/** How far a pet of this species can get, on the scale of all pets (#6861). */
+function BestStats({ id }: Pick<PetSpecies, "id">) {
+	return (
+		<section aria-labelledby="species-stats" className="space-y-2">
+			<h2 className="font-semibold text-sm" id="species-stats">
+				The best it can get
+			</h2>
+			<PetStatBars stats={petBestFrom(petBattleBase(id))} />
+			<p className="text-muted-foreground text-xs">
+				At the top level and rarity, with the highest rolls and the best
+				personality for each. A full bar is the most any pet can have.
+			</p>
+		</section>
+	);
+}
+
 /** To the species before and after this one. */
 function Neighbours({ species }: { species: PetSpecies }) {
 	const at = EGG_SPECIES.indexOf(species);
@@ -309,6 +328,7 @@ export function SpeciesView({
 						<Fact label="Skins">{skins.length}</Fact>
 						<Fact label="Can have a colour">{colourable ? "Yes" : "No"}</Fact>
 					</dl>
+					<BestStats id={id} />
 					<Link
 						className="relative inline-block text-muted-foreground text-xs underline underline-offset-2 after:absolute after:-inset-3 hover:text-foreground"
 						href={docsUrl("economy/pets") as Route}

@@ -18,7 +18,7 @@ import {
 	qualityHex,
 } from "@hype/contracts/items";
 import type { PetCopyView } from "@hype/contracts/pets/copy-view";
-import { petLines } from "@hype/contracts/pets/words";
+import { petLinesByBars } from "@hype/contracts/pets/words";
 import { shinyName } from "@hype/contracts/shiny";
 import {
 	type StrangeView,
@@ -361,9 +361,11 @@ const bountyHeadLines = (item: PreviewItem): PreviewLine[] =>
 		? headLines(item.head).map((text) => ({ text, tone: "neutral" }))
 		: [];
 
-/** Which pet a pet copy is (#1608). */
+/** Which pet a pet copy is (#1608); the card draws its stats as bars (#6861). */
 const ownPetLines = (item: PreviewItem): PreviewLine[] =>
-	item.pet ? petLines(item.pet).map((text) => ({ text, tone: "neutral" })) : [];
+	item.pet
+		? petLinesByBars(item.pet).map((text) => ({ text, tone: "neutral" }))
+		: [];
 
 /** An Unusual title's effect (#1449), as TF2 writes it. */
 const unusualLines = (item: PreviewItem): PreviewLine[] =>

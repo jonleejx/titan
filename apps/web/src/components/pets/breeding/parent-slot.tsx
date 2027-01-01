@@ -13,6 +13,7 @@ import { qualityTextColor } from "@/lib/name-color";
 
 import { useFeedPet } from "../pet-api";
 import { choiceOf, nameOf } from "../pet-choice";
+import { PetStatBars } from "../pet-stat-bars";
 import { whyNot } from "./breeding-words";
 import { mealFor } from "./meal-for";
 import { SumPlace } from "./pair-sum";
@@ -51,13 +52,18 @@ function FeedButton({
 	);
 }
 
+/** Who the stats of each parent are compared with. */
+export const OTHER_PET = "the other pet";
+
 /** Who the pet is, and what stops it. */
 function ParentWords({
 	foods,
+	other,
 	own,
 	reason,
 }: {
 	foods: readonly PetFoodStock[];
+	other: OwnPet | null;
 	own: OwnPet;
 	reason: PetNoPair | PetNotReady | null;
 }) {
@@ -76,6 +82,11 @@ function ParentWords({
 					{own.rarity}
 				</span>
 			</p>
+			<PetStatBars
+				against={{ pets: [other?.stats], who: OTHER_PET }}
+				compact
+				stats={own.stats}
+			/>
 			{reason ? (
 				<p className="font-medium text-destructive text-xs">
 					{whyNot(reason, own)}
@@ -91,6 +102,7 @@ export function ParentSlot({
 	foods,
 	loading,
 	onPick,
+	other = null,
 	own,
 	place,
 	reason,
@@ -100,6 +112,8 @@ export function ParentSlot({
 	loading: boolean;
 	/** Left out while there is nothing to pick from. */
 	onPick: (() => void) | undefined;
+	/** The pet in the other place, once there is one. */
+	other?: OwnPet | null;
 	own: OwnPet | null;
 	place: "first" | "partner";
 	reason: PetNoPair | PetNotReady | null;
@@ -149,7 +163,9 @@ export function ParentSlot({
 			}
 			place={place}
 		>
-			{own ? <ParentWords foods={foods} own={own} reason={reason} /> : null}
+			{own ? (
+				<ParentWords foods={foods} other={other} own={own} reason={reason} />
+			) : null}
 		</SumPlace>
 	);
 }

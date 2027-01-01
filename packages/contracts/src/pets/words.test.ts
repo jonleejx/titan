@@ -14,6 +14,8 @@ import {
 	PET_NORMAL_SKINS,
 	petBrief,
 	petFacts,
+	petLines,
+	petLinesByBars,
 	petPercent,
 	petPerkText,
 } from "./words";
@@ -100,14 +102,11 @@ describe("what is shown of a pet", () => {
 			facts(viewOf({ generation: 2, name: "Rex", parents: [11, 12] }))
 		).toEqual({
 			Age: "12 days old",
-			Attack: "87",
 			Birthday: "24 December",
 			Colour: "Blue",
-			Defence: "75",
 			Effect: "Calm Snowfall",
 			Gender: "♀ Female",
 			Generation: "2",
-			Health: "108",
 			Hunger: "Fed",
 			Level: "10",
 			Name: expect.stringContaining("Rex"),
@@ -118,7 +117,6 @@ describe("what is shown of a pet", () => {
 			Size: "110%",
 			Skin: "Number 1",
 			Species: "Seal",
-			Strength: "270",
 		});
 	});
 
@@ -186,9 +184,17 @@ describe("what is shown of a pet", () => {
 		expect(viewOf({ title: "level-10", xp: 0 }).title).toBe("");
 	});
 
+	test("has its battle stats in plain text and not by their bars (#6861)", () => {
+		const stats = "Attack 87, Defence 75, Health 108";
+		expect(petLines(viewOf(), NOW)).toContain(stats);
+		expect(petLinesByBars(viewOf(), NOW)).toEqual(
+			petLines(viewOf(), NOW).filter((line) => line !== stats)
+		);
+	});
+
 	test("fits in a sentence for a listing", () => {
 		expect(petBrief(viewOf(), NOW)).toBe(
-			"♀ Female, 12 days old, Level 10, Playful, Attack 87, Defence 75, Health 108, Fed, +2.7% XP, +1.8% credits, Colour: Blue, Skin: Number 1, Size: 110%, Effect: Calm Snowfall"
+			"♀ Female, 12 days old, Level 10, Playful, Fed, +2.7% XP, +1.8% credits, Colour: Blue, Skin: Number 1, Size: 110%, Effect: Calm Snowfall"
 		);
 	});
 });

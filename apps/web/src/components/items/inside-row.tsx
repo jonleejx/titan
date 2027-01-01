@@ -16,6 +16,7 @@ import Link from "next/link";
 import { copyFacts } from "@/components/inventory/copy-facts";
 import { ItemFullName } from "@/components/inventory/item-full-name";
 import { ShinyMark } from "@/components/items/shiny-mark";
+import { LazyPetStatBars } from "@/components/pets/pet-stat-bars-lazy";
 import { qualityTextColor } from "@/lib/name-color";
 import { GiftGlyph } from "./gift-badge";
 import { itemHref } from "./history/item-href";
@@ -127,7 +128,7 @@ export function InsideRow({
 			)}
 		>
 			<InsidePicture className="size-14 shrink-0" item={item} />
-			<div className="min-w-0 text-sm">
+			<div className="min-w-0 flex-1 text-sm">
 				<p className={muted}>Inside, only you can see this</p>
 				<p
 					className="break-words font-semibold"
@@ -145,6 +146,10 @@ export function InsideRow({
 					)}
 				</p>
 				<p className={muted}>{[type, ...facts].filter(Boolean).join(" · ")}</p>
+				<LazyPetStatBars
+					className={cn("mt-1 max-w-56", inCard && "dark")}
+					stats={item.pet?.stats}
+				/>
 			</div>
 		</div>
 	);

@@ -89,6 +89,66 @@ describe("picking several copies of one item", () => {
 	});
 });
 
+describe("pets to pick from (#6861)", () => {
+	const petItem = (id: string, attack: number): PickerItem => ({
+		...item(id, null),
+		pet: {
+			born: "2026-12-01T00:00:00.000Z",
+			colour: "",
+			effect: "",
+			gender: "female",
+			generation: 1,
+			grownAt: null,
+			hunger: "fed",
+			level: 4,
+			litters: 0,
+			mood: "playful",
+			name: "",
+			parents: [],
+			perks: [],
+			rarity: "Rare",
+			restsUntil: null,
+			size: 100,
+			skin: 0,
+			species: 1,
+			speciesName: "Seal",
+			stats: { attack, defence: 48, health: 52 },
+			title: "",
+		},
+	});
+	const grid = (items: PickerItem[], all = items) =>
+		renderWithSwitches(
+			<PickerGrid
+				all={all}
+				items={items}
+				onToggle={() => undefined}
+				picked={new Set(["strong"])}
+			/>,
+			null
+		);
+	const strong = petItem("strong", 90);
+	const weak = petItem("weak", 60);
+
+	test("have bars, against the pet that is picked", () => {
+		const html = grid([strong, weak]);
+		expect(html).toContain("Attack 90 of ");
+		expect(html.split("30 less than the best you picked")).toHaveLength(3);
+		expect(html).toContain("the line on each bar");
+	});
+
+	test("are compared with a picked one a search hides", () => {
+		expect(grid([weak], [strong, weak])).toContain(
+			"30 less than the best you picked"
+		);
+	});
+
+	test("an item that is no pet has no bars", () => {
+		const html = grid([strong, item("hat", null)]);
+		expect(html.split('data-slot="pet-stat-bars"')).toHaveLength(2);
+		expect(html).not.toContain("the line on each bar");
+	});
+});
+
 describe("the action of a blocked item", () => {
 	test("sits after the tile, never inside it", () => {
 		const html = render([item("one", "Worn in a loadout.")]);

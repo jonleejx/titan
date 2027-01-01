@@ -1,7 +1,6 @@
 "use client";
 
 import type { OwnPet, PetFoodStock } from "@hype/contracts/pets/api";
-import { petPower } from "@hype/contracts/pets/battle";
 import {
 	EXPEDITION_MAX_PETS,
 	EXPEDITION_MOOD_BONUS,
@@ -17,6 +16,10 @@ import { ItemTile } from "@/components/items/item-tile";
 import { mealFor } from "../breeding/meal-for";
 import { useFeedPet } from "../pet-api";
 import { choiceOf, nameOf } from "../pet-choice";
+import { PetStatBars, PetStatLegend } from "../pet-stat-bars";
+
+/** Who the stats of each pet of the team are compared with. */
+const THE_OTHERS = "the best of the others";
 
 /** Gives a pet that lacks food for the trip a meal, right where it says so. */
 function Meal({
@@ -117,13 +120,21 @@ export function TeamSlots({
 										{nameOf(own)}
 									</p>
 									<p className="text-muted-foreground text-xs">
-										Strength {petPower(own.stats)}
-										<br />
 										{PET_MOOD_NAMES[own.mood]}
 										{place.moods.includes(own.mood)
 											? `, +${EXPEDITION_MOOD_BONUS}%`
 											: ""}
 									</p>
+									<PetStatBars
+										against={{
+											pets: team
+												.filter(({ id }) => id !== own.id)
+												.map(({ stats }) => stats),
+											who: THE_OTHERS,
+										}}
+										compact
+										stats={own.stats}
+									/>
 									{own.food < need ? (
 										<Meal foods={foods} need={need} own={own} />
 									) : null}
@@ -133,6 +144,7 @@ export function TeamSlots({
 					);
 				})}
 			</ul>
+			{team.length > 1 ? <PetStatLegend who={THE_OTHERS} /> : null}
 			<p className="text-muted-foreground text-xs">
 				Each pet eats {need}% food on this trip. Stronger pets have a better
 				chance.

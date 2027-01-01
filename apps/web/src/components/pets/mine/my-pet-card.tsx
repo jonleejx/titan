@@ -32,6 +32,7 @@ import { itemNow, useWishBusy } from "@/components/inventory/item-now";
 import { ItemTile } from "@/components/items/item-tile";
 
 import { choiceOf, nameOf } from "../pet-choice";
+import { PetStatBars } from "../pet-stat-bars";
 import { PetWearButton } from "../pet-wear-button";
 import { type MyPet, type PetStatusLine, tripHref } from "./mine-list";
 
@@ -200,6 +201,7 @@ function Facts({ line, own }: { line: PetStatusLine; own: OwnPet }) {
 					)}
 				</p>
 			</div>
+			<PetStatBars className="pt-1" compact stats={own.stats} />
 		</div>
 	);
 }

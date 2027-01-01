@@ -6,7 +6,7 @@ import { MEDAL_ITEM_TYPE } from "@hype/contracts/medal-items";
 import { MENTION_SOUND_SLOT_ID } from "@hype/contracts/mention-sounds";
 import { isMiniHatType } from "@hype/contracts/mini-hat-type";
 import { PET_SLOT_ID } from "@hype/contracts/pets";
-import { petLines } from "@hype/contracts/pets/words";
+import { petLinesByBars } from "@hype/contracts/pets/words";
 import { classOfLayer, presetOfLayer } from "@hype/contracts/preset-ids";
 import { unusualLine } from "@hype/contracts/unusual-effects";
 import { weaponClassOf } from "@hype/contracts/weapon-loadout";
@@ -116,7 +116,7 @@ function SlotChoices({
 const lineOf = (row: InventoryRow): string | null =>
 	[
 		row.level ? `Level ${row.level}` : "",
-		...(row.pet ? petLines(row.pet) : []),
+		...(row.pet ? petLinesByBars(row.pet) : []),
 		// Each hat is a copy of its own, and only its effect tells two apart.
 		row.unusual && isMiniHatType(row.type) ? unusualLine(row.unusual) : "",
 		row.favourite ? "Favourite" : "",

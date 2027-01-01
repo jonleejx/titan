@@ -14,6 +14,7 @@ import { countLabel } from "@/lib/format";
 
 import { PETS_KEY, useAwayPets } from "../pet-api";
 import { choiceOf, nameOf } from "../pet-choice";
+import { PetStatBars } from "../pet-stat-bars";
 
 /** The pets of one species at home, and how many are somewhere else (#5941). */
 export function OwnPetsPanel({
@@ -53,6 +54,11 @@ export function OwnPetsPanel({
 									</span>
 								</span>
 							</Link>
+							<PetStatBars
+								className="px-1.5 pb-1.5"
+								compact
+								stats={pet.stats}
+							/>
 						</li>
 					))}
 				</ul>

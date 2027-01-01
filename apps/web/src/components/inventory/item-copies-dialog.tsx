@@ -14,6 +14,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { useEffect } from "react";
 import { ItemGridSkeleton, ItemTile } from "@/components/items/item-tile";
 import { UnusualEffectLine } from "@/components/items/unusual-look";
+import { PetStatBars } from "@/components/pets/pet-stat-bars";
 import { InfiniteEnd } from "@/components/site/infinite-list";
 import { firstLoadError, QueryState } from "@/components/site/query-state";
 import { useT } from "@/i18n/provider";
@@ -52,6 +53,11 @@ function CopyRow({ copy, onPick }: { copy: InventoryRow; onPick: () => void }) {
 							{rest.join(" · ")}
 						</span>
 					) : null}
+					<PetStatBars
+						className="mt-1 max-w-56"
+						compact
+						stats={copy.pet?.stats}
+					/>
 					{copy.unseen ? <span className="sr-only">{t("New")}</span> : null}
 				</span>
 				<ChevronRightIcon

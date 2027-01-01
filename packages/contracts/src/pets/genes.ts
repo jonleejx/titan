@@ -7,9 +7,11 @@
 // a new perk needs no change to stored pets, and breeding (step 2) can pick
 // from the hidden values that are already there. PET_COLOURS, PET_EFFECTS,
 // PET_MOODS and PET_PERKS only ever grow at the end: a gene is a place in them.
+import { PET_BATTLE_ROLL_MAX, PET_RARITIES } from "./battle-formula";
 import { PET_COLOURS, PET_EFFECTS, PET_SIZE_NORMAL } from "./gene-looks";
 import { type PetSizeLimits, type PetSpecies, petSkins } from "./species";
 
+export { PET_BATTLE_ROLL_MAX, PET_RARITIES } from "./battle-formula";
 export { PET_COLOURS, PET_EFFECTS, PET_SIZE_NORMAL } from "./gene-looks";
 
 export const PET_GENE_KEYS = [
@@ -36,15 +38,6 @@ export interface PetGene {
 
 export type PetGenes = Partial<Record<PetGeneKey, PetGene>>;
 
-/** The rarities a pet can have, by its strength gene (0 to 5). */
-export const PET_RARITIES = [
-	"Common",
-	"Uncommon",
-	"Rare",
-	"Epic",
-	"Legendary",
-	"Mythic",
-] as const;
 export type PetRarity = (typeof PET_RARITIES)[number];
 
 /** How often each rarity comes out of an egg, out of 1000. */
@@ -161,9 +154,6 @@ const OTHER_SKIN = 35;
 /** How many in a hundred have an effect and a second perk, by rarity. */
 const WITH_EFFECT = [2, 4, 8, 16, 35, 70] as const;
 const WITH_SECOND_PERK = [0, 15, 35, 60, 85, 100] as const;
-
-/** The highest roll of a battle stat (./battle-stats); the lowest is 1. */
-export const PET_BATTLE_ROLL_MAX = 15;
 
 /** The chances above in percent, for the published odds; lists go by rarity. */
 export const PET_ROLL_ODDS = {

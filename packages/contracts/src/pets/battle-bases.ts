@@ -176,7 +176,8 @@ export interface PetBattleStats {
 	health: number;
 }
 
-const BASES: ReadonlyMap<number, PetBattleStats> = new Map(
+/** The numbers of every species, by its number in pets.cfg. */
+export const PET_BATTLE_BASES: ReadonlyMap<number, PetBattleStats> = new Map(
 	PET_BATTLE_ROWS.map((row) => {
 		const [id, , attack, defence] = row.split("|").map(Number) as [
 			number,
@@ -193,4 +194,4 @@ const EVEN: PetBattleStats = { attack: 50, defence: 50, health: 50 };
 
 /** The numbers of a species, by its number in pets.cfg. */
 export const petBattleBase = (species: number): PetBattleStats =>
-	BASES.get(species) ?? EVEN;
+	PET_BATTLE_BASES.get(species) ?? EVEN;

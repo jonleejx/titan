@@ -151,6 +151,13 @@ describe("the box to take part", () => {
 		expect(page({ ...YOU, here: false })).toContain(STADIUM_TERMS);
 	});
 
+	test("shows how strong each guard is, and no stat nobody knows", () => {
+		const held = page(YOU, HELD);
+		expect(held).toContain("Strength 200 of ");
+		expect(held).not.toContain("Attack 0");
+		expect(held).toContain("63% food, fights at 81%");
+	});
+
 	test("says that one pet stays after a won battle", () => {
 		expect(BATTLE_TERMS).toContain("15% food");
 		expect(BATTLE_TERMS).toContain("the strongest of your pets");

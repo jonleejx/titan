@@ -2,6 +2,8 @@ import type { PetCopyView } from "@hype/contracts/pets/copy-view";
 import { type PetFact, petFacts } from "@hype/contracts/pets/words";
 import { cn } from "@hype/ui/lib/utils";
 
+import { PetStatBars } from "./pet-stat-bars";
+
 function Fact({ label, swatch, text }: PetFact) {
 	return (
 		<div className="min-w-0">
@@ -29,10 +31,13 @@ export function PetFacts({
 	pet: PetCopyView;
 }) {
 	return (
-		<dl className={cn("grid grid-cols-2 gap-x-4 gap-y-2", className)}>
-			{petFacts(pet).map((fact) => (
-				<Fact key={fact.label} {...fact} />
-			))}
-		</dl>
+		<div className={cn("space-y-3", className)}>
+			<PetStatBars stats={pet.stats} />
+			<dl className="grid grid-cols-2 gap-x-4 gap-y-2">
+				{petFacts(pet).map((fact) => (
+					<Fact key={fact.label} {...fact} />
+				))}
+			</dl>
+		</div>
 	);
 }

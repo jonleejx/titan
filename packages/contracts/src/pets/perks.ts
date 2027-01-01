@@ -1,6 +1,7 @@
 // Levels and perks of a pet (#1608). A perk is counted in tenths of a percent
 // (45 = 4.5 %), and all perks of a pet together never pass one cap. Nothing
 // counts while the owner is AFK: whoever pays a perk out checks that.
+import { PET_LEVEL_MAX, PET_LEVEL_XP } from "./battle-formula";
 import type { PetHunger } from "./care";
 import {
 	type PetGenes,
@@ -10,11 +11,7 @@ import {
 	petRarity,
 } from "./genes";
 
-/** XP a pet needs for level 1, 2, ... 10. One point is one minute it is worn in play. */
-export const PET_LEVEL_XP = [
-	0, 60, 180, 360, 600, 900, 1300, 1800, 2400, 3000,
-] as const;
-export const PET_LEVEL_MAX = PET_LEVEL_XP.length;
+export { PET_LEVEL_MAX, PET_LEVEL_XP } from "./battle-formula";
 
 /** The level, 1 to 10, `xp` gives. */
 export const petLevel = (xp: number): number =>

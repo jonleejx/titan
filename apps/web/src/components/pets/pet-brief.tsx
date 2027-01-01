@@ -3,8 +3,10 @@ import type { PetCopyView } from "@hype/contracts/pets/copy-view";
 import { petBrief } from "@hype/contracts/pets/words";
 import { cn } from "@hype/ui/lib/utils";
 
+import { PetStatBars } from "./pet-stat-bars";
+
 /**
- * One pet in a sentence (#1608), for a row that sells it: a hover card is not
+ * One pet in a sentence (#1608) over the bars of its stats (#6861), for a row that sells it: a hover card is not
  * enough there, because a phone and a keyboard have none. A span, so it also
  * fits inside the text of a confirmation.
  */
@@ -23,6 +25,7 @@ export function PetBrief({
 			)}
 		>
 			{petBrief(pet)}
+			<PetStatBars className="mt-1 max-w-56" compact stats={pet.stats} />
 		</span>
 	) : null;
 }

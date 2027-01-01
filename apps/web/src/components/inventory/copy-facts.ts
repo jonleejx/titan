@@ -4,7 +4,7 @@ import { plainText } from "@hype/contracts/colour-codes";
 import { formatSerial } from "@hype/contracts/item-history-limits";
 import { paintLine } from "@hype/contracts/item-paint";
 import { quoted } from "@hype/contracts/item-tags";
-import { petLines } from "@hype/contracts/pets/words";
+import { petLinesByBars } from "@hype/contracts/pets/words";
 import { SHINY_LABEL } from "@hype/contracts/shiny";
 import { strangeLine } from "@hype/contracts/strange";
 import { unusualLine } from "@hype/contracts/unusual-effects";
@@ -34,11 +34,14 @@ type CopyLike = Pick<
 	| "wrap"
 > & { favourite?: boolean };
 
-/** "Level 42", "#8,476,412", "Paint Color: Pink as Hell"; its name if none. */
+/**
+ * "Level 42", "#8,476,412", "Paint Color: Pink as Hell"; its name if none. The
+ * stats of a pet are not in them: whoever shows these draws PetStatBars too.
+ */
 export function copyFacts(copy: CopyLike): string[] {
 	const facts = [
 		copy.customName ? quoted(copy.customName) : null,
-		...(copy.pet ? petLines(copy.pet) : []),
+		...(copy.pet ? petLinesByBars(copy.pet) : []),
 		copy.head ? headLabel(copy.head) : null,
 		typeof copy.level === "number" ? `Level ${copy.level}` : null,
 		copy.opensAt ? opensInText(copy.opensAt) : null,

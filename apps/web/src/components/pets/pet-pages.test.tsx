@@ -130,6 +130,7 @@ describe("the facts of a pet", () => {
 		}
 		expect(html).toContain("<dl");
 		expect(html).not.toContain("Parents");
+		expect(html).toContain("Attack 60 of ");
 	});
 
 	test("stand in the item window, without the button that wears any copy", () => {
@@ -338,7 +339,14 @@ describe("before a pet or an egg is bought", () => {
 			/>
 		);
 		expect(html.split("<li").length - 1).toBe(1);
-		for (const text of ["Seal", "Rex", "Level 4", "Playful", "+2.7% XP"]) {
+		for (const text of [
+			"Seal",
+			"Rex",
+			"Level 4",
+			"Playful",
+			"+2.7% XP",
+			"Attack 60 of ",
+		]) {
 			expect(html).toContain(text);
 		}
 		expect(

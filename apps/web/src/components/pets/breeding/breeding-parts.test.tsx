@@ -163,6 +163,28 @@ describe("why a pet can't breed", () => {
 			expect(slot(null)).toContain(part);
 		}
 	});
+
+	test("has the bars of its stats, against the other pet's (#6861)", () => {
+		const slot = (other: OwnPet | null) =>
+			html(
+				<ParentSlot
+					foods={[]}
+					loading={false}
+					onPick={undefined}
+					other={other}
+					own={pet()}
+					place="first"
+					reason={null}
+				/>
+			);
+		const stats = { attack: 50, defence: 48, health: 60 };
+		expect(slot(null)).toContain("Attack 60 of ");
+		expect(slot(null)).not.toContain("the other pet");
+		const both = slot(pet({ id: "max", stats }));
+		expect(both).toContain(", 10 more than the other pet");
+		expect(both).toContain(", the same as the other pet");
+		expect(both).toContain(", 8 less than the other pet");
+	});
 });
 
 describe("the meal for a hungry pet", () => {

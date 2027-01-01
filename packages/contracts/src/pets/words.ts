@@ -7,7 +7,6 @@
 import { formatSerial } from "../item-history-limits";
 import { quoted } from "../item-tags";
 import { petAgeWords, petBirthdayText } from "./age";
-import { petPower } from "./battle";
 import type { PetHunger } from "./care";
 import type { PetCopyView, PetPerkAmount } from "./copy-view";
 import { petGenderText } from "./gender";
@@ -155,24 +154,19 @@ function lifeOf(pet: PetCopyView, now: Date) {
 	};
 }
 
-/** Its battle stats; none in a result that was kept from before them. */
-const battleFacts = ({ stats }: Partial<PetCopyView>): PetFact[] =>
-	stats
-		? [
-				{ label: "Strength", text: String(petPower(stats)) },
-				{ label: "Attack", text: String(stats.attack) },
-				{ label: "Defence", text: String(stats.defence) },
-				{ label: "Health", text: String(stats.health) },
-			]
-		: [];
-
-/** The same as one line: "Attack 87, Defence 75, Health 108". */
+/**
+ * "Attack 87, Defence 75, Health 108"; "" in a result that was kept from before
+ * them.
+ */
 const battleLine = ({ stats }: Partial<PetCopyView>): string =>
 	stats
 		? `Attack ${stats.attack}, Defence ${stats.defence}, Health ${stats.health}`
 		: "";
 
-/** Everything to know about a pet, a label and a value each. */
+/**
+ * Everything to know about a pet, a label and a value each, but for its battle
+ * stats: those are bars (#6861).
+ */
 export function petFacts(pet: PetCopyView, now = new Date()): PetFact[] {
 	const life = lifeOf(pet, now);
 	const facts: PetFact[] = [
@@ -182,7 +176,6 @@ export function petFacts(pet: PetCopyView, now = new Date()): PetFact[] {
 		{ label: "Gender", text: life.gender },
 		{ label: "Rarity", text: pet.rarity },
 		{ label: "Level", text: String(pet.level) },
-		...battleFacts(pet),
 		{ label: "Age", text: life.age },
 		{ label: "Birthday", text: life.birthday },
 		{ label: "Hunger", text: petHungerWords(pet.hunger) },
@@ -206,11 +199,7 @@ export function petFacts(pet: PetCopyView, now = new Date()): PetFact[] {
 	return facts.filter((fact) => fact.text !== "");
 }
 
-/**
- * The same in a few short lines, for a card or a sentence that already has the
- * species and the rarity as the item's name and quality.
- */
-export function petLines(pet: PetCopyView, now = new Date()): string[] {
+function linesOf(pet: PetCopyView, now: Date, battle: string): string[] {
 	const { age, gender, litters } = lifeOf(pet, now);
 	const colour = petColourName(pet.colour);
 	const effect = petEffectName(pet.effect);
@@ -220,7 +209,7 @@ export function petLines(pet: PetCopyView, now = new Date()): string[] {
 		pet.title ? `Titled ${quoted(pet.title)}` : "",
 		[gender, age.toLowerCase()].filter(Boolean).join(", "),
 		`Level ${pet.level}, ${PET_MOOD_NAMES[pet.mood]}`,
-		battleLine(pet),
+		battle,
 		petHungerWords(pet.hunger),
 		pet.perks.length > 0 ? petPerksText(pet.perks) : "",
 		colour ? `Colour: ${colour}` : "",
@@ -234,6 +223,21 @@ export function petLines(pet: PetCopyView, now = new Date()): string[] {
 	].filter(Boolean);
 }
 
-/** The same as one sentence: `Named "Rex", ♀ Female, 12 days old, Level 3, Calm, Fed`. */
+/**
+ * The same in a few short lines, for a sentence that already has the species and
+ * the rarity as the item's name and quality. Plain text has no bars, so the
+ * battle stats are in it.
+ */
+export const petLines = (pet: PetCopyView, now = new Date()): string[] =>
+	linesOf(pet, now, battleLine(pet));
+
+/** Those lines without the battle stats, next to the bars of them (#6861). */
+export const petLinesByBars = (pet: PetCopyView, now = new Date()): string[] =>
+	linesOf(pet, now, "");
+
+/**
+ * Those as one sentence, over the bars: `Named "Rex", ♀ Female, 12 days old,
+ * Level 3, Calm, Fed`.
+ */
 export const petBrief = (pet: PetCopyView, now = new Date()): string =>
-	petLines(pet, now).join(", ");
+	petLinesByBars(pet, now).join(", ");

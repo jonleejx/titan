@@ -24,6 +24,11 @@ import { asPresent, insideOf } from "@/components/items/present";
 import { ShinyMark } from "@/components/items/shiny-mark";
 import { WearMark } from "@/components/items/weapon-wear";
 import { ColouredText } from "@/components/name-tags/coloured-text";
+import {
+	type KnownStats,
+	PetStatBars,
+	PetStatLegend,
+} from "@/components/pets/pet-stat-bars";
 
 import type { PickerItem } from "./model";
 import { useChunks } from "./use-chunks";
@@ -97,6 +102,26 @@ function TileName({ blocked, item }: { blocked: boolean; item: PickerItem }) {
 	);
 }
 
+/** Who the stats of a pet in the list are compared with. */
+const THE_PICKED = "the best you picked";
+
+interface PickedPet {
+	id: string;
+	stats: KnownStats;
+}
+
+/** The stats of the pets among these that are picked. */
+const pickedPets = (
+	items: readonly PickerItem[],
+	picked: ReadonlySet<string>
+): PickedPet[] =>
+	picked.size === 0
+		? []
+		: items.flatMap((item) => {
+				const stats = picked.has(item.id) && asPresent(item).pet?.stats;
+				return stats ? [{ id: item.id, stats }] : [];
+			});
+
 /** What lies on the picture: the Shiny mark, the durability and the gift marks. */
 function TileMarks({ item }: { item: PickerItem }) {
 	const { shiny, wear } = asPresent(item);
@@ -123,6 +148,7 @@ function PickerTile<T extends PickerItem>({
 	meta,
 	onLook,
 	onToggle,
+	pets,
 }: {
 	/** A tap adds a copy; TakeOneChip shows how many instead of the check. */
 	counted: boolean;
@@ -131,6 +157,8 @@ function PickerTile<T extends PickerItem>({
 	meta?: ReactNode;
 	onLook?: (on: boolean) => void;
 	onToggle: () => void;
+	/** The picked pets: this one is compared with the others of them. */
+	pets: readonly PickedPet[];
 }) {
 	const reasonId = useId();
 	const blocked = Boolean(item.blocked);
@@ -187,6 +215,18 @@ function PickerTile<T extends PickerItem>({
 					{meta}
 				</span>
 			) : null}
+			{shown.pet ? (
+				<PetStatBars
+					against={{
+						pets: pets
+							.filter(({ id }) => id !== item.id)
+							.map(({ stats }) => stats),
+						who: THE_PICKED,
+					}}
+					compact
+					stats={shown.pet.stats}
+				/>
+			) : null}
 			{blocked ? (
 				<span
 					className="line-clamp-3 text-[11px] text-muted-foreground leading-tight"
@@ -214,6 +254,7 @@ function PickerTile<T extends PickerItem>({
  * grid scrolls near (useChunks), so thousands of items stay fast.
  */
 export function PickerGrid<T extends PickerItem>({
+	all,
 	blockedAction,
 	items,
 	picked,
@@ -223,6 +264,8 @@ export function PickerGrid<T extends PickerItem>({
 	steps,
 	className,
 }: {
+	/** Everything to pick from, when `items` are only what a search found. */
+	all?: readonly T[] | null;
 	/** Under a blocked tile, which takes no tap itself. */
 	blockedAction?: (item: T) => ReactNode;
 	items: readonly T[];
@@ -237,8 +280,17 @@ export function PickerGrid<T extends PickerItem>({
 	className?: string;
 }) {
 	const { end, more, shown } = useChunks<HTMLLIElement, T>(items);
+	const pets = pickedPets(all ?? items, picked);
+	// Before the first pick too: tiles that move under a finger get the wrong tap.
+	const compares =
+		items.length > 1 && items.every((item) => asPresent(item).pet?.stats);
 	return (
 		<ul className={cn(PICKER_GRID, className)}>
+			{compares ? (
+				<li className="col-span-full px-1">
+					<PetStatLegend who={THE_PICKED} />
+				</li>
+			) : null}
 			{shown.map((item) => (
 				<li className="relative min-w-0" key={item.id}>
 					<PickerTile
@@ -247,6 +299,7 @@ export function PickerGrid<T extends PickerItem>({
 						meta={meta?.(item)}
 						onLook={(on) => onLook?.(on ? item : null)}
 						onToggle={() => onToggle(item)}
+						pets={pets}
 						picked={picked.has(item.id)}
 					/>
 					{steps && picked.has(item.id) ? (

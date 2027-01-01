@@ -178,6 +178,7 @@ function Results<T extends PickerItem>({
 				<NoMatch onClear={picker.reset} />
 			) : (
 				<PickerGrid
+					all={items}
 					blockedAction={props.blockedAction}
 					items={picker.results}
 					meta={props.meta}

@@ -7,33 +7,19 @@ import { type PetBattleStats, petBattleBase } from "./battle-bases";
 import {
 	PET_BATTLE_ROLL_MAX,
 	PET_RARITIES,
-	type PetGenes,
-	type PetMood,
-	petMood,
-	petRarity,
-} from "./genes";
+	petBattleFrom,
+} from "./battle-formula";
+import { type PetGenes, petMood, petRarity } from "./genes";
 import { petLevel } from "./perks";
+
+export {
+	PET_BATTLE_LEVEL_PCT,
+	PET_BATTLE_MOODS,
+	PET_BATTLE_RARITY_PCT,
+} from "./battle-formula";
 
 /** The genes with a roll of 1 to PET_BATTLE_ROLL_MAX, in this order for good. */
 export const PET_BATTLE_GENES = ["attack", "defence", "health"] as const;
-
-/** Percent more of all three with each level after the first. */
-export const PET_BATTLE_LEVEL_PCT = 5;
-
-/** Percent more of all three with each step of rarity above Common. */
-export const PET_BATTLE_RARITY_PCT = 2;
-
-/** Percent more by personality: one stat by ten or two by five. */
-export const PET_BATTLE_MOODS: Readonly<
-	Record<PetMood, Readonly<Partial<PetBattleStats>>>
-> = {
-	brave: { attack: 10 },
-	calm: { defence: 10 },
-	curious: { attack: 5, defence: 5 },
-	lazy: { health: 10 },
-	playful: { attack: 5, health: 5 },
-	shy: { defence: 5, health: 5 },
-};
 
 /** A roll that follows from the moment a pet hatched, so it never changes. */
 const rollFrom = (born: number, at: number): number =>
@@ -66,23 +52,17 @@ export function withBattleGenes({
 export function petBattleStats(
 	pet: Pick<PetCopy, "born" | "genes" | "species"> & { xp?: number | null }
 ): PetBattleStats {
-	const base = petBattleBase(pet.species);
 	const genes = withBattleGenes(pet);
-	const mood = PET_BATTLE_MOODS[petMood(genes)];
-	const level = 100 + (petLevel(pet.xp ?? 0) - 1) * PET_BATTLE_LEVEL_PCT;
-	const rarity =
-		100 + PET_RARITIES.indexOf(petRarity(genes)) * PET_BATTLE_RARITY_PCT;
-	const stat = (key: keyof PetBattleStats): number =>
-		Math.round(
-			((base[key] + (genes[key]?.shown ?? 0)) *
-				level *
-				rarity *
-				(100 + (mood[key] ?? 0))) /
-				1_000_000
-		);
-	return {
-		attack: stat("attack"),
-		defence: stat("defence"),
-		health: stat("health"),
-	};
+	const rollOf = (key: keyof PetBattleStats): number => genes[key]?.shown ?? 0;
+	return petBattleFrom({
+		base: petBattleBase(pet.species),
+		level: petLevel(pet.xp ?? 0),
+		mood: petMood(genes),
+		rarity: PET_RARITIES.indexOf(petRarity(genes)),
+		rolls: {
+			attack: rollOf("attack"),
+			defence: rollOf("defence"),
+			health: rollOf("health"),
+		},
+	});
 }

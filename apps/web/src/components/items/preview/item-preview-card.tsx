@@ -16,6 +16,7 @@ import { withCurrency } from "@/components/core/currency-amount";
 import { BrokenMark, brokenArt } from "@/components/items/broken-mark";
 import { ShinyMark } from "@/components/items/shiny-mark";
 import { ColouredText, plainText } from "@/components/name-tags/coloured-text";
+import { LazyPetStatBars } from "@/components/pets/pet-stat-bars-lazy";
 import { WishButton } from "@/components/wishlist/wish-button";
 import { GiftGlyph } from "../gift-badge";
 import { InsideRow } from "../inside-row";
@@ -200,6 +201,10 @@ export function ItemPreviewCard({ item: given }: { item: PreviewItem }) {
 					))}
 				</ul>
 			) : null}
+			<LazyPetStatBars
+				className="dark item-tip-extra mx-auto max-w-56"
+				stats={item.pet?.stats}
+			/>
 			{unusualCopies ? (
 				<ul className="item-tip-lines">
 					<li data-tone="unusual">{unusualCopies}</li>
