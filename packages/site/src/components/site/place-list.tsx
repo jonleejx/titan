@@ -28,6 +28,8 @@ export interface PlaceListProps {
 	fits: Fits;
 	/** The menus, top to bottom. */
 	headings: readonly PlaceHeading[];
+	/** The subitem a page goes with, a step further in under it. */
+	headOf?: (id: string) => string | undefined;
 	/** The open page's item: it moves, but always shows. */
 	here?: string | null;
 	itemOf: (id: string) => PlaceItem | undefined;
@@ -48,6 +50,7 @@ export interface PlaceListProps {
 export function PlaceList({
 	fits,
 	headings,
+	headOf,
 	here = null,
 	itemOf,
 	locked,
@@ -61,7 +64,13 @@ export function PlaceList({
 	/** Read out after a change: the list moves in silence otherwise. */
 	const [said, setSaid] = useState("");
 	const itemsIn = (place: string) => places[place]?.all ?? [];
-	const rows = placeRows(headings, itemsIn, (id) => itemOf(id)?.group, open);
+	const rows = placeRows(
+		headings,
+		itemsIn,
+		(id) => itemOf(id)?.group,
+		open,
+		headOf
+	);
 	const titleOf = (id: string) => itemOf(id)?.title ?? "";
 
 	// A row that changes menus is a new element, so its grip has to take the
@@ -160,6 +169,7 @@ export function PlaceList({
 			const expanded = subitems.length > 0 && open.has(id);
 			return (
 				<PlaceRow
+					deep={level === 1 && headOf?.(id) !== undefined}
 					drag={drag?.id === id ? drag : null}
 					expanded={expanded}
 					here={here === id}

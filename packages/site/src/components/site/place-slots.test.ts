@@ -210,3 +210,63 @@ describe("in and out, for the keys and the row's menu", () => {
 		expect(slotUnder(help, "menu.help", fits)).toBeNull();
 	});
 });
+
+describe("a subitem with pages of its own (#6860)", () => {
+	const places: Record<string, string[]> = {
+		inside: ["pets", "mine", "boards", "weapons"],
+		main: ["inventory", "shop"],
+	};
+	const rows = placeRows(
+		[{ id: "main", title: "Sidebar" }],
+		(place) => places[place] ?? [],
+		(id) => (id === "inventory" ? "inside" : undefined),
+		new Set(["inventory"]),
+		(id) => (id === "mine" || id === "boards" ? "pets" : undefined)
+	);
+
+	test("nothing lands between it and its pages", () => {
+		expect(spots(rows, "shop")).toEqual([
+			"main:null",
+			"inside:null",
+			"inside:boards",
+			"inside:weapons",
+			"main:inventory",
+		]);
+	});
+
+	test("it takes its pages along", () => {
+		expect(spots(rows, "pets")).toEqual([
+			"main:null",
+			"inside:null",
+			"inside:weapons",
+			"main:inventory",
+			"main:shop",
+		]);
+	});
+
+	test("its pages can change places among themselves", () => {
+		expect(spots(rows, "mine")).toEqual([
+			"main:null",
+			"inside:null",
+			"inside:pets",
+			"inside:boards",
+			"inside:weapons",
+			"main:inventory",
+			"main:shop",
+		]);
+	});
+
+	test("every row finds the spot it is on", () => {
+		for (const [id, spot] of [
+			["pets", "inside:null"],
+			["mine", "inside:pets"],
+			["boards", "inside:mine"],
+			["weapons", "inside:boards"],
+			["shop", "main:inventory"],
+		] as const) {
+			expect(spots(rows, id)[slotNow(rows, id, slotsFor(rows, id, fits))]).toBe(
+				spot
+			);
+		}
+	});
+});

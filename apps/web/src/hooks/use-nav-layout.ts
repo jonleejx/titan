@@ -10,6 +10,7 @@ import {
 
 import { useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api-client";
+import { withDex } from "@/lib/nav-dex";
 import {
 	editTime,
 	NAV_COOKIE,
@@ -38,36 +39,41 @@ const notify = () => {
 
 /** undefined: the cookie has not been read yet. */
 let saved: SavedNav | null | undefined;
+/** The cookie `saved` is from. */
+let source = "";
 
-function cookieValue(): string | undefined {
+function cookieValue(): string {
 	const pair = document.cookie
 		.split("; ")
 		.find((part) => part.startsWith(`${NAV_COOKIE}=`));
-	return pair?.slice(NAV_COOKIE.length + 1);
+	return pair?.slice(NAV_COOKIE.length + 1) ?? "";
+}
+
+function takeCookie(value: string): SavedNav | null {
+	source = value;
+	saved = withDex(parseNav(value));
+	return saved;
 }
 
 /** The sidebar layout in this browser now (outside React). */
 export function readNav(): SavedNav | null {
-	if (saved === undefined) {
-		saved = parseNav(cookieValue());
-	}
-	return saved;
+	return saved === undefined ? takeCookie(cookieValue()) : saved;
 }
 
 /** Puts a layout in place at once, here and in the cookie. */
 export function writeNav(next: SavedNav | null) {
 	saved = next;
+	source = next ? serializeNav(next) : "";
 	// biome-ignore lint/suspicious/noDocumentCookie: the Cookie Store API is not in every supported browser yet.
-	document.cookie = `${NAV_COOKIE}=${next ? serializeNav(next) : ""}; path=/; max-age=${next ? NAV_COOKIE_MAX_AGE : 0}; samesite=lax`;
+	document.cookie = `${NAV_COOKIE}=${source}; path=/; max-age=${next ? NAV_COOKIE_MAX_AGE : 0}; samesite=lax`;
 	notify();
 }
 
 /** Another tab may have changed the menu: takes over what the cookie says. */
 export function rereadNav() {
 	const value = cookieValue();
-	const before = readNav();
-	if ((value ?? "") !== (before ? serializeNav(before) : "")) {
-		saved = parseNav(value);
+	if (saved !== undefined && value !== source) {
+		takeCookie(value);
 		notify();
 	}
 }

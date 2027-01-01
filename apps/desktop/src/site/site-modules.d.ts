@@ -196,6 +196,7 @@ declare module "@hype/site/components/site/place-list" {
 	export interface PlaceListProps {
 		fits: (id: string, place: string) => boolean;
 		headings: readonly PlaceHeading[];
+		headOf?: (id: string) => string | undefined;
 		here?: string | null;
 		itemOf: (id: string) => PlaceItem | undefined;
 		locked: ReadonlySet<string>;

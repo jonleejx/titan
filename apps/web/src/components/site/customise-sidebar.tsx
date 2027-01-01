@@ -1,5 +1,6 @@
 "use client";
 
+import type { NavLayout } from "@hype/contracts/nav-layout";
 import {
 	fitsPlace,
 	hideInPlace,
@@ -16,11 +17,12 @@ import { useEffect, useRef } from "react";
 import { LogoMark } from "@/components/site/logo";
 import { PlaceList } from "@/components/site/place-list";
 import type { PlaceItem } from "@/components/site/place-row";
-import { NAV_RULES, submenuOf } from "@/config/nav-places";
+import { submenuOf, VISITOR_RULES } from "@/config/nav-places";
 import { useMe } from "@/hooks/use-me";
 import { closeCustomise, useEditNav, useNav } from "@/hooks/use-nav-layout";
 import { useNavPlaces } from "@/hooks/use-nav-places";
 import { useT } from "@/i18n/provider";
+import { editAsVisitor } from "@/lib/nav-dex";
 import { emptyLayout } from "@/lib/nav-layout";
 
 const HELP =
@@ -38,10 +40,21 @@ const TitanIcon = ({ className }: { className?: string }) => (
 function CustomiseList({ roomy = false }: { roomy?: boolean }) {
 	const t = useT();
 	const nav = useNavPlaces();
-	const edit = useEditNav();
+	const save = useEditNav();
 	const signedIn = Boolean(useMe().data);
+	const { rules } = nav;
+	/** A change to item `id`. */
+	const edit = (
+		id: string,
+		change: (layout: NavLayout | null, now: Date) => NavLayout | null
+	) =>
+		save((layout, now) =>
+			rules === VISITOR_RULES
+				? editAsVisitor(layout, id, (own) => change(own, now))
+				: change(layout, now)
+		);
 	const itemOf = (id: string): PlaceItem | undefined => {
-		const group = NAV_RULES.holds?.[id];
+		const group = rules.holds?.[id];
 		const menu = submenuOf(id);
 		if (menu) {
 			return {
@@ -55,17 +68,18 @@ function CustomiseList({ roomy = false }: { roomy?: boolean }) {
 	};
 	return (
 		<PlaceList
-			fits={(id, place) => fitsPlace(NAV_RULES, id, place)}
+			fits={(id, place) => fitsPlace(rules, id, place)}
 			headings={[
 				{ id: "main", title: roomy ? t("Menu") : t("Sidebar") },
 				{ id: "menu", title: signedIn ? t("Account menu") : t("Explore") },
 			]}
+			headOf={nav.headOf}
 			here={nav.here}
 			itemOf={itemOf}
 			locked={nav.locked}
 			onHide={(id, hidden) =>
-				edit((layout, now) =>
-					hideInPlace(layout, NAV_RULES, {
+				edit(id, (layout, now) =>
+					hideInPlace(layout, rules, {
 						hidden,
 						id,
 						locked: nav.locked,
@@ -74,7 +88,7 @@ function CustomiseList({ roomy = false }: { roomy?: boolean }) {
 				)
 			}
 			onMove={(id, to) =>
-				edit((layout, now) => movePlace(layout, NAV_RULES, { ...to, id, now }))
+				edit(id, (layout, now) => movePlace(layout, rules, { ...to, id, now }))
 			}
 			places={nav.places}
 			roomy={roomy}
@@ -91,10 +105,11 @@ function ResetButton({
 }) {
 	const edit = useEditNav();
 	const layout = useNav()?.layout ?? null;
+	const { rules } = useNavPlaces();
 	return (
 		<Button
 			className={className}
-			disabled={isDefaultPlaces(layout, NAV_RULES)}
+			disabled={isDefaultPlaces(layout, rules)}
 			onClick={() => edit((_, now) => emptyLayout(now))}
 			variant="secondary"
 		>

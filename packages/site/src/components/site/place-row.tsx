@@ -40,6 +40,8 @@ const ICON_BUTTON =
 interface RowProps {
 	/** The subitems of an open main item, under its row. */
 	children?: ReactNode;
+	/** A page of the subitem above it: one more step in. */
+	deep?: boolean;
 	/** How far it is dragged. */
 	drag: { dx: number; dy: number } | null;
 	expanded: boolean;
@@ -201,6 +203,7 @@ function EyeButton({
 
 export function PlaceRow({
 	children,
+	deep = false,
 	drag,
 	expanded,
 	here,
@@ -253,6 +256,7 @@ export function PlaceRow({
 						(roomy
 							? "pl-5 font-medium text-[15px]"
 							: "pl-4 font-medium text-sm"),
+					deep && (roomy ? "pl-10" : "pl-8"),
 					into && "bg-brand/15",
 					!(dragged || into) && "hover:bg-foreground/[0.05]"
 				)}

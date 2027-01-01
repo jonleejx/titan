@@ -1,7 +1,7 @@
 import { ACCOUNT_MENU_ROWS } from "./account-menu";
 import { MAIN_TAB_HREFS } from "./main-tabs";
 import { navGroups } from "./nav-groups";
-import type { NavEntry, NavGroup, NavItem } from "./nav-types";
+import type { NavChild, NavEntry, NavGroup, NavItem } from "./nav-types";
 
 export { navGroups } from "./nav-groups";
 export {
@@ -34,7 +34,8 @@ export const PLAY_HREF = "/servers";
  * The rail's first level after the main tabs (#742, revised 18 Dec): one
  * short list, most used first, with no section names or dividers. The
  * Outpost comes right after the Market, and the Loadout and the Bank between
- * the Inventory and the Shop (#1635). Guilds only shows while the API serves guilds. Home,
+ * the Inventory and the Shop (#1635). Petdex and Weapondex are subitems of the
+ * Inventory (INVENTORY_DEX, #6860). Guilds only shows while the API serves guilds. Home,
  * Search and the main tabs (Community, Chat and Market: main-tabs.ts; Stats,
  * Maps and Events sit under Community) come first. The bell sits beside the
  * account button (rail-account.tsx, the phone bar), Studio in the account
@@ -53,8 +54,6 @@ export const PRIMARY_NAV_HREFS: readonly string[] = [
 	"/contracts",
 	"/battlepass",
 	"/inventory",
-	"/pets",
-	"/weapons",
 	"/loadout",
 	"/bank",
 	"/shop",
@@ -64,22 +63,52 @@ export const PRIMARY_NAV_HREFS: readonly string[] = [
 ];
 
 /**
+ * Petdex and Weapondex: the first subitems of the Inventory (#6860), sections
+ * with an address and tabs of their own. A visitor does not see the Inventory,
+ * so they stand in its place (VISITOR_RULES in nav-places.ts).
+ */
+export const INVENTORY_DEX: readonly string[] = ["/pets", "/weapons"];
+export const INVENTORY_HREF = "/inventory";
+
+/**
  * Home, then Search, have their own place at the top of the rail and the
  * drawer, and the main tabs right under them (nav-list.tsx).
  */
 const isPrimary = (item: NavEntry) =>
 	PRIMARY_NAV_HREFS.includes(item.href) ||
+	INVENTORY_DEX.includes(item.href) ||
 	MAIN_TAB_HREFS.has(item.href) ||
 	item.href === "/search" ||
 	item.href === "/";
 
-/** Rail entries of the first level, in `PRIMARY_NAV_HREFS` order. */
-export const primaryNav: NavItem[] = PRIMARY_NAV_HREFS.flatMap((href) =>
-	navGroups.flatMap((group) =>
-		group.items.filter(
-			(item): item is NavItem => !item.external && item.href === href
+/** The catalog items at these addresses, in this order. */
+const catalogItems = (hrefs: readonly string[]): NavItem[] =>
+	hrefs.flatMap((href) =>
+		navGroups.flatMap((group) =>
+			group.items.filter(
+				(item): item is NavItem => !item.external && item.href === href
+			)
 		)
-	)
+	);
+
+/** Petdex and Weapondex as the catalog has them, with their pages. */
+export const dexNav: NavItem[] = catalogItems(INVENTORY_DEX);
+
+/** An item as a subitem of another one, its pages under it. */
+const asChild = ({ children, external: _, ...item }: NavItem): NavChild => ({
+	...item,
+	pages: children,
+});
+
+/** Rail entries of the first level, in `PRIMARY_NAV_HREFS` order. */
+export const primaryNav: NavItem[] = catalogItems(PRIMARY_NAV_HREFS).map(
+	(item) =>
+		item.href === INVENTORY_HREF
+			? {
+					...item,
+					children: [...dexNav.map(asChild), ...(item.children ?? [])],
+				}
+			: item
 );
 
 /** "More" names a few catalog groups for what is left of them in the rail. */

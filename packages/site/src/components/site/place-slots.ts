@@ -6,6 +6,8 @@
 export interface PlaceRow {
 	/** The place this row holds its subitems in, also without any. */
 	group?: string;
+	/** The subitem right above it that it belongs to (My pets, to Petdex). */
+	head?: string;
 	/** The item's id; a heading's is the place it names. */
 	id: string;
 	kind: "heading" | "item";
@@ -41,14 +43,26 @@ export type Fits = (id: string, place: string) => boolean;
 export const rowKey = (row: Pick<PlaceRow, "id" | "kind">) =>
 	row.kind === "heading" ? `#${row.id}` : row.id;
 
-/** A dragged main item takes its open subitems along. */
+/**
+ * The rows `id` can land behind. A dragged main item takes its open subitems
+ * along, a subitem its own pages. Nothing else lands between a subitem and its
+ * pages: of those only the last row is left.
+ */
 const others = (rows: readonly PlaceRow[], id: string) => {
 	const own = rows.find((row) => row.kind === "item" && row.id === id);
-	return rows.filter(
-		(row) =>
-			row.kind === "heading" ||
-			(row.id !== id && (!own?.group || row.place !== own.group))
-	);
+	const isInside = (row: PlaceRow, next: PlaceRow | undefined) =>
+		next?.head !== undefined &&
+		next.head !== own?.head &&
+		(next.head === row.id || next.head === row.head);
+	return rows
+		.filter(
+			(row) =>
+				row.kind === "heading" ||
+				(row.id !== id &&
+					row.head !== id &&
+					(!own?.group || row.place !== own.group))
+		)
+		.filter((row, index, left) => !isInside(row, left[index + 1]));
 };
 
 /** Every spot `id` can land on, top to bottom, the one it is on included. */
@@ -271,7 +285,8 @@ export function placeRows(
 	headings: readonly PlaceHeading[],
 	itemsOf: (place: string) => readonly string[],
 	groupOf: (id: string) => string | undefined,
-	open: ReadonlySet<string>
+	open: ReadonlySet<string>,
+	headOf: (id: string) => string | undefined = () => undefined
 ): PlaceRow[] {
 	return headings.flatMap(({ id: place }) => [
 		{ id: place, kind: "heading" as const, level: 0 as const, place },
@@ -286,6 +301,7 @@ export function placeRows(
 				{ group, id, kind: "item", level: 0, open: isOpen, pages, place },
 				...(isOpen ? pages : []).map(
 					(page): PlaceRow => ({
+						head: headOf(page),
 						id: page,
 						kind: "item",
 						level: 1,

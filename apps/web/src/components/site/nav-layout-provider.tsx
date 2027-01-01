@@ -13,6 +13,7 @@ import {
 	writeNav,
 } from "@/hooks/use-nav-layout";
 import { api } from "@/lib/api-client";
+import { withDex } from "@/lib/nav-dex";
 import { type SavedNav, settleNav } from "@/lib/nav-layout";
 
 /**
@@ -34,7 +35,7 @@ function useNavLayoutSync() {
 		}
 		const next = settleNav(readNav(), data.web, owner);
 		if (next === "take") {
-			writeNav(data.web ? { layout: data.web, owner } : null);
+			writeNav(withDex(data.web && { layout: data.web, owner }));
 		} else if (next === "push") {
 			pushNav(owner);
 		}
@@ -59,5 +60,5 @@ export function NavLayoutProvider({
 	saved: SavedNav | null;
 }) {
 	useNavLayoutSync();
-	return <InitialNav value={saved}>{children}</InitialNav>;
+	return <InitialNav value={withDex(saved)}>{children}</InitialNav>;
 }

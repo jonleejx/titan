@@ -4,6 +4,7 @@ import { describe, expect, test } from "bun:test";
 import type { NavLayout } from "./nav-layout";
 import {
 	arrangePlaces,
+	headsOf,
 	hideInPlace,
 	isDefaultPlaces,
 	movePlace,
@@ -266,4 +267,95 @@ test("hideInPlace: not a locked item, and only once", () => {
 	expect(hideInPlace(once, rules, { hidden: true, id: "help" })).toBe(once);
 	const shown = hideInPlace(once, rules, { hidden: false, id: "help" });
 	expect(isDefaultPlaces(shown, rules)).toBe(true);
+});
+
+describe("a subitem with pages of its own (#6860)", () => {
+	const INSIDE = placeIn("inventory");
+	const PETS = placeIn("pets");
+	const dex: PlaceRules = {
+		holds: { inventory: INSIDE, pets: PETS, shop: placeIn("shop") },
+		places: {
+			main: ["inventory", "shop"],
+			[INSIDE]: ["pets", "weapons", "tickets"],
+			[PETS]: ["mine", "boards"],
+			[placeIn("shop")]: [],
+		},
+	};
+	const go = (
+		layout: NavLayout | null,
+		id: string,
+		place: string,
+		after: string | null
+	) => movePlace(layout, dex, { after, id, now: NOW, place });
+	const list = (layout: NavLayout | null, place = INSIDE) =>
+		arrangePlaces(layout, dex)[place]?.all;
+	const nested = (layout: NavLayout | null) =>
+		[...headsOf(layout, dex)].map(([page, head]) => `${head}/${page}`);
+
+	test("its pages stand behind it and belong to it", () => {
+		expect(list(null)).toEqual([
+			"pets",
+			"mine",
+			"boards",
+			"weapons",
+			"tickets",
+		]);
+		expect(nested(null)).toEqual(["pets/mine", "pets/boards"]);
+		expect(isDefaultPlaces(null, dex)).toBe(true);
+	});
+
+	test("its pages go along, in the player's order", () => {
+		const swapped = go(null, "boards", INSIDE, "pets");
+		expect(list(swapped)).toEqual([
+			"pets",
+			"boards",
+			"mine",
+			"weapons",
+			"tickets",
+		]);
+		const last = go(swapped, "pets", INSIDE, "tickets");
+		expect(list(last)).toEqual([
+			"weapons",
+			"tickets",
+			"pets",
+			"boards",
+			"mine",
+		]);
+		expect(isDefaultPlaces(last, dex)).toBe(false);
+		expect(nested(last)).toEqual(["pets/boards", "pets/mine"]);
+		const out = go(last, "pets", "main", "shop");
+		expect(list(out, "main")).toEqual(["inventory", "shop", "pets"]);
+		expect(list(out, PETS)).toEqual(["boards", "mine"]);
+		expect(list(out)).toEqual(["weapons", "tickets"]);
+		expect(nested(out)).toEqual([]);
+		// And back in with them.
+		const back = go(out, "pets", INSIDE, null);
+		expect(list(back)).toEqual([
+			"pets",
+			"boards",
+			"mine",
+			"weapons",
+			"tickets",
+		]);
+	});
+
+	test("nothing else lands between it and its pages", () => {
+		expect(list(go(null, "tickets", INSIDE, "mine"))).toEqual([
+			"pets",
+			"mine",
+			"boards",
+			"tickets",
+			"weapons",
+		]);
+		expect(go(null, "weapons", INSIDE, "pets")).toBeNull();
+	});
+
+	test("a page that was moved away is on its own", () => {
+		const main = go(null, "mine", "main", "inventory");
+		expect(list(main)).toEqual(["pets", "boards", "weapons", "tickets"]);
+		expect(nested(main)).toEqual(["pets/boards"]);
+		const below = go(null, "mine", INSIDE, "tickets");
+		expect(list(below)?.at(-1)).toBe("mine");
+		expect(nested(below)).toEqual(["pets/boards"]);
+	});
 });

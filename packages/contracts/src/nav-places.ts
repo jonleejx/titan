@@ -1,7 +1,8 @@
 // The menus a player arranges (#849). The sidebar and the account menu are
 // top places; every item in them can hold other items in a place of its own,
 // one level down. An item can move to any place: a subitem becomes a main
-// item, a main item goes under another one and takes its subitems along.
+// item, a main item goes under another one and takes its subitems along. A
+// subitem can have pages of its own there by default (Petdex under Inventory).
 //
 // Saved as the same NavLayout (./nav-layout), one section per place: an item
 // listed in the order of a place that is not its own has moved there. Pure,
@@ -190,6 +191,33 @@ export const placesOf = (
 	rules: PlaceRules
 ): ReadonlyMap<string, string> => settle(layout, rules).place;
 
+/**
+ * The subitem each page belongs to that stands right behind it (My pets behind
+ * Petdex, under Inventory): the sidebar shows those a level deeper. Only for a
+ * subitem where it lives by default; a page moved away from it is on its own.
+ */
+export function headsOf(
+	layout: NavLayout | null | undefined,
+	rules: PlaceRules
+): ReadonlyMap<string, string> {
+	const { holder, home } = knownOf(rules);
+	const heads = new Map<string, string>();
+	for (const [place, order] of Object.entries(settle(layout, rules).orders)) {
+		let head: string | undefined;
+		for (const id of holder.has(place) ? order : []) {
+			const own = home.get(id);
+			if (own === place) {
+				head = id;
+			} else if (own && head && holder.get(own) === head) {
+				heads.set(id, head);
+			} else if (own) {
+				head = undefined;
+			}
+		}
+	}
+	return heads;
+}
+
 const isHidden = (layout: NavLayout | null | undefined, id: string) =>
 	layout?.sections.some((section) => section.hidden.includes(id)) ?? false;
 
@@ -243,6 +271,47 @@ export interface PlaceMove {
 const without = (ids: readonly string[], gone: ReadonlySet<string>) =>
 	ids.filter((id) => !gone.has(id));
 
+/** The item a moved one comes to stand behind: never between a subitem and its
+ *  pages, unless it is one of them. */
+function behind(
+	order: readonly string[],
+	heads: ReadonlyMap<string, string>,
+	{ after, id }: Pick<PlaceMove, "after" | "id">
+): string | null {
+	const head = after === null ? null : (heads.get(after) ?? after);
+	if (head === null || heads.get(id) === head) {
+		return after;
+	}
+	return order.findLast((other) => heads.get(other) === head) ?? after;
+}
+
+/** The sections once `along` left with `id`: back in its own place, in order. */
+function bringAlong(
+	sections: readonly NavLayoutSection[],
+	along: readonly string[],
+	own: string | undefined
+): NavLayoutSection[] {
+	const listed = sections.some(
+		(section) =>
+			section.id !== own && section.order.some((id) => along.includes(id))
+	);
+	if (!(listed && own)) {
+		return [...sections];
+	}
+	const gone = new Set(along);
+	const before = sections.find((section) => section.id === own);
+	return [
+		...sections
+			.filter((section) => section.id !== own)
+			.map((section) => ({ ...section, order: without(section.order, gone) })),
+		{
+			hidden: before?.hidden ?? [],
+			id: own,
+			order: [...along, ...without(before?.order ?? [], gone)],
+		},
+	];
+}
+
 /**
  * Moves an item behind another one, in its own place or a different one. Its
  * hidden mark and its subitems go with it. The same layout comes back when
@@ -267,12 +336,16 @@ export function movePlace(
 		return layout;
 	}
 	const before = orders[place] ?? [];
-	const order = before.filter((other) => other !== id);
-	const index = after === null ? 0 : order.indexOf(after) + 1;
-	if (after !== null && index === 0) {
+	const heads = headsOf(layout, rules);
+	/** The pages right behind a subitem go where it goes. */
+	const along = (orders[from] ?? []).filter((other) => heads.get(other) === id);
+	const order = before.filter((x) => x !== id && !along.includes(x));
+	const last = behind(before, heads, { after, id });
+	const index = last === null ? 0 : order.indexOf(last) + 1;
+	if (last !== null && index === 0) {
 		return layout;
 	}
-	order.splice(index, 0, id);
+	order.splice(index, 0, id, ...(from === place ? along : []));
 	const same = from === place && order.every((x, i) => x === before[i]);
 	if (same || order.length > MAX_IDS) {
 		return layout;
@@ -285,7 +358,10 @@ export function movePlace(
 			...order.filter((other) => isHidden(layout, other)),
 		]),
 	];
-	const sections = (layout?.sections ?? [])
+	const saved = layout?.sections ?? [];
+	const sections = (
+		from === place ? saved : bringAlong(saved, along, rules.holds?.[id])
+	)
 		.filter((section) => section.id !== place)
 		.map(
 			(section): NavLayoutSection => ({
@@ -346,9 +422,10 @@ export function isDefaultPlaces(
 	layout: NavLayout | null | undefined,
 	rules: PlaceRules
 ): boolean {
+	const defaults = arrangePlaces(null, rules);
 	return Object.entries(arrangePlaces(layout, rules)).every(
 		([place, { all, hidden }]) => {
-			const own = rules.places[place] ?? [];
+			const own = defaults[place]?.all ?? [];
 			return (
 				hidden.length === 0 &&
 				all.length === own.length &&

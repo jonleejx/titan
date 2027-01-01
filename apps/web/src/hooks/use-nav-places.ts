@@ -1,7 +1,13 @@
 "use client";
 
 import type { ArrangedSection } from "@hype/contracts/nav-layout-merge";
-import { arrangePlaces, holderOf, placesOf } from "@hype/contracts/nav-places";
+import {
+	arrangePlaces,
+	headsOf,
+	holderOf,
+	type PlaceRules,
+	placesOf,
+} from "@hype/contracts/nav-places";
 import type { Route } from "next";
 import { usePathname } from "next/navigation";
 
@@ -9,6 +15,7 @@ import { consoleName } from "@/config/console-name";
 import { isInSection, isNavVisible } from "@/config/nav";
 import {
 	ADMIN_ID,
+	INVENTORY_ID,
 	NAV_ENTRIES,
 	NAV_RULES,
 	NAV_SUBMENUS,
@@ -16,6 +23,7 @@ import {
 	type NavSubmenu,
 	SETTINGS_ID,
 	submenuOf,
+	VISITOR_RULES,
 } from "@/config/nav-places";
 import type { NavChild, NavEntry } from "@/config/nav-types";
 import { useFlags } from "@/hooks/use-flags";
@@ -23,6 +31,7 @@ import { useMe } from "@/hooks/use-me";
 import { useNav } from "@/hooks/use-nav-layout";
 import { useNavTitles } from "@/i18n/nav-titles";
 import { useT } from "@/i18n/provider";
+import { visitorLayout } from "@/lib/nav-dex";
 import { viewerOf } from "@/lib/staff-role";
 
 /** A row of a menu: a page, or a submenu; with its subitems. */
@@ -42,6 +51,8 @@ export interface NavRow {
 export interface NavPlaces {
 	/** An item by its id, as this viewer gets it (not a submenu). */
 	entry: (id: string) => NavEntry | undefined;
+	/** The subitem a page is under: My pets, under Petdex in the Inventory. */
+	headOf: (id: string) => string | undefined;
 	/** The open page's item, if it is in one of the menus. */
 	here: string | null;
 	/** Whether the player hid an item, or the item it is under. */
@@ -52,6 +63,8 @@ export interface NavPlaces {
 	places: Record<string, ArrangedSection>;
 	/** What a menu shows, in the player's order. */
 	rows: (place: NavPlace) => NavRow[];
+	/** What is where by default: a visitor does not see the Inventory. */
+	rules: PlaceRules;
 }
 
 /** A page under a row, with the pages that always stay with it. */
@@ -81,27 +94,38 @@ function submenuEntry(menu: NavSubmenu, pages: NavEntry[]): NavEntry {
 	};
 }
 
+/** A page with more pages under it. */
+const withPages = (entry: NavEntry, pages: NavEntry[]): NavEntry =>
+	entry.external || pages.length === 0
+		? entry
+		: {
+				...entry,
+				children: [...(entry.children ?? []), ...pages.map(childOf)],
+			};
+
+/** What an item holds: as a tree, and as one list (the account menu). */
+interface Inside {
+	pages: NavEntry[];
+	tree: NavEntry[];
+}
+
 /** An item with the subitems the player gave it, as one row. */
-function itemRow(id: string, entry: NavEntry, subitems: NavEntry[]): NavRow {
-	if (entry.external || subitems.length === 0) {
-		return { entry, head: true, id };
-	}
-	return {
-		entry: {
-			...entry,
-			children: [...(entry.children ?? []), ...subitems.map(childOf)],
-		},
-		head: true,
-		id,
-		pages: [entry, ...subitems],
-	};
+function itemRow(id: string, entry: NavEntry, { pages, tree }: Inside): NavRow {
+	return entry.external || pages.length === 0
+		? { entry, head: true, id }
+		: {
+				entry: withPages(entry, tree),
+				head: true,
+				id,
+				pages: [entry, ...pages],
+			};
 }
 
 const holds = (id: string) => NAV_RULES.holds?.[id] ?? "";
 
 /** The sidebar and the account menu as this viewer arranged them. */
 export function useNavPlaces(): NavPlaces {
-	const layout = useNav()?.layout ?? null;
+	const saved = useNav()?.layout ?? null;
 	const pathname = usePathname();
 	const { data: me } = useMe();
 	const flags = useFlags();
@@ -113,15 +137,20 @@ export function useNavPlaces(): NavPlaces {
 		const entry = NAV_ENTRIES.get(id);
 		return entry !== undefined && isNavVisible(entry, viewer, flags);
 	};
-	const at = placesOf(layout, NAV_RULES);
+	const visits = !opens(INVENTORY_ID);
+	const rules = visits ? VISITOR_RULES : NAV_RULES;
+	const layout = visits ? visitorLayout(saved) : saved;
+	const at = placesOf(layout, rules);
+	const heads = headsOf(layout, rules);
 	/** The item another one is under. */
-	const above = (id: string) => holderOf(NAV_RULES, at.get(id) ?? "");
+	const above = (id: string) =>
+		heads.get(id) ?? holderOf(rules, at.get(id) ?? "");
 	const pages = [...NAV_ENTRIES.keys()].filter(opens);
 	// A submenu is there while it holds a page, or would by default.
 	const submenus = new Set(
 		NAV_SUBMENUS.filter(
 			({ place }) =>
-				NAV_RULES.places[place]?.some(opens) ||
+				rules.places[place]?.some(opens) ||
 				pages.some((id) => at.get(id) === place)
 		).map((menu) => menu.id)
 	);
@@ -137,14 +166,13 @@ export function useNavPlaces(): NavPlaces {
 		locked.add(SETTINGS_ID);
 	}
 	for (const id of [...locked]) {
-		const main = above(id);
-		if (main !== undefined) {
+		for (let main = above(id); main !== undefined; main = above(main)) {
 			locked.add(main);
 		}
 	}
 
 	const shows = new Set([...pages, ...submenus]);
-	const places = arrangePlaces(layout, NAV_RULES, {
+	const places = arrangePlaces(layout, rules, {
 		locked,
 		sees: (id) => shows.has(id),
 	});
@@ -157,20 +185,44 @@ export function useNavPlaces(): NavPlaces {
 			return titled({ ...found, title: consoleName(viewer?.role) });
 		}
 		// "Market" says enough under Contracts, not next to the Market.
-		const away = !NAV_RULES.places[at.get(id) ?? ""]?.includes(id);
+		const away = !(
+			heads.has(id) || rules.places[at.get(id) ?? ""]?.includes(id)
+		);
 		return titled(
 			found.longTitle && away ? { ...found, title: found.longTitle } : found
 		);
 	};
-	const shownIn = (place: string) => places[place]?.shown ?? [];
+	/** A page under a subitem goes with it when that one is hidden. */
+	const shownIn = (place: string) => {
+		const gone = new Set(places[place]?.hidden);
+		return (places[place]?.shown ?? []).filter(
+			(id) => !gone.has(heads.get(id) ?? "")
+		);
+	};
+	const insideOf = (id: string): Inside => {
+		const ids = shownIn(holds(id));
+		const entries = (list: string[]) =>
+			list.flatMap((page) => entry(page) ?? []);
+		return {
+			pages: entries(ids),
+			tree: ids
+				.filter((page) => !heads.has(page))
+				.flatMap((page) => {
+					const found = entry(page);
+					const own = ids.filter((other) => heads.get(other) === page);
+					return found ? [withPages(found, entries(own))] : [];
+				}),
+		};
+	};
 	const rows = (place: NavPlace): NavRow[] =>
 		shownIn(place).flatMap((id): NavRow[] => {
-			const inside = shownIn(holds(id)).flatMap((page) => entry(page) ?? []);
+			const inside = insideOf(id);
 			const menu = submenuOf(id);
 			if (menu) {
-				const row = submenuEntry({ ...menu, title: t(menu.title) }, inside);
-				return inside.length > 0
-					? [{ entry: row, head: false, id, pages: inside }]
+				const { pages: list } = inside;
+				const row = submenuEntry({ ...menu, title: t(menu.title) }, list);
+				return list.length > 0
+					? [{ entry: row, head: false, id, pages: list }]
 					: [];
 			}
 			const found = entry(id);
@@ -189,5 +241,14 @@ export function useNavPlaces(): NavPlaces {
 			(NAV_ENTRIES.get(b)?.href.length ?? 0) -
 			(NAV_ENTRIES.get(a)?.href.length ?? 0)
 	);
-	return { entry, here, isHidden, locked, places, rows };
+	return {
+		entry,
+		headOf: (id) => heads.get(id),
+		here,
+		isHidden,
+		locked,
+		places,
+		rows,
+		rules,
+	};
 }

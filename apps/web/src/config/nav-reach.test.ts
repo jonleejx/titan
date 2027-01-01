@@ -17,6 +17,7 @@ import {
 import { MAIN_TAB_HREFS, MAIN_TABS } from "./main-tabs";
 import { MARKET_PAGES } from "./market-pages";
 import {
+	INVENTORY_DEX,
 	isActivePath,
 	isInSection,
 	isNavVisible,
@@ -63,8 +64,6 @@ describe("site navigation", () => {
 			"Contracts",
 			"Battle Passes",
 			"Inventory",
-			"Petdex",
-			"Weapondex",
 			"Loadout",
 			"Bank",
 			"Shop",
@@ -433,6 +432,7 @@ describe("site navigation", () => {
 	test("every catalog page is reachable from the rail, the account menu or its own place", () => {
 		const rail = new Set<string>([
 			...primaryNav.map((item) => item.href),
+			...INVENTORY_DEX,
 			...MAIN_TAB_HREFS,
 		]);
 		const unreachable = navGroups

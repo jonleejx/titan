@@ -19,7 +19,13 @@ import { navId } from "@/lib/nav-layout";
 import { ACCOUNT_ICONS } from "./account-icons";
 import { STUDIO_HREF } from "./account-menu";
 import { MAIN_TABS } from "./main-tabs";
-import { navGroups, primaryNav } from "./nav";
+import {
+	dexNav,
+	INVENTORY_DEX,
+	INVENTORY_HREF,
+	navGroups,
+	primaryNav,
+} from "./nav";
 import type { NavChild, NavEntry, NavItem, NavLink } from "./nav-types";
 import { accountMenus } from "./site-links";
 
@@ -92,21 +98,36 @@ const asItem = ({ pages, paletteOnly: _, ...child }: NavChild): NavItem => ({
 	children: pages,
 });
 
-/** The sidebar's main items, each with the subitems it starts with. */
-const MAIN_ITEMS = [...MAIN_TABS, ...primaryNav].map((item) => {
+/** An item and the subitems it starts with. */
+const withSubitems = (item: NavItem) => {
 	const children = item.children ?? [];
 	return {
 		// A page without a row still lights the item it belongs to.
 		item: { ...item, children: children.filter((child) => !isRow(child)) },
 		subitems: children.filter(isRow).map(asItem),
 	};
-});
+};
+
+/** The sidebar's main items, each with the subitems it starts with. */
+const MAIN_ITEMS = [...MAIN_TABS, ...primaryNav].map(withSubitems);
+
+/**
+ * Petdex and Weapondex (#6860): subitems of the Inventory whose pages are rows
+ * of their own too, as they were while these two were main items. So every id
+ * in a saved menu still means the same row.
+ */
+const DEX_ITEMS = dexNav.map(withSubitems);
+const isDex = ({ href }: NavItem) => INVENTORY_DEX.includes(href);
 
 const ADMIN_HREF = "/admin";
 
 const ENTRIES: NavEntry[] = [
 	...MAIN_ITEMS.map(({ item }) => item),
-	...MAIN_ITEMS.flatMap(({ subitems }) => subitems),
+	...MAIN_ITEMS.flatMap(({ subitems }) =>
+		subitems.filter((item) => !isDex(item))
+	),
+	...DEX_ITEMS.map(({ item }) => item),
+	...DEX_ITEMS.flatMap(({ subitems }) => subitems),
 	INSIGHTS,
 	...catalogEntry(STUDIO_HREF),
 	...catalogEntry(ADMIN_HREF),
@@ -131,6 +152,10 @@ export const NAV_ENTRIES: ReadonlyMap<string, NavEntry> = new Map(
 );
 
 export const ADMIN_ID = navId(ADMIN_HREF);
+export const INVENTORY_ID = navId(INVENTORY_HREF);
+export const DEX_IDS: readonly string[] = DEX_ITEMS.map(({ item }) =>
+	entryId(item)
+);
 /** Settings always shows: it is the way back to everything else. */
 export const SETTINGS_ID = navId("/settings/general");
 
@@ -155,7 +180,7 @@ const PLACES: Record<string, readonly string[]> = {
 	menu: MENU_IDS,
 	...Object.fromEntries(Object.values(HOLDS).map((place) => [place, []])),
 	...Object.fromEntries(
-		MAIN_ITEMS.map(({ item, subitems }) => [
+		[...MAIN_ITEMS, ...DEX_ITEMS].map(({ item, subitems }) => [
 			placeIn(entryId(item)),
 			subitems.map(entryId),
 		])
@@ -170,4 +195,24 @@ export const NAV_RULES: PlaceRules = {
 	fits: (id, place) => !submenuOf(id) || place === "main" || place === "menu",
 	holds: HOLDS,
 	places: PLACES,
+};
+
+const IN_INVENTORY = placeIn(INVENTORY_ID);
+const isDexId = (id: string) => DEX_IDS.includes(id);
+
+/**
+ * The menus of a visitor: the Inventory needs an account, so Petdex and
+ * Weapondex are main items in its place, with their own pages under them. They
+ * were main items for everyone until #6860, so a menu saved before that is read
+ * by these rules too (lib/nav-dex.ts).
+ */
+export const VISITOR_RULES: PlaceRules = {
+	...NAV_RULES,
+	places: {
+		...PLACES,
+		[IN_INVENTORY]: (PLACES[IN_INVENTORY] ?? []).filter((id) => !isDexId(id)),
+		main: (PLACES.main ?? []).flatMap((id) =>
+			id === INVENTORY_ID ? [id, ...DEX_IDS] : [id]
+		),
+	},
 };
