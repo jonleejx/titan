@@ -14,6 +14,7 @@ import {
 	EventModel,
 	PatchModel,
 	SecretSantaEventModel,
+	UpdateEntryModel,
 	UserModel,
 } from "@hype/db";
 
@@ -87,9 +88,10 @@ async function blogRows(): Promise<Row[]> {
 /**
  * Events join the timeline when they are over (the backstop sweep adds them):
  * only the event history lists them, and one that still runs is on /events.
+ * One that is there stays when its host leaves the staff.
  */
 async function eventRows(now: Date): Promise<Row[]> {
-	const [events, staff] = await Promise.all([
+	const [events, staff, listed] = await Promise.all([
 		EventModel.find({
 			deleted: { $in: [false, null] },
 			parentId: null,
@@ -101,11 +103,18 @@ async function eventRows(now: Date): Promise<Row[]> {
 		UserModel.find({ role: { $in: STAFF_ROLES } })
 			.select("_id")
 			.lean(),
+		UpdateEntryModel.find({ "source.kind": "hype-events" })
+			.select("source.id")
+			.lean(),
 	]);
 	const staffIds = new Set(staff.map((u) => String(u._id)));
+	const listedIds = new Set(listed.map((row) => row.source.id));
 	const own = events.filter(
 		(e) =>
-			effectiveEnd(e) <= now && (!e.hostId || staffIds.has(String(e.hostId)))
+			effectiveEnd(e) <= now &&
+			(!e.hostId ||
+				staffIds.has(String(e.hostId)) ||
+				listedIds.has(String(e._id)))
 	);
 	const bannerOf = await bannersOf(own);
 	return own.map((e) => {

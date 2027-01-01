@@ -170,6 +170,26 @@ describe("syncHypeRecords", () => {
 		expect(found[2]?.source.id.startsWith("calendar-")).toBe(true);
 	});
 
+	test("a past event stays when its host leaves the staff, and goes when it is deleted", async () => {
+		const host = await user("mod");
+		const event = await EventModel.create({
+			hostId: host,
+			startAt: day("2026-10-31"),
+			title: "Scream Fortress night",
+		});
+		expect(await syncHypeRecords(NOW)).toMatchObject({ created: 1 });
+		await UserModel.collection.updateOne(
+			{ _id: host },
+			{ $set: { role: "user" } }
+		);
+		expect(await syncHypeRecords(NOW)).toMatchObject({
+			removed: 0,
+			unchanged: 1,
+		});
+		await EventModel.updateOne({ _id: event._id }, { deleted: true });
+		expect(await syncHypeRecords(NOW)).toMatchObject({ removed: 1 });
+	});
+
 	test("an event joins once it is over, not while it runs (#4509)", async () => {
 		const today = new Date("2026-12-08T00:00:00Z");
 		await EventModel.create([
