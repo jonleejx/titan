@@ -42,8 +42,9 @@ describe("Freak Fortress 2 build (#5209)", () => {
 		}
 	});
 
-	test("the patch changes only the respawns, a round that nobody survived, the Kunai (#5934), /ff2weapons (#5936), the song's name (#6117) and parties, modifiers and queue points (#6531)", () => {
+	test("the patch changes only the respawns, a round that nobody survived, the Kunai (#5934), /ff2weapons (#5936), the song's name (#6117), random crits (#6298) and parties, modifiers and queue points (#6531)", () => {
 		expect(lines("-")).toEqual([
+			"bool value = true;",
 			"points = -100;",
 			"int special = PartyMainBoss[PartyLeader[client]];",
 			"static bool GetDiffByName(const char[] name, char[] buffer, int length, int lang = -1)",
@@ -56,6 +57,10 @@ describe("Freak Fortress 2 build (#5209)", () => {
 			"if(lowest < 0.5)",
 			"if(!Client(client).IsBoss && !Weapons_ConfigEnabled())",
 		]);
+	});
+
+	test("a boss has no random crits unless his config asks for them (#6298)", () => {
+		expect(lines("+")).toContain("bool value = false;");
 	});
 
 	test("a player with the music off reads no song's name (#6117)", () => {

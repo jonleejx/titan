@@ -19,19 +19,6 @@ describe("x10 weapons", () => {
 			expect(hook.indexOf("hasDied[client] = false;")).toBeGreaterThan(charge);
 		});
 
-		test(`${file}: the Backburner is looked for on the Pyro, not on the airblasted boss (#6409)`, () => {
-			const plugin = read(`server/plugins/${file}`);
-			const hook = plugin.slice(plugin.indexOf("Action OnObjectDeflected"));
-			const deflected = hook.slice(0, hook.indexOf("//Backburner"));
-			expect(deflected).toContain(
-				'int pyro = GetClientOfUserId(GetEventInt(event, "userid"));'
-			);
-			expect(deflected).toContain(
-				'GetEntPropEnt(pyro, Prop_Send, "m_hActiveWeapon")'
-			);
-			expect(deflected).toContain("FF2_GetBossIndex(client)");
-		});
-
 		test(`${file}: a player's own Unusual weapon gets the weapon list too`, () => {
 			expect(read(`server/plugins/${file}`)).toContain(
 				"itemQuality == 5 && itemDefinitionIndex != 266 && !IsOwnItem(entityIndex)"
@@ -92,5 +79,18 @@ describe("x10 weapons", () => {
 		);
 		expect(death).toContain("\tif (!feign)\n\t{\n\t\tResetVariables(client);");
 		expect(death.match(/ResetVariables\(/gu)).toHaveLength(1);
+	});
+
+	test("tf2x1000.sp: the Backburner is looked for on the Pyro, not on the airblasted boss (#6409)", () => {
+		const plugin = read("server/plugins/tf2x1000.sp");
+		const hook = plugin.slice(plugin.indexOf("Action OnObjectDeflected"));
+		const deflected = hook.slice(0, hook.indexOf("//Backburner"));
+		expect(deflected).toContain(
+			'int pyro = GetClientOfUserId(GetEventInt(event, "userid"));'
+		);
+		expect(deflected).toContain(
+			'GetEntPropEnt(pyro, Prop_Send, "m_hActiveWeapon")'
+		);
+		expect(deflected).toContain("FF2_GetBossIndex(client)");
 	});
 });

@@ -1,3 +1,10 @@
+diff --git a/addons/sourcemod/scripting/freak_fortress_2/core/client.sp b/addons/sourcemod/scripting/freak_fortress_2/core/client.sp
+--- a/addons/sourcemod/scripting/freak_fortress_2/core/client.sp
++++ b/addons/sourcemod/scripting/freak_fortress_2/core/client.sp
+@@ -488 +488,2 @@ methodmap Client
+-			bool value = true;
++			// titan: a boss has no random crits, unless his config asks for them (titantf/titan#6298)
++			bool value = false;
 diff --git a/addons/sourcemod/scripting/freak_fortress_2/core/dhooks.sp b/addons/sourcemod/scripting/freak_fortress_2/core/dhooks.sp
 index 5bb194e..2036bdc 100644
 --- a/addons/sourcemod/scripting/freak_fortress_2/core/dhooks.sp
