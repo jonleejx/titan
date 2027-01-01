@@ -134,6 +134,7 @@
     "allow-window-in-front",
     "allow-update-status",
     "allow-check-for-update",
+    "allow-dismiss-update",
     "allow-install-update"
   ]
 }

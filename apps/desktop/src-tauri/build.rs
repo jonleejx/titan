@@ -118,6 +118,7 @@ const COMMANDS: &[&str] = &[
     "window_in_front",
     "update_status",
     "check_for_update",
+    "dismiss_update",
     "install_update",
 ];
 

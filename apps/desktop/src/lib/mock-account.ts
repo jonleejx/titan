@@ -9,7 +9,7 @@ import type { ChatAuthor, ChatMessage } from "@hype/contracts/chat";
 import type { SessionItem } from "@hype/contracts/core";
 
 import { mockBlocks } from "./mock-blocks";
-import { mockLines } from "./mock-chat-lines";
+import { isReadMissed, mockLines } from "./mock-chat-lines";
 import { EMOTE_SVG } from "./mock-emotes";
 import { mockNotifications, notificationPage } from "./mock-notifications";
 import type { Account, Commands } from "./types";
@@ -328,7 +328,7 @@ export function createAccountMock(
 					items: visible(all.slice(start, Math.max(end, 0))),
 				};
 			}
-			if (scenarios.has("chat-offline")) {
+			if (scenarios.has("chat-offline") || isReadMissed()) {
 				throw noAnswer();
 			}
 			const fresh = pending.get(channel) ?? [];

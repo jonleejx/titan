@@ -57,3 +57,20 @@ test("lines deleted while live updates were away leave the thread", async ({
 	await expect(kept).toBeVisible();
 	expect(problems).toEqual([]);
 });
+
+test("a catch-up that gets no answer twice is tried again while live", async ({
+	page,
+}) => {
+	const log = await openGlobal(page);
+	const deleted = log.getByText("joining", { exact: true });
+	await expect(deleted).toBeVisible();
+	await page.evaluate(() => {
+		const live = window as unknown as {
+			chatIsLive: (misses: number) => void;
+			deleteInGlobal: (text: string) => void;
+		};
+		live.deleteInGlobal("joining");
+		live.chatIsLive(2);
+	});
+	await expect(deleted).toHaveCount(0, { timeout: 15_000 });
+});
