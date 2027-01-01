@@ -16,7 +16,7 @@ import type {
 	CollectionItem,
 	CollectionSection,
 } from "@hype/contracts/inventory";
-import { ITEM_QUALITIES } from "@hype/contracts/items";
+import { ITEM_QUALITIES, type ItemQuality } from "@hype/contracts/items";
 
 import { formatNumber } from "@/lib/format";
 
