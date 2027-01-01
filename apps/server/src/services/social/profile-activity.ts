@@ -10,7 +10,8 @@ import {
 } from "@hype/contracts/social";
 import { ServerDisconnectModel, XpDayModel } from "@hype/db";
 
-const DAY_MS = 86_400_000;
+import { DAY_MS, perPlayDay } from "./play-days";
+
 const DAY_SECONDS = DAY_MS / 1000;
 
 const dayOf = (time: number) => new Date(time).toISOString().slice(0, 10);
@@ -29,21 +30,18 @@ export async function profileActivity(
 	// Both reads use an index that starts with steamId; at most 371 rows each.
 	const [play, xp] = await Promise.all([
 		ServerDisconnectModel.aggregate<{
-			_id: string;
-			seconds: number;
+			_id: number;
+			ms: number;
 			sessions: number;
 		}>([
-			{ $match: { createdAt: { $gte: new Date(from) }, steamId } },
+			{ $match: { createdAt: { $gt: new Date(from) }, steamId } },
+			...perPlayDay(),
+			// A session over the first midnight was played before the year too.
+			{ $match: { day: { $gte: from / DAY_MS } } },
 			{
 				$group: {
-					_id: {
-						$dateToString: {
-							date: "$createdAt",
-							format: "%Y-%m-%d",
-							timezone: "UTC",
-						},
-					},
-					seconds: { $sum: "$sessionTime" },
+					_id: "$day",
+					ms: { $sum: "$ms" },
 					sessions: { $sum: 1 },
 				},
 			},
@@ -57,10 +55,11 @@ export async function profileActivity(
 	]);
 	const days = new Map<string, ActivityDay>();
 	for (const row of play) {
-		days.set(row._id, {
-			date: row._id,
+		const date = dayOf(row._id * DAY_MS);
+		days.set(date, {
+			date,
 			// A day has 86,400 seconds: overlapping or bad session rows never show more.
-			seconds: Math.min(Math.max(row.seconds, 0), DAY_SECONDS),
+			seconds: Math.min(Math.max(Math.round(row.ms / 1000), 0), DAY_SECONDS),
 			sessions: row.sessions,
 		});
 	}

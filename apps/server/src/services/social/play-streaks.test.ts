@@ -9,7 +9,9 @@ import {
 	resetTestDatabase,
 	SERVER_TEST_DB_URL,
 } from "../../testing/db";
-import { countPlayStreaks, streaksBeforeToday } from "./play-streaks";
+import { streakToday } from "./featured-stats";
+import { countPlayStreaks, streaksBeforeYesterday } from "./play-streaks";
+import { profileActivity } from "./profile-activity";
 
 const DAY = 86_400_000;
 const NOW = new Date("2026-12-16T09:00:00.000Z");
@@ -85,8 +87,43 @@ test("a missed day takes one day off the streak, not the lot (#859)", async () =
 	}
 	expect(Object.keys(streaks)).toHaveLength(6);
 
-	// The once-a-day read of the days before today gives the same list.
-	const before = streaksBeforeToday(Date.parse("2026-12-16T00:00:00.000Z"));
+	// The once-a-day read of the days before yesterday gives the same list.
+	const before = streaksBeforeYesterday(Date.parse("2026-12-16T00:00:00.000Z"));
 	expect(await countPlayStreaks(NOW, before)).toEqual({ streaks });
-	expect((await before).get(today)).toBe(3);
+	expect((await before).get(today)).toBe(2);
+});
+
+test("a visit past midnight UTC counts for both days", async () => {
+	const visit = (steamId: string, end: string, minutes: number) =>
+		ServerDisconnectModel.collection.insertOne({
+			createdAt: new Date(end),
+			sessionTime: minutes * 60,
+			steamId,
+		});
+	// Played on the 12th and 13th; the 14th only from 23:00 to 00:30.
+	const late = await player([3, 4]);
+	await visit(late, "2026-12-15T00:30:00.000Z", 90);
+	// The same last night, after the days before yesterday were read.
+	const before = streaksBeforeYesterday(Date.parse("2026-12-16T00:00:00.000Z"));
+	expect((await before).get(late)).toBe(3);
+	const lastNight = await player([2, 3]);
+	await visit(lastNight, "2026-12-16T00:30:00.000Z", 90);
+	// Gone at 00:00 sharp: nothing was played today.
+	const sharp = await player([2]);
+	await visit(sharp, "2026-12-16T00:00:00.000Z", 60);
+
+	const { streaks } = await countPlayStreaks(NOW);
+	expect(streaks[late]).toBe(4);
+	expect(streaks[lastNight]).toBe(4);
+	expect(streaks[sharp]).toBe(2);
+	for (const steamId of [late, lastNight, sharp]) {
+		// biome-ignore lint/performance/noAwaitInLoops: three small reads
+		const activity = await profileActivity(steamId, NOW);
+		expect(streakToday(activity)).toBe(streaks[steamId] as number);
+	}
+	const { days } = await profileActivity(late, NOW);
+	expect(days.slice(-2)).toEqual([
+		{ date: "2026-12-14", seconds: 3600, sessions: 1 },
+		{ date: "2026-12-15", seconds: 1800, sessions: 1 },
+	]);
 });

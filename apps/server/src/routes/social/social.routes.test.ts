@@ -340,8 +340,9 @@ describe("profile activity graph", () => {
 	const path = () => `/api/social/profiles/${alice.steamId}/activity`;
 
 	test("sums play per UTC day inside the 53-week window", async () => {
-		const now = Date.now();
-		const today = new Date(now).toISOString().slice(0, 10);
+		const today = new Date().toISOString().slice(0, 10);
+		// Noon: a visit that began before midnight would be on two days.
+		const now = Date.parse(today) + DAY / 2;
 		const tenAgo = new Date(now - 10 * DAY).toISOString().slice(0, 10);
 		const row = (at: number, sessionTime: number, steamId = alice.steamId) => ({
 			createdAt: new Date(at),

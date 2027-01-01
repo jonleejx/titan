@@ -236,9 +236,9 @@ export const ACTIVITY_GRAPH_DAYS = 371;
 export interface ActivityDay {
 	/** "YYYY-MM-DD" (UTC). */
 	date: string;
-	/** Seconds played in sessions that ended on this day. */
+	/** Seconds played on this day. */
 	seconds: number;
-	/** Sessions that ended on this day. */
+	/** Sessions played on this day: one that runs past midnight is on both days. */
 	sessions: number;
 	/** XP earned on this day. Absent on days before XP was recorded per day. */
 	xp?: number;
