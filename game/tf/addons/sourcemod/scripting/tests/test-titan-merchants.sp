@@ -38,6 +38,7 @@ public void OnPluginStart()
 	Tests_Run("Merchants_Choice", Test_Choice);
 	Tests_Run("Merchants_VoiceMay", Test_VoiceMay);
 	Tests_Run("Voices", Test_Voices);
+	Tests_Run("Clothes", Test_Clothes);
 	Tests_Run("Titan_MergeOnto", Test_MergeOnto);
 	Tests_End();
 }
@@ -232,6 +233,10 @@ void Test_Models()
 		Merchants_Weapon(g_sMerchantClass[who], g_sMerchantEggHeld[who], model, sizeof(model));
 		AssertTrue("and the other one", FileExists(model, true));
 	}
+	for (int i = 0; i < sizeof(g_sMerchantClothes); i++)
+	{
+		AssertTrue(g_sMerchantClothes[i], FileExists(g_sMerchantClothes[i], true));
+	}
 }
 
 void Test_Choice()
@@ -252,6 +257,37 @@ void Test_VoiceMay()
 	AssertFalse("not over it", Merchants_VoiceMay(12.0, next, 4.0));
 	AssertTrue("after the pause", Merchants_VoiceMay(14.0, next, 4.0));
 	AssertFalse("and a pause again", Merchants_VoiceMay(17.9, next, 4.0));
+}
+
+/** Everybody has an outfit, and only his own class's hat is hidden for it. */
+void Test_Clothes()
+{
+	int all;
+	for (int who = 0; who < MERCHANT_COUNT; who++)
+	{
+		AssertEq("they follow each other", g_iMerchantClothes[who][0], all);
+		AssertTrue("more than a hat", g_iMerchantClothes[who][1] > 1);
+		for (int i = 0; i < g_iMerchantClothes[who][1]; i++)
+		{
+			AssertTrue("made for his class", StrContains(g_sMerchantClothes[all + i], g_sMerchantClass[who]) != -1);
+		}
+		all += g_iMerchantClothes[who][1];
+
+		char model[PLATFORM_MAX_PATH];
+		FormatEx(model, sizeof(model), "models/player/%s.mdl", g_sMerchantClass[who]);
+		int prop = Merge_Prop(model);
+		AssertTrue("prop made", prop != -1);
+		if (prop == -1)
+		{
+			continue;
+		}
+		SetVariantString("local hat=self.FindBodygroupByName(\"hat\");if(hat>=0)self.SetBodygroup(hat,1)");
+		AcceptEntityInput(prop, "RunScriptCode");
+		int bare = GetEntProp(prop, Prop_Send, "m_nBody");
+		RemoveEntity(prop);
+		AssertEq("the body without his hat", g_iMerchantBare[who], bare);
+	}
+	AssertEq("no piece is left over", all, sizeof(g_sMerchantClothes));
 }
 
 /** TF2 has every voice line, and each is of his own class. */

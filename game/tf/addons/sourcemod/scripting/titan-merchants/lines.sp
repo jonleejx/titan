@@ -71,6 +71,41 @@ stock const int g_iMerchantSkin[MERCHANT_COUNT][2] =
 	{ 0, 0 },
 };
 
+// What he wears (`items` of his look): his first piece in g_sMerchantClothes, which is his hat,
+// and how many there are.
+stock const int g_iMerchantClothes[MERCHANT_COUNT][2] =
+{
+	{ 0, 5 },
+	{ 5, 4 },
+	{ 9, 5 },
+};
+
+/** m_nBody of his class with its own hat hidden, 0 when it has none. */
+stock const int g_iMerchantBare[MERCHANT_COUNT] =
+{
+	1,
+	0,
+	2,
+};
+
+stock const char g_sMerchantClothes[][] =
+{
+	"models/player/items/engineer/engineer_cowboy_hat.mdl",
+	"models/workshop/player/items/engineer/short2014_engineer_nerd_shirt/short2014_engineer_nerd_shirt.mdl",
+	"models/player/items/engineer/heavy_thinker.mdl",
+	"models/player/items/engineer/fwk_engineer_blueprints.mdl",
+	"models/workshop/player/items/engineer/short2014_engineer_nerd_feet/short2014_engineer_nerd_feet.mdl",
+	"models/player/items/spy/spy_hat.mdl",
+	"models/workshop/player/items/spy/jul13_blood_banker/jul13_blood_banker.mdl",
+	"models/player/items/spy/spy_rose.mdl",
+	"models/player/items/spy/spy_spats.mdl",
+	"models/player/items/sniper/straw_hat.mdl",
+	"models/player/items/sniper/xms_sniper_sweater_vest.mdl",
+	"models/workshop/player/items/sniper/short2014_sniper_cargo_pants/short2014_sniper_cargo_pants.mdl",
+	"models/workshop/player/items/sniper/sbox2014_archers_groundings/sbox2014_archers_groundings.mdl",
+	"models/workshop/player/items/sniper/short2014_scopers_smoke/short2014_scopers_smoke.mdl",
+};
+
 /** How often a line of his is a secret one instead. */
 stock const float g_flMerchantSecret[MERCHANT_COUNT] =
 {

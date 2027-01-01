@@ -120,7 +120,7 @@
           "held": "primary"
         },
         "held": "melee",
-        "items": [7, 94],
+        "items": [7, 94, 30408, 605, 606, 30409],
         "team": "red",
         "weapon": 7
       },
@@ -290,7 +290,7 @@
           "team": "blu"
         },
         "held": "melee",
-        "items": [4, 55],
+        "items": [4, 55, 30132, 462, 763],
         "team": "red",
         "weapon": 4
       },

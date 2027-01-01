@@ -13,9 +13,9 @@
 //
 // Modules (titan-merchants/*.sp): lines (generated from merchants.json), merchants_pure
 // (rules without the game, tested by tests/test-titan-merchants.sp), globals, sign (his
-// name over his head), look (he turns to players), spawn (on and off the map), talk (the
-// bubble), voice (what goes with it), drop (the rare supply drop), use (looking at him
-// and his menu).
+// name over his head), look (he turns to players), clothes (what he wears), spawn (on and
+// off the map), talk (the bubble), voice (what goes with it), drop (the rare supply drop),
+// use (looking at him and his menu).
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -47,6 +47,7 @@
 #include "titan-merchants/globals.sp"
 #include "titan-merchants/sign.sp"
 #include "titan-merchants/look.sp"
+#include "titan-merchants/clothes.sp"
 #include "titan-merchants/spawn.sp"
 #include "titan-merchants/voice.sp"
 #include "titan-merchants/talk.sp"
