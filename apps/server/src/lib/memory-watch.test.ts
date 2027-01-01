@@ -23,22 +23,25 @@ function setup() {
 }
 
 describe("memory watch", () => {
-	test("names the jobs and requests of a jump, once", () => {
+	test("names the jobs, reads and requests of a jump, once", () => {
 		const { jumps, step, watch } = setup();
 		const early = watch.track("request", () => "GET /early");
 		step(1, 500);
 		early();
 		step(2, 500);
 		const job = watch.track("job", () => "prices");
+		const read = watch.track("read", () => "stats:rank-table");
 		const first = watch.track("request", () => "GET /items/:ref");
 		const second = watch.track("request", () => "GET /items/:ref");
 		step(1, 580);
 		first();
+		read();
 		step(1, 660);
 		expect(jumps).toEqual([
 			{
 				fromMb: 500,
 				jobs: ["prices x1, 2000 ms"],
+				reads: ["stats:rank-table x1, 1000 ms"],
 				requests: ["GET /items/:ref x2, 3000 ms"],
 				seconds: 2,
 				toMb: 660,

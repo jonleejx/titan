@@ -1,6 +1,7 @@
 /**
  * Notes what ran while the memory of this process jumped (#5724): one
- * `memory.jump` event with the jobs and the request routes of those seconds.
+ * `memory.jump` event with the jobs, the request routes and the shared reads
+ * (services/stats/cache.ts) of those seconds.
  * From outside, a jump cannot be matched to the request or job behind it.
  */
 import { logEvent } from "./request-log";
@@ -14,7 +15,7 @@ const SAMPLE_MS = 1000;
 /** Most lines per kind on one event, the longest work first. */
 const MAX_LINES = 15;
 
-type WorkKind = "job" | "request";
+type WorkKind = "job" | "read" | "request";
 
 interface Work {
 	endedAt?: number;
@@ -27,6 +28,7 @@ interface Work {
 export interface MemoryJump {
 	fromMb: number;
 	jobs: string[];
+	reads: string[];
 	requests: string[];
 	seconds: number;
 	toMb: number;
@@ -87,6 +89,7 @@ export function createMemoryWatch({
 			onJump({
 				fromMb: Math.round(low.bytes / MB),
 				jobs: lines("job", low.at, at),
+				reads: lines("read", low.at, at),
 				requests: lines("request", low.at, at),
 				seconds: Math.round((at - low.at) / 1000),
 				toMb: Math.round(bytes / MB),
