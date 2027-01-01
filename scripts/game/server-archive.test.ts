@@ -19,6 +19,7 @@ const SM = "addons/sourcemod";
 const MISSIONS = /^[1-9]\d* missions only a running server has: mvm_/m;
 const NEW_SETTINGS = /\{ defaults; printf .* TITAN_CBASENPC=1; \} > "\$ENV"/;
 const JOURNAL = /printf '\[Journal\]/g;
+const OWN_SHARE = /^(Slice|CPUWeight)=/m;
 let dir: string;
 
 const run = (tf: string, args: string[], env = {}, stdin?: Uint8Array) =>
@@ -162,5 +163,23 @@ describe("a server set up from zero", () => {
 		expect(systemd).toContain(
 			"'[Journal]\\nSplitMode=none\\nSystemMaxUse=2000M\\nSystemKeepFree=2G\\n'"
 		);
+	});
+
+	test("gives login sessions a tenth of the game's processor share (#2506)", () => {
+		const systemd = read("game/server/setup-systemd.sh");
+		const share = systemd.indexOf(
+			"mkdir -p /etc/systemd/system/user.slice.d\nunit user.slice.d/titan.conf <<'UNIT'\n[Slice]\nCPUWeight=10\nUNIT\n"
+		);
+		expect(share).toBeGreaterThan(0);
+		// it counts from the reload on
+		const reload = systemd.indexOf("\nsystemctl daemon-reload\n");
+		expect(reload).toBeGreaterThan(share);
+		// weights only count between neighbours: the game stays in system.slice, at the default weight
+		const game = systemd.slice(
+			systemd.indexOf("unit titan-tf2.service <<"),
+			systemd.indexOf("unit titan-mapfetch.service <<")
+		);
+		expect(game).toContain("[Service]");
+		expect(game).not.toMatch(OWN_SHARE);
 	});
 });

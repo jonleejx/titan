@@ -125,6 +125,15 @@ MemoryMax=100M
 [Install]
 WantedBy=multi-user.target
 UNIT
+# Login sessions (SSH, also their sudo) get one tenth of the game's processor share when both want it (#2506).
+# The game is in system.slice, which has the default weight of 100, and weights only count between neighbours.
+# So titan-tf2 must stay there: no Slice= of its own. The file's name starts with titan: region-move.sh takes it along.
+# The reload below is enough, nothing restarts.
+mkdir -p /etc/systemd/system/user.slice.d
+unit user.slice.d/titan.conf <<'UNIT'
+[Slice]
+CPUWeight=10
+UNIT
 systemctl daemon-reload
 systemctl enable -q titan-mapfetch.service titan-tf2.service titan-tf2-update.timer titan-tf2-restart.path titan-stac-watch.service
 systemctl restart titan-mapfetch.service titan-stac-watch.service
