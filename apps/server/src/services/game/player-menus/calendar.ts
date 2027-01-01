@@ -6,7 +6,7 @@ import { type EventRsvpResponse, ProfileModel } from "@hype/db";
 
 import { notFound, tooManyRequests } from "../../../lib/errors";
 import { hitMongo } from "../../../lib/rate-limit";
-import { type Actor, EventError, type EventLean } from "../../events/access";
+import type { Actor, EventLean } from "../../events/access";
 import { calendarDetail, listCalendar } from "../../events/calendar";
 import { loadViewable } from "../../events/guild-viewer";
 import { eventsInRange, previewText } from "../../events/queries";
@@ -410,15 +410,10 @@ async function act(
 		throw tooManyRequests("Too many answers. Try again in a minute");
 	}
 	const event = await openEvent(player, id);
-	const now = new Date();
-	// The website hides its buttons then; its service does not check it.
-	if (isOver(timesOf(event), now)) {
-		throw new EventError("REGISTRATION_CLOSED", "This event is over");
-	}
 	await setRsvp(viewer, id, answer);
 	const name = fitText(stripGameMarkup(event.title), 60);
 	const done = answer
-		? answerText(event, answer, now)
+		? answerText(event, answer, new Date())
 		: "Your answer is taken back.";
 	return { message: `${name}: ${done}` };
 }

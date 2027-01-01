@@ -11,6 +11,7 @@ import { withTransaction } from "@hype/db/lib/tx";
 import { claimMembership } from "../guilds/claim";
 import { type Actor, EventError, type EventLean } from "./access";
 import { loadAnyEvent } from "./guild-viewer";
+import { effectiveEnd } from "./schedule";
 import type { ObjectIdT, Session } from "./types";
 
 const { ObjectId } = mongoose.Types;
@@ -60,6 +61,7 @@ export function counterDelta(
  * event (unique index); counters on the event move in the same transaction.
  * Server-side checks the legacy page skipped: registration must be enabled and
  * the event publicly visible. Only the guild's members answer its own events.
+ * After the end nothing changes: who answered before it may rate the event.
  */
 /** Popular events see many concurrent RSVPs on one counter document. */
 const RSVP_TX = { maxRetries: 30 };
@@ -91,6 +93,9 @@ export async function setRsvp(
 					"REGISTRATION_CLOSED",
 					"Registration is disabled for this event"
 				);
+			}
+			if (effectiveEnd(event) <= new Date()) {
+				throw new EventError("REGISTRATION_CLOSED", "This event is over");
 			}
 			const previous = await writeRegistration(
 				{ eventId: event._id, userId },
