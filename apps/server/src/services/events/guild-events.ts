@@ -18,6 +18,7 @@ import {
 	reportStaffRemoval,
 } from "./moderation";
 import { normalizeTags, raidTagPolicy } from "./raid-tag";
+import { effectiveEnd, notEnded } from "./schedule";
 import type { ObjectIdT, Session } from "./types";
 import type { EventInput } from "./validation";
 
@@ -61,8 +62,8 @@ async function assertRoom(guildId: ObjectIdT, session: Session): Promise<void> {
 		{ session }
 	);
 	const coming = await EventModel.countDocuments({
+		$or: notEnded(now),
 		deleted: false,
-		endAt: { $gt: now },
 		guildId,
 		guildOnly: true,
 	})
@@ -130,8 +131,9 @@ export async function updateGuildEvent(
 		}
 		// An old event with a new date is a coming one again.
 		const now = new Date();
-		const wasComing = !!event.endAt && event.endAt > now;
-		if (event.guildId && !(event.deleted || wasComing) && input.endAt > now) {
+		const wasComing = effectiveEnd(event) > now;
+		const comes = effectiveEnd(input) > now;
+		if (event.guildId && !(event.deleted || wasComing) && comes) {
 			await assertRoom(event.guildId, session);
 		}
 		const updated = await EventModel.findOneAndUpdate(

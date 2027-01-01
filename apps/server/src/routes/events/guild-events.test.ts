@@ -267,6 +267,24 @@ describe("planning", () => {
 		const past = { endAt: at(-HOUR), startAt: at(-2 * HOUR) };
 		expect(await edit(old._id, past)).toBe(200);
 	});
+
+	test("an all-day event counts for the limit until its day is over", async () => {
+		const plan = async () => (await events("POST", "", owner, form())).status;
+		const allDay = (day: string) =>
+			EventModel.insertMany(
+				Array.from({ length: GUILD_EVENTS_MAX - 1 }, () => ({
+					endAt: day,
+					guildId: guild.id,
+					guildOnly: true,
+					startAt: day,
+					title: TITLE,
+				}))
+			);
+		await allDay(at(-25 * HOUR));
+		expect(await plan()).toBe(201);
+		await allDay(at(-HOUR));
+		expect(await plan()).toBe(409);
+	});
 });
 
 describe("who meets it", () => {
