@@ -161,12 +161,15 @@ export async function upsertStaff(
 	if (!steamId) {
 		throw new AdminError(400, "NO_STEAM_ID", "This user has no SteamID");
 	}
-	if (input.role !== "root") {
-		await assertScopeExists(input.servers);
-	}
-	const { flags, immunity } = flagsForRole(input.flags, input.role);
 	const before = await staffScopeBefore(userId, steamId);
 	const prev = before.grant;
+	if (input.role !== "root") {
+		// A server deleted since stays in the grant, and the form sends it back:
+		// only what is new has to exist.
+		const had = new Set(prev?.servers);
+		await assertScopeExists(input.servers?.filter((entry) => !had.has(entry)));
+	}
+	const { flags, immunity } = flagsForRole(input.flags, input.role);
 	const previousServers = before.servers;
 	const servers =
 		input.role === "root"
