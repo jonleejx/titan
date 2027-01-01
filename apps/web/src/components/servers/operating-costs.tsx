@@ -23,7 +23,7 @@ import type { RefObject } from "react";
 import { api } from "@/lib/api-client";
 import { formatMoney } from "@/lib/format";
 
-type Currency = "EUR" | "SGD" | "USD";
+type Currency = "SGD" | "USD";
 
 interface CostRow {
 	currency: Currency;
@@ -37,7 +37,6 @@ interface CostRow {
 
 /** SGD per unit: ECB reference rates of 27 Nov 2026 (1 EUR = 1.0957 USD = 1.4132 SGD). */
 const TO_SGD: Record<Currency, number> = {
-	EUR: 1.4132,
 	SGD: 1,
 	USD: 1.4132 / 1.0957,
 };
@@ -46,13 +45,15 @@ const GAME_SERVERS = "Game servers";
 
 /**
  * What Titan runs on today, from the providers' own bills. The game servers
- * have no typed-in price: costRows() fills in the live one.
+ * have no typed-in price: costRows() fills in the live one. The website has
+ * none until the first bill of a full month (#5431).
  */
 export const OPERATING_COSTS: readonly CostRow[] = [
 	{
-		currency: "EUR",
-		monthly: 38.13,
-		provider: "Hetzner Cloud",
+		currency: "USD",
+		monthly: null,
+		note: "No bill for a full month yet",
+		provider: "Microsoft Azure",
 		service: "Website, API and database",
 	},
 	{
@@ -101,12 +102,12 @@ export function totalSgd(rows: readonly CostRow[], months: number): number {
 }
 
 /**
- * What the sum is called. Without the live price of the game servers, by far
- * the largest cost, it is not the total.
+ * What the sum is called. With a cost that is not known, such as the live price
+ * of the game servers, it is not the total.
  */
 export const totalLabel = (rows: readonly CostRow[]): string =>
 	rows.some((row) => row.monthly === null)
-		? "Total without the game servers"
+		? "Total of the known costs"
 		: "Total";
 
 /** A row's amount, or "Unknown" while its cost has not loaded. */
@@ -206,8 +207,7 @@ export function OperatingCostsView({
 					</Table>
 				</div>
 				<p className="text-muted-foreground text-xs">
-					Euro and US dollar bills are shown in SGD at 1 EUR = S$1.41 and 1 USD
-					= S$1.29.
+					US dollar bills are shown in SGD at 1 USD = S$1.29.
 				</p>
 			</DialogContent>
 		</Dialog>
