@@ -224,6 +224,8 @@ async fn complete_sign_in(app: &AppHandle, pending: PendingSignIn, code: String)
             log::info!("signed in");
             if let Some(replaced) = replaced {
                 revoke(app, replaced, false);
+                crate::site_view::forget_drafts();
+                crate::unload::forget_typed(app);
             }
             let _ = app.emit(EVENT_AUTH_CHANGED, true);
             crate::favorite_sync::spawn(app, true);

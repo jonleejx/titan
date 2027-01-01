@@ -49,7 +49,15 @@ declare module "@hype/site/components/chat/chat-drafts" {
 
 	export const EMPTY_DRAFT: ChatDraft;
 
+	export function allDrafts(): [string, ChatDraft][];
+
 	export function draftKey(userId: string | undefined, chat: string): string;
+
+	export function putDrafts(
+		saved: readonly (readonly [string, ChatDraft])[]
+	): void;
+
+	export function watchDrafts(listener: () => void): () => void;
 
 	export function useChatDraft(
 		key: string

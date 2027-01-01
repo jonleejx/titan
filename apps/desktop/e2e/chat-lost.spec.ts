@@ -74,3 +74,26 @@ test("a catch-up that gets no answer twice is tried again while live", async ({
 	});
 	await expect(deleted).toHaveCount(0, { timeout: 15_000 });
 });
+
+test("text that was typed is back when the window comes out of the tray", async ({
+	page,
+}) => {
+	// What the app gives a page it builds anew (src/lib/view-restore.ts).
+	await page.addInitScript(() => {
+		const drafts = [
+			["u1:channel:global", { players: [], text: "half a message" }],
+		];
+		Object.assign(window, {
+			__TITAN_VIEW__: {
+				hash: "#chat",
+				memory: JSON.stringify({ "chat-drafts": drafts }),
+				scroll: 0,
+			},
+		});
+	});
+	await page.goto("/?mock=signed-in,no-auto-update");
+	await page.getByRole("button", { name: "Start chatting" }).click();
+	await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue(
+		"half a message"
+	);
+});
