@@ -12,7 +12,9 @@ import {
 import {
 	BankItemModel,
 	ChallengeModel,
+	ChallengeRewardModel,
 	ChallengeSetModel,
+	ChallengeSetRewardModel,
 	mongoose,
 } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
@@ -129,6 +131,47 @@ export async function holdCampaign(
 		);
 	}
 	return held;
+}
+
+/**
+ * Hold the items of a campaign that went back to its host once more: its event
+ * has a new date. All or nothing, as when the campaign was made.
+ */
+export async function holdReturned(
+	setId: Id,
+	giver: Omit<Giver, "names">,
+	now: Date,
+	session: Session
+): Promise<void> {
+	const opts = { session };
+	const challengeId = { $in: await challengeIds(setId, session) };
+	const tasks = await ChallengeRewardModel.find(
+		{ challengeId },
+		{ challengeId: 1, itemId: 1, quantity: 1 },
+		opts
+	).lean<(PotLine & { challengeId: Id })[]>();
+	const finish = await ChallengeSetRewardModel.find(
+		{ setId },
+		{ itemId: 1, quantity: 1 },
+		opts
+	).lean<PotLine[]>();
+	const pots = new Map<string, { lines: PotLine[]; ref: HoldRef }>();
+	for (const [ref, { itemId, quantity }] of [
+		...tasks.map((row) => [taskPot(row.challengeId), row] as const),
+		...finish.map((row) => [finishPot(setId), row] as const),
+	]) {
+		const pot = pots.get(String(ref.refId)) ?? { lines: [], ref };
+		pot.lines.push({ itemId, quantity });
+		pots.set(String(ref.refId), pot);
+	}
+	const ids = [...tasks, ...finish].map((row) => String(row.itemId));
+	const names = await assertGivable([...new Set(ids)]);
+	await holdCampaign({ ...giver, names }, [...pots.values()], now, session);
+	await ChallengeSetModel.updateOne(
+		{ _id: setId },
+		{ $set: { rewardsReturnedAt: null } },
+		opts
+	);
 }
 
 /** The held copies of a campaign's pots. */

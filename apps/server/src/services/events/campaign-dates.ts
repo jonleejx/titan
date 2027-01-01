@@ -6,8 +6,8 @@
 // ./campaign.ts makes the pack.
 import { ChallengeSetModel, EventModel, UserChallengeModel } from "@hype/db";
 
-import { closeCampaign } from "../item-rewards/campaign";
-import { VISIBLE } from "./access";
+import { closeCampaign, holdReturned } from "../item-rewards/campaign";
+import { type Actor, isStaff, VISIBLE } from "./access";
 import { DAY_MS, type EventTimes, effectiveEnd, HOUR_MS } from "./schedule";
 import type { ObjectIdT, Session } from "./types";
 
@@ -43,6 +43,22 @@ interface HeldPack {
 	rewardsReturnedAt?: Date | null;
 }
 
+/** No date of the event is left: cancelled, or an hour after the last one. */
+async function isOver(
+	rootId: ObjectIdT,
+	now: Date,
+	session?: Session
+): Promise<boolean> {
+	const dates = await EventModel.find(
+		{ $or: [{ _id: rootId }, { parentId: rootId }], deleted: false },
+		{ endAt: 1, startAt: 1 },
+		session ? { session } : {}
+	).lean<EventTimes[]>();
+	const over = (date: EventTimes) =>
+		effectiveEnd(date).getTime() + RETURN_AFTER_MS <= now.getTime();
+	return dates.every(over);
+}
+
 /**
  * Return the host's items when no date of the event is left: an hour after the
  * last one ended, at once when the event is cancelled. An event in review
@@ -57,16 +73,50 @@ async function returnWhenOver(
 	if (!pack.rewardsFrom || pack.rewardsReturnedAt) {
 		return;
 	}
-	const dates = await EventModel.find(
-		{ $or: [{ _id: rootId }, { parentId: rootId }], deleted: false },
-		{ endAt: 1, startAt: 1 },
-		session ? { session } : {}
-	).lean<EventTimes[]>();
-	const over = (date: EventTimes) =>
-		effectiveEnd(date).getTime() + RETURN_AFTER_MS <= now.getTime();
-	if (dates.every(over)) {
+	if (await isOver(rootId, now, session)) {
 		await closeCampaign(pack._id, now, session);
 	}
+}
+
+/**
+ * The host saves an event that has a date again after their items went back:
+ * hold them once more, as the form says. Only the player who gives them, and
+ * only while no player has the contracts: after that the rewards are fixed.
+ * Call it once the dates of the event are saved.
+ */
+export async function holdItemsAgain(
+	actor: Actor,
+	rootId: ObjectIdT,
+	setId: ObjectIdT | null,
+	session: Session,
+	now = new Date()
+): Promise<void> {
+	if (!(setId && actor.steamId) || isStaff(actor)) {
+		return;
+	}
+	const pack = await ChallengeSetModel.findOne(
+		{
+			_id: setId,
+			eventId: rootId,
+			rewardsFrom: actor.userId,
+			rewardsReturnedAt: { $ne: null },
+		},
+		{ rewardPlayers: 1, rewardsFrom: 1 },
+		{ session }
+	).lean<{ rewardPlayers?: number | null; rewardsFrom: ObjectIdT }>();
+	if (
+		!pack ||
+		(await UserChallengeModel.exists({ setId }).session(session)) ||
+		(await isOver(rootId, now, session))
+	) {
+		return;
+	}
+	const giver = {
+		players: pack.rewardPlayers ?? 0,
+		steamId: actor.steamId,
+		userId: pack.rewardsFrom,
+	};
+	await holdReturned(setId, giver, now, session);
 }
 
 /** The campaign runs, and the event only waits for staff to read a change. */

@@ -20,7 +20,7 @@ import {
 	mustLoad,
 } from "./access";
 import { ownPackId, prepareCampaign, saveCampaign } from "./campaign";
-import { syncEventPack } from "./campaign-dates";
+import { holdItemsAgain, syncEventPack } from "./campaign-dates";
 import { coHostsAfter, takesSelfOff } from "./co-hosts";
 import { linkedContractIds } from "./contracts";
 import { chargeEventFee } from "./fee";
@@ -445,6 +445,7 @@ export async function updateEvent(
 				session
 			);
 		}
+		await holdItemsAgain(actor, root._id, challengeSetId, session);
 		await syncEventPack(root._id, { session });
 		return await mustLoad(String(root._id), session);
 	});

@@ -337,6 +337,60 @@ describe("paying the items", () => {
 	});
 });
 
+describe("a new date after the items went back", () => {
+	/** An event that ended two hours ago: its items are with the host again. */
+	async function overEvent() {
+		const live = await liveEvent();
+		const past = {
+			endAt: new Date(Date.now() - 2 * HOUR),
+			startAt: new Date(Date.now() - 5 * HOUR),
+		};
+		await EventModel.updateOne({ _id: live.event._id }, { $set: past });
+		await syncRunningCampaigns();
+		expect(await held()).toBe(0);
+		// The form sends no contracts when they did not change.
+		const save = (dates = {}) =>
+			updateEvent(live.host, String(live.event._id), {
+				...input([], [], 0),
+				campaign: undefined,
+				...dates,
+			});
+		return { ...live, past, save };
+	}
+
+	test("holds them again when the host saves it", async () => {
+		const { host, itemId, past, save, set } = await overEvent();
+		await save(past);
+		expect(await held()).toBe(0);
+		await save();
+		expect(await held()).toBe(6);
+		expect(await owned(host.userId, itemId)).toBe(1);
+		expect(await integrations().challengeSet(String(set._id))).toMatchObject({
+			rewardsLeft: { left: 2, players: 2 },
+			tasks: [{ rewardsLeft: { left: 2, players: 2 } }],
+		});
+		await save();
+		expect(await held()).toBe(6);
+	});
+
+	test("refuses the save when the host has too few left", async () => {
+		const { host, itemId, save } = await overEvent();
+		await InventoryItemModel.deleteOne({ itemId, userId: host.userId });
+		await InventoryItemModel.deleteOne({ itemId, userId: host.userId });
+		expect(await codeOf(save())).toBe("REWARD_ITEMS_SHORT");
+		expect(await held()).toBe(0);
+		expect(await owned(host.userId, itemId)).toBe(5);
+	});
+
+	test("takes nothing once a player has the contracts", async () => {
+		const { challenge, host, itemId, save, set } = await overEvent();
+		await takePart(B, challenge._id, set._id);
+		await save();
+		expect(await held()).toBe(0);
+		expect(await owned(host.userId, itemId)).toBe(7);
+	});
+});
+
 describe("returning what is left", () => {
 	test("an hour after the end the rest goes back, once", async () => {
 		const { challenge, event, host, itemId, set } = await liveEvent();
