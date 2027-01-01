@@ -12,7 +12,10 @@ import { z } from "zod";
 
 import { objectId } from "../../../lib/http";
 import { cleanText } from "../../../lib/sanitize";
-import { connectAliasSchema } from "../../../services/servers/format";
+import {
+	connectAliasSchema,
+	portExists,
+} from "../../../services/servers/format";
 
 export const idParam = z.object({ id: objectId });
 export const text = (max: number) =>
@@ -37,7 +40,8 @@ export const serverSchema = z.object({
 		.trim()
 		.min(3)
 		.max(255)
-		.regex(/^[\w.-]+:\d{1,5}$/, "Use host:port"),
+		.regex(/^[\w.-]+:\d{1,5}$/, "Use host:port")
+		.refine(portExists, "Use a port from 1 to 65535"),
 	/** steam://connect target (`host[:port]`); empty → the address is used. */
 	alias: connectAliasSchema.default(""),
 	countryId: z.string().trim().max(8).default(""),
