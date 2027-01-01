@@ -350,7 +350,8 @@ export async function catalogNumbers(ref: string): Promise<ItemNumbers | null> {
 
 /**
  * Copies of an item in one player's backpack (the "You own it" line). With
- * `copyId`, `copy` is that one or nothing.
+ * `copyId`, `copy` is that one or nothing. A present someone else wrapped
+ * (#1351) is not counted: the line would tell what is inside.
  */
 export async function ownedCopies(
 	ref: string,
@@ -367,7 +368,11 @@ export async function ownedCopies(
 		return null;
 	}
 	const [copies, copy, sellableId] = await Promise.all([
-		InventoryItemModel.countDocuments({ itemId: doc._id, userId }),
+		InventoryItemModel.countDocuments({
+			itemId: doc._id,
+			userId,
+			"wrap.by": { $in: [null, userId] },
+		}),
 		ownCopy(doc, userId, copyId),
 		sellableCopyId(doc, userId),
 	]);

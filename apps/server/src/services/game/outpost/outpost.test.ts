@@ -90,6 +90,19 @@ describe("GET /outpost", () => {
 		expect(items[1]?.wants).toContain("any unusual");
 	});
 
+	test("a want with an emoji where its text is cut ends in whole characters", async () => {
+		const sim = await serverWithPlayers(site());
+		const id = await tf2Listing(BUYER, 10);
+		const start = "x".repeat(17);
+		await Tf2ListingModel.updateOne(
+			{ _id: id },
+			{ $set: { wants: [{ kind: "offers", text: `${start}😀 offers` }] } }
+		);
+		const { items } = await list(sim);
+		// The game servers' JSON reader refuses a page with half a character.
+		expect(items.map(({ wants }) => wants)).toEqual([`${start}...`]);
+	});
+
 	test("filters: kind, one trader, players on this server", async () => {
 		const sim = await serverWithPlayers(site());
 		const titan = await titanPost(SELLER, 5);
@@ -332,5 +345,14 @@ describe("prices", () => {
 		const text = sideText(sides.has, 30);
 		expect(text.length).toBeLessThanOrEqual(30);
 		expect(text.endsWith("... (65.03 keys)")).toBe(true);
+	});
+
+	test("a cut text never ends in half an emoji", () => {
+		const { wants } = tf2Sides({
+			...listing,
+			wants: [{ kind: "offers", text: "😀".repeat(40) }],
+		});
+		expect(sideText(wants, 20)).toBe(`${"😀".repeat(8)}...`);
+		expect(sideText(wants, 21)).toBe(`${"😀".repeat(9)}...`);
 	});
 });
