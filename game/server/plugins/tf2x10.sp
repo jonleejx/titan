@@ -1185,10 +1185,16 @@ public Action OnObjectDeflected(Handle event, const char[] name, bool dontBroadc
 	#if defined _FF2_included
 	if (cvarEnabled.BoolValue && IsFF2Running() && !GetEventInt(event, "weaponid")) //We only want a weaponid of 0 (a client)
 	{
+		// ownerid is the player who was airblasted, userid the Pyro who did it (#6409).
 		int client = GetClientOfUserId(GetEventInt(event, "ownerid"));
+		int pyro = GetClientOfUserId(GetEventInt(event, "userid"));
+		if (client < 1 || pyro < 1)
+		{
+			return Plugin_Continue;
+		}
 		int boss = FF2_GetBossIndex(client);
 
-		int weapon = GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon");
+		int weapon = GetEntPropEnt(pyro, Prop_Send, "m_hActiveWeapon");
 		int index = IsValidEntity(weapon) ? GetEntProp(weapon, Prop_Send, "m_iItemDefinitionIndex") : -1;
 
 		if (boss != -1 && (index == 40 || index == 1146)) //Backburner
