@@ -154,8 +154,9 @@ async function copyLayer(
 	const rows = (await inWeaponSlots(all, session)).filter(
 		({ slot }) => whole || weaponOfSlotId(slot) === null
 	);
+	const chosenAt = new Date();
 	await LoadoutSlotModel.insertMany(
-		rows.map((row) => ({ ...row, preset: to, steamId, userId })),
+		rows.map((row) => ({ ...row, chosenAt, preset: to, steamId, userId })),
 		{ session }
 	);
 	const rolls = await GameLoadoutRollModel.find(

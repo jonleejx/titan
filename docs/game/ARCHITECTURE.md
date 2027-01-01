@@ -1278,9 +1278,9 @@ Each event goes through these checks:
    `newUsers` budget.
 9. **Last-write-wins** settings (`player.settings.set`, `cosmetics.set`, `plus.set`) compare
    per-key `updatedAt` (`Profile.gameSettingsUpdatedAt`, `GameCosmetics.updatedAt`,
-   `Profile.plusUpdatedAt`) against the event's `occurredAt`. The **website** settings, Plus
-   and cosmetics routes write the same per-key timestamps (foundation change, §11.3), so an
-   outage replay never overwrites a newer website edit.
+   `Profile.plusUpdatedAt`) against the event's `occurredAt`. The **website** routes write the
+   same timestamps (§11.3), so an outage replay never overwrites a newer edit. Loadout slots
+   compare `LoadoutSlot.chosenAt`, gags and mutes their last change, an unban the ban's start.
 
 ### 9.4 Idempotency
 

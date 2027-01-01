@@ -42,7 +42,7 @@ import { banStaffJoinIp, hideIps, hidePayloadIps } from "./ip-bans";
 import { refuseMovedAccount } from "./moved-account";
 import { notifyActor, postAdminDiscord } from "./notify";
 import { canTarget, staffRights } from "./roles";
-import { toUnix } from "./util";
+import { givenUpTo, toUnix } from "./util";
 
 type BansBody = z.infer<typeof BansSection>;
 
@@ -235,7 +235,11 @@ async function liftOwnBans(
 	session: mongoose.ClientSession
 ) {
 	const active = activeBanFilter(targetSteamId, ctx.occurredAt, "any");
-	const own = await BanModel.find({ ...active, bannedById: actorId })
+	const own = await BanModel.find({
+		...active,
+		...givenUpTo(ctx.occurredAt),
+		bannedById: actorId,
+	})
 		.select({ createdAt: 1, servers: 1 })
 		.session(session)
 		.lean();
