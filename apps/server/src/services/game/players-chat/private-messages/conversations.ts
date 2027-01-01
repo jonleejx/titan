@@ -3,7 +3,13 @@
 // they only become plain lines. The route has already checked that the player
 // is on the calling server.
 import { isDomainError } from "@hype/contracts/errors";
-import { mongoose, ProfileModel } from "@hype/db";
+import {
+	ConversationModel,
+	GamePresenceModel,
+	mongoose,
+	PrivateMessageModel,
+	ProfileModel,
+} from "@hype/db";
 import type {
 	GameConversationQuery,
 	GameConversationResponse,
@@ -19,7 +25,7 @@ import { inGameName } from "../../../chat/mention-people";
 import { isNetworkGagged } from "../../../chat/network-gags";
 import { getActiveBan } from "../../../core/bans";
 import { SocialError } from "../../../social/errors";
-import { stopError } from "../../../social/messages/access";
+import { pairOf, stopError } from "../../../social/messages/access";
 import {
 	countMessage,
 	limitNewConversations,
@@ -157,17 +163,61 @@ async function assertMayWrite(steamId: string): Promise<void> {
 	}
 }
 
-/** Answering a message counts as reading it, up to what the game showed. */
+interface Player {
+	steamId: string;
+	userId: ObjectId;
+}
+
+/**
+ * Whether a message up to `seen` came before the player joined and was not
+ * read since. The game shows only what comes after (./deliver.ts), so they
+ * know of it from the number of unread messages alone.
+ */
+async function missedOne(
+	player: Player,
+	partner: Player,
+	seen: number
+): Promise<boolean> {
+	const [side, session] = await Promise.all([
+		ConversationModel.findOne(
+			{ partnerId: partner.userId, userId: player.userId },
+			{ readSeq: 1 }
+		).lean<{ readSeq: number }>(),
+		GamePresenceModel.findOne(
+			{ endedAt: null, steamId: player.steamId },
+			{ startedAt: 1 }
+		).lean<{ startedAt: Date }>(),
+	]);
+	if (!(side && session)) {
+		return false;
+	}
+	return Boolean(
+		await PrivateMessageModel.exists({
+			createdAt: { $lt: session.startedAt },
+			pair: pairOf(player.userId, partner.userId),
+			senderId: partner.userId,
+			seq: { $gt: side.readSeq, $lte: seen },
+		})
+	);
+}
+
+/**
+ * Answering a message counts as reading it, up to what the game showed. With
+ * one in between that it never showed, all stay unread.
+ */
 async function markSeen(
-	userId: ObjectId,
-	partnerId: string,
+	player: Player,
+	partner: Player,
 	seen: number
 ): Promise<void> {
 	if (seen === 0) {
 		return;
 	}
 	try {
-		await markConversationRead(userId, partnerId, seen);
+		if (await missedOne(player, partner, seen)) {
+			return;
+		}
+		await markConversationRead(player.userId, partner.steamId, seen);
 	} catch (error) {
 		// The message is stored: it stays "sent", and unread for a moment more.
 		logEvent("warn", { action: "game.private_message_read_failed" }, error);
@@ -203,7 +253,7 @@ export async function sendGameMessage(
 		await countMessage(userId);
 		await limitNewConversations(userId, partner.userId);
 		await sendPrivateMessage(userId, partner.userId, line);
-		await markSeen(userId, partnerId, seen);
+		await markSeen({ steamId, userId }, partner, seen);
 		return { message: "", name, status: "sent" };
 	} catch (error) {
 		if (isDomainError(error) && REFUSALS.has(error.status)) {

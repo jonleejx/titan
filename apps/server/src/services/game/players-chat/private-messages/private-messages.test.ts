@@ -346,6 +346,17 @@ describe("the website's rules hold in game", () => {
 		});
 	});
 
+	test("a refused line is not one of the new conversations", async () => {
+		const sim = await together();
+		await setting(B, { privateMessages: "nobody" });
+		for (let i = 0; i <= NEW_CONVERSATIONS_PER_HOUR; i += 1) {
+			// biome-ignore lint/performance/noAwaitInLoops: the limit counts one by one
+			await refused(sim, "does not take private messages");
+		}
+		await setting(B, { privateMessages: "everyone" });
+		await sent(sim);
+	});
+
 	test("only for a player on this server", async () => {
 		const sim = await together();
 		await serverWith([[C, "Charlie"]]);
@@ -410,6 +421,22 @@ describe("what counts as read", () => {
 			["two", false],
 			["one", true],
 		]);
+	});
+
+	test("answering leaves a message from before they joined unread", async () => {
+		const sim = await together();
+		await fromSite(A, B, "while you were away");
+		await PrivateMessageModel.collection.updateOne(
+			{ text: "while you were away" },
+			{ $set: { createdAt: new Date(Date.now() - 60_000) } }
+		);
+		await fromSite(A, B, "hey");
+		await sent(sim, { from: B, seen: 2, text: "hey you", to: A });
+		expect((await onSite(B, A)).unread).toBe(2);
+		// Once they opened the first one, the answer reads the rest.
+		await sim.request("POST", `/players/${B}/messages/${A}/read`, { seq: 1 });
+		await sent(sim, { from: B, seen: 2, text: "now I saw it", to: A });
+		expect((await onSite(B, A)).unread).toBe(0);
 	});
 });
 

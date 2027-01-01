@@ -8,6 +8,7 @@ import type { mongoose } from "@hype/db";
 
 import { tooManyRequests } from "../../../lib/errors";
 import { hitMongo } from "../../../lib/rate-limit";
+import { messageStop, stopError } from "./access";
 import { hasConversation } from "./send";
 
 type ObjectId = mongoose.Types.ObjectId;
@@ -31,13 +32,20 @@ export async function countMessage(userId: ObjectId): Promise<void> {
 	}
 }
 
-/** Writing to many strangers in a row is spam; an answer never counts. */
+/**
+ * Writing to many strangers in a row is spam; an answer never counts, and
+ * neither does a message the other player does not take.
+ */
 export async function limitNewConversations(
 	userId: ObjectId,
 	partnerId: ObjectId
 ): Promise<void> {
 	if (await hasConversation(userId, partnerId)) {
 		return;
+	}
+	const stop = await messageStop(userId, partnerId);
+	if (stop) {
+		throw stopError(stop);
 	}
 	const { count, resetAt } = await hitMongo(
 		`social.message.new:u:${userId}`,
