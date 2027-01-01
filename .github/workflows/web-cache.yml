@@ -20,7 +20,8 @@ permissions:
 jobs:
   check:
     name: Is the cache old
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'push'
+    # A cancelled run of main never started (ci.yml: only the newest waiting push runs).
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion != 'cancelled')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
