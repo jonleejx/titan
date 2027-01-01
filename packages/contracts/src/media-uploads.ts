@@ -72,6 +72,8 @@ export const MEDIA_UPLOAD_ERROR_CODES = {
 	hourlyCap: "MEDIA_HOURLY_CAP",
 	/** An art contest shows the picture: its player takes the entry back first. */
 	inContest: "MEDIA_IN_CONTEST",
+	/** Something its player posted shows the picture. */
+	inPost: "MEDIA_IN_POST",
 	/** A Workshop look shows the picture: only staff may remove it. */
 	inWorkshop: "MEDIA_IN_WORKSHOP",
 	/** The bytes are not a PNG, JPEG, WebP or GIF picture. */

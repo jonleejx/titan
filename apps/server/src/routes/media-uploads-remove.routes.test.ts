@@ -87,6 +87,39 @@ describe("who may remove", () => {
 	});
 });
 
+describe("a picture in something its player posted", () => {
+	const posted = async (owner: { id: string }, url: string, deleted = 0) => {
+		const { insertedId } = await db.PostModel.collection.insertOne({
+			authorId: new db.mongoose.Types.ObjectId(owner.id),
+			deleted,
+			message: `Look\n\n![](${url})`,
+		});
+		return insertedId;
+	};
+
+	test("stays when a box left open elsewhere drops it, until the post goes", async () => {
+		const { key, owner, picture } = await ownerWithPicture();
+		const post = await posted(owner, picture.url);
+		await expectError(await remove(owner, picture.id), 409, CODES.inPost);
+		expect(objects.has(key)).toBe(true);
+		await db.PostModel.collection.updateOne(
+			{ _id: post },
+			{ $set: { deleted: 1 } }
+		);
+		expect((await remove(owner, picture.id)).status).toBe(200);
+	});
+
+	test("staff can still remove it; someone else's post holds nothing", async () => {
+		const shown = await ownerWithPicture();
+		await posted(shown.owner, shown.picture.url);
+		const mod = await makeUser("mod");
+		expect((await remove(mod, shown.picture.id)).status).toBe(200);
+		const copied = await ownerWithPicture();
+		await posted(mod, copied.picture.url);
+		expect((await remove(copied.owner, copied.picture.id)).status).toBe(200);
+	});
+});
+
 describe("what is refused", () => {
 	test("not an id: 400; an unknown id: 404", async () => {
 		const user = await makeUser();

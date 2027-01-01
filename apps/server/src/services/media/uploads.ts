@@ -7,7 +7,8 @@
 // goes and its space is free again, the row stays (marked removed) so it still
 // counts against the account's caps. A picture shown in a Workshop look stays
 // with it (./workshop-use): only staff can remove that one. The same goes for
-// one in an art contest (../contests/picture-use) while its entry stands.
+// one in an art contest (../contests/picture-use) while its entry stands, and
+// for one in a post or comment (./post-use) until that is deleted.
 //
 // Reusable: anything that keeps a player's picture (screenshot submissions,
 // paste upload) calls `uploadMedia` and stores the answer's `url`.
@@ -24,6 +25,7 @@ import { MediaUploadModel, mongoose } from "@hype/db";
 
 import { logEvent } from "../../lib/request-log";
 import { shownInContest } from "../contests/picture-use";
+import { shownInPost } from "./post-use";
 import { prepareMedia } from "./prepare";
 import { releaseSpace, reserveSpace, uploadsCap } from "./space";
 import { type MediaBucket, mediaBucket, UPLOADS_PREFIX } from "./storage";
@@ -228,7 +230,7 @@ export interface RemovedMedia {
 
 /**
  * Removes a picture: 404 when unknown or already removed, 403 for others, 409
- * for its uploader while a Workshop look or an art contest shows it.
+ * for its uploader while a Workshop look, an art contest or a post shows it.
  */
 export async function removeMedia(
 	actor: RemoveActor,
@@ -272,6 +274,14 @@ export async function removeMedia(
 			409,
 			CODES.inContest,
 			"This picture is in an art contest. Take your entry back first, while submissions are open."
+		);
+	}
+	// The same form on another device: its draft may be posted by now.
+	if (own && (await shownInPost(row.userId, id))) {
+		throw new DomainError(
+			409,
+			CODES.inPost,
+			"This picture is in something you posted. Delete that, or take the picture out of it first."
 		);
 	}
 	await bucket.storage.delete(row.key);

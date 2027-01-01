@@ -151,12 +151,13 @@ export const mediaUploadRoutes = new Hono<AppEnv>()
 		"/:id",
 		describe({
 			description:
-				"The uploader or staff (mod and up) can remove a picture. Staff removing another player's picture is logged. A picture shown in a Workshop look stays with it: its uploader gets MEDIA_IN_WORKSHOP, only staff can remove it. One in an art contest stays while its entry does (MEDIA_IN_CONTEST); when staff remove it, the entry goes too.",
+				"The uploader or staff (mod and up) can remove a picture. Staff removing another player's picture is logged. A picture shown in a Workshop look stays with it: its uploader gets MEDIA_IN_WORKSHOP, only staff can remove it. One in an art contest stays while its entry does (MEDIA_IN_CONTEST); when staff remove it, the entry goes too. One in a post, comment or forum text of its uploader stays for them until that is deleted or edited (MEDIA_IN_POST).",
 			errors: [
 				{ code: "VALIDATION_ERROR", status: 400 },
 				{ code: CODES.forbidden, status: 403 },
 				{ code: CODES.notFound, status: 404 },
 				{ code: CODES.inContest, status: 409 },
+				{ code: CODES.inPost, status: 409 },
 				{ code: CODES.inWorkshop, status: 409 },
 				{ code: CODES.notSetUp, status: 503 },
 			],
