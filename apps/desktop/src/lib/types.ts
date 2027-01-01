@@ -215,6 +215,8 @@ export interface BackupInfo {
 	name: string;
 	path: string;
 	size: number;
+	/** What a new backup could not read: it is not in there. */
+	unread: string[];
 }
 
 export interface BackupProgress {

@@ -23,13 +23,16 @@ const HEAD: &str = "// Titan Launcher writes this file from Downloads, Game sett
 // Change them there: what you add here is lost. Your autoexec.cfg is never changed.
 ";
 const WAS: &str = "// was ";
+/// After the value from before: a TF2 was started with the player's pick.
+const PLAYED: &str = "played";
 const BACK: &str = "// put back, after ";
 const DONE: &str = "// put back at the last start, after ";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Mark {
-    /// The player's pick, and what the cvar was before it.
-    Set { before: String },
+    /// The player's pick, and what the cvar was before it. `started`: a TF2
+    /// was started with it.
+    Set { before: String, started: bool },
     /// The value from before, over the launcher's own (`from`). `started`:
     /// a TF2 was started with it.
     Undo { from: Vec<String>, started: bool },
@@ -67,8 +70,10 @@ fn words(text: &str) -> Vec<String> {
 impl Mark {
     fn parse(line: &str) -> Option<Self> {
         if let Some(before) = line.strip_prefix(WAS) {
+            let mut words = words(before).into_iter();
             return Some(Self::Set {
-                before: words(before).into_iter().next()?,
+                before: words.next()?,
+                started: words.next().is_some_and(|word| word == PLAYED),
             });
         }
         let (rest, started) = match line.strip_prefix(DONE) {
@@ -83,7 +88,10 @@ impl Mark {
 
     fn text(&self) -> String {
         match self {
-            Self::Set { before } => format!("{WAS}{}", quoted(before)),
+            Self::Set { before, started } => {
+                let played = if *started { format!(" {PLAYED}") } else { String::new() };
+                format!("{WAS}{}{played}", quoted(before))
+            }
             Self::Undo { from, started } => {
                 let from: Vec<String> = from.iter().map(|v| quoted(v)).collect();
                 format!("{}{}", if *started { DONE } else { BACK }, from.join(" "))
@@ -175,7 +183,7 @@ impl Managed {
     pub fn before<'a>(&'a self, cvar: &Cvar, known: &'a Known) -> &'a str {
         match self.lines.get(cvar.name) {
             Some(Line {
-                mark: Mark::Set { before },
+                mark: Mark::Set { before, .. },
                 ..
             }) => before,
             _ => self.value(cvar, known),
@@ -190,9 +198,14 @@ impl Managed {
             self.reset(cvar, known, running);
             return;
         }
+        // The TF2 that runs, or ran, can still save the pick from before this one.
+        let started = self.lines.get(cvar.name).is_some_and(|line| match line.mark {
+            Mark::Set { started, .. } => started,
+            Mark::Undo { started, .. } => !started,
+        });
         let line = Line {
             value: value.to_owned(),
-            mark: Mark::Set { before },
+            mark: Mark::Set { before, started },
         };
         self.lines.insert(cvar.name, line);
     }
@@ -203,14 +216,16 @@ impl Managed {
         }
         let Some(Line {
             value,
-            mark: Mark::Set { before },
+            mark: Mark::Set { before, started },
         }) = self.lines.remove(cvar.name)
         else {
             return;
         };
         let now = known.value(cvar);
-        // Never played: there is nothing to put back.
-        if !cvar.saved || (running != Some(true) && same(now, &before)) {
+        // Never played: there is nothing to put back. Where nobody can say
+        // whether TF2 is open (a Mac), one that was started counts as open.
+        let closed = running.map_or(!started, |open| !open);
+        if !cvar.saved || (closed && same(now, &before)) {
             return;
         }
         let mut from = vec![value];
@@ -230,7 +245,8 @@ impl Managed {
     }
 
     /// Drops what TF2 has put back, and what the player changed in TF2
-    /// since. An open TF2 saves when it closes, so that waits.
+    /// since. An open TF2 saves when it closes, so that waits; where nobody can
+    /// say whether it is open, for the next start.
     pub fn prune(&mut self, known: &Known, running: Option<bool>) {
         if running == Some(true) {
             return;
@@ -239,6 +255,9 @@ impl Managed {
             let (Some(cvar), Mark::Undo { from, started }) = (table::cvar(name), &line.mark) else {
                 return true;
             };
+            if running.is_none() && !started {
+                return true;
+            }
             let now = known.value(cvar);
             !same(now, &line.value) && (!started || from.iter().any(|v| same(v, now)))
         });
@@ -247,9 +266,8 @@ impl Managed {
     /// TF2 is about to start with the file.
     pub fn started(&mut self) {
         for line in self.lines.values_mut() {
-            if let Mark::Undo { started, .. } = &mut line.mark {
-                *started = true;
-            }
+            let (Mark::Set { started, .. } | Mark::Undo { started, .. }) = &mut line.mark;
+            *started = true;
         }
     }
 }

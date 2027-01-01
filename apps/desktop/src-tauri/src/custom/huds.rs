@@ -6,11 +6,12 @@
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
-use tauri::State;
+use tauri::{AppHandle, State};
 
 use super::built_hud::design::{is_note, made_name};
 use super::swap::{self, Incoming, Swap};
-use super::{archive, dirs_for, entry_files, entry_job_key, rel_lower, scan_dir};
+use super::unfinished::Noted;
+use super::{archive, backup, dirs_for, entry_files, entry_job_key, rel_lower, scan_dir};
 use crate::content::manifest::{pack_dir_name, PACK_PREFIX, STATE_FILE};
 use crate::content::mods;
 use crate::content::mods::gamebanana::record::Source;
@@ -86,9 +87,12 @@ pub(super) async fn listed(tf2: Tf2Install) -> AppResult<Vec<Hud>> {
     Ok(tokio::task::spawn_blocking(move || list(&tf2)).await?)
 }
 
-/// Puts a switch right that was cut off halfway, if there was one.
+/// Puts a restore or a switch right that was cut off halfway, if there was one.
 pub async fn recover(state: &AppState) {
     if let Ok(tf2) = state.tf2().await {
+        if let Err(e) = backup::recover(state, &tf2, running::tf2_running).await {
+            log::warn!("restore: one that was cut off waits: {e}");
+        }
         if let Err(e) = swap::recover(state, &tf2, running::tf2_running).await {
             log::warn!("huds: a switch that was cut off waits: {e}");
         }
@@ -202,6 +206,7 @@ async fn park(state: &AppState, name: String, running: Running) -> AppResult<()>
 /// Saves one HUD as a zip that unpacks straight into `tf/custom`.
 #[tauri::command]
 pub async fn save_hud_file(
+    app: AppHandle,
     state: State<'_, AppState>,
     name: String,
     enabled: bool,
@@ -211,7 +216,12 @@ pub async fn save_hud_file(
     let tf2 = state.tf2().await?;
     let _guard = state.begin_job(&entry_job_key(&name))?;
     let (dir, _) = dirs_for(&tf2, enabled);
-    tokio::task::spawn_blocking(move || save(&dir, &name, &dest)).await?
+    let noted = Noted::start(crate::portable::data_dir(&app)?, &dest);
+    tokio::task::spawn_blocking(move || {
+        let _noted = noted;
+        save(&dir, &name, &dest)
+    })
+    .await?
 }
 
 pub(super) fn save(dir: &Path, name: &str, dest: &Path) -> AppResult<()> {

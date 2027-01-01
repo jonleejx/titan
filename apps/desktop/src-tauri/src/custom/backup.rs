@@ -1,5 +1,7 @@
 //! Zip backup / restore of `tf/custom` (+ `tf/custom_disabled`). The restore itself: [`restore`].
 
+mod journal;
+mod places;
 mod restore;
 pub mod running;
 
@@ -9,8 +11,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::Serialize;
 use tauri::{AppHandle, State};
 
+pub use self::journal::recover;
 use self::restore::{all_cut_off, drop_dirs, restore_blocking, MAX_ENTRIES};
 use self::running::Run;
+use super::unfinished::{self, Noted};
 use super::{archive, huds};
 use crate::content::manifest::{is_valid_key, PACK_PREFIX, STATE_FILE};
 use crate::content::queue::late::{self, Ended, Late};
@@ -30,6 +34,8 @@ pub struct BackupInfo {
     pub created: u64,
     /// What a new backup had to leave out: a restore refuses these names.
     pub left_out: Vec<String>,
+    /// What a new backup could not read, such as a link that leads nowhere.
+    pub unread: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -81,16 +87,35 @@ fn zip_name(tf_dir: &Path, path: &Path) -> Option<String> {
 /// A file and its name in the zip.
 type Named = (PathBuf, String);
 
-/// The files of the custom folders with their names in the zip, and the names
-/// that are left out because a restore refuses them. Linked folders count like
-/// normal ones, as the game sees them; a loop ends where it starts.
-fn collect(tf_dir: &Path, include_titan: bool) -> AppResult<(Vec<Named>, Vec<String>)> {
+/// What goes in a backup, and what does not.
+#[derive(Debug, Default)]
+struct Found {
+    files: Vec<Named>,
+    /// A restore refuses these names.
+    left_out: Vec<String>,
+    /// These can't be read.
+    unread: Vec<String>,
+}
+
+/// What can't be read, by its name in the zip. Not a loop: its files are in the
+/// backup already. Not a custom folder that isn't there: it holds nothing.
+fn unread_name(tf_dir: &Path, error: &walkdir::Error) -> Option<String> {
+    let path = error.path()?;
+    let missing = error.io_error().is_some_and(|e| e.kind() == std::io::ErrorKind::NotFound);
+    if error.loop_ancestor().is_some() || (error.depth() == 0 && missing && !crate::fsutil::exists(path)) {
+        return None;
+    }
+    zip_name(tf_dir, path)
+}
+
+/// The files of the custom folders with their names in the zip. Linked folders
+/// count like normal ones, as the game sees them; a loop ends where it starts.
+fn collect(tf_dir: &Path, include_titan: bool) -> AppResult<Found> {
     let own: Vec<PathBuf> = [tf_dir.to_path_buf(), tf_dir.join(CUSTOM_DIR), tf_dir.join(DISABLED_DIR)]
         .iter()
         .filter_map(|dir| std::fs::canonicalize(dir).ok())
         .collect();
-    let mut out = Vec::new();
-    let mut left_out = Vec::new();
+    let Found { files: mut out, mut left_out, mut unread } = Found::default();
     let mut seen = 0usize;
     for top in [CUSTOM_DIR, DISABLED_DIR] {
         let walk = walkdir::WalkDir::new(tf_dir.join(top)).follow_links(true).into_iter().filter_entry(|e| {
@@ -112,8 +137,9 @@ fn collect(tf_dir: &Path, include_titan: bool) -> AppResult<(Vec<Named>, Vec<Str
             let entry = match entry {
                 Ok(entry) => entry,
                 Err(e) => {
-                    if e.depth() > 0 {
+                    if let Some(name) = unread_name(tf_dir, &e) {
                         log::warn!("backup: left out: {e}");
+                        unread.push(name);
                     }
                     continue;
                 }
@@ -133,18 +159,18 @@ fn collect(tf_dir: &Path, include_titan: bool) -> AppResult<(Vec<Named>, Vec<Str
             }
         }
     }
-    Ok((out, left_out))
+    Ok(Found { files: out, left_out, unread })
 }
 
-/// Returns how many files are in it, and the names that were left out.
+/// Returns what is in it and what is not.
 fn write_zip(
     tf2: &Tf2Install,
     dest: &Path,
     include_titan: bool,
     progress: impl Fn(u64, u64),
-) -> AppResult<(u64, Vec<String>)> {
-    let (files, left_out) = collect(&tf2.tf_dir, include_titan)?;
-    let total = files.len() as u64;
+) -> AppResult<Found> {
+    let found = collect(&tf2.tf_dir, include_titan)?;
+    let total = found.files.len() as u64;
     let marker = serde_json::json!({
         "app": "titan-desktop",
         "version": env!("CARGO_PKG_VERSION"),
@@ -153,8 +179,8 @@ fn write_zip(
         "includesTitanPacks": include_titan,
     });
     let marker = serde_json::to_vec_pretty(&marker)?;
-    archive::write(dest, &files, Some((MARKER, marker)), progress)?;
-    Ok((total, left_out))
+    archive::write(dest, &found.files, Some((MARKER, marker)), progress)?;
+    Ok(found)
 }
 
 /// Writes a zip of the custom folders. `dest` defaults to the app's backups
@@ -184,9 +210,12 @@ async fn back_up(app: &AppHandle, state: &AppState, dest: Option<PathBuf>, inclu
     }
     let run = Run::start(app, false);
     let path = dest.clone();
-    let (_, left_out) =
-        tokio::task::spawn_blocking(move || write_zip(&tf2, &path, include, |done, total| run.step(done, total)))
-            .await??;
+    let noted = Noted::start(crate::portable::data_dir(app)?, &dest);
+    let found = tokio::task::spawn_blocking(move || {
+        let _noted = noted;
+        write_zip(&tf2, &path, include, |done, total| run.step(done, total))
+    })
+    .await??;
     let size = tokio::fs::metadata(&dest).await?.len();
     log::info!("backup written to {}", dest.display());
     Ok(BackupInfo {
@@ -197,7 +226,8 @@ async fn back_up(app: &AppHandle, state: &AppState, dest: Option<PathBuf>, inclu
         path: dest,
         size,
         created: now_secs(),
-        left_out,
+        left_out: found.left_out,
+        unread: found.unread,
     })
 }
 
@@ -225,6 +255,7 @@ pub async fn list_backups(app: AppHandle) -> AppResult<Vec<BackupInfo>> {
                 .map(|d| d.as_secs())
                 .unwrap_or_default(),
             left_out: Vec::new(),
+            unread: Vec::new(),
         });
     }
     out.sort_by_key(|b| std::cmp::Reverse(b.created));
@@ -255,6 +286,16 @@ async fn put_back(app: &AppHandle, state: &AppState, path: PathBuf) -> AppResult
         log::warn!("restore: two HUDs are on: {e}");
     }
     Ok(report)
+}
+
+/// At start: the zips of a launcher that was cut off while it wrote them.
+pub async fn delete_unfinished(app: &AppHandle) {
+    match crate::portable::data_dir(app) {
+        Ok(dir) => {
+            let _ = tokio::task::spawn_blocking(move || unfinished::delete_left(&dir)).await;
+        }
+        Err(e) => log::warn!("unfinished zips: {e}"),
+    }
 }
 
 /// At start: what a restore left that was cut off while it unpacked.

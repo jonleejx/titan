@@ -7,6 +7,7 @@ import type { ChatMessage } from "@hype/contracts/chat";
 import { laterId } from "./chat";
 import type { FailedMessage } from "./chat-store";
 import { failedMessages, failedSnapshot } from "./chat-store";
+import { keepInMemory, memoryChanged } from "./page-memory";
 
 interface Send {
 	channel: string;
@@ -44,6 +45,26 @@ const sinceOf = (channel: string) => newest.get(channel) ?? "";
 function noteNewest(channel: string, id: string) {
 	newest.set(channel, laterId(sinceOf(channel), id) ?? id);
 }
+
+// The window can go to the tray with a line on its way: nobody is left to hear
+// the answer, so the next window has it as a send whose answer was lost. After
+// "failed-messages" (chat-store.ts): lines kept there are not added again.
+keepInMemory<Send[]>(
+	"lost-sends",
+	() => (sends.size > 0 ? [...sends.values()] : null),
+	(saved) => {
+		for (const send of saved) {
+			const { channel, key, text } = send;
+			if (sends.has(key)) {
+				continue;
+			}
+			sends.set(key, { ...send, lost: true, out: false });
+			if (!failedSnapshot()[channel]?.some((line) => line.key === key)) {
+				failedMessages.add(channel, { key, message: text });
+			}
+		}
+	}
+);
 
 /** The line `send` became, when there is no doubt about it. */
 function lineOf(send: Send): ChatMessage | null {
@@ -123,6 +144,7 @@ export function sendStarted(channel: string, { key, message }: FailedMessage) {
 		since: before?.since ?? sinceOf(channel),
 		text: message,
 	});
+	memoryChanged();
 }
 
 /** The answer came: `id` is the line of this send and of no other. */
@@ -132,6 +154,7 @@ export function sendAnswered(channel: string, key: string, id: string) {
 	taken.add(id);
 	noteNewest(channel, id);
 	settle();
+	memoryChanged();
 }
 
 /**
@@ -148,5 +171,7 @@ export function sendFailed(key: string, error: unknown): ChatMessage | null {
 	if (!send.lost) {
 		sends.delete(key);
 	}
-	return settle().get(key) ?? null;
+	const line = settle().get(key) ?? null;
+	memoryChanged();
+	return line;
 }

@@ -10,17 +10,17 @@ export type RestoreReport = Commands["restore_custom_backup"]["result"];
 
 const SHOWN = 5;
 
-/** The files and folders whose names a restore refuses. */
-function leftOut(names: readonly string[]): string {
+/** `what` with the first few names, or nothing when there are none. */
+function named(what: string, names: readonly string[]): string {
 	if (names.length === 0) {
 		return "";
 	}
 	const more = names.length - SHOWN;
-	return ` Also left out, because their names can't be restored: ${names.slice(0, SHOWN).join(", ")}${more > 0 ? ` and ${formatNumber(more)} more` : ""}.`;
+	return ` ${what}: ${names.slice(0, SHOWN).join(", ")}${more > 0 ? ` and ${formatNumber(more)} more` : ""}.`;
 }
 
 export const backupText = (backup: BackupInfo) =>
-	`Backup saved: ${backup.path} (${formatBytes(backup.size)}). Titan's own packs are left out, with any files you edited in them.${leftOut(backup.leftOut)}`;
+	`Backup saved: ${backup.path} (${formatBytes(backup.size)}). Titan's own packs are left out, with any files you edited in them.${named("Also left out, because their names can't be restored", backup.leftOut)}${named("Not in the backup, because they could not be read", backup.unread)}`;
 
 export const restoreText = ({ files, previous }: RestoreReport) =>
 	`Restored ${formatNumber(files)} files${previous.length > 0 ? `. Previous folders kept in ${previous.join(" and ")}` : ""}`;

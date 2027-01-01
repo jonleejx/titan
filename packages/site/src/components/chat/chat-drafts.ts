@@ -27,6 +27,11 @@ export const EMPTY_DRAFT: ChatDraft = { players: [], text: "" };
 
 const drafts = new Map<string, ChatDraft>();
 const listeners = new Set<() => void>();
+const changed = () => {
+	for (const listener of listeners) {
+		listener();
+	}
+};
 
 /** One player's box in one chat: who signs in next does not see their text. */
 export const draftKey = (userId: string | undefined, chat: string) =>
@@ -41,9 +46,7 @@ export function writeDraft(key: string, draft: ChatDraft) {
 	} else {
 		drafts.delete(key);
 	}
-	for (const listener of listeners) {
-		listener();
-	}
+	changed();
 }
 
 /** A message that was not sent: back in its box, unless newer text stands there. */
@@ -68,22 +71,48 @@ interface Line {
  */
 const lines = createAttemptKeys();
 
+/** A message on its way, or one whose answer never came. */
+export interface OpenLine {
+	idempotencyKey: string;
+	line: Line;
+	/** Everyone picked for it, for the box it comes back to. */
+	players: readonly PickedPlayer[];
+}
+
+const open = new Map<string, OpenLine>();
+
+const closeLine = (key: string) => {
+	if (open.delete(key)) {
+		changed();
+	}
+};
+
 export async function sendLine(
 	key: string,
 	line: Line,
-	send: (idempotencyKey: string) => Promise<unknown>
+	send: (idempotencyKey: string) => Promise<unknown>,
+	players: readonly PickedPlayer[] = []
 ): Promise<void> {
+	const idempotencyKey = lines.keyFor(key, line);
+	open.set(key, { idempotencyKey, line, players });
+	changed();
 	try {
-		await send(lines.keyFor(key, line));
+		await send(idempotencyKey);
 		lines.done(key);
+		closeLine(key);
 	} catch (error) {
-		lines.settle(key, error);
+		if (lines.settle(key, error)) {
+			closeLine(key);
+		}
 		throw error;
 	}
 }
 
 /** The player emptied the box: the same words typed anew are a new message. */
-export const forgetLine = (key: string) => lines.done(key);
+export const forgetLine = (key: string) => {
+	lines.done(key);
+	closeLine(key);
+};
 
 /** Runs `listener` each time a draft changes, until the answer is called. */
 export function watchDrafts(listener: () => void) {
@@ -101,6 +130,28 @@ export function putDrafts(saved: readonly (readonly [string, ChatDraft])[]) {
 	for (const [key, draft] of saved) {
 		if (!drafts.has(key)) {
 			writeDraft(key, draft);
+		}
+	}
+}
+
+/** Every message without an answer, for the launcher, as `allDrafts`. */
+export const openLines = (): [string, OpenLine][] => [...open];
+
+/**
+ * Messages of the window that went, after `putDrafts`: nobody heard whether
+ * they arrived. Each is back in its box, unless newer text stands there, and
+ * goes out with the key it had.
+ */
+export function putLines(saved: readonly (readonly [string, OpenLine])[]) {
+	for (const [key, message] of saved) {
+		if (open.has(key)) {
+			continue;
+		}
+		const { idempotencyKey, line, players } = message;
+		open.set(key, message);
+		lines.resume(key, line, idempotencyKey);
+		if (!drafts.has(key)) {
+			writeDraft(key, { players, text: line.text });
 		}
 	}
 }

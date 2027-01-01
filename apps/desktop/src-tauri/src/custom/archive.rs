@@ -21,6 +21,14 @@ pub fn check_dest(dest: &Path) -> AppResult<()> {
     }
 }
 
+/// How a zip that is not complete yet ends.
+pub const TMP_END: &str = ".zip.tmp";
+
+/// Where a zip is written until it is complete.
+pub fn tmp_of(dest: &Path) -> PathBuf {
+    dest.with_extension(&TMP_END[1..])
+}
+
 /// Writes `files` (path, name in the zip) to `dest`, with an optional first
 /// file made here. `dest` only appears, or is replaced, once it is complete.
 pub fn write(
@@ -29,7 +37,7 @@ pub fn write(
     first: Option<(&str, Vec<u8>)>,
     progress: impl Fn(u64, u64),
 ) -> AppResult<()> {
-    let tmp = dest.with_extension("zip.tmp");
+    let tmp = tmp_of(dest);
     let written = write_to(&tmp, files, first, &progress)
         .and_then(|()| Ok(std::fs::rename(&tmp, dest)?))
         .map_err(from_drive);

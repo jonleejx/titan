@@ -31,6 +31,8 @@ export interface AttemptKeys {
 	done: (scope: string) => void;
 	/** Key for `scope` and `payload` (same pair → same key until retired). */
 	keyFor: (scope: string, payload?: unknown) => string;
+	/** An attempt without an answer from before: `payload` goes out with its key. */
+	resume: (scope: string, payload: unknown, key: string) => void;
 	/** After a failure: retire the key when retrying it cannot succeed. Returns true when retired. */
 	settle: (scope: string, error: unknown) => boolean;
 }
@@ -57,6 +59,9 @@ export function createAttemptKeys(
 			const key = newKey(`${scope}\n${serialized}`);
 			attempts.set(scope, { key, payload: serialized });
 			return key;
+		},
+		resume(scope, payload, key) {
+			attempts.set(scope, { key, payload: JSON.stringify(payload ?? null) });
 		},
 		settle(scope, error) {
 			if (!attemptFinished(error)) {

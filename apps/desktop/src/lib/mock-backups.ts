@@ -37,6 +37,7 @@ export function createBackupsMock(
 					args.dest ??
 					"~/.local/share/tf.titan.desktop/backups/custom-backup.zip",
 				size: 61 * MB,
+				unread: [],
 			};
 		},
 		list_backups: () => [
@@ -46,6 +47,7 @@ export function createBackupsMock(
 				name: "custom-1729000000.zip",
 				path: "~/backups/custom-1729000000.zip",
 				size: 58 * MB,
+				unread: [],
 			},
 		],
 		restore_custom_backup: () => ({

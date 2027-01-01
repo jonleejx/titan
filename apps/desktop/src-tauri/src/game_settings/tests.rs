@@ -42,7 +42,11 @@ fn reset(tf2: &Tf2Install, running: Option<bool>, id: &str) -> GameSetting {
 }
 
 fn look(tf2: &Tf2Install, id: &str) -> GameSetting {
-    one(apply(tf2, CLOSED, Change::Look).unwrap(), id)
+    look_at(tf2, CLOSED, id)
+}
+
+fn look_at(tf2: &Tf2Install, running: Option<bool>, id: &str) -> GameSetting {
+    one(apply(tf2, running, Change::Look).unwrap(), id)
 }
 
 fn one(all: Vec<GameSetting>, id: &str) -> GameSetting {
@@ -99,6 +103,46 @@ fn an_undo_while_tf2_is_open_waits_for_it_to_close() {
     reset(&tf2, OPEN, "weaponFov");
     assert!(written(&tf2).contains("// put back, after \"85\"\nviewmodel_fov \"54\"\n"));
     assert!(!before_start(&tf2, OPEN).unwrap());
+}
+
+/// On a Mac nobody says whether TF2 is open.
+#[test]
+fn an_undo_holds_where_tf2_may_be_open() {
+    let dir = tempfile::tempdir().unwrap();
+    let tf2 = tf2(dir.path());
+    set(&tf2, None, "weaponFov", "85");
+    assert!(before_start(&tf2, None).unwrap());
+    assert!(written(&tf2).contains("// was \"54\" played\nviewmodel_fov \"85\"\n"));
+    // TF2 is open: it has 85, and saves that when it closes.
+    reset(&tf2, None, "weaponFov");
+    look_at(&tf2, None, "weaponFov");
+    assert!(written(&tf2).contains("// put back, after \"85\"\nviewmodel_fov \"54\"\n"));
+    save(&tf2, "config.cfg", "viewmodel_fov 85\n");
+    assert!(before_start(&tf2, None).unwrap());
+    save(&tf2, "config.cfg", "viewmodel_fov 54\n");
+    assert!(!before_start(&tf2, None).unwrap());
+    assert!(!file::path(&tf2).exists());
+}
+
+#[test]
+fn an_undo_before_any_play_leaves_nothing_behind_on_a_mac_too() {
+    let dir = tempfile::tempdir().unwrap();
+    let tf2 = tf2(dir.path());
+    set(&tf2, None, "weaponFov", "85");
+    set(&tf2, None, "weaponFov", "80");
+    reset(&tf2, None, "weaponFov");
+    assert!(!file::path(&tf2).exists());
+}
+
+#[test]
+fn a_new_pick_remembers_that_tf2_was_started_with_the_last_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let tf2 = tf2(dir.path());
+    set(&tf2, None, "weaponFov", "85");
+    assert!(before_start(&tf2, None).unwrap());
+    set(&tf2, None, "weaponFov", "80");
+    reset(&tf2, None, "weaponFov");
+    assert!(written(&tf2).contains("viewmodel_fov \"54\"\n"));
 }
 
 #[test]

@@ -135,8 +135,11 @@ export function MessageBox({
 		const picks = pickedIn(message, players);
 		setDraft(EMPTY_DRAFT);
 		// Also when the player is in another chat by then.
-		sendLine(key, { mentions: picks, text: message }, (idempotencyKey) =>
-			onSend(message, picks, idempotencyKey)
+		sendLine(
+			key,
+			{ mentions: picks, text: message },
+			(idempotencyKey) => onSend(message, picks, idempotencyKey),
+			players
 		).catch(() => returnDraft(key, { players, text: message }));
 		// The send button goes away with the text: keep focus in the box
 		// instead of dropping it to <body> after a click on it.

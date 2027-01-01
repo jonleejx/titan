@@ -173,6 +173,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let handle = app.handle().clone();
     tauri::async_runtime::spawn(async move {
         let state = handle.state::<AppState>();
+        custom::backup::delete_unfinished(&handle).await;
         custom::huds::recover(&state).await;
         custom::backup::drop_cut_off(&state).await;
     });

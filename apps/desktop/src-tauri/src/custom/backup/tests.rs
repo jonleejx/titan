@@ -5,8 +5,9 @@ use std::path::{Path, PathBuf};
 use zip::write::SimpleFileOptions;
 use zip::CompressionMethod;
 
-use super::restore::{apply_moves, prune_old_dirs, restore_blocking, restore_with, unique_dir, Crosses};
-use super::{write_zip, MARKER};
+use super::places::Crosses;
+use super::restore::{apply_moves, prune_old_dirs, restore_blocking, restore_with, unique_dir};
+use super::{write_zip, Found, MARKER};
 use crate::content::manifest::STATE_FILE;
 use crate::error::AppError;
 use crate::tf2::Tf2Install;
@@ -66,9 +67,9 @@ fn backup_and_restore_roundtrip_keeps_titan_packs() {
     std::fs::write(aside.join(STATE_FILE), "{}").expect("write");
 
     let zip = dir.path().join("b.zip");
-    let (n, left_out) = write_zip(&tf2, &zip, false, |_, _| {}).expect("zip");
-    assert_eq!(n, 2, "Titan packs are skipped");
-    assert!(left_out.is_empty());
+    let found = write_zip(&tf2, &zip, false, |_, _| {}).expect("zip");
+    assert_eq!(found.files.len(), 2, "Titan packs are skipped");
+    assert!(found.left_out.is_empty() && found.unread.is_empty());
     std::fs::remove_dir_all(&aside).expect("remove");
 
     std::fs::write(tf2.custom_dir.join("hud/resource/a.res"), "CHANGED").expect("write");
@@ -230,9 +231,9 @@ fn names_a_restore_refuses_are_left_out_and_named() {
     put(&tf2.custom_dir.join("hud").join(" old.res"), "old");
     put(&tf2.custom_dir.join(" copy").join("info.vdf"), "copy");
     let zip = dir.path().join("b.zip");
-    let (files, mut left_out) = write_zip(&tf2, &zip, false, |_, _| {}).expect("zip");
+    let Found { files, mut left_out, .. } = write_zip(&tf2, &zip, false, |_, _| {}).expect("zip");
     left_out.sort();
-    assert_eq!((files, left_out), (1, vec!["custom/ copy".to_owned(), "custom/hud/ old.res".to_owned()]));
+    assert_eq!((files.len(), left_out), (1, vec!["custom/ copy".to_owned(), "custom/hud/ old.res".to_owned()]));
     let report = restore_blocking(&tf2, &zip, |_, _| {}).expect("restore");
     assert_eq!(text(&tf2.custom_dir.join("hud").join("info.vdf")), "hud");
     assert_eq!(text(&report.previous[0].join("custom").join(" copy").join("info.vdf")), "copy");
@@ -320,7 +321,7 @@ fn own_files_named_like_titan_are_backed_up() {
     put(&custom.join("titan-core").join("a.vtf"), "pack");
     put(&custom.join("titan-core").join(STATE_FILE), "{}");
     let zip = dir.path().join("b.zip");
-    assert_eq!(write_zip(&tf2, &zip, false, |_, _| {}).expect("zip").0, 2, "the pack is left out");
+    assert_eq!(write_zip(&tf2, &zip, false, |_, _| {}).expect("zip").files.len(), 2, "the pack is left out");
 
     put(&custom.join("titan-hitsounds.vpk"), "changed");
     std::fs::remove_dir_all(custom.join("titan-notes")).expect("remove");
@@ -362,7 +363,9 @@ fn linked_folders_are_backed_up_and_loops_end() {
     link_dir(&gone, &tf2.custom_dir.join("gone"));
     std::fs::remove_dir(&gone).expect("remove");
     let zip = dir.path().join("b.zip");
-    assert_eq!(write_zip(&tf2, &zip, false, |_, _| {}).expect("zip").0, 2);
+    let found = write_zip(&tf2, &zip, false, |_, _| {}).expect("zip");
+    assert_eq!(found.files.len(), 2);
+    assert_eq!(found.unread, ["custom/gone"], "a loop and the game are no loss");
 
     restore_blocking(&tf2, &zip, |_, _| {}).expect("restore");
     for name in ["hud", "hud-too"] {
@@ -443,6 +446,7 @@ fn a_linked_custom_folder_stays_a_link() {
         let off = report.previous.iter().find(|dir| dir.join("custom_disabled").is_dir()).expect("kept");
         assert!(off.starts_with(tf2.staging_dir()));
         assert!(staging_is_clean(&tf2));
+        assert!(!tf2.staging_dir().join("restore.json").exists());
         let unpacked = dir.path().join("big").join("titan_staging").join("restore");
         assert!(std::fs::read_dir(unpacked).map_or(true, |mut d| d.next().is_none()));
     }
@@ -463,7 +467,18 @@ fn a_failed_restore_behind_a_link_changes_nothing() {
     assert_eq!(text(&real.join("titan-core").join("a.vtf")), "pack");
     assert!(!real.join("off").exists());
     assert!(staging_is_clean(&tf2));
+    assert!(!tf2.staging_dir().join("restore.json").exists());
     assert_eq!(std::fs::read_dir(tf2.pre_restore_dir()).expect("read").count(), 0);
+}
+
+#[test]
+fn a_backup_of_a_custom_folder_that_links_nowhere_says_so() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let tf2 = fake_tf2(dir.path());
+    let (real, zip) = linked_custom(dir.path(), &tf2);
+    std::fs::rename(&real, dir.path().join("moved")).expect("rename");
+    let found = write_zip(&tf2, &zip, false, |_, _| {}).expect("zip");
+    assert_eq!((found.files.len(), found.unread), (1, vec!["custom".to_owned()]));
 }
 
 #[test]

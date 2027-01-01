@@ -199,8 +199,9 @@ export function useChatFeed(channel: string) {
 	 */
 	const rereadShown = useCallback(
 		async (stopped: () => boolean, dropGone = false) => {
-			const { before } = cursor.current;
-			if (!before) {
+			// A channel that was empty when it opened has no line to read from.
+			const oldest = cursor.current.before ?? shownIds.current[0];
+			if (!oldest) {
 				return;
 			}
 			await readSpan({
@@ -218,7 +219,7 @@ export function useChatFeed(channel: string) {
 						setItems((prev) => prev.filter((m) => !gone.has(m.id)));
 					}
 				},
-				oldest: before,
+				oldest,
 				read: (after) => call("chat_messages", { after, channel }),
 				shown: () => shownIds.current,
 				stopped,

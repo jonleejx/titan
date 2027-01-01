@@ -306,7 +306,12 @@ export function App() {
 									<Page caption={caption} go={go} place={place} />
 								)}
 							</main>
-							{ban || customising ? null : <PartyBarsHere page={page} />}
+							{/* Hidden, not gone: they say the player is still here. */}
+							{ban ? null : (
+								<div className={customising ? "hidden" : "contents"}>
+									<PartyBarsHere page={page} />
+								</div>
+							)}
 							{customising ? (
 								// The page steps back while the sidebar is being arranged;
 								// a click on it is done, like outside a menu.

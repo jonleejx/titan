@@ -10,6 +10,7 @@ pub mod huds;
 pub mod legacy;
 pub mod park;
 pub mod swap;
+pub mod unfinished;
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};

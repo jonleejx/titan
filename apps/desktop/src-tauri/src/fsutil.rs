@@ -227,6 +227,24 @@ pub async fn replace_async(from: &Path, to: &Path) -> AppResult<()> {
     .await?
 }
 
+/// Whether something is there; links count as they are, also when they lead nowhere.
+pub fn exists(path: &Path) -> bool {
+    std::fs::symlink_metadata(path).is_ok()
+}
+
+/// Writes a note that has to survive a power cut: all of it, or the old one.
+pub fn write_note(path: &Path, note: &impl serde::Serialize) -> AppResult<()> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let tmp = path.with_extension("tmp");
+    let mut file = std::fs::File::create(&tmp)?;
+    std::io::Write::write_all(&mut file, &serde_json::to_vec(note)?)?;
+    file.sync_all()?;
+    drop(file);
+    rename_retry(&tmp, path)
+}
+
 /// `remove_file` that also deletes read-only files (Windows' DeleteFileW
 /// refuses them; `remove_dir_all` already handles them) and names the path
 /// on failure.

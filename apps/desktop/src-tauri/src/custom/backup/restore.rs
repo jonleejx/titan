@@ -5,9 +5,10 @@ use std::io::{BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use super::{holds_tf2, now_secs, RestoreReport, MARKER};
+use super::journal::{self, Journal};
+use super::places::{find_places, Crosses};
+use super::{now_secs, RestoreReport, MARKER};
 use crate::error::{AppError, AppResult};
-use crate::steam::strip_verbatim;
 use crate::tf2::{Tf2Install, CUSTOM_DIR, DISABLED_DIR};
 
 /// Limits for restoring untrusted zips (zip bombs, absurd archives).
@@ -20,7 +21,7 @@ const KEEP_PRE_RESTORE: usize = 3;
 
 /// In a staging folder while the backup unpacks into it. Without it the folder
 /// may hold what moves were taking out of the custom folders.
-const UNPACKING: &str = "titan-unpacking";
+pub(super) const UNPACKING: &str = "titan-unpacking";
 
 #[derive(Debug, serde::Deserialize)]
 struct Marker {
@@ -64,8 +65,12 @@ fn cut_off(root: &Path) -> Vec<PathBuf> {
     read.filter_map(|entry| Some(entry.ok()?.path())).filter(|dir| dir.join(UNPACKING).is_file()).collect()
 }
 
-/// [`cut_off`] for every drive a restore unpacks on.
+/// [`cut_off`] for every drive a restore unpacks on. With a note about one
+/// that was swapping folders, that comes first.
 pub(super) fn all_cut_off(tf2: &Tf2Install) -> Vec<PathBuf> {
+    if crate::fsutil::exists(&Journal::path(tf2)) {
+        return Vec::new();
+    }
     let homes = find_places(tf2, crate::fsutil::crosses_drives).map(|(_, homes)| homes).unwrap_or_default();
     homes.iter().flat_map(|home| cut_off(&home.restore_staging_dir())).collect()
 }
@@ -201,9 +206,11 @@ pub(super) fn apply_moves(moves: &[(PathBuf, PathBuf)]) -> Result<(), (AppError,
         if let Err(e) = crate::fsutil::rename_retry(from, to) {
             let mut rolled_back = true;
             for (from, to) in done.iter().rev() {
+                // The next start goes on from here ([`journal`]).
                 if let Err(undo) = crate::fsutil::rename_retry(to, from) {
                     log::error!("restore rollback failed: {undo}");
                     rolled_back = false;
+                    break;
                 }
             }
             return Err((e, rolled_back));
@@ -232,62 +239,6 @@ pub(super) fn prune_old_dirs(root: &Path, keep: usize) {
     }
 }
 
-/// Whether a move from one folder to the other has to copy.
-pub(super) type Crosses = fn(&Path, &Path) -> bool;
-
-/// `custom` or `custom_disabled`.
-struct Place {
-    top: &'static str,
-    /// The folder with the files: where the link leads when it is one.
-    dir: PathBuf,
-    linked: bool,
-    /// Which of the folders with a `titan_staging` it uses.
-    home: usize,
-}
-
-/// The folder behind `tf/<top>` when that is a link.
-fn link_target(tf2: &Tf2Install, top: &str) -> AppResult<Option<PathBuf>> {
-    let dir = tf2.tf_dir.join(top);
-    if !std::fs::symlink_metadata(&dir).is_ok_and(|meta| meta.is_symlink()) {
-        return Ok(None);
-    }
-    let target = std::fs::canonicalize(&dir).map_err(|e| crate::fsutil::wrap("cannot open the link", &dir, e))?;
-    // Only what is in the folder is replaced, so it can't be the game's own.
-    if holds_tf2(&dir, &[std::fs::canonicalize(&tf2.tf_dir)?]) {
-        return Err(AppError::invalid(format!("tf/{top} links to TF2's own folder, so nothing was restored.")));
-    }
-    Ok(Some(strip_verbatim(target)))
-}
-
-/// Finds the two folders, and the folders whose `titan_staging` is on their
-/// drives: `tf`, or the one beside a folder that is a link to another drive.
-/// Links in a custom folder can only be moved by a rename, never to another drive.
-fn find_places(tf2: &Tf2Install, crosses: Crosses) -> AppResult<(Vec<Place>, Vec<Tf2Install>)> {
-    let mut places = Vec::new();
-    let mut homes: Vec<Tf2Install> = Vec::new();
-    for top in [CUSTOM_DIR, DISABLED_DIR] {
-        let target = link_target(tf2, top)?;
-        let mut at = tf2.clone();
-        if let Some(dir) = target.as_ref().filter(|dir| crosses(&tf2.staging_dir(), dir)) {
-            let beside = dir.parent().ok_or_else(|| {
-                AppError::invalid(format!("tf/{top} links to a whole drive. Link it to a folder on that drive instead."))
-            })?;
-            at.tf_dir = beside.to_path_buf();
-        }
-        let home = homes.iter().position(|h| h.tf_dir == at.tf_dir).unwrap_or(homes.len());
-        if home == homes.len() {
-            homes.push(at);
-        }
-        places.push(Place {
-            top,
-            linked: target.is_some(),
-            dir: target.unwrap_or_else(|| tf2.tf_dir.join(top)),
-            home,
-        });
-    }
-    Ok((places, homes))
-}
-
 /// The names in a folder; none when it isn't there.
 fn names_in(dir: &Path) -> AppResult<Vec<std::ffi::OsString>> {
     match std::fs::read_dir(dir) {
@@ -302,6 +253,19 @@ fn listed<'a>(paths: impl Iterator<Item = &'a PathBuf>) -> String {
     paths.map(|path| path.display().to_string()).collect::<Vec<_>>().join(" and ")
 }
 
+/// The folders are as they should be. Left behind, the note says so too.
+fn forget(tf2: &Tf2Install) {
+    for wait in [50, 150, 300, 0] {
+        if !crate::fsutil::exists(&Journal::path(tf2)) {
+            return;
+        }
+        if let Err(e) = Journal::remove(tf2) {
+            log::warn!("restore: {e}");
+            std::thread::sleep(std::time::Duration::from_millis(wait));
+        }
+    }
+}
+
 /// Restores a backup:
 /// 1. validates every entry (marker required, only `custom/` and
 ///    `custom_disabled/`, plain names, size limits) and the free space;
@@ -310,6 +274,7 @@ fn listed<'a>(paths: impl Iterator<Item = &'a PathBuf>) -> String {
 /// 3. carries everything named `titan-…` that the backup doesn't contain over
 ///    into the restored tree (installed packs, and the player's own files that
 ///    older launchers left out of a backup without a word), then swaps folders in with rollback on failure.
+///    A note of the moves ([`journal`]) puts them back when the launcher can't.
 ///
 /// A `custom` or `custom_disabled` that is a link stays one: what is in the
 /// folder behind it is swapped, entry by entry.
@@ -334,6 +299,7 @@ pub(super) fn restore_with(
     let mut archive = zip::ZipArchive::new(BufReader::new(File::open(zip_path)?))?;
     let validated = validate_archive(&mut archive)?;
     std::fs::create_dir_all(tf2.staging_dir())?;
+    journal::put_right(tf2)?;
     let (places, homes) = find_places(tf2, crosses)?;
     let mut needed = vec![RESTORE_MARGIN; homes.len()];
     for place in &places {
@@ -408,9 +374,6 @@ pub(super) fn restore_with(
         }
     }
 
-    for dir in &staging {
-        std::fs::remove_file(dir.path.join(UNPACKING))?;
-    }
     let mut previous = Vec::new();
     for home in &homes {
         previous.push(unique_dir(&home.pre_restore_dir(), ts)?);
@@ -461,19 +424,32 @@ pub(super) fn restore_with(
         }
         previous.retain(|dir| std::fs::remove_dir(dir).is_err());
     };
-    if let Err((e, rolled_back)) = apply_moves(&moves) {
+    let journal = Journal {
+        moves,
+        staging: staging.iter().map(|dir| dir.path.clone()).collect(),
+        previous: previous.clone(),
+        used: false,
+    };
+    // From here on the staging folders may hold what the player has.
+    let noted = journal
+        .write(tf2)
+        .and_then(|()| staging.iter().try_for_each(|dir| Ok(std::fs::remove_file(dir.path.join(UNPACKING))?)));
+    let moved = noted.map_err(|e| (e, true)).and_then(|()| apply_moves(&journal.moves));
+    if let Err((e, rolled_back)) = moved {
         log::error!("restore failed: {e}");
         if rolled_back {
+            forget(tf2);
             drop_empty(&mut previous);
             return Err(AppError::invalid(format!("Nothing was changed. {}", e.friendly())));
         }
         staging.iter_mut().for_each(|dir| dir.armed = false);
         return Err(AppError::invalid(format!(
-            "The restore stopped halfway. Your old files are in {} and the backup's are in {}.",
+            "The restore stopped halfway. The launcher puts your old files back at its next start. Until then they are in {} and the backup's are in {}.",
             listed(previous.iter()),
             listed(staging.iter().map(|dir| &dir.path))
         )));
     }
+    forget(tf2);
     std::fs::create_dir_all(&tf2.custom_dir)?;
     drop(staging);
     drop_empty(&mut previous);

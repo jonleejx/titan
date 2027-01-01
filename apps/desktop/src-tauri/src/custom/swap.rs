@@ -5,7 +5,6 @@
 //! nothing here deletes one.
 
 use std::collections::HashSet;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -13,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use super::entry_files;
 use super::park::entry_job_key;
 use crate::error::{AppError, AppResult};
-use crate::fsutil;
+use crate::fsutil::{self, exists};
 use crate::state::{AppState, JobGuard, JOB_SWAP};
 use crate::steam::running::{check_closed, Running};
 use crate::tf2::{is_plain_name, Tf2Install};
@@ -52,11 +51,6 @@ impl Step {
     }
 }
 
-/// Links count as they are, also when they lead nowhere.
-fn exists(path: &Path) -> bool {
-    std::fs::symlink_metadata(path).is_ok()
-}
-
 /// The note in `tf/titan_staging`, there only while a swap is going on.
 #[derive(Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 struct Journal {
@@ -71,14 +65,7 @@ impl Journal {
     }
 
     fn write(&self, tf2: &Tf2Install) -> AppResult<()> {
-        std::fs::create_dir_all(tf2.staging_dir())?;
-        let path = Self::path(tf2);
-        let tmp = path.with_extension("tmp");
-        let mut file = std::fs::File::create(&tmp)?;
-        file.write_all(&serde_json::to_vec(self)?)?;
-        file.sync_all()?;
-        drop(file);
-        fsutil::rename_retry(&tmp, &path)
+        fsutil::write_note(&Self::path(tf2), self)
     }
 
     /// `None` when no swap was cut off.

@@ -5,6 +5,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { isAnswerLost, linesShown } from "./chat-answers";
 import { chatBridge, retryChat, sendChat } from "./chat-send";
 import { failedMessages, failedSnapshot } from "./chat-store";
+import { pageMemory, startPageMemory } from "./page-memory";
 
 const client = new QueryClient();
 const realCall = chatBridge.call;
@@ -108,6 +109,50 @@ describe("a send whose answer was lost", () => {
 		await expect(send("k1", "gg")).rejects.toEqual(lost);
 		await retryChat(channel, { key: "k1", message: "gg" }, client);
 		expect(failedKeys()).toEqual([]);
+	});
+});
+
+/** The window goes with `memory` kept, and the next one starts with it. */
+function nextWindow(memory: string | null) {
+	failedMessages.clear();
+	linesShown(channel, []);
+	startPageMemory(memory ?? "{}");
+}
+
+describe("a window that goes while a line is on its way", () => {
+	test("leaves it with Retry, until its line shows up", async () => {
+		nextChannel();
+		linesShown(channel, [line("a1", "gg")]);
+		let memory: string | null = null;
+		answers(() => {
+			memory = pageMemory();
+			return never();
+		});
+		await expect(send("k1", "gg")).rejects.toEqual(lost);
+		nextWindow(memory);
+		expect(failedKeys()).toEqual(["k1"]);
+		// The line from before is not it.
+		linesShown(channel, [line("a1", "gg")]);
+		expect(failedKeys()).toEqual(["k1"]);
+		linesShown(channel, [line("a2", "gg")]);
+		expect(failedKeys()).toEqual([]);
+	});
+
+	test("keeps one copy of a line that failed before", async () => {
+		nextChannel();
+		answers(never);
+		await expect(send("k1", "gg")).rejects.toEqual(lost);
+		nextWindow(pageMemory());
+		expect(failedKeys()).toEqual(["k1"]);
+		linesShown(channel, [line("a2", "gg")]);
+		expect(failedKeys()).toEqual([]);
+	});
+
+	test("has nothing to keep once it was answered", async () => {
+		nextChannel();
+		answers(posted(line("a2", "gg")));
+		await send("k1", "gg");
+		expect(pageMemory() ?? "").not.toContain("lost-sends");
 	});
 });
 

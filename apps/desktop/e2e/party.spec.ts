@@ -118,6 +118,26 @@ test("every page of the launcher has the bar, a titan.tf page its own", async ({
 	await expect(bar(page)).toHaveCount(1);
 });
 
+// Gone from the page, it can't tell titan.tf the player is still here (#6920).
+test("the bar stays on the page while the sidebar is customised", async ({
+	page,
+}) => {
+	await openHome(page, ["signed-in", "party"]);
+	await expect(bar(page)).toBeVisible();
+	await page.getByRole("button", { name: /^Account menu for /u }).click();
+	await page
+		.getByRole("menuitem", { exact: true, name: "Customise sidebar" })
+		.click();
+	await expect(
+		page.getByRole("region", { name: "Customise sidebar" })
+	).toBeVisible();
+	const hidden = page.locator('[aria-label="Your party"]').first();
+	await expect(hidden).toBeAttached();
+	await expect(hidden).toBeHidden();
+	await page.getByRole("button", { name: "Done" }).click();
+	await expect(bar(page)).toBeVisible();
+});
+
 test("Join now goes there with the launcher's own way to connect", async ({
 	page,
 }) => {

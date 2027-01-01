@@ -47,14 +47,26 @@ declare module "@hype/site/components/chat/chat-drafts" {
 		text: string;
 	}
 
+	export interface OpenLine {
+		idempotencyKey: string;
+		line: { mentions: readonly string[]; text: string };
+		players: ChatDraft["players"];
+	}
+
 	export const EMPTY_DRAFT: ChatDraft;
 
 	export function allDrafts(): [string, ChatDraft][];
 
 	export function draftKey(userId: string | undefined, chat: string): string;
 
+	export function openLines(): [string, OpenLine][];
+
 	export function putDrafts(
 		saved: readonly (readonly [string, ChatDraft])[]
+	): void;
+
+	export function putLines(
+		saved: readonly (readonly [string, OpenLine])[]
 	): void;
 
 	export function watchDrafts(listener: () => void): () => void;

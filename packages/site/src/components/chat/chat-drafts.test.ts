@@ -9,7 +9,9 @@ import {
 	draftKey,
 	EMPTY_DRAFT,
 	forgetLine,
+	openLines,
 	putDrafts,
+	putLines,
 	readDraft,
 	returnDraft,
 	sendLine,
@@ -100,5 +102,38 @@ describe("the key of a message", () => {
 		expect(third).not.toBe(second);
 		forgetLine(key);
 		expect(await sent(key, longer)).not.toBe(third);
+	});
+
+	test("goes along to the launcher's next window, with the text (#6921)", async () => {
+		const key = "u8:message:1";
+		const line = { mentions: [ana.steamId], text: "hi @Ana" };
+		let used = "";
+		let saved: ReturnType<typeof openLines> = [];
+		await sendLine(
+			key,
+			line,
+			(idempotencyKey) => {
+				used = idempotencyKey;
+				saved = JSON.parse(JSON.stringify(openLines()));
+				return Promise.resolve();
+			},
+			[ana]
+		);
+		// It was answered: nothing is open, and the same words are a new message.
+		expect(openLines().some(([open]) => open === key)).toBe(false);
+		expect(readDraft(key)).toBe(EMPTY_DRAFT);
+		putLines(saved.filter(([open]) => open === key));
+		expect(readDraft(key)).toEqual({ players: [ana], text: "hi @Ana" });
+		expect(await sent(key, line)).toBe(used);
+		expect(await sent(key, line)).not.toBe(used);
+	});
+
+	test("the next window's own text is newer than a message on its way", () => {
+		const key = "u9:message:1";
+		writeDraft(key, { players: [], text: "new" });
+		putLines([[key, { idempotencyKey: "k", line: hi, players: [] }]]);
+		expect(readDraft(key).text).toBe("new");
+		forgetLine(key);
+		expect(openLines().some(([open]) => open === key)).toBe(false);
 	});
 });
