@@ -70,6 +70,8 @@ export async function resyncBans(
 }
 
 export interface LiftInput {
+	/** Only these rows; unset: every active ban. */
+	banIds?: readonly mongoose.Types.ObjectId[];
 	issuedUpTo?: Date;
 	revokedById: Id | null;
 	target: { id: Id; steamId: string | null };
@@ -101,6 +103,7 @@ export async function liftActiveBanRows(
 	const filter = {
 		...activeBanFilter(target.steamId, now, "any"),
 		...(input.issuedUpTo ? { createdAt: { $lte: input.issuedUpTo } } : {}),
+		...(input.banIds ? { _id: { $in: [...input.banIds] } } : {}),
 	};
 	const rows = await BanModel.find(filter, { bannedById: 1, createdAt: 1 })
 		.session(session)

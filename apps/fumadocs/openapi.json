@@ -5203,7 +5203,7 @@
 									"type": "object",
 									"properties": {
 										"balances": {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}},
-										"blockers": {"type":"array","items":{"type":"object","properties":{"code":{"type":"string","enum":["staff-role","market-listings","auctions","mystery-boxes","trade-offers","buy-orders","titan-plus","guild-owner","faction-owner","coinflips","jackpots","roulette","blackjack","poker","bingo","crash","vote-bets","rhythm","mines","giveaways","hire-jobs","sponsored-quests","player-contracts","lottery","event-rewards","already-moved","banned","bot-donation","exchange-orders","in-game","ip-banned","key-offers","key-orders","pending-deletion","shadow-banned","trade-banned","trade-posts"]},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"side":{"type":"string","enum":["from","to"]}},"required":["code","count","side"],"additionalProperties":false}},
+										"blockers": {"type":"array","items":{"type":"object","properties":{"code":{"type":"string","enum":["staff-role","market-listings","auctions","mystery-boxes","trade-offers","buy-orders","titan-plus","guild-owner","faction-owner","coinflips","jackpots","roulette","blackjack","poker","bingo","crash","vote-bets","rhythm","mines","giveaways","hire-jobs","sponsored-quests","player-contracts","lottery","event-rewards","exchange-orders","key-orders","already-moved","banned","bot-donation","in-game","ip-banned","key-offers","pending-deletion","shadow-banned","trade-banned","trade-posts"]},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"side":{"type":"string","enum":["from","to"]}},"required":["code","count","side"],"additionalProperties":false}},
 										"clashes": {"type":"array","items":{"type":"object","properties":{"capped":{"type":"boolean"},"collection":{"type":"string"},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["capped","collection","count"],"additionalProperties":false}},
 										"kept": {"type":"array","items":{"type":"object","properties":{"capped":{"type":"boolean"},"collection":{"type":"string"},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["capped","collection","count"],"additionalProperties":false}},
 										"leftBehind": {"type":"array","items":{"type":"object","properties":{"capped":{"type":"boolean"},"collection":{"type":"string"},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["capped","collection","count"],"additionalProperties":false}},
@@ -15099,7 +15099,7 @@
 					},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`TRADE_URL_REQUIRED`; `ORDER_TOO_LARGE`","x-error-codes":["TRADE_URL_REQUIRED","ORDER_TOO_LARGE"]},
 					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`REQUIREMENTS_NOT_MET`","x-error-codes":["REQUIREMENTS_NOT_MET"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ITEMS_TAKEN`; `PRICE_CHANGED`","x-error-codes":["ITEMS_TAKEN","PRICE_CHANGED"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`DELETION_STARTED`; `ITEMS_TAKEN`; `PRICE_CHANGED`","x-error-codes":["DELETION_STARTED","ITEMS_TAKEN","PRICE_CHANGED"]},
 					"503": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ITEM_DELIVERY_CLOSED`; `STOCK_UNAVAILABLE`","x-error-codes":["ITEM_DELIVERY_CLOSED","STOCK_UNAVAILABLE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
@@ -17252,7 +17252,7 @@
 								"schema": {
 									"type": "object",
 									"properties": {
-										"blockers": {"type":"array","items":{"type":"object","properties":{"code":{"type":"string","enum":["staff-role","market-listings","auctions","mystery-boxes","trade-offers","buy-orders","titan-plus","guild-owner","faction-owner","coinflips","jackpots","roulette","blackjack","poker","bingo","crash","vote-bets","rhythm","mines","giveaways","hire-jobs","sponsored-quests","player-contracts","lottery","event-rewards"]},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["code","count"],"additionalProperties":false}},
+										"blockers": {"type":"array","items":{"type":"object","properties":{"code":{"type":"string","enum":["staff-role","market-listings","auctions","mystery-boxes","trade-offers","buy-orders","titan-plus","guild-owner","faction-owner","coinflips","jackpots","roulette","blackjack","poker","bingo","crash","vote-bets","rhythm","mines","giveaways","hire-jobs","sponsored-quests","player-contracts","lottery","event-rewards","exchange-orders","key-orders"]},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["code","count"],"additionalProperties":false}},
 										"freshSignIn": {"type":"boolean"},
 										"keepYears": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"pending": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"requestedAt":{"type":"string"},"runAfter":{"type":"string"},"started":{"type":"boolean"}},"required":["id","requestedAt","runAfter","started"],"additionalProperties":false},{"type":"null"}]},
@@ -65032,6 +65032,7 @@
 						},
 						"description": "Success"
 					},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`SPONSORED_QUEST_OWN`","x-error-codes":["SPONSORED_QUEST_OWN"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`SPONSORED_QUEST_NOT_FOUND`","x-error-codes":["SPONSORED_QUEST_NOT_FOUND"]},
 					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`SPONSORED_QUEST_WRONG_STATE`","x-error-codes":["SPONSORED_QUEST_WRONG_STATE"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
