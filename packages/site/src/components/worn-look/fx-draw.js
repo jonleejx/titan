@@ -4,6 +4,7 @@
 // How the particles of one system are drawn (fx-system.js): sprites, sprites stretched along their way (trails) and
 // one ribbon through all of them (ropes). A system can have more than one, and each draws every particle.
 import * as THREE from "three";
+import { bendsOf } from "./fx-bend.js";
 import { A, AGE, C, clamp01, D2R, DT, FLIP, FRAG, LIFE, N, PX, PY, PZ, QX, QY, QZ, R, ROPE_VERT, ROT, SCALE, SEQ, TRAIL, VERT, YAW } from "./fx-shared.js";
 
 // $overbrightfactor is a setting of the game's SpriteCard shader only; the others never read it, though some name it
@@ -32,12 +33,23 @@ function materialFor(sys, vertexShader, uniforms) {
 	});
 }
 
-function show(sys, geometry, material) {
-	const mesh = new THREE.Mesh(geometry, material);
-	mesh.frustumCulled = false;
-	mesh.renderOrder = 20 + sys.index;
-	sys.effect.group.add(mesh);
-	return mesh;
+function show(sys, geometry, vertexShader, uniforms) {
+	const bends = sys.mat.amount !== undefined; // what is behind the effect (fx-bend.js)
+	const materials = bends ? bendsOf(sys, vertexShader, uniforms) : [materialFor(sys, vertexShader, uniforms)];
+	const meshes = materials.map((material) => {
+		const mesh = new THREE.Mesh(geometry, material);
+		mesh.frustumCulled = false;
+		mesh.renderOrder = 20 + sys.index;
+		mesh.userData.bends = bends;
+		sys.effect.group.add(mesh);
+		return mesh;
+	});
+	if (bends) {
+		meshes[0].onBeforeRender = (renderer, scene, camera) => {
+			if (sys.count > 0) sys.effect.behind.look(renderer, scene, camera);
+		};
+	}
+	return meshes[0];
 }
 
 function dynamic(geometry, name, count, size, Kind) {
@@ -64,12 +76,12 @@ class Sprites {
 		this.aUv = attr("iUv", 4);
 		this.aMisc = attr("iMisc", 4);
 		this.aDir = this.trail || turn ? attr("iDir", 3) : null;
-		this.mesh = show(sys, geo, materialFor(sys, VERT, {
+		this.mesh = show(sys, geo, VERT, {
 			lies: { value: LIES[renderer.orientation_type ?? 0] ?? 0 },
 			trail: { value: this.trail ? 1 : 0 },
 			turn: { value: turn ? (turn.forward_angle ?? 0) * D2R : 0 },
 			turns: { value: turn ? 1 : 0 },
-		}));
+		});
 	}
 
 	// the way behind particle o in viewer axes: as long as the game draws its trail, in game units
@@ -136,7 +148,7 @@ class Rope {
 		map.wrapT = THREE.RepeatWrapping;
 		map.needsUpdate = true;
 		this.room = 0;
-		this.mesh = show(sys, new THREE.BufferGeometry(), materialFor(sys, ROPE_VERT, {}));
+		this.mesh = show(sys, new THREE.BufferGeometry(), ROPE_VERT, {});
 		this.make(32);
 	}
 

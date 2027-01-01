@@ -52,8 +52,10 @@ function dress(effect: Effect, grown: number) {
 			return;
 		}
 		const material = (node as Mesh).material as ShaderMaterial;
-		const end = material.fragmentShader.lastIndexOf("}");
-		material.fragmentShader = `${material.fragmentShader.slice(0, end)}${COVER}\n}`;
+		if (!node.userData.bends) {
+			const end = material.fragmentShader.lastIndexOf("}");
+			material.fragmentShader = `${material.fragmentShader.slice(0, end)}${COVER}\n}`;
+		}
 		material.vertexShader = material.vertexShader.replace(
 			SPRITE_SIZE,
 			`* iMisc.x * ${grown.toFixed(2)}`

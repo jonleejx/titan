@@ -1,0 +1,79 @@
+name: Convert game files
+
+# Converts a few files of the game for the site, where nobody has the game's VPKs: adds the textures that unusual effects
+# lack (tools/tf-assets/unusual_fx.py --repair, on the files titan.tf serves now) and makes pets (pet_models.py). By hand
+# only (titantf/titan#2821). Game files are Valve's and never go in the repository: pack only the ones it needs, each at
+# its path in the game, and encrypt the pack with a key for this one run.
+#   openssl rand -hex 32 > key; gh secret set GAME_FILES_KEY < key
+#   openssl enc -aes-256-cbc -pbkdf2 -pass file:key -in files.zip -out files.enc
+#   upload files.enc as a git blob (POST /repos/{owner}/{repo}/git/blobs)
+#   gh workflow run game-files.yml -f pack=<blob> -f effects="99 167" -f pets=120
+#   gh secret delete GAME_FILES_KEY
+# The converted files are the artifact `converted`, as the site serves them: copy them to its asset folder.
+on:
+  workflow_dispatch:
+    inputs:
+      pack:
+        description: The encrypted zip of game files, as a git blob
+        required: true
+        type: string
+      effects:
+        description: Numbers of the effects to repair, split by spaces
+        required: false
+        default: ""
+        type: string
+      pets:
+        description: Numbers of the pets to make, split by commas
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  convert:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Unpack the game files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: ${{ secrets.GAME_FILES_KEY }}
+          PACK: ${{ inputs.pack }}
+        run: |
+          [[ "$PACK" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::pack is not a git blob"; exit 2; }
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/git/blobs/$PACK" |
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KEY > "$RUNNER_TEMP/files.zip"
+          unzip -q "$RUNNER_TEMP/files.zip" -d "$RUNNER_TEMP/files"
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/py"
+          "$RUNNER_TEMP/py/bin/pip" install --quiet pillow==13.0.0
+      - name: Repair the effects
+        if: ${{ inputs.effects != '' }}
+        env:
+          EFFECTS: ${{ inputs.effects }}
+        run: |
+          out="$RUNNER_TEMP/converted/fx-all"
+          mkdir -p "$out/fx"
+          for id in $EFFECTS; do
+            [[ "$id" =~ ^[0-9]+$ ]] || { echo "::error::not an effect: $id"; exit 2; }
+            curl -fsS --retry 3 -A titan-game-files/1.0 -o "$out/fx/$id.json" "https://titan.tf/assets/tf2/fx-all/fx/$id.json"
+          done
+          "$RUNNER_TEMP/py/bin/python" tools/tf-assets/unusual_fx.py --out "$out" --repair --files "$RUNNER_TEMP/files"
+      - name: Make the pets
+        if: ${{ inputs.pets != '' }}
+        env:
+          PETS: ${{ inputs.pets }}
+        run: |
+          "$RUNNER_TEMP/py/bin/python" tools/tf-assets/pet_models.py --only "$PETS" \
+            --files "$RUNNER_TEMP/files" --out "$RUNNER_TEMP/converted"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: converted
+          path: ${{ runner.temp }}/converted/
+          if-no-files-found: error
+          retention-days: 7

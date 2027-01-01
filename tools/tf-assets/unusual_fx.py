@@ -7,10 +7,14 @@ the titles over a player's head (#1725).
   python tools/tf-assets/unusual_fx.py --out E:\\titan-avatar-assets\\fx-all
       [--game "...\\Team Fortress 2\\tf"] [--ids 3227,701] [--no-textures]
 
+  python tools/tf-assets/unusual_fx.py --out <fx-all> --repair [--ids 99,167]
+      [--files <folder with materials/>]
+
 It reads the effects of hats, taunts and weapons from the item schema, and the
 Professional killstreakers' eye effects at their strongest (#2010). A file
 that is already there is left as it is, so a run after a TF2 update adds the new
-effects only; delete a file to make it again. Needs Pillow for the sprites.
+effects only; delete a file to make it again, or give --repair: it adds the materials that the
+effects in --out lack and changes nothing else. Needs Pillow for the sprites.
 
 The site serves the folder at /assets/tf2/fx-all. After a run write
 served-manifest.json again (served-manifest.ts) and copy the new files to the
@@ -23,14 +27,16 @@ import os
 import re
 import struct
 import sys
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import mdl_glb
 import pcf
 from taunts_effects import EFFECT_BLOCKS
 from toolkit import DEFAULT_GAME
 from vdf import decode_text, parse_vdf
-from vmt import params, texture_key
+from vmt import colour, params, texture_key
 from vpk import Vpk
 
 MANIFEST = "particles/particles_manifest.txt"
@@ -75,6 +81,8 @@ HANDLED = {
     },
     "renderers": {"render_animated_sprites", "render_rope", "render_sprite_trail"},
 }
+# Helper systems that are never seen have it: the game lacks its texture too.
+_UNSEEN = "vgui/white"
 _SHEET = b"\x10\x00\x00"
 _SHEET_IMAGES = {0: 1, 1: 4}
 
@@ -173,29 +181,96 @@ def _float(value):
 
 
 def read_material(vpk, name):
-    """(the material as the player reads it, its texture's VTF), or None."""
+    """(where it goes in the effect, the material as the player reads it, its
+    texture's VTF), or None without its texture. It goes in "materials", or in
+    "refracts" when it shows what is behind it, bent by a normal map: a page that
+    is open since before the player knew those leaves them alone. The VTF is None
+    for a material without a texture, which the game draws white."""
     def text(path):
         data = vpk.read(path)
         return data.decode("utf-8", "replace") if data is not None else None
 
     path = f"materials/{name}.vmt"
     material = params(text, path)
-    texture = texture_key(material.get("$basetexture") or "") if material else ""
-    vtf = vpk.read(f"materials/{texture}.vtf") if texture else None
-    if vtf is None:
+    if material is None or name == _UNSEEN:
         return None
-    width, height = struct.unpack_from("<2H", vtf, 16)
     shader = re.search(r'^\s*"?([\w]+)"?', re.sub(r"//[^\n]*", "", text(path)))
-    return {
-        "additive": _float(material.get("$additive")) > 0,
+    shader = shader.group(1).lower() if shader else ""
+    bends = shader == "refract"
+    texture = texture_key(material.get("$normalmap" if bends else "$basetexture") or "")
+    plain = not texture and shader == "unlitgeneric"
+    vtf = vpk.read(f"materials/{texture}.vtf") if texture else None
+    if vtf is None and not plain:
+        return None
+    width, height = (1, 1) if plain else struct.unpack_from("<2H", vtf, 16)
+    sheet = None if plain else read_sheet(vtf)
+    additive = _float(material.get("$additive")) > 0
+    png = f"fx/tex/{name.replace('/', '__')}.png"
+    if bends:
+        entry = {"additive": additive, "amount": _float(material.get("$refractamount")), "h": height, "png": png}
+        tint = colour(material.get("$refracttint"))
+        return "refracts", {**entry, "sheet": sheet, **({"tint": tint} if tint else {}), "w": width}, vtf
+    return "materials", {
+        "additive": additive,
         "addself": _float(material.get("$addself")),
         "h": height,
         "overbright": _float(material.get("$overbrightfactor")),
-        "png": f"fx/tex/{name.replace('/', '__')}.png",
-        "shader": shader.group(1).lower() if shader else "",
-        "sheet": read_sheet(vtf),
+        "png": png,
+        "shader": shader,
+        "sheet": sheet,
         "w": width,
     }, vtf
+
+
+def add_materials(vpk, effect):
+    """Adds the materials that the effect's systems use and it lacks. Answers
+    their textures: {png path: VTF bytes, or None for plain white}."""
+    textures = {}
+    have = {"", *effect["materials"], *effect.get("refracts", {})}
+    for key in sorted({p["material"] for p in effect["systems"]} - have):
+        found = read_material(vpk, key)
+        if found:
+            kind, entry, textures[found[1]["png"]] = found
+            effect.setdefault(kind, {})[key] = entry
+    return textures
+
+
+def save_textures(out, textures):
+    """Writes the textures that are not in the folder yet."""
+    import vtf
+    from PIL import Image
+
+    for png, data in textures.items():
+        missing = vtf.unsaved(os.path.join(out, *png.split("/")))
+        if missing:
+            picture = vtf.load(data) if data else Image.new("RGBA", (1, 1), "white")
+            for target in missing:
+                vtf.save(picture, target)
+
+
+def save_effect(path, effect):
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        json.dump(effect, handle, separators=(",", ":"))
+
+
+def repair(vpk, out, wanted, textures=True):
+    """Adds to the effects in `out` the materials they lack. Answers their ids."""
+    repaired = []
+    for name in sorted(os.listdir(os.path.join(out, "fx"))):
+        number, ending = os.path.splitext(name)
+        if ending != ".json" or (wanted and int(number) not in wanted):
+            continue
+        path = os.path.join(out, "fx", name)
+        with open(path, encoding="utf-8") as handle:
+            effect = json.load(handle)
+        added = add_materials(vpk, effect)
+        if added:
+            if textures:
+                save_textures(out, added)
+            save_effect(path, effect)
+            repaired.append(int(number))
+            print(f"{number} {effect['name']}: {', '.join(added)}")
+    return repaired
 
 
 def schema_effects(schema_text):
@@ -214,23 +289,19 @@ def schema_effects(schema_text):
 
 
 def export(vpk, systems, number, attach, system, name=None):
-    """(fx/<id>.json, {png path: VTF bytes}), or None for a system the game lacks."""
+    """(fx/<id>.json, its textures as add_materials answers them), or None for a system the game lacks."""
     if system.lower() not in systems:
         return None
     parts = effect_systems(systems, system)
-    materials, textures = {}, {}
-    for key in sorted({p["material"] for p in parts if p["material"]}):
-        found = read_material(vpk, key)
-        if found:
-            materials[key], textures[found[0]["png"]] = found
-    return {
+    effect = {
         "attach": attach,
         "id": number,
-        "materials": materials,
+        "materials": {},
         "name": name or system,
         "systems": parts,
         "unsupported": unsupported(parts),
-    }, textures
+    }
+    return effect, add_materials(vpk, effect)
 
 
 def main(argv=None):
@@ -239,13 +310,21 @@ def main(argv=None):
     parser.add_argument("--game", default=DEFAULT_GAME)
     parser.add_argument("--ids", default="")
     parser.add_argument("--no-textures", action="store_true")
+    parser.add_argument("--repair", action="store_true", help="only add what the effects in --out lack")
+    parser.add_argument("--files", help="for --repair: read the game's files from this folder, not from its VPKs")
     args = parser.parse_args(argv)
-    # Later folders win: TF2's own files over the Half-Life 2 ones it ships with.
-    folders = [os.path.join(args.game, "..", "hl2", "hl2"), os.path.join(args.game, "tf2")]
-    vpk = Vpk([f"{folder}_{part}_dir.vpk" for folder in folders for part in ("misc", "textures")])
-    systems = read_systems(vpk)
+    if args.files and not args.repair:
+        parser.error("--files needs --repair")
     wanted = {int(i) for i in args.ids.split(",") if i}
     os.makedirs(os.path.join(args.out, "fx", "tex"), exist_ok=True)
+    # Later folders win: TF2's own files over the Half-Life 2 ones it ships with.
+    folders = [os.path.join(args.game, "..", "hl2", "hl2"), os.path.join(args.game, "tf2")]
+    packs = [f"{folder}_{part}_dir.vpk" for folder in folders for part in ("misc", "textures")]
+    vpk = SimpleNamespace(read=mdl_glb._reader(args.files, None)) if args.files else Vpk(packs)
+    if args.repair:
+        print(f"{len(repair(vpk, args.out, wanted, not args.no_textures))} effects repaired in {args.out}")
+        return
+    systems = read_systems(vpk)
     with open(os.path.join(args.game, "scripts", "items", "items_game.txt"), "rb") as handle:
         schema = decode_text(handle.read())
     made = 0
@@ -259,15 +338,8 @@ def main(argv=None):
             continue
         effect, textures = found
         if not args.no_textures:
-            import vtf
-
-            for png, data in textures.items():
-                missing = vtf.unsaved(os.path.join(args.out, *png.split("/")))
-                picture = vtf.load(data) if missing else None
-                for target in missing:
-                    vtf.save(picture, target)
-        with open(path, "w", encoding="utf-8", newline="\n") as handle:
-            json.dump(effect, handle, separators=(",", ":"))
+            save_textures(args.out, textures)
+        save_effect(path, effect)
         made += 1
     print(f"{made} effects written to {args.out}")
 

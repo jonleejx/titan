@@ -29,7 +29,7 @@ export class Sys {
 		this.parent = null;
 		this.hasAlphaFade = def.operators.some((o) => o.fn.startsWith("Alpha Fade"));
 		this.decays = def.operators.some((o) => o.fn === "Lifespan Decay" || o.fn === "Alpha Fade and Decay");
-		this.mat = effect.data.materials[def.material];
+		this.mat = effect.data.materials[def.material] ?? effect.data.refracts?.[def.material];
 		this.ordered = def.renderers.some((r) => r.fn === "render_rope");
 		this.draws = drawsOf(this);
 	}

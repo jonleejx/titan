@@ -77,7 +77,8 @@ function measure(effect: Effect, camera: OrthographicCamera) {
 	const halves: number[] = [];
 	const at = new Vector3();
 	const look = (node: Object3D) => {
-		if (!(node as Mesh).isMesh) {
+		// What bends the picture behind the effect draws nothing of its own.
+		if (!(node as Mesh).isMesh || node.userData.bends) {
 			return;
 		}
 		const geometry = (node as Mesh).geometry as InstancedBufferGeometry;

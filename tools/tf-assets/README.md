@@ -343,6 +343,11 @@ site plays on a worn look (`fx-player.js`) and serves at
 so a run after a TF2 update adds the new effects only. Then measure them for the
 titles in game: `scripts/game/measure-unusuals.ts`.
 
+`unusual_fx.py --repair` adds the materials that effects in the folder lack.
+Without the game on the computer, a run on GitHub does it, and pets too
+(`pet_models.py --files`), from a few game files you pack:
+`.github/workflows/game-files.yml` says how.
+
 ## Mission Maker names
 
 `mvm_names.py` writes the lists behind the Mission Maker's pickers to

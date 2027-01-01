@@ -135,10 +135,10 @@ export async function loadEffect(base, id, scene, anchor, options) {
 	const loader = new THREE.TextureLoader();
 	const textures = {};
 	await Promise.all(
-		Object.entries(data.materials).map(async ([key, m]) => {
+		Object.entries({ ...data.refracts, ...data.materials }).map(async ([key, m]) => {
 			const t = await loadSprite(loader, base + m.png);
 			t.flipY = false;
-			t.colorSpace = THREE.SRGBColorSpace;
+			if (m.amount === undefined) t.colorSpace = THREE.SRGBColorSpace; // else it holds directions
 			t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
 			t.needsUpdate = true;
 			textures[key] = t;

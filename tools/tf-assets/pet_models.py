@@ -3,6 +3,7 @@ in plain Python: under a minute for all of them, no Blender.
 
   python tools/tf-assets/pet_models.py [--tf2 "<Team Fortress 2>"]
       [--out E:\\party-tf\\assets] [--only 1,42,93]
+      [--files "<folder with models/ and materials/>"]
 
 Writes <out>/pets/<number of the species>.glb: the pet as it stands in the
 game, in the first frame of its idle animation, at its `modelscale`, facing
@@ -13,7 +14,8 @@ a species whose "model", "modelscale", "turn", "skins", "skin_1_number",
 skin), and for a new one (PETS_WITH_A_MODEL in
 apps/web/src/components/pets/pet-model.ts counts them).
 
-Reads the game's own VPKs, and the maps that bring a pet's model along.
+Reads the game's own VPKs, and the maps that bring a pet's model along,
+or plain files (--files).
 Game files are Valve's: the output is served to players, never committed.
 """
 
@@ -115,11 +117,12 @@ def main(argv=None):
     parser.add_argument("--tf2", default=os.path.dirname(DEFAULT_GAME), help="the Team Fortress 2 folder")
     parser.add_argument("--out", default=DEFAULT_ASSETS)
     parser.add_argument("--config", default=PETS_CFG)
+    parser.add_argument("--files", help="read the game's files from this folder, not from its VPKs")
     parser.add_argument("--only", help="numbers of species, with commas")
     args = parser.parse_args(argv)
     pets = read_pets(args.config)
     numbers = args.only.split(",") if args.only else list(pets)
-    read = game_reader(args.tf2)
+    read = mdl_glb._reader(args.files, None) if args.files else game_reader(args.tf2)
     folder = os.path.join(args.out, "pets")
     os.makedirs(folder, exist_ok=True)
     failed = 0
