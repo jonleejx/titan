@@ -9,6 +9,7 @@
 // password or shared_secret either: `bun run login` bootstraps the refresh
 // token once, from a trusted machine.
 import { readFileSync, statSync } from "node:fs";
+import { isAbsolute, resolve, sep } from "node:path";
 import { z } from "zod";
 
 /** The same rule as STEAM_ID64_RE in @hype/contracts, which the bot does without. */
@@ -37,6 +38,12 @@ export const idles = (config: {
 	IDLE_SERVER?: string | undefined;
 	IDLE_SERVER_ID?: string | undefined;
 }): boolean => Boolean(config.IDLE_SERVER || config.IDLE_SERVER_ID);
+
+/** One folder is the other one, or lies in it. */
+const overlap = (a: string, b: string): boolean => {
+	const [one, two] = [resolve(a) + sep, resolve(b) + sep];
+	return one.startsWith(two) || two.startsWith(one);
+};
 
 /** https anywhere, http only to a local host; never credentials in the URL. */
 export function isSafeBackendUrl(raw: string): boolean {
@@ -153,6 +160,14 @@ const envSchema = z
 			.int()
 			.min(60_000)
 			.default(5 * 60_000),
+		/**
+		 * Folder in memory where the bot leaves its web session for one other
+		 * program on the host (session-share.ts). Nothing is shared unless it is set.
+		 */
+		SESSION_SHARE_DIR: z
+			.string()
+			.refine(isAbsolute, "SESSION_SHARE_DIR must be an absolute path")
+			.optional(),
 		STEAM_ACCOUNT_NAME: z.string().min(1),
 		/** Legacy password fallback only (prefer token-only mode, see README). Steam passwords have ≥ 8 chars. */
 		STEAM_PASSWORD: z.string().min(8).optional(),
@@ -175,6 +190,16 @@ const envSchema = z
 			"STEAM_PASSWORD and STEAM_SHARED_SECRET go together (or leave both unset for token-only mode)",
 		path: ["STEAM_PASSWORD"],
 	})
+	.refine(
+		(c) =>
+			!c.SESSION_SHARE_DIR ||
+			c.DATA_DIR === "none" ||
+			!overlap(c.SESSION_SHARE_DIR, c.DATA_DIR),
+		{
+			message: "SESSION_SHARE_DIR must be apart from DATA_DIR",
+			path: ["SESSION_SHARE_DIR"],
+		}
+	)
 	.refine((c) => c.INVENTORY_SOFT_CAP <= c.INVENTORY_HARD_CAP, {
 		message: "INVENTORY_SOFT_CAP must not exceed INVENTORY_HARD_CAP",
 		path: ["INVENTORY_SOFT_CAP"],
@@ -302,6 +327,11 @@ export function loadConfig(
 	if (config.PAYOUTS_ENABLED) {
 		warnings.push(
 			"PAYOUTS_ENABLED is on: the bot sends approved withdrawals as trade offers"
+		);
+	}
+	if (config.SESSION_SHARE_DIR) {
+		warnings.push(
+			"SESSION_SHARE_DIR is on: a program that can read that folder can use the bot's web session"
 		);
 	}
 	if (idles(config) && config.PLAYING_APP_ID === 0) {

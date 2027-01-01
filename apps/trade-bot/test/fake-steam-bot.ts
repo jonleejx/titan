@@ -76,7 +76,9 @@ export function makeBot(
 	const client = new FakeClient();
 	const community = new EventEmitter();
 	const manager = new FakeManager();
+	const captured = captureLogger();
 	const events = {
+		alerts: [] as { event: string; fields: Record<string, unknown> }[],
 		fatal: [] as { fields?: Record<string, unknown>; reason: string }[],
 		ready: 0,
 		secrets: [] as string[],
@@ -93,6 +95,7 @@ export function makeBot(
 		config,
 		factories,
 		handlers: {
+			onAlert: (event, fields) => events.alerts.push({ event, fields }),
 			onFatal: (reason, fields) => events.fatal.push({ fields, reason }),
 			onNewOffer: () => undefined,
 			onPollOffers: () => undefined,
@@ -102,7 +105,7 @@ export function makeBot(
 			onSecret: (v) => events.secrets.push(v),
 			onSecurityEvent: (e) => events.security.push(e),
 		},
-		logger: captureLogger().logger,
+		logger: captured.logger,
 		playingStateGraceMs,
 		tokens: {
 			clear: () => {
@@ -114,5 +117,14 @@ export function makeBot(
 			},
 		},
 	});
-	return { bot, client, community, events, manager, token: () => stored };
+	return {
+		bot,
+		client,
+		community,
+		events,
+		manager,
+		/** What the bot logged; secrets are not registered with this logger. */
+		raw: captured.raw,
+		token: () => stored,
+	};
 }

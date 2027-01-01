@@ -150,6 +150,7 @@ async function main() {
 	const steam: SteamBot = new SteamBot({
 		config,
 		handlers: {
+			onAlert: (event, fields) => alert(event, fields),
 			onFatal: (reason, fields) => {
 				life.fatal(reason, ExitCode.Fatal, fields);
 			},
@@ -215,6 +216,7 @@ async function main() {
 	});
 
 	// Shutdown order: stop intake, finish in-flight work, leave Steam, give up the lease.
+	life.onStop("shared session", () => steam.share.stop());
 	life.onStop("timers", () => {
 		for (const t of timers) {
 			clearInterval(t);

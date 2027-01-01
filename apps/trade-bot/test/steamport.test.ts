@@ -184,6 +184,7 @@ function makeBot(env: Record<string, string> = {}) {
 		config,
 		factories,
 		handlers: {
+			onAlert: () => undefined,
 			onFatal: () => undefined,
 			onNewOffer: () => undefined,
 			onPollOffers: () => undefined,

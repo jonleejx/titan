@@ -19,6 +19,7 @@ import { GameDetails, type PrivacyCommunity } from "./game-details";
 import type { HealthStatus } from "./health";
 import { idleServerGame } from "./idle-seat";
 import { PlayingStatus } from "./playing";
+import { SessionShare } from "./session-share";
 import { SteamLogon } from "./steam-logon";
 import { sessionSecrets } from "./steam-mapping";
 import { SteamOffers } from "./steam-offers";
@@ -39,6 +40,8 @@ export interface SecurityEvent {
 }
 
 export interface SteamBotHandlers {
+	/** Worth a look by a person, and the bot goes on. */
+	onAlert: (event: string, fields: Record<string, unknown>) => void;
 	/** Unrecoverable: stop everything, exit non-zero. */
 	onFatal: (reason: string, fields?: Record<string, unknown>) => void;
 	onNewOffer: (offer: OfferSnapshot) => void;
@@ -95,6 +98,8 @@ export class SteamBot implements SteamPort {
 	readonly payouts: SteamPayouts;
 	/** Asks players for items, never gives one; refuses while ORDER_OFFERS_ENABLED is off. */
 	readonly orderOffers: SteamOrderOffers;
+	/** The web session for another program on the host; off unless SESSION_SHARE_DIR is set. */
+	readonly share: SessionShare;
 	private readonly config: BotConfig;
 	private readonly gameDetails: GameDetails;
 	private readonly log: Logger;
@@ -194,12 +199,20 @@ export class SteamBot implements SteamPort {
 			status: this.status,
 			tokens: options.tokens,
 		});
+		this.share = new SessionShare({
+			alert: (event, fields) => this.handlers.onAlert(event, fields),
+			client: this.client,
+			dir: this.config.SESSION_SHARE_DIR,
+			log: this.log,
+			status: this.status,
+		});
 		this.wire();
 	}
 
 	/* ------------------------------- lifecycle ------------------------------ */
 
 	start(): void {
+		this.share.start();
 		this.logon.logOn();
 		if (this.isStopped()) {
 			return;
@@ -216,6 +229,7 @@ export class SteamBot implements SteamPort {
 		}
 		this.stopped = true;
 		this.status.shuttingDown = true;
+		this.share.stop();
 		this.logon.stop();
 		if (this.webRefreshTimer) {
 			clearInterval(this.webRefreshTimer);
@@ -271,6 +285,7 @@ export class SteamBot implements SteamPort {
 				});
 				return;
 			}
+			this.share.online();
 			this.log.info({ steamId }, "logged on to Steam");
 			// steam-user resets the persona and game on every logon.
 			try {
@@ -296,6 +311,7 @@ export class SteamBot implements SteamPort {
 			if (this.isStopped()) {
 				return;
 			}
+			const madeAt = Date.now();
 			for (const secret of sessionSecrets(cookies)) {
 				this.handlers.onSecret(secret);
 			}
@@ -304,11 +320,13 @@ export class SteamBot implements SteamPort {
 					return;
 				}
 				if (err) {
+					this.share.drop();
 					this.log.error({ err }, "setCookies failed");
 					this.scheduleWebRetry();
 					return;
 				}
 				this.logon.ready();
+				this.share.save(cookies, madeAt);
 				this.log.info("web session ready, trade offer polling active");
 				this.handlers.onReady();
 				this.gameDetails.apply();

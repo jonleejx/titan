@@ -246,8 +246,7 @@ password manager / vault). The running bot only *receives* items, so it needs
   token; remove the password file afterwards.
 - Legacy fallback: `STEAM_PASSWORD` + `STEAM_SHARED_SECRET` (both or neither)
   let the bot re-login by itself. The bot warns at start; prefer token-only.
-- `STEAM_IDENTITY_SECRET` is no longer read (a leftover value only produces a
-  warning): the bot never confirms anything.
+- `STEAM_IDENTITY_SECRET` is no longer read (a leftover value only produces a warning): the bot never confirms anything.
 
 | maFile field | where |
 |---|---|
@@ -314,6 +313,7 @@ Bot (`apps/trade-bot/.env`, see `.env.example`):
 | `ALERT_WEBHOOK_URL` | – | https webhook for page-worthy events (`{ text }`) |
 | `INVENTORY_SOFT_CAP` / `INVENTORY_HARD_CAP` | `50` / `200` | keys held: alert / pause new orders until swept |
 | `DATA_DIR` | `./data` | refresh token (0600), poll data, instance lock; `none` = keep nothing |
+| `SESSION_SHARE_DIR` | unset | folder in memory (tmpfs, no rights for others, apart from `DATA_DIR`) where the bot leaves its web session for one other program on the host: `session.json` only while it is signed in, `state.json` every 30 s. A folder that does not fit gets nothing and one alert |
 | `ESCROW_POLICY` | `decline` | or `hold` |
 | `POLL_INTERVAL_MS` | `30000` | min 30 s; backs off automatically on poll failures |
 | `RECONCILE_INTERVAL_MS` | `300000` | also runs the payment verification |
