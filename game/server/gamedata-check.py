@@ -7,7 +7,9 @@ infinite ammo crashed the MvM server that way). Every TF2 update can move the of
   gamedata-check.py SERVER_SRV_SO PATH... [--like DIR] [--quiet]
 
   PATH         gamedata files, or folders with *.txt; of SourceMod's own folders in it, the files it reads for TF2
-  --like DIR   of a folder PATH, only the files whose name is also in DIR (this repo's gamedata), and SourceMod's own
+               (with the values of custom/<the same name>, which win, as in SourceMod)
+  --like DIR   of a folder PATH, only the files whose name is also in DIR (this repo's gamedata), those with a
+               custom file, and SourceMod's own, with TF2_FILES
   --quiet      print only problems
 
 Prints "WRONG file: key is OLD, must be NEW" for an offset and "STALE file: key ..." for a signature that
@@ -71,6 +73,13 @@ SOURCEMOD_KEYS = {
     "WeaponEquip": "CTFPlayer::Weapon_Equip",
 }
 SOURCEMOD = ("sdkhooks.games", "sdktools.games")
+# Files of the archives that plugins for TF2 depend on, not in this repo -> the names of their keys
+SM_TF2_KEYS = {
+    **{key: f"CTFPlayer::{key}" for key in ("ForceRespawn", "RemoveWearable")},
+    **{key: f"CTFWeaponBase::{key}" for key in ("CalcIsAttackCriticalHelper", "CalcIsAttackCriticalHelperNoCrits")},
+    "IsHolidayActive": "CTFGameRules::IsHolidayActive",
+}
+TF2_FILES = {"sm-tf2.games.txt": SM_TF2_KEYS, "tf2.utils.nosoop.txt": ALIAS}
 # Functions with overloads -> the (mangled) arguments of the one the plugins call
 ARGUMENTS = {
     "CBaseObject::CanBeUpgraded": "P9CTFPlayer",
@@ -388,8 +397,9 @@ def gamedata_files(paths, like):
             yield path, os.path.basename(path), ALIAS
             continue
         for name in sorted(os.listdir(path)):
-            if name.endswith(".txt") and (not like or os.path.isfile(os.path.join(like, name))):
-                yield os.path.join(path, name), name, ALIAS
+            places = like and (os.path.join(like, name), os.path.join(path, "custom", name))
+            if name.endswith(".txt") and (not like or name in TF2_FILES or any(map(os.path.isfile, places))):
+                yield os.path.join(path, name), name, TF2_FILES.get(name, ALIAS)
         for folder in SOURCEMOD:
             if os.path.isdir(os.path.join(path, folder)):
                 for file in read_for_tf2(os.path.join(path, folder)):
@@ -416,6 +426,10 @@ def main():
     for path, file, names in files:
         platform = "linux64" if elf.wide else "linux"
         offsets, signatures = read_gamedata(path, platform)
+        custom = os.path.join(os.path.dirname(path), "custom", os.path.basename(path))
+        if os.path.isfile(custom):  # SourceMod reads it second
+            for values, more in zip((offsets, signatures), read_gamedata(custom, platform)):
+                values.update(more)
         for key, value in offsets.items():
             if key in MEMBERS:
                 symbol, further = MEMBERS[key]
@@ -425,7 +439,7 @@ def main():
                 wrong += 1
                 print(f"WRONG {file}: {key} is {value}, but {symbol} does not use that place")
                 continue
-            if SKIP.search(key) or (names is SOURCEMOD_KEYS and key not in names):
+            if SKIP.search(key) or (names is not ALIAS and key not in names):
                 skipped += 1
                 continue
             slots = right_offsets(elf, key, names)

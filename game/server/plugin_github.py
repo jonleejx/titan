@@ -32,20 +32,24 @@ MAX_MANIFEST = 1024 * 1024
 MAX_FILE = 32 * 1024 * 1024
 MAX_ZIP = 64 * 1024 * 1024
 # titan's gamedata and translations go in with its plugins (#828: a plugin newer than the server's gamedata fails).
-# Gamedata is replaced, as setup.sh does; a translation only added when the server has none (setup.sh: cp -n).
-EXTRA_RE = re.compile(r"^addons/sourcemod/((gamedata|translations)/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.txt)$")
+# Gamedata is replaced, as setup.sh does, also in custom/ (values that win over SourceMod's own files);
+# a translation only added when the server has none (setup.sh: cp -n).
+EXTRA_RE = re.compile(r"^addons/sourcemod/((gamedata(/custom)?|translations)/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.txt)$")
 # The phrase files of titan's own plugins (#2055), also in the language folders: replaced and added, for a plugin stops at
-# each text that its phrase file does not have. Slender Fortress is our build too, with its texts in one file (#2864).
-# Every other phrase file on a server stays its own.
+# each text that its phrase file does not have. Slender Fortress is our build too, with its texts in one file (#2864), and
+# so are the vote, name color and chat plugins after it. Every other phrase file on a server stays its own.
 PHRASES_RE = re.compile(
-    r"^addons/sourcemod/(translations/(sf2|([a-z]{2,3}(_[a-z])?/)?titan-[a-z0-9-]{1,60})\.phrases\.txt)$")
+    r"^addons/sourcemod/(translations/(sf2|tradechat|customvotes|gamevoting|rockthevote|ultimate-mapchooser"
+    r"|([a-z]{2,3}(_[a-z])?/)?titan-[a-z0-9-]{1,60})\.phrases\.txt)$")
 # The goal files of titan-mvm-challenges (#1551): replaced and added, only on a server that has the folder (setup.sh with
 # TITAN_GAMEMODES=mvm makes it). A plugin newer than its goal files counts the wrong goals.
 GOALS = "configs/mvm-challenges"
 GOALS_RE = re.compile(rf"^addons/sourcemod/({GOALS}/[A-Za-z0-9][A-Za-z0-9._-]{{0,91}}\.cfg)$")
 # The lists that titan's plugins read and setup.sh always replaces (#2590): the pets, the sounds and files each map loads,
-# the game modes. Replaced only where the server has the file; what a server or the staff portal owns is not in here.
-LISTS_RE = re.compile(r"^addons/sourcemod/(configs/((pets|sb_weapons)\.cfg|titan/(precache\.default\.txt|content-defaults\.txt"
+# the game modes, the weapons of x10 and of x1000 on MvM and normal maps. Replaced only where the server has the file; what a
+# server or the staff portal owns is not in here, nor x1000.default.txt: weapon-config-pull.py brings that one.
+LISTS_RE = re.compile(r"^addons/sourcemod/(configs/((pets|sb_weapons)\.cfg|(x10\.(default|vshff2)|x1000\.(mvm|pvp))\.txt"
+                      r"|titan/(precache\.default\.txt|content-defaults\.txt"
                       r"|bootstrap\.default\.json|modes/[A-Za-z0-9][A-Za-z0-9._-]{0,91}\.ini)))$")
 # The boss files of Slender Fortress with their folders (#2726) and of Freak Fortress with its boss list, difficulties and
 # loadouts (#5070): replaced and added, only on a server that has the folder (setup-addons.sh makes it). Every name

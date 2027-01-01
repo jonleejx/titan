@@ -303,7 +303,7 @@ echo "$COMMIT" > "$BUILD/COMMIT"; chmod -R a+rX "$BUILD"
 
 # install: titan plugins + chosen stock plugins; everything else goes to plugins/disabled
 no_links
-as_tf2 mkdir -p "$SM/plugins/disabled" "$SM/data/sqlite" "$SM/configs/titan/modes" "$SM/gamedata"
+as_tf2 mkdir -p "$SM/plugins/disabled" "$SM/data/sqlite" "$SM/configs/titan/modes" "$SM/gamedata/custom"
 want=" titan-mapfetch.smx "
 for f in "$BUILD"/plugins/*.smx; do
 	# TITAN_GAMEMODES=1: x1000 is one game mode among the others, as on the old Hub. map-cfg/load_base.cfg
@@ -355,6 +355,7 @@ done
 	&& say "TITAN_GAMEMODES=0: titan-mapconfigs is off, map-cfg game modes do not load (set it to 1 in $ENV)"
 # data the titan plugins read (never api.cfg / secrets.cfg: those hold the key, see the key slot below)
 tf2_install "$G"/tf/addons/sourcemod/gamedata/*.txt "$SM/gamedata/"   # over the archive's: their old offsets crash the server
+tf2_install "$G"/tf/addons/sourcemod/gamedata/custom/*.txt "$SM/gamedata/custom/"   # SourceMod reads these after its own files of that name
 tf2_install "$G"/tf/addons/sourcemod/data/*.cfg "$SM/data/"; tf2_install "$G/tf/addons/sourcemod/configs/pets.cfg" "$SM/configs/"; tf2_install "$G/tf/addons/sourcemod/configs/sb_weapons.cfg" "$SM/configs/"   # projectile_replacer/_particles (hub plugins); pets_tf2 does not load without its list
 tf2_install "$G/tf/addons/sourcemod/configs/titan/bootstrap.default.json" "$G/tf/addons/sourcemod/configs/titan/precache.default.txt" "$G/tf/addons/sourcemod/configs/titan/content-defaults.txt" "$SM/configs/titan/"; tf2_install "$G"/tf/addons/sourcemod/configs/titan/modes/*.ini "$SM/configs/titan/modes/"   # titan-modes
 as_tf2 rm -f "$SM/configs/titan-mvm-autoupgrade.txt"   # the auto-upgrade plans are built into titan-mvm, the old file is not read (#1327)
