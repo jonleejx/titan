@@ -335,7 +335,7 @@
 				},
 				"tags": ["admin"],
 				"summary": "What the anti-cheat saw a Steam account do, newest first",
-				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656119\\d{10}$"}}],
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}}],
 				"security": [{"session":[]}],
 				"x-required-role": "mod"
 			}
@@ -7724,7 +7724,7 @@
 				"tags": ["birthday-gifts"],
 				"summary": "Send a friend a birthday gift: the items leave your inventory at once",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"minItems":1,"maxItems":2000,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"note":{"default":"","type":"string","maxLength":280},"offFeed":{"default":false,"type":"boolean"},"to":{"type":"string","pattern":"^7656119\\d{10}$"},"wrap":{"default":"party","type":"string","enum":["party","kraft","confetti","stripes"]}},"required":["items","to"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"minItems":1,"maxItems":2000,"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"note":{"default":"","type":"string","maxLength":280},"offFeed":{"default":false,"type":"boolean"},"to":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},"wrap":{"default":"party","type":"string","enum":["party","kraft","confetti","stripes"]}},"required":["items","to"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -17642,7 +17642,7 @@
 				"tags": ["core"],
 				"summary": "Say that a player helped you as a newcomer",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["steamId"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["steamId"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -23688,7 +23688,7 @@
 				"tags": ["fortune"],
 				"summary": "Switch your pending attack to a friend or a player who hit you this week",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["steamId"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["steamId"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -24063,7 +24063,7 @@
 				},
 				"tags": ["fortune"],
 				"summary": "Another player's map as it stands",
-				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656119\\d{10}$"}}],
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}}],
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -35747,7 +35747,7 @@
 				},
 				"tags": ["legends"],
 				"summary": "The loot a player earned from the legends, newest first",
-				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656119\\d{10}$"}}]
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}}]
 			}
 		},
 		"/api/legends/me": {
@@ -35897,7 +35897,7 @@
 				},
 				"tags": ["legends"],
 				"summary": "A legend's ledger: per-minute contribution rows, newest first, by player and kind",
-				"parameters": [{"in":"path","name":"slot","required":true,"schema":{"type":"integer","minimum":1,"maximum":7}},{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":512}},{"in":"query","name":"kind","required":false,"schema":{"type":"string","enum":["damage","heal","kill","assist","uber","legendKill","order","healPrevented"]}},{"in":"query","name":"limit","required":false,"schema":{"default":50,"type":"integer","minimum":1,"maximum":100}},{"in":"query","name":"season","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}},{"in":"query","name":"steamId","required":false,"schema":{"type":"string","pattern":"^7656119\\d{10}$"}}]
+				"parameters": [{"in":"path","name":"slot","required":true,"schema":{"type":"integer","minimum":1,"maximum":7}},{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":512}},{"in":"query","name":"kind","required":false,"schema":{"type":"string","enum":["damage","heal","kill","assist","uber","legendKill","order","healPrevented"]}},{"in":"query","name":"limit","required":false,"schema":{"default":50,"type":"integer","minimum":1,"maximum":100}},{"in":"query","name":"season","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}},{"in":"query","name":"steamId","required":false,"schema":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}}]
 			}
 		},
 		"/api/legends/stats/{slot}/players": {
@@ -36043,7 +36043,7 @@
 				},
 				"tags": ["legends"],
 				"summary": "A player's legend stats: damage, rank and percentile, best minute, classes, weapons, servers, timeline and loot",
-				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656119\\d{10}$"}},{"in":"query","name":"season","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}},{"in":"query","name":"slot","required":false,"schema":{"type":"integer","minimum":1,"maximum":7}},{"in":"query","name":"unit","required":false,"schema":{"type":"string","enum":["minute","hour","day"]}}]
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},{"in":"query","name":"season","required":false,"schema":{"type":"integer","minimum":1,"maximum":1000}},{"in":"query","name":"slot","required":false,"schema":{"type":"integer","minimum":1,"maximum":7}},{"in":"query","name":"unit","required":false,"schema":{"type":"string","enum":["minute","hour","day"]}}]
 			}
 		},
 		"/api/legends/vote": {
@@ -43171,7 +43171,7 @@
 				},
 				"tags": ["market"],
 				"summary": "A player's trade score and latest ratings; the ratings are hidden with a private profile or inventory",
-				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656119\\d{10}$"}},{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":512}}]
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":512}}]
 			}
 		},
 		"/api/market/sales/mine": {
@@ -44080,7 +44080,9 @@
 			}
 		},
 		"/api/market/trades/counts": {"get":{"operationId":"get_api_market_trades_counts","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"received":{"type":"number"},"sent":{"type":"number"}},"required":["received","sent"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["market"],"summary":"Pending offer counts","security":[{"session":[]}],"x-required-role":"user"}},
-		"/api/market/trades/options/{steamId}": {"get":{"operationId":"get_api_market_trades_options_steamId","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"partner":{"type":["string","null"]},"steam":{"type":"boolean"},"titan":{"type":"boolean"}},"required":["partner","steam","titan"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["market"],"summary":"Where the caller may send a player a trade offer from their profile (never a link)","parameters":[{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656119\\d{10}$"}}],"security":[{"session":[]}],"x-required-role":"user"}},
+		"/api/market/trades/options/{steamId}": {
+			"get": {"operationId":"get_api_market_trades_options_steamId","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"partner":{"type":["string","null"]},"steam":{"type":"boolean"},"titan":{"type":"boolean"}},"required":["partner","steam","titan"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["market"],"summary":"Where the caller may send a player a trade offer from their profile (never a link)","parameters":[{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}}],"security":[{"session":[]}],"x-required-role":"user"}
+		},
 		"/api/market/trades/partner": {
 			"get": {
 				"operationId": "get_api_market_trades_partner",
@@ -44228,7 +44230,7 @@
 				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"url":{"type":"string"}},"required":["url"],"additionalProperties":false}}},"description":"Success"},"403":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OFFERS_CLOSED`","x-error-codes":["OFFERS_CLOSED"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["market"],
 				"summary": "A player's Steam trade link, when they let the caller use it",
-				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656119\\d{10}$"}}],
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}}],
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -60363,7 +60365,7 @@
 			}
 		},
 		"/api/servers/sponsor/templates": {"get":{"operationId":"get_api_servers_sponsor_templates","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"description":{"type":"string"},"id":{"type":"string"},"mapPool":{"type":["string","null"]},"name":{"type":"string"}},"required":["description","id","mapPool","name"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"summary":"The server templates a sponsor can pick","security":[{"session":[]}],"x-required-role":"user"}},
-		"/api/servers/sponsored-by/{steamId}": {"get":{"operationId":"get_api_servers_sponsored_by_steamId","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"summary":"The listed servers a player sponsors now","parameters":[{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656119\\d{10}$"}}]}},
+		"/api/servers/sponsored-by/{steamId}": {"get":{"operationId":"get_api_servers_sponsored_by_steamId","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["servers"],"summary":"The listed servers a player sponsors now","parameters":[{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}}]}},
 		"/api/servers/sponsored/{id}": {
 			"get": {
 				"operationId": "get_api_servers_sponsored_id",
@@ -60444,7 +60446,7 @@
 				"tags": ["servers"],
 				"summary": "Set who runs my sponsored server with me (owner only)",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"steamIds":{"maxItems":5,"type":"array","items":{"type":"string","pattern":"^7656119\\d{10}$"}}},"required":["steamIds"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"steamIds":{"maxItems":5,"type":"array","items":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}}},"required":["steamIds"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -67895,7 +67897,7 @@
 				"responses": {"201":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["support"],
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"description":{"type":"string","maxLength":16000},"evidence":{"type":"string"},"identity":{"type":"string","maxLength":16000},"nickname":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["description","evidence","identity","nickname"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"description":{"type":"string","maxLength":16000},"evidence":{"type":"string"},"identity":{"type":"string","maxLength":16000},"nickname":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["description","evidence","identity","nickname"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -68208,7 +68210,7 @@
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"kind": {"type":"string","const":"loadout"},
 													"name": {"type":"string"},
-													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 													"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 													"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 													"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -68325,7 +68327,7 @@
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"kind": {"type":"string","const":"loadout"},
 										"name": {"type":"string"},
-										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 										"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 										"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 										"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -68547,7 +68549,7 @@
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"kind": {"type":"string","const":"loadout"},
 										"name": {"type":"string"},
-										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 										"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 										"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 										"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -68660,7 +68662,7 @@
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"kind": {"type":"string","const":"loadout"},
 										"name": {"type":"string"},
-										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 										"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 										"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 										"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -68873,7 +68875,7 @@
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"kind": {"type":"string","const":"loadout"},
 										"name": {"type":"string"},
-										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 										"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 										"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 										"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -69886,7 +69888,7 @@
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"kind": {"type":"string","const":"loadout"},
 													"name": {"type":"string"},
-													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 													"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 													"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 													"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -70012,7 +70014,7 @@
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"kind": {"type":"string","const":"loadout"},
 													"name": {"type":"string"},
-													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 													"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 													"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 													"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -70139,7 +70141,7 @@
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"kind": {"type":"string","const":"mission"},
 													"name": {"type":"string"},
-													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 													"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 													"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 													"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -70179,7 +70181,7 @@
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"kind": {"type":"string","const":"mission"},
 										"name": {"type":"string"},
-										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 										"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 										"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 										"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -70231,7 +70233,7 @@
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"kind": {"type":"string","const":"mission"},
 										"name": {"type":"string"},
-										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 										"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 										"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 										"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -70267,7 +70269,7 @@
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"kind": {"type":"string","const":"mission"},
 										"name": {"type":"string"},
-										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 										"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 										"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 										"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -70311,7 +70313,7 @@
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"kind": {"type":"string","const":"mission"},
 										"name": {"type":"string"},
-										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 										"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 										"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 										"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -70513,7 +70515,7 @@
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"kind": {"type":"string","const":"mission"},
 													"name": {"type":"string"},
-													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 													"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 													"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 													"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -70562,7 +70564,7 @@
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"kind": {"type":"string","const":"mission"},
 													"name": {"type":"string"},
-													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 													"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 													"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 													"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -70611,7 +70613,7 @@
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"kind": {"type":"string","const":"preset"},
 													"name": {"type":"string"},
-													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 													"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 													"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 													"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -70741,7 +70743,7 @@
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"kind": {"type":"string","const":"preset"},
 										"name": {"type":"string"},
-										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 										"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 										"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 										"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -70989,7 +70991,7 @@
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"kind": {"type":"string","const":"preset"},
 										"name": {"type":"string"},
-										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 										"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 										"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 										"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -71115,7 +71117,7 @@
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"kind": {"type":"string","const":"preset"},
 										"name": {"type":"string"},
-										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 										"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 										"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 										"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -71354,7 +71356,7 @@
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"kind": {"type":"string","const":"preset"},
 										"name": {"type":"string"},
-										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 										"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 										"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 										"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -71518,7 +71520,7 @@
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"kind": {"type":"string","const":"preset"},
 													"name": {"type":"string"},
-													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 													"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 													"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 													"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -71657,7 +71659,7 @@
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"kind": {"type":"string","const":"preset"},
 													"name": {"type":"string"},
-													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656119\\d{10}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"avatar":{"type":"string"},"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"name":{"type":["string","null"]},"steamId":{"anyOf":[{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},{"type":"null"}]}},"required":["avatar","id","name","steamId"],"additionalProperties":false},
 													"saveCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
 													"slug": {"type":"string","pattern":"^[0-9A-Za-z]{10}$"},
 													"updatedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
@@ -71827,7 +71829,7 @@
 										"fetchedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
 										"private": {"type":"boolean"},
 										"stale": {"type":"boolean"},
-										"steamId": {"type":"string","pattern":"^7656119\\d{10}$"}
+										"steamId": {"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}
 									},
 									"required": ["classes","fetchedAt","private","stale","steamId"],
 									"additionalProperties": false
@@ -71902,7 +71904,7 @@
 										"fetchedAt": {"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},
 										"private": {"type":"boolean"},
 										"stale": {"type":"boolean"},
-										"steamId": {"type":"string","pattern":"^7656119\\d{10}$"}
+										"steamId": {"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}
 									},
 									"required": ["classes","fetchedAt","private","stale","steamId"],
 									"additionalProperties": false
@@ -71920,14 +71922,14 @@
 				"tags": ["tf2-steam"],
 				"summary": "What each class of a TF2 player has equipped",
 				"description": "Empty and private when the Steam backpack is private or the player keeps their titan.tf profile or inventory private.",
-				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656119\\d{10}$"}}]
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}}]
 			}
 		},
 		"/api/tf2/steam/players/resolve": {
 			"get": {
 				"operationId": "get_api_tf2_steam_players_resolve",
 				"responses": {
-					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"source":{"type":"string","enum":["steam-id","profile-url","vanity","titan"]},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"},"titan":{"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"username":{"type":["string","null"]}},"required":["avatar","name","username"],"additionalProperties":false},{"type":"null"}]}},"required":["source","steamId","titan"],"additionalProperties":false}}},"description":"Success"},
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"source":{"type":"string","enum":["steam-id","profile-url","vanity","titan"]},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},"titan":{"anyOf":[{"type":"object","properties":{"avatar":{"type":"string"},"name":{"type":"string"},"username":{"type":["string","null"]}},"required":["avatar","name","username"],"additionalProperties":false},{"type":"null"}]}},"required":["source","steamId","titan"],"additionalProperties":false}}},"description":"Success"},
 					"400": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`VALIDATION_ERROR`","x-error-codes":["VALIDATION_ERROR"]},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
 					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`STEAM_UNAVAILABLE`: Steam did not answer, or answered with something unreadable","x-error-codes":["STEAM_UNAVAILABLE"]},
@@ -71975,7 +71977,7 @@
 											}
 										},
 										"stale": {"type":"boolean"},
-										"steamId": {"type":"string","pattern":"^7656119\\d{10}$"},
+										"steamId": {"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"},
 										"totalAssets": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
 									},
 									"required": ["fetchedAt","items","stale","steamId","totalAssets"],
@@ -72032,7 +72034,7 @@
 																			"hiddenReason": {"type":["string","null"]},
 																			"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 																			"note": {"type":"string"},
-																			"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+																			"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 																			"status": {"type":"string","enum":["open","bumped","closed"]},
 																			"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 																			"haves": {
@@ -72109,7 +72111,7 @@
 																			"hiddenReason": {"type":["string","null"]},
 																			"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 																			"note": {"type":"string"},
-																			"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+																			"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 																			"status": {"type":"string","enum":["open","bumped","closed"]},
 																			"assetId": {"anyOf":[{"type":"string","pattern":"^\\d{1,20}$"},{"type":"null"}]},
 																			"intent": {"type":"string","enum":["buy","sell"]},
@@ -72202,7 +72204,7 @@
 													"hiddenReason": {"type":["string","null"]},
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"note": {"type":"string"},
-													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 													"status": {"type":"string","enum":["open","bumped","closed"]},
 													"assetId": {"anyOf":[{"type":"string","pattern":"^\\d{1,20}$"},{"type":"null"}]},
 													"intent": {"type":"string","enum":["buy","sell"]},
@@ -72289,7 +72291,7 @@
 													"hiddenReason": {"type":["string","null"]},
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"note": {"type":"string"},
-													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 													"status": {"type":"string","enum":["open","bumped","closed"]},
 													"assetId": {"anyOf":[{"type":"string","pattern":"^\\d{1,20}$"},{"type":"null"}]},
 													"intent": {"type":"string","enum":["buy","sell"]},
@@ -72329,7 +72331,7 @@
 												"hiddenReason": {"type":["string","null"]},
 												"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 												"note": {"type":"string"},
-												"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+												"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 												"status": {"type":"string","enum":["open","bumped","closed"]},
 												"assetId": {"anyOf":[{"type":"string","pattern":"^\\d{1,20}$"},{"type":"null"}]},
 												"intent": {"type":"string","enum":["buy","sell"]},
@@ -72428,7 +72430,7 @@
 										"hiddenReason": {"type":["string","null"]},
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"note": {"type":"string"},
-										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 										"status": {"type":"string","enum":["open","bumped","closed"]},
 										"assetId": {"anyOf":[{"type":"string","pattern":"^\\d{1,20}$"},{"type":"null"}]},
 										"intent": {"type":"string","enum":["buy","sell"]},
@@ -72483,7 +72485,7 @@
 										"hiddenReason": {"type":["string","null"]},
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"note": {"type":"string"},
-										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 										"status": {"type":"string","enum":["open","bumped","closed"]},
 										"assetId": {"anyOf":[{"type":"string","pattern":"^\\d{1,20}$"},{"type":"null"}]},
 										"intent": {"type":"string","enum":["buy","sell"]},
@@ -72579,7 +72581,7 @@
 										"hiddenReason": {"type":["string","null"]},
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"note": {"type":"string"},
-										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 										"status": {"type":"string","enum":["open","bumped","closed"]},
 										"assetId": {"anyOf":[{"type":"string","pattern":"^\\d{1,20}$"},{"type":"null"}]},
 										"intent": {"type":"string","enum":["buy","sell"]},
@@ -72642,7 +72644,7 @@
 											"hiddenReason": {"type":["string","null"]},
 											"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 											"note": {"type":"string"},
-											"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+											"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 											"status": {"type":"string","enum":["open","bumped","closed"]},
 											"assetId": {"anyOf":[{"type":"string","pattern":"^\\d{1,20}$"},{"type":"null"}]},
 											"intent": {"type":"string","enum":["buy","sell"]},
@@ -72744,7 +72746,7 @@
 													"hiddenReason": {"type":["string","null"]},
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"note": {"type":"string"},
-													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 													"status": {"type":"string","enum":["open","bumped","closed"]},
 													"assetId": {"anyOf":[{"type":"string","pattern":"^\\d{1,20}$"},{"type":"null"}]},
 													"intent": {"type":"string","enum":["buy","sell"]},
@@ -72786,7 +72788,7 @@
 													"hiddenReason": {"type":["string","null"]},
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"note": {"type":"string"},
-													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 													"status": {"type":"string","enum":["open","bumped","closed"]},
 													"assetId": {"anyOf":[{"type":"string","pattern":"^\\d{1,20}$"},{"type":"null"}]},
 													"intent": {"type":"string","enum":["buy","sell"]},
@@ -72866,7 +72868,7 @@
 													"hiddenReason": {"type":["string","null"]},
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"note": {"type":"string"},
-													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 													"status": {"type":"string","enum":["open","bumped","closed"]},
 													"assetId": {"anyOf":[{"type":"string","pattern":"^\\d{1,20}$"},{"type":"null"}]},
 													"intent": {"type":"string","enum":["buy","sell"]},
@@ -73011,7 +73013,7 @@
 													"hiddenReason": {"type":["string","null"]},
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"note": {"type":"string"},
-													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 													"status": {"type":"string","enum":["open","bumped","closed"]},
 													"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 													"haves": {
@@ -73131,7 +73133,7 @@
 										"hiddenReason": {"type":["string","null"]},
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"note": {"type":"string"},
-										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 										"status": {"type":"string","enum":["open","bumped","closed"]},
 										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"haves": {
@@ -73278,7 +73280,7 @@
 										"hiddenReason": {"type":["string","null"]},
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"note": {"type":"string"},
-										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 										"status": {"type":"string","enum":["open","bumped","closed"]},
 										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"haves": {
@@ -73371,7 +73373,7 @@
 										"hiddenReason": {"type":["string","null"]},
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"note": {"type":"string"},
-										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 										"status": {"type":"string","enum":["open","bumped","closed"]},
 										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"haves": {
@@ -73507,7 +73509,7 @@
 										"hiddenReason": {"type":["string","null"]},
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"note": {"type":"string"},
-										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 										"status": {"type":"string","enum":["open","bumped","closed"]},
 										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"haves": {
@@ -73640,7 +73642,7 @@
 										"hiddenReason": {"type":["string","null"]},
 										"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 										"note": {"type":"string"},
-										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+										"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 										"status": {"type":"string","enum":["open","bumped","closed"]},
 										"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 										"haves": {
@@ -73783,7 +73785,7 @@
 													"hiddenReason": {"type":["string","null"]},
 													"id": {"type":"string","pattern":"^[0-9a-f]{24}$"},
 													"note": {"type":"string"},
-													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
+													"owner": {"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false},
 													"status": {"type":"string","enum":["open","bumped","closed"]},
 													"autoBump": {"type":"string","enum":["on","paused","stopped"]},
 													"haves": {
@@ -73934,12 +73936,12 @@
 			"get": {
 				"operationId": "get_api_tf2_trading_traders_steamId",
 				"responses": {
-					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"liveClassifieds":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"liveListings":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"trader":{"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656119\\d{10}$"}},"required":["id","image","name","steamId"],"additionalProperties":false}},"required":["liveClassifieds","liveListings","trader"],"additionalProperties":false}}},"description":"Success"},
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"liveClassifieds":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"liveListings":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"trader":{"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{24}$"},"image":{"type":["string","null"]},"name":{"type":"string"},"steamId":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}},"required":["id","image","name","steamId"],"additionalProperties":false}},"required":["liveClassifieds","liveListings","trader"],"additionalProperties":false}}},"description":"Success"},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["tf2"],
 				"summary": "A trader of the Outpost with their count of live trades",
-				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656119\\d{10}$"}}]
+				"parameters": [{"in":"path","name":"steamId","required":true,"schema":{"type":"string","pattern":"^7656(?:119\\d|120[0-2])\\d{9}$"}}]
 			}
 		},
 		"/api/titles": {
