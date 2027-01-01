@@ -10,6 +10,7 @@ import { addComment, setCommentLike } from "./comments";
 import { likedPost, quoteLikedPosts } from "./like-quotes";
 import { setPostLike } from "./post-reactions";
 import { createPost } from "./posts";
+import { deletePost } from "./removal";
 
 setupTestDb("like-notice");
 beforeEach(clearTestDatabase);
@@ -69,5 +70,18 @@ describe("like notifications", () => {
 		expect(replied?.payload).toMatchObject({ href });
 		const [liked] = await told(writer, "social.comment_like");
 		expect(liked?.payload).toMatchObject({ href });
+	});
+
+	test("a comment under a removed post takes no like and tells nobody (#6870)", async () => {
+		const author = await viewer("rm-author");
+		const writer = await viewer("rm-writer");
+		const fan = await viewer("rm-fan");
+		const { postId } = await createPost(author, "soon gone");
+		const { comment } = await addComment(writer, postId, "nice");
+		await deletePost(author, postId);
+		await expect(setCommentLike(fan, comment.id, true)).rejects.toMatchObject({
+			status: 404,
+		});
+		expect(await told(writer, "social.comment_like")).toHaveLength(0);
 	});
 });

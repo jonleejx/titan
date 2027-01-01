@@ -34,12 +34,7 @@ import {
 } from "./comment-serialize";
 import { contentPlainSource } from "./content-text";
 import { claimDaily, type DailyReward } from "./daily";
-import {
-	emptyContent,
-	SocialError,
-	socialForbidden,
-	socialNotFound,
-} from "./errors";
+import { emptyContent, SocialError, socialNotFound } from "./errors";
 import { isObjectIdString } from "./ids";
 import { assertItemsShareable } from "./item-share";
 import { commentHref, notify, notifyMentions, snippet } from "./notify";
@@ -416,14 +411,11 @@ export async function setCommentLike(
 	liked: boolean
 ): Promise<{ likeCount: number; liked: boolean }> {
 	const comment = await findComment(commentId);
-	const scope: GuildPostScope = comment ? await scopeOf(comment) : {};
-	const access = comment ? await guildPostAccess(scope, viewer) : "none";
-	if (!comment || access === "none") {
+	if (!comment) {
 		throw socialNotFound("Comment not found");
 	}
-	if (access === "read") {
-		throw socialForbidden("Only members of the guild can like this comment");
-	}
+	// Also 404 under a post that was removed (#6870).
+	const post = await getVisibleThread(String(comment.postId), viewer, "write");
 	const userId = new ObjectId(viewer.id);
 	const { changed, likeCount } = await retryOnDuplicate(() =>
 		withTransaction(async (session) => {
@@ -465,7 +457,7 @@ export async function setCommentLike(
 		changed &&
 		liked &&
 		String(comment.authorId) !== viewer.id &&
-		inAudience(await guildPostAudience(scope), comment.authorId) &&
+		inAudience(await guildPostAudience(post), comment.authorId) &&
 		(await blockersAmong(userId, [comment.authorId])).size === 0 &&
 		!(await recentlyNotified(
 			comment.authorId,
@@ -479,7 +471,7 @@ export async function setCommentLike(
 				message: `${viewer.name} liked your comment: "${snippet(contentPlainSource(comment))}"`,
 				payload: {
 					href: commentHref(
-						{ onPage: Boolean(scope.pageType), postId: comment.postId },
+						{ onPage: Boolean(post.pageType), postId: comment.postId },
 						commentId
 					),
 					postId: String(comment.postId),
