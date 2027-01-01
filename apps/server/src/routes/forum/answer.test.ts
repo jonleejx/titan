@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import type { ThreadDetail, ThreadFeedPage } from "@hype/contracts/forum";
 
 import {
+	act,
 	makeReply,
 	makeThread,
 	threadOf,
@@ -176,6 +177,35 @@ describe("an answer that goes away", () => {
 		expect((await remove(bob, replyId)).status).toBe(200);
 		expect((await detail(threadId)).answer).toBeNull();
 		expect((await detail(threadId)).thread.solved).toBe(false);
+	});
+
+	test("one that staff removed by mistake is the answer again once restored", async () => {
+		const { replyId, threadId } = await asked();
+		const answer = await nested(threadId, replyId);
+		const answerId = async () => (await detail(threadId)).answer?.id ?? null;
+		const staff = async (id: string, action: "remove" | "restore") =>
+			expect((await act(mod, "replies", id, action)).status).toBe(200);
+		await mark(alice, threadId, answer);
+		const marked = await threadOf(threadId);
+
+		// Removed itself, then the comment it is under.
+		for (const id of [answer, replyId]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one after another
+			await staff(id, "remove");
+			expect(await answerId()).toBeNull();
+			await staff(id, "restore");
+			expect(await answerId()).toBe(answer);
+		}
+		const again = await threadOf(threadId);
+		expect(again?.answeredAt).toEqual(marked?.answeredAt);
+		expect(String(again?.answeredById)).toBe(alice.id);
+
+		// The thread got another answer meanwhile: that one stays.
+		const other = await makeReply(bob, threadId);
+		await staff(answer, "remove");
+		await mark(alice, threadId, other);
+		await staff(answer, "restore");
+		expect(await answerId()).toBe(other);
 	});
 
 	test("who blocked its author does not see it", async () => {

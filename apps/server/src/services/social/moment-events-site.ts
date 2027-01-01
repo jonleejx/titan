@@ -97,6 +97,9 @@ export async function shareThings(
 	);
 }
 
+/** Why a post left the feed by itself. */
+const THING_GONE = "What this post was about is gone";
+
 /**
  * What a post is about is gone or private again (a deleted thread): it leaves
  * the post, and a post about nothing else leaves the feed.
@@ -132,11 +135,35 @@ export async function withdrawThing(
 					deleted: DELETED.author,
 					deletedAt: new Date(),
 					deletedById: userId,
-					deletedReason: "What this post was about is gone",
+					deletedReason: THING_GONE,
 				};
 	await PostModel.updateOne(
 		{ _id: post._id },
 		{ $set: change },
+		{ session: session ?? undefined }
+	);
+}
+
+/**
+ * What a post was about is back (a thread that staff restored): the post that
+ * withdrawThing took down shows again. One the player deleted stays away.
+ */
+export async function returnThing(
+	kind: ThingKind,
+	userId: Id,
+	id: string,
+	session?: MomentOptions["session"]
+): Promise<void> {
+	await PostModel.updateOne(
+		{
+			...postNaming(kind, userId, id),
+			deleted: DELETED.author,
+			deletedReason: THING_GONE,
+		},
+		{
+			$set: { deleted: DELETED.visible },
+			$unset: { deletedAt: 1, deletedById: 1, deletedReason: 1 },
+		},
 		{ session: session ?? undefined }
 	);
 }

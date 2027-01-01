@@ -456,7 +456,7 @@ export async function deleteComment(
 		}
 		await settleReplyCount(comment.threadId, session);
 		await settleLastActivity(comment.threadId, session);
-		await dropAnswer(comment, session);
+		await dropAnswer(comment, session, deleted === FORUM_DELETED.admin);
 	});
 	await removalXp(viewer, deleted, "forum_comment", comment);
 	return { deleted };

@@ -161,15 +161,21 @@ export async function dropLostAnswer(
 	}
 }
 
-/** A comment was deleted: it, or a reply under it, is no answer any more. */
+/**
+ * A comment was deleted: it, or a reply under it, is no answer any more. With
+ * `keep` (staff removed it) the comment remembers the mark, for a restore.
+ */
 export async function dropAnswer(
 	comment: Pick<CommentDoc, "_id" | "parentId" | "threadId">,
-	session: ClientSession
+	session: ClientSession,
+	keep = false
 ): Promise<void> {
 	const thread = await ForumThreadModel.findById(comment.threadId)
-		.select({ answerId: 1 })
+		.select({ answeredAt: 1, answeredById: 1, answerId: 1 })
 		.session(session)
-		.lean<Pick<ThreadDoc, "_id" | "answerId">>();
+		.lean<
+			Pick<ThreadDoc, "_id" | "answeredAt" | "answeredById" | "answerId">
+		>();
 	if (!thread?.answerId) {
 		return;
 	}
@@ -180,10 +186,66 @@ export async function dropAnswer(
 				_id: thread.answerId,
 				parentId: comment._id,
 			}).session(session)) !== null);
-	if (gone) {
+	if (!gone) {
+		return;
+	}
+	await ForumThreadModel.updateOne(
+		{ _id: thread._id, answerId: thread.answerId },
+		NO_ANSWER,
+		{ session }
+	);
+	if (keep) {
+		const { answeredAt, answeredById, answerId } = thread;
+		await ForumCommentModel.updateOne(
+			{ _id: comment._id },
+			{ $set: { lostAnswer: { answeredAt, answeredById, answerId } } },
+			{ session }
+		);
+	}
+}
+
+/**
+ * Staff brought a comment back: the answer that went with it is marked again,
+ * unless it is hidden by now or the thread has another one.
+ */
+export async function putBackAnswer(
+	comment: Pick<CommentDoc, "_id" | "lostAnswer" | "threadId">,
+	session: ClientSession
+): Promise<void> {
+	const lost = comment.lostAnswer;
+	if (!lost?.answerId) {
+		return;
+	}
+	await ForumCommentModel.updateOne(
+		{ _id: comment._id },
+		{ $unset: { lostAnswer: 1 } },
+		{ session }
+	);
+	const visible = { deleted: FORUM_DELETED.none };
+	const answer = await ForumCommentModel.findOne({
+		...visible,
+		_id: lost.answerId,
+	})
+		.select({ parentId: 1 })
+		.session(session)
+		.lean<Pick<CommentDoc, "_id" | "parentId">>();
+	const shown =
+		answer &&
+		(!answer.parentId ||
+			(await ForumCommentModel.exists({
+				...visible,
+				_id: answer.parentId,
+			}).session(session)));
+	if (shown) {
 		await ForumThreadModel.updateOne(
-			{ _id: thread._id, answerId: thread.answerId },
-			NO_ANSWER,
+			{ _id: comment.threadId, answerId: { $exists: false } },
+			{
+				$set: {
+					answeredAt: lost.answeredAt,
+					answeredById: lost.answeredById,
+					answerId: lost.answerId,
+				},
+			},
 			{ session }
 		);
 	}

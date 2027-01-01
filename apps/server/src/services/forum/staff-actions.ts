@@ -17,6 +17,7 @@ import { withTransaction } from "@hype/db/lib/tx";
 
 import { logStaffAction } from "../admin/logs";
 import { adminXpRemovalRestored } from "../admin-xp/hooks-site";
+import { returnThing } from "../social/moment-events-site";
 import {
 	alreadyRemoved,
 	assertCanModerateAuthor,
@@ -26,6 +27,7 @@ import {
 	StaffContentError,
 	type StaffModerator,
 } from "../staff-content/shared";
+import { putBackAnswer } from "./answer";
 import { deleteComment } from "./comments";
 import { commentNotFound, threadNotFound } from "./errors";
 import { settleLastActivity } from "./last-activity";
@@ -109,6 +111,12 @@ export async function staffRestoreThread(
 		if (res.modifiedCount !== 1) {
 			throw new StaffContentError(409, "NOT_REMOVED", "This is not removed.");
 		}
+		await returnThing(
+			"thread_new",
+			thread.authorId,
+			String(thread._id),
+			session
+		);
 		await logStaffAction(
 			actor,
 			`restored forum thread ${String(thread._id)} by "${thread.steamId}" (removed by staff -> visible) reason: ${reason}`,
@@ -263,7 +271,8 @@ export async function staffRemoveReply(
 
 /**
  * `POST /api/forum/staff/replies/:id/restore`: same rules as a thread. The
- * restored reply counts again on its thread, with the replies under it.
+ * restored reply counts again on its thread, with the replies under it, and is
+ * its answer again when it was.
  */
 export async function staffRestoreReply(
 	actor: StaffModerator,
@@ -289,6 +298,7 @@ export async function staffRestoreReply(
 		}
 		await settleReplyCount(reply.threadId, session);
 		await settleLastActivity(reply.threadId, session);
+		await putBackAnswer(reply, session);
 		await logStaffAction(
 			actor,
 			`restored forum comment ${String(reply._id)} by "${reply.steamId}" in thread ${String(reply.threadId)} (removed by staff -> visible) reason: ${reason}`,

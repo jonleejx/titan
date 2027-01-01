@@ -7,6 +7,7 @@ import { DELETED, GlobalLineModel, type mongoose, PostModel } from "@hype/db";
 import { makeUser, setupTestDb } from "../commerce/test-helpers";
 import {
 	renameThing,
+	returnThing,
 	sharePurchase,
 	shareSeasonPlace,
 	shareThings,
@@ -46,6 +47,22 @@ describe("small events", () => {
 			total: 1,
 		});
 		await withdrawThing("thread_new", ana, BYE.id);
+		expect(await visible(ana)).toEqual([]);
+	});
+
+	test("one that is back shows its post again, not one the player deleted", async () => {
+		const ana = await makeUser();
+		await shareThings("thread_new", ana, [HELLO]);
+		const before = await visible(ana);
+		await withdrawThing("thread_new", ana, HELLO.id);
+		expect(await visible(ana)).toEqual([]);
+		await returnThing("thread_new", ana, HELLO.id);
+		const after = await visible(ana);
+		expect(after.map(({ _id }) => _id)).toEqual(before.map(({ _id }) => _id));
+		expect(after[0]).not.toHaveProperty("deletedReason");
+
+		await PostModel.updateMany({}, { $set: { deleted: DELETED.author } });
+		await returnThing("thread_new", ana, HELLO.id);
 		expect(await visible(ana)).toEqual([]);
 	});
 

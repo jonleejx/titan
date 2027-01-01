@@ -265,6 +265,15 @@ const forumCommentSchema = new Schema(
 		/** The reply this one answers (new, #224); unset: it answers parentId. */
 		inReplyToId: { ref: "ForumComment", type: ObjectId },
 		likeCount: { default: 0, min: 0, type: Number }, // cache of ForumCommentLike rows
+		/**
+		 * The answer its thread lost when staff removed this comment: this one or
+		 * a reply under it (new). Restoring it puts the mark back.
+		 */
+		lostAnswer: {
+			answeredAt: { type: Date },
+			answeredById: { ref: "User", type: ObjectId },
+			answerId: { ref: "ForumComment", type: ObjectId },
+		},
 		message: { default: "", type: String }, // message (markdown)
 		parentId: { ref: "ForumComment", type: ObjectId }, // reply (0 → unset = top-level)
 		steamId: { required: true, type: String }, // steamid → SteamID64 (denormalized)
