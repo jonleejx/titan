@@ -26,6 +26,7 @@ import {
 import type { ObjectIdType } from "../../support/mongo";
 import { updateReport } from "../../support/player-report-write";
 import { bulkTickets } from "../../support/ticket-bulk";
+import { NEW_ANSWER } from "../../support/ticket-unseen";
 import { type Actor, closeTicket } from "../../support/tickets";
 import { AdminError } from "../errors";
 import { logStaffAction } from "../logs";
@@ -61,21 +62,49 @@ const notFound = () =>
 
 /* --------------------------------- Support -------------------------------- */
 
-async function readCase(
-	kind: CaseMoveKind,
-	number: number
-): Promise<CaseState> {
+interface CaseNow extends CaseState {
+	_id: ObjectIdType;
+}
+
+async function readCase(kind: CaseMoveKind, number: number): Promise<CaseNow> {
 	const row = await CASE_STORES[kind].records
 		.findOne(
 			{ number, ...(kind === "ticket" ? REAL_TICKET : {}) },
 			{ assigneeId: 1, status: 1 }
 		)
-		.lean<{ assigneeId?: ObjectIdType | null; status: number }>();
+		.lean<{
+			_id: ObjectIdType;
+			assigneeId?: ObjectIdType | null;
+			status: number;
+		}>();
 	if (!row) {
 		throw notFound();
 	}
-	return { assigned: Boolean(row.assigneeId), status: row.status };
+	return {
+		_id: row._id,
+		assigned: Boolean(row.assigneeId),
+		status: row.status,
+	};
 }
+
+/**
+ * How many of the player's answers the board's card stood for: staff put away
+ * what they read, so a newer one keeps the record where it is. An answer is
+ * stored just before its record's `updatedAt`: one the card knew is never
+ * newer than that. Undefined on an older page: nothing is checked.
+ */
+const answersShown = async (
+	kind: CaseMoveKind,
+	ticketId: ObjectIdType,
+	shown: string | undefined
+): Promise<number | undefined> =>
+	shown
+		? await CASE_STORES[kind].messages.countDocuments({
+				createdAt: { $lte: new Date(shown) },
+				staff: { $ne: true },
+				ticketId,
+			})
+		: undefined;
 
 /**
  * The steps of a ticket's move, each one an action of the ticket list. A step
@@ -84,12 +113,14 @@ async function readCase(
 async function moveTicket(
 	actor: Actor,
 	number: number,
-	state: CaseState,
-	to: BoardColumn
+	state: CaseNow,
+	to: BoardColumn,
+	shown: string | undefined
 ): Promise<void> {
 	const numbers = [number];
 	if (to === "done") {
-		await closeTicket(number, actor, { asStaff: true });
+		const seen = await answersShown("ticket", state._id, shown);
+		await closeTicket(number, actor, { asStaff: true, seen });
 		await logStaffAction(
 			staffOf(actor),
 			`closed ticket #${number} on the staff board`
@@ -97,7 +128,15 @@ async function moveTicket(
 		return;
 	}
 	if (to === "waiting") {
-		await bulkTickets(actor, { action: "status", numbers, status: "waiting" });
+		const { skipped } = await bulkTickets(actor, {
+			action: "status",
+			numbers,
+			status: "waiting",
+			...(shown ? { shown: { [number]: shown } } : {}),
+		});
+		if (skipped[0]?.why === NEW_ANSWER) {
+			throw new AdminError(409, "NEW_ANSWER", `It ${NEW_ANSWER}.`);
+		}
 		return;
 	}
 	if (to === "in-progress" && !state.assigned) {
@@ -133,7 +172,7 @@ async function moveCase(
 	actor: Actor,
 	kind: CaseMoveKind,
 	number: number,
-	{ from, to }: Pick<BoardMoveInput, "from" | "to">
+	{ from, shown, to }: Pick<BoardMoveInput, "from" | "shown" | "to">
 ): Promise<void> {
 	const state = await readCase(kind, number);
 	const now = caseColumn(state);
@@ -147,10 +186,11 @@ async function moveCase(
 		throw notAllowed(now, to);
 	}
 	if (kind === "ticket") {
-		await moveTicket(actor, number, state, to);
+		await moveTicket(actor, number, state, to, shown);
 	} else {
+		const seen = await answersShown(kind, state._id, shown);
 		const update = kind === "bug" ? updateBugReport : updateReport;
-		await update(number, actor, { status: REPORT_STATUS[to] });
+		await update(number, actor, { seen, status: REPORT_STATUS[to] });
 	}
 	// Someone else may have changed it between the read and the move.
 	const after = caseColumn(await readCase(kind, number));
@@ -286,14 +326,14 @@ export async function moveIssue(
 /** Moves one card and says where it is now. */
 export async function moveBoardCard(
 	actor: Actor,
-	{ from, kind, number, to }: BoardMoveInput,
+	{ from, kind, number, shown, to }: BoardMoveInput,
 	deps: IssueDeps = {}
 ): Promise<BoardMoveResponse> {
 	try {
 		if (kind === "issue") {
 			await moveIssue(actor, number, to, deps);
 		} else {
-			await moveCase(actor, kind, number, { from, to });
+			await moveCase(actor, kind, number, { from, shown, to });
 		}
 	} finally {
 		// Refused too: the viewer's board was out of date.

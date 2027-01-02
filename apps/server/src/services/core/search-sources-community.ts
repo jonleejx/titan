@@ -6,6 +6,7 @@ import { isMinor } from "@hype/contracts/age";
 import { plainText } from "@hype/contracts/colour-codes";
 import { itemImageUrl } from "@hype/contracts/items";
 import { MATCH, matchScore } from "@hype/contracts/search-rank";
+import { wholeDayNoon } from "@hype/contracts/utc-day";
 import {
 	CalendarPostModel,
 	EventModel,
@@ -18,6 +19,7 @@ import {
 	WorkshopSubmissionModel,
 } from "@hype/db";
 
+import { isAllDay } from "../events/schedule";
 import { browseIndex } from "../market/browse-index";
 import { listBoard } from "../market/trade-post-list";
 import {
@@ -61,7 +63,7 @@ async function events(): Promise<NamedRow[]> {
 			parentId: null,
 			pending: { $in: [false, null] },
 		})
-			.select({ banner: 1, startAt: 1, title: 1 })
+			.select({ banner: 1, endAt: 1, startAt: 1, title: 1 })
 			.sort({ startAt: -1 })
 			.lean(),
 		CalendarPostModel.find({ visible: true })
@@ -71,7 +73,9 @@ async function events(): Promise<NamedRow[]> {
 	]);
 	return [
 		...hosted.map((event) => ({
-			description: dayOf(event.startAt),
+			description: dayOf(
+				isAllDay(event) ? wholeDayNoon(event.startAt) : event.startAt
+			),
 			href: `/events/${String(event._id)}`,
 			id: String(event._id),
 			image: event.banner,

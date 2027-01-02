@@ -90,6 +90,18 @@ describe("events", () => {
 		});
 	});
 
+	test("a whole-day one ended on its own date, wherever it was made", async () => {
+		// Midnight of 5 March in Singapore, then in Los Angeles.
+		for (const at of ["2026-03-04T16:00:00Z", "2026-03-05T08:00:00Z"]) {
+			const startAt = new Date(at);
+			// biome-ignore lint/performance/noAwaitInLoops: one event after another
+			const ref = await event({ endAt: startAt, startAt });
+			expect(await one("event", ref)).toMatchObject({
+				facts: [{ label: "Ended", value: "5 Mar 2026" }],
+			});
+		}
+	});
+
 	test("a deleted one and one waiting for staff tell nothing", async () => {
 		await isGone("event", await event({ deleted: true }));
 		await isGone("event", await event({ pending: true }));

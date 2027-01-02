@@ -45,6 +45,7 @@ export const boardRoutes = new Hono<AppEnv>()
 			errors: [
 				{ code: "NOT_FOUND", status: 404 },
 				{ code: "MOVE_NOT_ALLOWED", status: 409 },
+				{ code: "NEW_ANSWER", status: 409 },
 				{ code: "GITHUB_FAILED", status: 502 },
 				{ code: "GITHUB_OFF", status: 503 },
 			],

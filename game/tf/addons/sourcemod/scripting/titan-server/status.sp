@@ -82,11 +82,11 @@ void Status_GetRoundState(char[] state, int maxlen)
 	}
 }
 
-/** Visible slots (sv_visiblemaxplayers on MvM, else MaxClients). */
+/** Visible slots (sv_visiblemaxplayers on MvM, else MaxClients without the slot of SourceTV). */
 int Status_Slots()
 {
 	ConVar visibleMax = FindConVar("sv_visiblemaxplayers");
-	return (Server_IsMvM() && visibleMax != null && visibleMax.IntValue > 0) ? visibleMax.IntValue : MaxClients;
+	return (Server_IsMvM() && visibleMax != null && visibleMax.IntValue > 0) ? visibleMax.IntValue : MaxClients - Server_CountSourceTV();
 }
 
 bool Status_Locked()

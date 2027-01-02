@@ -169,6 +169,26 @@ describe("the first page", () => {
 		expect(text).toStartWith(`Starts on ${own}, in`);
 	});
 
+	test("a whole-day event has the same date for everybody", async () => {
+		// Made in Singapore: midnight there is 16:00 UTC the day before.
+		const startAt = new Date(
+			Math.floor(Date.now() / DAY) * DAY + 5 * DAY + 16 * HOUR
+		);
+		const id = await seedEvent({ endAt: startAt, startAt, title: "New Year" });
+		const date = dayText(startAt, "Asia/Singapore");
+		expect(date).not.toBe(dayText(startAt));
+		for (const zone of ["UTC", "America/Los_Angeles", "Asia/Singapore"]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one player, one zone at a time
+			await ProfileModel.updateOne(
+				{ steamId: A },
+				{ $set: { "settings.timezone": zone } }
+			);
+			expect(texts((await screenOf()).rows)).toEqual([`New Year (${date})`]);
+			const { text } = await screenOf(`e:${id}`);
+			expect(text).toStartWith(`Starts on ${date}, in`);
+		}
+	});
+
 	test("hidden, rejected, past and far away events are left out, also the player's own", async () => {
 		const hostId = await userIdOfA();
 		const pending = await seedEvent({ hostId, pending: true });

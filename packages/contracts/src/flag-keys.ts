@@ -26,6 +26,7 @@ export const FEATURE_FLAG_DEFAULTS = {
 	mines: false,
 	plinko: false,
 	slide: false,
+	serverDemos: false,
 	mentionSoundSkype: true,
 	mentionSoundTeams: true,
 	mentionSoundDiscord: true,
@@ -35,6 +36,7 @@ export const FEATURE_FLAG_DEFAULTS = {
 	mentionSoundMsn: true,
 	mentionSoundIcq: true,
 	mentionSoundSteam: true,
+	steamGroupInvites: false,
 } as const satisfies Record<string, boolean>;
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAG_DEFAULTS;

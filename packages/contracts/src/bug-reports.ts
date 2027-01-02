@@ -91,9 +91,9 @@ export const bugReportUpdateInput = z.object({
 	issue: issueText.optional(),
 	message: z.string().trim().min(1).max(BUG_REPORT_LIMITS.message).optional(),
 	/**
-	 * With status "closed": how many of the player's answers the page showed.
-	 * With a newer one the edit is a 409 `NEW_ANSWER`; left out, nothing is
-	 * checked.
+	 * With status "closed" or "waiting": how many of the player's answers the
+	 * page showed. With a newer one the edit is a 409 `NEW_ANSWER`; left out,
+	 * nothing is checked.
 	 */
 	seen: z.number().int().min(0).optional(),
 	severity: z.enum(BUG_SEVERITIES).nullable().optional(),

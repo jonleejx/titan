@@ -56,7 +56,11 @@ import {
 	searchFilter,
 	statusFilter,
 } from "./ticket-query";
-import { tellsAuthor, ticketClosedNotification } from "./ticket-replies";
+import {
+	dropTicketNotices,
+	tellsAuthor,
+	ticketClosedNotification,
+} from "./ticket-replies";
 import { unseenReason } from "./ticket-unseen";
 
 /** Who runs the action (resolved by the route from the session). */
@@ -313,6 +317,7 @@ async function deleteStep(
 	await SupportRelayModel.deleteMany({ ticketId: t._id }, { session });
 	await SupportTopicModel.deleteOne({ ticketId: t._id }, { session });
 	await SupportTicketModel.deleteOne({ _id: t._id }, { session });
+	await dropTicketNotices(t, session);
 	return {
 		done: `deleted ${n} "${t.subject}" (${t.category})`,
 		files: t.attachments ?? [],

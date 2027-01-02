@@ -26,6 +26,7 @@ import {
 } from "@hype/db";
 
 import { forgetBoard } from "../../services/admin/board/board";
+import { CASE_STORES } from "../../services/support/cases";
 import type { SessionUser } from "../../testing/session-users";
 import { loadParityAdminSuite } from "./parity-admin.fixtures";
 
@@ -329,6 +330,41 @@ describe("moving a card", () => {
 			expect((await statusOf(records, number))?.status).toBe(closed);
 			expect((await move(staff.mod, kind, number, "new")).status).toBe(200);
 			expect((await statusOf(records, number))?.status).toBe(open);
+		}
+	});
+
+	test("an answer the board did not show keeps the card where it is", async () => {
+		for (const [kind, category] of [
+			["ticket", "General"],
+			["bug", "Website Bug"],
+			["report", "Player Report"],
+		] as const) {
+			const { messages, records } = CASE_STORES[kind];
+			// biome-ignore lint/performance/noAwaitInLoops: one kind after the other
+			const number = await record(records, { category });
+			const doc = await records.findOne({ number }).orFail().lean();
+			const answer = await messages.create({
+				message: "One more thing",
+				ticketId: doc._id,
+				userId: player.id,
+			});
+			const at = new Date(answer.get("createdAt")).getTime();
+			const go = (to: BoardColumn, ms: number) =>
+				call("POST", `${BOARD}/move`, {
+					body: { kind, number, shown: new Date(at + ms).toISOString(), to },
+					user: staff.admin,
+				});
+			for (const to of ["waiting", "done"] as const) {
+				// biome-ignore lint/performance/noAwaitInLoops: one column after the other
+				const refused = await go(to, -1);
+				expect(refused.status).toBe(409);
+				expect(await refused.json()).toMatchObject({
+					error: { code: "NEW_ANSWER" },
+				});
+			}
+			expect((await statusOf(records, number))?.status).toBe(open);
+			expect((await go("waiting", 0)).status).toBe(200);
+			expect((await go("done", 0)).status).toBe(200);
 		}
 	});
 

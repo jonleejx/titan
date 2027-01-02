@@ -3,6 +3,7 @@
 // available.
 import { plainText } from "@hype/contracts/colour-codes";
 import { guildSeats } from "@hype/contracts/guilds-rules";
+import { wholeDayNoon } from "@hype/contracts/utc-day";
 import {
 	EventModel,
 	GuildModel,
@@ -11,7 +12,7 @@ import {
 } from "@hype/db";
 
 import { VISIBLE } from "../../events/access";
-import { effectiveEnd, isLive } from "../../events/schedule";
+import { effectiveEnd, isAllDay, isLive } from "../../events/schedule";
 import {
 	cardOf,
 	count,
@@ -110,13 +111,16 @@ function eventState(
 		};
 	}
 	const end = effectiveEnd(row);
+	const lastDay = isAllDay(row)
+		? wholeDayNoon(row.startAt)
+		: new Date(end.getTime() - 1);
 	return isLive(row, now)
 		? {
 				facts: [{ label: "Status", value: "On now" }],
 				time: { at: end.toISOString(), label: "Ends" },
 			}
 		: {
-				facts: [{ label: "Ended", value: dayOf(new Date(end.getTime() - 1)) }],
+				facts: [{ label: "Ended", value: dayOf(lastDay) }],
 				time: null,
 			};
 }

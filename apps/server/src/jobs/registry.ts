@@ -40,6 +40,7 @@ import { tradebotJobs } from "./pkg-tradebot";
 import { updatesJobs } from "./pkg-updates";
 import { workshopJobs } from "./pkg-workshop";
 import { job as resetWeeklyRewards } from "./reset-weekly-rewards";
+import { serverDemoSweepJob } from "./server-demo-sweep";
 import type { Job } from "./types";
 import { job as updateAvatars } from "./update-avatars";
 
@@ -84,6 +85,7 @@ export const jobs: readonly Job[] = [
 	...bulkJobsJobs,
 	...dailyQuotesJobs,
 	galleryVideoSweepJob,
+	serverDemoSweepJob,
 	lateJobsWatch(() => jobs),
 ];
 

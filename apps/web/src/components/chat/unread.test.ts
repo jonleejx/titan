@@ -13,6 +13,7 @@ import {
 	UNREAD_DIVIDER_ID,
 	unreadSince,
 	withDivider,
+	withoutGone,
 } from "./unread";
 
 const ids = (entries: Entry[]) => entries.map((e) => e.id);
@@ -105,6 +106,19 @@ describe("the New messages divider", () => {
 		expect(unreadSince(entries, mark)).toEqual([fresh]);
 		expect(newestAt(entries, null)).toBe(fresh.createdAt);
 		expect(newestAt([], fresh.createdAt)).toBe(fresh.createdAt);
+	});
+});
+
+describe("the count of new messages", () => {
+	test("drops by the unread ones that were removed", () => {
+		const left = withoutGone(new Set(["a", "b", "c"]), new Set(["b", "x"]));
+		expect([...left]).toEqual(["a", "c"]);
+		expect(withoutGone(left, new Set(["a", "c"])).size).toBe(0);
+	});
+
+	test("stays when a message that was read is removed", () => {
+		const unread = new Set(["a"]);
+		expect(withoutGone(unread, new Set(["old"]))).toBe(unread);
 	});
 });
 

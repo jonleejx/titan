@@ -64,6 +64,14 @@ beforeAll(async () => {
 			{ deleted: false, pending: false, startAt: soon, title: "Walrus night" },
 			{ deleted: false, pending: true, startAt: soon, title: "Walrus secret" },
 			{ deleted: true, pending: false, startAt: soon, title: "Walrus gone" },
+			// A whole day, made in Singapore: midnight there.
+			{
+				deleted: false,
+				endAt: new Date("2026-12-24T16:00:00Z"),
+				pending: false,
+				startAt: new Date("2026-12-24T16:00:00Z"),
+				title: "Otter day",
+			},
 		]),
 		put(WorkshopSubmissionModel, [
 			{ deleted: false, title: "Walrus hat", type: "Item", views: 3 },
@@ -159,6 +167,13 @@ describe("sections found by name", () => {
 		expect(await titles("workshop")).toEqual(["Walrus hat"]);
 		// A campaign nobody can play (#2000).
 		expect(await titles("campaigns")).toEqual(["Walrus week"]);
+	});
+
+	test("a whole-day event is found with its own date", async () => {
+		expect((await found("otter day", "events"))[0]).toMatchObject({
+			description: "Dec 25, 2026",
+			title: "Otter day",
+		});
 	});
 
 	test("a vote of the old site is called what its page calls it", async () => {

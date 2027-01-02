@@ -39,4 +39,12 @@ describe("the picture of a map in the HTML", () => {
 		expect(plate).toContain('data-map-picture="loading"');
 		expect(plate).not.toContain("<img");
 	});
+
+	test("a map without a cover has its mode's at once (#1459)", () => {
+		for (const props of [{ cover: null }, { map: "" }]) {
+			const known = html(props);
+			expect(known).toContain("<img");
+			expect(known).not.toContain('data-map-picture="loading"');
+		}
+	});
 });

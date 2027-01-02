@@ -94,7 +94,7 @@ export function useChannelFeed(
 	/** Players blocked while the channel is open: their lines leave it. */
 	const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
 	const unread = useUnread(channelId, atBottom, folded);
-	const { arrived, back, dismiss, leave, opened } = unread;
+	const { arrived, back, dismiss, leave, opened, removed } = unread;
 
 	const seen = useRef(new Set<string>());
 	const cursor = useRef<Cursor>({
@@ -133,6 +133,17 @@ export function useChannelFeed(
 		setEntries((prev) => prev.filter((e) => !gone.has(e.id)));
 	}, [atBottom, entries, loadingOlder]);
 
+	/** Deleted lines leave the page and the count of new messages. */
+	const removeLines = useCallback(
+		(gone: ReadonlySet<string>) => {
+			if (gone.size > 0) {
+				setEntries((prev) => prev.filter((e) => !gone.has(e.id)));
+				removed(gone);
+			}
+		},
+		[removed]
+	);
+
 	// Typing notices expire on their own.
 	useEffect(() => {
 		if (typists.length === 0) {
@@ -169,10 +180,7 @@ export function useChannelFeed(
 			return;
 		}
 		if (ready) {
-			const gone = new Set(deletedSince(openedWith.current, data));
-			if (gone.size > 0) {
-				setEntries((prev) => prev.filter((e) => !gone.has(e.id)));
-			}
+			removeLines(new Set(deletedSince(openedWith.current, data)));
 			return;
 		}
 		openedWith.current = data.items;
@@ -195,7 +203,7 @@ export function useChannelFeed(
 		setViewers(data.viewers);
 		readyRef.current = true;
 		setReady(true);
-	}, [openData, ready, opened]);
+	}, [openData, ready, opened, removeLines]);
 
 	/** Add new lines in time order (no line twice) and count the unread ones. */
 	const appendFresh = useCallback(
@@ -271,7 +279,11 @@ export function useChannelFeed(
 	 * deleted meanwhile leave the page; after an unblock, the player's lines
 	 * come in (they were never sent). They are old, so none counts as unread.
 	 */
-	const { open: openSpan, reread } = useMemo(
+	const {
+		open: openSpan,
+		refresh,
+		reread,
+	} = useMemo(
 		() =>
 			createSpanReader({
 				apply: ({ emotes: newEmotes, gone, items }) => {
@@ -280,13 +292,11 @@ export function useChannelFeed(
 						setEmotes((prev) => ({ ...prev, ...newEmotes }));
 						setEntries((prev) => mergeLines(prev, lines));
 					}
-					if (gone.size > 0) {
-						// A blocked player's lines come back with an unblock.
-						for (const id of gone) {
-							seen.current.delete(id);
-						}
-						setEntries((prev) => prev.filter((e) => !gone.has(e.id)));
+					// A blocked player's lines come back with an unblock.
+					for (const id of gone) {
+						seen.current.delete(id);
 					}
+					removeLines(gone);
 				},
 				oldest: () => cursor.current.before ?? shownIds.current[0] ?? null,
 				read: (after) =>
@@ -296,7 +306,7 @@ export function useChannelFeed(
 					}),
 				shown: () => shownIds.current,
 			}),
-		[channelId]
+		[channelId, removeLines]
 	);
 	useEffect(() => openSpan(), [openSpan]);
 
@@ -329,8 +339,7 @@ export function useChannelFeed(
 				// The list also comes after a gap the stream could not replay.
 				reread().catch(() => undefined);
 			},
-			onDelete: ({ id }) =>
-				setEntries((prev) => prev.filter((e) => e.id !== id)),
+			onDelete: ({ id }) => removeLines(new Set([id])),
 			onMessage: ({ emotes: newEmotes, item }) => {
 				cursor.current.after = laterId(cursor.current.after, item.id);
 				setTypists((list) => dropTypist(list, item.author.steamId));
@@ -352,7 +361,7 @@ export function useChannelFeed(
 			onTyping: (data) =>
 				setTypists((list) => addTypist(list, data, Date.now(), selfSteamId)),
 		}),
-		[appendFresh, applyRead, catchUp, reread, selfSteamId]
+		[appendFresh, applyRead, catchUp, removeLines, reread, selfSteamId]
 	);
 
 	const status = useChatStream({
@@ -367,6 +376,10 @@ export function useChannelFeed(
 		queryFn: async () => {
 			// Its failure is the poll's: the next question waits longer.
 			await readGap();
+			// A poll brings new lines only: look for deleted ones now and then.
+			if (!document.hidden) {
+				refresh(Date.now()).catch(() => undefined);
+			}
 			return null;
 		},
 		queryKey: ["chat", "poll", channelId],
@@ -435,8 +448,8 @@ export function useChannelFeed(
 	);
 
 	const removeEntry = useCallback(
-		(id: string) => setEntries((prev) => prev.filter((e) => e.id !== id)),
-		[]
+		(id: string) => removeLines(new Set([id])),
+		[removeLines]
 	);
 
 	const shown = useMemo(

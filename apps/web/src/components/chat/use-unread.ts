@@ -10,7 +10,10 @@ import {
 	newestAt,
 	type UnreadAnchor,
 	unreadSince,
+	withoutGone,
 } from "./unread";
+
+const NONE: ReadonlySet<string> = new Set();
 
 /** True when the user is not looking at the page. */
 export const isAway = () => document.hidden || !document.hasFocus();
@@ -35,7 +38,8 @@ export function useUnread(
 ) {
 	const marksKey = useAccountKey(CHAT_READS);
 	const [anchor, setAnchor] = useState<UnreadAnchor | null>(null);
-	const [count, setCount] = useState(0);
+	/** Ids of the messages that came in unseen. */
+	const [unseen, setUnseen] = useState(NONE);
 	/** True from showing the page again until its catch-up read is in. */
 	const [returning, setReturning] = useState(false);
 	const anchorRef = useRef<UnreadAnchor | null>(null);
@@ -76,7 +80,7 @@ export function useUnread(
 		}
 		caughtUp.current = true;
 		showDivider.current = false;
-		setCount(0);
+		setUnseen(NONE);
 		if (newest.current) {
 			markRead(marksKey, channelId, newest.current);
 		}
@@ -90,7 +94,7 @@ export function useUnread(
 			const [first] = unread;
 			if (first) {
 				place(anchorOf(first));
-				setCount(unread.length);
+				setUnseen(new Set(unread.map((m) => m.id)));
 				caughtUp.current = false;
 				showDivider.current = true;
 			}
@@ -111,7 +115,7 @@ export function useUnread(
 				markSeen();
 				return;
 			}
-			setCount((n) => n + others.length);
+			setUnseen((ids) => new Set([...ids, ...others.map((m) => m.id)]));
 			if (caughtUp.current || !anchorRef.current) {
 				caughtUp.current = false;
 				place(anchorOf(first));
@@ -123,12 +127,18 @@ export function useUnread(
 		[markSeen, place, reading]
 	);
 
+	/** Messages left the channel (deleted, or a block): nobody can read them. */
+	const removed = useCallback(
+		(gone: ReadonlySet<string>) => setUnseen((ids) => withoutGone(ids, gone)),
+		[]
+	);
+
 	/** The viewer sent a message: they are caught up, the divider goes. */
 	const dismiss = useCallback(() => {
 		caughtUp.current = true;
 		showDivider.current = false;
 		place(null);
-		setCount(0);
+		setUnseen(NONE);
 		if (newest.current) {
 			markRead(marksKey, channelId, newest.current);
 		}
@@ -163,11 +173,12 @@ export function useUnread(
 	return {
 		anchor,
 		arrived,
-		count,
+		count: unseen.size,
 		dismiss,
 		leave,
 		markSeen,
 		opened,
+		removed,
 		returning,
 		back,
 		showDivider,

@@ -13,12 +13,21 @@ import {
 	later,
 } from "./gap-reader";
 
+/** How long the loaded part may go unread while no live update can come. */
+export const SPAN_MAX_AGE_MS = 60_000;
+
 /** One page of the loaded part; `gone`: lines on screen it no longer has. */
 export type SpanPage = MessagesResponse & { gone: ReadonlySet<string> };
 
 export interface SpanReader {
 	/** The channel is on the page; the answer ends the tries. */
 	open: () => () => void;
+	/**
+	 * For the polls that stand in for the live updates, which only bring new
+	 * lines: `reread`, when the last one is a while ago. A failed one that waits
+	 * for its next try goes on as it is.
+	 */
+	refresh: (now: number) => Promise<void>;
 	/**
 	 * Reads the loaded part and, when that fails, again later. A newer call
 	 * takes over from one that runs. Never throws.
@@ -45,6 +54,8 @@ export function createSpanReader({
 	/** Counts the reads: only the newest one goes on. */
 	let latest = 0;
 	let callOff: (() => void) | null = null;
+	/** When `refresh` last read, in ms. */
+	let refreshed = Number.NEGATIVE_INFINITY;
 
 	const readPages = async (current: () => boolean): Promise<void> => {
 		const start = oldest();
@@ -95,6 +106,11 @@ export function createSpanReader({
 		callOff = null;
 	};
 
+	const reread = () => {
+		stop();
+		return attempt(latest, 0);
+	};
+
 	return {
 		open: () => {
 			mounted = true;
@@ -103,9 +119,13 @@ export function createSpanReader({
 				stop();
 			};
 		},
-		reread: () => {
-			stop();
-			return attempt(latest, 0);
+		refresh: async (now) => {
+			if (callOff || now - refreshed < SPAN_MAX_AGE_MS) {
+				return;
+			}
+			refreshed = now;
+			await reread();
 		},
+		reread,
 	};
 }

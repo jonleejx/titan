@@ -6,6 +6,9 @@ import { SupportReplyModel } from "@hype/db";
 
 import type { ClientSession, ObjectIdType } from "./mongo";
 
+/** Why a ticket with words of the player that staff did not see is left alone. */
+export const NEW_ANSWER = "has a new answer from the player, read it first";
+
 const putsAway = (input: TicketBulkInput): boolean =>
 	input.action === "close" ||
 	input.action === "delete" ||
@@ -35,5 +38,5 @@ export async function unseenReason(
 		staff: { $ne: true },
 		ticketId: t._id,
 	}).session(session);
-	return answer ? "has a new answer from the player, read it first" : null;
+	return answer ? NEW_ANSWER : null;
 }

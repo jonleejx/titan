@@ -26,6 +26,7 @@ const { removeStaff, upsertStaff } = await import("../admin/staff");
 const { extendPlus, shortenPlus } = await import("../commerce/plus");
 const { savePlayerSettings } = await import("../core/player-settings");
 const { liftOnSite } = await import("../discord-bans/site");
+const { mirrorUserBan } = await import("../game/server-admin/bans");
 const { parseRoleRules } = await import("./community-settings");
 const { checkRolesOfUserNow } = await import("./role-nudge");
 const { dueMembers, recordRoleCheck } = await import("./role-sync");
@@ -200,6 +201,29 @@ describe("the Titan+ role", () => {
 		await setPlus("Alpha", new Date(0));
 		expect(await rolesOf(ID.alpha)).toEqual([]);
 		await report(ID.alpha, 0);
+	});
+
+	test("an in-game ban takes it at once", async () => {
+		await setPlus("Alpha", new Date(Date.now() + DAY));
+		expect(await rolesOf(ID.alpha)).toEqual([ROLE.plus]);
+		await report(ID.alpha, 1);
+		expect(await nextAt(ID.alpha)).toBeGreaterThan(Date.now());
+
+		const now = new Date();
+		const ban = { expiresAt: new Date(now.getTime() + DAY), reason: "aimbot" };
+		await withTransaction((session) =>
+			mirrorUserBan(steamIds.Alpha, ban, now, session)
+		);
+		expect(await dueAtOnce(ID.alpha)).toBe(true);
+		expect(await rolesOf(ID.alpha)).toEqual([]);
+
+		await UserModel.updateOne(
+			{ _id: userIds.Alpha },
+			{ $set: { banned: false }, $unset: { banExpires: 1, banReason: 1 } }
+		);
+		await setPlus("Alpha", new Date(0));
+		await report(ID.alpha, 0);
+		expect(await nextAt(ID.alpha)).toBeUndefined();
 	});
 
 	test("a purchase asks for the look only once it is saved", async () => {

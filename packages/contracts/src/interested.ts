@@ -56,6 +56,8 @@ export const interestedStateSchema = z.object({
 	kind: z.enum(["server", ...PICK_KINDS]),
 	/** The map whose picture stands for it; "" when there is none. */
 	map: z.string(),
+	/** The picture of `map`; null when it has none, absent when not read. */
+	mapCover: z.string().nullable().optional(),
 	/** Whether the player asking pressed the button themselves. */
 	mine: z.boolean(),
 	/** With this many players everybody gets the notice. */
@@ -113,6 +115,8 @@ export const pickTargetSchema = z.object({
 	kind: z.enum(PICK_KINDS),
 	/** The map whose picture stands for it; "" when there is none. */
 	map: z.string(),
+	/** The picture of `map`, for the tiles alone; null when it has none. */
+	mapCover: z.string().nullable().optional(),
 	/** A line under the name: the time to beat, a mission's map; else "". */
 	note: z.string(),
 	title: z.string(),

@@ -24,6 +24,7 @@ HELPER_LOOKS=3; HELPER_BAD=${TITAN_RUN:-/run}/titan-helper-bad; HELPER_TOLD=${TI
 HELPERS="titan-mapfetch.service|map downloads and map changes
 weapon-config-pull.service|the x1000 weapon values
 titan-console-feed.service|the live console
+titan-demo-upload.service|the upload of recorded games
 titan-stac-watch.service|the anti-cheat watch
 titan-log-memory.service|the copy of the game's logs
 titan-tf2-update.service|TF2 updates

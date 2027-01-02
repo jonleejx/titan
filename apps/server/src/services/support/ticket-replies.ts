@@ -2,7 +2,7 @@
 // author or staff (./tickets.ts replyToTicket, "Post & Close" included) and the
 // closing note the retention sweep posts on a ticket with no reply for 12
 // months (services/retention/idle-ticket-rule.ts).
-import type { TicketStatus } from "@hype/db";
+import { NotificationModel, type TicketStatus } from "@hype/db";
 
 import type { CaseStore } from "./cases";
 import type { ClientSession, ObjectIdType } from "./mongo";
@@ -34,6 +34,25 @@ export const supportReplyNotification = (
 	title: "Support Reply",
 	type: "support.ticket.reply",
 });
+
+/**
+ * Takes the notices about a deleted ticket or report out of its author's
+ * inbox: their link is dead.
+ */
+export async function dropTicketNotices(
+	ticket: { number: number; userId?: ObjectIdType | null },
+	session: ClientSession
+): Promise<void> {
+	if (ticket.userId) {
+		await NotificationModel.deleteMany(
+			{
+				"payload.href": ticketHref(ticket.number),
+				recipientId: ticket.userId,
+			},
+			{ session }
+		);
+	}
+}
 
 /**
  * Whether what `actorId` does on a ticket is told to its author: not when they

@@ -15,6 +15,7 @@ import {
 import { mapNames, missionWithMap } from "@hype/contracts/map-names";
 import { playlistKey } from "@hype/contracts/playlists";
 
+import { coverFor, mapCovers } from "../../maps/covers";
 import { BRIEF_STALE_MS, cached } from "../../stats/cache";
 import { missionNamed, missionRecords } from "../../stats/mission-records";
 import type { ChallengeServer, Servers } from "../challenge-now/rules";
@@ -211,6 +212,21 @@ export function tilesOf({ items, tips }: PickTargets): PickTargets {
 			seen.set(kind, before + 1);
 			return before < PICK_TILES || wanted.has(key);
 		}),
+		tips,
+	};
+}
+
+/** The tiles with the picture of their map, so a page draws them at once. */
+export async function pickTiles(all: PickTargets): Promise<PickTargets> {
+	const { items, tips } = tilesOf(all);
+	// Without them the page reads its own.
+	const covers = await mapCovers().catch(() => null);
+	return {
+		items: covers
+			? items.map((item) =>
+					item.map ? { ...item, mapCover: coverFor(covers, item.map) } : item
+				)
+			: items,
 		tips,
 	};
 }

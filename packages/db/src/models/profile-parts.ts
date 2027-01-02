@@ -164,6 +164,7 @@ export const siteSettingsSchema = new Schema(
 		siteSnow: { default: undefined, type: Boolean }, // (new) snow over the site; unset is on (#668)
 		siteSounds: { default: undefined, type: Boolean }, // (new) sounds on the site; unset is on (#668)
 		skipChestRoll: { default: undefined, type: Boolean }, // (new) open chests without the reel; unset is off (#668)
+		steamGroupInvites: { default: undefined, type: Boolean }, // (new) the Steam bot may invite a new player to the group; unset is on (#164)
 		theme: { default: "grey", type: String }, // theme (colour name)
 		timezone: { default: "", type: String }, // timezone: the zone in use; on Auto the last one a browser reported
 		timezoneFixed: { default: false, type: Boolean }, // (new) the zone was picked by hand; off is Auto (#1476)

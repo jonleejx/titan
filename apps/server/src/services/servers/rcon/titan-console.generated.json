@@ -1768,6 +1768,14 @@
 		},
 		{
 			"default": "0",
+			"description": "1 = record games with SourceTV while somebody plays, when titan.tf asks for it. Needs TITAN_SOURCETV=1 on the host. 0 stops a recording at once.",
+			"max": "1",
+			"min": "0",
+			"name": "titan_demos",
+			"plugin": "titan-server"
+		},
+		{
+			"default": "0",
 			"description": "1: loading panels that ask for the braille spinner draw it. 0: they draw / — \\ | (some TF2 menu fonts have no braille).",
 			"max": "1",
 			"min": "0",

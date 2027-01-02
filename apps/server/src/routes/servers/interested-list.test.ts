@@ -14,6 +14,7 @@ const {
 	MAP,
 	MISSION,
 	MODE,
+	NewMapModel,
 	answer,
 	clearCache,
 	join,
@@ -150,5 +151,21 @@ describe("a map and a full team (#2202)", () => {
 		expect(keys).toContain(MAP);
 		expect(keys).toContain(MISSION);
 		expect(tips.every((tip) => keys.includes(tip))).toBe(true);
+	});
+
+	test("the rows and the tiles bring the picture of their map (#1459)", async () => {
+		const COVER = "https://media.titan.tf/maps/mvm_decoy/a/view.webp";
+		await makeMvmServer();
+		await NewMapModel.create({ map: "mvm_decoy", thumbnailUrl: COVER });
+		clearCache();
+		await press(MAP, await makeUser());
+		expect(await list()).toMatchObject([{ mapCover: COVER, target: MAP }]);
+		const { items } = await answer<PickTargets>(
+			await call("GET", "/servers/interested/targets?for=tiles", {})
+		);
+		const coverOf = (map: string) =>
+			items.find((item) => item.kind === "map" && item.map === map)?.mapCover;
+		expect(coverOf("mvm_decoy")).toBe(COVER);
+		expect(coverOf("mvm_coaltown")).toBeNull();
 	});
 });

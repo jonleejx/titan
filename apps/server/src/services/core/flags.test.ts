@@ -65,7 +65,9 @@ const DEFAULTS = {
 	poker: false,
 	rhythm: false,
 	roulette: false,
+	serverDemos: false,
 	slide: false,
+	steamGroupInvites: false,
 	wearLoadouts: true,
 };
 
@@ -125,6 +127,7 @@ describe("flag reads", () => {
 			"mines",
 			"plinko",
 			"slide",
+			"serverDemos",
 			"mentionSoundSkype",
 			"mentionSoundTeams",
 			"mentionSoundDiscord",
@@ -134,6 +137,7 @@ describe("flag reads", () => {
 			"mentionSoundMsn",
 			"mentionSoundIcq",
 			"mentionSoundSteam",
+			"steamGroupInvites",
 		]);
 	});
 });

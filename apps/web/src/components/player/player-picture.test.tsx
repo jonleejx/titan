@@ -18,6 +18,7 @@ import { PlayerAvatar } from "@/components/flair/player-avatar";
 import { GuildTagPress } from "@/components/guilds/guild-tag-press";
 import { PlayerLevel, ReadMarks } from "@/components/player/player-level";
 import {
+	keepFirstLevels,
 	levelSoFar,
 	setReadFlair,
 	watchLevel,
@@ -218,6 +219,21 @@ describe("PlayerLevel", () => {
 			Array.from({ length: LEVEL_TAGS_MAX + 1 }, (_, n) => watch(1000 + n))
 		);
 		expect(get).toHaveBeenCalledTimes(3);
+	});
+
+	test("levels that came with the page are not read again (#1459)", async () => {
+		const [known, none] = ["76561198400000001", "76561198400000002"];
+		const get = spyOn(api, "get").mockResolvedValue({ levels: {} });
+		keepFirstLevels({ [known]: { level: 7 }, [none]: null });
+		watchLevel(known, () => undefined);
+		watchLevel(none, () => undefined);
+		await pause(60);
+		expect(get).not.toHaveBeenCalled();
+		expect(levelSoFar(known)).toEqual({ level: 7 });
+		expect(levelSoFar(none)).toBeNull();
+		// An older answer of a page never replaces what was read since.
+		keepFirstLevels({ [known]: { level: 6 } });
+		expect(levelSoFar(known)).toEqual({ level: 7 });
 	});
 
 	test("an id that is no account is not asked for, so the others get their level", async () => {

@@ -91,7 +91,8 @@ function toPaidAt(value: string | null | undefined): Date | null | undefined {
 
 /**
  * How many of the player's answers the staff page showed. With a newer one a
- * close is a 409 `NEW_ANSWER`; left out, nothing is checked.
+ * close is a 409 `NEW_ANSWER`, and a reply leaves the ticket open; left out,
+ * nothing is checked.
  */
 const seenAnswers = z.coerce.number().int().min(0).optional();
 

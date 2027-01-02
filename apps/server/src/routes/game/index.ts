@@ -24,6 +24,7 @@ import { balanceGameRoutes } from "./domains/balance";
 import { casinoGameRoutes } from "./domains/casino";
 import { challengeCardsGameRoutes } from "./domains/challenge-cards";
 import { challengesContractsGameRoutes } from "./domains/challenges-contracts";
+import { demosGameRoutes } from "./domains/demos";
 import { economyGameRoutes } from "./domains/economy";
 import { farmGameRoutes } from "./domains/farm";
 import { hireGameRoutes } from "./domains/hire";
@@ -101,6 +102,7 @@ const serverRoutes = new Hono<GameEnv>()
 	.route("/", outpostGameRoutes)
 	.route("/", petsGameRoutes)
 	.route("/", serverConsoleGameRoutes)
+	.route("/", demosGameRoutes)
 	.route("/", serverPluginsGameRoutes)
 	.route("/", serverTemplatesGameRoutes)
 	.route("/", serverThemesGameRoutes)

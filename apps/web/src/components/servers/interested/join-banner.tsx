@@ -58,6 +58,7 @@ function Banner({ target }: { target: InterestedTarget }) {
 		>
 			<WantPicture
 				className="h-14 w-18 shrink-0 rounded-xl"
+				cover={state.mapCover}
 				height={56}
 				kind={state.kind}
 				map={state.map}

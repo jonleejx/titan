@@ -102,9 +102,14 @@ describe("Game API v1 docs vs live routes", () => {
 				Object.entries(ops)
 					.filter(([m, op]) => m === "post" && !op.requestBody)
 					.map(([m]) => `${m.toUpperCase()} ${p}`)
-			);
-		// It asks for everybody on the calling server, so it takes no body.
-		expect(noBody).toEqual([`POST ${BASE}/party/check`]);
+			)
+			.sort();
+		// The address says which demo; the party check asks for everybody on the
+		// calling server. Neither takes a body.
+		expect(noBody).toEqual([
+			`POST ${BASE}/demos/{id}/done`,
+			`POST ${BASE}/party/check`,
+		]);
 	});
 
 	test("the batch and revs bodies are the contract schemas", () => {

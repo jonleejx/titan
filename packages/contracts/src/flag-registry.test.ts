@@ -33,6 +33,7 @@ describe("feature flag registry", () => {
 			"mines",
 			"plinko",
 			"slide",
+			"serverDemos",
 			"mentionSoundSkype",
 			"mentionSoundTeams",
 			"mentionSoundDiscord",
@@ -42,6 +43,7 @@ describe("feature flag registry", () => {
 			"mentionSoundMsn",
 			"mentionSoundIcq",
 			"mentionSoundSteam",
+			"steamGroupInvites",
 		]);
 		expect(FEATURE_FLAGS.botWithdrawals.default).toBe(true);
 		expect(defaultFeatureFlags()).toEqual({
@@ -72,7 +74,9 @@ describe("feature flag registry", () => {
 			poker: false,
 			rhythm: false,
 			roulette: false,
+			serverDemos: false,
 			slide: false,
+			steamGroupInvites: false,
 			wearLoadouts: true,
 		});
 	});

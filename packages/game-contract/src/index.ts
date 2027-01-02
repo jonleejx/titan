@@ -17,6 +17,7 @@ export * from "./domains/challenges-contracts";
 export * from "./domains/challenges-contracts-cards";
 export * from "./domains/challenges-contracts-community";
 export * from "./domains/challenges-contracts-tracking";
+export * from "./domains/demos";
 export * from "./domains/economy";
 export * from "./domains/economy-welcome";
 export * from "./domains/event-door";

@@ -28,8 +28,11 @@ export function MapPicture({
 	width = 640,
 }: {
 	className?: string;
-	/** The picture, when the page has it already (sent with a server). */
-	cover?: string;
+	/**
+	 * The picture, when the page has it already (sent with a server); null when
+	 * the map is known to have none.
+	 */
+	cover?: string | null;
 	/**
 	 * The large picture at the top of its page: it loads before the rest. Give
 	 * its `cover` too, else it still waits for the covers.
@@ -43,10 +46,13 @@ export function MapPicture({
 	px?: number;
 	width?: number;
 }) {
-	const { covers, ready } = useMapCovers(!cover);
+	// Nothing to look up: the mode's cover is there without the covers.
+	const none = cover === null || !map;
+	const { covers, ready } = useMapCovers(!(cover || none));
 	const [failed, setFailed] = useState<string | null>(null);
 	const box = cn("bg-muted object-cover", className);
-	const wanted = cover || (ready ? mapPictureUrl(covers, map, mode) : null);
+	const wanted =
+		cover || (none || ready ? mapPictureUrl(covers, map, mode) : null);
 	if (!wanted) {
 		return (
 			<span

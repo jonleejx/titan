@@ -33,6 +33,12 @@ const SCORES = {
 		},
 	},
 };
+const LEVELS = {
+	[STEAM_ID]: {
+		guild: { color: "#aa3322", emblem: "crown", name: "Demo", tag: "DEMO" },
+		level: 42,
+	},
+};
 const bookmarks: Bookmarks = {
 	count: 0,
 	has: () => false,
@@ -57,20 +63,32 @@ const page = (answers: FirstAnswers) =>
 		</AppRouterContext.Provider>
 	);
 
-test("the first HTML has the trades and their traders' scores", () => {
-	const html = page({ posts: POSTS, scores: SCORES, trades: TRADES });
+test("the first HTML has the trades, their traders' scores, levels and guild tags", () => {
+	const html = page({
+		levels: LEVELS,
+		posts: POSTS,
+		scores: SCORES,
+		trades: TRADES,
+	});
 	expect(html).toContain("Hat Collector");
 	expect(html).toContain("Trade score +12");
+	expect(html).toContain("42");
+	expect(html).toContain("DEMO");
 });
 
 test("no trades at all is said at once", () => {
 	const none = { items: [], nextCursor: null };
-	const html = page({ posts: POSTS, scores: null, trades: none });
+	const html = page({ levels: null, posts: POSTS, scores: null, trades: none });
 	expect(html).toContain("No open trades");
 });
 
 test("a list the server did not get is still loading", () => {
-	const html = page({ posts: null, scores: null, trades: TRADES });
+	const html = page({
+		levels: null,
+		posts: null,
+		scores: null,
+		trades: TRADES,
+	});
 	expect(html).not.toContain("Hat Collector");
 	expect(html).not.toContain("No open trades");
 });

@@ -399,7 +399,7 @@ function EditBugReport({
 			return;
 		}
 		update.mutate(
-			changed.status === "closed" ? { ...changed, seen } : changed,
+			{ ...changed, seen },
 			{
 				onError: (error) => {
 					if (isNewAnswer(error)) {

@@ -20,6 +20,7 @@ import { isDuplicateKeyError } from "@hype/db/lib/errors";
 
 import { HttpError } from "../../../lib/http";
 import { loadUserCards, type UserCard } from "../../core/user-cards";
+import { coverFor, mapCovers } from "../../maps/covers";
 import { openParties } from "../party/open";
 import { peopleOf, publicOnly } from "../public-people";
 import { tellWhenEnough } from "./fill";
@@ -47,6 +48,8 @@ interface Wanted {
 
 interface Known {
 	cards: ReadonlyMap<string, UserCard>;
+	/** Every map's picture; null when they did not load. */
+	covers: ReadonlyMap<string, string> | null;
 	/** When the viewer's own interests end, by target. */
 	ends: ReadonlyMap<string, Date>;
 	named: ReadonlySet<string>;
@@ -70,7 +73,7 @@ const partyFor = (
 
 function stateOf(
 	{ key, place, target, wants }: Wanted,
-	{ cards, ends, named, parties, viewer }: Known
+	{ cards, covers, ends, named, parties, viewer }: Known
 ): InterestedState {
 	const shown = wants
 		.map(({ userId }) => userId)
@@ -87,6 +90,7 @@ function stateOf(
 		href: place?.href ?? "",
 		kind: target.kind,
 		map: place?.map ?? "",
+		...(covers && place?.map ? { mapCover: coverFor(covers, place.map) } : {}),
 		mine: until !== undefined,
 		needed: place?.needed ?? INTERESTED_NEEDED,
 		note: place?.note ?? "",
@@ -108,7 +112,7 @@ async function statesOf(
 	const ids = [
 		...new Set(wanted.flatMap(({ wants }) => wants.map((one) => one.userId))),
 	];
-	const [named, parties, own] = await Promise.all([
+	const [named, parties, own, covers] = await Promise.all([
 		publicOnly(ids.map((id) => new mongoose.Types.ObjectId(id))),
 		openParties(viewer ? viewer.userId : null, now),
 		viewer
@@ -119,9 +123,12 @@ async function statesOf(
 					.select("expiresAt target")
 					.lean()
 			: [],
+		// The row draws its map at once; without them the page reads its own.
+		mapCovers().catch(() => null),
 	]);
 	const known: Known = {
 		cards: await loadUserCards(named),
+		covers,
 		ends: new Map(own.map((row) => [row.target, row.expiresAt])),
 		named: new Set(named),
 		parties,

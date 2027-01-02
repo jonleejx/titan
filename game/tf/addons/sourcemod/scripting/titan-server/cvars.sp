@@ -302,7 +302,7 @@ void Cvars_OnConfigsExecuted()
 	Cvars_SetInt("tf_forced_holiday", Server_MapContains("tf2ware") ? 0 : 2);
 	Cvars_SetInt("nativevotes_vote_delay", 300);
 	Cvars_SetInt("decalfrequency", 1);
-	Cvars_SetInt("tv_enable", 0);
+	Demos_OnConfigsExecuted();
 
 	// networking. sv_maxrate 0 = no server cap, the client's own `rate` decides
 	// (#1145: at 50000 HK x1000 showed out choke with only 3 players on, flow

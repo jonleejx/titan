@@ -15,6 +15,7 @@ import { startFirstSteps } from "../challenges/first-steps";
 import { notify } from "../core/notifications";
 import type { EventCtx } from "../game/core/registry";
 import { gameZone } from "../game/core/zone";
+import { queueGroupInvite } from "../steam-group-invites/queue";
 import { type PlayHistory, playHistory } from "./history";
 import { welcomeBoostRules } from "./rules";
 
@@ -215,6 +216,9 @@ export async function welcomeOnJoin(
 	}
 	const firstSteps =
 		kind === "new" ? await startFirstSteps(player, at, session) : [];
+	if (kind === "new") {
+		await queueGroupInvite(player, at, session);
+	}
 	if (firstSteps.length > 0) {
 		ctx.touch(player.steamId, "challenges");
 	}

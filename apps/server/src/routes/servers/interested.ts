@@ -44,7 +44,7 @@ import {
 } from "../../services/servers/interested/service";
 import {
 	pickTargets,
-	tilesOf,
+	pickTiles,
 } from "../../services/servers/interested/targets";
 import { assertNotBanned } from "../chat/context";
 
@@ -157,6 +157,8 @@ export const interestedRoutes = new Hono<AppEnv>()
 			const all = await pickTargets();
 			// The same for everybody. The pages keep it a minute themselves.
 			cacheFor(c, 30, { staleWhileRevalidate: 60 });
-			return c.json(c.req.valid("query").for === "tiles" ? tilesOf(all) : all);
+			return c.json(
+				c.req.valid("query").for === "tiles" ? await pickTiles(all) : all
+			);
 		}
 	);

@@ -6,7 +6,7 @@
 // integration config (./admin/registry); the machines the servers run on:
 // status, console, power, files, backups (./admin/hosts, ./admin/hosts-files),
 // and the test servers staff make for a plugin (./admin/test-servers);
-// seed + connect logs (./admin/logs);
+// seed + connect logs (./admin/logs); the recordings of matches (./admin/demos);
 // the plugin build each server reports (./admin/builds); map pools: rotation
 // and missions per server (./admin/map-pools); game modes and server configs
 // (./admin/configs); the plugins each server reported, and what is off
@@ -33,6 +33,7 @@ import { configRoutes } from "./admin/configs";
 import { consoleRoutes } from "./admin/console";
 import { consoleMessageRoutes } from "./admin/console-messages";
 import { contentRoutes } from "./admin/content";
+import { demoRoutes } from "./admin/demos";
 import { hostRoutes } from "./admin/hosts";
 import { hostFileRoutes } from "./admin/hosts-files";
 import { logsRoutes } from "./admin/logs";
@@ -87,4 +88,5 @@ export const adminRoutes = new Hono<AppEnv>()
 	.route("/", hostFileRoutes)
 	.route("/", testServerRoutes)
 	.route("/", buildsRoutes)
+	.route("/", demoRoutes)
 	.route("/", logsRoutes);

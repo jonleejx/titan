@@ -360,15 +360,25 @@ describe("delete and select all matching", () => {
 			type: "Player",
 			userId: player.id,
 		});
+		const notices = () =>
+			NotificationModel.find({ recipientId: player.id })
+				.distinct("payload.ref")
+				.exec();
+		await bulkOk(staff.mod, { action: "close", numbers: [a, linked] });
+		expect(await notices()).toEqual(expect.arrayContaining([a, linked]));
 		const result = await bulkOk(staff.admin, {
 			action: "delete",
 			numbers: [a, linked],
 		});
+		// The link of its notice would be dead; the kept ticket's stays.
+		expect(await notices()).not.toContain(a);
+		expect(await notices()).toContain(linked);
 		expect(result.changed).toEqual([a]);
 		expect(result.skipped[0]?.number).toBe(linked);
 		expect(await loaded(a)).toBeNull();
 		expect(await loaded(linked)).not.toBeNull();
-		expect(await logsAbout(a)).toBe(1);
+		// Closed, then deleted.
+		expect(await logsAbout(a)).toBe(2);
 	});
 
 	test("a filter acts on every ticket it matches, and refuses an empty match", async () => {

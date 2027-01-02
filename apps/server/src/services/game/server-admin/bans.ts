@@ -7,7 +7,7 @@
 // is locked out, ../../admin/ban-sessions.ts), asks for the target's card subscriptions to end at
 // the period end (services/commerce/renewal-stops; a job tells Polar later),
 // appends a staff `ServerLog` and notifies the actor.
-// The target's pending trade offers are cancelled (../../market/ban-cleanup.ts).
+// The target's pending trade offers are cancelled (../../market/ban-cleanup.ts), Discord roles go after it.
 // Everything runs in the event transaction, so a retry never bans twice.
 import {
 	BanModel,
@@ -33,10 +33,10 @@ import { logStaffAction } from "../../admin/logs";
 import { gameBanXp, gameUnbanXp } from "../../admin-xp/hooks-bans";
 import { requestRenewalStop } from "../../commerce/renewal-stops";
 import { getActiveBan } from "../../core/bans";
+import { checkRolesOfUser } from "../../discord-bot/role-nudge";
 import { emailBanNotice } from "../../email/triggers";
 import { banCleanupNote, closeTradingOnBan } from "../../market/ban-cleanup";
-import type { EventCtx } from "../core/registry";
-import { registerEvent, storePayloadAs } from "../core/registry";
+import { type EventCtx, registerEvent, storePayloadAs } from "../core/registry";
 import { assertActorEstablished } from "./ban-limit";
 import { banStaffJoinIp, hideIps, hidePayloadIps } from "./ip-bans";
 import { refuseMovedAccount } from "./moved-account";
@@ -139,6 +139,7 @@ export async function mirrorUserBan(
 		return { note: "", userId: null };
 	}
 	await raiseUserBan(user._id, ban, new Date(), session);
+	checkRolesOfUser(user._id, session);
 	await signOutBannedStaff(user._id, session);
 	const closed = await closeTradingOnBan({
 		now,

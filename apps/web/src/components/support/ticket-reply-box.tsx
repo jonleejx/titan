@@ -21,6 +21,8 @@ import { api } from "@/lib/api-client";
 import { sendWithPictures } from "@/lib/picture-hold";
 
 const EMPTY = { message: "" };
+/** `TICKET_STATUS.open`: after a reply of staff, an answer is unread. */
+const STILL_OPEN = 1;
 
 /**
  * Reply / close controls. `mode="user"` hits /api/support/tickets/:n,
@@ -79,10 +81,14 @@ export function TicketReplyBox({
 		({ close }: { close?: boolean }) => {
 			const body = {
 				message,
-				...(mode === "staff" && close ? { close: true, seen } : {}),
+				...(mode === "staff" ? { close, seen } : {}),
 			};
 			return attempt.send(body, (init) =>
-				api.post(`${ticketPath(mode, number)}/replies`, body, init)
+				api.post<{ status: number }>(
+					`${ticketPath(mode, number)}/replies`,
+					body,
+					init
+				)
 			);
 		},
 		{
@@ -92,7 +98,10 @@ export function TicketReplyBox({
 				setDraft(EMPTY);
 				changed();
 			},
-			success: "Your reply has been posted.",
+			success: (posted) =>
+				mode === "staff" && posted.status === STILL_OPEN
+					? `Your reply has been posted. The player answered in the meantime, so this ${name} still needs a reply.`
+					: "Your reply has been posted.",
 		}
 	);
 	const box = useRef<HTMLDivElement>(null);

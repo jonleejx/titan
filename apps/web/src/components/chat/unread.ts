@@ -33,6 +33,15 @@ export const unreadSince = (
 	mark: string
 ): ChatMessage[] => fromOthers(entries).filter((m) => m.createdAt > mark);
 
+/** `ids` without those in `gone`; the same set when it had none of them. */
+export function withoutGone(
+	ids: ReadonlySet<string>,
+	gone: ReadonlySet<string>
+): ReadonlySet<string> {
+	const left = [...ids].filter((id) => !gone.has(id));
+	return left.length === ids.size ? ids : new Set(left);
+}
+
 /** The newest message time among `entries` and `current` (ISO, or null). */
 export function newestAt(
 	entries: readonly Entry[],

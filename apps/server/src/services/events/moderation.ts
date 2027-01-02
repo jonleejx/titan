@@ -60,7 +60,7 @@ const reviewed = (actor: Actor) => ({
 
 async function notify(
 	recipientId: ObjectIdT | null | undefined,
-	type: "event.approved" | "event.rejected",
+	type: "event.approved" | "event.rejected" | "event.restored",
 	title: string,
 	message: string,
 	eventId: ObjectIdT,
@@ -271,7 +271,8 @@ export async function deleteEvent(
 
 /**
  * Staff: undelete (and un-pend) an event. `all` undoes the last removal of its
- * series: dates that were cancelled before it stay cancelled.
+ * series: dates that were cancelled before it stay cancelled. The host is told,
+ * as they were of the removal.
  */
 export async function restoreEvent(
 	actor: Actor,
@@ -312,6 +313,17 @@ export async function restoreEvent(
 			);
 		}
 		await syncEventPack(rootId, { session });
+		// No news for the host: their own doing, or it was public already.
+		if (!isHost(actor, event) && (all || visibility(event) !== "public")) {
+			await notify(
+				event.hostId,
+				"event.restored",
+				"Event Restored",
+				`Event "${event.title}" is back on the calendar. A moderator restored it.`,
+				event._id,
+				session
+			);
+		}
 		await logStaffAction(
 			staffActor(actor),
 			`restored ${label(event)} (${visibility(event)} -> public${dates(res.modifiedCount)})`,

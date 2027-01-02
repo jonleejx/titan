@@ -91,6 +91,7 @@ import { socialRoutes } from "./social";
 import { sponsoredQuestRoutes } from "./sponsored-quests";
 import { statsRoutes } from "./stats";
 import { steamChatRoutes } from "./steam-chat";
+import { steamGroupInviteRoutes } from "./steam-group-invites";
 import { supportRoutes } from "./support";
 import { tf2CreationsRoutes } from "./tf2-creations";
 import { tf2DataRoutes } from "./tf2-data";
@@ -157,6 +158,7 @@ export const apiRoutes = new Hono<AppEnv>()
 	.route("/support", supportRoutes)
 	.route("/stats", statsRoutes)
 	.route("/tradebot/chat", steamChatRoutes)
+	.route("/tradebot/group-invites", steamGroupInviteRoutes)
 	.route("/tradebot", tradebotRoutes)
 	.route("/content", contentRoutes)
 	.route("/contests", contestRoutes)

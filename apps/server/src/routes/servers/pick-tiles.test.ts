@@ -104,7 +104,12 @@ describe("the tiles of an empty list", () => {
 		expect(missions.length).toBeGreaterThan(PICK_TILES);
 		expect(few.items.length).toBeLessThan(all.items.length);
 		expect(few.tips).toEqual(all.tips);
-		expectSameTiles(few, all);
+		// The tiles bring the pictures of their maps, which the picker reads later.
+		for (const { map, mapCover } of few.items) {
+			expect(mapCover === undefined).toBe(!map);
+		}
+		const plain = few.items.map(({ mapCover: _, ...item }) => item);
+		expectSameTiles({ items: plain, tips: few.tips }, all);
 	});
 
 	test("an unknown use is refused, and nobody keeps the refusal", async () => {

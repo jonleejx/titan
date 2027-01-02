@@ -41,9 +41,16 @@ const neededFor = (target: InterestedTarget | null) =>
 		: INTERESTED_NEEDED;
 
 /** What a pick looks like in the list until the server has answered. */
-const stateOf = ({ key, kind, map, note, title }: PickTarget) =>
+const stateOf = ({ key, kind, map, mapCover, note, title }: PickTarget) =>
 	nobodyYet(
-		{ map, needed: neededFor(parseInterested(key)), note, target: key, title },
+		{
+			map,
+			mapCover,
+			needed: neededFor(parseInterested(key)),
+			note,
+			target: key,
+			title,
+		},
 		kind
 	);
 
@@ -61,6 +68,7 @@ function Tile({ late, target }: { late: boolean; target: PickTarget }) {
 		<>
 			<WantPicture
 				className="absolute inset-0 -z-20 size-full opacity-70"
+				cover={target.mapCover}
 				height={176}
 				kind={target.kind}
 				map={target.map}

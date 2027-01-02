@@ -1,5 +1,6 @@
 import {
 	ActivityIcon,
+	ClapperboardIcon,
 	FileTextIcon,
 	PackageIcon,
 	ServerIcon,
@@ -46,6 +47,15 @@ export const SERVERS_NAV: AdminNavGroup = {
 			keywords: "server logs seed requests connects",
 			minRole: "mod",
 			title: "Server joins",
+		},
+		{
+			description: "Watch a match again to check a report",
+			flag: "serverDemos",
+			href: "/admin/servers/demos",
+			icon: ClapperboardIcon,
+			keywords: "demos replays sourcetv dem",
+			minRole: "mod",
+			title: "Match recordings",
 		},
 		{
 			description: "Run a command on a game server",

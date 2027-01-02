@@ -1223,7 +1223,7 @@
 				"responses": {
 					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"column":{"type":"string","enum":["new","in-progress","waiting","done"]}},"required":["column"],"additionalProperties":false}}},"description":"Success"},
 					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
-					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`MOVE_NOT_ALLOWED`","x-error-codes":["MOVE_NOT_ALLOWED"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`MOVE_NOT_ALLOWED`; `NEW_ANSWER`","x-error-codes":["MOVE_NOT_ALLOWED","NEW_ANSWER"]},
 					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`GITHUB_FAILED`","x-error-codes":["GITHUB_FAILED"]},
 					"503": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`GITHUB_OFF`","x-error-codes":["GITHUB_OFF"]},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
@@ -1231,7 +1231,7 @@
 				"tags": ["admin"],
 				"summary": "Move a card on the staff board (mod; GitHub issues: admin)",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"from":{"type":"string","enum":["new","in-progress","waiting","done"]},"kind":{"type":"string","enum":["bug","issue","report","ticket"]},"number":{"type":"integer","exclusiveMinimum":0,"maximum":2147483647},"to":{"type":"string","enum":["new","in-progress","waiting","done"]}},"required":["kind","number","to"]}}},"required":true},
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"from":{"type":"string","enum":["new","in-progress","waiting","done"]},"kind":{"type":"string","enum":["bug","issue","report","ticket"]},"number":{"type":"integer","exclusiveMinimum":0,"maximum":2147483647},"shown":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"},"to":{"type":"string","enum":["new","in-progress","waiting","done"]}},"required":["kind","number","to"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "mod"
 			}
@@ -2661,7 +2661,12 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"properties": {"items":{"type":"array","items":{"type":"object","properties":{"default":{"type":"boolean"},"description":{"type":"string"},"enabled":{"type":"boolean"},"key":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]},"updatedAt":{"type":["string","null"]},"updatedBy":{"type":["string","null"]}},"required":["default","description","enabled","key","updatedAt","updatedBy"],"additionalProperties":false}}},
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {"type":"object","properties":{"default":{"type":"boolean"},"description":{"type":"string"},"enabled":{"type":"boolean"},"key":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","serverDemos","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam","steamGroupInvites"]},"updatedAt":{"type":["string","null"]},"updatedBy":{"type":["string","null"]}},"required":["default","description","enabled","key","updatedAt","updatedBy"],"additionalProperties":false}
+										}
+									},
 									"required": ["items"],
 									"additionalProperties": false
 								}
@@ -2682,14 +2687,18 @@
 				"operationId": "put_api_admin_flags_key",
 				"responses": {
 					"200": {
-						"content": {"application/json":{"schema":{"type":"object","properties":{"default":{"type":"boolean"},"description":{"type":"string"},"enabled":{"type":"boolean"},"key":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]},"updatedAt":{"type":["string","null"]},"updatedBy":{"type":["string","null"]}},"required":["default","description","enabled","key","updatedAt","updatedBy"],"additionalProperties":false}}},
+						"content": {
+							"application/json": {
+								"schema": {"type":"object","properties":{"default":{"type":"boolean"},"description":{"type":"string"},"enabled":{"type":"boolean"},"key":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","serverDemos","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam","steamGroupInvites"]},"updatedAt":{"type":["string","null"]},"updatedBy":{"type":["string","null"]}},"required":["default","description","enabled","key","updatedAt","updatedBy"],"additionalProperties":false}
+							}
+						},
 						"description": "Success"
 					},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["admin"],
 				"summary": "Turn a feature flag on or off",
-				"parameters": [{"in":"path","name":"key","required":true,"schema":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"parameters": [{"in":"path","name":"key","required":true,"schema":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","serverDemos","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam","steamGroupInvites"]}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
 				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"enabled":{"type":"boolean"}},"required":["enabled"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
@@ -17569,9 +17578,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"propertyNames": {"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]},
+									"propertyNames": {"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","serverDemos","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam","steamGroupInvites"]},
 									"additionalProperties": {"type":"boolean"},
-									"required": ["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam"]
+									"required": ["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","serverDemos","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam","steamGroupInvites"]
 								}
 							}
 						},
@@ -26176,6 +26185,49 @@
 				"tags": ["game"],
 				"summary": "A player's own best times on a Deathrun map",
 				"parameters": [{"in":"query","name":"group","required":true,"schema":{"type":"string","enum":["normal","x10","x1000"]}},{"in":"query","name":"map","required":true,"schema":{"type":"string","minLength":1,"maxLength":128,"pattern":"^[\\w./-]+$"}},{"in":"query","name":"steamId","required":true,"schema":{"type":"string"}}],
+				"security": [{"gameServer":[]}],
+				"x-required-role": "game-server"
+			}
+		},
+		"/api/game/v1/demos": {
+			"post": {
+				"operationId": "post_api_game_v1_demos",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"anyOf":[{"type":"object","properties":{"enabled":{"type":"boolean","const":true},"id":{"type":"string"},"uploaded":{"type":"boolean","const":true}},"required":["enabled","id","uploaded"],"additionalProperties":false},{"type":"object","properties":{"enabled":{"type":"boolean","const":true},"headers":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}},"id":{"type":"string"},"uploadUrl":{"type":"string"}},"required":["enabled","headers","id","uploadUrl"],"additionalProperties":false},{"type":"object","properties":{"enabled":{"type":"boolean","const":false}},"required":["enabled"],"additionalProperties":false}]}}},"description":"Success"},
+					"413": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`DEMO_TOO_LARGE`: Larger than `maxBytes`","x-error-codes":["DEMO_TOO_LARGE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["game"],
+				"summary": "A link to send one match recording to",
+				"description": "The same file name again is the same recording, with a fresh link. Without `uploadUrl` it is stored already.",
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"endedAt":{"type":"integer","minimum":0,"maximum":4102444800},"file":{"type":"string","maxLength":120,"pattern":"^[A-Za-z0-9][\\w.-]*\\.dem(?:\\.(?:gz|bz2|zst|xz))?$"},"map":{"type":"string","pattern":"^[A-Za-z0-9_.-]{1,128}$"},"sizeBytes":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"startedAt":{"type":"integer","minimum":0,"maximum":4102444800}},"required":["endedAt","file","map","sizeBytes","startedAt"],"additionalProperties":false}}},"required":true},
+				"security": [{"gameServer":[]}],
+				"x-required-role": "game-server"
+			}
+		},
+		"/api/game/v1/demos/{id}/done": {
+			"post": {
+				"operationId": "post_api_game_v1_demos_id_done",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"anyOf":[{"type":"object","properties":{"ok":{"type":"boolean","const":true}},"required":["ok"],"additionalProperties":false},{"type":"object","properties":{"enabled":{"type":"boolean","const":false}},"required":["enabled"],"additionalProperties":false}]}}},"description":"Success"},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`: Not a recording of this server","x-error-codes":["NOT_FOUND"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`DEMO_NOT_UPLOADED`: The storage does not have the file","x-error-codes":["DEMO_NOT_UPLOADED"]},
+					"503": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`FILE_STORE_DOWN`: The storage did not answer","x-error-codes":["FILE_STORE_DOWN"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["game"],
+				"summary": "A match recording was sent",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],
+				"security": [{"gameServer":[]}],
+				"x-required-role": "game-server"
+			}
+		},
+		"/api/game/v1/demos/config": {
+			"get": {
+				"operationId": "get_api_game_v1_demos_config",
+				"responses": {"200":{"content":{"application/json":{"schema":{"anyOf":[{"type":"object","properties":{"enabled":{"type":"boolean","const":true},"maxBytes":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}},"required":["enabled","maxBytes"],"additionalProperties":false},{"type":"object","properties":{"enabled":{"type":"boolean","const":false}},"required":["enabled"],"additionalProperties":false}]}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["game"],
+				"summary": "Whether the calling server may send in match recordings (official only)",
 				"security": [{"gameServer":[]}],
 				"x-required-role": "game-server"
 			}
@@ -54454,6 +54506,46 @@
 				"x-required-role": "mod"
 			}
 		},
+		"/api/servers/admin/demos": {
+			"get": {
+				"operationId": "get_api_servers_admin_demos",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"endedAt":{"type":"string"},"file":{"type":"string"},"id":{"type":"string"},"map":{"type":"string"},"server":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"label":{"type":"string"},"name":{"type":"string"}},"required":["id","label","name"],"additionalProperties":false},{"type":"null"}]},"sizeBytes":{"type":"number"},"startedAt":{"type":"string"}},"required":["endedAt","file","id","map","server","sizeBytes","startedAt"],"additionalProperties":false}},"nextCursor":{"type":["string","null"]}},"required":["items","nextCursor"],"additionalProperties":false}}},"description":"Success"},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: A server outside the staff member's grant","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Match recordings, newest first",
+				"parameters": [
+					{"in":"query","name":"cursor","required":false,"schema":{"type":"string","maxLength":512}},
+					{"in":"query","name":"limit","required":false,"schema":{"default":20,"type":"integer","minimum":1,"maximum":100}},
+					{"in":"query","name":"from","required":false,"schema":{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"}},
+					{"in":"query","name":"server","required":false,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},
+					{"in":"query","name":"timezone","required":false,"schema":{"type":"string","maxLength":64}},
+					{"in":"query","name":"to","required":false,"schema":{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"}}
+				],
+				"security": [{"session":[]}],
+				"x-required-role": "mod"
+			}
+		},
+		"/api/servers/admin/demos/{id}/download": {
+			"get": {
+				"operationId": "get_api_servers_admin_demos_id_download",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"url":{"type":"string"}},"required":["url"],"additionalProperties":false}}},"description":"Success"},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: A server outside the staff member's grant","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
+					"404": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_FOUND`","x-error-codes":["NOT_FOUND"]},
+					"503": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`DEMOS_NOT_SET_UP`","x-error-codes":["DEMOS_NOT_SET_UP"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Download a match recording",
+				"description": "A link to the file that works for five minutes. Each one is written in the staff log.",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "mod"
+			}
+		},
 		"/api/servers/admin/hosts": {
 			"get": {
 				"operationId": "get_api_servers_admin_hosts",
@@ -58531,6 +58623,7 @@
 										"href": {"type":"string"},
 										"kind": {"type":"string","enum":["server","mode","map","mission","contract","record"]},
 										"map": {"type":"string"},
+										"mapCover": {"type":["string","null"]},
 										"mine": {"type":"boolean"},
 										"needed": {"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},
 										"note": {"type":"string"},
@@ -58591,6 +58684,7 @@
 										"href": {"type":"string"},
 										"kind": {"type":"string","enum":["server","mode","map","mission","contract","record"]},
 										"map": {"type":"string"},
+										"mapCover": {"type":["string","null"]},
 										"mine": {"type":"boolean"},
 										"needed": {"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},
 										"note": {"type":"string"},
@@ -58706,6 +58800,7 @@
 										"href": {"type":"string"},
 										"kind": {"type":"string","enum":["server","mode","map","mission","contract","record"]},
 										"map": {"type":"string"},
+										"mapCover": {"type":["string","null"]},
 										"mine": {"type":"boolean"},
 										"needed": {"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},
 										"note": {"type":"string"},
@@ -58775,6 +58870,7 @@
 													"href": {"type":"string"},
 													"kind": {"type":"string","enum":["server","mode","map","mission","contract","record"]},
 													"map": {"type":"string"},
+													"mapCover": {"type":["string","null"]},
 													"mine": {"type":"boolean"},
 													"needed": {"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},
 													"note": {"type":"string"},
@@ -58828,7 +58924,7 @@
 		"/api/servers/interested/targets": {
 			"get": {
 				"operationId": "get_api_servers_interested_targets",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"key":{"type":"string"},"kind":{"type":"string","enum":["mode","map","mission","contract","record"]},"map":{"type":"string"},"note":{"type":"string"},"title":{"type":"string"}},"required":["key","kind","map","note","title"],"additionalProperties":false}},"tips":{"type":"array","items":{"type":"string"}}},"required":["items","tips"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"key":{"type":"string"},"kind":{"type":"string","enum":["mode","map","mission","contract","record"]},"map":{"type":"string"},"mapCover":{"type":["string","null"]},"note":{"type":"string"},"title":{"type":"string"}},"required":["key","kind","map","note","title"],"additionalProperties":false}},"tips":{"type":"array","items":{"type":"string"}}},"required":["items","tips"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["servers"],
 				"summary": "Everything a player or a party can pick to play",
 				"parameters": [{"in":"query","name":"for","required":false,"schema":{"type":"string","enum":["tiles"]}}]
@@ -76559,6 +76655,30 @@
 			}
 		},
 		"/api/tradebot/farm-target": {"get":{"operationId":"get_api_tradebot_farm_target","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"wanted":{"type":"boolean"}},"required":["wanted"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["tradebot"],"summary":"May the farm target stand on the Idle server now"}},
+		"/api/tradebot/group-invites/{id}": {
+			"post": {
+				"operationId": "post_api_tradebot_group_invites_id",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"recorded":{"type":"boolean"}},"required":["recorded"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["tradebot"],
+				"summary": "Report a Steam group invite",
+				"description": "Server-to-server (the Steam bot): the same bearer token and signed request as the trade bot's payment routes. Reports one fetched invite: sent true when Steam took it, false when it did not. It is not tried again either way.",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"sent":{"type":"boolean"}},"required":["sent"]}}},"required":true},
+				"security": [{"bearer":[]}],
+				"x-required-role": "steam-chat"
+			}
+		},
+		"/api/tradebot/group-invites/claim": {
+			"post": {
+				"operationId": "post_api_tradebot_group_invites_claim",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"groupId":{"type":"string","description":"The group's 64-bit Steam id"},"invites":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"steamId":{"type":"string"}},"required":["id","steamId"],"additionalProperties":false}}},"required":["groupId","invites"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["tradebot"],
+				"summary": "Fetch the Steam group invites to send",
+				"description": "Server-to-server (the Steam bot): the same bearer token and signed request as the trade bot's payment routes. New players who joined a game server for the first time a day ago, to invite to the Steam group. Each invite is given out once, a few per call and a limited number per day. Empty while the \"steamGroupInvites\" flag is off.",
+				"security": [{"bearer":[]}],
+				"x-required-role": "steam-chat"
+			}
+		},
 		"/api/tradebot/orders": {
 			"post": {
 				"operationId": "post_api_tradebot_orders",

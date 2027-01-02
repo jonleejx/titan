@@ -106,6 +106,7 @@ function Row({ look, state }: { look: ListLook; state: InterestedState }) {
 			<RowHead className={head} href={state.href}>
 				<WantPicture
 					className={picture}
+					cover={state.mapCover}
 					height={80}
 					kind={kind}
 					map={state.map}

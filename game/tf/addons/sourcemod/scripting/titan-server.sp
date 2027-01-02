@@ -49,7 +49,7 @@
 // mapslots.sp keeps the "force melee" zones of maps from closing menus (#2585).
 // mapprops.sp mends props, pickups and skies of maps that nobody ever shipped, and offers files that are missing (#3709, #3887, #4200).
 // mapsounds.sp gives sounds of maps that nobody has a sound of the game, and old voice lines their mp3 (#5370, #5371).
-// voicechat.sp switches voice chat between players (#1919).
+// voicechat.sp switches voice chat between players (#1919), demos.sp records games with SourceTV (#259).
 // voicelines.sp precaches a listed voice line when it first plays (#1579).
 //
 // Persistence only through titan-api: reads via TitanAPI_Get / bootstrap
@@ -187,6 +187,7 @@
 #include "titan-server/netlimits.sp"
 #include "titan-server/challenge.sp"
 #include "titan-server/voicechat.sp"
+#include "titan-server/demos.sp"
 
 public Plugin myinfo =
 {
@@ -268,6 +269,7 @@ public void OnPluginStart()
 	NetLimits_Init();
 	Challenge_Init();
 	VoiceChat_Init();
+	Demos_Init();
 	Nominations_Init();
 	AutoExecConfig(true, "titan-server");
 	LogMessage("titan-server: menu sweep, news stays open after Read it");
@@ -284,6 +286,7 @@ public void OnPluginEnd()
 	NetLimits_RestoreEyes();
 	Resized_OnPluginEnd();
 	Nominations_OnPluginEnd();
+	Demos_OnPluginEnd();
 }
 
 public void OnAllPluginsLoaded()
@@ -367,6 +370,7 @@ public void OnMapEnd()
 	NavSpawns_OnMapEnd();
 	NavGuns_OnMapEnd();
 	Freezes_OnMapEnd();
+	Demos_OnMapEnd();
 }
 
 public void OnGameFrame()

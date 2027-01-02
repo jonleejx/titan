@@ -9,11 +9,6 @@ import {
 	type StaffContentStateFilter,
 	staffContentSorts,
 } from "@hype/contracts/staff-content";
-import { Button } from "@hype/ui/components/button";
-import { Input } from "@hype/ui/components/input";
-import { useId } from "react";
-
-import { useZonePlace } from "@/hooks/use-viewer-zone";
 
 import { AuthorFilterChip } from "../content/parts";
 import {
@@ -23,6 +18,7 @@ import {
 	SearchField,
 	SortSelect,
 } from "../kit/controls";
+import { DayRange, dayOf } from "../kit/day-range";
 import { KIND_PLURAL } from "./words";
 
 /**
@@ -41,10 +37,6 @@ export const POSTS_FILTERS = {
 
 export type PostsFilters = typeof POSTS_FILTERS;
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-const dateOf = (value: string): string => (DATE_RE.test(value) ? value : "");
-
 /** The filters as the API takes them; anything unknown falls back to its default. */
 export function readPostsFilters(filters: PostsFilters) {
 	const kind: StaffContentKind =
@@ -53,12 +45,12 @@ export function readPostsFilters(filters: PostsFilters) {
 		STAFF_CONTENT_STATES.find((s) => s === filters.state) ?? "visible";
 	const sorts = staffContentSorts(kind, state);
 	return {
-		from: dateOf(filters.from),
+		from: dayOf(filters.from),
 		kind,
 		sort: sorts.find((s) => s === filters.sort) ?? "newest",
 		sorts,
 		state,
-		to: dateOf(filters.to),
+		to: dayOf(filters.to),
 	};
 }
 
@@ -102,8 +94,6 @@ export function PostsFilterBar({
 	data: StaffContentPage | undefined;
 	loading: boolean;
 }) {
-	const id = useId();
-	const place = useZonePlace();
 	const { from, kind, sort, sorts, state, to } = readPostsFilters(filters);
 	const sortFor = (nextKind: StaffContentKind, nextState: typeof state) =>
 		staffContentSorts(nextKind, nextState).includes(sort) ? sort : "newest";
@@ -156,44 +146,12 @@ export function PostsFilterBar({
 				/>
 			</FilterBar>
 			<FilterBar>
-				<label
-					className="flex flex-wrap items-center gap-2 text-muted-foreground text-sm"
-					htmlFor={`from-${id}`}
-				>
-					Written from
-					<Input
-						className="h-9 w-40 text-foreground tabular-nums"
-						id={`from-${id}`}
-						max={to || undefined}
-						onChange={(e) => setFilters({ from: e.target.value })}
-						type="date"
-						value={from}
-					/>
-				</label>
-				<label
-					className="flex flex-wrap items-center gap-2 text-muted-foreground text-sm"
-					htmlFor={`to-${id}`}
-				>
-					to
-					<Input
-						className="h-9 w-40 text-foreground tabular-nums"
-						id={`to-${id}`}
-						min={from || undefined}
-						onChange={(e) => setFilters({ to: e.target.value })}
-						type="date"
-						value={to}
-					/>
-				</label>
-				<span className="text-muted-foreground text-xs">Days in {place}</span>
-				{from || to ? (
-					<Button
-						onClick={() => setFilters({ from: "", to: "" })}
-						size="sm"
-						variant="ghost"
-					>
-						Clear dates
-					</Button>
-				) : null}
+				<DayRange
+					from={from}
+					label="Written from"
+					onChange={setFilters}
+					to={to}
+				/>
 			</FilterBar>
 		</>
 	);

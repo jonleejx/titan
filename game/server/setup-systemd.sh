@@ -7,6 +7,7 @@
 BIN=srcds_run
 unit() { local f=/etc/systemd/system/$1; local new; new=$(cat); if [[ ! -f $f ]] || [[ "$(cat "$f")" != "$new" ]]; then echo "$new" > "$f"; CHANGED=1; fi; }
 CHANGED=0
+SOURCETV=0; [[ ${TITAN_SOURCETV:-0} == 1 ]] && SOURCETV=1   # SourceTV with a slot of its own, to record games (DEMOS.md, #259)
 # ExecStart: boot-map.sh prints the map to start on. Without it, or when it fails, hangs or prints
 # anything else than a map on disk, the server starts on TITAN_MAP as before.
 unit titan-tf2.service <<UNIT
@@ -21,7 +22,7 @@ User=tf2
 Group=tf2
 WorkingDirectory=$SRV
 ExecStartPre=+$R/bin/tf2-update.sh --boot
-ExecStart=/bin/bash -c 'm=\$\$(timeout 700 $R/bin/boot-map.sh $TITAN_MAP $TF); [[ -s $TF/maps/\$\$m.bsp ]] || m=$TITAN_MAP; exec "\$\$@" +map "\$\$m"' titan-tf2 $SRV/$BIN -game tf -console -norestart -port $TITAN_PORT +clientport $((TITAN_PORT - 10)) +tv_port $((TITAN_PORT + 5)) +tv_enable 0 +maxplayers $TITAN_MAXPLAYERS +ip 0.0.0.0 +servercfgfile server.cfg +mapcyclefile mapcycle.txt
+ExecStart=/bin/bash -c 'm=\$\$(timeout 700 $R/bin/boot-map.sh $TITAN_MAP $TF); [[ -s $TF/maps/\$\$m.bsp ]] || m=$TITAN_MAP; exec "\$\$@" +map "\$\$m"' titan-tf2 $SRV/$BIN -game tf -console -norestart -port $TITAN_PORT +clientport $((TITAN_PORT - 10)) +tv_port $((TITAN_PORT + 5)) +tv_enable $SOURCETV +maxplayers $((TITAN_MAXPLAYERS + SOURCETV)) +ip 0.0.0.0 +servercfgfile server.cfg +mapcyclefile mapcycle.txt
 Restart=always
 RestartSec=10
 TimeoutStartSec=1800
@@ -139,6 +140,7 @@ systemctl enable -q titan-mapfetch.service titan-tf2.service titan-tf2-update.ti
 systemctl restart titan-mapfetch.service titan-stac-watch.service
 systemctl start titan-tf2-update.timer titan-tf2-restart.path
 sh "$G/server/console-feed-install.sh" >/dev/null   # live console on titan.tf (#1748)
+[[ $SOURCETV == 0 ]] || sh "$G/server/demo-upload-install.sh" >/dev/null   # recorded games to titan.tf (#259)
 sh "$G/server/health-check-install.sh" >/dev/null   # start it when down, restart it when it hangs (#1803)
 sh "$G/server/mission-pull-install.sh"   # the missions follow the live site (#5310)
 sh "$G/server/log-memory-install.sh" >/dev/null   # its logs in memory, a copy on the disk every 5 min (#2834)

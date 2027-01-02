@@ -166,6 +166,12 @@ export const FEATURE_FLAGS = {
 			"Slide on /arcade/slide (18+): pick a target and a reel stops on a multiplier, played with Lucky Coins. Off hides the pages and refuses new bets; no round stays open.",
 		name: "Slide",
 	},
+	serverDemos: {
+		default: FEATURE_FLAG_DEFAULTS.serverDemos,
+		description:
+			"Game servers record their matches and send the recordings to private storage, for staff only, at /admin/servers/demos. Each one is deleted after 30 days. Turn it on only once the Privacy Policy names match recordings. Off stops new ones; what is there is still deleted in time.",
+		name: "Match recordings",
+	},
 	mentionSoundSkype: appSound("mentionSoundSkype", "Skype"),
 	mentionSoundTeams: appSound("mentionSoundTeams", "Microsoft Teams"),
 	mentionSoundDiscord: appSound("mentionSoundDiscord", "Discord"),
@@ -175,6 +181,12 @@ export const FEATURE_FLAGS = {
 	mentionSoundMsn: appSound("mentionSoundMsn", "MSN Messenger"),
 	mentionSoundIcq: appSound("mentionSoundIcq", "ICQ"),
 	mentionSoundSteam: appSound("mentionSoundSteam", "Steam"),
+	steamGroupInvites: {
+		default: FEATURE_FLAG_DEFAULTS.steamGroupInvites,
+		description:
+			"Steam group invites: a day after their first join on a game server, the Steam bot invites a new player to the Titan.TF Steam group, once. Not ready: the bot does not send them yet. Off queues nobody and sends nothing.",
+		name: "Steam group invites",
+	},
 } as const satisfies Record<FeatureFlagKey, FeatureFlagDefinition>;
 
 /**

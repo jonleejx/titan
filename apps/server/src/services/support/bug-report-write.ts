@@ -31,6 +31,7 @@ import { logStaffAction, type StaffActor } from "../admin/logs";
 import { adminXpReportsReopened } from "../admin-xp/hooks-site";
 import { findGrant } from "../reward-tickets/grants";
 import { getBugReport, loadBugTicket } from "./bug-reports";
+import { CASE_STORES } from "./cases";
 import { isExploit } from "./categories";
 import { alertStaff, DISCORD_COLORS } from "./discord";
 import { SupportError, supportConflict, supportNotFound } from "./errors";
@@ -38,7 +39,13 @@ import { queueTicketIssue } from "./github-issues";
 import type { ClientSession, ObjectIdType } from "./mongo";
 import { dropStoredFiles } from "./ticket-attachments";
 import { statusLabel } from "./ticket-list";
-import { type Actor, openTicket, storeTicketClose } from "./tickets";
+import { dropTicketNotices } from "./ticket-replies";
+import {
+	type Actor,
+	assertAllRead,
+	openTicket,
+	storeTicketClose,
+} from "./tickets";
 
 /** The parsed create body (the route's zod schema fills the defaults). */
 export type BugReportCreate = Required<BugReportCreateInput>;
@@ -334,6 +341,9 @@ export async function updateBugReport(
 				wasClosed = t.status === TICKET_STATUS.closed;
 				Object.assign(set, statusFields(t.status, status));
 			}
+			if (status === TICKET_STATUS.supportReply) {
+				await assertAllRead(CASE_STORES.bug, t._id, input.seen, session);
+			}
 			said.push(`status ${statusLabel(status)}`);
 		}
 		if (said.length === 0) {
@@ -389,6 +399,7 @@ export async function deleteBugReport(
 		await SupportReportModel.deleteMany(byTicket, { session });
 		await BugReportModel.deleteOne({ _id: t._id }, { session });
 		await SupportTicketModel.deleteOne({ _id: t._id }, { session });
+		await dropTicketNotices({ number, userId: t.userId }, session);
 		await logStaffAction(
 			staffOf(actor),
 			`deleted bug report #${number} "${t.subject}" (${t.category}) by user ${String(t.userId)}`,

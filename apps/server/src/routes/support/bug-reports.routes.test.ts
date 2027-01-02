@@ -327,11 +327,14 @@ describe("bug reports (#1363)", () => {
 			user: staff.mod,
 		});
 		expect(asMod.status).toBe(403);
+		const notice = { "payload.ref": number, recipientId: carol.id };
+		expect(await NotificationModel.exists(notice)).not.toBeNull();
 		const deleted = await call("DELETE", `${BASE}/${number}`, {
 			user: staff.admin,
 		});
 		expect(deleted.status).toBe(200);
 		expect(await BugReportModel.exists({ number })).toBeNull();
+		expect(await NotificationModel.exists(notice)).toBeNull();
 		expect(
 			await SupportReportModel.countDocuments({ ticketId: stored?._id })
 		).toBe(0);
@@ -380,18 +383,23 @@ describe("bug reports (#1363)", () => {
 			ticketId: doc._id,
 			userId: doc.userId,
 		});
-		const save = (seen: number) =>
+		const save = (seen: number, status = "closed") =>
 			call("PATCH", `${BASE}/${number}`, {
-				body: { seen, status: "closed", subject: "After" },
+				body: { seen, status, subject: "After" },
 				user: staff.mod,
 			});
-		const refused = await save(0);
-		expect(refused.status).toBe(409);
-		expect(await codeOf(refused)).toBe("NEW_ANSWER");
+		// "Waiting on player" takes it off the needs-reply list as well.
+		for (const status of ["closed", "waiting"]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one save after the other
+			const refused = await save(0, status);
+			expect(refused.status).toBe(409);
+			expect(await codeOf(refused)).toBe("NEW_ANSWER");
+		}
 		expect(await BugReportModel.findOne({ number }).lean()).toMatchObject({
 			status: TICKET_STATUS.open,
 			subject: "Before",
 		});
+		expect((await save(1, "waiting")).status).toBe(200);
 		expect((await save(1)).status).toBe(200);
 		expect((await BugReportModel.findOne({ number }).lean())?.status).toBe(
 			TICKET_STATUS.closed

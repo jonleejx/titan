@@ -28,13 +28,20 @@ import { logStaffAction } from "../admin/logs";
 import { adminXpReportsReopened } from "../admin-xp/hooks-site";
 import { findGrant } from "../reward-tickets/grants";
 import { STATUS_OF, staffOf } from "./bug-report-write";
+import { CASE_STORES } from "./cases";
 import { alertStaff, DISCORD_COLORS } from "./discord";
 import { supportConflict, supportNotFound } from "./errors";
 import type { ObjectIdType } from "./mongo";
 import { getReport, loadReport, type ReportDoc } from "./player-reports";
 import { dropStoredFiles } from "./ticket-attachments";
 import { statusLabel } from "./ticket-list";
-import { type Actor, openTicket, storeTicketClose } from "./tickets";
+import { dropTicketNotices } from "./ticket-replies";
+import {
+	type Actor,
+	assertAllRead,
+	openTicket,
+	storeTicketClose,
+} from "./tickets";
 
 /** The parsed create body (the route's zod schema fills the defaults). */
 export type ReportCreate = Required<ReportCreateInput>;
@@ -132,6 +139,9 @@ export async function updateReport(
 		const closes = change && status === TICKET_STATUS.closed;
 		const reopens = change && t.status === TICKET_STATUS.closed;
 		if (change) {
+			if (status === TICKET_STATUS.supportReply) {
+				await assertAllRead(CASE_STORES.report, t._id, input.seen, session);
+			}
 			said.push(`status ${statusLabel(status)}`);
 		}
 		if (said.length === 0) {
@@ -205,6 +215,7 @@ export async function deleteReport(
 		await SupportReportModel.deleteMany(byReport, { session });
 		await PlayerReportModel.deleteOne({ _id: t._id }, { session });
 		await SupportTicketModel.deleteOne({ _id: t._id }, { session });
+		await dropTicketNotices({ number, userId: t.userId }, session);
 		await logStaffAction(
 			staffOf(actor),
 			`deleted report #${number} "${t.subject}" (${t.category}) by user ${String(t.userId)}`,

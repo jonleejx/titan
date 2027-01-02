@@ -190,6 +190,37 @@ describe("tickets", () => {
 		);
 	});
 
+	test("a staff reply past an answer their page did not show leaves the ticket open", async () => {
+		const owner = actor();
+		const staff = actor("mod", "Mod");
+		const { number } = await createUserTicket(owner, {
+			category: "General",
+			message: "help",
+			subject: "Help me",
+		});
+		await replyToTicket(number, owner, "It is the second map");
+
+		const blind = await replyToTicket(number, staff, "Which map?", {
+			asStaff: true,
+			seen: 0,
+		});
+		expect(blind.status).toBe(TICKET_STATUS.open);
+		const thread = await getTicketThread(number, staff, true);
+		expect(thread.ticket.status).toBe(TICKET_STATUS.open);
+		expect(thread.replies).toHaveLength(2);
+		// The player still hears about the reply.
+		expect(
+			await NotificationModel.countDocuments({ recipientId: owner.userId })
+		).toBe(1);
+
+		// The page has the answer now.
+		const read = await replyToTicket(number, staff, "Thanks, fixed", {
+			asStaff: true,
+			seen: 1,
+		});
+		expect(read.status).toBe(TICKET_STATUS.supportReply);
+	});
+
 	test("content reports are deduplicated per user and target", async () => {
 		const me = actor();
 		const targetId = oid();

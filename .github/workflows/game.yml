@@ -123,6 +123,8 @@ jobs:
         run: python3 game/server/files_check_test.py
       - name: Console feed (console-feed.py)
         run: python3 game/server/console_feed_test.py && sh -n game/server/console-feed-install.sh
+      - name: Recorded games (demo-upload.py)
+        run: python3 game/server/demo_upload_test.py && sh -n game/server/demo-upload-install.sh
       - name: Silent loads (load-record.py)
         run: python3 game/server/load_record_test.py && sh -n game/server/load-record-install.sh
       - name: Links added to a bot mesh (nav_link.py)

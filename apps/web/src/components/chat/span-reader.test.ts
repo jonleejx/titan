@@ -4,7 +4,7 @@ import type { MessagesResponse } from "@hype/contracts/chat";
 import { ApiError } from "@/lib/api-client";
 
 import { gapRetryDelay } from "./gap-reader";
-import { createSpanReader } from "./span-reader";
+import { createSpanReader, SPAN_MAX_AGE_MS } from "./span-reader";
 
 const PAGE = 2;
 const id = (n: number) => n.toString(16).padStart(24, "0");
@@ -124,6 +124,28 @@ describe("the loaded lines read again", () => {
 		await Promise.all([first, chat.reader.reread()]);
 		expect(chat.gone).toEqual([id(1)]);
 		expect(chat.asked.slice(0, 2)).toEqual([id(0), id(0)]);
+	});
+
+	test("the polls find a deleted line too, with one read a minute", async () => {
+		const there = ids(1, 2);
+		const chat = channel(ids(1, 2), there);
+		await chat.reader.refresh(0);
+		there.shift();
+		await chat.reader.refresh(SPAN_MAX_AGE_MS - 1);
+		expect(chat.asked).toHaveLength(1);
+		expect(chat.gone).toEqual([]);
+		await chat.reader.refresh(SPAN_MAX_AGE_MS);
+		expect(chat.gone).toEqual([id(1)]);
+	});
+
+	test("a poll leaves a failed read to its own next try", async () => {
+		const chat = channel(ids(1), []);
+		chat.failures.push(lost());
+		await chat.reader.refresh(0);
+		await chat.reader.refresh(SPAN_MAX_AGE_MS);
+		expect(chat.asked).toHaveLength(1);
+		await chat.retry();
+		expect(chat.gone).toEqual([id(1)]);
 	});
 
 	test("no more tries after a refusal or on a closed channel", async () => {

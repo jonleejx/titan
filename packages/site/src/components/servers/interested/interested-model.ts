@@ -184,7 +184,10 @@ export function kindChips(
 
 /** Something nobody wants yet, as the list has it. */
 export const nobodyYet = (
-	target: Pick<InterestedState, "map" | "needed" | "note" | "target" | "title">,
+	target: Pick<
+		InterestedState,
+		"map" | "mapCover" | "needed" | "note" | "target" | "title"
+	>,
 	kind: PickKind
 ): InterestedState => ({
 	...target,

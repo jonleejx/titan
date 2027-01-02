@@ -236,6 +236,8 @@ export * from "./servers/second-addresses";
 export * from "./servers/server-boost-levels";
 export * from "./servers/server-boosts";
 export * from "./servers/server-console";
+// Recordings of matches the game servers sent in (titantf/titan#259).
+export * from "./servers/server-demos";
 export * from "./servers/server-files";
 // One staff message to many servers, and who got it (titantf/titan#2906).
 export * from "./servers/server-messages";
@@ -290,6 +292,8 @@ export * from "./stats/statistics-snapshot";
 export * from "./stats/summer-challenge";
 // Regional leaderboards: indexes on Profile (core.ts is at its line budget).
 export * from "./stats-boards";
+// The queue of Steam group invites for new players (#164).
+export * from "./steam-group-invites";
 // Strikes on players and staff (#221).
 export * from "./strikes";
 export * from "./supply";

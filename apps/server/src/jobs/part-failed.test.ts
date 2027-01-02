@@ -45,6 +45,7 @@ const PART_JOBS = [
 	"player-contracts-lifecycle",
 	"push-dispatch",
 	"season-rollover",
+	"server-demo-sweep",
 	"sponsored-quests-lifecycle",
 	"titles-maniac",
 ];

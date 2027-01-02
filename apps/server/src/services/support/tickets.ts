@@ -255,25 +255,31 @@ export async function getTicketThread(
 }
 
 /**
- * Staff close what they read: with an answer of the player that their page did
- * not show yet, the record stays open. `seen` is how many of the player's
- * answers it showed; left out, nothing is checked. An answer that is stored at
- * this very moment writes the same record, so one of the two transactions runs
- * again and sees the other.
+ * Whether the player wrote an answer that the staff page did not show yet.
+ * `seen` is how many of their answers it showed; left out, nothing is checked.
+ * An answer that is stored at this very moment writes the same record, so one
+ * of the two transactions runs again and sees the other.
  */
-async function assertAllRead(
+async function hasUnread(
 	store: CaseStore,
 	ticketId: ObjectIdType,
 	seen: number | undefined,
 	session: ClientSession
-): Promise<void> {
+): Promise<boolean> {
 	if (seen === undefined) {
-		return;
+		return false;
 	}
 	const answers = await store.messages
 		.countDocuments({ staff: { $ne: true }, ticketId })
 		.session(session);
-	if (answers > seen) {
+	return answers > seen;
+}
+
+/** Staff put away what they read: not with an unread answer (`hasUnread`). */
+export async function assertAllRead(
+	...record: Parameters<typeof hasUnread>
+): Promise<void> {
+	if (await hasUnread(...record)) {
 		throw supportConflict(
 			"NEW_ANSWER",
 			"The player has answered in the meantime, so this is still open. Read the new answer first."
@@ -287,7 +293,7 @@ export type AfterCommit = () => Promise<void>;
 interface ReplyOptions {
 	asStaff?: boolean;
 	close?: boolean;
-	/** With `close`: the player's answers on the page (`assertAllRead`). */
+	/** Staff: the player's answers on the page (`hasUnread`). */
 	seen?: number | undefined;
 }
 
@@ -308,14 +314,17 @@ export async function storeTicketReply(
 		asStaff,
 		session
 	);
-	if (asStaff && opts.close) {
-		await assertAllRead(store, ticket._id, opts.seen, session);
-	}
 	// Staff may answer their own ticket: they know what they wrote.
 	const tellOwner = asStaff && tellsAuthor(ticket, actor.userId);
 	let status: TicketStatus = TICKET_STATUS.open;
-	if (asStaff) {
-		status = opts.close ? TICKET_STATUS.closed : TICKET_STATUS.supportReply;
+	if (asStaff && opts.close) {
+		await assertAllRead(store, ticket._id, opts.seen, session);
+		status = TICKET_STATUS.closed;
+	} else if (
+		asStaff &&
+		!(await hasUnread(store, ticket._id, opts.seen, session))
+	) {
+		status = TICKET_STATUS.supportReply;
 	}
 	const reply = await writeTicketReply(
 		{
@@ -393,9 +402,10 @@ export async function storeTicketReply(
 
 /**
  * Post a reply. Owner reply → status 1 (Open; reopens a closed ticket, legacy).
- * Staff reply → status 2 (Support Reply) + "Support Reply" notification; with
- * `close` the ticket is then closed (+ "Ticket Closed" notification), like the
- * legacy "Post & Close Ticket" button.
+ * Staff reply → status 2 (Support Reply), or 1 while the player has an answer
+ * that staff did not see (`seen`), + "Support Reply" notification; with `close`
+ * the ticket is then closed (+ "Ticket Closed" notification), like the legacy
+ * "Post & Close Ticket" button.
  */
 export async function replyToTicket(
 	number: number,

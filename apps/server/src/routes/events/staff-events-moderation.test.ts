@@ -261,4 +261,55 @@ describe("approve and restore", () => {
 			`restored event "Back again" (${id}) (removed -> public)`
 		);
 	});
+
+	test("restore: the host of a rejected event is told that it is back", async () => {
+		const id = await event({
+			hostId: player.id,
+			pending: true,
+			title: "Trivia night",
+		});
+		await act("delete", id, mod, { reason: "Looked like spam" });
+		expect((await act("restore", id, mod, {})).status).toBe(200);
+		const notes = await NotificationModel.find({ recipientId: player.id })
+			.sort({ _id: 1 })
+			.lean();
+		expect(notes.map((n) => n.type)).toEqual([
+			"event.rejected",
+			"event.restored",
+		]);
+		expect(notes[1]).toMatchObject({
+			message:
+				'Event "Trivia night" is back on the calendar. A moderator restored it.',
+			payload: { eventId: id, href: `/events/${id}` },
+			title: "Event Restored",
+		});
+
+		// It is public now: restoring it once more changes nothing for them.
+		expect((await act("restore", id, mod, {})).status).toBe(200);
+		expect(
+			await NotificationModel.countDocuments({ type: "event.restored" })
+		).toBe(1);
+	});
+
+	test("restore: one notice for a whole series, none for your own event", async () => {
+		const rootId = await pendingSeries(player, "Weekly");
+		await act("delete", rootId, mod, { all: true, reason: "Duplicate" });
+		const res = await act("restore", rootId, mod, { all: true });
+		expect(await res.json()).toEqual({ updated: 3 });
+		expect(
+			await NotificationModel.countDocuments({
+				recipientId: player.id,
+				type: "event.restored",
+			})
+		).toBe(1);
+
+		const own = await event({
+			deleted: true,
+			hostId: mod.id,
+			title: "Mod night",
+		});
+		expect((await act("restore", own, mod, {})).status).toBe(200);
+		const mine = { recipientId: mod.id };
+		expect(await NotificationModel.countDocuments(mine)).toBe(0);
+	});
 });

@@ -9,7 +9,12 @@
 import type { FlairLoadout } from "@hype/contracts/flair-catalog";
 import type { LevelTags } from "@hype/contracts/social";
 import { LEVEL_TAGS_MAX } from "@hype/contracts/social-limits";
-import { useCallback, useSyncExternalStore } from "react";
+import {
+	createContext,
+	useCallback,
+	useContext,
+	useSyncExternalStore,
+} from "react";
 
 import { api } from "@/lib/api-client";
 
@@ -102,6 +107,26 @@ export function setReadFlair(steamId: string, flair: FlairLoadout) {
 	}
 }
 
+/** What the page's server read: null for a player who has none (#1459). */
+export type FirstLevels = Readonly<Record<string, LevelTag | null>>;
+
+/** The levels that come with the page, for its first HTML. */
+export const FirstLevelsContext = createContext<FirstLevels | null>(null);
+
+/**
+ * Keeps the levels that came with the page, so its rows don't ask again. Only
+ * in the browser: on the server this store would be every visitor's. A player
+ * who was read before, or is being read, stays as is.
+ */
+export function keepFirstLevels(levels: FirstLevels) {
+	const until = Date.now() + FRESH_MS;
+	for (const [steamId, tag] of Object.entries(levels)) {
+		if (!entries.has(steamId)) {
+			entries.set(steamId, { tag, until });
+		}
+	}
+}
+
 /** Asks for the level of a SteamID64 and tells when it is there. */
 export function watchLevel(steamId: string, listener: () => void) {
 	if (!isAccount(steamId)) {
@@ -119,17 +144,19 @@ export function watchLevel(steamId: string, listener: () => void) {
 }
 
 /**
- * The level of a player; `undefined` while it is read and on the server, null
- * when there is none to show (and without a SteamID64).
+ * The level of a player; `undefined` while it is read, and on the server unless
+ * it came with the page (FirstLevelsContext). Null when there is none to show
+ * (and without a SteamID64).
  */
 export function usePlayerLevel(
 	steamId: string | null | undefined
 ): LevelTag | null | undefined {
+	const first = useContext(FirstLevelsContext);
 	const id = steamId && isAccount(steamId) ? steamId : null;
 	const subscribe = useCallback(
 		(listener: () => void) => (id ? watchLevel(id, listener) : nothing),
 		[id]
 	);
 	const read = () => (id ? levelSoFar(id) : null);
-	return useSyncExternalStore(subscribe, read, () => (id ? undefined : null));
+	return useSyncExternalStore(subscribe, read, () => (id ? first?.[id] : null));
 }

@@ -11,6 +11,11 @@ import {
 import { type ReactNode, useState } from "react";
 
 import { boardKey, type TradePostPage } from "@/components/market/posts/types";
+import {
+	type FirstLevels,
+	FirstLevelsContext,
+	keepFirstLevels,
+} from "@/components/player/player-levels";
 import { tradeScoreKey } from "@/components/trade-reputation/trade-scores";
 
 import { ANY_LOOK } from "./outpost-address";
@@ -18,13 +23,17 @@ import { openTradesKey } from "./use-trades";
 
 /** What the page's server read; null for a part that did not answer in time. */
 export interface FirstAnswers {
+	levels: FirstLevels | null;
 	posts: TradePostPage | null;
 	scores: Reputations | null;
 	trades: CursorPage<Listing> | null;
 }
 
 /** Puts the answers where the lists look for them. */
-function keep(client: QueryClient, { posts, scores, trades }: FirstAnswers) {
+function keep(
+	client: QueryClient,
+	{ levels, posts, scores, trades }: FirstAnswers
+) {
 	const put = (key: QueryKey, data: unknown) => {
 		// What the visitor loaded since then stays.
 		if (client.getQueryData(key) === undefined) {
@@ -43,12 +52,16 @@ function keep(client: QueryClient, { posts, scores, trades }: FirstAnswers) {
 	for (const [steamId, score] of Object.entries(scores?.players ?? {})) {
 		put(tradeScoreKey(steamId), score);
 	}
+	if (levels && typeof window !== "undefined") {
+		keepFirstLevels(levels);
+	}
 }
 
 /**
  * The open trades come with the page (#1459): on a slow phone they showed six
- * seconds after it, and each trader's score then pushed the rows down. A part
- * the server did not get is read by the browser, as every other search is.
+ * seconds after it, and each trader's score, level and guild tag then pushed the
+ * rows down. A part the server did not get is read by the browser, as every
+ * other search is.
  */
 export function FirstTrades({
 	children,
@@ -57,5 +70,7 @@ export function FirstTrades({
 	const client = useQueryClient();
 	// Once, and before the lists under it draw.
 	useState(() => keep(client, answers));
-	return children;
+	return (
+		<FirstLevelsContext value={answers.levels}>{children}</FirstLevelsContext>
+	);
 }

@@ -15,12 +15,15 @@ const ICON = "size-1/3 max-h-10 max-w-10";
  */
 export function WantPicture({
 	className,
+	cover,
 	height,
 	kind,
 	map,
 	width,
 }: Pick<InterestedState, "kind" | "map"> & {
 	className?: string;
+	/** The map's picture, when it came with the answer; null: it has none. */
+	cover?: string | null;
 	/** Its shape in CSS pixels; `className` sizes it. */
 	height: number;
 	width: number;
@@ -29,6 +32,7 @@ export function WantPicture({
 		return (
 			<MapPicture
 				className={className}
+				cover={cover}
 				height={height}
 				map={map}
 				px={width}

@@ -67,6 +67,11 @@ export const boardMoveInput = z.object({
 	from: columnSchema.optional(),
 	kind: z.enum(BOARD_MOVE_KINDS),
 	number: z.number().int().positive().max(2_147_483_647),
+	/**
+	 * The card's `updatedAt` on the board. To "waiting" or "done", a record with
+	 * a newer answer of the player stays where it is (409).
+	 */
+	shown: z.iso.datetime().optional(),
 	to: columnSchema,
 });
 export type BoardMoveInput = z.output<typeof boardMoveInput>;

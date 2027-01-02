@@ -2,6 +2,7 @@
 // next (community and seasonal events), one page per event with its sign-up,
 // and the announcements of /calendar, which have no start or end.
 import { formatLeft } from "@hype/contracts/guilds-week";
+import { wholeDayNoon } from "@hype/contracts/utc-day";
 import { type EventRsvpResponse, ProfileModel } from "@hype/db";
 
 import { notFound, tooManyRequests } from "../../../lib/errors";
@@ -11,7 +12,7 @@ import { calendarDetail, listCalendar } from "../../events/calendar";
 import { loadViewable } from "../../events/guild-viewer";
 import { eventsInRange, previewText } from "../../events/queries";
 import { rsvpMap, setRsvp } from "../../events/rsvp";
-import { DAY_MS, effectiveEnd, HOUR_MS } from "../../events/schedule";
+import { DAY_MS, effectiveEnd, HOUR_MS, isAllDay } from "../../events/schedule";
 import { listSeasonalEvents } from "../../events/seasonal";
 import { EVENT_REMINDER_LEAD_MS } from "../../push/alerts";
 import { gameZone } from "../core/zone";
@@ -65,6 +66,8 @@ const ANSWERED: Record<EventRsvpResponse, string> = {
 const REMINDER = `You get a reminder on titan.tf ${EVENT_REMINDER_LEAD_MS / MINUTE_MS} minutes before it starts.`;
 
 interface Times {
+	/** A whole-day event: one date, the same for everybody. */
+	allDay?: boolean;
 	endsAt: Date;
 	startsAt: Date;
 }
@@ -101,6 +104,16 @@ const dayOf = (at: Date, now: Date, timeZone: string): string =>
 				: undefined,
 	});
 
+/** The day it starts: a whole-day event has one date for everybody. */
+const startDayOf = (
+	{ allDay, startsAt }: Times,
+	now: Date,
+	zone: string
+): string =>
+	allDay
+		? dayOf(wholeDayNoon(startsAt), now, "UTC")
+		: dayOf(startsAt, now, zone);
+
 /** The last day of something: an end at midnight belongs to the day before. */
 const lastDayOf = (end: Date, now: Date, zone: string): string =>
 	dayOf(new Date(end.getTime() - 1), now, zone);
@@ -112,14 +125,13 @@ const roughLeft = (ms: number): string =>
 		: formatLeft(Math.max(ms, MINUTE_MS));
 
 /** At the end of a row: "in 3 h", "2 Jan", "2 h left" or "until 2 Jan". */
-function shortWhen(
-	{ endsAt, startsAt }: Times,
-	now: Date,
-	zone: string
-): string {
+function shortWhen(times: Times, now: Date, zone: string): string {
+	const { endsAt, startsAt } = times;
 	const wait = startsAt.getTime() - now.getTime();
 	if (wait > 0) {
-		return wait > DAY_MS ? dayOf(startsAt, now, zone) : `in ${roughLeft(wait)}`;
+		return wait > DAY_MS
+			? startDayOf(times, now, zone)
+			: `in ${roughLeft(wait)}`;
 	}
 	const left = endsAt.getTime() - now.getTime();
 	return left > DAY_MS
@@ -134,7 +146,7 @@ function longWhen(times: Times, now: Date, zone: string): string {
 	const { endsAt, startsAt } = times;
 	const wait = startsAt.getTime() - now.getTime();
 	if (wait > 0) {
-		const day = wait > DAY_MS ? `on ${dayOf(startsAt, now, zone)}, ` : "";
+		const day = wait > DAY_MS ? `on ${startDayOf(times, now, zone)}, ` : "";
 		const length = endsAt.getTime() - startsAt.getTime();
 		const lasts = length > 0 ? ` Lasts ${formatLeft(length)}.` : "";
 		return `Starts ${day}in ${formatLeft(Math.max(wait, MINUTE_MS))}.${lasts}`;
@@ -181,6 +193,7 @@ async function communityEntries(viewer: Actor, now: Date): Promise<Entry[]> {
 		const endAt = event.endAt ? new Date(event.endAt) : null;
 		return [
 			{
+				allDay: event.allDay,
 				endsAt: effectiveEnd({ endAt, startAt: startsAt }),
 				page: `e:${event.id}`,
 				startsAt,
@@ -246,6 +259,7 @@ async function openEvent(player: MenuPlayer, id: string): Promise<EventLean> {
 }
 
 const timesOf = (event: EventLean): Times => ({
+	allDay: isAllDay(event),
 	endsAt: effectiveEnd(event),
 	startsAt: event.startAt,
 });
