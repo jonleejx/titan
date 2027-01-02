@@ -14,6 +14,13 @@ static bool g_bOwnerShown[MAXPLAYERS + 1];
 static float s_flCleared = -EFFECTS_CLEAR_EVERY;
 static bool s_bClearWaits;
 
+/** The next player in the slot has settings of their own. */
+void Effects_ResetClient(int client)
+{
+	g_bHideEffects[client] = false;
+	g_bLowPerformance[client] = false;
+}
+
 void Effects_LoadSettings(int client)
 {
 	if (!g_bApi || !Plus_IsHuman(client))

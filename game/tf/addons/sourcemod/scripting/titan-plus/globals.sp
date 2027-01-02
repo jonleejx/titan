@@ -46,6 +46,7 @@ void Plus_ResetClient(int client)
 {
 	PlusState empty;
 	g_Plus[client] = empty;
+	Effects_ResetClient(client);
 	for (int i = 0; i < LOST_POINTS; i++)
 	{
 		g_sLost[client][i][0] = '\0';

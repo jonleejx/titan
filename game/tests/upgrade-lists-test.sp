@@ -278,6 +278,11 @@ Action Tick(Handle timer)
 		}
 		case 62:
 		{
+			Two_Check();
+			g_iWait = 1;
+		}
+		case 63:
+		{
 			Refund(g_iScout, "Scout");
 			Refund(g_iSoldier, "Soldier");
 			g_iStep = 47;

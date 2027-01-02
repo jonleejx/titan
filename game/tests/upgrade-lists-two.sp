@@ -79,10 +79,15 @@ bool Two_Tick()
 	return true;
 }
 
+/** The last kit can be a moment ago, so Two_Check looks at the weapon when both had the time to come. */
 void Two_Stop()
 {
 	LogMessage("UPTEST two weapons stop");
 	FakeClientCommand(g_iSoldier, "sm_autoupgrade off");
+}
+
+void Two_Check()
+{
 	int weapon = Here(g_iSoldier) ? GetPlayerWeaponSlot(g_iSoldier, 0) : -1;
 	int item = weapon == -1 ? -1 : GetEntProp(weapon, Prop_Send, "m_iItemDefinitionIndex");
 	Check(g_iTwoGiven >= 10 && item == TWO_SECOND, "two custom weapons came for one slot, %d times together, and the second one stays (item %d)", g_iTwoGiven, item);

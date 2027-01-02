@@ -7,8 +7,11 @@
 // buy it again. So another custom weapon keeps them until the weapons have settled. Then they go, once, to the one the
 // player has. The rules: AutoCarry_From and AutoCarry_Target in autoupgrade-carry-pure.sp.
 
-/** After titan-robotweapons (0.15) and titan-legends (0.2) gave theirs, before the check for swapped weapons (1.0). */
-#define AUTOCARRY_SETTLE 0.3
+/**
+ * After titan-robotweapons (0.15) and titan-legends (0.2) gave theirs, before the check for swapped weapons (1.0).
+ * SourceMod runs timers up to 0.1 late: with 0.3 the timer of an older kit could come between the two (#6866).
+ */
+#define AUTOCARRY_SETTLE 0.4
 /** So long after a kit a custom weapon can be one of several that come: a late frame included. */
 #define AUTOCARRY_GIVING 0.6
 
