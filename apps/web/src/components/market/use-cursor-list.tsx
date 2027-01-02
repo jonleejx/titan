@@ -84,6 +84,7 @@ export function LoadMore({
 		hasNextPage: boolean;
 		isFetchingNextPage: boolean;
 		isFetchNextPageError?: boolean;
+		refetch?: () => Promise<unknown>;
 	};
 	/** Inside a dialog or drawer: no back-to-top button. */
 	inPanel?: boolean;
@@ -105,6 +106,7 @@ export function LoadMore({
 				hasNextPage: query.hasNextPage,
 				isFetchingNextPage: query.isFetchingNextPage,
 				isFetchNextPageError: query.isFetchNextPageError ?? false,
+				refetch: query.refetch,
 			}}
 			restore={restoreId !== undefined && !inPanel}
 			restoreId={restoreId}

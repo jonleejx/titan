@@ -13,9 +13,10 @@
 	   shut by its handle (drawer-grip.tsx). `!important` because each dialog passes
 	   its own desktop size (max-w-2xl and so on), and those must not apply
 	   here.
-	   Jia Wei, 12 Dec 2026: no drawer is ever page-tall. It is at most half
-	   the screen and its content scrolls inside it, while the handle, the
-	   header and the footer (the action buttons) stay pinned. Here the drawer
+	   It opens at most half the screen high, and one with more to show is
+	   pulled up to nearly all of it (lib/drawer-pull.ts writes that height,
+	   #6965). Its content scrolls inside it, while the handle, the header and
+	   the footer (the action buttons) stay pinned. Here the drawer
 	   is a flex column, not a grid, because a pinned (sticky) part of a grid
 	   can only move inside its own row; a part that scrolls on its own (an
 	   `overflow-y-auto` list) shrinks to fit instead. It has no top or
@@ -44,7 +45,9 @@
 			opacity: 1 !important;
 			scale: 1 !important;
 			translate: none !important;
-			transition: transform var(--panel-open-dur) var(--panel-ease);
+			transition:
+				max-height var(--panel-open-dur) var(--panel-ease),
+				transform var(--panel-open-dur) var(--panel-ease);
 		}
 		.drawer-on-phone[data-starting-style],
 		.drawer-on-phone[data-ending-style] {
@@ -59,6 +62,7 @@
 		   in from below, and a pulled one goes on down from the finger. */
 		.motion-sheet[data-side="bottom"] {
 			transition:
+				max-height var(--panel-open-dur) var(--panel-ease),
 				transform var(--panel-open-dur) var(--panel-ease),
 				translate var(--panel-open-dur) var(--panel-ease),
 				opacity var(--panel-open-dur) var(--panel-ease);
@@ -113,8 +117,39 @@
 			background-color: transparent !important;
 			backdrop-filter: none !important;
 		}
+		/* The clock and the camera of a phone lie over the page of the installed
+		   app. lib/drawer-pull.ts reads here how much they cover, and a drawer
+		   pulled all the way up stays under them. */
+		:is(.drawer-on-phone, .bottom-sheet, .motion-sheet[data-side="bottom"]) {
+			scroll-margin-top: env(safe-area-inset-top, 0px);
+		}
+		/* What a finger on the content does (lib/drawer-pull.ts). At half the
+		   drawer takes every move up and down. Pulled up, or with nothing more
+		   to show, the browser scrolls, but for a pull down from the top: that
+		   moves the drawer, and the list must not bounce. A list that is not at
+		   its top (`data-mid`) always scrolls. Safari has no `pan-down`, and
+		   gives the drawer the same moves without it. */
+		[data-pull="half"] {
+			--pull-touch: pan-x pinch-zoom;
+		}
+		[data-pull="full"] {
+			--pull-touch: pan-x pan-y pinch-zoom;
+		}
+		@supports (touch-action: pan-down) {
+			[data-pull="full"] {
+				--pull-touch: pan-x pan-down pinch-zoom;
+			}
+		}
+		[data-pull],
+		[data-pull] [data-sheet-body] {
+			overscroll-behavior-y: none !important;
+		}
+		[data-pull]:not([data-mid]),
+		[data-pull]:not([data-mid]) [data-pull-list]:not([data-mid], [data-mid] *) {
+			touch-action: var(--pull-touch);
+		}
 		/* A pull on the header moves the drawer, not the page. */
-		.drawer-on-phone [data-slot$="-header"],
+		:is(.drawer-on-phone, .drawer-on-phone > form) > [data-slot$="-header"],
 		.motion-sheet[data-side="bottom"] > [data-slot$="-header"] {
 			touch-action: none;
 		}

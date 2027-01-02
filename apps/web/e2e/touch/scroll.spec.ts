@@ -29,7 +29,7 @@ for (const [name, size, other] of [
 		const page = await open(browser, "/inventory/me?category=Pet", size);
 		await page.getByRole("button", { name: PET }).first().tap();
 		await windowOf(page).getByRole("button", { name: "Breed" }).tap();
-		await expect(page).toHaveURL(/\/inventory\/breeding/);
+		await expect(page).toHaveURL(/\/pets\/breeding/);
 		await expectScrolls(page);
 	});
 
@@ -60,10 +60,10 @@ for (const [name, size, other] of [
 		const page = await open(browser, "/inventory/me?category=Pet", size);
 		await page.getByRole("button", { name: PET }).first().tap();
 		await windowOf(page).getByRole("button", { name: "Breed" }).tap();
-		await expect(page).toHaveURL(/\/inventory\/breeding/);
+		await expect(page).toHaveURL(/\/pets\/breeding/);
 		await openPicker(page);
 		await page.goBack();
-		await expect(page).toHaveURL(/\/inventory\/me/);
+		await expect(page).toHaveURL(/\/inventory\?/);
 		// The item window may come back with its address.
 		await page.waitForTimeout(500);
 		if (await windowOf(page).isVisible()) {

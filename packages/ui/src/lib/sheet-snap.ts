@@ -1,10 +1,9 @@
 /*
- * Where the bottom sheet (components/bottom-sheet.tsx) stops. Since 12 Dec
- * 2026 (Jia Wei: no drawer is ever page-tall) it rests at half the visible
- * screen and does not grow past it; its list scrolls inside instead. Only
- * with the keyboard up does it take the room left above the keyboard, so the
- * composer stays in view. Plain numbers, so the rules are unit-tested
- * without a browser. `settleSheet` and `placeSheet` still take any two stops.
+ * Where the drawers of a phone stop (lib/drawer-pull.ts). Each opens at half
+ * the visible screen at most, and one with more to show can be pulled up to
+ * nearly all of it (#6965). With the keyboard up it takes the room left above
+ * the keyboard, so the field typed in stays in view. Plain numbers, so the
+ * rules are unit-tested without a browser.
  */
 
 export type SheetStop = "half" | "full";
@@ -14,9 +13,9 @@ export interface SheetHeights {
 	half: number;
 }
 
-/** Room left above the sheet while the keyboard is up, so the page still shows (px). */
+/** Room left above a drawer pulled all the way up, so the page still shows (px). */
 export const SHEET_TOP_GAP = 40;
-/** The resting height, as a share of the visible screen: at most half. */
+/** The height it opens at, as a share of the visible screen: at most half. */
 const HALF_SHARE = 0.5;
 /** How far ahead a release is projected, per px/ms of speed (ms). */
 const PROJECT_MS = 180;
@@ -26,15 +25,12 @@ export const SHEET_CLOSE_SPEED = 0.55;
 const CLOSE_SHARE = 0.6;
 
 /**
- * The stops for a visible screen `viewport` px tall. Both are half the
- * screen: a pull up only gives a little and springs back.
+ * The most a drawer takes at each stop, on a visible screen `viewport` px tall
+ * with `free` px kept clear over and under the drawer.
  */
-export function sheetHeights(viewport: number): SheetHeights {
-	const half = Math.min(
-		sheetTypingHeight(viewport),
-		Math.round(viewport * HALF_SHARE)
-	);
-	return { full: half, half };
+export function sheetHeights(viewport: number, free = 0): SheetHeights {
+	const full = sheetTypingHeight(viewport - free);
+	return { full, half: Math.min(full, Math.round(viewport * HALF_SHARE)) };
 }
 
 /** The sheet's height while the keyboard is up: the room above it, less the gap. */
@@ -58,7 +54,8 @@ export function settleSheet(
 	if (projected < half * CLOSE_SHARE) {
 		return "closed";
 	}
-	return projected < (half + full) / 2 ? "half" : "full";
+	// One with nothing more to show has one stop, and that is half.
+	return full <= half || projected < (half + full) / 2 ? "half" : "full";
 }
 
 /**

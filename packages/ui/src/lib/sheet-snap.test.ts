@@ -11,16 +11,17 @@ import {
 const stops = { full: 760, half: 480 };
 
 describe("sheetHeights", () => {
-	test("the sheet rests at half the screen and never grows past it", () => {
-		expect(sheetHeights(800)).toEqual({ full: 400, half: 400 });
-		expect(sheetHeights(844)).toEqual({ full: 422, half: 422 });
+	test("a drawer opens at half the screen and grows to nearly all of it", () => {
+		expect(sheetHeights(800)).toEqual({ full: 760, half: 400 });
+		// A phone with a home indicator: the drawer floats 42px above the edge.
+		expect(sheetHeights(844, 42)).toEqual({ full: 762, half: 422 });
 	});
 
-	test("a pull up from half only gives a little and stays at half", () => {
-		const half = sheetHeights(800);
-		expect(placeSheet(600, half)).toEqual({ height: 440, shift: 0 });
-		expect(settleSheet(600, -1, half)).not.toBe("closed");
-		expect(placeSheet(400, half)).toEqual({ height: 400, shift: 0 });
+	test("one that fits only gives a little to a pull up and stays at half", () => {
+		const fits = { full: 400, half: 400 };
+		expect(placeSheet(600, fits)).toEqual({ height: 440, shift: 0 });
+		expect(settleSheet(600, -1, fits)).toBe("half");
+		expect(placeSheet(400, fits)).toEqual({ height: 400, shift: 0 });
 	});
 
 	test("a short screen never puts half above the typing height", () => {

@@ -79,7 +79,7 @@ export function LoadoutSheet({
 			open={view !== null}
 		>
 			<SheetContent
-				className="gap-0 outline-none data-[side=bottom]:h-[50dvh] data-[side=right]:w-[calc(100%-2*var(--sheet-gap))] data-[side=right]:sm:max-w-[420px]"
+				className="gap-0 outline-none data-[side=bottom]:min-h-[50dvh] data-[side=right]:w-[calc(100%-2*var(--sheet-gap))] data-[side=right]:sm:max-w-[420px]"
 				initialFocus={popupRef}
 				ref={popupRef}
 				side={phone ? "bottom" : "right"}

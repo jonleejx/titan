@@ -1,8 +1,8 @@
 /*
  * Drop menus and select lists on a phone (below 768px, lib/phone.ts): a card
  * from the bottom of the screen like every other drawer (#1788), over the
- * dimmed page, at most half the screen high, its rows a finger high, with the
- * same handle on top that pulls it shut (menu-grip.tsx, #2887).
+ * dimmed page, at most half the screen high until it is pulled up (#6965), its
+ * rows a finger high, with the same handle on top (menu-grip.tsx, #2887).
  * `.menu-on-phone` is on the positioner in dropdown-menu.tsx, select.tsx and
  * the item window's (item-preview-host.tsx, #4582).
  * `!important` because Base UI writes the place beside the button inline,
@@ -34,7 +34,9 @@
 			opacity: 1 !important;
 			scale: 1 !important;
 			/* Not `!important`: the handle turns it off while a finger pulls. */
-			transition: transform var(--panel-open-dur) var(--panel-ease);
+			transition:
+				max-height var(--panel-open-dur) var(--panel-ease),
+				transform var(--panel-open-dur) var(--panel-ease);
 		}
 		.menu-on-phone > [data-starting-style],
 		.menu-on-phone > [data-ending-style] {

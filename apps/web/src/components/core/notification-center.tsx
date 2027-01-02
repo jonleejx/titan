@@ -24,6 +24,7 @@ import type {
 	CoreNotification,
 	NotificationSummary,
 } from "@/components/core/types";
+import { PullToRefresh } from "@/components/social/pull-to-refresh";
 import { useLitTabInView } from "@/hooks/use-lit-tab-in-view";
 import { useInvalidateMe, useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api-client";
@@ -223,6 +224,11 @@ export function NotificationCenter({
 			</aside>
 
 			<section className="min-w-0 space-y-4">
+				<PullToRefresh
+					atScreenTop
+					onRefresh={() => Promise.all([list.refetch(), summary.refetch()])}
+					phoneOnly
+				/>
 				{/* Phone: category chips you can swipe. `relative` keeps the chips'
 				    screen-reader labels (absolute) inside the scroller; without it
 				    they stuck out and made the whole page scroll sideways. The

@@ -198,6 +198,7 @@ export function StepPreview({
 						{index === null ? null : action?.(index)}
 						<div className="flex justify-between gap-2">
 							<Button
+								data-swipe="previous"
 								disabled={n <= 1}
 								onClick={() => onIndex(n - 2)}
 								variant="outline"
@@ -207,6 +208,7 @@ export function StepPreview({
 								<span className="sr-only"> step</span>
 							</Button>
 							<Button
+								data-swipe="next"
 								disabled={n >= total}
 								onClick={() => onIndex(n)}
 								variant="outline"

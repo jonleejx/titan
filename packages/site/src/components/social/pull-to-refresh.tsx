@@ -1,5 +1,6 @@
 "use client";
 
+import { PHONE_QUERY } from "@hype/ui/lib/phone";
 import { cn } from "@hype/ui/lib/utils";
 import { RefreshCwIcon } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";
@@ -36,6 +37,12 @@ function scrolledToTop(feed: Element | null): boolean {
 		}
 	}
 	return true;
+}
+
+/** Of more lists on a page, the first one in sight takes the pull. */
+function isFirst(circle: Element | null): boolean {
+	const all = [...document.querySelectorAll("[data-pull-refresh]")];
+	return all.find((one) => one.getClientRects().length > 0) === circle;
 }
 
 /**
@@ -195,14 +202,17 @@ export function RefreshingCircle({ refreshing }: { refreshing: boolean }) {
  * browser's own pull to refresh never reloads the whole page.
  * The parent must be `relative`: the circle sits at its top edge. A list
  * further down its page (a profile) shows it at the top of the screen
- * instead, where the finger is (`atScreenTop`).
+ * instead, where the finger is (`atScreenTop`). `phoneOnly` leaves a tablet
+ * with the browser's own.
  */
 export function PullToRefresh({
 	atScreenTop = false,
 	onRefresh,
+	phoneOnly = false,
 }: {
 	atScreenTop?: boolean;
 	onRefresh: () => Promise<unknown>;
+	phoneOnly?: boolean;
 }) {
 	const [pull, setPull] = useState(0);
 	const [dragging, setDragging] = useState(false);
@@ -217,7 +227,10 @@ export function PullToRefresh({
 	}, [onRefresh, refreshing]);
 
 	useEffect(() => {
-		if (!window.matchMedia("(pointer: coarse)").matches) {
+		if (
+			!window.matchMedia("(pointer: coarse)").matches ||
+			(phoneOnly && !window.matchMedia(PHONE_QUERY).matches)
+		) {
 			return;
 		}
 		const root = document.documentElement;
@@ -227,7 +240,8 @@ export function PullToRefresh({
 			atTop: () => scrolledToTop(spot.current),
 			// The comment sheet or any other open dialog keeps the gesture.
 			canStart: () =>
-				!(blocked.current || document.querySelector('[role="dialog"]')),
+				!(blocked.current || document.querySelector('[role="dialog"]')) &&
+				isFirst(spot.current),
 			onPull: (distance, down) => {
 				setPull(distance);
 				setDragging(down);
@@ -246,7 +260,7 @@ export function PullToRefresh({
 			unwatch();
 			root.style.overscrollBehaviorY = before;
 		};
-	}, []);
+	}, [phoneOnly]);
 
 	return (
 		<RefreshCircle

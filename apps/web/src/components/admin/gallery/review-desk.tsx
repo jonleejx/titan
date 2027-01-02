@@ -147,7 +147,7 @@ export function ReviewDesk({
 	}
 	return (
 		<div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
-			<div className="min-w-0 space-y-3">
+			<div className="min-w-0 space-y-3" data-swipe-area="">
 				{shot.video ? (
 					<Video key={shot.id} shot={shot} src={shot.video.url} />
 				) : (
@@ -182,6 +182,7 @@ export function ReviewDesk({
 					<div className="flex shrink-0 gap-1">
 						<Button
 							aria-label="Previous screenshot"
+							data-swipe="previous"
 							disabled={at === 0}
 							onClick={() => go(at - 1)}
 							size="icon-sm"
@@ -192,6 +193,7 @@ export function ReviewDesk({
 						</Button>
 						<Button
 							aria-label="Next screenshot"
+							data-swipe="next"
 							disabled={at >= shots.length - 1}
 							onClick={() => go(at + 1)}
 							size="icon-sm"

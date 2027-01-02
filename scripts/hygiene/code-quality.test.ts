@@ -172,7 +172,6 @@ describe("declared dependencies are used", () => {
 		"apps/fumadocs": ["react-dom"],
 		"apps/native": [
 			"@expo/metro-runtime",
-			"@gorhom/bottom-sheet",
 			"@polar-sh/better-auth",
 			"expo-dev-client",
 			"expo-font",

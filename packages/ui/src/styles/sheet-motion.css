@@ -29,10 +29,10 @@
 		--sheet-ease: cubic-bezier(0.32, 0.72, 0, 1);
 		--sheet-lift: calc(var(--sheet-kb, 0px) + var(--sheet-gap-bottom));
 		bottom: var(--sheet-lift);
-		/* Half the screen at most (12 Dec 2026: no page-tall drawers); the
-		   list scrolls inside. With the keyboard up the script gives it the
-		   room above the keyboard, less 40px; the gap below comes off it. */
-		max-height: min(50dvh, calc(100dvh - var(--sheet-lift) - var(--sheet-gap)));
+		/* The script gives it its height: half the screen, pulled up nearly all
+		   of it, and with the keyboard up the room above that, less 40px; the
+		   gap below comes off it. */
+		max-height: calc(100dvh - var(--sheet-lift) - var(--sheet-gap));
 		transition:
 			height 320ms var(--sheet-ease),
 			transform 320ms var(--sheet-ease);
@@ -65,7 +65,6 @@
 	/* On the keyboard the home indicator is covered: only the gap stays. */
 	.bottom-sheet[data-keyboard] {
 		--sheet-lift: calc(var(--sheet-kb, 0px) + var(--sheet-gap));
-		max-height: calc(100dvh - var(--sheet-lift) - var(--sheet-gap));
 	}
 	/* The sheet floats above the home indicator, so the footer needs no room for it. */
 	.bottom-sheet .sheet-footer {

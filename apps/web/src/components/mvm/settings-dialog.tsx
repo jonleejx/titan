@@ -111,6 +111,7 @@ function StepButton({
 			<Button
 				aria-label={label}
 				className={TOUCH_ICON}
+				data-swipe={way === "back" ? "previous" : "next"}
 				disabled={disabled}
 				onClick={onClick}
 				size="icon-sm"

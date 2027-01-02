@@ -187,6 +187,8 @@ function SubNavBar({
 				"flex gap-1 overflow-x-auto [scrollbar-width:none]",
 				More ? "min-w-0 flex-1 md:flex-initial" : place
 			)}
+			// A swipe over the page goes to the tab beside the lit one.
+			data-swipe-tabs=""
 			ref={navRef}
 		>
 			{items.map((item) => {

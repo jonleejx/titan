@@ -2,6 +2,7 @@ import type { OfferBox, OfferCounts, TradeOffer } from "@hype/contracts/market";
 import { useState } from "react";
 import { FlatList, Text, View } from "react-native";
 
+import { SwipeTabs } from "@/components/swipe-tabs";
 import { TradeRow } from "@/components/trade-row";
 import {
 	LoadMore,
@@ -16,6 +17,9 @@ import { paths } from "@/lib/query-keys";
 
 // A crash in this screen keeps the header / tab bar and offers "Go home".
 export { ErrorFallback as ErrorBoundary } from "@/components/error-fallback";
+
+/** In the order of the tabs. */
+const BOXES: readonly OfferBox[] = ["received", "sent", "history"];
 
 const EMPTY: Record<OfferBox, { description: string; title: string }> = {
 	history: {
@@ -45,59 +49,61 @@ export default function TradesScreen() {
 	}
 
 	return (
-		<FlatList
-			className="flex-1 bg-background"
-			data={list.items}
-			keyExtractor={(item) => item.id}
-			ListEmptyComponent={
-				<StateView
-					empty={{ ...EMPTY[box], icon: "swap-horizontal-outline" }}
-					error={list.error}
-					loading={list.loading}
-					onRetry={list.refresh}
-				/>
-			}
-			ListFooterComponent={
-				<LoadMore
-					hasMore={list.hasMore}
-					loading={list.fetchingMore}
-					onPress={list.loadMore}
-				/>
-			}
-			ListHeaderComponent={
-				<View className="gap-2 px-4 pt-4 pb-3">
-					<Segmented
-						onChange={setBox}
-						options={[
-							{
-								badge: counts.data?.received,
-								label: "Received",
-								value: "received",
-							},
-							{ badge: counts.data?.sent, label: "Sent", value: "sent" },
-							{ label: "History", value: "history" },
-						]}
-						value={box}
+		<SwipeTabs onChange={setBox} tabs={BOXES} value={box}>
+			<FlatList
+				className="flex-1 bg-background"
+				data={list.items}
+				keyExtractor={(item) => item.id}
+				ListEmptyComponent={
+					<StateView
+						empty={{ ...EMPTY[box], icon: "swap-horizontal-outline" }}
+						error={list.error}
+						loading={list.loading}
+						onRetry={list.refresh}
 					/>
-					{box === "received" && (counts.data?.received ?? 0) > 0 ? (
-						<Text className="text-muted text-xs">
-							Open an offer to review and accept or decline it.
-						</Text>
-					) : null}
-				</View>
-			}
-			onEndReached={list.loadMore}
-			onEndReachedThreshold={0.4}
-			refreshControl={
-				<Refresh
-					onRefresh={() => {
-						list.refresh();
-						counts.refresh();
-					}}
-					refreshing={list.refreshing}
-				/>
-			}
-			renderItem={({ item }) => <TradeRow offer={item} />}
-		/>
+				}
+				ListFooterComponent={
+					<LoadMore
+						hasMore={list.hasMore}
+						loading={list.fetchingMore}
+						onPress={list.loadMore}
+					/>
+				}
+				ListHeaderComponent={
+					<View className="gap-2 px-4 pt-4 pb-3">
+						<Segmented
+							onChange={setBox}
+							options={[
+								{
+									badge: counts.data?.received,
+									label: "Received",
+									value: "received",
+								},
+								{ badge: counts.data?.sent, label: "Sent", value: "sent" },
+								{ label: "History", value: "history" },
+							]}
+							value={box}
+						/>
+						{box === "received" && (counts.data?.received ?? 0) > 0 ? (
+							<Text className="text-muted text-xs">
+								Open an offer to review and accept or decline it.
+							</Text>
+						) : null}
+					</View>
+				}
+				onEndReached={list.loadMore}
+				onEndReachedThreshold={0.4}
+				refreshControl={
+					<Refresh
+						onRefresh={() => {
+							list.refresh();
+							counts.refresh();
+						}}
+						refreshing={list.refreshing}
+					/>
+				}
+				renderItem={({ item }) => <TradeRow offer={item} />}
+			/>
+		</SwipeTabs>
 	);
 }

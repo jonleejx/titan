@@ -344,10 +344,19 @@ for (const size of SIZES) {
 		await remove.click();
 		const question = page.getByRole("alertdialog");
 		await expect(question).toBeInViewport({ ratio: 1 });
-		// On desktop both windows show, each with its own backdrop.
-		await expect(page.locator(".motion-backdrop:visible")).toHaveCount(
-			size.width === PHONE_WIDTH ? 1 : 2
-		);
+		// On desktop both windows show, each with its own backdrop. On a phone
+		// the second one is there for the tap outside, and clear (#4582).
+		const dimmed = () =>
+			page
+				.locator(".motion-backdrop:visible")
+				.evaluateAll(
+					(all) =>
+						all.filter(
+							(el) =>
+								getComputedStyle(el).backgroundColor !== "rgba(0, 0, 0, 0)"
+						).length
+				);
+		await expect.poll(dimmed).toBe(size.width === PHONE_WIDTH ? 1 : 2);
 		const scroll = await scrolled();
 		if (size.width === PHONE_WIDTH) {
 			expect(scroll).toBeGreaterThan(0);

@@ -14,58 +14,31 @@ import { reactionName } from "@hype/contracts/reaction-state";
 import { useThemeColor } from "heroui-native/hooks";
 import { Input } from "heroui-native/input";
 import { cn } from "heroui-native/utils";
-import { memo, useMemo, useRef, useState } from "react";
-import {
-	FlatList,
-	Pressable,
-	Text,
-	useWindowDimensions,
-	View,
-} from "react-native";
+import { useMemo, useState } from "react";
+import { Pressable, Text, View } from "react-native";
 
-import { DrawerPanel, Overlay } from "@/components/bottom-drawer";
-import { LightImage } from "@/components/light-image";
-import { type IconName, Segmented, StateView } from "@/components/ui";
+import { DrawerFooter, DrawerPanel, Overlay } from "@/components/bottom-drawer";
+import { SwipeTabs } from "@/components/swipe-tabs";
+import { Segmented, StateView } from "@/components/ui";
 import { useApi } from "@/hooks/use-api";
 import { useEmojiHabits, useEmojiList } from "@/hooks/use-emoji";
-import { assetUrl } from "@/lib/api";
 import { paths } from "@/lib/query-keys";
-import {
-	type PickerCell,
-	type PickerGroup,
-	type PickerRow,
-	pickerRows,
-} from "@/lib/reactions";
+import type { PickerCell, PickerGroup } from "@/lib/reactions";
+
+import { Rows } from "./emoji-rows";
 
 export const PICKER_TITLE = "Emotes and emoji";
 const RECENT = "Recently used";
 const FOUND_MAX = 90;
-/** Finger-sized: 44 points and a little air. */
-const CELL = 46;
-const NAME_HEIGHT = 28;
-const EDGE = 12;
-const MAX_WIDTH = 560;
 
 type Tab = "emoji" | "emotes";
 const TABS: { label: string; value: Tab }[] = [
 	{ label: "Emotes", value: "emotes" },
 	{ label: "Emoji", value: "emoji" },
 ];
+const TAB_ORDER = TABS.map(({ value }) => value);
 /** The one that was open last, until the app closes. */
 let lastTab: Tab = "emotes";
-
-/** In the order of the list. */
-const GROUP_ICONS: readonly IconName[] = [
-	"happy-outline",
-	"hand-left-outline",
-	"paw-outline",
-	"fast-food-outline",
-	"car-outline",
-	"trophy-outline",
-	"bulb-outline",
-	"text-outline",
-	"flag-outline",
-];
 
 const emoteCell = ({ id, image, name }: EmoteItem): PickerCell => ({
 	image,
@@ -79,156 +52,6 @@ const emojiCell = (
 	key: toned ? withTone(emoji, tone) : emoji,
 	title: name,
 });
-
-function Cell({
-	cell: { image, key, title },
-	onPick,
-}: {
-	cell: PickerCell;
-	onPick: (key: string) => void;
-}) {
-	const uri = assetUrl(image);
-	return (
-		<Pressable
-			accessibilityLabel={title}
-			accessibilityRole="button"
-			className="items-center justify-center rounded-md active:bg-default"
-			onPress={() => onPick(key)}
-			style={{ height: CELL, width: CELL }}
-		>
-			{uri ? (
-				<LightImage
-					art={{ original: uri, small: null }}
-					resizeMode="contain"
-					style={{ height: 30, width: 30 }}
-				/>
-			) : (
-				<Text
-					className="text-foreground"
-					style={{ fontSize: 27, lineHeight: 36 }}
-				>
-					{key}
-				</Text>
-			)}
-		</Pressable>
-	);
-}
-const CellButton = memo(Cell);
-
-const rowHeight = (row: PickerRow) => ("title" in row ? NAME_HEIGHT : CELL);
-
-/** The buttons under the names of their groups, drawn as they scroll in. */
-function Rows({
-	groups,
-	onPick,
-	withBar,
-}: {
-	groups: readonly PickerGroup[];
-	onPick: (key: string) => void;
-	/** A row of icons on top that go to each group. */
-	withBar: boolean;
-}) {
-	const { width } = useWindowDimensions();
-	const columns = Math.max(
-		1,
-		Math.floor((Math.min(width, MAX_WIDTH) - 2 * EDGE) / CELL)
-	);
-	const list = useRef<FlatList<PickerRow>>(null);
-	const { offsets, rows } = useMemo(() => {
-		const all = pickerRows(groups, columns);
-		let next = 0;
-		return {
-			offsets: all.map((row) => {
-				const at = next;
-				next += rowHeight(row);
-				return at;
-			}),
-			rows: all,
-		};
-	}, [columns, groups]);
-	return (
-		<>
-			{withBar ? (
-				<GroupBar
-					groups={groups}
-					onGo={(title) => {
-						const index = rows.findIndex((row) => row.key === title);
-						if (index >= 0) {
-							list.current?.scrollToIndex({ animated: false, index });
-						}
-					}}
-				/>
-			) : null}
-			<FlatList
-				className="flex-1"
-				contentContainerStyle={{ paddingBottom: EDGE, paddingHorizontal: EDGE }}
-				data={rows}
-				getItemLayout={(data, index) => {
-					const row = data?.[index];
-					return {
-						index,
-						length: row ? rowHeight(row) : CELL,
-						offset: offsets[index] ?? 0,
-					};
-				}}
-				initialNumToRender={10}
-				keyboardShouldPersistTaps="handled"
-				keyExtractor={(row) => row.key}
-				ref={list}
-				renderItem={({ item }) =>
-					"title" in item ? (
-						<Text
-							accessibilityRole="header"
-							className="font-medium text-muted text-xs"
-							numberOfLines={1}
-							style={{ height: NAME_HEIGHT, lineHeight: NAME_HEIGHT }}
-						>
-							{item.title}
-						</Text>
-					) : (
-						<View className="flex-row" style={{ height: CELL }}>
-							{item.cells.map((cell) => (
-								<CellButton cell={cell} key={cell.key} onPick={onPick} />
-							))}
-						</View>
-					)
-				}
-			/>
-		</>
-	);
-}
-
-function GroupBar({
-	groups,
-	onGo,
-}: {
-	groups: readonly PickerGroup[];
-	onGo: (title: string) => void;
-}) {
-	const muted = useThemeColor("muted");
-	const shown = groups.filter(({ cells }) => cells.length > 0);
-	// The recently used ones stand before the nine groups of the list.
-	const extra = shown.length - GROUP_ICONS.length;
-	return (
-		<View className="flex-row px-2">
-			{shown.map(({ title }, index) => (
-				<Pressable
-					accessibilityLabel={title}
-					accessibilityRole="button"
-					className="h-11 flex-1 items-center justify-center rounded-md active:bg-default"
-					key={title}
-					onPress={() => onGo(title)}
-				>
-					<Ionicons
-						color={muted}
-						name={GROUP_ICONS[index - extra] ?? "time-outline"}
-						size={20}
-					/>
-				</Pressable>
-			))}
-		</View>
-	);
-}
 
 /** The skin tone of every emoji that takes one, remembered. */
 function SkinTones({
@@ -336,6 +159,20 @@ function usePickerGroups({
 	}, [emoji, emotes, exclude, q, recent, tab, tone]);
 }
 
+/** A standard emoji, as the emotes are picked. */
+function asEmote(
+	key: string,
+	groups: ReturnType<typeof useEmojiList>["groups"]
+): EmoteLite {
+	const names = emojiNames(groups ?? []);
+	return {
+		id: key,
+		image: "",
+		mine: false,
+		name: names.get(plainEmoji(key)) ?? key,
+	};
+}
+
 /**
  * The site's emotes and the standard emoji in two parts, with one search over
  * both (#6344). Stands in a drawer.
@@ -378,21 +215,20 @@ export function EmojiPicker({
 			return;
 		}
 		used(key);
-		const names = emojiNames(emoji.groups ?? []);
-		onPick({
-			id: key,
-			image: "",
-			mine: false,
-			name: names.get(plainEmoji(key)) ?? key,
-		});
+		onPick(asEmote(key, emoji.groups));
 	};
 
 	const onEmoji = tab === "emoji" && !asked;
 	const nothing = groups.every(({ cells }) => cells.length === 0);
-	const loading = emotes.loading || !(emoji.groups || emoji.error);
+	const emojiWait = !(emoji.groups || emoji.error);
+	const loading = emotes.loading || emojiWait;
 	const part = onEmoji
-		? { ...emoji, loading: !(emoji.groups || emoji.error) }
+		? { ...emoji, loading: emojiWait }
 		: { error: emotes.error, loading: emotes.loading, retry: emotes.refresh };
+	const openTab = (next: Tab) => {
+		lastTab = next;
+		setTab(next);
+	};
 	const waits = asked ? nothing && loading : part.loading;
 	return (
 		<View className="flex-1 gap-2">
@@ -409,40 +245,44 @@ export function EmojiPicker({
 					value={q}
 				/>
 				{asked ? null : (
-					<Segmented
-						onChange={(next) => {
-							lastTab = next;
-							setTab(next);
-						}}
-						options={TABS}
-						value={tab}
-					/>
+					<Segmented onChange={openTab} options={TABS} value={tab} />
 				)}
 			</View>
-			{nothing || waits || (part.error && !asked) ? (
-				<View className="flex-1">
-					<StateView
-						compact
-						empty={{
-							icon: "happy-outline",
-							title: asked
-								? "Nothing found. Try another word."
-								: "No emotes here yet.",
-						}}
-						error={asked ? null : part.error}
-						loading={waits}
-						onRetry={part.retry}
+			<SwipeTabs
+				onChange={openTab}
+				// What a search finds is of both.
+				tabs={asked ? [] : TAB_ORDER}
+				value={tab}
+			>
+				{nothing || waits || (part.error && !asked) ? (
+					<View className="flex-1">
+						<StateView
+							compact
+							empty={{
+								icon: "happy-outline",
+								title: asked
+									? "Nothing found. Try another word."
+									: "No emotes here yet.",
+							}}
+							error={asked ? null : part.error}
+							loading={waits}
+							onRetry={part.retry}
+						/>
+					</View>
+				) : (
+					<Rows
+						groups={groups}
+						key={asked || tab}
+						onPick={pick}
+						withBar={onEmoji}
 					/>
-				</View>
-			) : (
-				<Rows
-					groups={groups}
-					key={asked || tab}
-					onPick={pick}
-					withBar={onEmoji}
-				/>
-			)}
-			{onEmoji ? <SkinTones onChange={setTone} tone={tone} /> : null}
+				)}
+			</SwipeTabs>
+			{onEmoji ? (
+				<DrawerFooter>
+					<SkinTones onChange={setTone} tone={tone} />
+				</DrawerFooter>
+			) : null}
 		</View>
 	);
 }

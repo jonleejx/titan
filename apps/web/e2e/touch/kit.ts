@@ -76,6 +76,11 @@ export async function expectScrolls(page: Page): Promise<void> {
 	await expect(page.locator('[role="dialog"][data-open]')).toHaveCount(0);
 	const { height, width } = page.viewportSize() ?? UPRIGHT;
 	await page.mouse.move(width / 2, height / 2);
+	// Playwright's WebKit turns no wheel on a page that keeps its overscroll to
+	// itself, as one with a list to pull does, window or not (#6965).
+	await page.evaluate(() => {
+		document.documentElement.style.overscrollBehaviorY = "";
+	});
 	const at = () => page.evaluate(() => Math.round(window.scrollY));
 	for (const distance of [400, -400]) {
 		const before = await at();

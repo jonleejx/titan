@@ -63,11 +63,10 @@ function CloseOnBack() {
  * rounded (`--sheet-radius`), on every side (styles/sheet-motion.css). No
  * outline and no lines inside: space sets its parts apart (titan#543).
  *
- * A bottom sheet is at most half the screen (Jia Wei, 12 Dec 2026: no
- * drawer is ever page-tall) and scrolls inside. For a pinned header and
+ * A bottom sheet opens at most half the screen high and scrolls inside. For a pinned header and
  * footer, put the content between them in a `min-h-0 flex-1 overflow-y-auto`
  * part; otherwise the whole sheet scrolls. On a phone it has the handle of
- * every other drawer, and is pulled shut by it or by its header (#2887).
+ * every other drawer, and is pulled up and shut like them (#2887, #6965).
  */
 function SheetContent({
 	className,

@@ -13,6 +13,7 @@ import {
 	type RestorableList,
 	useListRestore,
 } from "@/components/site/use-list-restore";
+import { PullToRefresh } from "@/components/social/pull-to-refresh";
 import { useMoreByButton } from "@/components/updates/more-by-button";
 import { useNearEnd } from "@/components/updates/use-near-end";
 
@@ -29,7 +30,8 @@ import { useNearEnd } from "@/components/updates/use-near-end";
  *   Its "Load more" stays for keyboards and screen readers, and is a real
  *   link to the next numbered page (`nextHref`) where the page has one, so
  *   it still works before the script runs. Back and Forward come back to the
- *   same rows and the same spot (`useListRestore`).
+ *   same rows and the same spot (`useListRestore`). On a phone, pulling down
+ *   at the top of the page loads the list again (#6965).
  * - `MoreByButton` goes around a list with more of the page below it: only
  *   its button loads, or the part below could never be reached.
  * - `BackToTop` appears once the page has been scrolled a long way.
@@ -74,6 +76,7 @@ export function uniqueItems<T>(
 export interface InfiniteState extends RestorableList {
 	error: unknown;
 	isFetchNextPageError: boolean;
+	refetch?: () => Promise<unknown>;
 }
 
 export function InfiniteEnd({
@@ -168,6 +171,9 @@ export function InfiniteEnd({
 				</p>
 			) : null}
 			{inPanel ? null : <BackToTop />}
+			{inPanel || !query.refetch ? null : (
+				<PullToRefresh atScreenTop onRefresh={query.refetch} phoneOnly />
+			)}
 		</div>
 	);
 }

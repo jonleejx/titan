@@ -144,6 +144,14 @@ const StillPictures = dynamic(
 		),
 	{ ssr: false }
 );
+/** Swipes between tabs, and holds on rows, on a phone (#6965). */
+const TouchGestures = dynamic(
+	() =>
+		optionalPart(
+			import("@/components/site/touch-gestures").then((m) => m.TouchGestures)
+		),
+	{ ssr: false }
+);
 /**
  * Follows a change of the viewer's zone (#960). `createQueryClient` has set the
  * zone before the first render, so nothing is drawn in a wrong one meanwhile.
@@ -355,6 +363,7 @@ export default function Providers({
 					<BulkJobsHost />
 					<RestOffScreen />
 					<StillPictures />
+					<TouchGestures />
 					<Toaster />
 				</QueryClientProvider>
 			</CSPProvider>

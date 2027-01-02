@@ -313,6 +313,7 @@ function AnnouncementCard(props: CardProps & { style: AnnouncementStyle }) {
 		<article
 			className={cn("px-4 py-2.5", className)}
 			data-announcement={style.tier}
+			{...holdOf(pageComments)}
 			id={`post-${post.id}`}
 		>
 			<AnnouncementBanner post={post} style={style} />
@@ -391,6 +392,11 @@ function EventPicture({ banner, href }: { banner: string; href: string }) {
 	);
 }
 
+/** On its own page a held finger selects the text, to copy it. */
+function holdOf(pageComments: CardProps["pageComments"]) {
+	return pageComments ? { "data-no-hold": "" } : {};
+}
+
 /** A player's post, a news bot clipping or a deleted system post. */
 function PlainPostCard(props: CardProps) {
 	const { post, pageComments, className, threaded } = props;
@@ -407,6 +413,7 @@ function PlainPostCard(props: CardProps) {
 				className,
 				isHighlighted(post) && HIGHLIGHT_LOOK
 			)}
+			{...holdOf(pageComments)}
 			id={`post-${post.id}`}
 		>
 			<PostRow

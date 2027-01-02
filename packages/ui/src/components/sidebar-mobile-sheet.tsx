@@ -14,9 +14,8 @@ import * as React from "react";
  * first time it opens, then kept mounted (`keepMounted`): later opens only
  * toggle visibility instead of rebuilding the whole nav tree.
  *
- * It comes up from the bottom, at most half the screen, and scrolls inside,
- * like every drawer on a phone (Jia Wei, 12 Dec 2026: no drawer is ever
- * page-tall). `side` only sets which edge the sidebar keeps on wider screens.
+ * It comes up from the bottom to half the screen, scrolls inside and can be
+ * pulled up, like every drawer on a phone (#6965). `side` only sets which edge the sidebar keeps on wider screens.
  */
 export default function SidebarMobileSheet({
 	children,
@@ -36,8 +35,8 @@ export default function SidebarMobileSheet({
 	return (
 		<Sheet onOpenChange={onOpenChange} open={open}>
 			<SheetContent
-				// Only the inner list scrolls; the drawer stays at its half-screen
-				// cap (#784). The handle keeps its own room above the list.
+				// Only the inner list scrolls; the drawer keeps its own height
+				// (#784). The handle keeps its own room above the list.
 				className="gap-0 bg-sidebar p-0 text-sidebar-foreground data-[side=bottom]:overflow-hidden [&>.drawer-grip]:mb-0 [&>button]:hidden"
 				data-mobile="true"
 				data-sidebar="sidebar"
