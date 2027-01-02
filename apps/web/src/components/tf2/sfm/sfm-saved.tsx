@@ -10,7 +10,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { LoadMore } from "@/components/market/use-cursor-list";
-import { QueryError } from "@/components/site/query-state";
+import { firstLoadError, QueryError } from "@/components/site/query-state";
 import { SkeletonOf } from "@/components/site/skullet";
 import { useMe } from "@/hooks/use-me";
 import { steamSignInUrl } from "@/lib/steam-sign-in";
@@ -174,7 +174,8 @@ function AccountLoadouts({
 }) {
 	const mine = useMyLoadouts();
 	const saved = useSavedLoadouts();
-	const failed = mine.error ?? saved.error;
+	// "Load more" says at the end of its own list that a further page failed.
+	const failed = firstLoadError(mine) ?? firstLoadError(saved);
 	if (failed) {
 		return (
 			<QueryError

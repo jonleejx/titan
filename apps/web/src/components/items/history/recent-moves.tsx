@@ -11,7 +11,11 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { ColouredText } from "@/components/name-tags/coloured-text";
 
-import { QueryError, QueryView } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryError,
+	QueryView,
+} from "@/components/site/query-state";
 import { RelativeTime } from "@/components/site/relative-time";
 import { api } from "@/lib/api-client";
 import { countLabel } from "@/lib/format";
@@ -113,7 +117,7 @@ export function RecentMoves({
 			>
 				Other copies
 			</h2>
-			{query.error ? (
+			{firstLoadError(query) ? (
 				<QueryError
 					className="bg-tint"
 					error={query.error}

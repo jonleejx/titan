@@ -5,7 +5,9 @@
 // pickers showed raw values ("0", "16") instead of "Loadout A" and "Trail".
 
 import { describe, expect, test } from "bun:test";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
+import { EquipPanel } from "./equip-panel";
 import { LoadoutChoice, SlotChoice } from "./equip-target";
 import {
 	equipLabel,
@@ -14,8 +16,14 @@ import {
 	suggestSlots,
 	wornText,
 } from "./equip-words";
-import { samplePreset } from "./sample-loadout";
-import type { ItemDef, LoadoutSlotDef, LoadoutSlotView } from "./types";
+import { sampleLoadout, samplePreset } from "./sample-loadout";
+import type {
+	ItemDef,
+	LoadoutPresetsResponse,
+	LoadoutSlotDef,
+	LoadoutSlotView,
+} from "./types";
+import { LOADOUT_KEY } from "./use-loadout";
 
 const def = (
 	slot: number,
@@ -119,6 +127,49 @@ describe("the loadout and slot pickers", () => {
 		expect(html).toContain("Use both slots");
 		expect(html.match(/aria-pressed="true"/g)).toHaveLength(3);
 		expect(render(EMOTES, [])).not.toContain("Use both slots");
+	});
+});
+
+describe("the step in the item window", () => {
+	/** The step once the read of the loadout ended as `state` says. */
+	const draw = (state: { data?: LoadoutPresetsResponse; error?: Error }) => {
+		const client = new QueryClient({
+			// The failed load is shown as it is, not started again.
+			defaultOptions: { queries: { retryOnMount: false } },
+		});
+		client
+			.getQueryCache()
+			.build(client, { queryKey: LOADOUT_KEY })
+			.setState({
+				data: state.data,
+				error: state.error ?? null,
+				status: state.error ? "error" : "success",
+			});
+		return renderToStaticMarkup(
+			<QueryClientProvider client={client}>
+				<EquipPanel
+					copy={{ id: "copy", itemId: "trail" }}
+					framed
+					onDone={() => undefined}
+					slots={[TRAIL]}
+				/>
+			</QueryClientProvider>
+		);
+	};
+	const DATA = sampleLoadout({ 1: [view(TRAIL)] }, { activePreset: 1 });
+
+	test("a loadout that did not load is never Loadout A", () => {
+		const html = draw({ error: new Error("busy") });
+		expect(html).toContain("load your loadout");
+		expect(html).toContain("Retry");
+		expect(html).not.toContain("Loadout A");
+	});
+
+	test("a loaded one stays when a later refresh fails", () => {
+		expect(draw({ data: DATA })).toContain("Equip in Loadout B, Trail");
+		const html = draw({ data: DATA, error: new Error("busy") });
+		expect(html).toContain("You use Loadout B now.");
+		expect(html).not.toContain("Retry");
 	});
 });
 

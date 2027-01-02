@@ -4,6 +4,7 @@ import { Button } from "@hype/ui/components/button";
 import { cn } from "@hype/ui/lib/utils";
 import { CopyIcon } from "lucide-react";
 import { useState } from "react";
+import { QueryError } from "@/components/site/query-state";
 import { useT } from "@/i18n/provider";
 import { toast } from "@/lib/toast";
 import { LoadoutChoice, nowInUse, SlotChoice } from "./equip-target";
@@ -107,6 +108,16 @@ export function EquipPanel({
 		});
 		onDone();
 	};
+	// Without the presets there is no loadout to name, and none to save in.
+	if (loadout.isLoadingError) {
+		return (
+			<QueryError
+				error={loadout.error}
+				onRetry={() => loadout.refetch()}
+				title={t("Couldn't load your loadout")}
+			/>
+		);
+	}
 	const body = (
 		<>
 			<LoadoutChoice
