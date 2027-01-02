@@ -3,6 +3,7 @@
 // at the start of setup (a round's setup, or on MvM the time between waves)
 // with a marker over the fort, a stock TF2 power core. During setup the fort
 // takes no damage and the clock holds; the fight starts when setup ends.
+// Never on Machine Attacks maps (#7009): there it stood in the way of the map's own bosses.
 //   PvP (#1274)  a race: each team defends its own fort on its side of the map
 //                and attacks the other; the fort that falls first loses, else
 //                the one with more health left when the clock runs out wins.
@@ -101,9 +102,9 @@ void SideQuestFort_OnMapStart()
 	{
 		PrecacheModel(SQ_FORT_MODEL, true);
 	}
-	else
+	if (!s_bSqFortModel || QL_IsMachineAttacks())
 	{
-		LogMessage("Team contract fort: no %s on this server, the fort contract does not run", SQ_FORT_MODEL);
+		LogMessage("Team contract fort: %s, the fort contract does not run", s_bSqFortModel ? "a Machine Attacks map (#7009)" : "no model on this server");
 	}
 	PrecacheSound(SQ_FORT_FALL_SOUND, true);
 	PrecacheSound(SQ_FORT_ALERT_SOUND, true);
@@ -138,7 +139,7 @@ bool SideQuestFort_InSetup()
 bool SideQuestFort_CanStart()
 {
 	bool mvm = QL_IsMvM();
-	return s_bSqFortModel && Titan_CanSpawnEntity()
+	return s_bSqFortModel && !QL_IsMachineAttacks() && Titan_CanSpawnEntity()
 		&& !SideQuest_WaitsForPlayers(GameRules_GetProp("m_bInWaitingForPlayers") != 0, mvm)
 		&& (!mvm || GameRules_GetRoundState() == RoundState_BetweenRounds) && SideQuestFort_InSetup();
 }
@@ -408,9 +409,9 @@ static bool SideQuestFort_Spawn(int team, const float spot[3], float yaw)
 /** The forts: one for g_iSqTeam, or in a race one a team on its own side. */
 bool SideQuestFort_Setup(char[] why, int maxlen)
 {
-	if (!s_bSqFortModel)
+	if (!s_bSqFortModel || QL_IsMachineAttacks())
 	{
-		FormatEx(why, maxlen, "no %s on this server", SQ_FORT_MODEL);
+		strcopy(why, maxlen, s_bSqFortModel ? "no fort on a Machine Attacks map (#7009)" : "no fort model on this server");
 		return false;
 	}
 	g_flSqFortFactor = SideQuest_FortFactor(g_cvSqFortDamage.FloatValue, SideQuestFort_X1000(), QL_IsMvM(), SideQuestFort_RobotScale());
