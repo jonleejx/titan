@@ -33,6 +33,7 @@
 #include <titan/settings>
 #include <titan/common/chat>
 #include <titan/version>
+#include <titan/common/effect-range>
 #include <titan/common/entity>
 #include <titan/common/setting>
 #include <titan/common/tag>

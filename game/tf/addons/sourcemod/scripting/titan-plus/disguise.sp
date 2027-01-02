@@ -232,6 +232,10 @@ public Action Hook_DisguiseTransmit(int entity, int viewer)
 	}
 	// Like the real ones: `hideEffects` is for the lost trails, Low Performance Mode for the Titan+ trail too.
 	bool trail = EntRefToEntIndex(s_iTrailCopy[spy]) == entity;
+	if (trail && Titan_IsEffectTooFar(spy, viewer))
+	{
+		return Plugin_Handled;
+	}
 	return (trail ? g_bLowPerformance[viewer] : g_bHideEffects[viewer]) ? Plugin_Handled : Plugin_Continue;
 }
 

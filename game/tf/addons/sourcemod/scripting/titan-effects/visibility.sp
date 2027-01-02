@@ -96,10 +96,11 @@ public Action Hook_VisibleToInstalled(int entity, int client)
 		? Plugin_Continue : Plugin_Handled;
 }
 
-/** Trails: also not for a player in Low Performance Mode. */
+/** Trails: also not for a player in Low Performance Mode, or far away (#3639). */
 public Action Hook_TrailTransmit(int entity, int client)
 {
 	Titan_LetHookDecide(entity);
 	return Effects_IsHuman(client) && !g_Settings[client].lowPerformance && Visible_HasMaterial(entity, client)
+		&& !Titan_IsEffectTooFar(GetEntPropEnt(entity, Prop_Send, "moveparent"), client)
 		? Plugin_Continue : Plugin_Handled;
 }

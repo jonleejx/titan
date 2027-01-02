@@ -154,8 +154,9 @@ public Action Hook_DisguiseTransmit(int entity, int viewer)
 	{
 		return Plugin_Handled;
 	}
-	// Like the real trail: not in Low Performance Mode.
-	return g_Settings[viewer].lowPerformance && EntRefToEntIndex(g_iTrailCopy[spy]) == entity ? Plugin_Handled : Plugin_Continue;
+	// Like the real trail: not in Low Performance Mode, and not far away.
+	return EntRefToEntIndex(g_iTrailCopy[spy]) == entity && (g_Settings[viewer].lowPerformance || Titan_IsEffectTooFar(spy, viewer))
+		? Plugin_Handled : Plugin_Continue;
 }
 
 static void Disguise_RemoveTrail(int spy)

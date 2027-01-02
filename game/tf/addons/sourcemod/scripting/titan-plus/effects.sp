@@ -77,10 +77,15 @@ static bool Effects_OwnerShown(int owner)
 /**
  * The Titan+ trail: not for a player in Low Performance Mode (#1646), like the item trails.
  * Its sprites are TF2's own, so outdated Titan content does not hide it (titan/lowperf.inc).
+ * Not from far away either (#3639). The lost trails have no such limit: their sparks would stay in the air (#4448).
  */
 public Action Hook_CustomTrailTransmit(int entity, int viewer)
 {
 	Effects_SetFlags(entity);
+	if (Titan_IsEffectTooFar(GetEntPropEnt(entity, Prop_Send, "moveparent"), viewer))
+	{
+		return Plugin_Handled;
+	}
 	return viewer > 0 && viewer <= MaxClients && g_bLowPerformance[viewer] ? Plugin_Handled : Plugin_Continue;
 }
 

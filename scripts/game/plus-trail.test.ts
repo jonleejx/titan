@@ -64,6 +64,41 @@ describe("the Titan+ trail in Low Performance Mode", () => {
 	});
 });
 
+describe("trails far away (#3639)", () => {
+	test("both trails and a Spy's copies of them are not sent from far away", () => {
+		for (const [file, hook, far] of [
+			[
+				"titan-plus/effects.sp",
+				"public Action Hook_CustomTrailTransmit(int entity, int viewer)",
+				'Titan_IsEffectTooFar(GetEntPropEnt(entity, Prop_Send, "moveparent"), viewer)',
+			],
+			[
+				"titan-plus/disguise.sp",
+				"public Action Hook_DisguiseTransmit(int entity, int viewer)",
+				"trail && Titan_IsEffectTooFar(spy, viewer)",
+			],
+			[
+				"titan-effects/visibility.sp",
+				"public Action Hook_TrailTransmit(int entity, int client)",
+				'!Titan_IsEffectTooFar(GetEntPropEnt(entity, Prop_Send, "moveparent"), client)',
+			],
+			[
+				"titan-effects/disguise.sp",
+				"public Action Hook_DisguiseTransmit(int entity, int viewer)",
+				"Titan_IsEffectTooFar(spy, viewer)",
+			],
+		] as const) {
+			expect(body(read(file), hook), file).toContain(far);
+		}
+	});
+
+	test("lost trails have no limit: their sparks would stay in the air (#4448)", () => {
+		expect(
+			body(EFFECTS, "public Action Hook_EffectTransmit(int entity, int viewer)")
+		).not.toContain("Titan_IsEffectTooFar");
+	});
+});
+
 describe("the Titan+ trail when the account changes", () => {
 	test("each load of the account checks the trail", () => {
 		const load = body(

@@ -34,6 +34,7 @@
 #include <titan/lowperf>
 #include <titan/common/chat>
 #include <titan/common/contentfile>
+#include <titan/common/effect-range>
 #include <titan/version>
 #include <titan/common/entity>
 #include <titan/effect-end>
