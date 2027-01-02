@@ -20,6 +20,7 @@ import {
 	TagIcon,
 	ZapIcon,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 
@@ -38,13 +39,11 @@ import { LiveBadge } from "./event-banner";
 import { TagList } from "./event-card";
 import { EventContracts } from "./event-contracts";
 import { EventCover } from "./event-cover";
-import { EventFeedback } from "./event-feedback";
 import { EventPack } from "./event-pack";
 import { EventPeople } from "./event-people";
 import { EventRange } from "./event-range";
 import { AddToCalendar, ShareEvent } from "./event-share";
 import { WhenRow, WhereRow } from "./event-when-where";
-import { ModerationToolbar } from "./moderation-toolbar";
 import { RsvpButtons } from "./rsvp-buttons";
 import type { EventDetail } from "./types";
 import {
@@ -57,6 +56,15 @@ import {
 	startsSoon,
 } from "./utils";
 import { ViewTracker } from "./view-tracker";
+
+/* Chunks of their own: most visits need neither the rating of an event that is
+   over nor the buttons of its host and staff (scripts/webperf/bundle-budget.ts). */
+const EventFeedback = dynamic(() =>
+	import("./event-feedback").then((m) => m.EventFeedback)
+);
+const ModerationToolbar = dynamic(() =>
+	import("./moderation-toolbar").then((m) => m.ModerationToolbar)
+);
 
 type Detail = EventDetail["event"];
 
@@ -281,6 +289,14 @@ function Rating({
 	) : null;
 }
 
+/** Edit, approve, delete: for who may do one of them, so the rest load no code. */
+function StaffButtons({ detail }: { detail: EventDetail }) {
+	const { canEdit, canModerate, isHost } = detail.permissions;
+	return canEdit || canModerate || isHost ? (
+		<ModerationToolbar detail={detail} />
+	) : null;
+}
+
 /** What this event brings: its effects, and the numbered name tags. */
 function perksOf({ agentTags, event }: EventDetail) {
 	const perks = eventEffects(event.tags).map((e) => ({
@@ -350,7 +366,7 @@ export function EventDetailView({ detail: loaded }: { detail: EventDetail }) {
 				<BackLink className="mb-0" href="/events">
 					Events
 				</BackLink>
-				<ModerationToolbar detail={detail} />
+				<StaffButtons detail={detail} />
 			</div>
 
 			{event.deleted ? (
