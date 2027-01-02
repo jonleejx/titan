@@ -2,7 +2,8 @@
 # that silently undoes a recent commit turns red here, also when it skipped the
 # Husky hook (the GitHub API, HUSKY=0). Only the newest waiting push gets a run,
 # and that run looks at every push since the last run that looked, one by one
-# (scripts/ci/replaced.ts, #991).
+# (scripts/ci/replaced.ts, #991). The same run looks for work taken from a pull
+# request without its author's name (scripts/ci/credit.ts, #6998).
 name: Undone work
 
 on:

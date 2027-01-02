@@ -9,7 +9,7 @@
 //     from there. Empty (none found, or GitHub did not answer): run the suite.
 //
 //   bun scripts/ci/replaced.ts undo <before> <commit>  (undo-check.yml)
-//     Runs undo.ts on every push since the last run that looked at them all,
+//     Runs undo.ts and credit.ts on every push since the last run that looked at them all,
 //     one push at a time: together, a push that undoes another one hides both.
 //
 //   bun scripts/ci/replaced.ts tested <workflow file> <step>  (tests on a game server)
@@ -22,6 +22,7 @@
 import { appendFileSync } from "node:fs";
 import { sleep, spawnSync } from "bun";
 
+import { creditMessage, uncreditedByPush } from "./credit";
 import { undoMessage, undoneByPush } from "./undo";
 
 /** The step of undo-check.yml that runs once every waiting push was compared. */
@@ -250,6 +251,11 @@ async function undo(before: string, commit: string) {
 		if (undone.length > 0) {
 			bad += 1;
 			console.error(undoMessage(undone));
+		}
+		const uncredited = await uncreditedByPush(from, to);
+		if (uncredited.length > 0) {
+			bad += 1;
+			console.error(creditMessage(uncredited));
 		}
 	}
 	const output = process.env.GITHUB_OUTPUT;

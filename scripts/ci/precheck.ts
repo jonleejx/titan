@@ -9,6 +9,8 @@
 //     pins: when the folder's install is older, one of its own in tmp (#656).
 //   - No file goes back to how it was before a recent commit on main, unless the
 //     message says so (undo.ts).
+//   - A commit that takes over a pull request names its author (credit.ts,
+//     #6998).
 //   - File length on the pushed files as committed (pure git).
 //   - The lists made from the game plugins are up to date, when the push can
 //     change them (generated.ts, #2132).
@@ -36,6 +38,7 @@ import { dirname, join, posix } from "node:path";
 import { text as readAll } from "node:stream/consumers";
 import { spawn, spawnSync } from "bun";
 import { API_LIST, apiListMessage, touchesApi } from "./api-list";
+import { creditMessage, uncreditedByPush } from "./credit";
 import { listsCheck, touchesLists } from "./generated";
 import { changeKey, hasPassed, rememberPass } from "./passed";
 import { parseChanges, undoMessage, undoneByPush } from "./undo";
@@ -245,6 +248,16 @@ async function undoCheck(span: { from: string; to: string }) {
 	return done("Undoes no recent work", undone.length === 0, started);
 }
 
+async function creditCheck(span: { from: string; to: string }) {
+	const started = performance.now();
+	const commits = await uncreditedByPush(span.from, span.to);
+	if (commits.length > 0) {
+		console.error(creditMessage(commits));
+	}
+	const label = "Names the authors of the work it takes over";
+	return done(label, commits.length === 0, started);
+}
+
 async function gameLists(span: { from: string; to: string }) {
 	const started = performance.now();
 	const ok = await listsCheck(span);
@@ -336,6 +349,7 @@ if (range === null) {
 }
 // All at the same time: starting git is the slow part on Windows.
 const undoes = undoCheck(range);
+const credits = creditCheck(range);
 const [raw, rules] = await Promise.all([
 	gitSoon([
 		"diff",
@@ -354,6 +368,9 @@ const pushed = new Set(changed);
 const linted = changed.filter((path) => LINTED.test(path));
 if (!(await undoes)) {
 	process.exit(1); // built on an older tree: the other checks would be wasted
+}
+if (!(await credits)) {
+	process.exit(1); // the message is not part of what passed before
 }
 const key = raw !== "" && rules !== "" ? changeKey(raw, rules) : "";
 const results: boolean[] = [];

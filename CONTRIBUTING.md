@@ -5,7 +5,8 @@
    scripts) and [docs/TESTING.md](docs/TESTING.md) (demo data, sessions,
    Playwright).
 2. Branch from `main`; open a pull request. Pull requests are squash-merged
-   and the branch is deleted after merge (docs/ops/ci.md).
+   and the branch is deleted after merge (docs/ops/ci.md). [Which file to
+   change](#which-file-to-change) lists the common ones.
 3. Before pushing: `bun run check`, `bun run check-types`,
    `bun run check:hygiene` and the tests of the packages you touched
    (`bun run test`, or `bun run test:e2e` for UI flows).
@@ -18,6 +19,48 @@
 5. Never commit secrets, `.env` files, game server credentials, compiled
    plugins outside `game/vendor/plugins.json`, or third-party binaries (they
    come from `game/vendor/lock.json`). See [SECURITY.md](SECURITY.md).
+
+## Which file to change
+
+Some of our game modes have a repository of their own. Change them there: the
+copy here is replaced by theirs.
+
+| You want to change | Repository and file |
+| --- | --- |
+| A Freak Fortress boss | [Freak-Fortress](https://github.com/titantf/Freak-Fortress/blob/main/CONTRIBUTING.md): `addons/sourcemod/configs/freak_fortress_2/<boss>.cfg` |
+| A weapon against the bosses | Freak-Fortress: `addons/sourcemod/configs/x10.vshff2.txt` |
+| A weapon of x10 | here: `game/tf/addons/sourcemod/configs/x10.default.txt` |
+| A weapon of x100, x1000 or x-1 | [Weapon-Multipliers](https://github.com/titantf/Weapon-Multipliers): `modes/<mode>/configs` |
+| A community weapon | [Custom-Weapons](https://github.com/titantf/Custom-Weapons/blob/main/CONTRIBUTING.md): `weapons/<class>/<weapon>.txt` |
+| A Slender Fortress boss or setting | [Slender-Fortress](https://github.com/titantf/Slender-Fortress-Modified-Versions/blob/master/CONTRIBUTING.md): `addons/sourcemod/configs/sf2` |
+| Zombie Mod | [Zombie-Mod](https://github.com/titantf/Zombie-Mod): `configs/zombiemod.cfg`, or the plugin in `scripting` |
+| Bowling | [Bowling](https://github.com/titantf/Bowling): `configs/bowling/maps.cfg`, or the plugin in `scripting` |
+| A subtitle of Machine Attacks | [Machine-Attacks-Subtitles](https://github.com/titantf/Machine-Attacks-Subtitles): `Updated/<mission>.cfg`, after `STYLE.md` |
+| The maps of a server | here: `game/server/rotations` |
+| Another plugin of our servers | here: `game/tf/addons/sourcemod/scripting` |
+| The website, its server, the launcher, the phone app | here: `apps/web`, `apps/server`, `apps/desktop`, `apps/native` |
+| The documentation | here: `apps/fumadocs/content/docs` |
+
+## Who gets the credit
+
+Everybody whose work is on `main` is in [CONTRIBUTORS.md](CONTRIBUTORS.md), on
+[titan.tf/contributors](https://titan.tf/contributors) and in `!credits` in
+game: also for an idea, a playtest or a report that led to a change.
+
+- **Merge the pull request as it is** where possible, and correct it in a
+  commit after it. The author then is the author of the commit.
+- **Taken over in our own commit?** It always has a `Co-authored-by` line for
+  everybody whose work is in it. The pre-push check and the workflow
+  [Undone work](.github/workflows/undo-check.yml) refuse a commit that names a
+  pull request without one (`scripts/ci/credit.ts`). For our own pull request,
+  write `Credit: <why nobody is named>`.
+- **Work that moves to another repository** keeps its commits with their real
+  authors.
+- **Somebody new** goes into `packages/contracts/src/contributors.ts`, with a
+  public link for every entry. Then run `bun scripts/contributors/write.ts`:
+  it makes `CONTRIBUTORS.md` and the list of `!credits`.
+- **Only public names and links.** A GitHub name and a Steam account are shown
+  together only when that person linked them in public.
 
 ## Working on an issue
 
@@ -39,11 +82,9 @@
 A merged pull request gives its author 3 contributor points on titan.tf, an
 issue closed as completed gives 1.
 
-- **Maintainers**: merge a contributor's pull request where possible and
-  correct it in a commit after it.
-- When you take its change onto `main` in your own commit instead, name the
-  author with `Co-authored-by`, close the pull request and put the label
-  `landed` on it. It then counts the same as a merged one, once.
+- When a maintainer takes the change onto `main` in their own commit, the pull
+  request is closed with the label `landed`. It then counts the same as a
+  merged one, once. The commit names the author (see "Who gets the credit").
 - No label when the change was already on `main` or was not used.
 - `duplicate`, `invalid`, `spam`, `wontfix` and `not planned` always win: an
   item with one of them never counts.
