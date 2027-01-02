@@ -1,0 +1,35 @@
+// The credits (#6998): CONTRIBUTORS.md follows the list, and nobody is on it
+// without a source.
+import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import {
+	CONTRIBUTORS,
+	MAKERS,
+	sourceLink,
+} from "../../packages/contracts/src/contributors";
+import { contributorsPage } from "../contributors/page";
+
+const ROOT = join(import.meta.dir, "..", "..");
+const ADDRESS = /^https:\/\/[\w.-]+\/\S+$/;
+
+test("CONTRIBUTORS.md is up to date: bun scripts/contributors/write.ts", () => {
+	const page = readFileSync(join(ROOT, "CONTRIBUTORS.md"), "utf8");
+	expect(page.replaceAll("\r\n", "\n")).toBe(contributorsPage());
+});
+
+test("everybody is listed once, and every line has a source", () => {
+	const ids = CONTRIBUTORS.map(({ id }) => id);
+	expect(new Set(ids).size).toBe(ids.length);
+	const sources = [
+		...CONTRIBUTORS.flatMap(({ work }) => work.map((item) => item.sources)),
+		...MAKERS.map(({ source }) => [source]),
+	];
+	for (const list of sources) {
+		expect(list.length).toBeGreaterThan(0);
+		for (const source of list) {
+			expect(sourceLink(source).href).toMatch(ADDRESS);
+		}
+	}
+});

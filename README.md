@@ -118,6 +118,8 @@ docs/ops/production.md.
 Read [docs/CONVENTIONS.md](docs/CONVENTIONS.md) before you change code, then
 [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues through [SECURITY.md](SECURITY.md).
 
+Thank you to everybody who helped: [CONTRIBUTORS.md](CONTRIBUTORS.md) has their names and their work.
+
 ## Useful links
 
 - [Website](https://titan.tf) · [Docs](https://titan.tf/docs)
