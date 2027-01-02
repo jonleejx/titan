@@ -1,13 +1,13 @@
 // titan-players: the pure half of !help: the credit of the stat-multiplier mods
 // (TF2x10, TF2x1000) and the pages of All commands. The texts of the other screens
 // and what each mode shows are in help_text.sp (#1562). The credit is shown once, under
-// !help > This server > "Who made x10" / "Who made x1000". The mods used to
+// !credits > "Who made x10" / "Who made x1000" (credits.sp). The mods used to
 // repeat it in chat every 5.5 minutes together with an ad for another
 // community's Steam group (/x10group, /x1000group); both are gone (#923).
 // No game calls here, so tests/test-titan-players.sp can include it.
 
 #define HELP_MOD_LEN 8
-#define HELP_CREDIT_LEN 256
+#define HELP_CREDIT_LEN 288
 
 /** Each mod's `<mode>` tag and the cvar its plugin creates (tf2x10.sp, tf2x1000.sp). */
 static const char g_sHelpModModes[][] = { "x1000", "x10" };
@@ -29,8 +29,9 @@ void Help_ModAt(int index, char[] mode, int modeLen, char[] cvar, int cvarLen)
 /**
  * The credit line of mod `mode` ("x10" or "x1000"), from the authors named
  * in the plugins' headers. False (and an empty line) for any other mode.
+ * `bosses`: this is a Freak Fortress server, whose balance is players' work (#6998).
  */
-bool Help_ModCredit(const char[] mode, char[] line, int maxlen)
+bool Help_ModCredit(const char[] mode, char[] line, int maxlen, bool bosses = false)
 {
 	line[0] = '\0';
 	if (!StrEqual(mode, "x10") && !StrEqual(mode, "x1000"))
@@ -38,6 +39,10 @@ bool Help_ModCredit(const char[] mode, char[] line, int maxlen)
 		return false;
 	}
 	Format(line, maxlen, "%s is the TF2%s mod: configs by UltiMario and Mr. Blue, plugin by Wliu, based on Isatis's and InvisGhost's code.", mode, mode);
+	if (bosses)
+	{
+		StrCat(line, maxlen, " The weapons and bosses of Freak Fortress are balanced by Sike, with weapon values by Jun.");
+	}
 	return true;
 }
 
@@ -78,7 +83,7 @@ static const int g_iHelpItemSection[] =
 	HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER,
 	HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER,
 	HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER,
-	HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER,
+	HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER, HELP_SECTION_SERVER,
 	HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM,
 	HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM, HELP_SECTION_MVM,
 	HELP_SECTION_PLUS, HELP_SECTION_PLUS, HELP_SECTION_PLUS, HELP_SECTION_PLUS, HELP_SECTION_PLUS, HELP_SECTION_PLUS, HELP_SECTION_PLUS,
@@ -103,7 +108,7 @@ static const char g_sHelpItemActions[][] =
 	"cmd:sm_loadout", "cmd:sm_shop", "cmd:sm_inv", "cmd:sm_search", "cmd:sm_chest", "cmd:sm_consumables", "cmd:sm_preset",
 	"cmd:sm_titles", "cmd:sm_store", "cmd:sm_outpost", "cmd:sm_offers", "run:sm_bal", "cmd:sm_exchange", "cmd:sm_profile", "cmd:sm_guild", "cmd:sm_invites",
 	"cmd:sm_party", "cmd:sm_wants", "cmd:sm_pc", "cmd:sm_drrecords",
-	"cmd:sm_pages", "cmd:sm_news", "run:sm_afk", "run:sm_seed", "run:sm_autoseed", "cmd:sm_rate", "run:sm_feedback",
+	"cmd:sm_pages", "cmd:sm_news", "run:sm_afk", "run:sm_seed", "run:sm_autoseed", "cmd:sm_rate", "run:sm_feedback", "cmd:sm_credits",
 	// MvM
 	"cmd:sm_missions", "cmd:sm_records", "cmd:sm_upgrades", "cmd:sm_buffs", "cmd:sm_times", "cmd:sm_perk", "run:sm_perks",
 	"cmd:sm_mvmc", "run:sm_chaos", "run:sm_hint", "run:sm_spell", "run:sm_spot", "run:sm_fastmode", "cmd:sm_mvmmod",
@@ -145,7 +150,7 @@ static const char g_sHelpItemLabels[][] =
 	"!profile [name]: See a player", "!guild: See your guild", "!invites: Your guild invites",
 	"!party: Play together", "!wants: Who wants to play what", "!pc: Chat of your party", "!drrecords: Fastest runners here", "!pages: Pages of our website",
 	"!news: The latest updates", "!afk: Mark yourself away", "!seed: Call more players here",
-	"!autoseed: Help fill servers", "!rate: Rate this map", "!feedback: Tell us about a map",
+	"!autoseed: Help fill servers", "!rate: Rate this map", "!feedback: Tell us about a map", "!credits: Who helped build Titan",
 	// MvM
 	"!missions: MvM missions", "!records: MvM records and stars", "!upgrades: Buy upgrades", "!buffs: Spend spare MvM cash", "!times: Wave times and records",
 	"!perk: Pick your gauntlet perk", "!perks: Your gauntlet perks", "!mvmc: Bonus goals of this map", "!chaos: Vote for Chaos mode",

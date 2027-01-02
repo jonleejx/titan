@@ -283,7 +283,7 @@ static HelpItem g_HelpItems[] =
 	{ HelpPage_Server, HelpWhen_Always, "Suggest a map or mode", "cmd:sm_nominate" },
 	{ HelpPage_Server, HelpWhen_Always, "Maps on this server", "maps" },
 	{ HelpPage_Server, HelpWhen_Always, "Weapons turned off here", "cmd:sm_weaponbans" },
-	{ HelpPage_Server, HelpWhen_Mod, "Who made %s", "credit" },
+	{ HelpPage_Server, HelpWhen_Always, "Who helped build Titan", "cmd:sm_credits" },
 
 	{ HelpPage_Upgrades, HelpWhen_Mvm, "Choose what is bought first", "cmd:sm_upgradeorder" },
 	{ HelpPage_Upgrades, HelpWhen_Mvm, "Buy upgrades for me: %s", "run:sm_autoupgrade" },

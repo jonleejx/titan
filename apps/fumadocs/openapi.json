@@ -61787,6 +61787,14 @@
 				"x-required-role": "user"
 			}
 		},
+		"/api/social/contributors": {
+			"get": {
+				"operationId": "get_api_social_contributors",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"players":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"avatar":{"type":"string"},"level":{"type":"number"},"name":{"type":"string"},"rebirths":{"type":"number"},"steamId":{"type":"string"}},"required":["avatar","level","name","steamId"],"additionalProperties":{}}}},"required":["players"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["social"],
+				"summary": "The player cards of the people on the Contributors page, by GitHub account id; only of those who show their GitHub link on a public profile"
+			}
+		},
 		"/api/social/counts": {
 			"get": {
 				"operationId": "get_api_social_counts",

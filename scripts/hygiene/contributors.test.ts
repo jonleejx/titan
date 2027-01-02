@@ -11,14 +11,27 @@ import {
 	sourceLink,
 } from "../../packages/contracts/src/contributors";
 import { UPDATE_SLUG_RE } from "../../packages/contracts/src/updates-limits";
-import { contributorsPage } from "../contributors/page";
+import { creditsData } from "../contributors/game";
+import { FILES } from "../contributors/write";
 
 const ROOT = join(import.meta.dir, "..", "..");
+const ASCII = /^[\t\n -~]+$/;
 const ADDRESS = /^https:\/\/[\w.-]+\/\S+$/;
 
-test("CONTRIBUTORS.md is up to date: bun scripts/contributors/write.ts", () => {
-	const page = readFileSync(join(ROOT, "CONTRIBUTORS.md"), "utf8");
-	expect(page.replaceAll("\r\n", "\n")).toBe(contributorsPage());
+test.each(FILES)(
+	"%s is up to date: bun scripts/contributors/write.ts",
+	(path, content) => {
+		const file = readFileSync(join(ROOT, path), "utf8");
+		expect(file.replaceAll("\r\n", "\n")).toBe(content());
+	}
+);
+
+test("!credits names everybody, in characters TF2 can show", () => {
+	const data = creditsData();
+	for (const { name } of [...CONTRIBUTORS, ...MAKERS]) {
+		expect(data).toContain(name);
+	}
+	expect(data).toMatch(ASCII);
 });
 
 test("an update names the people whose work is in it", () => {
