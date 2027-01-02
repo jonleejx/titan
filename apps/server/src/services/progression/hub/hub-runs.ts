@@ -56,11 +56,11 @@ export const RECENT_RUNS = 20;
 
 /**
  * Who a card says it is from. A side contract is a solo, daily-capped extra:
- * no author or guild line. Its seeded author once stood for the viewer's
+ * no author or guild line, like a hatch contract (#5430). Its seeded author once stood for the viewer's
  * guild (#980); any other author is shown as is.
  */
 function authorOf(info: ContractInfo, look: Lookups): string {
-	if (info.category === "side") {
+	if (info.category === "side" || info.category === "egg") {
 		return "";
 	}
 	return info.author === SIDE_CONTRACT_AUTHOR ? look.guildAuthor : info.author;
@@ -111,7 +111,7 @@ function fromInfo(
 		scoreGoal: info.scoreGoal,
 		tasks: tasks.map((t) => hubTaskOf(t, look)),
 		tier: info.tier,
-		...(info.guildOnly ? {} : { wantId: id }),
+		...(info.guildOnly || info.category === "egg" ? {} : { wantId: id }),
 	};
 }
 
@@ -153,6 +153,22 @@ function teamParts(
 	};
 }
 
+/**
+ * What a hatch contract (#5430) has not: a time limit, fees and a way to drop
+ * it here. The player takes its egg back in the incubator.
+ */
+const hatchParts = (info: ContractInfo): Partial<HubContract> =>
+	info.category === "egg"
+		? {
+				deadline: null,
+				dropFeeCents: null,
+				dropFees: undefined,
+				graceEndsAt: null,
+				lateFeeCents: 0,
+				timeLimitSeconds: null,
+			}
+		: {};
+
 function runCard(
 	run: RunRow & { acceptedAt: Date },
 	info: ContractInfo,
@@ -188,6 +204,7 @@ function runCard(
 		status,
 		timeLimitSeconds: info.timeLimit,
 		...teamParts(run),
+		...hatchParts(info),
 	};
 }
 

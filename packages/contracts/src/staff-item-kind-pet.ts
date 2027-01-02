@@ -6,6 +6,7 @@
 import { PET_EGG_ITEM_TYPE, PET_FOOD_ITEM_TYPE } from "./pets";
 import { PET_FOOD_KEYS, petFoodFunction } from "./pets/care";
 import { PET_EGG_KEYS, petEggFunction } from "./pets/eggs";
+import { SPECIAL_EGG_KEYS, specialEggFunction } from "./pets/special-eggs";
 import type { ItemKindDef } from "./staff-item-kinds";
 
 export const PET_FOOD_FUNCTION_FORMAT = new RegExp(
@@ -21,7 +22,7 @@ export const PET_FOOD_ITEM_KIND: ItemKindDef = {
 };
 
 export const PET_EGG_FUNCTION_FORMAT = new RegExp(
-	`^(?:${PET_EGG_KEYS.map(petEggFunction).join("|")})$`
+	`^(?:${[...PET_EGG_KEYS.map(petEggFunction), ...SPECIAL_EGG_KEYS.map(specialEggFunction)].join("|")})$`
 );
 
 export const PET_EGG_ITEM_KIND: ItemKindDef = {

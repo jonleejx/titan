@@ -5,10 +5,14 @@
 // Run: bun test src/services/game/economy/egg-drops.test.ts
 import { describe, expect, test } from "bun:test";
 import {
+	EGG_DROPS,
 	EGG_PLAY_MINUTES,
 	PET_EGGS_PER_DAY,
+	SPECIAL_EGG_RARER,
+	SPECIAL_EGGS_PER_DAY,
 } from "@hype/contracts/pets/egg-drops";
 import { type PetEggKey, petEggFunction } from "@hype/contracts/pets/eggs";
+import { specialEggFunction } from "@hype/contracts/pets/special-eggs";
 import {
 	GamePlayerStateModel,
 	InventoryItemModel,
@@ -206,6 +210,64 @@ describe("the daily limit", () => {
 		expect(await eggsHeld(A)).toBe(PET_EGGS_PER_DAY);
 		expect(await find("mission", new Date("2026-12-27T00:00:00Z"))).toBe(1);
 		expect(await eggsHeld(A)).toBe(PET_EGGS_PER_DAY + 1);
+	});
+});
+
+describe("a special egg (#5430)", () => {
+	const special = { pick: () => "contractRobot" as const, roll: () => 0 };
+	const find = async (sim: SimServer, draws: EggDraws, receivedAt: Date) => {
+		const { result } = await asEvent(
+			sim,
+			(ctx) => dropEggs(ctx, "mission", [A], draws),
+			{ receivedAt }
+		);
+		return result.map(({ key }) => key);
+	};
+	const noon = new Date("2026-12-26T12:00:00Z");
+
+	test("comes on top of another egg, or alone, and is in the inventory", async () => {
+		const sim = await playing();
+		expect(await find(sim, { ...always(), special }, noon)).toEqual([
+			"rare",
+			"contractRobot",
+		]);
+		const nextDay = new Date("2026-12-27T00:00:00Z");
+		expect(await find(sim, { ...never, special }, nextDay)).toEqual([
+			"contractRobot",
+		]);
+		const { userId } = await playerOf(A);
+		const item = await StoreItemModel.findOne({
+			function: specialEggFunction("contractRobot"),
+		}).lean();
+		expect(
+			await InventoryItemModel.countDocuments({ itemId: item?._id, userId })
+		).toBe(2);
+	});
+
+	test("has a daily count of its own", async () => {
+		const sim = await playing();
+		const found: string[] = [];
+		for (let at = 0; at < PET_EGGS_PER_DAY + 1; at += 1) {
+			// biome-ignore lint/performance/noAwaitInLoops: one chance after the other
+			found.push(...(await find(sim, { ...always(), special }, noon)));
+		}
+		expect(found.filter((key) => key === "rare")).toHaveLength(
+			PET_EGGS_PER_DAY
+		);
+		expect(found.filter((key) => key === "contractRobot")).toHaveLength(
+			SPECIAL_EGGS_PER_DAY
+		);
+	});
+
+	test("is rolled that much rarer than another egg", async () => {
+		const sim = await playing();
+		const most: number[] = [];
+		const roll = (_min: number, max: number) => {
+			most.push(max);
+			return 1;
+		};
+		await find(sim, { ...never, special: { ...special, roll } }, noon);
+		expect(most).toEqual([EGG_DROPS.mission.oneIn * SPECIAL_EGG_RARER]);
 	});
 });
 

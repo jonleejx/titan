@@ -32,7 +32,7 @@ const familyPetSchema = z.object({
 	unusual: z.object({ id: z.number(), name: z.string() }).nullable(),
 });
 
-const bredEggSchema = z.object({
+export const bredEggSchema = z.object({
 	id: z.string(),
 	paidAt: z.string(),
 	parents: z.array(familyPetSchema),

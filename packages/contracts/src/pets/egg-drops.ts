@@ -2,6 +2,7 @@
 // one, and which. The game server rolls on these numbers, and the catalogue
 // and the docs are written from them.
 import { PET_EGG_KEYS, type PetEggKey } from "./eggs";
+import type { SpecialEggKey } from "./special-eggs";
 
 /** Eggs one player can find in a UTC day, from all sources together. */
 export const PET_EGGS_PER_DAY = 3;
@@ -94,6 +95,70 @@ export const EGG_DROPS: Readonly<Record<EggSource, EggDrop>> = {
 		},
 	},
 };
+
+/** Special eggs (#5430) one player can find in a UTC day, apart from the others. */
+export const SPECIAL_EGGS_PER_DAY = 1;
+
+/** A special egg comes this much less often than another egg, by a roll of its own. */
+export const SPECIAL_EGG_RARER = 10;
+
+/** Which special egg it is, out of 1000. Robots give Robot Contract Eggs most often. */
+export const SPECIAL_EGG_WEIGHTS: Readonly<
+	Record<EggSource, Readonly<Record<SpecialEggKey, number>>>
+> = {
+	container: {
+		contractPocket: 300,
+		contractRobot: 100,
+		incubatorEpic: 170,
+		incubatorLegendary: 30,
+		incubatorRare: 400,
+	},
+	legendDefeat: {
+		contractPocket: 150,
+		contractRobot: 250,
+		incubatorEpic: 300,
+		incubatorLegendary: 200,
+		incubatorRare: 100,
+	},
+	legendRobot: {
+		contractPocket: 50,
+		contractRobot: 500,
+		incubatorEpic: 200,
+		incubatorLegendary: 100,
+		incubatorRare: 150,
+	},
+	mission: {
+		contractPocket: 50,
+		contractRobot: 500,
+		incubatorEpic: 150,
+		incubatorLegendary: 50,
+		incubatorRare: 250,
+	},
+	play: {
+		contractPocket: 300,
+		contractRobot: 100,
+		incubatorEpic: 170,
+		incubatorLegendary: 30,
+		incubatorRare: 400,
+	},
+	specialRobot: {
+		contractPocket: 50,
+		contractRobot: 500,
+		incubatorEpic: 150,
+		incubatorLegendary: 50,
+		incubatorRare: 250,
+	},
+};
+
+/** This special egg drops from `source` one time in this many. */
+export const specialEggOneIn = (
+	source: EggSource,
+	key: SpecialEggKey
+): number =>
+	Math.round(
+		(EGG_DROPS[source].oneIn * SPECIAL_EGG_RARER * 1000) /
+			SPECIAL_EGG_WEIGHTS[source][key]
+	);
 
 /** The sources in plain words: a title, and when the chance comes. */
 export const EGG_SOURCE_WORDS: Readonly<

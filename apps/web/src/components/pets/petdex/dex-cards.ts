@@ -8,9 +8,13 @@ import {
 	petAddedOn,
 	petIsNew,
 } from "@hype/contracts/pets/dex";
-import { PET_EGG_POOLS } from "@hype/contracts/pets/egg-pools";
+import {
+	PET_EGG_POOLS,
+	SPECIAL_EGG_POOLS,
+} from "@hype/contracts/pets/egg-pools";
 import { PET_EGG_KEYS } from "@hype/contracts/pets/eggs";
 import { petSlug } from "@hype/contracts/pets/picture";
+import { SPECIAL_EGG_KEYS } from "@hype/contracts/pets/special-eggs";
 import { EGG_SPECIES, type PetSpecies } from "@hype/contracts/pets/species";
 import { cache } from "react";
 
@@ -27,6 +31,12 @@ export const eggsOf = ({ id }: Pick<PetSpecies, "id">) =>
 		PET_EGG_POOLS[key].species.some((species) => species.id === id)
 	);
 
+/** The incubator and contract eggs (#5430) that can give the species. */
+export const specialEggsOf = ({ id }: Pick<PetSpecies, "id">) =>
+	SPECIAL_EGG_KEYS.filter((key) =>
+		SPECIAL_EGG_POOLS[key].species.some((species) => species.id === id)
+	);
+
 /** Every card; `counted` is null while the counts are not known. */
 export function dexCards(counted: readonly PetDexNumbers[] | null): DexCard[] {
 	const numbers = new Map(counted?.map((entry) => [entry.id, entry]));
@@ -34,7 +44,7 @@ export function dexCards(counted: readonly PetDexNumbers[] | null): DexCard[] {
 		const { id, name } = species;
 		return {
 			added: petAddedOn(id),
-			eggs: eggsOf(species),
+			eggs: [...eggsOf(species), ...specialEggsOf(species)],
 			exist: counted && (numbers.get(id)?.exist ?? 0),
 			id,
 			isNew: petIsNew(id),

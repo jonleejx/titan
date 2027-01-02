@@ -675,7 +675,7 @@ Result:
 | `card` | `card:65f1c0ffee0000000000abcd` | yes | handler | Progress of a challenge card the player plays (`<runId>` = `cards.items[].id`), with the same caps and refusals as `challenge`. At the goal the card is completed (notice `cards.completed`); nothing is paid. |
 | `challenge` | `challenge:65f1c0ffee0000000000abcd`, `challenge:65f1c0ffee0000000000abcd:0` | yes | handler | `challenge:<userChallengeId>` — law points toward one of the player's active challenges; `challenge:<userChallengeId>:<n>` toward its objective at `objectives.<n>` when it has several. Capped at the goal; completion grants the challenge rewards and, when the set requirement is reached, the set bonus (notice `challenges.completed`). Rate-capped per law module class (120/min count modules, 50 000/min magnitude modules; play_time 1/min, distance and distance_air 120/min). |
 | `community` | `community:65f1c0ffee0000000000abcd` | no | handler | `community:<weekId>` — law points toward the current weekly community challenge: `$inc` of the week's progress and the player's contribution in one transaction. Reaching the goal completes the week (challenges `completeCommunityChallenge`, after commit). |
-| `contract` | `contract:65f1c0ffee0000000000abcd:65f1c0ffee0000000000abce` | yes | handler | `contract:<runId>:<taskId>` — progress of one task of one of the player's active contracts. Task contracts: law points, capped at the task goal. Score contracts: qualifying hits; each hit adds the task's CP to the run score (capped at the contract goal). Completion → status `complete` (notice `contracts.completed`); rewards on `contracts.turnIn`. |
+| `contract` | `contract:65f1c0ffee0000000000abcd:65f1c0ffee0000000000abce` | yes | handler | `contract:<runId>:<taskId>` — progress of one task of one of the player's active contracts. Task contracts: law points, capped at the task goal. Score contracts: qualifying hits; each hit adds the task's CP to the run score (capped at the contract goal). Completion → status `complete` (notice `contracts.completed`); rewards on `contracts.turnIn`. A hatch contract (category `egg`) is gone at its completion (notice `contracts.eggReady`): its egg can then be opened. |
 
 ## XP reasons
 
@@ -3512,7 +3512,8 @@ Hot paths: `contracts.active.score`, `contracts.active.tasks.*.progress`, `contr
               "enum": [
                 "job",
                 "side",
-                "class"
+                "class",
+                "egg"
               ]
             },
             "contractId": {
@@ -4561,7 +4562,8 @@ Hot paths: `contracts.active.score`, `contracts.active.tasks.*.progress`, `contr
             "enum": [
               "job",
               "side",
-              "class"
+              "class",
+              "egg"
             ]
           },
           "contractId": {

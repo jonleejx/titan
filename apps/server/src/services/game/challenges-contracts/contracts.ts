@@ -70,7 +70,10 @@ export async function applyAccept(
 		{ session: ctx.session, upsert: true }
 	);
 	const held = await openRuns(userId, ctx.session);
-	const running = held.filter((r) => r.status === "active").length;
+	// A hatch contract (#5430) takes no place.
+	const running = held.filter(
+		(r) => r.status === "active" && r.category !== "egg"
+	).length;
 	const places = await contractPlaces(userId, ctx.occurredAt, ctx.session);
 	if (running >= places) {
 		ctx.reject("ALREADY_ACTIVE", placesTaken(places));
@@ -175,12 +178,21 @@ export async function applyAbandon(
 	const run = await ContractRunModel.findOneAndUpdate(
 		{ _id: payload.runId, status: "active", userId },
 		{ $set: { status: "abandoned" } },
-		{ projection: { acceptedAt: 1, contractId: 1 }, session: ctx.session }
+		{
+			projection: { acceptedAt: 1, category: 1, contractId: 1 },
+			session: ctx.session,
+		}
 	).lean();
 	if (!run?.acceptedAt) {
 		ctx.reject(
 			"NOT_ACTIVE",
 			"Unable to abandon contract as you are not on one."
+		);
+	}
+	if (run.category === "egg") {
+		ctx.reject(
+			"HATCH_CONTRACT",
+			"This contract hatches your egg. Take the egg back on titan.tf/pets/incubator to stop it."
 		);
 	}
 	const info = (await contractInfos([run.contractId], ctx.session)).get(

@@ -168,6 +168,16 @@ export const PET_BATTLE_ROWS = [
 	"159|Tank Carrier|44|64",
 	"160|Owl|52|46",
 	"161|Pebbles the Penguin|42|50",
+	"162|Grim Tweeter|60|42",
+	"163|Space Hamster Hammy|48|45",
+	"164|Polar Pal|56|50",
+	"165|Catcher's Companion|47|45",
+	"166|Mecha-Medes|48|54",
+	"167|Beep Boy|45|50",
+	"168|Aim Assistant|63|45",
+	"169|Pocket Heavy|56|52",
+	"170|Pocket Pardner|52|50",
+	"171|Pocket Momma|42|52",
 ] as const;
 
 export interface PetBattleStats {

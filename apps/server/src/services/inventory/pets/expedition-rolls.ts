@@ -11,7 +11,7 @@ import {
 	expeditionPay,
 } from "@hype/contracts/pets/expeditions";
 import { type RandomSource, rollPetGenes } from "@hype/contracts/pets/genes";
-import { EGG_SPECIES, petSpecies } from "@hype/contracts/pets/species";
+import { COMMON_SPECIES, petSpecies } from "@hype/contracts/pets/species";
 import { pick, pickWeighted } from "@hype/db/lib/fair";
 
 import type { NumberedPet } from "./bred-pets";
@@ -68,7 +68,7 @@ export function rollTrip(
 		rule.eggOneIn !== null &&
 		hits(random, petHours, rule.eggOneIn) > 0;
 	const weights = expeditionEggWeights(place.level);
-	const wild = pick(EGG_SPECIES);
+	const wild = pick(COMMON_SPECIES);
 	return {
 		log: expeditionLog(
 			{

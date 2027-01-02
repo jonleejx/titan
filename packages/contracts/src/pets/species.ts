@@ -1,6 +1,7 @@
 // Pet species by their number in pets.cfg (#1608). The data is in
 // ./species-rows, which a test keeps equal to that file.
 import type { PetFoodKey } from "./care";
+import { SPECIAL_EGG_SPECIES_IDS } from "./special-eggs";
 import { PET_SPECIES_ROWS } from "./species-rows";
 
 /** Sizes in percent of the `modelscale` in pets.cfg. */
@@ -61,6 +62,18 @@ const WITHOUT_PICTURE: ReadonlySet<number> = new Set<number>();
 export const EGG_SPECIES: readonly PetSpecies[] = [
 	...PET_SPECIES.values(),
 ].filter(({ id }) => !WITHOUT_PICTURE.has(id));
+
+const SPECIAL: ReadonlySet<number> = new Set(
+	Object.values(SPECIAL_EGG_SPECIES_IDS).flat()
+);
+
+/** Whether only a special egg gives this species (#5430). */
+export const isSpecialSpecies = (id: number): boolean => SPECIAL.has(id);
+
+/** The species the other eggs and expeditions have: all but those. */
+export const COMMON_SPECIES: readonly PetSpecies[] = EGG_SPECIES.filter(
+	({ id }) => !SPECIAL.has(id)
+);
 
 /** The species of a pets.cfg number, or null when there is none. */
 export const petSpecies = (id: number): PetSpecies | null =>

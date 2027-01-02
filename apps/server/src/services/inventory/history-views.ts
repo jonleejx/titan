@@ -49,6 +49,7 @@ const NO_TESTS = { via: { $ne: TEST_VIA } };
 const HELD_BY: Readonly<Record<string, ItemState>> = {
 	collection: "collected",
 	expedition: "away",
+	incubator: "away",
 	stadium: "away",
 };
 

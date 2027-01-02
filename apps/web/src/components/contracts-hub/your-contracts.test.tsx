@@ -50,6 +50,29 @@ describe("yourContracts", () => {
 		expect(placesTaken(sampleHub(NOW, "ready").contracts)).toBe(0);
 		expect(placesTaken(sampleHub(NOW, "five").contracts)).toBe(5);
 	});
+
+	test("the contract of a pet egg is held too, and takes no place (#5430)", () => {
+		const hub = sampleHub(NOW, "taken");
+		const [first] = yourContracts(hub.contracts, NOW);
+		if (!first) {
+			throw new Error("The sample holds no contract");
+		}
+		const egg = { ...first, id: "egg", kind: "egg" as const };
+		const contracts = [...hub.contracts, egg];
+		expect(yourContracts(contracts, NOW).map((c) => c.id)).toContain("egg");
+		expect(placesTaken(contracts)).toBe(placesTaken(hub.contracts));
+		const page = renderToStaticMarkup(
+			<QueryClientProvider client={new QueryClient()}>
+				<YourContracts
+					actions={actions}
+					hub={{ ...hub, contracts: [egg] }}
+					nowMs={NOW}
+				/>
+			</QueryClientProvider>
+		);
+		expect(page).toContain('href="/pets/incubator"');
+		expect(page).toContain("See the egg");
+	});
 });
 
 describe("placesFull", () => {

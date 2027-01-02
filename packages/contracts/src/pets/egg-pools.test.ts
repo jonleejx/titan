@@ -6,10 +6,16 @@ import {
 	PET_EGG_POOLS,
 	petEggPool,
 	SHOP_EGG_POOL,
+	SPECIAL_EGG_POOLS,
 } from "./egg-pools";
 import { PET_EGG_KEYS, petEggFunction, petEggOf } from "./eggs";
 import { PET_RARITIES, PET_RARITY_ODDS, type PetRarity } from "./genes";
-import { EGG_SPECIES } from "./species";
+import {
+	SPECIAL_EGG_KEYS,
+	SPECIAL_EGG_SPECIES_IDS,
+	specialEggFunction,
+} from "./special-eggs";
+import { COMMON_SPECIES, EGG_SPECIES } from "./species";
 
 const idsOf = (key: (typeof PET_EGG_KEYS)[number]) =>
 	PET_EGG_POOLS[key].species.map(({ id }) => id);
@@ -17,7 +23,8 @@ const idsOf = (key: (typeof PET_EGG_KEYS)[number]) =>
 describe("egg pools", () => {
 	test("every species is in exactly one list", () => {
 		const listed = PET_EGG_KEYS.flatMap((key) => EGG_SPECIES_IDS[key]);
-		expect(listed.toSorted((a, b) => a - b)).toEqual(
+		const special = Object.values(SPECIAL_EGG_SPECIES_IDS).flat();
+		expect([...listed, ...special].toSorted((a, b) => a - b)).toEqual(
 			EGG_SPECIES.map(({ id }) => id).toSorted((a, b) => a - b)
 		);
 	});
@@ -67,8 +74,20 @@ describe("egg pools", () => {
 			Rare: 140,
 			Uncommon: 270,
 		});
-		expect(SHOP_EGG_POOL.species).toEqual(EGG_SPECIES);
+		expect(SHOP_EGG_POOL.species).toEqual(COMMON_SPECIES);
 	});
+
+	test.each([...SPECIAL_EGG_KEYS])(
+		"%s gives only pets that no other egg has (#5430)",
+		(key) => {
+			const { odds, species } = SPECIAL_EGG_POOLS[key];
+			expect(petEggPool(specialEggFunction(key))).toBe(SPECIAL_EGG_POOLS[key]);
+			expect(PET_RARITIES.reduce((sum, r) => sum + odds[r], 0)).toBe(1000);
+			expect(species.length).toBeGreaterThan(0);
+			const common = new Set(COMMON_SPECIES.map(({ id }) => id));
+			expect(species.filter(({ id }) => common.has(id))).toEqual([]);
+		}
+	);
 
 	test("an egg names its pool by the function of its item", () => {
 		for (const key of PET_EGG_KEYS) {

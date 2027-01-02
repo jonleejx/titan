@@ -40,7 +40,7 @@ import { cmpId, compareDefs, idDirection } from "./grid-order";
 import type { HistoryViewer } from "./history-players";
 import { type DetailsCopy, itemDetails, type OwnState } from "./item-details";
 import { BOOK_REF } from "./item-gateway-book";
-import { STADIUM_REF, TRIP_REF } from "./item-gateway-trip";
+import { INCUBATOR_REF, STADIUM_REF, TRIP_REF } from "./item-gateway-trip";
 import { oid } from "./owned-counts";
 import { type OwnedDef, ownedStacks } from "./owned-defs";
 import { type PageFilters, pageDefs } from "./page-filters";
@@ -347,7 +347,7 @@ export async function inventorySummary(userId: Id) {
 			deleted: false,
 			locked: true,
 			"lockRef.refType": {
-				$nin: [BOOK_REF, STADIUM_REF, TRIP_REF, "GuildPool"],
+				$nin: [BOOK_REF, INCUBATOR_REF, STADIUM_REF, TRIP_REF, "GuildPool"],
 			},
 			userId,
 		}),

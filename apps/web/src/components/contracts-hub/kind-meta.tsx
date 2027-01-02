@@ -1,6 +1,7 @@
 import { cn } from "@hype/ui/lib/utils";
 import {
 	BriefcaseIcon,
+	EggIcon,
 	type LucideIcon,
 	SwordsIcon,
 	TargetIcon,
@@ -51,6 +52,15 @@ export const KIND: Record<
 		label: "Class",
 		plural: "Class",
 		text: "light-dark(oklch(0.502 0.161 23.5), oklch(0.745 0.127 24.7))",
+	},
+	// Started from a pet egg (#5430), not taken from the board.
+	egg: {
+		color: "var(--accent-pink)",
+		Icon: EggIcon,
+		ink: DARK_INK,
+		label: "Hatch",
+		plural: "Hatch contracts",
+		text: "light-dark(oklch(0.548 0.154 357), oklch(0.7 0.185 357))",
 	},
 	job: {
 		color: "var(--accent-orange)",

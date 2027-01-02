@@ -137,7 +137,10 @@ async function quests(ids: readonly Id[], now: Date): Promise<Wanted> {
 /** Market, side and class contracts; a player's own while it can be taken. */
 async function staffContracts(ids: readonly Id[], now: Date): Promise<Wanted> {
 	const infos = await contractInfos(ids, undefined, true);
-	const open = [...infos.values()].filter((info) => !info.guildOnly);
+	// A pet egg's contract (#5430) is the player's own: nobody can look for it.
+	const open = [...infos.values()].flatMap(({ category, ...info }) =>
+		info.guildOnly || category === "egg" ? [] : [{ ...info, category }]
+	);
 	const [tasks, jobs] = await Promise.all([
 		tasksByOwner({
 			contractId: { $in: open.map(({ id }) => id) },

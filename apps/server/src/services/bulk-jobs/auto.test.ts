@@ -11,6 +11,8 @@ import {
 	spyOn,
 	test,
 } from "bun:test";
+import { PET_EGG_ITEM_TYPE } from "@hype/contracts/pets";
+import { specialEggFunction } from "@hype/contracts/pets/special-eggs";
 import {
 	BulkJobDropModel,
 	BulkJobModel,
@@ -53,6 +55,7 @@ const { awardHeld, holdFromInventory } = await import(
 	"../inventory/item-gateway-hold"
 );
 const { unwrapCopy, wrapCopy } = await import("../inventory/item-gateway-wrap");
+const { makeItem } = await import("../inventory/inventory.fixtures");
 const { grantItems } = await import("../inventory/testing");
 const { sweepArrivals } = await import("./auto");
 const { chestsHandler } = await import("./chests");
@@ -116,6 +119,16 @@ describe("with the setting on", () => {
 			})
 		).toBe(1);
 		expect(await chatLines()).toEqual([expect.stringMatching(ONE_EGG)]);
+	});
+
+	test("a special egg stays closed until the player opens it (#5430)", async () => {
+		const owner = await playerWith("autoHatchEggs");
+		const egg = await makeItem({
+			function: specialEggFunction("incubatorRare"),
+			type: PET_EGG_ITEM_TYPE,
+		});
+		await grantItems(owner, egg._id);
+		await expectClosed(owner, egg._id);
 	});
 
 	test("many at once are one job and one chat line", async () => {

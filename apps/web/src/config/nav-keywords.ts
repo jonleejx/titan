@@ -162,6 +162,12 @@ const KEYWORDS: Record<string, string[]> = {
 	"/pets": ["pets", "pet book", "species", "pet eggs", "new pets"],
 	"/pets/breeding": ["breed pets", "pet eggs", "family tree"],
 	"/pets/expeditions": ["pet trips", "send pets out"],
+	"/pets/incubator": [
+		"incubator eggs",
+		"contract eggs",
+		"special eggs",
+		"hatch eggs",
+	],
 	"/pets/leaderboards": ["pets leaderboard", "rarest pets", "pet levels"],
 	"/pets/mine": ["manage pets", "feed pets"],
 	"/pets/stadiums": ["pet battles", "pet stadium", "gym"],

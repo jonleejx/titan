@@ -5,7 +5,8 @@
 // and each run moves on its own, once per event. A run whose needed steps are
 // done still counts the bonus steps that pay credits (#1795), until it is
 // turned in or its time runs out. A side run that expired before its last
-// points arrived counts those made in time (#2968).
+// points arrived counts those made in time (#2968). A hatch contract (#5430) is
+// gone at its end: what is left of it is an egg that is ready.
 import type { mongoose } from "@hype/db";
 import { ContractRunModel } from "@hype/db";
 import { CONTRACT_FEES, scoreHitCap } from "@hype/game-contract";
@@ -35,6 +36,7 @@ import {
 	type TaskRow,
 	tasksByOwner,
 } from "./contract-info";
+import { finishHatchContract } from "./hatch-contracts";
 import { refuseTasks } from "./place-refusals";
 import { playerJobsAllowed } from "./player-jobs";
 import { bonusCentsOf, stepDone, stepsComplete } from "./steps";
@@ -229,23 +231,25 @@ async function openJobs(ctx: EventCtx, jobs: readonly Job[]) {
 
 /**
  * What a Contract Booster and a worn pet make of a counted number, by run.
- * Neither works on a player job: its author pays for the whole of it.
+ * Neither works on a player job, whose author pays for the whole of it, nor on
+ * the contract of an egg (#5430).
  */
 async function growthOn(
 	ctx: EventCtx,
 	jobs: readonly Job[]
 ): Promise<(held: HeldRun) => (n: number) => number> {
-	const own = jobs.some(({ held }) => !held.info.player);
+	const grows = ({ info }: HeldRun) => !info.player && info.category !== "egg";
+	const own = jobs.some(({ held }) => grows(held));
 	const boost =
 		own && ctx.userId
 			? await contractBoostOf(ctx.userId as Id, ctx.session)
 			: null;
 	const tenths = own ? await petTenths(ctx, ctx.userId, "contracts") : 0;
-	return ({ info, run }) => {
-		if (info.player) {
+	return (held) => {
+		if (!grows(held)) {
 			return (n) => n;
 		}
-		const factor = boostsRun(boost, run._id, ctx.occurredAt) ? 2 : 1;
+		const factor = boostsRun(boost, held.run._id, ctx.occurredAt) ? 2 : 1;
 		return (n) => {
 			const boosted = boostDelta(n, factor);
 			return boosted + petExtra(boosted, tenths);
@@ -353,6 +357,10 @@ async function showRun(
 	const { held, paths, tasks } = job;
 	const { info, run } = held;
 	const steamId = ctx.steamId as string;
+	if (complete && info.category === "egg") {
+		await finishHatchContract(ctx, run._id, info.name);
+		return;
+	}
 	if (complete) {
 		reportCompletion(ctx, run, info, tasks.length);
 		if (!info.player) {

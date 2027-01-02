@@ -248,3 +248,27 @@ void Actions_OnTurnInResult(const char[] steamId64, TitanEventStatus status, con
 		ConTracker_Open(client);
 	}
 }
+
+/**
+ * notice `contracts.eggReady` { runId, name, egg }: a hatch contract is done and
+ * its run is gone (#5430). No law codes: it is no finished job.
+ */
+void Actions_OnEggReady(int client, JSONObject data)
+{
+	if (!Contracts_IsHuman(client) || data == null)
+	{
+		return;
+	}
+	char runId[32], egg[96];
+	data.GetString("runId", runId, sizeof(runId));
+	data.GetString("egg", egg, sizeof(egg));
+	TitanAPI_SanitizeRemoteText(egg, sizeof(egg));
+	if (!Titan_GoalConfirmed(client, runId))
+	{
+		Contracts_PlayComplete(client, 0); // not heard at the goal (#1516)
+	}
+	Titan_PrintToChat(client, "Your " ... TITAN_CONTRACT_NAME ... " is ready to hatch. Open it on titan.tf/pets/incubator.", egg[0] != '\0' ? egg : "pet egg");
+	Places_Close(client, runId);
+	Panel_Refresh(client);
+	Actions_Refresh(client);
+}

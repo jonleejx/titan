@@ -4,6 +4,7 @@
 // chest or egg of a player who turned the setting on; the bulk jobs open them
 // (../bulk-jobs/auto.ts). What the player had before is never in that list.
 import { PET_EGG_ITEM_TYPE } from "@hype/contracts/pets";
+import { specialEggOfItem } from "@hype/contracts/pets/special-eggs";
 import { AutoOpeningModel, ProfileModel, StoreItemModel } from "@hype/db";
 
 import { isChestFunction } from "./catalog";
@@ -30,13 +31,16 @@ interface AutoSettings {
 	autoOpenChests?: boolean;
 }
 
-/** What opens by itself: no Time Capsule, and no egg that summons a boss. */
+/**
+ * What opens by itself: no Time Capsule, no egg that summons a boss, and no
+ * special egg (#5430), which its player starts and opens.
+ */
 function kindOf(item: {
 	function?: string | null;
 	type?: string | null;
 }): AutoKind | null {
 	if (item.type === PET_EGG_ITEM_TYPE) {
-		return "eggs";
+		return specialEggOfItem(item) ? null : "eggs";
 	}
 	const fn = item.function ?? "";
 	return isChestFunction(fn) && fn !== TIME_CAPSULE_FUNCTION ? "chests" : null;

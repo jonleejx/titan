@@ -5,6 +5,7 @@ import { afterEach, describe, expect, mock, test } from "bun:test";
 import type { PetBookResponse } from "@hype/contracts/pets/api";
 import type { PetBreedingResponse } from "@hype/contracts/pets/breeding-api";
 import type { ExpeditionsResponse } from "@hype/contracts/pets/expeditions-api";
+import type { PetIncubatorResponse } from "@hype/contracts/pets/incubator-api";
 import type { StadiumDetail } from "@hype/contracts/pets/stadiums-api";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -17,6 +18,7 @@ import { seenAt } from "@/lib/page-answer";
 
 import { useBredEgg } from "./breeding/breeding-api";
 import { useExpeditions } from "./expeditions/expeditions-api";
+import { useIncubator } from "./incubator/incubator-api";
 import { PETS_KEY } from "./pet-api";
 import { usePetBook } from "./petdex/use-pet-book";
 import { useCallPetBack, useStadium } from "./stadiums/stadiums-api";
@@ -65,6 +67,14 @@ describe("an old answer that Back brings again keeps its age", () => {
 		seenAt(answer, OLD);
 		const { client } = open(() => useBredEgg(answer, true));
 		const state = client.getQueryState([...PETS_KEY, "breeding"]);
+		expect(state?.dataUpdatedAt).toBe(OLD);
+	});
+
+	test("in the incubator", () => {
+		const answer = {} as PetIncubatorResponse;
+		seenAt(answer, OLD);
+		const { client } = open(() => useIncubator(answer));
+		const state = client.getQueryState([...PETS_KEY, "incubator"]);
 		expect(state?.dataUpdatedAt).toBe(OLD);
 	});
 

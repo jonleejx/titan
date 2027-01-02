@@ -25,6 +25,7 @@ export const petSpeciesBySlug = (slug: string): PetSpecies | null =>
 const PET_BATCHES: readonly { day: string; first: number; last: number }[] = [
 	{ day: "2026-12-17", first: 1, last: 137 },
 	{ day: "2026-12-23", first: 138, last: 161 },
+	{ day: "2027-01-01", first: 162, last: 171 },
 ];
 
 /** The day a species was added ("2026-12-23"), or null when no line has it. */

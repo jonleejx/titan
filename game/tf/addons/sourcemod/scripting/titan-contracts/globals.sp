@@ -62,7 +62,7 @@ enum struct ContractState
 	char name[96];
 	char description[192];
 	char author[64];
-	char category[16];    // "job", "class" or "side" (side: solo daily extra, no author shown)
+	char category[16];    // "job", "class", "side" or "egg" (side: solo daily extra, egg: hatches a pet egg; both without author)
 	int level;
 	bool scoreMode;
 	int goal;
@@ -374,14 +374,14 @@ int Contracts_Now()
 	return g_bApi ? TitanAPI_Now() : GetTime();
 }
 
-/** The completion sound of a contract of `level`. */
+/** The completion sound of a contract of `level` (0: the contract of a pet egg, #5430). */
 void Contracts_PlayComplete(int client, int level)
 {
 	if (Objective_IsHalloween())
 	{
 		EmitSoundToClient(client, SND_COMPLETE_HALLOWEEN);
 	}
-	else if (level >= 1 && level <= 5)
+	else if (level >= 0 && level <= 5)
 	{
 		EmitSoundToClient(client, level <= 2 ? SND_COMPLETE_NOVICE : (level <= 4 ? SND_COMPLETE_ADVANCED : SND_COMPLETE_EXPERT));
 	}

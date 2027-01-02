@@ -7,6 +7,7 @@
 // of species is not in it.
 import { PET_EGG_ITEM_TYPE } from "../pets";
 import type { PetRarity } from "./genes";
+import { specialEggFunction, specialEggOf } from "./special-eggs";
 
 /** The eggs players find, the plainest first. Keys never change. */
 export const PET_EGG_KEYS = [
@@ -56,6 +57,10 @@ export function publicEggFunction(item: {
 	function?: string | null;
 	type?: string | null;
 }): string | null {
-	const key = item.type === PET_EGG_ITEM_TYPE ? petEggOf(item.function) : null;
-	return key && petEggFunction(key);
+	if (item.type !== PET_EGG_ITEM_TYPE) {
+		return null;
+	}
+	const special = specialEggOf(item.function);
+	const key = petEggOf(item.function);
+	return special ? specialEggFunction(special) : key && petEggFunction(key);
 }

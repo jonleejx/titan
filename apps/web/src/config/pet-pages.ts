@@ -1,5 +1,6 @@
 import {
 	EggIcon,
+	HourglassIcon,
 	MapIcon,
 	PawPrintIcon,
 	SwordsIcon,
@@ -29,6 +30,15 @@ export const PET_PAGES: NavChild[] = [
 		icon: EggIcon,
 		id: "inventory.breeding",
 		title: "Pet breeding",
+	},
+	{
+		// #5430: what hatches is random, as with every egg.
+		adultOnly: true,
+		auth: true,
+		href: "/pets/incubator",
+		icon: HourglassIcon,
+		id: "pets.incubator",
+		title: "Incubator",
 	},
 	{
 		auth: true,

@@ -32,7 +32,7 @@ import { credit } from "@hype/db/lib/wallet";
 import { rewardPayload } from "../core/notification-rewards";
 import { notify } from "../core/notifications";
 import { logGameError } from "../game/core/log";
-import { rollEgg } from "../game/economy/egg-drops";
+import { rollEgg, rollSpecialEgg } from "../game/economy/egg-drops";
 import { itemRefs, recordFound } from "../inventory/found";
 import { grantItems } from "../inventory/items";
 import {
@@ -166,14 +166,21 @@ async function payOne(
 			at: now,
 			session,
 		});
-		if (egg) {
+		const special = await rollSpecialEgg(share.steamId, "legendDefeat", {
+			at: now,
+			session,
+		});
+		for (const found of [egg, special]) {
+			if (!found) {
+				continue;
+			}
 			rolls.push({
 				amount: null,
 				inventoryId: null,
-				itemId: egg.itemId,
+				itemId: found.itemId,
 				kind: "item",
-				name: egg.name,
-				quality: egg.quality,
+				name: found.name,
+				quality: found.quality,
 			});
 		}
 		const drops = bestFirst(rolls);

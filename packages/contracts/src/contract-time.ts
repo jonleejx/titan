@@ -19,8 +19,12 @@ const YEAR = 365 * DAY;
 
 /* --------------------------------- clocks ---------------------------------- */
 
-/** job: the restocking board. side: short, free to drop, no late fee. class: ranked, level-gated. */
-export const CONTRACT_CATEGORIES = ["job", "side", "class"] as const;
+/**
+ * job: the restocking board. side: short, free to drop, no late fee. class:
+ * ranked, level-gated. egg: hatches a pet egg (#5430), started from the egg; no
+ * place, no time limit, no fee and no reward of its own.
+ */
+export const CONTRACT_CATEGORIES = ["job", "side", "class", "egg"] as const;
 export type ContractCategory = (typeof CONTRACT_CATEGORIES)[number];
 
 /** Class contract ranks, lowest first. */
@@ -44,7 +48,7 @@ export const CONTRACT_GRACE_SECONDS = 172_800;
 
 export interface ContractClock {
 	deadlineMs: number;
-	/** Null: the run ends at the deadline at no cost (side contracts). */
+	/** Null: nothing is ever charged (side and hatch contracts). */
 	graceEndsAtMs: number | null;
 }
 
@@ -61,7 +65,7 @@ export function contractClock(input: {
 	return {
 		deadlineMs,
 		graceEndsAtMs:
-			input.category === "side"
+			input.category === "side" || input.category === "egg"
 				? null
 				: deadlineMs + CONTRACT_GRACE_SECONDS * SECOND,
 	};

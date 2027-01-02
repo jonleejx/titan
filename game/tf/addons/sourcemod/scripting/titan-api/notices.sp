@@ -163,6 +163,11 @@ static bool Notices_LateText(const char[] kind, JSONObject data, char[] out, int
 		Notices_Text(data, "name", name, sizeof(name));
 		FormatEx(out, maxlen, "Your contract '%s' is complete. Turn it in for the rewards.", name);
 	}
+	else if (StrEqual(kind, "contracts.eggReady"))
+	{
+		Notices_Text(data, "egg", name, sizeof(name));
+		FormatEx(out, maxlen, "Your %s is ready to hatch. Open it on titan.tf/pets/incubator.", name);
+	}
 	else if (StrEqual(kind, "teamcontracts.rewarded"))
 	{
 		int xp = data.HasKey("xp") && !data.IsNull("xp") ? data.GetInt("xp") : 0;

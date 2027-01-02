@@ -30,6 +30,7 @@ import { PET_EARNED_TITLE_KEYS } from "./earned-titles";
 import { PET_EGG_KEYS, petEggFunction } from "./eggs";
 import { PET_GENDERS } from "./gender";
 import { PET_MOODS, PET_PERKS, PET_RARITIES } from "./genes";
+import { SPECIAL_EGG_KEYS, specialEggFunction } from "./special-eggs";
 
 /** Longer than any name a pet can have; the name check gives the real answer. */
 const NAME_BODY_MAX = 200;
@@ -188,7 +189,10 @@ export const publicPetResponseSchema = z.object({
 /** Query of `GET /api/pets/odds`. */
 export const petOddsQuerySchema = z.object({
 	egg: z
-		.enum(PET_EGG_KEYS.map(petEggFunction) as [string, ...string[]])
+		.enum([
+			...PET_EGG_KEYS.map(petEggFunction),
+			...SPECIAL_EGG_KEYS.map(specialEggFunction),
+		] as [string, ...string[]])
 		.optional(),
 });
 

@@ -78,6 +78,7 @@ import { partnerRoutes } from "./partner";
 import { petsRoutes } from "./pets";
 import { petsBreedingRoutes } from "./pets-breeding";
 import { petsExpeditionsRoutes } from "./pets-expeditions";
+import { petsIncubatorRoutes } from "./pets-incubator";
 import { petsStadiumsRoutes } from "./pets-stadiums";
 import { playRoutes } from "./play";
 import { playerContractsRoutes } from "./player-contracts";
@@ -181,8 +182,12 @@ export const apiRoutes = new Hono<AppEnv>()
 	// Hatching is a random opening, as chests are, and so is breeding; the rest is not.
 	.use("/pets/hatch/*", arcadeGate)
 	.use("/pets/breeding/*", arcadeGate)
+	// Starting and hatching a special egg; taking one back is for everyone.
+	.use("/pets/incubator", arcadeGate)
+	.use("/pets/incubator/:id/hatch", arcadeGate)
 	.route("/pets", petsBreedingRoutes)
 	.route("/pets", petsExpeditionsRoutes)
+	.route("/pets", petsIncubatorRoutes)
 	.route("/pets", petsStadiumsRoutes)
 	.route("/pets", petsRoutes)
 	.route("/weapons", weaponRoutes)

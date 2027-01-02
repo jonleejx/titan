@@ -61,7 +61,7 @@ describe("the parts of a pet", () => {
 
 describe("pets.cfg movement and animations", () => {
 	test("every pet has its three animations and no setting twice", () => {
-		expect(PETS).toHaveLength(161);
+		expect(PETS).toHaveLength(171);
 		for (const { keys, number } of PETS) {
 			const names = keys
 				.map(([key]) => key)

@@ -60,11 +60,11 @@ static void Panel_Show(int client, int n, int rank)
 	TitanHud_SetPanelLine(client, PANEL_OWNER, TITAN_TRACK_ORDER(rank), text);
 }
 
-/** "Market Contract from Saxton Hale"; a side contract has no giver (#62). */
+/** "Market Contract from Saxton Hale"; a side contract (#62) and a hatch contract have no giver. */
 static void Panel_Kind(int client, int n, char[] out, int maxlen)
 {
 	Progress_Label(client, n, out, maxlen);
-	if (!ConTracker_IsSide(client, n) && g_Contract[client][n].author[0] != '\0')
+	if (!ConTracker_IsSide(client, n) && !ConTracker_IsEgg(client, n) && g_Contract[client][n].author[0] != '\0')
 	{
 		Format(out, maxlen, "%s from %s", out, g_Contract[client][n].author);
 	}
@@ -81,8 +81,8 @@ static void Panel_Objective(int client, int n, int limit, char[] out, int maxlen
 }
 
 /**
- * Name and giver, the objective as the website words it (#981), the time, the
- * progress: an empty line between them (#1588) and one at the end, so the
+ * Name and giver, the objective as the website words it (#981), the time (a
+ * hatch contract has none), the progress: an empty line between them (#1588) and one at the end, so the
  * blocks below stand apart (#889).
  */
 static void Panel_Text(int client, int n, int limit, char[] text, int maxlen)
@@ -98,6 +98,12 @@ static void Panel_Text(int client, int n, int limit, char[] text, int maxlen)
 	else if (g_Contract[client][n].status == CONTRACT_STATUS_TURNING_IN)
 	{
 		FormatEx(text, maxlen, "%s %s\n%s\n%s \n[ TURNING IN... ]\n \n", g_Contract[client][n].name, stars, giver, objective);
+	}
+	else if (ConTracker_IsEgg(client, n))
+	{
+		char progress[160], bar[160];
+		Format_Progress(client, n, progress, sizeof(progress), bar, sizeof(bar));
+		FormatEx(text, maxlen, "%s\n%s\n%s \n%s%s\n \n", g_Contract[client][n].name, giver, objective, progress, bar);
 	}
 	else
 	{
@@ -153,7 +159,14 @@ static void Panel_Offer(int client, int n, int rank)
 		char time[32], progress[96], bar[64];
 		Objective_TimeToString(left < 0 ? -left : left, time, sizeof(time));
 		Format_Progress(client, n, progress, sizeof(progress), bar, sizeof(bar));
-		FormatEx(state, sizeof(state), "%s(%s%s)", progress, left <= 0 ? "Overdue " : "", time);
+		if (ConTracker_IsEgg(client, n))
+		{
+			strcopy(state, sizeof(state), progress);
+		}
+		else
+		{
+			FormatEx(state, sizeof(state), "%s(%s%s)", progress, left <= 0 ? "Overdue " : "", time);
+		}
 	}
 	FormatEx(block, sizeof(block), "%s %s\n%s\n%s \n%s\n \n", g_Contract[client][n].name, stars, kind, objective, state);
 	TitanHud_OfferPanelLine(client, PANEL_OWNER, g_Contract[client][n].runId, rank, percent, true, block);

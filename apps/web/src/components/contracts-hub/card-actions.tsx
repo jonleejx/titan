@@ -9,8 +9,9 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@hype/ui/components/dialog";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, EggIcon } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useState } from "react";
 
 import { GetCurrencyButton } from "@/components/commerce/swap/get-currency-button";
@@ -140,5 +141,20 @@ export function ReportAction({
 				/>
 			) : null}
 		</>
+	);
+}
+
+/** A hatch contract (#5430) pays its egg: that is opened in the incubator. */
+export function SeeEgg() {
+	return (
+		<Button
+			className="w-full"
+			nativeButton={false}
+			render={<Link href="/pets/incubator" />}
+			variant="secondary"
+		>
+			<EggIcon />
+			See the egg
+		</Button>
 	);
 }

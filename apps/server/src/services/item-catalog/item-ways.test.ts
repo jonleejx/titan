@@ -2,6 +2,7 @@
 // parts of the reward, chest and history sources. No database.
 import { describe, expect, test } from "bun:test";
 import { findFlairItem } from "@hype/contracts/flair-catalog";
+import { EGG_SOURCES } from "@hype/contracts/pets/egg-drops";
 import { LOOKALIKE_IDS } from "@hype/contracts/pose-lookalikes";
 import {
 	SITE_FLAIR_IDS,
@@ -179,6 +180,18 @@ describe("itemWays", () => {
 		);
 		// The one the shop sells is not found.
 		expect(egg("").filter((way) => way.href === "/drops")).toEqual([]);
+	});
+
+	test("a special egg drops from everything that gives eggs (#5430)", () => {
+		const fn = "PetEgg_incubatorRare";
+		const { ways } = itemWays(doc({ function: fn, type: "Pet Egg" }), NOW);
+		const drops = ways.filter((way) => way.href === "/drops");
+		expect(drops).toHaveLength(EGG_SOURCES.length);
+		expect(
+			drops.find((way) => way.label === "Found while playing")?.detail
+		).toBe(
+			"This egg 1 time in 1,250, every 10 minutes on a team, never while AFK"
+		);
 	});
 
 	test("a retired reward says it was one", () => {

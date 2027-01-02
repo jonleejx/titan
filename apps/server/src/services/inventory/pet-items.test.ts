@@ -16,6 +16,11 @@ import {
 	PET_EGG_RARITY,
 	petEggOf,
 } from "@hype/contracts/pets/eggs";
+import {
+	SPECIAL_EGG_KEYS,
+	SPECIAL_EGGS,
+	specialEggOf,
+} from "@hype/contracts/pets/special-eggs";
 import { itemKindOf } from "@hype/contracts/staff-item-kinds";
 import { mongoose, StoreItemModel } from "@hype/db";
 
@@ -31,6 +36,7 @@ import {
 	PET_ITEMS_ON_SALE_ID,
 	putPetItemsOnSaleOnce,
 	releasePetItems,
+	SPECIAL_EGG_ITEMS,
 } from "./pet-items";
 
 /** What play earns at the base rate: 1 gem per 3 active minutes, $0.30 a gem. */
@@ -38,7 +44,8 @@ const CREDIT_CENTS_PER_HOUR = 600;
 const PUBLIC = join(import.meta.dir, "../../../../../apps/web/public");
 const eggs = PET_ITEMS.filter((item) => item.type === "Pet Egg");
 const foods = PET_ITEMS.filter((item) => item.type === "Pet Food");
-const ALL = [...PET_ITEMS, ...FOUND_EGGS];
+const DROPPED = [...FOUND_EGGS, ...SPECIAL_EGG_ITEMS];
+const ALL = [...PET_ITEMS, ...DROPPED];
 const onSale = () => StoreItemModel.countDocuments(inShopFilter());
 
 setupInventoryDatabase();
@@ -67,7 +74,7 @@ describe("pet items", () => {
 		for (const item of foods) {
 			expect(itemKindOf(item.type, item.function)).toBe("petFood");
 		}
-		for (const item of [...eggs, ...FOUND_EGGS]) {
+		for (const item of [...eggs, ...DROPPED]) {
 			expect(itemKindOf(item.type, item.function)).toBe("petEgg");
 		}
 	});
@@ -85,13 +92,23 @@ describe("pet items", () => {
 		}
 	});
 
+	test("a special egg of each kind, in its own name and quality (#5430)", () => {
+		expect(SPECIAL_EGG_ITEMS.map((egg) => specialEggOf(egg.function))).toEqual([
+			...SPECIAL_EGG_KEYS,
+		]);
+		for (const [at, key] of SPECIAL_EGG_KEYS.entries()) {
+			const { name, rarity } = SPECIAL_EGGS[key];
+			expect(SPECIAL_EGG_ITEMS[at]).toMatchObject({ name, quality: rarity });
+		}
+	});
+
 	test("found eggs can drop and are in no shop", async () => {
 		await StoreItemModel.deleteMany({});
 		await releasePetItems();
-		const found = { legacyId: { $in: FOUND_EGGS.map((egg) => egg.legacyId) } };
+		const found = { legacyId: { $in: DROPPED.map((egg) => egg.legacyId) } };
 		expect(
 			await StoreItemModel.countDocuments({ ...found, retiredAt: null })
-		).toBe(FOUND_EGGS.length);
+		).toBe(DROPPED.length);
 		expect(
 			await StoreItemModel.countDocuments({
 				$and: [found, inShopFilter(), { price: { $gt: 0 } }],

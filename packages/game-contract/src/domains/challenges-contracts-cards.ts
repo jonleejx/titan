@@ -195,3 +195,9 @@ export const CardGameObjectives = z.object({
 	),
 });
 export type CardGameObjectives = z.infer<typeof CardGameObjectives>;
+
+/**
+ * Notice sent when a hatch contract is done (#5430): `{ runId, name, egg }`,
+ * the contract and the egg that can be opened now. Its run is gone by then.
+ */
+export const CONTRACTS_EGG_READY_NOTICE = "contracts.eggReady";

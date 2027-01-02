@@ -3,8 +3,10 @@
 import type { InventoryRow } from "@hype/contracts/inventory";
 import { PET_EGG_ITEM_TYPE, PET_FOOD_ITEM_TYPE } from "@hype/contracts/pets";
 import { petFoodOf } from "@hype/contracts/pets/care";
+import { specialEggOfItem } from "@hype/contracts/pets/special-eggs";
 import { isPetTitleItemType } from "@hype/contracts/pets/title-item";
 import { EggIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { ToolCard } from "@/components/tool-items/tool-cards";
@@ -12,6 +14,7 @@ import { useFlags } from "@/hooks/use-flags";
 
 import { EggOddsNote } from "./egg-odds-note";
 import { HatchDialog } from "./hatch-dialog";
+import { StartEggDialog } from "./incubator/start-egg-dialog";
 import { PetCare } from "./pet-care";
 import { UseOnPet } from "./use-on-pet";
 import { usePetsShown } from "./use-pets-shown";
@@ -24,17 +27,49 @@ interface PetPanelProps {
 	stays?: boolean;
 }
 
+/** A special egg you own (#5430): it is started, and hatches later. */
+function SpecialEggCard({ item, onDone }: PetPanelProps) {
+	const [open, setOpen] = useState(false);
+	const router = useRouter();
+	return (
+		<ToolCard
+			icon={<EggIcon aria-hidden className="size-5 shrink-0" />}
+			name={item.name}
+			onUse={() => setOpen(true)}
+			text="Start it, and hatch it when it is ready. You see the odds first."
+			use="See odds and start"
+		>
+			<StartEggDialog
+				egg={item}
+				eggId={item.id}
+				onOpenChange={setOpen}
+				onStarted={() => {
+					onDone();
+					router.push("/pets/incubator");
+				}}
+				open={open}
+			/>
+		</ToolCard>
+	);
+}
+
 /** An egg you own. Players under 18 cannot hatch one, as with a chest. */
-function EggCard({ item, onDone }: PetPanelProps) {
+function EggCard(props: PetPanelProps) {
+	const { item, onDone } = props;
 	const [open, setOpen] = useState(false);
 	const { minor } = useFlags();
-	return minor ? (
-		<div className="space-y-3">
-			<p className="text-muted-foreground text-sm">
-				You must be 18 or older to hatch an egg.
-			</p>
-			<EggOddsNote fn={item.function} type={item.type} />
-		</div>
+	if (minor) {
+		return (
+			<div className="space-y-3">
+				<p className="text-muted-foreground text-sm">
+					You must be 18 or older to hatch an egg.
+				</p>
+				<EggOddsNote fn={item.function} type={item.type} />
+			</div>
+		);
+	}
+	return specialEggOfItem(item) ? (
+		<SpecialEggCard {...props} />
 	) : (
 		<ToolCard
 			icon={<EggIcon aria-hidden className="size-5 shrink-0" />}

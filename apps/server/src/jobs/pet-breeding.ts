@@ -1,13 +1,17 @@
-// Bred pet eggs (#2017), every five minutes: whoever has one that is ready to
-// hatch is told, once per egg. Hatching itself is the player's press on the
-// site, so a missed run delays only the notification.
+// Bred pet eggs (#2017) and eggs in the incubator (#5430), every five minutes:
+// whoever has one that is ready to hatch is told, once per egg. Hatching itself
+// is the player's press on the site, so a missed run delays only the
+// notification.
 import { tellReadyEggs } from "../services/inventory/pets/breeding";
+import { tellReadyIncubators } from "../services/inventory/pets/incubator-ready";
 import { defineJob } from "./types";
 
 export const petBreedingJob = defineJob({
 	name: "pet-breeding",
 	async run(ctx) {
-		const told = await tellReadyEggs(ctx.signal);
+		const told =
+			(await tellReadyEggs(ctx.signal)) +
+			(await tellReadyIncubators(ctx.signal));
 		if (told > 0) {
 			ctx.log("told players that their egg is ready", { told });
 		}

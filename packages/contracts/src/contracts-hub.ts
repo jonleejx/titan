@@ -146,7 +146,7 @@ export const ClassTierSchema = z.enum(CLASS_TIERS);
 
 /**
  * job, side, class: contracts (one at a time). quest: a Titan Law quest (up
- * to 5). challenge: a challenge pack (its challenges are the tasks).
+ * to 5). challenge: a challenge pack. egg: hatches a pet egg (#5430).
  */
 export const ContractKindSchema = z.enum([
 	...CONTRACT_CATEGORIES,

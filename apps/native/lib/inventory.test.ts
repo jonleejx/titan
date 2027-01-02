@@ -1,6 +1,10 @@
 /// <reference types="bun" />
 import { describe, expect, test } from "bun:test";
 import { GIFT_WRAP_FUNCTION } from "@hype/contracts/gift-wrap";
+import {
+	type SpecialEggKey,
+	specialEggFunction,
+} from "@hype/contracts/pets/special-eggs";
 
 import {
 	canList,
@@ -74,6 +78,23 @@ describe("itemElsewhere", () => {
 		]) {
 			expect(itemElsewhere(used, null, NOW)?.button).toBe("Use on titan.tf");
 		}
+	});
+
+	test("a special egg is started first, not hatched (#5430)", () => {
+		const egg = (key: SpecialEggKey) =>
+			itemElsewhere(
+				{ ...item, function: specialEggFunction(key), type: "Pet Egg" },
+				null,
+				NOW
+			);
+		expect(egg("incubatorRare")).toEqual({
+			button: "Start on titan.tf",
+			note: "This egg needs time in your incubator. You start it on the website.",
+		});
+		expect(egg("contractRobot")).toEqual({
+			button: "Start on titan.tf",
+			note: "This egg hatches when you finish its contract. You start it on the website.",
+		});
 	});
 
 	test("a present is unwrapped first, whatever is inside", () => {

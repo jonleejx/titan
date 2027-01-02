@@ -20,6 +20,10 @@ import type {
 import { petEggFunction, petEggOf } from "@hype/contracts/pets/eggs";
 import type { AwayPetsResponse } from "@hype/contracts/pets/mine";
 import {
+	specialEggFunction,
+	specialEggOf,
+} from "@hype/contracts/pets/special-eggs";
+import {
 	keepPreviousData,
 	useMutation,
 	useQuery,
@@ -111,14 +115,15 @@ export const usePetLooks = (enabled: boolean) =>
  * are about to be shown. Without one: the egg the shop sells.
  */
 export function usePetOdds(enabled: boolean, fn?: string | null) {
-	const egg = petEggOf(fn);
+	const key = petEggOf(fn);
+	const special = specialEggOf(fn);
+	const egg = special
+		? specialEggFunction(special)
+		: key && petEggFunction(key);
 	return useQuery({
 		enabled,
 		queryFn: () =>
-			api.get<PetOddsResponse>(
-				"/api/pets/odds",
-				egg ? { egg: petEggFunction(egg) } : undefined
-			),
+			api.get<PetOddsResponse>("/api/pets/odds", egg ? { egg } : undefined),
 		queryKey: ["pet-odds", egg],
 		staleTime: 5 * 60_000,
 	});

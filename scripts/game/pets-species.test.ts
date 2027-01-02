@@ -57,7 +57,7 @@ describe("pets.cfg and the species in @hype/contracts", () => {
 		expect(IN_CONFIG.map(({ id }) => id)).toEqual(
 			IN_CONFIG.map((_pet, at) => at + 1)
 		);
-		expect(IN_CONFIG.length).toBeGreaterThanOrEqual(161);
+		expect(IN_CONFIG.length).toBeGreaterThanOrEqual(171);
 		// A difference: change packages/contracts/src/pets/species-rows.ts too.
 		const inContract: unknown[] = [...PET_SPECIES.values()];
 		expect(inContract).toEqual(IN_CONFIG);

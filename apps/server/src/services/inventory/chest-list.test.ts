@@ -4,6 +4,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { PET_EGG_ITEM_TYPE } from "@hype/contracts/pets";
+import { specialEggFunction } from "@hype/contracts/pets/special-eggs";
 import { InventoryItemModel, mongoose } from "@hype/db";
 import { listChests, nextChestIds } from "./chest-list";
 import {
@@ -11,7 +12,7 @@ import {
 	makeItem,
 	setupInventoryDatabase,
 } from "./inventory.fixtures";
-import { nextEggIds, petStock } from "./pets/stock";
+import { nextEggIds, petStock, specialEggStock } from "./pets/stock";
 import { grantItems } from "./testing";
 
 setupInventoryDatabase();
@@ -95,6 +96,32 @@ describe("chest kinds (#1077)", () => {
 		expect(await offered()).toEqual([[3, second]]);
 		await favourite(eggs);
 		expect(await offered()).toEqual([[3, first]]);
+	});
+
+	test("special eggs are never next to hatch, and are listed apart (#5430)", async () => {
+		const owner = currentOwner();
+		const special = (key: "contractRobot" | "incubatorEpic") =>
+			makeItem({ function: specialEggFunction(key), type: PET_EGG_ITEM_TYPE });
+		const robot = await special("contractRobot");
+		const epic = await special("incubatorEpic");
+		const egg = await makeItem({ name: "Eta Egg", type: PET_EGG_ITEM_TYPE });
+		const robots = (await grantItems(owner, robot._id, 2)).map(String);
+		const epics = (await grantItems(owner, epic._id, 1)).map(String);
+		const eggs = (await grantItems(owner, egg._id, 2)).map(String);
+
+		expect(await nextEggIds(owner.userId, 10)).toEqual(eggs);
+		expect(await nextEggIds(owner.userId, 10, String(robot._id))).toEqual([]);
+		const stock = await petStock(owner.userId);
+		expect(stock.eggs.map(({ count, id }) => ({ count, id }))).toEqual([
+			{ count: 2, id: String(eggs[0]) },
+		]);
+		const waiting = await specialEggStock(owner.userId);
+		expect(
+			waiting.map(({ count, egg: key, id }) => ({ count, id, key }))
+		).toEqual([
+			{ count: 1, id: String(epics[0]), key: "incubatorEpic" },
+			{ count: 2, id: String(robots[0]), key: "contractRobot" },
+		]);
 	});
 
 	test("every chest comes with its own level (#1621)", async () => {

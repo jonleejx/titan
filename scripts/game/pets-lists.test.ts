@@ -215,6 +215,16 @@ const NUMBERED = [
 	"Tank Carrier",
 	"Owl",
 	"Pebbles the Penguin",
+	"Grim Tweeter",
+	"Space Hamster Hammy",
+	"Polar Pal",
+	"Catcher's Companion",
+	"Mecha-Medes",
+	"Beep Boy",
+	"Aim Assistant",
+	"Pocket Heavy",
+	"Pocket Pardner",
+	"Pocket Momma",
 ];
 
 describe("pets.cfg groups (#1444)", () => {

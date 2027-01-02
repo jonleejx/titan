@@ -19,8 +19,10 @@ import type { ContractsHub, HubContract } from "./types";
 const HELD: readonly DisplayState[] = ["active", "late", "ready"];
 const WAITING: readonly DisplayState[] = ["offered", "locked"];
 
+/** A hatch contract (#5430) is no board contract, but the player holds it. */
 export const isHeld = (c: HubContract, nowMs: number): boolean =>
-	onBoard(c.kind) && HELD.includes(displayState(c, nowMs));
+	(onBoard(c.kind) || c.kind === "egg") &&
+	HELD.includes(displayState(c, nowMs));
 
 const isReady = (c: HubContract, nowMs: number): boolean =>
 	isHeld(c, nowMs) && displayState(c, nowMs) === "ready";

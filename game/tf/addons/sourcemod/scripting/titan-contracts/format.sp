@@ -305,3 +305,38 @@ void Format_OfferLine(JSONObject row, char[] out, int maxlen)
 	TitanMenu_Fit(fit, sizeof(fit), name, width < 12 ? 12 : width);
 	FormatEx(out, maxlen, "%s %s%s%s", stars, head, fit, tail);
 }
+
+/** A side contract: a solo daily extra, shown without a guild or author label. */
+bool ConTracker_IsSide(int client, int n)
+{
+	return StrEqual(g_Contract[client][n].category, "side");
+}
+
+/**
+ * The contract that hatches a pet egg (#5430): no author, place, time limit,
+ * fee or reward. It is started and stopped on the website, from the egg.
+ */
+bool ConTracker_IsEgg(int client, int n)
+{
+	return StrEqual(g_Contract[client][n].category, "egg");
+}
+
+/**
+ * Wraps `text` at the menu width and adds it to `out` after `indent` on each
+ * line, so no line runs off the screen (#1269).
+ */
+void Contracts_AddWrapped(char[] out, int maxlen, const char[] indent, const char[] text)
+{
+	if (text[0] == '\0')
+	{
+		return;
+	}
+	char wrapped[384];
+	Titan_WrapText(text, wrapped, sizeof(wrapped), TITAN_MENU_WIDTH);
+	char lines[12][100];
+	int count = ExplodeString(wrapped, "\n", lines, sizeof(lines), sizeof(lines[]));
+	for (int i = 0; i < count; i++)
+	{
+		Format(out, maxlen, "%s\n%s%s", out, indent, lines[i]);
+	}
+}

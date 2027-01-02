@@ -22,8 +22,8 @@ const { ObjectId, Mixed } = Schema.Types;
  * team contract (a side quest a game server runs, #1251), one per quest kind,
  * never offered: its runs are written when a won quest pays its players.
  */
-export const CONTRACT_KINDS = ["player", "team"] as const;
-/** Query filter of every staff (not player, not team) contract. */
+export const CONTRACT_KINDS = ["player", "team", "egg"] as const;
+/** Query filter of every staff (not player, team or hatch) contract. */
 export const STAFF_CONTRACT_FILTER: {
 	kind: { $nin: (typeof CONTRACT_KINDS)[number][] };
 } = { kind: { $nin: [...CONTRACT_KINDS] } };
@@ -69,7 +69,8 @@ const contractSchema = new Schema(
 		/**
 		 * `player`: a paid player contract (PlayerContract owns its offers, runs
 		 * and money). Unset = a staff contract (legacy rows). Restock, purge and
-		 * the staff contract editor never touch player contracts.
+		 * the staff contract editor never touch player contracts. `egg`: the
+		 * hatch contract of a special pet egg (#5430), written by the server.
 		 */
 		kind: { enum: CONTRACT_KINDS, type: String },
 		/**
@@ -177,9 +178,10 @@ const contractRunSchema = new Schema(
 		/**
 		 * Contract category at acceptance (job, side, class); legacy rows: job.
 		 * `team`: a won team contract (`team` below), so it never counts as a
-		 * job or side contract (rank clears, the side daily cap).
+		 * job or side contract (rank clears, the side daily cap). `egg`: a hatch
+		 * contract (#5430), gone once its egg is ready or taken back.
 		 */
-		category: { enum: ["job", "side", "class", "team"], type: String },
+		category: { enum: ["job", "side", "class", "team", "egg"], type: String },
 		completedAt: { type: Date },
 		contractId: { ref: "Contract", required: true, type: ObjectId }, // job_id
 		/** The entry fee paid for this run (#214); unset when it was free. */

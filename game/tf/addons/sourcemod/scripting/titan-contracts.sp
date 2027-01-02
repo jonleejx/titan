@@ -194,6 +194,10 @@ public void TitanAPI_OnNotice(int client, const char[] kind, JSONObject data)
 	{
 		Actions_OnCompleted(client, data);
 	}
+	else if (StrEqual(kind, "contracts.eggReady"))
+	{
+		Actions_OnEggReady(client, data);
+	}
 }
 
 public void TitanAPI_OnEventResult(const char[] eventId, const char[] type, const char[] steamId64,

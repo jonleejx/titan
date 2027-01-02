@@ -91,7 +91,10 @@ export async function armContractBooster(
 	ctx: EventCtx,
 	userId: ObjectId
 ): Promise<Date> {
-	const runs = await activeRuns(userId, ctx.session);
+	// Nothing makes an egg hatch sooner (#5430).
+	const runs = (await activeRuns(userId, ctx.session)).filter(
+		(r) => r.category !== "egg"
+	);
 	const { onlyJobs, run } = await runToBoost(runs, ctx.session);
 	if (onlyJobs) {
 		ctx.reject(

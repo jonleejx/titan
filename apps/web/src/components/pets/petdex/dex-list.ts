@@ -8,15 +8,28 @@ import {
 } from "@hype/contracts/pets/eggs";
 import type { PetRarity } from "@hype/contracts/pets/genes";
 import { PETDEX_PATH } from "@hype/contracts/pets/picture";
+import {
+	SPECIAL_EGG_KEYS,
+	type SpecialEggKey,
+} from "@hype/contracts/pets/special-eggs";
 
 import { listHref, type PageSearchParams, paramOf } from "@/lib/search-query";
+
+/** An egg players find: one that hatches at once, or a special one (#5430). */
+export type DexEgg = PetEggKey | SpecialEggKey;
+
+/** Every egg the filter has, the plainest first and the special ones last. */
+export const DEX_EGGS: readonly DexEgg[] = [
+	...PET_EGG_KEYS,
+	...SPECIAL_EGG_KEYS,
+];
 
 /** One species, as its card shows it. */
 export interface DexCard {
 	/** The UTC day it was added; null when no day is known yet. */
 	added: string | null;
 	/** The eggs players find that can give it, the plainest first. */
-	eggs: PetEggKey[];
+	eggs: DexEgg[];
 	/** Pets there are; null while the count is not known. */
 	exist: number | null;
 	id: number;
@@ -49,7 +62,7 @@ export type DexSort = (typeof DEX_SORTS)[number]["value"];
 
 /** Empty strings mean "any". */
 export interface DexFilters {
-	egg: PetEggKey | "";
+	egg: DexEgg | "";
 	found: "" | "no" | "yes";
 	isNew: boolean;
 	q: string;
@@ -81,7 +94,7 @@ const oneOf = <T extends string>(known: readonly T[], value: string): T | "" =>
 export function parseDexFilters(params: PageSearchParams): DexFilters {
 	const q = paramOf(params, "q").replace(SPACES, " ").trim();
 	return {
-		egg: oneOf(PET_EGG_KEYS, paramOf(params, "egg")),
+		egg: oneOf(DEX_EGGS, paramOf(params, "egg")),
 		found: oneOf(["no", "yes"], paramOf(params, "found")),
 		isNew: paramOf(params, "new") === "1",
 		q: q.slice(0, DEX_SEARCH_MAX),

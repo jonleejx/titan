@@ -1,11 +1,13 @@
 // Hatching a pet egg (#1608): the egg is used up and one rolled pet comes out,
 // both in one transaction, the way a chest opens. The egg leaves by a
-// conditional delete, so it hatches once however often it is asked for.
+// conditional delete, so it hatches once however often it is asked for. A special
+// egg (#5430) hatches here too, but only from the incubator (./incubator).
 import { PET_EGG_ITEM_TYPE } from "@hype/contracts/pets";
 import { petGrownAt } from "@hype/contracts/pets/age";
 import type { HatchPetResponse } from "@hype/contracts/pets/api";
 import { petEggPool } from "@hype/contracts/pets/egg-pools";
 import { petRarity } from "@hype/contracts/pets/genes";
+import { specialEggOfItem } from "@hype/contracts/pets/special-eggs";
 import { rollUnusualPet } from "@hype/contracts/pets/unusual-list";
 import { pick, randomFloat } from "@hype/db/lib/fair";
 import { withTransaction } from "@hype/db/lib/tx";
@@ -43,7 +45,31 @@ export function hatchEgg(
 	effectOf: () => number | undefined = rollEffect,
 	joined?: ClientSession
 ): Promise<HatchPetResponse> {
-	const hatch = async (session: ClientSession): Promise<HatchPetResponse> => {
+	return hatch(owner, eggId, { effectOf, joined, started: false });
+}
+
+/** Hatch a special egg that is back from the incubator, in that transaction. */
+export const hatchStarted = (
+	owner: Owner,
+	eggId: Id,
+	session: ClientSession
+): Promise<HatchPetResponse> =>
+	hatch(owner, eggId, { effectOf: rollEffect, joined: session, started: true });
+
+function hatch(
+	owner: Owner,
+	eggId: Id,
+	{
+		effectOf,
+		joined,
+		started,
+	}: {
+		effectOf: () => number | undefined;
+		joined?: ClientSession;
+		started: boolean;
+	}
+): Promise<HatchPetResponse> {
+	const run = async (session: ClientSession): Promise<HatchPetResponse> => {
 		const { item, row } = await loadOwned(owner, eggId, session);
 		if (item.type !== PET_EGG_ITEM_TYPE) {
 			throw new InventoryError(
@@ -53,6 +79,13 @@ export function hatchEgg(
 			);
 		}
 		assertNotWrapped(row, "hatched");
+		if (!started && specialEggOfItem(item)) {
+			throw new InventoryError(
+				409,
+				"EGG_NOT_STARTED",
+				"This egg does not hatch right away. Start it on the Incubator page first."
+			);
+		}
 		const used = await consumeAndRelease(owner, eggId, item._id, session, {
 			event: "used",
 			via: "opened",
@@ -89,5 +122,5 @@ export function hatchEgg(
 		}
 		return { eggId: String(eggId), eggImage: item.image, pet: hatched };
 	};
-	return withTransaction(hatch, { session: joined });
+	return withTransaction(run, { session: joined });
 }

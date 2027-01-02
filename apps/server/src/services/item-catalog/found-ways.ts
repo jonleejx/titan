@@ -14,8 +14,10 @@ import {
 	EGG_SOURCE_WORDS,
 	EGG_SOURCES,
 	eggOneIn,
+	specialEggOneIn,
 } from "@hype/contracts/pets/egg-drops";
 import { petEggOf } from "@hype/contracts/pets/eggs";
+import { specialEggOfItem } from "@hype/contracts/pets/special-eggs";
 
 import type { CatalogDoc } from "./view";
 import { makeWay } from "./ways";
@@ -61,11 +63,14 @@ export function enchantWays(doc: CatalogDoc): CatalogWay[] {
 	];
 }
 
-/** Pet eggs found while playing (#2001): how often each source gives this one. */
+/** Pet eggs found while playing (#2001, #5430): how often each source gives this one. */
 export function eggWays(doc: CatalogDoc): CatalogWay[] {
 	const key = doc.type === PET_EGG_ITEM_TYPE ? petEggOf(doc.function) : null;
+	const special = specialEggOfItem(doc);
 	return EGG_SOURCES.flatMap((source) => {
-		const oneIn = key && eggOneIn(source, key);
+		const oneIn = special
+			? specialEggOneIn(source, special)
+			: key && eggOneIn(source, key);
 		const { title, when } = EGG_SOURCE_WORDS[source];
 		return oneIn
 			? [

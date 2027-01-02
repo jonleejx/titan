@@ -15,6 +15,7 @@
 #include <titan/site>
 
 #define CONTRACTS_GUILD_URL "https://titan.tf/guilds"
+#define CONTRACTS_INCUBATOR_URL "https://titan.tf/pets/incubator"
 /** Menu info of a held contract: this, then its run id. */
 #define CONTRACT_RUN_ITEM "run:"
 
@@ -128,12 +129,6 @@ void ConTracker_Open(int client)
 	Offers_Open(client, CONTRACT_VIEW_MAIN, "Loading contracts", started);
 }
 
-/** A side contract: a solo daily extra, shown without a guild or author label. */
-bool ConTracker_IsSide(int client, int n)
-{
-	return StrEqual(g_Contract[client][n].category, "side");
-}
-
 static void ConTracker_TimeLeft(int client, int n, bool &overdue, char[] out, int maxlen)
 {
 	int left = Format_SecondsLeft(client, n);
@@ -141,7 +136,7 @@ static void ConTracker_TimeLeft(int client, int n, bool &overdue, char[] out, in
 	Objective_TimeToString(overdue ? -left : left, out, maxlen);
 }
 
-/** "Overdue 2h" or "2h left", or the turn in state. */
+/** "Overdue 2h" or "2h left", how far a hatch contract is, or the turn in state. */
 static void ConTracker_State(int client, int n, char[] out, int maxlen)
 {
 	if (g_Contract[client][n].status == CONTRACT_STATUS_COMPLETE)
@@ -152,6 +147,11 @@ static void ConTracker_State(int client, int n, char[] out, int maxlen)
 	if (g_Contract[client][n].status == CONTRACT_STATUS_TURNING_IN)
 	{
 		strcopy(out, maxlen, "Turning in...");
+		return;
+	}
+	if (ConTracker_IsEgg(client, n))
+	{
+		FormatEx(out, maxlen, "%d%% done", RoundToFloor(Format_FractionDone(client, n) * 100.0));
 		return;
 	}
 	char left[32];
@@ -287,26 +287,6 @@ public int ConTracker_GuildHandler(Menu menu, MenuAction action, int client, int
 	return 0;
 }
 
-/**
- * Wraps `text` at the menu width and adds it to `out` after `indent` on each
- * line, so no line runs off the screen (#1269).
- */
-void Contracts_AddWrapped(char[] out, int maxlen, const char[] indent, const char[] text)
-{
-	if (text[0] == '\0')
-	{
-		return;
-	}
-	char wrapped[384];
-	Titan_WrapText(text, wrapped, sizeof(wrapped), TITAN_MENU_WIDTH);
-	char lines[12][100];
-	int count = ExplodeString(wrapped, "\n", lines, sizeof(lines), sizeof(lines[]));
-	for (int i = 0; i < count; i++)
-	{
-		Format(out, maxlen, "%s\n%s%s", out, indent, lines[i]);
-	}
-}
-
 /** Legacy ConTracker_ViewActiveContract, for the held contract of `runId`: details, objectives, rewards, turn in / cancel. */
 void ConTracker_Active(int client, const char[] runId)
 {
@@ -322,8 +302,11 @@ void ConTracker_Active(int client, const char[] runId)
 		return;
 	}
 	char text[256], details[1536], expected[96], state[48], number[16], goal[16];
-	bool overdue = Format_SecondsLeft(client, n) <= 0;
-	Format_Expected(client, n, overdue, true, expected, sizeof(expected));
+	bool egg = ConTracker_IsEgg(client, n);
+	if (!egg)
+	{
+		Format_Expected(client, n, Format_SecondsLeft(client, n) <= 0, true, expected, sizeof(expected));
+	}
 	ConTracker_State(client, n, state, sizeof(state));
 	strcopy(details, sizeof(details), state);
 	if (Cache_StuckHere(client, n))
@@ -361,7 +344,11 @@ void ConTracker_Active(int client, const char[] runId)
 			Contracts_AddWrapped(details, sizeof(details), "  ", text);
 		}
 	}
-	if (rewards <= 0)
+	if (egg)
+	{
+		StrCat(details, sizeof(details), "\n  - Your pet egg hatches");
+	}
+	else if (rewards <= 0)
 	{
 		StrCat(details, sizeof(details), "\n  No rewards");
 	}
@@ -382,6 +369,10 @@ void ConTracker_Active(int client, const char[] runId)
 	{
 		StrCat(title, sizeof(title), "\nSide contract");
 	}
+	else if (egg)
+	{
+		StrCat(title, sizeof(title), "\nHatch contract");
+	}
 	else
 	{
 		Format(text, sizeof(text), "From " ... FIT_NAME, g_Contract[client][n].author);
@@ -399,6 +390,10 @@ void ConTracker_Active(int client, const char[] runId)
 			Format(text, sizeof(text), ">>> Turn in without the open bonus (%d Credits)", open);
 		}
 		menu.AddItem("TurnIn", text);
+	}
+	else if (egg)
+	{
+		menu.AddItem("Incubator", "Open the incubator on titan.tf");
 	}
 	else if (g_Contract[client][n].status == CONTRACT_STATUS_ACTIVE)
 	{
@@ -427,6 +422,10 @@ public int ConTracker_ActiveHandler(Menu menu, MenuAction action, int client, in
 		else if (StrEqual(item, "Cancel"))
 		{
 			Actions_CancelMenu(client, runId);
+		}
+		else if (StrEqual(item, "Incubator"))
+		{
+			Titan_ShowSite(client, "Incubator", CONTRACTS_INCUBATOR_URL);
 		}
 		else if (StrEqual(item, "Track"))
 		{

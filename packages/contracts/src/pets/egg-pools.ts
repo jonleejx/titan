@@ -3,7 +3,13 @@
 // published odds are made from them, so the two can't differ.
 import { PET_EGG_KEYS, type PetEggKey, petEggOf } from "./eggs";
 import { PET_RARITY_ODDS, type PetRarityOdds } from "./genes";
-import { EGG_SPECIES, type PetSpecies } from "./species";
+import {
+	SPECIAL_EGG_KEYS,
+	SPECIAL_EGG_SPECIES_IDS,
+	type SpecialEggKey,
+	specialEggOf,
+} from "./special-eggs";
+import { COMMON_SPECIES, type PetSpecies, petSpecies } from "./species";
 
 export interface PetEggPool {
 	/** Out of 1000. */
@@ -108,21 +114,46 @@ function speciesOf(key: PetEggKey): PetSpecies[] {
 			(egg) => EGG_SPECIES_IDS[egg]
 		)
 	);
-	return EGG_SPECIES.filter(({ id }) => ids.has(id));
+	return COMMON_SPECIES.filter(({ id }) => ids.has(id));
 }
 
-/** The egg the shop sells: every species, at the odds it was sold with. */
+/** The egg the shop sells: every species but those of the special eggs, at the odds it was sold with. */
 export const SHOP_EGG_POOL: PetEggPool = {
 	odds: PET_RARITY_ODDS,
-	species: EGG_SPECIES,
+	species: COMMON_SPECIES,
 };
 
 export const PET_EGG_POOLS = Object.fromEntries(
 	PET_EGG_KEYS.map((key) => [key, { odds: ODDS[key], species: speciesOf(key) }])
 ) as unknown as Readonly<Record<PetEggKey, PetEggPool>>;
 
+/** The special eggs (#5430): the odds of a found egg, and species of their own. */
+const SPECIAL_POOLS: Readonly<
+	Record<SpecialEggKey, [PetEggKey, keyof typeof SPECIAL_EGG_SPECIES_IDS]>
+> = {
+	contractPocket: ["epic", "pocket"],
+	contractRobot: ["epic", "robot"],
+	incubatorEpic: ["epic", "incubator"],
+	incubatorLegendary: ["legendary", "incubator"],
+	incubatorRare: ["rare", "incubator"],
+};
+
+export const SPECIAL_EGG_POOLS = Object.fromEntries(
+	SPECIAL_EGG_KEYS.map((key) => {
+		const [odds, group] = SPECIAL_POOLS[key];
+		const species = SPECIAL_EGG_SPECIES_IDS[group].flatMap(
+			(id) => petSpecies(id) ?? []
+		);
+		return [key, { odds: ODDS[odds], species }];
+	})
+) as unknown as Readonly<Record<SpecialEggKey, PetEggPool>>;
+
 /** What the egg with this item `function` gives. */
 export function petEggPool(fn: string | null | undefined): PetEggPool {
+	const special = specialEggOf(fn);
+	if (special) {
+		return SPECIAL_EGG_POOLS[special];
+	}
 	const key = petEggOf(fn);
 	return key ? PET_EGG_POOLS[key] : SHOP_EGG_POOL;
 }

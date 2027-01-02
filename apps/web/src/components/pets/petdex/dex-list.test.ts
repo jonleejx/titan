@@ -85,6 +85,14 @@ test("each filter keeps its own species", () => {
 	expect(names({ rarity: "Mythic" })).toEqual(["Spy"]);
 });
 
+test("a special egg is a filter like the others (#5430)", () => {
+	const robot = card(166, "Robot", { eggs: ["contractRobot"] });
+	const filters = parseDexFilters({ egg: "contractRobot" });
+	expect(filters.egg).toBe("contractRobot");
+	expect(dexHref(filters)).toBe("/pets?egg=contractRobot");
+	expect(dexCardsFor([...CARDS, robot], filters, null)).toEqual([robot]);
+});
+
 test("found needs the viewer's own book", () => {
 	const mine = new Map([
 		[1, { found: true, now: 0 }],

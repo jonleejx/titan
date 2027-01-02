@@ -180,6 +180,7 @@ export * from "./party-message";
 export * from "./pet-breedings";
 // Pets that are out on a map (#3612).
 export * from "./pet-expeditions";
+export * from "./pet-incubations";
 // The pet stadiums of the maps (#3613).
 export * from "./pet-stadiums";
 // Pets without an owner on the game servers, and when the next one comes (#3610).

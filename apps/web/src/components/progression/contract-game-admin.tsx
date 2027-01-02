@@ -62,6 +62,11 @@ const CATEGORY_LABEL: Record<ContractMeta["category"], string> = {
 	side: "Side (no fees, daily cap)",
 };
 
+/** Staff make no contracts of pet eggs (#5430): those are in the code. */
+const STAFF_CATEGORIES = CONTRACT_CATEGORIES.filter(
+	(category) => category !== "egg"
+);
+
 const failed = (error: unknown) =>
 	toast.error(error instanceof ApiError ? error.message : "Request failed");
 
@@ -318,7 +323,7 @@ function MetaForm({
 						const category = next as ContractMeta["category"];
 						set({ category, tier: category === "class" ? meta.tier : null });
 					}}
-					options={CONTRACT_CATEGORIES.map((c) => ({
+					options={STAFF_CATEGORIES.map((c) => ({
 						label: CATEGORY_LABEL[c],
 						value: c,
 					}))}

@@ -4,6 +4,7 @@ import type { OwnPet } from "@hype/contracts/pets/api";
 import type { BredEgg } from "@hype/contracts/pets/breeding-api";
 import { Button } from "@hype/ui/components/button";
 import { EggIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { TimeLeft } from "@/components/supply/time-left";
@@ -75,7 +76,14 @@ export function BredEggCard({
 					Hatch
 				</Button>
 				<p className="text-muted-foreground text-xs">
-					You paid {formatCreditsFull(egg.price)}
+					You paid {formatCreditsFull(egg.price)}. It is in your{" "}
+					<Link
+						className="underline underline-offset-2 hover:text-foreground"
+						href="/pets/incubator"
+					>
+						incubator
+					</Link>{" "}
+					too.
 				</p>
 			</div>
 		</section>

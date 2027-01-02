@@ -4,6 +4,7 @@
 // market. Its picture, a render of the same egg, stands there while three.js
 // loads, without WebGL, and in low performance mode until the player asks.
 import { petEggOf } from "@hype/contracts/pets/eggs";
+import { specialEggOf } from "@hype/contracts/pets/special-eggs";
 import { cn } from "@hype/ui/lib/utils";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 
@@ -34,7 +35,7 @@ export function EggStage({
 	/** How often the graphics were lost; each time the egg starts again. */
 	const [losses, setLosses] = useState(0);
 	const { hold, offer, show } = useStill3d();
-	const egg = petEggOf(fn);
+	const egg = specialEggOf(fn) ?? petEggOf(fn);
 
 	useEffect(() => {
 		const box = host.current;

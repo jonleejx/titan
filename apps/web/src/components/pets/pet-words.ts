@@ -65,6 +65,12 @@ const REFUSALS = {
 			"This pet is no longer in your inventory, or it is wrapped.",
 		NAME_NOT_ALLOWED: "This name is not allowed. Pick another one.",
 	},
+	hatchStarted: {
+		EGG_HATCHED: "This egg has hatched already.",
+		EGG_NOT_READY: "This egg is not ready yet.",
+		EGG_TAKEN_BACK: "You took this egg back already.",
+		ITEM_NOT_FOUND: "This egg is not yours, or it is gone.",
+	},
 	release: {
 		FAVOURITE: "This pet is one of your favourites. Take the heart off first.",
 		ITEM_NOT_FOUND:
@@ -99,6 +105,18 @@ const REFUSALS = {
 		STADIUM_OWN: "You hold this stadium yourself.",
 		STADIUM_PROTECTED: "This stadium was just taken. Wait a little.",
 		TOO_HUNGRY: "One of these pets is too hungry. Feed it first.",
+	},
+	startEgg: {
+		INCUBATOR_BUSY:
+			"You have started an egg of this kind already. Hatch it or take it back first.",
+		ITEM_NOT_FOUND: "This egg is no longer in your inventory.",
+		ITEM_WRAPPED: "Unwrap the egg before you start it.",
+		NOT_A_SPECIAL_EGG: "This egg hatches at once. It needs no incubator.",
+	},
+	takeEggBack: {
+		EGG_HATCHED: "This egg has hatched already.",
+		EGG_TAKEN_BACK: "You took this egg back already.",
+		ITEM_NOT_FOUND: "This egg is not yours, or it is gone.",
 	},
 	title: {
 		ITEM_NOT_FOUND:

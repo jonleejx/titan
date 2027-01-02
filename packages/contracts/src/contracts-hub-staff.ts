@@ -16,7 +16,8 @@ export const contractMetaSchema = z
 	.object({
 		/** NPC giver shown in the ConTracker. */
 		author: z.string().trim().max(64),
-		category: ContractCategorySchema,
+		/** A hatch contract is written by the server, never by staff (#5430). */
+		category: ContractCategorySchema.exclude(["egg"]),
 		/** Taken once when a player takes it. Null: free. Left out: unchanged. */
 		entryFee: EntryFeeSchema.nullable().optional(),
 		/** Difficulty stars, 0 to 5. */

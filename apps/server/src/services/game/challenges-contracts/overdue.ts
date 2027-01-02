@@ -31,6 +31,7 @@ export const SIDE_SWEEP_DELAY_SECONDS = 120;
 /**
  * When the sweep has to look at a run; null when it is closed. A side run has
  * no days of grace: it ends at its deadline and frees its contract place (#6068).
+ * A hatch contract (#5430) has no time limit.
  */
 export function contractSweepAt(
 	run: { acceptedAt: Date | null; category?: unknown; status?: unknown },
@@ -39,7 +40,7 @@ export function contractSweepAt(
 	const open = (OPEN_CONTRACT_STATUSES as readonly unknown[]).includes(
 		run.status
 	);
-	if (!(open && run.acceptedAt)) {
+	if (!(open && run.acceptedAt) || run.category === "egg") {
 		return null;
 	}
 	if (run.category !== "side") {

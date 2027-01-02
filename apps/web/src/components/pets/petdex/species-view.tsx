@@ -16,6 +16,7 @@ import {
 } from "@hype/contracts/pets/picture";
 import {
 	EGG_SPECIES,
+	isSpecialSpecies,
 	type PetSpecies,
 	petSkins,
 } from "@hype/contracts/pets/species";
@@ -194,6 +195,15 @@ function SalePanel({ numbers }: { numbers: PetDexSpeciesResponse | null }) {
 	);
 }
 
+/** Where a species turns up as a stray: one of a special egg only after a release. */
+function strayPlace(id: number): string {
+	if (isSpecialSpecies(id)) {
+		return "Turns up only after its owner released it, on any map.";
+	}
+	const home = strayHome(id);
+	return home ? `Turns up only on ${home}.` : "Turns up on any map.";
+}
+
 /** Where it turns up without an owner (#3610), and where it did last. */
 function StrayPanel({
 	numbers,
@@ -202,15 +212,13 @@ function StrayPanel({
 	numbers: PetDexSpeciesResponse | null;
 	species: PetSpecies;
 }) {
-	const home = strayHome(species.id);
 	return (
 		<section aria-labelledby="species-stray" className={PANEL}>
 			<h2 className={PANEL_TITLE} id="species-stray">
 				Seen as a stray
 			</h2>
 			<p className="mt-3 text-muted-foreground text-sm">
-				{home ? `Turns up only on ${home}.` : "Turns up on any map."} Feed it to
-				win it over.
+				{strayPlace(species.id)} Feed it to win it over.
 			</p>
 			{numbers && numbers.seen.length > 0 ? (
 				<dl className="mt-2 divide-y divide-border">

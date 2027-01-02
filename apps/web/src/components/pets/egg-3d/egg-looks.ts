@@ -2,9 +2,18 @@
 // the item's picture (scripts/item-art/pet-egg-scene.js) are drawn from the
 // same numbers, so they are the same egg.
 import type { PetEggKey } from "@hype/contracts/pets/eggs";
+import type { SpecialEggKey } from "@hype/contracts/pets/special-eggs";
 
 /** What is painted round the paw, on top of the speckles. */
-export type EggPattern = "bands" | "dots" | "none" | "stars" | "zigzag";
+export type EggPattern =
+	| "bands"
+	| "bolts"
+	| "clock"
+	| "dots"
+	| "none"
+	| "stars"
+	| "stitches"
+	| "zigzag";
 
 export interface EggLook {
 	/** Bare metal shows in the paint: 0 for a plain shell. */
@@ -83,5 +92,58 @@ export const EGG_LOOKS: Readonly<Record<PetEggKey, EggLook>> = {
 	},
 };
 
-export const eggLook = (key: PetEggKey | null): EggLook =>
-	key ? EGG_LOOKS[key] : SHOP_EGG_LOOK;
+/**
+ * The eggs that wait (#5430). An incubator egg has the marks of a clock round
+ * its paw, in the colour of its rarity; a contract egg shows what is in it:
+ * bolted steel plates for a robot, a stitched pocket for a pocket pet.
+ */
+export const SPECIAL_EGG_LOOKS: Readonly<Record<SpecialEggKey, EggLook>> = {
+	contractPocket: {
+		metalness: 0,
+		pattern: "stitches",
+		patternColour: "#f0c98a",
+		paw: "#f5e3bf",
+		shell: "#4a6a94",
+		speckle: "32, 50, 78",
+	},
+	contractRobot: {
+		metalness: 0.45,
+		pattern: "bolts",
+		patternColour: "#4d565e",
+		paw: "#d9641c",
+		shell: "#aab4bb",
+		speckle: "70, 80, 88",
+	},
+	incubatorEpic: {
+		metalness: 0,
+		pattern: "clock",
+		patternColour: "#8c2bb8",
+		paw: "#6d0f94",
+		shell: "#f0dff5",
+		speckle: "150, 80, 180",
+	},
+	incubatorLegendary: {
+		metalness: 0.1,
+		pattern: "clock",
+		patternColour: "#c9781a",
+		paw: "#8a3a12",
+		shell: "#fbe6b4",
+		speckle: "190, 120, 40",
+	},
+	incubatorRare: {
+		metalness: 0,
+		pattern: "clock",
+		patternColour: "#1f7fae",
+		paw: "#0d5677",
+		shell: "#dceef5",
+		speckle: "70, 140, 175",
+	},
+};
+
+const ALL_LOOKS: Readonly<Record<PetEggKey | SpecialEggKey, EggLook>> = {
+	...EGG_LOOKS,
+	...SPECIAL_EGG_LOOKS,
+};
+
+export const eggLook = (key: PetEggKey | SpecialEggKey | null): EggLook =>
+	key ? ALL_LOOKS[key] : SHOP_EGG_LOOK;

@@ -50,10 +50,10 @@ const GIFT_VIAS = ["birthdaygift", "giftwrap", "secretsanta"];
 const HOLD_VIAS = ["auction", "mysterybox", ...GIFT_VIAS, ...REWARD_HOLD_VIAS];
 /**
  * Into a collection book and out of it (#1821), and a pet on an expedition
- * (#3612) or in a stadium (#3613); the old bank used them too.
+ * (#3612) or in a stadium (#3613), and an egg in the incubator (#5430); the old bank used them too.
  */
 const BOOK_EVENTS = ["banked", "unbanked"];
-const BOOK_VIAS = ["collection", "expedition", "stadium"];
+const BOOK_VIAS = ["collection", "expedition", "incubator", "stadium"];
 const GROUPED_EVENTS = [
 	"created",
 	...MARKET_EVENTS,

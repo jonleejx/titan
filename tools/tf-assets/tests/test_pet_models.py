@@ -48,7 +48,7 @@ class PetModelsTest(unittest.TestCase):
 
     def test_every_pet_has_a_look(self):
         pets = pet_models.read_pets(pet_models.PETS_CFG)
-        self.assertGreater(len(pets), 160)
+        self.assertGreater(len(pets), 170)
         for number, pet in pets.items():
             with self.subTest(number):
                 self.assertTrue(pet["model"].endswith(".mdl"))

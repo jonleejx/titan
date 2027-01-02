@@ -2,6 +2,10 @@
 
 import type { PetBookResponse } from "@hype/contracts/pets/api";
 import { PET_EGG_KEYS, petEggName } from "@hype/contracts/pets/eggs";
+import {
+	SPECIAL_EGG_KEYS,
+	SPECIAL_EGGS,
+} from "@hype/contracts/pets/special-eggs";
 import { cn } from "@hype/ui/lib/utils";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -23,6 +27,7 @@ import { countLabel, formatNumber } from "@/lib/format";
 import { qualityColor } from "@/lib/items";
 
 import {
+	DEX_EGGS,
 	DEX_RARITIES,
 	DEX_SEARCH_MAX,
 	DEX_SORTS,
@@ -46,16 +51,17 @@ const PRIORITY_CARDS = 2;
 const FIRST_CARDS = 4;
 
 const SORTS = sortList(DEX_SORTS);
-const EGG_NAMES: Readonly<Record<string, string>> = Object.fromEntries(
-	PET_EGG_KEYS.map((key) => [key, petEggName(key)])
-);
+const EGG_NAMES: Readonly<Record<string, string>> = Object.fromEntries([
+	...PET_EGG_KEYS.map((key) => [key, petEggName(key)]),
+	...SPECIAL_EGG_KEYS.map((key) => [key, SPECIAL_EGGS[key].name]),
+]);
 const FOUND_NAMES: Readonly<Record<string, string>> = {
 	no: "Not found yet",
 	yes: "Found",
 };
 
 const values = (list: readonly string[]) => list.map((value) => ({ value }));
-const EGGS = values(PET_EGG_KEYS);
+const EGGS = values(DEX_EGGS);
 const RARITIES = values(DEX_RARITIES);
 const FOUND = values(["yes", "no"]);
 

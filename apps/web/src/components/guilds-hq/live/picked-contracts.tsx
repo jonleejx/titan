@@ -14,6 +14,7 @@ import { Button, buttonVariants } from "@hype/ui/components/button";
 import { cn } from "@hype/ui/lib/utils";
 import {
 	AwardIcon,
+	EggIcon,
 	FlagIcon,
 	type LucideIcon,
 	PinIcon,
@@ -39,6 +40,7 @@ import { CardTasks, ContractDetails } from "./contract-tasks";
 
 const CATEGORY_ICONS: Record<GuildPickedContract["category"], LucideIcon> = {
 	class: AwardIcon,
+	egg: EggIcon,
 	job: ScrollTextIcon,
 	side: FlagIcon,
 };

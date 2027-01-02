@@ -100,8 +100,8 @@ static void Search_Fill(int client, const char[] typed, Menu menu)
 	for (int i = 0; i < held; i++)
 	{
 		int n = order[i];
-		strcopy(author, sizeof(author), "Side"); // these show no author
-		if (!ConTracker_IsSide(client, n))
+		strcopy(author, sizeof(author), ConTracker_IsEgg(client, n) ? "Hatch egg" : "Side"); // these show no author
+		if (!ConTracker_IsSide(client, n) && !ConTracker_IsEgg(client, n))
 		{
 			strcopy(author, sizeof(author), g_Contract[client][n].author);
 		}

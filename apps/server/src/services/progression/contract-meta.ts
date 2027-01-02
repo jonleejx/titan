@@ -38,7 +38,9 @@ export async function contractMeta(contractId: string): Promise<ContractMeta> {
 		GameContractMetaModel.findOne({ contractId: id }).lean(),
 		contractInfos([id]),
 	]);
-	const category = categoryOf(meta?.category);
+	const stored = categoryOf(meta?.category);
+	// The contract of a pet egg (#5430) has no meta and is not in the editor.
+	const category = stored === "egg" ? "job" : stored;
 	return {
 		author: meta?.author ?? "",
 		category,

@@ -77,4 +77,5 @@ export const PAGE_DATES = {
 	],
 	"2026-12-29": ["/pets/mine", "/wishlist"],
 	"2026-12-31": ["/arcade/mines", "/arcade/plinko", "/arcade/slide"],
+	"2027-01-01": ["/pets/incubator"],
 } as const satisfies Record<string, readonly string[]>;

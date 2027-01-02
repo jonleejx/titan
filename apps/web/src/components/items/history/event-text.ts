@@ -164,6 +164,8 @@ export const EVENT_KINDS: Record<string, EventKind> = {
 	"banked:expedition": quiet(MapIcon, "Sent out", () => [
 		"Went on an expedition",
 	]),
+	// #5430: a special egg in the incubator, or with its contract running.
+	"banked:incubator": quiet(EggIcon, "Started", () => ["Started to hatch"]),
 	"banked:stadium": quiet(ShieldIcon, "Sent out", () => [
 		"Went into a pet stadium",
 	]),
@@ -388,6 +390,9 @@ export const EVENT_KINDS: Record<string, EventKind> = {
 	]),
 	"unbanked:expedition": quiet(MapIcon, "Came home", () => [
 		"Came back from an expedition",
+	]),
+	"unbanked:incubator": quiet(EggIcon, "Came back", () => [
+		"Came back to the inventory from hatching",
 	]),
 	"unbanked:stadium": quiet(ShieldIcon, "Came home", () => [
 		"Came home from a pet stadium",

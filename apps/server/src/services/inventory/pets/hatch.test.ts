@@ -12,7 +12,7 @@ import { PET_EGG_POOLS, petEggPool } from "@hype/contracts/pets/egg-pools";
 import { PET_EGG_KEYS, petEggFunction } from "@hype/contracts/pets/eggs";
 import { PET_GENDERS } from "@hype/contracts/pets/gender";
 import { PET_RARITIES, petEffect, petRarity } from "@hype/contracts/pets/genes";
-import { EGG_SPECIES } from "@hype/contracts/pets/species";
+import { COMMON_SPECIES } from "@hype/contracts/pets/species";
 import { UNUSUAL_PET_CHANCE_PCT } from "@hype/contracts/pets/unusual";
 import { UNUSUAL_PET_EFFECTS } from "@hype/contracts/pets/unusual-list";
 import { InventoryItemModel, StoreItemModel } from "@hype/db";
@@ -75,7 +75,7 @@ describe("hatching", () => {
 			species: pet.species,
 			xp: 0,
 		});
-		expect(EGG_SPECIES.map(({ id: of }) => of)).toContain(pet.species);
+		expect(COMMON_SPECIES.map(({ id: of }) => of)).toContain(pet.species);
 		expect(pet).toMatchObject({ equipped: false, hunger: "fed", level: 1 });
 
 		// The item is the species in the rarity of its genes.
@@ -244,7 +244,9 @@ describe("the published odds", () => {
 			["Legendary", 2.4],
 			["Mythic", 0.6],
 		]);
-		expect(odds.species.map((s) => s.id)).toEqual(EGG_SPECIES.map((s) => s.id));
+		expect(odds.species.map((s) => s.id)).toEqual(
+			COMMON_SPECIES.map((s) => s.id)
+		);
 		expect(new Set(odds.species.map((s) => s.chancePct)).size).toBe(1);
 		// Unusual pets are rolled apart from the rarity, from this list (#1949).
 		expect(odds.unusual).toEqual({

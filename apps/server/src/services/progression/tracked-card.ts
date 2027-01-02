@@ -10,6 +10,7 @@ import type {
 const TAB: Record<ContractKind, string> = {
 	challenge: "/contracts/campaign",
 	class: "/contracts/elite",
+	egg: "/pets/incubator",
 	job: "/contracts/market",
 	quest: "/contracts/daily",
 	side: "/contracts/side",
@@ -30,10 +31,14 @@ function cardProgress(card: HubContract): { goal: number; progress: number } {
 }
 
 /** Its tab, searched for its title. Guild contracts are on the Guild tab only. */
-const hrefOf = (card: HubContract, title: string): string =>
-	card.guildContractId === undefined
+const hrefOf = (card: HubContract, title: string): string => {
+	if (card.kind === "egg") {
+		return TAB.egg;
+	}
+	return card.guildContractId === undefined
 		? `${TAB[card.kind]}?q=${encodeURIComponent(title)}`
 		: "/contracts/guild";
+};
 
 /** The Team Contract of a server: it has no card, only its own tab. */
 export const trackedTeam = (ref: TrackedItemRef): TrackedItem => ({

@@ -8,6 +8,11 @@ import {
 	type PetFoodKey,
 	petFoodOf,
 } from "@hype/contracts/pets/care";
+import type { SpecialEggStock } from "@hype/contracts/pets/incubator-api";
+import {
+	SPECIAL_EGG_KEYS,
+	specialEggOfItem,
+} from "@hype/contracts/pets/special-eggs";
 import { InventoryItemModel, mongoose, StoreItemModel } from "@hype/db";
 
 import { tradedCopies } from "../auto-slot-rules";
@@ -80,7 +85,8 @@ export async function foodItems(
 /**
  * The eggs "Hatch N" uses next: the oldest `count`, of one kind with `itemId`.
  * Eggs in a trade come after the others (#5275) and favourites last (#3007),
- * wrapped ones are left out.
+ * wrapped ones are left out. So are special eggs (#5430): the player starts and
+ * opens those one by one.
  */
 export async function nextEggIds(
 	userId: Id,
@@ -88,7 +94,10 @@ export async function nextEggIds(
 	itemId?: string
 ): Promise<string[]> {
 	const items = await itemsOfTypes([PET_EGG_ITEM_TYPE]);
-	const kinds = items.filter((item) => !itemId || String(item._id) === itemId);
+	const kinds = items.filter(
+		(item) =>
+			!specialEggOfItem(item) && (!itemId || String(item._id) === itemId)
+	);
 	const rows = await InventoryItemModel.find(
 		{ itemId: { $in: kinds.map((item) => item._id) }, userId, ...NOT_WRAPPED },
 		{ _id: 1, favourite: 1 }
@@ -106,7 +115,33 @@ export async function nextEggIds(
 		.map(({ id }) => id);
 }
 
-/** What a player can feed and hatch. */
+/** The special eggs a player has and did not start (#5430). */
+export async function specialEggStock(userId: Id): Promise<SpecialEggStock[]> {
+	const items = (await itemsOfTypes([PET_EGG_ITEM_TYPE])).filter((item) =>
+		specialEggOfItem(item)
+	);
+	const held = await heldOf(
+		userId,
+		items.map((item) => item._id)
+	);
+	return SPECIAL_EGG_KEYS.flatMap((egg) =>
+		items.flatMap((item) => {
+			const has = held.get(String(item._id));
+			return has && specialEggOfItem(item) === egg
+				? [
+						{
+							count: has.count,
+							egg,
+							id: String(has.first.id),
+							item: toItemDefView(item),
+						},
+					]
+				: [];
+		})
+	);
+}
+
+/** What a player can feed and hatch. Special eggs are in `specialEggStock`. */
 export async function petStock(
 	userId: Id
 ): Promise<{ eggs: PetEggStock[]; foods: PetFoodStock[] }> {
@@ -119,7 +154,7 @@ export async function petStock(
 	const foods = new Map<PetFoodKey, PetFoodStock>();
 	for (const item of items) {
 		const has = held.get(String(item._id));
-		if (!has) {
+		if (!has || specialEggOfItem(item)) {
 			continue;
 		}
 		if (item.type === PET_EGG_ITEM_TYPE) {

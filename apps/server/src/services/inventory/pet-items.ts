@@ -3,7 +3,7 @@
 // but a copy staff give works. They go on sale once, when pets are public.
 // Existing rows (and staff edits) stay. The eggs players find while playing
 // (#2001) are never on sale: they have no price, which also keeps them out of
-// every random pool. Pets themselves are not here: they are never sold
+// every random pool. So are the special eggs (#5430). Pets themselves are not here: they are never sold
 // (./pets/pet-def).
 import {
 	PET_EGG_ITEM_TYPE,
@@ -25,6 +25,13 @@ import {
 	petEggImage,
 	petEggName,
 } from "@hype/contracts/pets/eggs";
+import {
+	SPECIAL_EGG_KEYS,
+	SPECIAL_EGGS,
+	type SpecialEggKey,
+	specialEggFunction,
+	specialEggImage,
+} from "@hype/contracts/pets/special-eggs";
 import { mongoose, StoreItemModel } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 
@@ -107,6 +114,40 @@ const foundEgg = (key: PetEggKey): CatalogItemDef => {
 /** The eggs players find: never retired, never sold. */
 export const FOUND_EGGS: readonly CatalogItemDef[] = PET_EGG_KEYS.map(foundEgg);
 
+/** The id and last words of each special egg. Never reuse an id. */
+const SPECIAL_EGG_ROWS: Readonly<
+	Record<SpecialEggKey, readonly [number, string]>
+> = {
+	contractPocket: [14_218, "Somebody small wants to fight next to you."],
+	contractRobot: [14_217, "It ticks. That is probably fine."],
+	incubatorEpic: [14_215, "Keep it warm, and keep your hands off."],
+	incubatorLegendary: [14_216, "Good things take three days."],
+	incubatorRare: [14_214, "It only needs some peace and quiet."],
+};
+
+const specialEgg = (key: SpecialEggKey): CatalogItemDef => {
+	const egg = SPECIAL_EGGS[key];
+	const [legacyId, words] = SPECIAL_EGG_ROWS[key];
+	const how =
+		egg.kind === "incubator"
+			? `Put it in your incubator: it can hatch ${egg.hours} hours later.`
+			: "Start it to get its contract: it can hatch when you have finished that on our servers.";
+	return {
+		description: `Found while playing. ${how} It hatches into one random pet that no other kind of egg gives, and you see the pool and the odds before you start it. ${words}`,
+		function: specialEggFunction(key),
+		image: specialEggImage(key),
+		legacyId,
+		name: egg.name,
+		price: 0,
+		quality: egg.rarity,
+		type: PET_EGG_ITEM_TYPE,
+	};
+};
+
+/** The eggs that have to be started first (#5430): found too, never sold. */
+export const SPECIAL_EGG_ITEMS: readonly CatalogItemDef[] =
+	SPECIAL_EGG_KEYS.map(specialEgg);
+
 /** Adds the egg and the foods the catalog is missing, not on sale yet. */
 export const ensurePetItems = (
 	items: readonly CatalogItemDef[] = PET_ITEMS
@@ -160,5 +201,5 @@ export async function putPetItemsOnSaleOnce(
 /** What the ensure job runs: every pet item is there, the sold ones on sale. */
 export const releasePetItems = async (): Promise<number> =>
 	(await ensurePetItems()) +
-	(await ensureReleasedItems(FOUND_EGGS)) +
+	(await ensureReleasedItems([...FOUND_EGGS, ...SPECIAL_EGG_ITEMS])) +
 	(await putPetItemsOnSaleOnce());

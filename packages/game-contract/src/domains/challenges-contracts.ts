@@ -84,10 +84,11 @@ export const CONTRACT_FEES = {
 
 /**
  * Contract categories: `job` (the restocking board), `side` (short, no fees,
- * a daily cap per player), `class` (ranked S to 100Y, gated by player level).
+ * a daily cap per player), `class` (ranked S to 100Y, gated by player level),
+ * `egg` (hatches a pet egg: started on the website, no place, fee or reward).
  * A player can hold several at once, of any mix.
  */
-export const CONTRACT_CATEGORIES = ["job", "side", "class"] as const;
+export const CONTRACT_CATEGORIES = ["job", "side", "class", "egg"] as const;
 export const ContractCategorySchema = z.enum(CONTRACT_CATEGORIES);
 export type ContractCategory = z.infer<typeof ContractCategorySchema>;
 
@@ -107,7 +108,7 @@ export const DEFAULT_SIDE_CONTRACTS_PER_DAY = 6;
 
 /** Whether a category pays drop and late fees. */
 export const contractHasFees = (category: ContractCategory): boolean =>
-	category !== "side";
+	category !== "side" && category !== "egg";
 
 /** Default contract time limit when a contract has no `GameContractMeta` (3 days). */
 export const DEFAULT_CONTRACT_TIME_LIMIT_SECONDS = 259_200;
@@ -304,7 +305,7 @@ export const communityCounterPrefix = defineCounterPrefix({
 
 export const contractCounterPrefix = defineCounterPrefix({
 	description:
-		"`contract:<runId>:<taskId>` — progress of one task of one of the player's active contracts. Task contracts: law points, capped at the task goal. Score contracts: qualifying hits; each hit adds the task's CP to the run score (capped at the contract goal). Completion → status `complete` (notice `contracts.completed`); rewards on `contracts.turnIn`.",
+		"`contract:<runId>:<taskId>` — progress of one task of one of the player's active contracts. Task contracts: law points, capped at the task goal. Score contracts: qualifying hits; each hit adds the task's CP to the run score (capped at the contract goal). Completion → status `complete` (notice `contracts.completed`); rewards on `contracts.turnIn`. A hatch contract (category `egg`) is gone at its completion (notice `contracts.eggReady`): its egg can then be opened.",
 	domain: "challenges-contracts",
 	examples: ["contract:65f1c0ffee0000000000abcd:65f1c0ffee0000000000abce"],
 	ownedId: true,
@@ -368,7 +369,7 @@ export const ContractTaskViewSchema = z.object({
 export const ContractActiveSchema = z.object({
 	acceptedAt: UnixSeconds,
 	author: z.string(),
-	/** job, side or class (side: no fees, ends at the deadline at no cost). */
+	/** job, side, class or egg (side: no fees, ends at the deadline at no cost; egg: hatches a pet egg, no place, no fee, no time limit). */
 	category: ContractCategorySchema,
 	contractId: z.string(),
 	deadline: UnixSeconds,

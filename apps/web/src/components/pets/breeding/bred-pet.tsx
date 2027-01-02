@@ -13,10 +13,19 @@ import { petCopyOf } from "../pet-choice";
 import { useHatching } from "../use-hatching";
 
 /**
- * The young of two pets comes out of its egg. It is in the inventory before
+ * A pet comes out of the egg of two pets, or of a special egg (#5430). It is in the inventory before
  * the egg on the screen moves.
  */
-export function BredPet({ onDone, own }: { onDone: () => void; own: OwnPet }) {
+export function BredPet({
+	eggImage,
+	onDone,
+	own,
+}: {
+	/** The picture of the egg; the shop's egg without one. */
+	eggImage?: string;
+	onDone: () => void;
+	own: OwnPet;
+}) {
 	const { finish, phase } = useHatching({
 		rarity: own.rarity,
 		seen: false,
@@ -53,7 +62,7 @@ export function BredPet({ onDone, own }: { onDone: () => void; own: OwnPet }) {
 				/>
 			) : (
 				<HatchStage
-					eggImage={undefined}
+					eggImage={eggImage}
 					item={own.item}
 					pet={pet}
 					phase={phase}
@@ -63,7 +72,7 @@ export function BredPet({ onDone, own }: { onDone: () => void; own: OwnPet }) {
 			<OpeningFooter label="Skip the animation" settled={settled}>
 				{settled ? (
 					<>
-						{own.serial === null ? null : (
+						{own.serial === null || eggImage ? null : (
 							<Button
 								nativeButton={false}
 								render={<Link href={itemHref(own.serial)} />}

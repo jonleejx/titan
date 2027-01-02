@@ -1,6 +1,6 @@
 // titan-contracts: the places a player has for contracts (#1858). A contract
 // that is still running takes one; a finished one frees it at once, also before
-// it is turned in. The numbers are settings of the API (`contracts.places`), and
+// it is turned in. A hatch contract takes none (#5430). The numbers are settings of the API (`contracts.places`), and
 // the API has the last word when a contract is taken.
 
 /** Places of the player. An API that sends none gives one. */
@@ -18,7 +18,7 @@ int Places_Count(int client)
 static bool Places_Takes(int client, int n)
 {
 	return g_Contract[client][n].active && g_Contract[client][n].status == CONTRACT_STATUS_ACTIVE
-		&& !g_Contract[client][n].completing;
+		&& !g_Contract[client][n].completing && !ConTracker_IsEgg(client, n);
 }
 
 int Places_Taken(int client)

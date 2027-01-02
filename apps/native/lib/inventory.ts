@@ -6,6 +6,10 @@ import { GIFT_WRAP_FUNCTION } from "@hype/contracts/gift-wrap";
 import type { InspectResult, InventoryRow } from "@hype/contracts/inventory";
 import type { MoveRefusals } from "@hype/contracts/market";
 import { PET_EGG_ITEM_TYPE, PET_FOOD_ITEM_TYPE } from "@hype/contracts/pets";
+import {
+	SPECIAL_EGGS,
+	specialEggOfItem,
+} from "@hype/contracts/pets/special-eggs";
 import { isBrokenWear } from "@hype/contracts/weapon-wear";
 
 import { formatCountdown } from "./format";
@@ -82,6 +86,17 @@ export function itemElsewhere(
 		return {
 			button: "Open on titan.tf",
 			note: "This item is opened on the website.",
+		};
+	}
+	// #5430: these do not hatch at once.
+	const special = specialEggOfItem(item);
+	if (special) {
+		return {
+			button: "Start on titan.tf",
+			note:
+				SPECIAL_EGGS[special].kind === "contract"
+					? "This egg hatches when you finish its contract. You start it on the website."
+					: "This egg needs time in your incubator. You start it on the website.",
 		};
 	}
 	if (item.type === PET_EGG_ITEM_TYPE) {

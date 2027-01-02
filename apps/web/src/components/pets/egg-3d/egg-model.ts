@@ -100,12 +100,63 @@ const AROUND: readonly (readonly [x: number, y: number])[] = [
 	[0.59, 0.77],
 ];
 
+/** A dashed ring round the paw: an oval as shares of the egg's box. */
+function dashes(
+	c: Ink,
+	[x, y, rx, ry]: Spot,
+	{ count, long, width }: { count: number; long: number; width: number }
+) {
+	const s = TEXTURE;
+	c.lineCap = "round";
+	c.lineWidth = width * s;
+	for (let i = 0; i < count; i += 1) {
+		const from = ((i - long / 2) / count) * Math.PI * 2;
+		const to = ((i + long / 2) / count) * Math.PI * 2;
+		c.beginPath();
+		c.ellipse(x * s, y * s, rx * s, ry * s, 0, from, to);
+		c.stroke();
+	}
+}
+
+/** The middle of the paw, and the size of a ring that clears it. */
+const RING: Spot = [0.5, 0.465, 0.325, 0.29, 0];
+
 const PATTERNS: Readonly<Record<EggPattern, (c: Ink) => void>> = {
 	bands(c) {
 		line(c, 0.16, 0.035);
 		line(c, 0.215, 0.012);
 		line(c, 0.735, 0.012);
 		line(c, 0.79, 0.035);
+	},
+	// Two seams between steel plates, with a row of bolts along each.
+	bolts(c) {
+		for (const [seam, row] of [
+			[0.2, 0.15],
+			[0.74, 0.79],
+		] as const) {
+			line(c, seam, 0.012);
+			for (const x of [0.2, 0.35, 0.5, 0.65, 0.8]) {
+				ellipse(c, [x, row, 0.019, 0.019, 0]);
+			}
+		}
+	},
+	// Twelve marks like the hours of a clock, every third one longer.
+	clock(c) {
+		const [x, y, rx, ry] = RING;
+		c.lineCap = "round";
+		for (let hour = 0; hour < 12; hour += 1) {
+			const big = hour % 3 === 0;
+			const a = (hour / 12) * Math.PI * 2;
+			c.lineWidth = (big ? 0.03 : 0.018) * TEXTURE;
+			c.beginPath();
+			for (const out of [1, big ? 1.2 : 1.1]) {
+				c.lineTo(
+					(x + Math.sin(a) * rx * out) * TEXTURE,
+					(y - Math.cos(a) * ry * out) * TEXTURE
+				);
+			}
+			c.stroke();
+		}
 	},
 	dots(c) {
 		for (const [x, y] of AROUND) {
@@ -117,6 +168,11 @@ const PATTERNS: Readonly<Record<EggPattern, (c: Ink) => void>> = {
 		for (const [at, [x, y]] of AROUND.entries()) {
 			star(c, x, y, at % 2 === 0 ? 0.046 : 0.032, at * 0.7);
 		}
+	},
+	// The seam of a pocket round the paw, and a hem above it.
+	stitches(c) {
+		dashes(c, RING, { count: 26, long: 0.55, width: 0.014 });
+		line(c, 0.11, 0.02);
 	},
 	zigzag(c) {
 		line(c, 0.18, 0.026, 0.026);

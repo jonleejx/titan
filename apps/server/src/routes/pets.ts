@@ -109,6 +109,11 @@ export const petsRoutes = new Hono<AppEnv>()
 				{ code: "NOT_AN_EGG", status: 400 },
 				{ code: "ITEM_WRAPPED", status: 409 },
 				{ code: "ITEM_GONE", status: 409 },
+				{
+					code: "EGG_NOT_STARTED",
+					description: "A special egg: start it at POST /api/pets/incubator",
+					status: 409,
+				},
 			],
 			response: hatchPetResponseSchema,
 			summary: "Hatch a pet egg",
@@ -124,7 +129,7 @@ export const petsRoutes = new Hono<AppEnv>()
 		"/hatch/jobs",
 		describe({
 			description:
-				"Hatches many eggs as one press: one saved job that the server carries out, whatever happens to the page. Up to 10 eggs hatch right away and come back in `results`; more hatch in the background (`GET /api/bulk-jobs/:id`). Wrapped eggs are left out. The same `key` again, or a press while another such job runs, answers that job with `started: false`.",
+				"Hatches many eggs as one press: one saved job that the server carries out, whatever happens to the page. Up to 10 eggs hatch right away and come back in `results`; more hatch in the background (`GET /api/bulk-jobs/:id`). Wrapped eggs are left out, and so are eggs that go in the incubator first. The same `key` again, or a press while another such job runs, answers that job with `started: false`.",
 			errors: [
 				{
 					code: "NO_EGGS",

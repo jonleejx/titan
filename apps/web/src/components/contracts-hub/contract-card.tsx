@@ -17,7 +17,7 @@ import { ChallengeContractButton } from "@/components/servers/challenge-now/chal
 import { ContractWant } from "@/components/servers/interested/want-later";
 import { NewMark } from "@/components/site/new-mark";
 import { CountStepper, DoneStepper } from "@/components/steps/stepper";
-import { DropAction, ReportAction } from "./card-actions";
+import { DropAction, ReportAction, SeeEgg } from "./card-actions";
 import { ClaimButton } from "./claim-button";
 import { taskSegments } from "./contract-stepper";
 import { type DisplayState, displayState, isOpen } from "./hub-model";
@@ -293,6 +293,9 @@ export function MainAction({
 	}
 	if (!viewer) {
 		return null;
+	}
+	if (contract.kind === "egg") {
+		return <SeeEgg />;
 	}
 	if (state === "ready") {
 		return (

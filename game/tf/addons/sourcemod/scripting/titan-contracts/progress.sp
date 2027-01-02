@@ -161,6 +161,11 @@ void Progress_Label(int client, int n, char[] out, int maxlen)
 		strcopy(out, maxlen, "Side Contract");
 		return;
 	}
+	if (ConTracker_IsEgg(client, n))
+	{
+		strcopy(out, maxlen, "Hatch Contract");
+		return;
+	}
 	strcopy(out, maxlen, StrEqual(g_Contract[client][n].category, "class") ? "Class Contract" : "Market Contract");
 }
 
@@ -317,7 +322,7 @@ static void Progress_TellReached(int client, int n, bool sound)
 	Progress_Label(client, n, label, sizeof(label));
 	Titan_ContractChatDone(done, sizeof(done), label, g_Contract[client][n].name);
 	if (Titan_GoalReached(client, g_Contract[client][n].runId, g_Contract[client][n].name, "",
-		"%s. You can turn it in for the rewards in a moment.", done) && sound)
+		ConTracker_IsEgg(client, n) ? "%s. Your egg is ready to hatch in a moment." : "%s. You can turn it in for the rewards in a moment.", done) && sound)
 	{
 		Contracts_PlayComplete(client, g_Contract[client][n].level);
 	}

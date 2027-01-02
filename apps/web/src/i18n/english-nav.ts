@@ -122,6 +122,7 @@ export const NAV_MESSAGES: readonly string[] = [
 	"Hire",
 	"Hold the Beat",
 	"Home",
+	"Incubator",
 	"Indigo",
 	"Insights",
 	"Inventory",

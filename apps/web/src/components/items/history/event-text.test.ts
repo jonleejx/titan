@@ -124,6 +124,16 @@ describe("item history wording", () => {
 		);
 	});
 
+	// #5430: the same words for an incubator egg and a contract egg.
+	test("a special egg says when it started and came back", () => {
+		expect(text({ event: "banked", via: "incubator" })).toBe(
+			"Started to hatch"
+		);
+		expect(text({ event: "unbanked", via: "incubator" })).toBe(
+			"Came back to the inventory from hatching"
+		);
+	});
+
 	test("a copy older than the log says so, whatever its origin field holds", () => {
 		const first = entry({
 			origin: "unknown",

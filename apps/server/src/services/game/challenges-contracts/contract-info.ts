@@ -10,6 +10,7 @@ import {
 	rankTimeLimitSeconds,
 } from "@hype/contracts/contract-ranks";
 import {
+	CONTRACT_CATEGORIES,
 	type ContractCategory,
 	contractClock,
 } from "@hype/contracts/contract-time";
@@ -80,7 +81,12 @@ export interface ContractInfo {
 
 export const opt = (session?: Session) => (session ? { session } : {});
 
-const CATEGORIES = new Set<string>(["job", "side", "class"]);
+const CATEGORIES = new Set<string>(CONTRACT_CATEGORIES);
+
+/**
+ * A hatch contract has no time limit: the game and its clock get 5
+ * years, which a 32-bit time of the game can still hold. */
+export const EGG_TIME_LIMIT_SECONDS = 5 * 365 * 86_400;
 
 /** A stored category (legacy rows have none: job). */
 export const categoryOf = (value: unknown): ContractCategory =>
@@ -104,6 +110,9 @@ interface InfoReads {
 	/** The rank ladder. */
 	rules?: () => Promise<RankRules>;
 }
+
+const wholeOf = (value: number | null | undefined): number =>
+	Math.max(0, Math.floor(value ?? 0));
 
 /** Contract definitions + their game meta (defaults when no meta row). */
 export async function contractInfos(
@@ -129,37 +138,33 @@ export async function contractInfos(
 		rules && typeof tier === "string" && tier in rules
 			? rankTimeLimitSeconds(rules[tier as ClassTier])
 			: DEFAULT_CONTRACT_TIME_LIMIT_SECONDS;
-	return new Map(
-		contracts.map((c) => {
-			const meta = metaById.get(String(c._id));
-			const category = categoryOf(meta?.category);
-			// Only a class contract has a rank.
-			const rank = category === "class" ? (meta?.tier ?? null) : null;
-			return [
-				String(c._id),
-				{
-					...(c.acceptSound ? { acceptSound: c.acceptSound } : {}),
-					author: meta?.author ?? "",
-					...(c.campaignSetId ? { campaignSetId: c.campaignSetId } : {}),
-					category,
-					description: contractWords(c.description ?? ""),
-					...entryFeeField(c.kind, meta?.entryFee),
-					...(c.origin === "guild" ? { guildOnly: true as const } : {}),
-					id: c._id,
-					level: meta?.level ?? 1,
-					minLevel: Math.max(0, Math.floor(meta?.minLevel ?? 0)),
-					name: contractWords(c.name ?? ""),
-					player: c.kind === "player",
-					scoreGoal: Math.max(0, Math.floor(meta?.scoreGoal ?? 0)),
-					tier: rank as ClassTier | null,
-					timeLimit:
-						meta && meta.timeLimitSeconds > 0
-							? meta.timeLimitSeconds
-							: defaultLimit(rank),
-				},
-			];
-		})
-	);
+	const infoOf = (c: (typeof contracts)[number]): ContractInfo => {
+		const meta = metaById.get(String(c._id));
+		const egg = c.kind === "egg";
+		const category = egg ? "egg" : categoryOf(meta?.category);
+		const ownLimit = wholeOf(meta?.timeLimitSeconds);
+		// Only a class contract has a rank.
+		const rank = category === "class" ? (meta?.tier ?? null) : null;
+		return {
+			...(c.acceptSound ? { acceptSound: c.acceptSound } : {}),
+			author: meta?.author ?? "",
+			...(c.campaignSetId ? { campaignSetId: c.campaignSetId } : {}),
+			category,
+			description: contractWords(c.description ?? ""),
+			...entryFeeField(c.kind, meta?.entryFee),
+			...(c.origin === "guild" ? { guildOnly: true as const } : {}),
+			id: c._id,
+			level: meta?.level ?? (egg ? 0 : 1),
+			minLevel: wholeOf(meta?.minLevel),
+			name: contractWords(c.name ?? ""),
+			player: c.kind === "player",
+			scoreGoal: wholeOf(meta?.scoreGoal),
+			tier: rank as ClassTier | null,
+			timeLimit:
+				ownLimit || (egg ? EGG_TIME_LIMIT_SECONDS : defaultLimit(rank)),
+		};
+	};
+	return new Map(contracts.map((c) => [String(c._id), infoOf(c)]));
 }
 
 /** Reward rows of a staff contract, resolved (what turn-in grants). */
@@ -334,6 +339,7 @@ export function runClock(
 
 const HELD_FIELDS = {
 	acceptedAt: 1,
+	category: 1,
 	contractId: 1,
 	lastProgressAt: 1,
 	pinned: 1,
@@ -375,10 +381,11 @@ export interface HeldRun {
 }
 
 /**
- * The runs the game shows and counts, oldest first (#1858): all active ones,
- * then the newest finished ones, `MAX_HELD_CONTRACTS` at most. The index of a
- * run here is its index in the `contracts` section, so the section and the
- * live progress of the counters both read this.
+ * The runs the game shows and counts, oldest first (#1858): the hatch
+ * contract and every active one are kept, then the newest finished ones, up to
+ * `MAX_HELD_CONTRACTS`. The index of a run here is its index in the
+ * `contracts` section, so the section and the live progress of the counters
+ * both read this.
  */
 export async function heldRuns(
 	userId: Id,
@@ -395,9 +402,16 @@ export async function heldRuns(
 			? [{ info, run: { ...run, acceptedAt: run.acceptedAt } }]
 			: [];
 	});
-	const active = known.filter(({ run }) => run.status === "active");
-	const finished = known.filter(({ run }) => run.status !== "active");
-	const shown = new Set([...active, ...finished].slice(0, MAX_HELD_CONTRACTS));
+	// A hatch contract first, then what still runs.
+	const order = ({ info, run }: HeldRun) => {
+		if (info.category === "egg") {
+			return 0;
+		}
+		return run.status === "active" ? 1 : 2;
+	};
+	const shown = new Set(
+		[...known].sort((a, b) => order(a) - order(b)).slice(0, MAX_HELD_CONTRACTS)
+	);
 	return known.filter((held) => shown.has(held)).reverse();
 }
 
@@ -441,9 +455,14 @@ export async function lateSideRuns(
 	});
 }
 
-/** The one a plugin that knows a single contract gets: newest active, else newest. */
-export const singleRun = (held: readonly HeldRun[]): HeldRun | undefined =>
-	held.findLast(({ run }) => run.status === "active") ?? held.at(-1);
+/**
+ * The one a plugin that knows a single contract gets: newest active, else
+ * newest. Never a hatch contract (#5430): such a plugin shows a time limit.
+ */
+export const singleRun = (held: readonly HeldRun[]): HeldRun | undefined => {
+	const own = held.filter(({ info }) => info.category !== "egg");
+	return own.findLast(({ run }) => run.status === "active") ?? own.at(-1);
+};
 
 /** The newest open run of a player (active or finished, not claimed). */
 export async function openRun(userId: Id, session?: Session) {

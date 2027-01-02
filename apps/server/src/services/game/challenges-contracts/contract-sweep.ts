@@ -56,7 +56,7 @@ interface Candidate {
  * sweep reads on until the last one (#6071).
  */
 async function* activeRuns(
-	category: "side" | { $ne: "side" },
+	category: "side" | { $nin: ("egg" | "side")[] },
 	before: Date,
 	size: number
 ): AsyncGenerator<Candidate[]> {
@@ -275,6 +275,9 @@ async function sweepSide(
 	}
 }
 
+/** Every run that can be late: a hatch contract (#5430) has no time limit. */
+const LATE: { $nin: ("egg" | "side")[] } = { $nin: ["side", "egg"] };
+
 export async function sweepOverdueContracts(
 	now = new Date(),
 	pageSize = 500
@@ -290,7 +293,7 @@ export async function sweepOverdueContracts(
 		await sweepSide(page, now, result, failures);
 	}
 	const lateBefore = new Date(now.getTime() - CONTRACT_GRACE_SECONDS * 1000);
-	for await (const page of activeRuns({ $ne: "side" }, lateBefore, pageSize)) {
+	for await (const page of activeRuns(LATE, lateBefore, pageSize)) {
 		await sweepLate(page, now, result, failures);
 	}
 	failures.throwIfAny("contracts that ran out could not be closed");

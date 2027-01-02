@@ -8,7 +8,7 @@ import type { PetCopyView } from "@hype/contracts/pets/copy-view";
  * How many species have a file: their numbers in pets.cfg go up from 1, and a
  * new one comes last. Put its file on the site first, then count it here.
  */
-export const PETS_WITH_A_MODEL = 161;
+export const PETS_WITH_A_MODEL = 171;
 
 /** The file of a pet's model in the asset folder; null for a species without. */
 export function petModelOf(

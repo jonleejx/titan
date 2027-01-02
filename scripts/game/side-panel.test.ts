@@ -58,7 +58,8 @@ describe("side panel contract block (#981)", () => {
 describe("side panel spacing (#889)", () => {
 	test("every contract state ends in one blank line", () => {
 		const formats = panel.match(/FormatEx\(text, maxlen, "[^"]*"/gu);
-		expect(formats?.length).toBe(3);
+		// Ready, turning in, a pet egg's contract (#5430), and the others.
+		expect(formats?.length).toBe(4);
 		for (const f of formats ?? []) {
 			expect(f.endsWith('\\n \\n"')).toBe(true);
 		}

@@ -1,6 +1,7 @@
 // Pets that are out on an expedition (#3612) or in a stadium (#3613) wait in the
 // bank, held by their trip or by the stadium: nobody can wear, trade, sell,
-// breed or release them, and they come home as the same copies.
+// breed or release them, and they come home as the same copies. A special pet
+// egg that was started (#5430) is held the same way until it hatches.
 import {
 	BANK_COPY_FIELDS,
 	BankItemModel,
@@ -23,12 +24,14 @@ type Id = mongoose.Types.ObjectId;
 
 export const TRIP_REF = "PetExpedition";
 export const STADIUM_REF = "PetStadium";
+export const INCUBATOR_REF = "PetIncubation";
 
-/** Where a pet is; its history names it by this too. */
-type Away = "expedition" | "stadium";
+/** Where a pet or an egg is; its history names it by this too. */
+type Away = "expedition" | "incubator" | "stadium";
 
 const REF_TYPES: Readonly<Record<Away, string>> = {
 	expedition: TRIP_REF,
+	incubator: INCUBATOR_REF,
 	stadium: STADIUM_REF,
 };
 

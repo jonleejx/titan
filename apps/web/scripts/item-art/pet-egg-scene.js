@@ -3,6 +3,10 @@
 // (src/components/pets/egg-3d), on the stage of the item pictures.
 import { PET_EGG_KEYS } from "@hype/contracts/pets/eggs";
 import {
+	SPECIAL_EGG_KEYS,
+	specialEggImage,
+} from "@hype/contracts/pets/special-eggs";
+import {
 	CanvasTexture,
 	CatmullRomCurve3,
 	Group,
@@ -18,6 +22,7 @@ import {
 import {
 	EGG_LOOKS,
 	SHOP_EGG_LOOK,
+	SPECIAL_EGG_LOOKS,
 } from "../../src/components/pets/egg-3d/egg-looks";
 import { buildPetEgg } from "../../src/components/pets/egg-3d/egg-model";
 
@@ -44,10 +49,20 @@ const picture = (look) => ({
 	shift: [0, -0.024],
 });
 
+/** "pet-egg-incubator-rare": its picture file without folder and ending. */
+const specialName = (key) =>
+	specialEggImage(key).split("/").at(-1).replace(".webp", "");
+
 /** By the name of the picture: `pet-egg` is the one the shop sells. */
 export const petEggs = {
 	"pet-egg": picture(SHOP_EGG_LOOK),
 	...Object.fromEntries(
 		PET_EGG_KEYS.map((key) => [`pet-egg-${key}`, picture(EGG_LOOKS[key])])
+	),
+	...Object.fromEntries(
+		SPECIAL_EGG_KEYS.map((key) => [
+			specialName(key),
+			picture(SPECIAL_EGG_LOOKS[key]),
+		])
 	),
 };

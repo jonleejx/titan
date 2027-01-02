@@ -6,6 +6,7 @@
 // Writes are answered here and never reach titan.tf.
 
 import { breedingSets, petAt } from "./web-shots-breeding.mjs";
+import { incubatorSets } from "./web-shots-incubator.mjs";
 import { myPetsSets } from "./web-shots-my-pets.mjs";
 import { SANDVICH } from "./web-shots-pets.mjs";
 import { signedInPage } from "./web-shots-signed-in.mjs";
@@ -147,9 +148,10 @@ const expeditions =
 const BACK = { hours: 8, left: 0, place: "pl_badwater" };
 const AWAY = { hours: 4, left: 1.6, place: "ctf_2fort" };
 
-/** The sets of breeding, expeditions and My pets, which share their pets. */
+/** The sets of breeding, the incubator, expeditions and My pets: one player's. */
 export const petTripSets = (viewer, inventory) => ({
 	...breedingSets(viewer, inventory),
+	...incubatorSets(viewer),
 	...myPetsSets(viewer, inventory),
 	expeditions: expeditions(viewer, inventory),
 	"expeditions-away": expeditions(viewer, inventory, [AWAY]),

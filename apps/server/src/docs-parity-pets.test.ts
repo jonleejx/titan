@@ -40,8 +40,14 @@ import {
 	EGG_PLAY_MINUTES,
 	type EggSource,
 	PET_EGGS_PER_DAY,
+	SPECIAL_EGG_RARER,
+	SPECIAL_EGG_WEIGHTS,
+	SPECIAL_EGGS_PER_DAY,
 } from "@hype/contracts/pets/egg-drops";
-import { PET_EGG_POOLS } from "@hype/contracts/pets/egg-pools";
+import {
+	PET_EGG_POOLS,
+	SPECIAL_EGG_POOLS,
+} from "@hype/contracts/pets/egg-pools";
 import { PET_EGG_KEYS, PET_EGG_RARITY } from "@hype/contracts/pets/eggs";
 import { PET_FEMALE_PCT } from "@hype/contracts/pets/gender";
 import { PET_COLOURS } from "@hype/contracts/pets/gene-looks";
@@ -63,7 +69,19 @@ import {
 	petPerks,
 } from "@hype/contracts/pets/perks";
 import { PET_LITTER_LIMIT, PET_REST_DAYS } from "@hype/contracts/pets/rest";
-import { EGG_SPECIES, PET_SIZE_LIMITS } from "@hype/contracts/pets/species";
+import {
+	SPECIAL_EGG_KEYS,
+	SPECIAL_EGG_SPECIES_IDS,
+	SPECIAL_EGGS,
+	type SpecialEgg,
+	type SpecialEggKey,
+	specialEggImage,
+} from "@hype/contracts/pets/special-eggs";
+import {
+	COMMON_SPECIES,
+	EGG_SPECIES,
+	PET_SIZE_LIMITS,
+} from "@hype/contracts/pets/species";
 import {
 	STRAY_MINUTES,
 	STRAY_PLAY_HOURS,
@@ -91,10 +109,14 @@ import { PET_WEEK_EVENT } from "./services/events/seasonal-seed";
 import { FOUND_EGGS, PET_ITEMS } from "./services/inventory/pet-items";
 import { PET_TITLE_ITEMS } from "./services/inventory/pet-title-items";
 
-const page = readFileSync(
-	join(import.meta.dir, "../../fumadocs/content/docs/economy/pets.mdx"),
-	"utf8"
-).replaceAll("\r\n", "\n");
+const economyPage = (name: string): string =>
+	readFileSync(
+		join(import.meta.dir, `../../fumadocs/content/docs/economy/${name}.mdx`),
+		"utf8"
+	).replaceAll("\r\n", "\n");
+
+const page = economyPage("pets");
+const eggPage = economyPage("special-eggs");
 
 const row = (...cells: (string | number)[]) => `| ${cells.join(" | ")} |`;
 
@@ -122,6 +144,28 @@ const FINDS: Record<EggSource, string> = {
 		"Finish an MvM or Machine Attacks mission that pays a [rating bonus](/docs/getting-started/levels#mvm-mission-ratings)",
 	play: `Play on a team, every ${EGG_PLAY_MINUTES} minutes`,
 	specialRobot: "Pick up the weapon of a giant robot",
+};
+
+/** The order of the special eggs in the table of where they are found. */
+const SPECIAL_COLUMNS: readonly SpecialEggKey[] = [
+	"incubatorRare",
+	"incubatorEpic",
+	"incubatorLegendary",
+	"contractRobot",
+	"contractPocket",
+];
+
+/** How a special egg hatches, as the page says it. */
+const howItHatches = (egg: SpecialEgg): string => {
+	if (egg.kind === "incubator") {
+		return `${egg.hours} hours in your incubator`;
+	}
+	const { name, tasks } = egg.contract;
+	const steps = tasks.map(
+		({ description }) =>
+			`${description.charAt(0).toLowerCase()}${description.slice(1)}`
+	);
+	return `Its contract **${name}**: ${steps.join(", and ")}`;
 };
 
 describe("the pets docs quote the rules", () => {
@@ -156,6 +200,49 @@ describe("the pets docs quote the rules", () => {
 			expect(page).toContain(row(words, `1 in ${oneIn}`, ...shares));
 		}
 		expect(page).toContain(`up to **${PET_EGGS_PER_DAY} eggs a day**`);
+	});
+
+	test.each([...SPECIAL_EGG_KEYS])("a special egg (#5430): %s", (key) => {
+		const egg = SPECIAL_EGGS[key];
+		const { odds, species } = SPECIAL_EGG_POOLS[key];
+		expect(eggPage).toContain(
+			row(
+				`<img src="https://titan.tf/${specialEggImage(key)}" alt="${egg.name}" width="64" height="64" />`,
+				`**${egg.name}**`,
+				howItHatches(egg),
+				species.map(({ name }) => name).join(", ")
+			)
+		);
+		expect(eggPage).toContain(
+			row(
+				`**${egg.name}**`,
+				...PET_RARITIES.map((rarity) => petPercent(odds[rarity]))
+			)
+		);
+	});
+
+	test("where special eggs are found (#5430)", () => {
+		expect([...SPECIAL_COLUMNS].sort()).toEqual([...SPECIAL_EGG_KEYS].sort());
+		for (const [source, words] of Object.entries(FINDS)) {
+			const weights = SPECIAL_EGG_WEIGHTS[source as EggSource];
+			const oneIn = EGG_DROPS[source as EggSource].oneIn * SPECIAL_EGG_RARER;
+			expect(eggPage).toContain(
+				row(
+					words,
+					`1 in ${oneIn.toLocaleString("en-US")}`,
+					...SPECIAL_COLUMNS.map((key) => petPercent(weights[key]))
+				)
+			);
+		}
+		const ids = Object.values(SPECIAL_EGG_SPECIES_IDS).flat();
+		expect(eggPage).toContain(`**${ids.length} species** that no other egg`);
+		expect(eggPage).toContain(`**${SPECIAL_EGG_RARER} times** less often`);
+		expect(eggPage).toContain(`**${SPECIAL_EGGS_PER_DAY} special egg a day**`);
+		expect(page).toContain(`give ${ids.length} species that no other egg`);
+		const where = economyPage("where-to-get-it");
+		expect(where).toContain(
+			`${SPECIAL_EGG_RARER} times less often, and ${SPECIAL_EGGS_PER_DAY} a day at most`
+		);
 	});
 
 	test("eggs in chests (#3609)", () => {
@@ -202,7 +289,9 @@ describe("the pets docs quote the rules", () => {
 	});
 
 	test("the rest of an egg", () => {
-		expect(page).toContain(`**${EGG_SPECIES.length} species**`);
+		expect(page).toContain(
+			`All **${COMMON_SPECIES.length} species** in the Pet Egg`
+		);
 		expect(page).toContain(`costs **${priceOf("Pet Egg")}**`);
 		expect(page).toContain(`in ${PET_ROLL_ODDS.colourPct}% of the hatches`);
 		expect(page).toContain(`in ${PET_ROLL_ODDS.skinPct}% of the hatches`);

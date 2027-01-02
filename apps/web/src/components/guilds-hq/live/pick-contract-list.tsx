@@ -11,6 +11,7 @@ import { amount } from "../words";
 
 const CATEGORY_NAMES: Record<GuildPoolContract["category"], string> = {
 	class: "Rank",
+	egg: "Hatch",
 	job: "Bounty",
 	side: "Side",
 };
