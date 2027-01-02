@@ -3,23 +3,41 @@
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
-import type * as React from "react";
+import * as React from "react";
+import { flushSync } from "react-dom";
+
+import { showLitTab } from "../lib/lit-tab-in-view";
+import { offerPanels } from "../lib/slide-panels";
+
+/** The value of the panel that is drawn beside the open one (tab-slide.ts). */
+const BesideContext = React.createContext<string | null>(null);
 
 function Tabs({
 	className,
 	orientation = "horizontal",
 	...props
 }: TabsPrimitive.Root.Props) {
+	const root = React.useRef<HTMLDivElement>(null);
+	const [beside, setBeside] = React.useState<string | null>(null);
+	React.useEffect(() => {
+		if (root.current) {
+			// At once: the finger that asks for the panel is moving.
+			offerPanels(root.current, (value) => flushSync(() => setBeside(value)));
+		}
+	}, []);
 	return (
-		<TabsPrimitive.Root
-			className={cn(
-				"group/tabs flex gap-2 data-horizontal:flex-col",
-				className
-			)}
-			data-orientation={orientation}
-			data-slot="tabs"
-			{...props}
-		/>
+		<BesideContext value={beside}>
+			<TabsPrimitive.Root
+				className={cn(
+					"group/tabs flex gap-2 data-horizontal:flex-col",
+					className
+				)}
+				data-orientation={orientation}
+				data-slot="tabs"
+				ref={root}
+				{...props}
+			/>
+		</BesideContext>
 	);
 }
 
@@ -57,6 +75,7 @@ function TabsList({
 			<TabsPrimitive.Indicator
 				className="motion-tabs-indicator"
 				data-slot="tabs-indicator"
+				data-tab-mark={variant === "line" ? 1 : 0}
 			/>
 			{children}
 		</TabsPrimitive.List>
@@ -69,8 +88,11 @@ function TabsList({
  * `line` variant's active underline visible inside the scroll box. On a touch
  * screen it has the same room on top, so the tabs' touch area (touch-area.css)
  * can grow both ways without making the box scroll up and down.
+ * It opens with the active tab in view.
  */
 function TabsScroller({ className, ...props }: React.ComponentProps<"div">) {
+	const box = React.useRef<HTMLDivElement>(null);
+	React.useEffect(() => showLitTab(box.current), []);
 	return (
 		<div
 			className={cn(
@@ -78,6 +100,7 @@ function TabsScroller({ className, ...props }: React.ComponentProps<"div">) {
 				className
 			)}
 			data-slot="tabs-scroller"
+			ref={box}
 			{...props}
 		/>
 	);
@@ -94,17 +117,25 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
 				className
 			)}
 			data-slot="tabs-trigger"
+			data-tab={String(props.value)}
 			{...props}
 		/>
 	);
 }
 
 function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
+	const isBeside = React.use(BesideContext) === String(props.value);
 	return (
 		<TabsPrimitive.Panel
 			className={cn("motion-tab-panel flex-1 text-sm outline-none", className)}
 			data-slot="tabs-content"
+			data-tab={String(props.value)}
 			{...props}
+			{...(isBeside && {
+				"data-beside": "",
+				hidden: false,
+				keepMounted: true,
+			})}
 		/>
 	);
 }

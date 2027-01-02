@@ -264,7 +264,7 @@ test("a swipe goes to the tab beside, and a pull loads a list again", async ({
 }) => {
 	const { context, finger, page } = await openPhone(browser);
 	await page.goto("/arcade/coinflips");
-	const tabs = page.locator("[data-swipe-tabs]").last().getByRole("link");
+	const tabs = page.locator("[data-tab-bar]").last().getByRole("link");
 	await expect(tabs.first()).toBeVisible();
 	const [first, second] = await Promise.all(
 		[0, 1].map((i) => tabs.nth(i).getAttribute("href"))

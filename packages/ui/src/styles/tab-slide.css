@@ -1,0 +1,68 @@
+/*
+ * Tabs that slide on a phone (lib/tab-slide.ts, #6988). While a slide runs the
+ * bar has `data-sliding`; at rest nothing here but the first rule is in use.
+ */
+@media (max-width: 47.99875rem) {
+	/* A finger that goes sideways over the content is ours from its first
+	   pixel: the browser would take it for a scroll. What scrolls sideways in
+	   there still does. */
+	main,
+	[role="tabpanel"] {
+		touch-action: pan-y pinch-zoom;
+	}
+	html[data-zoomed] :is(main, [role="tabpanel"]) {
+		touch-action: auto;
+	}
+
+	/* The slide brings the panel in, and the one that goes is a picture. */
+	.motion-tab-panel {
+		animation: none;
+	}
+	.motion-tab-panel[inert]:not([data-beside]) {
+		display: none;
+	}
+}
+
+[data-sliding] > .motion-tabs-indicator {
+	transition: none;
+}
+
+/* A bar whose tabs each draw their own mark has one more for the way. */
+[data-tab-bar]:not([data-sliding]) > [data-tab-mark] {
+	display: none;
+}
+[data-tab-bar][data-sliding] > [data-tab-lit] {
+	background-color: transparent;
+}
+[data-tab-bar][data-sliding] > [data-tab-lit]::after {
+	opacity: 0;
+}
+
+/* The pictures of what goes and comes, over the content (lib/slide-layer.ts). */
+.tab-layer {
+	position: fixed;
+	margin: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+.tab-layer-sheet {
+	position: absolute;
+	inset: 0;
+}
+
+/* The shape of a page that is not here yet, under its tab's name. */
+.tab-shape {
+	position: absolute;
+	display: grid;
+	gap: 0.75rem;
+}
+.tab-shape > p {
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+.tab-shape > i {
+	display: block;
+	height: 4.5rem;
+	background: color-mix(in oklab, var(--foreground) 8%, transparent);
+	border-radius: var(--radius);
+}

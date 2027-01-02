@@ -2,8 +2,10 @@
  * Phone drawers (below 768px, lib/phone.ts): every dialog and alert becomes a
  * drawer here (`.drawer-on-phone`, set by dialog.tsx and alert-dialog.tsx;
  * its handle is drawer-grip.tsx). The rest of the site's motion is in
- * motion.css, the bottom sheet's in sheet-motion.css.
+ * motion.css, the bottom sheet's in sheet-motion.css. The other thing a finger
+ * drags on a phone, the tabs, has its own file.
  */
+@import "./tab-slide.css";
 
 @layer components {
 	/* The credenza (Ryu's dialog.tsx): on a phone every dialog and alert is a

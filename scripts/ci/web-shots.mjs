@@ -20,6 +20,7 @@
 //   drag:<a> -> <b>      drag a past b, by mouse or, on a phone, by finger
 //   tap:<a> -> <css>     click a, log the ms until the css selector is on screen
 //   touch:<selector>     a finger's tap in it; leads:<selector> logs where a link goes
+//   swipe:<a> by <px>    a finger on a goes sideways and stays down; lift lets go
 //   turn                 the device on its side, or back; text:24 larger browser text
 //   picture:<selector>   give a file field a picture of a map
 //   reload               load the page again

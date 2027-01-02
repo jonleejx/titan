@@ -42,6 +42,8 @@ export interface SubNavItem {
 	onSelect?: () => void;
 	/** This link drops the carried search params (they mean nothing there). */
 	plain?: boolean;
+	/** The value of its `TabsContent`, which slides in beside the open one. */
+	tab?: string;
 	/** The tab's name; may carry a small count after it (`SubNavCount`). */
 	title: ReactNode;
 }
@@ -184,13 +186,19 @@ function SubNavBar({
 			className={cn(
 				// No scrollbar: it lay thick under the tabs in a narrow window
 				// (#5276) and pushed the More button below them (#5257).
-				"flex gap-1 overflow-x-auto [scrollbar-width:none]",
+				"relative flex gap-1 overflow-x-auto [scrollbar-width:none]",
 				More ? "min-w-0 flex-1 md:flex-initial" : place
 			)}
-			// A swipe over the page goes to the tab beside the lit one.
-			data-swipe-tabs=""
+			// Its content slides with a finger on a phone (tab-slide.ts).
+			data-tab-bar=""
 			ref={navRef}
 		>
+			{/* The mark on its way to another tab; as far in as a tab's own. */}
+			<span
+				aria-hidden="true"
+				className="absolute bottom-0 left-0 h-0.5 rounded-full bg-brand"
+				data-tab-mark="8"
+			/>
 			{items.map((item) => {
 				const active = isActive(item);
 				return (
@@ -204,6 +212,8 @@ function SubNavBar({
 							active && "font-medium text-foreground after:bg-brand",
 							putAway.has(hrefOf(item)) && "md:hidden"
 						)}
+						data-tab={item.tab}
+						data-tab-lit={active ? "" : undefined}
 						href={hrefOf(item) as Route}
 						key={item.href}
 						onClick={clickOf(item)}

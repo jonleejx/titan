@@ -1,5 +1,5 @@
-// The `double:`, `drag:`, `edges:`, `leads:`, `picture:`, `text:`, `touch:` and `turn` steps of web-shots.mjs: what a
-// hand does with the pictures of a post, a game or the device. Same moves as apps/web/e2e/flows/edit-post.spec.ts.
+// The `double:`, `drag:`, `edges:`, `leads:`, `lift`, `picture:`, `swipe:`, `text:`, `touch:` and `turn` steps of
+// web-shots.mjs: what a hand does with the pictures of a post, a game or the device. Same moves as apps/web/e2e/flows/edit-post.spec.ts.
 import { ADDED } from "./web-shots-post-edit.mjs";
 
 const PHONE_WIDTH = 600;
@@ -127,6 +127,53 @@ async function text(page, name, px) {
 	console.log(`${name}: text ${seen.root}, ${seen.layout} layout`);
 }
 
+const resting = new WeakMap();
+
+/**
+ * `<selector> by <px>`: a finger on it that goes sideways at once and stays
+ * down, to shoot tabs on their way; `lift` lets go.
+ */
+async function swipe(page, name, target) {
+	const [selector, by] = target.split(" by ");
+	const box = await page.locator(selector).first().boundingBox();
+	if (!box) {
+		throw new Error("not on the page");
+	}
+	// The middle of what shows of it: a page's content is longer than the screen.
+	const top = Math.max(box.y, 0);
+	const end = Math.min(box.y + box.height, page.viewportSize().height);
+	const x = box.x + box.width / 2;
+	const y = (top + end) / 2;
+	const line = await page.context().newCDPSession(page);
+	const finger = (type, at) =>
+		line.send("Input.dispatchTouchEvent", {
+			touchPoints: [{ x: at, y }],
+			type,
+		});
+	await finger("touchStart", x);
+	for (let i = 1; i <= MOVES; i += 1) {
+		await finger("touchMove", x + (Number(by) * i) / MOVES);
+		await page.waitForTimeout(30);
+	}
+	resting.set(page, line);
+	console.log(`${name}: a finger on "${selector}" went ${by} px`);
+}
+
+/** The finger of `swipe:` off the glass. */
+async function lift(page, name) {
+	const line = resting.get(page);
+	if (!line) {
+		throw new Error("no finger is down: use swipe: first");
+	}
+	resting.delete(page);
+	await line.send("Input.dispatchTouchEvent", {
+		touchPoints: [],
+		type: "touchEnd",
+	});
+	await line.detach();
+	console.log(`${name}: let go`);
+}
+
 /** A finger's tap: a real touch, which a click is not. */
 async function touch(page, name, target) {
 	const { x, y } = await middle(page.locator(target).first());
@@ -141,4 +188,15 @@ async function turn(page, name) {
 	console.log(`${name}: turned to ${height}x${width}`);
 }
 
-export const hands = { double, drag, edges, leads, picture, text, touch, turn };
+export const hands = {
+	double,
+	drag,
+	edges,
+	leads,
+	lift,
+	picture,
+	swipe,
+	text,
+	touch,
+	turn,
+};

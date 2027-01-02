@@ -1,11 +1,12 @@
 import { PHONE_QUERY } from "./phone";
+import { barUnder } from "./slide-content";
 
 /*
  * What a finger does on a phone besides tapping and scrolling (#6965), for
  * every page and drawer at once:
  *
- * - a swipe sideways goes to the next or previous tab, or to the next or
- *   previous thing in a window or part with buttons for that (`data-swipe`);
+ * - a swipe sideways goes to the next or previous thing in a window or part
+ *   with buttons for that (`data-swipe`); to the next tab is tab-slide.ts;
  * - a row or card that is held opens the menu of its "..." button.
  *
  * Each only presses a button or link that is there to see, so nothing can be
@@ -51,22 +52,12 @@ export function swipeWay(x: number, y: number, ms: number): SwipeWay | null {
 	return x < 0 ? "next" : "previous";
 }
 
-/** The one beside the lit one; undefined at the ends, and when none is lit. */
-export function neighbour<T>(
-	all: readonly T[],
-	isLit: (one: T) => boolean,
-	way: SwipeWay
-): T | undefined {
-	const at = all.findIndex(isLit);
-	return at < 0 ? undefined : all[at + (way === "next" ? 1 : -1)];
-}
-
 const shown = (el: Element) => el.getClientRects().length > 0;
 const usable = (el: HTMLElement | undefined) =>
 	el && !el.matches(":disabled,[aria-disabled=true]") ? el : undefined;
 
 /** Does something between the finger and the page use a sideways move? */
-function ownsSwipe(target: Element): boolean {
+export function ownsSwipe(target: Element): boolean {
 	if (target.closest(OWN_SWIPE)) {
 		return true;
 	}
@@ -85,46 +76,17 @@ function ownsSwipe(target: Element): boolean {
 	return false;
 }
 
-/** The tabs of `el` itself, not those of tabs inside it. */
-function tabsOf(el: Element): HTMLElement[] {
-	return el.matches("[data-slot=tabs]")
-		? [...el.querySelectorAll<HTMLElement>("[role=tab]")].filter(
-				(tab) => tab.closest("[data-slot=tabs]") === el && usable(tab)
-			)
-		: [];
-}
+/** The part with its own next and previous that `target` is in. */
+export const stepsOf = (target: Element) =>
+	target.closest("[data-swipe-area]:has([data-swipe])");
 
 /** What a swipe that started on `target` presses. */
 function swipeTo(target: Element, way: SwipeWay): HTMLElement | undefined {
-	for (let el: Element | null = target; el; el = el.parentElement) {
-		const isWindow: boolean = el.matches(WINDOW);
-		const tabs = tabsOf(el);
-		if (tabs.length > 0) {
-			return neighbour(
-				tabs,
-				(tab) => tab.getAttribute("aria-selected") === "true",
-				way
-			);
-		}
-		if (isWindow || el.matches("[data-swipe-area]")) {
-			const step = el.querySelector<HTMLElement>(`[data-swipe=${way}]`);
-			if (step || isWindow) {
-				return step && shown(step) ? usable(step) : undefined;
-			}
-		}
-	}
-	if (!target.closest("main")) {
-		return;
-	}
-	// The page's own tabs; of two rows the lower one, which is inside the other.
-	const bar = [...document.querySelectorAll("[data-swipe-tabs]")]
-		.filter(shown)
-		.at(-1);
-	return neighbour(
-		[...(bar?.querySelectorAll<HTMLElement>("a[href]") ?? [])].filter(shown),
-		(tab) => tab.getAttribute("aria-current") === "page",
-		way
-	);
+	// Tabs in a window slide (tab-slide.ts).
+	const area =
+		stepsOf(target) ?? (barUnder(target) ? null : target.closest(WINDOW));
+	const step = area?.querySelector<HTMLElement>(`[data-swipe=${way}]`);
+	return step && shown(step) ? usable(step) : undefined;
 }
 
 /** A link laid over its whole card: a press on it is one on the card. */

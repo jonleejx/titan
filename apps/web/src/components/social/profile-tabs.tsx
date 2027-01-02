@@ -184,6 +184,7 @@ export function ProfileTabs({
 							tab === id
 								? refresh.press()
 								: window.history.pushState(null, "", href),
+						tab: id,
 						title,
 					};
 				})}

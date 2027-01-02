@@ -35,14 +35,22 @@ export function PartyTabs<Id extends string>({
 	return (
 		<div
 			aria-label="Your party"
-			className={cn("flex shrink-0 items-center gap-1", className)}
+			className={cn("relative flex shrink-0 items-center gap-1", className)}
+			// Its content slides with a finger on a phone (tab-slide.ts).
+			data-tab-bar=""
 			role="tablist"
 		>
+			<span
+				aria-hidden="true"
+				className="absolute left-0 h-8 rounded-full bg-tint"
+				data-tab-mark="0"
+			/>
 			{tabs.map(({ id, label, note, unread = 0 }) => (
 				<button
 					aria-controls={controls(id)}
 					aria-selected={tab === id}
-					className="flex h-8 items-center gap-1.5 rounded-full px-3 font-medium text-muted-foreground text-sm outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-selected:bg-tint aria-selected:text-foreground"
+					className="relative flex h-8 items-center gap-1.5 rounded-full px-3 font-medium text-muted-foreground text-sm outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-selected:bg-tint aria-selected:text-foreground"
+					data-tab-lit={tab === id ? "" : undefined}
 					key={id}
 					onClick={() => onTab(id)}
 					role="tab"
