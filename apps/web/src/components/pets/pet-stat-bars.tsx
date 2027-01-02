@@ -17,6 +17,8 @@ import {
 	SwordIcon,
 } from "lucide-react";
 
+import { StatBar } from "@/components/core/stat-bar";
+
 /** What is known of a pet's stats. One that is not known has no bar. */
 export type KnownStats = Partial<PetStats> | null | undefined;
 
@@ -79,9 +81,6 @@ function bestOf(
 	);
 	return theirs.length > 0 ? Math.max(...theirs) : null;
 }
-
-const widthOf = (value: number, key: keyof PetStats): string =>
-	`${Math.min(100, (Math.max(0, value) / PET_STAT_BEST[key]) * 100)}%`;
 
 /** ", 12 more than the other pet", for a screen reader. */
 function differenceText(by: number, who: string): string {
@@ -164,24 +163,13 @@ export function PetStatBars({
 								{label}
 							</span>
 						</span>
-						<span
-							className={cn(
-								"relative block rounded-full bg-current/20",
-								tone,
-								compact ? "h-1" : "h-2"
-							)}
-						>
-							<span
-								className="block h-full rounded-full bg-current"
-								style={{ width: widthOf(value, key) }}
-							/>
-							{best === null ? null : (
-								<span
-									className="absolute -inset-y-0.5 w-0.5 -translate-x-1/2 rounded-full bg-foreground"
-									style={{ left: widthOf(best, key) }}
-								/>
-							)}
-						</span>
+						<StatBar
+							className={tone}
+							compact={compact}
+							mark={best}
+							max={PET_STAT_BEST[key]}
+							value={value}
+						/>
 						<span className="min-w-[3ch] text-right font-semibold text-foreground">
 							{value}
 						</span>

@@ -107,11 +107,13 @@ export function WeaponStats({
 	const held = weapon.held ?? [];
 	const rolls = weapon.rolls ?? [];
 	const rolled = new Set(rolls.map(({ text }) => text));
-	// The rolled stats (#1838) first, each with how good it is in its range;
-	// what the TF2 weapon itself has goes under them.
+	// The rolled stats (#1838) first, each with how good it is in its range, also
+	// as a bar (#6861); one without a range is all or nothing and has none. What
+	// the TF2 weapon itself has goes under them.
 	const stats: StatLine[] = [
 		...rolls.map((roll) => ({
 			note: rollNote(roll),
+			share: roll.range ? roll.quality : undefined,
 			text: roll.text,
 			tone: roll.tone,
 		})),

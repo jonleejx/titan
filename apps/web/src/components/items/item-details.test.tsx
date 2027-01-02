@@ -24,6 +24,9 @@ const BAD_LINE =
 
 const TAGS = /<[^>]+>/g;
 
+/** How full each bar of a roll is. */
+const FILLS = /style="width:([\d.]+)%"/g;
+
 const WEAPON: ItemWeapon = {
 	classType: 6,
 	defindex: 15,
@@ -184,6 +187,40 @@ describe("a weapon with random stats (#1838)", () => {
 			expect(html).toContain("Found while playing.");
 		});
 	}
+
+	const fillsOf = (rolls: ItemWeapon["rolls"]) => {
+		const html = renderToStaticMarkup(
+			<WeaponStats place="window" weapon={{ ...ROLLED, rolls }} />
+		);
+		return {
+			fills: [...html.matchAll(FILLS)].map((found) => Number(found[1])),
+			html,
+		};
+	};
+	const rollOf = (quality: number, range: string | null = "+5% to +20%") => [
+		{
+			quality,
+			range,
+			special: false,
+			text: "+14% damage bonus",
+			tone: "good" as const,
+		},
+	];
+
+	test("has a bar from the worst roll to the best, with the number (#6861)", () => {
+		const worst = fillsOf(rollOf(0));
+		expect(worst.fills).toEqual([0]);
+		expect(worst.html).toContain("0% roll, +5% to +20%");
+		const best = fillsOf(rollOf(1));
+		expect(best.fills).toEqual([100]);
+		expect(best.html).toContain("100% roll, +5% to +20%");
+	});
+
+	test("has no bar for a stat that was not rolled in a range (#6861)", () => {
+		expect(fillsOf(rollOf(1, null)).fills).toEqual([]);
+		expect(fillsOf(undefined).fills).toEqual([]);
+		expect(fillsOf(ROLLED.rolls).fills).toEqual([60]);
+	});
 });
 
 describe("where a kept weapon dropped (#1652)", () => {

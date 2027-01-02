@@ -8,6 +8,8 @@ import type { ItemStat } from "@hype/contracts/item-details";
 import { cn } from "@hype/ui/lib/utils";
 import { useState } from "react";
 
+import { StatBar } from "@/components/core/stat-bar";
+
 import { STAT_PANEL } from "./stat-panel";
 
 const TONES: Record<ItemStat["tone"], string> = {
@@ -31,6 +33,32 @@ const FOLDED = 5;
 /** A stat, and what to say in small letters under it. */
 export interface StatLine extends ItemStat {
 	note?: string;
+	/**
+	 * How good it is, from 0 to 1, as a bar before the note (#6861). The note
+	 * says the same in words.
+	 */
+	share?: number;
+}
+
+/**
+ * The small letters under a stat. The bar has one colour for every stat: a
+ * full bar is the best there is, also for a stat that is bad.
+ */
+function StatNote({ note, share }: Pick<StatLine, "note" | "share">) {
+	if (!note) {
+		return null;
+	}
+	const small = "text-[#a49a8a] text-xs tabular-nums";
+	return share === undefined ? (
+		<span className={cn("block", small)}>{note}</span>
+	) : (
+		<span className={cn("flex items-center gap-2", small)}>
+			<span aria-hidden="true" className="w-16 shrink-0">
+				<StatBar className={TONES.plain} compact max={1} value={share} />
+			</span>
+			<span className="min-w-0">{note}</span>
+		</span>
+	);
 }
 
 export interface StatLinesProps {
@@ -102,11 +130,7 @@ export function StatLines({
 					>
 						<ToneWord tone={stat.tone} />
 						{stat.text}
-						{stat.note ? (
-							<span className="block text-[#a49a8a] text-xs tabular-nums">
-								{stat.note}
-							</span>
-						) : null}
+						<StatNote note={stat.note} share={stat.share} />
 					</li>
 				))}
 			</ul>
