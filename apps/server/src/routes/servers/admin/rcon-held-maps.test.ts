@@ -1,10 +1,12 @@
-// The server console on the site refuses a command that loads a map on hold.
+// The server console on the site refuses a command that loads a map on hold, and
+// queues none without its line in the staff log (titantf/titan#6964).
 import {
 	afterAll,
 	beforeAll,
 	beforeEach,
 	describe,
 	expect,
+	spyOn,
 	test,
 } from "bun:test";
 import { HELD_MAPS } from "@hype/contracts/held-maps";
@@ -18,7 +20,7 @@ import {
 	send,
 } from "./maps-commands.testing";
 
-const { GameServerModel, RconCommandModel } = db;
+const { GameServerModel, RconCommandModel, ServerLogModel } = db;
 const HELD = { map: "mvm_test_held", reason: "it crashes the server" };
 
 beforeAll(async () => {
@@ -33,10 +35,10 @@ afterAll(async () => {
 
 describe("POST /admin/rcon", () => {
 	const queue = async (command: string) => {
-		const server = await GameServerModel.create({
-			address: "203.0.113.7:27015",
-			region: "SEA",
-		});
+		const address = "203.0.113.7:27015";
+		const server =
+			(await GameServerModel.findOne({ address })) ??
+			(await GameServerModel.create({ address, region: "SEA" }));
 		return send(buildApp("admin"), "POST", "/admin/rcon", {
 			command,
 			serverId: String(server._id),
@@ -62,5 +64,22 @@ describe("POST /admin/rcon", () => {
 	test("another map is queued as before", async () => {
 		expect((await queue("sm_map mvm_decoy")).status).toBe(201);
 		expect(await RconCommandModel.countDocuments()).toBe(1);
+	});
+
+	test("nothing is queued when the staff log can not be written", async () => {
+		const create = spyOn(ServerLogModel, "create").mockRejectedValueOnce(
+			new Error("no staff log")
+		);
+		try {
+			expect((await queue("status")).status).toBe(500);
+			expect(create).toHaveBeenCalledTimes(1);
+			expect(await RconCommandModel.countDocuments()).toBe(0);
+			// Sent again, it runs once.
+			expect((await queue("status")).status).toBe(201);
+			expect(await RconCommandModel.countDocuments()).toBe(1);
+			expect(await ServerLogModel.countDocuments()).toBe(1);
+		} finally {
+			create.mockRestore();
+		}
 	});
 });

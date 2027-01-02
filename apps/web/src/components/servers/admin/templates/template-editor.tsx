@@ -177,7 +177,6 @@ export function TemplateEditor({
 				<TemplateVersionsPanel
 					blocked={edit.dirty}
 					canEdit={canEdit}
-					onRestored={edit.load}
 					template={template}
 				/>
 			</div>

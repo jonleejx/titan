@@ -43,6 +43,22 @@ const openVoteQuery = (subject: string) => ({
 	queryKey: [...WORKSHOP_REVIEWS_KEY, "subject", subject],
 });
 
+/** The open vote, and all there is to see of it. */
+function useOpenVote(subject: string, enabled: boolean) {
+	const open = useQuery({ ...openVoteQuery(subject), enabled });
+	const review = useReview(open.data?.items[0]?.id ?? null);
+	return { open, review };
+}
+
+/**
+ * The revision of the vote `SuggestionStaffVote` shows: null when none is
+ * open, undefined until it is loaded.
+ */
+export function useVoteRevision(subject: string): number | null | undefined {
+	const { open, review } = useOpenVote(subject, false);
+	return open.data?.items.length === 0 ? null : review.data?.revision;
+}
+
 export function SuggestionStaffVote({ suggestion }: VoteProps) {
 	const { ref, seen } = useSeen<HTMLDivElement>();
 	return (
@@ -55,8 +71,7 @@ export function SuggestionStaffVote({ suggestion }: VoteProps) {
 
 function Vote({ seen, suggestion }: VoteProps & { seen: boolean }): ReactNode {
 	const router = useRouter();
-	const open = useQuery({ ...openVoteQuery(suggestion.id), enabled: seen });
-	const review = useReview(open.data?.items[0]?.id ?? null);
+	const { open, review } = useOpenVote(suggestion.id, seen);
 	const closed = review.data?.status === "closed";
 	useEffect(() => {
 		// Decided: the list comes from the server and no longer has it here.

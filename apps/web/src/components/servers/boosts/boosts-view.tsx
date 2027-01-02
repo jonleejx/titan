@@ -49,7 +49,7 @@ function StaffRemove({
 	server,
 }: {
 	boost: PlacedServerBoost;
-	server: string;
+	server: BoostedServer;
 }) {
 	const queryClient = useQueryClient();
 	const name = boosterName(boost.player);
@@ -57,6 +57,7 @@ function StaffRemove({
 		mutationFn: (reason: string) =>
 			api.post<{ ok: true }>(`/api/servers/boosts/${boost.id}/remove`, {
 				reason,
+				serverId: server.serverId,
 			}),
 		onError: (error) => toast.error(errorMessage(error)),
 		onSettled: () =>
@@ -66,7 +67,7 @@ function StaffRemove({
 	return (
 		<ReasonDialog
 			confirmLabel="Remove boost"
-			description={`This takes the boost of ${name} off ${server}. The player sees the reason, and it is kept in the staff log.`}
+			description={`This takes the boost of ${name} off ${server.name}. The player sees the reason, and it is kept in the staff log.`}
 			destructive
 			onConfirm={(reason) => remove.mutateAsync(reason)}
 			title="Remove this boost?"
@@ -155,7 +156,7 @@ function ServerItem({
 							past
 							withTitle
 						/>
-						{staff ? <StaffRemove boost={boost} server={server.name} /> : null}
+						{staff ? <StaffRemove boost={boost} server={server} /> : null}
 					</li>
 				))}
 			</ul>

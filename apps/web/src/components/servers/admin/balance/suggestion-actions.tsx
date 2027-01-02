@@ -34,7 +34,7 @@ import { AttributeChanges } from "@/components/balance/attribute-changes-lazy";
 
 import { useDialogTarget } from "../staff-list-parts";
 import { useDeclineSuggestion, useProposeValues } from "./balance-queries";
-import { SuggestionStaffVote } from "./suggestion-staff-vote";
+import { SuggestionStaffVote, useVoteRevision } from "./suggestion-staff-vote";
 
 const BalanceEditor = dynamic(
 	() =>
@@ -87,7 +87,16 @@ function ChangedSince({ list }: { list: BalanceSuggestion["list"] }) {
 }
 
 /** Other values than the voted ones, for the staff vote. */
-function ValuesDialog({ live, onOpenChange, open, suggestion }: DialogProps) {
+function ValuesDialog({
+	live,
+	onOpenChange,
+	open,
+	revision,
+	suggestion,
+}: DialogProps & {
+	/** The staff vote as it was when this opened. */
+	revision: number | null;
+}) {
 	const { after, before, id, list, weapon } = suggestion;
 	const now = attributesOf(list, live.changes, weapon.id) ?? before;
 	const voted = withSuggestion(before, after, now);
@@ -147,6 +156,7 @@ function ValuesDialog({ live, onOpenChange, open, suggestion }: DialogProps) {
 									base: live.version,
 									id,
 									note: note.trim(),
+									revision,
 								},
 								{ onSuccess: () => onOpenChange(false) }
 							)
@@ -238,12 +248,14 @@ function ValuesAction({
 	live,
 	suggestion,
 }: Pick<ActionsProps, "live" | "suggestion">) {
-	const values = useDialogTarget<true>();
+	const revision = useVoteRevision(suggestion.id);
+	const values = useDialogTarget<{ revision: number | null }>();
 	return (
 		<>
 			<Button
 				className="w-fit max-sm:h-11 max-sm:w-full"
-				onClick={() => values.show(true)}
+				disabled={revision === undefined}
+				onClick={() => revision !== undefined && values.show({ revision })}
 				variant="outline"
 			>
 				{isTextList(suggestion.list) ? "Change text" : "Change values"}
@@ -254,6 +266,7 @@ function ValuesAction({
 					live={live}
 					onOpenChange={values.setOpen}
 					open={values.open}
+					revision={values.target.revision}
 					suggestion={suggestion}
 				/>
 			) : null}

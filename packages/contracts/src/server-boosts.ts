@@ -7,9 +7,11 @@
 // GET  /api/servers/boosts/me           -> MyServerBoosts
 // PUT  /api/servers/boosts/slots/:slot  { serverId } -> MyServerBoosts
 //                                       (null takes the boost off its server)
-// POST /api/servers/boosts/:id/remove   { reason } -> { ok: true } (staff)
+// POST /api/servers/boosts/:id/remove   { reason, serverId } -> { ok: true }
+//                                       (staff)
 import { z } from "zod";
 
+import { staffReasonSchema } from "./admin";
 import { SERVER_BOOST_SLOTS } from "./server-boosts-rules";
 
 export * from "./server-boosts-rules";
@@ -24,6 +26,11 @@ export const serverBoostSlotSchema = z.object({
 /** The state asked for, not a step: sending it twice changes nothing more. */
 export const setServerBoostSchema = z.object({ serverId: id.nullable() });
 export type SetServerBoostInput = z.infer<typeof setServerBoostSchema>;
+
+/** `serverId`: the server staff saw it on. Moved since then, it stays. */
+export const removeServerBoostSchema = staffReasonSchema.extend({
+	serverId: id,
+});
 
 const playerSchema = z.looseObject({
 	avatar: z.string(),

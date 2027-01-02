@@ -125,6 +125,7 @@ const suggestionApi = (id: string) =>
 
 /** Other values for a change players voted for; staff vote on them again. */
 export function useProposeValues() {
+	const queryClient = useQueryClient();
 	const router = useRouter();
 	const started = useVoteStarted();
 	return useMutation({
@@ -136,9 +137,14 @@ export function useProposeValues() {
 			base: number;
 			id: string;
 			note: string;
+			/** Of the staff vote they looked at; null when none was open. */
+			revision: number | null;
 		}) => api.put<{ reviewId: string }>(`${suggestionApi(id)}/proposal`, body),
 		onError: (error) => {
 			toast.error(errorMessage(error, "Could not set the new values"));
+			queryClient
+				.invalidateQueries({ queryKey: WORKSHOP_REVIEWS_KEY })
+				.catch(() => undefined);
 			router.refresh();
 		},
 		// The vote is on the card the values were changed from.

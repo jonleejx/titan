@@ -22,7 +22,7 @@ import {
 /**
  * The edit of one template. `template` is the newest saved version known to
  * the page: without unsaved changes the editor follows it; with unsaved
- * changes they stay, and `outdated` says somebody else saved in between.
+ * changes they stay, and `outdated` says a newer version was saved in between.
  */
 export function useTemplateDraft(template: ServerTemplate) {
 	const keep = useKeepTemplate();
@@ -72,8 +72,6 @@ export function useTemplateDraft(template: ServerTemplate) {
 		dirty,
 		discard: () => load(template),
 		draft,
-		/** Replace the editor's content: after a restore. */
-		load,
 		outdated: refused || (dirty && template.revision > base.revision),
 		problem: dirty ? draftProblem(draft) : null,
 		save,

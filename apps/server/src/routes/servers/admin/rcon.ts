@@ -6,6 +6,7 @@
 import { heldMapInCommand, heldMapMessage } from "@hype/contracts/held-maps";
 import { redactRcon, redactRconOutput } from "@hype/contracts/staff-rcon";
 import { GameServerModel, ProfileModel, RconCommandModel } from "@hype/db";
+import { withTransaction } from "@hype/db/lib/tx";
 import { Hono } from "hono";
 import { z } from "zod";
 import {
@@ -159,25 +160,32 @@ export const rconRoutes = new Hono<AppEnv>()
 			if (held) {
 				throw badRequest(heldMapMessage(held));
 			}
-			const doc = await queueRconCommand({
-				command,
-				issuerSteamId: profile.steamId,
-				issuerUserId: user.id,
-				serverId,
+			// Both or none: a command without its log line would be sent again.
+			const id = await withTransaction(async (session) => {
+				const doc = await queueRconCommand(
+					{
+						command,
+						issuerSteamId: profile.steamId,
+						issuerUserId: user.id,
+						serverId,
+					},
+					session
+				);
+				// The log keeps that a password was set, never the password itself.
+				// Legacy audit row: "<name> <steamid><>" ran remote command "<cmd>" on Server #<id>
+				await logStaffAction(
+					{
+						id: user.id,
+						name: profile.name || user.name,
+						steamId: profile.steamId,
+					},
+					`ran remote command "${redactRcon(command)}" on Server #${server.legacyId ?? serverId}`,
+					{ hostname: "RCON", session }
+				);
+				return String(doc._id);
 			});
-			// The log keeps that a password was set, never the password itself.
-			// Legacy audit row: "<name> <steamid><>" ran remote command "<cmd>" on Server #<id>
-			await logStaffAction(
-				{
-					id: user.id,
-					name: profile.name || user.name,
-					steamId: profile.steamId,
-				},
-				`ran remote command "${redactRcon(command)}" on Server #${server.legacyId ?? serverId}`,
-				{ hostname: "RCON" }
-			);
 			return c.json(
-				{ id: String(doc._id), message: "Command successfully sent to queue." },
+				{ id, message: "Command successfully sent to queue." },
 				201
 			);
 		}

@@ -24,6 +24,7 @@ import { logStaffAction, type StaffActor } from "../admin/logs";
 import { type Actor, notifyUser, toObjectId } from "../workshop/common";
 import {
 	changeWorkshopReview,
+	findOpenReviewOf,
 	openWorkshopReview,
 } from "../workshop-reviews/store";
 import {
@@ -43,6 +44,13 @@ type Session = mongoose.ClientSession;
 export const BALANCE_DECIDED = {
 	code: "BALANCE_DECIDED",
 	description: "The suggestion does not wait for this any more",
+	status: 409,
+};
+
+/** Other staff changed what is voted on since this one looked at it. */
+export const BALANCE_VOTE_CHANGED = {
+	code: "REVIEW_CHANGED",
+	description: "The staff vote changed since you opened it",
 	status: 409,
 };
 
@@ -197,12 +205,19 @@ export const openSuggestionReview = (
 /**
  * PUT /balance/suggestions/:id/proposal: other values for a suggestion that
  * passed the player vote. Clears the staff votes given so far. Never by the
- * player who suggested it, whatever their role.
+ * player who suggested it, whatever their role, and not over values that other
+ * staff set meanwhile.
  */
 export async function proposeSuggestionValues(
 	staff: StaffActor,
 	id: string,
-	input: { attributes: BalanceAttribute[]; base: number; note: string }
+	input: {
+		attributes: BalanceAttribute[];
+		base: number;
+		note: string;
+		/** The staff vote they looked at; null when none was open. */
+		revision: number | null;
+	}
 ): Promise<{ reviewId: string }> {
 	const { list, userId, weaponId } = await findSuggestion(id);
 	if (String(userId) === String(staff.id)) {
@@ -220,6 +235,14 @@ export async function proposeSuggestionValues(
 	});
 	return await withTransaction(async (session) => {
 		const doc = await passedSuggestion(id, session);
+		const running = await findOpenReviewOf(doc._id, session);
+		if ((running?.revision ?? null) !== input.revision) {
+			throw new HttpError(
+				409,
+				BALANCE_VOTE_CHANGED.code,
+				"Somebody else changed what staff vote on since you opened this. Close this, look at the vote again, then set your values."
+			);
+		}
 		const now = new Date();
 		const reviewId = await openSuggestionReview(doc, now, session);
 		await changeWorkshopReview(

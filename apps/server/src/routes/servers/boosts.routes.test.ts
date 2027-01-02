@@ -285,7 +285,7 @@ describe("staff", () => {
 		const id = (await list())[0]?.boosts[0]?.id;
 		const remove = (who: TestUser, reason: string) =>
 			call("POST", `/servers/boosts/${id}/remove`, {
-				body: { reason },
+				body: { reason, serverId: String(server) },
 				user: who,
 			});
 
@@ -315,12 +315,37 @@ describe("staff", () => {
 		expect(told[0]?.payload).toMatchObject({ href: "/servers/boosts" });
 	});
 
+	test("do not take it off the server the member moved it to meanwhile", async () => {
+		const [seen, next] = [await makeServer("Seen"), await makeServer("Next")];
+		const user = await makeMember();
+		await mine(put(user, 1, seen));
+		const id = (await list())[0]?.boosts[0]?.id;
+		await backdate(user, 7 * DAY);
+		await mine(put(user, 1, next));
+
+		const mod = await makeUser("mod");
+		const remove = (server: ObjectId) =>
+			call("POST", `/servers/boosts/${id}/remove`, {
+				body: { reason: "Event server", serverId: String(server) },
+				user: mod,
+			});
+		const logged = () =>
+			ServerLogModel.countDocuments({ message: new RegExp(user.steamId) });
+		expect((await remove(seen)).status).toBe(404);
+		expect((await list()).map((row) => row.serverId)).toEqual([String(next)]);
+		expect(await logged()).toBe(0);
+		expect((await remove(next)).status).toBe(200);
+		expect(await list()).toEqual([]);
+		expect(await logged()).toBe(1);
+	});
+
 	test("who take their own boost off get no message about it", async () => {
 		const mod = await makeMember("mod");
-		await mine(put(mod, 1, await makeServer()));
+		const server = await makeServer();
+		await mine(put(mod, 1, server));
 		const id = (await list())[0]?.boosts[0]?.id;
 		const res = await call("POST", `/servers/boosts/${id}/remove`, {
-			body: { reason: "Wrong server" },
+			body: { reason: "Wrong server", serverId: String(server) },
 			user: mod,
 		});
 		expect(res.status).toBe(200);

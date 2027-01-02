@@ -10,6 +10,8 @@ import {
 } from "@hype/contracts/server-console";
 import { redactRcon } from "@hype/contracts/staff-rcon";
 import { GameServerModel } from "@hype/db";
+import { withTransaction } from "@hype/db/lib/tx";
+import { log } from "evlog";
 
 import { AdminError } from "../../admin/errors";
 import { logStaffAction, type StaffActor } from "../../admin/logs";
@@ -44,19 +46,31 @@ export async function sendConsoleCommand(
 	if (warning && !input.confirmed) {
 		throw new AdminError(409, "CONFIRM_NEEDED", warning);
 	}
-	const queued = await queueRconCommand({
-		command,
-		issuerSteamId: actor.steamId,
-		issuerUserId: actor.id,
-		serverId: input.serverId,
+	// Both or none: a command without its log line would be sent again.
+	const id = await withTransaction(async (session) => {
+		const queued = await queueRconCommand(
+			{
+				command,
+				issuerSteamId: actor.steamId,
+				issuerUserId: actor.id,
+				serverId: input.serverId,
+			},
+			session
+		);
+		await logStaffAction(
+			actor,
+			`ran console command "${redactRcon(command)}" on Server #${serverLabel(server)}`,
+			{ hostname: "RCON", session }
+		);
+		return String(queued._id);
 	});
-	await logStaffAction(
-		actor,
-		`ran console command "${redactRcon(command)}" on Server #${serverLabel(server)}`,
-		{ hostname: "RCON" }
-	);
-	await addConsoleLines(input.serverId, [
-		{ by: actor.name, text: `> ${redactRcon(command)}` },
-	]);
-	return { id: String(queued._id) };
+	try {
+		await addConsoleLines(input.serverId, [
+			{ by: actor.name, text: `> ${redactRcon(command)}` },
+		]);
+	} catch (error) {
+		// The command is on its way; only its line in the feed is missing.
+		log.warn({ action: "console.command_line_failed", error });
+	}
+	return { id };
 }

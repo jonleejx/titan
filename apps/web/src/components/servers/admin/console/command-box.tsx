@@ -65,7 +65,10 @@ export function CommandBox({
 	const [fills, setFills] = useState(0);
 	const focusNext = useRef<boolean>(false);
 	const target = servers.find((server) => server.id === picked) ?? servers[0];
-	const send = useSendCommand(() => setCommand(""));
+	const send = useSendCommand((line) =>
+		// What staff typed while it was on its way stays.
+		setCommand((now) => (now.trim() === line ? "" : now))
+	);
 	const { ask, dialog } = useRconConfirm((line) =>
 		send.mutate({
 			command: line,

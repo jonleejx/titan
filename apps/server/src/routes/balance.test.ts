@@ -154,7 +154,7 @@ const propose = (
 	send(as, "PUT", `${STAFF}/suggestions/${id}/proposal`, {
 		attributes,
 		base,
-		note: "",
+		revision: 1,
 	});
 const liveChanges = async () =>
 	(

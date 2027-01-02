@@ -404,17 +404,23 @@ export async function ackRconCommand(
 	return answered;
 }
 
-/** Queue a command (staff or automated job). */
-export async function queueRconCommand(input: {
-	command: string;
-	/** Its id, when the caller wrote it down before (#1894). */
-	id?: ObjectId;
-	issuerJob?: string;
-	issuerSteamId?: string | null;
-	issuerUserId?: ObjectId | string | null;
-	serverId: ObjectId | string;
-}) {
-	const doc = await RconCommandModel.create({
+/**
+ * Queue a command (staff or automated job). With a `session` the server gets
+ * it once that transaction is saved.
+ */
+export async function queueRconCommand(
+	input: {
+		command: string;
+		/** Its id, when the caller wrote it down before (#1894). */
+		id?: ObjectId;
+		issuerJob?: string;
+		issuerSteamId?: string | null;
+		issuerUserId?: ObjectId | string | null;
+		serverId: ObjectId | string;
+	},
+	session?: mongoose.ClientSession
+) {
+	const doc = new RconCommandModel({
 		...(input.id ? { _id: input.id } : {}),
 		command: input.command,
 		issuerJob: input.issuerJob,
@@ -422,6 +428,8 @@ export async function queueRconCommand(input: {
 		issuerUserId: input.issuerUserId ?? undefined,
 		serverId: input.serverId,
 	});
+	// An explicit `session: undefined` would leave the caller's transaction.
+	await doc.save(session ? { session } : {});
 	return doc;
 }
 

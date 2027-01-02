@@ -78,13 +78,11 @@ function VersionRow({
 export function PoolVersionsPanel({
 	blocked,
 	canEdit,
-	onRestored,
 	pool,
 }: {
 	/** There are unsaved changes: going back would drop them without a word. */
 	blocked: boolean;
 	canEdit: boolean;
-	onRestored: (pool: MapPool) => void;
 	pool: MapPool;
 }) {
 	const keep = useKeepPool();
@@ -99,7 +97,7 @@ export function PoolVersionsPanel({
 		onError: (error) =>
 			toast.error(errorMessage(error, "Could not go back to that version")),
 		onSuccess: (saved, version) => {
-			onRestored(saved);
+			// The editor follows the new version, unless staff edited meanwhile.
 			keep(saved);
 			toast.success(`Back to version ${version}`);
 		},

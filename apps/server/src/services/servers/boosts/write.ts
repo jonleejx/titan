@@ -157,26 +157,28 @@ export async function setServerBoost(
 }
 
 /**
- * Staff take a boost off a server; the staff log line and the message to the
- * member are written with it.
+ * Staff take a boost off the server they saw it on; the staff log line and the
+ * message to the member are written with it.
  */
 export async function removeServerBoost({
 	actor,
 	id,
 	reason,
+	serverId,
 }: {
 	actor: StaffActor;
 	id: string;
 	reason: string;
+	serverId: string;
 }): Promise<void> {
 	const changed = await withTransaction(async (session) => {
 		const row = await ServerBoostModel.findOneAndUpdate(
-			{ _id: id, serverId: { $ne: null } },
+			{ _id: id, serverId },
 			{ $set: { serverId: null } },
 			{ session }
 		).lean();
 		if (!row?.serverId) {
-			throw notFound("This boost is not on a server any more.");
+			throw notFound("This boost is not on that server any more.");
 		}
 		const server = await GameServerModel.findById(row.serverId)
 			.select({ address: 1, alias: 1 })

@@ -148,7 +148,6 @@ export function MissionPoolEditor({
 					<MissionVersionsPanel
 						blocked={edit.dirty}
 						canEdit={canEdit}
-						onRestored={edit.load}
 						pool={pool}
 					/>
 				</div>

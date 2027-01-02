@@ -20,12 +20,10 @@ import {
 export function TemplateVersionsPanel({
 	blocked,
 	canEdit,
-	onRestored,
 	template,
 }: {
 	blocked: boolean;
 	canEdit: boolean;
-	onRestored: (template: ServerTemplate) => void;
 	template: ServerTemplate;
 }) {
 	const keep = useKeepTemplate();
@@ -39,7 +37,7 @@ export function TemplateVersionsPanel({
 		onError: (error) =>
 			toast.error(errorMessage(error, "Could not go back to that version")),
 		onSuccess: (saved, version) => {
-			onRestored(saved);
+			// The editor follows the new version, unless staff edited meanwhile.
 			keep(saved);
 			toast.success(
 				`Back to version ${version}, saved as version ${saved.revision}`

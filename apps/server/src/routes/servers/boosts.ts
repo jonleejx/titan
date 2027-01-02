@@ -2,11 +2,11 @@
 //   GET  /api/servers/boosts              every boosted server and who boosts it
 //   GET  /api/servers/boosts/me           my boosts, and the servers to pick from
 //   PUT  /api/servers/boosts/slots/:slot  { serverId } place it; null removes it
-//   POST /api/servers/boosts/:id/remove   { reason } staff take one off
+//   POST /api/servers/boosts/:id/remove   { reason, serverId } staff take one off
 // Contracts: @hype/contracts/server-boosts.
-import { staffReasonSchema } from "@hype/contracts/admin";
 import {
 	myServerBoostsSchema,
+	removeServerBoostSchema,
 	serverBoostListSchema,
 	serverBoostSlotSchema,
 	setServerBoostSchema,
@@ -102,12 +102,14 @@ export const boostsRoutes = new Hono<AppEnv>()
 		requireRole("mod"),
 		idempotent(),
 		validate("param", z.object({ id: objectId })),
-		validate("json", staffReasonSchema),
+		validate("json", removeServerBoostSchema),
 		async (c) => {
+			const { reason, serverId } = c.req.valid("json");
 			await removeServerBoost({
 				actor: staffActorOf(c),
 				id: c.req.valid("param").id,
-				reason: c.req.valid("json").reason,
+				reason,
+				serverId,
 			});
 			return c.json({ ok: true as const });
 		}

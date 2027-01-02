@@ -31,7 +31,7 @@ export interface CheckAnswer {
 /**
  * The edit of one pool. `pool` is the newest saved version known to the page:
  * without unsaved changes the editor follows it; with unsaved changes they
- * stay, and `outdated` says somebody else saved in between.
+ * stay, and `outdated` says a newer version was saved in between.
  */
 export function useMissionDraft(pool: MissionPool) {
 	const keep = useKeepMissionPool();
@@ -114,8 +114,6 @@ export function useMissionDraft(pool: MissionPool) {
 		dirty,
 		discard: () => load(pool),
 		draft,
-		/** Replace the editor's content: after a restore. */
-		load,
 		outdated: refused || (dirty && pool.revision > base.revision),
 		problem: dirty ? draftProblem(draft) : null,
 		/** Checks changed missions first; warnings wait for `saveAnyway`. */

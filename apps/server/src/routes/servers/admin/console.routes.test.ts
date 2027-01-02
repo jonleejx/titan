@@ -1,7 +1,7 @@
 // The live console (titantf/titan#1748): who may read it and send to it, which
 // commands are refused or ask first, the staff log, and the Discord webhook,
 // whose address never comes back.
-import { beforeEach, describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, spyOn, test } from "bun:test";
 import type {
 	ConsoleFeed,
 	ConsoleServerList,
@@ -208,6 +208,36 @@ describe("commands", () => {
 			text: "> status",
 		});
 		expect(shown.servers[0]?.lines[0]?.by).toBeString();
+	});
+
+	test("nothing is queued when the staff log can not be written", async () => {
+		const create = spyOn(ServerLogModel, "create").mockRejectedValueOnce(
+			new Error("no staff log")
+		);
+		try {
+			expect((await send(staff.admin, "status")).status).toBe(500);
+			expect(await queued()).toEqual([]);
+			expect((await send(staff.admin, "status")).status).toBe(201);
+			expect(await queued()).toEqual(["status"]);
+		} finally {
+			create.mockRestore();
+		}
+	});
+
+	test("one that is queued is no failure when its line does not show", async () => {
+		const update = spyOn(
+			ServerConsoleModel,
+			"findOneAndUpdate"
+		).mockImplementationOnce(() => {
+			throw new Error("no console");
+		});
+		try {
+			expect((await send(staff.admin, "status")).status).toBe(201);
+			expect(update).toHaveBeenCalled();
+			expect(await queued()).toEqual(["status"]);
+		} finally {
+			update.mockRestore();
+		}
 	});
 
 	test("the server's answer follows, without secrets", async () => {

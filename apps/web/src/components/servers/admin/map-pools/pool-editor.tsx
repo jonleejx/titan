@@ -143,7 +143,7 @@ function SaveBar({
 	const busy = edit.save.isPending;
 	const names = edit.changed.map((field) => FIELD_NAMES[field]).join(", ");
 	const problem = edit.outdated
-		? "Somebody else saved this pool. Discard your changes to load the new version, then make them again."
+		? "A newer version of this pool was saved. Discard your changes to load it, then make them again."
 		: edit.problem;
 	return (
 		<div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 pb-3 md:bottom-0">
@@ -246,7 +246,6 @@ export function PoolEditor({
 					<PoolVersionsPanel
 						blocked={edit.dirty}
 						canEdit={canEdit}
-						onRestored={edit.load}
 						pool={pool}
 					/>
 				</div>

@@ -13,6 +13,7 @@ import { staffActorOf } from "../../../lib/staff-audit";
 import {
 	BALANCE_DECIDED,
 	BALANCE_OWN_VALUES,
+	BALANCE_VOTE_CHANGED,
 	declineSuggestion,
 	proposeSuggestionValues,
 } from "../../../services/balance/suggestion-decisions";
@@ -38,6 +39,7 @@ export const balanceSuggestionRoutes = new Hono<AppEnv>()
 				BALANCE_DECIDED,
 				BALANCE_OWN_VALUES,
 				BALANCE_SAME,
+				BALANCE_VOTE_CHANGED,
 			],
 			response: z.object({ reviewId: z.string() }),
 			summary:
@@ -52,6 +54,8 @@ export const balanceSuggestionRoutes = new Hono<AppEnv>()
 				attributes: attributesBody,
 				base: versionNumber,
 				note: text(BALANCE_NOTE_MAX).default(""),
+				/** Of the staff vote they looked at; null when none was open. */
+				revision: z.number().int().min(1).nullable(),
 			})
 		),
 		async (c) =>

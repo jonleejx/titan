@@ -80,13 +80,11 @@ function VersionRow({
 export function MissionVersionsPanel({
 	blocked,
 	canEdit,
-	onRestored,
 	pool,
 }: {
 	/** There are unsaved changes: going back would drop them without a word. */
 	blocked: boolean;
 	canEdit: boolean;
-	onRestored: (pool: MissionPool) => void;
 	pool: MissionPool;
 }) {
 	const keep = useKeepMissionPool();
@@ -101,7 +99,7 @@ export function MissionVersionsPanel({
 		onError: (error) =>
 			toast.error(errorMessage(error, "Could not go back to that version")),
 		onSuccess: (saved, version) => {
-			onRestored(saved);
+			// The editor follows the new version, unless staff edited meanwhile.
 			keep(saved);
 			toast.success(`Back to version ${version}`);
 		},

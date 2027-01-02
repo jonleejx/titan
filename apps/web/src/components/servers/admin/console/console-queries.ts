@@ -89,7 +89,8 @@ export const readHistory = (
 		...(q ? { q } : {}),
 	});
 
-export function useSendCommand(onSent: () => void) {
+/** `onSent` gets the line that is in the queue now. */
+export function useSendCommand(onSent: (line: string) => void) {
 	return useMutation({
 		mutationFn: (input: {
 			command: string;
@@ -98,7 +99,7 @@ export function useSendCommand(onSent: () => void) {
 		}) => api.post<{ id: string }>(`${CONSOLE_API}/command`, input),
 		onError: (error) =>
 			toast.error(errorMessage(error, "The command was not sent")),
-		onSuccess: onSent,
+		onSuccess: (_data, { command }) => onSent(command),
 	});
 }
 
