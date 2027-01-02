@@ -180,12 +180,7 @@ bool Spawn_Promote(int client, const Legend legend, int origin)
 	TF2Attrib_SetByDefIndex(client, 107, 0.6);
 	TF2Attrib_SetByDefIndex(client, 252, 0.4);
 	TF2Attrib_SetByDefIndex(client, 329, 0.4);
-	if (!g_bRobotServer)
-	{
-		// A neutral legend (#862): no medic, dispenser or health pack heals it, on either side.
-		TF2Attrib_SetByDefIndex(client, 69, 0.0);
-		TF2Attrib_SetByDefIndex(client, 109, 0.0);
-	}
+	HealBlock_SetAttributes(client); // no Medic, dispenser or health pack heals it, also when the detour is gone (#6931)
 
 	Spawn_StripWearables(client);
 	for (int i = 0; i < legend.weaponCount; i++)

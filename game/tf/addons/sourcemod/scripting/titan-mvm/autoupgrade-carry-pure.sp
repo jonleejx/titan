@@ -92,6 +92,33 @@ ArrayList AutoCarry_UsedIn(ArrayList used, int account, int class, int slot)
 	return items;
 }
 
+/**
+ * The custom weapons of the slot that `item`, given now, takes the upgrades from. None while several can come after a kit
+ * (`giving`), as the one that stays is not known yet, and never one the player has (`has`): two of them would take the
+ * same upgrades from each other at every kit (#6866). `waits`: one was left out, look again when the weapons have settled.
+ */
+ArrayList AutoCarry_From(ArrayList used, int account, int class, int slot, int item, ArrayList has, bool giving, bool &waits)
+{
+	ArrayList from = AutoCarry_UsedIn(used, account, class, slot);
+	waits = false;
+	for (int i = from.Length - 1; i >= 0; i--)
+	{
+		bool same = from.Get(i) == item;
+		if (same || giving || has.FindValue(from.Get(i)) != -1)
+		{
+			waits = waits || !same;
+			from.Erase(i);
+		}
+	}
+	return from;
+}
+
+/** Where the upgrades of a custom weapon go that is gone: the custom one the player has in the slot, else their own (-1 none). */
+int AutoCarry_Target(ArrayList has, int own)
+{
+	return has.Length > 0 ? has.Get(has.Length - 1) : own;
+}
+
 /** The class's upgrades on an item of `from` are on `to` now. `which` gets their places in the list. */
 void AutoCarry_Retag(ArrayList bought, int class, ArrayList from, int to, ArrayList which, CarrySum sum)
 {

@@ -922,7 +922,7 @@ become one event each.
     It never deletes a row wholesale, so a delta added in between is never lost;
   - `F` moves to an **in-flight** map **keyed by its `counters.delta` seq** and leaves it only
     with that event's own terminal result (applied/duplicate: the same response's `hot`
-    values reflect it; rejected/expired/dropped: it never lands). `BUDGET_HELD` is not its final result: the points stay in flight until the `counters.settled` notice (§9.2, #1945). A map change frees the map, so a full snapshot lists the batches still held (`held`, §7.1) and they are in flight again (`titan-api/held.sp`). Unrelated hot values and
+    values reflect it; rejected/expired/dropped: it never lands). `BUDGET_HELD` is not its final result: the points stay in flight until the `counters.settled` notice (§9.2, #1945). A map change frees the map, so a full snapshot lists the batches still held (`held`, §7.1) and they are in flight again (`titan-api/held.sp`). Batches that are still in the outbox when the player joins are too, and a waiting `player.settings.set` goes over the stored settings (`titan-api/waiting.sp`, #6912). Unrelated hot values and
     snapshots never clear in-flight progress, and a snapshot GET answered after hot values
     of the same sections arrived is followed by a refetch of those sections. A failed
     local commit keeps `F` pending in memory. `TitanAPI_GetPendingCounter` returns

@@ -165,6 +165,10 @@ void Cards_OnLaw(int client, const char[] code, int amount, int client2, int ext
 			continue;
 		}
 		int before = Cards_Current(client, slot);
+		if (before >= slot.goal)
+		{
+			continue; // reached before a map change, and the website has not answered yet (#6912)
+		}
 		TitanAPI_AddCounter(client, slot.key, amount);
 		int current = Cards_Current(client, slot);
 		if (current >= slot.goal)

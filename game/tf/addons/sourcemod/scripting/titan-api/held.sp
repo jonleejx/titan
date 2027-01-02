@@ -75,8 +75,8 @@ void Held_Apply(int client, JSONObject data)
 	s_Listed[client] = listed;
 }
 
-/** Count one held batch as in flight. False when it is there already. */
-static bool Held_Restore(int client, const char[] flight, JSONObject counters)
+/** Count one batch as in flight, also one that is not sent yet (waiting.sp). False when it is there already. */
+bool Held_Restore(int client, const char[] flight, JSONObject counters)
 {
 	StringMap points;
 	if (g_CountersInFlightBySeq[client].GetValue(flight, points))

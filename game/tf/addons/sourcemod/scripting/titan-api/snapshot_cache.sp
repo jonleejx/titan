@@ -48,6 +48,7 @@ void Players_LoadCache(int client)
 	{
 		Players_FileKnown(client);
 	}
+	Waiting_Restore(client);
 	if (rows > 0)
 	{
 		g_bLoaded[client] = true;

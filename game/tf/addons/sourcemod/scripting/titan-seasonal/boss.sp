@@ -387,7 +387,8 @@ public void Event_BossKilled(Event event, const char[] name, bool dontBroadcast)
 /** Count what the boss was worth to every rewarded participant: the chat line follows (legacy XP notice). */
 void Boss_OnResult(TitanEventStatus status, JSONObject result)
 {
-	if (status != TitanEvent_Applied || result == null || !g_bApi)
+	// A duplicate counts too (#6912): the XP was given, but the first answer never arrived.
+	if ((status != TitanEvent_Applied && status != TitanEvent_Duplicate) || result == null || !g_bApi)
 	{
 		return;
 	}

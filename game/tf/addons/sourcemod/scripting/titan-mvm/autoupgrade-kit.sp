@@ -7,6 +7,8 @@
 //
 // The kit of this player is held back while a batch runs, and given once at its end, the way TF2 asked for it. The hook is
 // the one of upgrade-refund.sp. Without the gamedata (tf2.titan.txt) TF2 gives it after each level, as before.
+// A kit that no batch asked for (bought by hand at the station, a spawn) takes the custom weapon too. No batch begins until
+// it is back: AutoCarry_Comes in autoupgrade-carry-hands.sp.
 //
 // Log: autoupgrade: <steamid> gets the kit once, not <n> times (#6866)
 

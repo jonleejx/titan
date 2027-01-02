@@ -68,6 +68,7 @@
 #include "titan-api/saved_items.sp"
 #include "titan-api/load_state.sp"
 #include "titan-api/settings.sp"
+#include "titan-api/waiting.sp"
 #include "titan-api/breaker.sp"
 #include "titan-api/notices.sp"
 #include "titan-api/sync.sp"

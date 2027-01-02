@@ -123,7 +123,9 @@ static void RobotLoot_SendOne(int q)
 /** Each player's drops, in their own chat: the API's plain line, sanitized, each item in its rarity colour (#1854). */
 public void RobotLoot_OnResult(TitanEventStatus status, const char[] eventId, const char[] code, JSONObject result, any data)
 {
-	if (status != TitanEvent_Applied || result == null || !result.HasKey("players") || result.IsNull("players"))
+	// A duplicate is told too (#6912): the loot was given, but the first answer never arrived.
+	if ((status != TitanEvent_Applied && status != TitanEvent_Duplicate) || result == null || !result.HasKey("players")
+		|| result.IsNull("players"))
 	{
 		return;
 	}

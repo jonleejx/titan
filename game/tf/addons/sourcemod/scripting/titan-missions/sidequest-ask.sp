@@ -17,6 +17,7 @@ static Menu s_hSqAsk;
 static char s_sSqAsk[SQ_ASK_MOST][SQ_ASK_TEXT]; // the right answer first, as added
 static int s_iSqAskCount;
 static bool s_bSqAskDone[MAXPLAYERS + 1];
+static ArrayList s_hSqAskLeft;               // accounts of who left after their one chance (#6912)
 static char s_sSqAskTitle[400];
 static bool s_bSqAskPanel[MAXPLAYERS + 1];   // the panel is on this player's screen
 static bool s_bSqAskAnswers[MAXPLAYERS + 1]; // pressed 7: from now on the menu itself
@@ -36,6 +37,13 @@ void SideQuestAsk_Clear()
 			CancelClientMenu(client);
 		}
 	}
+	delete s_hSqAskLeft; // after the loop: that one notes who was done
+}
+
+/** They had their one chance, also when they left and came back. */
+static bool SideQuestAsk_IsDone(int client)
+{
+	return s_bSqAskDone[client] || (s_hSqAskLeft != null && s_hSqAskLeft.FindValue(GetSteamAccountID(client, false)) != -1);
 }
 
 /** The question for one player: the panel, or the answers after their key 7. */
@@ -63,7 +71,7 @@ public int SideQuestAsk_PanelHandler(Menu menu, MenuAction action, int client, i
 		return 0;
 	}
 	s_bSqAskPanel[client] = false;
-	if (s_hSqAsk == null || s_bSqAskDone[client])
+	if (s_hSqAsk == null || SideQuestAsk_IsDone(client))
 	{
 		return 0;
 	}
@@ -147,7 +155,7 @@ bool SideQuestAsk_Tick()
 	int left = SideQuest_Left();
 	for (int client = 1; client <= MaxClients; client++)
 	{
-		if (!QL_IsHuman(client) || SideQuestKills_Team(client) == 0 || s_bSqAskDone[client])
+		if (!QL_IsHuman(client) || SideQuestKills_Team(client) == 0 || SideQuestAsk_IsDone(client))
 		{
 			continue;
 		}
@@ -161,9 +169,17 @@ bool SideQuestAsk_Tick()
 	return done;
 }
 
-/** The next player in this slot gets the question too. */
+/** The next player in this slot gets the question too, the one who leaves does not get it again. */
 void SideQuestAsk_OnClientDisconnect(int client)
 {
+	if (s_bSqAskDone[client] && IsClientConnected(client))
+	{
+		if (s_hSqAskLeft == null)
+		{
+			s_hSqAskLeft = new ArrayList();
+		}
+		s_hSqAskLeft.Push(GetSteamAccountID(client, false));
+	}
 	s_bSqAskDone[client] = false;
 	s_bSqAskPanel[client] = false;
 	s_bSqAskAnswers[client] = false;
@@ -190,7 +206,7 @@ static void SideQuestAsk_Answer(int client, bool right)
 /** A chat line while the question is open: one of its answers counts as picked. */
 void SideQuestAsk_OnSay(int client, const char[] text)
 {
-	if (s_hSqAsk == null || SideQuestKills_Team(client) == 0 || !QL_IsHuman(client) || s_bSqAskDone[client])
+	if (s_hSqAsk == null || SideQuestKills_Team(client) == 0 || !QL_IsHuman(client) || SideQuestAsk_IsDone(client))
 	{
 		return;
 	}
@@ -220,7 +236,7 @@ public int SideQuestAsk_Handler(Menu menu, MenuAction action, int client, int it
 		s_bSqAskDone[client] = true;
 	}
 	// The handle stays ours: one menu for everyone, closed by SideQuestAsk_Clear.
-	if (action != MenuAction_Select || menu != s_hSqAsk || s_bSqAskDone[client])
+	if (action != MenuAction_Select || menu != s_hSqAsk || SideQuestAsk_IsDone(client))
 	{
 		return 0;
 	}

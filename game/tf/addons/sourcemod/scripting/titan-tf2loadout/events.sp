@@ -32,6 +32,13 @@ void Events_Start()
 	Events_HookMessage("PlayerJarated", Events_OnJarated);
 	Events_HookMessage("PlayerShieldBlocked", Events_OnShieldBlocked);
 	CreateTimer(EVENTS_LOOK, Events_LookTimer, _, TIMER_REPEAT);
+	for (int client = 1; client <= MaxClients; client++) // loaded while they play (#6912)
+	{
+		if (IsClientInGame(client))
+		{
+			Events_OnClientPutInServer(client);
+		}
+	}
 }
 
 static void Events_HookMessage(const char[] name, MsgHook hook)

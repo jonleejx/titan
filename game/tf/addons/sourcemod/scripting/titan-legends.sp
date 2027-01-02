@@ -118,6 +118,7 @@
 #include "titan-legends/fight-contract.sp"
 #include "titan-legends/fight-log.sp"
 #include "titan-legends/hit-guard.sp"
+#include "titan-legends/heal-block.sp"
 #include "titan-legends/fight-rules.sp"
 #include "titan-legends/larper.sp"
 #include "titan-legends/powers.sp"

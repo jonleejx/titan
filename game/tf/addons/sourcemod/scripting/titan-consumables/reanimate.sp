@@ -4,7 +4,7 @@
 // was closed); the respawn timer starts as soon as `store.consume` is queued
 // (#41: applied from the local count, refunded when it cannot be delivered).
 // Delay by rarity: Rare 120 s, Epic 10 s, Legendary 3 s, Titanium 1 s: the shop texts (#2458).
-// FF2 / VSH / Dodgeball: 5 reanimations per round and one per player.
+// FF2 / VSH / Dodgeball: 5 reanimations per round and one per player, also after they left and came back (#6912).
 // When the wait ends without a respawn (the target came back another way, left or changed team, the
 // round or the map ended) the user gets the item back and it does not count for the round.
 // Not in an MvM run that keeps the downed down (Hardcore, No Respawns; #2893): refused before
@@ -15,7 +15,7 @@
 #define REANIMATE_HELD 99998.0 // titan-mvm holds RED's respawn time at 99999 (MODS_RESPAWN_LOCK, mods-pure.sp)
 
 int g_iReanimators;                          // reanimations this round (boss modes)
-int g_iReanimatorUsed[MAXPLAYERS + 1];       // used by this player this round
+static ArrayList s_hReanimatorUsed;          // the accounts of who used one this round (boss modes)
 float g_flReanimateTime[MAXPLAYERS + 1];     // seconds left (HUD)
 Handle g_hReanimateTimer[MAXPLAYERS + 1];
 static int s_iReanimateUser[MAXPLAYERS + 1];      // who used it on this player: a client, 0 = nothing to give back or they left
@@ -26,6 +26,7 @@ Handle g_hReanimateHud;
 void Reanimate_Init()
 {
 	g_hReanimateHud = CreateHudSynchronizer();
+	s_hReanimatorUsed = new ArrayList();
 	LogMessage("titan-consumables: menu sweep, reanimate yourself without a list, slots after a fail chance, loadout when empty");
 }
 
@@ -33,11 +34,11 @@ void Reanimate_OnMapStart()
 {
 	PrecacheSound(SOUND_REANIMATED, true);
 	g_iReanimators = 0;
+	s_hReanimatorUsed.Clear();
 	for (int i = 1; i <= MaxClients; i++)
 	{
 		g_hReanimateTimer[i] = null;
 		g_flReanimateTime[i] = 0.0;
-		g_iReanimatorUsed[i] = 0;
 		s_iReanimateUser[i] = 0;
 	}
 	CreateTimer(0.1, Timer_ReanimateHud, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
@@ -47,7 +48,6 @@ void Reanimate_ResetClient(int client)
 {
 	Titan_ClearTimer(g_hReanimateTimer[client]);
 	g_flReanimateTime[client] = 0.0;
-	g_iReanimatorUsed[client] = 0;
 }
 
 /** The wait for `target` ended without a respawn: the item goes back to who used it. */
@@ -62,7 +62,11 @@ static void Reanimate_GiveBack(int target)
 	if (Gamemode_IsBossMode())
 	{
 		g_iReanimators -= g_iReanimators > 0 ? 1 : 0;
-		g_iReanimatorUsed[user] = 0;
+		int place = s_hReanimatorUsed.FindValue(GetSteamAccountID(user, false));
+		if (place != -1)
+		{
+			s_hReanimatorUsed.Erase(place);
+		}
 	}
 	if (Cons_IsHuman(user))
 	{
@@ -94,7 +98,7 @@ bool Reanimate_TeamLimitReached()
 
 bool Reanimate_UsedThisRound(int client)
 {
-	return g_iReanimatorUsed[client] >= 1;
+	return s_hReanimatorUsed.FindValue(GetSteamAccountID(client, false)) != -1;
 }
 
 bool Reanimate_IsPending(int client)
@@ -106,10 +110,7 @@ bool Reanimate_IsPending(int client)
 void Reanimate_OnRoundStart()
 {
 	g_iReanimators = 0;
-	for (int i = 1; i <= MaxClients; i++)
-	{
-		g_iReanimatorUsed[i] = 0;
-	}
+	s_hReanimatorUsed.Clear();
 	if (Gamemode_IsFF2())
 	{
 		PrintToChatAll("\x0799CCFF[FF2] \x07FFFFFFThe reanimator limit is %d.", CONS_REANIMATOR_LIMIT);
@@ -133,7 +134,7 @@ bool Reanimate_IsHeld(int client)
 
 static bool Reanimate_CanTarget(int target)
 {
-	return Cons_IsValid(target) && !IsPlayerAlive(target) && GetClientTeam(target) >= 2 && g_iReanimatorUsed[target] == 0 && g_hReanimateTimer[target] == null
+	return Cons_IsValid(target) && !IsPlayerAlive(target) && GetClientTeam(target) >= 2 && !Reanimate_UsedThisRound(target) && g_hReanimateTimer[target] == null
 		&& GetEntProp(target, Prop_Send, "m_iDesiredPlayerClass") != 0; // no class yet: the game would not respawn them
 }
 
@@ -243,7 +244,7 @@ bool Reanimate_Apply(int client, int targetUserId, const char[] quality, const c
 	if (Gamemode_IsBossMode())
 	{
 		g_iReanimators++;
-		g_iReanimatorUsed[client]++;
+		s_hReanimatorUsed.Push(GetSteamAccountID(client, false));
 		int team = GetClientTeam(target);
 		for (int i = 1; i <= MaxClients; i++)
 		{

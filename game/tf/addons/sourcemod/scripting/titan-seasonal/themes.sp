@@ -139,6 +139,7 @@ void Theme_OnClientDisconnect(int client)
 	s_bSkyFogSet[client] = false;
 	ThemeColor_OnClientDisconnect(client);
 	ThemeCustom_OnClientDisconnect(client);
+	ThemePresets_OnClientDisconnect(client);
 }
 
 /** The theme on this map, Theme_None for the map's own look. */

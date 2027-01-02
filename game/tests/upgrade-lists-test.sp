@@ -73,6 +73,7 @@ public void OnKit(Event event, const char[] name, bool dontBroadcast)
 	{
 		return;
 	}
+	Two_OnKit(client);
 	g_iKits[client] = GetGameTickCount() == g_iKitTick[client] ? g_iKits[client] + 1 : 1;
 	g_iKitTick[client] = GetGameTickCount();
 	g_iKitsMost = g_iKits[client] > g_iKitsMost ? g_iKits[client] : g_iKitsMost;
@@ -266,7 +267,17 @@ Action Tick(Handle timer)
 			LogMessage("UPTEST auto-upgrade stops");
 			Check(g_iKitsMost == 1, "auto-upgrade gives the kit once per batch, not after each level (most in one tick: %d)", g_iKitsMost);
 			FakeClientCommand(g_iScout, "sm_autoupgrade off");
-			FakeClientCommand(g_iSoldier, "sm_autoupgrade off");
+			Two_Start();
+			g_iStep = 60;
+		}
+		case 60: g_iStep = Two_Tick() ? 61 : 60;
+		case 61:
+		{
+			Two_Stop();
+			g_iWait = 1;
+		}
+		case 62:
+		{
 			Refund(g_iScout, "Scout");
 			Refund(g_iSoldier, "Soldier");
 			g_iStep = 47;
@@ -456,3 +467,4 @@ void Shoot(int bot, const char[] sign, bool press = false)
 }
 
 #include "upgrade-lists-buys.sp"
+#include "upgrade-lists-two.sp"

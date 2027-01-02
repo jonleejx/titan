@@ -33,6 +33,9 @@ public void OnPluginStart()
 	Tests_Begin("titan-mvm-upgrade-carry");
 	Tests_Run("own upgrades go onto a robot weapon and back", Test_ThereAndBack);
 	Tests_Run("from a robot weapon to a Legend's", Test_CustomToCustom);
+	Tests_Run("two custom weapons in one slot, auto-upgrade on", Test_TwoInOneSlot);
+	Tests_Run("one of two custom weapons is gone", Test_OneOfTwoGone);
+	Tests_Run("the player has both", Test_HasBoth);
 	Tests_Run("again after a death or resupply", Test_Again);
 	Tests_Run("what does not fit is paid back once", Test_Refused);
 	Tests_Run("what was bought for the weapon itself stays", Test_BoughtOnIt);
@@ -196,6 +199,147 @@ void Test_CustomToCustom()
 	AssertEq("two custom weapons known", used.Length, 2);
 	delete used;
 	delete bought;
+}
+
+/** `item` was given (0 for none) or the weapons have settled, as AutoCarry_Givers and AutoCarry_Settle do it. */
+static void Give(ArrayList bought, ArrayList used, int item, int hands, bool giving, int refuse, CarrySum all)
+{
+	ArrayList has = new ArrayList();
+	has.Push(hands);
+	bool waits;
+	if (item != 0)
+	{
+		AutoCarry_Use(used, ACCOUNT, 3, 0, item);
+		ArrayList from = AutoCarry_From(used, ACCOUNT, 3, 0, item, has, giving, waits);
+		from.Push(OWN);
+		Move(bought, from, item, refuse, all);
+		delete from;
+	}
+	else
+	{
+		ArrayList gone = AutoCarry_UsedIn(used, ACCOUNT, 3, 0);
+		int to = AutoCarry_Target(has, OWN);
+		for (int i = 0; i < gone.Length; i++)
+		{
+			if (gone.Get(i) != hands)
+			{
+				ArrayList from = new ArrayList();
+				from.Push(gone.Get(i));
+				Move(bought, from, to, refuse, all);
+				delete from;
+			}
+		}
+		delete gone;
+	}
+	delete has;
+}
+
+/** The Legend's weapon does not take the upgrade `refuse`. `all` adds up. */
+static void Move(ArrayList bought, ArrayList from, int to, int refuse, CarrySum all)
+{
+	CarrySum sum;
+	ArrayList which = new ArrayList();
+	AutoCarry_Retag(bought, 3, from, to, which, sum);
+	ArrayList refused = new ArrayList();
+	for (int i = 0; to == LEGEND && i < which.Length; i++)
+	{
+		if (bought.Get(which.Get(i), LostEntry::upgrade) == refuse)
+		{
+			refused.Push(which.Get(i));
+		}
+	}
+	AutoCarry_PayBack(bought, which, refused, sum);
+	all.moved += sum.moved;
+	all.refused += sum.refused;
+	all.cash += sum.cash;
+	delete refused;
+	delete which;
+}
+
+/** One kit: the robot weapon, then the Legend's over it, then the weapons have settled. */
+static void Kit(ArrayList bought, ArrayList used, CarrySum all)
+{
+	Give(bought, used, ROBOT, ROBOT, true, 4, all);
+	Give(bought, used, LEGEND, LEGEND, true, 4, all);
+	Give(bought, used, 0, LEGEND, false, 4, all);
+}
+
+/** #6866: 133 and 473 moves in one game. Auto-upgrade buys after each kit, and each purchase brings the next kit. */
+void Test_TwoInOneSlot()
+{
+	ArrayList bought = Soldier();
+	ArrayList used = new ArrayList(sizeof(CarryUsed));
+	CarrySum all;
+	Kit(bought, used, all);
+	AssertEq("all on the Legend's, which is in the hands", CountOn(bought, 3, LEGEND), 1);
+	AssertEq("none on the robot weapon", CountOn(bought, 3, ROBOT), 0);
+	AssertEq("one did not fit and was paid back", all.cash, 400);
+	AssertEq("no money made or lost", Worth(bought) + all.cash, 1075);
+
+	CarrySum later;
+	for (int i = 0; i < 50; i++)
+	{
+		Buy(bought, 3, LEGEND, 100 + i, 10); // the weapon that auto-upgrade sees
+		Kit(bought, used, later);
+	}
+	AssertEq("fifty purchases move nothing", later.moved, 0);
+	AssertEq("and pay nothing back", later.refused, 0);
+	AssertEq("every upgrade is on the weapon in the hands", CountOn(bought, 3, LEGEND), 51);
+	AssertEq("the money is what was paid", Worth(bought) + all.cash, 1575);
+	delete used;
+	delete bought;
+}
+
+void Test_OneOfTwoGone()
+{
+	ArrayList bought = Soldier();
+	ArrayList used = new ArrayList(sizeof(CarryUsed));
+	CarrySum all;
+	Kit(bought, used, all);
+
+	// The Legend's is gone: the next kit brings only the robot weapon.
+	CarrySum next;
+	Give(bought, used, ROBOT, ROBOT, true, -1, next);
+	AssertEq("not yet: the Legend's could still come", next.moved, 0);
+	Give(bought, used, 0, ROBOT, false, -1, next);
+	AssertEq("to the robot weapon", CountOn(bought, 3, ROBOT), 1);
+	AssertEq("once", next.moved, 1);
+
+	// Both are gone.
+	Give(bought, used, 0, OWN, false, -1, next);
+	AssertEq("back on their own", CountOn(bought, 3, OWN), 1);
+
+	// A Legend's weapon from the ground, with no kit: at once.
+	Give(bought, used, LEGEND, LEGEND, false, -1, next);
+	AssertEq("on the Legend's", CountOn(bought, 3, LEGEND), 1);
+	delete used;
+	delete bought;
+}
+
+/** Whichever plugin asks, and however often: a weapon the player has keeps its upgrades. */
+void Test_HasBoth()
+{
+	ArrayList used = new ArrayList(sizeof(CarryUsed));
+	AutoCarry_Use(used, ACCOUNT, 3, 0, ROBOT);
+	AutoCarry_Use(used, ACCOUNT, 3, 0, LEGEND);
+	ArrayList has = new ArrayList();
+	has.Push(ROBOT);
+	has.Push(LEGEND);
+	bool waits;
+	ArrayList from = AutoCarry_From(used, ACCOUNT, 3, 0, ROBOT, has, false, waits);
+	AssertEq("the robot weapon takes none", from.Length, 0);
+	AssertTrue("and looks again", waits);
+	delete from;
+	from = AutoCarry_From(used, ACCOUNT, 3, 0, LEGEND, has, false, waits);
+	AssertEq("the Legend's takes none", from.Length, 0);
+	delete from;
+	has.Erase(0);
+	from = AutoCarry_From(used, ACCOUNT, 3, 0, LEGEND, has, false, waits);
+	AssertEq("from one that is gone", from.Length, 1);
+	AssertFalse("nothing to look for", waits);
+	delete from;
+	delete has;
+	delete used;
 }
 
 void Test_Again()

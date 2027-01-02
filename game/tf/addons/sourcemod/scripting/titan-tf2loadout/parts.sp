@@ -30,6 +30,13 @@ void Parts_Start()
 			Parts_OnClientPutInServer(client);
 		}
 	}
+	int building = -1;
+	char classname[64];
+	while ((building = FindEntityByClassname(building, "obj_*")) != -1) // built before this plugin loaded (#6912)
+	{
+		GetEntityClassname(building, classname, sizeof(classname));
+		Parts_OnEntityCreated(building, classname);
+	}
 }
 
 void Parts_Reset()

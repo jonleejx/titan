@@ -5,7 +5,7 @@
 // does, the answer is shown and nobody gets XP.
 // The questions are in trivia_questions.sp, so they reach a server with the
 // plugin. The match forgives case, spaces, punctuation and "the"/"a"/"an"
-// (Trivia_Normalize).
+// (Trivia_Normalize). The HUD texts are in trivia_hud.sp.
 // A question does not come back within TRIVIA_REPEAT on the same server: what
 // was asked and when is kept in data/titan-trivia-<port>.txt, so map changes
 // and restarts do not reset it. Gagged players and bots cannot win.
@@ -14,6 +14,9 @@
 // every question was asked today. It ends with the round and
 // with the map, and goes on when its user leaves. No damage or match changes.
 // Off in MvM, Attack on Teufort and Dodgeball (Slots_ModeAllows).
+
+#include "trivia_hud_pure.sp"
+#include "trivia_hud.sp"
 
 #define TRIVIA_SECONDS 30
 #define TRIVIA_REPEAT 86400 // seconds before a question may come back
@@ -25,7 +28,6 @@
 #define TRIVIA_HUD_WIDTH 56 // letters on one HUD line: with the clock three lines (docs/game/HUD.md)
 
 static KeyValues s_hTriviaAsked;     // id -> GetTime() it was last asked
-static Handle s_hTriviaHud;
 static bool s_bTriviaOn;             // a question is waiting for its answer
 static int s_iTriviaLeft;            // seconds until it runs out
 static int s_iTriviaAt;              // GetTime() of the last one (0 = never)
@@ -37,7 +39,7 @@ static char s_sTriviaQuestion[TRIVIA_QUESTION_LEN];               // with HUD li
 
 void Trivia_Init()
 {
-	s_hTriviaHud = CreateHudSynchronizer();
+	TriviaHud_Init();
 }
 
 /** Runs on every map start (Globals_OnMapStart): the question ends with the map. */
@@ -178,7 +180,8 @@ bool Trivia_Apply(int client)
 	LogMessage("Trivia Blitz: %L asked question %s", client, id);
 	Trivia_Wrap(s_sTriviaQuestion); // from here on it is only for the HUD
 	EmitSoundToAll(MEGAPHONE_SOUND);
-	Trivia_ShowQuestion();
+	TriviaHud_Start();
+	TriviaHud_Question(s_iTriviaLeft, s_sTriviaQuestion);
 	return true;
 }
 
@@ -263,31 +266,6 @@ static void Trivia_Wrap(char[] text)
 	}
 }
 
-static void Trivia_ShowQuestion()
-{
-	SetHudTextParams(-1.0, TITAN_HUD_TOP_Y, 1.3, 255, 210, 74, 255, 0, 0.0, 0.0, 0.1);
-	for (int i = 1; i <= MaxClients; i++)
-	{
-		if (Cons_IsHuman(i))
-		{
-			ShowSyncHudText(i, s_hTriviaHud, "Trivia Blitz: %d s\n%s", s_iTriviaLeft, s_sTriviaQuestion);
-		}
-	}
-}
-
-/** The answer on the HUD for a few seconds, in place of the question. */
-static void Trivia_ShowAnswer()
-{
-	SetHudTextParams(-1.0, TITAN_HUD_TOP_Y, 5.0, 255, 255, 255, 255, 0, 0.0, 0.0, 0.5);
-	for (int i = 1; i <= MaxClients; i++)
-	{
-		if (Cons_IsHuman(i))
-		{
-			ShowSyncHudText(i, s_hTriviaHud, "Trivia Blitz\nThe answer: %s", s_sTriviaAnswer);
-		}
-	}
-}
-
 public Action Timer_TriviaTick(Handle timer, int serial)
 {
 	if (serial != s_iTriviaSerial || !s_bTriviaOn)
@@ -298,12 +276,12 @@ public Action Timer_TriviaTick(Handle timer, int serial)
 	bool active = Gamemode_IsRoundActive();
 	if (s_iTriviaLeft > 0 && active)
 	{
-		Trivia_ShowQuestion();
+		TriviaHud_Question(s_iTriviaLeft, s_sTriviaQuestion);
 		return Plugin_Continue;
 	}
 	int left = s_iTriviaLeft;
 	Trivia_End();
-	Trivia_ShowAnswer();
+	TriviaHud_Answer(s_sTriviaAnswer);
 	Titan_PrintPlainAll("Nobody got the \x07FFD24ATrivia Blitz\x01 question%s. The answer: \x07FFD24A%s\x01.",
 		active ? "" : " before the round ended", s_sTriviaAnswer);
 	LogMessage("Trivia Blitz: nobody answered (%s, %d s left)", active ? "out of time" : "the round ended", left);
@@ -351,7 +329,7 @@ static void Trivia_Win(int client)
 {
 	int left = s_iTriviaLeft;
 	Trivia_End();
-	Trivia_ShowAnswer();
+	TriviaHud_Answer(s_sTriviaAnswer);
 	EmitGameSoundToAll(PARTY_HORN);
 	char name[TITAN_CHAT_NAME_BYTES];
 	TitanChat_StyledName(client, name, sizeof(name));
@@ -369,4 +347,5 @@ static void Trivia_End()
 	s_bTriviaOn = false;
 	s_iTriviaLeft = 0;
 	s_iTriviaSerial++;
+	TriviaHud_Stop();
 }

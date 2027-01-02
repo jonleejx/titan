@@ -85,17 +85,22 @@ void Players_SetSettingString(int client, const char[] key, const char[] value)
  */
 void Players_KeepUnsentSettings(int client)
 {
-	if (g_SettingsPatch[client] == null)
+	if (g_SettingsPatch[client] != null)
 	{
-		return;
+		Players_LaySettings(client, g_SettingsPatch[client]);
 	}
+}
+
+/** The changes of `patch` over the settings the player has. */
+void Players_LaySettings(int client, JSONObject patch)
+{
 	char key[PATH_LEN], path[PATH_LEN], value[VALUE_LEN];
-	JSONObjectKeys keys = g_SettingsPatch[client].Keys();
+	JSONObjectKeys keys = patch.Keys();
 	while (keys.ReadKey(key, sizeof(key)))
 	{
-		if (!g_SettingsPatch[client].GetString(key, value, sizeof(value)))
+		if (!patch.GetString(key, value, sizeof(value)))
 		{
-			IntToString(g_SettingsPatch[client].GetInt(key), value, sizeof(value));
+			IntToString(patch.GetInt(key), value, sizeof(value));
 		}
 		Format(path, sizeof(path), "settings.%s", key);
 		Players_SetOnlyHere(client, path, value);

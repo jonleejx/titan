@@ -205,6 +205,14 @@ else
 	check "a refund was measured with it off" "UPTEST refund off Scout"
 fi
 [[ $WHAT == maps ]] || check "auto-upgrade holds the kit back in a batch" "autoupgrade: \S+ gets the kit once, not [0-9]+ times"
+if [[ $WHAT != maps ]]; then # two custom weapons for one slot after every kit (#6866)
+	smlog | sed -n '/UPTEST two weapons start/,/UPTEST two weapons stop/p' >"$OUT/two.txt"
+	BUYS=$(grep -cE 'autoupgrade: \S+ soldier buy ' "$OUT/two.txt" || true)
+	MOVES=$(grep -cE 'soldier has item .*, [1-9][0-9]* moved from item' "$OUT/two.txt" || true)
+	KEEPS=$(grep -cE 'soldier has item 730 in slot 0 with [1-9]' "$OUT/two.txt" || true)
+	if ((BUYS >= 1 && MOVES <= 3 && KEEPS >= 3)); then R=ok; else R=FAIL BAD=$((BAD + 1)); fi
+	echo "$R: two custom weapons in one slot: $BUYS purchases, $MOVES moves of upgrades, the second weapon had them $KEEPS times" | tee -a "$OUT/checks.txt"
+fi
 smlog | grep -E "UPTEST (ok|FAIL|refund|wrong)" | sed 's/^.*UPTEST //' | tee "$OUT/uptest.txt" || true
 BAD=$((BAD + $(grep -c '^FAIL' "$OUT/uptest.txt" || true)))
 cat $SM/logs/errors_*.log 2>/dev/null | cut -c1-220 | sort | uniq -c | head -n 30 || true

@@ -1,5 +1,6 @@
 // Tests of titan-consumables by game mode: modeclass_pure.sp (#3740, #3815, #3847), bossmode_pure.sp (#3806),
-// bowling_pure.sp (#3900) and rearm.sp (#3742). Which modes refuse Change Class, which maps play Valve's VS Saxton
+// bowling_pure.sp (#3900), trivia_hud_pure.sp (#6912: where the question of a Trivia Blitz goes) and rearm.sp
+// (#3742, #6912). Which modes refuse Change Class, which maps play Valve's VS Saxton
 // Hale, which items Bowling refuses, and a player without weapons gets them back. Randomizer itself is not here:
 // plain TF2 gives the weapons at the respawn.
 #pragma semicolon 1
@@ -9,12 +10,14 @@
 #include <sdktools>
 #include <tf2>
 #include <tf2_stocks>
+#include <titan/common/hudplace>
 
 #include "harness.sp"
 #include "../titan-consumables/bossmode_pure.sp"
 #include "../titan-consumables/bowling_pure.sp"
 #include "../titan-consumables/modeclass_pure.sp"
 #include "../titan-consumables/rearm.sp"
+#include "../titan-consumables/trivia_hud_pure.sp"
 
 public Plugin myinfo =
 {
@@ -34,6 +37,7 @@ public void OnPluginStart()
 	Tests_Run("The Hidden", Test_Hidden);
 	Tests_Run("The pins of Bowling", Test_Bowling);
 	Tests_Run("A player without weapons", Test_Rearm);
+	Tests_Run("The question of a Trivia Blitz", Test_TriviaHud);
 	Tests_End();
 }
 
@@ -68,6 +72,16 @@ public void Test_OfficialVSH()
 	AssertFalse("Freak Fortress asks its plugin", BossMode_IsOfficialVSH("Freak Fortress x10"));
 	AssertFalse("Deathrun", BossMode_IsOfficialVSH("Deathrun"));
 	AssertFalse("no type", BossMode_IsOfficialVSH(""));
+}
+
+public void Test_TriviaHud()
+{
+	AssertTrue("a Legend's text has the place", Trivia_HudCovers(-1.0, TITAN_HUD_TOP_Y));
+	AssertTrue("one that ends in it", Trivia_HudCovers(-1.0, TITAN_HUD_TOP_Y - 0.07));
+	AssertFalse("news stand under it", Trivia_HudCovers(-1.0, TITAN_HUD_NEWS_Y));
+	AssertFalse("one at the side", Trivia_HudCovers(0.03, TITAN_HUD_TOP_Y));
+	AssertTrue("taken: under the other text", Trivia_HudY(12.0, 11.0) == TITAN_HUD_NEWS_Y);
+	AssertTrue("free again: at the top", Trivia_HudY(12.0, 12.0) == TITAN_HUD_TOP_Y);
 }
 
 public void Test_Hidden()
@@ -105,7 +119,13 @@ public void Test_Rearm()
 	bool stripped = Rearm_Unarmed(client);
 	Rearm_Respawn(client);
 	bool after = Rearm_Unarmed(client), lives = IsPlayerAlive(client);
+	bool upright = !Rearm_Crouched(client);
+	SetEntityFlags(client, GetEntityFlags(client) | FL_DUCKING);
+	Rearm_Respawn(client);
+	bool crouched = Rearm_Crouched(client) && GetEntProp(client, Prop_Send, "m_bDucked") != 0;
 	KickClient(client);
+	AssertTrue("who stood is put back upright", upright);
+	AssertTrue("who crouched is put back crouched", crouched);
 	AssertTrue("the bot is alive", alive);
 	AssertFalse("it has weapons", atSpawn);
 	AssertTrue("without weapons it is found", stripped);

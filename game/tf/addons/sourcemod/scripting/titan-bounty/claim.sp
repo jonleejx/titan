@@ -138,8 +138,6 @@ void Claim_OnResult(int killer, const char[] eventId, TitanEventStatus status, J
 		Casino_Name(killer, kName, sizeof(kName));
 		Casino_ChatAll("%s%s has CLAIMED a $%s bounty.", kName, CASINO_THISTLE, money);
 	}
-	if (status == TitanEvent_Applied)
-	{
-		Bounty_Law(killer, LAW_CLAIM_BOUNTY);
-	}
+	// A duplicate too (#6912): this runs once for a claim, so its first answer never arrived.
+	Bounty_Law(killer, LAW_CLAIM_BOUNTY);
 }

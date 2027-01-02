@@ -13,7 +13,8 @@
 // on top of the weapon's own stats and with TF2's own limits. What came from another weapon and does not fit, or
 // is over the limit, leaves the list and its price is cash. After a lost wave TF2 puts the list and the spending back together, and the next
 // weapon change does the same again, so no money is lost or paid twice. AUTOCARRY_SETTLE seconds after a player got
-// their weapons, the upgrades of a custom weapon they do not have any more go back to their own.
+// their weapons, the upgrades of a custom weapon they do not have any more go back to their own. With two custom
+// weapons for one slot they stay on the one in the player's hands (#6866): autoupgrade-carry-hands.sp.
 //
 // The list names an upgrade by its place in the station's list, and Machine Attacks maps change that list
 // between classes. So right after a buy the entry is marked with what the upgrade was (the two bytes of the
@@ -22,8 +23,7 @@
 // Log lines (grep "autoupgrade:"):
 //   autoupgrade: a slot's upgrades follow onto custom weapons (#1647)
 //   autoupgrade: <steamid> <class> has item <n> in slot <s> with <n> upgrades worth <n>, <n> moved from item <n>, <n> did not fit and gave <n> back, cash=<before> after=<after>
-// Without the gamedata (tf2.titan.txt) it logs an error and moves nothing. Without tf_econ_data it waits for it:
-// the servers with game modes load that plugin after this one (#3615).
+// Without the gamedata (tf2.titan.txt) it logs an error and moves nothing. Without tf_econ_data it waits: some servers load that one later (#3615).
 
 #include "autoupgrade-carry-pure.sp"
 #include "autoupgrade-carry-defs.sp"
@@ -32,8 +32,6 @@
 #define CARRY_APPLY "CUpgrades::ApplyUpgradeToItem"
 #define CARRY_BEGIN "CTFPlayer::BeginPurchasableUpgrades"
 #define CARRY_END "CTFPlayer::EndPurchasableUpgrades"
-/** After titan-robotweapons (0.15) and titan-legends (0.2) gave theirs, before the check for swapped weapons (1.0). */
-#define AUTOCARRY_SETTLE 0.3
 
 /** One entry of TF2's list of bought upgrades, and its unused bytes. */
 #define CARRY_ENTRY 16
@@ -51,12 +49,14 @@ static Handle s_hCarryApply;
 static Handle s_hCarryBegin;
 static Handle s_hCarryEnd;
 static bool s_bCarryFound;         // the gamedata works
-static bool s_bCarryOn;            // and tf_econ_data runs
+bool g_bCarryOn;                   // and tf_econ_data runs
 static GlobalForward s_hCarryRefunded;
-static ArrayList s_hCarryUsed;     // CarryUsed
+ArrayList g_hCarryUsed;         // CarryUsed
 static int s_iCarryBefore = -1;    // entries, or cash, before the command that runs now
 static int s_iCarryCash;               // cash before the purchase or sale that runs now
 static int s_iCarryHad;            // entries before the station's refund that runs now
+
+#include "autoupgrade-carry-hands.sp"
 
 /** From AutoRefund_CreateNative (AskPluginLoad2). */
 void AutoCarry_CreateNative()
@@ -105,7 +105,7 @@ void AutoCarry_Init()
 		CarryDefs_Init(conf);
 		delete conf;
 	}
-	s_hCarryUsed = new ArrayList(sizeof(CarryUsed));
+	g_hCarryUsed = new ArrayList(sizeof(CarryUsed));
 	s_bCarryFound = s_hCarryFits != null && s_hCarryApply != null && s_hCarryBegin != null && s_hCarryEnd != null
 		&& CarryDefs_Ready();
 	if (!s_bCarryFound)
@@ -115,7 +115,7 @@ void AutoCarry_Init()
 		return;
 	}
 	AutoCarry_OnEcon();
-	if (!s_bCarryOn)
+	if (!g_bCarryOn)
 	{
 		LogMessage("autoupgrade: a slot's upgrades follow onto custom weapons once tf_econ_data runs (#3615)");
 	}
@@ -124,13 +124,13 @@ void AutoCarry_Init()
 /** From AutoCarry_Init, and from OnLibraryAdded when tf_econ_data loads later. */
 void AutoCarry_OnEcon()
 {
-	if (s_bCarryOn || !s_bCarryFound
+	if (g_bCarryOn || !s_bCarryFound
 		|| GetFeatureStatus(FeatureType_Native, "TF2Econ_GetItemLoadoutSlot") != FeatureStatus_Available
 		|| GetFeatureStatus(FeatureType_Native, "TF2Econ_TranslateAttributeNameToDefinitionIndex") != FeatureStatus_Available)
 	{
 		return;
 	}
-	s_bCarryOn = true;
+	g_bCarryOn = true;
 	HookEvent("post_inventory_application", AutoCarry_OnInventory);
 	LogMessage("autoupgrade: a slot's upgrades follow onto custom weapons (#1647)");
 }
@@ -138,10 +138,10 @@ void AutoCarry_OnEcon()
 /** The bought upgrades end with the map. */
 void AutoCarry_OnMapStart()
 {
-	if (s_bCarryOn)
+	if (g_bCarryOn)
 	{
 		CarryDefs_Clear();
-		s_hCarryUsed.Clear();
+		g_hCarryUsed.Clear();
 	}
 }
 
@@ -159,7 +159,7 @@ void AutoCarry_Refunded(int client)
 static int AutoCarry_Count(int client)
 {
 	int populator;
-	Address list = s_bCarryOn ? AutoLost_List(client, populator) : Address_Null;
+	Address list = g_bCarryOn ? AutoLost_List(client, populator) : Address_Null;
 	return list == Address_Null ? -1 : LoadFromAddress(list + view_as<Address>(LOST_AT_SIZE), NumberType_Int32);
 }
 
@@ -242,7 +242,7 @@ public any Native_CarryUpgrades(Handle plugin, int numParams)
 {
 	int client = GetNativeCell(1);
 	int weapon = GetNativeCell(2);
-	if (!s_bCarryOn || !AutoCarry_CanPlay(client) || weapon <= MaxClients || !IsValidEntity(weapon))
+	if (!g_bCarryOn || !AutoCarry_CanPlay(client) || weapon <= MaxClients || !IsValidEntity(weapon))
 	{
 		return false;
 	}
@@ -254,64 +254,15 @@ public any Native_CarryUpgrades(Handle plugin, int numParams)
 		LogMessage("autoupgrade: item %d has no slot for class %d, its upgrades stay where they are (#1647)", item, type);
 		return false;
 	}
-	int account = GetSteamAccountID(client);
-	AutoCarry_Use(s_hCarryUsed, account, view_as<int>(type), slot, item);
-	ArrayList from = AutoCarry_UsedIn(s_hCarryUsed, account, view_as<int>(type), slot);
-	int own = AutoLost_OwnItem(client, slot);
-	if (own != -1)
-	{
-		from.Push(own);
-	}
+	AutoCarry_Use(g_hCarryUsed, GetSteamAccountID(client), view_as<int>(type), slot, item);
+	ArrayList from = AutoCarry_Givers(client, slot, item);
 	bool done = AutoCarry_Put(client, weapon, slot, item, from, true);
 	delete from;
 	return done;
 }
 
-/** The player got their own weapons: a spawn, a resupply, a custom weapon that broke or was let go of. */
-public void AutoCarry_OnInventory(Event event, const char[] name, bool dontBroadcast)
-{
-	int user = event.GetInt("userid");
-	int client = GetClientOfUserId(user);
-	if (client > 0 && !IsFakeClient(client) && s_hCarryUsed.Length > 0)
-	{
-		CreateTimer(AUTOCARRY_SETTLE, AutoCarry_Settle, user, TIMER_FLAG_NO_MAPCHANGE);
-	}
-}
-
-/** The upgrades of each custom weapon the player does not have any more go back to their own weapon of the slot. */
-public Action AutoCarry_Settle(Handle timer, any user)
-{
-	int client = GetClientOfUserId(user);
-	if (!AutoCarry_CanPlay(client))
-	{
-		return Plugin_Stop;
-	}
-	int account = GetSteamAccountID(client);
-	int class = view_as<int>(TF2_GetPlayerClass(client));
-	CarryUsed used;
-	for (int i = 0; i < s_hCarryUsed.Length; i++)
-	{
-		s_hCarryUsed.GetArray(i, used, sizeof(used));
-		if (used.account != account || used.class != class || AutoCarry_Entity(client, used.item) != -1)
-		{
-			continue;
-		}
-		int own = AutoLost_OwnItem(client, used.slot);
-		int weapon = own == -1 || own == used.item ? -1 : AutoCarry_Entity(client, own);
-		if (weapon != -1)
-		{
-			// TF2 has set the upgrades that were on it already, so only the ones that come back.
-			ArrayList from = new ArrayList();
-			from.Push(used.item);
-			AutoCarry_Put(client, weapon, used.slot, own, from, false);
-			delete from;
-		}
-	}
-	return Plugin_Stop;
-}
-
 /** The upgrades on the items of `from` go onto this weapon. `all`: it is new, so it also needs the ones that were on it. */
-static bool AutoCarry_Put(int client, int weapon, int slot, int item, ArrayList from, bool all)
+bool AutoCarry_Put(int client, int weapon, int slot, int item, ArrayList from, bool all)
 {
 	int populator;
 	Address list = AutoLost_List(client, populator);
@@ -439,43 +390,4 @@ static bool AutoCarry_Fits(int client, int slot, int index)
 	}
 	int id = TF2Econ_TranslateAttributeNameToDefinitionIndex(attr);
 	return id > 0 && (SDKCall(s_hCarryFits, client, slot, id, CarryDefs_At(index)) & 0xFF) != 0;
-}
-
-/* --------------------------------- players -------------------------------- */
-
-/** The station's refund: on the players' team, which is BLU on Attack on Teufort (#4066). */
-static bool AutoCarry_CanRefund(int client)
-{
-	return client > 0 && client <= MaxClients && IsClientInGame(client) && !IsFakeClient(client) && Mvm_Playing()
-		&& IsPlayerAlive(client) && GetClientTeam(client) == Mvm_HumanTeam();
-}
-
-/** Upgrades that follow the weapons: on RED only, as auto-upgrade. */
-static bool AutoCarry_CanPlay(int client)
-{
-	return AutoCarry_CanRefund(client) && TF2_GetClientTeam(client) == TFTeam_Red;
-}
-
-/** The weapon or worn item with this number that the player has now, -1 for none. */
-static int AutoCarry_Entity(int client, int item)
-{
-	int entity;
-	for (int i = 0; i < GetEntPropArraySize(client, Prop_Send, "m_hMyWeapons"); i++)
-	{
-		entity = GetEntPropEnt(client, Prop_Send, "m_hMyWeapons", i);
-		if (entity != -1 && (GetEntProp(entity, Prop_Send, "m_iItemDefinitionIndex") & 0xFFFF) == item)
-		{
-			return entity;
-		}
-	}
-	entity = -1;
-	while ((entity = FindEntityByClassname(entity, "tf_wearable*")) != -1)
-	{
-		if (GetEntPropEnt(entity, Prop_Send, "m_hOwnerEntity") == client && !TitanSkinCopy_Is(entity)
-			&& (GetEntProp(entity, Prop_Send, "m_iItemDefinitionIndex") & 0xFFFF) == item)
-		{
-			return entity;
-		}
-	}
-	return -1;
 }

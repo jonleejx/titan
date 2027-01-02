@@ -101,6 +101,10 @@ void Progress_OnLaw(int client, const char[] code, int amount, int client2, int 
 			{
 				continue;
 			}
+			if (Challenges_Current(client, slot) >= slot.goal)
+			{
+				continue; // reached before a map change, and the website has not answered yet (#6912)
+			}
 			if (slot.objectives > 0)
 			{
 				ticked = Objectives_OnLaw(client, slot, code, amount, client2, extra, challengeHint, sizeof(challengeHint)) || ticked;

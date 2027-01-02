@@ -33,6 +33,8 @@ one exception, below.
 - **Farm time** (Idle server only, #1754): one line above it, at 0.03 and 0.16, while a farm perk works.
 - **Jackpot** (`titan-casino/jackpot.sp`), for players in the round: the left edge at half the height, four lines. On the
   Idle server the strange display is there, so it is centred at `TITAN_HUD_TOP_Y`, in three lines.
+- **Trivia Blitz** (#6912): at `TITAN_HUD_TOP_Y`. A player who has another centred text there, such as a Legend, gets the
+  question and its answer at `TITAN_HUD_NEWS_Y` (`titan-consumables/trivia_hud.sp`).
 - **New Year countdown** (#3254): at the height of the news for a minute and a half around each midnight. It makes way for
   any other centred text there, of any plugin or map, for as long as that one shows (`titan-seasonal/newyear_hud.sp`).
 - **Two plugins at the height of the news** (#3423): level-ups and the Team Contract are drawn with

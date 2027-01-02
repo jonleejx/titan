@@ -287,8 +287,7 @@ public Action Timer_GuestReady(Handle timer, int userid)
 	AcceptEntityInput(client, "SetCustomModel");
 	SetEntProp(client, Prop_Send, "m_bUseClassAnimations", 1);
 	// Nobody heals it and health packs do nothing, as with a neutral legend.
-	TF2Attrib_SetByDefIndex(client, 69, 0.0);
-	TF2Attrib_SetByDefIndex(client, 109, 0.0);
+	HealBlock_SetAttributes(client);
 	Guest_StartMoving(i, client, !Guest_AnyOut());
 	s_bGuestOut[client] = true;
 	Neutral_ForceFriendlyFire();

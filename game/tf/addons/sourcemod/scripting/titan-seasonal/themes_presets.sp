@@ -351,6 +351,12 @@ static void ThemePresets_Back(int client)
 	ThemeMenu_ShowWhere(client, s_sPost[client]);
 }
 
+/** The next player in this slot does not wait for the answer to this one (#6912). */
+void ThemePresets_OnClientDisconnect(int client)
+{
+	s_flPost[client] = 0.0;
+}
+
 /** Asks the website to do it. `name`: the preset or theme it is about, "" for a new one; `title`: the name for people. */
 void ThemePresets_Send(int client, ThemePost what, const char[] name, const char[] title)
 {

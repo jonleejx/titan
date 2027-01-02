@@ -238,6 +238,7 @@ static bool ClassSwap_Change(int client, TFClassType wanted)
 	float pos[3], angles[3];
 	GetClientAbsOrigin(client, pos);
 	GetClientEyeAngles(client, angles);
+	bool crouched = Rearm_Crouched(client);
 	int maxHealth = GetEntProp(client, Prop_Data, "m_iMaxHealth");
 	float share = maxHealth > 0 ? float(GetClientHealth(client)) / float(maxHealth) : 1.0;
 	// While the player still is the old class, and before the respawn puts upgrades on.
@@ -264,6 +265,7 @@ static bool ClassSwap_Change(int client, TFClassType wanted)
 		pack.WriteFloatArray(pos, 3);
 		pack.WriteFloatArray(angles, 3);
 		pack.WriteFloat(share > 1.0 ? 1.0 : share);
+		pack.WriteCell(crouched);
 		RequestFrame(ClassSwap_Place, pack);
 	}
 	if (!IsPlayerAlive(client) || TF2_GetPlayerClass(client) != wanted)
@@ -302,6 +304,7 @@ public void ClassSwap_Place(DataPack pack)
 	pack.ReadFloatArray(pos, 3);
 	pack.ReadFloatArray(angles, 3);
 	float share = pack.ReadFloat();
+	bool crouched = pack.ReadCell();
 	delete pack;
 	if (client == 0 || !IsPlayerAlive(client))
 	{
@@ -309,8 +312,7 @@ public void ClassSwap_Place(DataPack pack)
 	}
 	angles[0] = 0.0;
 	angles[2] = 0.0;
-	float still[3];
-	TeleportEntity(client, pos, angles, still);
+	Rearm_PutBack(client, pos, angles, crouched);
 	// The spawn set the new class's max health: read it now.
 	int maxHealth = GetEntProp(client, Prop_Data, "m_iMaxHealth");
 	int health = RoundToCeil(float(maxHealth) * share);
