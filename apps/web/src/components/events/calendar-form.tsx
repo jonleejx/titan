@@ -72,7 +72,7 @@ export function CalendarForm({
 						setV({ ...v, title: e.target.value });
 						form.clear("title");
 					}}
-					placeholder="Versioning"
+					placeholder="What is the news?"
 					required
 					value={v.title}
 					{...form.invalid("title")}
@@ -117,7 +117,7 @@ export function CalendarForm({
 							setV({ ...v, patchId: e.target.value });
 							form.clear("patch");
 						}}
-						placeholder="Optional patch id"
+						placeholder="Optional"
 						value={v.patchId}
 						{...form.invalid("patch")}
 					/>

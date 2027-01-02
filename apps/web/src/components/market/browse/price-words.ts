@@ -14,7 +14,7 @@ export interface PriceComparison {
 	/** Cents above the lowest listing (0 for the lowest). */
 	diff: number;
 	kind: "lowest" | "above";
-	/** "Lowest" or "+$0.40 credits", drawn by `CurrencyText`. */
+	/** "Lowest" or "+$0.40 credits over the lowest", drawn by `CurrencyText`. */
 	label: string;
 }
 
@@ -38,7 +38,9 @@ export function comparePrice(
 	return {
 		diff,
 		kind: "above",
-		label: `+${formatCredits(diff, { unit: true })}`,
+		label: t("+{price} over the lowest", {
+			price: formatCredits(diff, { unit: true }),
+		}),
 	};
 }
 

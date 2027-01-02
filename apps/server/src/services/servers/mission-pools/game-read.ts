@@ -130,7 +130,7 @@ async function alertRafmodGone(
 			color: DISCORD_COLORS.closed,
 			description:
 				"The rafmod add-on did not load, most likely after a TF2 update. Missions that need it are off there until it runs again.",
-			path: "/admin/servers/mission-pools",
+			path: `/admin/servers/mission-pools/servers/${serverId}`,
 			title: `Rafmod stopped on ${staffPlace(server).name}`,
 		});
 	}

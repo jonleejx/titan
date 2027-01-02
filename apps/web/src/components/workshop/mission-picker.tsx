@@ -125,7 +125,6 @@ export function MissionPicker() {
 		<>
 			<FormSection
 				description="Missions come from the Mission Maker. Pick one you saved."
-				step={2}
 				title="Your mission"
 			>
 				<MyMissions onPick={setSlug} slug={slug} />
@@ -139,7 +138,6 @@ export function MissionPicker() {
 			{slug ? (
 				<FormSection
 					description="Staff look at every mission before it goes on a server."
-					step={3}
 					title="Workshop details"
 				>
 					<MissionSubmitForm

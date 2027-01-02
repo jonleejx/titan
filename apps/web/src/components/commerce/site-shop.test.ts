@@ -70,7 +70,7 @@ describe("site look items in the shop", () => {
 			expect.arrayContaining([...SITE_PERK_TITLES])
 		);
 		expect(perks).toHaveLength(SITE_PERK_TITLES.length);
-		expect(findSiteShopItem("plus:name-color")?.name).toBe("Name color");
+		expect(findSiteShopItem("plus:name-color")?.name).toBe("Name colour");
 		const found = searchSiteShop("trails", SITE_PERK_ITEMS);
 		expect(found.map((i) => i.ref)).toEqual(["plus:trails"]);
 	});

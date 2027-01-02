@@ -135,9 +135,10 @@ export function ModeAlert({ mode }: { mode: InventoryMode }) {
 		<Alert className="mb-4">
 			<activeMode.icon />
 			<AlertTitle>{t(title)}</AlertTitle>
-			<AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-				{t(activeMode.hint)}
+			<AlertDescription className="flex items-center justify-between gap-x-4 gap-y-2 max-md:flex-col max-md:items-start">
+				<span>{t(activeMode.hint)}</span>
 				<Button
+					className="shrink-0"
 					nativeButton={false}
 					render={<Link href={hrefOf("inspect")} />}
 					size="sm"

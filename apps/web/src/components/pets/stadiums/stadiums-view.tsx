@@ -4,6 +4,13 @@ import type {
 	StadiumRow,
 	StadiumsResponse,
 } from "@hype/contracts/pets/stadiums-api";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@hype/ui/components/empty";
+import { MapIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -151,9 +158,15 @@ export function StadiumsView({
 				{rows.length > 0 ? (
 					<Cards rows={rows} />
 				) : (
-					<p className="text-muted-foreground text-sm">
-						{q ? `No map matches "${q}".` : "No map has a stadium now."}
-					</p>
+					<Empty className="rounded-xl bg-tint">
+						<EmptyHeader>
+							<MapIcon className="mx-auto size-8 text-muted-foreground" />
+							<EmptyTitle>{q ? "No map found" : "No stadiums"}</EmptyTitle>
+							<EmptyDescription>
+								{q ? `No map matches "${q}".` : "No map has a stadium now."}
+							</EmptyDescription>
+						</EmptyHeader>
+					</Empty>
 				)}
 			</section>
 			{q ? null : <GuildRanking guilds={guilds} />}

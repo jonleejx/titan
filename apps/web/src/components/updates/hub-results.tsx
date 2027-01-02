@@ -11,6 +11,7 @@ import {
 	EmptyHeader,
 	EmptyTitle,
 } from "@hype/ui/components/empty";
+import { cn } from "@hype/ui/lib/utils";
 import Link from "next/link";
 
 import { SearchSummary } from "@/components/site/list-search-states";
@@ -192,7 +193,8 @@ export function HubResults({
 	);
 	// The blog has no labels, so with posts from one year only the phone's
 	// Filters sheet would open empty.
-	const hasFilters = !blog || facets.years.length > 1 || Boolean(params.year);
+	const hasYears = facets.years.length > 1 || Boolean(params.year);
+	const hasFilters = !blog || hasYears;
 	return (
 		<div className="space-y-6">
 			<div className="space-y-3">
@@ -217,12 +219,19 @@ export function HubResults({
 					<YearFilter facets={facets} params={params} variant="row" />
 				</div>
 			</div>
-			<div className="grid gap-x-10 gap-y-6 lg:grid-cols-[10.5rem_minmax(0,1fr)]">
-				<aside className="hidden lg:block">
-					<div className="sticky top-20">
-						<YearFilter facets={facets} params={params} variant="rail" />
-					</div>
-				</aside>
+			<div
+				className={cn(
+					"grid gap-x-10 gap-y-6",
+					hasYears && "lg:grid-cols-[10.5rem_minmax(0,1fr)]"
+				)}
+			>
+				{hasYears ? (
+					<aside className="hidden lg:block">
+						<div className="sticky top-20">
+							<YearFilter facets={facets} params={params} variant="rail" />
+						</div>
+					</aside>
+				) : null}
 				<div className="min-w-0 max-w-3xl space-y-5">
 					{params.q && data.total > 0 ? (
 						<SearchSummary

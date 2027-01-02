@@ -232,7 +232,7 @@ function Ladder({ loyalty: p }: { loyalty: PlusLoyaltyState }) {
 							</span>
 							<span
 								className={cn(
-									"text-[10px] uppercase tracking-wide",
+									"whitespace-nowrap text-[10px] uppercase tracking-wide",
 									isCurrent ? "font-semibold" : "text-muted-foreground",
 									!(isCurrent || p.next?.id === t.id) && "invisible"
 								)}

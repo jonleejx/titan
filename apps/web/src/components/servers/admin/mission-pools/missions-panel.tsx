@@ -29,15 +29,11 @@ import {
 	removeEntries,
 } from "./mission-draft";
 import { MissionMapGroup } from "./mission-map-group";
+import { MissionMapList } from "./mission-map-list";
 import type { RowActions } from "./mission-row";
 import { missionText } from "./mission-words";
 import { PickToolbar } from "./pick-toolbar";
 import type { MissionDraftState } from "./use-mission-draft";
-
-/** Maps drawn at once; "Show more" and a search bring the rest. */
-const MAPS_STEP = 40;
-/** With this many maps or fewer they are open from the start. */
-const OPEN_UP_TO = 5;
 
 const FILTERS: readonly ListFilter<MissionRow>[] = [
 	{ label: "On", match: (row) => row.entry.on, value: "on" },
@@ -70,9 +66,6 @@ export function MissionsPanel({
 	const { entries } = edit.draft;
 	const adding = useDialogTarget<true>();
 	const [marked, setMarked] = useState<ReadonlySet<string>>(new Set());
-	/** Maps staff opened or closed; the others follow OPEN_UP_TO. */
-	const [opened, setOpened] = useState<Record<string, boolean>>({});
-	const [mapsShown, setMapsShown] = useState(MAPS_STEP);
 	/** Read out after a change: the list moves in silence otherwise. */
 	const [said, setSaid] = useState("");
 	const rows = useMemo(
@@ -166,51 +159,29 @@ export function MissionsPanel({
 					shown={shown.length}
 				/>
 			) : null}
-			{groups.length > 0 ? (
-				<div
-					className="-mx-2 max-h-[65dvh] overflow-y-auto overscroll-contain md:max-h-[48rem]"
-					data-row-scroll=""
-				>
-					<ul aria-label="Missions by map">
-						{groups.slice(0, mapsShown).map((group) => {
-							const all = totals.get(group.map.toLowerCase()) ?? group.rows;
-							const open = opened[group.map] ?? groups.length <= OPEN_UP_TO;
-							return (
-								<MissionMapGroup
-									actions={actions}
-									canEdit={canEdit}
-									group={group}
-									key={group.map}
-									on={all.filter((row) => row.entry.on).length}
-									onMove={(key, to) =>
-										setEntries(
-											moveInMap(entries, key, to),
-											`Now number ${to + 1} of ${all.length}`
-										)
-									}
-									onToggle={() =>
-										setOpened((old) => ({ ...old, [group.map]: !open }))
-									}
-									open={open}
-									picked={picked}
-									total={all.length}
-								/>
-							);
-						})}
-					</ul>
-					{groups.length > mapsShown ? (
-						<div className="p-3">
-							<Button
-								onClick={() => setMapsShown(mapsShown + MAPS_STEP)}
-								size="sm"
-								variant="outline"
-							>
-								Show more maps ({groups.length - mapsShown} left)
-							</Button>
-						</div>
-					) : null}
-				</div>
-			) : null}
+			<MissionMapList
+				groups={groups}
+				renderMap={(group, fold) => {
+					const all = totals.get(group.map.toLowerCase()) ?? group.rows;
+					return (
+						<MissionMapGroup
+							actions={actions}
+							canEdit={canEdit}
+							fold={fold}
+							group={group}
+							on={all.filter((row) => row.entry.on).length}
+							onMove={(key, to) =>
+								setEntries(
+									moveInMap(entries, key, to),
+									`Now number ${to + 1} of ${all.length}`
+								)
+							}
+							picked={picked}
+							total={all.length}
+						/>
+					);
+				}}
+			/>
 			{entries.length > 0 && groups.length === 0 ? (
 				<NoListMatch noun="missions" tools={tools} />
 			) : null}

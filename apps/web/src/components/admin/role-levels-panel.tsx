@@ -71,16 +71,17 @@ function LevelRow({
 	return (
 		<li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
 			<span className="grid size-10 shrink-0 place-items-center">
-				{level > 0 ? (
-					<StaffLevelBadge decorative kind={role} level={level} size={40} />
-				) : (
-					<span
-						aria-hidden="true"
-						className="size-8 rounded-full border border-border border-dashed"
-					/>
-				)}
+				{/* No level yet: the first badge, greyed out. */}
+				<StaffLevelBadge
+					className={level > 0 ? undefined : "opacity-35 grayscale"}
+					decorative
+					kind={role}
+					level={Math.max(level, 1)}
+					showNumber={level > 0}
+					size={40}
+				/>
 			</span>
-			<div className="min-w-0 flex-1 basis-52 text-sm">
+			<div className="min-w-0 flex-1 basis-36 text-sm sm:basis-52">
 				<p>
 					<span className="font-semibold">{label}</span>{" "}
 					<span className="text-muted-foreground">
@@ -99,7 +100,7 @@ function LevelRow({
 				) : null}
 			</div>
 			{canEdit ? (
-				<div className="flex flex-wrap gap-2">
+				<div className="ml-auto flex flex-wrap gap-2">
 					<Button
 						aria-label={`${byHand ? "Change" : "Set"} the ${label} level`}
 						busy={clear.isPending}

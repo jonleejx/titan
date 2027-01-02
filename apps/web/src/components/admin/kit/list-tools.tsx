@@ -108,7 +108,9 @@ export function ListTools({
 	}
 	return (
 		<FilterBar>
+			{/* Beside the chips it keeps room for the whole placeholder. */}
 			<SearchField
+				className="md:min-w-[min(20rem,100%)]"
 				label={label}
 				onChange={tools.setText}
 				placeholder={placeholder}

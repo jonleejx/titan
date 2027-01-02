@@ -68,7 +68,7 @@ function Result({ result }: { result: LotteryVerify | null }) {
 				/>
 				<FairRow
 					label="Winning index"
-					value={result.winningIndex ?? "— (no tickets, rolled over)"}
+					value={result.winningIndex ?? "None (no tickets, rolled over)"}
 				/>
 				<FairRow
 					label="Winning ticket"
@@ -152,7 +152,7 @@ const index = Math.floor(roll * tickets);
 					],
 					["clientSeed", "16 random bytes, public for the whole week"],
 					["lotteryNumber", "The lottery number (used as nonce)"],
-					["tickets", "Total tickets sold — each ticket is one equal chance"],
+					["tickets", "Total tickets sold; each ticket is one equal chance"],
 					[
 						"index",
 						"Position of the winning ticket in ascending ticket-number order",

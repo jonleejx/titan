@@ -104,7 +104,7 @@ function PhoneFilters({ noun, ...props }: ControlProps & { noun: string }) {
 }
 
 const COLUMNS =
-	"sm:grid sm:grid-cols-[minmax(0,2.4fr)_minmax(0,1.3fr)_9rem] sm:items-center sm:gap-4";
+	"sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_9rem] sm:items-center sm:gap-4";
 const quiet = "text-muted-foreground";
 
 function Row({ path, row }: { path: string; row: SectionListRow }) {

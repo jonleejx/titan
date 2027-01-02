@@ -111,7 +111,7 @@ export async function FavouritesBrowser({
 						query={{}}
 					/>
 				) : null}
-				{list ? (
+				{list?.total ? (
 					<p className="text-muted-foreground text-xs tabular-nums">
 						{countLabel(list.total, "favourite")}
 					</p>

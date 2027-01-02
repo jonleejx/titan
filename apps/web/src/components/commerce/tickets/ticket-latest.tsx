@@ -1,7 +1,14 @@
 "use client";
 
 import { Button } from "@hype/ui/components/button";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@hype/ui/components/empty";
 import { useQuery } from "@tanstack/react-query";
+import { TicketIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 
@@ -53,10 +60,15 @@ export function TicketLatest() {
 			<QueryView
 				data={data}
 				empty={
-					<p className="rounded-xl bg-card px-4 py-6 text-muted-foreground text-sm">
-						No tickets yet. Your first approved report or accepted Workshop item
-						shows here.
-					</p>
+					<Empty className="rounded-xl bg-tint">
+						<EmptyHeader>
+							<TicketIcon className="mx-auto size-8 text-muted-foreground" />
+							<EmptyTitle>No tickets yet</EmptyTitle>
+							<EmptyDescription>
+								Your first approved report or accepted Workshop item shows here.
+							</EmptyDescription>
+						</EmptyHeader>
+					</Empty>
 				}
 				error={error}
 				errorTitle="Couldn't load your ticket entries"

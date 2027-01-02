@@ -181,7 +181,8 @@ export function PluginsView() {
 				/>
 			</div>
 			{shown.length === 0 ? <NoListMatch noun="servers" tools={tools} /> : null}
-			<ul className="mt-2">
+			{/* The rows have their own padding: this lines their text up. */}
+			<ul className="-mx-2 mt-2">
 				{shown.map((server) => (
 					<ServerRow key={server.id} server={server} />
 				))}

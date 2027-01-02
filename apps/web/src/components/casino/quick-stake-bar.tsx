@@ -10,6 +10,9 @@ import { toast } from "@/lib/toast";
 import { copiesOf } from "./pick-limit";
 import { pickByValue, QUICK_SHARES, quickShare } from "./quick-stake";
 
+/** On a phone the chips share one row, so the last one never stands alone. */
+const CHIP = "min-w-11 tabular-nums max-sm:min-w-0 max-sm:flex-1 max-sm:px-0";
+
 /**
  * Chip sizes, then 10%, 50% and All of `max` whole units (tickets, tries).
  * Chips above `max` are off; the chosen chip is filled.
@@ -29,11 +32,11 @@ export function QuickAmounts({
 	value: number;
 }) {
 	return (
-		<fieldset aria-label={label} className="flex flex-wrap gap-1">
+		<fieldset aria-label={label} className="flex gap-1 sm:flex-wrap">
 			{chips.map((chip) => (
 				<Button
 					aria-pressed={value === chip}
-					className="min-w-11 tabular-nums"
+					className={CHIP}
 					disabled={chip > max}
 					key={chip}
 					onClick={() => onChange(chip)}
@@ -48,7 +51,7 @@ export function QuickAmounts({
 				const amount = quickShare(max, share);
 				return (
 					<Button
-						className="min-w-11"
+						className={CHIP}
 						disabled={amount === 0}
 						key={name}
 						onClick={() => onChange(amount)}

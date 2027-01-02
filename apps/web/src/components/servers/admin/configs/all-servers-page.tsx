@@ -44,6 +44,7 @@ function AllServersEditor({
 		>
 			<PartPanel
 				canEdit={canEdit}
+				empty={`No ${tab} yet.`}
 				hint="Every server starts from this. Its template, a game mode, its exceptions or a single map can change it."
 				onChange={(part) => edit.edit((d) => editPart(d, null, () => part))}
 				part={edit.draft}

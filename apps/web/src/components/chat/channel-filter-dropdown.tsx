@@ -35,7 +35,11 @@ export function ChannelFilterDropdown({
 	return (
 		<DropdownMenu defaultOpen>
 			<DropdownMenuTrigger render={trigger}>{label}</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="w-52 rounded-xl p-1.5">
+			<DropdownMenuContent
+				align="end"
+				className="w-52 rounded-xl p-1.5"
+				phoneTitle="Show"
+			>
 				<DropdownMenuRadioGroup
 					onValueChange={(next) => onChange(next as ChannelFilter)}
 					value={value}

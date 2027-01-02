@@ -95,7 +95,7 @@ test("Votes is a tab of the Forum, in every menu", async ({ browser }) => {
 	await test.step("your own votes", async () => {
 		await main
 			.getByRole("navigation", { exact: true, name: "Votes" })
-			.getByRole("link", { exact: true, name: "Your votes" })
+			.getByRole("link", { exact: true, name: "My votes" })
 			.click();
 		await expect(page).toHaveURL(`${BOARD}/mine`, SLOW);
 		await expect(main.getByRole("link", { name: title })).toBeVisible(SLOW);

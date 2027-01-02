@@ -126,6 +126,7 @@ export function WavePanel({
 				<PieceProvider id={wave.id} kind="wave">
 					<ListActions
 						axis="row"
+						className="sm:pointer-coarse:max-w-none"
 						count={count}
 						index={index}
 						label={label}

@@ -27,7 +27,7 @@ export function PayWith({
 				<DropdownMenuTrigger render={<Button size="sm" />}>
 					Pay with <ChevronDownIcon />
 				</DropdownMenuTrigger>
-				<DropdownMenuContent align="start">
+				<DropdownMenuContent align="start" phoneTitle="Pay with">
 					<DropdownMenuItem
 						render={
 							<a href={pay.paypal} rel="noopener noreferrer" target="_blank" />

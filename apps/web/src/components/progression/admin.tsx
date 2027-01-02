@@ -143,7 +143,7 @@ export function ProgressionAdmin({ data }: { data: AdminOverview }) {
 									<div>
 										<p className="font-medium text-sm">
 											{c.name}{" "}
-											<span className="font-mono text-muted-foreground text-xs">
+											<span className="inline-block break-words font-mono text-muted-foreground text-xs">
 												/{c.slug}
 											</span>
 										</p>

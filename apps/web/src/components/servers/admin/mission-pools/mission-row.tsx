@@ -12,7 +12,8 @@ import { StatusPill } from "@/components/admin/kit/status-pill";
 import type { RowDrag } from "@/hooks/use-row-drag";
 
 import type { MissionRow } from "./mission-draft";
-import { missionDetail, WEIGHT_OPTIONS, weightLabel } from "./mission-words";
+import { MissionText } from "./mission-text";
+import { WEIGHT_OPTIONS, weightLabel } from "./mission-words";
 
 const ICON_BUTTON =
 	"grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:size-9";
@@ -118,19 +119,7 @@ export function MissionRowItem({
 	const id = useId();
 	const { entry, key, mission } = row;
 	const name = mission?.label ?? entry.mission;
-	const text = (
-		<>
-			<span className="block break-words font-medium">{name}</span>
-			<span className="block break-words text-muted-foreground text-xs tabular-nums">
-				{mission ? missionDetail(mission) : "Not on the mission list"}
-			</span>
-			{mission ? (
-				<span className="block break-all text-muted-foreground text-xs">
-					{entry.mission}
-				</span>
-			) : null}
-		</>
-	);
+	const text = <MissionText file={entry.mission} mission={mission} />;
 	return (
 		<li
 			className={cn(

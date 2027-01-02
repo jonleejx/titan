@@ -9,6 +9,8 @@ import {
 	FieldDescription,
 	FieldGroup,
 	FieldLabel,
+	FieldLegend,
+	FieldSet,
 } from "@hype/ui/components/field";
 import { Input } from "@hype/ui/components/input";
 import { Skeleton } from "@hype/ui/components/skeleton";
@@ -109,33 +111,36 @@ export function ConfigPanel() {
 							save.mutate(changes);
 						}}
 					>
-						<FieldGroup>
-							{input("siteUrl", "Site URL", "Used in Discord links.")}
-							{input(
-								"fastDlBaseUrl",
-								"FastDL base URL",
-								"<base>/<map>.bsp.bz2"
-							)}
-							{input(
-								"seedRoleId",
-								"Seed role id",
-								"Discord role pinged on seed requests."
-							)}
-							{WEBHOOKS.map(([key, label]) =>
-								input(
-									key,
-									label,
-									"Stored server-side only; shown truncated. Paste a full URL to replace."
-								)
-							)}
-							<Button
-								busy={save.isPending}
-								disabled={Object.keys(changes).length === 0}
-								type="submit"
-							>
-								Save
-							</Button>
-						</FieldGroup>
+						<FieldSet>
+							<FieldLegend>Website, map downloads and Discord</FieldLegend>
+							<FieldGroup>
+								{input("siteUrl", "Site URL", "Used in Discord links.")}
+								{input(
+									"fastDlBaseUrl",
+									"FastDL base URL",
+									"Maps download from this address, as name.bsp.bz2."
+								)}
+								{input(
+									"seedRoleId",
+									"Seed role id",
+									"Discord role pinged on seed requests."
+								)}
+								{WEBHOOKS.map(([key, label]) =>
+									input(
+										key,
+										label,
+										"Stored server-side only; shown truncated. Paste a full URL to replace."
+									)
+								)}
+								<Button
+									busy={save.isPending}
+									disabled={Object.keys(changes).length === 0}
+									type="submit"
+								>
+									Save
+								</Button>
+							</FieldGroup>
+						</FieldSet>
 					</form>
 				</CardContent>
 			</Card>

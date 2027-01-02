@@ -331,7 +331,7 @@ export function TopHoldersPanel({
 								</span>
 								<Person
 									avatar={h.avatar}
-									className="flex-1"
+									className="max-w-none flex-1"
 									name={h.name || "No name"}
 									size="sm"
 									steamId={h.steamId}

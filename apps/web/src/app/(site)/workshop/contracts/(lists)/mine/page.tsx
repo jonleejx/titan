@@ -1,6 +1,13 @@
 // The contracts I posted: their status, money and my totals as an author.
 import type { PlayerContractMine } from "@hype/contracts/player-contracts";
 import { buttonVariants } from "@hype/ui/components/button";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@hype/ui/components/empty";
+import { BriefcaseIcon, PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Credits, Num } from "@/components/core/num";
@@ -34,6 +41,7 @@ export default async function MyJobsPage() {
 				actions={
 					mine.author.eligibility.ok ? (
 						<Link className={buttonVariants()} href="/workshop/contracts/new">
+							<PlusIcon />
 							Design a contract
 						</Link>
 					) : null
@@ -49,7 +57,10 @@ export default async function MyJobsPage() {
 			<div className="space-y-4">
 				<div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
 					{stats.map(([label, value, kind]) => (
-						<div className="rounded-lg bg-card px-3 py-2" key={label}>
+						<div
+							className="rounded-lg bg-card px-3 py-2 max-sm:last:col-span-2"
+							key={label}
+						>
 							<p className="text-muted-foreground text-xs">{label}</p>
 							<p className="font-semibold">
 								{kind === "credits" ? (
@@ -72,9 +83,15 @@ export default async function MyJobsPage() {
 					</div>
 				)}
 				{mine.items.length === 0 ? (
-					<p className="rounded-xl bg-muted/40 p-6 text-center text-muted-foreground text-sm">
-						You have not posted a contract yet.
-					</p>
+					<Empty className="rounded-xl bg-tint">
+						<EmptyHeader>
+							<BriefcaseIcon className="mx-auto size-8 text-muted-foreground" />
+							<EmptyTitle>No contracts yet</EmptyTitle>
+							<EmptyDescription>
+								The contracts you post show here, with what they paid.
+							</EmptyDescription>
+						</EmptyHeader>
+					</Empty>
 				) : (
 					<div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
 						{mine.items.map((job) => (

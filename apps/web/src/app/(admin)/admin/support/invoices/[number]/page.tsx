@@ -68,12 +68,12 @@ export default async function EditInvoicePage({
 							<PersonChip person={res.data.owner} />
 							{res.data.order ? (
 								<Link
-									className="text-right text-sm hover:underline"
+									className="text-sm hover:underline sm:text-right"
 									href={
 										`/servers/sponsored/servers/${res.data.order.number}` as Route
 									}
 								>
-									<div className="flex items-center justify-end gap-2 font-medium">
+									<div className="flex items-center gap-2 font-medium sm:justify-end">
 										{res.data.order.gamemode}
 										<ServerStatusBadge status={res.data.order.status} />
 									</div>

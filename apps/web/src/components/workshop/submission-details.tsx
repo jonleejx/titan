@@ -34,7 +34,7 @@ export function DetailsSections({
 	);
 	return (
 		<>
-			<FormSection step={1} title="Workshop details">
+			<FormSection title="Workshop details">
 				<TypeField designed={designed} edited={edited} form={form} set={set} />
 				<Field htmlFor="ws-title" label="Title *">
 					<TextField
@@ -62,7 +62,7 @@ export function DetailsSections({
 					/>
 				</Field>
 			</FormSection>
-			<FormSection step={2} title="Additional details">
+			<FormSection title="Additional details">
 				<Field label="Tags">
 					<TagsInput onChange={(v) => set("tags", v)} value={form.tags} />
 				</Field>
@@ -83,7 +83,7 @@ export function DetailsSections({
 					</div>
 				)}
 			</FormSection>
-			<FormSection step={3} title="Screenshots">
+			<FormSection title="Screenshots">
 				<RowsEditor
 					addLabel="Add screenshot"
 					blank={{ description: "", title: "", url: "" }}

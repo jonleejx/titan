@@ -54,7 +54,10 @@ function TargetPicker({
 				<ServerIcon data-icon="inline-start" />
 				{picked.length === 0 ? "All servers" : countOf(picked.length)}
 			</DropdownMenuTrigger>
-			<DropdownMenuContent className="max-h-[50dvh] overflow-y-auto">
+			<DropdownMenuContent
+				className="max-h-[50dvh] overflow-y-auto"
+				phoneTitle="Send to"
+			>
 				<DropdownMenuCheckboxItem
 					checked={picked.length === 0}
 					onCheckedChange={() => onChange([])}

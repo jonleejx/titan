@@ -22,7 +22,7 @@ export function SubmissionCardMenu({
 	return (
 		<DropdownMenu defaultOpen>
 			<DropdownMenuTrigger render={trigger} />
-			<DropdownMenuContent align="end">
+			<DropdownMenuContent align="end" phoneTitle="Actions">
 				<DropdownMenuItem onClick={onAdd}>
 					<LibraryIcon />
 					Add to collection

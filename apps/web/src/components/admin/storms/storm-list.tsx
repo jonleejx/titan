@@ -83,12 +83,12 @@ export function StormListCard({
 					Start a Storm
 				</ConfirmButton>
 			}
-			description="Planned Storms and those of the last 7 days. One you start begins after 10 minutes, so players can join."
+			description="Planned Storms and the last 7 days. A new one begins after 10 minutes."
 			id="storms-list"
 			title="Storms"
 		>
 			{storms.length === 0 ? (
-				<p className="text-muted-foreground text-sm">
+				<p className="text-pretty text-muted-foreground text-sm">
 					No Storm is planned, and none ran in the last 7 days.
 				</p>
 			) : (

@@ -11,7 +11,8 @@ export function SleighClosed({ season }: { season: SleighSeason }) {
 		<section aria-label="Closed" className="sleigh-closed">
 			<p className="font-semibold text-white/85">The sleigh is parked.</p>
 			<h2 className="mt-1 text-balance font-display font-extrabold text-4xl uppercase leading-none sm:text-5xl">
-				Flies again on 1 December {year}
+				{/* The day and its month stay on one line. */}
+				Flies again on 1&nbsp;December {year}
 			</h2>
 			<p className="mt-3 text-white/85">
 				Opens at 00:00 UTC, in{" "}

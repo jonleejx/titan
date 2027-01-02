@@ -7,7 +7,9 @@ import { Input } from "@hype/ui/components/input";
 import { Label } from "@hype/ui/components/label";
 import { OptionSelect } from "@hype/ui/components/option-select";
 import { keepFocusNear } from "@hype/ui/lib/focus-near";
+import { cn } from "@hype/ui/lib/utils";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { XIcon } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { withCurrency } from "@/components/core/currency-amount";
 import { PictureField } from "@/components/core/picture-field";
@@ -231,10 +233,15 @@ export function RowsEditor<T extends Record<string, string>>({
 	return (
 		<>
 			{rows.map((row, i) => (
-				<div className={`grid gap-2 ${gridClass}`} key={ids[i]}>
-					{columns.map((col) => {
+				<div
+					className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-2", gridClass)}
+					key={ids[i]}
+				>
+					{columns.map((col, at) => {
 						const field = {
 							"aria-label": `${col.placeholder} (row ${i + 1})`,
+							// On a phone the remove button stands beside the first field.
+							className: at > 0 ? "max-sm:col-span-2" : undefined,
 							placeholder: col.placeholder,
 							value: row[col.key],
 						};
@@ -258,6 +265,7 @@ export function RowsEditor<T extends Record<string, string>>({
 					})}
 					<Button
 						aria-label={`Remove row ${i + 1}`}
+						className="max-sm:col-start-2 max-sm:row-start-1"
 						onClick={(event) => {
 							keepFocusNear(event);
 							remove(i);
@@ -266,7 +274,7 @@ export function RowsEditor<T extends Record<string, string>>({
 						type="button"
 						variant="ghost"
 					>
-						×
+						<XIcon aria-hidden />
 					</Button>
 				</div>
 			))}

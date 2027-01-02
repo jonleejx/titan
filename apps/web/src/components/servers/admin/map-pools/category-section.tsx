@@ -63,7 +63,7 @@ export function RowMenu({
 			>
 				<EllipsisIcon aria-hidden />
 			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="w-52">
+			<DropdownMenuContent align="end" className="w-52" phoneTitle="Actions">
 				{children}
 			</DropdownMenuContent>
 		</DropdownMenu>

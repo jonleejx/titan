@@ -204,7 +204,9 @@ export function BarChart({
 			</div>
 			<div className="flex justify-between gap-2 text-[10px] text-muted-foreground">
 				<span className="truncate">{data[0]?.label}</span>
-				<span className="truncate">{data.at(-1)?.label}</span>
+				{data.length > 1 ? (
+					<span className="truncate">{data.at(-1)?.label}</span>
+				) : null}
 			</div>
 			<Legend series={series} />
 			<ChartData caption={label} data={data} series={series} />

@@ -283,7 +283,7 @@ export function CustomizationSettings() {
 						)}
 					</p>
 				</div>
-				<div className="-mx-1.5 grid grid-cols-3 gap-1 sm:grid-cols-6">
+				<div className="-mx-1.5 grid grid-cols-3 gap-1 lg:grid-cols-6">
 					{MODES.map((mode) => (
 						<ModeTile
 							active={current === mode.id}

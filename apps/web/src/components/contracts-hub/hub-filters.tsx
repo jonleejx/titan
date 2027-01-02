@@ -105,6 +105,10 @@ function toggled(view: HubView, facet: HubFacet, value: string): HubView {
 	return { ...view, [facet]: next };
 }
 
+/** A group with one value and nothing picked filters nothing. */
+const hasGroup = (facets: HubFacets, facet: HubFacet, view: HubView): boolean =>
+	view[facet].length > 0 || chipValues(facets, facet, view).length > 1;
+
 /** One group of chips: a facet with every value and its count. */
 function FacetGroup({
 	facet,
@@ -117,11 +121,10 @@ function FacetGroup({
 	view: HubView;
 	onChange: (next: HubView) => void;
 }) {
-	const values = chipValues(facets, facet, view);
-	// A group with one value and nothing picked filters nothing.
-	if (values.length < 2 && view[facet].length === 0) {
+	if (!hasGroup(facets, facet, view)) {
 		return null;
 	}
+	const values = chipValues(facets, facet, view);
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: a fieldset will not lay its chips out as a wrapping row
 		<div aria-label={FACET_WORDS[facet]} className="space-y-2" role="group">
@@ -224,6 +227,9 @@ export function HubFilters({
 	const kinds = chipValues(facets, "kind", view);
 	const statuses = board ? [] : (facets.status ?? []);
 	const sheet = SHEET.filter((facet) => !(board && facet === "status"));
+	// No group to pick from (one contract on the market): no Filters button.
+	const inSheet = sheet.some((facet) => hasGroup(facets, facet, view));
+	const inPanel = PANEL.some((facet) => hasGroup(facets, facet, view));
 	const shownLabel = shown === 1 ? "1 contract" : `${shown} contracts`;
 	const allKinds = kinds.reduce((n, f) => n + f.count, 0);
 
@@ -247,28 +253,32 @@ export function HubFilters({
 							layout={view.layout}
 							onLayout={(layout) => onChange({ ...view, layout })}
 						/>
-						<FiltersButton
-							active={sheetOn}
-							className="shrink-0 md:hidden"
-							onClick={() => setSheetOpen(true)}
-						/>
-						<Button
-							aria-expanded={open}
-							className="max-md:hidden"
-							onClick={() => setOpen((on) => !on)}
-							variant="outline"
-						>
-							<SlidersHorizontalIcon aria-hidden="true" />
-							Filters
-							{panelOn > 0 ? (
-								<span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-primary-foreground text-xs tabular-nums">
-									{panelOn}
-								</span>
-							) : null}
-						</Button>
+						{inSheet || sheetOpen ? (
+							<FiltersButton
+								active={sheetOn}
+								className="shrink-0 md:hidden"
+								onClick={() => setSheetOpen(true)}
+							/>
+						) : null}
+						{inPanel ? (
+							<Button
+								aria-expanded={open}
+								className="max-md:hidden"
+								onClick={() => setOpen((on) => !on)}
+								variant="outline"
+							>
+								<SlidersHorizontalIcon aria-hidden="true" />
+								Filters
+								{panelOn > 0 ? (
+									<span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-primary-foreground text-xs tabular-nums">
+										{panelOn}
+									</span>
+								) : null}
+							</Button>
+						) : null}
 					</div>
 				</div>
-				{open ? (
+				{open && inPanel ? (
 					<div className="mt-3 grid max-h-[50dvh] gap-4 overflow-y-auto overscroll-contain rounded-2xl bg-tint/60 p-4 max-md:hidden sm:grid-cols-2 lg:grid-cols-3">
 						{PANEL.map((facet) => (
 							<FacetGroup

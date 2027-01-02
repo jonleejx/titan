@@ -51,8 +51,8 @@
 	--foreground: oklch(0.21 0.02 245);
 	--card: oklch(0.971 0.005 245);
 	--card-foreground: oklch(0.21 0.02 245);
-	--tint: oklch(0.21 0.02 245 / 4.5%);
-	--tint-strong: oklch(0.21 0.02 245 / 9%);
+	--tint: oklch(0.4 0.09 245 / 5.5%); /* bluer than ink, which looks grey */
+	--tint-strong: oklch(0.4 0.09 245 / 11%);
 	--hairline: transparent;
 	--popover: oklch(1 0 0);
 	--popover-foreground: oklch(0.21 0.02 245);

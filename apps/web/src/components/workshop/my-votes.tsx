@@ -167,9 +167,17 @@ function VoteTable({ votes, staff }: VoteListProps) {
 }
 
 /** One label and value of a card. */
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+function Fact({
+	children,
+	className,
+	label,
+}: {
+	children: ReactNode;
+	className?: string;
+	label: string;
+}) {
 	return (
-		<div className="min-w-0">
+		<div className={cn("min-w-0", className)}>
 			<dt className="text-muted-foreground text-xs">{label}</dt>
 			<dd className="text-sm">{children}</dd>
 		</div>
@@ -195,8 +203,9 @@ function VoteCards({ votes, staff }: VoteListProps) {
 						{v.deleted ? <Badge variant="destructive">Deleted</Badge> : null}
 						<TagList tags={v.tags} />
 					</div>
-					<dl className="grid @lg:grid-cols-3 grid-cols-2 gap-x-3 gap-y-2">
-						<Fact label="Expires">
+					{/* On a phone the date has a row of its own: it is the longest. */}
+					<dl className="grid @lg:grid-cols-3 grid-cols-2 gap-x-3 gap-y-2 pt-1">
+						<Fact className="@lg:col-span-1 col-span-2" label="Expires">
 							<VoteEnd endsAt={v.endsAt} />
 						</Fact>
 						<Fact label="Created">

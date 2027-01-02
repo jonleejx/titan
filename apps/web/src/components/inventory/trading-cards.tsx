@@ -204,7 +204,7 @@ export function TradingCards({ query }: { query: string }) {
 						<CardDescription>
 							{s.owned}/{s.total} collected
 						</CardDescription>
-						<CardAction className="flex flex-wrap justify-end gap-2">
+						<CardAction className="flex flex-wrap gap-2 max-sm:col-span-full max-sm:row-span-1 max-sm:row-start-3 max-sm:mt-2 max-sm:justify-self-start sm:justify-end">
 							<Button
 								busy={craft.isPending || auto.isPending}
 								disabled={!s.craftable}

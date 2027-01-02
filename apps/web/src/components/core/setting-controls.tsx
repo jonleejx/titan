@@ -155,7 +155,9 @@ export function SettingsCard({
 							</h2>
 						</CardTitle>
 						{description ? (
-							<CardDescription>{description}</CardDescription>
+							<CardDescription className="text-pretty">
+								{description}
+							</CardDescription>
 						) : null}
 					</div>
 					{action}

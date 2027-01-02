@@ -235,10 +235,20 @@ export function EventCard({
 	);
 }
 
-export function EventGrid({ events }: { events: EventItem[] }) {
+/** The columns of a day's own grid, by how many of the page's it takes. */
+const DAY_COLUMNS = ["", "sm:grid-cols-2", "sm:grid-cols-2 lg:grid-cols-3"];
+
+export function EventGrid({
+	events,
+	columns = 3,
+}: {
+	events: EventItem[];
+	/** At most this many cards side by side. */
+	columns?: 1 | 2 | 3;
+}) {
 	const newIds = useNewIds();
 	return (
-		<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+		<div className={cn("grid flex-1 gap-3", DAY_COLUMNS[columns - 1])}>
 			{newFirst(events, (e) => newIds.has(e.parentId ?? e.id)).map((e) => (
 				<EventCard event={e} key={e.id} />
 			))}

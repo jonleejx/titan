@@ -60,14 +60,20 @@ export function useReplyOrder(postId: string, focusId?: string) {
 export function ReplyBar({
 	order,
 	onActivity,
+	sortable = true,
 }: {
 	order: ReturnType<typeof useReplyOrder>;
 	/** The post's author: opens the post's activity. */
 	onActivity?: () => void;
+	/** Off with fewer than two replies: nothing to sort. */
+	sortable?: boolean;
 }) {
+	if (!(sortable || onActivity)) {
+		return null;
+	}
 	return (
 		<div>
-			<ReplyBarRow onActivity={onActivity} order={order} />
+			<ReplyBarRow onActivity={onActivity} order={order} sortable={sortable} />
 			{order.noneFollowed ? (
 				<p className="px-4 pt-3 text-muted-foreground text-sm">
 					No replies from people you follow yet.
@@ -80,33 +86,37 @@ export function ReplyBar({
 function ReplyBarRow({
 	order,
 	onActivity,
+	sortable,
 }: {
 	order: ReturnType<typeof useReplyOrder>;
 	onActivity?: () => void;
+	sortable: boolean;
 }) {
 	return (
 		<div className="flex flex-wrap items-center gap-2 px-4">
 			{/* The pill is as wide as the two menus, no wider (#1415). */}
-			<div className="flex items-center rounded-full bg-tint">
-				<PickMenu
-					icon={<ArrowDownUpIcon aria-hidden className={ROW_ICON} />}
-					labels={REPLY_SORT_LABEL}
-					onChange={order.setSort}
-					size="row"
-					title="Sort replies"
-					value={order.sort}
-				/>
-				{order.signedIn ? (
+			{sortable ? (
+				<div className="flex items-center rounded-full bg-tint">
 					<PickMenu
-						icon={<ListFilterIcon aria-hidden className={ROW_ICON} />}
-						labels={REPLY_FILTER_LABEL}
-						onChange={order.setFilter}
+						icon={<ArrowDownUpIcon aria-hidden className={ROW_ICON} />}
+						labels={REPLY_SORT_LABEL}
+						onChange={order.setSort}
 						size="row"
-						title="Show replies from"
-						value={order.filter}
+						title="Sort replies"
+						value={order.sort}
 					/>
-				) : null}
-			</div>
+					{order.signedIn ? (
+						<PickMenu
+							icon={<ListFilterIcon aria-hidden className={ROW_ICON} />}
+							labels={REPLY_FILTER_LABEL}
+							onChange={order.setFilter}
+							size="row"
+							title="Show replies from"
+							value={order.filter}
+						/>
+					) : null}
+				</div>
+			) : null}
 			{onActivity ? (
 				<button
 					className="ml-auto flex min-h-9 items-center gap-0.5 rounded-md px-2 font-semibold text-muted-foreground text-xs hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

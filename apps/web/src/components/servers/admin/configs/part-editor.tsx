@@ -163,25 +163,61 @@ function AddSetting({
 	);
 }
 
+interface ListProps {
+	/** The only list in its panel, so the panel's title names it already. */
+	alone?: boolean;
+	canEdit: boolean;
+	/** What an empty list says. */
+	empty?: string;
+	onChange: (part: ConfigPart) => void;
+	part: ConfigPart;
+}
+
+const NONE_HERE = "None here: the levels before decide.";
+
+function ListHeading({
+	alone,
+	count,
+	noun,
+	title,
+}: {
+	alone?: boolean;
+	count: number;
+	noun: string;
+	title: string;
+}) {
+	if (alone) {
+		return count > 0 ? (
+			<p className="text-muted-foreground text-sm">{countLabel(count, noun)}</p>
+		) : null;
+	}
+	return (
+		<h3 className="font-medium text-sm">
+			{title}{" "}
+			<span className="font-normal text-muted-foreground">
+				{countLabel(count, noun)}
+			</span>
+		</h3>
+	);
+}
+
 /** The plugins of one level: each on or off here, or left to the levels before. */
 export function PluginList({
-	part,
+	alone,
 	canEdit,
+	empty = NONE_HERE,
 	onChange,
-}: {
-	part: ConfigPart;
-	canEdit: boolean;
-	onChange: (part: ConfigPart) => void;
-}) {
+	part,
+}: ListProps) {
 	const id = useId();
 	return (
 		<div className="space-y-1">
-			<h3 className="font-medium text-sm">
-				Plugins{" "}
-				<span className="font-normal text-muted-foreground">
-					{countLabel(part.plugins.length, "plugin")}
-				</span>
-			</h3>
+			<ListHeading
+				alone={alone}
+				count={part.plugins.length}
+				noun="plugin"
+				title="Plugins"
+			/>
 			{part.plugins.length > 0 ? (
 				<ul className="rounded-lg bg-tint px-3 py-1">
 					{part.plugins.map((plugin) => {
@@ -219,9 +255,7 @@ export function PluginList({
 					})}
 				</ul>
 			) : (
-				<p className="text-muted-foreground text-sm">
-					None here: the levels before decide.
-				</p>
+				<p className="text-muted-foreground text-sm">{empty}</p>
 			)}
 			{canEdit ? (
 				<AddPlugin onAdd={(name) => onChange(setPlugin(part, name, true))} />
@@ -232,23 +266,21 @@ export function PluginList({
 
 /** The settings of one level, each with its value. */
 export function SettingList({
-	part,
+	alone,
 	canEdit,
+	empty = NONE_HERE,
 	onChange,
-}: {
-	part: ConfigPart;
-	canEdit: boolean;
-	onChange: (part: ConfigPart) => void;
-}) {
+	part,
+}: ListProps) {
 	const id = useId();
 	return (
 		<div className="space-y-1">
-			<h3 className="font-medium text-sm">
-				Settings{" "}
-				<span className="font-normal text-muted-foreground">
-					{countLabel(part.settings.length, "setting")}
-				</span>
-			</h3>
+			<ListHeading
+				alone={alone}
+				count={part.settings.length}
+				noun="setting"
+				title="Settings"
+			/>
 			{part.settings.length > 0 ? (
 				<ul className="rounded-lg bg-tint px-3 py-1">
 					{part.settings.map((setting) => {
@@ -289,9 +321,7 @@ export function SettingList({
 					})}
 				</ul>
 			) : (
-				<p className="text-muted-foreground text-sm">
-					None here: the levels before decide.
-				</p>
+				<p className="text-muted-foreground text-sm">{empty}</p>
 			)}
 			{canEdit ? (
 				<AddSetting

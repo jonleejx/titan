@@ -30,12 +30,12 @@ export function DayRange({
 	return (
 		<>
 			<label
-				className="flex flex-wrap items-center gap-2 text-muted-foreground text-sm"
+				className="flex items-center gap-2 text-muted-foreground text-sm max-sm:flex-1 max-sm:basis-32 max-sm:flex-col max-sm:items-start max-sm:gap-1"
 				htmlFor={`from-${id}`}
 			>
 				{label}
 				<Input
-					className="h-9 w-40 text-foreground tabular-nums"
+					className="h-9 w-40 text-foreground tabular-nums max-sm:w-full"
 					id={`from-${id}`}
 					max={to || undefined}
 					onChange={(e) => onChange({ from: e.target.value })}
@@ -44,12 +44,12 @@ export function DayRange({
 				/>
 			</label>
 			<label
-				className="flex flex-wrap items-center gap-2 text-muted-foreground text-sm"
+				className="flex items-center gap-2 text-muted-foreground text-sm max-sm:flex-1 max-sm:basis-32 max-sm:flex-col max-sm:items-start max-sm:gap-1"
 				htmlFor={`to-${id}`}
 			>
 				to
 				<Input
-					className="h-9 w-40 text-foreground tabular-nums"
+					className="h-9 w-40 text-foreground tabular-nums max-sm:w-full"
 					id={`to-${id}`}
 					min={from || undefined}
 					onChange={(e) => onChange({ to: e.target.value })}

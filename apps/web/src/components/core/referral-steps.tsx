@@ -44,7 +44,7 @@ export function ReferralSteps({ rules }: { rules: ReferralRules }) {
 		},
 	];
 	return (
-		<ol className="grid gap-3 md:grid-cols-3">
+		<ol className="grid gap-3 lg:grid-cols-3">
 			{steps.map((step, i) => (
 				<li
 					className="group flex items-start gap-3 rounded-xl bg-card p-4"

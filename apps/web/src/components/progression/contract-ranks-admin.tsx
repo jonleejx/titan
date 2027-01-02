@@ -35,10 +35,10 @@ import { Section } from "./section";
 const PATH = "/api/progression/admin/contract-ranks";
 const KEY = ["progression-admin", "contract-ranks"] as const;
 
-const FIELDS: { key: keyof RankRule; label: string; unit: string }[] = [
-	{ key: "minLevel", label: "Player level", unit: "level" },
-	{ key: "clears", label: "Finished first", unit: "contracts" },
-	{ key: "timeLimitDays", label: "Time limit", unit: "days" },
+const FIELDS: { key: keyof RankRule; label: string }[] = [
+	{ key: "minLevel", label: "Player level" },
+	{ key: "clears", label: "Finished first" },
+	{ key: "timeLimitDays", label: "Time limit (days)" },
 ];
 
 const inRange = (key: keyof RankRule, value: number) =>
@@ -141,11 +141,15 @@ function RanksForm({
 									after {priorContract(rankPrior(tier))}s
 								</div>
 							</StackCell>
-							{FIELDS.map(({ key, label, unit }) => (
-								<StackCell className="w-36" key={key} label={label}>
+							{FIELDS.map(({ key, label }) => (
+								<StackCell
+									className="w-36 @max-xl:flex-1 @max-xl:self-end"
+									key={key}
+									label={label}
+								>
 									<Input
 										aria-invalid={!inRange(key, rules[tier][key])}
-										aria-label={`${RANK_NAMES[tier].name} ${label.toLowerCase()} (${unit})`}
+										aria-label={`${RANK_NAMES[tier].name} ${label.toLowerCase()}`}
 										inputMode="numeric"
 										max={RANK_LIMITS[key].max}
 										min={RANK_LIMITS[key].min}

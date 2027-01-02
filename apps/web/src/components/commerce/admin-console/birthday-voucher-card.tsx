@@ -140,7 +140,8 @@ function Editor({ data }: { data: BirthdayVoucherSettings }) {
 				<div className="grid min-w-0 gap-1">
 					<FieldLabel htmlFor="birthday-voucher-on">Give the gift</FieldLabel>
 					<FieldDescription>
-						Off: nobody gets a new voucher. Vouchers already given keep working.
+						When it is off, nobody gets a new voucher. Vouchers already given
+						keep working.
 					</FieldDescription>
 				</div>
 				<Switch

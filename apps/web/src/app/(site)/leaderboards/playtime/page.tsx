@@ -82,7 +82,11 @@ export default async function PlaytimeLeaderboardPage({ searchParams }: Props) {
 			<RememberedList choices="period" name="board-playtime">
 				<PeriodSwitch basePath={BASE} period={period} />
 				<PlaytimePodium rows={data.items} />
-				<PlaytimeAroundYou initial={around} period={period} />
+				<PlaytimeAroundYou
+					board={data.items}
+					initial={around}
+					period={period}
+				/>
 				<PlaytimeTable
 					caption={`Time played, ${when}`}
 					empty={

@@ -127,7 +127,7 @@ function TypeSections({
 			);
 		case "Map":
 			return (
-				<FormSection step={4} title="Map details">
+				<FormSection title="Map details">
 					<Field label="Map types">
 						<MultiCheck
 							empty={filters ? "No map types configured." : ""}
@@ -329,7 +329,7 @@ export function SubmissionForm({ initial }: { initial?: WorkshopDetail }) {
 	if (!editId && form.type === "Mission") {
 		return (
 			<>
-				<FormSection step={1} title="Submission type">
+				<FormSection title="Submission type">
 					<TypeField designed={false} edited={false} form={form} set={set} />
 				</FormSection>
 				<MissionPicker />

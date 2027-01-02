@@ -58,14 +58,14 @@ const DAY = new Intl.DateTimeFormat("en-US", {
 
 function Figure({ label, value }: { label: string; value: number }) {
 	return (
-		<div className="flex flex-col-reverse">
-			<dt className="font-semibold text-xs uppercase leading-tight tracking-wider">
+		<div className="flex flex-col-reverse justify-end">
+			<dt className="text-balance font-semibold @md:text-xs text-[11px] uppercase leading-tight tracking-wider [overflow-wrap:normal]">
 				{label}
 			</dt>
 			<dd
 				className={cn(
 					DISPLAY,
-					"text-[clamp(2.25rem,7.5cqw,3.5rem)] leading-none"
+					"whitespace-nowrap @md:text-[clamp(2.25rem,7.5cqw,3.5rem)] text-[clamp(1.75rem,9.5cqw,2.25rem)] leading-none"
 				)}
 			>
 				<Num value={value} />
@@ -133,7 +133,7 @@ function Greeting({ data }: { data: WelcomeData }) {
 					</span>
 				</h1>
 				{figures.length > 0 ? (
-					<dl className="mt-5 flex flex-wrap gap-x-9 gap-y-3">
+					<dl className="mt-5 flex @md:gap-x-9 gap-x-5">
 						{figures.map((figure) => (
 							<Figure key={figure.label} {...figure} />
 						))}

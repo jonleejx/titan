@@ -24,7 +24,9 @@ export function SectionTitle({
 				{title}
 			</h2>
 			{lead ? (
-				<p className="max-w-prose text-muted-foreground text-sm">{lead}</p>
+				<p className="max-w-prose text-pretty text-muted-foreground text-sm">
+					{lead}
+				</p>
 			) : null}
 			{meta}
 		</div>

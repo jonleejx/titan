@@ -119,7 +119,7 @@ function SeedsTable({ seeds }: { seeds: readonly Seed[] }) {
 							</TableCell>
 							<TableCell className="pr-4">
 								<Badge variant={s.broadcasted ? "secondary" : "outline"}>
-									{s.broadcasted ? "sent" : "pending"}
+									{s.broadcasted ? "Sent" : "Waiting"}
 								</Badge>
 							</TableCell>
 						</TableRow>

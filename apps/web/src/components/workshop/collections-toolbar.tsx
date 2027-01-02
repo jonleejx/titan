@@ -40,7 +40,7 @@ export function CollectionsToolbar({ query }: { query: string }) {
 			/>
 			<OptionSelect
 				aria-label="Sort"
-				className="w-44"
+				className="w-44 max-md:grow"
 				onValueChange={(sort) =>
 					go((wanted) => changedHref(wanted, { sort }), {
 						push: true,

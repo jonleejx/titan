@@ -11,7 +11,7 @@ import {
 } from "@hype/ui/components/dropdown-menu";
 import type { ReactElement } from "react";
 
-/** The PickMenu's list on a computer, open as it loads (LazyMenu). */
+/** The PickMenu's list, open as it loads (LazyMenu). */
 export function PickMenuPopup({
 	align,
 	onChange,
@@ -30,9 +30,16 @@ export function PickMenuPopup({
 	return (
 		<DropdownMenu defaultOpen>
 			<DropdownMenuTrigger render={trigger} />
-			<DropdownMenuContent align={align} className="w-48 rounded-xl p-1.5">
+			<DropdownMenuContent
+				align={align}
+				className="w-48 rounded-xl p-1.5"
+				phoneTitle={title}
+			>
 				<DropdownMenuGroup>
-					<DropdownMenuLabel className="px-2.5">{title}</DropdownMenuLabel>
+					{/* On a phone the drawer has the title. */}
+					<DropdownMenuLabel className="px-2.5 max-md:hidden">
+						{title}
+					</DropdownMenuLabel>
 					<DropdownMenuRadioGroup onValueChange={onChange} value={value}>
 						{options.map((option) => (
 							<DropdownMenuRadioItem

@@ -63,25 +63,28 @@ export function CheckRow({
 					<DoneMark done={c.met} />
 				</span>
 				<div className="min-w-0 flex-1 space-y-1.5">
-					<div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+					{/* On a phone the count is under every name, not only the long ones. */}
+					<div className="flex items-baseline justify-between gap-x-3 gap-y-0.5 max-md:flex-col">
 						<p className="font-medium">{c.label}</p>
 						{c.unit === "yes" ? (
 							<span
 								className={cn(
-									"text-xs",
+									"shrink-0 text-xs",
 									c.met ? "text-success" : "text-muted-foreground"
 								)}
 							>
 								{answerOf(c)}
 							</span>
 						) : (
-							<span className="font-mono text-muted-foreground text-xs tabular-nums">
+							<span className="shrink-0 font-mono text-muted-foreground text-xs tabular-nums">
 								{UNIT[c.unit](c.have)} / {UNIT[c.unit](c.need)}
 							</span>
 						)}
 					</div>
 					{brief ? null : (
-						<p className="text-muted-foreground text-sm">{c.detail}</p>
+						<p className="text-pretty text-muted-foreground text-sm">
+							{c.detail}
+						</p>
 					)}
 					{c.key === "discord" && !c.met ? <LinkDiscordButton /> : null}
 				</div>
@@ -119,7 +122,7 @@ export function EligibilityChecklist({
 						? `You meet every ${title.toLowerCase()} requirement`
 						: `Requirements for ${title.toLowerCase()}`}
 				</h2>
-				<p className="text-muted-foreground text-sm">
+				<p className="text-pretty text-muted-foreground text-sm">
 					{e.eligible
 						? "Checked from your account just now. Fill in the form below to apply."
 						: "Checked from your account just now. You can read the form, and submit once every check is green."}

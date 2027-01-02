@@ -200,6 +200,7 @@ async function SeasonBoard({
 				</div>
 				{me?.user.steamId ? (
 					<SeasonAround
+						board={rows}
 						country={country !== null}
 						rows={around?.items ?? []}
 						stat={stat}

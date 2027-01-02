@@ -4,6 +4,7 @@
  * Only the server and the tests read this list: never import it in the browser.
  */
 export const MARKET_MESSAGES: readonly string[] = [
+	"+{price} over the lowest",
 	"1 item",
 	'1 item for "{q}"',
 	"1 item wanted",

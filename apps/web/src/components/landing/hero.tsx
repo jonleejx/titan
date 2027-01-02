@@ -12,11 +12,14 @@ import { DISPLAY, KICKER, LANDING_BAND, TextLink } from "./parts";
 function HeroFigure({ label, value }: { label: string; value: number }) {
 	return (
 		<div className="flex flex-col-reverse items-center justify-end">
-			<dt className="font-semibold @md:text-xs text-[11px] uppercase leading-tight tracking-wider">
+			<dt className="text-balance font-semibold @md:text-xs text-[11px] uppercase leading-tight tracking-wider [overflow-wrap:normal]">
 				{label}
 			</dt>
 			<dd
-				className={cn(DISPLAY, "text-[clamp(2.5rem,7cqw,4rem)] leading-none")}
+				className={cn(
+					DISPLAY,
+					"whitespace-nowrap @2xl:text-[clamp(2.5rem,7cqw,4rem)] text-[clamp(1.75rem,10cqw,2.5rem)] leading-none"
+				)}
 			>
 				<Num value={value} />
 			</dd>
@@ -109,9 +112,10 @@ export function Hero({
 					</p>
 				)}
 				{figures.length > 0 ? (
-					// Each figure is as wide as its own number and label, and the row
-					// wraps: three equal columns could not hold "295,910".
-					<dl className="mt-9 flex w-full max-w-3xl flex-wrap justify-center @2xl:gap-x-12 gap-x-6 gap-y-4">
+					// One row at every width: each figure is as wide as its own number
+					// (three equal columns could not hold "295,910") and on a phone its
+					// label takes two lines.
+					<dl className="mt-9 flex w-full max-w-3xl justify-center @2xl:gap-x-12 @md:gap-x-8 gap-x-5">
 						{figures.map((figure) => (
 							<HeroFigure key={figure.label} {...figure} />
 						))}

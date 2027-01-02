@@ -51,7 +51,7 @@ const byId = (id: string): PlayerLink[] => [
 		tab: "economy",
 	},
 	{
-		hint: "Reversed on Steam; the page has every other state",
+		hint: "Trades that Steam reversed",
 		href: query("/admin/trade-bot/problem-trades", {
 			user: id,
 			view: "reversed",

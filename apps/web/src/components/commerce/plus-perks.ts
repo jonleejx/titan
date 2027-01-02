@@ -25,7 +25,7 @@ export interface Perk {
 export const GAME_PERKS: Perk[] = [
 	{
 		art: "/art/tf2/name-tag.webp",
-		description: `Show off your Plus status with the exclusive pink ${PLUS_HEART} displayed in front of your name in chat.`,
+		description: `Show off your Titan+ status with the exclusive pink ${PLUS_HEART} displayed in front of your name in chat.`,
 		rarity: "rare",
 		title: "Exclusive tag",
 	},
@@ -48,7 +48,7 @@ export const GAME_PERKS: Perk[] = [
 	{
 		art: "/art/currency/gems.webp",
 		description:
-			"Earn twice the amount of gems, and you can earn back what you paid for Plus.",
+			"Earn twice the amount of gems, and you can earn back what you paid for Titan+.",
 		rarity: "epic",
 		title: "2× gems multiplier",
 	},
@@ -197,7 +197,7 @@ export const WEBSITE_PERKS: Perk[] = [
 		description:
 			"Customize the colour of your name that appears across the website.",
 		rarity: "epic",
-		title: "Name color",
+		title: "Name colour",
 	},
 	{
 		art: "/art/tf2/directors-vision.webp",

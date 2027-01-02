@@ -43,7 +43,7 @@ function DesignerSection({
 	const kind = designerKindForItemType(itemType, itemFunction);
 	if (designed) {
 		return (
-			<FormSection step={5} title="Item Designer">
+			<FormSection title="Item Designer">
 				<p className="text-sm">
 					This item was made in the Item Designer. Its design (text, colours,
 					sound, picture) stays as it is: this form changes everything around
@@ -56,7 +56,7 @@ function DesignerSection({
 		return null;
 	}
 	return (
-		<FormSection step={5} title="Item Designer">
+		<FormSection title="Item Designer">
 			<p className="text-sm">
 				This item type ({kind.label}) is made in the Item Designer, with a live
 				preview
@@ -104,7 +104,7 @@ export function ItemSections({
 	const studio = needs ? STUDIO[form.itemType] : undefined;
 	return (
 		<>
-			<FormSection step={4} title="Item details">
+			<FormSection title="Item details">
 				<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
 					<div className="grid min-w-0 gap-3">
 						<div className="grid grid-cols-2 gap-3">

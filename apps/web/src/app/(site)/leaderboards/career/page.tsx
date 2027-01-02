@@ -64,7 +64,7 @@ export default async function CareerLeaderboardPage({ searchParams }: Props) {
 					callbackURL={boardHref(BASE, query)}
 					scope={data.scope}
 				/>
-				<OverallAroundYou query={query} where={where} />
+				<OverallAroundYou board={data.items} query={query} where={where} />
 				<OverallTable rows={data.items} where={where} />
 			</RememberedList>
 		</>

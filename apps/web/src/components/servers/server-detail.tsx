@@ -52,7 +52,7 @@ import { nobodyText, noWayIn, plusNote } from "./server-status";
 import { LineChart } from "./sparkline-chart";
 import { SponsorChip } from "./sponsor-chip";
 import type { ServerView, StatsResponse } from "./types";
-import { serverName, titleCase } from "./utils";
+import { headingName, serverName, titleCase } from "./utils";
 
 export interface ServerDetailResponse {
 	server: ServerView;
@@ -233,7 +233,7 @@ export function ServerDetail({ initial }: { initial: ServerDetailResponse }) {
 						{server.boost ? <BoostBadge boost={server.boost} /> : null}
 					</span>
 				}
-				title={serverName(server)}
+				title={headingName(serverName(server))}
 			/>
 			<StaleNote query={detail} what="The state of this server" />
 			{s ? (

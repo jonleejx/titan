@@ -15,7 +15,7 @@ import {
 
 const WHITE = "#ffffff";
 /** A hovered `--tint` on a card, the least contrast a name gets. */
-const LIGHT_HOVER = "#dee2e5";
+const LIGHT_HOVER = "#dae3ea";
 const BLACK = "#000000";
 const DARK_HOVER = "#2b2f31";
 const LIGHT_DARK_RE = /^light-dark\(#[0-9a-f]{6}, #22c55e\)$/;

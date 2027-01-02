@@ -34,6 +34,7 @@ export function SubNavMorePopup({
 				align="end"
 				aria-label={`${label}: more tabs`}
 				className="w-48"
+				phoneTitle="More"
 			>
 				{tabs.map(({ active, href, onClick, putAway, title }) => (
 					<DropdownMenuItem

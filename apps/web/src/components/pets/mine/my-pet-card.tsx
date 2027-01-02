@@ -81,7 +81,11 @@ function PetMenu({
 			>
 				<EllipsisIcon />
 			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="w-56">
+			<DropdownMenuContent
+				align="end"
+				className="w-56"
+				phoneTitle={nameOf(own)}
+			>
 				<DropdownMenuItem onClick={() => openWindow(id)}>
 					<EyeIcon /> See everything
 				</DropdownMenuItem>

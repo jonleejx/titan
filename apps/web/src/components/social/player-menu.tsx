@@ -83,6 +83,7 @@ export function PlayerMenu() {
 					anchor={anchor}
 					aria-label="Player menu"
 					className="w-52"
+					phoneTitle="Player"
 					sideOffset={2}
 				>
 					<DropdownMenuItem render={<Link href={profile} prefetch={false} />}>

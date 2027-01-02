@@ -169,7 +169,7 @@ export function ContractsConfigCard() {
 			title="Contract limits"
 		>
 			<form
-				className="flex flex-wrap items-end gap-3 p-3"
+				className="grid grid-cols-2 items-end gap-3 p-3 md:flex md:flex-wrap"
 				onSubmit={(event) => {
 					event.preventDefault();
 					save.mutate({
@@ -183,7 +183,7 @@ export function ContractsConfigCard() {
 				{SETTINGS.map(({ key, label, max, min, step }) => (
 					<Field id={`contracts-${key}`} key={key} label={label}>
 						<Input
-							className="w-28"
+							className="md:w-28"
 							id={`contracts-${key}`}
 							max={max}
 							min={min}
@@ -195,24 +195,28 @@ export function ContractsConfigCard() {
 						/>
 					</Field>
 				))}
-				<Field id="contracts-reason" label="Reason">
-					<Input
-						className="w-64"
-						id="contracts-reason"
-						minLength={3}
-						onChange={(e) => setReason(e.target.value)}
-						required
-						value={reason}
-					/>
-				</Field>
-				<Button
-					busy={save.isPending}
-					disabled={filled.length === 0}
-					size="sm"
-					type="submit"
-				>
-					Save
-				</Button>
+				{/* One part, so Save never goes to a line of its own. */}
+				<div className="col-span-2 flex min-w-64 flex-1 items-end gap-3">
+					<div className="min-w-0 max-w-md flex-1">
+						<Field id="contracts-reason" label="Reason">
+							<Input
+								id="contracts-reason"
+								minLength={3}
+								onChange={(e) => setReason(e.target.value)}
+								required
+								value={reason}
+							/>
+						</Field>
+					</div>
+					<Button
+						busy={save.isPending}
+						disabled={filled.length === 0}
+						size="sm"
+						type="submit"
+					>
+						Save
+					</Button>
+				</div>
 			</form>
 		</Section>
 	);

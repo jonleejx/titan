@@ -230,7 +230,7 @@ export function EconomyDashboard() {
 							from={chartFrom(overview.from)}
 							path={`${economyLedgerApi(country)}/chart`}
 						/>
-						<div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+						<div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 							<FlowsPanel overview={overview} />
 							<TopHoldersPanel
 								currency={currency}

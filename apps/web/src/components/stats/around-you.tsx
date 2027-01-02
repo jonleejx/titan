@@ -12,6 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
 import { useMe } from "@/hooks/use-me";
+import { allShown } from "@/lib/all-shown";
 import { api, type Query } from "@/lib/api-client";
 import { retryLostConnection } from "@/lib/query-policy";
 
@@ -68,11 +69,14 @@ function AroundError({ retry }: { retry: () => void }) {
 	);
 }
 
-/** "Around you" under the overall board, in the board's scope. */
+/** "Around you" over the overall board, in the board's scope. */
 export function OverallAroundYou({
+	board,
 	query,
 	where,
 }: {
+	/** The rows of the board itself: nothing here while it has them all. */
+	board: readonly OverallRow[];
 	/** The board's scope (`{}` on the Global board). */
 	query: BoardScopeQuery;
 	/** " in Southeast Asia" / "" (Global). */
@@ -93,7 +97,7 @@ export function OverallAroundYou({
 		);
 	}
 	const items = around.data?.items ?? [];
-	if (items.length === 0) {
+	if (allShown(items, board)) {
 		return null;
 	}
 	return (
@@ -105,9 +109,12 @@ export function OverallAroundYou({
 
 /** "Around you" on the Time played board, for the open period. */
 export function PlaytimeAroundYou({
+	board,
 	initial,
 	period,
 }: {
+	/** The rows of the board itself: nothing here while it has them all. */
+	board: readonly PlaytimeRow[];
 	/** The window as the page's server read it, so the board does not jump down. */
 	initial?: AroundYou<PlaytimeRow> | null;
 	period: PlaytimePeriod;
@@ -128,7 +135,7 @@ export function PlaytimeAroundYou({
 		);
 	}
 	const items = around.data?.items ?? [];
-	if (items.length === 0) {
+	if (allShown(items, board)) {
 		return null;
 	}
 	return (

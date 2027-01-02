@@ -37,6 +37,7 @@ import {
 	missionPoolListQuery,
 	missionTargetsQuery,
 } from "./mission-queries";
+import { MissionServersPanel } from "./mission-servers-panel";
 import { placesText } from "./mission-words";
 import { UploadMissionDialog } from "./upload-mission-dialog";
 import { UploadedMissions } from "./uploaded-missions";
@@ -198,7 +199,7 @@ function PoolList({
 	);
 }
 
-/** Every mission pool, and where each one plays. */
+/** Every mission pool and where it plays, and what each game server plays. */
 export function MissionPoolsView({ canEdit }: { canEdit: boolean }) {
 	const pools = useQuery(missionPoolListQuery);
 	const targets = useQuery(missionTargetsQuery);
@@ -221,6 +222,7 @@ export function MissionPoolsView({ canEdit }: { canEdit: boolean }) {
 				pools={pools.data.items}
 				targets={targets.data.items}
 			/>
+			<MissionServersPanel targets={targets.data.items} />
 			<UploadedMissions canEdit={canEdit} />
 		</div>
 	);

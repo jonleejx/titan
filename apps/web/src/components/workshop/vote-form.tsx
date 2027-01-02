@@ -305,7 +305,7 @@ export function VoteForm({
 				}
 			}}
 		>
-			<FormSection step={1} title="Vote details">
+			<FormSection title="Vote details">
 				<div className="grid gap-2">
 					<Label htmlFor="vote-title">Question *</Label>
 					<Input
@@ -338,7 +338,7 @@ export function VoteForm({
 					/>
 				</div>
 			</FormSection>
-			<FormSection step={2} title="Additional details">
+			<FormSection title="Additional details">
 				{isMaster ? (
 					<div className="grid grid-cols-2 gap-3">
 						<div className="grid gap-2">
@@ -401,7 +401,7 @@ export function VoteForm({
 					/>
 				) : null}
 			</FormSection>
-			<FormSection step={3} title="Options">
+			<FormSection title="Options">
 				{optionsLocked ? (
 					<Alert>
 						<AlertTitle>Options are locked</AlertTitle>

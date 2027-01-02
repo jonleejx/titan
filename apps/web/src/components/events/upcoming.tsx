@@ -51,6 +51,15 @@ const dayHeading = zonedFormat("en-GB", {
 });
 const weekday = zonedFormat("en-US", { weekday: "long" });
 
+/** How many of the page's three columns a day takes: one for each event. */
+const daySpan = (events: number): 1 | 2 | 3 => {
+	if (events > 2) {
+		return 3;
+	}
+	return events === 2 ? 2 : 1;
+};
+const DAY_SPANS = ["", "sm:col-span-2", "sm:col-span-2 lg:col-span-3"];
+
 const scrollToDay = (key: string) =>
 	document
 		.getElementById(`day-${key}`)
@@ -189,10 +198,14 @@ export function Upcoming() {
 				>
 					{null}
 				</QueryState>
-				<div className="space-y-8">
+				{/* A day with one event is one card wide, so quiet days share a row. */}
+				<div className="grid gap-x-3 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
 					{nonEmpty.map((g) => (
 						<div
-							className="scroll-mt-16 space-y-3"
+							className={cn(
+								"flex min-w-0 scroll-mt-16 flex-col gap-3",
+								DAY_SPANS[daySpan(g.events.length) - 1]
+							)}
 							id={`day-${g.key}`}
 							key={g.key}
 						>
@@ -202,7 +215,7 @@ export function Upcoming() {
 									{dayHeading.format(g.day)}
 								</span>
 							</h3>
-							<EventGrid events={g.events} />
+							<EventGrid columns={daySpan(g.events.length)} events={g.events} />
 						</div>
 					))}
 				</div>

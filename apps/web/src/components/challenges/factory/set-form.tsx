@@ -98,7 +98,7 @@ export function CreateSetForm({ options }: { options: FactoryOptions }) {
 			toast.success(`Campaign “${created.name}” created`, {
 				description: created.enabled
 					? "It is live now."
-					: "Root campaigns start disabled — enable it below.",
+					: "Root campaigns start disabled. Enable it below.",
 			});
 			setForm((f) => ({ ...f, code: "", description: "", name: "" }));
 			setRewards([]);

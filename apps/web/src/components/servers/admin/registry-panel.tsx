@@ -195,10 +195,10 @@ export function RegistryPanel({ role }: { role: string }) {
 				{shown.length === 0 ? (
 					<NoListMatch noun="servers" tools={tools} />
 				) : null}
-				{/* No columns below lg: each server's parts wrap, so nothing hides at the side. */}
+				{/* No columns below lg: each server is a block with its labels, so nothing hides at the side. */}
 				<div className="rounded-lg bg-tint">
-					<Table aria-label="Game servers">
-						<TableHeader className="max-lg:hidden">
+					<Table aria-label="Game servers" className="max-lg:stack-rows">
+						<TableHeader>
 							<TableRow>
 								<TableHead className="pl-4">#</TableHead>
 								<TableHead>Server</TableHead>

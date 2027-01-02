@@ -20,6 +20,7 @@ import { toast } from "@/lib/toast";
 
 import { LeaveGuard } from "../leave-guard";
 import { BackToMissionPools } from "./back-to-mission-pools";
+import { MissionPlacesPanel } from "./mission-places-panel";
 import {
 	MISSION_POOLS_API,
 	MISSION_POOLS_HREF,
@@ -108,7 +109,7 @@ function DetailsPanel({
 	);
 }
 
-/** The editor of one mission pool: its missions, details and versions. */
+/** The editor of one mission pool: its missions, places, details and versions. */
 export function MissionPoolEditor({
 	canEdit,
 	missions,
@@ -142,6 +143,7 @@ export function MissionPoolEditor({
 			>
 				<MissionsPanel canEdit={canEdit} edit={edit} missions={missions} />
 				<div className="min-w-0 space-y-5">
+					<MissionPlacesPanel canEdit={canEdit} pool={pool} />
 					<DetailsPanel canEdit={canEdit} edit={edit} />
 					<MissionVersionsPanel
 						blocked={edit.dirty}

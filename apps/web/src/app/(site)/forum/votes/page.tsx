@@ -67,7 +67,7 @@ function Board({ board }: { board: VoteBoard }) {
 			{board.featured.length > 0 ? (
 				<section className="mb-8 space-y-3">
 					<h2 className="font-medium text-sm">Featured</h2>
-					<div className="grid gap-3 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+					<div className="grid gap-x-8 gap-y-3 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
 						{board.featured.map((v) => (
 							<VoteCard key={v.id} vote={v} />
 						))}

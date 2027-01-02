@@ -13,6 +13,13 @@
 // it is asked for, so the open trades do not wait for it (#1459).
 
 import { Button } from "@hype/ui/components/button";
+import {
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@hype/ui/components/empty";
 import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import { PlusIcon } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -91,20 +98,27 @@ const LookChoice = dynamic(
 	}
 );
 
+const HOW_TO_POST =
+	"Post what you have and what you want. Other players send offers.";
+
 function Nothing({
 	action,
 	children,
+	text,
 }: {
 	action?: ReactNode;
 	children: string;
+	/** What to do next, or what comes here. */
+	text: string;
 }) {
 	return (
-		<div className="flex flex-col items-center gap-3 rounded-xl bg-card p-8 text-center">
-			<p className="font-display font-extrabold text-xl uppercase leading-none">
-				{children}
-			</p>
-			{action}
-		</div>
+		<Empty className="bg-card">
+			<EmptyHeader>
+				<EmptyTitle>{children}</EmptyTitle>
+				<EmptyDescription>{text}</EmptyDescription>
+			</EmptyHeader>
+			{action ? <EmptyContent>{action}</EmptyContent> : null}
+		</Empty>
 	);
 }
 
@@ -139,9 +153,13 @@ function OpenTrades({
 		</Button>
 	);
 	const empty = searching ? (
-		<Nothing action={clear}>No trades for that</Nothing>
+		<Nothing action={clear} text="Try another item, or clear the search.">
+			No trades for that
+		</Nothing>
 	) : (
-		<Nothing action={post}>No open trades</Nothing>
+		<Nothing action={post} text={HOW_TO_POST}>
+			No open trades
+		</Nothing>
 	);
 	return (
 		<div className="space-y-4">
@@ -276,9 +294,13 @@ function MyTrades({
 					bookmarks={bookmarks}
 					empty={
 						closed ? (
-							<Nothing>No closed trades</Nothing>
+							<Nothing text="Trades that are over are listed here.">
+								No closed trades
+							</Nothing>
 						) : (
-							<Nothing action={post}>No open trades</Nothing>
+							<Nothing action={post} text={HOW_TO_POST}>
+								No open trades
+							</Nothing>
 						)
 					}
 					meId={meId}

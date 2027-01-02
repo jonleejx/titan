@@ -74,6 +74,8 @@ export function WeekPoolsPanel({
 						}
 					/>
 				}
+				// The long hint would push the switch to a line of its own.
+				className="flex-nowrap items-start"
 				hint="Each pool with maps of the same game mode gets the map for the week, when all its servers have the file. It never changes the running map. After the week it comes out again, unless the pool had it already."
 				icon={ServerIcon}
 				title={<span id={id}>Put it in the map pools</span>}

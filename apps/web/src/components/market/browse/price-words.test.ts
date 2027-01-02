@@ -52,9 +52,11 @@ describe("comparePrice", () => {
 		expect(comparePrice(450, 410)).toEqual({
 			diff: 40,
 			kind: "above",
-			label: "+$0.40 credits",
+			label: "+$0.40 credits over the lowest",
 		});
-		expect(comparePrice(123_456, 100)?.label).toBe("+$1,233.56 credits");
+		expect(comparePrice(123_456, 100)?.label).toBe(
+			"+$1,233.56 credits over the lowest"
+		);
 	});
 
 	test("nothing to compare with", () => {

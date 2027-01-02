@@ -1,5 +1,5 @@
 /// <reference types="bun" />
-// "Your votes" says in words that a vote has no end date, not with a dash, and
+// "My votes" says in words that a vote has no end date, not with a dash, and
 // links only to votes the player can open.
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";

@@ -62,52 +62,59 @@ export function InvoiceTable({
 						<TableHead className="hidden sm:table-cell">Issued</TableHead>
 						<TableHead className="hidden sm:table-cell">Paid on</TableHead>
 						<TableHead className="text-right">Total</TableHead>
-						<TableHead className="text-right">Status</TableHead>
+						<TableHead className="hidden text-right sm:table-cell">
+							Status
+						</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
-					{items.map((i) => (
-						<TableRow key={i.id}>
-							<TableCell className="text-xs tabular-nums">
-								<Link
-									className="hover:underline"
-									href={hrefFor(i.number) as Route}
-								>
-									<Highlight text={`#${i.number}`} words={words} />
-								</Link>
-							</TableCell>
-							<TableCell className="w-full max-w-0 truncate max-sm:whitespace-normal">
-								<Highlight text={i.description} words={words} />
-							</TableCell>
-							{showOwner && i.owner ? (
-								<TableCell className="hidden md:table-cell">
-									<StaffPersonLine person={i.owner}>
-										<Highlight text={i.owner.name} words={words} />
-									</StaffPersonLine>
+					{items.map((i) => {
+						const status = showState ? (
+							<InvoiceStateBadge state={i.state} />
+						) : (
+							<InvoiceStatusBadge status={i.status} />
+						);
+						return (
+							<TableRow key={i.id}>
+								<TableCell className="text-xs tabular-nums">
+									<Link
+										className="hover:underline"
+										href={hrefFor(i.number) as Route}
+									>
+										<Highlight text={`#${i.number}`} words={words} />
+									</Link>
 								</TableCell>
-							) : null}
-							<TableCell className="hidden text-muted-foreground text-xs sm:table-cell">
-								<InvoiceDate at={i.issuedAt} staff={showOwner} />
-							</TableCell>
-							<TableCell className="hidden text-muted-foreground text-xs sm:table-cell">
-								{i.paidAt ? (
-									<InvoiceDate at={i.paidAt} staff={showOwner} />
-								) : (
-									"—"
-								)}
-							</TableCell>
-							<TableCell className="text-right text-xs tabular-nums">
-								{usd(i.priceCents)}
-							</TableCell>
-							<TableCell className="text-right">
-								{showState ? (
-									<InvoiceStateBadge state={i.state} />
-								) : (
-									<InvoiceStatusBadge status={i.status} />
-								)}
-							</TableCell>
-						</TableRow>
-					))}
+								<TableCell className="w-full max-w-0 whitespace-normal break-words">
+									<Highlight text={i.description} words={words} />
+									{/* A phone has no room for the Status column. */}
+									<span className="mt-1 block sm:hidden">{status}</span>
+								</TableCell>
+								{showOwner && i.owner ? (
+									<TableCell className="hidden md:table-cell">
+										<StaffPersonLine person={i.owner}>
+											<Highlight text={i.owner.name} words={words} />
+										</StaffPersonLine>
+									</TableCell>
+								) : null}
+								<TableCell className="hidden text-muted-foreground text-xs sm:table-cell">
+									<InvoiceDate at={i.issuedAt} staff={showOwner} />
+								</TableCell>
+								<TableCell className="hidden text-muted-foreground text-xs sm:table-cell">
+									{i.paidAt ? (
+										<InvoiceDate at={i.paidAt} staff={showOwner} />
+									) : (
+										"—"
+									)}
+								</TableCell>
+								<TableCell className="text-right text-xs tabular-nums">
+									{usd(i.priceCents)}
+								</TableCell>
+								<TableCell className="hidden text-right sm:table-cell">
+									{status}
+								</TableCell>
+							</TableRow>
+						);
+					})}
 				</TableBody>
 			</Table>
 		</div>

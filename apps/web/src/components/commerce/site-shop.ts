@@ -110,7 +110,7 @@ const fromWardrobe = (item: WardrobeItem): SiteShopItem => ({
 
 /** The Titan+ perks set in the Loadout's Website part (plus-settings.tsx). */
 export const SITE_PERK_TITLES = [
-	"Name color",
+	"Name colour",
 	"Custom banner",
 	"Custom URL",
 	"Your own theme",
@@ -123,8 +123,13 @@ export const SITE_PERK_TITLES = [
 
 const SLUG_JUNK = /[^a-z0-9]+/g;
 const EDGE_DASHES = /^-|-$/g;
+// "color": older links to the name colour spell it so.
 const slug = (title: string) =>
-	title.toLowerCase().replace(SLUG_JUNK, "-").replace(EDGE_DASHES, "");
+	title
+		.toLowerCase()
+		.replace("colour", "color")
+		.replace(SLUG_JUNK, "-")
+		.replace(EDGE_DASHES, "");
 
 const fromPerk = (perk: Perk): SitePerkItem => ({
 	group: PLUS_KIND,

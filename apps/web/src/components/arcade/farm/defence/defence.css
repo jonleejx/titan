@@ -103,6 +103,25 @@
 	gap: 0.35rem;
 	max-width: 30rem;
 }
+/* On a wide window the goals stand beside the words, not under them. */
+@media (min-width: 1024px) {
+	.fd-challenge:has(> .fd-goals) {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+		column-gap: 2rem;
+	}
+	.fd-challenge > .fd-goals {
+		grid-row: 1 / span 2;
+		grid-column: 2;
+		max-width: none;
+	}
+	.fd-goals ~ .fd-actions {
+		grid-column: 1;
+		align-self: end;
+	}
+	.fd-goals ~ .fd-soft {
+		grid-column: 1 / -1;
+	}
+}
 .fd-goals > li {
 	display: flex;
 	gap: 0.75rem;

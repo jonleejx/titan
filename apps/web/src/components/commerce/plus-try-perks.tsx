@@ -16,7 +16,7 @@ export const TRY_GROUPS = [
 	{
 		perks: [
 			"100 emote slots",
-			"Name color",
+			"Name colour",
 			"Custom banner",
 			"Custom URL",
 			"Titan+ badge",

@@ -87,7 +87,11 @@ function FeedButtons({
 					>
 						<ChevronDownIcon />
 					</DropdownMenuTrigger>
-					<DropdownMenuContent align="end" className="w-64">
+					<DropdownMenuContent
+						align="end"
+						className="w-64"
+						phoneTitle={t("Pick another food")}
+					>
 						{held.map((food) => {
 							const favourite = food.key === pet.favouriteFood;
 							const stock = {

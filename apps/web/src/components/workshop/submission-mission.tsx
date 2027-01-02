@@ -49,7 +49,7 @@ export function TypeField({
 /** On an edit of one staff accepted: what this form no longer changes. */
 export function AcceptedNote() {
 	return (
-		<FormSection step={4} title="Accepted">
+		<FormSection title="Accepted">
 			<p className="text-sm">
 				Staff accepted this one, so what they voted on stays as it is. You can
 				still change its title, thumbnail, description, tags and screenshots.
@@ -61,7 +61,7 @@ export function AcceptedNote() {
 /** On an edit: says what this form does not change, and where to do that. */
 export function MissionNote({ slug }: { slug: string | null }) {
 	return (
-		<FormSection step={4} title="The mission">
+		<FormSection title="The mission">
 			{slug ? (
 				<>
 					<p className="text-sm">

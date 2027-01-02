@@ -180,7 +180,7 @@ export function RconPanel() {
 					) : null}
 				</CardContent>
 			</Card>
-			<PanelCard contentClassName="px-0" title="Recent RCONs">
+			<PanelCard contentClassName="px-0" title="Recent commands">
 				{data?.recent.length ? (
 					<RecentTable recent={data.recent} />
 				) : (

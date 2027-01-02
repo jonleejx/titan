@@ -14,18 +14,21 @@ import type { PlayerCard, Side } from "./types";
 /**
  * The red/blue side marker: the dot with the side in words beside it. Screen
  * readers get the `title` ("Red side"). `decorative` is the dot alone, for a
- * place where the text beside it already names the side.
+ * place where the text beside it already names the side. `wordClassName` is for
+ * a row too narrow for the word.
  */
 export function SideDot({
 	side,
 	className,
 	title,
 	decorative = false,
+	wordClassName,
 }: {
 	side: Side;
 	className?: string;
 	title?: string;
 	decorative?: boolean;
+	wordClassName?: string;
 }) {
 	const label = title ?? `${SIDE_LABEL[side]} side`;
 	const dot = (
@@ -49,7 +52,7 @@ export function SideDot({
 		>
 			{dot}
 			{/* As wide for both sides, so the names in a list start in line. */}
-			<span aria-hidden="true" className="min-w-[2.2em]">
+			<span aria-hidden="true" className={cn("min-w-[2.2em]", wordClassName)}>
 				{SIDE_LABEL[side]}
 			</span>
 			<span className="sr-only">{label}</span>

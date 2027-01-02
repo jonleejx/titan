@@ -310,6 +310,7 @@
 .thx-h2 {
 	font-size: clamp(1.5rem, 4.5vw, 2.5rem);
 	line-height: 1;
+	text-wrap: balance;
 }
 
 .thx-names {

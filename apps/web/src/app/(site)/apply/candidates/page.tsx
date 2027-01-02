@@ -69,7 +69,10 @@ export default async function CandidatesPage({
 			<SupportTabs />
 			<PageHeader
 				actions={
-					<Link className={buttonVariants({ variant: "ghost" })} href="/apply">
+					<Link
+						className={buttonVariants({ variant: "outline" })}
+						href="/apply"
+					>
 						Run for staff
 					</Link>
 				}

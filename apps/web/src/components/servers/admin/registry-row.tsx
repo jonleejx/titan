@@ -3,7 +3,7 @@
 import { adminServerAnchor } from "@hype/contracts/admin-search";
 import { Badge } from "@hype/ui/components/badge";
 import { Button } from "@hype/ui/components/button";
-import { TableCell, TableRow } from "@hype/ui/components/table";
+import { TableRow } from "@hype/ui/components/table";
 import {
 	KeyRoundIcon,
 	PencilIcon,
@@ -13,8 +13,11 @@ import {
 	Trash2Icon,
 } from "lucide-react";
 import Link from "next/link";
+
+import { StackCell } from "@/components/admin/kit/stack-table";
 import { ConfirmButton } from "@/components/core/confirm-button";
 import { RelativeTime } from "@/components/site/relative-time";
+
 import { consoleHref } from "./console/console-queries";
 import type { RegistryServer } from "./registry-list";
 import { serverHref } from "./server-links";
@@ -37,41 +40,44 @@ interface RegistryRowProps {
 export function RegistryRow(props: RegistryRowProps) {
 	const { server } = props;
 	return (
-		<TableRow
-			className="max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:px-2 max-lg:py-1"
-			id={adminServerAnchor(server.id)}
-		>
-			<TableCell className="font-mono text-xs lg:pl-4">
+		<TableRow id={adminServerAnchor(server.id)}>
+			<StackCell className="font-mono text-xs lg:pl-4" label="Number">
 				{server.label}
-			</TableCell>
-			<TableCell className="max-w-72 text-sm max-lg:min-w-0 max-lg:flex-1 max-lg:basis-48 max-sm:basis-2/3">
+			</StackCell>
+			<StackCell className="max-w-72 text-sm" lead>
 				<Link
 					className="block rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
 					href={serverHref(server.id)}
 				>
 					<ServerPlaceName place={server.place} />
 				</Link>
-			</TableCell>
-			<TableCell className="text-xs">{server.place.region}</TableCell>
-			<TableCell>
-				<ServerTags server={server} />
-			</TableCell>
-			<TableCell className={server.sponsor ? "" : "max-lg:hidden"}>
+			</StackCell>
+			<StackCell className="text-xs" label="Region">
+				{server.place.region}
+			</StackCell>
+			{/* A cell with nothing in it goes away below lg, with its label. */}
+			<StackCell label="Tags">
+				{hasTags(server) ? <ServerTags server={server} /> : null}
+			</StackCell>
+			<StackCell label="Sponsor">
 				<SponsorCell sponsor={server.sponsor} />
-			</TableCell>
-			<TableCell className="text-muted-foreground text-xs">
+			</StackCell>
+			<StackCell className="text-muted-foreground text-xs" label="Heartbeat">
 				{server.lastHeartbeatAt ? (
 					<RelativeTime date={server.lastHeartbeatAt} />
 				) : (
 					"Never"
 				)}
-			</TableCell>
-			<TableCell className="max-lg:ml-auto lg:pr-4">
+			</StackCell>
+			<StackCell className="max-lg:ml-auto max-sm:basis-full lg:pr-4">
 				<RowActions {...props} />
-			</TableCell>
+			</StackCell>
 		</TableRow>
 	);
 }
+
+const hasTags = ({ enabled, featured, hasToken, tags }: RegistryServer) =>
+	!(enabled && hasToken) || featured || tags.length > 0;
 
 /** What sets the server apart, in words: a hidden one is not greyed out. */
 function ServerTags({ server }: { server: RegistryServer }) {
@@ -104,7 +110,9 @@ function sponsorOnDelete(
 
 /**
  * The icon buttons of a row. Each name and question says which server it is
- * for: without the row in sight, "Delete" alone could be any of them.
+ * for: without the row in sight, "Delete" alone could be any of them. On a
+ * phone they stand on one line, from edge to edge: the eight of a sponsored
+ * server just fit, and shrink a little where the phone is narrower.
  */
 function RowActions({
 	onDelete,
@@ -117,7 +125,7 @@ function RowActions({
 }: RegistryRowProps) {
 	const name = `${server.label} ${server.place.name}`;
 	return (
-		<div className="flex justify-end pointer-coarse:flex-wrap gap-1 max-lg:flex-wrap max-sm:gap-0">
+		<div className="flex justify-end gap-1 lg:pointer-coarse:flex-wrap max-sm:-mx-3.5 max-sm:justify-start max-sm:gap-0 max-sm:*:min-w-0 max-sm:*:shrink">
 			<Button
 				aria-label={`Live console of ${name}`}
 				className="pointer-coarse:size-11 max-sm:size-11"

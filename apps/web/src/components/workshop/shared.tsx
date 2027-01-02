@@ -204,27 +204,23 @@ export function StatChip({
 	);
 }
 
-/** Section card with a numbered title (legacy forms used 1..4 numbered blocks). */
+/**
+ * Section of a form with a numbered title. It counts itself (the sections of a
+ * form are siblings): which ones show depends on what is being sent.
+ */
 export function FormSection({
-	step,
 	title,
 	description,
 	children,
 }: {
-	step?: number;
 	title: string;
 	description?: string;
 	children: ReactNode;
 }) {
 	return (
-		<section className="grid gap-4 border-b py-6 last:border-b-0 md:grid-cols-[220px_1fr]">
+		<section className="grid gap-4 border-b py-6 [counter-increment:form-step] last:border-b-0 md:grid-cols-[220px_1fr]">
 			<div className="space-y-1">
-				<h2 className="font-medium text-sm">
-					{step ? (
-						<span className="mr-2 text-muted-foreground tabular-nums">
-							{String(step).padStart(2, "0")}
-						</span>
-					) : null}
+				<h2 className="font-medium text-sm before:mr-2 before:text-muted-foreground before:tabular-nums before:content-[counter(form-step,decimal-leading-zero)]">
 					{title}
 				</h2>
 				{description ? (

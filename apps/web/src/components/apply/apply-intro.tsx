@@ -43,7 +43,7 @@ function RequirementsLine({ state }: { state: RoleState }) {
 	return (
 		<p
 			className={cn(
-				"text-xs",
+				"text-pretty text-xs",
 				e.eligible ? "text-success" : "text-muted-foreground"
 			)}
 		>
@@ -164,14 +164,14 @@ function RoleCard({
 				<h2 className="@min-[16.5rem]:text-4xl font-display font-extrabold text-[1.375rem] uppercase leading-none">
 					{r.title}
 				</h2>
-				<p className="text-[15px]">{r.focus}</p>
+				<p className="text-pretty text-[15px]">{r.focus}</p>
 			</div>
 			<div className={cn("flex flex-1 flex-col gap-4 p-5", wide && "md:w-1/2")}>
 				<div className="space-y-2">
 					<p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
 						A good fit if
 					</p>
-					<ul className="space-y-1.5 text-sm">
+					<ul className="space-y-1.5 text-pretty text-sm">
 						{r.youIf.map((line) => (
 							<li className="flex gap-2" key={line}>
 								<span

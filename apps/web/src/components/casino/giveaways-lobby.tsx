@@ -112,7 +112,7 @@ export function GiveawaysLobby({ initial }: { initial: GiveawayRow[] | null }) {
 								variant="outline"
 							>
 								{ended.isFetchNextPageError
-									? "Couldn't load more — retry"
+									? "Couldn't load more. Try again"
 									: "Load more"}
 							</Button>
 						</div>

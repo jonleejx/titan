@@ -96,7 +96,7 @@ export function HowItWorks() {
 	];
 	return (
 		<div className="space-y-4">
-			<ol className="grid gap-6 sm:grid-cols-3">
+			<ol className="grid gap-6 lg:grid-cols-3">
 				{steps.map((step) => (
 					<li className="grid grid-cols-[4rem_1fr] gap-4" key={step.title}>
 						<div className="w-16">{step.art}</div>

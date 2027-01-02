@@ -45,6 +45,14 @@ export const serverName = (
 ): string =>
 	server.state?.hostname || cleanServerName(server.alias) || server.address;
 
+/**
+ * A server's name as a heading. A phone breaks a long one over two lines, and
+ * the "|" between its parts stays at the end of the first line: a line that
+ * starts with it looks cut off.
+ */
+export const headingName = (name: string): string =>
+	name.replaceAll(" | ", "\u00a0| ");
+
 /** The server's own page. */
 export const serverHref = (server: Pick<ServerView, "serverId">): string =>
 	`/servers/${server.serverId}`;

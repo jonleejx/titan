@@ -111,7 +111,7 @@ function SubscriberFilterBar({
 				value={status}
 			/>
 			<SimpleSelect
-				aria-label="How they got Titan Plus"
+				aria-label="How they got Titan+"
 				onChange={(next) => setFilters({ source: next === "any" ? "" : next })}
 				options={SOURCE_OPTIONS}
 				value={source}

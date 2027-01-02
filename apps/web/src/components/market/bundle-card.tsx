@@ -56,10 +56,9 @@ export function BundleCard({
 				<BoxArt shaking={buying} />
 				<div className="min-w-0 flex-1 space-y-1">
 					<p className="truncate font-medium">{box.name}</p>
-					<div className="flex items-center gap-2 text-muted-foreground text-xs">
+					<div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground text-xs">
 						<UserChip user={box.seller} />
-						<span>·</span>
-						<span>
+						<span className="whitespace-nowrap">
 							<RelativeTime date={box.createdAt} />
 						</span>
 					</div>

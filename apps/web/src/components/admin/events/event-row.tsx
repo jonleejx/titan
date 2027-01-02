@@ -131,7 +131,7 @@ export function EventRow({ row }: { row: StaffEventRow }) {
 				</StatusPill>
 				<StateNote row={row} />
 			</StackCell>
-			<StackCell className="pr-3">
+			<StackCell className="@max-5xl:ml-auto pr-3">
 				<EventActions row={row} />
 			</StackCell>
 		</TableRow>

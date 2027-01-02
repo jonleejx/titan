@@ -189,18 +189,20 @@ export async function CollectionsBrowser({
 							)}
 						</Empty>
 					) : (
-						<EndlessCollections
-							eager={!featured?.items.length}
-							first={list}
-							href={href}
-							noun="collections"
-							path="/api/workshop/collections"
-							query={filters}
-						/>
+						<>
+							<EndlessCollections
+								eager={!featured?.items.length}
+								first={list}
+								href={href}
+								noun="collections"
+								path="/api/workshop/collections"
+								query={filters}
+							/>
+							<p className="text-muted-foreground text-xs tabular-nums">
+								{countLabel(list.total, "collection")}
+							</p>
+						</>
 					)}
-					<p className="text-muted-foreground text-xs tabular-nums">
-						{countLabel(list.total, "collection")}
-					</p>
 				</div>
 			</RememberedList>
 		</PageContainer>

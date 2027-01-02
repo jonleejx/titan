@@ -10,12 +10,31 @@ import {
 	TableRow,
 } from "@hype/ui/components/table";
 import { PencilIcon, Trash2Icon } from "lucide-react";
+import { Fragment } from "react";
 
 import { Panel } from "@/components/admin/kit/surface";
 import { countLabel } from "@/lib/format";
 
 import type { CommandItem } from "../types";
 import type { CommandGroup } from "./commands-model";
+
+/**
+ * "[item/titan/tf2/mine]" goes to the next line after a "/", so a narrow
+ * column does not cut it inside a word.
+ */
+function SlashBreaks({ text }: { text: string }) {
+	return text.split("/").map((part, at) => (
+		// biome-ignore lint/suspicious/noArrayIndexKey: the parts of one text never move
+		<Fragment key={at}>
+			{at > 0 ? (
+				<>
+					/<wbr />
+				</>
+			) : null}
+			{part}
+		</Fragment>
+	));
+}
 
 /**
  * The command list as one table with a heading row per category, so the
@@ -79,7 +98,7 @@ export function CommandsList({
 							<TableRow key={command.id}>
 								<TableCell className="whitespace-normal break-words py-2.5 pl-4 align-top">
 									<span className="font-semibold tabular-nums">
-										{command.command}
+										<SlashBreaks text={command.command} />
 									</span>
 									{command.alias ? (
 										<span className="block text-muted-foreground text-xs tabular-nums md:hidden">
@@ -91,7 +110,9 @@ export function CommandsList({
 									{command.alias}
 								</TableCell>
 								<TableCell className="whitespace-normal break-words py-2.5 align-top">
-									{command.description || (
+									{command.description ? (
+										<SlashBreaks text={command.description} />
+									) : (
 										<span className="text-muted-foreground">
 											No description
 										</span>

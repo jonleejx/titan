@@ -164,7 +164,7 @@ function EventsTable({ events }: { events: readonly GameEventRow[] }) {
 								{e.steamId ?? "-"}
 							</TableCell>
 							<TableCell
-								className="hidden max-w-56 truncate font-mono text-xs @3xl:table-cell"
+								className="hidden @5xl:max-w-72 max-w-56 truncate font-mono text-xs @3xl:table-cell"
 								title={e.message ?? undefined}
 							>
 								{e.eventId}
@@ -173,7 +173,7 @@ function EventsTable({ events }: { events: readonly GameEventRow[] }) {
 								<RelativeTime date={e.receivedAt} />
 							</TableCell>
 							<TableCell className="pr-4 text-xs">
-								<span className="flex flex-wrap gap-1">
+								<span className="flex @5xl:flex-nowrap flex-wrap gap-1">
 									<Badge
 										variant={
 											e.status === "applied" ? "secondary" : "destructive"

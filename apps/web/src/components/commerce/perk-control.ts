@@ -38,7 +38,7 @@ const CONTROLS: Readonly<Record<PerkTitle, PerkControl | null>> = {
 	},
 	"Custom URL": { card: "profile" },
 	"Join message": { card: "in-game", keys: ["joinMessage"] },
-	"Name color": { card: "profile" },
+	"Name colour": { card: "profile" },
 	"Target HUD": {
 		card: "in-game",
 		keys: ["targetHudColor", "targetHudStatus"],

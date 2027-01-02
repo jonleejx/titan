@@ -24,7 +24,7 @@ export function VotingPeriod({
 	zone: string;
 }) {
 	return (
-		<FormSection step={4} title="Voting period">
+		<FormSection title="Voting period">
 			<SwitchRow
 				checked={noEnd}
 				description="Keep the vote open until it is closed manually."

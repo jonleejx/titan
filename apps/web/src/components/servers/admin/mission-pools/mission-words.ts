@@ -14,7 +14,8 @@ import {
 	type MissionTargetRow,
 } from "@hype/contracts/staff-mission-pools";
 
-type Facts = Pick<
+/** What the words for a mission need. */
+export type MissionFacts = Pick<
 	ListedMission,
 	"maker" | "makerId" | "needsRafmod" | "source" | "tier" | "waves"
 >;
@@ -28,11 +29,14 @@ const SOURCE_LABELS: Record<MissionSource, string> = {
 };
 
 /** Who made it: a player, or where the mission comes from. */
-export const madeBy = ({ maker, source }: Pick<Facts, "maker" | "source">) =>
+export const madeBy = ({
+	maker,
+	source,
+}: Pick<MissionFacts, "maker" | "source">) =>
 	maker ? `by ${maker}` : SOURCE_LABELS[source];
 
 /** "Expert, 7 waves, by Ann, needs rafmod". */
-export const missionDetail = (mission: Facts): string =>
+export const missionDetail = (mission: MissionFacts): string =>
 	[
 		MISSION_TIER_LABELS[mission.tier],
 		mission.waves > 0
@@ -46,7 +50,7 @@ export const missionDetail = (mission: Facts): string =>
 
 /** Everything of a mission that a search reads. */
 export const missionText = (
-	mission: Facts & Pick<ListedMission, "label" | "map" | "name">
+	mission: MissionFacts & Pick<ListedMission, "label" | "map" | "name">
 ): string =>
 	`${mission.map} ${mission.name} ${mission.label} ${missionDetail(mission)}`;
 
@@ -123,16 +127,17 @@ export const placeName = ({ name, target }: MissionTargetRow): string =>
 /** Most place names in one line; the rest is a number. */
 const NAMED = 3;
 
-/** "All servers, Template MvM and 2 more"; null when it plays nowhere. */
+/** "All servers, Template MvM and 2 more". */
+export const nameList = (names: readonly string[]): string =>
+	names.length > NAMED
+		? `${names.slice(0, NAMED).join(", ")} and ${names.length - NAMED} more`
+		: names.join(", ");
+
+/** The places of a pool in one line; null when it plays nowhere. */
 export function placesText(
 	pool: MissionPoolPlaces,
 	targets: readonly MissionTargetRow[]
 ): string | null {
 	const names = targets.filter((row) => playsOn(pool, row)).map(placeName);
-	if (names.length === 0) {
-		return null;
-	}
-	return names.length > NAMED
-		? `${names.slice(0, NAMED).join(", ")} and ${names.length - NAMED} more`
-		: names.join(", ");
+	return names.length > 0 ? nameList(names) : null;
 }

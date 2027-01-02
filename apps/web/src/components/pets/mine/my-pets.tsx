@@ -147,7 +147,7 @@ function NoPets({ minor }: { minor: boolean }) {
 			<h2 className="font-semibold text-lg" id="no-pets-title">
 				You have no pets yet
 			</h2>
-			<p className="max-w-prose text-pretty text-muted-foreground text-sm">
+			<p className="max-w-prose text-balance text-muted-foreground text-sm">
 				{minor
 					? "You can look at every pet in the Petdex."
 					: "A pet hatches from a Pet Egg. You get one in the shop, from other players on the Market, and every 31 days with Titan+. Your eggs show here, with a button to hatch them."}

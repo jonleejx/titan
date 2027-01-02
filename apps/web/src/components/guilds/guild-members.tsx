@@ -133,7 +133,7 @@ function MemberMenu({
 			>
 				<MoreHorizontalIcon />
 			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end">
+			<DropdownMenuContent align="end" phoneTitle={member.name}>
 				{canPromote && member.rank === "member" ? (
 					<DropdownMenuItem onClick={() => setRank.mutate("officer")}>
 						Make {RANK_LABELS.officer}

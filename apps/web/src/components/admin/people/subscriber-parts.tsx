@@ -117,10 +117,8 @@ export function SubscriberTiles({ counts }: { counts: SubscriberCounts }) {
 				value={<Num value={counts.active} />}
 			/>
 			<StatTile
-				hint={
-					counts.ending > 0 ? "Their Titan+ ends this week" : "Nobody this week"
-				}
-				label={`Ending within ${SUBSCRIBER_ENDING_DAYS} days`}
+				hint={`Within ${SUBSCRIBER_ENDING_DAYS} days`}
+				label="Ending soon"
 				tone={counts.ending > 0 ? "attention" : "plain"}
 				value={<Num value={counts.ending} />}
 			/>
@@ -130,8 +128,8 @@ export function SubscriberTiles({ counts }: { counts: SubscriberCounts }) {
 				value={<Num value={counts.lifetime} />}
 			/>
 			<StatTile
-				hint="Not renewed since"
-				label={`Ended in the last ${SUBSCRIBER_ENDED_DAYS} days`}
+				hint={`Last ${SUBSCRIBER_ENDED_DAYS} days, not renewed`}
+				label="Ended"
 				value={<Num value={counts.ended} />}
 			/>
 		</div>

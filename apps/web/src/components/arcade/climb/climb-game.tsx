@@ -275,7 +275,8 @@ export function ClimbGame() {
 				// logged once): the climber's class on the team's colour where
 				// the tower would stand. When only the map is missing the stage
 				// still draws the class model in its team, so no picture covers it.
-				<div className="pointer-events-none absolute inset-x-0 top-[24%] grid h-[32%] w-full place-items-center sm:inset-x-auto sm:top-[12%] sm:right-[6%] sm:h-[76%] sm:w-[42%]">
+				// On a tablet the words reach past the middle: there it has the corner.
+				<div className="pointer-events-none absolute inset-x-0 top-[24%] grid h-[32%] w-full place-items-center sm:inset-x-auto sm:top-5 sm:right-5 sm:h-auto sm:w-auto xl:top-[12%] xl:right-[6%] xl:h-[76%] xl:w-[42%]">
 					<span
 						className="grid size-20 place-items-center rounded-full"
 						style={{ background: CLIMB_TEAM_COLOR[look.team] }}

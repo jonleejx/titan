@@ -35,7 +35,7 @@ export function TokenDialog({
 				<DialogHeader>
 					<DialogTitle>Plugin token</DialogTitle>
 					<DialogDescription>
-						Copy it into the server plugin config now — it will not be shown
+						Copy it into the server plugin config now. It will not be shown
 						again. The plugin sends it as <code>Authorization: Bearer …</code>.
 					</DialogDescription>
 				</DialogHeader>

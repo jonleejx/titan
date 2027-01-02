@@ -13,6 +13,7 @@ import {
 	EmptyTitle,
 } from "@hype/ui/components/empty";
 import { Skeleton } from "@hype/ui/components/skeleton";
+import { cn } from "@hype/ui/lib/utils";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { EyeIcon, PlusIcon } from "lucide-react";
 import type { Route } from "next";
@@ -55,17 +56,25 @@ function CoinflipRow({
 		cf.coins > 0 &&
 		viewerId !== null &&
 		cf.host?.userId !== viewerId;
+	const hasItems = cf.hostItems.length > 0;
 	return (
-		// On a phone the player has the first line, everything else the second.
+		// On a phone a flip for coins is one line. With items the player has the
+		// first line, everything else the second.
 		<li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap">
-			<div className="flex w-full min-w-0 items-center gap-3 sm:w-52">
+			<div
+				className={cn(
+					"flex min-w-0 items-center gap-3 sm:w-52 sm:flex-none",
+					hasItems ? "w-full" : "flex-1"
+				)}
+			>
 				<SideDot
 					side={cf.hostSide}
 					title={`The host chose ${SIDE_LABEL[cf.hostSide].toLowerCase()}. The participant automatically gets ${SIDE_LABEL[cf.participantSide].toLowerCase()}.`}
+					wordClassName={hasItems ? undefined : "max-sm:hidden"}
 				/>
 				<PlayerChip player={cf.host} words={words} />
 			</div>
-			<div className="min-w-0 flex-1">
+			<div className={cn("min-w-0 flex-1", !hasItems && "max-sm:hidden")}>
 				<ItemStrip
 					extraOf={priceLine}
 					items={cf.hostItems}

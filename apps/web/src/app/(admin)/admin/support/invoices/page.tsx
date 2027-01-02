@@ -17,6 +17,7 @@ import {
 	ListSort,
 	ListToolbar,
 } from "@/components/site/list-controls";
+import { ListFilters } from "@/components/site/list-filters";
 import { ListSearch } from "@/components/site/list-search";
 import { NoMatches, SearchSummary } from "@/components/site/list-search-states";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
@@ -83,13 +84,15 @@ export default async function AdminInvoicesPage({
 								/>
 							}
 						>
-							<ListFilter
-								allLabel="All statuses"
-								label="Status"
-								options={INVOICE_STATUS_OPTIONS}
-								param="status"
-								value={status ?? ""}
-							/>
+							<ListFilters params={["status"]} showLabel="Show invoices">
+								<ListFilter
+									allLabel="All statuses"
+									label="Status"
+									options={INVOICE_STATUS_OPTIONS}
+									param="status"
+									value={status ?? ""}
+								/>
+							</ListFilters>
 							<ListSort
 								defaultValue="newest"
 								options={INVOICE_SORTS}

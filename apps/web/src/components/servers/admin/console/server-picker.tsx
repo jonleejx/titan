@@ -35,7 +35,10 @@ export function ServerPicker({
 				<ServerIcon data-icon="inline-start" />
 				{others.length === 0 ? "Add servers" : `${others.length + 1} servers`}
 			</DropdownMenuTrigger>
-			<DropdownMenuContent className="max-h-[50dvh] overflow-y-auto">
+			<DropdownMenuContent
+				className="max-h-[50dvh] overflow-y-auto"
+				phoneTitle="Servers"
+			>
 				{servers
 					.filter((server) => server.id !== main.id)
 					.map((server) => {

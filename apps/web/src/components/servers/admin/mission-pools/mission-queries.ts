@@ -6,6 +6,7 @@ import type {
 	MissionPoolSummary,
 	MissionPoolVersion,
 	MissionTargetRow,
+	ServerMissionList,
 } from "@hype/contracts/staff-mission-pools";
 import {
 	type QueryClient,
@@ -21,6 +22,9 @@ export const MISSION_POOLS_HREF =
 	"/admin/servers/mission-pools" satisfies Route;
 export const missionPoolHref = (id: string) =>
 	`${MISSION_POOLS_HREF}/${id}` as Route;
+/** What one game server plays. The Discord alert about rafmod links here too. */
+export const missionServerHref = (serverId: string) =>
+	`${MISSION_POOLS_HREF}/servers/${serverId}` as Route;
 
 const KEY = ["servers", "admin", "mission-pools"] as const;
 
@@ -61,12 +65,26 @@ export const missionVersionsQuery = (id: string) =>
 		queryKey: [...KEY, "versions", id],
 	});
 
+const FINAL_KEY = [...KEY, "final"] as const;
+
+/** The missions one server plays, from every pool that reaches it. */
+export const serverMissionsQuery = (serverId: string) =>
+	queryOptions({
+		queryFn: () =>
+			api.get<ServerMissionList>(
+				`${MISSION_POOLS_API}/final?serverId=${serverId}`
+			),
+		queryKey: [...FINAL_KEY, serverId],
+	});
+
 /** Refresh the lists that every change to a pool can alter. */
 export async function refreshMissionPools(queryClient: QueryClient) {
 	await Promise.all(
-		[missionPoolListQuery.queryKey, missionTargetsQuery.queryKey].map(
-			(queryKey) => queryClient.invalidateQueries({ queryKey })
-		)
+		[
+			missionPoolListQuery.queryKey,
+			missionTargetsQuery.queryKey,
+			FINAL_KEY,
+		].map((queryKey) => queryClient.invalidateQueries({ queryKey }))
 	);
 }
 

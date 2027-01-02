@@ -6,7 +6,13 @@ import {
 	type PetsResponse,
 } from "@hype/contracts/pets/api";
 import type { PetCopyView } from "@hype/contracts/pets/copy-view";
-import { Empty, EmptyHeader } from "@hype/ui/components/empty";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@hype/ui/components/empty";
+import { PawPrintIcon } from "lucide-react";
 import Link from "next/link";
 
 import type { PickerItem } from "@/components/items/picker/item-picker";
@@ -116,21 +122,33 @@ export const pickedLine = (
 export function NoPetYet() {
 	return (
 		<p className="text-muted-foreground text-sm">
-			You have no pet at home. Hatch one from a{" "}
+			You have no pet at home. <HowToGetOne />
+		</p>
+	);
+}
+
+function HowToGetOne() {
+	return (
+		<>
+			Hatch one from a{" "}
 			<Link className="underline underline-offset-2" href="/shop?q=Pet+Egg">
 				Pet Egg
 			</Link>
 			, or wait until one is back from an expedition or a stadium.
-		</p>
+		</>
 	);
 }
 
 /** The same words in a box, where they are all a page has to show. */
 export function NoPetBox() {
 	return (
-		<Empty className="border border-dashed">
+		<Empty className="rounded-xl bg-tint">
 			<EmptyHeader>
-				<NoPetYet />
+				<PawPrintIcon className="mx-auto size-8 text-muted-foreground" />
+				<EmptyTitle>No pet at home</EmptyTitle>
+				<EmptyDescription>
+					<HowToGetOne />
+				</EmptyDescription>
 			</EmptyHeader>
 		</Empty>
 	);

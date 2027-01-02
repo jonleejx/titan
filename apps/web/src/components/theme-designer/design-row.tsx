@@ -109,7 +109,7 @@ export function DesignRow({
 				>
 					<EllipsisIcon aria-hidden="true" />
 				</DropdownMenuTrigger>
-				<DropdownMenuContent align="end">
+				<DropdownMenuContent align="end" phoneTitle={name}>
 					{actions}
 					{readOnly ? null : (
 						<>

@@ -130,14 +130,19 @@ export function missionRows(
 	});
 }
 
-export interface MapGroup {
+/** Anything that is about a mission of a map. */
+interface OfMap {
+	entry: Pick<MissionPoolEntry, "map">;
+}
+
+export interface MapGroup<R extends OfMap = MissionRow> {
 	map: string;
-	rows: MissionRow[];
+	rows: R[];
 }
 
 /** Rows by map, maps A to Z, the missions of a map in their order. */
-export function groupByMap(rows: readonly MissionRow[]): MapGroup[] {
-	const groups = new Map<string, MapGroup>();
+export function groupByMap<R extends OfMap>(rows: readonly R[]): MapGroup<R>[] {
+	const groups = new Map<string, MapGroup<R>>();
 	for (const row of rows) {
 		const { map } = row.entry;
 		const group = groups.get(mapKey(map));

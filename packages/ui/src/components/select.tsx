@@ -100,7 +100,8 @@ function SelectContent({
 			>
 				<SelectPrimitive.Popup
 					className={cn(
-						"motion-pop relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-y-auto overflow-x-hidden rounded-lg bg-popover text-popover-foreground shadow-md",
+						// As wide as its longest choice, so none is cut at the button's width.
+						"motion-pop relative isolate z-50 max-h-(--available-height) w-auto min-w-[max(9rem,var(--anchor-width))] max-w-[min(var(--available-width),28rem)] origin-(--transform-origin) overflow-y-auto overflow-x-hidden rounded-lg bg-popover text-popover-foreground shadow-md",
 						// The list fades at an edge with more to see (scroll-fade.css),
 						// except where a scroll arrow sits: the arrow marks that edge
 						// and must not fade out itself.

@@ -192,7 +192,7 @@ export function InvoiceForm({
 								Now
 							</Button>
 						</div>
-						<FieldDescription>Empty = unpaid.</FieldDescription>
+						<FieldDescription>Leave empty until it is paid.</FieldDescription>
 					</Field>
 					<Field>
 						<FieldLabel htmlFor="i-txid">Transaction ID</FieldLabel>

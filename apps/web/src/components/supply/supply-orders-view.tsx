@@ -1,6 +1,13 @@
 "use client";
 
 import { Button } from "@hype/ui/components/button";
+import {
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@hype/ui/components/empty";
 import type { Route } from "next";
 import Link from "next/link";
 import { PurchasesNav } from "@/components/commerce/purchases-nav";
@@ -30,16 +37,20 @@ export function SupplyOrdersView() {
 			/>
 			<MyOrders
 				empty={
-					<div className="space-y-3 rounded-xl bg-card p-5">
-						<p className="font-medium">No supply orders yet</p>
-						<p className="text-muted-foreground text-sm">
-							Order a crate in the Supply Store. It is listed here with its
-							delivery time, and you can cancel it until it arrives.
-						</p>
-						<Button nativeButton={false} render={<Link href={STORE} />}>
-							Go to the Supply Store
-						</Button>
-					</div>
+					<Empty className="bg-card">
+						<EmptyHeader>
+							<EmptyTitle>No supply orders yet</EmptyTitle>
+							<EmptyDescription>
+								Order a crate in the Supply Store. It is listed here with its
+								delivery time, and you can cancel it until it arrives.
+							</EmptyDescription>
+						</EmptyHeader>
+						<EmptyContent>
+							<Button nativeButton={false} render={<Link href={STORE} />}>
+								Go to the Supply Store
+							</Button>
+						</EmptyContent>
+					</Empty>
 				}
 			/>
 		</PageContainer>

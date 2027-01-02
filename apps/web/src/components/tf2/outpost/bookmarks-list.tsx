@@ -7,6 +7,12 @@
 import type { CursorPage } from "@hype/contracts/pagination";
 import type { Bookmark, Listing } from "@hype/contracts/tf2-trading";
 import { Button } from "@hype/ui/components/button";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@hype/ui/components/empty";
 import { keepFocusNear } from "@hype/ui/lib/focus-near";
 import {
 	useInfiniteQuery,
@@ -85,7 +91,14 @@ function KeptRows({
 }
 
 const NOTHING = (
-	<p className="rounded-xl bg-card p-6 text-center font-medium">No bookmarks</p>
+	<Empty className="rounded-xl bg-card">
+		<EmptyHeader>
+			<EmptyTitle>No bookmarks</EmptyTitle>
+			<EmptyDescription>
+				Press the bookmark button on a trade to keep it here.
+			</EmptyDescription>
+		</EmptyHeader>
+	</Empty>
 );
 
 function AccountBookmarks({

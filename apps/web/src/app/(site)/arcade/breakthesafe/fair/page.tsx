@@ -153,7 +153,7 @@ console.log(\`The code of round #\${round} is \${code} with the hash \${hash}\`)
 					],
 					[
 						"publicSeed",
-						"Five random numbers from 01 to 99, concatenated — shown during the round",
+						"Five random numbers from 01 to 99, joined together, shown during the round",
 					],
 					["round", "The safe number"],
 					[
@@ -162,7 +162,7 @@ console.log(\`The code of round #\${round} is \${code} with the hash \${hash}\`)
 					],
 					[
 						"hash",
-						"sha256 of everything above joined with '-' — published when the round starts",
+						"sha256 of everything above joined with '-', published when the round starts",
 					],
 				]}
 			>

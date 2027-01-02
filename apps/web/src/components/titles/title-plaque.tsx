@@ -185,14 +185,16 @@ function RaceLine({
 			<span className="min-w-0 flex-1">
 				<span className="flex items-center gap-2.5">
 					<span className="min-w-0 flex-1">{children}</span>
-					{mine ? <You className="@max-[18.5rem]:hidden" /> : null}
+					{mine ? (
+						<You className={cn(text && "@max-[18.5rem]:hidden")} />
+					) : null}
 					{text ? (
 						<span className="shrink-0 text-right tabular-nums">{text}</span>
 					) : null}
 				</span>
-				{/* Under both, so that neither cuts the name on a narrow card. */}
+				{/* Under the name, so that neither cuts it on a narrow card. */}
 				<span className="flex items-center gap-2.5">
-					{mine ? <You className="@[18.5rem]:hidden" /> : null}
+					{mine && text ? <You className="ml-8 @[18.5rem]:hidden" /> : null}
 					{text && note ? (
 						<span className="ml-auto text-[11px] text-muted-foreground">
 							{note}

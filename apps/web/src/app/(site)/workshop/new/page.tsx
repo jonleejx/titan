@@ -37,7 +37,7 @@ export default async function NewSubmissionPage() {
 				description="Make an item or a mission here, or send in something you made elsewhere."
 				title="New submission"
 			/>
-			<div className="grid gap-4 md:grid-cols-3">
+			<div className="grid gap-4 lg:grid-cols-3">
 				<section className="flex flex-col gap-3 rounded-xl bg-brand/15 p-5">
 					<BrushIcon aria-hidden className="size-6 text-brand-text" />
 					<h2 className={HEADING}>Design it here</h2>

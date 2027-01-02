@@ -25,6 +25,7 @@ const TITLES: Record<PartShow, string> = {
 export function PartPanel({
 	actions,
 	canEdit,
+	empty,
 	hint,
 	onChange,
 	part,
@@ -34,6 +35,8 @@ export function PartPanel({
 	/** Buttons before "Read a .cfg file". */
 	actions?: ReactNode;
 	canEdit: boolean;
+	/** What an empty list says, when no level comes before this one. */
+	empty?: string;
 	hint: string;
 	onChange: (part: ConfigPart) => void;
 	part: ConfigPart;
@@ -65,10 +68,22 @@ export function PartPanel({
 				title={TITLES[show]}
 			/>
 			{show === "settings" ? null : (
-				<PluginList canEdit={canEdit} onChange={onChange} part={own} />
+				<PluginList
+					alone={show === "plugins"}
+					canEdit={canEdit}
+					empty={empty}
+					onChange={onChange}
+					part={own}
+				/>
 			)}
 			{show === "plugins" ? null : (
-				<SettingList canEdit={canEdit} onChange={onChange} part={own} />
+				<SettingList
+					alone={show === "settings"}
+					canEdit={canEdit}
+					empty={empty}
+					onChange={onChange}
+					part={own}
+				/>
 			)}
 			<ImportCfgDialog
 				onAdd={(add) => onChange(addPart(own, add))}

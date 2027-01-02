@@ -10,6 +10,7 @@ import {
 	makerOptions,
 	missionDetail,
 	missionText,
+	nameList,
 	passes,
 	placesText,
 } from "./mission-words";
@@ -68,6 +69,11 @@ describe("mission words", () => {
 		expect(passes(byAnn, { ...any, maker: "maker a1" })).toBe(true);
 		expect(passes(mission(), { ...any, maker: "maker a1" })).toBe(false);
 		expect(passes(mission(), { ...any, maker: "source stock" })).toBe(true);
+	});
+
+	test("names three places and counts the rest", () => {
+		expect(nameList(["a", "b", "c"])).toBe("a, b, c");
+		expect(nameList(["a", "b", "c", "d", "e"])).toBe("a, b, c and 2 more");
 	});
 
 	test("names where a pool plays", () => {

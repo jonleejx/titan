@@ -158,6 +158,7 @@ export function PostDetail({
 										isAuthor ? () => setActivityOpen(true) : undefined
 									}
 									order={replyOrder}
+									sortable={commentCount > 1}
 								/>
 								<Comments
 									arrange={replyOrder.arrange}

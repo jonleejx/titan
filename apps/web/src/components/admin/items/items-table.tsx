@@ -58,7 +58,7 @@ export function ItemsTable({
 							</TableHead>
 						) : null}
 						<TableHead>Item</TableHead>
-						<TableHead className="hidden @2xl:table-cell">Type</TableHead>
+						<TableHead className="hidden @4xl:table-cell">Type</TableHead>
 						<TableHead className="hidden @2xl:table-cell">Quality</TableHead>
 						<TableHead className="hidden text-right @lg:table-cell">
 							Price
@@ -72,7 +72,7 @@ export function ItemsTable({
 						<TableHead className="hidden text-right @4xl:table-cell">
 							Sold
 						</TableHead>
-						<TableHead>State</TableHead>
+						<TableHead className="hidden @lg:table-cell">State</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
@@ -116,20 +116,21 @@ export function ItemsTable({
 												className="@2xl:hidden"
 												quality={item.quality}
 											/>
-											<span className="@2xl:hidden">
-												{itemTypeName(item.type)}
-											</span>
+											<span>{itemTypeName(item.type)}</span>
 											<ItemPrice className="@lg:hidden" item={item} />
 											<span className="tabular-nums">
 												<Num value={item.owned} /> owned,{" "}
 												<Num value={item.listed} /> listed,{" "}
 												<Num value={item.sold} /> sold
 											</span>
+											<span className="@lg:hidden">
+												<ItemStatePill item={item} />
+											</span>
 										</div>
 									</div>
 								</div>
 							</TableCell>
-							<TableCell className="hidden text-muted-foreground @2xl:table-cell">
+							<TableCell className="hidden text-muted-foreground @4xl:table-cell">
 								{itemTypeName(item.type)}
 							</TableCell>
 							<TableCell className="hidden @2xl:table-cell">
@@ -147,7 +148,7 @@ export function ItemsTable({
 							<TableCell className="hidden text-right tabular-nums @4xl:table-cell">
 								<Num value={item.sold} />
 							</TableCell>
-							<TableCell>
+							<TableCell className="hidden @lg:table-cell">
 								<ItemStatePill item={item} />
 							</TableCell>
 						</TableRow>

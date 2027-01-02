@@ -227,14 +227,14 @@ export function UpdateRow({
 					{formatViewerDateTime(row.date)}
 					{places ? ` · ${places}` : ""}
 				</p>
+				{row.gameUntil ? (
+					<p className="mt-1 text-muted-foreground text-xs tabular-nums">
+						In game until {formatViewerDateTime(row.gameUntil)}
+					</p>
+				) : null}
 			</TableCell>
 			<TableCell className="hidden whitespace-normal align-top text-sm md:table-cell">
 				{places || <span className="text-muted-foreground">Nowhere</span>}
-				{row.gameUntil ? (
-					<span className="block text-muted-foreground text-xs tabular-nums">
-						In game until {formatViewerDateTime(row.gameUntil)}
-					</span>
-				) : null}
 			</TableCell>
 			<TableCell className="hidden align-top md:table-cell">
 				<StaffTime date={row.date} />

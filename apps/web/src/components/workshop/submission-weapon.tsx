@@ -23,7 +23,7 @@ export function WeaponSections({ form, set }: SectionProps) {
 		.join(" · ");
 	return (
 		<>
-			<FormSection step={4} title="Weapon details">
+			<FormSection title="Weapon details">
 				<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
 					<div className="grid min-w-0 gap-3">
 						<div className="grid grid-cols-2 gap-3">
@@ -88,7 +88,6 @@ export function WeaponSections({ form, set }: SectionProps) {
 			</FormSection>
 			<FormSection
 				description="e.g. type 'Color: blue' with '+50% Damage'."
-				step={5}
 				title="Weapon stats"
 			>
 				<RowsEditor

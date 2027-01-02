@@ -66,7 +66,7 @@ export function ColourField({
 					/>
 				))}
 			</div>
-			<div className="flex flex-wrap items-center gap-3">
+			<div className="flex flex-wrap items-center gap-3 max-md:pt-3">
 				<div className="w-40">
 					<ColourInput label={label} onChange={onChange} value={value} />
 				</div>

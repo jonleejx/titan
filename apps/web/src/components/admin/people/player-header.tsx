@@ -62,7 +62,7 @@ function PlusPill({ profile }: { profile: Detail["profile"] }) {
 function CopyId({ label, value }: { label: string; value: string }) {
 	return (
 		<span className="inline-flex min-w-0 items-center gap-1">
-			<span className="break-all tabular-nums">
+			<span className="truncate tabular-nums max-md:text-xs">
 				{label} {value}
 			</span>
 			<CopyButton label={`Copy ${label}`} size="icon-xs" value={value} />

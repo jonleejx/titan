@@ -138,7 +138,7 @@ export function ContractMarketAdmin({ data }: { data: AdminOverview }) {
 								<TableHead className="text-right">Max</TableHead>
 								<TableHead className="text-right">Chance</TableHead>
 								<TableHead className="text-right">Expires</TableHead>
-								<TableHead>Tasks</TableHead>
+								<TableHead className="pl-8">Tasks</TableHead>
 								<TableHead className="w-24">Enabled</TableHead>
 							</TableRow>
 						</TableHeader>
@@ -155,7 +155,7 @@ export function ContractMarketAdmin({ data }: { data: AdminOverview }) {
 									<StackCell className="text-right font-mono" label="Expires">
 										{Math.round(c.expireSeconds / 3600)}h
 									</StackCell>
-									<StackCell label="Tasks">
+									<StackCell className="pl-8" label="Tasks">
 										<div className="flex items-center gap-2">
 											{(c.taskCount ?? 0) === 0 ? (
 												<Badge variant="destructive">No tasks</Badge>
