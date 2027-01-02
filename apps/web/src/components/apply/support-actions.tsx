@@ -57,15 +57,8 @@ function NoteDialog({
 	const [text, setText] = useState("");
 	const ok = !required || text.trim().length > 0;
 	return (
-		<Dialog
-			onOpenChange={(next) => {
-				onOpenChange(next);
-				if (!next) {
-					setText("");
-				}
-			}}
-			open={open}
-		>
+		// Closed by mistake, or while it is being sent: the text stays.
+		<Dialog onOpenChange={onOpenChange} open={open}>
 			<DialogContent>
 				<form
 					className="space-y-4"

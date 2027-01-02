@@ -48,6 +48,7 @@ export default async function CandidatesPage({
 	const items = board.ok ? board.data.items : [];
 	const viewer = board.ok ? board.data.viewer : null;
 	const top = Math.max(0, ...items.map((c) => c.supporters));
+	const role = ROLES.find((r) => r.position === position);
 	const filters: { href: Route; label: string; on: boolean }[] = [
 		{ href: "/apply/candidates" as Route, label: "Everyone", on: !position },
 		...ROLES.filter((r) => isCandidatePosition(r.position)).map((r) => ({
@@ -103,7 +104,9 @@ export default async function CandidatesPage({
 				</div>
 			) : (
 				<p className="rounded-2xl bg-tint p-5 text-muted-foreground text-sm">
-					Nobody is running right now.{" "}
+					{role
+						? `Nobody is running for ${role.title} right now.`
+						: "Nobody is running right now."}{" "}
 					<Link className="font-medium text-foreground underline" href="/apply">
 						Be the first.
 					</Link>
