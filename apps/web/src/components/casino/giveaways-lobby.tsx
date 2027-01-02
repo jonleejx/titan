@@ -11,7 +11,9 @@ import {
 } from "@hype/ui/components/card";
 import { Skeleton } from "@hype/ui/components/skeleton";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { useOpenedOnce } from "@/components/core/lazy-dialog";
 import { api } from "@/lib/api-client";
 import { GIVEAWAYS_ACTIVE_KEY } from "@/lib/live/query-keys";
 import { livePoll } from "@/lib/query-policy";
@@ -22,12 +24,19 @@ import {
 	refreshEndedGiveaways,
 } from "./giveaways-refresh";
 import { NewGiveawayButton } from "./new-giveaway-button";
-import { NewGiveawayDialog } from "./new-giveaway-dialog";
 import { QueryState, SkeletonList } from "./query-state";
 import type { GiveawayRow } from "./types";
 
+/* The window brings the whole item picker, so it is a chunk of its own that
+   loads when it first opens (scripts/webperf/bundle-budget.ts). */
+const NewGiveawayDialog = dynamic(
+	() => import("./new-giveaway-dialog").then((m) => m.NewGiveawayDialog),
+	{ loading: () => null }
+);
+
 export function GiveawaysLobby({ initial }: { initial: GiveawayRow[] | null }) {
 	const [open, setOpen] = useState(false);
+	const dialogMounted = useOpenedOnce(open);
 	const active = useQuery({
 		initialData: initial ? { items: initial } : undefined,
 		queryFn: () => api.get<{ items: GiveawayRow[] }>("/api/casino/giveaways"),
@@ -119,7 +128,9 @@ export function GiveawaysLobby({ initial }: { initial: GiveawayRow[] | null }) {
 					) : null}
 				</CardContent>
 			</Card>
-			<NewGiveawayDialog onOpenChange={setOpen} open={open} />
+			{dialogMounted ? (
+				<NewGiveawayDialog onOpenChange={setOpen} open={open} />
+			) : null}
 		</div>
 	);
 }
