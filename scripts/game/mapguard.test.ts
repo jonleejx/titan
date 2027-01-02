@@ -95,7 +95,7 @@ const UMC = `"umc_mapcycle"
 }
 `;
 
-async function helper(args: string[]) {
+async function helper(args: string[], env: Record<string, string> = {}) {
 	const p = spawn(["python3", "-I", HELPER, ...args], {
 		env: {
 			PATH: process.env.PATH ?? "/usr/bin:/bin",
@@ -104,6 +104,7 @@ async function helper(args: string[]) {
 			TITAN_MAPCYCLE_FILE: join(root, "tf", "cfg", "mapcycle.txt"),
 			TITAN_UMC_FILE: join(root, "tf", "umc_mapcycle.txt"),
 			TITAN_MAPFETCH_STATE: state,
+			...env,
 		},
 		stdout: "pipe",
 		stderr: "pipe",
@@ -247,6 +248,35 @@ describe("mapfetch guard", () => {
 			expect(JSON.parse(r.out).dropped).toEqual({ koth_differs: "differs" });
 			expect(cycle()).toBe(CYCLE.replace("koth_differs\n", ""));
 			expect(umc()).toBe(UMC.replace('        "koth_differs" {}\n', ""));
+		} finally {
+			files.delete("koth_nodl.bsp.bz2");
+		}
+	});
+
+	test("no list is cut when its full text cannot be kept", async () => {
+		lists();
+		const r = await helper(["--apply"], {
+			TITAN_GUARD_FULL: join(root, "no-such-folder", "full.json"),
+		});
+		expect(r.code).not.toBe(0);
+		expect(cycle()).toBe(CYCLE);
+		expect(umc()).toBe(UMC);
+	});
+
+	test("a second cut that was stopped before the list was written loses nothing", async () => {
+		lists();
+		await helper(["--apply"]);
+		const cut = cycle();
+		const good = files.get("koth_good.bsp.bz2") as Buffer;
+		files.delete("koth_good.bsp.bz2");
+		await helper(["--apply"]);
+		expect(cycle()).not.toContain("koth_good");
+		writeFileSync(join(root, "tf", "cfg", "mapcycle.txt"), cut);
+		files.set("koth_good.bsp.bz2", good);
+		files.set("koth_nodl.bsp.bz2", await bzip2(bsp(2)));
+		try {
+			await helper(["--apply"]);
+			expect(cycle()).toBe(CYCLE.replace("koth_differs\n", ""));
 		} finally {
 			files.delete("koth_nodl.bsp.bz2");
 		}

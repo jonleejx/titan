@@ -165,6 +165,10 @@ static void Guide_RouteGive(int client)
 		Guide_Hide(client, GUIDE_ANNOTATION_WAY);
 		s_bWayMarked[client] = false;
 	}
+	if (!walk && s_bWayText[client])
+	{
+		s_bWayTrail[client] = true; // the text below says an arrow points at the goal
+	}
 	if (s_bWayTrail[client])
 	{
 		if (walk)

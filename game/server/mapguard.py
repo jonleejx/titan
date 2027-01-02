@@ -250,7 +250,7 @@ def guard(apply=False, deep=True):
             with open(path, encoding="utf-8", errors="replace") as f:
                 texts[path] = full[path] = f.read()
             was = uncut.get(path)
-            if was and was["left"] == sha256_text(texts[path]):
+            if was and sha256_text(texts[path]) in was["left"]:
                 full[path] = was["full"]
     out = {p: set(maps_of(p, full[p])) - set(maps_of(p, texts[p])) for p in texts}
     gone = set().union(*out.values())
@@ -284,15 +284,18 @@ def guard(apply=False, deep=True):
     drop = {m for m in bad if m in listed and m not in kept}
     dropped = {m: results[m][0] for m in sorted(drop | (gone - listed)) if m in results}
     if apply:
+        # The full lists are kept before a list is cut, for the lists as they are and as they will be: a full disk or a
+        # kill in between must not lose a map for good.
+        new = {p: without(p, base[p], drop) for p in texts}
         for path, text in texts.items():
-            new = without(path, base[path], drop)
-            if new != full[path]:
-                uncut[path] = {"full": full[path], "left": sha256_text(new)}
-            else:
+            if new[path] == text == full[path]:
                 uncut.pop(path, None)
-            if new != text:
-                write_atomic(path, new)
+            else:
+                uncut[path] = {"full": full[path], "left": [sha256_text(new[path]), sha256_text(text)]}
         write_atomic(GUARD_FULL, json.dumps(uncut, indent=1, sort_keys=True))
+        for path, text in texts.items():
+            if new[path] != text:
+                write_atomic(path, new[path])
         for m in sorted(drop):
             log(f"guard: {m} taken out of rotation: {bad[m][0]} ({bad[m][1]})")
         for m in sorted(gone & listed - drop):

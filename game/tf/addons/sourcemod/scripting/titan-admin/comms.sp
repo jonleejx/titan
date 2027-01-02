@@ -11,18 +11,16 @@
 // server console: this server only. Lifting one always tells the website.
 //
 // For a whole group (`sm_mute @all`) it is quiet on this server only: a longer
-// mute of one player stays, and `sm_unmute @all` lifts only what a group got.
+// mute of one player stays, and `sm_unmute @all` lifts only what a group got,
+// also from players who left. comms_group.sp keeps those apart.
 //
 // `s_hHolds` keeps what changed on this server, so it counts at once and also
-// while the API is down. When the website has answered, its section decides,
+// while the API is down. When the website has answered (comms_send.sp), its section decides,
 // so an ungag on another server works here too. It is also in a file: each
 // plugin update loads this plugin anew at the next map change (hold-file.inc).
 
 #define BASECOMM_LIBRARY "basecomm"
 #define COMMS_SECTION "comms"
-#define COMMS_GAG 0
-#define COMMS_MUTE 1
-#define COMMS_KINDS 2
 /** Same as NETWORK_GAG_MS on the website (services/chat/network-gags.ts). */
 #define COMMS_DEFAULT_MINUTES 60
 /** Same as ADMIN_COMMS_MAX_MINUTES in the contract. */
@@ -36,8 +34,6 @@
 #define COMMS_TELL_SECONDS 8.0
 /** s_iChange: lifted in this frame (a positive value is the minutes of a new one). */
 #define COMMS_LIFTED -1
-/** CommsHold.sent of a mute for a whole group: it never goes to the website. */
-#define COMMS_GROUP -1
 /** The file of s_hHolds. */
 #define COMMS_HOLD_FILE "comms"
 
@@ -46,7 +42,7 @@ enum struct CommsHold
 {
 	bool on;
 	int end;    // unix seconds
-	int sent;   // when the website accepted it, 0 = not (yet), COMMS_GROUP = stays here
+	int sent;   // when the website accepted it, 0 = not (yet)
 	bool asked; // the website was told and has not answered yet
 }
 
@@ -80,6 +76,7 @@ void Comms_Init()
 /** What was given before a plugin update still counts. */
 static void Comms_LoadHolds()
 {
+	CommsGroup_Load();
 	HoldFile_Load(s_hHolds, COMMS_HOLD_FILE, sizeof(CommsHold), CommsHold::end);
 	StringMapSnapshot keys = s_hHolds.Snapshot();
 	char key[48];
@@ -87,7 +84,18 @@ static void Comms_LoadHolds()
 	for (int i = 0; i < keys.Length; i++)
 	{
 		keys.GetKey(i, key, sizeof(key));
-		if (s_hHolds.GetArray(key, hold, sizeof(hold)) && hold.asked)
+		if (!s_hHolds.GetArray(key, hold, sizeof(hold)))
+		{
+			continue;
+		}
+		if (hold.sent < 0)
+		{
+			// Up to 3.3.4 a group's mute was in this list.
+			CommsGroup_Hold(key, hold.end);
+			s_hHolds.Remove(key);
+			s_bUnsaved = true;
+		}
+		else if (hold.asked)
 		{
 			// Its answer went to the plugin before this one; titan-api still sends the event.
 			hold.asked = false;
@@ -100,6 +108,7 @@ static void Comms_LoadHolds()
 
 void Comms_SaveHolds()
 {
+	CommsGroup_Save();
 	if (s_bUnsaved)
 	{
 		s_bUnsaved = false;
@@ -124,13 +133,13 @@ void Comms_OnClientDisconnect(int client)
 	Comms_Reset(client);
 }
 
-static int Comms_Now()
+int Comms_Now()
 {
 	return g_bApi ? TitanAPI_Now() : GetTime();
 }
 
 /** The key of a player in s_hHolds; false until Steam confirmed the account. */
-static bool Comms_Key(int client, int kind, char[] key, int maxlen)
+bool Comms_Key(int client, int kind, char[] key, int maxlen)
 {
 	char steamId[32];
 	if (!GetClientAuthId(client, AuthId_SteamID64, steamId, sizeof(steamId)))
@@ -141,19 +150,42 @@ static bool Comms_Key(int client, int kind, char[] key, int maxlen)
 	return true;
 }
 
-static void Comms_Hold(const char[] key, bool on, int end, int sent = 0)
+static void Comms_Hold(const char[] key, bool on, int end)
 {
 	CommsHold hold;
 	hold.on = on;
 	hold.end = end;
-	hold.sent = sent;
+	hold.sent = 0;
 	hold.asked = false;
+	Comms_SetHold(key, hold);
+}
+
+/** False when nothing was changed on this server. */
+bool Comms_GetHold(const char[] key, CommsHold hold)
+{
+	return s_hHolds.GetArray(key, hold, sizeof(hold));
+}
+
+void Comms_SetHold(const char[] key, CommsHold hold)
+{
 	s_hHolds.SetArray(key, hold, sizeof(hold));
 	s_bUnsaved = true;
 }
 
-/** Whether the player is muted or gagged now, and until when. */
+/** Whether the player is muted or gagged now, and until when: on their own or with a group, the later end. */
 static bool Comms_Wanted(int client, int kind, const char[] key, int &end)
+{
+	bool wanted = Comms_OwnWanted(client, kind, key, end);
+	int group = CommsGroup_End(key, Comms_Now());
+	if (group > 0 && (!wanted || group > end))
+	{
+		end = group;
+	}
+	return wanted || group > 0;
+}
+
+/** The same without what a group got. */
+static bool Comms_OwnWanted(int client, int kind, const char[] key, int &end)
 {
 	CommsHold hold;
 	int now = Comms_Now();
@@ -279,7 +311,12 @@ public Action Comms_OnCommand(int client, const char[] command, int argc)
 	{
 		Comms_NextFrame(); // forgets it
 	}
-	if (argc < 2 || (client != 0 && !CheckCommandAccess(client, command, ADMFLAG_CHAT)))
+	if (argc < 1 || (client != 0 && !CheckCommandAccess(client, command, ADMFLAG_CHAT)))
+	{
+		return Plugin_Continue;
+	}
+	CommsGroup_OnCommand(command);
+	if (argc < 2)
 	{
 		return Plugin_Continue;
 	}
@@ -318,6 +355,10 @@ static void Comms_OnChange(int client, int kind, bool on)
 		return;
 	}
 	Comms_Hold(key, on, Comms_Now() + (on ? minutes * 60 : COMMS_LIFTED_SECONDS));
+	if (!on)
+	{
+		CommsGroup_Lift(key);
+	}
 	s_bHeld[client][kind] = on;
 	s_iChange[client][kind] = on ? minutes : COMMS_LIFTED;
 	Comms_NextFrame();
@@ -329,24 +370,16 @@ static void Comms_OnChange(int client, int kind, bool on)
  */
 static void Comms_OnGroupChange(int client, int kind, const char[] key, bool on, int minutes)
 {
-	int end, until = Comms_Now() + minutes * 60;
-	CommsHold hold;
 	if (on)
 	{
 		CommsGroup_Muted(minutes);
 		s_bHeld[client][kind] = true;
-		if (!Comms_Wanted(client, kind, key, end) || end < until)
-		{
-			Comms_Hold(key, true, until, COMMS_GROUP);
-		}
+		CommsGroup_Hold(key, Comms_Now() + minutes * 60);
 		return;
 	}
-	if (s_hHolds.GetArray(key, hold, sizeof(hold)) && hold.on && hold.sent == COMMS_GROUP)
-	{
-		s_hHolds.Remove(key);
-		s_bUnsaved = true;
-	}
+	CommsGroup_Lift(key);
 	s_bHeld[client][kind] = false;
+	int end;
 	if (Comms_Wanted(client, kind, key, end))
 	{
 		CommsGroup_Kept();
@@ -436,63 +469,4 @@ static bool Comms_Send(int client)
 		TitanAPI_RequestFlush();
 	}
 	return sent;
-}
-
-/** Queue `admin.comms`; 0 minutes lifts it. */
-static bool Comms_Emit(int client, int kind, int minutes)
-{
-	char steamId[32], key[48];
-	CommsHold hold;
-	if (!Admin_CanEmit() || !GetClientAuthId(client, AuthId_SteamID64, steamId, sizeof(steamId))
-		|| !Comms_Key(client, kind, key, sizeof(key)) || !s_hHolds.GetArray(key, hold, sizeof(hold)))
-	{
-		return false;
-	}
-	JSONObject payload = new JSONObject();
-	payload.SetString("kind", kind == COMMS_GAG ? "gag" : "mute");
-	payload.SetInt("minutes", minutes);
-	payload.SetString("targetSteamId", steamId);
-	DataPack pack = new DataPack();
-	pack.WriteString(key);
-	pack.WriteCell(hold.on);
-	pack.WriteCell(hold.end);
-	bool queued = TitanAPI_EmitWithCallback(0, TITAN_EV_ADMIN_COMMS, payload, TITAN_EV_ADMIN_COMMS_FLAGS, Comms_OnResult, pack);
-	delete payload;
-	if (!queued)
-	{
-		delete pack;
-		return false;
-	}
-	hold.asked = true;
-	s_hHolds.SetArray(key, hold, sizeof(hold));
-	s_bUnsaved = true;
-	return true;
-}
-
-/** Accepted: the section decides soon. Anything else: the change stays on this server. */
-public void Comms_OnResult(TitanEventStatus status, const char[] eventId, const char[] code, JSONObject result, any data)
-{
-	if (status == TitanEvent_Retry)
-	{
-		return; // still queued
-	}
-	char key[48];
-	DataPack pack = view_as<DataPack>(data);
-	pack.Reset();
-	pack.ReadString(key, sizeof(key));
-	bool on = view_as<bool>(pack.ReadCell());
-	int end = pack.ReadCell();
-	delete pack;
-	CommsHold hold;
-	// A later change of the same player waits for its own answer.
-	if (s_hHolds.GetArray(key, hold, sizeof(hold)) && hold.on == on && hold.end == end)
-	{
-		hold.asked = false;
-		if (status == TitanEvent_Applied || status == TitanEvent_Duplicate)
-		{
-			hold.sent = Comms_Now();
-		}
-		s_bUnsaved = true;
-		s_hHolds.SetArray(key, hold, sizeof(hold));
-	}
 }

@@ -85,6 +85,7 @@
 #include "titan-admin/anticheat.sp"
 #include "titan-admin/comms_group.sp"
 #include "titan-admin/comms.sp"
+#include "titan-admin/comms_send.sp"
 #include "titan-admin/log.sp"
 #include "titan-admin/plus.sp"
 #include "titan-admin/commands.sp"

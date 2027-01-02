@@ -76,6 +76,7 @@ if [[ ! -d $SRC/.git ]]; then
 	git -C "$SRC.new" sparse-checkout set game/custom/mvm
 	mv -T -- "$SRC.new" "$SRC"
 fi
+find "$SRC/.git" -name '*.lock' -type f -delete   # of a run that was killed: git would refuse every later one
 git -C "$SRC" fetch -q --no-tags origin main || later "GitHub does not answer"
 git -C "$SRC" merge-base --is-ancestor "$commit" refs/remotes/origin/main || { say "$commit is not on main: refused"; exit 1; }
 was=$(have commit)

@@ -134,6 +134,14 @@ class MissionPull(unittest.TestCase):
         self.assertIn("are installed", self.run_it())
         self.assertFalse(self.there("state/mission-files.lock"))
 
+    def test_a_killed_run_does_not_stop_the_next_ones(self):
+        self.run_it()
+        for name in ("index.lock", "HEAD.lock", "refs/remotes/origin/main.lock"):
+            self.write("missions/src/.git/" + name, "")
+        self.live(self.commit({"population/mvm_ma_ep1.pop": "ep1, better"}))
+        self.assertIn("are installed", self.run_it())
+        self.assertEqual(self.pop("mvm_ma_ep1"), "ep1, better")
+
     def test_a_commit_that_is_not_on_main_is_refused(self):
         self.git("checkout", "-q", "-b", "other")
         self.live(self.commit({"population/mvm_ma_ep1.pop": "bad"}))

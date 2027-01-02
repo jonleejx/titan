@@ -89,6 +89,26 @@ describe("mutes and gags hold until they end", () => {
 		expect(action).toContain("Comms_OnChange(target, kind, true);");
 	});
 
+	test("a group's mute is kept apart from a player's own", () => {
+		const group = fn(comms, "static void Comms_OnGroupChange(");
+		expect(group).toContain("CommsGroup_Hold(key, ");
+		expect(group).toContain("CommsGroup_Lift(key);");
+		expect(group).not.toContain("s_hHolds");
+		expect(group).not.toContain("Comms_Hold(");
+		// Staff lift it for one player by name, too.
+		expect(fn(comms, "static void Comms_OnChange(")).toContain(
+			"CommsGroup_Lift(key);"
+		);
+		expect(fn(comms, "void Comms_SaveHolds(")).toContain("CommsGroup_Save();");
+	});
+
+	test("only staff who may use the command lift it for everybody", () => {
+		const command = fn(comms, "public Action Comms_OnCommand(");
+		expect(command.indexOf("CheckCommandAccess(")).toBeLessThan(
+			command.indexOf("CommsGroup_OnCommand(command);")
+		);
+	});
+
 	test("a change the plugin makes itself is not sent as a staff action", () => {
 		expect(fn(comms, "static void Comms_OnChange(")).toContain(
 			"if (s_bApplying ||"
