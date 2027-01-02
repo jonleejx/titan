@@ -212,6 +212,8 @@ export function EditHistoryDialog({
 		enabled: open,
 		queryFn: () => api.get<EditHistory>(`/api/social/history/${type}/${id}`),
 		queryKey: ["social", "edit-history", type, id],
+		// It may have been edited since the history was last open.
+		staleTime: 0,
 	});
 	return (
 		<Dialog onOpenChange={onOpenChange} open={open}>

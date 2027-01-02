@@ -2,8 +2,8 @@
 
 // The report forms say what is missing under the field, as every other form
 // does, not in a bubble of the browser that goes away.
-import { expect, test } from "bun:test";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { expect, spyOn, test } from "bun:test";
+import { MutationObserver, QueryClientProvider } from "@tanstack/react-query";
 import {
 	AppRouterContext,
 	type AppRouterInstance,
@@ -16,6 +16,7 @@ import { createQueryClient } from "@/components/providers";
 import { BugReportForm, PlayerReportForm } from "./report-forms";
 
 const SELF_CHECKED = /<form[^>]* noValidate=""/i;
+const LOCKED = /<button[^>]* aria-disabled="true"/;
 
 const html = (form: ReactNode) =>
 	renderToStaticMarkup(
@@ -34,4 +35,31 @@ test.each([
 	expect(page).toMatch(SELF_CHECKED);
 	expect(page.match(/ required=""/g)).toHaveLength(fields);
 	expect(page).not.toContain('aria-invalid="');
+});
+
+// The report's own page takes a moment to open. The form still shows then, and
+// a second press would file the same report again.
+test.each([
+	["player", <PlayerReportForm key="player" userId="player" />],
+	["bug", <BugReportForm key="bug" userId="player" />],
+] as const)("a sent %s report cannot be sent again", (_, form) => {
+	expect(html(form)).not.toMatch(LOCKED);
+	const read = MutationObserver.prototype.getCurrentResult;
+	const sent = spyOn(
+		MutationObserver.prototype,
+		"getCurrentResult"
+	).mockImplementation(function (this: MutationObserver) {
+		return {
+			...read.call(this),
+			data: { number: 1 },
+			isIdle: false,
+			isSuccess: true,
+			status: "success",
+		} as ReturnType<typeof read>;
+	});
+	try {
+		expect(html(form)).toMatch(LOCKED);
+	} finally {
+		sent.mockRestore();
+	}
 });

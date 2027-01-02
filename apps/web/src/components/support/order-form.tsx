@@ -97,6 +97,9 @@ export function OrderForm({
 				`Order #${r.number} placed. Invoice #${r.invoiceNumber} must be paid within 10 days.`,
 		}
 	);
+	// Also once it is sent, until the next page is there: a second press would
+	// send it again.
+	const sending = submit.isPending || submit.isSuccess;
 	return (
 		<form
 			className="space-y-8"
@@ -278,8 +281,8 @@ export function OrderForm({
 					</p>
 				) : null}
 				<div className="flex justify-end">
-					<Button busy={submit.isPending} type="submit">
-						{submit.isPending ? "Placing order…" : "Create order"}
+					<Button busy={sending} type="submit">
+						{sending ? "Placing order…" : "Create order"}
 					</Button>
 				</div>
 			</FieldSet>

@@ -147,7 +147,7 @@ export function ReplyDetail({ data: sent }: { data: ReplyThread }) {
 				</ul>
 			</div>
 			{post.deleted === 0 ? (
-				<>
+				<div className="space-y-4" {...replyOrder.pending}>
 					{below.data.items.length > 1 ? <ReplyBar order={replyOrder} /> : null}
 					<Comments
 						arrange={replyOrder.arrange}
@@ -158,7 +158,7 @@ export function ReplyDetail({ data: sent }: { data: ReplyThread }) {
 						postAuthor={post.author}
 						postId={post.id}
 					/>
-				</>
+				</div>
 			) : null}
 		</div>
 	);

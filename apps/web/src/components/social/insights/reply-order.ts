@@ -1,6 +1,7 @@
 // The order of replies on a post's page (#790): Top (most liked and
 // answered first), Newest or Oldest, and All or only from people you follow.
 // Plain functions (unit-tested).
+import { defineList, oneOf } from "@hype/ui/lib/list-memory";
 import {
 	type CommentThread,
 	groupThreads,
@@ -15,6 +16,14 @@ export const REPLY_SORT_LABEL: Record<ReplySort, string> = {
 	oldest: "Oldest",
 	top: "Top",
 };
+
+/**
+ * What the next post opens with (#1623). Not the filter: replies must not be
+ * missing under a post where nobody asked for that.
+ */
+export const REPLY_LIST = defineList<{ sort: ReplySort }>("post-replies", {
+	sort: oneOf(["top", "newest", "oldest"], "top"),
+});
 
 export const REPLY_FILTER_LABEL: Record<ReplyFilter, string> = {
 	all: "All",

@@ -110,6 +110,9 @@ export function NewTicketForm({
 			success: (r) => `Ticket #${r.number} opened. Staff reply on the ticket.`,
 		}
 	);
+	// Also once it is sent, until the next page is there: a second press would
+	// send it again.
+	const sending = submit.isPending || submit.isSuccess;
 	return (
 		<form
 			noValidate
@@ -189,8 +192,8 @@ export function NewTicketForm({
 					/>
 				) : null}
 				<div className="flex justify-end">
-					<Button busy={submit.isPending} type="submit">
-						{submit.isPending ? "Opening…" : "Open ticket"}
+					<Button busy={sending} type="submit">
+						{sending ? "Opening…" : "Open ticket"}
 					</Button>
 				</div>
 			</FieldGroup>

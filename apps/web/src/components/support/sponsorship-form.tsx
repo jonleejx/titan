@@ -58,6 +58,9 @@ export function YoutubeSponsorshipForm({ userId }: { userId: string }) {
 			success: "Your sponsorship request has been submitted.",
 		}
 	);
+	// Also once it is sent, until the next page is there: a second press would
+	// send it again.
+	const sending = submit.isPending || submit.isSuccess;
 	return (
 		<form
 			noValidate
@@ -140,8 +143,8 @@ export function YoutubeSponsorshipForm({ userId }: { userId: string }) {
 					abusing this feature, you will receive a severe penalty.
 				</div>
 				<div className="flex justify-end">
-					<Button busy={submit.isPending} type="submit">
-						{submit.isPending ? "Submitting…" : "Submit request"}
+					<Button busy={sending} type="submit">
+						{sending ? "Submitting…" : "Submit request"}
 					</Button>
 				</div>
 			</FieldGroup>

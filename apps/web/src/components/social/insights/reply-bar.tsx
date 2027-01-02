@@ -2,6 +2,7 @@
 
 // The bar over a post's replies (#790): sort, the Following filter, and for
 // the post's author "View activity".
+import { useListMemory } from "@hype/ui/hooks/use-list-memory";
 import { useQuery } from "@tanstack/react-query";
 import {
 	ArrowDownUpIcon,
@@ -17,6 +18,7 @@ import { PickMenu } from "./pick-menu";
 import {
 	arrangeThreads,
 	REPLY_FILTER_LABEL,
+	REPLY_LIST,
 	REPLY_SORT_LABEL,
 	type ReplyFilter,
 	type ReplySort,
@@ -26,7 +28,8 @@ import {
 export function useReplyOrder(postId: string, focusId?: string) {
 	const me = useMe();
 	const viewerId = me.data?.user.id;
-	const [sort, setSort] = useState<ReplySort>("top");
+	const list = useListMemory(REPLY_LIST);
+	const { sort } = list.values;
 	const [filter, setFilter] = useState<ReplyFilter>("all");
 	// The same query as the comments under it: one request.
 	const comments = useQuery(commentsQuery(postId, focusId));
@@ -45,8 +48,10 @@ export function useReplyOrder(postId: string, focusId?: string) {
 		arrange,
 		filter,
 		noneFollowed,
+		/** For the element around replies that the server drew. */
+		pending: list.pending,
 		setFilter,
-		setSort,
+		setSort: (next: ReplySort) => list.set({ sort: next }),
 		signedIn: Boolean(viewerId),
 		sort,
 	};

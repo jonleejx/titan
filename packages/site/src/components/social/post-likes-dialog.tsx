@@ -78,6 +78,8 @@ function usePostLikes(postId: string, enabled: boolean) {
 			return page;
 		},
 		queryKey: ["social", "post-likes", postId],
+		// The viewer may have liked the post since the list was last open.
+		staleTime: 0,
 	});
 }
 

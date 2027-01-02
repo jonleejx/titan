@@ -20,20 +20,16 @@ import {
 import { Switch } from "@hype/ui/components/switch";
 import { useIsMobile } from "@hype/ui/hooks/use-mobile";
 import { cn } from "@hype/ui/lib/utils";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckIcon, SlidersHorizontalIcon } from "lucide-react";
 import { type KeyboardEvent, useId, useState } from "react";
-import { api } from "@/lib/api-client";
-import { toast } from "@/lib/toast";
-import { errorToast } from "./feedback";
 import { useViewerGuild } from "./guild-feed";
-import { readOptionsAgain } from "./post-edits";
 import {
 	type AudienceChoice,
 	type ReplySettings,
 	replyChoices,
 } from "./post-options-model";
 import type { FeedPost } from "./types";
+import { useSavedOptions } from "./use-saved-options";
 
 /** The composer's button text: who can reply, at a glance. */
 const SUMMARY: Record<ReplyAudience, string> = {
@@ -163,22 +159,17 @@ function SwitchRow({
  */
 export function PostOptionsPanel<T extends string>({
 	audience,
-	disabled,
 	onChange,
 	value,
 }: {
 	audience?: AudienceChoice<T> | null;
-	disabled?: boolean;
 	onChange: (next: ReplySettings) => void;
 	value: ReplySettings;
 }) {
 	// Only the author sees the panel, so the viewer's guild is the author's.
 	const guild = useViewerGuild();
 	return (
-		<fieldset
-			className="flex min-w-0 flex-col gap-1 disabled:opacity-60"
-			disabled={disabled}
-		>
+		<div className="flex min-w-0 flex-col gap-1">
 			<CheckList
 				label="Who can reply and quote"
 				onChange={(replyAudience) => onChange({ ...value, replyAudience })}
@@ -209,7 +200,7 @@ export function PostOptionsPanel<T extends string>({
 					/>
 				</>
 			) : null}
-		</fieldset>
+		</div>
 	);
 }
 
@@ -307,59 +298,15 @@ export function PostOptionsDialog({
 	onSaved?: (options: PostOptionsResponse["options"]) => void;
 }) {
 	const mobile = useIsMobile();
-	const queryClient = useQueryClient();
-	const allowReactions = post.allowReactions ?? false;
-	const approveReplies = post.approveReplies ?? false;
-	const replyAudience = post.replyAudience ?? "anyone";
-	const only = post.guild?.only ?? null;
-	const [value, setValue] = useState<ReplySettings>({
-		allowReactions,
-		approveReplies,
-		replyAudience,
-	});
-	const [guildOnly, setGuildOnly] = useState(only);
-	// Changed in the edit dialog meanwhile (#1574): start from there.
-	const sent = `${allowReactions} ${approveReplies} ${replyAudience} ${only}`;
-	const [seen, setSeen] = useState(sent);
-	if (seen !== sent) {
-		setSeen(sent);
-		setValue({ allowReactions, approveReplies, replyAudience });
-		setGuildOnly(only);
-	}
-	const save = useMutation({
-		mutationFn: (body: Partial<ReplySettings> & { guildOnly?: boolean }) =>
-			api.patch<PostOptionsResponse>(
-				`/api/social/posts/${post.id}/options`,
-				body
-			),
-		onError: (error, _body, previous) => {
-			if (previous) {
-				setValue(previous.value);
-				setGuildOnly(previous.guildOnly);
-			}
-			errorToast(error, "Couldn't save the post options.");
-		},
-		onMutate: () => ({ guildOnly, value }),
-		onSuccess: ({ options }) => {
-			setValue({
-				allowReactions: options.allowReactions,
-				approveReplies: options.approveReplies,
-				replyAudience: options.replyAudience,
-			});
-			setGuildOnly(options.guildOnly);
-			onSaved?.(options);
-			toast.success("Post options saved");
-			readOptionsAgain(queryClient, post.id);
-		},
-	});
+	const { guildOnly, setGuildOnly, setSettings, settings } = useSavedOptions(
+		post,
+		onSaved
+	);
 	const audience: AudienceChoice<"guild" | "everyone"> | null =
 		guildOnly === null
 			? null
 			: {
-					onChange: (next) => {
-						setGuildOnly(next === "guild");
-						save.mutate({ guildOnly: next === "guild" });
-					},
+					onChange: (next) => setGuildOnly(next === "guild"),
 					options: [
 						{ label: "Guild members", value: "guild" },
 						{ label: "Everyone", value: "everyone" },
@@ -369,16 +316,8 @@ export function PostOptionsDialog({
 	const panel = (
 		<PostOptionsPanel
 			audience={audience}
-			disabled={save.isPending}
-			onChange={(next) => {
-				setValue(next);
-				save.mutate({
-					allowReactions: next.allowReactions,
-					approveReplies: next.approveReplies,
-					replyAudience: next.replyAudience,
-				});
-			}}
-			value={value}
+			onChange={setSettings}
+			value={settings}
 		/>
 	);
 	if (mobile) {

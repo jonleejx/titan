@@ -176,9 +176,12 @@ function ThreadFields({
 		session,
 		thread,
 	});
+	// Also once it is sent, until the next page is there: a second press would
+	// send it again.
+	const sending = mutation.isPending || mutation.isSuccess;
 	const form = useFormErrors();
 	const submitLabel = editing ? "Save changes" : "Create thread";
-	const buttonLabel = mutation.isPending ? "Saving…" : submitLabel;
+	const buttonLabel = sending ? "Saving…" : submitLabel;
 
 	return (
 		<form
@@ -299,7 +302,7 @@ function ThreadFields({
 			)}
 			<SendError error={mutation.error} say={errorMessage} />
 			<div className="flex flex-wrap items-center justify-end gap-2">
-				{drafts?.(mutation.isPending)}
+				{drafts?.(sending)}
 				<Button
 					onClick={() => {
 						onCancel?.();
@@ -310,7 +313,7 @@ function ThreadFields({
 				>
 					Cancel
 				</Button>
-				<Button busy={mutation.isPending} disabled={!ready} type="submit">
+				<Button busy={sending} disabled={!ready} type="submit">
 					{buttonLabel}
 				</Button>
 			</div>

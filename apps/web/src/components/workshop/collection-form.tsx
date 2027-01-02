@@ -112,6 +112,9 @@ export function CollectionForm({ initial }: { initial?: CollectionDetail }) {
 			router.refresh();
 		},
 	});
+	// Also once it is sent, until the next page is there: a second press would
+	// send it again.
+	const sending = save.isPending || save.isSuccess;
 	const back = (
 		editing ? `/workshop/collections/${editing.id}` : "/workshop/collections"
 	) as Route;
@@ -219,7 +222,7 @@ export function CollectionForm({ initial }: { initial?: CollectionDetail }) {
 			{form.summary()}
 			<SendError error={save.error} />
 			<div className="flex flex-wrap gap-2">
-				<Button busy={save.isPending} type="submit">
+				<Button busy={sending} type="submit">
 					{editing ? "Save changes" : "Create collection"}
 				</Button>
 				<Link

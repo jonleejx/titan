@@ -94,6 +94,9 @@ export function PlayerReportForm({
 			success: THANKS,
 		}
 	);
+	// Also once it is sent, until the next page is there: a second press would
+	// send it again.
+	const sending = submit.isPending || submit.isSuccess;
 	return (
 		<form
 			noValidate
@@ -181,8 +184,8 @@ export function PlayerReportForm({
 					penalty.
 				</Disclaimer>
 				<div className="flex justify-end">
-					<Button busy={submit.isPending} type="submit">
-						{submit.isPending ? "Submitting…" : "Submit report"}
+					<Button busy={sending} type="submit">
+						{sending ? "Submitting…" : "Submit report"}
 					</Button>
 				</div>
 			</FieldGroup>
@@ -222,6 +225,9 @@ export function BugReportForm({ userId }: { userId: string }) {
 			success: THANKS,
 		}
 	);
+	// Also once it is sent, until the next page is there: a second press would
+	// send it again.
+	const sending = submit.isPending || submit.isSuccess;
 	return (
 		<form
 			noValidate
@@ -272,8 +278,8 @@ export function BugReportForm({ userId }: { userId: string }) {
 					receive a severe penalty despite reporting it.
 				</Disclaimer>
 				<div className="flex justify-end">
-					<Button busy={submit.isPending} type="submit">
-						{submit.isPending ? "Submitting…" : "Submit report"}
+					<Button busy={sending} type="submit">
+						{sending ? "Submitting…" : "Submit report"}
 					</Button>
 				</div>
 			</FieldGroup>

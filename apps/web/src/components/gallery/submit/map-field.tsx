@@ -93,10 +93,11 @@ export function MapField({
 					onChange={(event) => setText(event.target.value)}
 					onKeyDown={(event) => {
 						if (isSubmitEnter(event)) {
-							// Enter picks the first map; it does not send the form.
+							// Enter picks the first map; it does not send the form. Right
+							// after a letter the list is still that of the text before.
 							event.preventDefault();
 							const [first] = found;
-							if (first) {
+							if (first && text.trim() === q) {
 								onChange(first.name);
 								setText("");
 							}

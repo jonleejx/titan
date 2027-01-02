@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { FeedComment } from "@/components/social/types";
-import { arrangeThreads } from "./reply-order";
+import { arrangeThreads, REPLY_LIST } from "./reply-order";
 
 let minute = 0;
 const comment = (
@@ -86,4 +86,19 @@ describe("reply order", () => {
 		expect(pick()).toEqual(["a", "b"]);
 		expect(pick("cat")).toEqual(["a", "b", "c"]);
 	});
+});
+
+test("the order is kept for the next post; an unknown one is Top", () => {
+	const kept = new Map<string, string>();
+	const store = {
+		getItem: (key: string) => kept.get(key) ?? null,
+		setItem: (key: string, text: string) => {
+			kept.set(key, text);
+		},
+	};
+	REPLY_LIST.save({ sort: "newest" }, store);
+	expect(REPLY_LIST.read(store)).toEqual({ sort: "newest" });
+	kept.set("titan.list.post-replies", '{"sort":"liked"}');
+	expect(REPLY_LIST.read(store)).toEqual({});
+	expect(REPLY_LIST.defaults).toEqual({ sort: "top" });
 });
