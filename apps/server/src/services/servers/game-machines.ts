@@ -66,9 +66,9 @@ export function regionCountry(region: string | null | undefined): string {
 export const GAME_MACHINES: readonly GameMachine[] = [
 	{
 		disk: { gb: 64, sku: "StandardSSD_LRS" },
-		name: "titan-test-1",
-		publicIps: ["20.239.95.250"],
-		region: "eastasia",
+		name: "titan-test-1-my",
+		publicIps: ["85.211.254.66"],
+		region: "malaysiawest",
 		size: "Standard_D2as_v5",
 	},
 	{
