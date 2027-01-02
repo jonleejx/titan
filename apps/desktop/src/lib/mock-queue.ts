@@ -1,6 +1,7 @@
 // Browser mock of the Rust install queue (content/queue.rs): one pack at a
 // time, Cancel all empties what waits, and the first page asks it to update
 // the outdated packs when auto-update is on, as the app does at start.
+// `?mock=slow-queue`: the page hears late which pack installs (#6985).
 import type { QueueOutcome, QueueView } from "./install-queue";
 import { LATE } from "./mock-late";
 import type { Commands, Events, InstallReport, PackView } from "./types";
@@ -35,8 +36,13 @@ const MISSED_DAMAGE: QueueOutcome[] = [
 	},
 ];
 
+/** How late `slow-queue` is, in ms: shorter than a pack takes. */
+const LATE_VIEW = 2500;
+
 export function createQueueMock(deps: {
 	autoUpdate: () => boolean;
+	/** Cancels the pack's job. */
+	cancel: (key: string) => unknown;
 	emit: Emit;
 	install: (key: string, mode?: Mode) => Promise<InstallReport>;
 	packs: PackView[];
@@ -52,7 +58,14 @@ export function createQueueMock(deps: {
 		queued: waiting.map((item) => item.key),
 		running,
 	});
-	const announce = () => deps.emit("content://queue", view());
+	const slow = deps.scenarios.has("slow-queue");
+	const announce = () => {
+		if (slow) {
+			setTimeout(() => deps.emit("content://queue", view()), LATE_VIEW);
+		} else {
+			deps.emit("content://queue", view());
+		}
+	};
 
 	async function drain() {
 		draining = true;
@@ -108,18 +121,27 @@ export function createQueueMock(deps: {
 		{
 			[K in keyof Commands]: (
 				args: Commands[K]["args"]
-			) => Commands[K]["result"];
+			) => Commands[K]["result"] | Promise<Commands[K]["result"]>;
 		},
 		"drop_installs" | "enqueue_installs" | "install_queue"
 	> = {
 		drop_installs: ({ keys }) => {
 			const kept = keys ? waiting.filter((w) => !keys.includes(w.key)) : [];
 			waiting.splice(0, waiting.length, ...kept);
+			if (running && (!keys || keys.includes(running))) {
+				deps.cancel(running);
+			}
 			announce();
 			return view();
 		},
-		enqueue_installs: ({ fresh, keys }) =>
-			push(keys.map((key) => ({ auto: null, fresh, key }))),
+		enqueue_installs: async ({ fresh, keys }) => {
+			const now = push(keys.map((key) => ({ auto: null, fresh, key })));
+			if (slow) {
+				await new Promise((done) => setTimeout(done, LATE_VIEW));
+				return view();
+			}
+			return now;
+		},
 		install_queue: () => {
 			if (!autoStarted && deps.autoUpdate()) {
 				autoStarted = true;

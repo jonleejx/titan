@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use tauri::Listener;
@@ -57,6 +58,58 @@ fn cancel_all_empties_the_waiting_packs() {
     lane.drop_waiting(None);
     assert_eq!(lane.view().queued, Vec::<String>::new());
     assert_eq!(lane.view().running.as_deref(), Some("core"));
+}
+
+/// Undo right after the fresh copy starts: the first pack has left the queue
+/// and its job has not begun (#6985).
+#[tokio::test]
+async fn a_pack_stopped_before_its_job_begins_is_not_installed() {
+    let site = Site::start().await;
+    let Player { dir, state, .. } = Player::new(&site);
+    let app = tauri::test::mock_app();
+    app.manage(state);
+    app.manage(Queue::default());
+    let app = app.handle();
+    let queue = app.state::<Queue>();
+    let packs = [("core", "1", &[("a.txt", "a")]), ("hud", "1", &[("b.txt", "b")]), ("maps", "1", &[("c.txt", "c")])];
+    site.publish_as(&packs.map(|(key, version, files)| (key, version, &files[..])), "tf");
+
+    queue.lane().push([fresh("core"), fresh("hud"), item("maps")]);
+    let (handle, pressed) = (app.clone(), AtomicBool::new(false));
+    app.listen(EVENT_QUEUE, move |event| {
+        if event.payload().contains(r#""running":"core""#) && !pressed.swap(true, Ordering::SeqCst) {
+            assert!(handle.state::<AppState>().running_jobs().is_empty(), "no job to cancel yet");
+            let left = stop_installs(&handle, Some(&["core".to_owned(), "hud".to_owned()]));
+            assert_eq!(left.queued, ["maps"]);
+        }
+    });
+    drain(app.clone()).await;
+    let custom = dir.path().join("tf/custom");
+    assert!(!custom.join("titan-core").exists() && !custom.join("titan-hud").exists());
+    assert!(custom.join("titan-maps/c.txt").is_file(), "the other pack goes on");
+
+    queue.lane().push([item("core")]);
+    drain(app.clone()).await;
+    assert!(custom.join("titan-core/a.txt").is_file(), "asked for again");
+}
+
+#[tokio::test]
+async fn a_stop_cancels_the_installing_pack_only_when_it_is_meant() {
+    let site = Site::start().await;
+    let Player { state, .. } = Player::new(&site);
+    let app = tauri::test::mock_app();
+    app.manage(state);
+    app.manage(Queue::default());
+    let app = app.handle();
+    let (state, queue) = (app.state::<AppState>(), app.state::<Queue>());
+    queue.lane().push([item("core"), item("maps")]);
+    queue.lane().next();
+    let job = state.begin_job(&job_key("core")).expect("job");
+    stop_installs(app, Some(&["maps".to_owned()]));
+    assert!(!job.token.is_cancelled() && !queue.is_stopped("core"));
+    assert_eq!(queue.lane().view(), QueueView { queued: Vec::new(), running: Some("core".into()) });
+    stop_installs(app, None);
+    assert!(job.token.is_cancelled() && queue.is_stopped("core") && !queue.is_stopped("maps"));
 }
 
 /// Update all, then an uninstall of a pack that still waits (#3780).

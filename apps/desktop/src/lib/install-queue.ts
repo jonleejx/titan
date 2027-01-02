@@ -53,7 +53,7 @@ export interface QueueOutcome {
 export interface QueueCommands {
 	/** The progress of every pack being installed, verified or repaired. */
 	content_progress: { args: undefined; result: ProgressEvent[] };
-	/** Takes packs that have not started out (all of them without `keys`). */
+	/** Stops these packs, the one installing too (all of them without `keys`). */
 	drop_installs: { args: { keys?: string[] }; result: QueueView };
 	/** These packs, one at a time, after any already queued. */
 	enqueue_installs: {

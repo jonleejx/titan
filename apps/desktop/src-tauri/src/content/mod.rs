@@ -418,12 +418,15 @@ async fn install_pack<R: Runtime>(
 ) -> AppResult<InstallReport> {
     let guard = state.begin_job(&job_key(key))?;
     log::info!("content {key}: {mode:?} started");
-    moved::set_uninstalled(state, key, false).await?;
-    let result = run_install(app, state, key, mode, &guard.token, None).await;
-    if matches!(result, Err(AppError::Cancelled)) {
-        if let Some(queue) = app.try_state::<queue::Queue>() {
-            queue.decline(key);
-        }
+    let queue = app.try_state::<queue::Queue>();
+    let result = if queue.as_ref().is_some_and(|queue| queue.is_stopped(key)) {
+        Err(AppError::Cancelled)
+    } else {
+        moved::set_uninstalled(state, key, false).await?;
+        run_install(app, state, key, mode, &guard.token, None).await
+    };
+    if let (Err(AppError::Cancelled), Some(queue)) = (&result, queue) {
+        queue.decline(key);
     }
     finish(app, key, &result);
     result

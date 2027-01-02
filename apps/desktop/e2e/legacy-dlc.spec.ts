@@ -90,6 +90,27 @@ test.describe("old Titan 2 DLC", () => {
 		expect(problems).toEqual([]);
 	});
 
+	test("Undo before the page knows which pack installs stops it too (#6985)", async ({
+		page,
+	}) => {
+		const problems = watch(page);
+		await open(page, "content", ["legacy-dlc", "no-auto-update", "slow-queue"]);
+		// The first pack is on its way; the page hears of the queue only later.
+		await expect(
+			page.getByRole("progressbar", { name: /Titan Core/u })
+		).toBeVisible();
+		await page.getByRole("button", { name: "Undo" }).click();
+		await expect(
+			page.getByText("Moved the old Titan 2 DLC back to tf/custom")
+		).toBeVisible();
+		await expect(page.getByRole("progressbar")).toHaveCount(0);
+		await expect(
+			page.getByRole("button", { name: "Titan Core: install" })
+		).toBeVisible();
+		expect(await page.evaluate(leftToFetch)).toBeNull();
+		expect(problems).toEqual([]);
+	});
+
 	test("a copy that was cut off asks only for the packs that are left (#5649)", async ({
 		page,
 	}) => {

@@ -88,9 +88,8 @@ export function mockListen<E extends keyof Events>(
  * - `portable`: the portable launcher (#961): its data folder and the
  *   launcher-links switch in Settings.
  * More are in the file they belong to: mock-ban, mock-blocks, mock-connection, mock-custom,
- * mock-favorites, mock-game, mock-gamebanana, mock-legacy, mock-mods,
- * mock-notices, mock-packs, mock-settings, mock-shell, mock-site,
- * mock-sounds, mock-updates.
+ * mock-favorites, mock-game, mock-gamebanana, mock-legacy, mock-mods, mock-notices, mock-packs,
+ * mock-queue, mock-settings, mock-shell, mock-site, mock-sounds, mock-updates.
  */
 const scenarios = new Set(
 	typeof window === "undefined"
@@ -315,6 +314,7 @@ const signedIn = createAccountMock(scenarios, mockError, {
 const servers = createFavoritesMock(scenarios, mockError, settings, emit);
 const queue = createQueueMock({
 	autoUpdate: () => settings.autoUpdateContent,
+	cancel: (key) => impl.cancel_content_operation({ key }),
 	emit,
 	install: async (key, mode) => await impl.install_content_pack({ key, mode }),
 	packs,

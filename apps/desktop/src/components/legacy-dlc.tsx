@@ -15,7 +15,6 @@ import {
 } from "../lib/fresh-copy";
 import { keys, useCommand, useContent, useLegacy } from "../lib/queries";
 import { saveChoice, savedText } from "../lib/saved-choice";
-import { call } from "../lib/tauri";
 import type { LegacyCleanup } from "../lib/types";
 import { useInstalls } from "./install-provider";
 
@@ -96,7 +95,7 @@ export function LegacyDlc() {
 	const [hidden, setHidden] = useState<string | null>(null);
 	const tried = useRef(false);
 	const fresh = useFreshContent();
-	const { drop, running } = useInstalls();
+	const { drop } = useInstalls();
 	const remove = useCommand("remove_legacy_content", INVALIDATE, {
 		success: (r) => {
 			keepMove(r);
@@ -129,10 +128,6 @@ export function LegacyDlc() {
 		const left = stopFreshCopy();
 		if (left.length > 0) {
 			drop(left);
-		}
-		if (running && left.includes(running)) {
-			// One that has just ended has nothing left to stop.
-			call("cancel_content_operation", { key: running }).catch(() => undefined);
 		}
 		restore.mutate({ backup });
 	};

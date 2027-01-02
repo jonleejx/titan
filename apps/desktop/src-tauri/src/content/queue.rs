@@ -11,6 +11,7 @@
 //! what a mod, a sound or a backup has to tell ([`late`]).
 
 pub mod late;
+mod stop;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Mutex;
@@ -21,6 +22,7 @@ use tauri::{AppHandle, Emitter, Manager, Runtime, State};
 
 pub use super::auto_update::spawn_auto_update;
 use self::late::Late;
+use self::stop::stop_installs;
 use super::manifest::{is_valid_key, InstallMode};
 use super::moved::MovedPack;
 pub use super::report::spawn_report;
@@ -147,6 +149,8 @@ pub struct QueueView {
 struct Lane {
     waiting: VecDeque<Item>,
     running: Option<Item>,
+    /// The player stopped the installing pack, maybe before its job began.
+    stopped: bool,
     draining: bool,
     /// A page is loaded and listening.
     page: bool,
@@ -239,6 +243,7 @@ impl Lane {
     fn next(&mut self) -> Option<Item> {
         let next = self.waiting.pop_front();
         self.running.clone_from(&next);
+        self.stopped = false;
         if next.is_none() {
             self.draining = false;
         }
@@ -446,11 +451,10 @@ pub fn enqueue_installs(app: AppHandle, keys: Vec<String>, fresh: Option<bool>) 
     Ok(push(&app, keys.into_iter().map(|key| Item { fresh, ..Item::new(key) }).collect()))
 }
 
-/// Takes packs that have not started out of the queue (all of them without
-/// `keys`); Cancel all then cancels the running one.
+/// Stops queued packs, the one installing too (all of them without `keys`).
 #[tauri::command]
 pub fn drop_installs(app: AppHandle, keys: Option<Vec<String>>) -> QueueView {
-    drop_waiting(&app, keys.as_deref())
+    stop_installs(&app, keys.as_deref())
 }
 
 /// The queue for a page that just loaded, and the results it missed.
