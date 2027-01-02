@@ -19,6 +19,7 @@ import { TradeScore } from "@/components/trade-reputation/trade-score";
 import { api } from "@/lib/api-client";
 import { countLabel } from "@/lib/format";
 import type { TradeStatus } from "../types";
+import { offerHref } from "../use-linked-offer";
 import { UserChip } from "../user-chip";
 import { BOARD_HREF } from "./board-query";
 import {
@@ -161,9 +162,7 @@ function OffersReceived({
 							<span className="ml-auto inline-flex items-center gap-1.5">
 								<Link
 									className="text-sm underline underline-offset-2"
-									href={
-										offer.status === "pending" ? "/trading" : "/trading/history"
-									}
+									href={offerHref(offer.id, offer.status !== "pending")}
 								>
 									{offer.status === "pending"
 										? `Answer offer #${offer.ref}`

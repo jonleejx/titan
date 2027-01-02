@@ -191,7 +191,7 @@ export function ItemListings({
 					onSellNow: (inventoryItemId, minPrice) =>
 						market.sellNow.mutate({ inventoryItemId, minPrice }),
 					onTrade: (listing, give) =>
-						trade.mutate({
+						trade.mutateAsync({
 							give,
 							id: listing.id,
 							wear: listing.item?.wear?.percent,

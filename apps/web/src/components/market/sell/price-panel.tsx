@@ -17,6 +17,7 @@ import {
 	fetchItemViewer,
 } from "../browse/market-api";
 import { type PriceSuggestion, suggestedPrices } from "../browse/price-words";
+import { BlockError } from "../item-market/block-state";
 import type { MarketItem } from "../types";
 import { MARKET_KEY } from "../use-market-action";
 import { feeWords } from "./sell-now-offer";
@@ -46,10 +47,20 @@ export function useItemQuote(itemId: string | undefined, enabled: boolean) {
 		queryKey: [...key, "me"],
 	});
 	const lastSale = sales.data?.items.find((s) => s.price > 0) ?? null;
+	// A read that failed is not "None": the seller would price it blind.
+	const failed = [summary, sales].filter(
+		(query) => query.data === undefined && query.error
+	);
 	return {
+		error: failed[0]?.error ?? null,
 		lastSale,
 		loading: on && (summary.isPending || sales.isPending),
 		lowest: summary.data?.lowestListing ?? null,
+		retry: () => {
+			for (const query of failed) {
+				query.refetch();
+			}
+		},
 		/** The highest buy order of ANOTHER player: what "Sell now" pays. */
 		sellNow: viewer.data?.sellNow ?? null,
 		topOrder: summary.data?.topOrder ?? null,
@@ -122,42 +133,55 @@ export function SellPricePanel({
 	const { sellNow } = quote;
 	return (
 		<div className="space-y-2">
-			<dl className="grid grid-cols-3 gap-2">
-				<Quote
-					label={t("Lowest listing")}
-					value={
-						quote.lowest === null ? none : <QuoteCredits cents={quote.lowest} />
-					}
+			{quote.error ? (
+				<BlockError
+					className="bg-tint"
+					error={quote.error}
+					onRetry={quote.retry}
+					title={t("Couldn't load the market numbers")}
 				/>
-				<Quote
-					label={t("Highest buy order")}
-					value={
-						quote.topOrder === null ? (
-							none
-						) : (
-							<QuoteCredits cents={quote.topOrder} />
-						)
-					}
-				/>
-				<Quote
-					label={t("Last sale")}
-					note={
-						quote.lastSale ? (
-							<RelativeTime
-								date={quote.lastSale.soldAt}
-								prefix={quote.lastSale.approximate ? "about" : undefined}
-							/>
-						) : undefined
-					}
-					value={
-						quote.lastSale ? (
-							<QuoteCredits cents={quote.lastSale.price} />
-						) : (
-							none
-						)
-					}
-				/>
-			</dl>
+			) : (
+				<dl className="grid grid-cols-3 gap-2">
+					<Quote
+						label={t("Lowest listing")}
+						value={
+							quote.lowest === null ? (
+								none
+							) : (
+								<QuoteCredits cents={quote.lowest} />
+							)
+						}
+					/>
+					<Quote
+						label={t("Highest buy order")}
+						value={
+							quote.topOrder === null ? (
+								none
+							) : (
+								<QuoteCredits cents={quote.topOrder} />
+							)
+						}
+					/>
+					<Quote
+						label={t("Last sale")}
+						note={
+							quote.lastSale ? (
+								<RelativeTime
+									date={quote.lastSale.soldAt}
+									prefix={quote.lastSale.approximate ? "about" : undefined}
+								/>
+							) : undefined
+						}
+						value={
+							quote.lastSale ? (
+								<QuoteCredits cents={quote.lastSale.price} />
+							) : (
+								none
+							)
+						}
+					/>
+				</dl>
+			)}
 			{sellNow === null ? null : (
 				<div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-brand/15 px-3 py-2.5">
 					<ConfirmButton

@@ -1,6 +1,6 @@
 "use client";
 
-import type { SupplyPage } from "@hype/contracts/supply";
+import type { SupplyOffer, SupplyPage } from "@hype/contracts/supply";
 import { Button } from "@hype/ui/components/button";
 import { Skeleton } from "@hype/ui/components/skeleton";
 import { cn } from "@hype/ui/lib/utils";
@@ -13,6 +13,7 @@ import { QueryError } from "@/components/site/query-state";
 import { BuyDialog } from "./buy-dialog";
 import { useLimitedOffers } from "./hooks";
 import { OfferCard } from "./offer-card";
+import { pickedOffer } from "./picked-offer";
 
 const STORE = "/supply" as Route;
 
@@ -39,14 +40,14 @@ export function LimitedOffersShelf({
 	className?: string;
 }) {
 	const { data: page, error, refetch } = useLimitedOffers(initial);
-	const [selectedId, setSelectedId] = useState<string | null>(null);
+	const [picked, setPicked] = useState<SupplyOffer | null>(null);
 	const reload = () => {
 		refetch();
 	};
-	if (page && page.offers.length === 0) {
+	// The last offer can sell out under an open order window, which stays.
+	if (page && page.offers.length === 0 && !picked) {
 		return null;
 	}
-	const selected = page?.offers.find((o) => o.id === selectedId) ?? null;
 	return (
 		<section
 			aria-labelledby="limited-offers-title"
@@ -99,15 +100,15 @@ export function LimitedOffersShelf({
 								key={offer.id}
 								offer={offer}
 								onExpire={reload}
-								onOrder={(o) => setSelectedId(o.id)}
+								onOrder={setPicked}
 								serverNow={page.now}
 							/>
 						))}
 					</div>
 					<BuyDialog
 						callbackURL={callbackURL}
-						offer={selected}
-						onClose={() => setSelectedId(null)}
+						offer={pickedOffer(page.offers, picked)}
+						onClose={() => setPicked(null)}
 						serverNow={page.now}
 					/>
 				</>

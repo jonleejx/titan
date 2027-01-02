@@ -4,7 +4,12 @@
 // until the offer is there.
 import { describe, expect, test } from "bun:test";
 
-import { linkedOfferStep, MAX_OFFERS_READ } from "./use-linked-offer";
+import {
+	linkedOfferId,
+	linkedOfferStep,
+	MAX_OFFERS_READ,
+	offerHref,
+} from "./use-linked-offer";
 
 const ID = "65a1b2c3d4e5f60718293a4b";
 const others = (count: number) =>
@@ -72,5 +77,19 @@ describe("the offer an address names", () => {
 
 	test("a very long list is not loaded whole", () => {
 		expect(linkedOfferStep(ID, others(MAX_OFFERS_READ), pages)).toBe("stop");
+	});
+});
+
+// "Answer offer #12" on a trade post opened the top of the list.
+describe("the link to one offer", () => {
+	test("names the offer to the list it opens", () => {
+		for (const [answered, page] of [
+			[false, "/trading"],
+			[true, "/trading/history"],
+		] as const) {
+			const url = new URL(offerHref(ID, answered), "https://titan.tf");
+			expect(url.pathname).toBe(page);
+			expect(linkedOfferId(url)).toBe(ID);
+		}
 	});
 });

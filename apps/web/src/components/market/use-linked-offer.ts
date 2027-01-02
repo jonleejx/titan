@@ -9,13 +9,20 @@ import { TRADING_PAGES } from "@/config/trading-pages";
 const OFFER_HASH = /^#trade-([a-f0-9]{24})$/u;
 const OFFER_ID = /^[a-f0-9]{24}$/u;
 
+/** The link to one offer: among those that wait for an answer, or in the history. */
+export const offerHref = (id: string, answered: boolean) =>
+	`${TRADING_PAGES[answered ? "history" : "received"].path}#trade-${id}` as Route;
+
 /** The offer that the address names, or null. */
-function linkedOfferId(): string | null {
-	const [, linked] = OFFER_HASH.exec(window.location.hash) ?? [];
+export function linkedOfferId({
+	hash,
+	search,
+}: Pick<Location, "hash" | "search">): string | null {
+	const [, linked] = OFFER_HASH.exec(hash) ?? [];
 	if (linked) {
 		return linked;
 	}
-	const asked = new URLSearchParams(window.location.search).get("offer");
+	const asked = new URLSearchParams(search).get("offer");
 	return asked && OFFER_ID.test(asked) ? asked : null;
 }
 
@@ -91,7 +98,7 @@ export function useLinkedOffer(
 	const asked = useRef<object | null>(null);
 	const done = useRef<object | null>(null);
 	useEffect(() => {
-		const look = () => setLinked({ id: linkedOfferId() });
+		const look = () => setLinked({ id: linkedOfferId(window.location) });
 		look();
 		window.addEventListener("hashchange", look);
 		return () => window.removeEventListener("hashchange", look);
@@ -125,7 +132,7 @@ export function useLinkedOffer(
 		if (step === "show") {
 			document.getElementById(anchor)?.scrollIntoView({ block: "center" });
 		} else if (step === "history") {
-			router.replace(`${TRADING_PAGES.history.path}#${anchor}` as Route);
+			router.replace(offerHref(id, true));
 		}
 	}, [
 		answered,

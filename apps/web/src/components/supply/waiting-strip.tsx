@@ -5,9 +5,10 @@ import { Button } from "@hype/ui/components/button";
 import { TruckIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
+import { SignInLink } from "@/components/site/sign-in-link";
 import { countLabel } from "@/lib/format";
-import { steamSignInUrl } from "@/lib/steam-sign-in";
 
 import { TimeLeft } from "./time-left";
 
@@ -26,6 +27,7 @@ export function WaitingStrip({
 	signedIn: boolean;
 	onArrive: () => void;
 }) {
+	const pathname = usePathname();
 	if (!signedIn) {
 		return (
 			<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card px-4 py-3">
@@ -35,7 +37,7 @@ export function WaitingStrip({
 				</p>
 				<Button
 					nativeButton={false}
-					render={<a href={steamSignInUrl("/supply")} />}
+					render={<SignInLink callbackURL={pathname} />}
 					size="sm"
 				>
 					Sign in

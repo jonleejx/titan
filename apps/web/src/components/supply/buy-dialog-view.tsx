@@ -294,7 +294,7 @@ function OrderButton({
 
 export interface BuyDialogProps {
 	/** Where signing in returns to. */
-	callbackURL?: string;
+	callbackURL: string;
 	offer: SupplyOffer | null;
 	onClose: () => void;
 	/** `now` of the response that carried the offer. */
@@ -310,7 +310,7 @@ export function BuyDialogView({
 	offer,
 	serverNow,
 	onClose,
-	callbackURL = "/supply",
+	callbackURL,
 }: BuyDialogProps) {
 	const { data: me } = useMe();
 	const [gift, setGift] = useState(false);

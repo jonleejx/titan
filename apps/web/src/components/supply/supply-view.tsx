@@ -37,6 +37,7 @@ import { splitDaily } from "./daily-split";
 import { useSupplyPage } from "./hooks";
 import { MyOrders } from "./my-orders";
 import { OfferGrid } from "./offer-grid";
+import { orderReturnPath, pickedOffer } from "./picked-offer";
 import { SectionTitle } from "./section-title";
 import { ExpPacksShelf, GiftsShelf, Shelf } from "./standing-shelves";
 import { supplyPageAt, supplyTabAt, supplyTabs } from "./supply-tabs";
@@ -269,15 +270,13 @@ export function SupplyView({
 	// From the server's answer, so the first render matches on both sides.
 	const signedIn = Boolean(page?.waiting);
 	useOwnedAfterArrival(page?.waiting?.count ?? 0);
-	const [selectedId, setSelectedId] = useState<string | null>(
-		() => offerOf(initial?.offers, item)?.id ?? null
+	const pathname = usePathname();
+	const [picked, setPicked] = useState<SupplyOffer | null>(() =>
+		offerOf(initial?.offers, item)
 	);
 	const reload = () => {
 		refetch();
 	};
-	// Always the offer as the server last described it (price, stock, state).
-	const selected = page?.offers.find((o) => o.id === selectedId) ?? null;
-	const order = (offer: SupplyOffer) => setSelectedId(offer.id);
 	return (
 		<PageContainer className="space-y-8">
 			<div className="space-y-4">
@@ -310,13 +309,14 @@ export function SupplyView({
 				<>
 					<SupplyTabs
 						onExpire={reload}
-						onOrder={order}
+						onOrder={setPicked}
 						page={page}
 						signedIn={signedIn}
 					/>
 					<BuyDialog
-						offer={selected}
-						onClose={() => setSelectedId(null)}
+						callbackURL={orderReturnPath(pathname, page.offers, picked)}
+						offer={pickedOffer(page.offers, picked)}
+						onClose={() => setPicked(null)}
 						serverNow={page.now}
 					/>
 				</>

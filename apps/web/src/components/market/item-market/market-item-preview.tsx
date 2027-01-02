@@ -75,10 +75,12 @@ export function MarketItemPreview({
 			toast.success(
 				`Your ${plainText(sample.item.name)} was sold for ${formatCredits(minPrice, { unit: true })}.`
 			),
-		onTrade: (listing) =>
+		onTrade: (listing) => {
 			toast.success(
 				`Traded. ${plainText(listing.item?.name ?? "The item")} is yours.`
-			),
+			);
+			return Promise.resolve();
+		},
 		pending: false,
 		sales: shown({ items: sample.sales }),
 		summary: shown(sample.summary),

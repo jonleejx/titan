@@ -12,6 +12,7 @@ import { useState } from "react";
 import { BuyDialog } from "@/components/supply/buy-dialog";
 import { splitDaily } from "@/components/supply/daily-split";
 import { useSupplyPage } from "@/components/supply/hooks";
+import { pickedOffer } from "@/components/supply/picked-offer";
 import { api } from "@/lib/api-client";
 import { livePoll } from "@/lib/query-policy";
 
@@ -87,10 +88,8 @@ export function ShopShelves({
 	const front = query.data;
 	const supply = useSupplyPage(initial.supply);
 	const page = supply.data;
-	const [orderId, setOrderId] = useState<string | null>(null);
+	const [ordered, setOrdered] = useState<SupplyOffer | null>(null);
 	const drop = page ? (splitDaily(page).drop?.current ?? []) : [];
-	// Always the offer as the server last described it (price, stock, state).
-	const ordered = page?.offers.find((o) => o.id === orderId) ?? null;
 	const reloadDrop = () => {
 		supply.refetch();
 	};
@@ -128,7 +127,7 @@ export function ShopShelves({
 				<DropShelf
 					offers={drop}
 					onExpire={reloadDrop}
-					onOrder={(offer: SupplyOffer) => setOrderId(offer.id)}
+					onOrder={setOrdered}
 					page={page}
 				/>
 			) : null}
@@ -141,8 +140,8 @@ export function ShopShelves({
 			{page ? (
 				<BuyDialog
 					callbackURL="/shop"
-					offer={ordered}
-					onClose={() => setOrderId(null)}
+					offer={pickedOffer(page.offers, ordered)}
+					onClose={() => setOrdered(null)}
 					serverNow={page.now}
 				/>
 			) : null}

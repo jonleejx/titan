@@ -51,7 +51,7 @@ export interface ItemMarketProps {
 	onCancelOrder: (order: BuyOrder) => void;
 	onPlaceOrder: (body: PlaceBuyOrderBody) => Promise<unknown>;
 	onSellNow: (inventoryItemId: string, minPrice: number) => void;
-	onTrade: (listing: Listing, give: string[]) => void;
+	onTrade: (listing: Listing, give: string[]) => Promise<unknown>;
 	/** A buy order, sale or trade request is on its way. */
 	pending: boolean;
 	sales: Block<{ items: SaleRecord[] }>;
@@ -208,9 +208,13 @@ export function MarketItemView({
 			{viewer && tradeMounted ? (
 				<TradeForItDialog
 					listing={trading}
-					onConfirm={(listing, give) => {
-						market.onTrade(listing, give);
-						setTrading(null);
+					onConfirm={async (listing, give) => {
+						try {
+							await market.onTrade(listing, give);
+							setTrading(null);
+						} catch {
+							// The toast says why; the picked copies stay.
+						}
 					}}
 					onOpenChange={(open) => {
 						if (!open) {
