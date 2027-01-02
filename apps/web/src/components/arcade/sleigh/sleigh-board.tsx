@@ -103,7 +103,7 @@ function Champions({ champions }: { champions: readonly SleighChampion[] }) {
 	return champions.length > 0 ? (
 		<div className="space-y-2">
 			<h3 className="font-bold">Champions</h3>
-			<ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+			<ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
 				{champions.map(({ player, score, year }) => (
 					<li
 						className="flex items-center gap-3 rounded-xl bg-tint px-3 py-2.5"
