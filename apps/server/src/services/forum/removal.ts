@@ -60,19 +60,23 @@ export const threadUpdateLog = (
  * Takes the notifications of a deleted thread, or of one comment and the
  * replies under it, out of every inbox, as the feed does (#4427). An award and
  * the word that staff removed something stay. What our Discord channel shows of
- * them is taken back too (#6871).
+ * them, the replies under it included, is taken back too (#6871).
  */
 export async function dropNotices(
 	threadId: ObjectId,
 	session: ClientSession,
 	commentId?: ObjectId
 ): Promise<void> {
-	const replies = commentId
-		? await ForumCommentModel.find({ parentId: commentId }, { _id: 1 })
-				.session(session)
-				.lean<{ _id: ObjectId }[]>()
-		: [];
-	const ids = [commentId, ...replies.map((reply) => reply._id)].map(String);
+	const replies = await ForumCommentModel.find(
+		commentId ? { parentId: commentId } : { threadId },
+		{ _id: 1 }
+	)
+		.session(session)
+		.lean<{ _id: ObjectId }[]>();
+	const ids = replies.map((reply) => String(reply._id));
+	if (commentId) {
+		ids.push(String(commentId));
+	}
 	await NotificationModel.deleteMany(
 		{
 			"payload.threadId": String(threadId),
@@ -83,9 +87,10 @@ export async function dropNotices(
 	);
 	await withdrawPosts(
 		"forum",
-		commentId
-			? ids.map((id) => `comment:${id}`)
-			: [`thread:${String(threadId)}`],
+		[
+			...(commentId ? [] : [`thread:${String(threadId)}`]),
+			...ids.map((id) => `comment:${id}`),
+		],
 		session
 	);
 }

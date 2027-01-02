@@ -136,7 +136,13 @@ test("a removed reply or thread is taken back from Discord (#6871)", async () =>
 	await deleteComment(author, top.comment.id);
 	expect(await states()).toEqual(["sent", "withdrawing", "withdrawn", "sent"]);
 	await deleteThread(author, id);
-	expect((await states())[0]).toBe("withdrawing");
+	// The replies under the thread go with it.
+	expect(await states()).toEqual([
+		"withdrawing",
+		"withdrawing",
+		"withdrawn",
+		"withdrawing",
+	]);
 });
 
 test("a comment nobody sees takes no likes (#4477)", async () => {

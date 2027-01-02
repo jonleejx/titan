@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import {
 	BlockModel,
+	DiscordFeedPostModel,
 	mongoose,
 	NotificationModel,
 	PostModel,
@@ -267,6 +268,43 @@ describe("who hears about a reply", () => {
 		await deletePost(author, postId);
 		expect(await left(fan)).toEqual([]);
 		expect(await left(author)).toEqual([other]);
+	});
+
+	test("a removed post is taken back from Discord with its comments (#6871)", async () => {
+		const author = await viewer("dc-op");
+		const fan = await viewer("dc-fan");
+		const { postId } = await createPost(author, "gone");
+		const { postId: other } = await createPost(author, "stays");
+		const { comment: top } = await addComment(fan, postId, "top");
+		const { comment: reply } = await addComment(author, postId, "re", top.id);
+		const { comment: kept } = await addComment(fan, other, "elsewhere");
+		await DiscordFeedPostModel.deleteMany({});
+		await DiscordFeedPostModel.insertMany(
+			[
+				`post:${postId}`,
+				`comment:${top.id}`,
+				`comment:${reply.id}`,
+				`post:${other}`,
+				`comment:${kept.id}`,
+			].map((key) => ({
+				feed: "activity" as const,
+				key,
+				messageId: "42",
+				staleAt: new Date(Date.now() + 60_000),
+				state: "sent" as const,
+			}))
+		);
+		const taken = async () =>
+			(await DiscordFeedPostModel.find({ state: "withdrawing" }).lean())
+				.map((row) => row.key)
+				.toSorted();
+
+		await deleteComment(author, reply.id);
+		expect(await taken()).toEqual([`comment:${reply.id}`]);
+		await deletePost(author, postId);
+		expect(await taken()).toEqual(
+			[`post:${postId}`, `comment:${top.id}`, `comment:${reply.id}`].toSorted()
+		);
 	});
 
 	test("nobody hears of a comment or a like by a player they blocked", async () => {

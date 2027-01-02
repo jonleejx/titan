@@ -360,6 +360,33 @@ describe("taking a post back (#6871)", () => {
 		expect(await takeBackPosts(later)).toBe(0);
 	});
 
+	test("one removed while Discord still takes it is deleted right after", async () => {
+		const unavailable = Response.json({}, { status: 503 });
+		const sent = Response.json({ id: "42" });
+		const { calls, fetchImpl } = discord(0, sent, unavailable);
+		const target: FeedTarget = { kind: "webhook", url: WEBHOOK };
+		const deps = { fetchImpl, now: NOW, target };
+		const removedOnTheWay = (key: string) => ({
+			...deps,
+			fetchImpl: async (url: string, init: RequestInit) => {
+				await withdraw(key);
+				return await fetchImpl(url, init);
+			},
+		});
+		await postToFeed("events", "a", card(), {}, removedOnTheWay("a"));
+		expect(await rowOf("a")).toMatchObject({
+			messageId: "42",
+			state: "withdrawing",
+		});
+		// Discord did not take this one: it is not tried again.
+		await postToFeed("events", "b", card(), {}, removedOnTheWay("b"));
+		expect((await rowOf("b"))?.state).toBe("withdrawn");
+
+		expect(await takeBackPosts({ ...deps, now: after(MINUTE) })).toBe(1);
+		expect((await rowOf("a"))?.state).toBe("withdrawn");
+		expect(calls.filter((c) => c.method === "DELETE")).toHaveLength(1);
+	});
+
 	test("a busy Discord is asked again, a waiting post is never sent", async () => {
 		const busy = () =>
 			Response.json({}, { headers: { "retry-after": "30" }, status: 429 });

@@ -205,6 +205,37 @@ async function sendRow(
 	return { outcome: waitWhenRefused(second), via };
 }
 
+/**
+ * Writes down a message Discord took. False when its thing was removed while
+ * it was on its way (withdraw.ts): then the message waits to be deleted.
+ */
+async function writeSent(
+	row: PostRow,
+	messageId: string | undefined,
+	at: Date
+): Promise<boolean> {
+	const sent = { messageId, sentAt: at, updatedAt: at };
+	const { matchedCount } = await DiscordFeedPostModel.updateOne(
+		{ _id: row._id, state: { $ne: "withdrawn" } },
+		{
+			$set: { ...sent, state: "sent" },
+			$unset: { body: 1, nextAttemptAt: 1 },
+		}
+	);
+	if (matchedCount > 0) {
+		return true;
+	}
+	if (messageId) {
+		await DiscordFeedPostModel.updateOne(
+			{ _id: row._id, state: "withdrawn" },
+			{
+				$set: { ...sent, attempts: 0, nextAttemptAt: at, state: "withdrawing" },
+			}
+		);
+	}
+	return false;
+}
+
 /** Sends a claimed row and writes down what became of it. */
 async function deliver(
 	row: PostRow,
@@ -215,20 +246,10 @@ async function deliver(
 	const { outcome, via } = await sendRow(row, target, deps);
 	const at = now ?? new Date();
 	if (outcome.kind === "sent") {
-		await DiscordFeedPostModel.updateOne(
-			{ _id: row._id },
-			{
-				$set: {
-					messageId: outcome.messageId,
-					sentAt: at,
-					state: "sent",
-					updatedAt: at,
-				},
-				$unset: { body: 1, nextAttemptAt: 1 },
-			}
-		);
+		const stays = await writeSent(row, outcome.messageId, at);
 		// Written down as sent first: a failed publish never posts it again.
 		if (
+			stays &&
 			via.kind === "bot" &&
 			outcome.messageId &&
 			!NOT_PUBLISHED.has(row.feed)
@@ -245,7 +266,7 @@ async function deliver(
 			? "failed"
 			: outcome.kind;
 	await DiscordFeedPostModel.updateOne(
-		{ _id: row._id },
+		{ _id: row._id, state: { $ne: "withdrawn" } },
 		{
 			$set: {
 				lastStatus: outcome.status,

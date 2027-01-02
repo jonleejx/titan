@@ -23,7 +23,8 @@ const BATCH = 25;
 
 /**
  * Marks the posts under `keys` to be taken back. One that still waits for
- * Discord is never sent.
+ * Discord is never sent; one that is on its way to Discord right now is marked
+ * to be deleted as soon as Discord has answered (`writeSent` in post.ts).
  */
 export async function withdrawPosts(
 	feed: DiscordFeed,
@@ -33,7 +34,7 @@ export async function withdrawPosts(
 	const updatedAt = new Date();
 	const posts = { feed, key: { $in: [...keys] } };
 	await DiscordFeedPostModel.updateMany(
-		{ ...posts, state: "queued" },
+		{ ...posts, state: { $in: ["queued", "sending"] } },
 		{
 			$set: { state: "withdrawn", updatedAt },
 			$unset: { body: 1, nextAttemptAt: 1 },
