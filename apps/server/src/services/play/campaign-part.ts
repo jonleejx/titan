@@ -15,8 +15,9 @@ export interface CampaignRow {
 
 /**
  * Of the campaigns that run now or open within a week, the one that ends
- * first; else null. So a short one goes before the long season around it, and
- * the next one never hides one that still runs.
+ * first; else null. So a short one goes before the long season around it, also
+ * when both end together (New Year and Smissmas), and the next one never hides
+ * one that still runs.
  */
 export function campaignPart(
 	rows: readonly CampaignRow[],
@@ -33,7 +34,7 @@ export function campaignPart(
 			? [{ ends, row, starts }]
 			: [];
 	});
-	const [first] = shown.sort((a, b) => a.ends - b.ends);
+	const [first] = shown.sort((a, b) => a.ends - b.ends || b.starts - a.starts);
 	if (!first) {
 		return null;
 	}

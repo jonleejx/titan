@@ -29,7 +29,7 @@ test("a short campaign to come goes before the long one around it", () => {
 	});
 });
 
-test("New Year, then Pet Week, then the rest of Smissmas", () => {
+test("New Year before Smissmas that ends with it, then Pet Week, then none", () => {
 	const packs = [SMISSMAS_2026, PET_WEEK, NEW_YEAR_2027];
 	expect(packs.every(({ key }) => SEASON_KEYS.includes(key))).toBe(true);
 	const nameAt = (iso: string) => campaignPart(packs, new Date(iso))?.name;
@@ -39,7 +39,7 @@ test("New Year, then Pet Week, then the rest of Smissmas", () => {
 	expect(nameAt("2027-01-02T15:59:59Z")).toBe("New Year 2027");
 	expect(nameAt("2027-01-02T16:00:00Z")).toBe("Pet Week");
 	expect(nameAt("2027-01-09T15:59:59Z")).toBe("Pet Week");
-	expect(nameAt("2027-01-09T16:00:00Z")).toBe("Smissmas 2026");
+	expect(nameAt("2027-01-09T16:00:00Z")).toBeUndefined();
 });
 
 test("more than a week ahead, or over: not shown", () => {

@@ -81,6 +81,7 @@ describe("the one-time step for Christmas 2026", () => {
 		});
 		await SecretSantaEventModel.create({
 			deliverAt: end,
+			minItemValueCents: 500,
 			opensAt: new Date("2026-12-25T00:00:00Z"),
 			signupClosesAt: new Date("2026-12-24T23:00:00Z"),
 			signupOpensAt: new Date(SEASON.from),
@@ -98,6 +99,7 @@ describe("the one-time step for Christmas 2026", () => {
 			currency: "credits",
 			endsAt: end,
 			price: 500,
+			title: "Snow Globe",
 		});
 		return set._id;
 	};
@@ -192,7 +194,7 @@ describe("what follows the season every year", () => {
 			}))
 		);
 		const run = async (
-			contractId: unknown,
+			contractId: mongoose.Types.ObjectId | undefined,
 			status: "active" | "complete",
 			entryFee?: { amount: number; currency: "credits" }
 		) => {

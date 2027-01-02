@@ -15,14 +15,16 @@ afterEach(() => {
 	setSystemTime();
 });
 
-test("a launcher left open changes the season at midnight", () => {
+test("a launcher left open changes the season by itself", () => {
 	const [snow, newYear] = around(2026, 12, 31);
 	expect(snow).toEndWith(":christmas");
 	expect(newYear).toEndWith(":new_year");
 
-	const [last, none] = around(2027, 1, 3);
-	expect(last).toEndWith(":new_year");
-	expect(none).toEndWith(":");
+	// The end is one moment for everybody: 2 January 16:00 UTC (#6997).
+	setSystemTime(new Date(Date.UTC(2027, 0, 2, 15, 59)));
+	expect(snapshot()).toEndWith(":new_year");
+	setSystemTime(new Date(Date.UTC(2027, 0, 2, 16)));
+	expect(snapshot()).toEndWith(":");
 });
 
 test("midnight inside a season changes nothing", () => {
