@@ -10,7 +10,7 @@
 //   and never for a suicide.
 // Both texts were checked by the server and are checked again here.
 
-#define CARD_HUD_Y 0.30
+#define CARD_HUD_Y 0.312 // the height of TITAN_HUD_NEWS_Y
 
 Handle g_hTitleHud[MAXPLAYERS + 1];
 Handle g_hCardHud[MAXPLAYERS + 1];
