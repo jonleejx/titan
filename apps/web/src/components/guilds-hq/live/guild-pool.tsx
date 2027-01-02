@@ -25,6 +25,7 @@ import { itemsLine, POOL_ADD } from "@/components/casino/pick-limit";
 import {
 	StakePicker,
 	useInvalidateStakeItems,
+	usePicksRefused,
 } from "@/components/casino/stake-picker";
 import { UserChip } from "@/components/casino/user-chip";
 import { ItemTile } from "@/components/items/item-tile";
@@ -71,12 +72,16 @@ function AddDialog({
 	const queryClient = useQueryClient();
 	const invalidateStakeItems = useInvalidateStakeItems();
 	const [items, setItems] = useState<CasinoItem[]>([]);
+	const picksRefused = usePicksRefused(setItems);
 	const add = useMutation({
 		mutationFn: () =>
 			api.post<GuildPoolAdded>("/api/casino/guild-pool", {
 				itemIds: items.map(({ id }) => id),
 			}),
-		onError: (error) => toast.error(error.message),
+		onError: (error) => {
+			toast.error(error.message);
+			picksRefused(error);
+		},
 		onSuccess: ({ added }) => {
 			toast.success(`Added ${countLabel(added, "item")} to the prize pool`);
 			setItems([]);

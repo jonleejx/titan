@@ -176,8 +176,11 @@ function Nothing({ children }: { children: ReactNode }) {
 	);
 }
 
-/** Emotes and emoji by name, whichever tab was open. */
-function Found({
+/**
+ * Emotes and emoji by name, whichever tab was open. A part that did not load
+ * says so: nobody knows then that nothing was found.
+ */
+export function Found({
 	emoji,
 	list: { draw, emotes },
 	onPick,
@@ -200,7 +203,11 @@ function Found({
 	const standard = findEmoji(emoji.data ?? [], name, FOUND_MAX).map((item) =>
 		emojiCell(item, tone)
 	);
-	if (found.length + standard.length === 0) {
+	const failed = [
+		{ query: emotes, title: "Couldn't load emotes" },
+		{ query: emoji, title: "Couldn't load emoji" },
+	].filter(({ query }) => query.isError && !query.data);
+	if (found.length + standard.length + failed.length === 0) {
 		return emoji.isLoading || emotes.isLoading ? (
 			<EmojiLoading roomy={roomy} />
 		) : (
@@ -211,6 +218,15 @@ function Found({
 		<>
 			<CellGroup cells={found} onPick={onPick} roomy={roomy} title="Emotes" />
 			<CellGroup cells={standard} onPick={onPick} roomy={roomy} title="Emoji" />
+			{failed.map(({ query, title }) => (
+				<QueryError
+					className="p-4"
+					error={query.error}
+					key={title}
+					onRetry={() => query.refetch()}
+					title={title}
+				/>
+			))}
 		</>
 	);
 }

@@ -91,6 +91,18 @@ export function nearestIndex(xs: number[], at: number): number {
 	return best;
 }
 
+/**
+ * Where the picked day (its date) is in `days`, or null without one. The pick
+ * is a date, because another range puts other days on the same indexes.
+ */
+export function pickedIndex(
+	days: LedgerChartDay[],
+	date: string | null
+): number | null {
+	const at = days.findIndex((d) => d.date === date);
+	return at === -1 ? null : at;
+}
+
 const DAY_LABEL = new Intl.DateTimeFormat("en-GB", {
 	day: "numeric",
 	month: "short",

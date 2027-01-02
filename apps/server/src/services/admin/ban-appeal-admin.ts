@@ -161,6 +161,12 @@ export async function updateBanAppeal(
 			const text = BAN_APPEAL_STATUS_TEXT[input.status].toLowerCase();
 			if (isOpenBanAppeal(appeal.status)) {
 				did.push(`set it to ${text}`);
+			} else if (input.undecided) {
+				throw new AdminError(
+					409,
+					"ALREADY_DECIDED",
+					"Somebody already decided this appeal. Reload the page to see it."
+				);
 			} else {
 				Object.assign(set, await reopen(appeal, now, session));
 				did.push(

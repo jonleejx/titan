@@ -38,13 +38,13 @@ import {
 	type PickedPlayer,
 	PlayerField,
 } from "@/components/admin/pickers/player-field";
-import { isNewAnswer } from "@/components/support/close-ticket";
 import { type FormErrors, useFormErrors } from "@/hooks/use-form-errors";
 import { useRecordDraft } from "@/hooks/use-record-draft";
 import { changedFields } from "@/lib/changed-fields";
 import { toast } from "@/lib/toast";
 
 import { bugReportHref } from "./bug-report-text";
+import { isOldPage, withPageState } from "./report-edits";
 import { useCreateBugReport, useUpdateBugReport } from "./use-bug-reports";
 
 interface Draft {
@@ -398,18 +398,15 @@ function EditBugReport({
 			drop();
 			return;
 		}
-		update.mutate(
-			{ ...changed, seen },
-			{
-				onError: (error) => {
-					if (isNewAnswer(error)) {
-						// Out of the way of the new answer; the draft stays.
-						onClose();
-						router.refresh();
-					}
-				},
-			}
-		);
+		update.mutate(withPageState(changed, start.status, seen), {
+			onError: (error) => {
+				if (isOldPage(error)) {
+					// Out of the way of what is new there; the draft stays.
+					onClose();
+					router.refresh();
+				}
+			},
+		});
 	};
 	return (
 		<EditorDialog

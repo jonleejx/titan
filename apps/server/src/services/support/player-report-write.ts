@@ -27,7 +27,7 @@ import { withTransaction } from "@hype/db/lib/tx";
 import { logStaffAction } from "../admin/logs";
 import { adminXpReportsReopened } from "../admin-xp/hooks-site";
 import { findGrant } from "../reward-tickets/grants";
-import { STATUS_OF, staffOf } from "./bug-report-write";
+import { assertStillOpen, STATUS_OF, staffOf } from "./bug-report-write";
 import { CASE_STORES } from "./cases";
 import { alertStaff, DISCORD_COLORS } from "./discord";
 import { supportConflict, supportNotFound } from "./errors";
@@ -139,6 +139,7 @@ export async function updateReport(
 		const closes = change && status === TICKET_STATUS.closed;
 		const reopens = change && t.status === TICKET_STATUS.closed;
 		if (change) {
+			assertStillOpen(t.status, input.wasOpen);
 			if (status === TICKET_STATUS.supportReply) {
 				await assertAllRead(CASE_STORES.report, t._id, input.seen, session);
 			}

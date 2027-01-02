@@ -11,6 +11,7 @@ import {
 	ledgerGeometry,
 	nearestIndex,
 	niceScale,
+	pickedIndex,
 } from "./ledger-chart-geometry";
 
 const day = (
@@ -82,6 +83,19 @@ describe("reading the chart", () => {
 		expect(nearestIndex([0.1, 0.5, 0.9], 0.62)).toBe(1);
 		expect(nearestIndex([0.1, 0.5, 0.9], 1)).toBe(2);
 		expect(nearestIndex([], 0.3)).toBe(0);
+	});
+
+	test("a picked day keeps its place in another range, or is no pick there", () => {
+		const month = [
+			day("2026-12-01", 1),
+			day("2026-12-02", 2),
+			day("2026-12-03", 3),
+		];
+		const shorter = month.slice(1);
+		expect(pickedIndex(month, "2026-12-03")).toBe(2);
+		expect(pickedIndex(shorter, "2026-12-03")).toBe(1);
+		expect(pickedIndex(shorter, "2026-12-01")).toBeNull();
+		expect(pickedIndex(month, null)).toBeNull();
 	});
 
 	test("day labels, the last day always labelled", () => {

@@ -17,11 +17,14 @@ type TierKey = DailiesState["weekly"][number]["key"];
  * button here, so nobody has to join a server for it.
  */
 export function WeeklyPlaytime({
+	busy = false,
 	claiming,
 	onClaim,
 	tiers,
 	weeklyHours,
 }: {
+	/** "Claim all" is collecting these too: no second claim of the same one. */
+	busy?: boolean;
 	/** The tier being claimed, if any. */
 	claiming?: TierKey | null;
 	onClaim?: (tier: TierKey) => void;
@@ -70,6 +73,7 @@ export function WeeklyPlaytime({
 									</span>
 								</span>
 								<TierStatus
+									busy={busy}
 									claiming={claiming ?? null}
 									onClaim={onClaim}
 									tier={tier}
@@ -95,10 +99,12 @@ export function WeeklyPlaytime({
 }
 
 function TierStatus({
+	busy,
 	claiming,
 	onClaim,
 	tier,
 }: {
+	busy: boolean;
 	claiming: TierKey | null;
 	onClaim?: (tier: TierKey) => void;
 	tier: DailiesState["weekly"][number];
@@ -111,7 +117,7 @@ function TierStatus({
 			<Button
 				aria-label={`Claim the ${tier.hours} hour reward`}
 				className="shrink-0"
-				disabled={claiming !== null}
+				disabled={busy || claiming !== null}
 				onClick={() => onClaim(tier.key)}
 				size="xs"
 			>

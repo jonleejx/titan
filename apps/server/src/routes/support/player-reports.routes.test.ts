@@ -326,6 +326,25 @@ describe("player and content reports (#1629)", () => {
 		);
 	});
 
+	test("an edit from a page that showed it open does not reopen a closed one", async () => {
+		const number = await record({ subject: "Before" });
+		const save = (body: Record<string, unknown>) =>
+			call("PATCH", `${BASE}/${number}`, { body, user: staff.mod });
+		expect((await save({ status: "closed" })).status).toBe(200);
+		const late = await save({
+			status: "waiting",
+			subject: "After",
+			wasOpen: true,
+		});
+		expect(late.status).toBe(409);
+		expect(await codeOf(late)).toBe("REPORT_CLOSED");
+		expect(await PlayerReportModel.findOne({ number }).lean()).toMatchObject({
+			status: TICKET_STATUS.closed,
+			subject: "Before",
+		});
+		expect((await save({ status: "waiting" })).status).toBe(200);
+	});
+
 	test("deleting a copied report deletes its old ticket too", async () => {
 		const number = await record();
 		const copy = await PlayerReportModel.findOne({ number }).lean();

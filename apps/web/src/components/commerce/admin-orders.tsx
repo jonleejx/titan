@@ -24,12 +24,9 @@ import { api } from "@/lib/api-client";
 import { ADMIN_ORDERS_KEY } from "@/lib/live/query-keys";
 import { livePoll } from "@/lib/query-policy";
 import { formatViewerDate, formatViewerDateTime } from "@/lib/utc";
-import {
-	ActionButtons,
-	amountLabel,
-	useOrderAction,
-} from "./admin-order-actions";
+import { ActionButtons, useOrderAction } from "./admin-order-actions";
 import { SAMPLE_ORDER_QUEUE, SAMPLE_USER_ORDERS } from "./commerce-sample";
+import { amountLabel } from "./format";
 import { OrderStatusBadge } from "./item-visuals";
 import {
 	NoMatch,

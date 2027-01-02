@@ -24,6 +24,6 @@ describe("editsOf", () => {
 	test("a new status is sent; a player's own words never are", () => {
 		expect(
 			editsOf(OPENED, { message: "Other words here.", status: "new" }, false)
-		).toEqual({ status: "new" });
+		).toEqual({ status: "new", undecided: true });
 	});
 });

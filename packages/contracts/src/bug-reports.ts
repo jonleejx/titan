@@ -99,6 +99,11 @@ export const bugReportUpdateInput = z.object({
 	severity: z.enum(BUG_SEVERITIES).nullable().optional(),
 	status: z.enum(BUG_REPORT_SET_STATUSES).optional(),
 	subject: z.string().trim().min(1).max(BUG_REPORT_LIMITS.subject).optional(),
+	/**
+	 * The page showed the report open: closed since, a new status is a 409
+	 * `REPORT_CLOSED`. Left out, the status opens it again.
+	 */
+	wasOpen: z.boolean().optional(),
 });
 export type BugReportUpdateInput = z.input<typeof bugReportUpdateInput>;
 

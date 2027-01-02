@@ -25,7 +25,7 @@ import { useNow } from "@/hooks/use-now";
 import { ApiError, api } from "@/lib/api-client";
 import { NEWS_KEY } from "@/lib/live/query-keys";
 import { qualityTextColor } from "@/lib/name-color";
-import { seenAt } from "@/lib/page-answer";
+import { putAnswer, seenAt } from "@/lib/page-answer";
 import { livePoll } from "@/lib/query-policy";
 import { toast } from "@/lib/toast";
 import { BattleStreakCard } from "./battle-streak";
@@ -269,8 +269,8 @@ export function Dailies({
 			// A cooldown/“not completed” answer means our view is stale.
 			queryClient.invalidateQueries({ queryKey: DAILIES_KEY });
 		},
-		onSuccess: (res) => {
-			queryClient.setQueryData(DAILIES_KEY, res.state);
+		onSuccess: async (res) => {
+			await putAnswer(queryClient, DAILIES_KEY, res.state);
 			queryClient.invalidateQueries({ queryKey: NEWS_KEY });
 			invalidateMe();
 			taskDoneToast(res.gems);
@@ -290,7 +290,9 @@ export function Dailies({
 			);
 			queryClient.invalidateQueries({ queryKey: DAILIES_KEY });
 		},
-		onSuccess: ({ granted, weekly, weeklyHours }) => {
+		onSuccess: async ({ granted, weekly, weeklyHours }) => {
+			// A read from before the claim would put the Claim button back.
+			await queryClient.cancelQueries({ exact: true, queryKey: DAILIES_KEY });
 			queryClient.setQueryData<DailiesState>(DAILIES_KEY, (old) =>
 				old ? { ...old, weekly, weeklyHours } : old
 			);
@@ -373,6 +375,7 @@ export function Dailies({
 					<BattleStreakCard streak={data.battleStreak} />
 				) : null}
 				<WeeklyPlaytime
+					busy={claimAll.isPending}
 					claiming={claimWeekly.isPending ? claimWeekly.variables : null}
 					onClaim={(tier) => claimWeekly.mutate(tier)}
 					tiers={data.weekly}

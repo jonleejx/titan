@@ -300,6 +300,26 @@ describe("filters", () => {
 		);
 	});
 
+	test("search finds a server by its city and by its country", () => {
+		const placed = toRows(
+			[
+				server(1, { code: "MY" }),
+				server(2, { code: "US", region: "US" }),
+				// An older row with a state code: the flag says United States.
+				server(3, { code: "VA", region: "US" }),
+				server(4),
+			],
+			new Map()
+		);
+		const found = (query: string) =>
+			ids(visibleRows(placed, { ...all, query })).sort();
+		expect(found("malaysia")).toEqual(["1"]);
+		expect(found("kuala lumpur")).toEqual(["1"]);
+		expect(found("united states")).toEqual(["2", "3"]);
+		expect(found("virginia")).toEqual(["2", "3"]);
+		expect(found("singapore")).toEqual(["4"]);
+	});
+
 	test("region, place and the two switches", () => {
 		expect(ids(visibleRows(rows, { ...all, region: "EU" })).sort()).toEqual([
 			"2",

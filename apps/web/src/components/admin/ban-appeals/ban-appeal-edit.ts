@@ -12,17 +12,21 @@ export interface AppealEdit {
 /**
  * Only what was changed since the form opened. An unchanged status must not go
  * along: staff may have decided the appeal meanwhile, and a status sent for a
- * decided appeal opens it again (#6196). `byStaff`: staff added the appeal,
- * so its text can change too.
+ * decided appeal opens it again (#6196). A changed one says that the form
+ * showed the appeal undecided, so that it is refused then. `byStaff`: staff
+ * added the appeal, so its text can change too.
  */
 export function editsOf(
 	start: AppealEdit,
 	draft: AppealEdit,
 	byStaff: boolean
 ): BanAppealUpdateInput {
-	const { message, ...edits } = changedFields(
+	const { message, status } = changedFields(
 		{ ...draft, message: draft.message.trim() },
 		start
 	);
-	return byStaff && message !== undefined ? { ...edits, message } : edits;
+	return {
+		...(status === undefined ? {} : { status, undecided: true }),
+		...(byStaff && message !== undefined ? { message } : {}),
+	};
 }

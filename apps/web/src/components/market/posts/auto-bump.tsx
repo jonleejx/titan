@@ -14,10 +14,18 @@ import { type ReactNode, useEffect, useId, useState } from "react";
 
 import { api } from "@/lib/api-client";
 import { changeRows, instantViews, useInstantSave } from "@/lib/instant-save";
+import { serverAhead } from "@/lib/server-clock";
 import { toast } from "@/lib/toast";
 
 import { errorMessage, MARKET_KEY } from "../use-market-action";
 import { POSTS_KEY, type TradePost, type TradePostUsage } from "./types";
+
+/** Whole minutes until `iso`, a time of the server: right on a PC whose clock is not. */
+export const minutesUntil = (iso: string): number =>
+	Math.max(
+		0,
+		Math.ceil((Date.parse(iso) - Date.now() - serverAhead()) / 60_000)
+	);
 
 /**
  * Whole minutes until `iso`, refreshed every 15 s. Null until mounted, so the
@@ -26,10 +34,7 @@ import { POSTS_KEY, type TradePost, type TradePostUsage } from "./types";
 export function useMinutesUntil(iso: string): number | null {
 	const [minutes, setMinutes] = useState<number | null>(null);
 	useEffect(() => {
-		const update = () =>
-			setMinutes(
-				Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 60_000))
-			);
+		const update = () => setMinutes(minutesUntil(iso));
 		update();
 		const timer = setInterval(update, 15_000);
 		return () => clearInterval(timer);

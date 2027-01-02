@@ -332,6 +332,15 @@ describe("decisions", () => {
 		expect(denied).toMatchObject({ status: "denied" });
 		expect(denied.can.reply.ok).toBe(false);
 
+		// A page from before the decision does not undo it.
+		const late = await call("PATCH", `${PATH}/${number}`, {
+			body: { status: "reviewing", undecided: true },
+			user: staff.admin,
+		});
+		expect(late.status).toBe(409);
+		expect(await errorCode(late)).toBe("ALREADY_DECIDED");
+		expect(await open(number)).toMatchObject({ status: "denied" });
+
 		const reopened = await call("PATCH", `${PATH}/${number}`, {
 			body: { status: "reviewing" },
 			user: staff.admin,

@@ -41,7 +41,7 @@ import {
 import { api } from "@/lib/api-client";
 import { formatNumberFull } from "@/lib/format";
 
-import { addAll, copiesOf, togglePick } from "./pick-limit";
+import { addAll, copiesOf, picksAfterRefusal, togglePick } from "./pick-limit";
 import { priceLine } from "./stake-price";
 
 /** Every stake list starts with this key. */
@@ -58,6 +58,20 @@ export function useInvalidateStakeItems() {
 			queryClient.invalidateQueries({ queryKey: STAKE_ITEMS_KEY }),
 			queryClient.invalidateQueries({ queryKey: INVENTORY_KEY }),
 		]);
+}
+
+/**
+ * For a game that refused the picked items: one that is gone goes out of the
+ * pick, and the list is read again so it cannot be picked a second time.
+ */
+export function usePicksRefused(
+	onChange: Dispatch<SetStateAction<CasinoItem[]>>
+) {
+	const invalidateStakeItems = useInvalidateStakeItems();
+	return (error: unknown) => {
+		onChange((now) => picksAfterRefusal(now, error));
+		return invalidateStakeItems();
+	};
 }
 
 /** Why a game cannot take an item, or null when it can. */

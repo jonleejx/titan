@@ -89,8 +89,9 @@ function OwnPets({ name }: { name: string }) {
 		queryKey: [...PETS_KEY, "dex", slug],
 	});
 	const away = useAwayPets();
-	// Never "You have no ..." before it is known that none is away.
-	if (!home.data || (home.data.total === 0 && away.isPending)) {
+	// Never "You have no ..." before it is known that none is away, nor when
+	// that could not be read.
+	if (!home.data || (home.data.total === 0 && !away.data)) {
 		return null;
 	}
 	const out = (away.data?.pets ?? []).filter(

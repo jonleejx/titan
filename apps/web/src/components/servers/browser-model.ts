@@ -9,6 +9,7 @@ import {
 } from "@/components/servers/locations";
 import { type Mode, modeOf } from "@/components/servers/modes";
 import { pingPointOf } from "@/components/servers/ping-point";
+import { serverPlace } from "@/components/servers/server-place";
 import type { LauncherPings } from "@/lib/launcher-pings";
 import {
 	gradePing,
@@ -364,7 +365,8 @@ function matchesQuery(row: Row, query: string): boolean {
 		s.id,
 		s.address,
 		s.alias,
-		row.location?.label,
+		// The city and the country, as the hint of the flag says them.
+		serverPlace(s),
 		row.mode.label,
 	]
 		.filter(Boolean)

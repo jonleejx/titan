@@ -19,7 +19,6 @@ import { api } from "@/lib/api-client";
 import { formatNumber } from "@/lib/format";
 import { ADMIN_ORDERS_KEY } from "@/lib/live/query-keys";
 import { toast } from "@/lib/toast";
-import { formatRefined, SCRAP_PER_REFINED } from "./format";
 import { MetalTradesField, openTrades } from "./metal-trades";
 import { MustConfirm } from "./must-confirm";
 import { cardRefundNote, previewReady } from "./order-preview";
@@ -27,11 +26,6 @@ import type { OrderStatus, OrderType } from "./types";
 import { toastError } from "./use-api-error";
 
 type Action = "deliver" | "fail" | "refund";
-
-export const amountLabel = (type: OrderType, amount: number) =>
-	type === "Withdraw Gems"
-		? `${formatRefined(amount / SCRAP_PER_REFINED)} Ref (${formatNumber(amount)} scrap)`
-		: `${formatNumber(amount)} ${type === "Buy Keys" ? "keys" : "ref"}`;
 
 interface OrderTarget {
 	orderId?: string;

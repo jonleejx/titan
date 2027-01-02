@@ -146,7 +146,12 @@ export function MapHero({
 						setHeld(event.currentTarget.matches(":hover"));
 					}
 				}}
-				onFocus={() => setHeld(true)}
+				onFocus={(event) => {
+					// A tap brings the focus after the pointer left: it holds nothing.
+					if (keyboardOn(event.currentTarget)) {
+						setHeld(true);
+					}
+				}}
 				onKeyDown={onKeyDown}
 				onPointerEnter={() => setHeld(true)}
 				onPointerLeave={(event) => setHeld(keyboardOn(event.currentTarget))}

@@ -35,6 +35,7 @@ import {
 	PoolPicker,
 	StakePicker,
 	useInvalidateStakeItems,
+	usePicksRefused,
 } from "./stake-picker";
 import type { GiveawayOptions } from "./types";
 
@@ -117,6 +118,7 @@ export function NewGiveawayDialog({
 	const guild = useMyGuild(open).data?.membership?.guild;
 	const guildOnly = fromPool || (Boolean(guild) && audience === GUILD);
 	const [picks, setPicks] = useState<CasinoItem[]>([]);
+	const picksRefused = usePicksRefused(setPicks);
 	// Another Officer can give an item of the pool away while this is open.
 	const items = pool ? stillThere(picks, pool) : picks;
 	// Not the items: they can be sold or traded by the time the player is back.
@@ -154,6 +156,8 @@ export function NewGiveawayDialog({
 			if (fromPool) {
 				// A refused item can be gone from the pool: show what is left.
 				queryClient.invalidateQueries({ queryKey: GIVEAWAYS_KEY });
+			} else {
+				picksRefused(error);
 			}
 		},
 		onSuccess: (res) => {

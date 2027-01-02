@@ -1,4 +1,10 @@
-import { countLabel, formatMoney, formatNumber } from "@/lib/format";
+import {
+	countLabel,
+	countLabelFull,
+	formatCreditsFull,
+	formatMoney,
+	formatNumber,
+} from "@/lib/format";
 
 import type {
 	BillingHistory,
@@ -7,6 +13,7 @@ import type {
 	ExchangeOrder,
 	MonthlyGoal,
 	OrderStatus,
+	OrderType,
 } from "./types";
 
 export const SCRAP_PER_REFINED = 9;
@@ -87,6 +94,23 @@ export function goalSummary(goal: MonthlyGoal) {
 /** 2 decimals with a trailing ".00" stripped (legacy refined display). */
 export const formatRefined = (refined: number) =>
 	refined.toFixed(2).replace(TRAILING_ZERO_DECIMALS, "");
+
+/** An order's amount for staff: gems, credits (in cents), scrap, keys or metal. */
+export function amountLabel(type: OrderType, amount: number): string {
+	switch (type) {
+		case "Withdraw Gems":
+			return `${formatRefined(amount / SCRAP_PER_REFINED)} Ref (${formatNumber(amount)} scrap)`;
+		case "Buy Gems":
+		case "Sell Gems":
+			return countLabelFull(amount, "gem");
+		case "Buy Credits":
+			return formatCreditsFull(amount, { unit: true });
+		case "Buy Keys":
+			return `${formatNumber(amount)} keys`;
+		default:
+			return `${formatNumber(amount)} ref`;
+	}
+}
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
 	awaiting_payment: "Awaiting payment",

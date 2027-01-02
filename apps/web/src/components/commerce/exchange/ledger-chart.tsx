@@ -24,6 +24,7 @@ import {
 	dayLabel,
 	ledgerGeometry,
 	nearestIndex,
+	pickedIndex,
 } from "./ledger-chart-geometry";
 import {
 	CURRENCY_LABELS,
@@ -50,12 +51,13 @@ const KEY_STEPS: Record<string, number> = {
 
 function Plot({
 	chart,
-	active,
-	onActiveChange,
+	onPick,
+	picked,
 }: {
 	chart: LedgerChart;
-	active: number | null;
-	onActiveChange: (index: number | null) => void;
+	onPick: (date: string | null) => void;
+	/** The date of the day being read. */
+	picked: string | null;
 }) {
 	const gradientId = useId();
 	const [dataOpen, setDataOpen] = useState(false);
@@ -63,6 +65,7 @@ function Plot({
 	const geo = useMemo(() => ledgerGeometry(days), [days]);
 	const ticks = useMemo(() => dateTicks(days, geo.xs), [days, geo.xs]);
 	const last = days.length - 1;
+	const active = pickedIndex(days, picked);
 	const shown = active ?? last;
 	const day = days[shown];
 	if (!day) {
@@ -73,6 +76,8 @@ function Plot({
 	const yOf = (value: number) => 1 - (value - lo) / Math.max(hi - lo, 1);
 	const label = CURRENCY_LABELS[currency];
 
+	const onActiveChange = (index: number | null) =>
+		onPick(index === null ? null : (days[index]?.date ?? null));
 	const pick = (event: PointerEvent<HTMLDivElement>) => {
 		const rect = event.currentTarget.getBoundingClientRect();
 		const at = (event.clientX - rect.left) / Math.max(rect.width, 1);
@@ -356,7 +361,7 @@ export function LedgerChartPanel({
 	to?: string;
 }) {
 	const headingId = useId();
-	const [active, setActive] = useState<number | null>(null);
+	const [picked, setPicked] = useState<string | null>(null);
 	const timezone = useViewerZone();
 	const isSample = useIsSample();
 	const { data, error, isPending, refetch } = useQuery({
@@ -393,7 +398,7 @@ export function LedgerChartPanel({
 								aria-pressed={c === currency}
 								key={c}
 								onClick={() => {
-									setActive(null);
+									setPicked(null);
 									onCurrencyChange(c);
 								}}
 								size="sm"
@@ -417,9 +422,7 @@ export function LedgerChartPanel({
 				onRetry={() => refetch()}
 				sample={SAMPLE_LEDGER_CHART}
 			>
-				{(chart) => (
-					<Plot active={active} chart={chart} onActiveChange={setActive} />
-				)}
+				{(chart) => <Plot chart={chart} onPick={setPicked} picked={picked} />}
 			</QueryView>
 		</section>
 	);

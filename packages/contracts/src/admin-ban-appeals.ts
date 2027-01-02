@@ -204,6 +204,11 @@ export const banAppealUpdateSchema = z
 			.max(BAN_APPEAL_TEXT_MAX),
 		/** Setting one on a decided appeal opens it again. */
 		status: z.enum(["new", "reviewing"]),
+		/**
+		 * The page showed the appeal without a decision: with one made since, the
+		 * edit is a 409 `ALREADY_DECIDED`. Left out, a status opens it again.
+		 */
+		undecided: z.boolean(),
 	})
 	.partial();
 export type BanAppealUpdateInput = z.infer<typeof banAppealUpdateSchema>;

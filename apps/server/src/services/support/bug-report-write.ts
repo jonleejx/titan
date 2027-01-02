@@ -289,6 +289,19 @@ function fieldChanges(
 	return changes;
 }
 
+/** An edit of a report that was open on the page never reopens a closed one. */
+export const assertStillOpen = (
+	from: unknown,
+	wasOpen: boolean | undefined
+) => {
+	if (wasOpen && from === TICKET_STATUS.closed) {
+		throw supportConflict(
+			"REPORT_CLOSED",
+			"Somebody already closed this report. Reload the page to see it."
+		);
+	}
+};
+
 /** The new status, and when a closed report was reopened with it. */
 const statusFields = (from: unknown, status: number) => ({
 	status,
@@ -335,6 +348,7 @@ export async function updateBugReport(
 		let wasClosed = false;
 		const status = input.status ? STATUS_OF[input.status] : t.status;
 		if (status !== t.status) {
+			assertStillOpen(t.status, input.wasOpen);
 			// storeTicketClose below closes it (and tells the player).
 			closing = status === TICKET_STATUS.closed;
 			if (!closing) {

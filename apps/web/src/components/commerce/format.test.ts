@@ -3,6 +3,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+	amountLabel,
 	billingAction,
 	cardPrice,
 	describeOrder,
@@ -115,6 +116,20 @@ describe("subscriptionText", () => {
 		expect(subscriptionText(newYear, "Asia/Singapore")).toContain(
 			"on Jan 1, 2027."
 		);
+	});
+});
+
+describe("amountLabel", () => {
+	test("gems and credits are not written as metal", () => {
+		expect(amountLabel("Buy Gems", 38_025)).toBe("38,025 gems");
+		expect(amountLabel("Sell Gems", 1)).toBe("1 gem");
+		expect(amountLabel("Buy Credits", 5000)).toBe("$50.00 credits");
+	});
+
+	test("metal and keys as before", () => {
+		expect(amountLabel("Withdraw Gems", 9)).toBe("1 Ref (9 scrap)");
+		expect(amountLabel("Buy Keys", 3)).toBe("3 keys");
+		expect(amountLabel("Buy Refined", 20)).toBe("20 ref");
 	});
 });
 
