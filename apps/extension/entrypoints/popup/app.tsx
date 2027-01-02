@@ -132,7 +132,7 @@ export default function App() {
 						<div className="row">
 							<h2>Servers</h2>
 							<span className="muted">
-								{count
+								{count && data.statusKnown
 									? `${formatNumber(count.ingame)} in-game · ${count.servers} live`
 									: ""}
 							</span>
@@ -143,7 +143,10 @@ export default function App() {
 								onRetry={load}
 							/>
 						) : (
-							<ServerList servers={data.servers} />
+							<ServerList
+								servers={data.servers}
+								statusKnown={data.statusKnown}
+							/>
 						)}
 					</section>
 				</>

@@ -3,6 +3,7 @@ import type { ViewerBrief } from "@hype/contracts/core";
 import {
 	formatCredits,
 	formatNumber,
+	noServersText,
 	seatsText,
 	serverLine,
 } from "@/lib/format";
@@ -31,9 +32,15 @@ export function Balances({ me }: { me: ViewerBrief }) {
 	);
 }
 
-export function ServerList({ servers }: { servers: ServerView[] }) {
+export function ServerList({
+	servers,
+	statusKnown,
+}: {
+	servers: ServerView[];
+	statusKnown: boolean;
+}) {
 	if (servers.length === 0) {
-		return <p className="muted empty">No live servers right now.</p>;
+		return <p className="muted empty">{noServersText(statusKnown)}</p>;
 	}
 	return (
 		<ul>

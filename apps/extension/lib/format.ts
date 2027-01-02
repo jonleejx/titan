@@ -27,6 +27,12 @@ export function serverLine({ region, state }: ServerView): string {
 		.join(" · ");
 }
 
+/** What an empty server list says (the website's words while nobody knows). */
+export const noServersText = (statusKnown: boolean): string =>
+	statusKnown
+		? "No live servers right now."
+		: "Server status is not updating right now.";
+
 /** Seats taken; "" while a server that changes maps reports no seats. */
 export const seatsText = ({ state }: ServerView): string =>
 	state && state.slots > 0 ? `${state.players}/${state.slots}` : "";

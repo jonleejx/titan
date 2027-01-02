@@ -81,10 +81,12 @@ const site: {
 	requests: string[];
 	serversDown: boolean;
 	signedIn: boolean;
+	statusKnown: boolean;
 } = {
 	requests: [],
 	serversDown: false,
 	signedIn: false,
+	statusKnown: true,
 };
 let server: Server;
 let context: BrowserContext;
@@ -110,7 +112,10 @@ test.beforeAll(async () => {
 			case "/api/servers":
 				return site.serversDown
 					? json(res, 502, "Bad gateway")
-					: json(res, 200, { servers: [SERVER, LOCKED, NO_SEATS] });
+					: json(res, 200, {
+							servers: site.statusKnown ? [SERVER, LOCKED, NO_SEATS] : [],
+							statusKnown: site.statusKnown,
+						});
 			case "/api/client-versions":
 				return json(res, 200, { minimum: { extension: "0.0.1" } });
 			case "/api/core/viewer/brief":
@@ -243,6 +248,19 @@ test("a failed server list says so and can be tried again", async () => {
 	await expect(rows.filter({ hasText: "US · X" })).not.toContainText("0/0");
 	// A popup cannot navigate itself away: the link needs a tab.
 	await expect(row).toHaveAttribute("target", "_blank");
+	await popup.close();
+});
+
+test("a stopped status check is not an empty server list", async () => {
+	site.statusKnown = false;
+	const popup = await context.newPage();
+	await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+	await expect(
+		popup.getByText("Server status is not updating right now.")
+	).toBeVisible();
+	await expect(popup.getByText("No live servers right now.")).toHaveCount(0);
+	await expect(popup.getByText("in-game")).toHaveCount(0);
+	site.statusKnown = true;
 	await popup.close();
 });
 

@@ -9,6 +9,13 @@ export interface PlayerCount {
 	web: number;
 }
 
+/** `GET /api/servers`, the part the popup reads. */
+export interface ServerList {
+	servers: ServerView[];
+	/** False: the status check stopped, so "no live server" means unknown. */
+	statusKnown?: boolean;
+}
+
 export interface ServerView {
 	address: string;
 	alias: string;

@@ -137,6 +137,8 @@ describe("popup data", () => {
 			updateRequired: true,
 		});
 		expect(data.servers).toHaveLength(1);
+		// An older answer without the field: the list is what it says.
+		expect(data.statusKnown).toBe(true);
 		// All it asks for: the Privacy Policy and store/LISTING.md name these.
 		expect(calls.map((c) => c.url.pathname).sort()).toEqual([
 			"/api/client-versions",
@@ -181,6 +183,29 @@ describe("popup data", () => {
 		expect(data.error).toBeNull();
 		expect(data.servers).toEqual([]);
 		expect(data.serversError).toBe("Too many requests");
+	});
+
+	test("a stopped status check is unknown, not an empty list", async () => {
+		const { api } = client((url) =>
+			url.pathname === "/api/servers"
+				? { body: { servers: [], statusKnown: false }, status: 200 }
+				: { status: 503 }
+		);
+		const data = await loadPopupData(api, "0.1.0");
+		expect(data.serversError).toBeNull();
+		expect(data.statusKnown).toBe(false);
+	});
+
+	test("signed out with the servers failing keeps the sign-in", async () => {
+		const { api } = client((url) =>
+			url.pathname === "/api/core/viewer/brief"
+				? { body: null, status: 200 }
+				: { status: 503 }
+		);
+		const data = await loadPopupData(api, "0.1.0");
+		expect(data.error).toBeNull();
+		expect(data.meError).toBeNull();
+		expect(data.serversError).toBe("titan.tf did not answer.");
 	});
 
 	test("reports the site as unreachable when neither servers nor an account load", async () => {

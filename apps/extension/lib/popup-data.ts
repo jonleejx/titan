@@ -3,13 +3,13 @@ import { isClientOutdated } from "@hype/contracts/client";
 import type { ViewerBrief } from "@hype/contracts/core";
 
 import { type ApiClient, ApiError } from "./request";
-import type { PlayerCount, ServerView } from "./types";
+import type { PlayerCount, ServerList, ServerView } from "./types";
 
 export const MAX_SERVERS = 8;
 
 export interface PopupData {
 	count: PlayerCount | null;
-	/** Set when no servers and no account could be loaded (site unreachable). */
+	/** Set when nothing about the servers or the account answered (site unreachable). */
 	error: string | null;
 	me: ViewerBrief | null;
 	/** `/api/core/viewer/brief` failed (signed out is `me: null`, not an error). */
@@ -17,6 +17,8 @@ export interface PopupData {
 	servers: ServerView[];
 	/** `/api/servers` failed: an empty list then says nothing about the servers. */
 	serversError: string | null;
+	/** False: the site's status check stopped, so nobody knows what is live. */
+	statusKnown: boolean;
 	/** This build is below the server's supported minimum. */
 	updateRequired: boolean;
 }
@@ -50,15 +52,15 @@ export async function loadPopupData(
 ): Promise<PopupData> {
 	const [count, list, me, versions] = await Promise.allSettled([
 		api.get<PlayerCount>("/api/servers/playercount"),
-		api.get<{ servers: ServerView[] }>("/api/servers"),
+		api.get<ServerList>("/api/servers"),
 		// Null (200) when signed out, and only what the popup shows: `/viewer`
 		// would also send the SteamID, settings and more.
 		api.get<ViewerBrief | null>("/api/core/viewer/brief"),
 		api.get<ClientVersionsResponse>("/api/client-versions"),
 	]);
 	const account = me.status === "fulfilled" ? me.value : null;
-	const failed =
-		!account && [count, list].every((r) => r.status === "rejected");
+	// A signed-out answer (null) is an answer too: the sign-in stays.
+	const failed = [count, list, me].every((r) => r.status === "rejected");
 	return {
 		count: count.status === "fulfilled" ? count.value : null,
 		error: failed ? "titan.tf is unreachable." : null,
@@ -66,6 +68,8 @@ export async function loadPopupData(
 		meError: reason(me),
 		servers: list.status === "fulfilled" ? topServers(list.value.servers) : [],
 		serversError: reason(list),
+		statusKnown:
+			list.status !== "fulfilled" || list.value.statusKnown !== false,
 		updateRequired:
 			versions.status === "fulfilled" &&
 			isClientOutdated("extension", version, versions.value.minimum),

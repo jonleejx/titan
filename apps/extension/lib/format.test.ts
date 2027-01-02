@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { seatsText, serverLine } from "./format";
+import { noServersText, seatsText, serverLine } from "./format";
 import type { ServerView } from "./types";
 
 const server = (
@@ -22,6 +22,11 @@ const server = (
 		slots: 10,
 		...state,
 	},
+});
+
+test("an empty list says whether the servers are down or nobody knows", () => {
+	expect(noServersText(true)).toBe("No live servers right now.");
+	expect(noServersText(false)).toBe("Server status is not updating right now.");
 });
 
 describe("a server row", () => {
