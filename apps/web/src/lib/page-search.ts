@@ -3,6 +3,7 @@
  * catalog the viewer can open, by its name and its other words, on the same
  * scale as what the server finds. The search menu and /search read it.
  */
+import { christmasAt } from "@hype/contracts/christmas-season";
 import {
 	type FoldedName,
 	foldName,
@@ -60,6 +61,7 @@ function flatten(
 		adultOnly: entry.adultOnly ?? parent?.adultOnly,
 		auth: entry.auth,
 		external: entry.external === true,
+		festive: entry.festive ?? parent?.festive,
 		flag: entry.flag ?? parent?.flag,
 		folded: foldName(title, words),
 		href: entry.href,
@@ -104,7 +106,10 @@ export function pageResults(
 	flags?: NavFlags,
 	limit = PAGE_RESULTS_MAX
 ): PageResult[] {
-	const open = sitePages().filter((page) => isNavVisible(page, viewer, flags));
+	const christmas = christmasAt(Date.now());
+	const open = sitePages().filter(
+		(page) => (christmas || !page.festive) && isNavVisible(page, viewer, flags)
+	);
 	return rankByName(open, query, (page) => page.folded, limit).map(
 		({ row, score }) => ({
 			description: row.parent,

@@ -6,6 +6,8 @@ export interface Scene {
 	alt: string;
 	/** Shown under the print: only titles the makers gave their pictures. */
 	caption?: string;
+	/** A Christmas picture: shown only while it is Christmas (#6997). */
+	festive?: true;
 	/** File in /public/landing/scenes (960 x 540 WebP). */
 	file: string;
 }
@@ -35,6 +37,7 @@ export const TOP: Scene[] = [
 	},
 	{
 		alt: "Three mercenaries in winter outfits, one in a Santa hat, posing in pink light.",
+		festive: true,
 		file: "winter-trio",
 	},
 	{
@@ -44,6 +47,7 @@ export const TOP: Scene[] = [
 	{
 		alt: "A group of masked mercenaries in Santa hats gathered around a glowing machine.",
 		caption: "EXcitement Scrapped",
+		festive: true,
 		file: "excitement",
 	},
 ];
@@ -67,6 +71,7 @@ export const BOTTOM: Scene[] = [
 	},
 	{
 		alt: "A Christmas tree, presents and stockings by a lit fireplace.",
+		festive: true,
 		file: "fireplace",
 	},
 	{
@@ -79,3 +84,19 @@ export const BOTTOM: Scene[] = [
 		file: "kitchen",
 	},
 ];
+
+/**
+ * The reel's two rows. Without the Christmas pictures each row is filled up
+ * with the other's first ones, so a wide screen never shows a gap.
+ */
+export function sceneRows(christmas: boolean): [Scene[], Scene[]] {
+	if (christmas) {
+		return [TOP, BOTTOM];
+	}
+	const top = TOP.filter((scene) => !scene.festive);
+	const bottom = BOTTOM.filter((scene) => !scene.festive);
+	return [
+		[...top, ...bottom.slice(0, TOP.length - top.length)],
+		[...bottom, ...top.slice(0, BOTTOM.length - bottom.length)],
+	];
+}

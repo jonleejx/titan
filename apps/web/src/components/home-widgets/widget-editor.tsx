@@ -15,6 +15,7 @@ import { useRowDrag } from "@/hooks/use-row-drag";
 import { useT } from "@/i18n/provider";
 import {
 	HOME_WIDGET_TITLES,
+	inSeason,
 	isDefaultWidgets,
 	moveWidget,
 	resetWidgets,
@@ -57,21 +58,25 @@ export function WidgetEditor({ roomy = false }: { roomy?: boolean }) {
 	const box = useRef<HTMLElement>(null);
 	const [said, setSaid] = useState("");
 
+	const listed = inSeason(all, Date.now());
 	const move = (id: string, to: number) => {
-		const widget = all.find((w) => w === id);
-		if (!widget || to < 0 || to >= all.length) {
+		const widget = listed.find((w) => w === id);
+		const target = listed[to];
+		if (!(widget && target)) {
 			return;
 		}
-		edit((before, now) => moveWidget(before, widget, to, now));
+		// Its place among all of them: the saved order has the unlisted ones too.
+		const place = all.indexOf(target);
+		edit((before, now) => moveWidget(before, widget, place, now));
 		setSaid(
 			t("{title}, {number} of {count}", {
-				count: all.length,
+				count: listed.length,
 				number: to + 1,
 				title: t(HOME_WIDGET_TITLES[widget]),
 			})
 		);
 	};
-	const { drag, start } = useRowDrag(list, all, move);
+	const { drag, start } = useRowDrag(list, listed, move);
 
 	useEffect(() => {
 		box.current
@@ -107,7 +112,7 @@ export function WidgetEditor({ roomy = false }: { roomy?: boolean }) {
 				{t(HELP)}
 			</p>
 			<ul className="relative" ref={list}>
-				{all.map((id, index) => {
+				{listed.map((id, index) => {
 					const off = hidden.includes(id);
 					const title = t(HOME_WIDGET_TITLES[id]);
 					const rowDrag = drag?.id === id ? drag : null;

@@ -8,6 +8,7 @@ import {
 } from "@/components/seasons/season-look";
 import {
 	isChristmasSeason,
+	seasonDress,
 	seasonTheme,
 	XMAS_PALETTE,
 } from "@/components/seasons/season-theme";
@@ -16,6 +17,27 @@ const at = (iso: string, number = 5, name = `Season ${number}`) => ({
 	name,
 	number,
 	startsAt: iso,
+});
+
+describe("seasonDress (#6997)", () => {
+	const season1 = at("2026-12-01T00:00:00.000Z", 1);
+	const motifAt = (iso: string) => seasonDress(season1, Date.parse(iso)).motif;
+
+	for (const year of [2026, 2027]) {
+		test(`dressed from 1 December ${year} to 2 January, 16:00 UTC`, () => {
+			expect(motifAt(`${year}-11-30T23:59:59.999Z`)).toBeNull();
+			expect(motifAt(`${year}-12-01T00:00:00.000Z`)).toBe("xmas");
+			expect(motifAt(`${year + 1}-01-02T15:59:59.999Z`)).toBe("xmas");
+			expect(motifAt(`${year + 1}-01-02T16:00:00.000Z`)).toBeNull();
+		});
+	}
+
+	test("after Christmas it has its month's title and colour", () => {
+		const look = seasonDress(season1, Date.parse("2027-01-20T00:00:00.000Z"));
+		expect(look.name).toBe("December");
+		expect(look.color).toBe(seasonColor(season1));
+		expect(look.palette).toBeNull();
+	});
 });
 
 describe("seasonTheme", () => {

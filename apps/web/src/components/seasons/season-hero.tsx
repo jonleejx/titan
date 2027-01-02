@@ -21,7 +21,7 @@ import {
 	type SeasonState,
 	seasonState,
 } from "@/components/seasons/season-state";
-import { seasonTheme } from "@/components/seasons/season-theme";
+import { seasonDress } from "@/components/seasons/season-theme";
 import { SteamSignInButton } from "@/components/site/steam-sign-in-button";
 import { formatNumber, formatNumberFull } from "@/lib/format";
 import { LevelBadge } from "./level-badge";
@@ -114,7 +114,7 @@ export function SeasonHero({
 	const left = useTimeLeft(season.endsAt);
 	const state = seasonState(season);
 	const over = state !== "running";
-	const theme = seasonTheme(season);
+	const theme = seasonDress(season);
 	const xmas = theme.motif === "xmas";
 	return (
 		<header

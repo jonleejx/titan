@@ -7,6 +7,8 @@
  * Pure (no React, no DOM), so it is unit tested and safe on the server.
  */
 
+import { christmasAt } from "@hype/contracts/christmas-season";
+
 import {
 	type SeasonLook,
 	seasonColor,
@@ -78,6 +80,14 @@ function ownName(season: ThemeInput): string | null {
 	return name && name.toLowerCase() !== `season ${season.number}` ? name : null;
 }
 
+/** A season on its gradient spot, titled by its month or its own name. */
+const plainTheme = (season: ThemeInput): SeasonTheme => ({
+	color: seasonColor(season),
+	motif: null,
+	name: titleOf(season),
+	palette: null,
+});
+
 /**
  * The look a season wears. The Christmas Season is titled "Christmas Season"
  * (a season given a name of its own keeps it), wears the Christmas palette
@@ -92,10 +102,18 @@ export function seasonTheme(season: ThemeInput): SeasonTheme {
 			palette: XMAS_PALETTE,
 		};
 	}
-	return {
-		color: seasonColor(season),
-		motif: null,
-		name: titleOf(season),
-		palette: null,
-	};
+	return plainTheme(season);
+}
+
+/**
+ * What a season's banner wears at `now` (#6997): the Christmas Season is
+ * dressed up only while it is Christmas, and wears its month's look the rest
+ * of the time it runs. What players won in it (medals, badges) keeps
+ * `seasonTheme`.
+ */
+export function seasonDress(
+	season: ThemeInput,
+	now: number = Date.now()
+): SeasonTheme {
+	return christmasAt(now) ? seasonTheme(season) : plainTheme(season);
 }

@@ -62,7 +62,7 @@ function useThemeOption() {
 }
 
 /**
- * The snow switch while snow can fall (1 December to 15 January), else
+ * The snow switch while snow can fall (1 December to 2 January), else
  * nothing. It sits with the theme (#1054); Settings > Customization has it too.
  */
 function useSnowOption(): [boolean, (enabled: boolean) => void] | null {

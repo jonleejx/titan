@@ -1,12 +1,13 @@
 "use client";
 
+import { christmasAt } from "@hype/contracts/christmas-season";
 import { cn } from "@hype/ui/lib/utils";
 import { PauseIcon, PlayIcon } from "lucide-react";
 import type { Route } from "next";
 import { useState } from "react";
 
 import { DISPLAY, KICKER, Print, TextLink } from "./parts";
-import { BOTTOM, type Scene, TOP } from "./scenes";
+import { type Scene, sceneRows } from "./scenes";
 
 /** Each print hangs a little differently. */
 const TILT = [
@@ -63,6 +64,7 @@ function Row({ scenes, reverse }: { scenes: Scene[]; reverse?: boolean }) {
  */
 export function ScenesReel({ wallHref }: { wallHref?: Route }) {
 	const [paused, setPaused] = useState(false);
+	const [top, bottom] = sceneRows(christmasAt(Date.now()));
 	return (
 		<section
 			aria-labelledby="scenes-title"
@@ -113,8 +115,8 @@ export function ScenesReel({ wallHref }: { wallHref?: Route }) {
 					className="tl-reel-box @2xl:mt-6 mt-4"
 					data-paused={paused ? "" : undefined}
 				>
-					<Row scenes={TOP} />
-					<Row reverse scenes={BOTTOM} />
+					<Row scenes={top} />
+					<Row reverse scenes={bottom} />
 				</div>
 			</div>
 		</section>

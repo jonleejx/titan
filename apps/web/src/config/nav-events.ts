@@ -42,12 +42,14 @@ export const eventsNavItem: NavItem = {
 		// These have a row of their own in the main menu while they run
 		// (festive-nav.tsx); the rest of the year Seasonal events links them.
 		{
+			festive: true,
 			href: "/advent",
 			icon: TreePineIcon,
 			paletteOnly: true,
 			title: "Advent Calendar",
 		},
 		{
+			festive: true,
 			href: "/secret-santa",
 			icon: GiftIcon,
 			paletteOnly: true,

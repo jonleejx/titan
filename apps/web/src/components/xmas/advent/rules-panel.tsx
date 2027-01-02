@@ -19,7 +19,7 @@ import { lateRule, PLAY_MINUTES } from "./copy";
 const plusSpan = (months: number): string =>
 	months === 1 ? "1 month" : `${months} months`;
 
-/** The last UTC day before a moment, as "15 January" for 16 January 00:00. */
+/** The last UTC day before a moment, as "1 January" for 2 January 00:00. */
 export const lastShownDay = (closesAt: string): string =>
 	utcDayLabel(new Date(Date.parse(closesAt) - 1).toISOString().slice(0, 10));
 

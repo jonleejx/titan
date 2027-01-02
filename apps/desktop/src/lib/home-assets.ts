@@ -1,6 +1,8 @@
 // What the Home page bundles at build time, with no second copy in the repo:
 // the community pictures of the website's "This is Titan" reel (their list
 // and alt text from apps/web, the files from apps/web/public).
+import { christmasAt } from "@hype/contracts/christmas-season";
+
 import { BOTTOM, TOP } from "../../../web/src/components/landing/scenes";
 
 const SCENE_DIR = "../../../web/public/landing/scenes/";
@@ -16,9 +18,12 @@ export interface HomeScene {
 	src: string;
 }
 
+const christmas = christmasAt(Date.now());
+
+/** The Christmas ones only while it is Christmas (titantf/titan#6997). */
 export const SCENES: HomeScene[] = [...TOP, ...BOTTOM].flatMap((scene) => {
 	const src = SCENE_FILES[`${SCENE_DIR}${scene.file}.webp`];
-	return src
+	return src && (christmas || !scene.festive)
 		? [{ alt: scene.alt, caption: scene.caption, file: scene.file, src }]
 		: [];
 });

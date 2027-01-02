@@ -40,14 +40,14 @@ export const SITE_CHOICE_SETTINGS = [
 		"siteSnow",
 		"Snow",
 		true,
-		"Falling snow over the site from 1 December to 15 January. Never shown with the quiet look or reduced motion.",
+		"Falling snow over the site from 1 December to 2 January. Never shown with the quiet look or reduced motion.",
 		true
 	),
 	choice(
 		"siteMusic",
 		"Christmas Music",
 		true,
-		"Carols played softly by the site itself from 1 December to 15 January, starting on your first click or tap. Off by default with the quiet look or reduced motion.",
+		"Carols played softly by the site itself from 1 December to 2 January, starting on your first click or tap. Off by default with the quiet look or reduced motion.",
 		true
 	),
 	choice(

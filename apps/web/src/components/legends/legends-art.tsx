@@ -102,7 +102,7 @@ const ART: Record<ChapterScene, Art> = {
 		merc: LEEROY,
 		position: "20% 50%",
 		shot: "/legends/art/winter.webp",
-		stamps: ["1 December to 15 January", "One switch to stop it"],
+		stamps: ["1 December to 2 January", "One switch to stop it"],
 		word: "Snow",
 	},
 };

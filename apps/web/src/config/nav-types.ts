@@ -11,6 +11,8 @@ export interface NavVisibility {
 	adultOnly?: true;
 	/** Hidden unless signed in. */
 	auth?: boolean;
+	/** The search finds it only while it is Christmas (lib/page-search.ts). */
+	festive?: true;
 	/**
 	 * Hidden while this feature flag is off (`GET /api/core/flags`); with
 	 * several, while all of them are.

@@ -25,7 +25,7 @@ import {
 	type SeasonState,
 	seasonState,
 } from "@/components/seasons/season-state";
-import { seasonTheme } from "@/components/seasons/season-theme";
+import { seasonDress } from "@/components/seasons/season-theme";
 import { PlayerCell } from "@/components/stats/player-cell";
 import { api } from "@/lib/api-client";
 import { formatNumberFull } from "@/lib/format";
@@ -327,7 +327,7 @@ function SeasonStage({
 	season: SeasonDto;
 	state: SeasonState;
 }) {
-	const theme = seasonTheme(season);
+	const theme = seasonDress(season);
 	const xmas = theme.motif === "xmas";
 	return (
 		<div

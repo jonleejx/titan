@@ -10,6 +10,7 @@ import {
 	HOME_EVENT_WIDGETS,
 	HOME_WIDGET_IDS,
 	HOME_WIDGETS_SECTION,
+	inSeason,
 	isDefaultWidgets,
 	moveWidget,
 	newerLayout,
@@ -24,6 +25,20 @@ const saved = (order: string[], hidden: string[] = []): NavLayout => ({
 	sections: [{ hidden, id: HOME_WIDGETS_SECTION, order }],
 	updatedAt: T0.toISOString(),
 	version: 1,
+});
+
+describe("inSeason (#6997)", () => {
+	test("the Christmas cards are in the list only at Christmas", () => {
+		const all = [...HOME_WIDGET_IDS];
+		const rest = all.filter((id) => id !== "advent" && id !== "santa");
+		for (const year of [2026, 2027]) {
+			const listed = (iso: string) => inSeason(all, Date.parse(iso));
+			expect(listed(`${year}-11-30T23:59:59.999Z`)).toEqual(rest);
+			expect(listed(`${year}-12-01T00:00:00.000Z`)).toEqual(all);
+			expect(listed(`${year + 1}-01-02T15:59:59.999Z`)).toEqual(all);
+			expect(listed(`${year + 1}-01-02T16:00:00.000Z`)).toEqual(rest);
+		}
+	});
 });
 
 describe("arrangeWidgets", () => {

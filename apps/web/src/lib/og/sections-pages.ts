@@ -68,7 +68,7 @@ export const PAGE_CARDS = {
 		alt: "Blueprints on titan.tf",
 		kind: "Crafting",
 		line: "Craft items out of items you own, or trade 10 items up for a better one.",
-		picture: `${SCENES}/excitement.webp`,
+		picture: `${SCENES}/engineer.webp`,
 		title: "Blueprints",
 	},
 	chat: {
@@ -96,7 +96,7 @@ export const PAGE_CARDS = {
 		alt: "Art contests on titan.tf",
 		kind: "Contests",
 		line: "Send in your own art, vote for the best picture and see the winners.",
-		picture: `${SCENES}/winter-trio.webp`,
+		picture: `${SCENES}/kitchen.webp`,
 		title: "Art contests",
 	},
 	dailies: {
@@ -182,14 +182,14 @@ export const PAGE_CARDS = {
 		alt: "Promo codes on titan.tf",
 		kind: "Promo code",
 		line: "Type in a promo code and get its reward on Titan.",
-		picture: `${SCENES}/excitement.webp`,
+		picture: `${SCENES}/scout.webp`,
 		title: "Promotions",
 	},
 	referrals: {
 		alt: "Invite a friend to Titan",
 		kind: "Referrals",
 		line: "Invite a friend to Titan. You both get gems once they have played.",
-		picture: `${SCENES}/winter-trio.webp`,
+		picture: `${SCENES}/heavy.webp`,
 		title: "Referrals",
 	},
 	search: {

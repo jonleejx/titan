@@ -23,6 +23,7 @@
 // shown, where it always was. "quick", the Quick access card (#2049), sits
 // right below the chat: a save from before it gets it there, shown, wherever
 // the player put the chat (withQuick).
+import { christmasAt } from "@hype/contracts/christmas-season";
 import type { NavLayout, NavLayoutSection } from "@hype/contracts/nav-layout";
 import { mergeOrder, sectionOf } from "@hype/contracts/nav-layout-merge";
 
@@ -131,6 +132,19 @@ const DEFAULT_SHOWN = new Set<string>(DEFAULT_HOME_WIDGETS);
 const KNOWN = new Set<string>(HOME_WIDGET_IDS);
 
 export const isHomeWidget = (id: string): id is HomeWidgetId => KNOWN.has(id);
+
+const CHRISTMAS_WIDGETS = new Set<HomeWidgetId>(["advent", "santa"]);
+
+/**
+ * The widgets the Customise list names at `now` (#6997): without the
+ * Christmas cards once Christmas is over. They keep their place in the saved
+ * order for the next one.
+ */
+export const inSeason = (
+	ids: readonly HomeWidgetId[],
+	now: number
+): HomeWidgetId[] =>
+	ids.filter((id) => christmasAt(now) || !CHRISTMAS_WIDGETS.has(id));
 
 export interface ArrangedWidgets {
 	/** Every widget in the player's order, hidden ones included. */

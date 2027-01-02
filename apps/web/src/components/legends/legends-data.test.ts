@@ -35,7 +35,7 @@ describe("update page copy", () => {
 		expect(PAGE_COPY).not.toMatch(FESTIVE);
 		expect(WINTER?.body).toContain("Snow falls on Titan");
 		expect(WINTER?.points).toEqual(["Snow on the site, with an off switch"]);
-		expect(WINTER?.statusNote).toBe("Snow is falling now.");
+		expect(WINTER?.statusNote).toBe("Snow falls every December.");
 		// The page the snow switch is on, not the first settings page (#1525).
 		expect(WINTER?.cta.href).toBe("/settings/customization");
 	});

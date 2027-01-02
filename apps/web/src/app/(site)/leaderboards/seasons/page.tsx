@@ -35,7 +35,7 @@ import {
 } from "@/components/seasons/season-stat-format";
 import { SeasonStatPicker } from "@/components/seasons/season-stat-picker";
 import { seasonState } from "@/components/seasons/season-state";
-import { seasonTheme } from "@/components/seasons/season-theme";
+import { seasonDress } from "@/components/seasons/season-theme";
 import { PageHeader } from "@/components/site/page-header";
 import {
 	RememberedList,
@@ -208,7 +208,7 @@ async function SeasonBoard({
 					/>
 				) : null}
 				<SeasonPodium
-					accent={seasonTheme(season).color}
+					accent={seasonDress(season).color}
 					metricLabel={seasonMetricLabel(stat)}
 					rows={rows}
 					valueLabel={(row) => seasonValueLabel(stat, row.value)}

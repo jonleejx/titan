@@ -1,5 +1,6 @@
 "use client";
 
+import { christmasAt } from "@hype/contracts/christmas-season";
 import {
 	NEWS_PATH,
 	NEWS_SECTIONS,
@@ -46,6 +47,10 @@ export function NewsCard() {
 	if (!news) {
 		return null;
 	}
+	// The Christmas parts have no row in the menu the rest of the year (#6997).
+	const sections = christmasAt(Date.now())
+		? NEWS_SECTIONS
+		: NEWS_SECTIONS.filter((one) => one !== "advent" && one !== "santa");
 	return (
 		<SettingsCard
 			description={t(
@@ -54,7 +59,7 @@ export function NewsCard() {
 			id="whats-new"
 			title={t("What's new")}
 		>
-			{NEWS_SECTIONS.map((section) => {
+			{sections.map((section) => {
 				const title = t(NEWS_LABEL[section].title);
 				return (
 					<SettingRow

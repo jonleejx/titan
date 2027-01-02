@@ -5,7 +5,7 @@ import {
 	seasonAt,
 	seasonMonth,
 } from "@/components/seasons/season-look";
-import { seasonTheme } from "@/components/seasons/season-theme";
+import { seasonDress } from "@/components/seasons/season-theme";
 import { HollySprig, WaxSeal } from "./xmas-motif";
 import "@/seasons.css";
 import "@/xmas-season.css";
@@ -29,7 +29,7 @@ export function SeasonCrest({
 	className?: string;
 }) {
 	const month = seasonMonth(season);
-	const xmas = seasonTheme(season).motif === "xmas";
+	const xmas = seasonDress(season).motif === "xmas";
 	return (
 		<span
 			aria-label={`Season ${season.number}${xmas ? ", the Christmas Season" : ""}${month ? `, ${month}` : ""}`}

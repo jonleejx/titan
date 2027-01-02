@@ -138,7 +138,7 @@ export const SECTION_CARDS = {
 		alt: "Items Titan players found on the servers",
 		kind: "Drops",
 		line: "Drops, unboxes, crafts and rewards from the last 90 days, and the luckiest servers.",
-		picture: `${SCENES}/winter-trio.webp`,
+		picture: `${SCENES}/engineer.webp`,
 		title: "Recent drops",
 	},
 	emotes: {
@@ -338,7 +338,7 @@ export const SECTION_CARDS = {
 		alt: "Titan creator sponsorship",
 		kind: "Creators",
 		line: "Get rewarded for publishing videos about our servers.",
-		picture: `${SCENES}/excitement.webp`,
+		picture: `${SCENES}/line-up.webp`,
 		title: "Creator sponsorship",
 	},
 	stats: {
