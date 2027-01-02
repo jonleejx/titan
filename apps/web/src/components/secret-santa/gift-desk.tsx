@@ -191,6 +191,25 @@ function JoinPanel({
 	);
 }
 
+/** For a player who is not in: joining has ended, or the whole event has. */
+function ClosedNote({ event }: { event: SantaEventView }) {
+	return (
+		<Note
+			title={
+				event.stage === "done"
+					? `Secret Santa ${event.year} is over`
+					: "Joining is closed"
+			}
+		>
+			<p>
+				<Num value={event.joinedCount} />{" "}
+				{event.joinedCount === 1 ? "player" : "players"} joined in {event.year}.
+				Secret Santa opens again on 1 December.
+			</p>
+		</Note>
+	);
+}
+
 /**
  * Everything a signed-in player works with: put a gift in, see whether it is
  * matched, change it until joining closes, then open the gift they got.
@@ -257,15 +276,7 @@ export function GiftDesk({
 			<>
 				{shelf}
 				<ReturnedNote viewer={viewer} />
-				{returnedText(viewer) ? null : (
-					<Note title="Joining is closed">
-						<p>
-							<Num value={event.joinedCount} />{" "}
-							{event.joinedCount === 1 ? "player" : "players"} joined in{" "}
-							{event.year}. Secret Santa opens again on 1 December.
-						</p>
-					</Note>
-				)}
+				{returnedText(viewer) ? null : <ClosedNote event={event} />}
 			</>
 		);
 	}

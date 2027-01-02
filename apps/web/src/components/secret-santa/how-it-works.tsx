@@ -137,7 +137,9 @@ export function HowItWorks({ event }: { event: SantaEventView }) {
 						sent it.
 					</p>
 					<p>
-						A parcel nobody opens is delivered to its recipient on{" "}
+						{event.stage === "done"
+							? "The parcels nobody opened were delivered to their recipients on"
+							: "A parcel nobody opens is delivered to its recipient on"}{" "}
 						{stampText(s.deliverAt, zone)}.
 					</p>
 				</Part>

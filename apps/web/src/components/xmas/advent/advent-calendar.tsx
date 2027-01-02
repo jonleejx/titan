@@ -20,6 +20,7 @@ import { livePoll } from "@/lib/query-policy";
 import { toast } from "@/lib/toast";
 
 import { warmGift3D } from "../gift-3d/gift-3d";
+import { AdventPastCard } from "./advent-past";
 import { ADVENT_QUERY_KEY, fetchAdvent } from "./advent-query";
 import { Collected, TodayBar } from "./collected";
 import { lateReady, rewardListText } from "./copy";
@@ -258,9 +259,11 @@ export function AdventCalendar({ initial }: { initial: AdventState | null }) {
 			<Skeleton className="aspect-[1200/640] w-full rounded-3xl" />
 		);
 	}
-	const { calendar, viewer } = query.data;
+	const { calendar, past, viewer } = query.data;
 	if (!calendar) {
-		return (
+		return past ? (
+			<AdventPastCard past={past} />
+		) : (
 			<p className="rounded-3xl bg-card p-6 text-[15px] text-muted-foreground">
 				There is no Advent Calendar right now.
 			</p>

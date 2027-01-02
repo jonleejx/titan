@@ -18,6 +18,7 @@ import { AdventClaimModel } from "@hype/db";
 
 import { getActiveBan } from "../core/bans";
 import { type CalendarDoc, currentCalendar } from "./calendar";
+import { pastAdvent } from "./past";
 import { playedOn, totalPlaySeconds } from "./playtime";
 import {
 	baseDoorState,
@@ -230,7 +231,8 @@ export async function getAdventState(
 ): Promise<AdventState> {
 	const cal = await currentCalendar(now);
 	if (!cal) {
-		return { calendar: null, viewer: null };
+		const past = await pastAdvent(viewer?.userId ?? null, now);
+		return { calendar: null, past, viewer: null };
 	}
 	return await buildState(cal, viewer, now);
 }

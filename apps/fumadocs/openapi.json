@@ -5911,7 +5911,8 @@
 												},
 												{"type":"null"}
 											]
-										}
+										},
+										"past": {"type":"object","properties":{"doorsOpened":{"type":"number"},"finished":{"type":"number"},"firstDate":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},"lastDate":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},"players":{"type":"number"},"viewerOpened":{"type":["number","null"]},"year":{"type":"number"}},"required":["doorsOpened","finished","firstDate","lastDate","players","viewerOpened","year"],"additionalProperties":false}
 									},
 									"required": ["calendar","viewer"],
 									"additionalProperties": false
@@ -6347,7 +6348,8 @@
 														},
 														{"type":"null"}
 													]
-												}
+												},
+												"past": {"type":"object","properties":{"doorsOpened":{"type":"number"},"finished":{"type":"number"},"firstDate":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},"lastDate":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},"players":{"type":"number"},"viewerOpened":{"type":["number","null"]},"year":{"type":"number"}},"required":["doorsOpened","finished","firstDate","lastDate","players","viewerOpened","year"],"additionalProperties":false}
 											},
 											"required": ["calendar","viewer"],
 											"additionalProperties": false
@@ -18086,8 +18088,8 @@
 												"walletLeather": {"type":"number","enum":[0,1,2,3],"description":"Wallet Leather. Used by: site."},
 												"navDock": {"type":"boolean","description":"Menu Beside the Page. On a wide window the menu stands right beside the page with its labels shown, not at the far left. Full width and Quiet look place the menu themselves. Used by: site."},
 												"quietLook": {"type":"boolean","description":"Quiet Look. One calm column: a menu of words, your device's own font, thin lines instead of cards, and no side panels. Used by: site."},
-												"siteSnow": {"type":"boolean","description":"Snow. Falling snow over the site from 1 December to 15 January. Never shown with the quiet look or reduced motion. Used by: site."},
-												"siteMusic": {"type":"boolean","description":"Christmas Music. Carols played softly by the site itself from 1 December to 15 January, starting on your first click or tap. Off by default with the quiet look or reduced motion. Used by: site."},
+												"siteSnow": {"type":"boolean","description":"Snow. Falling snow over the site from 1 December to 2 January. Never shown with the quiet look or reduced motion. Used by: site."},
+												"siteMusic": {"type":"boolean","description":"Christmas Music. Carols played softly by the site itself from 1 December to 2 January, starting on your first click or tap. Off by default with the quiet look or reduced motion. Used by: site."},
 												"siteSounds": {"type":"boolean","description":"Sounds. Play sounds when you open crates and buy things. Off by default with the quiet look. Used by: site."},
 												"othersFlair": {"type":"boolean","description":"Show Other Players' Flair. Off: other players' hats, frames, backdrops, nameplates, name styles, banners, effects and profile themes are not drawn. Yours still show to you. Used by: site."},
 												"skipChestRoll": {"type":"boolean","description":"Skip Chest and Egg Animations. Show what a chest or a pet egg held at once, without the reel or the hatching. Used by: site."},
@@ -18498,8 +18500,8 @@
 												"walletLeather": {"type":"number","enum":[0,1,2,3],"description":"Wallet Leather. Used by: site."},
 												"navDock": {"type":"boolean","description":"Menu Beside the Page. On a wide window the menu stands right beside the page with its labels shown, not at the far left. Full width and Quiet look place the menu themselves. Used by: site."},
 												"quietLook": {"type":"boolean","description":"Quiet Look. One calm column: a menu of words, your device's own font, thin lines instead of cards, and no side panels. Used by: site."},
-												"siteSnow": {"type":"boolean","description":"Snow. Falling snow over the site from 1 December to 15 January. Never shown with the quiet look or reduced motion. Used by: site."},
-												"siteMusic": {"type":"boolean","description":"Christmas Music. Carols played softly by the site itself from 1 December to 15 January, starting on your first click or tap. Off by default with the quiet look or reduced motion. Used by: site."},
+												"siteSnow": {"type":"boolean","description":"Snow. Falling snow over the site from 1 December to 2 January. Never shown with the quiet look or reduced motion. Used by: site."},
+												"siteMusic": {"type":"boolean","description":"Christmas Music. Carols played softly by the site itself from 1 December to 2 January, starting on your first click or tap. Off by default with the quiet look or reduced motion. Used by: site."},
 												"siteSounds": {"type":"boolean","description":"Sounds. Play sounds when you open crates and buy things. Off by default with the quiet look. Used by: site."},
 												"othersFlair": {"type":"boolean","description":"Show Other Players' Flair. Off: other players' hats, frames, backdrops, nameplates, name styles, banners, effects and profile themes are not drawn. Yours still show to you. Used by: site."},
 												"skipChestRoll": {"type":"boolean","description":"Skip Chest and Egg Animations. Show what a chest or a pet egg held at once, without the reel or the hatching. Used by: site."},
@@ -18899,8 +18901,8 @@
 									"walletLeather": {"type":"number","enum":[0,1,2,3],"description":"Wallet Leather. Used by: site."},
 									"navDock": {"type":"boolean","description":"Menu Beside the Page. On a wide window the menu stands right beside the page with its labels shown, not at the far left. Full width and Quiet look place the menu themselves. Used by: site."},
 									"quietLook": {"type":"boolean","description":"Quiet Look. One calm column: a menu of words, your device's own font, thin lines instead of cards, and no side panels. Used by: site."},
-									"siteSnow": {"type":"boolean","description":"Snow. Falling snow over the site from 1 December to 15 January. Never shown with the quiet look or reduced motion. Used by: site."},
-									"siteMusic": {"type":"boolean","description":"Christmas Music. Carols played softly by the site itself from 1 December to 15 January, starting on your first click or tap. Off by default with the quiet look or reduced motion. Used by: site."},
+									"siteSnow": {"type":"boolean","description":"Snow. Falling snow over the site from 1 December to 2 January. Never shown with the quiet look or reduced motion. Used by: site."},
+									"siteMusic": {"type":"boolean","description":"Christmas Music. Carols played softly by the site itself from 1 December to 2 January, starting on your first click or tap. Off by default with the quiet look or reduced motion. Used by: site."},
 									"siteSounds": {"type":"boolean","description":"Sounds. Play sounds when you open crates and buy things. Off by default with the quiet look. Used by: site."},
 									"othersFlair": {"type":"boolean","description":"Show Other Players' Flair. Off: other players' hats, frames, backdrops, nameplates, name styles, banners, effects and profile themes are not drawn. Yours still show to you. Used by: site."},
 									"skipChestRoll": {"type":"boolean","description":"Skip Chest and Egg Animations. Show what a chest or a pet egg held at once, without the reel or the hatching. Used by: site."},

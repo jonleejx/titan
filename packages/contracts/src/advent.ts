@@ -208,10 +208,27 @@ export const adventViewerSchema = z.object({
 export type AdventViewer = z.infer<typeof adventViewerSchema>;
 
 /** `GET /api/advent`. `calendar` is null when there is none to show. */
+/** The last calendar once it is over: when it ran and what came of it. */
+export const adventPastSchema = z.object({
+	doorsOpened: z.number(),
+	/** Players who opened every door. */
+	finished: z.number(),
+	firstDate: utcDay,
+	lastDate: utcDay,
+	/** Players who opened at least one door. */
+	players: z.number(),
+	/** Doors the viewer opened, null when signed out. */
+	viewerOpened: z.number().nullable(),
+	year: z.number(),
+});
+export type AdventPast = z.infer<typeof adventPastSchema>;
+
 export const adventStateSchema = z.object({
 	calendar: adventCalendarSchema.nullable(),
 	/** Null when signed out. */
 	viewer: adventViewerSchema.nullable(),
+	/** Only between two calendars: the last one. */
+	past: adventPastSchema.optional(),
 });
 export type AdventState = z.infer<typeof adventStateSchema>;
 

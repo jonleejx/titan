@@ -28,7 +28,7 @@ import { copyViews, type StoredCopy } from "../inventory/item-copies";
 import { originOfParcel } from "../inventory/item-origin";
 import type { EntryDoc, EventDoc, Id, ParcelDoc, SantaActor } from "./common";
 import { loadGiftDefs, toParcelItem } from "./gift-rules";
-import { currentEvent, scheduleOf, stageOf } from "./schedule";
+import { scheduleOf, shownEvent, stageOf } from "./schedule";
 
 const paperOf = (paper: string): SantaPaper =>
 	(SANTA_PAPERS as readonly string[]).includes(paper)
@@ -247,7 +247,7 @@ export async function buildState(
 	actor: SantaActor | null,
 	now: Date
 ): Promise<SantaState> {
-	const event = await currentEvent(now);
+	const event = await shownEvent(now);
 	const [view, mine] = await Promise.all([
 		event ? eventView(event, now) : null,
 		actor ? viewerState(event, actor, now) : null,

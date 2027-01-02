@@ -143,9 +143,23 @@ describe("the calendar over time", () => {
 		// The wall is up through 15 January and gone on the 16th.
 		const lastDay = await getAdventState(player, at("2027-01-15T23:59:59Z"));
 		expect(lastDay.calendar?.phase).toBe("keepsake");
-		expect(await getAdventState(player, at("2027-01-16T00:00:00Z"))).toEqual({
+		const past = {
+			doorsOpened: 2,
+			finished: 0,
+			firstDate: "2026-12-01",
+			lastDate: "2026-12-25",
+			players: 1,
+			year: 2026,
+		};
+		const over = at("2027-01-16T00:00:00Z");
+		expect(await getAdventState(player, over)).toEqual({
 			calendar: null,
+			past: { ...past, viewerOpened: 2 },
 			viewer: null,
+		});
+		expect((await getAdventState(null, over)).past).toEqual({
+			...past,
+			viewerOpened: null,
 		});
 	});
 });

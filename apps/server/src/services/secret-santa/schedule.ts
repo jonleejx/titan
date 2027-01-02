@@ -149,6 +149,19 @@ export async function currentEvent(
 }
 
 /**
+ * The event the page shows: the current one, else the last one that is over,
+ * so an old link still says when it was and what came of it (#6997).
+ */
+export async function shownEvent(now: Date): Promise<EventDoc | null> {
+	return (
+		(await currentEvent(now)) ??
+		(await SecretSantaEventModel.findOne({ deliverAt: { $lte: now } })
+			.sort({ year: -1 })
+			.lean<EventDoc>())
+	);
+}
+
+/**
  * The events that may still hold wrapped parcels: past `deliverAt` and not
  * marked as delivered, or cancelled. However old: a gift that could not be
  * delivered is tried again also after its event left the page.

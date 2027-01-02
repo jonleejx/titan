@@ -8,6 +8,7 @@ import type {
 	SantaViewer,
 } from "@hype/contracts/secret-santa";
 import { type ReactNode, Suspense } from "react";
+import { Num } from "@/components/core/num";
 import { PageContainer } from "@/components/site/page-header";
 import { QueryError } from "@/components/site/query-state";
 import { SignInRequired } from "@/components/site/sign-in-required";
@@ -71,6 +72,12 @@ function Desk({
 					<p className="mt-3 max-w-md text-[15px]">
 						{stageLine(event.stage, stampText(event.schedule.opensAt, zone))}
 					</p>
+					{event.stage === "done" && event.joinedCount > 0 ? (
+						<p className="mt-1 max-w-md text-[15px]">
+							<Num value={event.joinedCount} /> players took part in{" "}
+							{event.year}.
+						</p>
+					) : null}
 					<div className="mt-6">
 						<DeskCountdown event={event} now={now} />
 					</div>
@@ -118,7 +125,11 @@ function StageBody({
 						? "Sign in with Steam to put in a gift."
 						: "Sign in with Steam to see your side of Secret Santa."
 				}
-				title="Sign in to take part"
+				title={
+					event.stage === "done"
+						? "Sign in to see your gift"
+						: "Sign in to take part"
+				}
 			/>
 		);
 	}
