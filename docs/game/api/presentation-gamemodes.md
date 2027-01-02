@@ -2999,7 +2999,7 @@ Timed event effects of this server, running now or starting within 7 days: more 
 
 ### Server section `seasonal`
 
-Holiday calendar in force (UTC day): which seasonal events are active, the boss of the running season, and the boss XP shown in game.
+Holiday calendar in force (UTC): which seasonal events are active, the boss of the running season, and the boss XP shown in game.
 
 ```json
 {
