@@ -1,0 +1,122 @@
+# The files for the browser extension's store pages (#6407), started by hand:
+# the zips for the Chrome Web Store and Firefox Add-ons, the source package
+# Mozilla asks for, and the store pictures. They stay artifacts of this run:
+# nothing is published, and no store key exists here. Texts, answers and the
+# owner's steps: apps/extension/store/LISTING.md.
+name: Extension store files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    # Takes turns in a line of the browser suites (list in ci.yml, #966).
+    concurrency:
+      group: side-8
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WXT_PUBLIC_SITE_URL: https://titan.tf
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .node-version, package-manager-cache: false }
+      - run: bun install --frozen-lockfile
+
+      - name: Zips for both stores
+        working-directory: apps/extension
+        run: |
+          bun run zip
+          bun run zip:firefox
+
+      # A new permission or kind of data needs its reason in store/LISTING.md
+      # and a new answer in both stores, so it stops here first.
+      - name: The manifests ask for what the store page explains
+        working-directory: apps/extension
+        run: |
+          version=$(jq -r .version package.json)
+          jq -e --arg version "$version" '
+            .manifest_version == 3
+            and .version == $version
+            and (.description | length) <= 132
+            and .permissions == ["alarms"]
+            and .host_permissions == ["https://titan.tf/*"]
+            and .icons["128"] != null
+            and ([has("optional_permissions", "optional_host_permissions", "content_scripts")] | any | not)
+          ' .output/chrome-mv3/manifest.json
+          jq -e --arg version "$version" '
+            .version == $version
+            and (.permissions | sort) == ["alarms", "https://titan.tf/*"]
+            and .browser_specific_settings.gecko == {
+              data_collection_permissions: {
+                optional: ["technicalAndInteraction"],
+                required: ["authenticationInfo"]
+              },
+              id: "extension@titan.tf",
+              strict_min_version: "140.0"
+            }
+            and ([has("optional_permissions", "content_scripts")] | any | not)
+          ' .output/firefox-mv2/manifest.json
+
+      - name: Mozilla's own check
+        working-directory: apps/extension
+        run: bunx web-ext lint --no-config-discovery --source-dir .output/firefox-mv2
+
+      # The whole repository is over Mozilla's 200 MB, so this takes what the
+      # build reads, and every workspace's package.json for the lockfile.
+      - name: Source package for Mozilla
+        run: |
+          version=$(jq -r .version apps/extension/package.json)
+          mkdir -p "$RUNNER_TEMP/zips"
+          mapfile -t manifests < <(git ls-files ':(glob)apps/*/package.json' ':(glob)packages/*/package.json')
+          git archive --format=zip \
+            --add-file=apps/extension/store/source/README.md \
+            --output="$RUNNER_TEMP/zips/titan-tf-extension-$version-source.zip" \
+            HEAD \
+            .node-version LICENSE bun.lock bunfig.toml package.json tsconfig.json patches \
+            apps/extension packages/config packages/contracts scripts/supply \
+            "${manifests[@]}"
+          cp apps/extension/.output/titan-tf-extension-"$version"-{chrome,firefox}.zip "$RUNNER_TEMP/zips/"
+          ls -l "$RUNNER_TEMP/zips"
+
+      # A reviewer must get the same files from the source package, with the
+      # commands of its README.
+      - name: The source package builds the same add-on
+        run: |
+          cd "$RUNNER_TEMP"
+          unzip -q zips/*-source.zip -d source
+          unzip -q zips/*-firefox.zip -d shipped
+          cd source
+          bun install --frozen-lockfile --ignore-scripts
+          bun run --cwd apps/extension zip:firefox
+          unzip -q apps/extension/.output/*-firefox.zip -d ../rebuilt
+          diff -r ../shipped ../rebuilt
+
+      - name: Store pictures of the real popup
+        working-directory: apps/extension
+        run: |
+          bunx playwright install --with-deps chromium
+          node store/pictures.mjs "$RUNNER_TEMP/pictures"
+          cd "$RUNNER_TEMP/pictures"
+          file ./*.jpg
+          file popup-light.jpg | grep -q 1280x800
+          file popup-dark.jpg | grep -q 1280x800
+          file tile.jpg | grep -q 440x280
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extension-store-zips
+          path: ${{ runner.temp }}/zips/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extension-store-pictures
+          path: ${{ runner.temp }}/pictures/
+          if-no-files-found: error

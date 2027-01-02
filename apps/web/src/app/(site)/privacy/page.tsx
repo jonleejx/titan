@@ -11,6 +11,7 @@ import {
 } from "@/components/core/legal-document";
 import { pageMetadata } from "@/lib/seo";
 import { COOKIE_ROWS } from "./cookie-rows";
+import { EXTENSION_SECTION } from "./extension-section";
 import { RETENTION_ROWS } from "./retention-rows";
 
 export const metadata: Metadata = pageMetadata({
@@ -262,9 +263,24 @@ const SECTIONS: LegalDocSection[] = [
 							"Network protection and delivery, backup storage",
 						],
 						[
-							"Microsoft Azure (website, database and log storage in Hong Kong; game servers in Hong Kong, Malaysia and Germany)",
-							"Everything stored on our main server",
-							"Hosting the website, database and game servers",
+							"Microsoft Azure (website, database and log storage in Hong Kong; game servers in Malaysia and Germany)",
+							"Everything stored on our main server, and in Hong Kong a second encrypted copy of our database backups",
+							"Hosting the website, database and game servers, backup storage",
+						],
+						[
+							"Microsoft Azure (spare game files in North Europe, Ireland)",
+							"Your IP address and the requests for map and content files, when your game is in Russia or tries a download a second time",
+							"Game file downloads when the first place fails",
+						],
+						[
+							"Microsoft Azure (Frankfurt, Hong Kong, Kuala Lumpur and Virginia)",
+							"Your IP address and browser string, when your browser loads a small file from the places with a server to measure your ping",
+							"Ping numbers in the server list",
+						],
+						[
+							"Hetzner (Germany)",
+							"Older copies of the database, on our previous server",
+							"The website ran there until December 2026",
 						],
 						[
 							"Valve (Steam)",
@@ -342,12 +358,18 @@ const SECTIONS: LegalDocSection[] = [
 		body: (
 			<p>
 				Our main server, with the database, is in Hong Kong. The game servers
-				are in Hong Kong, Malaysia and Germany. Analytics data is in Singapore.
-				The game files players download are in Cloudflare R2's Asia-Pacific
-				region. Emails we send are stored in Hong Kong and delivered through the
-				United States. Encrypted database backups are in Cloudflare R2's
-				Asia-Pacific region, outside the EU. The other services in the table
-				above handle data in their own locations.
+				are in Malaysia and Germany. Analytics data is in Singapore. The game
+				files players download are in Cloudflare R2's Asia-Pacific region, with
+				a spare copy at Microsoft Azure in North Europe. The small files that
+				measure your ping are in Frankfurt, Hong Kong, Kuala Lumpur and
+				Virginia. Emails we send are stored in Hong Kong and delivered through
+				the United States. Encrypted database backups are in Cloudflare R2's
+				Asia-Pacific region, outside the EU, with a second copy at Microsoft
+				Azure in Hong Kong. Older copies of the database, made for backups and
+				for a planned server move, are at Microsoft Azure in Hong Kong,
+				Singapore and Malaysia, and on our previous server at Hetzner in
+				Germany. The other services in the table above handle data in their own
+				locations.
 			</p>
 		),
 		id: "transfers",
@@ -392,6 +414,7 @@ const SECTIONS: LegalDocSection[] = [
 		id: "cookies",
 		title: "Cookies",
 	},
+	EXTENSION_SECTION,
 	{
 		body: (
 			<>
@@ -458,7 +481,7 @@ export default function PrivacyPage() {
 			}
 			sections={SECTIONS}
 			title="Privacy Policy"
-			updated="2027-01-01"
+			updated="2027-01-02"
 		/>
 	);
 }

@@ -36,9 +36,7 @@ function Account({ data, onRetry }: { data: PopupData; onRetry: () => void }) {
 			<>
 				<div className="row">
 					<strong className="name truncate">
-						{plainPlayerName(me.profile?.name) ||
-							plainPlayerName(me.user.name) ||
-							"Player"}
+						{plainPlayerName(me.name) || "Player"}
 					</strong>
 					<button
 						className="pill"
@@ -90,7 +88,7 @@ export default function App() {
 		}
 		if (next.me) {
 			// Signed in: the background resumes per-minute polling (it backs
-			// off while the site answers 401).
+			// off while nobody is signed in).
 			browser.runtime.sendMessage("refresh-badge").catch(() => undefined);
 		}
 	}, []);

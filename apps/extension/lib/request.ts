@@ -1,12 +1,11 @@
 import {
 	fetchWithTimeout,
-	isUnauthorized,
 	parseApiResponse,
 	QUERY_TIMEOUT_MS,
 } from "@hype/contracts/http-client";
 import { newRequestId, REQUEST_ID_HEADER } from "@hype/contracts/request-id";
 
-export { ApiError, isUnauthorized } from "@hype/contracts/http-client";
+export { ApiError } from "@hype/contracts/http-client";
 
 export interface ApiClientOptions {
 	fetch?: typeof fetch;
@@ -44,22 +43,7 @@ export function createApiClient(options: ApiClientOptions) {
 		return ((await parseApiResponse<T>(res)) ?? null) as T;
 	}
 
-	/** GET that resolves to null when signed out (401). */
-	async function getOrNull<T>(
-		path: string,
-		signal?: AbortSignal
-	): Promise<T | null> {
-		try {
-			return await get<T>(path, signal);
-		} catch (error) {
-			if (isUnauthorized(error)) {
-				return null;
-			}
-			throw error;
-		}
-	}
-
-	return { get, getOrNull, url };
+	return { get, url };
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;

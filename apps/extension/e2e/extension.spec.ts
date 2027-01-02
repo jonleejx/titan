@@ -39,12 +39,9 @@ const executablePath =
 		: undefined);
 
 const VIEWER = {
-	balances: { credits: 12_345, gems: 7, luckycoins: 1, tickets: 3, tokens: 2 },
-	level: 12,
-	plus: false,
-	profile: null,
+	balances: { credits: 12_345, gems: 7, luckycoins: 1, tickets: 3 },
+	name: "Pyrolysis",
 	unreadNotifications: 3,
-	user: { image: null, name: "Pyrolysis", steamId: "76561198000000006" },
 };
 
 const SERVER = {
@@ -116,14 +113,8 @@ test.beforeAll(async () => {
 					: json(res, 200, { servers: [SERVER, LOCKED, NO_SEATS] });
 			case "/api/client-versions":
 				return json(res, 200, { minimum: { extension: "0.0.1" } });
-			case "/api/core/viewer":
+			case "/api/core/viewer/brief":
 				return json(res, 200, site.signedIn ? VIEWER : null);
-			case "/api/core/notifications/summary":
-				return site.signedIn
-					? json(res, 200, { unread: 3 })
-					: json(res, 401, {
-							error: { code: "UNAUTHORIZED", message: "Sign in" },
-						});
 			default:
 				return json(res, 404, { error: { code: "NOT_FOUND", message: path } });
 		}
@@ -176,8 +167,8 @@ async function shoot(popup: Page, name: string) {
 const alarm = () =>
 	worker.evaluate(() => chrome.alarms.get("unread-notifications"));
 
-test("signed out: the popup uses /viewer and the badge poll backs off", async () => {
-	// onInstalled refreshed the badge: the summary answered 401.
+test("signed out: the popup uses /viewer/brief and the badge poll backs off", async () => {
+	// onInstalled refreshed the badge: nobody is signed in.
 	await expect.poll(async () => (await alarm())?.periodInMinutes).toBe(15);
 
 	const popup = await context.newPage();
@@ -189,8 +180,13 @@ test("signed out: the popup uses /viewer and the badge poll backs off", async ()
 	});
 	await popup.goto(`chrome-extension://${extensionId}/popup.html`);
 	await expect(popup.getByText("Not signed in")).toBeVisible();
-	expect(site.requests).toContain("/api/core/viewer");
-	expect(site.requests).not.toContain("/api/core/me");
+	// All it asks for: the Privacy Policy and store/LISTING.md name these.
+	expect([...new Set(site.requests)].sort()).toEqual([
+		"/api/client-versions",
+		"/api/core/viewer/brief",
+		"/api/servers",
+		"/api/servers/playercount",
+	]);
 	// No 401 from the popup itself.
 	expect(failed).toEqual([]);
 	await shoot(popup, "signed-out");

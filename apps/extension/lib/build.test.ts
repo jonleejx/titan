@@ -10,6 +10,7 @@ import {
 	DEFAULT_FIREFOX_ID,
 	geckoSettings,
 	resolveSiteOrigin,
+	STORE_SUMMARY,
 } from "./build-config";
 
 const release = { command: "build", mode: "production" };
@@ -49,11 +50,19 @@ describe("resolveSiteOrigin", () => {
 describe("geckoSettings", () => {
 	test("has a stable id and declares data collection", () => {
 		expect(geckoSettings(undefined).gecko).toEqual({
-			data_collection_permissions: { required: ["none"] },
+			data_collection_permissions: {
+				optional: ["technicalAndInteraction"],
+				required: ["authenticationInfo"],
+			},
 			id: DEFAULT_FIREFOX_ID,
+			strict_min_version: "140.0",
 		});
 		expect(geckoSettings("beta@titan.tf").gecko.id).toBe("beta@titan.tf");
 	});
+});
+
+test("the summary fits the Chrome Web Store", () => {
+	expect(STORE_SUMMARY.length).toBeLessThanOrEqual(132);
 });
 
 function fakeAlarms(initial?: { periodInMinutes?: number }) {

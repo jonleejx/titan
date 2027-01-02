@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import {
 	clientErrorReport,
+	crashReportsAllowed,
 	createReportGate,
 	sendClientError,
 } from "./client-errors";
@@ -22,6 +23,29 @@ describe("client error reports", () => {
 			version: "0.1.0",
 		});
 		expect(report.stack?.length).toBe(4000);
+	});
+
+	test("the report does not carry the id Firefox gives each install", () => {
+		const id = "0f6a1c52-8f0e-4f0b-9f58-6c1f1f0a7b11";
+		const error = new Error(`no moz-extension://${id}/popup.html`);
+		error.stack = `load@moz-extension://${id}/chunks/popup.js:1:20\nat chrome-extension://abcdefghijklmnop/background.js:2:3`;
+		const report = clientErrorReport(error, "0.1.0");
+		expect(report.message).toBe("no moz-extension://id/popup.html");
+		expect(report.stack).toBe(
+			"load@moz-extension://id/chunks/popup.js:1:20\nat chrome-extension://id/background.js:2:3"
+		);
+	});
+
+	test("Firefox sends reports only when the player allowed them", () => {
+		expect(
+			crashReportsAllowed({
+				data_collection: ["authenticationInfo", "technicalAndInteraction"],
+			})
+		).toBe(true);
+		expect(
+			crashReportsAllowed({ data_collection: ["authenticationInfo"] })
+		).toBe(false);
+		expect(crashReportsAllowed({ permissions: ["alarms"] })).toBe(false);
 	});
 
 	test("the gate reports an error once and caps the total", () => {

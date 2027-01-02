@@ -1,6 +1,6 @@
 // Work package: core — identity, settings, notifications, sessions, referrals,
 // search, presence, onboarding, bans and the home dashboard.
-import type { Me } from "@hype/contracts/core";
+import type { Me, ViewerBrief } from "@hype/contracts/core";
 import { NotificationModel } from "@hype/db";
 import { CURRENCY_FIELDS } from "@hype/db/lib/wallet";
 import { type Context, Hono } from "hono";
@@ -48,7 +48,7 @@ import { notificationsRoutes } from "./core/notifications";
 import { playerSettingsRoutes } from "./core/player-settings";
 import { notificationPrefsRoutes, pushTokenRoutes } from "./core/push";
 import { referralsRoutes } from "./core/referrals";
-import { meResponse } from "./core/schemas";
+import { meResponse, viewerBriefResponse } from "./core/schemas";
 import { searchRoutes } from "./core/search";
 import { seenBadgesRoutes } from "./core/seen-badges";
 import { sessionsRoutes } from "./core/sessions";
@@ -165,6 +165,21 @@ async function meDto(c: Context<AppEnv>): Promise<Me> {
 	};
 }
 
+/** The few fields the browser extension shows; the Privacy Policy names them. */
+async function viewerBrief(c: Context<AppEnv>): Promise<ViewerBrief> {
+	const user = currentUser(c);
+	const profile = c.get("profile");
+	const { credits, gems, luckycoins, tickets } = balancesOf(profile);
+	return {
+		balances: { credits, gems, luckycoins, tickets },
+		name: profile?.name || user.name,
+		unreadNotifications: await NotificationModel.countDocuments({
+			read: false,
+			recipientId: user.id,
+		}),
+	};
+}
+
 export const coreRoutes = new Hono<AppEnv>()
 	/** GET /api/core/me → { user, profile, balances, unreadNotifications, unviewedNotifications, level, plus } (401 when signed out). */
 	.get(
@@ -187,6 +202,15 @@ export const coreRoutes = new Hono<AppEnv>()
 			summary: "Current user, or null when signed out",
 		}),
 		async (c) => c.json(c.get("user") ? await meDto(c) : null)
+	)
+	/** GET /api/core/viewer/brief → what the browser extension shows, or `null` (200) when signed out. */
+	.get(
+		"/viewer/brief",
+		describe({
+			response: viewerBriefResponse.nullable(),
+			summary: "Name, balances and unread count, or null when signed out",
+		}),
+		async (c) => c.json(c.get("user") ? await viewerBrief(c) : null)
 	)
 	.route("/me/game", myGameRoutes)
 	.route("/age", ageRoutes)

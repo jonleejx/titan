@@ -62,6 +62,7 @@ import type {
 	MyGame,
 	NotificationSummary,
 	SettingsResponse,
+	ViewerBrief,
 } from "@hype/contracts/core";
 import type { LiveAndSoon, RaidsResponse } from "@hype/contracts/events";
 import type { FeatureSwitches } from "@hype/contracts/feature-switches";
@@ -254,6 +255,7 @@ export type ContractConformance = [
 	Expect<Check<Json<"/commerce/checkout", "$post">, CheckoutResponse>>,
 	// core
 	Expect<Check<Json<"/core/viewer", "$get">, Me | null>>,
+	Expect<Check<Json<"/core/viewer/brief", "$get">, ViewerBrief | null>>,
 	Expect<Check<Json<"/core/me/game", "$get">, MyGame>>,
 	Expect<Check<Json<"/core/settings", "$get">, SettingsResponse>>,
 	Expect<Check<Json<"/core/flags/switches", "$get">, FeatureSwitches>>,

@@ -7,7 +7,10 @@ The popup has the font and the colours of the website. The font is in the
 package (`assets/fonts`), its licence too (`public/fonts-license.txt`).
 
 - `bun run dev` / `bun run dev:firefox` — dev build with HMR.
-- `bun run build` / `bun run zip` — production build / store package.
+- `bun run build` / `bun run zip` — production build / store package. The
+  files for the stores come from the workflow
+  [Extension store files](../../.github/workflows/extension-store.yml), not
+  from a PC.
 - `bun run test` — unit tests (API client, popup data loading, badge text,
   build config, alarm scheduling).
 - `bun run e2e` (or `bun run test:e2e:extension` from the root) — the built
@@ -21,17 +24,24 @@ production build or zip **fails** without it or with a non-https origin
 
 Firefox: the manifest carries `browser_specific_settings.gecko` with a fixed
 add-on id (`extension@titan.tf`, override with `WXT_FIREFOX_ID` — keep it
-identical for every AMO upload) and `data_collection_permissions:
-{ required: ["none"] }` (the popup only reads the signed-in user's own data
-from the site). Confirm both with the AMO listing owner before the first
-submission.
+identical for every AMO upload) and `data_collection_permissions`: sign-in
+data is required (every request carries the titan.tf cookie), crash reports
+are optional and only sent when the player allows them. Firefox 140 or newer,
+the first that asks the player.
+
+Stores: [`store/LISTING.md`](store/LISTING.md) has the store texts, the reason
+for each permission, the privacy answers and the steps only the owner can do.
+Change it in the same commit as the permissions or the data the extension
+sends. `store/source/README.md` is the build guide for Mozilla's reviewers and
+`store/pictures.mjs` takes the store pictures.
 
 The background worker keeps one alarm (`unread-notifications`). It is created
 only when missing — MV3 workers restart every wake, and re-creating it moved
 the next fire each time — and polls every minute while signed in, every 15
-minutes after a 401 (the popup restores the minute poll once it sees a
-session). The popup reads `/api/core/viewer` (null when signed out), so it
-never logs a 401.
+minutes while signed out (the popup restores the minute poll once it sees a
+session). Both read `/api/core/viewer/brief`: null when signed out, else only
+the name, the balances and the unread count. The Privacy Policy names these
+fields; do not switch to an answer with more in it.
 
 Every request sends `X-Hype-Client: extension/<version>` (version from
 `package.json`). The popup reads `GET /api/client-versions` and asks the user

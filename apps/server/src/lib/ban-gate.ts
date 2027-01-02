@@ -27,6 +27,7 @@ import type { AppEnv } from "./http";
 export const BAN_OPEN_PATHS: readonly { method: string; path: string }[] = [
 	{ method: "GET", path: "/api/core/me" },
 	{ method: "GET", path: "/api/core/viewer" },
+	{ method: "GET", path: "/api/core/viewer/brief" },
 	{ method: "GET", path: "/api/core/bans/status" },
 	{ method: "GET", path: "/api/core/bans/appeal" },
 	{ method: "POST", path: "/api/core/bans/appeal" },

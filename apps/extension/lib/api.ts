@@ -1,8 +1,8 @@
 import { CLIENT_HEADER, clientHeaderValue } from "@hype/contracts/client";
+import type { ViewerBrief } from "@hype/contracts/core";
 
 import { DEV_SITE_URL } from "./build-config";
 import { createApiClient } from "./request";
-import type { NotificationSummary } from "./types";
 
 /** Website origin; WXT_PUBLIC_SITE_URL (required by production builds). */
 export const SITE_URL = new URL(
@@ -21,10 +21,11 @@ export const api = createApiClient({
 
 export const siteUrl = (path = "/"): string => api.url(path);
 
+/** The signed-in account, all the site tells the extension of it; else null. */
+export const ACCOUNT_PATH = "/api/core/viewer/brief";
+
 /** Unread notification count, or null when signed out. */
 export async function fetchUnread(): Promise<number | null> {
-	const summary = await api.getOrNull<NotificationSummary>(
-		"/api/core/notifications/summary"
-	);
-	return summary ? summary.unread : null;
+	const account = await api.get<ViewerBrief | null>(ACCOUNT_PATH);
+	return account ? account.unreadNotifications : null;
 }

@@ -22,7 +22,7 @@ export async function refreshBadge(): Promise<void> {
 		return;
 	}
 	await setBadge(unread).catch(() => undefined);
-	// Signed out (401): poll every 15 min instead of every minute.
+	// Signed out: poll every 15 min instead of every minute.
 	await ensureUnreadAlarm(browser.alarms, unread !== null).catch(
 		() => undefined
 	);

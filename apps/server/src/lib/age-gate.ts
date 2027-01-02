@@ -36,6 +36,7 @@ export const ageBracketOf = (user: unknown): unknown =>
 export const AGE_OPEN_PATHS: readonly { method: string; path: string }[] = [
 	{ method: "GET", path: "/api/core/me" },
 	{ method: "GET", path: "/api/core/viewer" },
+	{ method: "GET", path: "/api/core/viewer/brief" },
 	{ method: "POST", path: "/api/core/age" },
 	{ method: "GET", path: "/api/core/flags" },
 	{ method: "GET", path: "/api/core/flags/switches" },

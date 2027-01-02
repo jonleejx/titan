@@ -6,7 +6,7 @@
 export const UNREAD_ALARM = "unread-notifications";
 /** Minutes between badge refreshes while signed in. */
 export const SIGNED_IN_PERIOD = 1;
-/** Minutes between refreshes after a 401 (the popup refreshes on sign-in). */
+/** Minutes between refreshes while signed out (the popup refreshes on sign-in). */
 export const SIGNED_OUT_PERIOD = 15;
 
 interface AlarmInfo {

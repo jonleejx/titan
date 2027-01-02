@@ -82,18 +82,6 @@ describe("createApiClient", () => {
 			status: 502,
 		});
 	});
-
-	test("getOrNull resolves 401 to null and rethrows other errors", async () => {
-		const signedOut = client(() => ({
-			body: { error: { code: "UNAUTHORIZED", message: "Sign in" } },
-			status: 401,
-		}));
-		expect(await signedOut.api.getOrNull("/api/core/me")).toBeNull();
-		const broken = client(() => ({ status: 500 }));
-		await expect(broken.api.getOrNull("/api/core/me")).rejects.toBeInstanceOf(
-			ApiError
-		);
-	});
 });
 
 const server = (id: string, players: number, live = true): ServerView => ({
@@ -130,7 +118,7 @@ describe("popup data", () => {
 					};
 				case "/api/servers":
 					return { body: { servers: [server("a", 5)] }, status: 200 };
-				case "/api/core/viewer":
+				case "/api/core/viewer/brief":
 					return { body: null, status: 200 };
 				case "/api/client-versions":
 					return {
@@ -149,14 +137,19 @@ describe("popup data", () => {
 			updateRequired: true,
 		});
 		expect(data.servers).toHaveLength(1);
-		// Signed out is a 200 null from /viewer: no 401 is ever requested.
-		expect(calls.map((c) => c.url.pathname)).not.toContain("/api/core/me");
+		// All it asks for: the Privacy Policy and store/LISTING.md name these.
+		expect(calls.map((c) => c.url.pathname).sort()).toEqual([
+			"/api/client-versions",
+			"/api/core/viewer/brief",
+			"/api/servers",
+			"/api/servers/playercount",
+		]);
 	});
 
 	test("a signed-in viewer is the account", async () => {
-		const me = { unreadNotifications: 2, user: { name: "Pyro" } };
+		const me = { name: "Pyro", unreadNotifications: 2 };
 		const { api } = client((url) =>
-			url.pathname === "/api/core/viewer"
+			url.pathname === "/api/core/viewer/brief"
 				? { body: me, status: 200 }
 				: { status: 503 }
 		);

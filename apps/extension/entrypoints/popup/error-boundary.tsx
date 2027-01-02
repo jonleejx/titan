@@ -4,6 +4,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { EXTENSION_VERSION, SITE_URL } from "@/lib/api";
 import {
 	clientErrorReport,
+	crashReportsAllowed,
 	createReportGate,
 	sendClientError,
 } from "@/lib/client-errors";
@@ -12,13 +13,28 @@ import { ErrorNotice } from "./components";
 
 const reportGate = createReportGate();
 
+/**
+ * Firefox asks the player about crash reports, at install and in the add-on's
+ * settings. Chrome has no such question: the store page tells about them.
+ */
+async function mayReport(): Promise<boolean> {
+	if (!import.meta.env.FIREFOX) {
+		return true;
+	}
+	try {
+		return crashReportsAllowed(await browser.permissions.getAll());
+	} catch {
+		return false;
+	}
+}
+
 /** Report a crash of the popup (best effort, a few per popup). */
-export function reportPopupError(error: unknown): void {
+export async function reportPopupError(error: unknown): Promise<void> {
 	const err = error instanceof Error ? error : new Error(String(error));
-	if (!reportGate(err)) {
+	if (!(reportGate(err) && (await mayReport()))) {
 		return;
 	}
-	sendClientError(SITE_URL, clientErrorReport(err, EXTENSION_VERSION), {
+	await sendClientError(SITE_URL, clientErrorReport(err, EXTENSION_VERSION), {
 		headers: {
 			[CLIENT_HEADER]: clientHeaderValue("extension", EXTENSION_VERSION),
 		},

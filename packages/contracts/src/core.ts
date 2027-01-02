@@ -208,6 +208,17 @@ export interface Me {
 	welcomeBoost?: MeWelcomeBoost;
 }
 
+/**
+ * `GET /api/core/viewer/brief` (null when signed out): what the browser
+ * extension shows of the account, and nothing else. The Privacy Policy names
+ * these fields (`/privacy#extension`): a new one goes in there too.
+ */
+export interface ViewerBrief {
+	balances: Omit<Balances, "tokens">;
+	name: string;
+	unreadNotifications: number;
+}
+
 export interface UserHit {
 	avatar: string;
 	/** True while it is this player's birthday in their own time zone. */

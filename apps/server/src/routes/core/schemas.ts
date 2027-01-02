@@ -24,6 +24,13 @@ export const ageStatusSchema = z.object({
 	confirmedAt: z.string().nullable(),
 });
 
+/** What the browser extension shows of the account (`ViewerBrief`). */
+export const viewerBriefResponse = z.object({
+	balances: balances.omit({ tokens: true }),
+	name: z.string(),
+	unreadNotifications: z.number().int(),
+});
+
 export const meResponse = z.object({
 	age: ageStatusSchema,
 	avatarDue: z

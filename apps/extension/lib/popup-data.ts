@@ -1,8 +1,9 @@
 import type { ClientVersionsResponse } from "@hype/contracts/client";
 import { isClientOutdated } from "@hype/contracts/client";
+import type { ViewerBrief } from "@hype/contracts/core";
 
 import { type ApiClient, ApiError } from "./request";
-import type { Me, PlayerCount, ServerView } from "./types";
+import type { PlayerCount, ServerView } from "./types";
 
 export const MAX_SERVERS = 8;
 
@@ -10,8 +11,8 @@ export interface PopupData {
 	count: PlayerCount | null;
 	/** Set when no servers and no account could be loaded (site unreachable). */
 	error: string | null;
-	me: Me | null;
-	/** `/api/core/viewer` failed (signed out is `me: null`, not an error). */
+	me: ViewerBrief | null;
+	/** `/api/core/viewer/brief` failed (signed out is `me: null`, not an error). */
 	meError: string | null;
 	servers: ServerView[];
 	/** `/api/servers` failed: an empty list then says nothing about the servers. */
@@ -50,8 +51,9 @@ export async function loadPopupData(
 	const [count, list, me, versions] = await Promise.allSettled([
 		api.get<PlayerCount>("/api/servers/playercount"),
 		api.get<{ servers: ServerView[] }>("/api/servers"),
-		// `/viewer` answers null (200) when signed out; `/me` would log a 401.
-		api.get<Me | null>("/api/core/viewer"),
+		// Null (200) when signed out, and only what the popup shows: `/viewer`
+		// would also send the SteamID, settings and more.
+		api.get<ViewerBrief | null>("/api/core/viewer/brief"),
 		api.get<ClientVersionsResponse>("/api/client-versions"),
 	]);
 	const account = me.status === "fulfilled" ? me.value : null;

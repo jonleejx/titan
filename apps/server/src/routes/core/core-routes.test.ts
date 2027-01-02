@@ -302,6 +302,40 @@ describe("GET /api/core/viewer", () => {
 	});
 });
 
+describe("GET /api/core/viewer/brief", () => {
+	test("answers 200 null when signed out", async () => {
+		const res = await app.request("/api/core/viewer/brief");
+		expect(res.status).toBe(200);
+		expect(await res.json()).toBeNull();
+	});
+
+	test("the extension gets what its popup shows and nothing else", async () => {
+		const user = await makeUser();
+		await ProfileModel.updateOne(
+			{ steamId: user.steamId },
+			{
+				$set: {
+					credits: 1250,
+					gems: 3,
+					luckycoins: 4,
+					name: "Pyro",
+					tickets: 5,
+				},
+			}
+		);
+		const res = await app.request("/api/core/viewer/brief", {
+			headers: { cookie: user.cookie, origin: ORIGIN },
+		});
+		expect(res.status).toBe(200);
+		// The Privacy Policy names these fields: change both or neither.
+		expect(await res.json()).toEqual({
+			balances: { credits: 1250, gems: 3, luckycoins: 4, tickets: 5 },
+			name: "Pyro",
+			unreadNotifications: 0,
+		});
+	});
+});
+
 describe("POST /api/core/presence", () => {
 	test("duplicate beats (reloads, tabs) are skipped, never 429", async () => {
 		const user = await makeUser();

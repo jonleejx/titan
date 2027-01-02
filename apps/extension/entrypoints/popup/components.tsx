@@ -1,12 +1,14 @@
+import type { ViewerBrief } from "@hype/contracts/core";
+
 import {
 	formatCredits,
 	formatNumber,
 	seatsText,
 	serverLine,
 } from "@/lib/format";
-import type { Me, ServerView } from "@/lib/types";
+import type { ServerView } from "@/lib/types";
 
-export function Balances({ me }: { me: Me }) {
+export function Balances({ me }: { me: ViewerBrief }) {
 	const items: [label: string, icon: string, value: string][] = [
 		["Credits", "credits", formatCredits(me.balances.credits)],
 		["Gems", "gems", formatNumber(me.balances.gems)],

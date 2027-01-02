@@ -19890,6 +19890,20 @@
 				"summary": "Current user, or null when signed out"
 			}
 		},
+		"/api/core/viewer/brief": {
+			"get": {
+				"operationId": "get_api_core_viewer_brief",
+				"responses": {
+					"200": {
+						"content": {"application/json":{"schema":{"anyOf":[{"type":"object","properties":{"balances":{"type":"object","properties":{"credits":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991,"description":"Integer cents"},"gems":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"luckycoins":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"tickets":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["credits","gems","luckycoins","tickets"],"additionalProperties":false},"name":{"type":"string"},"unreadNotifications":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["balances","name","unreadNotifications"],"additionalProperties":false},{"type":"null"}]}}},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["core"],
+				"summary": "Name, balances and unread count, or null when signed out"
+			}
+		},
 		"/api/core/web-push": {
 			"get": {"operationId":"get_api_core_web_push","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"publicKey":{"type":["string","null"]}},"required":["publicKey"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["core"],"summary":"Key a browser needs to turn notifications on","security":[{"session":[]}],"x-required-role":"user"},
 			"post": {

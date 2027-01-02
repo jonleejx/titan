@@ -290,9 +290,9 @@ bun run test:e2e:extension     # apps/extension/e2e: wxt build --mode developmen
 - **Extension** (`apps/extension/e2e/extension.spec.ts`) builds the
   extension against a stub site API on a random local port (development mode:
   production builds require an https `WXT_PUBLIC_SITE_URL`), loads it unpacked
-  into Chromium and checks the popup signed out (`/api/core/viewer`, no 401s)
-  and signed in, the badge poll backing off after a 401 and returning to once
-  a minute, and that a service-worker restart keeps the alarm schedule.
+  into Chromium and checks the popup signed out
+  (`/api/core/viewer/brief`, no 401s) and signed in, the badge poll backing
+  off while signed out and returning to once a minute, and that a service-worker restart keeps the alarm schedule.
 
 CI: `desktop-check.yml` job `ui-e2e` (called by `suites.yml` and `desktop.yml`), `ci-full.yml` job `extension-e2e`. Outputs
 (`test-results`, `playwright-report`, `.output`) are gitignored.

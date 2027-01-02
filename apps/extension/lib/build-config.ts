@@ -11,6 +11,19 @@ export const DEV_SITE_URL = "http://localhost:3001";
 export const DEFAULT_FIREFOX_ID = "extension@titan.tf";
 
 /**
+ * The manifest description, which is also the summary on the Chrome Web Store
+ * (132 characters at most).
+ */
+export const STORE_SUMMARY =
+	"Live Titan servers for Team Fortress 2, your titan.tf balances and your unread notifications, in the toolbar.";
+
+/**
+ * Firefox's name for crash reports. It can only be optional: the player
+ * switches it on or off (lib/client-errors.ts asks before it sends one).
+ */
+export const CRASH_DATA = "technicalAndInteraction";
+
+/**
  * Origin the extension talks to. A production build (`wxt build` / `wxt zip`,
  * mode "production") must name an https origin explicitly: the old silent
  * fallback shipped store packages pointing at http://localhost:3001.
@@ -45,12 +58,18 @@ export function resolveSiteOrigin(
 export function geckoSettings(id: string | undefined) {
 	return {
 		gecko: {
-			// Built-in data consent (required for new AMO listings): the
-			// extension only reads the signed-in user's own data from the
-			// titan.tf site and sends nothing to third parties. Confirm with
-			// the store owner before changing.
-			data_collection_permissions: { required: ["none"] as ["none"] },
+			// Built-in data consent (required for new AMO listings). Mozilla
+			// counts everything sent out of the browser, to our own site too:
+			// each request carries the titan.tf sign-in cookie, and a crash of
+			// the popup sends a report. Keep store/LISTING.md the same.
+			data_collection_permissions: {
+				optional: [CRASH_DATA],
+				required: ["authenticationInfo"],
+			},
 			id: id?.trim() || DEFAULT_FIREFOX_ID,
+			// The first Firefox that shows these at install and lets the player
+			// refuse.
+			strict_min_version: "140.0",
 		},
 	};
 }

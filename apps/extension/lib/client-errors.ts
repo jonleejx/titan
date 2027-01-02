@@ -7,11 +7,29 @@ import {
 } from "@hype/contracts/http-client";
 import { newRequestId, REQUEST_ID_HEADER } from "@hype/contracts/request-id";
 
+import { CRASH_DATA } from "./build-config";
+
 export { createReportGate } from "@hype/contracts/http-client";
 
 export interface ExtensionClientErrorReport extends ClientErrorReportBase {
 	app: "extension";
 	version: string;
+}
+
+/** `moz-extension://<id>`: Firefox makes the id for each install. */
+const EXTENSION_ORIGIN = /\b(chrome|moz)-extension:\/\/[\w-]+/g;
+
+/** The text without the install's id, which would tell one player's reports apart. */
+const withoutInstallId = (text: string) =>
+	text.replace(EXTENSION_ORIGIN, "$1-extension://id");
+
+/**
+ * May this Firefox send crash reports? `granted` is the answer of
+ * `permissions.getAll()`; its `data_collection` lists what the player allowed.
+ */
+export function crashReportsAllowed(granted: object): boolean {
+	const allowed = "data_collection" in granted ? granted.data_collection : null;
+	return Array.isArray(allowed) && allowed.includes(CRASH_DATA);
 }
 
 /** The report body for `error` thrown in `route` of build `version`. */
@@ -20,9 +38,12 @@ export function clientErrorReport(
 	version: string,
 	route = "popup"
 ): ExtensionClientErrorReport {
+	const fields = clientErrorFields(error, route);
 	return {
 		app: "extension",
-		...clientErrorFields(error, route),
+		...fields,
+		message: withoutInstallId(fields.message),
+		stack: fields.stack && withoutInstallId(fields.stack),
 		version: version.slice(0, 32),
 	};
 }

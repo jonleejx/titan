@@ -1,7 +1,11 @@
 import { defineConfig } from "wxt";
 
 import { licenseNotices } from "../../scripts/supply/notices";
-import { geckoSettings, resolveSiteOrigin } from "./lib/build-config";
+import {
+	geckoSettings,
+	resolveSiteOrigin,
+	STORE_SUMMARY,
+} from "./lib/build-config";
 
 // See https://wxt.dev/api/reference/wxt/interfaces/inlineconfig.html
 export default defineConfig({
@@ -15,7 +19,9 @@ export default defineConfig({
 		});
 		return {
 			action: { default_title: "titan.tf" },
-			description: "titan.tf servers, balances and notifications at a glance.",
+			description: STORE_SUMMARY,
+			// Every permission needs a reason in store/LISTING.md; the Extension
+			// store files workflow fails when this list changes.
 			// Extension pages with host access send the site's session cookie
 			// (credentials: "include") and are exempt from CORS.
 			host_permissions: [`${siteOrigin}/*`],
@@ -35,4 +41,11 @@ export default defineConfig({
 	vite: () => ({
 		plugins: [licenseNotices({ product: "titan.tf browser extension" })],
 	}),
+	zip: {
+		name: "titan-tf-extension",
+		// WXT would pack this folder alone, which cannot be built without the
+		// workspace: .github/workflows/extension-store.yml makes the source
+		// package for Mozilla (store/source/README.md).
+		zipSources: false,
+	},
 });
