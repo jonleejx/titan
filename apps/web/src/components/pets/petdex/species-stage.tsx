@@ -2,7 +2,8 @@
 
 // The 3D preview of a species (#3608): its own model in each of its skins and
 // colours, and at every size it can have. The picture stays until the model
-// is drawn, and when it can't be.
+// is drawn, and when it can't be. In low performance mode it stays until the
+// viewer asks for 3D.
 import { PET_COLOURS, PET_SIZE_NORMAL } from "@hype/contracts/pets/gene-looks";
 import { petPicture } from "@hype/contracts/pets/picture";
 import type { PetSpecies } from "@hype/contracts/pets/species";
@@ -24,11 +25,15 @@ import {
 	StageControlContext,
 } from "@/components/items/inspect/stage-control";
 import { ItemPicture } from "@/components/items/item-picture";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 const PetStage = dynamic(
 	() => import("@/components/items/inspect/pet-stage").then((m) => m.PetStage),
 	{ ssr: false }
 );
+
+/** How long the size rests before the model is drawn at it. */
+const SIZE_DELAY_MS = 150;
 
 function Control({ children, label }: { children: ReactNode; label: string }) {
 	return (
@@ -93,13 +98,15 @@ export function SpeciesStage({
 	const [size, setSize] = useState(
 		Math.min(limits.max, Math.max(limits.min, PET_SIZE_NORMAL))
 	);
-	const [control] = useState(createStageControl);
+	const [control] = useState(() => createStageControl(false));
 	const state = useSyncExternalStore(
 		control.subscribe,
 		control.state,
 		control.state
 	);
 	const drawn = state === "ready";
+	// A drag passes many sizes, and each one drawn is a viewer of its own.
+	const drawnSize = useDebouncedValue(size, SIZE_DELAY_MS);
 	return (
 		<div className="space-y-4 rounded-xl bg-card p-4">
 			{/* As high as the stage, so nothing moves once it is there. */}
@@ -116,11 +123,19 @@ export function SpeciesStage({
 						</div>
 					</div>
 				)}
-				<div className={cn(!drawn && "invisible")}>
+				{/* The button for 3D lies over the picture. */}
+				<div className={cn(!drawn && "invisible [&_[data-show-3d]]:visible")}>
 					<StageControlContext.Provider value={control}>
 						<PetStage
+							largest={limits.max}
 							name={name}
-							pet={{ colour, effect: "", size, skin, species: id }}
+							pet={{
+								colour,
+								effect: "",
+								size: drawnSize,
+								skin,
+								species: id,
+							}}
 							unusual={undefined}
 						/>
 					</StageControlContext.Provider>

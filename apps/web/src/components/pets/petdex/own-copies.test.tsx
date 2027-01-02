@@ -46,7 +46,7 @@ test("says nothing while the pets that are away are being read", () => {
 	expect(draw(noSealAtHome())).toBe("");
 });
 
-test("says nothing when the pets that are away could not be read", async () => {
+test("says so when the pets that are away could not be read (#6955)", async () => {
 	const client = noSealAtHome();
 	// Without it the first render starts over and hides the error.
 	client.setQueryDefaults(AWAY_KEY, { retryOnMount: false });
@@ -56,5 +56,8 @@ test("says nothing when the pets that are away could not be read", async () => {
 		retry: false,
 	});
 	expect(client.getQueryState(AWAY_KEY)?.status).toBe("error");
-	expect(draw(client)).toBe("");
+	const page = draw(client);
+	expect(page).toContain("could not be loaded");
+	expect(page).toContain("Retry");
+	expect(page).not.toContain("You have no Seal now.");
 });

@@ -273,19 +273,27 @@ export async function createMercWorld(
 		place();
 	}
 
-	await Promise.all([setMerc(pick), setTrail(start.look)]);
+	function dispose() {
+		disposed = true;
+		merc?.dispose();
+		ribbon?.dispose();
+		dropEmote();
+		for (const loading of textures.values()) {
+			loading.then((made) => made.dispose()).catch(() => undefined);
+		}
+		stage.dispose();
+	}
+
+	try {
+		await Promise.all([setMerc(pick), setTrail(start.look)]);
+	} catch (error) {
+		// The caller gets no world to dispose of.
+		dispose();
+		throw error;
+	}
 
 	return {
-		dispose() {
-			disposed = true;
-			merc?.dispose();
-			ribbon?.dispose();
-			dropEmote();
-			for (const loading of textures.values()) {
-				loading.then((made) => made.dispose()).catch(() => undefined);
-			}
-			stage.dispose();
-		},
+		dispose,
 		draw(dt) {
 			const step = Math.min(Math.max(dt, 0), LONGEST_STEP);
 			advance(step);

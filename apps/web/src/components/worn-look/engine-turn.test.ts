@@ -19,9 +19,9 @@ function fakeCanvas() {
 	return { canvas: canvas as unknown as HTMLCanvasElement, listeners };
 }
 
-function turnOf(turn: ViewerOptions["turn"]) {
+function turnOf(turn: ViewerOptions["turn"], animate = true) {
 	const { canvas, listeners } = fakeCanvas();
-	const options = { animate: true, turn } as ViewerOptions;
+	const options = { animate, turn } as ViewerOptions;
 	return { listeners, turn: createTurn(canvas, options) };
 }
 
@@ -116,6 +116,18 @@ describe("worn look turn", () => {
 		// The spin waits from the moment the finger lifts.
 		expect(run(turn, 10, FIRST_SPIN_AFTER - 1)).toBeCloseTo(held, 5);
 		expect(run(turn, 10, 3)).toBeGreaterThan(held);
+	});
+
+	test("a button turns it by its angle, with no carry (#6867)", () => {
+		const { turn } = turnOf("none", false);
+		run(turn, 0, 1);
+		expect(turn.step(1 / 60, 1)).toBeNull();
+		turn.turnBy(0.5);
+		expect(turn.busy()).toBe(true);
+		expect(turn.step(1 / 60, 1.1)).toBeCloseTo(REST_YAW + 0.5);
+		expect(turn.busy()).toBe(false);
+		turn.turnBy(-0.75);
+		expect(run(turn, 1.2, 1)).toBeCloseTo(REST_YAW - 0.25);
 	});
 
 	test("a figure that does not turn holds its rest angle", () => {

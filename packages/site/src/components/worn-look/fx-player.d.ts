@@ -24,6 +24,8 @@ export interface EffectOptions {
 	/** How large the figure it plays on is drawn (1, the game's own size). */
 	scale?: number;
 	seed?: number;
+	/** The figure is not in the picture: `body` only says where it stands. */
+	unseen?: boolean;
 }
 
 /** One unusual effect playing on a figure (the game's own particle data). */

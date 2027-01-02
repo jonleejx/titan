@@ -5,6 +5,7 @@ import { createStageControl, MAX_ZOOM, MIN_ZOOM } from "./stage-control";
 
 function fakeStage() {
 	const zooms: number[] = [];
+	const turns: number[] = [];
 	let resets = 0;
 	return {
 		reset: () => {
@@ -14,6 +15,10 @@ function fakeStage() {
 		setZoom: (zoom: number) => {
 			zooms.push(zoom);
 		},
+		turnBy: (angle: number) => {
+			turns.push(angle);
+		},
+		turns,
 		zooms,
 	};
 }
@@ -41,6 +46,19 @@ describe("the viewer's control of its figure", () => {
 		expect(stage.resets()).toBe(1);
 	});
 
+	test("turns the figure on show, not one taken away", () => {
+		const control = createStageControl();
+		const first = fakeStage();
+		const detach = control.attach(first);
+		control.turnBy(0.5);
+		detach();
+		const second = fakeStage();
+		control.attach(second);
+		control.turnBy(-0.5);
+		expect(first.turns).toEqual([0.5]);
+		expect(second.turns).toEqual([-0.5]);
+	});
+
 	test("the next figure keeps the zoom, one taken away hears nothing", () => {
 		const control = createStageControl();
 		const first = fakeStage();
@@ -52,6 +70,21 @@ describe("the viewer's control of its figure", () => {
 		control.zoomBy(2);
 		expect(first.zooms).toEqual([2]);
 		expect(second.zooms).toEqual([2, 4]);
+	});
+
+	test("a figure taken away for good gives the picture back", () => {
+		const control = createStageControl();
+		control.report("ready");
+		control.clear();
+		expect(control.state()).toBe("loading");
+		control.report("failed");
+		control.clear();
+		expect(control.state()).toBe("failed");
+	});
+
+	test("says whether 3D was asked for: the item viewer's was", () => {
+		expect(createStageControl().asked).toBe(true);
+		expect(createStageControl(false).asked).toBe(false);
 	});
 
 	test("a figure that swaps for another one stays on show", () => {

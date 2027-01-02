@@ -14,6 +14,7 @@ import {
 	InputGroupText,
 } from "@hype/ui/components/input-group";
 import { Label } from "@hype/ui/components/label";
+import { useQueryClient } from "@tanstack/react-query";
 import { SparklesIcon } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
@@ -26,6 +27,7 @@ import {
 } from "@/components/core/setting-controls";
 import type { SettingsResponse } from "@/components/core/types";
 import {
+	PLAYER_SETTINGS_KEY,
 	usePlayerSettings,
 	useSavePlayerSettings,
 } from "@/components/core/use-player-settings";
@@ -54,10 +56,11 @@ interface CardProps {
 	settings: PlayerSettingsResponse;
 }
 
-/** What still shows after Titan+ ends: it can be taken off then (#6478). */
+/** What still shows after Titan+ ends: it can be taken off then (#6478, #6867). */
 const KEPT = [
 	{ key: "customUrl", label: "Profile URL" },
 	{ key: "background", label: "Profile banner" },
+	{ key: "customTitle", label: "Custom title" },
 ] as const;
 
 /**
@@ -75,6 +78,7 @@ export function PlusProfileCard({
 	getLink?: boolean;
 }) {
 	const t = useT();
+	const queryClient = useQueryClient();
 	const takeOff = useSaveSettings("plus");
 	return data.plus.active ? (
 		<PlusProfileForm data={data} onSaved={onSaved} settings={settings} />
@@ -98,7 +102,18 @@ export function PlusProfileCard({
 						aria-label={`${t("Remove")}: ${t(label)}`}
 						disabled={takeOff.isPending}
 						onClick={() =>
-							takeOff.mutate({ [key]: "" }, { onSuccess: () => onSaved?.() })
+							takeOff.mutate(
+								{ [key]: "" },
+								{
+									onSuccess: () => {
+										// The title is in the shared list of settings too.
+										queryClient.invalidateQueries({
+											queryKey: PLAYER_SETTINGS_KEY,
+										});
+										onSaved?.();
+									},
+								}
+							)
 						}
 						size="sm"
 						variant="outline"

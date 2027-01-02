@@ -11,6 +11,7 @@ import { useUsable } from "@/hooks/use-usable";
 import { prefersReducedMotion } from "@/lib/a11y";
 import { classOfModelUrl, reportModelFailure } from "@/lib/model-failure";
 import type { Viewer, WornView } from "./engine";
+import { createFigurePlace } from "./figure-place";
 import type { AttachedEffect, WornModels } from "./look";
 import { useReached } from "./use-reached";
 
@@ -37,7 +38,9 @@ const live = new Set<symbol>();
  * Drawing stops while the figure is off screen or the tab is hidden.
  * In low performance mode the fallback stays, with a button that loads the
  * figure (a figure without a label is one of many and gets no button).
- * `models.effects` can change without loading the figure again.
+ * `models.effects` can change without loading the figure again. Any other
+ * change loads it anew; under a stage control (the item viewer, the species
+ * page) the figure on show stays until the new one is drawn.
  * Styles: worn-look.css.
  */
 export function WornLook3D({
@@ -72,9 +75,9 @@ export function WornLook3D({
 	shared?: boolean;
 }) {
 	const stage = useRef<HTMLSpanElement>(null);
-	// The item viewer: its 3D was asked for, and it zooms the figure.
+	// The item viewer zooms the figure, and its 3D was asked for.
 	const control = useStageControl();
-	const { hold, offer, show } = useStill3d(control !== null);
+	const { hold, offer, show } = useStill3d(control?.asked ?? false);
 	const usable = useUsable();
 	const reached = useReached(stage) && usable;
 	const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -93,6 +96,7 @@ export function WornLook3D({
 	const effectsKey = JSON.stringify(effects ?? null);
 	const wanted = useRef(effects);
 	const current = useRef<Viewer | null>(null);
+	const [place] = useState(createFigurePlace);
 
 	useEffect(() => {
 		const host = stage.current;
@@ -100,29 +104,42 @@ export function WornLook3D({
 			return;
 		}
 		if (hold || !reached) {
+			place.clear();
 			setState("loading");
+			control?.clear();
 			return;
 		}
 		const tell = (next: "loading" | "ready" | "failed") => {
 			setState(next);
 			control?.report(next);
 		};
+		const giveUp = () => {
+			place.clear();
+			tell("failed");
+			fail.current?.();
+		};
 		// The one figure of the item viewer is always drawn.
 		const counted = !(shared || control);
 		if (counted && live.size >= MAX_LIVE) {
-			tell("failed");
-			fail.current?.();
+			giveUp();
 			return;
 		}
 		const me = Symbol("worn-look");
 		if (counted) {
 			live.add(me);
 		}
-		tell("loading");
+		// With a figure on show the new one is drawn out of sight, in its place.
+		const swaps = place.filled();
+		if (!swaps) {
+			tell("loading");
+		}
 		// Each viewer gets a canvas of its own: giving a context back to the
 		// GPU ends it for good, so a canvas is never reused.
 		const canvas = document.createElement("canvas");
 		canvas.className = "worn-look-canvas";
+		if (swaps) {
+			canvas.style.cssText = "position:absolute;inset:0;visibility:hidden";
+		}
 		host.append(canvas);
 		const still =
 			!animate ||
@@ -132,6 +149,7 @@ export function WornLook3D({
 		let detach: (() => void) | undefined;
 		let forget: (() => void) | undefined;
 		let gone = false;
+		let lost = false;
 		let onScreen = true;
 		const sync = () => viewer?.setRunning(onScreen && !document.hidden);
 		const watcher = new IntersectionObserver((entries) => {
@@ -140,6 +158,18 @@ export function WornLook3D({
 		});
 		watcher.observe(host);
 		document.addEventListener("visibilitychange", sync);
+		const drop = () => {
+			forget?.();
+			watcher.disconnect();
+			document.removeEventListener("visibilitychange", sync);
+			detach?.();
+			viewer?.dispose();
+			if (current.current === viewer) {
+				current.current = null;
+			}
+			canvas.remove();
+			live.delete(me);
+		};
 
 		const parsed = JSON.parse(key) as WornModels;
 		Promise.all([import("@hype/tf-stage"), import("./engine")])
@@ -150,11 +180,17 @@ export function WornLook3D({
 				// Checked before the model downloads. Not a failure to log: this
 				// browser draws no 3D at all, or keeps taking the graphics back.
 				if (!hasWebGL() || losses > MOST_LOSSES) {
-					tell("failed");
-					fail.current?.();
+					giveUp();
 					return null;
 				}
-				forget = onContextLost(canvas, () => setLosses(losses + 1));
+				forget = onContextLost(canvas, () => {
+					lost = true;
+					// It was only kept until the next one is drawn.
+					if (gone) {
+						place.clear();
+					}
+					setLosses(losses + 1);
+				});
 				return createViewer({
 					...parsed,
 					animate: !still,
@@ -162,6 +198,8 @@ export function WornLook3D({
 					effects: wanted.current,
 					onReady: () => {
 						if (!gone) {
+							canvas.style.visibility = "";
+							place.show(drop);
 							tell("ready");
 							ready.current?.();
 						}
@@ -188,23 +226,18 @@ export function WornLook3D({
 			.catch((error: unknown) => {
 				if (!gone) {
 					reportModelFailure("worn look", `${parsed.player}: ${error}`);
-					tell("failed");
-					fail.current?.();
+					giveUp();
 				}
 			});
 
 		return () => {
 			gone = true;
-			forget?.();
-			watcher.disconnect();
-			document.removeEventListener("visibilitychange", sync);
-			detach?.();
-			viewer?.dispose();
-			current.current = null;
-			canvas.remove();
-			live.delete(me);
+			place.leave(drop, control !== null && !lost);
 		};
-	}, [hold, reached, key, view, turn, animate, shared, control, losses]);
+	}, [hold, reached, key, view, turn, animate, shared, control, losses, place]);
+
+	// After the effect above: a figure it kept for the next one goes too.
+	useEffect(() => place.clear, [place]);
 
 	// After the effect above, so a figure that is still loading takes these.
 	useEffect(() => {

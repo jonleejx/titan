@@ -4,7 +4,8 @@
 // wears (#945): the item in their Title slot, picked in Loadout >
 // Title on the site or with !titles in game. Nothing is shown without one.
 // The XP bonus comes from the titles they hold, worn or not. The styles of the
-// worn copy (#1678) are part of it: the level it shows ends its name.
+// worn copy (#1678) are part of it: the level it shows ends its name. A class
+// with a title of its own (#6957) has it in `classes`, with the same look.
 //
 // The Sponsor role title (#945) is account-wide on the site, but in game a
 // sponsor is marked only on the server they sponsor, by titan-chat's
@@ -30,14 +31,15 @@ import { logEvent } from "../../lib/request-log";
 import { adminBadgesFor } from "../admin-xp/badge";
 import { bumpRevs, revFromDate } from "../game/core/revs";
 
-import { equippedTitleOf } from "./equipped";
+import { classTitlesOf, type EquippedTitle, equippedTitleOf } from "./equipped";
 import { findTitleDefinition } from "./grants";
 import { currentHolders } from "./holders";
 
 /** Role titles the game never shows as a tag (see the top of this file). */
 const SITE_ONLY_TITLE_KEYS = ["sponsor"] as const;
 
-export interface GameTitle {
+/** How a title looks in game. */
+interface GameTitleLook {
 	/** RRGGBB of the tag, "" without a title. */
 	color: string;
 	/**
@@ -53,6 +55,14 @@ export interface GameTitle {
 	still?: true;
 	/** Effect of an Unusual title (#1449), as the plugin reads it; absent without one. */
 	unusual?: string;
+}
+
+export interface GameTitle extends GameTitleLook {
+	/**
+	 * The titles single classes have of their own (#6957), by `classType` "1"
+	 * to "9"; absent when none has.
+	 */
+	classes?: Record<string, GameTitleLook>;
 	/** XP bonus in percent while holding it (0 = none). */
 	xpBoostPct: number;
 }
@@ -134,6 +144,22 @@ async function heldBoostPct(userId: string, now: Date): Promise<number> {
 	);
 }
 
+/** `title` as the game draws it; no text and no colour for null. */
+function gameLookOf(title: EquippedTitle | null): GameTitleLook {
+	const gradient = parseTitleGradient(title?.gradient);
+	const unusual = unusualGameSpec(title?.unusual?.id);
+	return {
+		color: title?.gameColor ?? "",
+		...(gradient
+			? { gradient: formatTitleGradient(gameTitleGradient(gradient)) }
+			: {}),
+		name: title ? `${title.name}${levelSuffix(title.level)}` : "",
+		...(title?.size ? { size: title.size } : {}),
+		...(title?.still ? { still: true as const } : {}),
+		...(unusual ? { unusual } : {}),
+	};
+}
+
 /** `preset`: the loadout preset tied to the server that asks (#169), else null. */
 export async function gameTitleOf(
 	userId: unknown,
@@ -141,26 +167,30 @@ export async function gameTitleOf(
 	preset: number | null = null
 ): Promise<GameTitle> {
 	const key = String(userId);
-	const [worn, xpBoostPct, siteOnly] = await Promise.all([
+	const [worn, ofClasses, xpBoostPct, siteOnly] = await Promise.all([
 		equippedTitleOf(key, preset),
+		classTitlesOf(key, preset),
 		heldBoostPct(key, now),
 		Promise.all(SITE_ONLY_TITLE_KEYS.map((k) => findTitleDefinition(k))),
 	]);
-	const shown =
-		worn && !siteOnly.some((def) => def && String(def._id) === worn.itemId)
-			? worn
-			: null;
-	const gradient = parseTitleGradient(shown?.gradient);
-	const unusual = unusualGameSpec(shown?.unusual?.id);
+	const inGame = (title: EquippedTitle | null) =>
+		gameLookOf(
+			siteOnly.some((def) => def && String(def._id) === title?.itemId)
+				? null
+				: title
+		);
 	return {
-		color: shown?.gameColor ?? "",
-		...(gradient
-			? { gradient: formatTitleGradient(gameTitleGradient(gradient)) }
+		...inGame(worn),
+		...(ofClasses.size > 0
+			? {
+					classes: Object.fromEntries(
+						[...ofClasses].map(([classType, title]) => [
+							String(classType),
+							inGame(title),
+						])
+					),
+				}
 			: {}),
-		name: shown ? `${shown.name}${levelSuffix(shown.level)}` : "",
-		...(shown?.size ? { size: shown.size } : {}),
-		...(shown?.still ? { still: true as const } : {}),
-		...(unusual ? { unusual } : {}),
 		xpBoostPct,
 	};
 }

@@ -26,7 +26,10 @@ import { isDuplicateKeyError } from "@hype/db/lib/errors";
 import { withTransaction } from "@hype/db/lib/tx";
 import { debit } from "@hype/db/lib/wallet";
 
-import { takeLookSaleRules } from "../commerce/look-sale-rules";
+import {
+	takeLookSaleRules,
+	tf2LookSaleRules,
+} from "../commerce/look-sale-rules";
 import { heldSiteItems } from "../inventory/site-items";
 import { ensureTf2LookItem } from "../inventory/tf2-look-items";
 import { Tf2CatalogUnavailable } from "../tf2/catalog/json-source";
@@ -125,26 +128,36 @@ async function tf2LooksOf(ids: Iterable<string>): Promise<LookItem[]> {
 /**
  * `GET /api/wardrobe/catalog`: the Wardrobe's own items and every TF2 look, the
  * poses in their order. The ones not sold any more are among them, for who owns
- * one; a list leaves them out for everyone else (isLookalike).
+ * one; a list leaves them out for everyone else (isLookalike). `partial` while
+ * TF2's taunts and stances can't be read.
  */
 export async function getCatalog(): Promise<WardrobeCatalog> {
+	const [tf2, rules] = await Promise.all([
+		tf2Looks().list(),
+		tf2LookSaleRules(),
+	]);
 	const items: LookItem[] = [
 		...WARDROBE.map((item) =>
 			item.kind === "unusual" ? { ...item, group: "hat" as const } : item
 		),
-		...(await tf2Looks().list()),
+		...tf2.items,
 	];
 	return {
 		items: inPoseOrder(items).map(
-			({ classes, group, id, image, kind, name }) => ({
-				...(classes ? { classes } : {}),
-				...(group ? { group } : {}),
-				id,
-				image,
-				kind,
-				name,
-			})
+			({ classes, group, id, image, kind, name }) => {
+				const saleRules = rules.get(id);
+				return {
+					...(classes ? { classes } : {}),
+					...(group ? { group } : {}),
+					id,
+					image,
+					kind,
+					name,
+					...(saleRules ? { saleRules } : {}),
+				};
+			}
 		),
+		...(tf2.partial ? { partial: true } : {}),
 	};
 }
 

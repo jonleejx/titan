@@ -159,4 +159,29 @@ describe("the lists", () => {
 		}
 		expect(ids.has("stance-1")).toBe(true);
 	});
+
+	test("the full list has the sale rules staff set on one (#6867)", async () => {
+		const id = "unusual-58";
+		const userId = await makeUser({ credits: 50_000 });
+		await unlockItem(userId, id, key());
+		const rulesOf = async (wanted: string) =>
+			(await getCatalog()).items.find((item) => item.id === wanted)?.saleRules;
+		expect(await rulesOf(id)).toBeUndefined();
+		await StoreItemModel.updateOne(
+			{ _id: tf2LookItemId(id) },
+			{ $set: { limitSold: 2, plusOnly: true, saleEndsAt: 1000, shopLimit: 2 } }
+		);
+		expect(await rulesOf(id)).toEqual({
+			endsAt: new Date(1000).toISOString(),
+			left: 0,
+			limit: 2,
+			plusOnly: true,
+			startsAt: null,
+		});
+		expect(await rulesOf("unusual-34")).toBeUndefined();
+		const other = await makeUser({ credits: 50_000 });
+		await expect(unlockItem(other, id, key())).rejects.toMatchObject({
+			code: "SALE_ENDED",
+		});
+	});
 });

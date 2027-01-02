@@ -12,6 +12,7 @@ import {
 } from "./common";
 import { LOADOUT_PRESET_MAX } from "./domains/items-slots";
 import { LIMITS } from "./envelope/limits";
+import { ProfileTitleSchema } from "./profile-title";
 import {
 	defineCounterPrefix,
 	defineEvent,
@@ -409,31 +410,7 @@ export const ProfileSectionSchema = z.object({
 	showAds: z.boolean(),
 	siteRole: z.string(),
 	steamId: SteamId64,
-	/**
-	 * The title the player wears (Loadout > Title): it floats over their head
-	 * and never shows in chat (#945, #1241). `name` is "" without one,
-	 * `color` is the tag's RRGGBB, `xpBoostPct` the holder's XP bonus in
-	 * percent on top of every other boost (0 = none). `gradient` is the
-	 * title's gradient (#1343, contracts/title-gradient.ts), "<sweep|pulse>
-	 * <seconds> <RRGGBB>..." with every stop lifted to read on black, "" or
-	 * absent for a solid title. `unusual` is the effect of an Unusual title
-	 * (#1449), "<hat|taunt|weapon> <particle system>", absent without one.
-	 * The styles of the worn copy (#1678) are already in it: `name` ends with
-	 * the level it shows ("Architect Lv 5"), and `still` is only there, always
-	 * true, when the owner stopped the title's colours: `gradient` is absent
-	 * then.
-	 * `size` is the size of a resized title (#1676) in percent of the normal
-	 * one, absent at 100; it scales the title on top of the player's size.
-	 */
-	title: z.object({
-		color: z.string(),
-		gradient: z.string().optional(),
-		name: z.string(),
-		size: z.number().int().min(75).max(150).optional(),
-		still: z.literal(true).optional(),
-		unusual: z.string().optional(),
-		xpBoostPct: z.number().int().min(0),
-	}),
+	title: ProfileTitleSchema,
 	userId: ObjectIdString,
 	/** The titan.tf handle ("" when the player has none): in-game @mentions find a player by it. */
 	username: z.string(),

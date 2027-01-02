@@ -16,7 +16,13 @@ import {
 	DialogTitle,
 } from "@hype/ui/components/dialog";
 import { cn } from "@hype/ui/lib/utils";
-import { RotateCcwIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
+import {
+	ArrowLeftIcon,
+	ArrowRightIcon,
+	RotateCcwIcon,
+	ZoomInIcon,
+	ZoomOutIcon,
+} from "lucide-react";
 import {
 	type ReactNode,
 	useEffect,
@@ -58,6 +64,8 @@ import { wireZoom } from "./zoom-gestures";
 
 /** One press of a zoom button. */
 const STEP = 1.4;
+/** One press of a turn button, in radians: 16 go all the way round. */
+const TURN = Math.PI / 8;
 
 /** All of a phone's screen; a large window anywhere else. */
 const WINDOW =
@@ -136,7 +144,7 @@ function ViewButton({
 	);
 }
 
-/** Zoom out, zoom in, reset: what the wheel and two fingers do, by keyboard. */
+/** Turn, zoom, reset: what a drag, the wheel and two fingers do, by keyboard. */
 function ViewButtons({
 	control,
 	ready,
@@ -151,6 +159,20 @@ function ViewButtons({
 	);
 	return (
 		<div className="flex shrink-0 gap-1.5">
+			<ViewButton
+				disabled={!ready}
+				label="Turn left"
+				onClick={() => control.turnBy(-TURN)}
+			>
+				<ArrowLeftIcon />
+			</ViewButton>
+			<ViewButton
+				disabled={!ready}
+				label="Turn right"
+				onClick={() => control.turnBy(TURN)}
+			>
+				<ArrowRightIcon />
+			</ViewButton>
 			<ViewButton
 				disabled={!ready || zoom <= MIN_ZOOM}
 				label="Zoom out"
@@ -222,8 +244,9 @@ function Viewer({ item }: { item: PreviewItem }) {
 					) : null}
 				</div>
 			)}
-			<div className="flex items-center justify-between gap-3">
-				<output className="text-muted-foreground text-sm">
+			{/* On a phone the line goes above the five buttons. */}
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<output className="min-w-40 flex-1 text-muted-foreground text-sm">
 					{HINTS[state]}
 				</output>
 				{failed ? null : (

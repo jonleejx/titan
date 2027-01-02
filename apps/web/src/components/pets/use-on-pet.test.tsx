@@ -199,6 +199,35 @@ describe("a player with more pets than one page", () => {
 		expect(open()).not.toContain("Feed Fishcake");
 	});
 
+	test("says when the later page of a pet could not be read", async () => {
+		// Without it the first render starts over and hides the error.
+		const client = new QueryClient({
+			defaultOptions: { queries: { retry: false, retryOnMount: false } },
+		});
+		client.setQueryData(PETS_KEY, answer({ pages: 2, total: 3 }));
+		await client.prefetchQuery({
+			queryFn: () => Promise.reject(new Error("offline")),
+			queryKey: [...PETS_KEY, "rest", 2],
+		});
+		const care = (own: OwnPet) =>
+			renderWithSwitches(
+				<QueryClientProvider client={client}>
+					<PetCare
+						item={{ ...own.item, id: own.id } as InventoryRow}
+						pet={own as unknown as PetCopyView}
+						stays={false}
+					/>
+				</QueryClientProvider>,
+				allSwitches(true)
+			);
+		const html = care(CARL);
+		expect(html).toContain("load this pet");
+		expect(html).toContain("Retry");
+		expect(html).not.toContain("Feed Fishcake");
+		// A pet of the first page does not need the others.
+		expect(care(BOB)).toContain("Feed Fishcake");
+	});
+
 	test("reads which pets the list lacks", () => {
 		expect(missingPets({ loading: false, pages: 1, read: 1 })).toBeNull();
 		expect(missingPets({ loading: false, pages: 3, read: 3 })).toBeNull();
@@ -207,6 +236,11 @@ describe("a player with more pets than one page", () => {
 		);
 		expect(missingPets({ loading: false, pages: 12, read: 10 })).toBe(
 			"Only your 1,000 highest level pets are in this list."
+		);
+		expect(
+			missingPets({ failed: true, loading: false, pages: 3, read: 1 })
+		).toBe(
+			"Only your 100 highest level pets are in this list. The others could not be loaded."
 		);
 		expect(pickedLine(2, 3, null)).toBe("2 of 3 picked");
 		expect(pickedLine(0, 3, "More.")).toBe("0 of 3 picked. More.");

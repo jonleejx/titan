@@ -13,18 +13,26 @@ export interface StageHandle {
 	reset: () => void;
 	/** 1 is the whole figure; 2 is twice as large. */
 	setZoom: (zoom: number) => void;
+	/** Turns the figure on by this angle, in radians; its front goes to the
+	 * right for a positive one, as in a drag to the right. */
+	turnBy: (angle: number) => void;
 }
 
 export type StageState = "loading" | "ready" | "failed";
 
 export interface StageControl {
+	/** 3D was asked for, so low performance mode does not hold it back. */
+	asked: boolean;
 	/** A figure is drawn; the returned function takes it away again. */
 	attach: (stage: StageHandle) => () => void;
+	/** The figure on show was taken away and none follows by itself. */
+	clear: () => void;
 	report: (state: StageState) => void;
 	reset: () => void;
 	state: () => StageState;
 	/** Hears every change of the state and the zoom. */
 	subscribe: (listener: () => void) => () => void;
+	turnBy: (angle: number) => void;
 	zoom: () => number;
 	zoomBy: (factor: number) => void;
 }
@@ -32,7 +40,7 @@ export interface StageControl {
 export const MIN_ZOOM = 0.7;
 export const MAX_ZOOM = 6;
 
-export function createStageControl(): StageControl {
+export function createStageControl(asked = true): StageControl {
 	const stages = new Set<StageHandle>();
 	const listeners = new Set<() => void>();
 	let state: StageState = "loading";
@@ -54,6 +62,7 @@ export function createStageControl(): StageControl {
 		changed();
 	};
 	return {
+		asked,
 		attach: (stage) => {
 			stages.add(stage);
 			// The next figure (another class, another stand) keeps the zoom.
@@ -63,6 +72,12 @@ export function createStageControl(): StageControl {
 			return () => {
 				stages.delete(stage);
 			};
+		},
+		clear: () => {
+			if (state === "ready") {
+				state = "loading";
+				changed();
+			}
 		},
 		report: (next) => {
 			// A figure that swaps for another one stays on show meanwhile.
@@ -84,6 +99,11 @@ export function createStageControl(): StageControl {
 			return () => {
 				listeners.delete(listener);
 			};
+		},
+		turnBy: (angle) => {
+			for (const stage of stages) {
+				stage.turnBy(angle);
+			}
 		},
 		zoom: () => zoom,
 		zoomBy: (factor) => setZoom(zoom * factor),

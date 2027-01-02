@@ -4,16 +4,21 @@
 import { expect, test } from "bun:test";
 import type { PetBookResponse } from "@hype/contracts/pets/api";
 import type { PetsLeaderboard } from "@hype/contracts/pets/boards";
+import type { PetDexMineResponse } from "@hype/contracts/pets/dex";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+import { ME_QUERY_KEY } from "@/lib/live/query-keys";
 import {
 	allSwitches,
 	renderWithSwitches,
 } from "@/lib/testing/render-with-switches";
+import type { Me } from "@/lib/types";
 
+import { PETS_KEY } from "./pet-api";
 import { petBoardHref, petBoardOf } from "./pet-board-switch";
 import { PetBoardTable } from "./pet-boards";
 import { PetBookParts } from "./pet-book";
-import { OwnPetsPanel } from "./petdex/own-copies";
+import { OwnCopies, OwnPetsPanel } from "./petdex/own-copies";
 
 const BOOK: PetBookResponse = {
 	colours: [
@@ -61,6 +66,40 @@ test("the page of a species tells of a pet that is away (#5941)", () => {
 	expect(own(0)).not.toContain("My pets");
 	expect(own(1)).toContain("You have no Seal at home now.");
 	expect(own(1)).toContain("1 pet is on an expedition");
+});
+
+test("a failed read is not the same as having no pet of the species", async () => {
+	const seal = async (home?: PetDexMineResponse) => {
+		// Without it the first render starts over and hides the error.
+		const client = new QueryClient({
+			defaultOptions: { queries: { retry: false, retryOnMount: false } },
+		});
+		client.setQueryData(ME_QUERY_KEY, { user: { id: "u1" } } as unknown as Me);
+		const fail = (key: string[]) =>
+			client.prefetchQuery({
+				queryFn: () => Promise.reject(new Error("offline")),
+				queryKey: [...PETS_KEY, ...key],
+			});
+		await fail(["away"]);
+		if (home) {
+			client.setQueryData([...PETS_KEY, "dex", "seal"], home);
+		} else {
+			await fail(["dex", "seal"]);
+		}
+		return html(
+			<QueryClientProvider client={client}>
+				<OwnCopies name="Seal" />
+			</QueryClientProvider>
+		);
+	};
+	const awayFailed = await seal({ pets: [], total: 0 });
+	expect(awayFailed).toContain("You have no Seal at home now.");
+	expect(awayFailed).toContain("could not be loaded.");
+	expect(awayFailed).toContain("Retry");
+	const homeFailed = await seal();
+	expect(homeFailed).toContain("load your pets");
+	expect(homeFailed).toContain("Retry");
+	expect(homeFailed).not.toContain("You have no Seal");
 });
 
 const player = {

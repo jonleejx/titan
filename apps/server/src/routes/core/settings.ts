@@ -78,18 +78,22 @@ import { shownBackground } from "../../services/social/shown-background";
 const changes = (sent: string | undefined, saved?: string | null) =>
 	sent !== undefined && sent !== (saved ?? "");
 
+/** What still shows after Titan+ ends. */
+const TAKES_OFF: ReadonlySet<string> = new Set([
+	"background",
+	"customTitle",
+	"customUrl",
+]);
+
 /**
- * Only takes the banner or the profile URL off. They still show after Titan+
- * ends, so that needs no Titan+ (#6478).
+ * Only takes the banner, the profile URL or the custom title off. They still
+ * show after Titan+ ends, so that needs no Titan+ (#6478, #6867).
  */
 function onlyTakesOff(body: z.output<typeof plusSettingsSchema>) {
 	const sent = Object.entries(body);
 	return (
 		sent.length > 0 &&
-		sent.every(
-			([key, value]) =>
-				(key === "background" || key === "customUrl") && value === ""
-		)
+		sent.every(([key, value]) => TAKES_OFF.has(key) && value === "")
 	);
 }
 

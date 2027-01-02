@@ -3,7 +3,10 @@
 import type { WardrobeItemDto } from "@hype/contracts/wardrobe";
 import { Button } from "@hype/ui/components/button";
 import { CheckIcon, ShirtIcon } from "lucide-react";
+import Link from "next/link";
 
+import type { SaleBlock } from "@/components/commerce/sale-block";
+import { SALE_BLOCK_TEXT } from "@/components/commerce/use-sale-block";
 import { HoldButton } from "@/components/core/micro/hold-button";
 import { Credits } from "@/components/core/num";
 import { SteamSignInButton } from "@/components/site/steam-sign-in-button";
@@ -48,8 +51,32 @@ function WearAction({
 	);
 }
 
-/** The dialog's action: sign in, wear, hold to unlock, or what is missing. */
+/** Not sold to this player now (#1811), said like in the shop. */
+function BlockedAction({
+	block,
+	className,
+}: {
+	block: SaleBlock;
+	className: string;
+}) {
+	return block === "plus" ? (
+		<Button
+			className={className}
+			nativeButton={false}
+			render={<Link href="/plus" />}
+		>
+			Get Titan+ to unlock
+		</Button>
+	) : (
+		<Button className={className} disabled variant="secondary">
+			{SALE_BLOCK_TEXT[block]}
+		</Button>
+	);
+}
+
+/** The dialog's action: sign in, wear, hold to unlock, or why it can't be. */
 export function UnlockAction({
+	block = null,
 	item,
 	viewer,
 	pending,
@@ -57,6 +84,8 @@ export function UnlockAction({
 	onUnlock,
 	onWear,
 }: {
+	/** Why a sale rule keeps the player from unlocking it, if one does. */
+	block?: SaleBlock | null;
 	item: Item;
 	viewer: { balance: number; owned: readonly string[] } | null;
 	pending: boolean;
@@ -64,7 +93,7 @@ export function UnlockAction({
 	onUnlock: () => void;
 	onWear: (on: boolean) => void;
 }) {
-	const state = unlockState(item, viewer);
+	const state = unlockState(item, viewer, block);
 	const wide = "h-11 w-full rounded-full font-bold";
 	switch (state.kind) {
 		case "signed-out":
@@ -80,6 +109,8 @@ export function UnlockAction({
 					</p>
 				</div>
 			);
+		case "blocked":
+			return <BlockedAction block={state.block} className={wide} />;
 		case "owned":
 			return (
 				<WearAction

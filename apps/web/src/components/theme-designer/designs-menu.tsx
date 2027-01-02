@@ -196,6 +196,13 @@ export function DesignsMenu({
 					);
 				})}
 			</ul>
+			{designer.unsent > 0 ? (
+				<p className="px-2 py-1.5 text-muted-foreground text-sm">
+					{designer.unsent === 1
+						? "One new design is not kept yet. It shows here once it is."
+						: `${designer.unsent} new designs are not kept yet. They show here once they are.`}
+				</p>
+			) : null}
 			{working.saved && changed ? (
 				<Button
 					className={ACTION}

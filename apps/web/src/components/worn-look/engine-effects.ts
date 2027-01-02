@@ -8,11 +8,12 @@
 // player loads only when an effect is asked for; effects can change while the
 // figure stays on screen.
 
-import { Matrix4, Object3D, type Scene, Vector3 } from "three";
+import { Matrix4, Object3D, type Scene } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 
 import { dropEffect } from "@/components/worn-look/drop-effect";
 import type { BodyPart, Effect } from "@/components/worn-look/fx-player";
+import { turnToGameAxes } from "@/components/worn-look/game-axes";
 import { findBone } from "./engine-rig";
 import { type AttachedEffect, FEET } from "./look";
 
@@ -81,16 +82,8 @@ export function attachmentPoint(
 
 /** The origin of a figure, facing the way it stands. */
 export function feetPoint(figure: Object3D): Object3D {
-	const point = new Object3D();
+	const point = turnToGameAxes(new Object3D());
 	point.name = `attachment:${FEET}`;
-	// The game's axes (forward, left, up) in the model's own.
-	point.quaternion.setFromRotationMatrix(
-		new Matrix4().makeBasis(
-			new Vector3(0, 0, 1),
-			new Vector3(1, 0, 0),
-			new Vector3(0, 1, 0)
-		)
-	);
 	figure.add(point);
 	return point;
 }

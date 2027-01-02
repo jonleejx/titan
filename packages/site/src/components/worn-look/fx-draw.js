@@ -59,6 +59,16 @@ function dynamic(geometry, name, count, size, Kind) {
 	return a;
 }
 
+// sends the first `count` records of the attributes to the graphics card: most systems use few of the places they have
+function send(attributes, count) {
+	if (count === 0) return;
+	for (const a of attributes) {
+		a.clearUpdateRanges();
+		a.addUpdateRange(0, count * a.itemSize);
+		a.needsUpdate = true;
+	}
+}
+
 // orientation_type: 0 faces the camera, 1 the same but stays upright, 2 and 3 lie flat
 const LIES = [0, 1, 2, 2];
 
@@ -76,6 +86,7 @@ class Sprites {
 		this.aUv = attr("iUv", 4);
 		this.aMisc = attr("iMisc", 4);
 		this.aDir = this.trail || turn ? attr("iDir", 3) : null;
+		this.sent = [this.aPos, this.aColor, this.aUv, this.aMisc, this.aDir].filter(Boolean);
 		this.mesh = show(sys, geo, VERT, {
 			lies: { value: LIES[renderer.orientation_type ?? 0] ?? 0 },
 			trail: { value: this.trail ? 1 : 0 },
@@ -130,7 +141,8 @@ class Sprites {
 			} else this.aUv.setXYZW(i, 0, 0, 1, 1);
 		}
 		this.mesh.geometry.instanceCount = count;
-		for (const a of [this.aPos, this.aColor, this.aMisc, this.aUv, this.aDir]) if (a) a.needsUpdate = true;
+		this.mesh.visible = count > 0;
+		send(this.sent, count);
 	}
 }
 
@@ -152,17 +164,23 @@ class Rope {
 		this.make(32);
 	}
 
-	// room for `points` places along the ribbon, two corners each
+	// room for `points` places along the ribbon, three corners each: its middle and both sides. Where it turns over, two
+	// corners alone would fold each piece into slivers that show as a pattern of dots (#2816)
 	make(points) {
 		this.mesh.geometry.dispose();
 		const geo = new THREE.BufferGeometry();
-		const attr = (name, size) => dynamic(geo, name, points * 2, size, THREE.BufferAttribute);
+		const attr = (name, size) => dynamic(geo, name, points * 3, size, THREE.BufferAttribute);
 		this.aPos = attr("position", 3);
 		this.aAlong = attr("along", 3);
 		this.aColor = attr("iColor", 4);
 		this.aMisc = attr("iMisc", 4);
-		const index = new Uint32Array((points - 1) * 6);
-		for (let i = 0; i < points - 1; i++) index.set([i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3], i * 6);
+		const index = new Uint32Array((points - 1) * 12);
+		for (let i = 0; i < points - 1; i++) {
+			for (let half = 0; half < 2; half++) {
+				const a = i * 3 + half, b = a + 3;
+				index.set([a, a + 1, b, b, a + 1, b + 1], i * 12 + half * 6);
+			}
+		}
 		geo.setIndex(new THREE.BufferAttribute(index, 1));
 		this.mesh.geometry = geo;
 		this.room = points;
@@ -184,24 +202,30 @@ class Rope {
 			const s = t < 0.5 ? 0.02 : -0.02, a = [0, 0, 0];
 			for (let k = 0; k < 3; k++) a[k] = (curve(d[o0 + PX + k], d[o1 + PX + k], d[o2 + PX + k], d[o3 + PX + k], t + s) - p[k]) / s;
 			const mix = (f) => d[o1 + f] + (d[o2 + f] - d[o1 + f]) * t;
-			for (let side = 0; side < 2; side++) {
-				const v = i * 2 + side;
+			for (let side = 0; side < 3; side++) {
+				const v = i * 3 + side;
 				this.aPos.setXYZ(v, origin.x + p[1] * size, origin.y + p[2] * size, origin.z + p[0] * size);
 				this.aAlong.setXYZ(v, a[1], a[2], a[0]);
 				this.aColor.setXYZW(v, mix(C), mix(C + 1), mix(C + 2), clamp01(mix(A)));
 				// the game's ribbon is as wide as the radius, so half of it to each side
-				this.aMisc.setXYZW(v, mix(R) * size * 0.5, side * 2 - 1, side, way);
+				this.aMisc.setXYZW(v, mix(R) * size * 0.5, side - 1, side / 2, way);
 			}
 			last[0] = p[0]; last[1] = p[1]; last[2] = p[2];
 		}
-		this.mesh.geometry.setDrawRange(0, Math.max(points - 1, 0) * 6);
-		this.aPos.needsUpdate = this.aAlong.needsUpdate = this.aColor.needsUpdate = this.aMisc.needsUpdate = true;
+		this.mesh.geometry.setDrawRange(0, Math.max(points - 1, 0) * 12);
+		this.mesh.visible = points > 1;
+		send([this.aPos, this.aAlong, this.aColor, this.aMisc], points * 3);
 	}
 }
+
+// "Iconic Outline" lights up the whole figure and lays this mask over it, which stands inside the figure: in the game
+// the front of the figure covers the mask, so only the light around it goes. Without the figure all of it would (#2816)
+const BEHIND_FIGURE = "effects/workshop/nothing2";
 
 // everything that draws the system; none without its picture
 export function drawsOf(sys) {
 	if (!(sys.mat && sys.effect.textures[sys.def.material])) return [];
+	if (sys.effect.unseen && sys.def.material === BEHIND_FIGURE) return [];
 	const turn = sys.def.renderers.find((r) => r.fn === "render_screen_velocity_rotate");
 	return sys.def.renderers.flatMap((r) => {
 		if (r.fn === "render_rope") return [new Rope(sys, r)];

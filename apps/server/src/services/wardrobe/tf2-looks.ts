@@ -177,8 +177,9 @@ export interface Tf2Looks {
 	/** The item with this id; undefined when TF2 has none. Throws
 	 * Tf2CatalogUnavailable while the data of a taunt or stance can't be read. */
 	find: (id: string) => Promise<LookItem | undefined>;
-	/** Every item. While TF2's data can't be read, the effects alone. */
-	list: () => Promise<readonly LookItem[]>;
+	/** Every item. While TF2's data can't be read, the effects alone, and
+	 * `partial` says so (#6867). */
+	list: () => Promise<{ items: readonly LookItem[]; partial: boolean }>;
 }
 
 export function createTf2Looks(source: Tf2JsonSource): Tf2Looks {
@@ -236,10 +237,13 @@ export function createTf2Looks(source: Tf2JsonSource): Tf2Looks {
 		},
 		async list() {
 			try {
-				return [...TF2_EFFECT_ITEMS, ...(await animated())];
+				return {
+					items: [...TF2_EFFECT_ITEMS, ...(await animated())],
+					partial: false,
+				};
 			} catch (error) {
 				if (error instanceof Tf2CatalogUnavailable) {
-					return TF2_EFFECT_ITEMS;
+					return { items: TF2_EFFECT_ITEMS, partial: true };
 				}
 				throw error;
 			}

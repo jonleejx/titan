@@ -4,18 +4,22 @@
 // the player they copy (#1841, disguise.sp), so every reader below asks for
 // that one first.
 
-/** Cache the title's colour, gradient and size from the profile (Cache_Profile). */
+/** Cache the title's colour, gradient and size from the profile (Cache_Title). */
 void Overhead_LoadTitle(int client)
 {
+	int from = g_Cache[client].titleFrom;
+	char path[TITLE_PATH_LEN];
 	int percent;
-	if (!TitanAPI_GetInt(client, "profile.title.size", percent)) // none on a title of normal size, or from an older API
+	Hud_TitlePath(from, "size", path, sizeof(path));
+	if (!TitanAPI_GetInt(client, path, percent)) // none on a title of normal size, or from an older API
 	{
 		percent = TITAN_OVERHEAD_SIZE_NORMAL;
 	}
 	OverheadSize_SetPercent(client, percent);
 
 	char spec[128];
-	if (!TitanAPI_GetString(client, "profile.title.gradient", spec, sizeof(spec)))
+	Hud_TitlePath(from, "gradient", path, sizeof(path));
+	if (!TitanAPI_GetString(client, path, spec, sizeof(spec)))
 	{
 		spec[0] = '\0';
 	}
@@ -23,10 +27,12 @@ void Overhead_LoadTitle(int client)
 		g_iOverheadGradCount[client], g_flOverheadGradPeriod[client]);
 
 	bool still;
-	g_bOverheadStill[client] = TitanAPI_GetBool(client, "profile.title.still", still) && still;
+	Hud_TitlePath(from, "still", path, sizeof(path));
+	g_bOverheadStill[client] = TitanAPI_GetBool(client, path, still) && still;
 
 	char hex[32];
-	if (!TitanAPI_GetString(client, "profile.title.color", hex, sizeof(hex)))
+	Hud_TitlePath(from, "color", path, sizeof(path));
+	if (!TitanAPI_GetString(client, path, hex, sizeof(hex)))
 	{
 		hex[0] = '\0';
 	}

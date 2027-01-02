@@ -38,7 +38,7 @@ export async function refreshShownLevel(userId: unknown): Promise<void> {
 }
 
 /** What the last run saw, by user id; empty before the first one. */
-let seen: Map<string, number> = new Map();
+let seen: Map<string, string> = new Map();
 
 /**
  * Show every level that changed since the last run, and return how many did.

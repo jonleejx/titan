@@ -16,7 +16,7 @@ import {
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { figureLoader } from "./engine-loader";
-import { isMesh, type Owned, prepare } from "./engine-materials";
+import { isMesh, isShown, type Owned, prepare } from "./engine-materials";
 import { placeHat } from "./hat-place";
 import type { WornModels } from "./look";
 
@@ -86,12 +86,15 @@ async function standUp(
 	return stood;
 }
 
-/** The box around every point of a model that is not above `top`. */
-function boxOf(model: Object3D, top = Number.POSITIVE_INFINITY): Box3 {
+/**
+ * The box around every point of a model that is drawn and not above `top`. The
+ * laurels that a low rank does not have would lift it off the floor (#2673).
+ */
+export function boxOf(model: Object3D, top = Number.POSITIVE_INFINITY): Box3 {
 	const box = new Box3();
 	const point = new Vector3();
 	model.traverse((o) => {
-		if (!isMesh(o)) {
+		if (!(isMesh(o) && isShown(o))) {
 			return;
 		}
 		const { count } = o.geometry.getAttribute("position");

@@ -15,6 +15,7 @@ import {
 	isClassSized,
 	measureSweep,
 	type Sweep,
+	sweepFor,
 	withEffects,
 	withFeetEffect,
 } from "./engine-fit";
@@ -141,6 +142,51 @@ describe("isClassSized", () => {
 	test("a skin on a class's animations and a pet are not", () => {
 		expect(isClassSized({ motion: "/soldier.glb" }, true)).toBe(false);
 		expect(isClassSized({ pet: { scale: 1, skin: 0 } }, true)).toBe(false);
+	});
+});
+
+describe("the framing of a pet", () => {
+	const still = () => undefined;
+	/** A pet of 1 by 0.4 at this scale, as loadPetFigure makes it. */
+	const sweepOf = (scale: number, frame?: number, effect?: { id: number }) => {
+		const sweep = sweepFor(
+			{ effect, pet: { frame, scale, skin: 0 }, turn: "spin", view: "full" },
+			box(scale, 0.4 * scale),
+			still,
+			0
+		);
+		if (!sweep) {
+			throw new Error("the pet was not measured");
+		}
+		return sweep;
+	};
+
+	test("fills the picture at any scale without a frame", () => {
+		expect(measureSweep(box(0.8, 0.32), still, 0, 0)).toEqual(sweepOf(0.8));
+		const small = fitDistance(sweepOf(0.8), 30, 1.6);
+		const large = fitDistance(sweepOf(1.25), 30, 1.6);
+		// Its size and the distance grow together, so both look the same.
+		expect(large / small).toBeCloseTo(1.25 / 0.8);
+	});
+
+	test("with a frame stands as far away at every scale", () => {
+		const large = sweepOf(1.25, 1.25);
+		for (const scale of [0.8, 1]) {
+			const small = sweepOf(scale, 1.25);
+			expect(small.centerY).toBeCloseTo(large.centerY);
+			expect(fitDistance(small, 30, 1.6)).toBeCloseTo(
+				fitDistance(large, 30, 1.6)
+			);
+		}
+		expect(large).toEqual(sweepOf(1.25));
+	});
+
+	test("with a frame keeps the whole room of an effect", () => {
+		const top = ({ points }: Sweep) => Math.max(...points.map(({ y }) => y));
+		const roomAt = (scale: number) =>
+			top(sweepOf(scale, 1.25, { id: 99 })) - top(sweepOf(scale, 1.25));
+		expect(roomAt(1.25)).toBeCloseTo(0.32);
+		expect(roomAt(0.8)).toBeCloseTo(0.32);
 	});
 });
 

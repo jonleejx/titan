@@ -92,6 +92,11 @@ export interface WornModels {
 	 * `effect` plays over it.
 	 */
 	pet?: {
+		/**
+		 * Frames it as if its `scale` was this, so a smaller one looks smaller.
+		 * Without it the pet fills the picture at any scale.
+		 */
+		frame?: number;
 		/** How big it is, from the size of its species, which the file has. */
 		scale: number;
 		/** The model's skin number. */

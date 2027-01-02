@@ -5,7 +5,6 @@
 // apps/web/scripts/unusual-art draws the stills with it.
 import {
 	type Mesh,
-	Object3D,
 	Scene,
 	type ShaderMaterial,
 	type WebGLRenderer,
@@ -14,13 +13,16 @@ import {
 import { dropEffect } from "@/components/worn-look/drop-effect";
 import {
 	createRenderer,
+	effectAnchor,
 	effectOptions,
+	type Frame,
 	frameEffect,
 	keepPlaying,
 } from "@/components/worn-look/fx-frame";
 import { type Effect, loadEffect } from "@/components/worn-look/fx-player";
 import { platform } from "@/lib/platform";
 import { unusualCanvas } from "./unusual-canvas";
+import { frameFor } from "./unusual-frames";
 
 /** The folder of the exported effects (its fx/<id>.json). */
 const FX_BASE = "/assets/tf2/fx-all/";
@@ -92,21 +94,28 @@ function leaveRenderer() {
 	}, REST_MS);
 }
 
-/** Draws the effect on `canvas`, as large as the canvas is; null when it can't. */
+/** Draws the effect on `canvas`, as large as the canvas is, in `given` or else
+ * in the frame round its sprites; null when it can't. */
 function painter(
 	canvas: HTMLCanvasElement,
 	scene: Scene,
-	effect: Effect
-): { draw: () => void; time: number } | null {
+	effect: Effect,
+	given: Frame | null
+): { draw: (shown?: Frame) => void; frame: Frame; time: number } | null {
 	const view = frameEffect(effect);
 	const ink = view ? canvas.getContext("2d") : null;
 	const renderer = ink ? takeRenderer() : null;
 	if (!(view && ink && renderer)) {
 		return null;
 	}
-	const grown = LEAST / Math.max(view.fit(ASPECT, ROOM), 0.001);
+	const usual = view.frameOf(ASPECT, ROOM);
+	const frame = given ?? usual;
+	// A frame larger than the usual one holds a wide glow: with its sprites
+	// larger too, the glow would reach the edges again (#2816).
+	const high = Math.min(frame.high, usual.high);
+	const grown = LEAST / Math.max(view.show({ ...frame, high }, ASPECT), 0.001);
 	dress(effect, Math.min(Math.max(grown, 1), MOST_GROWTH));
-	const draw = () => {
+	const draw = (shown = frame) => {
 		const { height, width } = canvas;
 		if (width === 0 || height === 0) {
 			return;
@@ -115,18 +124,23 @@ function painter(
 		if (from.width !== width || from.height !== height) {
 			renderer.setSize(width, height, false);
 		}
-		view.fit(width / height, ROOM);
+		view.show(shown, width / height);
 		renderer.render(scene, view.camera);
 		ink.clearRect(0, 0, width, height);
 		ink.drawImage(from, 0, 0);
 	};
-	return { draw, time: view.time };
+	return { draw, frame, time: view.time };
 }
 
-/** Effect `id`, ready to be drawn on `canvas`; null when it can't be. */
-export async function openParticles(canvas: HTMLCanvasElement, id: number) {
+/** Effect `id`, ready to be drawn on `canvas`; null when it can't be. With
+ * null as its `frame` it is framed round its sprites. */
+export async function openParticles(
+	canvas: HTMLCanvasElement,
+	id: number,
+	frame: Frame | null = frameFor(id)
+) {
 	const scene = new Scene();
-	const anchor = new Object3D();
+	const anchor = effectAnchor(id);
 	scene.add(anchor);
 	const effect = await loadEffect(
 		platform().art(FX_BASE),
@@ -135,7 +149,7 @@ export async function openParticles(canvas: HTMLCanvasElement, id: number) {
 		anchor,
 		effectOptions(id)
 	);
-	const picture = painter(canvas, scene, effect);
+	const picture = painter(canvas, scene, effect, frame);
 	if (!picture) {
 		dropEffect(effect);
 		return null;
@@ -147,6 +161,7 @@ export async function openParticles(canvas: HTMLCanvasElement, id: number) {
 		},
 		draw: picture.draw,
 		effect,
+		frame: picture.frame,
 		time: picture.time,
 	};
 }

@@ -15,17 +15,17 @@ import { Skeleton } from "@hype/ui/components/skeleton";
 import { ArrowLeftIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import { SaleRuleBadges } from "@/components/commerce/sale-rules";
+import { useSaleBlock } from "@/components/commerce/use-sale-block";
 import { useMyWardrobe } from "@/components/commerce/use-site-shop";
 import { PoseTryOn } from "@/components/items/preview/pose-try-on";
 import { QueryError } from "@/components/site/query-state";
 import { useMe } from "@/hooks/use-me";
 
+import { LookAction } from "./look-action";
 import { wardrobeDto } from "./look-list";
-import { useUnlockWardrobe } from "./use-unlock-wardrobe";
 import { useWardrobeCatalog } from "./use-wardrobe-catalog";
-import { useWearWardrobe } from "./use-wear-wardrobe";
 import { Wardrobe3D } from "./wardrobe-3d";
-import { UnlockAction } from "./wardrobe-dialog";
 import { WardrobeFigure } from "./wardrobe-figure";
 import { KindChip, Price, Progress } from "./wardrobe-parts";
 
@@ -53,8 +53,7 @@ export function LookView({ id, onBack }: { id: string; onBack: () => void }) {
 	const listed = catalog.data?.items.find((one) => one.id === id);
 	const { data: me } = useMe();
 	const mine = useMyWardrobe();
-	const unlock = useUnlockWardrobe();
-	const wear = useWearWardrobe();
+	const block = useSaleBlock(listed?.saleRules);
 	useEffect(() => {
 		// The button that opened this is hidden now: start at the top, on Back.
 		back.current?.focus({ preventScroll: true });
@@ -63,7 +62,6 @@ export function LookView({ id, onBack }: { id: string; onBack: () => void }) {
 
 	const item = listed ? wardrobeDto(listed) : null;
 	const balance = me ? me.balances.credits : null;
-	const owned = mine.data?.owned ?? [];
 	return (
 		<>
 			{/* On a phone the drawer pins a "-header" on top (drawer-phone.css). */}
@@ -96,10 +94,13 @@ export function LookView({ id, onBack }: { id: string; onBack: () => void }) {
 							<DialogDescription>{item.blurb}</DialogDescription>
 						</DialogHeader>
 						<Price item={item} />
+						<SaleRuleBadges rules={listed?.saleRules} />
 						<Progress
-							balance={balance}
+							// Nothing to save for while it is not known whether they own
+							// it, or while it is not sold to them.
+							balance={block || mine.isLoadingError ? null : balance}
 							item={item}
-							owned={owned.includes(id)}
+							owned={mine.data?.owned?.includes(id) ?? false}
 						/>
 					</div>
 					{isPoseKind(item.kind) ? (
@@ -119,15 +120,10 @@ export function LookView({ id, onBack }: { id: string; onBack: () => void }) {
 					data-drawer-footer=""
 					data-item-view=""
 				>
-					<UnlockAction
+					<LookAction
 						item={item}
-						onUnlock={() => unlock.mutate(item, { onSuccess: onBack })}
-						onWear={(on) =>
-							wear.mutate({ itemId: on ? id : null, kind: item.kind })
-						}
-						pending={unlock.isPending || (balance !== null && mine.isPending)}
-						viewer={balance === null ? null : { balance, owned }}
-						worn={mine.data?.equipped[item.kind] === id}
+						onUnlocked={onBack}
+						rules={listed?.saleRules}
 					/>
 				</div>
 			) : null}

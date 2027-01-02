@@ -60,6 +60,8 @@ enum struct HudCache
 	char status[128];
 	char badge[96];
 	char ranks[64];
+	int titleClass;      // the class the title was read for (#6957), 0 = none yet
+	int titleFrom;       // that class when it has a title of its own, 0 = the shared title
 	// profile.adminBadge (#1164): admin XP rank name of staff ("" = none), level for staff viewers
 	char adminRankName[24];
 	int adminLevel;
@@ -172,13 +174,16 @@ void Hud_FormatAfk(int client, char[] out, int maxlen)
 /**
  * The title after the level in the level HUD and the target HUD: the title the
  * player equipped in the loadout's Title slot (snapshot `profile.title.name`,
- * #945), or nothing when the slot is empty. No rank is added by itself any
+ * #945) or the one their class has of its own (#6957, Cache_Title), or nothing
+ * when the slot is empty. No rank is added by itself any
  * more (the legacy Developer / Hero / Mapper / Titan+ / "Titan" words).
  */
 void Hud_FormatRanks(int client, char[] out, int maxlen)
 {
+	char path[TITLE_PATH_LEN];
+	Hud_TitlePath(g_Cache[client].titleFrom, "name", path, sizeof(path));
 	out[0] = '\0';
-	if (!TitanAPI_GetString(client, "profile.title.name", out, maxlen))
+	if (!TitanAPI_GetString(client, path, out, maxlen))
 	{
 		out[0] = '\0';
 		return;

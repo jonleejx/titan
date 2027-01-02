@@ -123,7 +123,7 @@ function ListInput({
 	help: string;
 	value: string;
 	onChange: (value: string) => void;
-	options: { label: string; value: string }[];
+	options: readonly { label: string; value: string }[];
 }) {
 	const known = options.some((option) => option.value === value);
 	return (

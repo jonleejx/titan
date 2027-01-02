@@ -149,10 +149,14 @@ function Member({
 				className="flex min-w-0 flex-1 items-center gap-3"
 				steamId={member.steamId}
 			>
-				<PlayerPicture
-					className={cn("size-10", member.awaySince !== null && "opacity-45")}
-					player={member}
-				/>
+				<span
+					className={cn(
+						"flex shrink-0",
+						member.awaySince !== null && "opacity-45"
+					)}
+				>
+					<PlayerPicture className="size-10" player={member} />
+				</span>
 				<span className="min-w-0">
 					<span className="flex items-center gap-1.5 font-semibold text-sm">
 						<span className="min-w-0 truncate">{member.name}</span>

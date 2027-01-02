@@ -25,7 +25,7 @@ const source = (from: Readonly<Record<string, unknown>> = files) =>
 
 const looks = createTf2Looks(source());
 const named = async (kind: string) =>
-	(await looks.list())
+	(await looks.list()).items
 		.filter((item) => item.kind === kind)
 		.map(({ classes, id, name }) => [id, name, classes ?? "all"]);
 
@@ -65,7 +65,9 @@ describe("the full list", () => {
 	});
 
 	test("no id twice, and none of the older items", async () => {
-		const ids = [...WARDROBE, ...(await looks.list())].map(({ id }) => id);
+		const ids = [...WARDROBE, ...(await looks.list()).items].map(
+			({ id }) => id
+		);
 		expect(new Set(ids).size).toBe(ids.length);
 	});
 });
@@ -113,7 +115,9 @@ describe("game data", () => {
 
 	test("while it can't be read, the effects are still there", async () => {
 		const none = createTf2Looks(source({}));
-		const items = await none.list();
+		const { items, partial } = await none.list();
+		expect(partial).toBe(true);
+		expect((await looks.list()).partial).toBe(false);
 		expect(items.length).toBeGreaterThan(500);
 		expect(items.every(({ kind }) => kind === "unusual")).toBe(true);
 		await expect(none.find("taunt-463")).rejects.toBeInstanceOf(

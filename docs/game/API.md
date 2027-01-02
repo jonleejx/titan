@@ -2079,6 +2079,42 @@ Hot paths: `profile.score`, `profile.level`, `profile.levelProgress`, `profile.r
         "unusual": {
           "type": "string"
         },
+        "classes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "color": {
+                "type": "string"
+              },
+              "gradient": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 75,
+                "maximum": 150
+              },
+              "still": {
+                "type": "boolean",
+                "const": true
+              },
+              "unusual": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "color",
+              "name"
+            ]
+          }
+        },
         "xpBoostPct": {
           "type": "integer",
           "minimum": 0,

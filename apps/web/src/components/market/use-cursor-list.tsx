@@ -84,7 +84,7 @@ export function LoadMore({
 		hasNextPage: boolean;
 		isFetchingNextPage: boolean;
 		isFetchNextPageError?: boolean;
-		refetch?: () => Promise<unknown>;
+		refetch?: () => unknown;
 	};
 	/** Inside a dialog or drawer: no back-to-top button. */
 	inPanel?: boolean;

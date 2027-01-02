@@ -12,10 +12,13 @@ import { WornStageScene } from "@/components/worn-look/worn-look-stage";
 import { useStageFailed } from "./stage-control";
 
 export function PetStage({
+	largest,
 	name,
 	pet,
 	unusual,
 }: {
+	/** Framed for this size, in percent, so a smaller pet looks smaller. */
+	largest?: number;
 	name: string;
 	/** Null for a species the site does not know. */
 	pet: PetLook | null;
@@ -38,6 +41,7 @@ export function PetStage({
 					effect: effect ? { base: LOST_FX_BASE, id: effect } : undefined,
 					items: [],
 					pet: {
+						frame: largest && largest / 100,
 						scale: pet.size / 100,
 						skin: pet.skin,
 						wash: pet.colour || undefined,

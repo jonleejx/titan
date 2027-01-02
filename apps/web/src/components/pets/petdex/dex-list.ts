@@ -151,9 +151,23 @@ const ORDER: Record<DexSort, (a: DexCard, b: DexCard) => number> = {
 	rarest: (a, b) => (a.exist ?? 0) - (b.exist ?? 0) || byNumber(a, b),
 };
 
+/** Every count is known, or none is (dex-cards.ts). */
+const countsKnown = (cards: readonly DexCard[]): boolean =>
+	cards.every(({ exist }) => exist !== null);
+
+/** Why a choice that needs the counts does nothing now; null when it works. */
+export const countsNote = (
+	cards: readonly DexCard[],
+	{ rarity, sort }: Pick<DexFilters, "rarity" | "sort">
+): string | null =>
+	(rarity || sort === "rarest") && !countsKnown(cards)
+		? "The pet counts are not available right now, so the list can't be narrowed by rarity or sorted by rarest."
+		: null;
+
 /**
  * The cards to show, in order. `mine` is by species number; without it (signed
  * out, or not read yet) nothing is known to be found, so that filter is off.
+ * The rarity filter is off the same way while the counts are not known.
  */
 export function dexCardsFor(
 	cards: readonly DexCard[],
@@ -163,7 +177,7 @@ export function dexCardsFor(
 	const wanted = (card: DexCard) =>
 		(!isNew || card.isNew) &&
 		(!egg || card.eggs.includes(egg)) &&
-		(!rarity || card.rarities.includes(rarity)) &&
+		(!rarity || card.exist === null || card.rarities.includes(rarity)) &&
 		(!(found && mine) ||
 			Boolean(mine.get(card.id)?.found) === (found === "yes")) &&
 		matchesSpecies(card, q);

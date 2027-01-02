@@ -217,11 +217,12 @@ export function MembersBoard({
 							</span>
 							<ul className="flex flex-wrap gap-1">
 								{idle.map((m) => (
-									<li key={m.player.userId} title={m.player.name}>
-										<PlayerFace
-											className="opacity-50 grayscale"
-											player={m.player}
-										/>
+									<li
+										className="opacity-50 grayscale"
+										key={m.player.userId}
+										title={m.player.name}
+									>
+										<PlayerFace player={m.player} />
 										<span className="sr-only">{m.player.name}</span>
 									</li>
 								))}

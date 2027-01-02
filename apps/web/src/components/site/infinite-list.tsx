@@ -76,7 +76,7 @@ export function uniqueItems<T>(
 export interface InfiniteState extends RestorableList {
 	error: unknown;
 	isFetchNextPageError: boolean;
-	refetch?: () => Promise<unknown>;
+	refetch?: () => unknown;
 }
 
 export function InfiniteEnd({
@@ -172,7 +172,11 @@ export function InfiniteEnd({
 			) : null}
 			{inPanel ? null : <BackToTop />}
 			{inPanel || !query.refetch ? null : (
-				<PullToRefresh atScreenTop onRefresh={query.refetch} phoneOnly />
+				<PullToRefresh
+					atScreenTop
+					onRefresh={async () => await query.refetch?.()}
+					phoneOnly
+				/>
 			)}
 		</div>
 	);

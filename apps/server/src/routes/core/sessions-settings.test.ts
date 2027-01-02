@@ -360,9 +360,10 @@ describe("/api/core/settings", () => {
 		}
 	});
 
-	test("without Titan+ a banner and a profile URL can be taken off (#6478)", async () => {
+	test("without Titan+ a title, banner and URL can be taken off, not changed (#6478 #6867)", async () => {
 		const a = await makeUser({
 			background: "https://titan.tf/banner.png",
+			customTitle: "Old Boss",
 			customUrl: `kept${seq}`,
 			plusUntil: new Date(Date.now() - 1000),
 		});
@@ -370,13 +371,23 @@ describe("/api/core/settings", () => {
 			(await call("PATCH", "/api/core/settings/plus", a, body)).status;
 		expect(await save({})).toBe(403);
 		expect(await save({ customUrl: "another" })).toBe(403);
-		expect(await save({ background: "", customTitle: "" })).toBe(403);
-		expect((await profileOf(a.id))?.background).not.toBe("");
+		expect(await save({ background: "", customTitle: "Boss" })).toBe(403);
+		expect(await save({ customTitle: "New Boss" })).toBe(403);
+		expect(await save({ customTitle: "", customTitleColor: "ff0000" })).toBe(
+			403
+		);
+		const before = await profileOf(a.id);
+		expect(before?.background).not.toBe("");
+		expect(before?.customTitle).toBe("Old Boss");
 		expect(await save({ background: "" })).toBe(200);
+		expect(await save({ customTitle: "" })).toBe(200);
 		expect(await save({ customUrl: "" })).toBe(200);
 		const profile = await profileOf(a.id);
 		expect(profile?.background).toBe("");
 		expect(profile?.customUrl ?? null).toBeNull();
+		expect(profile?.customTitle).toBe("");
+		// The game API reads the newest write.
+		expect(profile?.plusUpdatedAt?.customTitle).toBeInstanceOf(Date);
 	});
 
 	test("each Plus key write stamps only its own plusUpdatedAt.<key>", async () => {

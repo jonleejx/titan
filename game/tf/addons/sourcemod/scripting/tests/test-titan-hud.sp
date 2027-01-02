@@ -56,6 +56,7 @@ public void OnPluginStart()
 	Tests_Run("Titan_HintSafe", Test_HintSafe);
 	Tests_Run("Titan_Wrap", Test_Wrap);
 	Tests_Run("Hud_ParseRgb", Test_ParseRgb);
+	Tests_Run("Hud_TitlePath", Test_TitlePath);
 	Tests_Run("Hud_TitleColor", Test_TitleColor);
 	Tests_Run("Titan_ShimmerColor", Test_Shimmer);
 	Tests_Run("Titan_GradientColor", Test_Gradient);
@@ -218,6 +219,17 @@ void Test_ParseRgb()
 	AssertFalse("empty", Hud_ParseRgb("", rgb));
 	AssertFalse("short", Hud_ParseRgb("fff", rgb));
 	AssertFalse("not hex", Hud_ParseRgb("zz0000", rgb));
+}
+
+void Test_TitlePath()
+{
+	char path[TITLE_PATH_LEN];
+	Hud_TitlePath(0, "name", path, sizeof(path));
+	AssertStrEq("the shared title", path, "profile.title.name");
+	Hud_TitlePath(1, "name", path, sizeof(path));
+	AssertStrEq("the Scout's own", path, "profile.title.classes.1.name");
+	Hud_TitlePath(9, "gradient", path, sizeof(path));
+	AssertStrEq("the longest field fits", path, "profile.title.classes.9.gradient");
 }
 
 void Test_TitleColor()

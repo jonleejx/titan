@@ -10,18 +10,23 @@ import type {
 	ThemeDesignSaved,
 	ThemeDesigns,
 } from "@hype/contracts/theme-designs";
-import type { ThemeScene } from "@hype/contracts/theme-look";
+import type { ThemeLook, ThemeScene } from "@hype/contracts/theme-look";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 import { DESIGNS_KEY } from "@/components/flair/flair-key";
 import { FLAIR_QUERY_KEY } from "@/components/flair/use-my-flair";
 import { setReadFlair } from "@/components/player/player-levels";
-import { ApiError, api } from "@/lib/api-client";
+import { api, attemptFinished } from "@/lib/api-client";
 import { ME_QUERY_KEY } from "@/lib/live/query-keys";
 import type { Me } from "@/lib/types";
 
-import { type ColorSet, lookOfTheme, SITE_COLORS } from "./design-model";
+import {
+	type ColorSet,
+	lookOfTheme,
+	SITE_COLORS,
+	startOf,
+} from "./design-model";
 import type { DraftBody } from "./draft-keeper";
 import { colorSets, type NamedSet, sceneHues } from "./scene-colors";
 
@@ -42,8 +47,13 @@ export const PLACE_WORN = {
 const one = (id: string) => `${DESIGNS}/${encodeURIComponent(id)}`;
 
 export const designsApi = {
-	create: ({ look, name }: DraftBody, last = false) =>
-		api.post<ThemeDesign>(DESIGNS, { look, name }, { keepalive: last }),
+	/** `key`: the same one again when the answer to this request got lost. */
+	create: ({ look, name }: DraftBody, last = false, key?: string) =>
+		api.post<ThemeDesign>(
+			DESIGNS,
+			{ look, name },
+			{ idempotencyKey: key, keepalive: last }
+		),
 	keep: (id: string, { look, name }: DraftBody, last = false) =>
 		api.put<ThemeDesign>(
 			`${one(id)}/draft`,
@@ -64,12 +74,11 @@ export const designsApi = {
 		api.post<{ equipped: FlairLoadout }>(`${one(id)}/wear`, { places }),
 };
 
-/** Sending it again can help: the server or the network was at fault. */
-export const canRetry = (error: unknown): boolean =>
-	!(error instanceof ApiError) ||
-	error.status >= 500 ||
-	error.status === 408 ||
-	error.status === 429;
+/**
+ * Sending it again can help: the server or the network was at fault, or the
+ * server still works on the first one.
+ */
+export const canRetry = (error: unknown): boolean => !attemptFinished(error);
 
 /** The list with one design changed, or added at the end. */
 export function withDesign(list: ThemeDesigns, design: ThemeDesign) {
@@ -126,4 +135,14 @@ export async function themeAsLook(theme: string, owned: ReadonlySet<string>) {
 	const [first] = await setsOfScene({ kind: "theme", theme });
 	const { day, night } = first ?? SITE_COLORS;
 	return lookOfTheme(theme, { day, night }, owned);
+}
+
+/** A look for a new design: what the member wears now. */
+export async function startLook(equipped: FlairLoadout): Promise<ThemeLook> {
+	const start = startOf(equipped);
+	if ("look" in start) {
+		return start.look;
+	}
+	const { pieces, theme } = start;
+	return { ...(await themeAsLook(theme, new Set())), pieces };
 }

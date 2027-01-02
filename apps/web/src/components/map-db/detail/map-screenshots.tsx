@@ -16,7 +16,11 @@ import {
 	type OpenPanels,
 	SubmitPanels,
 } from "@/components/gallery/submit/submit-panels";
-import { QueryError, SkeletonList } from "@/components/site/query-state";
+import {
+	firstLoadError,
+	QueryError,
+	SkeletonList,
+} from "@/components/site/query-state";
 import { useMe } from "@/hooks/use-me";
 import { roleOf } from "@/lib/staff-role";
 
@@ -63,33 +67,40 @@ function Screenshots({
 	const waiting = me ? waitingFor(map.name, mine.data?.items ?? []) : [];
 	const empty = images.length === 0 && waiting.length === 0;
 	const loading = pictures.isPending || status.isPending;
-	// Nothing to see and nothing to send (closed, no storage): no panel.
-	if (empty && !(canSubmit || loading)) {
+	const error = firstLoadError(pictures);
+	// Nothing to see and nothing to send (closed, no storage): no panel. A
+	// failed load is not "nothing to see".
+	if (empty && !(canSubmit || loading || error)) {
 		return null;
 	}
+	const failed = error ? (
+		<QueryError
+			className="bg-muted/60"
+			error={error}
+			onRetry={pictures.refetch}
+			title="Couldn't load the screenshots"
+		/>
+	) : null;
 	let body: ReactNode;
 	if (!empty) {
+		// The player's own waiting ones are there without the others.
 		body = (
-			<MapScreenshotGrid
-				images={images}
-				map={map.name}
-				onWaiting={openMine}
-				staff={!!me && hasRole(roleOf(me), "mod")}
-				total={pictures.data?.total ?? 0}
-				waiting={waiting}
-			/>
+			<div className="space-y-4">
+				{failed}
+				<MapScreenshotGrid
+					images={images}
+					map={map.name}
+					onWaiting={openMine}
+					staff={!!me && hasRole(roleOf(me), "mod")}
+					total={pictures.data?.total ?? 0}
+					waiting={waiting}
+				/>
+			</div>
 		);
 	} else if (loading) {
 		body = <SkeletonList className="h-36" count={1} />;
-	} else if (pictures.error) {
-		body = (
-			<QueryError
-				className="bg-muted/60"
-				error={pictures.error}
-				onRetry={pictures.refetch}
-				title="Couldn't load the screenshots"
-			/>
-		);
+	} else if (failed) {
+		body = failed;
 	} else {
 		body = <Invitation onAdd={openSubmit} signedIn={!!me} title={map.title} />;
 	}

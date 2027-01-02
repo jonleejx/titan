@@ -133,25 +133,19 @@ function TargetList({
 
 /** The picked copy, now and painted. */
 function Preview({ row, spec }: { row: InventoryRow; spec: string }) {
-	if (isTintedItemType(row.type)) {
-		return <PaintTintPreview row={row} spec={spec} />;
-	}
-	return (
-		<PaintPreview
-			after={spec}
-			before={shownColourSpec(row)}
-			type={row.type}
-			words={shownWords(row.name)}
-		/>
+	return isTintedItemType(row.type) ? (
+		<PaintTintPreview row={row} spec={spec} />
+	) : (
+		<PaintPreview row={row} spec={spec} />
 	);
 }
 
 /**
  * Using a Paint Can (#1357): pick one of your name tags, titles, trails or
- * backblings, see it painted (words in the game's chat beside your name, a
- * trail or backbling as its tinted picture, #309), and paint it. The Custom
- * Paint Can first takes its colour or gradient (CustomPaintEditor). On a
- * phone the window is the bottom drawer every dialog is, and scrolls.
+ * backblings, see it painted (a name tag in the game's chat beside your name,
+ * a title over your head, a trail or backbling as its tinted picture, #309),
+ * and paint it. The Custom Paint Can first takes its colour or gradient
+ * (CustomPaintEditor). On a phone the window is the bottom drawer every dialog is, and scrolls.
  */
 export function PaintPicker({
 	can,

@@ -45,6 +45,29 @@ describe("wardrobe unlock state", () => {
 		});
 	});
 
+	test("not sold now: no unlock, whatever the credits (#6867)", () => {
+		const rich = { balance: 1800, owned: [] };
+		for (const block of ["ended", "notYet", "soldOut"] as const) {
+			expect(unlockState(stance, rich, block)).toEqual({
+				block,
+				kind: "blocked",
+			});
+			expect(unlockState(stance, null, block)).toEqual({
+				block,
+				kind: "blocked",
+			});
+		}
+		expect(unlockState(stance, rich, "plus")).toEqual({
+			block: "plus",
+			kind: "blocked",
+		});
+		expect(unlockState(stance, null, "plus")).toEqual({ kind: "signed-out" });
+		// Who owns it wears it, on sale or not.
+		expect(
+			unlockState(stance, { balance: 0, owned: ["stance-1"] }, "ended")
+		).toEqual({ kind: "owned" });
+	});
+
 	test("progress toward an item", () => {
 		expect(progressOf(stance, 900)).toEqual({
 			missingCents: 900,

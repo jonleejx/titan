@@ -59,4 +59,6 @@ export interface MercStage {
 	setZoom: (zoom: number) => void;
 	/** Spins the merc once around. */
 	spin: () => void;
+	/** Turns the merc on by this angle, in radians: a drag without a pointer. */
+	turnBy: (angle: number) => void;
 }

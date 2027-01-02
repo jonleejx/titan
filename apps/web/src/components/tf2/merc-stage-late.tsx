@@ -6,10 +6,11 @@
 //
 // When its file does not load, the stage says "failed", the same as for a
 // merc that cannot be drawn: the place shows its picture, and the page around
-// it stays (#3456).
+// it stays (#3456). The item viewer hears it too, and shows the item's picture.
 
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
+import { useStageFailed } from "@/components/items/inspect/stage-control";
 import { optionalPart } from "@/lib/optional-part";
 import type { MercStageState } from "./merc-stage-view";
 
@@ -19,6 +20,7 @@ export function NoMercStage({
 }: {
 	onState: (state: MercStageState) => void;
 }) {
+	useStageFailed(true);
 	// Once: `onState` can be a new function on every render.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: said once
 	useEffect(() => onState("failed"), []);

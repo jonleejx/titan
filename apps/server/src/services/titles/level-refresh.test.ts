@@ -9,6 +9,8 @@ import {
 	expect,
 	test,
 } from "bun:test";
+import { loadoutLayer } from "@hype/contracts/preset-ids";
+
 import {
 	clearTestDatabase,
 	resetTestDatabase,
@@ -58,8 +60,8 @@ const setLevel = (userId: TestPlayer["userId"], level: number) =>
 		{ upsert: true }
 	);
 
-/** A player of Hero level 1 who wears the Hero title, with `styles` on. */
-async function hero(styles: string[]) {
+/** A player of Hero level 1 who wears the Hero title, with `styles` on, for a class or for all. */
+async function hero(styles: string[], classType = 0) {
 	await ensureTitleDefinition({ color: "#4fe3d0", key: "hero", text: "Hero" });
 	const player = await makePlayer();
 	await ensureGrant({
@@ -79,7 +81,7 @@ async function hero(styles: string[]) {
 	await equipItem(
 		{ steamId: player.steamId, userId: player.userId },
 		String(copy._id),
-		0,
+		loadoutLayer(0, classType),
 		TITLE_SLOT
 	);
 	await GamePlayerRevModel.deleteMany({});
@@ -107,6 +109,17 @@ describe("refreshChangedLevels", () => {
 		expect(await told(player.steamId)).toBe(true);
 		await loadEquippedTitleCache();
 		expect(wornTitleOf(player.id)?.level).toBe(2);
+	});
+
+	test("the title of a single class counts too (#6957)", async () => {
+		const player = await hero(["level"], 3);
+		expect(await refreshChangedLevels()).toBe(1);
+		await GamePlayerRevModel.deleteMany({});
+		expect(await refreshChangedLevels()).toBe(0);
+
+		await setLevel(player.userId, 2);
+		expect(await refreshChangedLevels()).toBe(1);
+		expect(await told(player.steamId)).toBe(true);
 	});
 
 	test("a hidden level tells nobody", async () => {

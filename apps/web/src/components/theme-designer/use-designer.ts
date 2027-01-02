@@ -4,7 +4,6 @@ import { type FlairLoadout, wearFlair } from "@hype/contracts/flair-catalog";
 import type {
 	ThemeDesign,
 	ThemeDesignPlace,
-	ThemeDesigns,
 } from "@hype/contracts/theme-designs";
 import type { ThemeLook } from "@hype/contracts/theme-look";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,29 +11,29 @@ import { useEffect, useRef, useState } from "react";
 
 import { DESIGNS_KEY } from "@/components/flair/flair-key";
 import { useMyFlair } from "@/components/flair/use-my-flair";
+import { useLeaveWarning } from "@/hooks/use-leave-warning";
 import { useMe } from "@/hooks/use-me";
 import { errorMessage } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
 
-import { freeName, lookOf, sameLook, startOf } from "./design-model";
+import { freeName, lookOf } from "./design-model";
 import {
-	canRetry,
 	changeList,
 	designsApi,
 	PLACE_KIND,
 	PLACE_WORN,
+	startLook,
 	themeAsLook,
 	useSpreadLook,
 	withDesign,
 } from "./designs-api";
-import { DraftKeeper, type DraftState } from "./draft-keeper";
-import {
-	type LocalDraft,
-	readLocalDraft,
-	writeLocalDraft,
-} from "./local-draft";
+import { bodyOf, restOf, resumed } from "./draft-body";
+import type { DraftState } from "./draft-keeper";
+import { withLeft } from "./draft-outbox";
+import { readLocalDraft, writeLocalDraft } from "./local-draft";
 import { type HistoryWay, LookHistory } from "./look-history";
 import { droppedLine } from "./look-parts";
+import { type DesignKeeper, useDraftKeeper } from "./use-draft-keeper";
 import {
 	lastUsed,
 	PUT_ON,
@@ -65,36 +64,6 @@ export const workingOf = (design: ThemeDesign): Working | null => {
 	return look && { id: design.id, look, name: design.name, saved: design.look };
 };
 
-/** A look for a new design: what the member wears now. */
-async function startLook(equipped: FlairLoadout): Promise<ThemeLook> {
-	const start = startOf(equipped);
-	if ("look" in start) {
-		return start.look;
-	}
-	const { pieces, theme } = start;
-	return { ...(await themeAsLook(theme, NO_ITEMS)), pieces };
-}
-
-/** The draft left on this device, as the design it belongs to. */
-function resumed(
-	local: LocalDraft | null,
-	list: ThemeDesigns | undefined
-): Working | null {
-	if (!local) {
-		return null;
-	}
-	const known = list?.designs.find(({ id }) => id === local.id);
-	if (list?.plus && !known && list.designs.length >= list.limit) {
-		return null;
-	}
-	return {
-		id: known?.id ?? null,
-		look: local.look,
-		name: local.name,
-		saved: known?.look ?? null,
-	};
-}
-
 /**
  * Everything the designer page does with the member's designs: the one being
  * worked on, its draft on the server (or on the device without Titan+), and
@@ -120,10 +89,10 @@ export function useDesigner() {
 
 	const [working, setWorking] = useState<Working | null>(null);
 	const [state, setState] = useState<DraftState | null>(null);
-	const [busy, setBusy] = useState<"save" | "wear" | null>(null);
+	const [busy, setBusy] = useState<"change" | "save" | "wear" | null>(null);
 	/** The newest design, for answers and drags that come before the next render. */
 	const now = useRef<Working | null>(null);
-	const keeper = useRef<DraftKeeper<ThemeDesign> | null>(null);
+	/** A save, a revert or a delete is under way: one at a time. */
 	const saving = useRef<boolean>(false);
 	const history = useRef(new LookHistory());
 	const [ways, setWays] = useState(NO_STEPS);
@@ -142,43 +111,35 @@ export function useDesigner() {
 		setWays(history.current.ways);
 	};
 
-	/** Puts a design on the page; what it replaces is sent first. */
-	const open = (next: Working) => {
-		keeper.current?.close();
+	const drafts = useDraftKeeper(owner, {
+		onKept: (design) => {
+			// A new design has its id from its first request on.
+			if (now.current?.id === null) {
+				show({ ...now.current, id: design.id });
+			}
+		},
+		onState: setState,
+	});
+	const { drop, isOn, keeper, keeperOf, left } = drafts;
+	useLeaveWarning(state === "failed");
+
+	/**
+	 * Puts a design on the page; what it replaces is sent first. One that still
+	 * has changes on their way comes with those, not with the older look.
+	 */
+	const open = (next: Working, found?: DesignKeeper) => {
 		turn.current += 1;
-		const mineNow = () => keeper.current === fresh;
-		const fresh = plus
-			? new DraftKeeper<ThemeDesign>(next.id, {
-					create: designsApi.create,
-					keep: designsApi.keep,
-					onKept: (design) => {
-						changeList(client, (old) => withDesign(old, design));
-						// A new design has its id from its first request on.
-						if (mineNow() && now.current?.id === null) {
-							show({ ...now.current, id: design.id });
-						}
-					},
-					onRefused: (error) => toast.error(errorMessage(error)),
-					onState: (answer) => {
-						if (mineNow()) {
-							setState(answer);
-						}
-					},
-					retry: canRetry,
-				})
-			: null;
-		keeper.current = fresh;
+		const own = plus ? (found ?? keeperOf(next.id)) : null;
 		history.current = new LookHistory();
 		setWays(NO_STEPS);
 		setState(null);
-		show(next);
+		show(own?.unsent ? { ...next, ...own.unsent } : next);
+		drafts.putOn(own);
 	};
 
 	const keep = (next: Working) => {
 		if (plus) {
-			if (!saving.current) {
-				keeper.current?.change({ look: next.look, name: next.name });
-			}
+			keeper.current?.change(bodyOf(next));
 			return;
 		}
 		const { id, look, name } = next;
@@ -230,13 +191,21 @@ export function useDesigner() {
 		};
 	};
 
-	const names = (list?.designs ?? []).map(({ name }) => name);
+	/** The names in use, also of designs the server does not know yet. */
+	const names = () => {
+		const here = keeper.current?.unsent;
+		return [
+			...(list?.designs ?? []),
+			...left.map(({ body }) => body),
+			...(here ? [here] : []),
+		].map(({ name }) => name);
+	};
 	/** A new design, kept from its first change on. */
 	const start = (look: ThemeLook, name?: string, keepNow = false) => {
 		const next: Working = {
 			id: null,
 			look,
-			name: freeName(names, name),
+			name: freeName(names(), name),
 			saved: null,
 		};
 		open(next);
@@ -269,6 +238,12 @@ export function useDesigner() {
 			}
 			return;
 		}
+		// One the server never heard of is in no list: this is the way back to it.
+		const lost = plus && left.filter(({ id }) => id === null).at(-1);
+		if (lost) {
+			open({ id: null, ...lost.body, saved: null }, lost.keeper);
+			return;
+		}
 		const last = list && lastUsed(list);
 		const kept = last && workingOf(last);
 		if (kept) {
@@ -278,43 +253,66 @@ export function useDesigner() {
 		}
 	}, [ready]);
 
-	useEffect(() => {
-		const leave = () => keeper.current?.close();
-		window.addEventListener("pagehide", leave);
-		return () => {
-			window.removeEventListener("pagehide", leave);
-			leave();
-		};
-	}, []);
+	/** Runs the one request that settles the whole design. */
+	const alone = async (
+		kind: "change" | "save" | "wear",
+		own: DesignKeeper | null,
+		run: () => Promise<void>
+	): Promise<boolean> => {
+		saving.current = true;
+		setBusy(kind);
+		let done = false;
+		try {
+			await run();
+			done = true;
+		} catch (error) {
+			// The page shows the changes still, so they are kept after all.
+			own?.giveBack();
+			toast.error(errorMessage(error));
+		}
+		saving.current = false;
+		setBusy(null);
+		return done;
+	};
 
 	/** Sends one save, and puts the design on in `place`. */
-	const send = async (at: Working, place?: ThemeDesignPlace) => {
-		const body = { look: at.look, name: at.name };
-		const known = (await keeper.current?.settle()) ?? at.id;
-		const make = () => keeper.current?.make(body) ?? designsApi.create(body);
+	const send = async (
+		at: Working,
+		own: DesignKeeper | null,
+		place?: ThemeDesignPlace
+	) => {
+		const body = bodyOf(at);
+		const known = (await own?.settle(body)) ?? at.id;
+		const make = () => own?.make(body) ?? designsApi.create(body);
 		const id = known ?? (await make()).id;
-		keeper.current?.named(id);
+		own?.named(id);
 		const { design, dropped } = await designsApi.save(id, body);
 		const look = design.look ?? at.look;
 		changeList(client, (old) => withDesign(old, design));
-		// Changes made while it was being saved stay on the page.
-		const newest = now.current ?? at;
-		show({
-			...newest,
-			id,
-			look: newest.look === at.look ? look : newest.look,
-			saved: look,
-		});
+		if (isOn(own)) {
+			// Changes made while it was being saved stay on the page.
+			const newest = now.current ?? at;
+			const next = {
+				...newest,
+				id,
+				look: newest.look === at.look ? look : newest.look,
+				saved: look,
+			};
+			show(next);
+			own?.finish(restOf(next, design));
+		} else {
+			own?.finish();
+		}
 		if (place) {
 			const answer = await designsApi.wear(id, [place]);
 			changeList(client, (old) => ({ ...old, [PLACE_WORN[place]]: id }));
 			spread(answer.equipped);
 		} else if (placesOf(list, id).length > 0) {
-			const own = { id, look };
+			const worn = { id, look };
 			spread({
 				...equipped,
-				own: list?.worn === id ? own : equipped.own,
-				siteOwn: list?.wornSite === id ? own : equipped.siteOwn,
+				own: list?.worn === id ? worn : equipped.own,
+				siteOwn: list?.wornSite === id ? worn : equipped.siteOwn,
 			});
 		}
 		toast.success(place ? PUT_ON[place] : "Your theme is saved.", {
@@ -323,24 +321,9 @@ export function useDesigner() {
 	};
 	const saveIn = async (place?: ThemeDesignPlace) => {
 		const at = now.current;
-		if (!at || saving.current) {
-			return;
-		}
-		saving.current = true;
-		setBusy(place ? "wear" : "save");
-		let done = false;
-		try {
-			await send(at, place);
-			done = true;
-			setState("kept");
-		} catch (error) {
-			toast.error(errorMessage(error));
-		}
-		saving.current = false;
-		setBusy(null);
-		const after = now.current;
-		if (after && !(done && after.saved && sameLook(after.look, after.saved))) {
-			keep(after);
+		const own = keeper.current;
+		if (at && !saving.current) {
+			await alone(place ? "wear" : "save", own, () => send(at, own, place));
 		}
 	};
 
@@ -361,29 +344,39 @@ export function useDesigner() {
 		setBusy(null);
 	};
 
-	/** Back to the saved look. */
+	/** Back to the saved look, once the server dropped the changes. */
 	const revert = async () => {
 		const at = now.current;
-		if (!at?.saved) {
+		if (!at?.saved || saving.current) {
 			return;
 		}
-		if (!(plus && at.id)) {
-			change({ look: at.saved });
+		const { id, saved } = at;
+		if (!(plus && id)) {
+			change({ look: saved });
 			return;
 		}
-		await keeper.current?.settle();
-		note(at.look);
-		show({ ...at, look: at.saved });
-		try {
-			const design = await designsApi.revert(at.id);
+		const own = keeper.current;
+		await alone("change", own, async () => {
+			await own?.settle(bodyOf(at));
+			const design = await designsApi.revert(id);
 			changeList(client, (old) => withDesign(old, design));
-			setState("kept");
-		} catch (error) {
-			toast.error(errorMessage(error));
-		}
+			const newest = now.current;
+			if (!(newest && isOn(own))) {
+				own?.finish();
+				return;
+			}
+			// Changes made while it was under way stay on the page.
+			const back = newest.look === at.look;
+			if (back) {
+				note(at.look);
+			}
+			const next = back ? { ...newest, look: saved } : newest;
+			show(next);
+			own?.finish(restOf(next, design));
+		});
 	};
 
-	const rename = async (design: Working, name: string) => {
+	const rename = (design: Working, name: string) => {
 		const clean = name.trim();
 		if (!clean || clean === design.name) {
 			return;
@@ -393,15 +386,7 @@ export function useDesigner() {
 			return;
 		}
 		if (design.id) {
-			try {
-				const kept = await designsApi.keep(design.id, {
-					look: design.look,
-					name: clean,
-				});
-				changeList(client, (old) => withDesign(old, kept));
-			} catch (error) {
-				toast.error(errorMessage(error));
-			}
+			drafts.keepOther(design.id, { look: design.look, name: clean });
 		}
 	};
 
@@ -413,17 +398,22 @@ export function useDesigner() {
 
 	/** Deletes a design for good; the next one takes its place on the page. */
 	const remove = async (id: string | null) => {
+		if (saving.current) {
+			return;
+		}
 		// Only the design on the page can be without an id. It may get one while
 		// its first request is under way: that is the design to delete.
 		const here = id === null || now.current?.id === id;
-		const known = here ? await keeper.current?.settle() : id;
-		const gone = known ?? now.current?.id ?? id;
-		try {
+		const own = here ? keeper.current : keeperOf(id);
+		let gone = id;
+		const done = await alone("change", own, async () => {
+			gone = (await own?.settle()) ?? id ?? now.current?.id ?? null;
 			if (gone) {
 				await designsApi.remove(gone);
 			}
-		} catch (error) {
-			toast.error(errorMessage(error));
+			drop(own);
+		});
+		if (!done) {
 			return;
 		}
 		// Its draft on this device would bring it back.
@@ -435,23 +425,25 @@ export function useDesigner() {
 		if (wornIn.length > 0) {
 			spread(
 				wornIn.reduce(
-					(left, place) => wearFlair(left, PLACE_KIND[place], null),
+					(rest, place) => wearFlair(rest, PLACE_KIND[place], null),
 					equipped
 				)
 			);
 		}
-		if (here) {
+		if (here && isOn(own)) {
 			openNext(gone);
 		}
 	};
 
-	const count = (list?.designs.length ?? 0) + (working?.id === null ? 1 : 0);
+	const unsent = left.filter(({ id }) => id === null).length;
+	const count =
+		(list?.designs.length ?? 0) + unsent + (working?.id === null ? 1 : 0);
 	return {
 		busy,
 		change,
 		copy,
 		/** The member's saved designs, and whether another one fits. */
-		designs: list?.designs ?? [],
+		designs: withLeft(list?.designs ?? [], left),
 		/** Designs are kept, but Titan+ ended: nothing is saved or worn. */
 		ended: list !== undefined && !plus && list.designs.length > 0,
 		equipped,
@@ -482,6 +474,8 @@ export function useDesigner() {
 		startFrom,
 		startNew,
 		state,
+		/** New designs that are not on the page and not on the server yet. */
+		unsent,
 		/** Whether there is a step to undo or redo. */
 		ways,
 		working,

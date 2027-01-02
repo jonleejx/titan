@@ -78068,7 +78068,33 @@
 		"/api/wardrobe/catalog": {
 			"get": {
 				"operationId": "get_api_wardrobe_catalog",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"classes":{"type":"array","items":{"type":"string"}},"group":{"type":"string","enum":["hat","taunt","weapon"]},"id":{"type":"string"},"image":{"type":"string"},"kind":{"type":"string","enum":["stance","taunt","avatar","unusual"]},"name":{"type":"string"}},"required":["id","image","kind","name"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {"classes":{"type":"array","items":{"type":"string"}},"group":{"type":"string","enum":["hat","taunt","weapon"]},"id":{"type":"string"},"image":{"type":"string"},"kind":{"type":"string","enum":["stance","taunt","avatar","unusual"]},"name":{"type":"string"},"saleRules":{"type":"object","properties":{"endsAt":{"type":["string","null"]},"left":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"limit":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"plusOnly":{"type":"boolean"},"startsAt":{"type":["string","null"]}},"required":["endsAt","left","limit","plusOnly","startsAt"],"additionalProperties":false}},
+												"required": ["id","image","kind","name"],
+												"additionalProperties": false
+											}
+										},
+										"partial": {"type":"boolean"}
+									},
+									"required": ["items"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
 				"tags": ["wardrobe"],
 				"summary": "Every wardrobe item, with TF2's own Unusual effects and poses"
 			}

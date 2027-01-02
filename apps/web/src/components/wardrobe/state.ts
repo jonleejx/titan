@@ -6,7 +6,10 @@ import {
 	wardrobeKindsOff,
 } from "@hype/contracts/wardrobe-catalog";
 
+import type { SaleBlock } from "@/components/commerce/sale-block";
+
 export type UnlockState =
+	| { block: SaleBlock; kind: "blocked" }
 	| { kind: "signed-out" }
 	| { kind: "owned" }
 	| { kind: "ready" }
@@ -40,16 +43,24 @@ export function progressOf(
 	};
 }
 
-/** The unlock button's state: sign in, owned, ready to hold, or credits missing. */
+/**
+ * The unlock button's state: sign in, owned, not sold to this player now
+ * (`block`, as in the shop), ready to hold, or credits missing.
+ */
 export function unlockState(
 	item: Pick<WardrobeItemDto, "id" | "priceCents">,
-	viewer: { balance: number; owned: readonly string[] } | null
+	viewer: { balance: number; owned: readonly string[] } | null,
+	block: SaleBlock | null = null
 ): UnlockState {
+	if (viewer?.owned.includes(item.id)) {
+		return { kind: "owned" };
+	}
+	// Signed out nobody has Titan+ yet: signing in comes first.
+	if (block && (viewer || block !== "plus")) {
+		return { block, kind: "blocked" };
+	}
 	if (!viewer) {
 		return { kind: "signed-out" };
-	}
-	if (viewer.owned.includes(item.id)) {
-		return { kind: "owned" };
 	}
 	const p = progressOf(item, viewer.balance);
 	return p.ready

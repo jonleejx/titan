@@ -4,14 +4,9 @@
 // how it stands at one angle: a Minigun, a rocket launcher or a tall hat that
 // points away from the camera at rest still fits when it swings round.
 
-import {
-	type Group,
-	type Object3D,
-	type PerspectiveCamera,
-	Vector3,
-} from "three";
+import { type Group, type PerspectiveCamera, Vector3 } from "three";
 import { effectRoom } from "./effect-room";
-import { isMesh } from "./engine-materials";
+import { isMesh, isShown } from "./engine-materials";
 import { findBone } from "./engine-rig";
 import { type AttachedEffect, FEET, HEAD, type WornModels } from "./look";
 
@@ -88,16 +83,6 @@ export function isClassSized(
 	hasPelvis: boolean
 ): boolean {
 	return hasPelvis && !(figure.alone || figure.motion || figure.pet);
-}
-
-/** Drawn: neither it nor a parent is hidden (bodygroups hide a parent). */
-function isShown(o: Object3D): boolean {
-	for (let at: Object3D | null = o; at; at = at.parent) {
-		if (!at.visible) {
-			return false;
-		}
-	}
-	return true;
 }
 
 /**
@@ -198,6 +183,16 @@ function withHeadRoom(sweep: Sweep, room: number): Sweep {
 	};
 }
 
+/** The sweep of the same figure this many times as large, on the same floor. */
+function scaleSweep(sweep: Sweep, times: number): Sweep {
+	return {
+		...sweep,
+		centerY: sweep.centerY * times,
+		points: sweep.points.map(({ r, y }) => ({ r: r * times, y: y * times })),
+		reach: sweep.reach * times,
+	};
+}
+
 /** The parts of a viewer's options (engine.ts) that choose its framing. */
 interface FramedFigure extends Pick<WornModels, "alone" | "motion" | "pet"> {
 	effect?: { id: number };
@@ -211,7 +206,8 @@ interface FramedFigure extends Pick<WornModels, "alone" | "motion" | "pet"> {
  * render (turn "none", the render route's pictures) keeps its portrait framing.
  * One of no class's size (`!skins`, a pet, a robot head) is always measured,
  * and so is one that can take effects, which need room also where it stands
- * still (low performance mode, reduced motion).
+ * still (low performance mode, reduced motion). A pet with a `frame` gets the
+ * room it would need at that scale (the species page shows its sizes).
  */
 export function sweepFor(
 	figure: FramedFigure,
@@ -228,7 +224,14 @@ export function sweepFor(
 		return null;
 	}
 	const room = effectRoom(figure.effect?.id, classSized);
-	return measureSweep(group, moveTo, duration, room);
+	const { pet } = figure;
+	if (!pet?.frame) {
+		return measureSweep(group, moveTo, duration, room);
+	}
+	const times = pet.frame / pet.scale;
+	// An effect is as large over a small pet as over a large one.
+	const sweep = measureSweep(group, moveTo, duration, room / times);
+	return sweep && scaleSweep(sweep, times);
 }
 
 /**

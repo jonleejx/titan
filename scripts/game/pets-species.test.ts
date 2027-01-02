@@ -82,8 +82,8 @@ describe("pets.cfg and the species in @hype/contracts", () => {
 	});
 
 	test("every rank of the Competitive Badge looks different (#2673)", () => {
-		// As TF2 draws them: laurels from II, a star at III, all and a sparkle at the top.
-		const steps = [undefined, "laurels", "laurels star"];
+		// As TF2 draws them: a star from II, laurels at III, all and a sparkle at the top.
+		const steps = [undefined, "star", "laurels star"];
 		const groups = Array.from({ length: 13 }, (_, at) =>
 			KEYS.get(120)?.get(`skin_${at + 1}_groups`)
 		);

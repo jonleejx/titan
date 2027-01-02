@@ -18,6 +18,9 @@ test("zooms from the view the figure was framed with, and draws it again", () =>
 		reset: () => {
 			seen.push("reset");
 		},
+		turnBy: (angle) => {
+			seen.push(`turned ${angle}`);
+		},
 	});
 	view.setZoom(2);
 	expect(camera.zoom).toBeCloseTo(1.6);
@@ -26,4 +29,6 @@ test("zooms from the view the figure was framed with, and draws it again", () =>
 	expect(seen).toEqual(["camera", "drawn", "camera", "drawn"]);
 	view.reset();
 	expect(seen.at(-1)).toBe("reset");
+	view.turnBy(0.5);
+	expect(seen.at(-1)).toBe("turned 0.5");
 });

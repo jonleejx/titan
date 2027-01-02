@@ -13,6 +13,9 @@
 // effect out or show the player's real level; that level is read only for the
 // copies that show it.
 //
+// In a preset that differs per class, a class can have a title of its own
+// (#6957): `classTitlesOf`, for the game only. The site shows the shared one.
+//
 // `equippedTitles` / `equippedTitleOf` read the database. The site's player
 // references are built by synchronous mappers, so every worn title is also
 // kept in memory (`wornTitleOf`, ./worn-cache.ts), reloaded every 30 seconds
@@ -32,6 +35,7 @@ import {
 	TITLE_SLOT_ID,
 	titleText,
 } from "@hype/contracts/player-titles";
+import { classOfLayer, presetOfLayer } from "@hype/contracts/preset-ids";
 import { liftForGame } from "@hype/contracts/title-colour";
 import {
 	formatTitleGradient,
@@ -50,6 +54,7 @@ import {
 } from "@hype/db";
 import { outsideTransaction } from "@hype/db/lib/tx";
 
+import { readPresets } from "../inventory/presets/list";
 import { readStyleLevels } from "../inventory/style-levels";
 import { hasStyle } from "../inventory/style-view";
 import { type WornCandidate, wornCopyOf } from "../inventory/worn-copy";
@@ -191,11 +196,10 @@ function titleSlotRows(users?: ObjectId[]): Promise<SlotRow[]> {
 	).lean<SlotRow[]>();
 }
 
-/** userId → the Title slot of their active preset. */
-async function wornSlots(slots: SlotRow[]): Promise<Map<string, SlotRow>> {
-	const worn = new Map<string, SlotRow>();
+/** userId → the active preset of the owners of `slots`. */
+async function activePresets(slots: SlotRow[]): Promise<Map<string, number>> {
 	if (slots.length === 0) {
-		return worn;
+		return new Map();
 	}
 	const users = [...new Set(slots.map((s) => String(s.userId)))];
 	const profiles = await ProfileModel.find(
@@ -205,9 +209,15 @@ async function wornSlots(slots: SlotRow[]): Promise<Map<string, SlotRow>> {
 	).lean<
 		{ gameSettings?: { loadoutPreset?: number | null }; userId: ObjectId }[]
 	>();
-	const active = new Map(
+	return new Map(
 		profiles.map((p) => [String(p.userId), p.gameSettings?.loadoutPreset ?? 0])
 	);
+}
+
+/** userId → the Title slot of their active preset. */
+async function wornSlots(slots: SlotRow[]): Promise<Map<string, SlotRow>> {
+	const worn = new Map<string, SlotRow>();
+	const active = await activePresets(slots);
 	for (const slot of slots) {
 		const userId = String(slot.userId);
 		if ((slot.preset ?? 0) === (active.get(userId) ?? 0)) {
@@ -257,20 +267,15 @@ async function heldTitles(
 	return Map.groupBy(copies, copyKeyOf);
 }
 
-/** The worn titles of the slot rows `slots`, by user id: of `preset`, or of each player's own. */
-async function resolveWorn(
-	slots: SlotRow[],
-	preset: number | null = null
-): Promise<Map<string, EquippedTitle>> {
-	const result = new Map<string, EquippedTitle>();
-	const worn =
-		preset === null
-			? await wornSlots(slots)
-			: new Map(
-					slots
-						.filter((slot) => (slot.preset ?? 0) === preset)
-						.map((slot) => [String(slot.userId), slot] as const)
-				);
+/**
+ * The titles in the slot rows of `worn`, each under the key of its row. A row
+ * without a title to show (a copy no longer owned, an item that is not a
+ * title) is left out.
+ */
+async function resolveTitles<K>(
+	worn: Map<K, SlotRow>
+): Promise<Map<K, EquippedTitle>> {
+	const result = new Map<K, EquippedTitle>();
 	if (worn.size === 0) {
 		return result;
 	}
@@ -281,13 +286,18 @@ async function resolveWorn(
 			{ function: 1, name: 1, quality: 1, titleKey: 1 },
 			OUTSIDE_TX
 		).lean<TitleItem[]>(),
-		heldTitles(toObjectIds([...worn.keys()]), itemIds),
+		heldTitles(
+			toObjectIds([...worn.values()].map((s) => String(s.userId))),
+			itemIds
+		),
 	]);
 	const itemById = new Map(items.map((item) => [String(item._id), item]));
-	const shown = [...worn].flatMap(([userId, slot]) => {
+	const shown = [...worn].flatMap(([key, slot]) => {
 		const item = itemById.get(String(slot.itemId));
 		const copy = wornCopyOf(held.get(copyKeyOf(slot)) ?? [], slot.inventoryId);
-		return item && copy ? [{ copy, item, userId }] : [];
+		return item && copy
+			? [{ copy, item, key, userId: String(slot.userId) }]
+			: [];
 	});
 	const levelOf = await outsideTransaction(() =>
 		readStyleLevels(
@@ -297,7 +307,7 @@ async function resolveWorn(
 			})
 		)
 	);
-	for (const { copy, item, userId } of shown) {
+	for (const { copy, item, key, userId } of shown) {
 		const paint =
 			copy.paint?.key && copy.paint.spec
 				? { key: copy.paint.key, spec: copy.paint.spec }
@@ -310,11 +320,27 @@ async function resolveWorn(
 			copy.titleSize?.percent ?? null
 		);
 		result.set(
-			userId,
+			key,
 			withStyles(title, copy, levelOf(userId, styleLevelSource(item)))
 		);
 	}
 	return result;
+}
+
+/** The worn titles of the slot rows `slots`, by user id: of `preset`, or of each player's own. */
+async function resolveWorn(
+	slots: SlotRow[],
+	preset: number | null = null
+): Promise<Map<string, EquippedTitle>> {
+	return await resolveTitles(
+		preset === null
+			? await wornSlots(slots)
+			: new Map(
+					slots
+						.filter((slot) => (slot.preset ?? 0) === preset)
+						.map((slot) => [String(slot.userId), slot] as const)
+				)
+	);
 }
 
 /**
@@ -343,13 +369,69 @@ export async function equippedTitleOf(
 	return (await equippedTitles([key], preset)).get(key) ?? null;
 }
 
-/** The level of everyone whose worn title shows one (#1678), by user id. */
-export async function wornTitleLevels(): Promise<Map<string, number>> {
-	const worn = await resolveWorn(await titleSlotRows());
-	return new Map(
-		[...worn].flatMap(([userId, { level }]) =>
-			level ? [[userId, level] as const] : []
+/**
+ * The titles single classes of `userId` have of their own (#6957), by
+ * `classType` 1 to 9: of their active preset, or of `preset` (#169). Empty
+ * when that preset does not differ per class. A class whose title can't be
+ * shown is left out, so it shows the shared one.
+ */
+export async function classTitlesOf(
+	userId: unknown,
+	preset: number | null = null
+): Promise<Map<number, EquippedTitle>> {
+	const key = String(userId);
+	const slots = (await titleSlotRows(toObjectIds([key]))).filter(
+		(slot) => classOfLayer(slot.preset ?? 0) > 0
+	);
+	if (slots.length === 0) {
+		return new Map();
+	}
+	const shown = preset ?? (await activePresets(slots)).get(key) ?? 0;
+	const { presets } = await outsideTransaction(() => readPresets(key));
+	if (!presets.find((one) => one.id === shown)?.perClass) {
+		return new Map();
+	}
+	return await resolveTitles(
+		new Map(
+			slots
+				.filter((slot) => presetOfLayer(slot.preset ?? 0) === shown)
+				.map((slot) => [classOfLayer(slot.preset ?? 0), slot] as const)
 		)
+	);
+}
+
+/**
+ * The levels shown by the titles in everyone's active preset (#1678), by user
+ * id: "0:5" for level 5 on the shared title, "3:5" on the one of class 3.
+ * Titles of classes count also while the preset does not differ per class:
+ * one refresh too many changes nothing.
+ */
+export async function wornTitleLevels(): Promise<Map<string, string>> {
+	const slots = await titleSlotRows();
+	const active = await activePresets(slots);
+	const titles = await resolveTitles(
+		new Map(
+			slots
+				.filter(
+					(slot) =>
+						presetOfLayer(slot.preset ?? 0) ===
+						(active.get(String(slot.userId)) ?? 0)
+				)
+				.map((slot) => [slot, slot] as const)
+		)
+	);
+	const levels = new Map<string, string[]>();
+	for (const [slot, { level }] of titles) {
+		if (level) {
+			const userId = String(slot.userId);
+			levels.set(userId, [
+				...(levels.get(userId) ?? []),
+				`${classOfLayer(slot.preset ?? 0)}:${level}`,
+			]);
+		}
+	}
+	return new Map(
+		[...levels].map(([userId, shown]) => [userId, shown.sort().join(" ")])
 	);
 }
 

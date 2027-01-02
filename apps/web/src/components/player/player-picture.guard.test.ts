@@ -8,6 +8,10 @@
  * is read by, so the same player looks the same everywhere, the launcher
  * included (#1604). If this fails: use PlayerPicture with PlayerLevel beside
  * the name. A new entry in a list below needs a reason like the others.
+ *
+ * `className` is the avatar's alone; the hat, the frame and the backdrop stand
+ * around it. What moves, fades or hides the whole picture goes on an element
+ * around PlayerPicture (#6867).
  */
 
 import { describe, expect, test } from "bun:test";
@@ -102,6 +106,16 @@ const NO_LEVEL_ALLOWED: Record<string, string> = {
 		"the tiny face on a like: the author's level is in the same post",
 };
 
+/** The props of each picture, up to the end of its tag. */
+const DRAWN = /<Player(?:Face|Picture)\b(?:(?!\/>)[\s\S])*/g;
+/** Places, fades or hides: wrong on the avatar without its flair. */
+const PLACES =
+	/["\s:]-?(?:m[beslrtxy]?-[\w.[]|opacity-|(?:col|order|row|self)-|(?:absolute|grayscale|hidden)(?=[\s"]))/;
+const placesAvatar = (text: string) =>
+	[...text.matchAll(DRAWN)].some(([tag]) =>
+		PLACES.test(tag.slice(tag.indexOf("className")))
+	);
+
 const files = SOURCES.flatMap((source) =>
 	readdirSync(join(ROOT, source), { encoding: "utf8", recursive: true })
 		.filter((name) => name.endsWith(".tsx") && !TEST_FILE.test(name))
@@ -157,6 +171,24 @@ describe("player pictures", () => {
 			drawsBare("<AuthorAvatar author={{ avatar, name, plus: false }} />")
 		).toBe(true);
 		expect(matching(drawsBare)).toEqual(Object.keys(NO_FLAIR_ALLOWED).sort());
+	});
+
+	test("are moved, faded and hidden together with their flair (#6867)", () => {
+		for (const classes of [
+			'"-ml-1.5 size-5 first:ml-0"',
+			'{cn("size-10", away && "opacity-45")}',
+			'{cn("size-7", more && "max-md:hidden")}',
+		]) {
+			expect(
+				placesAvatar(`<PlayerPicture className=${classes} player={p} />`)
+			).toBe(true);
+		}
+		expect(
+			placesAvatar(
+				'<span className="mt-3 flex"><PlayerPicture className="size-5 max-md:size-6" player={p} /></span>'
+			)
+		).toBe(false);
+		expect(matching(placesAvatar)).toEqual([]);
 	});
 
 	test("come with the career level", () => {

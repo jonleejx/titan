@@ -9,7 +9,9 @@ import {
 	DraftKeeper,
 	type DraftState,
 	KEEP_AFTER_MS,
+	LEFT_TRIES,
 	RETRY_AFTER_MS,
+	RETRY_MOST_MS,
 } from "./draft-keeper";
 
 const body = (name: string): DraftBody => ({
@@ -36,22 +38,27 @@ function server({ retry = true } = {}) {
 	const states: DraftState[] = [];
 	const refused: unknown[] = [];
 	const failures: Error[] = [];
+	const givenUp: string[] = [];
+	const keys: string[] = [];
 	const answer = (line: string, id: string) => {
 		sent.push(line);
 		const failure = failures.shift();
 		return failure ? Promise.reject(failure) : Promise.resolve({ id });
 	};
 	const port = {
-		create: ({ name }: DraftBody, last: boolean) =>
-			answer(`create ${name}${last ? " last" : ""}`, "new"),
+		create: ({ name }: DraftBody, last: boolean, key: string) => {
+			keys.push(key);
+			return answer(`create ${name}${last ? " last" : ""}`, "new");
+		},
 		keep: (id: string, { name }: DraftBody, last: boolean) =>
 			answer(`keep ${id} ${name}${last ? " last" : ""}`, id),
+		onGivenUp: ({ name }: DraftBody) => givenUp.push(name),
 		onKept: () => undefined,
 		onRefused: (error: unknown) => refused.push(error),
 		onState: (state: DraftState) => states.push(state),
 		retry: () => retry,
 	};
-	return { failures, port, refused, sent, states };
+	return { failures, givenUp, keys, port, refused, sent, states };
 }
 
 beforeEach(() => {
@@ -104,7 +111,7 @@ describe("the draft keeper", () => {
 	});
 
 	test("a lost first answer does not make a second design (#6749)", async () => {
-		const { failures, port, sent, states } = server();
+		const { failures, keys, port, sent, states } = server();
 		failures.push(new Error("offline"));
 		const keeper = new DraftKeeper(null, port);
 		keeper.change(body("one"));
@@ -115,6 +122,7 @@ describe("the draft keeper", () => {
 		await settled();
 		// The same request again, which the server knows, then the newest look.
 		expect(sent).toEqual(["create one", "create one"]);
+		expect(new Set(keys).size).toBe(1);
 		expect(states.at(-1)).toBe("waiting");
 		jest.advanceTimersByTime(KEEP_AFTER_MS);
 		await settled();
@@ -181,5 +189,165 @@ describe("the draft keeper", () => {
 		await settled();
 		// The save itself carries the second look.
 		expect(sent).toEqual(["create one"]);
+	});
+
+	test("waits longer after each failure, a minute at most", async () => {
+		const { failures, port, sent } = server();
+		failures.push(...Array.from({ length: 9 }, () => new Error("offline")));
+		const keeper = new DraftKeeper("a", port);
+		keeper.change(body("one"));
+		jest.advanceTimersByTime(KEEP_AFTER_MS);
+		await settled();
+		jest.advanceTimersByTime(RETRY_AFTER_MS);
+		await settled();
+		expect(sent).toHaveLength(2);
+		jest.advanceTimersByTime(RETRY_AFTER_MS * 2 - 1);
+		await settled();
+		expect(sent).toHaveLength(2);
+		jest.advanceTimersByTime(1);
+		await settled();
+		expect(sent).toHaveLength(3);
+		for (let tries = 4; tries <= 10; tries += 1) {
+			jest.advanceTimersByTime(
+				Math.min(RETRY_AFTER_MS * 2 ** (tries - 2), RETRY_MOST_MS)
+			);
+			// biome-ignore lint/performance/noAwaitInLoops: one try after another.
+			await settled();
+			expect(sent).toHaveLength(tries);
+		}
+		expect(keeper.unsent).toBeNull();
+	});
+});
+
+describe("a design that left the page (#6941)", () => {
+	test("is sent at once and tried again", async () => {
+		const { failures, port, sent, states } = server();
+		failures.push(new Error("offline"), new Error("offline"));
+		const keeper = new DraftKeeper("a", port);
+		keeper.change(body("one"));
+		keeper.leave(port);
+		await settled();
+		expect(sent).toEqual(["keep a one"]);
+		expect(keeper.failing).toBe(true);
+		expect(keeper.unsent?.name).toBe("one");
+		jest.advanceTimersByTime(RETRY_AFTER_MS);
+		await settled();
+		jest.advanceTimersByTime(RETRY_AFTER_MS * 2);
+		await settled();
+		expect(sent).toHaveLength(3);
+		expect(keeper.unsent).toBeNull();
+		expect(states.at(-1)).toBe("kept");
+	});
+
+	test("stops after enough tries, keeps the changes and can go on", async () => {
+		const { failures, givenUp, port, sent } = server();
+		failures.push(
+			...Array.from({ length: LEFT_TRIES }, () => new Error("offline"))
+		);
+		const keeper = new DraftKeeper(null, port);
+		keeper.change(body("one"));
+		keeper.leave(port);
+		for (let i = 0; i < LEFT_TRIES * 2; i += 1) {
+			// biome-ignore lint/performance/noAwaitInLoops: one try after another.
+			await settled();
+			jest.advanceTimersByTime(RETRY_MOST_MS);
+		}
+		await settled();
+		expect(sent).toHaveLength(LEFT_TRIES);
+		expect(givenUp).toEqual(["one"]);
+		expect(keeper.unsent?.name).toBe("one");
+		keeper.again();
+		await settled();
+		expect(sent).toHaveLength(LEFT_TRIES + 1);
+		expect(keeper.designId).toBe("new");
+		expect(keeper.unsent).toBeNull();
+	});
+
+	test("comes back with its newest look, and that one is sent last", async () => {
+		const { port, sent } = server();
+		const keeper = new DraftKeeper("a", port);
+		keeper.change(body("one"));
+		keeper.leave(port);
+		// The request is under way: the page shows what it carries.
+		expect(keeper.unsent?.name).toBe("one");
+		keeper.reopen(port);
+		keeper.change(body("two"));
+		await settled();
+		expect(keeper.unsent?.name).toBe("two");
+		jest.advanceTimersByTime(KEEP_AFTER_MS);
+		await settled();
+		expect(sent).toEqual(["keep a one", "keep a two"]);
+	});
+
+	test("says so when the server refuses it, and stops", async () => {
+		const { failures, port, refused, sent } = server({ retry: false });
+		failures.push(new Error("deleted"));
+		const keeper = new DraftKeeper("a", port);
+		keeper.change(body("one"));
+		keeper.leave(port);
+		await settled();
+		jest.advanceTimersByTime(RETRY_MOST_MS);
+		await settled();
+		expect(sent).toHaveLength(1);
+		expect(refused).toHaveLength(1);
+		expect(keeper.unsent).toBeNull();
+	});
+});
+
+describe("a request that settles the whole design (#6942)", () => {
+	test("gives the last change back when it fails", async () => {
+		const { port, sent, states } = server();
+		const keeper = new DraftKeeper("a", port);
+		keeper.change(body("one"));
+		expect(await keeper.settle()).toBe("a");
+		jest.advanceTimersByTime(RETRY_MOST_MS);
+		await settled();
+		expect(sent).toEqual([]);
+		keeper.giveBack();
+		jest.advanceTimersByTime(KEEP_AFTER_MS);
+		await settled();
+		expect(sent).toEqual(["keep a one"]);
+		expect(states.at(-1)).toBe("kept");
+	});
+
+	test("gives back a newer change before an older one", async () => {
+		const { port, sent } = server();
+		const keeper = new DraftKeeper("a", port);
+		await keeper.settle(body("one"));
+		keeper.change(body("two"));
+		keeper.giveBack();
+		jest.advanceTimersByTime(KEEP_AFTER_MS);
+		await settled();
+		expect(sent).toEqual(["keep a two"]);
+	});
+
+	test("sends only what was changed meanwhile when it is done", async () => {
+		const { port, sent, states } = server();
+		const keeper = new DraftKeeper("a", port);
+		await keeper.settle(body("one"));
+		keeper.finish();
+		expect(states.at(-1)).toBe("kept");
+		expect(keeper.unsent).toBeNull();
+		await keeper.settle(body("one"));
+		keeper.change(body("two"));
+		keeper.finish();
+		jest.advanceTimersByTime(KEEP_AFTER_MS);
+		await settled();
+		expect(sent).toEqual(["keep a two"]);
+	});
+
+	test("a deleted design is never sent again", async () => {
+		const { port, sent } = server();
+		const keeper = new DraftKeeper("a", port);
+		keeper.change(body("one"));
+		await keeper.settle();
+		keeper.drop();
+		keeper.change(body("two"));
+		keeper.giveBack();
+		keeper.leave(port);
+		jest.advanceTimersByTime(RETRY_MOST_MS);
+		await settled();
+		expect(sent).toEqual([]);
+		expect(keeper.unsent).toBeNull();
 	});
 });

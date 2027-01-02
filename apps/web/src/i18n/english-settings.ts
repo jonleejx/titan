@@ -104,6 +104,7 @@ export const SETTINGS_MESSAGES: readonly string[] = [
 	"Couldn't load your sessions",
 	"Couldn't load your settings",
 	"Current",
+	"Custom title",
 	"Customise",
 	"Daily digest",
 	"Daily rewards",

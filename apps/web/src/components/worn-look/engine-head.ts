@@ -16,7 +16,7 @@ import {
 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { WornView } from "./engine";
-import { isMesh } from "./engine-materials";
+import { isMesh, isShown } from "./engine-materials";
 import { findBone, isSkinned } from "./engine-rig";
 import { REST_YAW } from "./engine-turn";
 
@@ -36,16 +36,6 @@ export const VIEW_FOV: Record<WornView, number> = {
 	full: 30,
 	head: HEAD_FOV,
 };
-
-/** Drawn: neither it nor a parent is hidden (bodygroups hide a parent). */
-function isShown(o: Object3D): boolean {
-	for (let at: Object3D | null = o; at; at = at.parent) {
-		if (!at.visible) {
-			return false;
-		}
-	}
-	return true;
-}
 
 function isInside(o: Object3D, root: Object3D): boolean {
 	for (let at: Object3D | null = o; at; at = at.parent) {

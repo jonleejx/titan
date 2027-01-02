@@ -124,6 +124,31 @@ export function PetFood({
 	);
 }
 
+/** The food of one pet, once the page of the pets that has it was read. */
+function FoodPart({
+	own,
+	petId,
+	pets,
+}: {
+	own: OwnPet | null;
+	petId: string;
+	pets: ReturnType<typeof useEveryOwnPet>;
+}) {
+	if (!own && pets.loadingRest) {
+		return <Skeleton className="h-32 w-full" />;
+	}
+	if (!own && pets.restError) {
+		return (
+			<QueryError
+				error={pets.restError}
+				onRetry={() => pets.refetchRest()}
+				title="Couldn't load this pet"
+			/>
+		);
+	}
+	return <PetFood foods={pets.data?.foods ?? []} own={own} petId={petId} />;
+}
+
 /** What an owner does with a pet (#1608): wear, name, title, feed and breed it, send it out (#3612), change its look (#366), and let it go (#3610). */
 export function PetCare({
 	item,
@@ -224,11 +249,7 @@ export function PetCare({
 					) : null}
 				</p>
 			) : null}
-			{waiting ? (
-				<Skeleton className="h-32 w-full" />
-			) : (
-				<PetFood foods={pets.data.foods} own={own} petId={item.id} />
-			)}
+			<FoodPart own={own} petId={item.id} pets={pets} />
 			{looking ? <PetLookDialog onOpenChange={setLooking} open /> : null}
 			{naming ? (
 				<PetNameDialog

@@ -1,5 +1,5 @@
 // How the item viewer (#2037) looks at a figure of engine.ts: closer, further
-// away, and back to how it first stood.
+// away, from another side, and back to how it first stood.
 
 /** What the viewer of a figure can do with the view. */
 export interface FigureView {
@@ -7,11 +7,17 @@ export interface FigureView {
 	reset: () => void;
 	/** 1 is the view as it was framed; 2 is twice as large. */
 	setZoom: (zoom: number) => void;
+	/** Turns the figure on by this angle, in radians. */
+	turnBy: (angle: number) => void;
 }
 
 export function createFigureView(
 	camera: { updateProjectionMatrix: () => void; zoom: number },
-	turn: { redraw: () => void; reset: () => void }
+	turn: {
+		redraw: () => void;
+		reset: () => void;
+		turnBy: (angle: number) => void;
+	}
 ): FigureView {
 	/** The zoom the figure was framed with. */
 	const framed = camera.zoom;
@@ -22,5 +28,6 @@ export function createFigureView(
 			camera.updateProjectionMatrix();
 			turn.redraw();
 		},
+		turnBy: turn.turnBy,
 	};
 }

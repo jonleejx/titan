@@ -61,6 +61,19 @@ describe("turning a merc by hand", () => {
 		}
 	});
 
+	test("a turn without a pointer goes on from where he stands and stays", () => {
+		const { point, turner } = handle(false);
+		point("pointerdown", 100);
+		point("pointermove", 120);
+		const held = turner.step(FRAME);
+		point("pointerup", 120);
+		turner.turnBy(0.5);
+		expect(turner.step(FRAME)).toBeCloseTo(held + 0.5);
+		expect(turner.step(FRAME)).toBeCloseTo(held + 0.5);
+		turner.turnBy(-0.5);
+		expect(turner.step(FRAME)).toBeCloseTo(held);
+	});
+
 	test("a press that did not move is a click", () => {
 		let clicks = 0;
 		const { point } = handle(false, () => {

@@ -21,7 +21,11 @@ import {
 	type ThemeDesignSaved,
 	type ThemeDesigns,
 } from "@hype/contracts/theme-designs";
-import { cleanLook, OWN_THEME_ID } from "@hype/contracts/theme-look";
+import {
+	cleanLook,
+	OWN_THEME_ID,
+	type ThemeLook,
+} from "@hype/contracts/theme-look";
 import { type mongoose, ProfileModel, ThemeDesignModel } from "@hype/db";
 import { isDuplicateKeyError } from "@hype/db/lib/errors";
 import { withTransaction } from "@hype/db/lib/tx";
@@ -30,7 +34,7 @@ import { syncAvatarLook } from "../../core/avatar-look";
 import { isPlusActive } from "../../core/badges";
 import { removeUnusedPictures } from "../../social/draft-pictures";
 import { equippedFlair } from "../flair";
-import { ownedFlairIds } from "../ownership";
+import { holdFlair } from "../ownership";
 import { takeOffUpdate } from "../take-off";
 import {
 	designLimit,
@@ -39,7 +43,7 @@ import {
 	plusRequired,
 } from "./errors";
 import { draftLook, finishedLook } from "./look";
-import { keepOwned, picturesOf } from "./parts";
+import { itemsOfLook, keepOwned, picturesOf } from "./parts";
 
 /** The signed-in member. */
 export interface DesignOwner {
@@ -73,6 +77,25 @@ function assertPlus({ plusUntil }: DesignOwner, now: Date): void {
 	if (!isPlusActive(plusUntil, now)) {
 		throw plusRequired();
 	}
+}
+
+/**
+ * `look` with only the parts the player still has in `session`. Their copies
+ * are written too, so a sale of one at the same moment cannot slip between.
+ */
+async function heldLook(
+	steamId: string,
+	look: ThemeLook,
+	session: mongoose.ClientSession
+) {
+	const held = new Set<string>();
+	for (const itemId of new Set(itemsOfLook(look))) {
+		// biome-ignore lint/performance/noAwaitInLoops: one session, one write at a time
+		if (await holdFlair(steamId, itemId, session)) {
+			held.add(itemId);
+		}
+	}
+	return keepOwned(look, (itemId) => held.has(itemId));
 }
 
 /** Where the copy of a worn design is, and the slot that says it is on. */
@@ -220,22 +243,25 @@ export async function saveDesign(
 ): Promise<ThemeDesignSaved> {
 	assertPlus(owner, now);
 	const { steamId, userId } = owner;
-	const { dropped, fixes, look } = await finishedLook(owner, sent);
-	const saved = {
-		draft: null,
-		look,
-		name,
-		pictures: picturesOf(look),
-		savedAt: now,
-		updatedAt: now,
-	};
-	const before = await withTransaction(async (session) => {
-		const row = await ThemeDesignModel.findOneAndUpdate(
+	const finished = await finishedLook(owner, sent);
+	const { before, dropped, saved } = await withTransaction(async (session) => {
+		// A piece sold since that check is left out too.
+		const held = await heldLook(steamId, finished.look, session);
+		const { look } = held;
+		const row = {
+			draft: null,
+			look,
+			name,
+			pictures: picturesOf(look),
+			savedAt: now,
+			updatedAt: now,
+		};
+		const old = await ThemeDesignModel.findOneAndUpdate(
 			{ _id: id, userId },
-			{ $set: saved },
+			{ $set: row },
 			{ returnDocument: "before", session }
 		).lean<DesignRow>();
-		if (!row) {
+		if (!old) {
 			throw designNotFound();
 		}
 		for (const place of THEME_DESIGN_PLACES) {
@@ -246,11 +272,19 @@ export async function saveDesign(
 				{ session }
 			);
 		}
-		return row;
+		return {
+			before: old,
+			dropped: [...finished.dropped, ...held.dropped],
+			saved: row,
+		};
 	});
 	await removeUnusedPictures(userId, before.pictures ?? []);
 	await syncAvatarLook(steamId, now);
-	return { design: toDesign({ ...before, ...saved }), dropped, fixes };
+	return {
+		design: toDesign({ ...before, ...saved }),
+		dropped,
+		fixes: finished.fixes,
+	};
 }
 
 /** Wears the saved design in `places`; the other place keeps what it has. */
@@ -262,7 +296,6 @@ export async function wearDesign(
 ): Promise<{ equipped: FlairLoadout }> {
 	assertPlus(owner, now);
 	const { steamId, userId } = owner;
-	const { ids } = await ownedFlairIds(steamId);
 	await withTransaction(async (session) => {
 		// A write, so a save or delete at the same moment cannot slip between.
 		const row = await ThemeDesignModel.findOneAndUpdate(
@@ -278,7 +311,7 @@ export async function wearDesign(
 			throw designUnsaved();
 		}
 		// A piece sold since the save is left out.
-		const { look } = keepOwned(saved, (itemId) => ids.has(itemId));
+		const { look } = await heldLook(steamId, saved, session);
 		await ProfileModel.updateOne(
 			{ userId },
 			{

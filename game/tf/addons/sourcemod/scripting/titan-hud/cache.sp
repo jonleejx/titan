@@ -2,7 +2,9 @@
 // player loads or a section they depend on changes (hot patches included):
 // - profile: score, level, plus.active, description (legacy g_sStatus) and
 //   title.name, the equipped title shown after the level and above the head,
-//   with title.color for the text over the head (#945, overhead.sp);
+//   with title.color for the text over the head (#945, overhead.sp); a class
+//   with a title of its own has it in title.classes (#6957), read again when
+//   the player spawns as another class;
 // - season: the season level after the level (#914), live on every XP grant;
 // - settings: levelHud, levelHudAnimation, levelHudPercent, levelHudTitle,
 //   levelHudX, levelHudY, targetHud, targetHudSpawn, spectators, sidePanel, panelMode, panelInterval;
@@ -22,7 +24,6 @@ void Cache_Load(int client)
 	Cache_Settings(client);
 	Cache_Plus(client);
 	Cache_Loadout(client);
-	Cache_Ranks(client);
 	g_Cache[client].loaded = true;
 }
 
@@ -35,7 +36,6 @@ void Cache_OnSection(int client, const char[] section)
 	if (StrEqual(section, "profile"))
 	{
 		Cache_Profile(client, true);
-		Cache_Ranks(client);
 		Overhead_Update(client);
 	}
 	else if (StrEqual(section, "season"))
@@ -56,19 +56,40 @@ void Cache_OnSection(int client, const char[] section)
 	}
 }
 
-/** Refresh the title text once the client is fully in (the snapshot may land first). */
+/** Refresh the title once the client is fully in (the snapshot may land first). */
 public void OnClientPostAdminCheck(int client)
 {
 	if (Hud_IsHuman(client))
 	{
-		Cache_Ranks(client);
+		Cache_Title(client);
 		Overhead_Update(client);
 	}
 }
 
-void Cache_Ranks(int client)
+/** player_spawn: another class can have another title (#6957). Overhead_OnSpawn draws it. */
+void Cache_OnSpawn(int client)
 {
+	if (g_bApi && g_Cache[client].titleClass != view_as<int>(TF2_GetPlayerClass(client)))
+	{
+		Cache_Title(client);
+	}
+}
+
+/**
+ * The title with its look and effect: the one the player's class has of its
+ * own (#6957), else the shared one. A name that is there is the answer, also
+ * when it is empty; an older API sends none.
+ */
+void Cache_Title(int client)
+{
+	int classType = view_as<int>(TF2_GetPlayerClass(client));
+	char path[TITLE_PATH_LEN], own[8];
+	Hud_TitlePath(classType, "name", path, sizeof(path));
+	g_Cache[client].titleClass = classType;
+	g_Cache[client].titleFrom = classType > 0 && TitanAPI_GetString(client, path, own, sizeof(own)) ? classType : 0;
 	Hud_FormatRanks(client, g_Cache[client].ranks, sizeof(HudCache::ranks));
+	Overhead_LoadTitle(client);
+	Unusual_LoadTitle(client);
 }
 
 void Cache_Profile(int client, bool trackGain)
@@ -89,9 +110,7 @@ void Cache_Profile(int client, bool trackGain)
 	g_Cache[client].score = score;
 	g_Cache[client].level = level < 1 ? 1 : level;
 	g_Cache[client].plus = plus;
-	Cache_Ranks(client);
-	Overhead_LoadTitle(client);
-	Unusual_LoadTitle(client);
+	Cache_Title(client);
 	int rebirths, spentXp, boostPct;
 	TitanLevel_ReadRebirth(client, rebirths, spentXp, boostPct);
 	g_Cache[client].spentXp = spentXp;

@@ -67,8 +67,13 @@ export const wardrobeRoutes = new Hono<AppEnv>()
 			tags: ["wardrobe"],
 		}),
 		async (c) => {
-			cacheFor(c, 300);
-			return c.json(await getCatalog());
+			const catalog = await getCatalog();
+			// A list without TF2's taunts and stances is not kept: the next read
+			// may have them (#6867).
+			if (!catalog.partial) {
+				cacheFor(c, 300);
+			}
+			return c.json(catalog);
 		}
 	)
 	/** PUT /api/wardrobe/equip { kind, itemId | null } → { equipped }. */

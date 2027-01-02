@@ -13,8 +13,9 @@ import { Sys } from "./fx-system.js";
 export class Effect {
 	// data: one fx/<id>.json; textures: { materialKey: THREE.Texture }; anchor: the bone the effect follows
 	// body: the parts of the figure whose feet the effect stands at; there it also has the ground under it
+	// unseen: that figure is not drawn, so it cannot hide what the game hides behind it
 	// colour: control point 9, 0 to 1, which a killstreaker takes its colour from
-	constructor(data, textures, scene, anchor, { seed = 7, offset = [0, 0, 0], scale = 1, body = null, colour = null } = {}) {
+	constructor(data, textures, scene, anchor, { seed = 7, offset = [0, 0, 0], scale = 1, body = null, unseen = false, colour = null } = {}) {
 		this.data = data;
 		this.textures = textures;
 		this.anchor = anchor;
@@ -22,6 +23,7 @@ export class Effect {
 		this.scale = scale; // of the figure it plays on: 1 is the game's own size
 		this.rnd = rng(seed);
 		this.body = body;
+		this.unseen = unseen;
 		this.colour = colour;
 		this.ground = body !== null;
 		this.parts = []; // of the body, in game units from the origin
@@ -39,21 +41,22 @@ export class Effect {
 		this.m = new THREE.Matrix4();
 	}
 
-	// the systems of the effect once, linked as parents and children; the first one runs the rest
-	build() {
-		const all = this.data.systems.map((def, i) => new Sys(this, def, i));
-		for (const s of all) {
-			for (const c of s.def.children) {
-				const kid = all[c.i];
-				if (!kid || kid.parent) continue;
-				kid.parent = s;
-				kid.delay = c.delay ?? 0;
-				kid.over = {};
-				s.kids.push(kid);
-			}
+	// a system with everything under it, the whole effect from its first one. The game starts a system again for every
+	// place that names it: four lights that each name one trail have four trails (#2816). `above` are the systems over
+	// it: one that names itself again further down would have no end
+	build(i = 0, above = []) {
+		const sys = new Sys(this, this.data.systems[i], i);
+		this.all.push(sys);
+		const path = [...above, i];
+		for (const child of sys.def.children) {
+			if (!this.data.systems[child.i] || path.includes(child.i)) continue;
+			const kid = this.build(child.i, path);
+			kid.parent = sys;
+			kid.delay = child.delay ?? 0;
+			kid.over = {};
+			sys.kids.push(kid);
 		}
-		this.all.push(...all);
-		return all[0];
+		return sys;
 	}
 
 	step() {

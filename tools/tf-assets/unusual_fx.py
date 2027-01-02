@@ -205,6 +205,9 @@ def read_material(vpk, name):
     width, height = (1, 1) if plain else struct.unpack_from("<2H", vtf, 16)
     sheet = None if plain else read_sheet(vtf)
     additive = _float(material.get("$additive")) > 0
+    # the Sprite shader blends by its render mode, and 5 (kRenderTransAdd) adds light
+    if shader == "sprite" and _float(material.get("$spriterendermode")) == 5:
+        additive = True
     png = f"fx/tex/{name.replace('/', '__')}.png"
     if bends:
         entry = {"additive": additive, "amount": _float(material.get("$refractamount")), "h": height, "png": png}

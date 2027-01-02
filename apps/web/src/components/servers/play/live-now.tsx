@@ -397,11 +397,12 @@ function GoalCard({
 					{faces.length > 0 ? (
 						<span aria-hidden="true" className="flex shrink-0">
 							{faces.map((user) => (
-								<PlayerPicture
-									className="-ml-1.5 size-5 bg-foreground/10 ring-2 ring-card first:ml-0"
-									key={user.steamId}
-									player={user}
-								/>
+								<span className="-ml-1.5 flex first:ml-0" key={user.steamId}>
+									<PlayerPicture
+										className="size-5 bg-foreground/10 ring-2 ring-card"
+										player={user}
+									/>
+								</span>
 							))}
 						</span>
 					) : null}

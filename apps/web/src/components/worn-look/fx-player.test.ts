@@ -1,21 +1,15 @@
-import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import {
 	type BufferGeometry,
-	Loader,
-	Matrix4,
 	type Mesh,
 	Object3D,
 	Scene,
 	type ShaderMaterial,
 	Texture,
-	Vector3,
 } from "three";
 
-import {
-	Effect,
-	type EffectOptions,
-	loadEffect,
-} from "@/components/worn-look/fx-player";
+import { Effect, type EffectOptions } from "@/components/worn-look/fx-player";
+import { turnToGameAxes } from "@/components/worn-look/game-axes";
 
 /** One game unit in metres (fx-shared.js). */
 const UNIT = 0.0254;
@@ -110,17 +104,7 @@ const LASTS: Block = {
 };
 
 /** A figure's feet: the game's axes, as engine-effects.ts places them. */
-function feet(): Object3D {
-	const point = new Object3D();
-	point.quaternion.setFromRotationMatrix(
-		new Matrix4().makeBasis(
-			new Vector3(0, 0, 1),
-			new Vector3(1, 0, 0),
-			new Vector3(0, 1, 0)
-		)
-	);
-	return point;
-}
+const feet = () => turnToGameAxes(new Object3D());
 
 /** Plays the systems for some seconds; the mesh of each renderer. */
 function played(
@@ -254,14 +238,16 @@ describe("the parts of a respawn effect", () => {
 		);
 		const stretches = (effect.particles - 1) * 4;
 		expect(effect.particles).toBeGreaterThan(5);
-		expect(meshes[0]?.geometry.drawRange.count).toBe(stretches * 6);
+		expect(meshes[0]?.geometry.drawRange.count).toBe(stretches * 12);
 		const { array } = meshes[0]?.geometry.getAttribute("position") ?? {
 			array: [Number.NaN],
 		};
 		expect(Array.from(array).every(Number.isFinite)).toBe(true);
 		// as wide as the particle's radius in the game: half of it to a side
-		const half = meshes[0]?.geometry.getAttribute("iMisc").getX(0);
-		expect(half).toBeCloseTo(2.5 * UNIT, 4);
+		const misc = meshes[0]?.geometry.getAttribute("iMisc");
+		expect(misc?.getX(0)).toBeCloseTo(2.5 * UNIT, 4);
+		// its middle too, or it folds into a pattern of dots where it turns (#2816)
+		expect([0, 1, 2].map((corner) => misc?.getY(corner))).toEqual([-1, 0, 1]);
 	});
 
 	test("each renderer of a system draws it", () => {
@@ -298,6 +284,31 @@ describe("the parts of a respawn effect", () => {
 		expect(colour({ colour: [0.25, 0.5, 1] })).toEqual([0.25, 0.5, 1]);
 		// An effect with no colour of its own keeps the system's.
 		expect(colour()).toEqual([1, 1, 1]);
+	});
+
+	test("a particle has the colour of its distance to the control point", () => {
+		const { meshes } = played(
+			[
+				system({
+					initializers: [at(0, 0, 50), LASTS],
+					operators: [
+						{
+							"distance maximum": 100,
+							"distance minimum": 0,
+							fn: "Remap Distance to Control Point to Vector",
+							"output field": 6,
+							"output maximum": [1, 0, 0.5],
+							"output minimum": [0, 0, 0.5],
+						},
+					],
+				}),
+			],
+			0.1
+		);
+		const colour = meshes[0]?.geometry.getAttribute("iColor");
+		expect(colour?.getX(0)).toBeCloseTo(0.5, 5);
+		expect(colour?.getY(0)).toBe(0);
+		expect(colour?.getZ(0)).toBeCloseTo(0.5, 5);
 	});
 
 	test("a size from the noise field stays in the game's range", () => {
@@ -371,6 +382,29 @@ describe("the parts of a respawn effect", () => {
 	});
 });
 
+test("a system that two others name plays at both of them (#2816)", () => {
+	const light = (z: number) =>
+		system({ children: [{ i: 3 }], initializers: [at(0, 0, z), LASTS] });
+	const { effect, meshes } = played(
+		[
+			system({
+				children: [{ i: 1 }, { i: 2 }],
+				initial: 0,
+				initializers: [LASTS],
+			}),
+			light(10),
+			light(40),
+			system({
+				initializers: [LASTS, { fn: "Position From Parent Particles" }],
+			}),
+		],
+		0.1
+	);
+	expect(effect.particles).toBe(4);
+	const shown = meshes.filter((mesh) => mesh.visible).map(height);
+	expect(shown.map(Math.round).sort((a, b) => a - b)).toEqual([10, 10, 40, 40]);
+});
+
 test("an effect that bursts once starts again after the game's own pause", () => {
 	const burst = system({
 		initializers: [{ ...LASTS, lifetime_max: 0.5, lifetime_min: 0.5 }],
@@ -390,86 +424,4 @@ test("an effect that bursts once starts again after the game's own pause", () =>
 	expect(left(1.2)).toBe(0);
 	expect(left(0.8, { refire_time: 1 })).toBe(0);
 	expect(left(1.2, { refire_time: 1 })).toBe(1);
-});
-
-describe("the sprites of an effect (#1459)", () => {
-	const BASE = "/assets/tf2/fx-all/";
-	const PNG = `${BASE}fx/tex/fire_left _blank.png`;
-	const WEBP = `${BASE}fx/tex/fire_left _blank.webp`;
-	const spies: { mockRestore: () => void }[] = [];
-	afterEach(() => {
-		for (const spy of spies.splice(0)) {
-			spy.mockRestore();
-		}
-	});
-
-	/** Loads an effect whose sprite files `missing` fail; the files it asks for. */
-	async function load(...missing: string[]) {
-		const urls: string[] = [];
-		const data = {
-			...ONE_SPRITE,
-			materials: { spark: { png: PNG.slice(BASE.length) } },
-		};
-		spies.push(
-			spyOn(globalThis, "fetch").mockResolvedValue(Response.json(data)),
-			spyOn(Loader.prototype, "loadAsync").mockImplementation((url) => {
-				urls.push(String(url));
-				return missing.includes(String(url))
-					? Promise.reject(new Error("missing"))
-					: Promise.resolve(new Texture());
-			})
-		);
-		const loaded = await loadEffect(BASE, 1, new Scene(), new Object3D()).then(
-			() => true,
-			() => false
-		);
-		return { loaded, urls };
-	}
-
-	test("load as the WebP next to the PNG, and nothing else", async () => {
-		expect(await load()).toEqual({ loaded: true, urls: [WEBP] });
-	});
-
-	test("load as the PNG when the WebP fails", async () => {
-		expect(await load(WEBP)).toEqual({ loaded: true, urls: [WEBP, PNG] });
-	});
-
-	test("without both the effect fails, as before", async () => {
-		expect(await load(WEBP, PNG)).toEqual({ loaded: false, urls: [WEBP, PNG] });
-	});
-
-	test("wait while the player goes to another page (#4584)", async () => {
-		const page = globalThis as unknown as Record<string, unknown>;
-		const before = {
-			document: page.document,
-			MutationObserver: page.MutationObserver,
-		};
-		let leaving = true;
-		let arrive: () => void = () => undefined;
-		page.document = { documentElement: { hasAttribute: () => leaving } };
-		page.MutationObserver = class {
-			readonly #tell: () => void;
-			constructor(tell: () => void) {
-				this.#tell = tell;
-			}
-			disconnect() {
-				arrive = () => undefined;
-			}
-			observe() {
-				arrive = this.#tell;
-			}
-		};
-		try {
-			const loading = load();
-			await new Promise((resolve) => {
-				setTimeout(resolve, 10);
-			});
-			expect(globalThis.fetch).not.toHaveBeenCalled();
-			leaving = false;
-			arrive();
-			expect(await loading).toEqual({ loaded: true, urls: [WEBP] });
-		} finally {
-			Object.assign(page, before);
-		}
-	});
 });

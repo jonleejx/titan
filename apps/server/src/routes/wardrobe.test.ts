@@ -1,6 +1,9 @@
 // HTTP checks of /api/wardrobe: signed-out catalogue, sign-in gates and the
 // Idempotency-Key replay of an unlock.
 import { describe, expect, test } from "bun:test";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { IDEMPOTENT_REPLAY_HEADER } from "@hype/contracts/idempotency";
 import { Hono } from "hono";
@@ -13,10 +16,16 @@ import {
 	setupTestDb,
 	testDbUrl,
 } from "../services/commerce/test-helpers";
+import { writeLookFiles } from "../services/wardrobe/testing/looks";
+import { setTestEnv } from "../testing/test-env";
 
 // The server modules connect to DATABASE_URL on import.
-process.env.DATABASE_URL = testDbUrl("routes");
-process.env.JOBS_ENABLED = "false";
+setTestEnv({
+	DATABASE_URL: testDbUrl("routes"),
+	JOBS_ENABLED: "false",
+	// An empty folder: TF2's item data can't be read.
+	TF2_CATALOG_DIR: mkdtempSync(join(tmpdir(), "titan-no-looks-")),
+});
 const { onError } = await import("../lib/http");
 const { wardrobeRoutes } = await import("./wardrobe");
 
@@ -80,6 +89,29 @@ describe("GET /api/wardrobe", () => {
 			owned: string[];
 		};
 		expect(body.owned).toEqual(["stance-2"]);
+	});
+});
+
+describe("GET /api/wardrobe/catalog", () => {
+	test("is cached only when TF2's taunts and stances are in it (#6867)", async () => {
+		const read = async () => {
+			const res = await call("GET", "/catalog", null);
+			expect(res.status).toBe(200);
+			const { items, partial } = (await res.json()) as {
+				items: { id: string }[];
+				partial?: boolean;
+			};
+			return {
+				cache: res.headers.get("cache-control"),
+				partial,
+				taunt: items.some(({ id }) => id === "taunt-463"),
+			};
+		};
+		expect(await read()).toEqual({ cache: null, partial: true, taunt: false });
+		setTestEnv({ TF2_CATALOG_DIR: writeLookFiles() });
+		const whole = await read();
+		expect(whole).toMatchObject({ partial: undefined, taunt: true });
+		expect(whole.cache).toContain("max-age=300");
 	});
 });
 

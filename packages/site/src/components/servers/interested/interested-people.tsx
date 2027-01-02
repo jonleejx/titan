@@ -69,15 +69,15 @@ function Faces({ look, state }: { look: Look; state: InterestedState }) {
 			title={hiddenHint(state.hidden)}
 		>
 			{shown.map((player, index) => (
-				<PlayerPicture
-					className={cn(
-						"size-7 ring-2 ring-card",
-						small,
-						index >= FEW_FACES && "max-md:hidden"
-					)}
+				<span
+					className={cn("flex", index >= FEW_FACES && "max-md:hidden")}
 					key={player.steamId}
-					player={player}
-				/>
+				>
+					<PlayerPicture
+						className={cn("size-7 ring-2 ring-card", small)}
+						player={player}
+					/>
+				</span>
 			))}
 			<More
 				className={cn(small, shown.length > few && "max-md:hidden")}

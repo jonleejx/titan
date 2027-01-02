@@ -6,6 +6,7 @@
 
 #define PANEL_MAX_TEXT   1024    // one owner line: titan-challenges sends all its challenges as one
 #define PANEL_MAX_OWNER  32
+#define TITLE_PATH_LEN   64
 #define ORDER_SPECTATORS 150     // legacy order: after contracts/faucets/reanimators, before challenges
 
 enum struct PanelLine
@@ -282,6 +283,22 @@ void Hud_ReadableOnBlack(int rgb[3])
 	rgb[0] = out[0];
 	rgb[1] = out[1];
 	rgb[2] = out[2];
+}
+
+/**
+ * The snapshot path of `field` of the worn title: the title that class
+ * `classType` has of its own (#6957), or the shared one (0).
+ */
+void Hud_TitlePath(int classType, const char[] field, char[] path, int maxlen)
+{
+	if (classType > 0)
+	{
+		Format(path, maxlen, "profile.title.classes.%d.%s", classType, field);
+	}
+	else
+	{
+		Format(path, maxlen, "profile.title.%s", field);
+	}
 }
 
 /** The overhead title colour from a title's `color`: its first run made readable, white without one. */

@@ -118,7 +118,9 @@ function Mate({
 		>
 			<span aria-hidden="true" className="lobby-mate-figure">
 				<MateFigure live3d={live3d} player={player} />
-				<PlayerFace className="lobby-mate-face" player={player} size="lg" />
+				<span className="lobby-mate-face flex">
+					<PlayerFace player={player} size="lg" />
+				</span>
 			</span>
 			<span
 				aria-hidden="true"
@@ -248,11 +250,9 @@ export function SquadFaces({
 							<span aria-hidden="true" className="lobby-squad-figure">
 								<MateFigure live3d={live3d && wide === false} player={player} />
 							</span>
-							<PlayerFace
-								className="lobby-squad-face"
-								player={player}
-								size="lg"
-							/>
+							<span className="lobby-squad-face flex">
+								<PlayerFace player={player} size="lg" />
+							</span>
 						</PlayerLink>
 					</li>
 				) : (

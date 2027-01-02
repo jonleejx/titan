@@ -70,10 +70,13 @@ export function withRest(
 
 /** Which pets a picker does not list, or null when it has all of them. */
 export function missingPets({
+	failed = false,
 	loading,
 	pages,
 	read,
 }: {
+	/** The pages after the first could not be read. */
+	failed?: boolean;
 	loading: boolean;
 	/** Pages there are. */
 	pages: number;
@@ -83,9 +86,11 @@ export function missingPets({
 	if (loading) {
 		return "Your other pets are loading.";
 	}
-	return read < pages
-		? `Only your ${formatNumberFull(read * PETS_PER_PAGE)} highest level pets are in this list.`
-		: null;
+	if (read >= pages) {
+		return null;
+	}
+	const listed = `Only your ${formatNumberFull(read * PETS_PER_PAGE)} highest level pets are in this list.`;
+	return failed ? `${listed} The others could not be loaded.` : listed;
 }
 
 /**

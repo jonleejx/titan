@@ -115,6 +115,10 @@ export async function createSfmStage(
 		visible = entries.at(-1)?.isIntersecting ?? true;
 	});
 	intersection.observe(canvas);
+	// A paused film draws only what changed: after the browser took the
+	// graphics away and gave them back, the picture has to be drawn again.
+	const onRestored = () => view.touch();
+	canvas.addEventListener("webglcontextrestored", onRestored);
 
 	/** The animation loop's last timestamp in ms, or null after a pause. */
 	let last: number | null = null;
@@ -318,6 +322,7 @@ export async function createSfmStage(
 				cast = null;
 			}
 			intersection.disconnect();
+			canvas.removeEventListener("webglcontextrestored", onRestored);
 			view.dispose();
 			mapSet.dispose();
 			look.dispose();

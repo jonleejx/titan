@@ -14,6 +14,16 @@ import { getProfileByUserId } from "./users";
 
 type Lines = readonly { item: { _id: ObjectId } }[];
 
+/** The Mongo filter of an item with a sale rule (`saleRulesOf` in ./items). */
+export const withSaleRule = {
+	$or: [
+		{ plusOnly: true },
+		{ saleEndsAt: { $gt: 0 } },
+		{ saleStartsAt: { $gt: 0 } },
+		{ shopLimit: { $gt: 0 } },
+	],
+};
+
 /** How many copies of each item a purchase holds, by item id. */
 export function copiesPerItem(lines: Lines): Map<string, number> {
 	const counts = new Map<string, number>();
@@ -103,12 +113,7 @@ export async function takeSaleRules(
 ): Promise<void> {
 	const items = await StoreItemModel.find(
 		{
-			$or: [
-				{ plusOnly: true },
-				{ saleEndsAt: { $gt: 0 } },
-				{ saleStartsAt: { $gt: 0 } },
-				{ shopLimit: { $gt: 0 } },
-			],
+			...withSaleRule,
 			_id: { $in: lines.map((line) => line.item._id) },
 		},
 		"limitSold name plusOnly saleEndsAt saleStartsAt shopLimit",

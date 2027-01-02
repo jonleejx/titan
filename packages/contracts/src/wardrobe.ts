@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 
+import { saleRulesSchema } from "./commerce";
 import { WARDROBE_ITEM_ID_MAX, WARDROBE_KINDS } from "./wardrobe-catalog";
 import { EFFECT_GROUPS } from "./wardrobe-tf2";
 
@@ -43,20 +44,29 @@ export const wardrobeItemSchema = z.object({
 export type WardrobeItemDto = z.infer<typeof wardrobeItemSchema>;
 
 /** One entry of the full list, short: there are about a thousand. */
-export const wardrobeCatalogItemSchema = wardrobeItemSchema.pick({
-	classes: true,
-	group: true,
-	id: true,
-	image: true,
-	kind: true,
-	name: true,
-});
+export const wardrobeCatalogItemSchema = wardrobeItemSchema
+	.pick({
+		classes: true,
+		group: true,
+		id: true,
+		image: true,
+		kind: true,
+		name: true,
+	})
+	.extend({
+		/** Who can unlock one of TF2's own looks and for how long (#1811); missing
+		 * without a rule. The site's own items have theirs in the Shop. */
+		saleRules: saleRulesSchema.optional(),
+	});
 export type WardrobeCatalogItem = z.infer<typeof wardrobeCatalogItemSchema>;
 
 /** `GET /api/wardrobe/catalog`: every item, TF2's own effects and poses
  * too. */
 export const wardrobeCatalogSchema = z.object({
 	items: z.array(wardrobeCatalogItemSchema),
+	/** True while TF2's item data can't be read: its taunts and stances are
+	 * missing from `items`. */
+	partial: z.boolean().optional(),
 });
 export type WardrobeCatalog = z.infer<typeof wardrobeCatalogSchema>;
 

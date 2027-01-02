@@ -1,6 +1,8 @@
 // Draws the stills of the Unusual effects for avatars (#1897):
 // <out>/<TF2's effect id, or the name of one of our own>.webp, for apps/web/public/art/unusual. An avatar in a list
 // shows the still, and one on a profile shows it until the effect plays.
+// Next to them it writes unusual-frames.json, for packages/site/src/components/flair: the effects that need a frame of
+// their own, also those it did not draw. Commit it with the stills, or the effect jumps when it starts to play.
 //
 //   bun apps/web/scripts/unusual-art/render-unusual-art.ts --out <dir> [ids]
 //
@@ -20,6 +22,7 @@ import { unusualEffectId } from "@hype/contracts/wardrobe-tf2";
 import { chromium } from "@playwright/test";
 import { build, serve } from "bun";
 
+import KNOWN_FRAMES from "../../../../packages/site/src/components/flair/unusual-frames.json";
 import type { StillPage } from "./still-page";
 
 const SITE = "https://titan.tf";
@@ -36,8 +39,9 @@ const LATER: Record<number, number> = {
 	231: 9,
 	3007: 11.25,
 	3020: 6.75,
-	3154: 8.25,
-	3156: 8.25,
+	3154: 12,
+	3156: 12,
+	3208: 3,
 };
 
 const args = process.argv.slice(2);
@@ -89,6 +93,8 @@ const server = serve({
 			const answer = await fetch(`${SITE}${pathname}`, AGENT);
 			return new Response(await answer.arrayBuffer(), {
 				headers: {
+					// the page opens each effect twice
+					"cache-control": "max-age=3600",
 					"content-type":
 						answer.headers.get("content-type") ?? "application/octet-stream",
 				},
@@ -107,6 +113,8 @@ const server = serve({
 });
 
 const failures: string[] = [];
+const frames = new Map<string, number[]>(Object.entries(KNOWN_FRAMES));
+const short = (n: number) => Math.round(n * 1000) / 1000;
 const browser = await chromium.launch({
 	args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
@@ -117,17 +125,23 @@ try {
 	for (const effect of wanted) {
 		try {
 			// biome-ignore lint/performance/noAwaitInLoops: one effect at a time on the runner's processor
-			const picture = await page.evaluate(
+			const still = await page.evaluate(
 				(want) => (window as unknown as StillPage).still(want),
 				{ ...SIZE, effect, later: LATER[Number(effect)] ?? 0 }
 			);
-			if (!picture) {
+			if (!still) {
 				throw new Error("it draws nothing");
 			}
 			writeFileSync(
 				join(out, `${effect}.webp`),
-				Buffer.from(picture, "base64")
+				Buffer.from(still.picture, "base64")
 			);
+			const { frame } = still;
+			if (frame) {
+				frames.set(`${effect}`, [frame.x, frame.y, frame.high].map(short));
+			} else {
+				frames.delete(`${effect}`);
+			}
 		} catch (e) {
 			failures.push(`${effect}: ${(e as Error).message}`);
 		}
@@ -136,6 +150,13 @@ try {
 	await browser.close();
 	server.stop(true);
 }
+const lines = [...frames]
+	.sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true }))
+	.map(([id, frame]) => `  "${id}": [${frame.join(", ")}]`);
+writeFileSync(
+	join(out, "unusual-frames.json"),
+	lines.length > 0 ? `{\n${lines.join(",\n")}\n}\n` : "{}\n"
+);
 console.log(`${wanted.length - failures.length} of ${wanted.length} drawn`);
 if (failures.length > 0) {
 	console.error(failures.join("\n"));

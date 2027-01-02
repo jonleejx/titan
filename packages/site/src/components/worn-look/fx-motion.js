@@ -3,7 +3,7 @@
 // biome-ignore-all assist: as above.
 // What moves or ends the particles of one system beside its own speed (fx-system.js): constraints after a movement
 // step (a distance or a path between control points, the ground), and the operators that read control points.
-import { A, A0, AGE, clamp01, D2R, DT, LIFE, LIFE0, N, PX, PY, PZ, QX, QY, QZ, R, R0, remap, ROT, RSPD, RSPD0, S1, TRAIL, TRAIL0, YAW } from "./fx-shared.js";
+import { A, A0, AGE, C, clamp01, D2R, DT, LIFE, LIFE0, N, PX, PY, PZ, QX, QY, QZ, R, R0, remap, ROT, RSPD, RSPD0, S1, TRAIL, TRAIL0, YAW } from "./fx-shared.js";
 
 // keeps particle o between lo and hi away from the point c
 function holdNear(d, o, c, lo, hi) {
@@ -130,6 +130,19 @@ export const OPERATORS = {
 			const l = Math.hypot(d[o + PX] - c[0], d[o + PY] - c[1], d[o + PZ] - c[2]);
 			if (op["only active within specified distance"] && (l < Math.min(a, b) || l > Math.max(a, b))) continue;
 			setField(d, o, op["output field"], remap(l, a, b, op["output minimum"] ?? 0, op["output maximum"] ?? 1), op["output is scalar of initial random range"]);
+		}
+	},
+	// the same for the colour (field 6), the only vector an effect here takes from a distance
+	"Remap Distance to Control Point to Vector"(sys, op) {
+		if (op["output field"] !== 6) return;
+		const d = sys.data;
+		const c = sys.cp(op["control point"] ?? 0), a = op["distance minimum"] ?? 0, b = op["distance maximum"] ?? 128;
+		const from = op["output minimum"] ?? [0, 0, 0], to = op["output maximum"] ?? [1, 1, 1];
+		for (let i = 0; i < sys.count; i++) {
+			const o = i * N;
+			const l = Math.hypot(d[o + PX] - c[0], d[o + PY] - c[1], d[o + PZ] - c[2]);
+			if (op["only active within specified distance"] && (l < Math.min(a, b) || l > Math.max(a, b))) continue;
+			for (let k = 0; k < 3; k++) d[o + C + k] = clamp01(remap(l, a, b, from[k], to[k]));
 		}
 	},
 	"Rotation Orient Relative to CP"(sys, op) {

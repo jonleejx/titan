@@ -286,6 +286,7 @@ public void Event_PlayerSpawn(Event event, const char[] name, bool dontBroadcast
 		// Legacy g_bJustSpawned (titan/misc/respawn.sp): own target HUD for 5 s.
 		g_bJustSpawned[client] = true;
 		g_flSpawnedAt[client] = GetGameTime();
+		Cache_OnSpawn(client);
 		Overhead_OnSpawn(client);
 	}
 }

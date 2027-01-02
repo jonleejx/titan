@@ -1,5 +1,6 @@
 "use client";
 
+import type { ChemistryProgressView } from "@hype/contracts/chemistry";
 import { CHEMISTRY_RULES } from "@hype/contracts/chemistry-rules";
 import { Skeleton } from "@hype/ui/components/skeleton";
 import type { ReactNode } from "react";
@@ -41,6 +42,29 @@ function HowSection() {
 	return (
 		<Section id="chem-how" title="How it works">
 			<HowItWorks />
+		</Section>
+	);
+}
+
+/**
+ * The bench, also while no set is running: completing the last one opens the
+ * "Crafted" window on it, which would go with the bench (#6943).
+ */
+export function BenchSection({ runs }: { runs: ChemistryProgressView[] }) {
+	return (
+		<Section
+			id="chem-bench"
+			note={`${runs.length} of ${CHEMISTRY_RULES.maxActive} places in use.`}
+			title="Your bench"
+		>
+			<Bench
+				empty={
+					<p className="text-muted-foreground">
+						No set is running. Start one from your unopened sets below.
+					</p>
+				}
+				runs={runs}
+			/>
 		</Section>
 	);
 }
@@ -87,19 +111,7 @@ export function ChemistryPage() {
 	const { active, completed, unopened } = query.data;
 	return (
 		<div className="space-y-10">
-			<Section
-				id="chem-bench"
-				note={`${active.length} of ${CHEMISTRY_RULES.maxActive} places in use.`}
-				title="Your bench"
-			>
-				{active.length > 0 ? (
-					<Bench runs={active} />
-				) : (
-					<p className="text-muted-foreground">
-						No set is running. Start one from your unopened sets below.
-					</p>
-				)}
-			</Section>
+			<BenchSection runs={active} />
 			<Section id="chem-unopened" title="Unopened sets">
 				{unopened.length > 0 ? (
 					<UnopenedSets sets={unopened} />

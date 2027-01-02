@@ -202,12 +202,15 @@ function PetList({
 	foods,
 	minor,
 	note,
+	onRetry,
 	pets,
 }: {
 	foods: readonly PetFoodStock[];
 	minor: boolean;
 	/** Which pets the list lacks. */
 	note: string | null;
+	/** Reads those pets again; only when that failed. */
+	onRetry?: () => void;
 	pets: readonly MyPet[];
 }) {
 	const router = useRouter();
@@ -330,7 +333,14 @@ function PetList({
 						) : null}
 					</div>
 					{note ? (
-						<p className="text-muted-foreground text-xs">{note}</p>
+						<div className="flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
+							<p>{note}</p>
+							{onRetry ? (
+								<Button onClick={onRetry} size="sm" variant="outline">
+									Retry
+								</Button>
+							) : null}
+						</div>
 					) : null}
 					{shown.length === 0 ? (
 						<NoMatch onClear={clear} title="No pet matches" />
@@ -383,6 +393,7 @@ function Loaded({
 	foods,
 	held,
 	note,
+	onRetry,
 }: {
 	away: readonly AwayPet[];
 	/** False when the pets that are away could not be read. */
@@ -390,6 +401,7 @@ function Loaded({
 	foods: readonly PetFoodStock[];
 	held: readonly OwnPet[];
 	note: string | null;
+	onRetry?: () => void;
 }) {
 	const minor = useIsMinor();
 	const pets = everyPet(held, away);
@@ -400,7 +412,13 @@ function Loaded({
 	return view === "none" ? (
 		<NoPets minor={minor} />
 	) : (
-		<PetList foods={foods} minor={minor} note={note} pets={pets} />
+		<PetList
+			foods={foods}
+			minor={minor}
+			note={note}
+			onRetry={onRetry}
+			pets={pets}
+		/>
 	);
 }
 
@@ -435,6 +453,7 @@ export function MyPets() {
 					foods={held.data.foods}
 					held={petChoices(held.data).map(({ own }) => own)}
 					note={held.note}
+					onRetry={held.restError ? () => held.refetchRest() : undefined}
 				/>
 			) : null}
 			{!held.error && (!held.data || away.isPending) ? (

@@ -141,10 +141,12 @@ export function SenderReveal({
 			</p>
 			{santa ? (
 				<>
-					<PlayerPicture
-						className="mt-3 size-20 ring-4 ring-[var(--sd-ribbon)]"
-						player={{ avatar: santa.avatar, name: santa.name, steamId }}
-					/>
+					<span className="mt-3 flex">
+						<PlayerPicture
+							className="size-20 ring-4 ring-[var(--sd-ribbon)]"
+							player={{ avatar: santa.avatar, name: santa.name, steamId }}
+						/>
+					</span>
 					<div className="mt-2 flex max-w-full items-center justify-center gap-2">
 						<p className="min-w-0 break-words font-display font-extrabold text-3xl uppercase leading-none">
 							{santa.name}

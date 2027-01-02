@@ -16,6 +16,8 @@ except ImportError:
 
 FILES = {
     "materials/a/glow.vmt": b'"SpriteCard" {\n "$basetexture" "A\\Glow"\n "$additive" "1"\n "$overbrightfactor" "2"\n}',
+    "materials/a/chain.vmt": b'"Sprite" {\n "$basetexture" "A\\Glow"\n "$spriterendermode" "5"\n}',
+    "materials/a/clear.vmt": b'"Sprite" {\n "$basetexture" "A\\Glow"\n "$spriterendermode" "4"\n}',
     "materials/a/haze.vmt": b'"Refract" {\n "$normalmap" "a/haze_normal"\n "$refractamount" "-.2"\n'
     b' "$refracttint" "{255 0 128}"\n}',
     "materials/a/lost.vmt": b'"SpriteCard" { "$basetexture" "a/nowhere" }',
@@ -50,6 +52,12 @@ class MaterialsTest(unittest.TestCase):
         self.assertEqual((glow["additive"], glow["overbright"], glow["w"], glow["h"]), (True, 2, 64, 32))
         self.assertNotIn("refracts", made)
         self.assertEqual(unusual_fx.add_materials(self.vpk, made), {})
+
+    def test_a_sprite_adds_light_in_render_mode_5_only(self):
+        made = effect("a/chain", "a/clear")
+        unusual_fx.add_materials(self.vpk, made)
+        materials = made["materials"]
+        self.assertEqual((materials["a/chain"]["additive"], materials["a/clear"]["additive"]), (True, False))
 
     def test_what_bends_the_view_is_apart(self):
         made = effect("a/haze")

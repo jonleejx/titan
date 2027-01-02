@@ -3,8 +3,9 @@
 // biome-ignore-all assist: as above.
 // One particle system of the web particle player (fx-player.js): spawns its particles from the game's initializers and
 // emitters and runs its operators in the game's units and axes (Z up). Constraints and the operators that read control
-// points are fx-motion.js; what draws it is fx-draw.js.
+// points are fx-motion.js; the order of the initializers and a few of them fx-initial.js; what draws it is fx-draw.js.
 import { drawsOf } from "./fx-draw.js";
+import { atRest, inOrder, onPath } from "./fx-initial.js";
 import { constrain, OPERATORS, setControlPoints } from "./fx-motion.js";
 import {
 	A, A0, AGE, biasFn, C, C0, clamp01, D2R, DT, FLIP, LIFE, LIFE0, N, PX, PY, PZ, QX, QY, QZ, R, R0, remap, ROT, RSPD, RSPD0,
@@ -27,6 +28,7 @@ export class Sys {
 		this.before = []; // the control points of the last step
 		this.kids = [];
 		this.parent = null;
+		this.initializers = inOrder(def.initializers);
 		this.hasAlphaFade = def.operators.some((o) => o.fn.startsWith("Alpha Fade"));
 		this.decays = def.operators.some((o) => o.fn === "Lifespan Decay" || o.fn === "Alpha Fade and Decay");
 		this.mat = effect.data.materials[def.material] ?? effect.data.refracts?.[def.material];
@@ -68,9 +70,9 @@ export class Sys {
 			let rot = (def.rotation ?? 0) * D2R, rspd = (def.rotationSpeed ?? 0) * D2R, seq = def.sequence ?? 0, flip = 0, trail = 1, yaw = 0;
 			let fromSeqFps = 0;
 			let skip = false;
-			const between = (a, b, e) => a + (e && e !== 1 ? rnd() ** e : rnd()) * (b - a);
+			const between = (a, b, e) => a + (rnd() ** (e ?? 1)) * (b - a);
 			const vecBetween = (a, b) => [between(a[0], b[0]), between(a[1], b[1]), between(a[2], b[2])];
-			for (const i of def.initializers) {
+			for (const i of this.initializers) {
 				switch (i.fn) {
 					case "Lifetime Random":
 						life = between(i.lifetime_min, i.lifetime_max, i.lifetime_random_exponent);
@@ -115,6 +117,31 @@ export class Sys {
 						else if (i["output field"] === 7) alpha = v;
 						break;
 					}
+					case "Remap Scalar to Vector": {
+						if (i["input field"] !== 8 || i["output field"] !== 0) break; // the place, from the time it is made
+						const t = remap(this.time, i["input minimum"] ?? 0, i["input maximum"] ?? 1, 0, 1);
+						const from = i["output minimum"] ?? [0, 0, 0], to = i["output maximum"] ?? [1, 1, 1];
+						let v = from.map((a, n) => a + (to[n] - a) * t);
+						if (i["use local system"] ?? true) v = this.local(v);
+						const c = this.cp(i.control_point_number ?? 0);
+						px = c[0] + v[0]; py = c[1] + v[1]; pz = c[2] + v[2];
+						vx = vy = vz = 0; // it takes the speed away
+						break;
+					}
+					case "Remap Control Point to Scalar": {
+						// only the life (field 1) and the opacity (7): at speed 0 Stamp Spin has no size (3), and nothing else to show
+						const v = atRest(this, i), part = i["output is scalar of initial random range"];
+						if (v === undefined) break;
+						if (i["output field"] === 1) {
+							life = part ? life * v : v;
+							if (life <= 0) skip = true;
+						} else if (i["output field"] === 7) alpha = clamp01(part ? alpha * v : v);
+						break;
+					}
+					case "Position Along Path Random":
+					case "Position Along Path Sequential":
+						[px, py, pz] = onPath(this, i, between);
+						break;
 					case "Position on Model Random": {
 						const p = this.effect.onBody(i);
 						if (p) [px, py, pz] = p;
@@ -183,7 +210,7 @@ export class Sys {
 							l = x * x + y * y + z * z;
 						} while (l > 1 || l < 1e-6);
 						l = Math.sqrt(l);
-						const sp = between(i.speed_min ?? 0, i.speed_max ?? 0);
+						const sp = between(i.random_speed_min ?? 0, i.random_speed_max ?? 0);
 						const ls = this.local(vecBetween(i.speed_in_local_coordinate_system_min ?? [0, 0, 0], i.speed_in_local_coordinate_system_max ?? [0, 0, 0]));
 						vx += (x / l) * sp + ls[0]; vy += (y / l) * sp + ls[1]; vz += (z / l) * sp + ls[2];
 						break;
@@ -407,8 +434,12 @@ export class Sys {
 					const mult = op["oscillation multiplier"] ?? 2, phase = op["oscillation start phase"] ?? 0.5;
 					const r0 = op["oscillation rate min"], r1 = op["oscillation rate max"];
 					const f0 = op["oscillation frequency min"], f1 = op["oscillation frequency max"];
+					// it runs for one stretch of a particle's life only, in parts of it or in seconds
+					const from = op["start time min"] ?? 0, until = op["end time min"] ?? 1, parts = op["start/end proportional"] !== false;
 					for (let i = 0; i < this.count; i++) {
 						const o = i * N;
+						const now = parts ? d[o + AGE] / d[o + LIFE] : d[o + AGE];
+						if (now < from || now >= until) continue;
 						const t = op["proportional 0/1"] === false ? d[o + AGE] : d[o + AGE] / d[o + LIFE];
 						for (let k = 0; k < (vec ? 3 : 1); k++) {
 							const rate = vec ? r0[k] + d[o + S3] * (r1[k] - r0[k]) : r0 + d[o + S3] * (r1 - r0);

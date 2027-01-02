@@ -43,7 +43,7 @@ class PetModelsTest(unittest.TestCase):
         look = pet_models.look_of(pet_models.read_pets(pet_models.PETS_CFG)["120"])
         self.assertIsNone(look.body)
         groups = dict(look.skin_groups)
-        self.assertEqual([groups.get(skin) for skin in range(3)], [None, ("laurels",), ("laurels", "star")])
+        self.assertEqual([groups.get(skin) for skin in range(3)], [None, ("star",), ("laurels", "star")])
         self.assertEqual(groups[12], ("laurels", "star", "sparkle"))
 
     def test_every_pet_has_a_look(self):

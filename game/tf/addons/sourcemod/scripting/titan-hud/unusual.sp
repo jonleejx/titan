@@ -74,10 +74,12 @@ static bool Unusual_Read(int client, const char[] path, int &kind, char[] system
 	return true;
 }
 
-/** Cache_Profile: the worn title's effect. A changed one is made again on the next tick. */
+/** Cache_Title: the worn title's effect. A changed one is made again on the next tick. */
 void Unusual_LoadTitle(int client)
 {
-	if (Unusual_Read(client, "profile.title.unusual", s_iTitleKind[client], s_sTitleSystem[client], sizeof(s_sTitleSystem[])))
+	char path[TITLE_PATH_LEN];
+	Hud_TitlePath(g_Cache[client].titleFrom, "unusual", path, sizeof(path));
+	if (Unusual_Read(client, path, s_iTitleKind[client], s_sTitleSystem[client], sizeof(s_sTitleSystem[])))
 	{
 		s_flTitleOffset[client] = Unusual_Offset(s_iTitleKind[client], s_sTitleSystem[client]);
 		Unusual_Remove(client);

@@ -194,14 +194,20 @@ export const loadoutPresetRoutes = new Hono<AppEnv>()
 		loadoutLimit,
 		presetParam,
 		validate("json", changePresetBodySchema),
-		async (c) =>
-			c.json(
-				await changePreset(
-					me(c),
-					c.req.valid("param").preset,
-					c.req.valid("json")
-				)
-			)
+		async (c) => {
+			const owner = me(c);
+			const change = c.req.valid("json");
+			const changed = await changePreset(
+				owner,
+				c.req.valid("param").preset,
+				change
+			);
+			// Titles of single classes come and go with it (#6957).
+			if (change.perClass !== undefined) {
+				await refreshGameTitles([owner.steamId]);
+			}
+			return c.json(changed);
+		}
 	)
 	.post(
 		"/loadout/presets/:preset/duplicate",

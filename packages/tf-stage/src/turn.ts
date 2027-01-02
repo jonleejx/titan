@@ -17,6 +17,8 @@ export interface Turner {
 	spin: () => void;
 	/** Advances the turn; answers the yaw now, in radians. */
 	step: (delta: number) => number;
+	/** Turns it on by this angle, in radians, from where it stands. */
+	turnBy: (angle: number) => void;
 }
 
 export function createTurner(
@@ -106,6 +108,11 @@ export function createTurner(
 				velocity *= COAST;
 			}
 			return yaw;
+		},
+		turnBy(angle) {
+			yaw += angle;
+			velocity = 0;
+			spinLeft = 0;
 		},
 	};
 }

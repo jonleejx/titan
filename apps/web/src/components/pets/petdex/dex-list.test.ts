@@ -3,6 +3,7 @@
 import { expect, test } from "bun:test";
 
 import {
+	countsNote,
 	type DexCard,
 	dexCardsFor,
 	dexHref,
@@ -83,6 +84,27 @@ test("each filter keeps its own species", () => {
 	expect(names({ isNew: true })).toEqual(["Bread Monster", "Antlion"]);
 	expect(names({ egg: "epic" })).toEqual(["Spy"]);
 	expect(names({ rarity: "Mythic" })).toEqual(["Spy"]);
+});
+
+test("without the counts no pet is left out by its rarity", () => {
+	const unknown = CARDS.map((entry) => ({
+		...entry,
+		exist: null,
+		rarities: [],
+	}));
+	const wanted = {
+		...NO_DEX_FILTERS,
+		rarity: "Mythic",
+		sort: "rarest",
+	} as const;
+	expect(dexCardsFor(unknown, wanted, null).map(({ id }) => id)).toEqual([
+		1, 7, 70, 71,
+	]);
+	expect(dexCardsFor(unknown, { ...wanted, q: "spy" }, null)).toHaveLength(1);
+	expect(countsNote(unknown, wanted)).toContain("not available right now");
+	expect(countsNote(unknown, { rarity: "", sort: "rarest" })).not.toBeNull();
+	expect(countsNote(unknown, NO_DEX_FILTERS)).toBeNull();
+	expect(countsNote(CARDS, wanted)).toBeNull();
 });
 
 test("a special egg is a filter like the others (#5430)", () => {

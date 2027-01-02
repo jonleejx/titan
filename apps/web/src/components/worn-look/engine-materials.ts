@@ -105,6 +105,16 @@ function tintOf(
 
 export const isMesh = (o: Object3D): o is Mesh => (o as Mesh).isMesh === true;
 
+/** Drawn: neither it nor a parent is hidden (bodygroups hide a parent). */
+export function isShown(o: Object3D): boolean {
+	for (let at: Object3D | null = o; at; at = at.parent) {
+		if (!at.visible) {
+			return false;
+		}
+	}
+	return true;
+}
+
 /** Everything a viewer made, so it can be given back to the GPU. */
 export interface Owned {
 	materials: Set<Material>;

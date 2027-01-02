@@ -139,5 +139,13 @@ export function createTurn(canvas: HTMLCanvasElement, options: ViewerOptions) {
 			dirty -= 1;
 			return REST_YAW + userYaw + sway + spin;
 		},
+		/** Turns it by an angle at once, for a button: no carry after it. */
+		turnBy: (angle: number) => {
+			userYaw += angle;
+			velocity = 0;
+			idle = 0;
+			asked = true;
+			dirty = 2;
+		},
 	};
 }

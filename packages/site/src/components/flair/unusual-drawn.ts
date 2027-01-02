@@ -10,19 +10,22 @@ import {
 	type UnusualEffect,
 } from "@hype/tf-stage";
 
+import type { Frame } from "@/components/worn-look/fx-frame";
 import { unusualCanvas } from "./unusual-canvas";
+import { frameFor } from "./unusual-frames";
 
 const { left, size, top } = AVATAR_IN_BOX;
 /** The drawings are made for a large box and reach past the one of an avatar,
  * whose edges fade: they are drawn this many times smaller, round the crown. */
 const ROOM = 1.3;
 /** .flair-unusual of flair-avatar.css (140% by 80% of the avatar, the top of
- * the avatar 37% of its size down), in the units of the drawings. */
-const CROP = {
-	height: size * 0.8 * ROOM,
-	left: left + size * (0.5 - 0.7 * ROOM),
-	top: top - size * 0.37 * ROOM,
-	width: size * 1.4 * ROOM,
+ * the avatar 37% of its size down), in the units of the drawings, with y up as
+ * in every frame. A drawing that reaches past it has its own
+ * (unusual-frames.ts). */
+const CROP: Frame = {
+	high: size * 0.4 * ROOM,
+	x: left + size * 0.5,
+	y: -(top + size * 0.03 * ROOM),
 };
 
 /** The second of the still, when the effect shows best. It plays on from there. */
@@ -56,36 +59,47 @@ function begin(name: DrawnEffect): UnusualEffect {
 	return effect;
 }
 
-function paint(canvas: HTMLCanvasElement, effect: UnusualEffect) {
+function paint(canvas: HTMLCanvasElement, effect: UnusualEffect, frame: Frame) {
 	const ink = canvas.getContext("2d");
 	const { height, width } = canvas;
 	if (!(ink && width > 0 && height > 0)) {
 		return;
 	}
-	const [x, y] = [width / CROP.width, height / CROP.height];
+	/** Pixels to a unit. */
+	const scale = height / (frame.high * 2);
 	ink.setTransform(1, 0, 0, 1, 0, 0);
 	ink.clearRect(0, 0, width, height);
-	ink.setTransform(x, 0, 0, y, -CROP.left * x, -CROP.top * y);
+	ink.setTransform(
+		scale,
+		0,
+		0,
+		scale,
+		width / 2 - frame.x * scale,
+		height / 2 + frame.y * scale
+	);
 	effect.back(ink);
 	effect.front(ink);
 }
 
-/** Draws the still of the effect on `canvas`, as large as the canvas is. */
-export const drawStill = (canvas: HTMLCanvasElement, name: DrawnEffect) =>
-	paint(canvas, begin(name));
-
-/** The effect for a film of it (unusual-recorder.ts): `draw` moves it on to
- * the given second and draws it on `canvas`. */
-export function openDrawn(canvas: HTMLCanvasElement, name: DrawnEffect) {
+/** The effect for a still or a film of it (unusual-recorder.ts): `draw` moves
+ * it on to the given second and draws it on `canvas`, as large as that is.
+ * With null as its `given` frame it is framed as most of them are. */
+export function openDrawn(
+	canvas: HTMLCanvasElement,
+	name: DrawnEffect,
+	given: Frame | null = frameFor(name)
+) {
 	const effect = begin(name);
+	const frame = given ?? CROP;
 	let now = 0;
 	return {
 		close: () => undefined,
-		draw: (second: number) => {
+		draw: (second: number, shown = frame) => {
 			effect.step(second - now);
 			now = second;
-			paint(canvas, effect);
+			paint(canvas, effect, shown);
 		},
+		frame,
 	};
 }
 
@@ -93,11 +107,12 @@ export function openDrawn(canvas: HTMLCanvasElement, name: DrawnEffect) {
 export function playDrawn(box: HTMLElement, name: DrawnEffect): () => void {
 	const { canvas, drop, show } = unusualCanvas(box);
 	const effect = begin(name);
-	paint(canvas, effect);
+	const frame = frameFor(name) ?? CROP;
+	paint(canvas, effect, frame);
 	show();
 	const stop = startTicking((dt) => {
 		effect.step(dt);
-		paint(canvas, effect);
+		paint(canvas, effect, frame);
 	});
 	return () => {
 		stop();

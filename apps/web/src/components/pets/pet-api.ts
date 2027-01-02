@@ -69,6 +69,8 @@ const PICKER_PAGES = 10;
  * Every pet, for a picker: the first page at once, then the others. `note`
  * says which pets are not in the list, null when all of them are. With
  * `wanted`, the id of one pet, the others are only read to find that one.
+ * `error` is that of the first page; `restError` that of the others, which
+ * `refetchRest` reads again.
  */
 export function useEveryOwnPet(wanted?: string) {
 	const first = useOwnPets();
@@ -87,16 +89,20 @@ export function useEveryOwnPet(wanted?: string) {
 		queryKey: [...PETS_KEY, "rest", pages],
 	});
 	const more = pages > 1 ? rest.data : undefined;
+	const restError = pages > 1 && !more ? rest.error : null;
 	return {
 		data: first.data && withRest(first.data, more ?? []),
 		error: first.error,
 		loadingRest: rest.isLoading,
 		note: missingPets({
+			failed: restError !== null,
 			loading: rest.isLoading,
 			pages: all,
 			read: more ? pages : 1,
 		}),
 		refetch: first.refetch,
+		refetchRest: rest.refetch,
+		restError,
 	};
 }
 

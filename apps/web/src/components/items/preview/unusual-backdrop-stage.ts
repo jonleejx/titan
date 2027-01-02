@@ -1,12 +1,13 @@
 // The drawing side of UnusualBackdrop (unusual-backdrop.tsx), loaded when one
 // is on screen: one effect of the game's own particle data
 // (worn-look/fx-player), framed to fit the box (worn-look/fx-frame).
-import { Object3D, Scene } from "three";
+import { Scene } from "three";
 
 import { LOST_FX_BASE } from "@/components/commerce/plus-lost";
 import { dropEffect } from "@/components/worn-look/drop-effect";
 import {
 	createRenderer,
+	effectAnchor,
 	effectOptions,
 	frameEffect,
 	keepPlaying,
@@ -62,7 +63,7 @@ export function playBackdrop(
 	moving: boolean
 ): () => void {
 	const scene = new Scene();
-	const anchor = new Object3D();
+	const anchor = effectAnchor(id);
 	scene.add(anchor);
 	let gone = false;
 	let stop: (() => void) | null = null;

@@ -308,20 +308,22 @@ export function ProfileLook({ panel }: { panel?: boolean }) {
 	const wardrobe = useMyWardrobe();
 	const wear = useWearWardrobe();
 	const profile = me?.profile;
-	if (mine.isPending || !profile) {
+	if (mine.isPending || wardrobe.isPending || !profile) {
 		return panel ? (
 			<Skeleton className="h-48 w-full rounded-lg" />
 		) : (
 			<ProfileLookLoading />
 		);
 	}
-	if (mine.isLoadingError) {
+	// Without the Wardrobe every pose and effect would look locked and not worn.
+	const failed = [mine, wardrobe].find((read) => read.isLoadingError);
+	if (failed || !mine.data) {
 		return (
 			<QueryError
 				// Both columns of the Loadout's grid.
 				className={panel ? undefined : "border border-dashed md:col-span-2"}
-				error={mine.error}
-				onRetry={() => mine.refetch()}
+				error={failed?.error}
+				onRetry={() => failed?.refetch()}
 				title="Couldn't load your look"
 			/>
 		);

@@ -27,6 +27,7 @@ import { countLabel, formatNumber } from "@/lib/format";
 import { qualityColor } from "@/lib/items";
 
 import {
+	countsNote,
 	DEX_EGGS,
 	DEX_RARITIES,
 	DEX_SEARCH_MAX,
@@ -162,6 +163,7 @@ export function Petdex({
 
 	const shown = dexCardsFor(cards, filters, mine);
 	const filtered = isDexFiltered(filters);
+	const note = countsNote(cards, filters);
 	return (
 		<RememberedList
 			choices="egg found new rarity sort"
@@ -226,6 +228,9 @@ export function Petdex({
 							{countLabel(shown.length, "species", "species")}
 						</p>
 					</div>
+					{note ? (
+						<p className="text-muted-foreground text-sm">{note}</p>
+					) : null}
 					{shown.length === 0 ? (
 						<NoMatch onClear={clear} title="No pet matches" />
 					) : (

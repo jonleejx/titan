@@ -94,6 +94,13 @@ const tileNote = (
 		.filter(Boolean)
 		.join(" · ");
 
+/** Whether TF2's own are not in the list: it did not load, or the server could
+ * not read TF2's taunts and stances (#6867). The effects are always there. */
+const lacksTf2 = (
+	kind: LookListKind,
+	{ data, isError }: ReturnType<typeof useWardrobeCatalog>
+): boolean => isError || (kind === "pose" && data?.partial === true);
+
 /**
  * The Wardrobe tiles of one slot: the empty slot, then every effect or pose TF2
  * has with the site's own (#1888), the worn and owned ones first; the poses in
@@ -153,10 +160,11 @@ export function WardrobeChoices({
 	const sections = poses
 		? lookSections(shown, owned)
 		: [{ id: null, items: shown }];
+	const missing = lacksTf2(kind, catalog);
 	let status = countLabel(list.length, one, many);
 	if (catalog.isPending) {
 		status = `Loading every ${one}`;
-	} else if (catalog.isError) {
+	} else if (missing) {
 		status = `TF2's own ${many} did not load.`;
 	}
 	const emptySlot = (
@@ -225,8 +233,9 @@ export function WardrobeChoices({
 			/>
 			<ListLine
 				action={
-					catalog.isError ? (
+					missing ? (
 						<Button
+							busy={catalog.isFetching}
 							onClick={() => catalog.refetch()}
 							size="sm"
 							variant="outline"

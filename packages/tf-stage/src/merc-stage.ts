@@ -448,5 +448,6 @@ export async function createMercStage(
 			tellFigure();
 		},
 		spin: turner.spin,
+		turnBy: turner.turnBy,
 	};
 }
