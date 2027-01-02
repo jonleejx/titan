@@ -6,6 +6,7 @@ import {
 	initials,
 	isGone,
 	nameProblem,
+	nobodyAdded,
 	seatsLeft,
 	typingDue,
 } from "./group-text";
@@ -60,6 +61,12 @@ describe("addedText", () => {
 			)
 		).toBe("Added Ana, Bo and 2 others.");
 	});
+});
+
+test("nobodyAdded is true only when no player came in or was asked", () => {
+	expect(nobodyAdded({ added: [], invited: [] })).toBe(true);
+	expect(nobodyAdded({ added: ["1"], invited: [] })).toBe(false);
+	expect(nobodyAdded({ added: [], invited: ["3"] })).toBe(false);
 });
 
 test("typingDue waits between two signals and ignores an empty box", () => {

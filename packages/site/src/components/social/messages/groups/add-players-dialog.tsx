@@ -19,7 +19,7 @@ import { toast } from "@/lib/toast";
 import { useAddPlayers } from "./group-actions";
 import { TOUCH } from "./group-picture";
 import { type ChatCard, useGroupMembers } from "./group-queries";
-import { addedText, seatsLeft } from "./group-text";
+import { addedText, nobodyAdded, seatsLeft } from "./group-text";
 import { type PickablePlayer, PlayerPicker } from "./player-picker";
 
 /** The owner of a group adds players to it. Mount it open. */
@@ -51,7 +51,8 @@ export function AddPlayersDialog({
 					const names = new Map(
 						players.map((player) => [player.steamId, player.name])
 					);
-					toast.success(addedText(result, names));
+					const tell = nobodyAdded(result) ? toast.error : toast.success;
+					tell(addedText(result, names));
 					onClose();
 				},
 			}

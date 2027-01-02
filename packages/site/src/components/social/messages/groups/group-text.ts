@@ -72,6 +72,12 @@ export function addedText(
 	return lines.join(" ");
 }
 
+/** Nobody was added or asked: that is no success to report. */
+export const nobodyAdded = (result: {
+	added: readonly string[];
+	invited: readonly string[];
+}): boolean => result.added.length === 0 && result.invited.length === 0;
+
 /** Whether a key press sends the "is typing" signal again. */
 export const typingDue = (
 	text: string,

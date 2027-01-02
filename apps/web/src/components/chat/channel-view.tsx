@@ -16,7 +16,7 @@ import { ConfirmDialog } from "@/components/core/confirm-button";
 import { QueryError } from "@/components/site/query-state";
 import { SkeletonOf } from "@/components/site/skullet";
 import { useMe } from "@/hooks/use-me";
-import { api } from "@/lib/api-client";
+import { deleteOrGone } from "@/lib/delete-gone";
 import { roleOf } from "@/lib/staff-role";
 import { toast } from "@/lib/toast";
 import { ChannelHeader } from "./channel-header";
@@ -76,7 +76,7 @@ export function ChannelView({
 	const loadOlder = () => feed.loadOlder(view.beforePrepend);
 
 	const removeMessage = useMutation({
-		mutationFn: (id: string) => api.delete(`/api/chat/messages/${id}`),
+		mutationFn: (id: string) => deleteOrGone(`/api/chat/messages/${id}`),
 		onError: (error) => toast.error(error.message),
 		// The dialog is gone by now: say that it runs (#1533).
 		onMutate: (id) => {

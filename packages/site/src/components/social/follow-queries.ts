@@ -18,8 +18,8 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { useMe } from "@/hooks/use-me";
-import { ApiError, api } from "@/lib/api-client";
-import { toast } from "@/lib/toast";
+import { api } from "@/lib/api-client";
+import { errorToast } from "./feedback";
 import { followVia } from "./post-view-via";
 
 import type { AuthorSummary } from "./types";
@@ -126,6 +126,30 @@ export function refreshAfterFollow(
 	});
 }
 
+/** Reads whether the viewer and a player follow each other. */
+const linkQuery = (steamId: string) => ({
+	queryFn: () => api.get<FollowLink>(`/api/social/follows/${steamId}`),
+	queryKey: followKeys.status(steamId),
+});
+
+/**
+ * Loads again what a failed change of the follow with a player touches: it may
+ * be saved and only its answer lost, or the player changed it meanwhile.
+ */
+export function readAfterFailure(
+	queryClient: QueryClient,
+	steamId: string,
+	viewer: string | null
+) {
+	refreshAfterFollow(queryClient, steamId, viewer);
+	// The failed change still counts. One that waits behind it shows its own
+	// result, which this answer must not replace.
+	if (queryClient.isMutating({ mutationKey: followKeys.set(steamId) }) <= 1) {
+		// Not marked old: a list row never asks by itself (`useFollowLink`).
+		queryClient.prefetchQuery({ ...linkQuery(steamId), staleTime: 0 });
+	}
+}
+
 /** The viewer's SteamID64, or null when signed out. */
 export function useViewerSteamId(): string | null {
 	return useMe().data?.user.steamId ?? null;
@@ -142,8 +166,7 @@ export function useFollowLink(steamId: string, seed?: FollowLink) {
 	return useQuery({
 		enabled: Boolean(viewer) && viewer !== steamId && !seed,
 		initialData: seed,
-		queryFn: () => api.get<FollowLink>(`/api/social/follows/${steamId}`),
-		queryKey: followKeys.status(steamId),
+		...linkQuery(steamId),
 		staleTime: STATUS_FRESH_MS,
 	});
 }
@@ -184,7 +207,8 @@ export function useFollowList(
 
 /**
  * Follow or unfollow. The PUT carries the target state, so a retry can never
- * flip it back. The button changes at once and goes back if the server says no.
+ * flip it back. The button changes at once. When that fails it goes back, and
+ * what the server has is read again.
  */
 export function useSetFollow(steamId: string) {
 	const queryClient = useQueryClient();
@@ -203,13 +227,15 @@ export function useSetFollow(steamId: string) {
 				...(following ? followVia(steamId) : {}),
 			}),
 		mutationKey: followKeys.set(steamId),
-		onError: (error, _following, context) => {
+		onError: (error, following, context) => {
 			queryClient.setQueryData(key, context?.before);
-			toast.error(
-				error instanceof ApiError
-					? error.message
-					: "Could not follow. Try again."
+			errorToast(
+				error,
+				following
+					? "Could not follow. Try again."
+					: "Could not unfollow. Try again."
 			);
+			readAfterFailure(queryClient, steamId, viewer);
 		},
 		onMutate: async (following) => {
 			await queryClient.cancelQueries({ queryKey: key });

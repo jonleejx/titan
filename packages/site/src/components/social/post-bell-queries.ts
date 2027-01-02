@@ -6,15 +6,23 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
 import { errorToast } from "./feedback";
-import { type FollowLink, followKeys, followTurn } from "./follow-queries";
+import {
+	type FollowLink,
+	followKeys,
+	followTurn,
+	readAfterFailure,
+	useViewerSteamId,
+} from "./follow-queries";
 
 /**
- * Turn the bell on or off. The button changes at once and goes back if the
- * server says no. Not `useInstantSave`: a follow button beside it changes the
- * same data, and an unfollow in the meantime must stay.
+ * Turn the bell on or off. The button changes at once. When that fails it goes
+ * back, and what the server has is read again. Not `useInstantSave`: a follow
+ * button beside it changes the same data, and an unfollow in the meantime must
+ * stay.
  */
 export function useSetPostBell(steamId: string, name: string) {
 	const queryClient = useQueryClient();
+	const viewer = useViewerSteamId();
 	// The friend state is the follow state with more on it.
 	const keys = [followKeys.status(steamId), followKeys.friend(steamId)];
 	const show = (notifyPosts: boolean) => {
@@ -35,6 +43,7 @@ export function useSetPostBell(steamId: string, name: string) {
 		onError: (error, notifyPosts) => {
 			show(!notifyPosts);
 			errorToast(error, "Could not change the bell. Try again.");
+			readAfterFailure(queryClient, steamId, viewer);
 		},
 		onMutate: async (notifyPosts) => {
 			await Promise.all(

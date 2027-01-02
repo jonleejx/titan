@@ -19,6 +19,7 @@ import {
 	type FollowLink,
 	followKeys,
 	followTurn,
+	readAfterFailure,
 	refreshAfterFollow,
 	STATUS_FRESH_MS,
 	seedFollowLinks,
@@ -119,8 +120,7 @@ export function useFriendAction(steamId: string, name: string) {
 		onError: (error, action) => {
 			errorToast(error, FAILED[action]);
 			// It may have been answered or taken back in the meantime.
-			queryClient.invalidateQueries({ queryKey: followKeys.friend(steamId) });
-			queryClient.invalidateQueries({ queryKey: followKeys.requests });
+			readAfterFailure(queryClient, steamId, viewer);
 		},
 		onSuccess: (next, action) => {
 			queryClient.setQueryData<FriendStatus>(followKeys.friend(steamId), next);

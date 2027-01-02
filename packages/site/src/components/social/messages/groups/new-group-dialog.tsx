@@ -25,7 +25,7 @@ import { toast } from "@/lib/toast";
 
 import { useCreateGroup } from "./group-actions";
 import { GroupPictureField, TOUCH, useGroupPicture } from "./group-picture";
-import { addedText, chatAddress, nameProblem } from "./group-text";
+import { addedText, chatAddress, nameProblem, nobodyAdded } from "./group-text";
 import { type PickablePlayer, PlayerPicker } from "./player-picker";
 
 const NOBODY: ReadonlySet<string> = new Set();
@@ -72,7 +72,8 @@ export function NewGroupDialog({ onClose }: { onClose: () => void }) {
 					const names = new Map(
 						players.map((player) => [player.steamId, player.name])
 					);
-					toast.success(addedText(result, names));
+					const tell = nobodyAdded(result) ? toast.error : toast.success;
+					tell(addedText(result, names));
 					onClose();
 					router.push(chatAddress(result.id) as Route);
 				},
