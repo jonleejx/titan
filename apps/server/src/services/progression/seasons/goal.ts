@@ -287,7 +287,18 @@ async function payAlone(
 		await payTogether(goal, chest, [player], now);
 		return 1;
 	} catch (error) {
-		if (isDuplicateKeyError(error)) {
+		// Only the player's own row says they were paid. Any other taken key (the
+		// number of an item, say) is a failed payment: the next run retries.
+		const { percent } = chest;
+		const { season } = goal;
+		if (
+			isDuplicateKeyError(error) &&
+			(await SeasonGoalRewardModel.exists({
+				percent,
+				season,
+				userId: player.userId,
+			}))
+		) {
 			return 0;
 		}
 		throw error;

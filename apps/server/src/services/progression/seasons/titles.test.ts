@@ -14,6 +14,7 @@ import {
 } from "@hype/db";
 
 import { seasonRolloverJob } from "../../../jobs/pkg-progression";
+import { failOnCall } from "../../market/testing/failpoint";
 import { ensureTitleDefinition, revokeGrant } from "../../titles/grants";
 import { FREEZE_GRACE_MS } from "./freeze";
 import {
@@ -174,6 +175,36 @@ describe("season-end titles", () => {
 		expect(
 			await NotificationModel.countDocuments({ type: "title.granted" })
 		).toBe(2);
+	});
+
+	test("a place that could not be paid does not keep back the other titles", async () => {
+		await StoreItemModel.create(
+			CHESTS.map((legacyId) => ({
+				legacyId,
+				name: `Chest ${legacyId}`,
+				type: "chest",
+			}))
+		);
+		const [first, second] = [await account(), await account()];
+		await give(first, 9000);
+		await give(second, 5000);
+		const armed = failOnCall(SeasonRewardModel, "create");
+		try {
+			await expect(runJob(AFTER_END)).rejects.toThrow(
+				"1 players did not get their reward for season 1"
+			);
+		} finally {
+			armed.restore();
+		}
+		expect(await keysOf(first)).toEqual([]);
+		expect(await keysOf(second)).toEqual(["season.1.top10"]);
+		expect(await marked(1)).toBe(0);
+
+		const next = await runJob(new Date(AFTER_END.getTime() + 300_000));
+		expect(next.titles).toEqual([{ failed: 0, granted: 1, season: 1 }]);
+		expect(await keysOf(first)).toEqual(["season.1.top1"]);
+		expect(await keysOf(second)).toEqual(["season.1.top10"]);
+		expect(await marked(1)).toBe(1);
 	});
 
 	test("a run without its marker gives nobody a second copy", async () => {

@@ -17,6 +17,7 @@ import {
 } from "@hype/db";
 
 import { CHEST_ITEM_IDS } from "../../game/economy/levelup";
+import { reserveSerials } from "../../inventory/item-history";
 import { clearCache } from "../../stats/cache";
 import { runSeasonGoals } from "./goal";
 import { seasonGoalView } from "./goal-view";
@@ -216,6 +217,39 @@ test("a player whose chest fails does not keep back the others (#4065)", async (
 
 	expect((await runSeasonGoals(DEC_2026)).chests).toBe(2);
 	expect(await Promise.all([a, broken, c].map(chestsOf))).toEqual([2, 2, 2]);
+	expect(await closed()).toEqual(DEC_2026);
+});
+
+test("a chest that gets a taken number is not taken for paid", async () => {
+	await withGoal();
+	// 50%: the Uncommon and the Rare chest.
+	const p = await player({
+		healing: 1500,
+		kills: 150,
+		roundsWon: 15,
+		timePlayed: 2 * HOUR,
+	});
+	await SeasonModel.updateOne({ number: 1 }, { $set: { status: "frozen" } });
+	// Other copies have the numbers of the first chest and of its second try.
+	const [last = 0] = await reserveSerials(1);
+	const chest = await StoreItemModel.findOne({}).lean();
+	await InventoryItemModel.create(
+		[1, 2].map((n) => ({
+			itemId: chest?._id,
+			serial: last + n,
+			userId: p.userId,
+		}))
+	);
+	await expect(runSeasonGoals(DEC_2026)).rejects.toThrow(
+		"1 season community goals were not paid in full"
+	);
+	expect(await chestsOf(p)).toBe(1);
+	const closed = async () =>
+		(await SeasonGoalModel.findOne({ season: 1 }).lean())?.closedAt ?? null;
+	expect(await closed()).toBeNull();
+
+	expect((await runSeasonGoals(DEC_2026)).chests).toBe(1);
+	expect(await chestsOf(p)).toBe(2);
 	expect(await closed()).toEqual(DEC_2026);
 });
 

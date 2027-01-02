@@ -19,11 +19,14 @@ import {
 	XpEntryModel,
 } from "@hype/db";
 
+import { reserveSerials } from "../../inventory/item-history";
 import { failOnCall } from "../../market/testing/failpoint";
 import { FREEZE_GRACE_MS, runSeasonRollover } from "./freeze";
 import { seasonPayouts, seasonRanksOf } from "./payouts";
 import { paySeasonRewards } from "./rewards";
+import { ensureSeasons } from "./seasons";
 import {
+	DEC_2026,
 	give,
 	makePlayer,
 	NOV_2026,
@@ -299,6 +302,53 @@ describe("season rewards", () => {
 		]);
 		expect((await season())?.rewardsPaidAt).toEqual(AFTER_END);
 		expect(await PostModel.countDocuments({ kind: "season_top" })).toBe(1);
+	});
+
+	test("a place whose chest gets a taken number is not taken for paid", async () => {
+		const [a, b] = [await account(), await account()];
+		await give(a, 9000);
+		await give(b, 5000);
+		// A copy already has the number that the winner's first chest gets.
+		const [last = 0] = await reserveSerials(1);
+		const chest = await StoreItemModel.findOne({ legacyId: 2518 }).lean();
+		await InventoryItemModel.create({
+			itemId: chest?._id,
+			serial: last + 1,
+			userId: b.userId,
+		});
+		await expect(runSeasonRollover(AFTER_END)).rejects.toThrow(
+			"1 players did not get their reward for season 1"
+		);
+		expect(await Promise.all([a, b].map(gemsOf))).toEqual([0, 6000]);
+		const season = await SeasonModel.findOne({ number: 1 }).lean();
+		expect(season?.rewardsPaidAt ?? null).toBeNull();
+
+		const next = await runSeasonRollover(AFTER_END);
+		expect(next.paid).toEqual([{ paid: 1, season: 1, skipped: 0 }]);
+		expect(await Promise.all([a, b].map(gemsOf))).toEqual([10_000, 6000]);
+		expect(await chestsOf(a, 2518)).toBe(5);
+	});
+
+	test("a season that is not paid in full does not keep back the next one", async () => {
+		const [a, b] = [await account(), await account()];
+		await give(a, 9000);
+		await ensureSeasons(DEC_2026);
+		await give(b, 5000, DEC_2026);
+		// The server was down over both ends.
+		const late = new Date("2027-01-02T00:00:00Z");
+		const armed = failOnCall(SeasonRewardModel, "create");
+		try {
+			await expect(runSeasonRollover(late)).rejects.toThrow(
+				"1 players did not get their reward for season 1"
+			);
+		} finally {
+			armed.restore();
+		}
+		expect(await Promise.all([a, b].map(gemsOf))).toEqual([0, 10_000]);
+
+		const next = await runSeasonRollover(late);
+		expect(next.paid).toEqual([{ paid: 1, season: 1, skipped: 0 }]);
+		expect(await Promise.all([a, b].map(gemsOf))).toEqual([10_000, 10_000]);
 	});
 
 	test("a missing chest item stops the payout before anyone is paid half", async () => {

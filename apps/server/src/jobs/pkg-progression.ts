@@ -230,7 +230,8 @@ export const seedHalloweenJobsJob = defineJob({
  * 1 at once when none exists) and freezes every season that ended 10 minutes
  * ago: final standings, the season badges, then the top 100 rewards (paid
  * once), then the season-end titles of those places (#473). Idempotent; a run
- * that stopped halfway is finished by the next one.
+ * that stopped halfway is finished by the next one. Places that were paid get
+ * their title also when another one could not be paid; the run still fails.
  */
 export const seasonRolloverJob = defineJob({
 	name: "season-rollover",
@@ -238,10 +239,16 @@ export const seasonRolloverJob = defineJob({
 	partFailed:
 		"Some players did not get their title for a finished season. It tries again every 5 minutes.",
 	async run(ctx) {
-		const result = await runSeasonRollover(ctx.startedAt, {
-			signal: ctx.signal,
-		});
-		const titles = await grantSeasonTitles({ signal: ctx.signal });
+		const { signal } = ctx;
+		let result: Awaited<ReturnType<typeof runSeasonRollover>>;
+		try {
+			result = await runSeasonRollover(ctx.startedAt, { signal });
+		} catch (error) {
+			const titles = await grantSeasonTitles({ signal });
+			ctx.log("season rollover failed, titles of the paid places", { titles });
+			throw error;
+		}
+		const titles = await grantSeasonTitles({ signal });
 		ctx.log("seasons rolled over", {
 			current: result.current,
 			frozen: result.frozen.map((f) => f.season),

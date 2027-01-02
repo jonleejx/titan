@@ -243,7 +243,12 @@ async function payPlace(
 			return true;
 		});
 	} catch (error) {
-		if (isDuplicateKeyError(error)) {
+		// Only this place's own row says it was paid before. Any other taken key
+		// (the number of an item, say) is a failed payment: the next run retries.
+		if (
+			isDuplicateKeyError(error) &&
+			(await SeasonRewardModel.exists({ season: season.number, userId }))
+		) {
 			return false;
 		}
 		throw error;

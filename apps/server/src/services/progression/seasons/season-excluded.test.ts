@@ -10,6 +10,7 @@ import {
 	PostModel,
 	ProfileModel,
 	SeasonBadgeModel,
+	SeasonModel,
 	SeasonPlayerModel,
 	SeasonRewardModel,
 	SeasonStandingModel,
@@ -18,6 +19,7 @@ import {
 	UserModel,
 } from "@hype/db";
 
+import { failOnCall } from "../../market/testing/failpoint";
 import { setSeasonExcluded } from "./excluded";
 import { FREEZE_GRACE_MS, freezeSeason, runSeasonRollover } from "./freeze";
 import {
@@ -180,6 +182,32 @@ describe("accounts left out of the seasons", () => {
 		await runSeasonRollover(new Date(AFTER_END.getTime() + 300_000));
 		expect(await gemsOf(a)).toBe(10_000);
 		expect(await SeasonRewardModel.countDocuments({})).toBe(2);
+	});
+
+	test("left out between two tries of the freeze: the badges follow the new places", async () => {
+		const [bot, a] = [await account(), await account()];
+		await give(bot, 9000);
+		await give(a, 5000);
+		const kindsOf = async (p: Player) =>
+			(await SeasonBadgeModel.find({ userId: p.userId }).lean())
+				.map((badge) => badge.kind)
+				.sort();
+		// The first try writes everything, but stops before the season is frozen.
+		const armed = failOnCall(SeasonModel, "updateOne");
+		try {
+			await expect(freezeSeason(1, { now: AFTER_END })).rejects.toThrow(
+				"failpoint"
+			);
+		} finally {
+			armed.restore();
+		}
+		expect(await kindsOf(bot)).toEqual(["level5", "top1"]);
+		expect(await kindsOf(a)).toEqual(["top10"]);
+
+		await leaveOut(bot);
+		await freezeSeason(1, { now: AFTER_END });
+		expect(await kindsOf(bot)).toEqual(["level5"]);
+		expect(await kindsOf(a)).toEqual(["top1"]);
 	});
 
 	test("left out after the freeze: the frozen place is kept but not paid", async () => {

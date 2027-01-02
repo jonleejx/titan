@@ -1,11 +1,13 @@
-// Season-end titles (#473), from the `season-rollover` job: once a frozen
-// season has paid its top 100 (./rewards.ts), each paid player gets the title
-// of their best placement, the same three places as the season badges. A
-// skipped place (banned, deleted, left out) gets no title.
+// Season-end titles (#473), from the `season-rollover` job: once a season is
+// frozen, each player its payout paid (./rewards.ts) gets the title of their
+// best placement, the same three places as the season badges. A skipped place
+// (banned, deleted, left out) gets no title.
 //
 // Once only: a player with any grant of the season, open or taken back, is
 // passed over, and a season whose titles all went out gets a marker. A run
 // that stopped or failed halfway has no marker, so the next one finishes it.
+// Nor has a season with a place that is still to be paid: that one does not
+// keep back the titles of the others, and gets its own once it is paid.
 import { earnedTitleKey } from "@hype/contracts/title-keys";
 import { TITLE_TONE_HEX, type TitleTone } from "@hype/contracts/titles-catalog";
 import {
@@ -63,8 +65,10 @@ export interface SeasonTitlesResult {
 	season: number;
 }
 
+/** `paidOut`: the whole payout is done, so nobody is added to it any more. */
 async function grantTitlesOf(
 	season: number,
+	paidOut: boolean,
 	signal?: AbortSignal
 ): Promise<SeasonTitlesResult> {
 	const keys = PLACES.map(({ place }) =>
@@ -115,29 +119,31 @@ async function grantTitlesOf(
 			);
 		}
 	}
-	if (result.failed === 0) {
+	if (paidOut && result.failed === 0) {
 		await writeMarker(seasonTitlesMarker(season), result.granted);
 	}
 	return result;
 }
 
-/** Hand out the titles of every paid season that has not had them yet. */
+/** Hand out the titles of every frozen season that has not had them all yet. */
 export async function grantSeasonTitles(
 	opts: { signal?: AbortSignal } = {}
 ): Promise<SeasonTitlesResult[]> {
 	const seasons = await SeasonModel.find(
-		{ rewardsPaidAt: { $type: "date" }, status: "frozen" },
-		{ _id: 0, number: 1 }
+		{ status: "frozen" },
+		{ _id: 0, number: 1, rewardsPaidAt: 1 }
 	)
 		.sort({ number: 1 })
-		.lean<{ number: number }[]>();
+		.lean<{ number: number; rewardsPaidAt?: Date | null }[]>();
 	const results: SeasonTitlesResult[] = [];
-	for (const { number } of seasons) {
+	for (const { number, rewardsPaidAt } of seasons) {
 		// biome-ignore lint/performance/noAwaitInLoops: seasons in order
 		if (opts.signal?.aborted || (await hasMarker(seasonTitlesMarker(number)))) {
 			continue;
 		}
-		results.push(await grantTitlesOf(number, opts.signal));
+		results.push(
+			await grantTitlesOf(number, Boolean(rewardsPaidAt), opts.signal)
+		);
 	}
 	return results;
 }

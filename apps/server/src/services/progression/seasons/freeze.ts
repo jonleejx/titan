@@ -2,9 +2,9 @@
 // month and freezes every active season that ended at least FREEZE_GRACE_MS
 // ago: final standings (rank, country rank, level) of every player are
 // written to `season_standings`, the season badges are granted, then the
-// season is marked frozen. Every step is an idempotent upsert, so a run that
-// stopped halfway is finished by the next one. A frozen season then pays its
-// top 100 once (./rewards.ts).
+// season is marked frozen. Every step can run again, so a run that stopped
+// halfway is finished by the next one. A frozen season then pays its top 100
+// once (./rewards.ts).
 import type { SeasonBadgeKind } from "@hype/contracts/progression";
 import {
 	type mongoose,
@@ -91,6 +91,46 @@ export class Ranker {
 	}
 }
 
+/**
+ * Give these rows the badges of their standing, and take any other one of the
+ * season: a run that stopped halfway gave them for a place that may have
+ * changed since (an account left out in between moves everybody up).
+ */
+async function writeBadges(
+	season: number,
+	rows: (PlayerRow & { rank: number })[]
+): Promise<number> {
+	if (rows.length === 0) {
+		return 0;
+	}
+	const earned = rows.map((r) => ({
+		badges: badgesFor(season, { level: levelFromXp(r.xp), rank: r.rank }),
+		steamId: r.steamId,
+		userId: r.userId,
+	}));
+	await SeasonBadgeModel.bulkWrite(
+		earned.map(({ badges, userId }) => ({
+			deleteMany: {
+				filter: { kind: { $nin: badges.map((b) => b.kind) }, season, userId },
+			},
+		})),
+		{ ordered: false }
+	);
+	const writes = earned.flatMap(({ badges, steamId, userId }) =>
+		badges.map((b) => ({
+			updateOne: {
+				filter: { kind: b.kind, season, userId },
+				update: { $setOnInsert: { label: b.label, steamId } },
+				upsert: true,
+			},
+		}))
+	);
+	if (writes.length > 0) {
+		await SeasonBadgeModel.bulkWrite(writes, { ordered: false });
+	}
+	return writes.length;
+}
+
 async function flush(
 	season: number,
 	rows: (PlayerRow & { countryRank: number | null; rank: number })[]
@@ -122,19 +162,7 @@ async function flush(
 		}),
 		{ ordered: false }
 	);
-	const badges = rows.flatMap((r) =>
-		badgesFor(season, { level: levelFromXp(r.xp), rank: r.rank }).map((b) => ({
-			updateOne: {
-				filter: { kind: b.kind, season, userId: r.userId },
-				update: { $setOnInsert: { label: b.label, steamId: r.steamId } },
-				upsert: true,
-			},
-		}))
-	);
-	if (badges.length > 0) {
-		await SeasonBadgeModel.bulkWrite(badges, { ordered: false });
-	}
-	return badges.length;
+	return await writeBadges(season, rows);
 }
 
 export interface FreezeResult {
@@ -148,21 +176,10 @@ export interface FreezeResult {
  * it keeps its season level, but has no standing and no placement badge.
  */
 async function levelBadgesOnly(season: number, rows: PlayerRow[]) {
-	const badges = rows.flatMap((r) =>
-		badgesFor(season, {
-			level: levelFromXp(r.xp),
-			rank: Number.POSITIVE_INFINITY,
-		}).map((b) => ({
-			updateOne: {
-				filter: { kind: b.kind, season, userId: r.userId },
-				update: { $setOnInsert: { label: b.label, steamId: r.steamId } },
-				upsert: true,
-			},
-		}))
+	const badges = await writeBadges(
+		season,
+		rows.map((r) => ({ ...r, rank: Number.POSITIVE_INFINITY }))
 	);
-	if (badges.length > 0) {
-		await SeasonBadgeModel.bulkWrite(badges, { ordered: false });
-	}
 	if (rows.length > 0) {
 		// A run that stopped halfway before the flag was set left a standing.
 		await SeasonStandingModel.deleteMany({
@@ -170,7 +187,7 @@ async function levelBadgesOnly(season: number, rows: PlayerRow[]) {
 			userId: { $in: rows.map((r) => r.userId) },
 		});
 	}
-	return badges.length;
+	return badges;
 }
 
 /**
@@ -244,7 +261,8 @@ export interface RolloverResult {
  * Open the season running at `now` (Season 1 = the current month when none
  * exists), freeze every active season that ended FREEZE_GRACE_MS ago, then
  * pay every frozen season that is not paid yet (a run that stopped while
- * paying is finished by the next one).
+ * paying is finished by the next one). A season that could not be paid in full
+ * does not keep back the ones after it; its error is thrown at the end.
  */
 export async function runSeasonRollover(
 	now: Date,
@@ -273,18 +291,33 @@ export async function runSeasonRollover(
 		.sort({ number: 1 })
 		.lean<{ number: number }[]>();
 	const paid: SeasonPayoutResult[] = [];
+	const errors: unknown[] = [];
 	for (const s of unpaid) {
-		// biome-ignore lint/performance/noAwaitInLoops: seasons pay in order
-		const result = await paySeasonRewards(s.number, {
-			now,
-			signal: opts.signal,
-		});
-		if (result) {
-			paid.push(result);
+		opts.signal?.throwIfAborted();
+		try {
+			// biome-ignore lint/performance/noAwaitInLoops: seasons pay in order
+			const result = await paySeasonRewards(s.number, {
+				now,
+				signal: opts.signal,
+			});
+			if (result) {
+				paid.push(result);
+			}
+		} catch (error) {
+			errors.push(error);
 		}
 	}
 	if (before !== (await SeasonModel.countDocuments({}))) {
 		clearCache("seasons:");
+	}
+	if (errors.length > 1) {
+		throw new AggregateError(
+			errors,
+			`${errors.length} seasons were not paid in full`
+		);
+	}
+	if (errors.length > 0) {
+		throw errors[0];
 	}
 	return { current: number, frozen, paid };
 }
