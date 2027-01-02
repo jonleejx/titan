@@ -5,9 +5,8 @@ import {
 	type StaffProfileView,
 } from "@hype/contracts/staff-profile";
 import { Skeleton } from "@hype/ui/components/skeleton";
-import { ShieldIcon } from "lucide-react";
 
-import { EmptyState } from "@/components/admin/kit/surface";
+import { QueryError } from "@/components/site/query-state";
 import { useStaffProfile } from "./queries";
 import { ServerTimeChart, TopServers } from "./server-time";
 import { RecentActions } from "./staff-actions";
@@ -58,16 +57,17 @@ export function StaffView({ userId }: { userId: string }) {
 			</div>
 		);
 	}
-	if (query.isError) {
+	// What is on screen stays there when only a quiet refresh fails.
+	const { data } = query;
+	if (!data) {
 		return (
-			<EmptyState
-				hint="Only staff can see it, and only on the profiles of current staff."
-				icon={ShieldIcon}
-				title="The Staff view could not be loaded"
+			<QueryError
+				error={query.error}
+				onRetry={query.refetch}
+				title="Couldn't load the Staff view"
 			/>
 		);
 	}
-	const { data } = query;
 	return (
 		<div className="space-y-4">
 			<p className="text-muted-foreground text-sm">

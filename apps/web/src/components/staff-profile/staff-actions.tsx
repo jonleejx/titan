@@ -20,6 +20,7 @@ import { Panel, PanelTitle } from "@/components/admin/kit/surface";
 import { useUrlFilters } from "@/components/admin/kit/use-url-filters";
 import { FilterChip } from "@/components/site/filter-chip";
 import { InfiniteEnd } from "@/components/site/infinite-list";
+import { firstLoadError, QueryError } from "@/components/site/query-state";
 import { RelativeTime } from "@/components/site/relative-time";
 import { useStaffActions } from "./queries";
 import { chartTint, chartVar, SOURCE_STYLE } from "./source-style";
@@ -169,6 +170,7 @@ export function RecentActions({ userId }: { userId: string }) {
 	const [filters, setFilters] = useUrlFilters(FILTER_DEFAULTS);
 	const type = filterOf(filters.actions);
 	const query = useStaffActions(userId, type);
+	const failed = firstLoadError(query);
 	const rows = query.data?.pages.flatMap((p) => p.items) ?? [];
 	return (
 		<Panel>
@@ -176,10 +178,12 @@ export function RecentActions({ userId }: { userId: string }) {
 			<FilterChips onPick={(f) => setFilters({ actions: f })} value={type} />
 			<div className="mt-3">
 				{query.isPending ? <RowsSkeleton /> : null}
-				{query.isError ? (
-					<p className="px-2 text-muted-foreground text-sm">
-						The actions could not be loaded. Try again in a moment.
-					</p>
+				{failed ? (
+					<QueryError
+						error={failed}
+						onRetry={query.refetch}
+						title="Couldn't load the actions"
+					/>
 				) : null}
 				{query.isSuccess && rows.length === 0 ? (
 					<p className="px-2 text-muted-foreground text-sm">

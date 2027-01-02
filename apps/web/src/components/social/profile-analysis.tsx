@@ -14,9 +14,10 @@ import {
 	EmptyTitle,
 } from "@hype/ui/components/empty";
 import { ToggleGroup, ToggleGroupItem } from "@hype/ui/components/toggle-group";
+import { useListMemory } from "@hype/ui/hooks/use-list-memory";
+import { defineList, oneOf } from "@hype/ui/lib/list-memory";
 import { cn } from "@hype/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 
 import { Num } from "@/components/core/num";
 import { TEAM_FILL } from "@/components/map-db/detail/team";
@@ -37,6 +38,17 @@ const RANGES: { label: string; value: AnalysisRange }[] = [
 	{ label: "Month", value: "month" },
 	{ label: "All time", value: "all" },
 ];
+
+/** The period stays picked for the next visit and after Back (#1623). */
+export const ANALYSIS_LIST = defineList<{ range: AnalysisRange }>(
+	"profile-analysis",
+	{
+		range: oneOf(
+			RANGES.map(({ value }) => value),
+			"week"
+		),
+	}
+);
 
 const hours = (seconds: number) => Math.round((seconds / 3600) * 10) / 10;
 
@@ -168,7 +180,8 @@ function TeamSplit({ playtime }: { playtime: ProfileAnalysis["playtime"] }) {
 
 /** profiles.php Analysis tab: sessions + hours by time window, favourite servers, team split. */
 export function ProfileAnalysisTab({ steamId }: { steamId: string }) {
-	const [range, setRange] = useState<AnalysisRange>("week");
+	const { pending, set, values } = useListMemory(ANALYSIS_LIST);
+	const { range } = values;
 	const timezone = useViewerZone();
 	const analysis = useQuery({
 		queryFn: () =>
@@ -179,12 +192,13 @@ export function ProfileAnalysisTab({ steamId }: { steamId: string }) {
 		queryKey: ["social", "profile-analysis", steamId, range, timezone],
 	});
 	return (
-		<div className="space-y-3">
+		<div className="space-y-3" {...pending}>
 			<ToggleGroup
+				aria-label="Period"
 				onValueChange={(value) => {
 					const next = value[0] as AnalysisRange | undefined;
 					if (next) {
-						setRange(next);
+						set({ range: next });
 					}
 				}}
 				size="sm"
@@ -227,7 +241,9 @@ export function ProfileAnalysisTab({ steamId }: { steamId: string }) {
 							<CardContent>
 								<Bars
 									buckets={data.buckets}
-									format={(n) => `${formatNumber(n)} sessions`}
+									format={(n) =>
+										`${formatNumber(n)} ${n === 1 ? "session" : "sessions"}`
+									}
 									value={(b) => b.sessions}
 								/>
 							</CardContent>

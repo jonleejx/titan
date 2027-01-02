@@ -25,6 +25,7 @@ import { type Column, DataTable } from "./data-table";
 import { fmt2 } from "./format";
 import { PlayerCell } from "./player-cell";
 import { statNum } from "./stat-num";
+import { forgetTableSort } from "./use-table-sort";
 
 type Placed = CountryRow & { place: number };
 
@@ -147,6 +148,8 @@ const COLUMNS: Column<Placed>[] = [
 	num("kc", "Killing Camp BP", (r) => r.battlepassKillingCamp),
 ];
 
+const TABLE = "countries";
+
 /** What the countries are ranked by, kept for the next visit. */
 const COUNTRY_LIST = defineList<{ by: CountryRankBy }>("countries", {
 	by: oneOf(
@@ -165,6 +168,13 @@ export function CountryStandingsTable({ rows }: { rows: CountryRow[] }) {
 	const { pending, set, values } = useListMemory(COUNTRY_LIST);
 	const { by } = values;
 	const placed = useMemo<Placed[]>(() => placeCountries(rows, by), [rows, by]);
+	/** A new ranking starts from its own order: a sorted column is let go. */
+	const rankBy = (next: CountryRankBy) => {
+		if (next !== by) {
+			forgetTableSort(TABLE);
+			set({ by: next });
+		}
+	};
 	return (
 		<section
 			aria-labelledby="country-standings"
@@ -190,7 +200,7 @@ export function CountryStandingsTable({ rows }: { rows: CountryRow[] }) {
 					{COUNTRY_RANKINGS.map((ranking) => (
 						<FilterChip
 							key={ranking.id}
-							onClick={() => set({ by: ranking.id })}
+							onClick={() => rankBy(ranking.id)}
 							pressed={by === ranking.id}
 						>
 							{ranking.label}
@@ -205,9 +215,8 @@ export function CountryStandingsTable({ rows }: { rows: CountryRow[] }) {
 				// The same order as by place, with the ranked column in view.
 				defaultSort={{ desc: true, id: by }}
 				empty="No country has players yet. A country appears once a player with that country on their profile has signed in."
-				// A new ranking starts from its own order again.
 				key={by}
-				name="countries"
+				name={TABLE}
 				pageSize={25}
 				rowKey={(r) => r.code ?? r.name}
 				rows={placed}
