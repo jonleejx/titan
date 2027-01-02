@@ -56,11 +56,13 @@ export interface RouteDescription {
  * `session` (Better Auth cookie), `bearer` (a machine token: jobs secret, CI /
  * Discord / RSS tokens, trade bot), `gameServer` (a game server's API token,
  * `routes/game/auth.ts`), `app` (a registered app's own token, /api/v1),
- * `partner` (a partner server's signed request), `github` (GitHub's webhook
- * signature) or `adNetwork` (the signature of a finished rewarded ad).
+ * `partner` (a partner server's signed request), `github` and `alchemy` (the
+ * signature of their webhook) or `adNetwork` (the signature of a finished
+ * rewarded ad).
  */
 export type SecurityScheme =
 	| "adNetwork"
+	| "alchemy"
 	| "app"
 	| "bearer"
 	| "gameServer"

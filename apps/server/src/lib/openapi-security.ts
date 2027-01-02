@@ -19,6 +19,13 @@ export const SECURITY_SCHEMES = {
 		name: "X-Ayetstudios-Security-Hash",
 		type: "apiKey",
 	},
+	alchemy: {
+		description:
+			"Alchemy's signature of the webhook body (`t=<unix time>,v1=<hex>`): the HMAC-SHA256 of the time, a dot and the body with the shared secret.",
+		in: "header",
+		name: "X-Alchemy-Signature",
+		type: "apiKey",
+	},
 	app: http(
 		"bearer",
 		"A registered app's own token (`Authorization: Bearer titan_token_…`), from `POST /api/auth/oauth2/token` with `grant_type=client_credentials`."

@@ -99,6 +99,8 @@ const ADMIN_CONTENT_ROUTES: [string, string, unknown?][] = [
 	["POST", `/admin/sponsored-plugins/${someId}/approve`, {}],
 	["POST", `/admin/sponsored-plugins/${someId}/refuse`, {}],
 	["GET", `/admin/sponsored-plugins/${someId}/files/0`],
+	["GET", "/admin/sponsored-purchases"],
+	["POST", `/admin/sponsored-purchases/${someId}/retry`],
 	["PUT", "/admin/map-week/weeks/2026-12-21", {}],
 	["PUT", "/admin/map-week/list", {}],
 	["PUT", "/admin/map-week/live", {}],

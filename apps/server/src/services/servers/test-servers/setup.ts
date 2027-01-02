@@ -13,6 +13,7 @@ import type { JobContext } from "../../../jobs/types";
 import { errorMessage, isDomainError } from "../../../lib/errors";
 import { hostCall } from "../hosts/client";
 import type { HostTarget } from "../hosts/targets";
+import { playersOn } from "../hosts/titan-pack";
 import { installPack } from "./pack";
 import {
 	NOT_A_TEST_SERVER,
@@ -47,13 +48,8 @@ interface Turn {
 }
 
 /** The game answers with its players: it runs, and is not still downloading. */
-async function isPlaying({ signal, target }: Turn): Promise<boolean> {
-	const { state, stats } = await hostCall<{
-		state?: string | null;
-		stats?: { players?: unknown } | null;
-	}>(target, "GET", "/stats", { signal });
-	return state === "running" && Boolean(stats?.players);
-}
+const isPlaying = async ({ signal, target }: Turn): Promise<boolean> =>
+	(await playersOn(target, signal)) !== null;
 
 function listResult({ broken, running, titan }: PluginList): Next {
 	if (broken.length > 0) {

@@ -1,8 +1,8 @@
 // Sponsored servers on the staff side (titantf/titan#672 S2/S4, #956): a
 // registry game server that a player sponsors. Staff can make a server
 // sponsored by hand ("adopted", no ticket or order) and remove the sponsor
-// again. The `sponsored_servers` model (@hype/db) stores one row per game
-// server.
+// again, except on a server its player bought (./sponsored-server-shop). The
+// `sponsored_servers` model (@hype/db) stores one row per game server.
 import { z } from "zod";
 
 import { isoDateTimeSchema } from "./dates";
@@ -17,9 +17,10 @@ export type SponsoredServerPlan = (typeof SPONSORED_SERVER_PLANS)[number];
 
 /**
  * Where a sponsored server row came from: a paid Startup order (filled by
- * the sync job) or adopted by staff without one.
+ * the sync job), adopted by staff without one, or bought by the player
+ * (./sponsored-server-shop), whose row follows what Alchemy says was paid.
  */
-export const SPONSORED_SERVER_SOURCES = ["order", "adopted"] as const;
+export const SPONSORED_SERVER_SOURCES = ["order", "adopted", "bought"] as const;
 export type SponsoredServerSource = (typeof SPONSORED_SERVER_SOURCES)[number];
 
 /** Most co-admins (SteamIDs) a sponsor can add to their server. */

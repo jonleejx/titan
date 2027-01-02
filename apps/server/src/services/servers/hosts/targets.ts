@@ -20,8 +20,15 @@
 //                         which may create a few servers and sees only those.
 //                         Never the key above: it reaches the live servers.
 //
+// Sponsored servers players buy (titantf/titan#672), on the same Alchemy:
+//   ALCHEMY_SHOP_API_KEY  its own key (production: ALCHEMY_SHOP_API_KEY_FILE),
+//                         which sells servers and sees only those it sold.
+//                         Never one of the two keys above.
+//   The other settings of the shop are in ../sponsored/shop/alchemy.ts.
+//
 // Without `..._WRITES=on` a connected server is read only: status, console
-// lines and files can be read, nothing can be changed.
+// lines and files can be read, nothing can be changed. Test servers and bought
+// servers need no such switch: their keys reach no other server.
 import type { HostKind } from "@hype/contracts/staff-server-hosts";
 import { isObjectIdString } from "@hype/db/lib/text";
 
@@ -112,14 +119,19 @@ export interface Resolved {
 	target: HostTarget | null;
 }
 
+const isOneOf = (token: string, others: (string | undefined)[]) =>
+	others.some((other) => other?.trim() === token);
+
 /** The Alchemy account of the test servers; null when its key is not set. */
 export function testPanel(
 	env: Env
 ): Pick<HostTarget, "baseUrl" | "token"> | null {
 	const baseUrl = panelOrigin(env.ALCHEMY_API_URL);
 	const token = env.ALCHEMY_TEST_API_KEY?.trim() ?? "";
-	// The key of the live servers must never make, wipe or delete one.
-	if (!(baseUrl && token) || token === env.ALCHEMY_API_KEY?.trim()) {
+	// The keys of the live servers and of the servers players bought must never
+	// make, wipe or delete a test server.
+	const others = [env.ALCHEMY_API_KEY, env.ALCHEMY_SHOP_API_KEY];
+	if (!(baseUrl && token) || isOneOf(token, others)) {
 		return null;
 	}
 	return { baseUrl, token };
@@ -133,12 +145,44 @@ export function testTarget(env: Env, id: string): HostTarget | null {
 		: null;
 }
 
+/**
+ * The Alchemy account that sells servers; null when its key is not set or is
+ * the key of the live or the test servers.
+ */
+export function shopPanel(
+	env: Env
+): Pick<HostTarget, "baseUrl" | "token"> | null {
+	const baseUrl = panelOrigin(env.ALCHEMY_API_URL);
+	const token = env.ALCHEMY_SHOP_API_KEY?.trim() ?? "";
+	const others = [env.ALCHEMY_API_KEY, env.ALCHEMY_TEST_API_KEY];
+	if (!(baseUrl && token) || isOneOf(token, others)) {
+		return null;
+	}
+	return { baseUrl, token };
+}
+
+/** One bought server's panel; its key reaches no server that was not bought. */
+export function shopTarget(env: Env, id: string): HostTarget | null {
+	const panel = shopPanel(env);
+	return panel && isObjectIdString(id)
+		? { ...panel, kind: "alchemy", remoteId: id, writes: true }
+		: null;
+}
+
 const NOT_CONNECTED =
 	"Not connected: this server's machine has no panel set up on the Titan server yet.";
 
+const SHOP_NOT_SET =
+	"The Alchemy address or the key of the bought servers is not set on the Titan server.";
+
 /** The panel of one registry server: the host agent first, then Alchemy. */
 export function resolveTarget(
-	server: { _id: unknown; alchemyId?: string | null },
+	server: {
+		_id: unknown;
+		alchemyId?: string | null;
+		/** "shop" for a bought server; anything else uses the live key. */
+		alchemyKey?: string | null;
+	},
 	env: Env,
 	agents = agentsByServer(env)
 ): Resolved {
@@ -149,6 +193,14 @@ export function resolveTarget(
 	const alchemyId = server.alchemyId?.trim();
 	if (!alchemyId) {
 		return { kind: null, problem: NOT_CONNECTED, target: null };
+	}
+	if (server.alchemyKey === "shop") {
+		const target = shopTarget(env, alchemyId);
+		return {
+			kind: "alchemy",
+			problem: target ? null : SHOP_NOT_SET,
+			target,
+		};
 	}
 	const baseUrl = panelOrigin(env.ALCHEMY_API_URL);
 	const token = env.ALCHEMY_API_KEY?.trim() ?? "";

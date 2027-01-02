@@ -27,6 +27,7 @@ export type HostFeature =
 	| "backupRestore"
 	| "backups"
 	| "command"
+	| "connect"
 	| "console"
 	| "fileWrite"
 	| "files"
@@ -39,12 +40,13 @@ type StaffRole = "admin" | "mod" | "root";
  * The lowest role per feature. Mods see which servers are connected and how
  * busy they are; the console, power, files and new backups need an admin; a
  * restore replaces the server's files and a delete cannot be undone, so both
- * need root.
+ * need root, and so does connecting a machine to Alchemy.
  */
 export const HOST_FEATURE_ROLES: Record<HostFeature, StaffRole> = {
 	backupRestore: "root",
 	backups: "admin",
 	command: "admin",
+	connect: "root",
 	console: "admin",
 	fileWrite: "admin",
 	files: "admin",
@@ -108,6 +110,11 @@ export interface ServerHost extends StaffServerPlace {
 	/** Registry id of the game server. */
 	id: string;
 	kind: HostKind | null;
+	/**
+	 * What root can do about its connection to Alchemy now (./staff-server-connect);
+	 * null when nothing, also while connecting is not set up.
+	 */
+	link: "connect" | "disconnect" | null;
 	/** Why it cannot be managed, in words; null when it can. */
 	problem: string | null;
 	/** False until changes (files, console, power) are switched on for it. */

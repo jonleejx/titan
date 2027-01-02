@@ -4,7 +4,8 @@
 // to all servers (./admin/console-messages); in-game news, plugin version, commands, newest
 // maps, map requests (./admin/content); server registry + plugin tokens,
 // integration config (./admin/registry); the machines the servers run on:
-// status, console, power, files, backups (./admin/hosts, ./admin/hosts-files),
+// status, console, power, files, backups (./admin/hosts, ./admin/hosts-files,
+// ./admin/hosts-connect),
 // and the test servers staff make for a plugin (./admin/test-servers);
 // seed + connect logs (./admin/logs); the recordings of matches (./admin/demos);
 // the plugin build each server reports (./admin/builds); map pools: rotation
@@ -21,6 +22,7 @@
 // players voted for (./admin/balance-suggestions); maps staff upload or take
 // from the Steam Workshop (./admin/map-adds); maps sponsors uploaded
 // (./admin/sponsored-maps) and their plugins (./admin/sponsored-plugins); the
+// servers sponsors bought (./admin/sponsored-purchases); the
 // map of the week (./admin/map-week); one mission file for a map that is there
 // already (./admin/mission-uploads).
 import { Hono } from "hono";
@@ -35,6 +37,7 @@ import { consoleMessageRoutes } from "./admin/console-messages";
 import { contentRoutes } from "./admin/content";
 import { demoRoutes } from "./admin/demos";
 import { hostRoutes } from "./admin/hosts";
+import { hostConnectRoutes } from "./admin/hosts-connect";
 import { hostFileRoutes } from "./admin/hosts-files";
 import { logsRoutes } from "./admin/logs";
 import { mapAddRoutes } from "./admin/map-adds";
@@ -52,6 +55,7 @@ import { registryRoutes } from "./admin/registry";
 import { serverChangeRoutes } from "./admin/server-changes";
 import { sponsoredMapReviewRoutes } from "./admin/sponsored-maps";
 import { sponsoredPluginReviewRoutes } from "./admin/sponsored-plugins";
+import { sponsoredPurchaseRoutes } from "./admin/sponsored-purchases";
 import { sponsorRoutes } from "./admin/sponsors";
 import { templateRoutes } from "./admin/templates";
 import { testServerRoutes } from "./admin/test-servers";
@@ -73,6 +77,7 @@ export const adminRoutes = new Hono<AppEnv>()
 	.route("/", mapAddRoutes)
 	.route("/", sponsoredMapReviewRoutes)
 	.route("/", sponsoredPluginReviewRoutes)
+	.route("/", sponsoredPurchaseRoutes)
 	.route("/", mapWeekRoutes)
 	.route("/", missionSubmissionRoutes)
 	.route("/", configRoutes)
@@ -86,6 +91,7 @@ export const adminRoutes = new Hono<AppEnv>()
 	.route("/", balanceRoutes)
 	.route("/", hostRoutes)
 	.route("/", hostFileRoutes)
+	.route("/", hostConnectRoutes)
 	.route("/", testServerRoutes)
 	.route("/", buildsRoutes)
 	.route("/", demoRoutes)

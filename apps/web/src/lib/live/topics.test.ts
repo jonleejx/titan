@@ -97,6 +97,7 @@ const NOT_LIVE = new Set([
 const OWN_KEYS = new Set([
 	"components/admin/admin-sidebar.tsx",
 	"components/admin/board/use-board.ts",
+	"components/admin/sponsorships/bought-servers/queries.ts",
 	"components/admin/storms/use-staff-storms.ts",
 	"components/arcade/climb/use-climb-board.ts",
 	"components/arcade/farm/defence/use-defence-board.ts",
@@ -162,6 +163,7 @@ const OWN_KEYS = new Set([
 	"components/servers/sponsored/map-queries.ts",
 	"components/servers/sponsored/panel-queries.ts",
 	"components/servers/sponsored/plugin-queries.ts",
+	"components/servers/sponsored/shop/purchase-queries.ts",
 	"components/site/play-counts.ts",
 	"components/social/profile-sponsored-slot.tsx",
 	"components/stats/item-counter.tsx",

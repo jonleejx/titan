@@ -25,6 +25,8 @@ export const HOST_REFUSED = {
 export interface CallOptions {
 	/** A body sent as it is (an upload form). */
 	body?: RequestInit["body"];
+	/** Names one create, so sending it twice makes one server. */
+	idempotencyKey?: string;
 	/** A JSON body. */
 	json?: unknown;
 	query?: Record<string, string | number | undefined>;
@@ -84,7 +86,8 @@ async function failure(res: Response, target: Panel): Promise<HttpError> {
 		return new HttpError(
 			404,
 			"HOST_NOT_FOUND",
-			said || "Not found on the server's machine"
+			said || "Not found on the server's machine",
+			codeOf(body)
 		);
 	}
 	if (res.status === 401 || res.status === 403) {
@@ -92,7 +95,8 @@ async function failure(res: Response, target: Panel): Promise<HttpError> {
 		return new HttpError(
 			502,
 			HOST_UNREACHABLE.code,
-			"The server's panel refused the Titan server's key"
+			"The server's panel refused the Titan server's key",
+			codeOf(body)
 		);
 	}
 	if (res.status >= 500) {
@@ -100,7 +104,8 @@ async function failure(res: Response, target: Panel): Promise<HttpError> {
 		return new HttpError(
 			502,
 			HOST_UNREACHABLE.code,
-			`The server's panel failed${detail}`
+			`The server's panel failed${detail}`,
+			codeOf(body)
 		);
 	}
 	return new HttpError(
@@ -134,8 +139,11 @@ export async function panelCall<T>(
 	path: string,
 	options: CallOptions = {}
 ): Promise<T> {
-	const { json, query, raw, signal, timeoutMs } = options;
+	const { idempotencyKey, json, query, raw, signal, timeoutMs } = options;
 	const headers = new Headers({ authorization: `Bearer ${target.token}` });
+	if (idempotencyKey) {
+		headers.set("idempotency-key", idempotencyKey);
+	}
 	let { body } = options;
 	if (json !== undefined) {
 		headers.set("content-type", "application/json");

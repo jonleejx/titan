@@ -1,5 +1,7 @@
+import type { ServerShop } from "@hype/contracts/sponsored-server-shop";
 import type { StartupMeta } from "@hype/contracts/support";
 import type { Metadata } from "next";
+import { BuyForm } from "@/components/servers/sponsored/shop/buy-form";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { SignInRequired } from "@/components/site/sign-in-required";
 import { OrderForm } from "@/components/support/order-form";
@@ -17,21 +19,34 @@ export const metadata: Metadata = pageMetadata({
 	title: "Order a sponsored server",
 });
 
-export default async function OrderPage() {
-	const [meta, me] = await Promise.all([
+/** `?by=staff`: a server that staff set up, also while servers are for sale. */
+export default async function OrderPage({
+	searchParams,
+}: {
+	searchParams: Promise<{ by?: string }>;
+}) {
+	const [{ by }, shop, meta, me] = await Promise.all([
+		searchParams,
+		// Closed or unreachable: the order form takes requests, as before.
+		apiGet<ServerShop>("/api/servers/sponsored/shop").catch(() => null),
 		// Live prices (#672); null when Alchemy's catalog cannot be read.
 		apiGet<StartupMeta>("/api/support/startups/meta").catch(() => null),
 		getMe(),
 	]);
+	const buying = shop?.open && by !== "staff" ? shop : null;
 	return (
 		<PageContainer className="max-w-3xl">
 			<SupportTabs />
 			<PageHeader
-				description="Tell us what to host and where. We'll set it up once the first invoice is paid."
+				description={
+					buying
+						? "Pick it, pay, and it is set up by itself within minutes."
+						: "Tell us what to host and where. We'll set it up once the first invoice is paid."
+				}
 				title="Order a server"
 			/>
 			{me ? (
-				<OrderBody meta={meta} userId={me.user.id} />
+				<OrderBody buying={buying} meta={meta} userId={me.user.id} />
 			) : (
 				<SignInRequired description="Sign in with Steam to order a sponsored server." />
 			)}
@@ -40,12 +55,18 @@ export default async function OrderPage() {
 }
 
 function OrderBody({
+	buying,
 	meta,
 	userId,
 }: {
+	/** What is for sale now; null for a server that staff set up. */
+	buying: ServerShop | null;
 	meta: StartupMeta | null;
 	userId: string;
 }) {
+	if (buying) {
+		return <BuyForm shop={buying} userId={userId} />;
+	}
 	if (meta) {
 		return <OrderForm meta={meta} userId={userId} />;
 	}

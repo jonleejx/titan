@@ -8,11 +8,11 @@
 //   matches only when one server has that host. Orders that match no server
 //   are counted as `unmatched`. They get no new row, but keep the server they
 //   have: staff may change its address, or add a second server on its host.
-// - Rows adopted by staff win over an order; a row staff removed stays off
-//   while the same order lasts.
+// - Rows adopted by staff and rows of a bought server (./shop/registry) win
+//   over an order; a row staff removed stays off while the same order lasts.
 // - Order rows whose order is no longer active, or moved to another server,
-//   end (`active: false`), as do adopted rows whose paid time is over. Rows
-//   are never deleted.
+//   end (`active: false`), as do adopted and bought rows whose paid time is
+//   over. Rows are never deleted.
 import {
 	GameServerModel,
 	ProfileModel,
@@ -200,7 +200,7 @@ function actionFor(row: Row | undefined, order: ActiveOrder): Action {
 		return "create";
 	}
 	const sameOrder = String(row.orderId) === String(order._id);
-	if (row.source === "adopted" && row.active) {
+	if (row.source !== "order" && row.active) {
 		return "skip";
 	}
 	if (removedDuring(row, order)) {
@@ -296,22 +296,26 @@ async function writeOrderRows(matched: Map<string, ActiveOrder>, now: Date) {
 }
 
 /**
- * End lapsed adopted rows, and the order rows of every server that has no
- * order now: also the old one of an order that moved to another server.
+ * End lapsed adopted and bought rows, and the order rows of every server that
+ * has no order now: also the old one of an order that moved to another server.
  */
 async function endStaleRows(serverIds: string[], now: Date) {
 	const end = { $set: { active: false, endedAt: now } };
-	const [orders, adopted] = await Promise.all([
+	const [orders, lapsed] = await Promise.all([
 		SponsoredServerModel.updateMany(
 			{ active: true, gameServerId: { $nin: serverIds }, source: "order" },
 			end
 		),
 		SponsoredServerModel.updateMany(
-			{ active: true, paidUntil: { $lt: now }, source: "adopted" },
+			{
+				active: true,
+				paidUntil: { $lt: now },
+				source: { $in: ["adopted", "bought"] },
+			},
 			end
 		),
 	]);
-	return orders.modifiedCount + adopted.modifiedCount;
+	return orders.modifiedCount + lapsed.modifiedCount;
 }
 
 /** Bring `sponsored_servers` in line with the active Startup orders. */

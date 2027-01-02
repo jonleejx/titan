@@ -374,6 +374,8 @@ export const CLIENT_ERRORS_PATH = "/api/core/client-errors";
 export const EMAIL_UNSUBSCRIBE_PATH = "/api/core/email/unsubscribe";
 /** GitHub's webhook (routes/github.ts): no origin, signed body. */
 export const GITHUB_WEBHOOK_PATH = "/api/github/webhook";
+/** Alchemy's notices (routes/webhooks.ts): no origin, signed body. */
+export const ALCHEMY_WEBHOOK_PATH = "/api/webhooks/alchemy";
 const ALLOWED_CONTENT_TYPES = ["application/json", "multipart/form-data"];
 /** Routes that take one part of a big file as the body itself. */
 const FILE_PART_PATHS = new Set<string>([
@@ -425,6 +427,10 @@ export const csrf = createMiddleware<AppEnv>((c, next) => {
 	// GitHub's webhook: no cookie is read; the HMAC of the body in
 	// X-Hub-Signature-256 is the only credential (checked by the route).
 	if (!headers.has("cookie") && c.req.path === GITHUB_WEBHOOK_PATH) {
+		return next();
+	}
+	// Alchemy's notices: the same, with the HMAC in X-Alchemy-Signature.
+	if (!headers.has("cookie") && c.req.path === ALCHEMY_WEBHOOK_PATH) {
 		return next();
 	}
 	const origin =

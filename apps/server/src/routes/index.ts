@@ -108,6 +108,7 @@ import { updatesRoutes } from "./updates";
 import { versionRoutes } from "./version";
 import { wardrobeRoutes } from "./wardrobe";
 import { weaponRoutes } from "./weapons";
+import { webhookRoutes } from "./webhooks";
 import { winRunRoutes } from "./win-run";
 import { workshopRoutes } from "./workshop";
 import { wornLookRoutes } from "./worn-look";
@@ -179,6 +180,7 @@ export const apiRoutes = new Hono<AppEnv>()
 	.route("/sleigh", sleighRoutes)
 	.route("/discord", discordRoutes)
 	.route("/github", githubRoutes)
+	.route("/webhooks", webhookRoutes)
 	.route("/partner/v1", partnerRoutes)
 	// Hatching is a random opening, as chests are, and so is breeding; the rest is not.
 	.use("/pets/hatch/*", arcadeGate)

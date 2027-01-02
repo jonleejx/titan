@@ -91,6 +91,7 @@ const OWNER_PATTERNS = [
 	/^\/tickets\/\[number\]$/,
 	/^\/servers\/sponsored\/invoices\//,
 	/^\/servers\/sponsored\/manage\/\[id\]$/,
+	/^\/servers\/sponsored\/purchases\/\[id\]$/,
 	/^\/servers\/sponsored\/servers\/\[number\]$/,
 	/^\/events\/\[id\]\/edit$/,
 	/^\/forum\/votes\/\[id\]\/edit$/,

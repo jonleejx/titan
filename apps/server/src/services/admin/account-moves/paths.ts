@@ -28,7 +28,12 @@ export const SWITCHED_COLLECTIONS = new Set<string>([
 ]);
 
 /** Payment collections whose SteamID64 is looked up later, so it must follow. */
-const PAYMENTS_THAT_FOLLOW = new Set(["startup_orders", "tradebot_donations"]);
+const PAYMENTS_THAT_FOLLOW = new Set([
+	// The sponsor row of a bought server is written from it (#672).
+	"server_purchases",
+	"startup_orders",
+	"tradebot_donations",
+]);
 
 /** Records that keep the SteamID64 they were written with. */
 export const KEPT_COLLECTIONS = new Set<string>([

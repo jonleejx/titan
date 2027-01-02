@@ -83,6 +83,14 @@ export const SHOP_NAV: AdminNavGroup = {
 			title: "Server orders",
 		},
 		{
+			description: "Servers players bought, paid until when, and their setup",
+			href: "/admin/sponsorships/servers" as Route,
+			icon: ServerIcon,
+			keywords: "sponsored servers sold purchases renewal overdue alchemy",
+			minRole: "admin",
+			title: "Bought servers",
+		},
+		{
 			description: "Orders for a sponsored server",
 			href: "/admin/support/servers",
 			icon: ServerIcon,

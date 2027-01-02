@@ -15,6 +15,8 @@ import { ApiError } from "@/lib/api-client";
 import { ConsoleLink } from "../console/console-link";
 import { placeFlag, placeLine } from "../server-place";
 import { LoadError, SkeletonRows } from "../staff-list-parts";
+import { ConnectHost } from "./connect-host";
+import { DisconnectHost } from "./disconnect-host";
 import { FileEditor } from "./file-editor";
 import { HostBackups } from "./host-backups";
 import { HostConsole } from "./host-console";
@@ -173,6 +175,9 @@ export function HostPage({ id, ...view }: HostView & { id: string }) {
 		<StaffPage
 			actions={
 				<>
+					{view.canRoot && host.link === "disconnect" ? (
+						<DisconnectHost id={id} name={host.name} />
+					) : null}
 					<ConsoleLink id={id} />
 					<BackToHosts />
 				</>
@@ -192,6 +197,11 @@ export function HostPage({ id, ...view }: HostView & { id: string }) {
 		>
 			{host.problem ? (
 				<EmptyState
+					action={
+						view.canRoot && host.link === "connect" ? (
+							<ConnectHost host={host} />
+						) : null
+					}
 					hint={host.problem}
 					icon={PlugZapIcon}
 					title="Not connected"

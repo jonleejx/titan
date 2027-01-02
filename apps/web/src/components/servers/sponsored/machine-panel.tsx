@@ -99,6 +99,7 @@ export function SponsoredMachinePanel({
 						flagId: server.flagId,
 						id: server.id,
 						kind: null,
+						link: null,
 						name: server.name,
 						problem: null,
 						region: server.region,

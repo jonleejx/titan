@@ -1,7 +1,8 @@
 // What holds up an account deletion (./blockers.ts): what a player still has in
 // workshop contracts, the lottery and an event would be lost with the account
 // (#2882), a Titan+ subscription would go on charging their card, and nobody
-// could pay out or give back an open order at the Bank (#6529).
+// could pay out or give back an open order at the Bank (#6529). A bought server
+// would go on charging them too (titantf/titan#672).
 import { afterAll, beforeAll, expect, test } from "bun:test";
 
 import {
@@ -24,6 +25,7 @@ const {
 	mongoose,
 	PlayerContractModel,
 	PlusSubscriptionModel,
+	ServerPurchaseModel,
 	UserModel,
 } = await import("@hype/db");
 const { auth } = await import("../../../services");
@@ -128,6 +130,32 @@ test("a Titan+ subscription that can charge again must be cancelled first", asyn
 	// A paused one charges again when it resumes.
 	await subscriptions([{ status: "paused" }]);
 	expect(await blockersOf(user.id)).toEqual([{ code: "titan-plus", count: 4 }]);
+});
+
+test("the renewal of a bought server must be stopped first", async () => {
+	const user = await createProfileUser(
+		{ auth },
+		{ name: "sponsor", role: "user", steamId: "76561198630000005" }
+	);
+	const userId = new mongoose.Types.ObjectId(user.id);
+	const purchases = (payments: string[], cancelAtPeriodEnd: boolean) =>
+		ServerPurchaseModel.collection.insertMany(
+			payments.map((payment) => ({
+				cancelAtPeriodEnd,
+				payment,
+				requestKey: crypto.randomUUID(),
+				userId,
+			}))
+		);
+
+	await purchases(["paid", "overdue", "ended"], true);
+	await purchases(["ended"], false);
+	expect(await blockersOf(user.id)).toEqual([]);
+
+	await purchases(["opening", "unpaid", "paid", "overdue"], false);
+	expect(await blockersOf(user.id)).toEqual([
+		{ code: "sponsored-servers", count: 4 },
+	]);
 });
 
 test("open orders at the Bank and with the trade bot must be over first", async () => {

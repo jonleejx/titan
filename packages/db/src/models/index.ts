@@ -222,6 +222,8 @@ export * from "./section-seen";
 export * from "./server-costs";
 export * from "./server-interest";
 export * from "./server-live";
+// Sponsored servers players bought (titantf/titan#672).
+export * from "./server-purchases";
 // Players who wait for a server together (#510).
 export * from "./server-queue";
 export * from "./servers";

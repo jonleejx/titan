@@ -34,6 +34,7 @@ const FINE_TO_MOVE = new Set<Code>([
 	"guild-owner",
 	"lottery",
 	"player-contracts",
+	"sponsored-servers",
 	"titan-plus",
 ]);
 

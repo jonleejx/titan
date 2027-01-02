@@ -4,7 +4,7 @@
 // anybody else, admins and mods included, gets 404. A co-admin does not change
 // the co-admins. Every change writes a log row under the name of who made it,
 // which staff see at /admin/logs. The maps they upload: ./sponsored-maps; their
-// plugins: ./sponsored-plugins.
+// plugins: ./sponsored-plugins. Buying one: ./sponsored-shop.
 //   GET  /api/servers/sponsored/mine
 //   GET  /api/servers/sponsored/:id
 //   GET  /api/servers/sponsored/:id/machine
@@ -65,6 +65,7 @@ import { TEMPLATE_NOT_OFFERED } from "../../services/servers/templates/sponsor";
 import { callerOf, manage } from "./sponsored-caller";
 import { sponsoredMapRoutes } from "./sponsored-maps";
 import { sponsoredPluginRoutes } from "./sponsored-plugins";
+import { sponsoredShopRoutes } from "./sponsored-shop";
 
 const HOUR_MS = 60 * 60_000;
 
@@ -155,6 +156,8 @@ const idParam = z.object({ id: objectId });
 export const sponsoredRoutes = new Hono<AppEnv>()
 	.route("/", sponsoredMapRoutes)
 	.route("/", sponsoredPluginRoutes)
+	// Before /:id, which would take /shop and /purchases as a server.
+	.route("/", sponsoredShopRoutes)
 	.get(
 		"/mine",
 		describe({

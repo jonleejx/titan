@@ -1,4 +1,5 @@
 import type { MySponsoredServers } from "@hype/contracts/sponsored-server-panel";
+import type { ServerPurchases } from "@hype/contracts/sponsored-server-shop";
 import type {
 	Billing,
 	LiveStatus,
@@ -23,6 +24,8 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { ViewerDate } from "@/components/core/viewer-date";
 import { MySponsoredServerList } from "@/components/servers/sponsored/my-servers";
+import { PurchaseList } from "@/components/servers/sponsored/shop/purchase-list";
+import { isStillOrder } from "@/components/servers/sponsored/shop/purchase-model";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { SignInRequired } from "@/components/site/sign-in-required";
 import { usd } from "@/components/support/format";
@@ -39,7 +42,7 @@ export const metadata: Metadata = privateMetadata({
 });
 
 export default async function MyServersPage() {
-	const [res, mine] = await Promise.all([
+	const [res, mine, bought] = await Promise.all([
 		load<{
 			items: (SponsoredServer & {
 				billing: Billing | null;
@@ -47,8 +50,12 @@ export default async function MyServersPage() {
 			})[];
 		}>("/api/support/startups/servers"),
 		load<MySponsoredServers>("/api/servers/sponsored/mine"),
+		load<ServerPurchases>("/api/servers/sponsored/purchases"),
 	]);
 	const managed = mine.ok ? mine.data.items : [];
+	const onTheWay = bought.ok ? bought.data.items.filter(isStillOrder) : [];
+	const isEmpty =
+		res.ok && res.data.items.length + managed.length + onTheWay.length === 0;
 	return (
 		<PageContainer>
 			<SupportTabs />
@@ -67,8 +74,9 @@ export default async function MyServersPage() {
 			{res.ok ? null : (
 				<SignInRequired description="Sign in with Steam to manage your sponsored servers." />
 			)}
+			{onTheWay.length > 0 ? <PurchaseList items={onTheWay} /> : null}
 			{managed.length > 0 ? <MySponsoredServerList items={managed} /> : null}
-			{res.ok && res.data.items.length === 0 && managed.length === 0 ? (
+			{isEmpty ? (
 				<Empty className="border border-dashed">
 					<EmptyHeader>
 						<EmptyTitle>You have no sponsored servers</EmptyTitle>

@@ -14,6 +14,7 @@ export const PAYMENT_COLLECTIONS = [
 	"plus_subscriptions",
 	"promotion_claims",
 	"renewal_stops",
+	"server_purchases",
 	"shop_purchases",
 	"sponsorship_requests",
 	"startup_invoices",

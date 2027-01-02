@@ -10,6 +10,7 @@ import { SponsoredMapsPanel } from "./maps-panel";
 import { sponsoredPanelQuery } from "./panel-queries";
 import { SponsoredPluginsPanel } from "./plugins-panel";
 import { SponsoredSettingsPanel } from "./settings-panel";
+import { SponsoredRenewalPanel } from "./shop/renewal-panel";
 import { SponsoredTemplatePanel } from "./template-panel";
 
 /** The panel of one sponsored server, for its owner and co-admins (#672). */
@@ -21,6 +22,10 @@ export function SponsoredPanel({ initial }: { initial: SponsoredServerPanel }) {
 	return (
 		<div className="space-y-5">
 			<SponsoredMachinePanel server={server} />
+			{/* Paying is the owner's: nobody else may read what it costs. */}
+			{server.role === "owner" ? (
+				<SponsoredRenewalPanel serverId={server.id} />
+			) : null}
 			<SponsoredTemplatePanel server={server} />
 			<SponsoredSettingsPanel server={server} />
 			<SponsoredMapsPanel serverId={server.id} />

@@ -21,6 +21,7 @@ import {
 	adoptSponsoredServer,
 	noteServerSponsor,
 	removeServerSponsor,
+	SERVER_BOUGHT,
 } from "../../../services/servers/sponsored/admin";
 import { idParam } from "./shared";
 
@@ -32,6 +33,7 @@ export const sponsorRoutes = new Hono<AppEnv>()
 	.put(
 		"/registry/:id/sponsor",
 		describe({
+			errors: [SERVER_BOUGHT],
 			response: registrySponsorSchema,
 			summary: "Make a registry server sponsored by a player",
 		}),
@@ -79,6 +81,7 @@ export const sponsorRoutes = new Hono<AppEnv>()
 	.delete(
 		"/registry/:id/sponsor",
 		describe({
+			errors: [SERVER_BOUGHT],
 			response: removeSponsorResultSchema,
 			summary: "Remove the sponsor of a registry server",
 		}),

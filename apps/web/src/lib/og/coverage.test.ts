@@ -47,6 +47,7 @@ const NO_CARD: Readonly<Record<string, string>> = {
 	"servers/sponsored/invoices/[number]": OWN,
 	"servers/sponsored/invoices/[number]/print": OWN,
 	"servers/sponsored/manage/[id]": "for its owner and their co-admins",
+	"servers/sponsored/purchases/[id]": OWN,
 	"servers/sponsored/servers/[number]": OWN,
 	"support/topics/[number]":
 		"its owner can take it back, and a sent card would stay",

@@ -14,6 +14,8 @@ import { runMapAdds } from "../services/servers/map-adds/run";
 import { runMapWeek } from "../services/servers/map-week/run";
 import { tellNews } from "../services/servers/news-chat";
 import { checkSponsoredMaps } from "../services/servers/sponsored/map-check";
+import { runPurchaseSync } from "../services/servers/sponsored/shop/reconcile";
+import { runPurchaseSetups } from "../services/servers/sponsored/shop/setup";
 import { syncPublishedBuild } from "../services/servers/stable-build";
 import { runTestServerSetups } from "../services/servers/test-servers/setup";
 import { postUpdates } from "../services/updates/discord";
@@ -224,6 +226,29 @@ const testServerSetup = defineJob({
 });
 
 /**
+ * Servers sponsors bought (titantf/titan#672): reads at Alchemy what was paid,
+ * renewed or ended, in case its notice (routes/webhooks.ts) did not come.
+ * Without a row that can change it only asks the database.
+ */
+const sponsoredPurchasesSync = defineJob({
+	name: "sponsored-purchases-sync",
+	run: runPurchaseSync,
+	schedule: "* * * * *",
+	timeoutMs: 5 * 60_000,
+});
+
+/**
+ * Sets a paid server up (titantf/titan#672): SourceMod, the Titan plugins and
+ * its own token. It may stop at any step: the next run starts that step again.
+ */
+const sponsoredPurchaseSetup = defineJob({
+	name: "sponsored-purchase-setup",
+	run: runPurchaseSetups,
+	schedule: "* * * * *",
+	timeoutMs: 15 * 60_000,
+});
+
+/**
  * A server whose boosts fell asleep or woke with Titan+ changes its level with
  * no boost placed (titantf/titan#6311): its boosters hear of a higher one here.
  */
@@ -254,5 +279,7 @@ export const serversJobs: Job[] = [
 	newsGameChat,
 	mapWeek,
 	testServerSetup,
+	sponsoredPurchasesSync,
+	sponsoredPurchaseSetup,
 	serverBoostLevels,
 ];

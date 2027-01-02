@@ -56,6 +56,7 @@ export const ACCOUNT_DELETE_BLOCKERS = [
 	"event-rewards",
 	"exchange-orders",
 	"key-orders",
+	"sponsored-servers",
 ] as const;
 export type AccountDeleteBlocker = (typeof ACCOUNT_DELETE_BLOCKERS)[number];
 
@@ -89,6 +90,8 @@ export const BLOCKER_TEXT: Record<AccountDeleteBlocker, string> = {
 	roulette: "Wait for the roulette round you bet on to end.",
 	"sponsored-quests":
 		"Cancel your sponsored quests. Credits for players who still have one come back within 48 hours.",
+	"sponsored-servers":
+		"Cancel the renewal of the servers you bought. An order you have not paid for ends by itself within a day.",
 	"staff-role":
 		"Staff accounts cannot be deleted here. Ask a root admin to remove your staff role first.",
 	"titan-plus":

@@ -68,6 +68,7 @@
 		},
 		"securitySchemes": {
 			"adNetwork": {"description":"ayeT-Studios' signature of a finished ad: the HMAC-SHA256 of the sorted query parameters with the publisher API key.","in":"header","name":"X-Ayetstudios-Security-Hash","type":"apiKey"},
+			"alchemy": {"description":"Alchemy's signature of the webhook body (`t=<unix time>,v1=<hex>`): the HMAC-SHA256 of the time, a dot and the body with the shared secret.","in":"header","name":"X-Alchemy-Signature","type":"apiKey"},
 			"app": {"description":"A registered app's own token (`Authorization: Bearer titan_token_…`), from `POST /api/auth/oauth2/token` with `grant_type=client_credentials`.","scheme":"bearer","type":"http"},
 			"appClient": {"description":"A registered app's client ID and client secret, as HTTP Basic.","scheme":"basic","type":"http"},
 			"bearer": {"description":"Machine token (`Authorization: Bearer …`): JOBS_SECRET, CI_PATCH_SECRET, DISCORD_API_KEY, SUPPORT_RSS_TOKEN or the trade bot's signed token, depending on the route.","scheme":"bearer","type":"http"},
@@ -5236,7 +5237,7 @@
 									"type": "object",
 									"properties": {
 										"balances": {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}},
-										"blockers": {"type":"array","items":{"type":"object","properties":{"code":{"type":"string","enum":["staff-role","market-listings","auctions","mystery-boxes","trade-offers","buy-orders","titan-plus","guild-owner","faction-owner","coinflips","jackpots","roulette","blackjack","poker","bingo","crash","vote-bets","rhythm","mines","giveaways","hire-jobs","sponsored-quests","player-contracts","lottery","event-rewards","exchange-orders","key-orders","already-moved","banned","bot-donation","in-game","ip-banned","key-offers","pending-deletion","shadow-banned","trade-banned","trade-posts"]},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"side":{"type":"string","enum":["from","to"]}},"required":["code","count","side"],"additionalProperties":false}},
+										"blockers": {"type":"array","items":{"type":"object","properties":{"code":{"type":"string","enum":["staff-role","market-listings","auctions","mystery-boxes","trade-offers","buy-orders","titan-plus","guild-owner","faction-owner","coinflips","jackpots","roulette","blackjack","poker","bingo","crash","vote-bets","rhythm","mines","giveaways","hire-jobs","sponsored-quests","player-contracts","lottery","event-rewards","exchange-orders","key-orders","sponsored-servers","already-moved","banned","bot-donation","in-game","ip-banned","key-offers","pending-deletion","shadow-banned","trade-banned","trade-posts"]},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"side":{"type":"string","enum":["from","to"]}},"required":["code","count","side"],"additionalProperties":false}},
 										"clashes": {"type":"array","items":{"type":"object","properties":{"capped":{"type":"boolean"},"collection":{"type":"string"},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["capped","collection","count"],"additionalProperties":false}},
 										"kept": {"type":"array","items":{"type":"object","properties":{"capped":{"type":"boolean"},"collection":{"type":"string"},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["capped","collection","count"],"additionalProperties":false}},
 										"leftBehind": {"type":"array","items":{"type":"object","properties":{"capped":{"type":"boolean"},"collection":{"type":"string"},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["capped","collection","count"],"additionalProperties":false}},
@@ -17319,7 +17320,7 @@
 								"schema": {
 									"type": "object",
 									"properties": {
-										"blockers": {"type":"array","items":{"type":"object","properties":{"code":{"type":"string","enum":["staff-role","market-listings","auctions","mystery-boxes","trade-offers","buy-orders","titan-plus","guild-owner","faction-owner","coinflips","jackpots","roulette","blackjack","poker","bingo","crash","vote-bets","rhythm","mines","giveaways","hire-jobs","sponsored-quests","player-contracts","lottery","event-rewards","exchange-orders","key-orders"]},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["code","count"],"additionalProperties":false}},
+										"blockers": {"type":"array","items":{"type":"object","properties":{"code":{"type":"string","enum":["staff-role","market-listings","auctions","mystery-boxes","trade-offers","buy-orders","titan-plus","guild-owner","faction-owner","coinflips","jackpots","roulette","blackjack","poker","bingo","crash","vote-bets","rhythm","mines","giveaways","hire-jobs","sponsored-quests","player-contracts","lottery","event-rewards","exchange-orders","key-orders","sponsored-servers"]},"count":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["code","count"],"additionalProperties":false}},
 										"freshSignIn": {"type":"boolean"},
 										"keepYears": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
 										"pending": {"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"requestedAt":{"type":"string"},"runAfter":{"type":"string"},"started":{"type":"boolean"}},"required":["id","requestedAt","runAfter","started"],"additionalProperties":false},{"type":"null"}]},
@@ -54844,7 +54845,7 @@
 			"get": {
 				"operationId": "get_api_servers_admin_hosts",
 				"responses": {
-					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"address":{"type":"string"},"countryId":{"type":"string"},"flagId":{"type":"string"},"name":{"type":"string"},"region":{"type":"string"},"id":{"type":"string"},"kind":{"anyOf":[{"type":"string","enum":["agent","alchemy"]},{"type":"null"}]},"problem":{"type":["string","null"]},"writes":{"type":"boolean"}},"required":["address","countryId","flagId","name","region","id","kind","problem","writes"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}}},"description":"Success"},
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{"address":{"type":"string"},"countryId":{"type":"string"},"flagId":{"type":"string"},"name":{"type":"string"},"region":{"type":"string"},"id":{"type":"string"},"kind":{"anyOf":[{"type":"string","enum":["agent","alchemy"]},{"type":"null"}]},"link":{"anyOf":[{"type":"string","enum":["connect","disconnect"]},{"type":"null"}]},"problem":{"type":["string","null"]},"writes":{"type":"boolean"}},"required":["address","countryId","flagId","name","region","id","kind","link","problem","writes"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}}},"description":"Success"},
 					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
 				},
 				"tags": ["servers"],
@@ -54863,7 +54864,7 @@
 								"schema": {
 									"type": "object",
 									"properties": {
-										"host": {"type":"object","properties":{"address":{"type":"string"},"countryId":{"type":"string"},"flagId":{"type":"string"},"name":{"type":"string"},"region":{"type":"string"},"id":{"type":"string"},"kind":{"anyOf":[{"type":"string","enum":["agent","alchemy"]},{"type":"null"}]},"problem":{"type":["string","null"]},"writes":{"type":"boolean"}},"required":["address","countryId","flagId","name","region","id","kind","problem","writes"],"additionalProperties":false},
+										"host": {"type":"object","properties":{"address":{"type":"string"},"countryId":{"type":"string"},"flagId":{"type":"string"},"name":{"type":"string"},"region":{"type":"string"},"id":{"type":"string"},"kind":{"anyOf":[{"type":"string","enum":["agent","alchemy"]},{"type":"null"}]},"link":{"anyOf":[{"type":"string","enum":["connect","disconnect"]},{"type":"null"}]},"problem":{"type":["string","null"]},"writes":{"type":"boolean"}},"required":["address","countryId","flagId","name","region","id","kind","link","problem","writes"],"additionalProperties":false},
 										"playersOnline": {"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},
 										"state": {"anyOf":[{"type":"string","enum":["crashed","installing","running","starting","stopped","stopping"]},{"type":"null"}]},
 										"stats": {"anyOf":[{"type":"object","properties":{"cpuPercent":{"type":"number"},"diskTotalBytes":{"type":"number"},"diskUsedBytes":{"type":"number"},"memoryBytes":{"type":"number"},"memoryLimitBytes":{"type":"number"},"uptimeSeconds":{"type":"number"}},"required":["cpuPercent","diskTotalBytes","diskUsedBytes","memoryBytes","memoryLimitBytes","uptimeSeconds"],"additionalProperties":false},{"type":"null"}]}
@@ -54971,6 +54972,39 @@
 				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"command":{"type":"string","maxLength":290}},"required":["command"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
+			}
+		},
+		"/api/servers/admin/hosts/{id}/connection": {
+			"delete": {
+				"operationId": "delete_api_servers_admin_hosts_id_connection",
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true}},"required":["ok"],"additionalProperties":false}}},"description":"Success"},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `HOST_CONNECT_OFF`: Connecting servers is not set up on the Titan server; `HOST_NOT_FROM_HERE`: This server was not connected from Titan, or is not connected","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","HOST_CONNECT_OFF","HOST_NOT_FROM_HERE"]},
+					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Disconnect a server's machine from Alchemy. The machine and its files stay as they are.",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "root"
+			},
+			"post": {
+				"operationId": "post_api_servers_admin_hosts_id_connection",
+				"responses": {
+					"201": {"content":{"application/json":{"schema":{"type":"object","properties":{"agentToken":{"type":"string"},"alchemyId":{"type":"string"},"controlPlaneUrl":{"type":"string"}},"required":["agentToken","alchemyId","controlPlaneUrl"],"additionalProperties":false}}},"description":"Success"},
+					"403": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`OUTSIDE_STAFF_SCOPE`: Your staff role does not cover this server","x-error-codes":["OUTSIDE_STAFF_SCOPE"]},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_NOT_CONNECTED`: No panel manages this server's machine yet; `HOST_REFUSED`: The panel of the server's machine refused the request; `HOST_CONNECT_OFF`: Connecting servers is not set up on the Titan server; `HOST_CONNECTED_ALREADY`: This server's machine is connected already; `HOST_ADDRESS_TAKEN`: Alchemy already has a server with this address","x-error-codes":["HOST_NOT_CONNECTED","HOST_REFUSED","HOST_CONNECT_OFF","HOST_CONNECTED_ALREADY","HOST_ADDRESS_TAKEN"]},
+					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Connect a server's machine to Alchemy. Changes nothing on the machine; the agent's token is in this answer only.",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"fileOwner":{"type":"string","maxLength":21},"ipv4":{"type":"string","maxLength":15},"name":{"type":"string","maxLength":48},"place":{"type":"string","enum":["southeastasia","eastasia","malaysiawest","indonesiacentral","japaneast","centralindia","australiaeast","swedencentral","westeurope","eastus","northcentralus","westus2"]},"unit":{"type":"string","maxLength":209}},"required":["ipv4","name","place","unit"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "root"
 			}
 		},
 		"/api/servers/admin/hosts/{id}/console": {
@@ -57294,7 +57328,7 @@
 		"/api/servers/admin/registry/{id}/sponsor": {
 			"delete": {
 				"operationId": "delete_api_servers_admin_registry_id_sponsor",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"removed":{"type":"boolean"}},"required":["removed"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"removed":{"type":"boolean"}},"required":["removed"],"additionalProperties":false}}},"description":"Success"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`SERVER_BOUGHT`: A player bought this server and pays for it each month, so its sponsor cannot be changed by hand.","x-error-codes":["SERVER_BOUGHT"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["servers"],
 				"summary": "Remove the sponsor of a registry server",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
@@ -57303,7 +57337,7 @@
 			},
 			"patch": {
 				"operationId": "patch_api_servers_admin_registry_id_sponsor",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"note":{"type":"string"},"ownerAvatar":{"type":"string"},"ownerId":{"type":"string"},"ownerName":{"type":"string"},"ownerSteamId":{"type":"string"},"paidUntil":{"type":["string","null"]},"plan":{"type":"string","enum":["Monthly","Biannually","Annually"]},"source":{"type":"string","enum":["order","adopted"]},"startedAt":{"type":"string"}},"required":["note","ownerAvatar","ownerId","ownerName","ownerSteamId","paidUntil","plan","source","startedAt"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"note":{"type":"string"},"ownerAvatar":{"type":"string"},"ownerId":{"type":"string"},"ownerName":{"type":"string"},"ownerSteamId":{"type":"string"},"paidUntil":{"type":["string","null"]},"plan":{"type":"string","enum":["Monthly","Biannually","Annually"]},"source":{"type":"string","enum":["order","adopted","bought"]},"startedAt":{"type":"string"}},"required":["note","ownerAvatar","ownerId","ownerName","ownerSteamId","paidUntil","plan","source","startedAt"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
 				"tags": ["servers"],
 				"summary": "Change the staff note of a server's sponsor",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
@@ -57313,7 +57347,11 @@
 			},
 			"put": {
 				"operationId": "put_api_servers_admin_registry_id_sponsor",
-				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"note":{"type":"string"},"ownerAvatar":{"type":"string"},"ownerId":{"type":"string"},"ownerName":{"type":"string"},"ownerSteamId":{"type":"string"},"paidUntil":{"type":["string","null"]},"plan":{"type":"string","enum":["Monthly","Biannually","Annually"]},"source":{"type":"string","enum":["order","adopted"]},"startedAt":{"type":"string"}},"required":["note","ownerAvatar","ownerId","ownerName","ownerSteamId","paidUntil","plan","source","startedAt"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"responses": {
+					"200": {"content":{"application/json":{"schema":{"type":"object","properties":{"note":{"type":"string"},"ownerAvatar":{"type":"string"},"ownerId":{"type":"string"},"ownerName":{"type":"string"},"ownerSteamId":{"type":"string"},"paidUntil":{"type":["string","null"]},"plan":{"type":"string","enum":["Monthly","Biannually","Annually"]},"source":{"type":"string","enum":["order","adopted","bought"]},"startedAt":{"type":"string"}},"required":["note","ownerAvatar","ownerId","ownerName","ownerSteamId","paidUntil","plan","source","startedAt"],"additionalProperties":false}}},"description":"Success"},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`SERVER_BOUGHT`: A player bought this server and pays for it each month, so its sponsor cannot be changed by hand.","x-error-codes":["SERVER_BOUGHT"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
 				"tags": ["servers"],
 				"summary": "Make a registry server sponsored by a player",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
@@ -57639,6 +57677,78 @@
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"in":"path","name":"index","required":true,"schema":{"type":"integer","minimum":0,"maximum":9007199254740991}}],
 				"security": [{"session":[]}],
 				"x-required-role": "mod"
+			}
+		},
+		"/api/servers/admin/sponsored-purchases": {
+			"get": {
+				"operationId": "get_api_servers_admin_sponsored_purchases",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"cancelAtPeriodEnd": {"type":"boolean"},
+													"checkoutUrl": {"type":["string","null"]},
+													"createdAt": {"type":"string"},
+													"endedAt": {"type":["string","null"]},
+													"endReason": {"anyOf":[{"type":"string","enum":["unpaid","over"]},{"type":"null"}]},
+													"id": {"type":"string"},
+													"monthlyCents": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+													"name": {"type":"string"},
+													"paidUntil": {"type":["string","null"]},
+													"payment": {"type":"string","enum":["opening","unpaid","paid","overdue","ended"]},
+													"place": {"type":"string"},
+													"serverId": {"type":["string","null"]},
+													"setup": {"type":"string","enum":["waiting","machine","installing","starting","ready","failed"]},
+													"setupMessage": {"type":"string"},
+													"size": {"type":"string"},
+													"alchemyId": {"type":["string","null"]},
+													"ownerAvatar": {"type":"string"},
+													"ownerId": {"type":"string"},
+													"ownerName": {"type":"string"},
+													"ownerSteamId": {"type":"string"}
+												},
+												"required": ["cancelAtPeriodEnd","checkoutUrl","createdAt","endedAt","endReason","id","monthlyCents","name","paidUntil","payment","place","serverId","setup","setupMessage","size","alchemyId","ownerAvatar","ownerId","ownerName","ownerSteamId"],
+												"additionalProperties": false
+											}
+										},
+										"page": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+										"pageSize": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+										"problem": {"type":["string","null"]},
+										"total": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+									},
+									"required": ["items","page","pageSize","problem","total"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "The servers sponsors bought, and why selling is closed",
+				"parameters": [{"in":"query","name":"page","required":false,"schema":{"default":1,"type":"integer","minimum":1,"maximum":10000}},{"in":"query","name":"filter","required":false,"schema":{"default":"current","type":"string","enum":["current","ended","problem"]}}],
+				"security": [{"session":[]}],
+				"x-required-role": "admin"
+			}
+		},
+		"/api/servers/admin/sponsored-purchases/{id}/retry": {
+			"post": {
+				"operationId": "post_api_servers_admin_sponsored_purchases_id_retry",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"ok":{"type":"boolean","const":true}},"required":["ok"],"additionalProperties":false}}},"description":"Success"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_RETRYABLE`: Only a setup that stopped can be started again, on a server that is paid.","x-error-codes":["NOT_RETRYABLE"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["servers"],
+				"summary": "Start the stopped setup of a bought server again",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "admin"
 			}
 		},
 		"/api/servers/admin/templates": {
@@ -61143,6 +61253,45 @@
 				"x-required-role": "user"
 			}
 		},
+		"/api/servers/sponsored/{id}/purchase": {
+			"get": {
+				"operationId": "get_api_servers_sponsored_id_purchase",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"purchase": {
+											"anyOf": [
+												{
+													"type": "object",
+													"properties": {"cancelAtPeriodEnd":{"type":"boolean"},"checkoutUrl":{"type":["string","null"]},"createdAt":{"type":"string"},"endedAt":{"type":["string","null"]},"endReason":{"anyOf":[{"type":"string","enum":["unpaid","over"]},{"type":"null"}]},"id":{"type":"string"},"monthlyCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"name":{"type":"string"},"paidUntil":{"type":["string","null"]},"payment":{"type":"string","enum":["opening","unpaid","paid","overdue","ended"]},"place":{"type":"string"},"serverId":{"type":["string","null"]},"setup":{"type":"string","enum":["waiting","machine","installing","starting","ready","failed"]},"setupMessage":{"type":"string"},"size":{"type":"string"}},
+													"required": ["cancelAtPeriodEnd","checkoutUrl","createdAt","endedAt","endReason","id","monthlyCents","name","paidUntil","payment","place","serverId","setup","setupMessage","size"],
+													"additionalProperties": false
+												},
+												{"type":"null"}
+											]
+										}
+									},
+									"required": ["purchase"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "What my sponsored server costs and until when it is paid",
+				"description": "Null for a server that was not bought here, and for everybody who did not buy it, co-admins included.",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
 		"/api/servers/sponsored/{id}/settings": {
 			"put": {
 				"operationId": "put_api_servers_sponsored_id_settings",
@@ -61302,6 +61451,184 @@
 				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"files":{"type":"array","items":{"type":"string","format":"binary","contentEncoding":"binary"},"description":"Each .smx with its .sp source, and the files they need"},"paths":{"description":"JSON list with one path per file, for files in folders","type":"string"}},"required":["files"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
+			}
+		},
+		"/api/servers/sponsored/purchases": {
+			"get": {
+				"operationId": "get_api_servers_sponsored_purchases",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {"cancelAtPeriodEnd":{"type":"boolean"},"checkoutUrl":{"type":["string","null"]},"createdAt":{"type":"string"},"endedAt":{"type":["string","null"]},"endReason":{"anyOf":[{"type":"string","enum":["unpaid","over"]},{"type":"null"}]},"id":{"type":"string"},"monthlyCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"name":{"type":"string"},"paidUntil":{"type":["string","null"]},"payment":{"type":"string","enum":["opening","unpaid","paid","overdue","ended"]},"place":{"type":"string"},"serverId":{"type":["string","null"]},"setup":{"type":"string","enum":["waiting","machine","installing","starting","ready","failed"]},"setupMessage":{"type":"string"},"size":{"type":"string"}},
+												"required": ["cancelAtPeriodEnd","checkoutUrl","createdAt","endedAt","endReason","id","monthlyCents","name","paidUntil","payment","place","serverId","setup","setupMessage","size"],
+												"additionalProperties": false
+											}
+										}
+									},
+									"required": ["items"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "The servers I bought, newest first",
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			},
+			"post": {
+				"operationId": "post_api_servers_sponsored_purchases",
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {"cancelAtPeriodEnd":{"type":"boolean"},"checkoutUrl":{"type":["string","null"]},"createdAt":{"type":"string"},"endedAt":{"type":["string","null"]},"endReason":{"anyOf":[{"type":"string","enum":["unpaid","over"]},{"type":"null"}]},"id":{"type":"string"},"monthlyCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"name":{"type":"string"},"paidUntil":{"type":["string","null"]},"payment":{"type":"string","enum":["opening","unpaid","paid","overdue","ended"]},"place":{"type":"string"},"serverId":{"type":["string","null"]},"setup":{"type":"string","enum":["waiting","machine","installing","starting","ready","failed"]},"setupMessage":{"type":"string"},"size":{"type":"string"}},
+									"required": ["cancelAtPeriodEnd","checkoutUrl","createdAt","endedAt","endReason","id","monthlyCents","name","paidUntil","payment","place","serverId","setup","setupMessage","size"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`SHOP_CLOSED`: Servers cannot be bought here right now.; `SHOP_SOLD_OUT`: This size is sold out in this place right now. Pick another size or another place.; `SHOP_LIMIT`: You can have 5 servers at once, and 3 that are not paid yet. Pay for one you started, or try again later.; `PRICE_CHANGED`: The price changed since you opened this page. Reload it to see the new price.; `TEMPLATE_NOT_OFFERED`: Staff do not offer this template to sponsors","x-error-codes":["SHOP_CLOSED","SHOP_SOLD_OUT","SHOP_LIMIT","PRICE_CHANGED","TEMPLATE_NOT_OFFERED"]},
+					"503": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`SHOP_PAUSED`: No new servers can be bought right now. You were not charged. Please try again later.; `SHOP_BUSY`: The payment service did not answer as expected. Please try again in a minute.","x-error-codes":["SHOP_PAUSED","SHOP_BUSY"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Buy a sponsored server",
+				"description": "18 and over. Opens a checkout for one server that renews each month. `checkoutUrl` of the answer is where to pay. `monthlyCents` is the price the page showed: another price now is refused.",
+				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"email":{"type":"string","maxLength":200,"format":"email","pattern":"^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"},"monthlyCents":{"type":"integer","minimum":1,"maximum":1000000},"name":{"type":"string","maxLength":48},"placeId":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[\\w.-]+$"},"sizeId":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[\\w.-]+$"},"templateId":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"required":["email","monthlyCents","name","placeId","sizeId","templateId"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/servers/sponsored/purchases/{id}": {
+			"get": {
+				"operationId": "get_api_servers_sponsored_purchases_id",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {"cancelAtPeriodEnd":{"type":"boolean"},"checkoutUrl":{"type":["string","null"]},"createdAt":{"type":"string"},"endedAt":{"type":["string","null"]},"endReason":{"anyOf":[{"type":"string","enum":["unpaid","over"]},{"type":"null"}]},"id":{"type":"string"},"monthlyCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"name":{"type":"string"},"paidUntil":{"type":["string","null"]},"payment":{"type":"string","enum":["opening","unpaid","paid","overdue","ended"]},"place":{"type":"string"},"serverId":{"type":["string","null"]},"setup":{"type":"string","enum":["waiting","machine","installing","starting","ready","failed"]},"setupMessage":{"type":"string"},"size":{"type":"string"}},
+									"required": ["cancelAtPeriodEnd","checkoutUrl","createdAt","endedAt","endReason","id","monthlyCents","name","paidUntil","payment","place","serverId","setup","setupMessage","size"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "One server I bought: its payment and its setup",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/servers/sponsored/purchases/{id}/checkout": {
+			"post": {
+				"operationId": "post_api_servers_sponsored_purchases_id_checkout",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {"cancelAtPeriodEnd":{"type":"boolean"},"checkoutUrl":{"type":["string","null"]},"createdAt":{"type":"string"},"endedAt":{"type":["string","null"]},"endReason":{"anyOf":[{"type":"string","enum":["unpaid","over"]},{"type":"null"}]},"id":{"type":"string"},"monthlyCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"name":{"type":"string"},"paidUntil":{"type":["string","null"]},"payment":{"type":"string","enum":["opening","unpaid","paid","overdue","ended"]},"place":{"type":"string"},"serverId":{"type":["string","null"]},"setup":{"type":"string","enum":["waiting","machine","installing","starting","ready","failed"]},"setupMessage":{"type":"string"},"size":{"type":"string"}},
+									"required": ["cancelAtPeriodEnd","checkoutUrl","createdAt","endedAt","endReason","id","monthlyCents","name","paidUntil","payment","place","serverId","setup","setupMessage","size"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`PAYMENT_PROCESSING`: Your payment is being checked. This page changes by itself as soon as it went through.; `SHOP_CLOSED`: Servers cannot be bought here right now.; `SHOP_SOLD_OUT`: This size is sold out in this place right now. Pick another size or another place.; `PRICE_CHANGED`: The price changed since you opened this page. Reload it to see the new price.","x-error-codes":["PAYMENT_PROCESSING","SHOP_CLOSED","SHOP_SOLD_OUT","PRICE_CHANGED"]},
+					"503": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`SHOP_PAUSED`: No new servers can be bought right now. You were not charged. Please try again later.; `SHOP_BUSY`: The payment service did not answer as expected. Please try again in a minute.","x-error-codes":["SHOP_PAUSED","SHOP_BUSY"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Pay for a server I ordered before",
+				"description": "18 and over. `checkoutUrl` of the answer is where to pay now: the open checkout, or a new one when that expired. Null when nothing is left to pay.",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/servers/sponsored/purchases/{id}/renewal": {
+			"post": {
+				"operationId": "post_api_servers_sponsored_purchases_id_renewal",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {"cancelAtPeriodEnd":{"type":"boolean"},"checkoutUrl":{"type":["string","null"]},"createdAt":{"type":"string"},"endedAt":{"type":["string","null"]},"endReason":{"anyOf":[{"type":"string","enum":["unpaid","over"]},{"type":"null"}]},"id":{"type":"string"},"monthlyCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"name":{"type":"string"},"paidUntil":{"type":["string","null"]},"payment":{"type":"string","enum":["opening","unpaid","paid","overdue","ended"]},"place":{"type":"string"},"serverId":{"type":["string","null"]},"setup":{"type":"string","enum":["waiting","machine","installing","starting","ready","failed"]},"setupMessage":{"type":"string"},"size":{"type":"string"}},
+									"required": ["cancelAtPeriodEnd","checkoutUrl","createdAt","endedAt","endReason","id","monthlyCents","name","paidUntil","payment","place","serverId","setup","setupMessage","size"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"409": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`NOT_RENEWABLE`: The monthly payment of this server cannot be changed: it is not paid yet, or it is over.; `HOST_REFUSED`: The panel of the server's machine refused the request","x-error-codes":["NOT_RENEWABLE","HOST_REFUSED"]},
+					"502": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`HOST_UNREACHABLE`: The panel of the server's machine did not answer","x-error-codes":["HOST_UNREACHABLE"]},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "Stop or resume the monthly renewal of my server",
+				"description": "`renews: false` ends the plan: the server runs until the paid time is over. `renews: true` takes that back while the time still runs.",
+				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"renews":{"type":"boolean"}},"required":["renews"]}}},"required":true},
+				"security": [{"session":[]}],
+				"x-required-role": "user"
+			}
+		},
+		"/api/servers/sponsored/shop": {
+			"get": {
+				"operationId": "get_api_servers_sponsored_shop",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"open": {"type":"boolean"},
+										"places": {"type":"array","items":{"type":"object","properties":{"city":{"type":"string"},"country":{"type":"string"},"id":{"type":"string"}},"required":["city","country","id"],"additionalProperties":false}},
+										"prices": {"type":"array","items":{"type":"object","properties":{"monthlyCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"placeId":{"type":"string"},"sizeId":{"type":"string"}},"required":["monthlyCents","placeId","sizeId"],"additionalProperties":false}},
+										"sizes": {"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"memoryMb":{"type":"number"},"name":{"type":"string"},"vcpu":{"type":"number"}},"required":["id","memoryMb","name","vcpu"],"additionalProperties":false}},
+										"templates": {"type":"array","items":{"type":"object","properties":{"description":{"type":"string"},"id":{"type":"string"},"mapPool":{"type":["string","null"]},"name":{"type":"string"}},"required":["description","id","mapPool","name"],"additionalProperties":false}}
+									},
+									"required": ["open","places","prices","sizes","templates"],
+									"additionalProperties": false
+								}
+							}
+						},
+						"description": "Success"
+					},
+					"default": {"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}
+				},
+				"tags": ["servers"],
+				"summary": "What a sponsored server costs, and where it can run",
+				"description": "Sizes, places, monthly prices and templates of the servers a sponsor can buy. `open: false` with empty lists while nothing is for sale."
 			}
 		},
 		"/api/servers/stats": {
@@ -78451,6 +78778,17 @@
 			}
 		},
 		"/api/weapons/robots": {"get":{"operationId":"get_api_weapons_robots","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"names":{"type":"array","items":{"type":"string"}}},"required":["names"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["inventory"],"summary":"Find a mission robot by name","description":"Names of mission robots with `q` in them, at most 30; those that start with it come first.","parameters":[{"in":"query","name":"q","required":false,"schema":{"default":"","type":"string","maxLength":64}}]}},
+		"/api/webhooks/alchemy": {
+			"post": {
+				"operationId": "post_api_webhooks_alchemy",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"status":{"type":"string","enum":["done","test","unknown"]}},"required":["status"],"additionalProperties":false}}},"description":"Success"},"401":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`UNAUTHORIZED`","x-error-codes":["UNAUTHORIZED"]},"503":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"`ALCHEMY_NOT_READ`: The server could not be read at Alchemy yet: send it again","x-error-codes":["ALCHEMY_NOT_READ"]},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["servers"],
+				"summary": "Alchemy's notices about bought sponsored servers",
+				"description": "Called by Alchemy only, for the servers of Titan's account there. The body is accepted when X-Alchemy-Signature is the HMAC-SHA256 of its time and the raw body with the shared secret, at most five minutes old. The server is then read at Alchemy again; nothing else in the body is used. While no secret is set every request is answered 401.",
+				"security": [{"alchemy":[]}],
+				"x-required-role": "alchemy-webhook"
+			}
+		},
 		"/api/win-run": {
 			"get": {
 				"operationId": "get_api_win_run",

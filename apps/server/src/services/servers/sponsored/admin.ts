@@ -1,18 +1,31 @@
 // Staff actions on sponsored servers (titantf/titan#672 S4, #956): make a
 // registry server sponsored without a ticket or order ("adopted"), remove
-// the sponsor, and the sponsor shown on each registry row. Routes:
-// routes/servers/admin/sponsors.ts.
+// the sponsor, and the sponsor shown on each registry row. The sponsor of a
+// bought server (./shop) is whoever pays for it, so staff change only its
+// note. Routes: routes/servers/admin/sponsors.ts.
 import type {
 	RegistrySponsor,
 	SponsoredServerPlan,
 } from "@hype/contracts/staff-sponsored-servers";
-import { GameServerModel, ProfileModel, SponsoredServerModel } from "@hype/db";
+import {
+	GameServerModel,
+	ProfileModel,
+	ServerPurchaseModel,
+	SponsoredServerModel,
+} from "@hype/db";
 import type { Types } from "mongoose";
 
-import { notFound } from "../../../lib/http";
+import { HttpError, notFound } from "../../../lib/http";
 import { loadProfileCards } from "../../core/user-cards";
 import { syncRoleTitlesSoon } from "../../titles/role-sync-soon";
 import { retireAfterChange } from "./plugin-retire";
+
+export const SERVER_BOUGHT = {
+	code: "SERVER_BOUGHT",
+	description:
+		"A player bought this server and pays for it each month, so its sponsor cannot be changed by hand.",
+	status: 409,
+} as const;
 
 export interface AdoptInput {
 	note: string;
@@ -86,6 +99,31 @@ async function serverOr404(id: string) {
 	return server;
 }
 
+/**
+ * 409 while the purchase of a server runs, also when it is overdue and its
+ * sponsor row is off: a late payment brings that row back (./shop/registry).
+ */
+async function assertNotBought(serverId: Types.ObjectId): Promise<void> {
+	const [purchase, sponsor] = await Promise.all([
+		ServerPurchaseModel.exists({
+			gameServerId: serverId,
+			payment: { $ne: "ended" },
+		}),
+		SponsoredServerModel.exists({
+			active: true,
+			gameServerId: serverId,
+			source: "bought",
+		}),
+	]);
+	if (purchase || sponsor) {
+		throw new HttpError(
+			SERVER_BOUGHT.status,
+			SERVER_BOUGHT.code,
+			SERVER_BOUGHT.description
+		);
+	}
+}
+
 /** The active sponsor of a server that was just written. */
 async function writtenSponsor(serverId: Types.ObjectId) {
 	const sponsor = (await registrySponsors([serverId])).get(String(serverId));
@@ -121,7 +159,8 @@ export async function noteServerSponsor(
  * of the server. Its co-admins stay only while the owner stays the same: they
  * can run the server (./access), and the last owner picked them. So does the
  * start of the owner's time: their maps and changes from before it count as
- * the last owner's (./map-uploads, ./map-review, ./changes).
+ * the last owner's (./map-uploads, ./map-review, ./changes). Refused for a
+ * server a player bought.
  */
 export async function adoptSponsoredServer(
 	serverId: string,
@@ -129,6 +168,7 @@ export async function adoptSponsoredServer(
 	now = new Date()
 ) {
 	const server = await serverOr404(serverId);
+	await assertNotBought(server._id);
 	const owner = await ProfileModel.findOne({ userId: input.ownerId })
 		.select({ name: 1, steamId: 1, userId: 1 })
 		.lean();
@@ -171,13 +211,17 @@ export async function adoptSponsoredServer(
 	return { owner, server, sponsor: await writtenSponsor(server._id) };
 }
 
-/** Remove the active sponsor of a server; the row stays as history. */
+/**
+ * Remove the active sponsor of a server; the row stays as history. Refused for
+ * a server a player bought.
+ */
 export async function removeServerSponsor(
 	serverId: string,
 	staffId: string,
 	now = new Date()
 ) {
 	const server = await serverOr404(serverId);
+	await assertNotBought(server._id);
 	const row = await SponsoredServerModel.findOneAndUpdate(
 		{ active: true, gameServerId: server._id },
 		{ $set: { active: false, endedAt: now, removedById: staffId } },

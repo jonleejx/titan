@@ -83,6 +83,8 @@ const gameServerSchema = new Schema(
 		 * docs/ops/game-servers.md). Unset for servers hosted elsewhere.
 		 */
 		alchemyId: { trim: true, type: String },
+		/** Which Alchemy key reaches it: ours, or the one that sells servers (#672). */
+		alchemyKey: { default: "live", enum: ["live", "shop"], type: String },
 		alias: { default: "", trim: true, type: String }, // alias (steam://connect target)
 		/** sha256(hex) of the game-server API token (Bearer) used by the plugin. Never returned. */
 		apiKeyHash: { select: false, type: String },

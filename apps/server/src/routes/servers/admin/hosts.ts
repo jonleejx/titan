@@ -1,9 +1,10 @@
 // The machines the game servers run on (titantf/titan#666), managed through
 // the panel of each machine (Alchemy, or titan's host agent): status and
-// resource use, console, power and backups. Files: ./hosts-files. Mods see
-// which servers are connected and how busy they are; the rest needs an admin,
-// a restore needs root (HOST_FEATURE_ROLES). Staff whose grant is for some
-// servers only see and change those. Every change writes a staff log row, and
+// resource use, console, power and backups. Files: ./hosts-files; connecting a
+// machine: ./hosts-connect. Mods see which servers are connected and how busy
+// they are; the rest needs an admin, a restore needs root
+// (HOST_FEATURE_ROLES). Staff whose grant is for some servers only see and
+// change those. Every change writes a staff log row, and
 // so do an opened and a downloaded file. Nothing is connected until the titan
 // server's environment names a panel (services/servers/hosts/targets.ts), and a
 // connected server stays read only until its changes are switched on there.
@@ -97,6 +98,7 @@ const hostResponse = z.object({
 	...staffPlaceShape,
 	id: z.string(),
 	kind: z.enum(["agent", "alchemy"]).nullable(),
+	link: z.enum(["connect", "disconnect"]).nullable(),
 	problem: z.string().nullable(),
 	writes: z.boolean(),
 });

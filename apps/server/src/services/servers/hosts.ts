@@ -26,6 +26,7 @@ import { badRequest, HttpError, notFound } from "../../lib/errors";
 import { byPlace, STAFF_PLACE_FIELDS, staffPlace } from "./format";
 import { runChange, runLogged } from "./hosts/change";
 import { hostCall } from "./hosts/client";
+import { connectionStep } from "./hosts/connect";
 import {
 	agentsByServer,
 	type Env,
@@ -62,6 +63,7 @@ interface ServerRow {
 	_id: mongoose.Types.ObjectId;
 	address: string;
 	alchemyId?: string | null;
+	alchemyKey?: string | null;
 	alias?: string | null;
 	countryId?: string | null;
 	flagId?: string | null;
@@ -69,7 +71,7 @@ interface ServerRow {
 	tags?: string[] | null;
 }
 
-const FIELDS = `${STAFF_PLACE_FIELDS} alchemyId tags`;
+const FIELDS = `${STAFF_PLACE_FIELDS} alchemyId alchemyKey tags`;
 /** The player count before a stop: the browser waits for all of it together. */
 const CHECK_TIMEOUT_MS = 6000;
 /** A machine may take this long; the browser does not wait for it. */
@@ -86,6 +88,7 @@ function toHost(
 		...staffPlace(server, hostname),
 		id: String(server._id),
 		kind,
+		link: connectionStep(server),
 		problem,
 		writes: target?.writes ?? false,
 	};
@@ -132,6 +135,7 @@ async function managedTestServer(id: string): Promise<Managed> {
 			flagId: "",
 			id,
 			kind: target.kind,
+			link: null,
 			name: row.name,
 			problem: null,
 			region: "",

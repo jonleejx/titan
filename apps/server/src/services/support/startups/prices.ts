@@ -4,18 +4,18 @@
 // price times its months (Alchemy has no term prices), and keys are the USD
 // price over the site key price (#460), rounded up.
 //
-// Alchemy's catalog has no per-location prices yet (Alchemy-OSS/alchemy#106),
-// so every region pays the Europe base price until it does.
-import { DomainError } from "@hype/contracts/errors";
+// A startup order asks for the Europe base price in every region. Servers bought
+// on the site pay the price of their place (servers/sponsored/shop/catalog.ts,
+// which also reads and keeps the catalog for this file).
 import { STARTUP_PLANS, type StartupPlan } from "@hype/db";
 import { getStock } from "../../commerce/exchange";
-import { type Env, panelOrigin } from "../../servers/hosts/targets";
+import {
+	alchemyCatalog,
+	pricesUnavailable,
+} from "../../servers/sponsored/shop/catalog";
 import { keysFor, STARTUP_PLAN_INFO } from "../constants";
 
-const PUBLIC_ALCHEMY_API = "https://alchemy-api.titan.tf";
 const GAME = "tf2";
-const TTL_MS = 5 * 60_000;
-const TIMEOUT_MS = 5000;
 
 /** The Alchemy plan a sponsored server runs on, with its monthly USD price. */
 export interface HostingPlan {
@@ -36,8 +36,10 @@ interface CatalogPlan {
 	vcpu?: unknown;
 }
 
-let cached: { at: number; plan: HostingPlan } | null = null;
-let pending: Promise<HostingPlan> | null = null;
+/** The last good plan, for a catalog that suddenly has none for TF2. */
+let last: HostingPlan | null = null;
+/** Set by tests only. */
+let fixed: HostingPlan | null = null;
 
 const isCount = (v: unknown): v is number =>
 	typeof v === "number" && Number.isFinite(v) && v > 0;
@@ -73,63 +75,29 @@ export function pickHostingPlan(catalog: unknown): HostingPlan | null {
 	return usable[0] ?? null;
 }
 
-async function fetchHostingPlan(): Promise<HostingPlan> {
-	// Optional, like the other panel settings (servers/hosts/targets.ts).
-	const env: Env = process.env;
-	const origin = panelOrigin(env.ALCHEMY_API_URL) ?? PUBLIC_ALCHEMY_API;
-	const res = await fetch(`${origin}/api/catalog`, {
-		headers: { accept: "application/json" },
-		signal: AbortSignal.timeout(TIMEOUT_MS),
-	});
-	if (!res.ok) {
-		throw new Error(`Alchemy catalog ${res.status}`);
-	}
-	const plan = pickHostingPlan(await res.json());
-	if (!plan) {
-		throw new Error("Alchemy catalog has no sellable TF2 plan");
-	}
-	return plan;
-}
-
-/** 503 while Alchemy's catalog has never been read. */
-const pricesUnavailable = (cause: unknown) =>
-	new DomainError(
-		503,
-		"PRICES_UNAVAILABLE",
-		"Prices are not available right now. Please try again in a few minutes.",
-		undefined,
-		{ cause }
-	);
-
 /**
- * The live hosting plan, cached for five minutes. When Alchemy cannot be
- * reached the last good price stays; with none yet, ordering waits (503).
+ * The live hosting plan, from a catalog that is at most five minutes old. When
+ * Alchemy cannot be reached the last good price stays; with none yet, ordering
+ * waits (503).
  */
 export async function hostingPlan(now = Date.now()): Promise<HostingPlan> {
-	if (cached && now - cached.at < TTL_MS) {
-		return cached.plan;
+	if (fixed) {
+		return fixed;
 	}
-	pending ??= fetchHostingPlan()
-		.then((plan) => {
-			cached = { at: Date.now(), plan };
-			return plan;
-		})
-		.finally(() => {
-			pending = null;
-		});
-	try {
-		return await pending;
-	} catch (err) {
-		if (cached) {
-			return cached.plan;
-		}
-		throw pricesUnavailable(err);
+	const plan = pickHostingPlan(await alchemyCatalog(now)) ?? last;
+	if (!plan) {
+		throw pricesUnavailable(
+			new Error("Alchemy catalog has no sellable TF2 plan")
+		);
 	}
+	last = plan;
+	return plan;
 }
 
 /** Tests: use this plan instead of asking Alchemy (null forgets it). */
 export function rememberHostingPlan(plan: HostingPlan | null): void {
-	cached = plan ? { at: Number.POSITIVE_INFINITY, plan } : null;
+	fixed = plan;
+	last = null;
 }
 
 /** USD price of a term: the monthly plan price times its months. */

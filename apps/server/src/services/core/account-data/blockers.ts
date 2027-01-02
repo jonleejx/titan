@@ -27,6 +27,7 @@ import {
 	PlayerContractModel,
 	PlusSubscriptionModel,
 	RhythmRoundModel,
+	ServerPurchaseModel,
 	SponsoredQuestModel,
 	TradeOfferModel,
 	VoteBetModel,
@@ -152,6 +153,12 @@ export async function getBlockers(
 			status: { $in: [...KEY_PAYMENT_OPEN_STATUSES] },
 			userId,
 		}),
+		// The host charges the card each month until the renewal is stopped.
+		ServerPurchaseModel.countDocuments({
+			cancelAtPeriodEnd: false,
+			payment: { $ne: "ended" },
+			userId,
+		}),
 	]);
 	const [
 		listings,
@@ -180,6 +187,7 @@ export async function getBlockers(
 		eventRewards,
 		exchangeOrders,
 		keyOrders,
+		sponsoredServers,
 	] = counts;
 	const found: AccountBlocker[] = [];
 	const push = (code: AccountBlocker["code"], count = 0) => {
@@ -214,5 +222,6 @@ export async function getBlockers(
 	push("event-rewards", eventRewards);
 	push("exchange-orders", exchangeOrders);
 	push("key-orders", keyOrders);
+	push("sponsored-servers", sponsoredServers);
 	return found;
 }
