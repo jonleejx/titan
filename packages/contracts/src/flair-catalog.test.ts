@@ -52,6 +52,8 @@ const IMPORT_RE = /^(?:import|export)\s[^;]*?from\s+"([^"]+)";/gm;
 /** Flair files, the lists of what a player wears on the site (#1781) and own themes (#1783), the site themes (#1784) and TF2's own looks (#1888). */
 const FLAIR_FILE_RE =
 	/^\.\/(?:flair-[a-z-]+|poses|site-flair-ids|site-items|site-look-kinds|site-themes|site-wardrobe-ids|theme-lettering|theme-look|theme-parts|theme-scenery|wardrobe-tf2)$/;
+/** Plain helpers that import nothing: the number rule and the dates of Christmas. */
+const PLAIN_FILES = ["./christmas-season", "./number-format"];
 /** Only its type: the module itself would bring the titles into every page. */
 const TITLE_TYPE = 'import type { TitleGradientMode } from "./title-gradient";';
 
@@ -430,10 +432,9 @@ describe("flair catalogue", () => {
 					);
 				} else if (spec === "./title-gradient") {
 					expect(source).toContain(TITLE_TYPE);
-				} else if (spec === "./number-format") {
-					// The site-wide number rule: plain Intl, no imports of its own.
+				} else if (PLAIN_FILES.includes(spec as string)) {
 					expect(
-						readFileSync(new URL("./number-format.ts", import.meta.url), "utf8")
+						readFileSync(new URL(`${spec}.ts`, import.meta.url), "utf8")
 					).not.toMatch(IMPORT_RE);
 				} else {
 					expect(spec).toMatch(FLAIR_FILE_RE);
