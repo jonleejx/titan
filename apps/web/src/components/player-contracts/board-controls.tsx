@@ -11,14 +11,13 @@ import {
 } from "@hype/contracts/player-contract-rules";
 import { OptionSelect } from "@hype/ui/components/option-select";
 import { ToggleGroup, ToggleGroupItem } from "@hype/ui/components/toggle-group";
-import type { Route } from "next";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 
 import { useOpenedOnce } from "@/components/core/lazy-dialog";
 import { FiltersButton } from "@/components/site/filters-button";
 import { RememberedReset } from "@/components/site/remembered-list";
+import { changedHref, useWantedUrl } from "@/components/site/wanted-url";
 
 /* The phone's filter sheet is a chunk of its own, loaded on first open. */
 const FilterSheet = dynamic(
@@ -129,25 +128,12 @@ export function BoardControls({
 }: {
 	query: Partial<Record<string, string>>;
 }) {
-	const router = useRouter();
+	const { go: goTo } = useWantedUrl();
 	const [sheetOpen, setSheetOpen] = useState(false);
 	const sheetMounted = useOpenedOnce(sheetOpen);
-	const push = (patch: Record<string, string>) => {
-		const qs = new URLSearchParams(
-			Object.entries(query).filter(
-				(e): e is [string, string] => typeof e[1] === "string"
-			)
-		);
-		for (const [key, value] of Object.entries(patch)) {
-			if (value) {
-				qs.set(key, value);
-			} else {
-				qs.delete(key);
-			}
-		}
-		qs.delete("page");
-		router.push(`/workshop/contracts?${qs.toString()}` as Route);
-	};
+	// A second choice before the list is here keeps the first one.
+	const push = (patch: Record<string, string>) =>
+		goTo((wanted) => changedHref(wanted, patch), { push: true, scroll: true });
 	const go = (key: string, value: string) => push({ [key]: value });
 	const active = FILTER_KEYS.filter((key) => query[key]).length;
 	return (

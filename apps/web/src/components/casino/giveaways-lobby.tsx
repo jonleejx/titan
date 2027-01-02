@@ -11,9 +11,7 @@ import {
 } from "@hype/ui/components/card";
 import { Skeleton } from "@hype/ui/components/skeleton";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { PlusIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api-client";
 import { GIVEAWAYS_ACTIVE_KEY } from "@/lib/live/query-keys";
 import { livePoll } from "@/lib/query-policy";
@@ -23,12 +21,12 @@ import {
 	GIVEAWAYS_ENDED_KEY,
 	refreshEndedGiveaways,
 } from "./giveaways-refresh";
+import { NewGiveawayButton } from "./new-giveaway-button";
 import { NewGiveawayDialog } from "./new-giveaway-dialog";
 import { QueryState, SkeletonList } from "./query-state";
 import type { GiveawayRow } from "./types";
 
 export function GiveawaysLobby({ initial }: { initial: GiveawayRow[] | null }) {
-	const me = useMe();
 	const [open, setOpen] = useState(false);
 	const active = useQuery({
 		initialData: initial ? { items: initial } : undefined,
@@ -56,10 +54,7 @@ export function GiveawaysLobby({ initial }: { initial: GiveawayRow[] | null }) {
 					<CardTitle>Active giveaways</CardTitle>
 					<CardDescription>Ending soonest first.</CardDescription>
 					<CardAction>
-						<Button disabled={!me.data} onClick={() => setOpen(true)} size="sm">
-							<PlusIcon />
-							New giveaway
-						</Button>
+						<NewGiveawayButton onOpen={() => setOpen(true)} />
 					</CardAction>
 				</CardHeader>
 				<CardContent className="px-0">

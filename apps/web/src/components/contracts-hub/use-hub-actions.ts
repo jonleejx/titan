@@ -19,6 +19,7 @@ import { api, errorMessage } from "@/lib/api-client";
 import { formatCredits } from "@/lib/format";
 import { instantView, useInstantSave } from "@/lib/instant-save";
 import { CONTRACTS_HUB_KEY, NEWS_KEY } from "@/lib/live/query-keys";
+import { putAnswer } from "@/lib/page-answer";
 import { toast } from "@/lib/toast";
 
 import { rewardsLine } from "./hub-words";
@@ -103,7 +104,7 @@ export function useHubActions(hub: ContractsHub): HubActions {
 		setPending((list) => [...list, id]);
 		try {
 			const result = await request;
-			queryClient.setQueryData(QUERY_KEY, result.hub);
+			await putAnswer(queryClient, QUERY_KEY, result.hub);
 			done(result);
 		} catch (error) {
 			toast.error(errorMessage(error));
@@ -161,7 +162,7 @@ export function useHubActions(hub: ContractsHub): HubActions {
 				`${HUB}/contracts/${id}/take`,
 				fee ? { fee } : undefined
 			);
-			queryClient.setQueryData(QUERY_KEY, result.hub);
+			await putAnswer(queryClient, QUERY_KEY, result.hub);
 			if (fee) {
 				invalidateMe();
 			}

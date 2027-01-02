@@ -7,6 +7,7 @@ import type {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/api-client";
+import { putAnswer } from "@/lib/page-answer";
 import { livePoll } from "@/lib/query-policy";
 import { toast } from "@/lib/toast";
 
@@ -35,8 +36,8 @@ export function useSaveAutoExchange(onSaved?: () => void) {
 			// A changed rate: show the new one.
 			queryClient.invalidateQueries({ queryKey: KEY });
 		},
-		onSuccess: (view, body) => {
-			queryClient.setQueryData(KEY, view);
+		onSuccess: async (view, body) => {
+			await putAnswer(queryClient, KEY, view);
 			toast.success(
 				body.on ? "Automatic exchange is on" : "Automatic exchange is off"
 			);

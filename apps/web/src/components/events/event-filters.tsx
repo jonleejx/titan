@@ -78,7 +78,9 @@ export function EventFilters({
 	const { going, set, type } = useEventFilters();
 	// A shared link may name a type with no events in this range: keep its chip.
 	const shown = type && !types.includes(type) ? [...types, type] : types;
-	if (!signedIn && shown.length === 0) {
+	// A shared link or a kept choice may ask for it signed out: it can be undone.
+	const hasGoing = signedIn || going;
+	if (!hasGoing && shown.length === 0) {
 		return null;
 	}
 	return (
@@ -87,7 +89,7 @@ export function EventFilters({
 			className="page-bleed -mt-1 flex gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] sm:mx-0 sm:mt-0 sm:flex-wrap sm:overflow-visible sm:p-0"
 			role="toolbar"
 		>
-			{signedIn ? (
+			{hasGoing ? (
 				<FilterChip
 					onClick={() => set("going", going ? null : "1")}
 					pressed={going}
