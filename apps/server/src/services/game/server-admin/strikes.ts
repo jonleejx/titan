@@ -23,6 +23,9 @@ import { type EventCtx, registerEvent, storePayloadAs } from "../core/registry";
 import { actorOf, assertMayBan } from "./bans";
 import { hideIps, hidePayloadIps } from "./ip-bans";
 import { notifyActor, postAdminDiscord } from "./notify";
+import { around } from "./util";
+
+const HOUR_MS = 3_600_000;
 
 /** One strike by hand per player in a while, and a few per actor an hour. */
 async function assertNotTooMany(
@@ -30,9 +33,8 @@ async function assertNotTooMany(
 	actorId: mongoose.Types.ObjectId,
 	targetId: mongoose.Types.ObjectId
 ): Promise<void> {
-	const at = ctx.occurredAt.getTime();
 	const recent = await StrikeModel.exists({
-		createdAt: { $gte: new Date(at - ADMIN_STRIKE_COOLDOWN_SECONDS * 1000) },
+		createdAt: around(ctx.occurredAt, ADMIN_STRIKE_COOLDOWN_SECONDS * 1000),
 		givenById: { $ne: null },
 		removedAt: null,
 		userId: targetId,
@@ -44,7 +46,7 @@ async function assertNotTooMany(
 		);
 	}
 	const given = await StrikeModel.countDocuments({
-		createdAt: { $gte: new Date(at - 3_600_000) },
+		createdAt: around(ctx.occurredAt, HOUR_MS),
 		givenById: actorId,
 		source: "game",
 	}).session(ctx.session);

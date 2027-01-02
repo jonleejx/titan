@@ -7,6 +7,7 @@ import {
 	choiceNote,
 	savedChoices,
 	themeWhy,
+	waitsForAnswer,
 } from "./theme-model";
 
 const NOTHING = { always: "", every: "", next: "", now: "" };
@@ -57,6 +58,31 @@ describe("the choices of a server", () => {
 			["none", "always"],
 			["random", "every"],
 		]);
+	});
+
+	test("says what else goes when a saved one is taken back", () => {
+		const hintOf = (now: string, where: string) =>
+			savedChoices({ always: "night", every: "storm", next: "", now }).find(
+				(choice) => choice.where === where
+			)?.hint;
+		expect(hintOf("sunset", "always")).toContain("until the map ends");
+		expect(hintOf("", "always")).toBeUndefined();
+		expect(hintOf("sunset", "every")).toContain("until the map ends");
+	});
+
+	test("the list waits while one server has not answered", () => {
+		const asked = {
+			answer: null,
+			at: "2026-12-24T00:00:00.000Z",
+			map: "koth_harvest",
+			theme: "auto",
+			where: "every",
+		};
+		const done = { asked: { ...asked, waiting: false } };
+		expect(waitsForAnswer([])).toBe(false);
+		expect(waitsForAnswer([{ asked: null }, done])).toBe(false);
+		const open = { asked: { ...asked, waiting: true } };
+		expect(waitsForAnswer([done, open])).toBe(true);
 	});
 
 	test("warns before a choice that does less or more than it seems", () => {

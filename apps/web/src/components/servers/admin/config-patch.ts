@@ -14,3 +14,7 @@ export function withoutSaved<K extends string>(
 	}
 	return left;
 }
+
+/** The same for one field or switch: undefined when it follows the stored value again. */
+export const unlessSaved = <T>(typed: T | undefined, sent: T): T | undefined =>
+	typed === sent ? undefined : typed;

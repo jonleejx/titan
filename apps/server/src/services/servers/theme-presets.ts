@@ -3,6 +3,7 @@
 // (`!themes` > Customize). They are kept here and every game server fetches
 // them, so a preset works on all of them. After a change the servers are told
 // with `sm_theme presets`; one that is down asks at its next map start.
+import { isDeepStrictEqual } from "node:util";
 import {
 	SERVER_THEME_LOOKS,
 	type ServerThemeLook,
@@ -323,7 +324,8 @@ export async function changeThemePreset(
 		throw notFound("This preset is gone. Somebody may have deleted it.");
 	}
 	const did = [
-		look ? "changed the look of" : "",
+		// The editor on the website always sends the look.
+		look && !isDeepStrictEqual(look, before.look) ? "changed the look of" : "",
 		title && title !== before.title ? "renamed" : "",
 	].filter(Boolean);
 	const to = title && title !== before.title ? ` to "${title}"` : "";

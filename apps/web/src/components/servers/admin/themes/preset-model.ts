@@ -107,6 +107,8 @@ export function lookText(look: ServerThemeLook): string {
 	return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
+/** The game keeps a name in so many bytes; most letters that are not Latin take two. */
+const TITLE_BYTES_MAX = 31;
 const TITLE_MARKS = /^[\p{L}\p{N} '&!.,+-]+$/u;
 
 /** Why a name cannot be used; null = it can. */
@@ -118,7 +120,10 @@ export function titleProblem(title: string): string | null {
 	if (text.length > THEME_PRESET_TITLE_MAX) {
 		return `Use at most ${THEME_PRESET_TITLE_MAX} characters.`;
 	}
-	return TITLE_MARKS.test(text)
-		? null
-		: "Use letters, numbers, spaces and simple marks.";
+	if (!TITLE_MARKS.test(text)) {
+		return "Use letters, numbers, spaces and simple marks.";
+	}
+	return new TextEncoder().encode(text).length > TITLE_BYTES_MAX
+		? "This name is too long for the game. Use a shorter one."
+		: null;
 }

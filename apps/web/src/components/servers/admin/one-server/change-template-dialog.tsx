@@ -170,7 +170,13 @@ function ChangeTemplateForm({
 			return assignment;
 		},
 		leaves: server.templateId,
-		onSaved: onClose,
+		onSaved: () => {
+			// "What it runs on a map", below on the same page.
+			queryClient.invalidateQueries({
+				queryKey: ["servers", "admin", "configs", "result", server.id],
+			});
+			onClose();
+		},
 		saved: next ? `${next.name} picked` : "Template taken off",
 	});
 	const options = [

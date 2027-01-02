@@ -21,6 +21,16 @@ export const givenUpTo = (at: Date) => ({
 	createdAt: { $not: { $gte: new Date(at.getTime() + 1000) } },
 });
 
+/**
+ * Within `ms` of `at`, for the limits of staff events. One that arrives late is
+ * not held up by what came long after it. Both sides count, so sending late
+ * events newest first does not get past a limit.
+ */
+export const around = (at: Date, ms: number) => ({
+	$gte: new Date(at.getTime() - ms),
+	$lte: new Date(at.getTime() + ms),
+});
+
 /** Opaque, deterministic rev of a collection state (count + newest update). */
 export function revOf(count: number, newest: Date | null | undefined): string {
 	return createHash("sha256")

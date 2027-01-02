@@ -24,7 +24,7 @@ import {
 } from "./ip-bans";
 import { postAdminDiscord } from "./notify";
 import { staffRights } from "./roles";
-import { givenUpTo, toUnix } from "./util";
+import { around, givenUpTo, toUnix } from "./util";
 
 const HOUR_MS = 3_600_000;
 
@@ -54,7 +54,7 @@ export function registerIpBanEvents(): void {
 		// IP bans the actor set on the website do not count.
 		const recent = await IpBanModel.countDocuments({
 			bannedById: actor.id,
-			createdAt: { $gte: new Date(ctx.occurredAt.getTime() - HOUR_MS) },
+			createdAt: around(ctx.occurredAt, HOUR_MS),
 			source: "game",
 		}).session(session);
 		if (recent >= ADMIN_BANS_PER_ACTOR_PER_HOUR) {

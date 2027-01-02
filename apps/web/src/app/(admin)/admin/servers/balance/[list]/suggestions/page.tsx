@@ -6,7 +6,7 @@ import type {
 } from "@hype/contracts/balance/suggestions";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { requireAdminRole } from "@/components/admin/require-role";
 import { BalanceBase } from "@/components/balance/balance-base";
@@ -15,7 +15,10 @@ import {
 	suggestionQuery,
 } from "@/components/balance/suggestions/suggestion-list";
 import { SuggestionCard } from "@/components/balance/suggestions/suggestion-parts";
-import { balanceSuggestionsHref } from "@/components/servers/admin/balance/balance-links";
+import {
+	balanceSuggestionsHref,
+	lastSuggestionsHref,
+} from "@/components/servers/admin/balance/balance-links";
 import { BalancePage } from "@/components/servers/admin/balance/balance-page";
 import { SuggestionActions } from "@/components/servers/admin/balance/suggestion-actions";
 import { apiGet } from "@/lib/api";
@@ -48,6 +51,10 @@ export default async function Page({
 		}),
 		apiGet<BalanceLive>(`/api/balance/${list}`),
 	]);
+	const last = lastSuggestionsHref(list, query, result.pages);
+	if (last) {
+		redirect(last);
+	}
 	return (
 		<BalancePage list={list}>
 			<BalanceBase list={list}>

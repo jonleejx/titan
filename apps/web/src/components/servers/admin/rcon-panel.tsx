@@ -95,9 +95,10 @@ export function RconPanel() {
 			toast.error(
 				e instanceof ApiError ? e.message : "Could not queue command"
 			),
-		onSuccess: (res) => {
+		onSuccess: (res, line) => {
 			toast.success(res.message);
-			setCommand("");
+			// What was typed while it was sent stays.
+			setCommand((now) => (now === line ? "" : now));
 			queryClient.invalidateQueries({ queryKey: ADMIN_RCON_KEY });
 		},
 	});

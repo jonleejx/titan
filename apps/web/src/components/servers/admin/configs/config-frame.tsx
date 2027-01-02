@@ -102,7 +102,6 @@ export function ConfigFrame({
 						blocked={edit.dirty}
 						canEdit={canEdit}
 						config={config}
-						onRestored={edit.load}
 					/>
 				</div>
 			</div>

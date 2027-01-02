@@ -17,6 +17,7 @@ import { useFormErrors } from "@/hooks/use-form-errors";
 import { api } from "@/lib/api-client";
 import { errorMessage } from "@/lib/error-message";
 import { toast } from "@/lib/toast";
+import { unlessSaved } from "./config-patch";
 
 /** One whole number of the servers config, with a card and a save button of its own. */
 export function ConfigNumberForm({
@@ -46,15 +47,16 @@ export function ConfigNumberForm({
 	const id = `cfg-${setting}`;
 	const queryClient = useQueryClient();
 	const errors = useFormErrors();
-	const [typed, setTyped] = useState<string | null>(null);
+	const [typed, setTyped] = useState<string>();
 	const text = typed ?? String(value);
 	const save = useMutation({
-		mutationFn: () =>
-			api.put("/api/servers/admin/config", { [setting]: parse(text) }),
+		mutationFn: (sent: string) =>
+			api.put("/api/servers/admin/config", { [setting]: parse(sent) }),
 		onError: (e) => toast.error(errorMessage(e, "Couldn't save")),
-		onSuccess: async () => {
+		onSuccess: async (_answer, sent) => {
 			await queryClient.invalidateQueries({ queryKey });
-			setTyped(null);
+			// Text typed while the save ran stays.
+			setTyped((now) => unlessSaved(now, sent));
 			toast.success("Saved");
 		},
 	});
@@ -64,7 +66,7 @@ export function ConfigNumberForm({
 				<form
 					noValidate
 					onSubmit={errors.onSubmit(
-						() => save.mutate(),
+						() => save.mutate(text),
 						() => ({ [id]: parse(text) === null && hint })
 					)}
 				>
@@ -89,7 +91,7 @@ export function ConfigNumberForm({
 							</Field>
 							<Button
 								busy={save.isPending}
-								disabled={typed === null}
+								disabled={typed === undefined}
 								type="submit"
 							>
 								Save {title.toLowerCase()}

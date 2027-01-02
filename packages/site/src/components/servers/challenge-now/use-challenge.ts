@@ -18,7 +18,8 @@ import { toast } from "@/lib/toast";
 
 import { WANTS_KEY } from "../interested/wants-key";
 import { CHECK_EVERY_MS } from "../queue/queue-model";
-import { isAsked, pingPoints, pingsOf } from "./challenge-model";
+import { rememberWants } from "../queue/queue-storage";
+import { isAsked, pingPoints, pingsOf, wantsNote } from "./challenge-model";
 
 const CHALLENGE_PATH = "/api/servers/challenge";
 const CHALLENGE_QUERY_KEY = ["servers", "challenge"] as const;
@@ -108,7 +109,10 @@ export function useStartChallenge() {
 			} satisfies ChallengeInput),
 		onError: (error) =>
 			toast.error(errorMessage(error, "The server could not be asked.")),
-		onSuccess: (state) => setChallenge(state),
+		onSuccess: (state, { target, wants }) => {
+			rememberWants(wantsNote(target, wants));
+			return setChallenge(state);
+		},
 	});
 }
 

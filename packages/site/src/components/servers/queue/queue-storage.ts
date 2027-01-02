@@ -9,6 +9,7 @@ import { isQueued } from "./queue-model";
 
 const QUEUED = "titan.queue.on";
 const CHALLENGED = "titan.challenge.on";
+const WANTED = "titan.challenge.wants";
 const OPENED = "titan.queue.opened";
 
 /** Private windows may refuse storage: then only the open page knows. */
@@ -41,6 +42,11 @@ export const wasChallenging = (): boolean => read(CHALLENGED) !== null;
 
 export const rememberChallenge = (on: boolean): void =>
 	write(CHALLENGED, on ? "1" : null);
+
+/** What the last request was for: "Try again" asks for the same. */
+export const lastWants = (): string | null => read(WANTED);
+
+export const rememberWants = (note: string | null): void => write(WANTED, note);
 
 export const wasOpened = (matchId: string): boolean => read(OPENED) === matchId;
 

@@ -78,5 +78,8 @@ describe("in words", () => {
 		expect(titleProblem("a")).toContain("at least 2");
 		expect(titleProblem("a".repeat(25))).toContain("at most 24");
 		expect(titleProblem("no; quit")).toContain("simple marks");
+		// 15 Cyrillic letters are 30 bytes, 16 are 32.
+		expect(titleProblem("я".repeat(15))).toBeNull();
+		expect(titleProblem("я".repeat(16))).toContain("too long for the game");
 	});
 });

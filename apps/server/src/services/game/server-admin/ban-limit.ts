@@ -13,10 +13,11 @@ import {
 } from "@hype/game-contract";
 
 import type { EventCtx } from "../core/registry";
+import { around } from "./util";
 
 const HOUR_MS = 3_600_000;
 
-/** In-game bans of the last hour before the event, by one actor or from one server. */
+/** In-game bans within an hour of the event, by one actor or from one server. */
 async function recentBans(
 	ctx: EventCtx,
 	of: { steamId: string } | { serverId: EventCtx["server"]["_id"] }
@@ -26,7 +27,7 @@ async function recentBans(
 		// The event being handled is stored already.
 		_id: { $ne: ctx.gameEventId },
 		class: adminBan.class,
-		occurredAt: { $gte: new Date(at - HOUR_MS) },
+		occurredAt: around(ctx.occurredAt, HOUR_MS),
 		// For the index only: an event arrives at most minutes before its time.
 		receivedAt: { $gte: new Date(at - 2 * HOUR_MS) },
 		status: "applied",

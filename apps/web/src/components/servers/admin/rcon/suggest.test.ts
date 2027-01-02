@@ -6,7 +6,7 @@ import type {
 	RconEntry,
 } from "@hype/contracts/staff-rcon";
 
-import { applySuggestion, suggestRcon } from "./suggest";
+import { applySuggestion, pickedAt, suggestRcon } from "./suggest";
 
 const entry = (name: string, more: Partial<RconEntry> = {}): RconEntry => ({
 	args: "",
@@ -155,6 +155,46 @@ describe("arguments", () => {
 
 	test("numbered choices put in the number", () => {
 		expect(take("sm_move @me ", "3").line).toBe("sm_move @me 3");
+	});
+});
+
+describe("the chosen row", () => {
+	const line = "sm_kick ";
+	const rows = (...names: string[]) =>
+		suggestRcon(line, line.length, CATALOG, {
+			players: names.map((name) => ({ name, steam3: `[U:1:${name.length}]` })),
+			recent: [],
+		}).items;
+	const before = rows("bob", "meanie");
+	const picked = { at: 1, key: before[1]?.key ?? "", line };
+
+	test("stays on the same player when somebody joins or leaves", () => {
+		expect(pickedAt(before, picked, line)).toEqual({ at: 1, gone: false });
+		const joined = rows("anna", "bob", "meanie");
+		expect(pickedAt(joined, picked, line)).toEqual({ at: 2, gone: false });
+		expect(joined[2]?.label).toBe("meanie");
+		expect(pickedAt(rows("meanie"), picked, line)).toEqual({
+			at: 0,
+			gone: false,
+		});
+	});
+
+	test("is gone when that player left, and never becomes another one", () => {
+		expect(pickedAt(rows("bob", "zed"), picked, line)).toEqual({
+			at: -1,
+			gone: true,
+		});
+	});
+
+	test("ends when the line changes", () => {
+		const none = { at: -1, gone: false };
+		expect(pickedAt(before, picked, "sm_kick b")).toEqual(none);
+		expect(pickedAt(before, null, line)).toEqual(none);
+	});
+
+	test("two rows with the same key are two rows", () => {
+		const twins = [{ key: "a" }, { key: "a" }];
+		expect(pickedAt(twins, { at: 1, key: "a", line }, line).at).toBe(1);
 	});
 });
 

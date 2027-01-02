@@ -60,6 +60,14 @@ const DONE_TOAST: Record<RequestAction, string> = {
 	rejected: "Request rejected",
 };
 
+interface Decided {
+	id: string;
+	note: string;
+	status: RequestAction;
+	/** What the page showed when the decision was made. */
+	was: MapRequestStatus;
+}
+
 interface RequestFilters {
 	q: string;
 	sort: string;
@@ -110,30 +118,31 @@ export function MapRequestsView({
 		queryClient.invalidateQueries({ queryKey: MAP_REQUESTS_KEY });
 		queryClient.invalidateQueries({ queryKey: STAFF_QUEUES_KEY });
 	};
+	/** Only the dialog of this decision: another one may be open by now. */
+	const closeDecided = (v: Decided) => {
+		const { target } = decide;
+		if (target?.request.id === v.id && target.decision === v.status) {
+			decide.close();
+		}
+	};
 	const update = useMutation({
-		mutationFn: (v: {
-			id: string;
-			note: string;
-			status: RequestAction;
-			/** What the page showed when the decision was made. */
-			was: MapRequestStatus;
-		}) =>
+		mutationFn: (v: Decided) =>
 			api.patch<StaffMapRequest>(`/api/servers/admin/map-requests/${v.id}`, {
 				note: v.note,
 				status: v.status,
 				was: v.was,
 			}),
-		onError: (error) => {
+		onError: (error, v) => {
 			// Somebody else was first: show what they decided.
 			if (error instanceof ApiError && error.code === "MAP_REQUEST_DECIDED") {
-				decide.close();
+				closeDecided(v);
 				refresh();
 			}
 			toast.error(errorMessage(error, "Could not update the request"));
 		},
 		onSuccess: (_data, v) => {
 			toast.success(DONE_TOAST[v.status]);
-			decide.close();
+			closeDecided(v);
 			refresh();
 		},
 	});

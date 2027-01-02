@@ -11,7 +11,7 @@ export interface DraftEdit<Field extends string> {
 	changed: readonly Field[];
 	dirty: boolean;
 	discard: () => void;
-	/** Somebody else saved in between. */
+	/** A newer version was saved in between: by somebody else, or by going back. */
 	outdated: boolean;
 	problem: string | null;
 	save: { isPending: boolean; mutate: () => void };
@@ -30,7 +30,7 @@ function SaveBar<Field extends string>({
 	const busy = edit.save.isPending;
 	const names = edit.changed.map((field) => fieldNames[field]).join(", ");
 	const problem = edit.outdated
-		? `Somebody else saved this ${noun}. Discard your changes to load the new version, then make them again.`
+		? `A newer version of this ${noun} was saved. Discard your changes to load it, then make them again.`
 		: edit.problem;
 	return (
 		<div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 pb-3 md:bottom-0">

@@ -17,16 +17,15 @@ interface RuleBlocks {
 /**
  * Saves one block of numbers. It goes with the ones the page shows as stored
  * (`rules`), so the server refuses it when somebody changed them meanwhile;
- * the page then reads the new ones and keeps what staff typed.
+ * the page then reads the new ones and keeps what staff typed. What the form
+ * clears after a save goes with its `mutate`: only the form knows what it sent.
  */
 export function useRulesSave<K extends keyof RuleBlocks>({
 	block,
-	onSaved,
 	queryKey,
 	rules,
 }: {
 	block: K;
-	onSaved: () => void;
 	queryKey: readonly string[];
 	rules: RuleBlocks[K];
 }) {
@@ -46,7 +45,6 @@ export function useRulesSave<K extends keyof RuleBlocks>({
 		},
 		onSuccess: async () => {
 			await refresh();
-			onSaved();
 			toast.success("Saved");
 		},
 	});

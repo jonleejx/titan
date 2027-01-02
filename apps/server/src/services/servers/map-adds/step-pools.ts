@@ -54,20 +54,24 @@ export function groupFor(maps: readonly PoolMap[], map: string): string {
 	return best?.[0] ?? "";
 }
 
-/** False when the pool had the map; null when the pool is gone. */
+/** "off": the pool has the map, or its category, switched off. */
+type PoolResult = "added" | "gone" | "had" | "off";
+
 async function addToPool(
 	poolId: string,
 	map: string,
 	log: LogSave
-): Promise<boolean | null> {
+): Promise<PoolResult> {
 	for (let tries = 1; ; tries += 1) {
 		try {
 			// biome-ignore lint/performance/noAwaitInLoops: read again after somebody else's save
 			const pool = await getPool(poolId);
-			if (pool.maps.some((entry) => entry.map.toLowerCase() === map)) {
-				return false;
+			const played = playedMaps(pool);
+			const isMap = (entry: PoolMap) => entry.map.toLowerCase() === map;
+			if (pool.maps.some(isMap)) {
+				return played.some(isMap) ? "had" : "off";
 			}
-			const group = groupFor(playedMaps(pool), map);
+			const group = groupFor(played, map);
 			const added = { group, map, offMissions: [] };
 			await savePool(
 				poolId,
@@ -75,10 +79,10 @@ async function addToPool(
 				{ maps: [...pool.maps, added] },
 				log
 			);
-			return true;
+			return "added";
 		} catch (error) {
 			if (isDomainError(error) && error.status === NOT_FOUND) {
-				return null;
+				return "gone";
 			}
 			const changed = isDomainError(error) && error.code === POOL_CHANGED.code;
 			if (!changed || tries >= SAVE_TRIES) {
@@ -137,28 +141,30 @@ async function addMissions(row: MapAddRow, log: LogSave): Promise<number> {
 export const poolsStep: MapAddStepRun = async (run) => {
 	const { row } = run;
 	// Each save names who added the map, as if done by hand.
-	const log: LogSave = (text, session) =>
-		logStaffAction(row.actor, text, { session });
-	let added = 0;
-	let gone = 0;
+	const log: LogSave = (line, session) =>
+		logStaffAction(row.actor, line, { session });
+	const pools = { added: 0, gone: 0, had: 0, off: 0 };
 	for (const poolId of row.poolIds) {
 		// biome-ignore lint/performance/noAwaitInLoops: stops when staff retried
 		await run.mayGoOn();
 		const result = await addToPool(String(poolId), row.map, log);
-		added += result ? 1 : 0;
-		gone += result === null ? 1 : 0;
+		pools[result] += 1;
 	}
 	await run.mayGoOn();
 	const missions = await addMissions(row, log);
 	if (row.poolIds.length === 0 && missions === 0) {
 		return skipped("No pool was picked.");
 	}
-	const had = row.poolIds.length - added - gone;
-	const parts = [
+	const { added, gone, had, off } = pools;
+	const plays = [
 		added > 0 ? `Added to ${countOf(added, "pool")}` : "",
 		had > 0 ? `${countOf(had, "pool")} had it already` : "",
-		gone > 0 ? `${countOf(gone, "pool")} no longer exists` : "",
 		missions > 0 ? `${countOf(missions, "mission")} switched on` : "",
 	].filter(Boolean);
-	return done(`${parts.join(", ")}, from the next map change.`);
+	const text = [
+		plays.length > 0 ? `${plays.join(", ")}, from the next map change.` : "",
+		off > 0 ? `Switched off in ${countOf(off, "pool")}, so it stays off.` : "",
+		gone > 0 ? `${countOf(gone, "pool")} no longer exists.` : "",
+	];
+	return done(text.filter(Boolean).join(" "));
 };

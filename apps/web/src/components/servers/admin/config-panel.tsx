@@ -83,6 +83,9 @@ export function ConfigPanel() {
 	if (!data) {
 		return <Skeleton className="h-96 w-full" />;
 	}
+	// Text put back to what is stored is no change: a webhook is shown shortened,
+	// and the server refuses that text.
+	const changes = withoutSaved<keyof Config>(patch, data);
 	const value = (key: keyof Config) => patch[key] ?? String(data[key] ?? "");
 	const input = (key: keyof Config, label: string, hint?: string) => (
 		<Field key={key}>
@@ -102,7 +105,8 @@ export function ConfigPanel() {
 					<form
 						onSubmit={(e) => {
 							e.preventDefault();
-							save.mutate(patch);
+							setPatch(changes);
+							save.mutate(changes);
 						}}
 					>
 						<FieldGroup>
@@ -126,7 +130,7 @@ export function ConfigPanel() {
 							)}
 							<Button
 								busy={save.isPending}
-								disabled={Object.keys(patch).length === 0}
+								disabled={Object.keys(changes).length === 0}
 								type="submit"
 							>
 								Save

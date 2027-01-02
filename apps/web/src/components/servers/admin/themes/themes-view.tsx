@@ -103,7 +103,7 @@ function TakeBackButton() {
 		<ConfirmButton
 			busy={everywhere.isPending}
 			confirmLabel="Take back"
-			description="Every server forgets the theme saved for every map, and the ones saved for single maps. A theme that is on until the map ends stays on."
+			description="Every server forgets the theme saved for every map, the ones saved for single maps, and the one that is on until the map ends."
 			onConfirm={() => everywhere.mutate(THEME_AUTO)}
 			title="Take back the saved themes on every server?"
 		>

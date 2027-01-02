@@ -287,6 +287,34 @@ export function suggestRcon(
 	};
 }
 
+/** The row chosen in the list. `line`: a choice ends when the line changes. */
+export interface PickedRow {
+	at: number;
+	key: string;
+	line: string;
+}
+
+/**
+ * Where the chosen row stands now, -1 for none. The list is read again while
+ * it is open and a player who joins or leaves moves its rows, so the choice
+ * follows the row and not its place. `gone`: it is no longer in the list.
+ */
+export function pickedAt(
+	items: readonly Pick<Suggestion, "key">[],
+	picked: PickedRow | null,
+	line: string
+): { at: number; gone: boolean } {
+	if (picked?.line !== line) {
+		return { at: -1, gone: false };
+	}
+	// Two bots with the same name have the same key.
+	const at =
+		items[picked.at]?.key === picked.key
+			? picked.at
+			: items.findIndex((item) => item.key === picked.key);
+	return { at, gone: at === -1 };
+}
+
 /** The line with a suggestion put in, and where the caret goes. */
 export function applySuggestion(
 	line: string,

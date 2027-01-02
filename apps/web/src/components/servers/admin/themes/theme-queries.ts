@@ -25,6 +25,8 @@ import { countLabel } from "@/lib/format";
 import { livePoll } from "@/lib/query-policy";
 import { toast } from "@/lib/toast";
 
+import { waitsForAnswer } from "./theme-model";
+
 export const THEMES_API = "/api/servers/admin/themes";
 export const THEMES_HREF = "/admin/servers/themes" satisfies Route;
 export const themesHref = (id: string) => `${THEMES_HREF}/${id}` as Route;
@@ -48,6 +50,9 @@ const answerPoll = (data: ServerThemeState | undefined) =>
 export const themeServersQuery = queryOptions({
 	queryFn: () => api.get<ServerThemeList>(THEMES_API),
 	queryKey: [...THEMES_KEY, "list"],
+	refetchInterval: livePoll<ServerThemeList>((list) =>
+		waitsForAnswer(list?.items ?? []) ? ANSWER_POLL_MS : false
+	),
 });
 
 export const themePresetsQuery = queryOptions({

@@ -21,12 +21,10 @@ export function ConfigVersionsPanel({
 	blocked,
 	canEdit,
 	config,
-	onRestored,
 }: {
 	blocked: boolean;
 	canEdit: boolean;
 	config: ServerConfig;
-	onRestored: (config: ServerConfig) => void;
 }) {
 	const keep = useKeepConfig();
 	const versions = useQuery(configVersionsQuery(config.key));
@@ -39,7 +37,7 @@ export function ConfigVersionsPanel({
 		onError: (error) =>
 			toast.error(errorMessage(error, "Could not go back to that version")),
 		onSuccess: (saved, version) => {
-			onRestored(saved);
+			// The editor follows the new version, unless staff edited meanwhile.
 			keep(saved);
 			toast.success(`Back to version ${version}`);
 		},

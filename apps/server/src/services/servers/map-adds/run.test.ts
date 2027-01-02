@@ -144,6 +144,20 @@ describe("a map from files", () => {
 		expect((await logMessages())[0]).toContain(`adds map ${MAP}`);
 	});
 
+	test("a pool that has the map switched off does not play it", async () => {
+		const pool = await MapPoolModel.create({
+			maps: [{ map: "koth_viaduct" }, { map: MAP, off: true }],
+			name: "Koth",
+			type: "multimod",
+		});
+		const id = await upload({ poolIds: [String(pool._id)] });
+		await run();
+		expect((await rowOf(id)).steps.pools).toMatchObject({
+			message: "Switched off in 1 pool, so it stays off.",
+			state: "done",
+		});
+	});
+
 	test("the navigation mesh is there before the map", async () => {
 		const nav = new Uint8Array(16);
 		const view = new DataView(nav.buffer);
@@ -402,6 +416,8 @@ describe("the servers", () => {
 			"On 0 of 1 server, 1 on the way."
 		);
 
+		// Retry in the meantime does not make it a server that had the map.
+		await retryMapAdd(id, ACTOR);
 		await RconCommandModel.updateOne(first, {
 			$set: { createdAt: new Date(Date.now() - 2 * 60_000) },
 		});

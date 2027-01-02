@@ -37,6 +37,24 @@ export const isAskedFor = (
 	Boolean(state?.target) &&
 	targetKey(state?.target as PlaceTarget) === targetKey(target);
 
+/**
+ * What a request was for (an `interestedKey`), with its place, as the browser
+ * keeps it: the answers of the server do not say it.
+ */
+export const wantsNote = (
+	target: PlaceTarget,
+	wants: string | undefined
+): string | null => (wants ? `${targetKey(target)}|${wants}` : null);
+
+/** What the last request was for, when it asked for exactly this place. */
+export function wantsAgain(
+	note: string | null,
+	target: PlaceTarget
+): string | undefined {
+	const place = `${targetKey(target)}|`;
+	return note?.startsWith(place) ? note.slice(place.length) : undefined;
+}
+
 /** Can one of our servers run it? Without one there is no button. */
 export const canChallenge = (
 	targets: ChallengeTargets | undefined,

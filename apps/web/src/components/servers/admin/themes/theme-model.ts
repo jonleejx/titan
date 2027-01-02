@@ -53,6 +53,11 @@ export function themeWhy(state: Slots, now = new Date()): string {
 	return chosenWord(state) === THEME_RANDOM ? `Picked at random. ${why}` : why;
 }
 
+/** A server has not answered a choice yet, so its line may still change. */
+export const waitsForAnswer = (
+	servers: readonly Pick<ServerThemeState, "asked">[]
+): boolean => servers.some(({ asked }) => asked?.waiting === true);
+
 export interface SavedChoice {
 	/** Said next to the button that takes it back. */
 	hint?: string;
@@ -71,12 +76,18 @@ export function savedChoices(
 		{ label: "This map, until it ends", theme: state.now, where: "now" },
 		{ label: "The next map only", theme: state.next, where: null },
 		{
+			// The server forgets its choice for the running map with it.
+			...(state.now
+				? {
+						hint: "Taking it back also ends the theme that is on until the map ends.",
+					}
+				: {}),
 			label: "This map, every time it runs",
 			theme: state.always,
 			where: "always",
 		},
 		{
-			hint: "Taking it back also removes what is saved for single maps.",
+			hint: "Taking it back also removes what is saved for single maps, and the theme that is on until the map ends.",
 			label: "Every map on this server",
 			theme: state.every,
 			where: "every",

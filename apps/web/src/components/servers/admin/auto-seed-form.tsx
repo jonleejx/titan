@@ -19,6 +19,7 @@ import {
 import { Input } from "@hype/ui/components/input";
 import { Switch } from "@hype/ui/components/switch";
 import { useState } from "react";
+import { unlessSaved, withoutSaved } from "./config-patch";
 import { ruleProblems } from "./rule-problems";
 import { useRulesSave } from "./use-rules-save";
 
@@ -80,10 +81,6 @@ export function AutoSeedForm({
 	const wrong = ruleProblems(parsed.error);
 	const save = useRulesSave({
 		block: "autoSeed",
-		onSaved: () => {
-			setFlag(undefined);
-			setPatch({});
-		},
 		queryKey,
 		rules,
 	});
@@ -94,7 +91,13 @@ export function AutoSeedForm({
 					onSubmit={(e) => {
 						e.preventDefault();
 						if (parsed.success) {
-							save.mutate(parsed.data);
+							save.mutate(parsed.data, {
+								// What changed while the save ran stays.
+								onSuccess: () => {
+									setFlag((now) => unlessSaved(now, enabled));
+									setPatch((typed) => withoutSaved(typed, patch));
+								},
+							});
 						}
 					}}
 				>
@@ -109,8 +112,11 @@ export function AutoSeedForm({
 								<Switch
 									checked={enabled}
 									id="cfg-autoSeed-enabled"
+									// During a save `rules` is still the old one.
 									onCheckedChange={(on) =>
-										setFlag(on === rules.enabled ? undefined : on)
+										setFlag(
+											on === rules.enabled && !save.isPending ? undefined : on
+										)
 									}
 								/>
 								<FieldLabel htmlFor="cfg-autoSeed-enabled">

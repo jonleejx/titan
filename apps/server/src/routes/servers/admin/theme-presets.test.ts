@@ -172,6 +172,16 @@ describe("presets", () => {
 		expect(logs.at(-1)).toContain(
 			'changed the look of the map theme preset "Dark woods"'
 		);
+		// The editor sends the look also when only the name is another.
+		await send(admin, "PATCH", path, {
+			look: { ...WOODS, light: 1 },
+			title: "Deep woods",
+		});
+		const renamed = (await logMessages()).at(-1);
+		expect(renamed).toContain(
+			'renamed the map theme preset "Dark woods" to "Deep woods"'
+		);
+		expect(renamed).not.toContain("changed the look");
 		const taken = await send(admin, "PATCH", path, { title: "other" });
 		expect(taken.status).toBe(409);
 		expect((await send(admin, "PATCH", path, {})).status).toBe(400);

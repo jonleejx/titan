@@ -125,43 +125,46 @@ export function AddMapPanel({
 				hint="It can be played from the next map change. No server restarts and no game is cut off."
 				title="Add a map"
 			/>
-			<Tabs
-				onValueChange={(value) => {
-					setSource(value === "workshop" ? "workshop" : "upload");
-					setTried(false);
-				}}
-				value={source}
-			>
-				<TabsList className="group-data-horizontal/tabs:h-auto">
-					<TabsTrigger className={TAB} value="upload">
-						Upload files
-					</TabsTrigger>
-					<TabsTrigger className={TAB} value="workshop">
-						Steam Workshop
-					</TabsTrigger>
-				</TabsList>
-				<TabsContent className="pt-2" value="upload">
-					{uploadsReady ? (
-						<MapFilesField
-							files={files}
-							onChange={setFiles}
-							problem={files.length > 0 ? (plan.problem ?? "") : ""}
-						/>
-					) : (
-						<p className="rounded-xl bg-tint px-4 py-6 text-center text-muted-foreground text-sm">
-							Files cannot be uploaded yet: the storage for uploads is not set
-							up.
-						</p>
-					)}
-				</TabsContent>
-				<TabsContent className="pt-2" value="workshop">
-					<WorkshopField pick={workshop} showMissing={tried} />
-				</TabsContent>
-			</Tabs>
-			<div className="space-y-2">
-				<h3 className="font-semibold text-sm">Where it goes</h3>
-				<PlacesField onChange={setPlaces} places={places} />
-			</div>
+			{/* Adding empties the form, so nothing is filled in while it is sent. */}
+			<fieldset className="min-w-0 space-y-5" disabled={create.isPending}>
+				<Tabs
+					onValueChange={(value) => {
+						setSource(value === "workshop" ? "workshop" : "upload");
+						setTried(false);
+					}}
+					value={source}
+				>
+					<TabsList className="group-data-horizontal/tabs:h-auto">
+						<TabsTrigger className={TAB} value="upload">
+							Upload files
+						</TabsTrigger>
+						<TabsTrigger className={TAB} value="workshop">
+							Steam Workshop
+						</TabsTrigger>
+					</TabsList>
+					<TabsContent className="pt-2" value="upload">
+						{uploadsReady ? (
+							<MapFilesField
+								files={files}
+								onChange={setFiles}
+								problem={files.length > 0 ? (plan.problem ?? "") : ""}
+							/>
+						) : (
+							<p className="rounded-xl bg-tint px-4 py-6 text-center text-muted-foreground text-sm">
+								Files cannot be uploaded yet: the storage for uploads is not set
+								up.
+							</p>
+						)}
+					</TabsContent>
+					<TabsContent className="pt-2" value="workshop">
+						<WorkshopField pick={workshop} showMissing={tried} />
+					</TabsContent>
+				</Tabs>
+				<div className="space-y-2">
+					<h3 className="font-semibold text-sm">Where it goes</h3>
+					<PlacesField onChange={setPlaces} places={places} />
+				</div>
+			</fieldset>
 			<div className="flex flex-wrap items-center gap-3">
 				<Button
 					busy={create.isPending}

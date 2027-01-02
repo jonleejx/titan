@@ -19,6 +19,7 @@ import {
 import { Input } from "@hype/ui/components/input";
 import { Switch } from "@hype/ui/components/switch";
 import { useState } from "react";
+import { unlessSaved, withoutSaved } from "./config-patch";
 import { ruleProblems } from "./rule-problems";
 import { useRulesSave } from "./use-rules-save";
 
@@ -72,8 +73,6 @@ export function WelcomeBoostForm({
 	const [flags, setFlags] = useState<Partial<Record<FlagKey, boolean>>>({});
 	const enabled = flags.enabled ?? rules.enabled;
 	const creditsOn = flags.creditsOn ?? rules.creditsOn;
-	const turn = (key: FlagKey) => (on: boolean) =>
-		setFlags((f) => ({ ...f, [key]: on === rules[key] ? undefined : on }));
 	const [patch, setPatch] = useState<Partial<Record<NumberKey, string>>>({});
 	const text = (key: NumberKey) => patch[key] ?? String(rules[key]);
 	const parsed = welcomeBoostRulesSchema.safeParse({
@@ -89,13 +88,15 @@ export function WelcomeBoostForm({
 	const wrong = ruleProblems(parsed.error);
 	const save = useRulesSave({
 		block: "welcomeBoost",
-		onSaved: () => {
-			setFlags({});
-			setPatch({});
-		},
 		queryKey,
 		rules,
 	});
+	// During a save `rules` is still the old one.
+	const turn = (key: FlagKey) => (on: boolean) =>
+		setFlags((f) => ({
+			...f,
+			[key]: on === rules[key] && !save.isPending ? undefined : on,
+		}));
 	return (
 		<Card>
 			<CardContent>
@@ -103,7 +104,16 @@ export function WelcomeBoostForm({
 					onSubmit={(e) => {
 						e.preventDefault();
 						if (parsed.success) {
-							save.mutate(parsed.data);
+							save.mutate(parsed.data, {
+								// What changed while the save ran stays.
+								onSuccess: () => {
+									setFlags((now) => ({
+										creditsOn: unlessSaved(now.creditsOn, creditsOn),
+										enabled: unlessSaved(now.enabled, enabled),
+									}));
+									setPatch((typed) => withoutSaved(typed, patch));
+								},
+							});
 						}
 					}}
 				>

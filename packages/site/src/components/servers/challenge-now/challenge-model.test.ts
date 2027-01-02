@@ -17,6 +17,8 @@ import {
 	pingPoints,
 	pingsOf,
 	waitingWords,
+	wantsAgain,
+	wantsNote,
 } from "./challenge-model";
 
 const DECOY = {
@@ -72,6 +74,30 @@ describe("the button", () => {
 		expect(isAskedFor(state(), { ...DECOY, map: "MVM_Decoy" })).toBe(true);
 		expect(isAskedFor(state(), { ...DECOY, mission: "mvm_decoy" })).toBe(false);
 		expect(isAskedFor(state({ state: "expired" }), DECOY)).toBe(false);
+	});
+});
+
+describe("trying again", () => {
+	const RULE = {
+		gamemodes: { any: [], none: [] },
+		kind: "rule" as const,
+		maps: {
+			any: [{ match: "exact" as const, pattern: "mvm_decoy" }],
+			none: [],
+		},
+	};
+	const CONTRACT = "contract:665f00000000000000000001";
+
+	test("asks for the same contract or record again", () => {
+		expect(wantsAgain(wantsNote(RULE, CONTRACT), RULE)).toBe(CONTRACT);
+		const record = "record:mvm_decoy/mvm_decoy_advanced";
+		expect(wantsAgain(wantsNote(DECOY, record), DECOY)).toBe(record);
+	});
+
+	test("says nothing for another place, or when nothing was said", () => {
+		expect(wantsAgain(wantsNote(RULE, CONTRACT), DECOY)).toBeUndefined();
+		expect(wantsNote(RULE, undefined)).toBeNull();
+		expect(wantsAgain(null, RULE)).toBeUndefined();
 	});
 });
 

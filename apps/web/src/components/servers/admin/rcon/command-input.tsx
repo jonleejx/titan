@@ -16,7 +16,13 @@ import {
 import { isComposing, isSubmitEnter } from "@/lib/keys";
 
 import { useRconSuggestions } from "./rcon-queries";
-import { applySuggestion, type Suggestion, suggestRcon } from "./suggest";
+import {
+	applySuggestion,
+	type PickedRow,
+	pickedAt,
+	type Suggestion,
+	suggestRcon,
+} from "./suggest";
 import { SuggestionList, suggestionId } from "./suggestion-list";
 
 const ARROWS: Partial<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
@@ -59,7 +65,7 @@ export function CommandInput({
 	// Closed by Esc or by running the line; typing opens it again.
 	const [closed, setClosed] = useState(false);
 	const [composing, setComposing] = useState(false);
-	const [picked, setPicked] = useState({ at: NONE, line: "" });
+	const [picked, setPicked] = useState<PickedRow | null>(null);
 	/** Where the caret goes once a suggestion is in the box. */
 	const caretNext = useRef<number | null>(null);
 	const { catalog, context } = useRconSuggestions(serverId);
@@ -83,8 +89,13 @@ export function CommandInput({
 	);
 	const items = found?.items ?? [];
 	const shown = found !== null && (items.length > 0 || found.usage !== null);
-	const active =
-		picked.line === value ? Math.min(picked.at, items.length - 1) : NONE;
+	const { at: active, gone } = pickedAt(items, picked, value);
+	/** The chosen row left the open list: its key must not run or take another. */
+	const lost = found !== null && gone;
+	const choose = (at: number) => {
+		const item = items[at];
+		setPicked(item ? { at, key: item.key, line: value } : null);
+	};
 
 	useLayoutEffect(() => {
 		if (caretNext.current !== null && box.current) {
@@ -104,7 +115,7 @@ export function CommandInput({
 		const next = applySuggestion(value, item);
 		caretNext.current = next.caret;
 		setCaret(next.caret);
-		setPicked({ at: NONE, line: next.line });
+		setPicked(null);
 		// A whole earlier line is ready to run: nothing is left to suggest.
 		setClosed(item.kind === "recent");
 		onValueChange(next.line);
@@ -113,7 +124,7 @@ export function CommandInput({
 	/** An arrow key moves in the list, or opens one that was closed. */
 	const move = (step: number): boolean => {
 		if (items.length > 0) {
-			setPicked({ at: nextRow(active, items.length, step), line: value });
+			choose(nextRow(active, items.length, step));
 			return true;
 		}
 		setClosed(false);
@@ -121,6 +132,10 @@ export function CommandInput({
 	};
 	/** Tab moves on to the button when it has nothing to complete. */
 	const complete = (): boolean => {
+		if (lost) {
+			setPicked(null);
+			return true;
+		}
 		const item = items[active] ?? (found?.word ? items[0] : undefined);
 		if (!item || applySuggestion(value, item).line === value) {
 			return false;
@@ -130,6 +145,10 @@ export function CommandInput({
 	};
 	/** Enter puts in the chosen row; with none chosen the line runs. */
 	const enter = (): boolean => {
+		if (lost) {
+			setPicked(null);
+			return true;
+		}
 		const item = items[active];
 		if (item) {
 			pick(item);
@@ -204,7 +223,7 @@ export function CommandInput({
 					listId={listId}
 					onHover={(at) => {
 						if (at !== active) {
-							setPicked({ at, line: value });
+							choose(at);
 						}
 					}}
 					onPick={pick}

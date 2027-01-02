@@ -10,6 +10,7 @@ import {
 import type { App } from "../../../app";
 import { createSimServer, type SimServer } from "../testing/sim";
 import {
+	backdate,
 	banPayload,
 	heartbeat,
 	MOD,
@@ -34,9 +35,10 @@ beforeEach(resetServerAdmin);
 const send = async (
 	sim: SimServer,
 	type: string,
-	payload: Record<string, unknown>
+	payload: Record<string, unknown>,
+	occurredAt = sim.now()
 ) => {
-	const row = sim.emit(type, MOD, payload);
+	const row = sim.emit(type, MOD, payload, { occurredAt });
 	return resultOf(sim, await sim.flush(), row);
 };
 
@@ -154,5 +156,52 @@ describe("the hourly limit of in-game bans", () => {
 			message: "Too many IP bans by this actor",
 			status: "rejected",
 		});
+	});
+});
+
+describe("a ban from 3 hours ago that comes in only now", () => {
+	test("bans given long after it do not count, those around it do", async () => {
+		const sim = await staffed(app);
+		await backdate(4 * HOUR_MS);
+		const at = sim.now() - 3 * 3600;
+		await bannedInGame(sim, 0);
+		const first = await send(sim, "admin.ban", banPayload(), at);
+		expect(first.status).toBe("applied");
+		await GameEventModel.deleteMany({ installId: "earlier" });
+		// Half an hour after it.
+		await bannedInGame(sim, 2.5 * HOUR_MS);
+		expect(await send(sim, "admin.ban", banPayload(), at)).toMatchObject({
+			code: "RATE_LIMITED",
+			status: "rejected",
+		});
+	});
+
+	test("of someone who had just joined and banned again since", async () => {
+		const sim = await staffed(app);
+		await backdate(3 * HOUR_MS + 60_000);
+		await bannedInGame(sim, 0, MOD, 1);
+		const at = sim.now() - 3 * 3600;
+		const late = await send(sim, "admin.ban", banPayload(), at);
+		expect(late.status).toBe("applied");
+		expect(await BanModel.countDocuments({ steamId: PLAYER })).toBe(1);
+	});
+
+	test("an IP ban too", async () => {
+		const sim = await staffed(app);
+		await backdate(4 * HOUR_MS);
+		const bannedById = await userIdOf(MOD);
+		await IpBanModel.insertMany(
+			upToLimit((i) => ({
+				bannedById,
+				createdAt: new Date(),
+				expiresAt: new Date(Date.now() + HOUR_MS),
+				ip: `192.0.2.${100 + i}`,
+				reason: "Ban evasion",
+				source: "game" as const,
+			}))
+		);
+		const at = sim.now() - 3 * 3600;
+		const late = await send(sim, "admin.ip.ban", ipBan("192.0.2.10"), at);
+		expect(late.status).toBe("applied");
 	});
 });

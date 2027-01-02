@@ -6,6 +6,7 @@ import { BanModel, NotificationModel, StrikeModel } from "@hype/db";
 import type { App } from "../../../app";
 import { getActiveBan } from "../../core/bans";
 import {
+	backdate,
 	MOD,
 	OTHER,
 	PLAYER,
@@ -86,6 +87,38 @@ describe("admin.strike", () => {
 			status: "rejected",
 		});
 		expect(await StrikeModel.countDocuments({ steamId: PLAYER })).toBe(1);
+	});
+
+	test("one from hours ago counts, whatever the player got since", async () => {
+		const sim = await staffed(app);
+		await backdate(4 * 3_600_000);
+		const [userId, givenById] = await Promise.all([
+			userIdOf(PLAYER),
+			userIdOf(MOD),
+		]);
+		await StrikeModel.create({
+			createdAt: new Date(),
+			givenById,
+			reason: "Later",
+			source: "website",
+			steamId: PLAYER,
+			userId,
+		});
+		const at = sim.now() - 3 * 3600;
+		const late = async (occurredAt: number) => {
+			const row = sim.emit("admin.strike", MOD, payload(), { occurredAt });
+			return resultOf(sim, await sim.flush(), row);
+		};
+		expect(await late(at)).toMatchObject({
+			result: { active: 2 },
+			status: "applied",
+		});
+		// The same incident, on either side of the first one.
+		for (const again of [at - 60, at + 300]) {
+			// biome-ignore lint/performance/noAwaitInLoops: the server sends them one after the other
+			expect(await late(again)).toMatchObject({ code: "STRIKE_TOO_SOON" });
+		}
+		expect(await StrikeModel.countDocuments({ steamId: PLAYER })).toBe(2);
 	});
 
 	test("the third bans for good, past the 7-day cap of in-game bans", async () => {

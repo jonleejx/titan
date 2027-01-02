@@ -18,7 +18,7 @@ import { CONFIGS_API, configQuery, useKeepConfig } from "./config-queries";
 /**
  * The edit of one config. `config` is the newest saved version known to the
  * page: without unsaved changes the editor follows it; with unsaved changes
- * they stay, and `outdated` says somebody else saved in between.
+ * they stay, and `outdated` says a newer version was saved in between.
  */
 export function useConfigDraft(config: ServerConfig) {
 	const keep = useKeepConfig();
@@ -70,8 +70,6 @@ export function useConfigDraft(config: ServerConfig) {
 		draft,
 		/** Change the draft with a pure edit from ./config-draft. */
 		edit: (change: (old: ConfigDraft) => ConfigDraft) => setDraft(change),
-		/** Replace the editor's content: after a restore. */
-		load,
 		outdated: refused || (dirty && config.revision > base.revision),
 		problem: dirty ? draftProblem(draft, base.kind) : null,
 		save,

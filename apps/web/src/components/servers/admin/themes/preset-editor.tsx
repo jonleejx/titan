@@ -404,6 +404,12 @@ export function PresetEditor({
 }) {
 	const { data, error, refetch } = useQuery(themePresetsQuery);
 	const preset = data?.items.find((one) => one.name === name) ?? null;
+	// Deleted by somebody else while the form is open: the mix stays, as a new one.
+	const [opened, setOpened] = useState(false);
+	if (preset && !opened) {
+		setOpened(true);
+	}
+	const gone = name !== null && !preset;
 	const page = (content: ReactNode) => (
 		<StaffPage
 			actions={
@@ -435,7 +441,7 @@ export function PresetEditor({
 			)
 		);
 	}
-	if (name !== null && !preset) {
+	if (gone && !opened) {
 		return page(
 			<EmptyState
 				hint="Somebody may have deleted it."
@@ -444,5 +450,14 @@ export function PresetEditor({
 			/>
 		);
 	}
-	return page(<PresetForm from={from} preset={preset} />);
+	return page(
+		<>
+			{gone ? (
+				<p className="text-sm text-warning" role="alert">
+					Somebody deleted this preset. Save your mix to keep it as a new one.
+				</p>
+			) : null}
+			<PresetForm from={from} preset={preset} />
+		</>
+	);
 }

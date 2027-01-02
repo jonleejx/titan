@@ -1,5 +1,10 @@
 // Shared helpers of the server-admin test suites (test-only; never imported by the app).
-import { type mongoose, UserModel } from "@hype/db";
+import {
+	GameEventModel,
+	GamePresenceModel,
+	type mongoose,
+	UserModel,
+} from "@hype/db";
 import type { EventResult } from "@hype/game-contract";
 
 import type { App } from "../../../app";
@@ -120,6 +125,16 @@ export async function staffed(
 	await sim.flush();
 	await setSiteRole(MOD, "mod");
 	return sim;
+}
+
+/**
+ * As if everyone joined `ms` ago and the server sent nothing since: an event
+ * from after that can come in now, as from the queue of an offline server.
+ */
+export async function backdate(ms: number): Promise<void> {
+	const at = new Date(Date.now() - ms);
+	await GamePresenceModel.updateMany({}, { $set: { startedAt: at } });
+	await GameEventModel.updateMany({}, { $set: { occurredAt: at } });
 }
 
 /** An `admin.ban` payload by the mod against `target`. */

@@ -103,8 +103,9 @@ const CLOSES: ReadonlySet<string> = new Set<MapRequestStatus>([
 /**
  * Tells the player staff's decision in the conversation: the note is a staff
  * reply, "rejected" and "done" close it, reopening the request reopens it. The
- * same decision saved twice is told once. Stored in the transaction of the
- * decision; the caller runs the answer, if any, once that is committed.
+ * same decision saved twice is told once, and so is a note the next decision
+ * keeps. Stored in the transaction of the decision; the caller runs the answer,
+ * if any, once that is committed.
  */
 export async function postMapDecision(
 	{
@@ -122,7 +123,8 @@ export async function postMapDecision(
 ): Promise<AfterCommit | null> {
 	const note = after.reviewNote ?? "";
 	const changed = before.status !== after.status;
-	if (!(ticketId && (changed || note !== (before.reviewNote ?? "")))) {
+	const newNote = note !== (before.reviewNote ?? "");
+	if (!(ticketId && (changed || newNote))) {
 		return null;
 	}
 	const { records } = await storeOfId(ticketId, session);
@@ -140,7 +142,7 @@ export async function postMapDecision(
 		await setStatus(TICKET_STATUS.open);
 		return null;
 	}
-	if (note) {
+	if (note && newNote) {
 		const reply = await storeTicketReply(thread.number, actor, note, {
 			asStaff: true,
 			close,

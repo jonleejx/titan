@@ -41,9 +41,9 @@ import {
 } from "./staff-list-parts";
 
 const ALL = "all";
-/** The list is synced from the plugins at each deploy (titantf/titan#103). */
+/** Synced from the plugins at each deploy and once a day (titantf/titan#103). */
 const COMMANDS_INTRO =
-	"The commands players read on the Commands page, synced from the plugins at every deploy. Edits made here last until the next deploy.";
+	"The commands players read on the Commands page, synced from the plugins at every deploy and once a day. Edits made here last until the next sync.";
 
 /** Address bar state of the page (values equal to these are left out of it). */
 const DEFAULTS = { cat: ALL, q: "", sort: "name" };
@@ -261,7 +261,7 @@ export function CommandsAdmin({ canEdit }: { canEdit: boolean }) {
 			{deleting.target ? (
 				<ConfirmDialog
 					confirmLabel="Delete command"
-					description="Removes it from the Commands page until the next deploy, which lists every command the plugins register again. The command itself keeps working in game."
+					description="Removes it from the Commands page until the next sync (every deploy and once a day), which lists every command the plugins register again. The command itself keeps working in game."
 					destructive
 					onConfirm={() => deleting.target && remove.mutate(deleting.target)}
 					onOpenChange={deleting.setOpen}

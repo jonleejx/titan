@@ -403,6 +403,8 @@ export async function startMapAdd(
 /**
  * POST /map-adds/:id/retry: what failed or waits is due again now; steps and
  * servers that are done stay done. A server that was offline is asked again.
+ * One that waits keeps its command: asked as if for the first time, it would
+ * say that it had the map already.
  */
 export async function retryMapAdd(
 	id: string,
@@ -419,7 +421,7 @@ export async function retryMapAdd(
 		)
 	);
 	const servers = row.servers.map((server) =>
-		server.state === "done"
+		server.state === "done" || server.state === "waiting"
 			? server
 			: {
 					commandId: null,

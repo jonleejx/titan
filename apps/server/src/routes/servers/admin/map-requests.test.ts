@@ -406,6 +406,17 @@ describe("map requests: the conversation (#1629)", () => {
 		expect((await thread(number)).status).toBe(TICKET_STATUS.open);
 	});
 
+	test("done with the note of the acceptance closes it, told once", async () => {
+		const { number, request: row } = await sent();
+		const note = "Going into rotation this week.";
+		await decide(row._id, { note, status: "accepted" });
+		await decide(row._id, { note, status: "done" });
+		expect(await thread(number)).toEqual({
+			replies: [{ message: note, staff: true }],
+			status: TICKET_STATUS.closed,
+		});
+	});
+
 	test("the second of two decisions is refused and never told", async () => {
 		const { number, request: row } = await sent();
 		await decide(row._id, { status: "accepted", was: "open" });

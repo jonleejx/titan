@@ -14,13 +14,18 @@ import { useParty } from "../party/use-party";
 import { BottomBar, ConnectBar, LeaveButton } from "../queue/connect-bar";
 import { useTellsPlace } from "../queue/queue-bar";
 import { isQueued } from "../queue/queue-model";
-import { rememberChallenge, wasChallenging } from "../queue/queue-storage";
+import {
+	lastWants,
+	rememberChallenge,
+	wasChallenging,
+} from "../queue/queue-storage";
 import { useServerQueue } from "../queue/use-queue";
 import {
 	challengeNews,
 	endedWords,
 	isAsked,
 	waitingWords,
+	wantsAgain,
 } from "./challenge-model";
 import {
 	useChallenge,
@@ -69,7 +74,13 @@ function EndedBar({
 					<Button
 						busy={start.isPending}
 						className="flex-1"
-						onClick={() => start.mutate({ target, title: state.title })}
+						onClick={() =>
+							start.mutate({
+								target,
+								title: state.title,
+								wants: wantsAgain(lastWants(), target),
+							})
+						}
 					>
 						Try again
 					</Button>
