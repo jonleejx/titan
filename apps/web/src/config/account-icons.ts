@@ -1,4 +1,5 @@
 import {
+	AwardIcon,
 	BookOpenIcon,
 	CircleHelpIcon,
 	CreditCardIcon,
@@ -43,6 +44,7 @@ export const ACCOUNT_ICONS: Readonly<Record<string, LucideIcon>> = {
 	"/billing": CreditCardIcon,
 	"/brand": PaletteIcon,
 	"/commands": TerminalIcon,
+	"/contributors": AwardIcon,
 	"/formatting": TypeIcon,
 	"/helpers": HandHeartIcon,
 	"/history": HistoryIcon,

@@ -8,10 +8,18 @@
 /** `titan#3444`, `titan@0b46bbb2` (a commit) or a full address. */
 export type Source = string;
 
+/** An update on titan.tf/updates that has the work in it. Its slug never changes. */
+export interface ContributorUpdate {
+	slug: string;
+	title: string;
+}
+
 export interface ContributorWork {
 	/** The game mode or the part of titan.tf. */
 	area: string;
 	sources: Source[];
+	/** The updates that brought it, which then name the person. */
+	updates?: ContributorUpdate[];
 	what: string;
 }
 
@@ -36,6 +44,19 @@ export interface Maker {
 
 const from = (repo: string, numbers: number[]): Source[] =>
 	numbers.map((number) => `${repo}#${number}`);
+
+const SUBTITLES: ContributorUpdate = {
+	slug: "patch-2-1-65-machine-attacks-subtitles-2020-03-06",
+	title: "Patch 2.1.65: Machine Attacks Subtitles",
+};
+const PETDEX: ContributorUpdate = {
+	slug: "update-of-27-december-2026-12-27",
+	title: "Pet expeditions and the Petdex",
+};
+const NEW_YEAR: ContributorUpdate = {
+	slug: "update-of-1-january-2027-01-01",
+	title: "Reactions on posts, and guild-only events and trades",
+};
 
 export const CONTRIBUTORS: readonly Contributor[] = [
 	{
@@ -68,6 +89,12 @@ export const CONTRIBUTORS: readonly Contributor[] = [
 				sources: ["titan#6333", "titan#6857", "titan@901ff65d"],
 				what: "Market Gardener, Conniver's Kunai, Sticky Jumper and more weapons and bosses",
 			},
+			{
+				area: "Freak Fortress",
+				sources: ["titan#6298", "titan@d45d8087", "titan@ccaf2b9e"],
+				updates: [NEW_YEAR],
+				what: "Ideas that were built: sniper rifles outline the boss, the Disciplinary Action gives crits, a stab with the Kunai gives health",
+			},
 		],
 	},
 	{
@@ -78,6 +105,12 @@ export const CONTRIBUTORS: readonly Contributor[] = [
 			{
 				area: "Game servers",
 				sources: ["titan#1590", "titan@3d18431f"],
+				updates: [
+					{
+						slug: "easier-menus-and-commands-in-game-2026-12-24",
+						title: "Easier menus and commands in game",
+					},
+				],
 				what: "The !help menu with seven pages",
 			},
 			{
@@ -121,6 +154,7 @@ export const CONTRIBUTORS: readonly Contributor[] = [
 						5186,
 					]
 				),
+				updates: [PETDEX],
 				what: "Found faults that are fixed now: loot nobody could pick up, Legends that could not attack, models that made players invisible and more",
 			},
 			{
@@ -131,6 +165,21 @@ export const CONTRIBUTORS: readonly Contributor[] = [
 			{
 				area: "Ideas",
 				sources: from("titan", [794, 1141, 1225, 1385, 1386, 1664, 3577, 5446]),
+				updates: [
+					{
+						slug: "send-your-screenshots-to-we-are-titan-2026-12-25",
+						title: "Send your screenshots to We Are Titan",
+					},
+					{
+						slug: "send-videos-to-the-we-are-titan-wall-2026-12-25",
+						title: "Send videos to the We Are Titan wall",
+					},
+					{
+						slug: "the-outpost-has-its-own-place-with-item-prices-2026-12-26",
+						title: "The Outpost has its own place, with item prices",
+					},
+					PETDEX,
+				],
 				what: "Ideas that were built: more room on the Photo Wall, Donor and Backer medals, more for the idle server and guild quests",
 			},
 		],
@@ -150,6 +199,7 @@ export const CONTRIBUTORS: readonly Contributor[] = [
 			{
 				area: "Multi-Mod",
 				sources: ["titan#6320"],
+				updates: [NEW_YEAR],
 				what: "Asked for a test of every mode on every map, which found faults that are fixed now",
 			},
 			{
@@ -181,6 +231,7 @@ export const CONTRIBUTORS: readonly Contributor[] = [
 			{
 				area: "Machine Attacks",
 				sources: from("Machine-Attacks-Subtitles", [17, 24, 25, 26]),
+				updates: [SUBTITLES],
 				what: "Better English for the whole story",
 			},
 			{
@@ -198,6 +249,7 @@ export const CONTRIBUTORS: readonly Contributor[] = [
 			{
 				area: "Machine Attacks",
 				sources: from("Machine-Attacks-Subtitles", [1, 18, 19, 20, 21, 22, 23]),
+				updates: [SUBTITLES],
 				what: "Better English for Episodes 7, 11, 12, 12b, 13, 16 and 16b",
 			},
 		],
@@ -391,6 +443,25 @@ export function sourceLinks(sources: readonly Source[]) {
 		last = number === undefined ? "" : repo;
 		return { href, label: short ? `#${number}` : label };
 	});
+}
+
+/** Everybody whose work is in an update. */
+export const contributorsOfUpdate = (slug: string): Contributor[] =>
+	CONTRIBUTORS.filter(({ work }) =>
+		work.some(({ updates }) => updates?.some((item) => item.slug === slug))
+	);
+
+/** One row for each thing, with everybody who made it. */
+export function makersByWork() {
+	const rows = new Map<string, Maker[]>();
+	for (const maker of MAKERS) {
+		rows.set(maker.what, [...(rows.get(maker.what) ?? []), maker]);
+	}
+	return [...rows].map(([what, makers]) => ({
+		makers,
+		sources: [...new Set(makers.map(({ source }) => source))],
+		what,
+	}));
 }
 
 export const githubProfile = ({ github }: Pick<Contributor, "github">) =>

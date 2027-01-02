@@ -61,6 +61,7 @@ export const ACCOUNT_MENU_HREFS: {
 			EXTERNAL_LINKS.steamGroup,
 			"/apply",
 			"/brand",
+			"/contributors",
 		],
 		id: "titan",
 		title: "More from Titan",

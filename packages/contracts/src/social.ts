@@ -310,6 +310,15 @@ export interface PlayerCards {
 	players: Record<string, PlayerCard>;
 }
 
+/**
+ * `GET /api/social/contributors`: the player cards of the people of
+ * contributors.ts who show their GitHub link on their profile.
+ */
+export interface ContributorPlayers {
+	/** By GitHub account id. */
+	players: Record<string, PlayerCard>;
+}
+
 /** One row of `GET /api/social/profiles/:steamId/sessions` (cursor page). */
 export interface ProfileSession {
 	endedAt: string;

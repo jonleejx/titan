@@ -15,7 +15,7 @@ import { cached } from "../stats/cache";
 
 const CACHE_MS = 60_000;
 
-const toPlayerCard = (card: UserCard): PlayerCard => ({
+export const toPlayerCard = (card: UserCard): PlayerCard => ({
 	avatar: card.avatar,
 	badge: card.badge
 		? { kind: card.badge, label: USER_BADGE_LABELS[card.badge] }

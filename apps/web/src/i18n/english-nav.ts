@@ -68,6 +68,7 @@ export const NAV_MESSAGES: readonly string[] = [
 	"Contact support",
 	"Contract market",
 	"Contracts",
+	"Contributors",
 	"Could not sign out. Check your connection and try again.",
 	"Countries",
 	"Country ranks",

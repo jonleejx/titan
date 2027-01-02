@@ -2,8 +2,7 @@
 import {
 	CONTRIBUTORS,
 	githubProfile,
-	MAKERS,
-	type Maker,
+	makersByWork,
 	type Source,
 	sourceLinks,
 } from "../../packages/contracts/src/contributors";
@@ -14,15 +13,10 @@ const links = (sources: Source[]) => sourceLinks(sources).map(link).join(", ");
 
 /** One line for each thing, with everybody who made it. */
 function makerLines(): string[] {
-	const byWork = new Map<string, Maker[]>();
-	for (const maker of MAKERS) {
-		byWork.set(maker.what, [...(byWork.get(maker.what) ?? []), maker]);
-	}
-	return [...byWork].map(([what, makers]) => {
+	return makersByWork().map(({ makers, sources, what }) => {
 		const names = makers.map(({ href, name }) =>
 			href ? link({ href, label: name }) : name
 		);
-		const sources = [...new Set(makers.map(({ source }) => source))];
 		return `- ${names.join(", ")}: ${what} (${links(sources)})`;
 	});
 }

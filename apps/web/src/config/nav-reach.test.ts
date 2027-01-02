@@ -87,8 +87,7 @@ describe("site navigation", () => {
 		).toEqual(MARKET_PAGES.map((page) => [page.title, page.href, page.auth]));
 		// The Gems exchange is the Bank (#1335).
 		expect(findNavLink("/gems")).toBeUndefined();
-		// An empty trade offer, Daily contracts and the Cart are in the command
-		// palette only (#1334).
+		// The palette alone has an empty offer, Daily contracts and the Cart (#1334).
 		const paletteOnly = primaryNav
 			.flatMap((item) => deep(item.children))
 			.filter((child) => child.paletteOnly)
@@ -387,6 +386,7 @@ describe("site navigation", () => {
 			"https://steamcommunity.com/groups/titantf",
 			"/apply",
 			"/brand",
+			"/contributors",
 		]);
 		// The landing for signed-in players (#452); signed out, `/` is the landing.
 		const about = findNavLink("/about");

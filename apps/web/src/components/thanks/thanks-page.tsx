@@ -202,6 +202,9 @@ export function ThanksPage({
 					<Pill href={GATHERING.eventPath} tone="snow">
 						The gathering's event page
 					</Pill>
+					<Pill href="/contributors" tone="snow">
+						Who helped build Titan
+					</Pill>
 					<Pill href={EXTERNAL_LINKS.discord} tone="snow">
 						Join the Discord
 					</Pill>

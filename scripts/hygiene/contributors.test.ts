@@ -6,9 +6,11 @@ import { join } from "node:path";
 
 import {
 	CONTRIBUTORS,
+	contributorsOfUpdate,
 	MAKERS,
 	sourceLink,
 } from "../../packages/contracts/src/contributors";
+import { UPDATE_SLUG_RE } from "../../packages/contracts/src/updates-limits";
 import { contributorsPage } from "../contributors/page";
 
 const ROOT = join(import.meta.dir, "..", "..");
@@ -17,6 +19,18 @@ const ADDRESS = /^https:\/\/[\w.-]+\/\S+$/;
 test("CONTRIBUTORS.md is up to date: bun scripts/contributors/write.ts", () => {
 	const page = readFileSync(join(ROOT, "CONTRIBUTORS.md"), "utf8");
 	expect(page.replaceAll("\r\n", "\n")).toBe(contributorsPage());
+});
+
+test("an update names the people whose work is in it", () => {
+	const updates = CONTRIBUTORS.flatMap(({ work }) =>
+		work.flatMap((item) => item.updates ?? [])
+	);
+	expect(updates.length).toBeGreaterThan(0);
+	for (const { slug } of updates) {
+		expect(slug).toMatch(UPDATE_SLUG_RE);
+		expect(contributorsOfUpdate(slug).length).toBeGreaterThan(0);
+	}
+	expect(contributorsOfUpdate("no-such-update")).toEqual([]);
 });
 
 test("everybody is listed once, and every line has a source", () => {

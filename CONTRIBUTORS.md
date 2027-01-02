@@ -9,6 +9,7 @@ Thank you to everybody who made titan.tf better. Each line links to the work. So
 - **Freak Fortress:** Ullapool Caber, a stronger Epic Scout, and more weapons and bosses after a playtest ([#4449](https://github.com/titantf/titan/issues/4449), [#4687](https://github.com/titantf/titan/issues/4687), [#4710](https://github.com/titantf/titan/issues/4710), [baaeba5d](https://github.com/titantf/titan/commit/baaeba5d))
 - **Freak Fortress:** Health and rage of the bosses, Saxton Hale's damage and twelve weapons ([#5091](https://github.com/titantf/titan/issues/5091), [#5319](https://github.com/titantf/titan/issues/5319), [826c8224](https://github.com/titantf/titan/commit/826c8224))
 - **Freak Fortress:** Market Gardener, Conniver's Kunai, Sticky Jumper and more weapons and bosses ([#6333](https://github.com/titantf/titan/issues/6333), [#6857](https://github.com/titantf/titan/issues/6857), [901ff65d](https://github.com/titantf/titan/commit/901ff65d))
+- **Freak Fortress:** Ideas that were built: sniper rifles outline the boss, the Disciplinary Action gives crits, a stab with the Kunai gives health ([#6298](https://github.com/titantf/titan/issues/6298), [d45d8087](https://github.com/titantf/titan/commit/d45d8087), [ccaf2b9e](https://github.com/titantf/titan/commit/ccaf2b9e))
 
 ### [Jun](https://github.com/jun01px2021-study)
 

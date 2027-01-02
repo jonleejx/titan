@@ -22,7 +22,7 @@ import { linkCardRoutes } from "./social/link-cards";
 import { messageRoutes } from "./social/messages";
 import { newsRoutes } from "./social/news";
 import { pageMentionRoutes } from "./social/page-mentions";
-import { playerCardRoutes } from "./social/players";
+import { contributorPlayerRoutes, playerCardRoutes } from "./social/players";
 import { postAwardRoutes } from "./social/post-awards";
 import { postExtraRoutes } from "./social/post-extras";
 import { profileBackgroundRoutes } from "./social/profile-background";
@@ -85,6 +85,7 @@ export const socialRoutes = new Hono<AppEnv>()
 	// Likes and comment counts of the posts on screen (#1567).
 	.route("/counts", countRoutes)
 	.route("/levels", levelRoutes)
+	.route("/contributors", contributorPlayerRoutes)
 	.route("/players", playerCardRoutes)
 	.route("/streaks", streakRoutes)
 	// Staff console posts manager (mod and up).

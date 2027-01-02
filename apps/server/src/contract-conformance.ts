@@ -106,6 +106,7 @@ import type {
 	SteamGroupStatus,
 } from "@hype/contracts/progression";
 import type {
+	ContributorPlayers,
 	LevelTags,
 	PlayerCards,
 	PlayStreaks,
@@ -355,6 +356,7 @@ export type ContractConformance = [
 	Expect<Check<Json<"/social/levels", "$get">, LevelTags>>,
 	Expect<Check<Json<"/social/posts/:id/poll/vote", "$post">, PollView>>,
 	Expect<Check<Json<"/social/players", "$get">, PlayerCards>>,
+	Expect<Check<Json<"/social/contributors", "$get">, ContributorPlayers>>,
 	Expect<Check<Json<"/social/streaks", "$get">, PlayStreaks>>,
 	// stats
 	Expect<

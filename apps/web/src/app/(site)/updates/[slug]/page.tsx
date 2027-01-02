@@ -21,6 +21,7 @@ import {
 	entryContents,
 } from "@/components/updates/entry-content";
 import { EntryHero } from "@/components/updates/entry-hero";
+import { EntryPeople } from "@/components/updates/entry-people";
 import { EntryReactions } from "@/components/updates/entry-reactions";
 import { kindClass } from "@/components/updates/update-card";
 import { apiGetPublicForPage, apiGetPublicOrNull } from "@/lib/api";
@@ -120,6 +121,7 @@ export default async function UpdateEntryPage({ params }: Props) {
 						{long ? <EntryContentsFold headings={headings} /> : null}
 						<EntryContent entry={entry} html={html} />
 						<EntryMore entry={entry} />
+						<EntryPeople slug={entry.slug} />
 						<EntrySource entry={entry} />
 						<EntryNeighbours entry={entry} />
 						{entry.postId ? (

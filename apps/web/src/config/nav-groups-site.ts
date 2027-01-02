@@ -1,4 +1,5 @@
 import {
+	AwardIcon,
 	BookOpenIcon,
 	BotIcon,
 	ChartColumnIcon,
@@ -106,6 +107,11 @@ export const siteNavGroups: NavGroup[] = [
 				href: "/brand",
 				icon: PaletteIcon,
 				title: "Brand kit",
+			},
+			{
+				href: "/contributors",
+				icon: AwardIcon,
+				title: "Contributors",
 			},
 		],
 		title: "Servers",
