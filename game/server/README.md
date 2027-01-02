@@ -145,7 +145,7 @@ player; admin and console downloads are announced to everyone.
 The map that was chosen is the map that loads (titantf/titan#714). In this order: an admin's change
 (`sm_map`, the admin menu, `changelevel`), then the newest of a map vote (also RTV) and
 `sm_setnextmap`, then the first nomination when no vote used it, then the rotation (maps that are not
-on disk are skipped). `titan-mapfetch` does this on every server, with the stock map vote and with UMC
+on disk, and Christmas maps [outside their season](CHRISTMAS-MAPS.md), are skipped). `titan-mapfetch` does this on every server, with the stock map vote and with UMC
 (UMC keeps its nominations and groups to itself).
 
 After a won MvM mission TF2 asks for `mvm_decoy` on every tick, and SourceMod puts the next map in only

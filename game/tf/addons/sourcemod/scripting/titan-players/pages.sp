@@ -40,7 +40,7 @@ enum struct SitePage
 static SitePage g_SitePages[] =
 {
 	{ "", "/advent", "Advent calendar", "", PageGroup_Season, 1201, 1225 },
-	{ "", "/secret-santa", "Secret Santa", "", PageGroup_Season, 1201, 123 },
+	{ "", "/secret-santa", "Secret Santa", "", PageGroup_Season, 1201, 102 },
 	{ "", "/calendar", "Calendar", "", PageGroup_Season, 0, 0 },
 
 	{ "", "/shop", "Shop", "", PageGroup_Shop, 0, 0 },
@@ -228,6 +228,10 @@ static bool Pages_Offered(int page)
 {
 	int year, month, day, hour, minute, weekday;
 	Titan_UtcParts(GetTime(), year, month, day, hour, minute, weekday);
+	if (g_SitePages[page].from == 1201 && !Titan_ChristmasAt(GetTime()))
+	{
+		return false; // Christmas ends at an hour of its last day
+	}
 	return Pages_InSeason(g_SitePages[page].from, g_SitePages[page].to, month * 100 + day);
 }
 

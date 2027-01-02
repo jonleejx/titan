@@ -22,6 +22,7 @@ along with this plugin.  If not, see <http://www.gnu.org/licenses/>.
 #include <sourcemod>
 #include <umc-core>
 #include <umc_utils>
+#include <umc_season>
 #include <umc-endvote>
 
 #undef REQUIRE_PLUGIN
@@ -839,6 +840,7 @@ bool:ReloadMapcycle()
 		map_kv = INVALID_HANDLE;
 	}
 	umc_mapcycle = GetMapcycle();
+	UMC_DropChristmas(umc_mapcycle, INVALID_HANDLE, true); //titan (#6997)
 
 	return umc_mapcycle != INVALID_HANDLE;
 }
@@ -1327,6 +1329,8 @@ public StartMapVote()
 	new clients[MAXPLAYERS+1];
 	new numClients;
 	GetClientsWithFlags(flags, clients, sizeof(clients), numClients);
+
+	UMC_DropChristmas(umc_mapcycle, map_kv, false); //titan (#6997): the season may have ended on this map
 
 	//Start the UMC vote.
 	new bool:result = UMC_StartVote(

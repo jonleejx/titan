@@ -12,7 +12,7 @@ enum Season
 	Season_AprilFools
 }
 
-/** Legacy date windows (titan/stock/event.sp): Christmas 25 Nov – 5 Jan, April Fools 1 – 8 Apr. */
+/** Christmas is the season of common/christmas.inc (#6997); April Fools the legacy 1 – 8 Apr (titan/stock/event.sp). */
 stock bool Season_IsActive(Season season)
 {
 	char buffer[8];
@@ -24,7 +24,7 @@ stock bool Season_IsActive(Season season)
 	{
 		case Season_Christmas:
 		{
-			return (month == 11 && day >= 25) || month == 12 || (month == 1 && day <= 5);
+			return Titan_ChristmasAt(GetTime());
 		}
 		case Season_AprilFools:
 		{

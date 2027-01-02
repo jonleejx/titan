@@ -72,7 +72,7 @@ void Test_EventChristmas()
 	{
 		return;
 	}
-	AssertStrEq("the season", g_sEventDetailWhen[at], "25 Nov - 5 Jan");
+	AssertStrEq("the season", g_sEventDetailWhen[at], "1 Dec - 2 Jan");
 	// The fog is there all season; the snowy nights are Christmas week (titan-seasonal Theme_WeekWindow).
 	AssertTrue("fog, no dates of its own", StrContains(g_sEventDetailChanges[at], "- Winter Fog\n") != -1);
 	AssertTrue("snowy nights", StrContains(g_sEventDetailChanges[at], "- Snowy Nights (24 - 31 Dec)") != -1);

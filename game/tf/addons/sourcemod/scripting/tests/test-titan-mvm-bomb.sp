@@ -26,8 +26,8 @@ public void OnPluginStart()
 
 void Test_BombLook()
 {
-	AssertTrue("5 January, first wave: the gift", Wave_BombLook(true, false) == BombLook_Holiday);
-	AssertTrue("5 January, next wave: still the gift", Wave_BombLook(true, true) == BombLook_Holiday);
-	AssertTrue("6 January, same map: the bomb again", Wave_BombLook(false, true) == BombLook_Own);
+	AssertTrue("2 January 15:59, first wave: the gift", Wave_BombLook(true, false) == BombLook_Holiday);
+	AssertTrue("2 January 15:59, next wave: still the gift", Wave_BombLook(true, true) == BombLook_Holiday);
+	AssertTrue("2 January 16:00, same map: the bomb again", Wave_BombLook(false, true) == BombLook_Own);
 	AssertTrue("no holiday, never changed: left alone", Wave_BombLook(false, false) == BombLook_Keep);
 }

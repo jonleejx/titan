@@ -156,7 +156,7 @@ static bool Tips_IsOpen(const char[] key)
 
 /**
  * Reads the tags in front of a tip. Mode tags: one match is enough (none: every
- * server). {{cmd:}}, {{map:}}, {{file:}}, {{date:}}, {{open:}} and {{not:}} must all hold.
+ * server). {{cmd:}}, {{map:}}, {{file:}}, {{date:}}, {{season:}}, {{open:}} and {{not:}} must all hold.
  * `text` is where the tip's own text starts.
  */
 static bool Tips_Applies(const char[] tip, int &text)
@@ -170,6 +170,7 @@ static bool Tips_Applies(const char[] tip, int &text)
 		else if (strncmp(tag, "map:", 4) == 0) ok = ok && Chat_MapContains(tag[4]);
 		else if (strncmp(tag, "file:", 5) == 0) ok = ok && FileExists(tag[5]);
 		else if (strncmp(tag, "date:", 5) == 0) ok = ok && Tips_DateMatches(tag[5]);
+		else if (strncmp(tag, "season:", 7) == 0) ok = ok && StrEqual(tag[7], "christmas") && Season_IsActive(Season_Christmas);
 		else if (strncmp(tag, "open:", 5) == 0) ok = ok && Tips_IsOpen(tag[5]);
 		else if (strncmp(tag, "not:", 4) == 0) ok = ok && !Tips_ModeTag(tag[4]);
 		else

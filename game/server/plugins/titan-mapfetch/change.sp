@@ -243,6 +243,7 @@ public void Frame_NextmapReady(any data)
 			SetNextMap(next);
 		}
 	}
+	Season_Nextmap();
 	g_bNextKept = true;
 	WhyText(g_NextWhy, g_sNextBy, text, sizeof(text));
 	LogMessage("map started: %s, next map: %s (%s)", g_sCurrent, g_sNext, text);

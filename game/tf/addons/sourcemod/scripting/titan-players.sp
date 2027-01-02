@@ -46,6 +46,7 @@
 #include <titan/common/format>
 #include <titan/common/fit>
 #include <titan/common/chat>
+#include <titan/common/christmas>
 #include <titan/common/connect>
 #include <titan/common/time>
 #include <titan/common/zone>

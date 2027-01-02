@@ -63,6 +63,7 @@
 #include <titan/common/aot-side>
 #include <titan/common/campaign>
 #include <titan/common/chat>
+#include <titan/common/christmas>
 #include <titan/version>
 #include <titan/hidden>
 #include <titan/nopay>
@@ -274,6 +275,7 @@ public void OnLibraryRemoved(const char[] name)
 public void OnMapStart()
 {
 	Calendar_Refresh();
+	Calendar_LogChristmas("");
 	TitanSpots_OnMapStart();
 	Halloween_OnMapStart();
 	Spells_OnMapStart();

@@ -23,6 +23,7 @@
 //     {{map:<text>}}       the map name has <text>
 //     {{file:<path>}}      the server has that file (path from the tf folder)
 //     {{date:MMDD-MMDD}}   server date in that window (may wrap the new year)
+//     {{season:christmas}} in the Christmas season (common/christmas.inc)
 //     {{open:<key>}}       that is open on the site now: applications for a
 //                          position, or withdrawals from the gem bank
 //                          (keys: bootstrap section `applications`)
@@ -176,7 +177,7 @@ char g_sTips[][] =
 	"Type `/events` to browse events, and `/news` to read and like the latest updates.",
 	"{{cmd:sm_invite}}Invite a friend with `/invite`. A new player types it too and picks who invited them. Once they play, you both get 5,000 gems.",
 	"{{cmd:sm_ragdoll}}Type `/ragdoll` to pick how your body looks when you die, and those of your kills.",
-	"{{date:1125-0105}}Type `/snow` to turn snow and fog on or off for you.",
+	"{{season:christmas}}Type `/snow` to turn snow and fog on or off for you.",
 	"%ARCADE%",
 	"{{MA}}Type `/ma` for Machine Attacks help.",
 	"{{cmd:sm_drums}}The Pyro has two dances of its own: air drums with `/drums` and the Disco Reach with `/disco`.",

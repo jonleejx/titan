@@ -23,6 +23,7 @@ along with this plugin.  If not, see <http://www.gnu.org/licenses/>.
 #include <profiler>
 #include <umc-core>
 #include <umc_utils>
+#include <umc_season>
 
 #define NOMINATE_ADMINFLAG_KEY "nominate_flags"
 
@@ -240,6 +241,7 @@ public Action:OnPlayerChat(client, const String:command[], argc)
 			if (next != -1)
 			{
 				BreakString(text[next], arg, sizeof(arg));
+				UMC_DropChristmas(umc_mapcycle, map_kv, false); //titan (#6997): the season may have ended on this map
 
 				//Get the selected map.
 				decl String:groupName[MAP_LENGTH], String:nomGroup[MAP_LENGTH];
@@ -335,6 +337,7 @@ bool:ReloadMapcycle()
 		map_kv = INVALID_HANDLE;
 	}
 	umc_mapcycle = GetMapcycle();
+	UMC_DropChristmas(umc_mapcycle, INVALID_HANDLE, true); //titan (#6997)
 
 	return umc_mapcycle != INVALID_HANDLE;
 }
@@ -372,6 +375,7 @@ public Action:Command_Nominate(client, args)
 			decl String:arg[MAP_LENGTH];
 			GetCmdArg(1, arg, sizeof(arg));
 			TrimString(arg);
+			UMC_DropChristmas(umc_mapcycle, map_kv, false); //titan (#6997): the season may have ended on this map
 
 			//Get the selected map.
 			decl String:groupName[MAP_LENGTH], String:nomGroup[MAP_LENGTH];
@@ -477,6 +481,7 @@ bool:DisplayNominationMenu(client)
 //server stood still for it (titantf/titan#5833).
 Handle:TimedNominationMenu(client, bool:groups, const String:cat[]=INVALID_GROUP)
 {
+	UMC_DropChristmas(umc_mapcycle, map_kv, false); //titan (#6997): the season may have ended on this map
 	new Handle:timer = CreateProfiler();
 	StartProfiling(timer);
 	new Handle:menu = groups ? BuildTieredNominationMenu(client) : BuildNominationMenu(client, cat);

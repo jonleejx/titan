@@ -1,6 +1,8 @@
 // titan-mvm: shared state, cached settings, the holiday calendar (bootstrap
-// `seasonal.active.*`, overridden by titan-seasonal's `titan_force_holiday`)
-// and MvM helpers.
+// `seasonal.active.*` and Christmas by the clock, overridden by titan-seasonal's
+// `titan_force_holiday`) and MvM helpers.
+
+#include <titan/common/christmas>
 
 native int AOT_GetHumanTeam(); // Attack on Teufort: the side all humans play in its team mode, 0 in its other modes
 
@@ -13,7 +15,6 @@ bool g_bLowPerformance[MAXPLAYERS + 1]; // is not sent the fire of charged robot
 
 bool g_bAprilFools;
 bool g_bHalloween;
-bool g_bChristmas;
 
 void Mvm_ResetClient(int client)
 {
@@ -116,12 +117,17 @@ void Holiday_Load()
 	{
 		g_bAprilFools = forced == 3 || forced == 4;
 		g_bHalloween = forced == 7 || forced == 8;
-		g_bChristmas = forced >= 9 && forced <= 11;
 		return;
 	}
 	g_bAprilFools = Holiday_Server("aprilFools");
 	g_bHalloween = Holiday_Server("halloween");
-	g_bChristmas = Holiday_Server("christmas");
+}
+
+/** Christmas is by the clock (#6997), so it ends on a running map too; a forced holiday goes first. */
+bool Holiday_Christmas()
+{
+	int forced = Holiday_Forced();
+	return forced >= 1 ? forced >= 9 && forced <= 11 : Titan_ChristmasAt(GetTime());
 }
 
 bool Mvm_MapContains(const char[] needle)

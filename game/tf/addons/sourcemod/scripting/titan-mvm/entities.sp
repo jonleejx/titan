@@ -42,7 +42,7 @@ void Entities_OnCreated(int entity, const char[] classname)
 public void Hook_CurrencySpawn(int entity)
 {
 	SDKUnhook(entity, SDKHook_SpawnPost, Hook_CurrencySpawn);
-	if (!(g_bAprilFools || g_bHalloween || g_bChristmas) || GetEntProp(entity, Prop_Send, "m_bDistributed") != 0)
+	if (!(g_bAprilFools || g_bHalloween || Holiday_Christmas()) || GetEntProp(entity, Prop_Send, "m_bDistributed") != 0)
 	{
 		return;
 	}
@@ -58,7 +58,7 @@ public void Hook_CurrencySpawn(int entity)
 	{
 		strcopy(model, sizeof(model), g_sCashHalloween[GetRandomInt(0, sizeof(g_sCashHalloween) - 1)]);
 	}
-	if (g_bChristmas)
+	if (Holiday_Christmas())
 	{
 		strcopy(model, sizeof(model), g_sCashChristmas[GetRandomInt(0, sizeof(g_sCashChristmas) - 1)]);
 	}

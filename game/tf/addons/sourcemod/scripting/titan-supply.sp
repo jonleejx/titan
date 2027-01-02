@@ -47,6 +47,7 @@
 #include <titan/common/format>
 #include <titan/common/plural>
 #include <titan/common/chat>
+#include <titan/common/christmas>
 #include <titan/common/utc>
 #include <titan/events/economy>
 #include <titan/supply>

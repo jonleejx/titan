@@ -30,6 +30,8 @@
 //
 // Maps on hold (titan-mapfetch/held.sp, titantf/titan#1453) are refused with the reason, whoever asks.
 //
+// Christmas maps are in the rotation and the votes only in their season (titan-mapfetch/cycle.sp, titantf/titan#6997).
+//
 // Workshop maps (titan-mapfetch/workshop.sp, titantf/titan#719) are never fetched from FastDL: a
 // command that names one by its map name runs again with its Workshop id, and the game downloads it. A change
 // to one waits until it is here.
@@ -48,6 +50,7 @@
 #include <titan/version>
 #include <sdktools>
 #include <ripext>
+#include <titan/common/christmas>
 #include <titan/common/map-trial>
 #include <titan/common/tag>
 #undef REQUIRE_PLUGIN
@@ -74,6 +77,7 @@ ArrayList g_hCycle;          // maps of the mapcycle: the only names a player ma
 float g_fNextPlayerFetch[MAXPLAYERS + 1];
 char g_sCurrent[MAP_LEN];
 
+#include "titan-mapfetch/cycle.sp"
 #include "titan-mapfetch/state.sp"
 #include "titan-mapfetch/queue.sp"
 #include "titan-mapfetch/held.sp"
@@ -103,6 +107,7 @@ public void OnPluginStart()
 	AddCommandListener(Listen_Nominate, "sm_nominate");
 	RegAdminCmd("sm_fetchmap", Command_FetchMap, ADMFLAG_CHANGEMAP, "sm_fetchmap <map>: download a map (FastDL, or the Steam Workshop for a Workshop map) without changing to it");
 	Workshop_Start();
+	Season_Start();
 }
 
 public void OnMapStart()
@@ -112,6 +117,7 @@ public void OnMapStart()
 	g_sVoted[0] = '\0';
 	Workshop_MapStart();
 	NextmapMapStart();
+	Season_MapStart();
 }
 
 public void OnConfigsExecuted()
@@ -125,42 +131,6 @@ public void OnConfigsExecuted()
 public void OnClientDisconnect(int client)
 {
 	g_fNextPlayerFetch[client] = 0.0;
-}
-
-// The mapcycle file (mapcyclefile, written by setup.sh from /etc/titan/mapcycle.txt).
-static void LoadCycle()
-{
-	g_hCycle.Clear();
-	char file[PLATFORM_MAX_PATH], path[PLATFORM_MAX_PATH], line[256];
-	ConVar cv = FindConVar("mapcyclefile");
-	if (cv != null)
-	{
-		cv.GetString(file, sizeof(file));
-	}
-	if (file[0] == '\0' || StrContains(file, "..") != -1)
-	{
-		strcopy(file, sizeof(file), "mapcycle.txt");
-	}
-	FormatEx(path, sizeof(path), "cfg/%s", file);
-	File f = OpenFile(path, "r", true);
-	if (f == null)
-	{
-		return;
-	}
-	while (f.ReadLine(line, sizeof(line)))
-	{
-		int cut = StrContains(line, "//");
-		if (cut != -1)
-		{
-			line[cut] = '\0';
-		}
-		TrimString(line);
-		if (ValidName(line))
-		{
-			g_hCycle.PushString(line);
-		}
-	}
-	delete f;
 }
 
 // True when map is in the mapcycle (any letter case); canon gets the mapcycle's own spelling, so

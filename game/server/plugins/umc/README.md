@@ -28,6 +28,8 @@ The map vote, nominate and rtv of the x1000 Hub (`TITAN_HUB_PLUGINS` with `umc-c
   that is not on the disk the game looks through all of its maps, and can answer with another map of a similar name.
 - Maps that are not on the server's disk can be voted, nominated and picked (titantf/titan#2544): `titan-mapfetch`
   downloads the winner. Upstream drops them.
+- Christmas maps are in the vote and the nominations only in the Christmas season (titantf/titan#6997): `include/umc_season.inc` takes
+  them out of the list in `umc-endvote.sp`, `umc-rockthevote.sp` and `umc-nominate.sp`. Staff can still pick one.
 - What staff do with the map category of the admin menu and the `sm_` map commands goes to the staff log with `LogAction`
   (titantf/titan#2661), and the menu says when nothing changed and why (titantf/titan#2662). Upstream only writes its own log.
 - `umc-core.sp` keeps more than one nomination of a player on a server with a high boost level (titantf/titan#6311):

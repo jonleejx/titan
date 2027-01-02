@@ -170,7 +170,7 @@ void FetchCycle()
 	}
 }
 
-// The rotation's next map that is on disk and not on hold, after map.
+// The rotation's next map that is on disk, not on hold and in season, after map.
 bool NextInCycle(const char[] map, char[] next, int maxlen)
 {
 	int count = g_hCycle.Length, at = -1;
@@ -185,7 +185,7 @@ bool NextInCycle(const char[] map, char[] next, int maxlen)
 	for (int i = 1; i <= count; i++)
 	{
 		g_hCycle.GetString((at + i) % count, next, maxlen);
-		if (!StrEqual(next, map, false) && !StrEqual(next, g_sCurrent, false) && !NeedsFetch(next) && HeldAt(next) == -1)
+		if (!StrEqual(next, map, false) && !StrEqual(next, g_sCurrent, false) && !NeedsFetch(next) && HeldAt(next) == -1 && !OutOfSeason(next))
 		{
 			return true;
 		}
@@ -206,7 +206,7 @@ bool Nominated(char[] map, int maxlen)
 	for (int i = 0; i < maps.Length && !found; i++)
 	{
 		maps.GetString(i, map, maxlen);
-		found = IsMapValid(map) && HeldAt(map) == -1;
+		found = IsMapValid(map) && HeldAt(map) == -1 && !OutOfSeason(map);
 	}
 	delete maps;
 	return found;

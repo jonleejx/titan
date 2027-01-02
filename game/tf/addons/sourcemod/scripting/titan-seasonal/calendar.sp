@@ -5,18 +5,20 @@
 // through `titan_force_holiday` (legacy TitanEvent values: 1 lunar,
 // 2 valentines, 3 April Fools, 4 April Fools phase 1, 5 Rick May, 6 birthday,
 // 7 Halloween, 8 Halloween phase 1, 9 Christmas, 10 Christmas phase 1,
-// 11 Christmas phase 2; 0 / -1 = follow the calendar). titan-mvm reads the cvar too.
-
+// 11 Christmas phase 2; 0 / -1 = follow the calendar). Christmas is by the clock here (common/christmas.inc, #6997).
 // The Holiday enum, its bootstrap keys and the forced groups are in pure.sp.
 
 bool g_bHoliday[Holiday_Count];
 ConVar g_cvForceHoliday;
+static bool s_bChristmas; // the season when we last looked
 
 void Calendar_Init()
 {
 	g_cvForceHoliday = CreateConVar("titan_force_holiday", "0", "Force a holiday on this server (legacy TitanEvent value, 0 = calendar)");
 	g_cvForceHoliday.AddChangeHook(OnForceHolidayChanged);
 	RegAdminCmd("sm_fh", Command_ForceHoliday, ADMFLAG_CONFIG, "Force a holiday: sm_fh <0-11>");
+	s_bChristmas = Titan_ChristmasAt(GetTime());
+	CreateTimer(10.0, Timer_ChristmasTurn, _, TIMER_REPEAT);
 }
 
 public void OnForceHolidayChanged(ConVar convar, const char[] oldValue, const char[] newValue)
@@ -45,6 +47,43 @@ void Calendar_Refresh()
 		Holiday_ActivePath(view_as<Holiday>(i), path, sizeof(path));
 		g_bHoliday[i] = g_bApi && TitanAPI_GetServerInt(path, value) && value != 0;
 	}
+	// Not the bootstrap's: a server can keep that for hours, and starts without it while the API is down.
+	int year, month, day, hour, minute, weekday, now = GetTime();
+	Titan_UtcParts(now, year, month, day, hour, minute, weekday);
+	bool christmas = Titan_ChristmasAt(now), first = month == 12 && day < 10;
+	g_bHoliday[Holiday_Christmas] = christmas;
+	g_bHoliday[Holiday_ChristmasPhase1] = christmas && first;
+	g_bHoliday[Holiday_ChristmasPhase2] = christmas && !first;
+}
+
+/** One line at each map start and when the season turns: the proof that a server follows it (#6997). */
+void Calendar_LogChristmas(const char[] prefix)
+{
+	char text[128];
+	Titan_ChristmasText(GetTime(), text, sizeof(text));
+	int forced = g_cvForceHoliday.IntValue;
+	if (forced >= 1)
+	{
+		LogMessage("%sChristmas season: %s (titan_force_holiday %d decides on this server)", prefix, text, forced);
+		return;
+	}
+	LogMessage("%sChristmas season: %s", prefix, text);
+}
+
+/** The season starts or ends while a map runs: snow, fog, hats and music follow at once, not at the next map. */
+public Action Timer_ChristmasTurn(Handle timer)
+{
+	bool christmas = Titan_ChristmasAt(GetTime());
+	if (christmas != s_bChristmas)
+	{
+		s_bChristmas = christmas;
+		Calendar_LogChristmas("turned now. ");
+		Calendar_Refresh();
+		Calendar_ApplyCvars();
+		Weather_Refresh();
+		SpawnTrack_Log();
+	}
+	return Plugin_Continue;
 }
 
 /** Legacy core.sp cvars: tf_birthday on the birthday month, Halloween potions and skeleton mobs in Halloween. */

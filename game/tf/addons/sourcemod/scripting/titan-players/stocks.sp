@@ -27,7 +27,7 @@ static const char g_sSeasonNames[][] =
 // Lunar New Year has other days each year: lunar_pure.sp.
 static const char g_sSeasonDates[][] =
 {
-	"", "10 - 24 Feb", "1 - 8 Apr", "8 Apr - 31 May", "1 - 31 Aug", "1 Oct - 7 Nov", "25 Nov - 5 Jan"
+	"", "10 - 24 Feb", "1 - 8 Apr", "8 Apr - 31 May", "1 - 31 Aug", "1 Oct - 7 Nov", "1 Dec - 2 Jan"
 };
 
 stock void Season_Name(Season season, char[] out, int maxlen)
@@ -75,7 +75,7 @@ stock bool Season_IsActive(Season season)
 		case Season_RickMay: return (month == 4 && day >= 8) || month == 5;
 		case Season_Birthday: return month == 8;
 		case Season_Halloween: return month == 10 || (month == 11 && day <= 7);
-		case Season_Christmas: return (month == 11 && day >= 25) || month == 12 || (month == 1 && day <= 5);
+		case Season_Christmas: return Titan_ChristmasAt(GetTime());
 	}
 	return false;
 }
@@ -93,7 +93,7 @@ stock bool Season_IsUpcoming(Season season)
 		case Season_RickMay: return month == 4 && day >= 15;
 		case Season_Birthday: return month == 7 && day >= 15;
 		case Season_Halloween: return month == 9 && day >= 15;
-		case Season_Christmas: return month == 11 && day < 25;
+		case Season_Christmas: return month == 11 && day >= 15;
 	}
 	return false;
 }

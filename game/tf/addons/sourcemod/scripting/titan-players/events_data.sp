@@ -42,7 +42,7 @@ char g_sEventDetailWhen[][] =
 	"8 Apr - 31 May",
 	"1 - 31 Aug",
 	"1 Oct - 7 Nov",
-	"25 Nov - 5 Jan",
+	"1 Dec - 2 Jan",
 	"Permanent",
 	"Unknown",
 	"Unknown",

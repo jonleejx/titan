@@ -341,8 +341,9 @@ static bool Util_HolidayServer(const char[] key, bool &on)
 
 /**
  * Season of the supply models, from the shared season calendar (#1042): a
- * forced `titan_force_holiday` (titan-seasonal, sm_fh), else the server's
- * bootstrap `seasonal.active.*`, else the same UTC dates the calendar uses
+ * forced `titan_force_holiday` (titan-seasonal, sm_fh), else Christmas by the
+ * clock (common/christmas.inc, #6997), else the server's bootstrap
+ * `seasonal.active.*`, else the same UTC dates the calendar uses
  * (packages/game-contract seasonal.ts) while the bootstrap is not loaded.
  */
 int Util_Holiday()
@@ -352,14 +353,14 @@ int Util_Holiday()
 	{
 		return Util_HolidayForced(force.IntValue);
 	}
+	if (Titan_ChristmasAt(GetTime()))
+	{
+		return HOLIDAY_CHRISTMAS;
+	}
 	bool on;
-	if (Util_HolidayServer("christmas", on))
+	if (Util_HolidayServer("halloween", on))
 	{
 		if (on)
-		{
-			return HOLIDAY_CHRISTMAS;
-		}
-		if (Util_HolidayServer("halloween", on) && on)
 		{
 			return HOLIDAY_HALLOWEEN;
 		}
@@ -375,10 +376,6 @@ int Util_Holiday()
 	}
 	int year, month, day, hour, minute, weekday;
 	Titan_UtcParts(GetTime(), year, month, day, hour, minute, weekday);
-	if ((month == 11 && day >= 25) || month == 12 || (month == 1 && day <= 5))
-	{
-		return HOLIDAY_CHRISTMAS;
-	}
 	if (month == 10 || (month == 11 && day <= 7))
 	{
 		return HOLIDAY_HALLOWEEN;

@@ -103,7 +103,7 @@ void Wave_FlagModel(int entity)
 {
 	int ref = EntIndexToEntRef(entity);
 	int kept = s_aBombOwn.FindValue(ref, BombOwn::ref);
-	bool holiday = !Mvm_IsAOT() && (g_bAprilFools || g_bHalloween || g_bChristmas);
+	bool holiday = !Mvm_IsAOT() && (g_bAprilFools || g_bHalloween || Holiday_Christmas());
 	BombLook look = Wave_BombLook(holiday, kept != -1);
 	if (look == BombLook_Keep)
 	{
@@ -134,7 +134,7 @@ void Wave_FlagModel(int entity)
 	{
 		strcopy(model, sizeof(model), g_sFlagHalloween[GetRandomInt(0, sizeof(g_sFlagHalloween) - 1)]);
 	}
-	if (g_bChristmas)
+	if (Holiday_Christmas())
 	{
 		strcopy(model, sizeof(model), g_sFlagChristmas[GetRandomInt(0, sizeof(g_sFlagChristmas) - 1)]);
 		scale = FLAG_SCALE_CHRISTMAS;
