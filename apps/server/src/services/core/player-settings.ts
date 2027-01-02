@@ -280,10 +280,25 @@ export function isFilledIn(
 ): boolean {
 	const setting = LIST.find((row) => row.key === key);
 	return (
-		setting?.type === "boolean" &&
-		setting.needsStamp === true &&
+		setting?.needsStamp === true &&
 		stampAt(profile, placeOf(setting.key).stamps) === 0
 	);
+}
+
+/**
+ * The side panel's mode: 0 Manual, 1 Auto. Auto never turns pages (#6868), so a
+ * player who chose Rotate (#1413) and never picked a mode is on Manual, where
+ * that choice counts.
+ */
+export function sidePanelOf(profile: SettingsProfile | null): number {
+	const mode = valueAt(profile, "gameSettings.sidePanel");
+	if (mode === 0 || mode === 1) {
+		return mode;
+	}
+	const choseRotate =
+		valueAt(profile, "gameSettings.panelMode") === 0 &&
+		!isFilledIn(profile, "panelMode");
+	return choseRotate ? 0 : PLAYER_SETTING_DEFAULTS.sidePanel;
 }
 
 function currentValue(
@@ -292,6 +307,9 @@ function currentValue(
 ) {
 	if (setting.key === "chatPrefix") {
 		return chatPrefixOf(profile);
+	}
+	if (setting.key === "sidePanel") {
+		return sidePanelOf(profile);
 	}
 	if (isFilledIn(profile, setting.key)) {
 		return setting.default;

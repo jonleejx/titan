@@ -4,14 +4,12 @@
 // is in panel-pure.sp.
 
 /**
- * The block of one contract. `id` names the reward, `both` puts "Both teams"
- * above the objective. Key hint safe: no "%", whole UTF-8 (#1307).
+ * The block of one contract: goal and progress, not the reward (#6868). `both`
+ * puts "Both teams" above the objective. Key hint safe: no "%", whole UTF-8 (#1307).
  */
-void TeamPanel_Build(char[] out, int maxlen, const char[] when, const char[] id, bool both, const char[] objective, const char[] goal, const char[] progress)
+void TeamPanel_Build(char[] out, int maxlen, const char[] when, bool both, const char[] objective, const char[] goal, const char[] progress)
 {
-	char reward[48] = "";
 	char status[160] = "";
-	Contract_RewardText(id, reward, sizeof(reward));
 	// "Pick your answer in the menu" and "2 of 5 right" (#1663) are two parts: an empty line stays between them.
 	int gap = StrContains(progress, "\n \n");
 	if (gap == -1)
@@ -27,7 +25,7 @@ void TeamPanel_Build(char[] out, int maxlen, const char[] when, const char[] id,
 		Titan_Wrap(progress[gap + 3], part, sizeof(part), TEAM_PANEL_WRAP, 1);
 		StrCat(status, sizeof(status), part);
 	}
-	TeamPanel_Layout(out, maxlen, when, reward, both, objective, goal, status);
+	TeamPanel_Layout(out, maxlen, when, both, objective, goal, status);
 	Titan_HintSafe(out, maxlen);
 }
 

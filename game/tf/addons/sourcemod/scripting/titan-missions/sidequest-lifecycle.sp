@@ -98,7 +98,7 @@ bool SideQuest_Begin(int kind, int team, char[] why, int maxlen)
 {
 	if (Contract_IsRunning())
 	{
-		strcopy(why, maxlen, "a team contract is already running");
+		strcopy(why, maxlen, "a Team Contract is already running");
 		return false;
 	}
 	for (int client = 1; client <= MaxClients; client++)

@@ -150,7 +150,7 @@ static void Hud_PanelText(char[] text, int maxlen)
 		FormatEx(goal, sizeof(goal), "Goal %s (%s)", number, players);
 		Hud_Progress(g_Objective[0].redPoints, g_Objective[0].bluePoints, number, progress, sizeof(progress));
 	}
-	TeamPanel_Build(text, maxlen, when, CONTRACT_GOAL, false, objective, goal, progress);
+	TeamPanel_Build(text, maxlen, when, false, objective, goal, progress);
 }
 
 /** Refresh every side panel (1 s tick while a mission runs). */

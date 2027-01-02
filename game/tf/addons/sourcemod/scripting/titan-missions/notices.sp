@@ -44,7 +44,7 @@ static void Notices_Settle(JSONObject result)
 		}
 		if (!paid)
 		{
-			Titan_PrintPlain(client, "This one pays you nothing: you reached the hourly limit of team contract rewards, or you have no titan.tf account yet.");
+			Titan_PrintPlain(client, "This one pays you nothing: you reached the hourly limit of Team Contract rewards, or you have no titan.tf account yet.");
 		}
 	}
 	delete rewards;
@@ -71,7 +71,7 @@ void Notices_Rewarded(int client, JSONObject data)
 	char xp[16];
 	data.GetString("entry", entry, sizeof(entry));
 	QL_Number(data.GetInt("xp"), xp, sizeof(xp));
-	Titan_PrintPlain(client, "You earned %s%s XP\x01 from the team contract.", QL_COLOR_MYTHIC, xp);
+	Titan_PrintPlain(client, "You earned %s%s XP\x01 from the Team Contract.", QL_COLOR_MYTHIC, xp);
 
 	char item[MISSION_NAME_LEN];
 	char quality[32];
@@ -85,7 +85,7 @@ void Notices_Rewarded(int client, JSONObject data)
 		QL_FormatName(client, name, sizeof(name));
 		char painted[TITAN_PAINTED_BYTES];
 		TitanRarity_PaintNamed(quality, item, QL_COLOR_MYTHIC, painted, sizeof(painted));
-		QL_PrintItemMessageAll("%s received %s (%s) from the team contract", name, painted, quality);
+		QL_PrintItemMessageAll("%s received %s (%s) from the Team Contract", name, painted, quality);
 	}
 	LogMessage("Team contract reward paid: %L got %d XP%s%s (%s)", client, data.GetInt("xp"), item[0] != '\0' ? " and " : "", item, entry);
 
@@ -128,26 +128,26 @@ void Notices_OnResult(const char[] type, TitanEventStatus status, const char[] c
 			if (Titan_GoalWaiting(client, g_sWonKey))
 			{
 				Titan_GoalHeld(client, g_sWonKey, "");
+				Titan_PrintPlain(client, "Your Team Contract is complete. This server has given out all the rewards it can for this hour, so yours come by themselves a bit later.");
 			}
 		}
-		Titan_PrintPlainAll("Your team contract is complete. This server has given out all the rewards it can for this hour, so yours come by themselves a bit later.");
 		return;
 	}
 	Notices_Forget();
 	if (StrEqual(code, "TOO_SOON"))
 	{
-		Titan_PrintPlainAll("Team contract rewards are limited to one contract every 30 minutes.");
+		Titan_PrintPlainAll("Team Contract rewards are limited to one contract every 30 minutes.");
 	}
 	else if (StrEqual(code, "NOT_ENOUGH_PLAYERS"))
 	{
-		Titan_PrintPlainAll("Team contract rewards need more players on the server.");
+		Titan_PrintPlainAll("Team Contract rewards need more players on the server.");
 	}
 	else if (StrEqual(code, "GOAL_TOO_LOW"))
 	{
-		Titan_PrintPlainAll("Team contract rewards could not be granted: the goal was below the one for the players on the server.");
+		Titan_PrintPlainAll("Team Contract rewards could not be granted: the goal was below the one for the players on the server.");
 	}
 	else
 	{
-		Titan_PrintPlainAll("Team contract rewards could not be granted this time.");
+		Titan_PrintPlainAll("Team Contract rewards could not be granted this time.");
 	}
 }

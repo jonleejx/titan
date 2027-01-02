@@ -13,8 +13,9 @@
 // same blocks by itself: live events first, then the closest to complete. In
 // both modes contracts, quests and challenges show only while tracked.
 //
-// A panel that does not fit rotates through its pages or shows what fits, as
-// the player chose (settings `panelMode` and `panelInterval`, #1413).
+// A panel that does not fit shows what matters most and "+2 more" (#6868). Only on
+// Manual a player can choose to turn through pages (settings `panelMode` and
+// `panelInterval`, #1413).
 
 // PanelLine, Panel_Find and Panel_Compare are in pure.sp, the pages in pages.sp.
 #define PANEL_HINT_LEN   255     // KeyHintText user message limit
@@ -159,25 +160,12 @@ void Panel_Draw(int client)
 	}
 
 	char text[PANEL_MAX_PAGE];
-	if (g_Cache[client].panelMode == PANEL_MODE_ALL)
+	if (g_hPanelSeen[client] == null)
 	{
-		Panel_ShowAll(blocks, stuck, text, sizeof(text));
+		g_hPanelSeen[client] = new ArrayList(sizeof(PanelSeen));
 	}
-	else
-	{
-		ArrayList pages = new ArrayList(sizeof(PanelPage));
-		Panel_Layout(blocks, stuck, pages);
-		if (pages.Length > 0)
-		{
-			if (g_hPanelSeen[client] == null)
-			{
-				g_hPanelSeen[client] = new ArrayList(sizeof(PanelSeen));
-			}
-			int page = Panel_Turn(blocks, pages, g_PanelTurn[client], g_hPanelSeen[client], GetEngineTime(), g_Cache[client].panelInterval);
-			Panel_PageText(blocks, pages, page, text, sizeof(text));
-		}
-		delete pages;
-	}
+	Panel_Text(blocks, stuck, Panel_Rotates(automatic, g_Cache[client].panelMode), g_PanelTurn[client], g_hPanelSeen[client],
+		GetEngineTime(), g_Cache[client].panelInterval, text, sizeof(text));
 	delete blocks;
 
 	if (text[0] == '\0' && !g_bPanelShown[client])

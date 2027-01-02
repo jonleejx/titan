@@ -227,7 +227,7 @@ public Action Timer_MissionStart(Handle timer, any forced)
 	if (drawn == 0)
 	{
 		LogMessage("Goal contract skipped: nothing in the pool fits this map");
-		Titan_PrintPlainAll("No team contract fits this map right now.");
+		Titan_PrintPlainAll("No Team Contract fits this map right now.");
 		Run_Reset();
 		return Plugin_Stop;
 	}

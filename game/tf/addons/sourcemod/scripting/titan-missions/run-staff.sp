@@ -19,7 +19,7 @@ void Run_StartFor(int client, bool scoring)
 {
 	if (Contract_IsRunning())
 	{
-		ReplyToCommand(client, "%sA team contract is already running (sm_forcecontract stop ends it).", TITAN_TAG_PLAIN);
+		ReplyToCommand(client, "%sA Team Contract is already running (sm_forcecontract stop ends it).", TITAN_TAG_PLAIN);
 		return;
 	}
 	g_bContractForced = true;
@@ -78,7 +78,7 @@ void Run_SetFor(int client, const char[] key)
 	}
 	if (SideQuest_IsActive())
 	{
-		ReplyToCommand(client, "%sA team contract is already running (sm_forcecontract stop ends it).", TITAN_TAG_PLAIN);
+		ReplyToCommand(client, "%sA Team Contract is already running (sm_forcecontract stop ends it).", TITAN_TAG_PLAIN);
 		return;
 	}
 	bool replaced = Mission_IsActive();

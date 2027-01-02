@@ -121,7 +121,7 @@ public void Frame_ControlAsk()
 	}
 	if (Server_ContractRuns())
 	{
-		Control_Refuse("a team contract runs, wait for its end (or sm_forcecontract stop)");
+		Control_Refuse("a Team Contract runs, wait for its end (or sm_forcecontract stop)");
 		return;
 	}
 	Server_HoldContracts();
@@ -218,7 +218,7 @@ static void Control_Go()
 	Server_HoldContracts();
 	if (runs)
 	{
-		Control_CallOff("a team contract runs");
+		Control_CallOff("a Team Contract runs");
 		return;
 	}
 	g_Phase = SpyPhase_Live;

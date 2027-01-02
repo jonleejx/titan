@@ -129,7 +129,52 @@ void Test_AutoPages()
 	PushAuto(items, "supply", AUTO_TIER_LIVE, 110, 0, true, 200);
 	PushAuto(items, "one", AUTO_TIER_PROGRESS, 0, 20, true, 100);
 	PushAuto(items, "two", AUTO_TIER_PROGRESS, 1, 10, true, 200);
-	AssertEq("tracked items get their pages", AssertBlocks("all of them show", items, held, true, "supply one two "), 3);
+	AssertEq("none is dropped for its size", AssertBlocks("all of them are blocks", items, held, true, "supply one two "), 3);
+	delete items;
+	delete held;
+}
+
+/** Seconds of two minutes in which the panel of `blocks` says something else than the second before. */
+static int ChangesByTime(ArrayList blocks, bool automatic, int mode, char[] text, int maxlen)
+{
+	char last[PANEL_MAX_PAGE];
+	PanelTurn turn;
+	ArrayList seen = new ArrayList(sizeof(PanelSeen));
+	int changes = 0;
+	for (int second = 0; second <= 120; second++)
+	{
+		Panel_Text(blocks, false, Panel_Rotates(automatic, mode), turn, seen, 100.0 + float(second), 5, text, maxlen);
+		if (second > 0 && !StrEqual(text, last))
+		{
+			changes++;
+		}
+		strcopy(last, sizeof(last), text);
+	}
+	delete seen;
+	return changes;
+}
+
+/** Auto never turns a page by itself (#6868), also when the stored choice is Rotate. */
+void Test_AutoSteady()
+{
+	char text[PANEL_MAX_PAGE];
+	ArrayList items = new ArrayList(sizeof(AutoItem));
+	ArrayList held = new ArrayList(ByteCountToCells(AUTO_KEY_LEN));
+	ArrayList blocks = new ArrayList(sizeof(PanelBlock));
+	PushAuto(items, "slow", AUTO_TIER_PROGRESS, 0, 10, true, 100);
+	PushAuto(items, "fast", AUTO_TIER_PROGRESS, 1, 90, true, 100);
+	PushAuto(items, "team", AUTO_TIER_LIVE, 10, 0, true, 120, "missions");
+	Auto_Rank(items, held, true);
+	Auto_Blocks(items, held, blocks);
+	AssertEq("Auto, Rotate stored: no change in two minutes", ChangesByTime(blocks, true, PANEL_MODE_ROTATE, text, sizeof(text)), 0);
+	AssertEq("the Team Contract is on top", StrContains(text, "team"), 0);
+	AssertTrue("then the closest to complete", StrContains(text, "fast") != -1);
+	AssertEq("the rest does not fit", StrContains(text, "slow"), -1);
+	AssertTrue("and is counted", StrContains(text, "+1 more") != -1);
+	AssertEq("Auto, without a choice", ChangesByTime(blocks, true, PANEL_MODE_ALL, text, sizeof(text)), 0);
+	AssertEq("Manual, without a choice", ChangesByTime(blocks, false, PANEL_MODE_ALL, text, sizeof(text)), 0);
+	AssertEq("Manual, who chose Rotate keeps it (#1413)", ChangesByTime(blocks, false, PANEL_MODE_ROTATE, text, sizeof(text)), 24);
+	delete blocks;
 	delete items;
 	delete held;
 }

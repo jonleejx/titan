@@ -77,7 +77,7 @@ const PHRASES: Record<string, Phrase> = {
 	push_payload: (n) => `Push the cart ${amount(n, w("unit"))}`,
 	win_round: (n) => `Win ${amount(n, w("round"))}`,
 	win_trivia: (n) =>
-		`Answer ${amount(n, w("quiz question"))} right in team contracts`,
+		`Answer ${amount(n, w("quiz question"))} right in Team Contracts`,
 };
 
 const COMPLETE_QUESTS =

@@ -78,7 +78,7 @@ public void TestMenu_OnContracts(TopMenu menu, TopMenuAction action, TopMenuObje
 {
 	if (action == TopMenuAction_DisplayOption)
 	{
-		strcopy(buffer, maxlen, "Team Contracts");
+		strcopy(buffer, maxlen, "Team Contract");
 	}
 	else if (action == TopMenuAction_DrawOption)
 	{

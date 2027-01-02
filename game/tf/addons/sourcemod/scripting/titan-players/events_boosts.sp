@@ -208,7 +208,7 @@ void Events_BuildList(int client, EventCategory category, ArrayList labels, Arra
 	}
 	if (category == Category_Recurring)
 	{
-		static const char recurring[][] = { "Boss Spawns", "Team Contracts", "Item Drops", "Supply Spawns", "Oddity Spawns" };
+		static const char recurring[][] = { "Boss Spawns", "Team Contract", "Item Drops", "Supply Spawns", "Oddity Spawns" };
 		for (int i = 0; i < sizeof(recurring); i++)
 		{
 			if (i == 0 && !Players_ServerTypeContains("Orange"))

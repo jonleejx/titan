@@ -81,11 +81,15 @@ describe("names", () => {
 	});
 });
 
-test("the rotation interval is offered only while the side panel rotates", () => {
+test("the rotation is offered only on Manual, its interval only while it rotates", () => {
 	const interval = settingOf("panelInterval");
-	expect(isOffered(interval, { panelMode: 0 })).toBe(true);
-	expect(isOffered(interval, { panelMode: 1 })).toBe(false);
-	expect(isOffered(settingOf("panelMode"), { panelMode: 1 })).toBe(true);
+	const mode = settingOf("panelMode");
+	expect(isOffered(interval, { panelMode: 0, sidePanel: 0 })).toBe(true);
+	expect(isOffered(interval, { panelMode: 1, sidePanel: 0 })).toBe(false);
+	expect(isOffered(mode, { panelMode: 1, sidePanel: 0 })).toBe(true);
+	// Auto never rotates (#6868): neither row does anything there.
+	expect(isOffered(mode, { panelMode: 0, sidePanel: 1 })).toBe(false);
+	expect(isOffered(interval, { panelMode: 0, sidePanel: 1 })).toBe(false);
 });
 
 test("a change holds its one key", () => {

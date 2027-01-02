@@ -168,9 +168,12 @@ export const PLAYER_SETTINGS = [
 			description:
 				"Both show only what you track. Auto puts the closest to complete first, Manual keeps your order.",
 		}),
-		pick("panelMode", "Side Panel Pages", 0, ["Rotate", "Show All at Once"], {
+		// Rotate was the default until #6868: only a player who chose it keeps it.
+		pick("panelMode", "Side Panel Pages", 1, ["Rotate", "Show All at Once"], {
 			description:
 				"When contracts and tracked items don't all fit: one page at a time, or as many as fit.",
+			needsStamp: true,
+			shownWhen: { key: "sidePanel", value: 0 },
 		}),
 		{
 			default: 8,
@@ -247,7 +250,7 @@ export const PLAYER_SETTINGS = [
 			"Hud",
 		]),
 		flag("tankNotifications", "Tank Health", true),
-		flag("missions", "Team Contracts", true),
+		flag("missions", "Team Contract", true),
 	]),
 	...rows("items", GAME, [
 		pick("loadoutPreset", "Loadout Preset", 0, [..."ABCDEFGH"]),

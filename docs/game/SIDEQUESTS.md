@@ -373,21 +373,21 @@ reach a zone fast.
 
 ## What players see
 
-- Chat at the start: `RED TEAM CONTRACT: <goal>. 4:00 on the clock. Follow the marker.` with a
+- Chat at the start: `RED TEAM CONTRACT: <goal>. 4:00 on the clock. Reward: 500 XP + item chance. Follow the marker.` with a
   sound, to every player who has mission notices on. When both teams play for it the name is
   `TEAM CONTRACT` in gold and the goal starts with `Both teams:`.
 - Side panel (for players with the stats panel on): one layout for every contract, the goal
   contract's (`panel.sp`, `panel-pure.sp`, #1588), with an empty line between objective, goal and
-  progress. A text too long for one page of the panel loses the player count, then the end of the
+  progress. The reward is not in it (#6868): the start message says it. A text too long for one
+  block of the panel (246 bytes) loses the player count, then the end of the
   objective, never an empty line. There is no text in the centre of the screen (#1251). The
   progress is the status (`Spot 84 percent, under attack`, `Engineers 2/2, lowest 310/500 HP`,
   `2/4 Heavies destroyed`, `RED 12 s / BLU 7 s, RED holds it`); no upgrades round says
   `This wave` for the time:
 
   ```
-  Team Contracts
+  Team Contract
   1:12 left
-  Reward: 500 XP + item chance
 
   Both teams
   Hold the hot zone longer than the
@@ -441,7 +441,7 @@ reach a zone fast.
 - MvM (#1094): the last robots of a wave get a marker with their distance, every 2 seconds.
 - Chat at the end: `RED TEAM CONTRACT complete! <styled name>, <styled name> and 3 more earn the
   reward.` or `RED TEAM CONTRACT failed: the Civilian went down. No reward this time.` Each paid
-  player also gets a private `You earned 500 XP from the team contract.`, and an
+  player also gets a private `You earned 500 XP from the Team Contract.`, and an
   item is named to the whole server.
 
 ## API

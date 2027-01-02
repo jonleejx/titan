@@ -25,7 +25,7 @@ char g_sEventDetailKeys[][] =
 	"Titan Plus",
 	"Lucky Monday",
 	"Boss Spawns",
-	"Team Contracts",
+	"Team Contract",
 	"Item Drops",
 	"Supply Spawns",
 	"Oddity Spawns",

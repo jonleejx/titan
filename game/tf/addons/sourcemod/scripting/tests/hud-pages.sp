@@ -64,7 +64,7 @@ static void PushFiller(ArrayList lines, int order, const char[] name, int bytes)
 	PushLine(lines, order, name, text);
 }
 
-#define TEAM_TEXT "Team Contracts\nTeam mission  12:34\nReward: 3,500 XP + consumables or items\n \nDeal damage\nGoal 50,000 (24 players)\n10,000 / 12,000\n \n"
+#define TEAM_TEXT "Team Contract\nTeam mission  12:34\n \nDeal damage\nGoal 50,000 (24 players)\n10,000 / 12,000\n \n"
 
 /** Three pages of one block each. */
 static ArrayList ThreeLines(int progress)
@@ -168,37 +168,47 @@ void Test_PanelPages()
 	delete blocks;
 	delete lines;
 
-	// A running Team Contract and the stuck hint on every page, short when needed.
+	lines = new ArrayList(sizeof(PanelLine));
+	PushFiller(lines, 20, "one", 100);
+	blocks = Blocks(lines);
+	Panel_Layout(blocks, true, pages);
+	Panel_PageText(blocks, pages, 0, text, sizeof(text));
+	Filler("one", 100, filler, sizeof(filler));
+	Format(expected, sizeof(expected), "%s%s", PANEL_STUCK, filler);
+	AssertStrEq("one page has the long stuck hint", text, expected);
+	delete blocks;
+	delete lines;
+
+	// The short stuck hint is on every page, the Team Contract only on its own (#6868).
 	lines = new ArrayList(sizeof(PanelLine));
 	PushFiller(lines, 20, "one", 170);
 	PushLine(lines, 21, "missions", TEAM_TEXT);
 	PushFiller(lines, 22, "two", 170);
 	blocks = Blocks(lines);
 	Panel_Layout(blocks, true, pages);
-	AssertEq("the whole Team Contract, then a page per block", pages.Length, 3);
-	Panel_PageText(blocks, pages, 0, text, sizeof(text));
-	strcopy(expected, sizeof(expected), PANEL_STUCK_SHORT ... TEAM_TEXT ... "1/3");
-	AssertStrEq("the Team Contract's own page", text, expected);
-	for (int i = 1; i < 3; i++)
+	AssertEq("a page per block, in order", pages.Length, 3);
+	for (int i = 0; i < 3; i++)
 	{
 		Panel_PageText(blocks, pages, i, text, sizeof(text));
-		Filler(i == 1 ? "one" : "two", 170, filler, sizeof(filler));
-		Format(expected, sizeof(expected), "%s%s%s%d/3", PANEL_STUCK_SHORT, "Team Contracts\nTeam mission  12:34\n \n", filler, i + 1);
-		AssertStrEq("both stay on top", text, expected);
+		Filler(i == 0 ? "one" : "two", 170, filler, sizeof(filler));
+		Format(expected, sizeof(expected), "%s%s%d/3", PANEL_STUCK_SHORT, i == 1 ? TEAM_TEXT : filler, i + 1);
+		AssertStrEq("the hint and one block", text, expected);
 		AssertTrue("within the limit", strlen(text) <= PANEL_ROOM);
 	}
 	delete blocks;
 	delete lines;
 
 	lines = new ArrayList(sizeof(PanelLine));
-	PushFiller(lines, 20, "one", 80);
-	PushFiller(lines, 21, "two", 80);
+	PushFiller(lines, 20, "one", 90);
+	PushFiller(lines, 21, "two", 90);
 	PushLine(lines, 22, "missions", TEAM_TEXT);
 	blocks = Blocks(lines);
 	Panel_Layout(blocks, false, pages);
-	AssertEq("the whole Team Contract fits beside each block", pages.Length, 2);
+	AssertEq("two blocks, then the Team Contract", pages.Length, 2);
+	Panel_PageText(blocks, pages, 0, text, sizeof(text));
+	AssertEq("its name is not above another contract", StrContains(text, "Team Contract"), -1);
 	Panel_PageText(blocks, pages, 1, text, sizeof(text));
-	AssertEq("on top of the second page too", StrContains(text, TEAM_TEXT), 0);
+	AssertEq("only above its own text", StrContains(text, TEAM_TEXT), 0);
 	delete blocks;
 	delete lines;
 	delete pages;
@@ -270,6 +280,26 @@ void Test_PanelShowAll()
 	ShowAll(lines, "", false, text, sizeof(text));
 	AssertEq("254 bytes fit exactly", strlen(text), 254);
 	AssertEq("nothing left out, no line", StrContains(text, "more"), -1);
+	delete lines;
+
+	// The first block matters most: the stuck hint makes room for it (#6868).
+	lines = new ArrayList(sizeof(PanelLine));
+	PushFiller(lines, 20, "one", 200);
+	PushFiller(lines, 21, "two", 60);
+	ShowAll(lines, "", true, text, sizeof(text));
+	Filler("one", 200, filler, sizeof(filler));
+	Format(expected, sizeof(expected), "%s%s+1 more", PANEL_STUCK_SHORT, filler);
+	AssertStrEq("the short hint when not everything fits", text, expected);
+	delete lines;
+
+	lines = new ArrayList(sizeof(PanelLine));
+	PushFiller(lines, 20, "one", PANEL_BLOCK_ROOM);
+	PushFiller(lines, 21, "two", 60);
+	ShowAll(lines, "", true, text, sizeof(text));
+	Filler("one", PANEL_BLOCK_ROOM, expected, sizeof(expected));
+	StrCat(expected, sizeof(expected), "+1 more");
+	AssertStrEq("the largest block still shows, without the hint", text, expected);
+	AssertTrue("within the limit", strlen(text) <= PANEL_ROOM);
 	delete lines;
 }
 

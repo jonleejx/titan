@@ -80,7 +80,7 @@ export const gameSettingsSchema = new Schema(
 		mvmUpgradeOrder: { type: String }, // (new) what MvM auto-upgrade buys first, per class; its form: contracts/src/mvm-upgrade-order.ts (#1327)
 		ownWeapons: { max: 134_217_727, min: 0, type: Number }, // (new) "Use my own TF2 weapon": a bit per class and weapon slot; no row in the list, no default (#668)
 		panelInterval: { default: 8, type: Number }, // (new) seconds per page of the rotating side panel (#1413)
-		panelMode: { default: 0, type: Number }, // (new) side panel: 0 rotates its pages, 1 shows all at once (#1413)
+		panelMode: { type: Number }, // (new) side panel: 0 rotates its pages, 1 shows all at once (#1413), which it does unless the player chose; no default here, so only a choice is stored (#6868)
 		// The pet picked with !pets (#419): no row in the list, no default, so only a choice is stored.
 		petDye: { max: 12, min: 0, type: Number }, // (new) dye, 0 none
 		petName: { maxlength: 32, type: String }, // (new) name of the pet

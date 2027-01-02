@@ -45,7 +45,7 @@ const PLAIN: [file: string, text: string][] = [
 	["titan-farm/actions.sp", "You harvested %s%s%s"],
 	["titan-farm/actions.sp", "The harvest also dropped a"],
 	["titan-seasonal/boss.sp", "Boss Defeated: "],
-	["titan-missions/notices.sp", "Team contract rewards need more players"],
+	["titan-missions/notices.sp", "Team Contract rewards need more players"],
 	["titan-mvm/scale-wave.sp", "Robots at %d%% health"],
 	["titan-hop/advert.sp", "Type %s!hop%s to join."],
 	["titan-admin/ban_texts.sp", "has been struck by the ban hammer"],

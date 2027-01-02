@@ -52,6 +52,7 @@ public void OnPluginStart()
 	Tests_Run("Auto_Rank stays calm", Test_AutoCalm);
 	Tests_Run("Auto tracked only", Test_AutoTrackedOnly);
 	Tests_Run("Auto_Blocks pages", Test_AutoPages);
+	Tests_Run("Panel_Text stays steady on Auto", Test_AutoSteady);
 	Tests_Run("Titan_HintSafe", Test_HintSafe);
 	Tests_Run("Titan_Wrap", Test_Wrap);
 	Tests_Run("Hud_ParseRgb", Test_ParseRgb);

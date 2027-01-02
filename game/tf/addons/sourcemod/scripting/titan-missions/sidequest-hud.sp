@@ -111,22 +111,25 @@ static bool SideQuestHud_HasMarker()
 	return g_iSqKind != SQ_KIND_CRITS && g_iSqKind != SQ_KIND_WAGER && g_iSqKind != SQ_KIND_SIMON && !SideQuest_IsAskKind(g_iSqKind);
 }
 
-/** The start call-out: chat for everyone, the sound for players with mission announcements on. */
+/** The start call-out with the reward: chat for everyone, the sound for players with mission announcements on. */
 void SideQuestHud_Announce()
 {
 	char tag[48];
 	char clock[16];
+	char reward[48];
 	char goal[SQ_HUD_OBJECTIVE_LEN];
 	SideQuestHud_Tag(tag, sizeof(tag));
 	SideQuestHud_Objective(goal, sizeof(goal));
+	// Said here, not in the side panel (#6868).
+	Contract_RewardText(g_sSqKindIds[g_iSqKind], reward, sizeof(reward));
 	if (g_iSqKind == SQ_KIND_NOUPGRADES)
 	{
-		Titan_PrintPlainAll("%s: %s%s\x01. Lasts one wave. A refund or respec is fine.", tag, QL_COLOR_MYTHIC, goal);
+		Titan_PrintPlainAll("%s: %s%s\x01. Lasts one wave. A refund or respec is fine. Reward: %s.", tag, QL_COLOR_MYTHIC, goal, reward);
 		SideQuestHud_Sound(SQ_SOUND_START);
 		return;
 	}
 	SideQuest_FormatClock(g_iSqSeconds, clock, sizeof(clock));
-	Titan_PrintPlainAll("%s: %s%s\x01. %s on the clock. %s", tag, QL_COLOR_MYTHIC, goal, clock,
+	Titan_PrintPlainAll("%s: %s%s\x01. %s on the clock. Reward: %s. %s", tag, QL_COLOR_MYTHIC, goal, clock, reward,
 		!SideQuestHud_HasMarker() ? "Go!" : (SideQuestHud_MarkersOn() ? "Follow the marker." : ""));
 	SideQuestHud_Sound(SQ_SOUND_START);
 }
@@ -247,7 +250,7 @@ void SideQuestHud_RunningTitle(char[] out, int maxlen)
 /**
  * Every tick: the team contract's block in the side panel for everyone with
  * mission stats on, in the goal contract's layout (TeamPanel_Build, #1588):
- * time left and reward, then the objective on short lines, the goal with the
+ * time left, then the objective on short lines, the goal with the
  * player count and the progress, each with an empty line around it. A contract both teams play for shows both
  * scores ("RED 12 s / BLU 7 s", in `status`). There is no separate on-screen
  * text: the side panel is the only place it shows (owner, #1251), so without
@@ -280,7 +283,7 @@ void SideQuestHud_Tick(const char[] status)
 	Titan_Wrap(objective, lines, sizeof(lines), TEAM_PANEL_WRAP, 4);
 	Scale_PlayersLabel(g_bSqRace || g_bSqCoop || SideQuest_IsAskKind(g_iSqKind) ? SideQuest_CountPlaying() : SideQuest_CountTeam(g_iSqTeam), players, sizeof(players));
 	SideQuest_GoalLine(g_iSqKind, g_flSqGoal, g_bSqRace, players, goal, sizeof(goal));
-	TeamPanel_Build(block, sizeof(block), when, g_sSqKindIds[g_iSqKind], g_bSqRace, lines, goal, status);
+	TeamPanel_Build(block, sizeof(block), when, g_bSqRace, lines, goal, status);
 	if (!StrEqual(logged, g_sSqRunKey))
 	{
 		strcopy(logged, sizeof(logged), g_sSqRunKey);

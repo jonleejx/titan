@@ -19,8 +19,8 @@ const OPEN_RE = /\{\{open:(?<key>[^}]*)\}\}/gu;
 const TAGS_RE = /^(?:\{\{[^}]*\}\})+/u;
 const MVM_TAG_RE = /\{\{(?:MVM|NORM|MA)\}\}/u;
 const REFINED_RE = /refined metal/iu;
-/** The tips about the short team contracts, which titan_sidequests_blocked keeps out of some modes. */
-const SHORT_CONTRACT_RE = /are Team Contracts|Team contracts ask/u;
+/** The tips about the short kinds of Team Contract, which titan_sidequests_blocked keeps out of some modes. */
+const SHORT_CONTRACT_RE = /are each a Team Contract|Team Contract asks/u;
 const NOT_MINI_RE = /\{\{(?:not:MINI|REG)\}\}/u;
 const CMD_TAG_RE = /\{\{cmd:(?<name>[^}]*)\}\}/gu;
 /** A command in a tip: `/name`, `/name (argument)`, or `name` typed in the console. */

@@ -150,7 +150,7 @@ static void XpMeter_TrySpin()
 	}
 	if (XpMeter_Native("TitanMissions_ContractRunning") && TitanMissions_ContractRunning())
 	{
-		strcopy(s_sWaits, sizeof(s_sWaits), "It comes after the team contract");
+		strcopy(s_sWaits, sizeof(s_sWaits), "It comes after the Team Contract");
 		return;
 	}
 	if (XpMeter_BossFight())

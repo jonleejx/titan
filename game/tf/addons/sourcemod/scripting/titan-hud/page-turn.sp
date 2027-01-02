@@ -1,7 +1,7 @@
-// titan-hud: which page of the right side panel a player sees now (#1413): the
-// rotation, and progress on a tracked block that brings its page up. Pure logic
-// with no game state. Included after pages.sp by titan-hud.sp and by
-// tests/test-titan-hud.sp.
+// titan-hud: what the right side panel of a player says now (#6868), and which page
+// of a rotating one (#1413): the rotation, and progress on a tracked block that
+// brings its page up. Pure logic with no game state. Included after pages.sp by
+// titan-hud.sp and by tests/test-titan-hud.sp.
 
 #define PANEL_MIN_SHOWN   2.0     // seconds a page stays before progress may replace it
 
@@ -45,24 +45,19 @@ int Panel_ProgressOf(const char[] text)
 	return hash;
 }
 
-static bool Panel_OnPage(PanelPage page, PanelBlock block, int index)
+static bool Panel_OnPage(PanelPage page, int index)
 {
-	return index >= page.first && index <= page.last || block.team && page.team;
+	return index >= page.first && index <= page.last;
 }
 
-static int Panel_PageOf(ArrayList pages, ArrayList blocks, int index)
+/** The page with block `index`, -1 without one. */
+static int Panel_PageOf(ArrayList pages, int index)
 {
-	if (index == -1)
-	{
-		return -1;
-	}
-	PanelBlock block;
-	blocks.GetArray(index, block, sizeof(block));
 	PanelPage page;
 	for (int i = 0; i < pages.Length; i++)
 	{
 		pages.GetArray(i, page, sizeof(page));
-		if (Panel_OnPage(page, block, index))
+		if (Panel_OnPage(page, index))
 		{
 			return i;
 		}
@@ -87,7 +82,7 @@ static void Panel_ReadProgress(ArrayList blocks, ArrayList seen)
 	{
 		blocks.GetArray(i, block, sizeof(block));
 		// Tracked items only (TITAN_TRACK_ORDER, and the race at 11).
-		if (block.team || block.order <= 10 || block.order >= 100)
+		if (block.order <= 10 || block.order >= 100)
 		{
 			continue;
 		}
@@ -125,7 +120,7 @@ int Panel_Turn(ArrayList blocks, ArrayList pages, PanelTurn turn, ArrayList seen
 	{
 		turn.since = now;
 	}
-	int page = Panel_PageOf(pages, blocks, Panel_BlockIndex(blocks, turn.anchor));
+	int page = Panel_PageOf(pages, Panel_BlockIndex(blocks, turn.anchor));
 	if (page == -1)
 	{
 		page = turn.page < count ? turn.page : count - 1;
@@ -142,7 +137,7 @@ int Panel_Turn(ArrayList blocks, ArrayList pages, PanelTurn turn, ArrayList seen
 		{
 			continue;
 		}
-		int wanted = Panel_PageOf(pages, blocks, Panel_BlockIndex(blocks, entry.key));
+		int wanted = Panel_PageOf(pages, Panel_BlockIndex(blocks, entry.key));
 		if (wanted != -1 && wanted != page)
 		{
 			jump = wanted;
@@ -168,13 +163,12 @@ int Panel_Turn(ArrayList blocks, ArrayList pages, PanelTurn turn, ArrayList seen
 	turn.anchor[0] = '\0';
 	for (int i = 0; i < blocks.Length; i++)
 	{
-		blocks.GetArray(i, block, sizeof(block));
-		if (!Panel_OnPage(current, block, i))
+		if (!Panel_OnPage(current, i))
 		{
 			continue;
 		}
-		// The head is on every page: it says nothing about which one this is.
-		if (turn.anchor[0] == '\0' && !(block.team && current.team))
+		blocks.GetArray(i, block, sizeof(block));
+		if (turn.anchor[0] == '\0')
 		{
 			strcopy(turn.anchor, sizeof(turn.anchor), block.key);
 		}
@@ -187,4 +181,35 @@ int Panel_Turn(ArrayList blocks, ArrayList pages, PanelTurn turn, ArrayList seen
 		}
 	}
 	return page;
+}
+
+/**
+ * Does this panel turn its pages? Only on Manual, for a player who chose Rotate
+ * (#1413). Auto is one steady panel, whatever `mode` says (#6868).
+ */
+bool Panel_Rotates(bool automatic, int mode)
+{
+	return !automatic && mode == PANEL_MODE_ROTATE;
+}
+
+/**
+ * The whole panel at `now`. Without `rotates` the time, `turn` and `seen` are not
+ * read, so only other blocks can change it.
+ */
+void Panel_Text(ArrayList blocks, bool stuck, bool rotates, PanelTurn turn, ArrayList seen, float now, int interval, char[] out, int maxlen)
+{
+	if (!rotates)
+	{
+		Panel_ShowAll(blocks, stuck, out, maxlen);
+		return;
+	}
+	out[0] = '\0';
+	ArrayList pages = new ArrayList(sizeof(PanelPage));
+	Panel_Layout(blocks, stuck, pages);
+	if (pages.Length > 0)
+	{
+		int page = Panel_Turn(blocks, pages, turn, seen, now, interval);
+		Panel_PageText(blocks, pages, page, out, maxlen);
+	}
+	delete pages;
 }

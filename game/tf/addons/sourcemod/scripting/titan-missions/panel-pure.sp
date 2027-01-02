@@ -2,9 +2,8 @@
 // Pure text, no game state: included by titan-missions.sp and by
 // tests/test-titan-missions-panel.sp.
 //
-//   Team Contracts
+//   Team Contract
 //   0:15 left
-//   Reward: 500 XP + item chance
 //
 //   Both teams
 //   Be the first to answer
@@ -14,19 +13,19 @@
 //
 //   Pick your answer in the menu
 //
-// With one team playing (MvM, #1663) "Both teams" is not there, the objective
+// The reward is not here (#6868): the start message, the contract's menu and the
+// website say it. With one team playing (MvM, #1663) "Both teams" is not there, the objective
 // reads "Answer the quiz question right before time runs out" and "2 of 5
 // right" is one more part at the end.
 
 /**
- * Heading of the side panel's Team contracts group (#1251): the goal contract
- * block (order 10) carries it, else the kind's block (order 11), so
- * it shows once, above the player's own contract (titan-contracts, 100).
+ * Heading of the block (#1251): the goal contract's (order 10) or the kind's
+ * (order 11). Only one runs at a time, so it shows once, and only there (#6868).
  * Title case like the rest of the HUD ("Team Contract" start panel, #1280).
  */
-#define TEAM_CONTRACTS_HEADER "Team Contracts\n"
+#define TEAM_CONTRACT_HEADER "Team Contract\n"
 
-#define TEAM_PANEL_ROOM 248     // bytes of one page of the side panel (PANEL_BLOCK_ROOM in titan-hud/pages.sp)
+#define TEAM_PANEL_ROOM 246     // bytes of the largest block of the side panel (PANEL_BLOCK_ROOM in titan-hud/pages.sp)
 #define TEAM_PANEL_WRAP 34      // bytes per line
 #define TEAM_PANEL_OBJECTIVE 256
 
@@ -58,9 +57,9 @@ static void TeamPanel_Add(char[] out, int maxlen, const char[] part)
 	}
 }
 
-static void TeamPanel_Compose(char[] out, int maxlen, const char[] when, const char[] reward, bool both, const char[] objective, const char[] goal, const char[] progress)
+static void TeamPanel_Compose(char[] out, int maxlen, const char[] when, bool both, const char[] objective, const char[] goal, const char[] progress)
 {
-	FormatEx(out, maxlen, TEAM_CONTRACTS_HEADER ... "%s\nReward: %s\n \n%s", when, reward, both ? "Both teams\n" : "");
+	FormatEx(out, maxlen, TEAM_CONTRACT_HEADER ... "%s\n \n%s", when, both ? "Both teams\n" : "");
 	TeamPanel_Add(out, maxlen, objective);
 	TeamPanel_Add(out, maxlen, goal);
 	TeamPanel_Add(out, maxlen, progress);
@@ -84,18 +83,18 @@ static bool TeamPanel_DropLine(char[] text, int maxlen)
 }
 
 /**
- * Name, time left and reward, then the objective, the goal and the progress,
+ * Name and time left, then the objective, the goal and the progress,
  * each with an empty line around it. `both`: "Both teams" is a line of its own
  * above the objective. A text too long for one page loses words, never a gap:
  * first the player count of the goal, then the objective's last lines.
  */
-stock void TeamPanel_Layout(char[] out, int maxlen, const char[] when, const char[] reward, bool both, const char[] objective, const char[] goal, const char[] progress)
+stock void TeamPanel_Layout(char[] out, int maxlen, const char[] when, bool both, const char[] objective, const char[] goal, const char[] progress)
 {
 	char lines[TEAM_PANEL_OBJECTIVE];
 	char aim[64];
 	strcopy(lines, sizeof(lines), objective);
 	strcopy(aim, sizeof(aim), goal);
-	TeamPanel_Compose(out, maxlen, when, reward, both, lines, aim, progress);
+	TeamPanel_Compose(out, maxlen, when, both, lines, aim, progress);
 	if (TeamPanel_Size(out) <= TEAM_PANEL_ROOM)
 	{
 		return;
@@ -107,7 +106,7 @@ stock void TeamPanel_Layout(char[] out, int maxlen, const char[] when, const cha
 	}
 	do
 	{
-		TeamPanel_Compose(out, maxlen, when, reward, both, lines, aim, progress);
+		TeamPanel_Compose(out, maxlen, when, both, lines, aim, progress);
 	}
 	while (TeamPanel_Size(out) > TEAM_PANEL_ROOM && TeamPanel_DropLine(lines, sizeof(lines)));
 }

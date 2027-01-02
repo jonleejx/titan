@@ -188,7 +188,7 @@ public Plugin myinfo =
 {
 	name = "Titan Missions",
 	author = "Titan",
-	description = "Team Contracts: periodic team objectives from the law engine (server-rewarded)",
+	description = "Team Contract: periodic team objectives from the law engine (server-rewarded)",
 	version = TITAN_VERSION,
 	url = "https://titan.tf"
 };

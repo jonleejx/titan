@@ -98,8 +98,13 @@ describe("player settings list", () => {
 		}
 	});
 
-	test("the side panel rotates every 8 seconds unless a player chose (#1413)", () => {
-		expect(PLAYER_SETTING_DEFAULTS.panelMode).toBe(0);
+	test("the side panel rotates only for a player who chose it, on Manual (#1413, #6868)", () => {
+		expect(PLAYER_SETTING_DEFAULTS.sidePanel).toBe(1);
+		expect(PLAYER_SETTING_DEFAULTS.panelMode).toBe(1);
+		expect(LIST.find(({ key }) => key === "panelMode")).toMatchObject({
+			needsStamp: true,
+			shownWhen: { key: "sidePanel", value: 0 },
+		});
 		expect(PLAYER_SETTING_DEFAULTS.panelInterval).toBe(8);
 		const interval = LIST.find(({ key }) => key === "panelInterval");
 		expect(

@@ -76,7 +76,7 @@ const VALUES = {
 	navbar: "grey",
 	navbarIntensity: 600,
 	panelInterval: 8,
-	panelMode: 0,
+	panelMode: 1,
 	privateMessages: "everyone",
 	radioVolume: 100,
 	reanimators: 1,

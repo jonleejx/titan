@@ -65,7 +65,7 @@ bool Server_CanRun(char[] reason, int maxlen)
 	ConVar contracts = FindConVar("titan_sidequests");
 	if (contracts == null || !contracts.BoolValue)
 	{
-		strcopy(reason, maxlen, "team contracts are off here (titan_sidequests), and it needs them for its rewards");
+		strcopy(reason, maxlen, "the Team Contract is off here (titan_sidequests), and it is needed for the rewards");
 		return false;
 	}
 	return true;
@@ -140,7 +140,7 @@ public Action Listener_NoContract(int client, const char[] command, int argc)
 {
 	if (client == 0 || CheckCommandAccess(client, command, ADMFLAG_CONFIG))
 	{
-		ReplyToCommand(client, "%sA spy operation runs: no team contract until it is over (sm_spyops stop).", TITAN_TAG_PLAIN);
+		ReplyToCommand(client, "%sA spy operation runs: no Team Contract until it is over (sm_spyops stop).", TITAN_TAG_PLAIN);
 	}
 	return Plugin_Stop;
 }

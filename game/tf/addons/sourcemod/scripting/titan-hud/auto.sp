@@ -8,8 +8,8 @@
 //      complete first, then in the player's own order. What cannot progress here
 //      is left out.
 // Auto only orders: it never adds what the player does not track. The blocks are
-// drawn like any other panel, whole and in pages (`panelMode`, pages.sp). The
-// panel stays calm: tracked blocks keep their place until the next re-sort
+// drawn whole, as many as fit, and never in pages that turn (#6868, pages.sp).
+// The panel stays calm: tracked blocks keep their place until the next re-sort
 // (AUTO_SORT_EVERY).
 
 #define AUTO_KEY_LEN 80
@@ -106,11 +106,10 @@ void Auto_Rank(ArrayList items, ArrayList held, bool resort)
 	items.SortCustom(Auto_Compare);
 }
 
-/** The ranked items as blocks for the pages (pages.sp). */
+/** The ranked items as blocks (pages.sp). */
 void Auto_Blocks(ArrayList items, ArrayList held, ArrayList blocks)
 {
 	held.Clear();
-	bool team = false;
 	AutoItem item;
 	for (int i = 0; i < items.Length; i++)
 	{
@@ -124,7 +123,7 @@ void Auto_Blocks(ArrayList items, ArrayList held, ArrayList blocks)
 		{
 			order = AUTO_TRACKED_FIRST + item.order;
 		}
-		Panel_AddLine(blocks, item.key, item.owner, order, item.text, team);
+		Panel_AddLine(blocks, item.key, item.owner, order, item.text);
 		held.PushString(item.key);
 	}
 }

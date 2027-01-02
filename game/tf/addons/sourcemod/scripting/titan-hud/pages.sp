@@ -4,20 +4,21 @@
 //
 // A key hint holds 254 bytes, less than contracts, jobs and tracked items can
 // ask for. The owners' lines become blocks, and a block is never cut:
-// - Rotate (default): pages of as many whole blocks as fit, one at a time,
-//   with "1/3" at the bottom. The "stuck" hint and a running Team Contract
-//   stay on top of every page, shortened when a block needs the room (the whole
-//   Team Contract then has a page of its own). A tracked block that makes
-//   progress brings its page up.
-// - Show all at once: the whole blocks that fit, then "+2 more".
+// - Show all at once (default, and always on Auto, #6868): the whole blocks that
+//   fit, the first one before all, then "+2 more". Time alone never changes it.
+// - Rotate (Manual only): pages of as many whole blocks as fit, one at a time,
+//   with "1/3" at the bottom. A tracked block that makes progress brings its
+//   page up.
+// A running Team Contract is a block like any other: its name shows above its own
+// text and nowhere else. Only the "stuck" hint is on top of every page.
 
 #define PANEL_ROOM        254     // bytes of a KeyHintText before the end mark
 #define PANEL_COUNT_ROOM  6       // kept free for "1/3"
 #define PANEL_MORE_ROOM   8       // kept free for "+2 more"
-#define PANEL_BLOCK_ROOM  (PANEL_ROOM - PANEL_COUNT_ROOM)
+#define PANEL_PAGE_ROOM   (PANEL_ROOM - PANEL_COUNT_ROOM)
+#define PANEL_BLOCK_ROOM  (PANEL_ROOM - PANEL_MORE_ROOM) // the largest block: it fits above either of the two
 #define PANEL_MAX_PAGE    512
 #define PANEL_MAX_KEY     96
-#define PANEL_LEAST_HEAD  3       // the shortest head, see Panel_HeadText
 
 #define PANEL_MODE_ROTATE 0
 #define PANEL_MODE_ALL    1
@@ -31,19 +32,17 @@ enum struct PanelBlock
 	char key[PANEL_MAX_KEY];  // the same from one second to the next
 	int order;
 	int part;                 // 1, or 2 and up for the rest of a text too long for one page
-	bool team;                // the running Team Contract
 	int size;                 // Panel_Measure of `text`
 	char text[PANEL_ROOM + 2];
 }
 
-/** Blocks `first` to `last`; the Team Contract among them is drawn as the head only. */
+/** Blocks `first` to `last`. */
 enum struct PanelPage
 {
 	int first;
 	int last;
-	int level;                // of the head, see Panel_HeadText
-	bool team;                // the Team Contract is the head
-	bool stuck;
+	bool stuck;               // the "stuck" hint is on top
+	bool brief;               // in its short form
 }
 
 bool Panel_IsDigit(int c)
@@ -87,7 +86,7 @@ int Panel_BlockIndex(ArrayList blocks, const char[] key)
  * Add `text` as one block. Only a text that no page could hold is split, after
  * a paragraph, else after a line, else after a whole character.
  */
-static void Panel_AddBlock(ArrayList blocks, const char[] key, int order, bool team, const char[] text)
+static void Panel_AddBlock(ArrayList blocks, const char[] key, int order, const char[] text)
 {
 	PanelBlock block;
 	block.order = order;
@@ -121,7 +120,6 @@ static void Panel_AddBlock(ArrayList blocks, const char[] key, int order, bool t
 			StrCat(block.key, sizeof(block.key), "+");
 		}
 		block.part = part;
-		block.team = team && part == 1;
 		block.size = Panel_Measure(block.text);
 		blocks.PushArray(block, sizeof(block));
 	}
@@ -152,7 +150,7 @@ static void Panel_AddChallenges(ArrayList blocks, int order, const char[] text)
 		{
 			if (at == 0)
 			{
-				Panel_AddBlock(blocks, "challenges", order, false, text);
+				Panel_AddBlock(blocks, "challenges", order, text);
 			}
 			return;
 		}
@@ -163,16 +161,16 @@ static void Panel_AddChallenges(ArrayList blocks, int order, const char[] text)
 		{
 			key[line] = '\0';
 		}
-		Panel_AddBlock(blocks, key, order, false, one);
+		Panel_AddBlock(blocks, key, order, one);
 		at = end;
 	}
 }
 
 /**
  * One line of an owner as a block (titan-challenges' as one per challenge), made
- * safe for a key hint first, so sizes are final. `team`: a Team Contract is in.
+ * safe for a key hint first, so sizes are final.
  */
-void Panel_AddLine(ArrayList blocks, const char[] key, const char[] owner, int order, const char[] text, bool &team)
+void Panel_AddLine(ArrayList blocks, const char[] key, const char[] owner, int order, const char[] text)
 {
 	char safe[PANEL_MAX_TEXT + 64];
 	strcopy(safe, sizeof(safe), text);
@@ -182,10 +180,7 @@ void Panel_AddLine(ArrayList blocks, const char[] key, const char[] owner, int o
 		Panel_AddChallenges(blocks, order, safe);
 		return;
 	}
-	// Owners of a Team Contract: titan-missions, and titan-sidequests' race.
-	bool head = !team && (StrEqual(owner, "missions") || StrEqual(owner, "sidequests"));
-	team = team || head;
-	Panel_AddBlock(blocks, key, order, head, safe);
+	Panel_AddBlock(blocks, key, order, safe);
 }
 
 /**
@@ -197,7 +192,6 @@ void Panel_BuildBlocks(ArrayList lines, const char[] spectators, ArrayList block
 {
 	char key[PANEL_MAX_OWNER + 16];
 	bool spectatorsDone = false;
-	bool team = false;
 	ArrayList sorted = lines != null ? lines.Clone() : new ArrayList(sizeof(PanelLine));
 	sorted.SortCustom(Panel_Compare);
 	PanelLine line;
@@ -211,87 +205,16 @@ void Panel_BuildBlocks(ArrayList lines, const char[] spectators, ArrayList block
 		if (!spectatorsDone && (end || line.order > ORDER_SPECTATORS))
 		{
 			spectatorsDone = true;
-			Panel_AddLine(blocks, "spectators", "spectators", ORDER_SPECTATORS, spectators, team);
+			Panel_AddLine(blocks, "spectators", "spectators", ORDER_SPECTATORS, spectators);
 		}
 		if (end || line.text[0] == '\0')
 		{
 			continue;
 		}
 		FormatEx(key, sizeof(key), "%s:%d", line.owner, line.order);
-		Panel_AddLine(blocks, key, line.owner, line.order, line.text, team);
+		Panel_AddLine(blocks, key, line.owner, line.order, line.text);
 	}
 	delete sorted;
-}
-
-static int Panel_TeamIndex(ArrayList blocks)
-{
-	PanelBlock block;
-	for (int i = 0; i < blocks.Length; i++)
-	{
-		blocks.GetArray(i, block, sizeof(block));
-		if (block.team)
-		{
-			return i;
-		}
-	}
-	return -1;
-}
-
-/**
- * What stays on top of every page. Level 0 is everything; 1 the short "stuck"
- * hint and the Team Contract's first paragraph (name, time left, reward); 2
- * its first two lines (name, time left); 3 its second line alone.
- */
-static void Panel_HeadText(const char[] team, bool stuck, int level, char[] out, int maxlen)
-{
-	out[0] = '\0';
-	if (stuck)
-	{
-		strcopy(out, maxlen, level == 0 ? PANEL_STUCK : PANEL_STUCK_SHORT);
-	}
-	if (team[0] == '\0')
-	{
-		return;
-	}
-	char part[PANEL_ROOM + 2];
-	strcopy(part, sizeof(part), team);
-	int end = Panel_BlockEnd(part, 0);
-	if (level > 0 && end != -1)
-	{
-		part[end] = '\0';
-	}
-	int first = FindCharInString(part, '\n');
-	int second = -1;
-	if (first != -1)
-	{
-		second = FindCharInString(part[first + 1], '\n');
-	}
-	if (level < 2 || second == -1)
-	{
-		StrCat(out, maxlen, part);
-		return;
-	}
-	second += first + 1;
-	if (part[second + 1] != '\0')
-	{
-		part[second + 1] = '\0';
-		StrCat(part, sizeof(part), " \n");
-	}
-	// Two lines may be all there is: the second is then the blank one.
-	bool blank = second == first + 2 && part[first + 1] == ' ';
-	StrCat(out, maxlen, part[level == 2 || blank ? 0 : first + 1]);
-}
-
-static void Panel_TeamText(ArrayList blocks, char[] out, int maxlen)
-{
-	out[0] = '\0';
-	int team = Panel_TeamIndex(blocks);
-	if (team != -1)
-	{
-		PanelBlock block;
-		blocks.GetArray(team, block, sizeof(block));
-		strcopy(out, maxlen, block.text);
-	}
 }
 
 /** Bytes of everything on one page. */
@@ -319,7 +242,6 @@ void Panel_Layout(ArrayList blocks, bool stuck, ArrayList pages)
 	PanelPage page;
 	page.first = 0;
 	page.last = blocks.Length - 1;
-	page.team = true;
 	page.stuck = stuck;
 	if (total <= PANEL_ROOM)
 	{
@@ -327,52 +249,14 @@ void Panel_Layout(ArrayList blocks, bool stuck, ArrayList pages)
 		return;
 	}
 
-	int team = Panel_TeamIndex(blocks);
-	int biggest = 0;
+	page.brief = true;
+	int stuckSize = stuck ? strlen(PANEL_STUCK_SHORT) : 0;
+	int used = -1;
 	PanelBlock block;
 	for (int i = 0; i < blocks.Length; i++)
 	{
 		blocks.GetArray(i, block, sizeof(block));
-		if (i != team && block.size > biggest)
-		{
-			biggest = block.size;
-		}
-	}
-	// One head for all pages, the fullest that leaves room for every block, so
-	// the top of the panel stays the same from page to page.
-	char teamText[PANEL_ROOM + 2], head[PANEL_MAX_PAGE];
-	Panel_TeamText(blocks, teamText, sizeof(teamText));
-	int level = 0;
-	int headSize = 0;
-	for (; level <= PANEL_LEAST_HEAD; level++)
-	{
-		Panel_HeadText(teamText, stuck, level, head, sizeof(head));
-		headSize = Panel_Measure(head);
-		if (level == PANEL_LEAST_HEAD || headSize + biggest <= PANEL_BLOCK_ROOM)
-		{
-			break;
-		}
-	}
-	page.level = level;
-	int stuckSize = stuck ? strlen(PANEL_STUCK_SHORT) : 0;
-	if (team != -1 && level > 0)
-	{
-		blocks.GetArray(team, block, sizeof(block));
-		page.first = page.last = team;
-		page.team = false;
-		page.stuck = stuck && stuckSize + block.size <= PANEL_BLOCK_ROOM;
-		pages.PushArray(page, sizeof(page));
-	}
-
-	int used = -1;
-	for (int i = 0; i < blocks.Length; i++)
-	{
-		if (i == team)
-		{
-			continue;
-		}
-		blocks.GetArray(i, block, sizeof(block));
-		if (used != -1 && used + block.size <= PANEL_BLOCK_ROOM)
+		if (used != -1 && used + block.size <= PANEL_PAGE_ROOM)
 		{
 			page.last = i;
 			used += block.size;
@@ -383,10 +267,9 @@ void Panel_Layout(ArrayList blocks, bool stuck, ArrayList pages)
 			pages.PushArray(page, sizeof(page));
 		}
 		page.first = page.last = i;
-		// A block that fills a page by itself is shown whole, without the head.
-		page.team = headSize + block.size <= PANEL_BLOCK_ROOM;
-		page.stuck = stuck && (page.team || stuckSize + block.size <= PANEL_BLOCK_ROOM);
-		used = block.size + (page.team ? headSize : (page.stuck ? stuckSize : 0));
+		// A block that fills a page by itself is shown whole, without the hint.
+		page.stuck = stuck && stuckSize + block.size <= PANEL_PAGE_ROOM;
+		used = block.size + (page.stuck ? stuckSize : 0);
 	}
 	if (used != -1)
 	{
@@ -399,20 +282,12 @@ void Panel_PageText(ArrayList blocks, ArrayList pages, int index, char[] out, in
 {
 	PanelPage page;
 	pages.GetArray(index, page, sizeof(page));
-	char teamText[PANEL_ROOM + 2];
-	if (page.team)
-	{
-		Panel_TeamText(blocks, teamText, sizeof(teamText));
-	}
-	Panel_HeadText(teamText, page.stuck, page.level, out, maxlen);
+	strcopy(out, maxlen, !page.stuck ? "" : (page.brief ? PANEL_STUCK_SHORT : PANEL_STUCK));
 	PanelBlock block;
 	for (int i = page.first; i <= page.last; i++)
 	{
 		blocks.GetArray(i, block, sizeof(block));
-		if (!block.team || page.first == page.last && !page.team)
-		{
-			StrCat(out, maxlen, block.text);
-		}
+		StrCat(out, maxlen, block.text);
 	}
 	if (pages.Length > 1)
 	{
@@ -420,19 +295,25 @@ void Panel_PageText(ArrayList blocks, ArrayList pages, int index, char[] out, in
 	}
 }
 
-/** Everything that fits, in the player's order, then "+N more" for what does not. */
+/**
+ * Everything that fits, in order, then "+N more" for what does not. The first
+ * block matters most, so it always shows: the "stuck" hint makes room for it.
+ */
 void Panel_ShowAll(ArrayList blocks, bool stuck, char[] out, int maxlen)
 {
-	strcopy(out, maxlen, stuck ? PANEL_STUCK : "");
+	PanelBlock block;
 	int room = PANEL_ROOM;
+	strcopy(out, maxlen, stuck ? PANEL_STUCK : "");
 	if (Panel_TotalSize(blocks, stuck) > room)
 	{
 		room -= PANEL_MORE_ROOM;
+		blocks.GetArray(0, block, sizeof(block));
+		bool hint = stuck && strlen(PANEL_STUCK_SHORT) + block.size <= room;
+		strcopy(out, maxlen, hint ? PANEL_STUCK_SHORT : "");
 	}
 	int used = strlen(out);
 	int left = 0;
 	bool skipped = false;
-	PanelBlock block;
 	for (int i = 0; i < blocks.Length; i++)
 	{
 		blocks.GetArray(i, block, sizeof(block));

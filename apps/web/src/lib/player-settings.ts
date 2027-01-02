@@ -91,11 +91,23 @@ const LOCK_REASONS: Record<SettingAccess, string> = {
 export const lockReason = (access: SettingAccess = "everyone"): string =>
 	LOCK_REASONS[access];
 
-/** A setting that hangs on another one's choice is left out while it does nothing. */
-export const isOffered = (
+/**
+ * A setting that hangs on another one's choice is left out while it does nothing,
+ * and so is one that hangs on a setting that is left out itself.
+ */
+export function isOffered(
 	{ shownWhen }: Pick<PlayerSetting, "shownWhen">,
 	values: Readonly<Record<string, SettingValue>>
-): boolean => !shownWhen || values[shownWhen.key] === shownWhen.value;
+): boolean {
+	if (!shownWhen) {
+		return true;
+	}
+	const other = LIST.find(({ key }) => key === shownWhen.key);
+	return (
+		values[shownWhen.key] === shownWhen.value &&
+		(!other || isOffered(other, values))
+	);
+}
 
 /** A change of one setting as the API takes it. */
 export const patchOf = (

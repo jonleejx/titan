@@ -52,8 +52,13 @@ interface Common {
 	access: SettingAccess;
 	description?: string;
 	label: string;
+	/**
+	 * The default changed after the database had filled in the old one, so a
+	 * stored value counts only with its write time (every write stamps it).
+	 */
+	needsStamp?: boolean;
 	section: SettingSectionId;
-	/** Only offered while another setting of the list has this value. */
+	/** Only offered while another setting of the list has this value, and is offered itself. */
 	shownWhen?: { key: string; value: boolean | number | string };
 	usedBy: readonly SettingSurface[];
 }
@@ -62,11 +67,6 @@ interface BooleanKind {
 	default: boolean;
 	/** The stored value says "hide" or "mute": draw the switch on when it is false. */
 	inverted?: boolean;
-	/**
-	 * The default changed after the database had filled in the old one, so a
-	 * stored value counts only with its write time (every write stamps it).
-	 */
-	needsStamp?: boolean;
 	/** Only does something during a seasonal event. */
 	seasonal?: boolean;
 	type: "boolean";
@@ -304,7 +304,11 @@ export const pick = <K extends string>(
 	label: string,
 	fallback: number,
 	labels: readonly string[],
-	extra: { description?: string; shownWhen?: Common["shownWhen"] } = {}
+	extra: {
+		description?: string;
+		needsStamp?: boolean;
+		shownWhen?: Common["shownWhen"];
+	} = {}
 ) => ({
 	...extra,
 	default: fallback,

@@ -6,6 +6,9 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { Glob } from "bun";
+
+import { PLAYER_SETTING_DEFAULTS } from "../../packages/contracts/src/player-settings";
 
 const DIR = join(import.meta.dir, "../../game/tf/addons/sourcemod/scripting");
 const read = (path: string) => readFileSync(join(DIR, path), "utf8");
@@ -86,15 +89,78 @@ describe("side panel pages (#1413)", () => {
 		expect(cache).toContain(
 			'TitanAPI_GetSetting(client, "panelInterval", value)'
 		);
-		expect(hud).toContain("g_Cache[client].panelMode == PANEL_MODE_ALL");
-		expect(hud).toContain("g_Cache[client].panelInterval)");
+		expect(hud).toContain(
+			"Panel_Rotates(automatic, g_Cache[client].panelMode)"
+		);
+		expect(hud).toContain("g_Cache[client].panelInterval, text");
 	});
 
-	test("the paging knows the owners it treats in a special way", () => {
-		expect(missions).toContain('#define MISSION_HUD_OWNER "missions"');
+	test("the paging knows the owner it treats in a special way", () => {
 		expect(challenges).toContain('#define PANEL_OWNER "challenges"');
-		expect(pages).toContain('StrEqual(owner, "missions")');
 		expect(pages).toContain('StrEqual(owner, "challenges")');
+	});
+});
+
+describe("one steady panel (#6868)", () => {
+	const all = PLAYER_SETTING_DEFAULTS.panelMode;
+
+	test("without a choice it does not rotate, in the plugin and in its list", () => {
+		expect(pages).toContain(`#define PANEL_MODE_ALL    ${all}`);
+		expect(read("titan-hud/globals.sp")).toContain(
+			"empty.panelMode = PANEL_MODE_ALL;"
+		);
+		expect(read("include/titan/settings.inc")).toMatch(
+			new RegExp(
+				`"panelMode", "Side Panel Pages", \\d+, TitanSetting_Choice, TitanAccess_Everyone, ${all}, .*"sidePanel", 0 \\}`,
+				"u"
+			)
+		);
+	});
+
+	test("Auto never rotates", () => {
+		expect(read("titan-hud/page-turn.sp")).toContain(
+			"return !automatic && mode == PANEL_MODE_ROTATE;"
+		);
+	});
+
+	test("the Team Contract's name is part of its own block only", () => {
+		expect(teamPanel).toContain(
+			'#define TEAM_CONTRACT_HEADER "Team Contract\\n"'
+		);
+		expect(pages).not.toContain('"missions"');
+	});
+
+	test("the largest Team Contract fits in one block of the panel", () => {
+		const number = (source: string, name: string) =>
+			Number(source.match(new RegExp(`#define ${name} +(\\d+)`, "u"))?.[1]);
+		expect(number(teamPanel, "TEAM_PANEL_ROOM")).toBe(
+			number(pages, "PANEL_ROOM") - number(pages, "PANEL_MORE_ROOM")
+		);
+	});
+
+	test("the reward is in the start message, not in the panel", () => {
+		expect(teamPanel).not.toContain("Reward");
+		expect(read("titan-missions/panel.sp")).not.toContain("Reward");
+		expect(missions).toContain("Contract_RewardText(CONTRACT_GOAL, reward");
+		expect(
+			read("titan-missions/sidequest-hud.sp").match(/Reward: %s\./gu)?.length
+		).toBe(2);
+	});
+
+	test('every text a player reads says "Team Contract"', () => {
+		// The server log, command help and the kick of a helper bot are not read in game.
+		const skipped =
+			/LogMessage|LogAction|LogError|RegAdminCmd|CreateConVar|KickClient|^\s*(?:\/\/|\/?\*)/u;
+		const old = /"[^"]*(?:Team Contracts|[Tt]eam contract)[^"]*"/u;
+		const found = [...new Glob("**/*.{sp,inc}").scanSync(DIR)]
+			.filter((file) => !file.startsWith("tests"))
+			.flatMap((file) =>
+				read(file)
+					.split("\n")
+					.filter((line) => old.test(line) && !skipped.test(line))
+					.map((line) => `${file}: ${line.trim()}`)
+			);
+		expect(found).toEqual([]);
 	});
 });
 

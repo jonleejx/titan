@@ -22,6 +22,7 @@ import {
 	isFilledIn,
 	mayPickChatPrefix,
 	prefixNeeds,
+	sidePanelOf,
 } from "../../core/player-settings";
 import { isPlus } from "../../core/settings";
 import { defaultPresets, readPresets } from "../../inventory/presets/list";
@@ -59,7 +60,7 @@ const isMentionSoundOff = (
  * Stored settings → section body (every key, defaults filled, schema-shaped).
  * The chat prefix is the player's newest choice, from the game or the website,
  * in both of its fields; `levelTiers` cannot say "None" (-1), `chatPrefix` can.
- * A mention sound staff switched off is sent as Titan's own (#2013).
+ * So is the side panel's mode (#6868). A mention sound staff switched off is sent as Titan's own (#2013).
  */
 export function settingsBody(
 	profile: { gameSettings?: unknown } | null,
@@ -73,6 +74,7 @@ export function settingsBody(
 		out[key] =
 			parsed.success && !isFilledIn(profile, key) ? parsed.data : DEFAULTS[key];
 	}
+	out.sidePanel = sidePanelOf(profile);
 	const prefix = chatPrefixOf(profile);
 	out.chatPrefix = String(prefix);
 	out.levelTiers = prefix < 0 ? DEFAULTS.levelTiers : prefix;

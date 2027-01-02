@@ -190,7 +190,8 @@ static bool Settings_IsOffered(int client, int def)
 		return true;
 	}
 	int other = TitanSettings_Find(g_TitanSettings[def].shownKey);
-	return other == -1 || Settings_Value(client, other) == g_TitanSettings[def].shownValue;
+	// That one may hang on a third: the seconds per page on Rotate, Rotate on Manual (#6868).
+	return other == -1 || Settings_Value(client, other) == g_TitanSettings[def].shownValue && Settings_IsOffered(client, other);
 }
 
 /** The setting has a row on its page for this player. */

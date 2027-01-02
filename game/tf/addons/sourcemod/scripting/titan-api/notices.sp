@@ -174,7 +174,7 @@ static bool Notices_LateText(const char[] kind, JSONObject data, char[] out, int
 		{
 			Format(got, sizeof(got), "%s%s%s", got, got[0] != '\0' ? ", " : "", name);
 		}
-		strcopy(out, maxlen, "Your team finished its team contract.");
+		strcopy(out, maxlen, "Your team finished its Team Contract.");
 	}
 	else if (StrEqual(kind, "economy.levelReward"))
 	{

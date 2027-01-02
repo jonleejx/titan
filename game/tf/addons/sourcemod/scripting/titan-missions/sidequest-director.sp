@@ -67,17 +67,17 @@ bool SideQuest_MayStartPaid(char[] why, int maxlen)
 {
 	if (!g_cvSqEnabled.BoolValue || QL_IsFarm())
 	{
-		strcopy(why, maxlen, "team contracts are off on this server");
+		strcopy(why, maxlen, "the Team Contract is off on this server");
 		return false;
 	}
 	if (Contract_IsRunning())
 	{
-		strcopy(why, maxlen, "a team contract is already running");
+		strcopy(why, maxlen, "a Team Contract is already running");
 		return false;
 	}
 	if (SideQuest_MapBlocked())
 	{
-		strcopy(why, maxlen, "team contracts do not run in this game mode");
+		strcopy(why, maxlen, "the Team Contract does not run in this game mode");
 		return false;
 	}
 	if (!SideQuest_CanHost())
@@ -219,7 +219,7 @@ static bool SideQuest_BeginRandom(int team, char[] why, int maxlen)
 {
 	if (Contract_IsRunning())
 	{
-		strcopy(why, maxlen, "a team contract is already running");
+		strcopy(why, maxlen, "a Team Contract is already running");
 		return false;
 	}
 	g_iSqTeam = team;
@@ -234,7 +234,7 @@ static bool SideQuest_BeginRandom(int team, char[] why, int maxlen)
 			feasible[kind] = feasible[kind] && kind == SQ_KIND_NOUPGRADES; // between waves nothing else starts
 		}
 	}
-	strcopy(why, maxlen, "no team contract fits this map and server now");
+	strcopy(why, maxlen, "no Team Contract fits this map and server now");
 	for (int tries = 0; tries < SQ_KIND_COUNT; tries++)
 	{
 		int kind = SideQuest_PickKind(feasible, weights, g_iSqLastKind, GetURandomInt());
@@ -315,7 +315,7 @@ public Action Command_ForceContract(int client, int args)
 {
 	if (!g_cvSqEnabled.BoolValue)
 	{
-		ReplyToCommand(client, TITAN_TAG_PLAIN ... "Team contracts are off on this server (titan_sidequests 0).");
+		ReplyToCommand(client, TITAN_TAG_PLAIN ... "The Team Contract is off on this server (titan_sidequests 0).");
 		return Plugin_Handled;
 	}
 	char arg[16];
@@ -367,17 +367,17 @@ public Action Command_ForceContract(int client, int args)
 		{
 			LogAction(client, -1, "\"%L\" stopped the goal contract (run %s)", client, g_sMissionKey);
 			Run_Fail("stopped by staff", false);
-			ReplyToCommand(client, TITAN_TAG_PLAIN ... "Team contract stopped.");
+			ReplyToCommand(client, TITAN_TAG_PLAIN ... "Team Contract stopped.");
 			return Plugin_Handled;
 		}
 		if (!SideQuest_IsActive())
 		{
-			ReplyToCommand(client, TITAN_TAG_PLAIN ... "No team contract is running.");
+			ReplyToCommand(client, TITAN_TAG_PLAIN ... "No Team Contract is running.");
 			return Plugin_Handled;
 		}
 		LogAction(client, -1, "\"%L\" stopped team contract \"%s\" (run %s)", client, g_sSqKindIds[g_iSqKind], g_sSqRunKey);
 		SideQuest_Finish(-1, "stopped by staff", false);
-		ReplyToCommand(client, TITAN_TAG_PLAIN ... "Team contract stopped.");
+		ReplyToCommand(client, TITAN_TAG_PLAIN ... "Team Contract stopped.");
 		return Plugin_Handled;
 	}
 	if (StrEqual(arg, "goto", false))
@@ -393,14 +393,14 @@ public Action Command_ForceContract(int client, int args)
 	}
 	if (Contract_IsRunning())
 	{
-		ReplyToCommand(client, TITAN_TAG_PLAIN ... "A team contract is already running (sm_forcecontract stop ends it).");
+		ReplyToCommand(client, TITAN_TAG_PLAIN ... "A Team Contract is already running (sm_forcecontract stop ends it).");
 		return Plugin_Handled;
 	}
 	int kind = SideQuest_KindFromId(arg);
 	bool pickRandom = StrEqual(arg, "random", false);
 	if (kind == SQ_KIND_NONE && !pickRandom)
 	{
-		ReplyToCommand(client, TITAN_TAG_PLAIN ... "Unknown team contract \"%s\". Also: goal, random, stop, menu.", arg);
+		ReplyToCommand(client, TITAN_TAG_PLAIN ... "Unknown Team Contract \"%s\". Also: goal, random, stop, menu.", arg);
 		SideQuest_ReplyIds(client);
 		return Plugin_Handled;
 	}
@@ -426,7 +426,7 @@ public Action Command_ForceContract(int client, int args)
 	if (!started)
 	{
 		SideQuest_ForcedEnd();
-		ReplyToCommand(client, TITAN_TAG_PLAIN ... "The team contract did not start: %s.", why);
+		ReplyToCommand(client, TITAN_TAG_PLAIN ... "The Team Contract did not start: %s.", why);
 		LogAction(client, -1, "\"%L\" tried to force team contract \"%s\": %s", client, arg, why);
 		return Plugin_Handled;
 	}
@@ -434,11 +434,11 @@ public Action Command_ForceContract(int client, int args)
 	if (g_bSqRace)
 	{
 		LogAction(client, -1, "\"%L\" forced team contract \"%s\" for RED and BLU (run %s)", client, g_sSqKindIds[g_iSqKind], g_sSqRunKey);
-		ReplyToCommand(client, TITAN_TAG_PLAIN ... "Team contract \"%s\" started for RED and BLU: %s.", g_sSqKindIds[g_iSqKind], g_sSqGoal);
+		ReplyToCommand(client, TITAN_TAG_PLAIN ... "Team Contract \"%s\" started for RED and BLU: %s.", g_sSqKindIds[g_iSqKind], g_sSqGoal);
 		return Plugin_Handled;
 	}
 	LogAction(client, -1, "\"%L\" forced team contract \"%s\" for team %d (run %s)", client, g_sSqKindIds[g_iSqKind], g_iSqTeam, g_sSqRunKey);
-	ReplyToCommand(client, TITAN_TAG_PLAIN ... "Team contract \"%s\" started for team %d: %s.", g_sSqKindIds[g_iSqKind], g_iSqTeam, g_sSqGoal);
+	ReplyToCommand(client, TITAN_TAG_PLAIN ... "Team Contract \"%s\" started for team %d: %s.", g_sSqKindIds[g_iSqKind], g_iSqTeam, g_sSqGoal);
 	return Plugin_Handled;
 }
 
@@ -466,7 +466,7 @@ static void SideQuest_Goto(int client, const char[] pattern)
 	float spot[3];
 	if (!SideQuest_IsActive() || !SideQuestNpc_ObjectiveSpot(spot))
 	{
-		ReplyToCommand(client, TITAN_TAG_PLAIN ... "No team contract with a spot to go to is running.");
+		ReplyToCommand(client, TITAN_TAG_PLAIN ... "No Team Contract with a spot to go to is running.");
 		return;
 	}
 	int targets[MAXPLAYERS];
@@ -494,6 +494,6 @@ static void SideQuest_Goto(int client, const char[] pattern)
 		TeleportEntity(targets[i], at, NULL_VECTOR, zero);
 		moved++;
 	}
-	ReplyToCommand(client, TITAN_TAG_PLAIN ... "Moved %d player(s) to the team contract.", moved);
+	ReplyToCommand(client, TITAN_TAG_PLAIN ... "Moved %d player(s) to the Team Contract.", moved);
 	LogAction(client, -1, "\"%L\" moved %d player(s) to the %s objective of the team contract", client, moved, g_sSqKindIds[g_iSqKind]);
 }

@@ -39,21 +39,22 @@ void Test_Size()
 void Test_Text()
 {
 	char out[512];
-	TeamPanel_Layout(out, sizeof(out), "0:15 left", "500 XP + item chance", true,
+	TeamPanel_Layout(out, sizeof(out), "0:15 left", true,
 		"Be the first to answer the quiz\nquestion right", "Goal: be first (2 players)", "Pick your answer in the menu");
-	AssertStrEq("both teams", out, "Team Contracts\n0:15 left\nReward: 500 XP + item chance\n \nBoth teams\nBe the first to answer the quiz\nquestion right\n \nGoal: be first (2 players)\n \nPick your answer in the menu\n \n");
-	TeamPanel_Layout(out, sizeof(out), "1:00 left", "1,000 XP + item chance", false,
+	AssertStrEq("both teams", out, "Team Contract\n0:15 left\n \nBoth teams\nBe the first to answer the quiz\nquestion right\n \nGoal: be first (2 players)\n \nPick your answer in the menu\n \n");
+	TeamPanel_Layout(out, sizeof(out), "1:00 left", false,
 		"Destroy 4 enemy Heavies", "Goal 4 (6 players)", "2/4 Heavies destroyed");
-	AssertStrEq("one team", out, "Team Contracts\n1:00 left\nReward: 1,000 XP + item chance\n \nDestroy 4 enemy Heavies\n \nGoal 4 (6 players)\n \n2/4 Heavies destroyed\n \n");
+	AssertEq("the panel does not say the reward (#6868)", StrContains(out, "Reward"), -1);
+	AssertStrEq("one team", out, "Team Contract\n1:00 left\n \nDestroy 4 enemy Heavies\n \nGoal 4 (6 players)\n \n2/4 Heavies destroyed\n \n");
 }
 
 void Test_Empty()
 {
 	char out[512];
-	TeamPanel_Layout(out, sizeof(out), "1:00 left", "500 XP + item chance", false, "Objective", "", "Progress");
+	TeamPanel_Layout(out, sizeof(out), "1:00 left", false, "Objective", "", "Progress");
 	AssertEq("no goal, no double gap", StrContains(out, "\n \n \n"), -1);
 	Assert_Ends("no goal", out, "Objective\n \nProgress\n \n");
-	TeamPanel_Layout(out, sizeof(out), "1:00 left", "500 XP + item chance", false, "Objective", "Goal", "");
+	TeamPanel_Layout(out, sizeof(out), "1:00 left", false, "Objective", "Goal", "");
 	Assert_Ends("no progress", out, "Objective\n \nGoal\n \n");
 }
 
@@ -67,7 +68,7 @@ void Test_Fits()
 {
 	// The longest shipped texts: a race for the supplies with a 31 byte name.
 	char out[512];
-	TeamPanel_Layout(out, sizeof(out), "12:34 left", "500 XP + item chance", true,
+	TeamPanel_Layout(out, sizeof(out), "12:34 left", true,
 		"Carry the supplies to the drop\nzone first, every player sees the\ncarrier", "Goal 100% (24 players)",
 		"RED 45% / BLU 30%.\nabcdefghijklmnopqrstuvwxyz12345\ncarries them");
 	AssertEq("supplies fit", TeamPanel_Size(out) <= TEAM_PANEL_ROOM, true);
@@ -75,8 +76,8 @@ void Test_Fits()
 	AssertEq("the gap over the goal stays", StrContains(out, "carrier\n \nGoal 100% (24 players)\n \n") != -1, true);
 
 	// Far too long: words go, the gaps stay.
-	TeamPanel_Layout(out, sizeof(out), "12:34 left", "3,500 XP + item", false,
-		"abcdefghijklmnopqrstuvwxyz abcdef\nabcdefghijklmnopqrstuvwxyz abcdef\nabcdefghijklmnopqrstuvwxyz abcdef\nabcdefghijklmnopqrstuvwxyz abcdef\nabcdefghijklmnopqrstuvwxyz abcdef",
+	TeamPanel_Layout(out, sizeof(out), "12:34 left", false,
+		"abcdefghijklmnopqrstuvwxyz abcdef\nabcdefghijklmnopqrstuvwxyz abcdef\nabcdefghijklmnopqrstuvwxyz abcdef\nabcdefghijklmnopqrstuvwxyz abcdef\nabcdefghijklmnopqrstuvwxyz abcdef\nabcdefghijklmnopqrstuvwxyz abcdef\nabcdefghijklmnopqrstuvwxyz abcdef",
 		"Playing to 1,000 (24 players)", "RED 100 / BLU 200");
 	AssertEq("long one fits", TeamPanel_Size(out) <= TEAM_PANEL_ROOM, true);
 	Assert_Ends("goal and progress stay", out, "...\n \nPlaying to 1,000\n \nRED 100 / BLU 200\n \n");

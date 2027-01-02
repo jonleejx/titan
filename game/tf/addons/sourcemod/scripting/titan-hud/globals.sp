@@ -54,7 +54,7 @@ enum struct HudCache
 	bool targetHudSpawn;
 	int spectators;
 	int panelMode;       // side panel: PANEL_MODE_ROTATE or PANEL_MODE_ALL (#1413)
-	int panelInterval;   // seconds per page
+	int panelInterval;   // seconds per page of a panel that rotates
 	bool panelAuto;      // sidePanel (#1419): false = Manual, also with an API that lacks the setting
 	// display
 	char status[128];
@@ -78,7 +78,7 @@ void Hud_ResetClient(int client)
 	empty.targetHud = true;
 	empty.targetHudSpawn = true;
 	empty.spectators = 1;
-	empty.panelMode = PANEL_MODE_ROTATE;
+	empty.panelMode = PANEL_MODE_ALL;
 	empty.panelInterval = 8;
 	empty.level = 1;
 	g_Cache[client] = empty;

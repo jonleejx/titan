@@ -3,7 +3,7 @@
 import { DomainError } from "@hype/contracts/errors";
 import { ProfileModel } from "@hype/db";
 
-import { isFilledIn } from "./player-settings";
+import { isFilledIn, sidePanelOf } from "./player-settings";
 
 export async function loadSettings(userId: string) {
 	const profile = await ProfileModel.findOne({ userId })
@@ -114,6 +114,13 @@ function soundsOf(
 	};
 }
 
+/** The side panel turns its pages only for a player who chose that (#6868). */
+function panelModeOf(profile: Awaited<ReturnType<typeof loadSettings>>) {
+	return isFilledIn(profile, "panelMode")
+		? 1
+		: (profile.gameSettings?.panelMode ?? 1);
+}
+
 /**
  * The game settings as stored. MvM auto-upgrade has no database default: it is
  * on until the player turns it off (#1327), so a missing value reads as on.
@@ -130,8 +137,10 @@ export function gameOf(profile: Awaited<ReturnType<typeof loadSettings>>) {
 		...serverChoicesOf(stored),
 		mvmAutoUpgrade:
 			isFilledIn(profile, "mvmAutoUpgrade") || stored?.mvmAutoUpgrade !== false,
+		panelMode: panelModeOf(profile),
+		sidePanel: sidePanelOf(profile),
 		// Only a choice is stored for these, so a missing value reads as the
-		// default: the side panel on Auto (#1419), the choices of #1494 and #416, the
+		// default: the choices of #1494 and #416, the
 		// upgrade order (#1327), the contract summary (#347) and the level HUD's place (#120).
 		autoHatchEggs: stored?.autoHatchEggs ?? false,
 		autoOpenChests: stored?.autoOpenChests ?? false,
@@ -147,7 +156,6 @@ export function gameOf(profile: Awaited<ReturnType<typeof loadSettings>>) {
 		lowPerformance: stored?.lowPerformance ?? false,
 		mvmUpgradeOrder: stored?.mvmUpgradeOrder ?? "",
 		roundEndMusicTold: stored?.roundEndMusicTold ?? false,
-		sidePanel: stored?.sidePanel ?? 1,
 		skinWeapons: stored?.skinWeapons ?? true,
 		sprayRulesSeen: stored?.sprayRulesSeen ?? false,
 		strangeHud: stored?.strangeHud ?? true,
