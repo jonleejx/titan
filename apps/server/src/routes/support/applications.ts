@@ -132,6 +132,13 @@ export const moderatorApplicationBody = applicationBody("moderator");
 export const adminApplicationBody = applicationBody("admin");
 export const heroApplicationBody = applicationBody("hero");
 export const cardDesignerApplicationBody = applicationBody("card-designer");
+/** The questions of the position in the address. */
+const anyApplicationBody = z.union([
+	moderatorApplicationBody,
+	adminApplicationBody,
+	heroApplicationBody,
+	cardDesignerApplicationBody,
+]);
 
 const applyLimit = successLimit({
 	key: "support.application",
@@ -182,6 +189,7 @@ export const applicationRoutes = new Hono<AppEnv>()
 	.post(
 		"/:position/dry-run",
 		describe({
+			request: anyApplicationBody,
 			response: dryRunResultSchema,
 			summary: "Preview a staff application without submitting it (staff)",
 		}),

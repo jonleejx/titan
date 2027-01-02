@@ -17,6 +17,7 @@ import { withTransaction } from "@hype/db/lib/tx";
 
 import type { OwnerPageViewer } from "../../lib/owner-or-root";
 import { logEvent } from "../../lib/request-log";
+import { SETTLE_AFTER_UP_MS } from "../../lib/up-time";
 import {
 	type Bar,
 	barsFrom,
@@ -156,22 +157,35 @@ async function closeRivalWeek(
 	}
 }
 
+/** A guild's week starting at `startMs` is not closed yet. */
+const anyOpen = async (startMs: number): Promise<boolean> =>
+	(await GuildContractWeekModel.exists({
+		closedAt: null,
+		weekStart: new Date(startMs),
+	})) !== null;
+
 /**
  * GET /:tag/contracts/last-week: last week's frozen bars, the guild's place,
  * score and best member (week-scores.ts), and its rivalry and the trophies
  * that week won (rivals.ts), members and root only. In the first minute of the new
- * week the bars are the running ones, and nothing is closed or decided yet.
+ * week the bars are the running ones, and nothing is closed or decided yet. The
+ * same while a week is still open right after an outage (#6981): the points the
+ * game servers kept are still to come.
  */
 export async function guildContractLastWeek(
 	tag: string,
 	viewer: OwnerPageViewer,
-	nowMs = Date.now()
+	nowMs = Date.now(),
+	/** How long the API has been up. */
+	upMs = process.uptime() * 1000
 ): Promise<GuildContractLastWeek> {
 	const guild = await loadGuildByTag(tag);
 	await requireReader(guild, viewer);
 	const start = weekStart(nowMs) - WEEK_MS;
 	const end = start + WEEK_MS;
-	const waiting = nowMs - end < GUILD_WEEK_GRACE_MS;
+	const waiting =
+		nowMs - end < GUILD_WEEK_GRACE_MS ||
+		(upMs < SETTLE_AFTER_UP_MS && (await anyOpen(start)));
 	let week = await weekRow(guild._id, start);
 	if (!waiting) {
 		if (week && !week.closedAt) {

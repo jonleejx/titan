@@ -19,44 +19,72 @@ export const EXPORT_OWN_ROWS: Record<string, string[]> = {
 	social_messages: ["senderId", "recipientId"],
 };
 
-/** What the site shows of a copy in gift wrap to who did not wrap it. */
+/**
+ * What the site shows of a copy in gift wrap to who did not wrap it, and where
+ * it is while a game, a gift or a parcel holds it.
+ */
 const PRESENT_FIELDS = new Set([
 	"_id",
 	"createdAt",
+	"deleted",
+	"depositedAt",
 	"favourite",
+	"inventoryItemId",
+	"locked",
+	"lockRef",
 	"quantity",
+	"sourceInventoryItemId",
 	"steamId",
 	"updatedAt",
 	"userId",
+	"withdrawnAt",
 	"wrap",
 ]);
 
+/** Each row is one copy. */
+const COPY_ROWS = new Set(["bank", "store_inventory"]);
+/** The copies are in `items`; a birthday gift's own `wrap` is its paper. */
+const PARCEL_ROWS = new Set(["birthday_gifts", "secret_santa_parcels"]);
+
 type Row = Record<string, unknown>;
+
+/** The copy as its present, when somebody else than the player wrapped it. */
+function asPresent(copy: Row, userId: string): Row {
+	const wrap = copy.wrap as { by?: unknown } | null | undefined;
+	return wrap && String(wrap.by) !== userId
+		? Object.fromEntries(
+				Object.entries(copy).filter(([field]) => PRESENT_FIELDS.has(field))
+			)
+		: copy;
+}
 
 /**
  * A present that the player did not unwrap yet, without what is inside: the
  * site keeps that a surprise, so the file does too (#6448). Every other row
- * as it is.
+ * as it is. Rows that only name such a copy are in ./export-presents.ts.
  */
 export function withoutSurprise(
 	collection: string,
 	row: Row,
 	userId: string
 ): Row {
-	if (collection === "birthday_gifts") {
-		const waits = row.state === "wrapped" && String(row.receiverId) === userId;
-		return waits
-			? Object.fromEntries(
-					Object.entries(row).filter(([field]) => field !== "items")
-				)
-			: row;
+	if (COPY_ROWS.has(collection)) {
+		return asPresent(row, userId);
 	}
-	const wrap = collection === "store_inventory" ? row.wrap : null;
-	return wrap && String((wrap as { by?: unknown }).by) !== userId
-		? Object.fromEntries(
-				Object.entries(row).filter(([field]) => PRESENT_FIELDS.has(field))
-			)
-		: row;
+	if (!(PARCEL_ROWS.has(collection) && Array.isArray(row.items))) {
+		return row;
+	}
+	const { items, ...rest } = row;
+	const waits =
+		collection === "birthday_gifts" &&
+		row.state === "wrapped" &&
+		String(row.receiverId) === userId;
+	return waits
+		? rest
+		: {
+				...rest,
+				items: (items as Row[]).map((copy) => asPresent(copy, userId)),
+			};
 }
 
 /** Staff's own triage of a support record, whatever its kind. */
@@ -77,6 +105,8 @@ export const EXPORT_HIDDEN: Record<string, readonly string[]> = {
 	exchange_orders: ["tradeLookup"],
 	// The coins under each crate of a raid that is not over.
 	fortune_boards: ["pending.crates"],
+	// What the two sides' items looked like, for the trade's own check.
+	live_trades: ["looks"],
 	map_request_threads: CASE_TRIAGE,
 	// Only the staff queue names who decided; the reason stays.
 	player_contracts: ["review.reviewerId", "review.reviewerName"],

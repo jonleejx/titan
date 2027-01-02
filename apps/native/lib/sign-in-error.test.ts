@@ -14,6 +14,11 @@ describe("signInErrorText", () => {
 		expect(signInErrorText("banned_user")).toContain("how to appeal it");
 	});
 
+	test("a lost connection and too many tries are not called expired", () => {
+		expect(signInErrorText("connection_lost")).toContain("connection was lost");
+		expect(signInErrorText("too_many_tries")).toContain("Wait a minute");
+	});
+
 	test("an unknown code is never shown", () => {
 		expect(signInErrorText("some_new_code")).toBe(
 			"Sign-in did not work. Try again."

@@ -101,6 +101,7 @@ export const contentRoutes = new Hono<AppEnv>()
 		describe({
 			description:
 				"Titan Desktop sends 4 MB in pieces of 256 KiB, only when the player clicks Test upload, and times them. Nothing is stored.",
+			requestType: "application/octet-stream",
 			response: uploadTestSchema,
 			summary: "Upload speed test: counts the bytes it was sent",
 		}),

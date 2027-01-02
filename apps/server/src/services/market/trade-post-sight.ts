@@ -4,7 +4,8 @@ import { InventoryItemModel, TradePostModel, WITH_GUILD_ONLY } from "@hype/db";
 
 import { hidesItem } from "../inventory/present-view";
 import { type Id, type ObjectId, toObjectId } from "./common";
-import { heldPresents, type PostLean } from "./trade-post-views";
+import { awayPresents } from "./trade-post-presents";
+import type { PostLean } from "./trade-post-views";
 
 type Filter = Record<string, unknown>;
 
@@ -31,21 +32,27 @@ async function presentsOn(filter: Filter, viewerId: Id | null) {
 	if (ids.length === 0) {
 		return [];
 	}
-	const me = viewerId === null ? null : toObjectId(viewerId);
+	const me = viewerId === null ? null : String(viewerId);
 	const rows = await InventoryItemModel.find(
-		{
-			_id: { $in: ids },
-			wrap: { $ne: null },
-			...(me ? { $nor: [{ userId: me, "wrap.by": me }] } : {}),
-		},
-		{ _id: 1 }
+		{ _id: { $in: ids } },
+		{ userId: 1, "wrap.by": 1 }
 	).lean();
-	// The ones a game or a giveaway holds: still wrapped, but not in here.
-	const held = await heldPresents(has, viewerId);
-	const away = [...held].flatMap(([id, copy]) =>
-		hidesItem(copy.wrap) ? [toObjectId(id)] : []
+	const wrapped = rows.filter(
+		({ userId, wrap }) =>
+			wrap && !(me === String(userId) && me === String(wrap.by))
 	);
-	return [...rows.map((row) => row._id), ...away];
+	// The ones that left while they were wrapped: not in here any more.
+	const here = new Set(rows.map((row) => String(row._id)));
+	const away = await awayPresents(
+		has.filter((h) => !here.has(String(h.inventoryItemId))),
+		viewerId
+	);
+	return [
+		...wrapped.map((row) => row._id),
+		...[...away].flatMap(([id, copy]) =>
+			hidesItem(copy.wrap) ? [toObjectId(id)] : []
+		),
+	];
 }
 
 /**

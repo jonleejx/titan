@@ -32,6 +32,7 @@ import {
 	formatCreditsFull,
 	formatNumber,
 	formatNumberFull,
+	playerName,
 } from "@/lib/format";
 import { API_MUTATION_KEY } from "@/lib/mutations";
 import { paths } from "@/lib/query-keys";
@@ -141,7 +142,7 @@ export default function MeScreen() {
 			{data ? (
 				<>
 					<View
-						accessibilityLabel={`${data.profile?.name || data.user.name}, level ${data.level}${data.plus ? ", Titan+" : ""}`}
+						accessibilityLabel={`${playerName(data.profile?.name || data.user.name)}, level ${data.level}${data.plus ? ", Titan+" : ""}`}
 						accessible
 						className="flex-row items-center gap-4 px-4 pt-6"
 					>
@@ -151,7 +152,7 @@ export default function MeScreen() {
 								className="font-bold text-foreground text-xl"
 								numberOfLines={1}
 							>
-								{data.profile?.name || data.user.name}
+								{playerName(data.profile?.name || data.user.name)}
 							</Text>
 							<Text className="text-muted text-sm">
 								Level {data.level}

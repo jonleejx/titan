@@ -14,8 +14,9 @@ import {
 	adminRankForLevel,
 	adminXpForLevel,
 } from "@hype/contracts/admin-xp";
-import { AdminXpEventModel, mongoose, UserModel } from "@hype/db";
+import { AdminXpEventModel, type mongoose, UserModel } from "@hype/db";
 
+import { readTimeCursor } from "../core/time-cursor";
 import { utcDayStart } from "./rules";
 
 type ObjectId = mongoose.Types.ObjectId;
@@ -163,16 +164,6 @@ export function toEventRow(doc: EventDoc): AdminXpEventRow {
 	};
 }
 
-/** Cursor: `<createdAt ms>_<id>` of the last row of the previous page. */
-export function parseCursor(cursor: string | undefined) {
-	const [ms, id] = (cursor ?? "").split("_");
-	const at = Number(ms);
-	if (!(id && Number.isFinite(at) && mongoose.Types.ObjectId.isValid(id))) {
-		return null;
-	}
-	return { at: new Date(at), id: new mongoose.Types.ObjectId(id) };
-}
-
 export interface AdminXpDetail {
 	events: AdminXpEventRow[];
 	nextCursor?: string;
@@ -194,7 +185,7 @@ export async function adminXpOf(
 	if (!user) {
 		return null;
 	}
-	const after = parseCursor(cursor);
+	const after = readTimeCursor(cursor, 10);
 	const page = after
 		? {
 				$or: [

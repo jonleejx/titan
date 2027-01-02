@@ -11,6 +11,7 @@ import {
 import { Hono } from "hono";
 import { z } from "zod";
 
+import { readForm } from "../../../lib/bad-input";
 import {
 	type AppEnv,
 	badRequest,
@@ -201,11 +202,12 @@ export const hostFileRoutes = new Hono<AppEnv>()
 			errors: [...WRITE_ERRORS, HIDDEN_PATH, FILE_TOO_BIG, FILE_EXISTS],
 			request: z.object({
 				files: z
-					.string()
+					.array(z.file())
 					.describe(
 						`One or more files (form field "files"), up to ${HOST_UPLOAD_MAX_BYTES / 1024 / 1024} MB together`
 					),
 			}),
+			requestType: "multipart/form-data",
 			response: changeResponse.extend({ uploaded: z.array(z.string()) }),
 			status: 201,
 			summary:
@@ -218,7 +220,7 @@ export const hostFileRoutes = new Hono<AppEnv>()
 		validate("param", idParam),
 		validate("query", pathQuery.extend({ replace: z.literal("1").optional() })),
 		async (c) => {
-			const body = await c.req.parseBody({ all: true });
+			const body = await readForm(c);
 			const raw = body.files;
 			const files = (Array.isArray(raw) ? raw : [raw]).filter(
 				(file): file is File => file instanceof File

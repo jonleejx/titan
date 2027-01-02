@@ -7,7 +7,7 @@ import { ForumText } from "@/components/forum/forum-text";
 import { ReactionRow } from "@/components/forum/reactions";
 import { Avatar } from "@/components/ui";
 import { useNow } from "@/hooks/use-now";
-import { timeAgo } from "@/lib/format";
+import { playerName, timeAgo } from "@/lib/format";
 import type { ForumRow } from "@/lib/forum";
 import type { Box } from "@/lib/reactions";
 import type { ForumAuthor, ForumComment } from "@/lib/types";
@@ -30,7 +30,7 @@ export function Byline({
 				className="shrink font-medium text-foreground text-sm"
 				numberOfLines={1}
 			>
-				{author.name}
+				{playerName(author.name)}
 			</Text>
 			<Text className="text-muted text-xs">{timeAgo(date, now)}</Text>
 		</View>
@@ -99,7 +99,7 @@ export function CommentRow({
 					liked: comment.liked,
 					onToggle: onLike ? () => onLike(comment) : undefined,
 				}}
-				label={`React to ${comment.author.name}`}
+				label={`React to ${playerName(comment.author.name)}`}
 				onOpen={
 					onOpenTray ? (anchor) => onOpenTray(comment, anchor) : undefined
 				}
@@ -107,7 +107,7 @@ export function CommentRow({
 			>
 				{onReply ? (
 					<Pressable
-						accessibilityLabel={`Reply to ${comment.author.name}`}
+						accessibilityLabel={`Reply to ${playerName(comment.author.name)}`}
 						accessibilityRole="button"
 						className="h-11 min-w-11 justify-center active:opacity-60"
 						onPress={() => onReply(comment)}

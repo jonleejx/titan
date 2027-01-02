@@ -61,6 +61,21 @@ export function r3Findings() {
 		).toBeVisible();
 	});
 
+	test("a trade message keeps the words between < and > (#6976)", async ({
+		page,
+	}) => {
+		const message = "My <old hat> for your > 2 keys";
+		await page.route(/\/api\/market\/trades\/[a-f0-9]{24}$/, async (route) => {
+			const response = await route.fetch();
+			const offer = await response.json();
+			await route.fulfill({ json: { ...offer, message }, response });
+		});
+		await visit(page, "/trades");
+		await seen(page, /#[0-9A-F]+\b/i).click();
+		await expect(page).toHaveURL(/\/trades\/\w+/);
+		await expect(seen(page, message)).toBeVisible();
+	});
+
 	test("inventory header shows no '/ 0 slots' (native-inventory-slots-label)", async ({
 		page,
 	}) => {

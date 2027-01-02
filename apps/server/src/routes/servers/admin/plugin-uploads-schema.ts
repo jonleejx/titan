@@ -131,9 +131,7 @@ export const checkResponse = z.object({
 
 /** The form fields, for the docs. */
 const checkFields = {
-	files: z
-		.string()
-		.describe("The files (multipart/form-data, one part per file)"),
+	files: z.array(z.file()).describe("The files, one part per file"),
 	keep: z
 		.string()
 		.optional()

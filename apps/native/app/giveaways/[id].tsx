@@ -25,7 +25,12 @@ import { useUserId } from "@/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
 import { isNotFound } from "@/lib/api";
 import { keyedByOccurrence } from "@/lib/cache";
-import { formatCountdown, formatDateTime, htmlToText } from "@/lib/format";
+import {
+	formatCountdown,
+	formatDateTime,
+	htmlToText,
+	playerName,
+} from "@/lib/format";
 import { copyMarks, copyName } from "@/lib/item-copy";
 import { keys, paths } from "@/lib/query-keys";
 
@@ -102,7 +107,7 @@ function GiveawayHead({ active, g }: { active: boolean; g: GiveawayDetail }) {
 				<View className="flex-row items-center gap-2">
 					<Avatar size={20} uri={g.host.avatar} />
 					<Text className="flex-1 text-muted text-sm">
-						Hosted by {g.host.name}
+						Hosted by {playerName(g.host.name)}
 					</Text>
 				</View>
 			) : null}
@@ -178,7 +183,9 @@ export default function GiveawayScreen() {
 							: formatDateTime(g.endedAt ?? g.endsAt)
 					}
 				/>
-				{g.winner ? <InfoRow label="Winner" value={g.winner.name} /> : null}
+				{g.winner ? (
+					<InfoRow label="Winner" value={playerName(g.winner.name)} />
+				) : null}
 			</View>
 			{!active && g.returnedToHost ? (
 				<Text className="px-4 pt-4 text-muted text-sm">

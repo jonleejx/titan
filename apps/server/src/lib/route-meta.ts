@@ -34,10 +34,15 @@ export interface RouteDescription {
 	 */
 	query?: ZodType;
 	/**
-	 * JSON request body of a route that reads its body itself instead of
-	 * through `validate("json")` (documentation only).
+	 * Request body of a route that reads its body itself instead of through
+	 * `validate("json")` or `validate("form")` (documentation only).
 	 */
 	request?: ZodType;
+	/**
+	 * Content type of that body when it is not JSON: `multipart/form-data` with
+	 * a `request`, or the type of a body that is the file itself, without one.
+	 */
+	requestType?: string;
 	/** Optional zod schema of the 2xx JSON body (documentation only). */
 	response?: ZodType;
 	/** Status of the success response (default 200). */

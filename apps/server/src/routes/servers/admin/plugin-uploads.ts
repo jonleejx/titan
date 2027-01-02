@@ -6,6 +6,7 @@
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 
+import { readForm } from "../../../lib/bad-input";
 import {
 	type AppEnv,
 	objectId,
@@ -96,6 +97,7 @@ export const pluginUploadRoutes = new Hono<AppEnv>()
 		"/plugin-uploads/check",
 		describe({
 			request: checkForm,
+			requestType: "multipart/form-data",
 			response: checkResponse,
 			summary:
 				"Check the files of a plugin upload: name, version, what it replaces, what is missing (stores nothing)",
@@ -103,7 +105,7 @@ export const pluginUploadRoutes = new Hono<AppEnv>()
 		requireRole("admin"),
 		uploadLimit,
 		async (c) => {
-			const form = await c.req.parseBody({ all: true });
+			const form = await readForm(c);
 			const inspected = inspectUpload(await filesOf(form));
 			const { check } = await checkUpload(inspected, keepOf(form));
 			return c.json(check);
@@ -118,6 +120,7 @@ export const pluginUploadRoutes = new Hono<AppEnv>()
 				PLUGIN_UPLOAD_TAKEN,
 			],
 			request: saveForm,
+			requestType: "multipart/form-data",
 			response: detailResponse,
 			status: 201,
 			summary:
@@ -127,7 +130,7 @@ export const pluginUploadRoutes = new Hono<AppEnv>()
 		uploadLimit,
 		idempotent(),
 		async (c) => {
-			const form = await c.req.parseBody({ all: true });
+			const form = await readForm(c);
 			const id = await saveUpload(
 				{
 					files: await filesOf(form),

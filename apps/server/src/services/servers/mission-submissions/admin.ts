@@ -18,6 +18,7 @@ import {
 	WorkshopSubmissionModel,
 } from "@hype/db";
 
+import { readTimeCursor } from "../../core/time-cursor";
 import { loadProfileCards, type ProfileCard } from "../../core/user-cards";
 import { findOpenReviewOf } from "../../workshop-reviews/store";
 import { byPlace, STAFF_PLACE_FIELDS, staffPlace } from "../format";
@@ -71,15 +72,6 @@ async function toStaffRows(
 const encodeCursor = (row: SubmissionRow) =>
 	`${row.submittedAt.getTime().toString(36)}_${row._id.toString()}`;
 
-/** The row after which the page starts; the query's schema has the shape. */
-function decodeCursor(cursor: string | undefined) {
-	const [time = "", id = ""] = cursor?.split("_") ?? [];
-	const at = new Date(Number.parseInt(time, 36));
-	return mongoose.isValidObjectId(id) && !Number.isNaN(at.getTime())
-		? { at, id: new mongoose.Types.ObjectId(id) }
-		: null;
-}
-
 export const countWaitingMissions = (): Promise<number> =>
 	WorkshopSubmissionModel.countDocuments({
 		...sentMissions(),
@@ -94,7 +86,7 @@ export async function listMissionSubmissions({
 	userId,
 }: MissionSubmissionsQuery): Promise<MissionSubmissionPage> {
 	const dir = result === "pending" ? 1 : -1;
-	const after = decodeCursor(cursor);
+	const after = readTimeCursor(cursor, 36);
 	const op = dir === 1 ? "$gt" : "$lt";
 	const [docs, pending] = await Promise.all([
 		WorkshopSubmissionModel.find({

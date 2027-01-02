@@ -285,6 +285,38 @@ describe("stable error codes", () => {
 		expect(await errorCode(res)).toBe("INVALID_JSON");
 	});
 
+	test("a zero byte in the address is a 400, not a 500 (#6982)", async () => {
+		const answers = await Promise.all(
+			[
+				"/api/guilds?q=a%00b",
+				"/api/social/profiles?q=a%00b",
+				"/api/farm/world?q=ab%00c",
+			].map(async (path) => {
+				const res = await call("GET", path);
+				return [res.status, await errorCode(res)];
+			})
+		);
+		expect(answers).toEqual([
+			[400, "VALIDATION_ERROR"],
+			[400, "VALIDATION_ERROR"],
+			[400, "VALIDATION_ERROR"],
+		]);
+		// The text "%00" itself (sent as %2500) is fine.
+		const text = await call("GET", "/api/social/profiles?q=a%2500b");
+		expect(text.status).toBe(200);
+	});
+
+	test("an upload form that cannot be read is a 400, not a 500 (#6982)", async () => {
+		const res = await call("POST", "/api/admin/feeds/picture", undefined, {
+			headers: { "content-type": "multipart/form-data" },
+			raw: "cut off",
+		});
+		expect(res.status).toBe(400);
+		expect(await json(res)).toMatchObject({
+			error: { code: "BAD_REQUEST", message: "The form could not be read" },
+		});
+	});
+
 	test("an undecodable cursor is 400 INVALID_CURSOR, not the first page", async () => {
 		await NotificationModel.create({
 			category: "system",
@@ -376,6 +408,7 @@ describe("list and money shapes", () => {
 describe("OpenAPI", () => {
 	interface Operation {
 		parameters?: { name: string }[];
+		requestBody?: { content: Record<string, { schema: unknown }> };
 		responses: Record<
 			string,
 			{ content?: Record<string, unknown> } | undefined
@@ -406,6 +439,41 @@ describe("OpenAPI", () => {
 		] as const) {
 			expect(op(path, method), path).toBeDefined();
 		}
+	});
+
+	test("uploads are listed with the body they read (#6984)", () => {
+		const file = { format: "binary", type: "string" };
+		const content = (path: string, method: string) =>
+			op(path, method)?.requestBody?.content ?? {};
+		const files = { items: file, type: "array" };
+		for (const [path, method, field, schema] of [
+			["/api/admin/feeds/picture", "post", "file", file],
+			["/api/gallery/submissions", "post", "file", file],
+			["/api/media/uploads", "post", "file", file],
+			["/api/page-background", "put", "picture", file],
+			["/api/servers/admin/hosts/{id}/files/upload", "post", "files", files],
+			["/api/servers/admin/plugin-uploads", "post", "files", files],
+			["/api/servers/admin/plugin-uploads/check", "post", "files", files],
+			["/api/servers/sponsored/plugin-upload", "post", "files", files],
+			["/api/workshop/uploads/audio", "post", "file", file],
+		] as const) {
+			expect(content(path, method), path).toMatchObject({
+				"multipart/form-data": { schema: { properties: { [field]: schema } } },
+			});
+		}
+		for (const path of [
+			"/api/content/upload-test",
+			"/api/gallery/submissions/videos/part",
+			"/api/servers/admin/map-uploads/part",
+			"/api/servers/sponsored/map-part",
+		]) {
+			expect(content(path, "post"), path).toMatchObject({
+				"application/octet-stream": { schema: file },
+			});
+		}
+		expect(content("/api/partner/v1/xp-reports", "post")).toMatchObject({
+			"application/json": { schema: { required: ["payload"] } },
+		});
 	});
 
 	test("RSS, redirects, 201s and inline query params", () => {

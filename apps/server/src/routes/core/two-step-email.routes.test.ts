@@ -195,6 +195,25 @@ describe("the code by email", () => {
 		expect((await startSetup(mod)).status).toBe(200);
 	});
 
+	test("a lost mailbox before the first setup: the site has no way round it, the server has", async () => {
+		const mod = await makeStaff("mod");
+		const moved = await call("PATCH", "/api/core/settings/general", {
+			body: { contactEmail: `${crypto.randomUUID()}@example.test` },
+			user: mod,
+		});
+		expect(moved.status).toBe(403);
+		expect(await errorCode(moved)).toBe("TWO_STEP_SETUP");
+		expect(await errorCode(await startSetup(mod))).toBe(
+			"TWO_STEP_EMAIL_NEEDED"
+		);
+
+		await resetOnServer(mod.steamId, "lost email");
+		const back = await signedInAgain(mod);
+		expect((await statusOf(back)).email).toBeNull();
+		await setUpApp(call, back);
+		expect(await adminOpen(back)).toBe(true);
+	});
+
 	test("the server script lets an owner in who lost the mailbox too", async () => {
 		const owner = await makeStaff("root");
 		await resetOnServer(owner.steamId, "lost phone and mailbox");

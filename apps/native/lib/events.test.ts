@@ -5,6 +5,7 @@ import type { EventItem } from "@hype/contracts/events";
 import {
 	applyRsvp,
 	connectUrlFor,
+	eventAnswers,
 	eventPerks,
 	eventPhase,
 	eventPlace,
@@ -43,6 +44,12 @@ describe("applyRsvp", () => {
 	test("never goes negative", () => {
 		expect(applyRsvp(event({ myRsvp: "no" }), null).counts.no).toBe(0);
 	});
+});
+
+test("an event without sign-up has no answers to count (#6977)", () => {
+	const counts = { maybe: 1, no: 4, yes: 2 };
+	expect(eventAnswers({ canRegister: true, counts })).toBe("2 going · 1 maybe");
+	expect(eventAnswers({ canRegister: false, counts })).toBeNull();
 });
 
 describe("upcomingWindow", () => {

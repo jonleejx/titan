@@ -47,6 +47,7 @@ import { giftViews, type OriginRead } from "./item-gifts";
 import { hidesItem } from "./present-view";
 import { shinyMark } from "./shiny";
 import { sortSpec } from "./sort";
+import { unopenedPresents } from "./unopened-presents";
 
 type ObjectId = mongoose.Types.ObjectId;
 type DropDoc = Omit<ItemDrop, "gift"> & {
@@ -190,11 +191,42 @@ async function toRows(all: DropDoc[]): Promise<DropRow[]> {
 const EMPTY: DropsPage = { items: [], nextCursor: null };
 
 /**
+ * The next `count` drops, newest first. `open`: without those whose copy is a
+ * present now, with the rows after them in their place, so that neither a short
+ * page nor its cursor tells of them.
+ */
+async function readDrops(
+	filter: Record<string, unknown>,
+	count: number,
+	open: boolean
+): Promise<DropDoc[]> {
+	const docs = await ItemDropModel.find(filter)
+		.sort({ _id: -1 })
+		.limit(count)
+		.lean<DropDoc[]>();
+	if (!open) {
+		return docs;
+	}
+	const presents = await unopenedPresents(
+		docs.map((d) => d.serial),
+		null
+	);
+	const shown = docs.filter((d) => !presents.has(d.serial ?? 0));
+	const last = docs.at(-1);
+	if (!last || docs.length < count || shown.length === count) {
+		return shown;
+	}
+	const older = { ...filter, _id: { $lt: last._id } };
+	return [...shown, ...(await readDrops(older, count, open))].slice(0, count);
+}
+
+/**
  * The river, newest first. Without `quality` only notable rows are listed
  * (NOTABLE_MIN_QUALITY and above, plus every unbox and every gift); with it,
  * every row of that quality or higher. Each filter is a list of point
  * values, so the { notable, how, qualityRank, _id } index answers any mix in
- * _id order.
+ * _id order. A present stays a present in the whole river; the filters by what
+ * it is, `quality` and `item`, leave it out until it is open (#1351).
  */
 export async function listDrops(
 	query: DropsQuery,
@@ -243,13 +275,11 @@ export async function listDrops(
 	} else if (banned.length > 0) {
 		filter.userId = { $nin: banned };
 	}
-	const docs = await ItemDropModel.find({
-		...filter,
-		...cursorFilter(page.cursor, "_id", -1),
-	})
-		.sort({ _id: -1 })
-		.limit(page.limit + 1)
-		.lean<DropDoc[]>();
+	const docs = await readDrops(
+		{ ...filter, ...cursorFilter(page.cursor, "_id", -1) },
+		page.limit + 1,
+		Boolean(query.item || query.quality)
+	);
 	const paged = cursorPage(docs, page.limit, (d) => ({
 		id: d._id,
 		v: String(d._id),

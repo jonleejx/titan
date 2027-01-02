@@ -54,6 +54,8 @@ describe("tradeActions", () => {
 		};
 		expect(tradeActions(offer)).toEqual(["decline"]);
 		expect(goneNote(offer)).toStartWith("ann no longer has an item");
+		const tagged = side("<#ef8141>ann", { items: [gone] });
+		expect(goneNote({ ...offer, sender: tagged })).toStartWith("ann no");
 		expect(goneNote({ ...offer, role: "sender" })).toStartWith(
 			"You no longer have an item"
 		);

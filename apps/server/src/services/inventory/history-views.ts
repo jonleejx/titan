@@ -36,6 +36,7 @@ import {
 import { serialCopies } from "./item-copies";
 import { detailsOfCopy } from "./item-details";
 import { sortSpec } from "./sort";
+import { unopenedPresents } from "./unopened-presents";
 
 type ObjectId = mongoose.Types.ObjectId;
 export type Entry = ItemHistoryEntry & { _id: ObjectId };
@@ -316,7 +317,8 @@ export async function getItemHistory(
 /**
  * Latest sales, trades and wins of any copy of one store item, with the
  * week's counts. Viewer-independent (cacheable): private players are masked
- * for everybody. Null when the store item does not exist.
+ * for everybody, and a copy that is a present now (#1351) is in neither the
+ * list nor its count. Null when the store item does not exist.
  */
 export async function recentHistory(
 	storeItemId: string,
@@ -329,7 +331,16 @@ export async function recentHistory(
 		return null;
 	}
 	const weekAgo = new Date(now.getTime() - WEEK_MS);
-	const moves = { ...NO_TESTS, event: { $in: [...MOVE_EVENTS] }, itemId };
+	const presents = await unopenedPresents(
+		await ItemHistoryModel.distinct("serial", { event: "wrapped", itemId }),
+		null
+	);
+	const moves = {
+		...NO_TESTS,
+		event: { $in: [...MOVE_EVENTS] },
+		itemId,
+		serial: { $nin: [...presents.keys()] },
+	};
 	const banned = await bannedUserIds();
 	const [docs, movedThisWeek, dropped] = await Promise.all([
 		ItemHistoryModel.find(moves)

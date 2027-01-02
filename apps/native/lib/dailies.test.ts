@@ -6,7 +6,6 @@ import type { DailiesState } from "@hype/contracts/progression";
 import {
 	dailyRewardLabel,
 	dailyTaskAction,
-	doneOnWebsite,
 	resetPassed,
 	steamGroupBlock,
 	weeklyClaimPath,
@@ -45,11 +44,6 @@ test("a new week of playtime rewards needs a new answer", () => {
 	expect(resetPassed({ tasks: [], weeklyResetsAt }, at - 1)).toBe(false);
 	expect(resetPassed({ tasks: [], weeklyResetsAt }, at)).toBe(true);
 	expect(resetPassed({ tasks: [] }, at)).toBe(false);
-});
-
-test("a reaction is given on the website, a comment in the app", () => {
-	expect(doneOnWebsite({ key: "forumReact" })).toBe(true);
-	expect(doneOnWebsite({ key: "forumComment" })).toBe(false);
 });
 
 describe("the Steam group reward", () => {

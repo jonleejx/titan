@@ -19,7 +19,7 @@ import { useConnect } from "@/hooks/use-connect";
 import { useFavoriteServer } from "@/hooks/use-favorite-server";
 import { useLiveRefresh } from "@/hooks/use-live";
 import { useUserId } from "@/hooks/use-me";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, playerName } from "@/lib/format";
 import { paths } from "@/lib/query-keys";
 import {
 	downWord,
@@ -50,14 +50,14 @@ function PlayerRow({ player }: { player: LivePlayer }) {
 	const facts = playerFacts(player);
 	return (
 		<View
-			accessibilityLabel={`${player.name}, ${facts.join(", ")}, ${player.sessionMinutes} minutes`}
+			accessibilityLabel={`${playerName(player.name)}, ${facts.join(", ")}, ${player.sessionMinutes} minutes`}
 			accessible
 			className="flex-row items-center gap-3 border-border border-b px-4 py-2.5"
 		>
 			<Avatar size={28} uri={player.avatar} />
 			<View className="flex-1">
 				<Text className="text-foreground text-sm" numberOfLines={1}>
-					{player.name}
+					{playerName(player.name)}
 					{player.plus ? " +" : ""}
 				</Text>
 				<Text className="text-muted text-xs">{facts.join(" · ")}</Text>

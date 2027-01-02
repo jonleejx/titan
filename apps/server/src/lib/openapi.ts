@@ -39,6 +39,13 @@ import {
 
 type JsonSchema = Record<string, unknown>;
 
+/** A file, as `z.file()` is written too. */
+const FILE_SCHEMA: JsonSchema = {
+	contentEncoding: "binary",
+	format: "binary",
+	type: "string",
+};
+
 interface AuthMeta {
 	feature?: StaffAccessKey;
 	role: string;
@@ -84,6 +91,13 @@ function toJsonSchema(
 	try {
 		const out = z.toJSONSchema(schema, {
 			io,
+			// `z.instanceof(File)` (the form fields) would come out as `{}`.
+			override: ({ jsonSchema, zodSchema }) => {
+				const { Class } = zodSchema._zod.bag as { Class?: unknown };
+				if (Class === File) {
+					Object.assign(jsonSchema, FILE_SCHEMA);
+				}
+			},
 			target: "draft-2020-12",
 			unrepresentable: "any",
 		}) as JsonSchema;
@@ -196,6 +210,25 @@ function buildResponses(description: RouteDescription) {
 	return responses;
 }
 
+/** The body: what `validate()` checks, else what `describe()` says. */
+function requestBody({ description, inputs }: Operation) {
+	const { request, requestType = "application/json" } = description;
+	const body = (contentType: string, schema: JsonSchema) => ({
+		content: { [contentType]: { schema } },
+		required: true,
+	});
+	if (inputs.json) {
+		return body("application/json", toJsonSchema(inputs.json));
+	}
+	if (inputs.form) {
+		return body("multipart/form-data", toJsonSchema(inputs.form));
+	}
+	if (request) {
+		return body(requestType, toJsonSchema(request));
+	}
+	return description.requestType ? body(requestType, FILE_SCHEMA) : null;
+}
+
 function buildOperation(path: string, method: string, op: Operation) {
 	const pathParams = [...path.matchAll(PARAM_RE)].map((m) => m[1] ?? "");
 	const parameters = [
@@ -231,18 +264,9 @@ function buildOperation(path: string, method: string, op: Operation) {
 	if (parameters.length > 0) {
 		operation.parameters = parameters;
 	}
-	const body = op.inputs.json ?? op.inputs.form ?? op.description.request;
+	const body = requestBody(op);
 	if (body) {
-		operation.requestBody = {
-			content: {
-				[op.inputs.form && !op.inputs.json
-					? "multipart/form-data"
-					: "application/json"]: {
-					schema: toJsonSchema(body),
-				},
-			},
-			required: true,
-		};
+		operation.requestBody = body;
 	}
 	if (op.auth) {
 		operation.security = op.auth.schemes.map((scheme) => ({ [scheme]: [] }));

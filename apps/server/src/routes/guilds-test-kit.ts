@@ -2,7 +2,7 @@
 // guilds-ranks.test.ts): the test database, signed-in users with a profile,
 // a request helper that adds an Idempotency-Key to mutations, and guild
 // builders. Import it before anything that loads @hype/db.
-import { afterAll, beforeAll, beforeEach, expect } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, spyOn } from "bun:test";
 import { createHmac, randomUUID } from "node:crypto";
 
 import { clearTestDatabase, SERVER_TEST_DB_URL } from "../testing/db";
@@ -170,9 +170,12 @@ export function registerGuildTestDb(): void {
 
 	beforeEach(() => {
 		clearCache("guilds:");
+		// Ended weeks wait for late points while the API has only just started.
+		spyOn(process, "uptime").mockReturnValue(3600);
 	});
 
 	afterAll(async () => {
+		spyOn(process, "uptime").mockRestore();
 		await clearTestDatabase();
 		await mongoose.disconnect();
 	}, 60_000);

@@ -44,6 +44,9 @@ import {
 const NOON = new Date("2026-12-24T12:00:00.000Z");
 const after = (ms: number, from = NOON) => new Date(from.getTime() + ms);
 const END = after(RHYTHM_ROUND_MS + 300);
+const OVER = after(RHYTHM_ROUND_MS + RHYTHM_GRACE_MS + 1);
+/** The server was up long before the rounds of a test. */
+const UP_LONG = after(-3_600_000);
 
 let armed: ArmedFailpoint | null = null;
 setupTestDb("rhythm");
@@ -115,9 +118,8 @@ describe("the start", () => {
 	test("a round that ran out does not stand in the way, and is lost", async () => {
 		const user = await makeUser({ luckycoins: 100 });
 		await startRhythm(user.id, { coins: 20 }, NOON);
-		const later = after(RHYTHM_ROUND_MS + RHYTHM_GRACE_MS + 1);
-		await endOverdueRhythm(user.id, later);
-		await startRhythm(user.id, { coins: 10 }, later);
+		await endOverdueRhythm(user.id, OVER, UP_LONG);
+		await startRhythm(user.id, { coins: 10 }, OVER);
 		expect(await coinsOf(user)).toBe(70);
 	});
 
@@ -182,9 +184,9 @@ describe("the end", () => {
 		const user = await makeUser({ luckycoins: 100 });
 		await startRhythm(user.id, { coins: 20 }, NOON);
 		const round = await open(user);
-		const late = after(RHYTHM_ROUND_MS + RHYTHM_GRACE_MS + 1);
+		const presses = byHand(round);
 		const send = () =>
-			codeOf(finishRhythm(user.id, round.id, { presses: byHand(round) }, late));
+			codeOf(finishRhythm(user.id, round.id, { presses }, OVER, UP_LONG));
 		expect(await send()).toBe("TOO_LATE");
 		expect(await send()).toBe("ROUND_CLOSED");
 		expect(await coinsOf(user)).toBe(80);
@@ -263,12 +265,61 @@ describe("without a result", () => {
 		const user = await makeUser({ luckycoins: 100 });
 		await startRhythm(user.id, { coins: 20 }, NOON);
 		expect((await endDueRhythm(END)).ended).toBe(0);
-		const due = after(RHYTHM_ROUND_MS + RHYTHM_GRACE_MS + 1);
-		const runs = await Promise.all([endDueRhythm(due), endDueRhythm(due)]);
+		const end = () => endDueRhythm(OVER, UP_LONG);
+		const runs = await Promise.all([end(), end()]);
 		expect(runs.reduce((sum, run) => sum + run.ended, 0)).toBe(1);
 		expect(await coinsOf(user)).toBe(80);
 		const { items } = await getRhythmHistory(user.id, undefined, 10);
 		expect(items[0]).toMatchObject({ outcome: "timeout", payout: 0, score: 0 });
+	});
+
+	describe("because the server was away", () => {
+		const BACK = after(3 * 3_600_000);
+
+		test("the job gives the coins back, once, and says why", async () => {
+			const user = await makeUser({ luckycoins: 100 });
+			await startRhythm(user.id, { coins: 20 }, NOON);
+			const end = () => endDueRhythm(after(1000, BACK), BACK);
+			await Promise.allSettled([end(), end()]);
+			expect((await end()).ended).toBe(0);
+			expect(await coinsOf(user)).toBe(100);
+			const { items } = await getRhythmHistory(user.id, undefined, 10);
+			expect(items[0]).toMatchObject({ outcome: "returned", payout: 20 });
+			const told = await NotificationModel.find({
+				type: "rhythm.refunded",
+			}).lean();
+			expect(told).toHaveLength(1);
+			expect(told[0]?.message).toContain("The server was away");
+		});
+
+		test("a result sent when it is back gives the coins back", async () => {
+			const user = await makeUser({ luckycoins: 100 });
+			await startRhythm(user.id, { coins: 20 }, NOON);
+			const round = await open(user);
+			const presses = byHand(round);
+			const at = after(1000, BACK);
+			const send = () =>
+				codeOf(finishRhythm(user.id, round.id, { presses }, at, BACK));
+			expect(await send()).toBe("TOO_LATE");
+			expect(await send()).toBe("ROUND_CLOSED");
+			expect(await coinsOf(user)).toBe(100);
+		});
+
+		test("a new round gives the coins of the old one back first", async () => {
+			const user = await makeUser({ luckycoins: 20 });
+			await startRhythm(user.id, { coins: 20 }, NOON);
+			const at = after(1000, BACK);
+			await endOverdueRhythm(user.id, at, BACK);
+			await startRhythm(user.id, { coins: 20 }, at);
+			expect(await coinsOf(user)).toBe(0);
+		});
+
+		test("a server that is back in time takes the result as usual", async () => {
+			const user = await makeUser({ luckycoins: 100 });
+			await startRhythm(user.id, { coins: 20 }, NOON);
+			expect((await endDueRhythm(OVER, after(RHYTHM_ROUND_MS))).ended).toBe(1);
+			expect(await coinsOf(user)).toBe(80);
+		});
 	});
 
 	test("the weekly reset of Lucky Coins gives them back once", async () => {

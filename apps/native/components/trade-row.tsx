@@ -4,7 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { CurrencyAmount } from "@/components/currency-amount";
 import { Avatar, Pill } from "@/components/ui";
 import { useNow } from "@/hooks/use-now";
-import { plural, timeAgo } from "@/lib/format";
+import { playerName, plural, timeAgo } from "@/lib/format";
 import { openScreen } from "@/lib/navigate";
 import { describeSide, STATUS_LABEL, sidesOf } from "@/lib/trades";
 
@@ -36,7 +36,7 @@ export function TradeRow({ offer }: { offer: TradeOffer }) {
 	return (
 		<Pressable
 			accessibilityHint="Opens the offer"
-			accessibilityLabel={`Trade with ${theirs.user.name}. You give ${give}, you get ${get}. ${STATUS_LABEL[offer.status]}`}
+			accessibilityLabel={`Trade with ${playerName(theirs.user.name)}. You give ${give}, you get ${get}. ${STATUS_LABEL[offer.status]}`}
 			accessibilityRole="button"
 			className="flex-row items-center gap-3 border-border border-b px-4 py-3 active:opacity-60"
 			onPress={() =>
@@ -50,7 +50,7 @@ export function TradeRow({ offer }: { offer: TradeOffer }) {
 						className="flex-shrink font-medium text-foreground text-sm"
 						numberOfLines={1}
 					>
-						{theirs.user.name}
+						{playerName(theirs.user.name)}
 					</Text>
 					<Text className="text-muted text-xs">#{offer.ref}</Text>
 				</View>

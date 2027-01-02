@@ -136,6 +136,7 @@ export const galleryVideoRoutes = new Hono<AppEnv>()
 				{ code: CODES.notAVideo, status: 415 },
 				{ code: CODES.closed, status: 503 },
 			],
+			requestType: "application/octet-stream",
 			response: galleryVideoUploadSchema,
 			summary: "Send one part of a video",
 			tags,

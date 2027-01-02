@@ -15,6 +15,7 @@ import { AccountExportModel, mongoose } from "@hype/db";
 import type { z } from "zod";
 
 import { exportFilter } from "./export-filter";
+import { withoutPresents } from "./export-presents";
 import { EXPORT_HIDDEN, withoutSurprise } from "./export-rules";
 import {
 	accountPlans,
@@ -100,16 +101,18 @@ async function readCollection(
 	}
 	const truncated = docs.length > ROW_LIMIT;
 	const now = new Date();
-	const rows = docs
+	const shown = docs
 		.slice(0, ROW_LIMIT)
 		.sort((a, b) => byText(String(a._id), String(b._id)))
-		.map((doc) => {
-			const shown = shownNow(plan.collection, doc, now);
-			return redactDocument(
-				withoutSurprise(plan.collection, shown, ctx.userId),
-				ctx
-			);
-		});
+		.map((doc) =>
+			withoutSurprise(
+				plan.collection,
+				shownNow(plan.collection, doc, now),
+				ctx.userId
+			)
+		);
+	const told = await withoutPresents(plan.collection, shown, ctx.userId);
+	const rows = told.map((row) => redactDocument(row, ctx));
 	return { count: rows.length, rows, truncated };
 }
 

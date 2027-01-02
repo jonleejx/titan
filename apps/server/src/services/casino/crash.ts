@@ -26,6 +26,7 @@ import {
 import { roll } from "@hype/db/lib/fair";
 import { withTransaction } from "@hype/db/lib/tx";
 
+import { BOOTED_AT } from "../../lib/up-time";
 import { awardCoins, type GameRef, stakeCoins } from "../coinflip/escrow";
 import { assertNotTradeBanned } from "../core/trade-bans";
 import { cached, clearCache } from "../stats/cache";
@@ -123,8 +124,6 @@ export function autoReached(
 	return reached <= at && reached < crashAtOf(round);
 }
 
-/** The start of this server process. */
-const BOOTED_AT = new Date(Date.now() - process.uptime() * 1000);
 /** The time a player needs to get back in and cash out after a restart. */
 const BACK_IN_MS = 5000;
 

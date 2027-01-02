@@ -5,10 +5,7 @@ import {
 } from "@better-auth/expo/client";
 import { CLIENT_HEADER, clientHeaderValue } from "@hype/contracts/client";
 import { fetchWithTimeout } from "@hype/contracts/http-client";
-import type {
-	SteamCodeExchangeRequest,
-	SteamCodeExchangeResponse,
-} from "@hype/contracts/push";
+import type { SteamCodeExchangeRequest } from "@hype/contracts/push";
 import { createAuthClient } from "better-auth/react";
 import Constants from "expo-constants";
 import * as Crypto from "expo-crypto";
@@ -17,6 +14,7 @@ import * as SecureStore from "expo-secure-store";
 import * as WebBrowser from "expo-web-browser";
 import { Platform } from "react-native";
 
+import { createAuthFetch } from "@/lib/auth-fetch";
 import {
 	challengeFor,
 	parseAuthCallback,
@@ -25,6 +23,7 @@ import {
 } from "@/lib/pkce";
 import { createSessionRecheck } from "@/lib/session-recheck";
 import { createOwedSignOuts, signOutSettled } from "@/lib/sign-out-owed";
+import { type ExchangeResult, exchangeForSession } from "@/lib/steam-exchange";
 import { ENV } from "@/src/env";
 
 const SCHEME = (Constants.expoConfig?.scheme as string | undefined) ?? "hype";
@@ -39,6 +38,9 @@ const APP_VERSION = Constants.expoConfig?.version ?? "0.0.0";
 
 export const authClient = createAuthClient({
 	baseURL: ENV.EXPO_PUBLIC_SERVER_URL,
+	fetchOptions: {
+		customFetchImpl: createAuthFetch((url, init) => fetch(url, init)),
+	},
 	plugins: [
 		expoClient({
 			cookiePrefix: COOKIE_PREFIX,
@@ -56,18 +58,6 @@ export const appOrigin = Linking.createURL("", { scheme: SCHEME });
 
 export type SteamSignInResult = { ok: true } | { ok: false; reason: string };
 
-/** `POST /api/auth/steam/exchange` failure (always 401 `INVALID_CODE` from the server). */
-export class SignInExchangeError extends Error {
-	readonly code: string;
-	readonly status: number;
-	constructor(status: number, code: string, message: string) {
-		super(message);
-		this.name = "SignInExchangeError";
-		this.status = status;
-		this.code = code;
-	}
-}
-
 const sha256 = (bytes: Uint8Array) =>
 	Crypto.digest(
 		Crypto.CryptoDigestAlgorithm.SHA256,
@@ -78,12 +68,13 @@ const sha256 = (bytes: Uint8Array) =>
  * Redeem the one-time code for the session (≤ 60 s, single use, bound to our
  * verifier). The session comes back in the body only — never in a URL.
  */
-async function exchangeCode(
+function exchangeCode(
 	code: string,
 	codeVerifier: string
-): Promise<SteamCodeExchangeResponse> {
+): Promise<ExchangeResult> {
 	const body: SteamCodeExchangeRequest = { code, codeVerifier };
-	const res = await fetch(
+	return exchangeForSession(
+		(url, init) => fetch(url, init),
 		new URL("/api/auth/steam/exchange", ENV.EXPO_PUBLIC_SERVER_URL).toString(),
 		{
 			body: JSON.stringify(body),
@@ -97,22 +88,6 @@ async function exchangeCode(
 			method: "POST",
 		}
 	);
-	const json = (await res.json().catch(() => null)) as
-		| (Partial<SteamCodeExchangeResponse> & {
-				code?: string;
-				error?: { code?: string; message?: string };
-				message?: string;
-		  })
-		| null;
-	if (!(res.ok && json?.setCookie)) {
-		// Better Auth answers `{ code, message }`; tolerate the API error shape too.
-		throw new SignInExchangeError(
-			res.status,
-			json?.code ?? json?.error?.code ?? "INVALID_CODE",
-			json?.message ?? json?.error?.message ?? "Sign-in failed"
-		);
-	}
-	return json as SteamCodeExchangeResponse;
 }
 
 /** Store the session cookie exactly like `@better-auth/expo` does, then refresh `useSession()`. */
@@ -179,15 +154,11 @@ export async function signInWithSteam(): Promise<SteamSignInResult> {
 	if (callback.type === "error") {
 		return { ok: false, reason: callback.error };
 	}
-	try {
-		const session = await exchangeCode(callback.code, verifier);
-		await storeSession(session.setCookie);
-	} catch (error) {
-		if (error instanceof SignInExchangeError) {
-			return { ok: false, reason: error.code.toLowerCase() };
-		}
-		throw error;
+	const exchange = await exchangeCode(callback.code, verifier);
+	if (!exchange.ok) {
+		return exchange;
 	}
+	await storeSession(exchange.session.setCookie);
 	return { ok: true };
 }
 

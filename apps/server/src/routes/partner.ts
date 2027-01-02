@@ -40,6 +40,7 @@ export const partnerRoutes = new Hono<AppEnv>()
 				{ code: "INVALID_REPORT", status: 400 },
 				{ code: "PARTNER_PAUSED", status: 403 },
 			],
+			request: partnerReportBodySchema,
 			response: partnerReportResultSchema,
 			summary: "Partner server XP report",
 			tags: ["partner"],

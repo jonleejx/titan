@@ -139,6 +139,9 @@ describe("reading", () => {
 		const next = await list(`?cursor=${first.nextCursor}`);
 		expect(next.items.map((row) => row.id)).toEqual(ids.slice(20));
 		expect(next.nextCursor).toBeNull();
+		// A time outside the calendar is not the first page again (#6978).
+		const bad = await send(mod, "GET", `${BASE}?cursor=zzzzzzzzzzzz_${someId}`);
+		expect(await refused(bad)).toEqual([400, "INVALID_CURSOR"]);
 
 		expect((await list("?result=closed_mod")).items).toHaveLength(1);
 		expect((await list("?map=mvm_other")).items).toEqual([]);

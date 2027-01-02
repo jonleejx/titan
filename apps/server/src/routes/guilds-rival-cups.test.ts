@@ -10,6 +10,7 @@ import {
 	describe,
 	expect,
 	setSystemTime,
+	spyOn,
 	test,
 } from "bun:test";
 import type { GuildContractLastWeek } from "@hype/contracts/guild-contracts";
@@ -203,6 +204,7 @@ beforeEach(async () => {
 
 afterEach(() => {
 	setSystemTime();
+	spyOn(process, "uptime").mockReturnValue(3600);
 });
 
 describe("the week of 21 to 27 December 2026", () => {
@@ -310,6 +312,33 @@ describe("the week of 21 to 27 December 2026", () => {
 			settled: 2,
 		});
 		expect(await cupHolders()).toEqual([made[0].guild.id]);
+	});
+
+	test("after an outage over midnight it waits for the points the servers kept", async () => {
+		const { contractId, made } = await playedWeek([2, 1]);
+		const [early, late] = made;
+		const back = CLOSE + 3 * HOUR;
+		const up = spyOn(process, "uptime").mockReturnValue(60);
+		expect(await tick(back + 67 * SECOND)).toEqual(NOTHING);
+		// A page opened now closes nothing and names no winner yet.
+		const open = await lastWeek(late);
+		expect(open.rival).toBeNull();
+		expect(open.scores.week).toBeNull();
+		expect(open.contracts).toHaveLength(1);
+
+		// What the game server kept: two more finished on Sunday evening.
+		await finish(late.officer, contractId, CLOSE - HOUR);
+		await finish(late.owner, contractId, CLOSE - HOUR);
+		up.mockReturnValue(660);
+		expect(await tick(back + SLOT + 67 * SECOND)).toMatchObject({
+			closed: 2,
+			settled: 2,
+		});
+		expect(await cupHolders()).toEqual([late.guild.id]);
+		expect((await lastWeek(early)).rival).toMatchObject({
+			ourScore: 200,
+			theirScore: 300,
+		});
 	});
 
 	test("a results page opened before the job shows the rival's real score", async () => {

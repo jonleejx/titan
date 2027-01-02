@@ -274,6 +274,7 @@ export const tf2DataRoutes = new Hono<AppEnv>()
 				{ code: "NOT_A_PICTURE", status: 415 },
 				NO_BUCKET,
 			],
+			requestType: "image/*",
 			response: tf2PictureStoredSchema,
 			summary: "Store one item picture",
 			tags,

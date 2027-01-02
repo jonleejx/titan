@@ -23,6 +23,7 @@ import {
 import { Hono } from "hono";
 import { z } from "zod";
 
+import { readForm } from "../../lib/bad-input";
 import {
 	type AppEnv,
 	badRequest,
@@ -90,8 +91,9 @@ export const feedsRoutes = new Hono<AppEnv>()
 		"/feeds/picture",
 		describe({
 			request: z.object({
-				file: z.string().describe("PNG, JPEG or WebP, up to 200 KB"),
+				file: z.file().describe("PNG, JPEG or WebP, up to 200 KB"),
 			}),
+			requestType: "multipart/form-data",
 			response: feedPictureUploadSchema,
 			status: 201,
 			summary: "Store a news bot picture",
@@ -100,8 +102,7 @@ export const feedsRoutes = new Hono<AppEnv>()
 		rateLimit({ key: "admin.feeds-picture", max: 20, windowMs: 60_000 }),
 		idempotent(),
 		async (c) => {
-			const body = await c.req.parseBody();
-			const { file } = body;
+			const { file } = await readForm(c);
 			if (!(file instanceof File)) {
 				throw badRequest('Send the picture as the form field "file".');
 			}

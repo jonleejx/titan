@@ -26,11 +26,13 @@ await import("../../services");
 const { grantAdminXp, takeBackAdminXp } = await import("./ledger");
 const { adminBadgesBySteamId, adminBadgesFor, profileAdminBadge } =
 	await import("./badge");
+const { staffActionsOf } = await import("./staff-actions");
 const { adminXpLeaderboard, adminXpOf } = await import("./summary");
 const { makeXpUser } = await import("./testing");
 
 type XpUser = Awaited<ReturnType<typeof makeXpUser>>;
 
+const BAD_CURSOR = "Invalid pagination cursor";
 const HOUR = 3_600_000;
 const at = new Date("2026-12-20T12:00:00Z");
 
@@ -288,5 +290,16 @@ describe("badges and summaries", () => {
 			[...(first?.events ?? []), ...(second?.events ?? [])].map((e) => e.id)
 		);
 		expect(ids.size).toBe(55);
+	});
+
+	test("a cursor that can't be read is refused, not the first page (#6978)", async () => {
+		const mod = await makeXpUser("root");
+		for (const cursor of ["junk", `99999999999999999_${mod.id}`]) {
+			// biome-ignore lint/performance/noAwaitInLoops: one after another
+			await expect(adminXpOf(mod.id, { cursor })).rejects.toThrow(BAD_CURSOR);
+			await expect(staffActionsOf(mod.userId, { cursor })).rejects.toThrow(
+				BAD_CURSOR
+			);
+		}
 	});
 });

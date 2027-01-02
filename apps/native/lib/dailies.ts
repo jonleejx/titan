@@ -19,13 +19,6 @@ export function dailyTaskAction(
 	return task.manual ? "claim" : "go";
 }
 
-/**
- * True for a task that only the website can do: the app shows the forum, but
- * nobody can react there.
- */
-export const doneOnWebsite = ({ key }: Pick<DailyTask, "key">): boolean =>
-	key === "forumReact";
-
 export const STEAM_GROUP_URL = "https://steamcommunity.com/groups/titantf";
 
 /** Why the Steam group reward cannot be claimed yet; null when it can. */

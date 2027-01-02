@@ -2,7 +2,7 @@
 import type { OfferSide, TradeOffer } from "@hype/contracts/market";
 import { afterTradeTax, tradeTaxOf } from "@hype/contracts/trade-tax-limits";
 
-import { formatCreditsFull, formatNumberFull } from "./format";
+import { formatCreditsFull, formatNumberFull, playerName } from "./format";
 
 export type TradeAction = "accept" | "decline" | "cancel";
 
@@ -19,7 +19,7 @@ export function goneNote(
 		return "You no longer have an item in this offer, so it can't be accepted now.";
 	}
 	return theirs.items.some((entry) => entry.gone)
-		? `${theirs.user.name} no longer has an item in this offer, so it can't be accepted now.`
+		? `${playerName(theirs.user.name)} no longer has an item in this offer, so it can't be accepted now.`
 		: null;
 }
 

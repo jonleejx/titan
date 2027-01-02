@@ -16,6 +16,7 @@ import { logStaffAction, type StaffActor } from "../admin/logs";
 import { isPlusActive } from "../core/badges";
 import { checkRolesOfUser } from "../discord-bot/role-nudge";
 import { getServerCosts } from "../servers/costs";
+import { BRIEF_STALE_MS, cached } from "../stats/cache";
 import { syncRoleTitlesSoon } from "../titles/role-sync-soon";
 import { PROMOTION_FREE_TRIAL } from "./constants";
 import { CommerceError, isDuplicateKey, wrapError } from "./errors";
@@ -182,8 +183,11 @@ export async function hasHadPlus(
 
 /* ---------------------------------- page ---------------------------------- */
 
-/** Who paid the most for Titan+, in US cents whatever they paid in. */
-export async function topSubscribers(limit = 10) {
+/** How long the order of the top subscribers is kept. */
+const TOP_TOTALS_MS = 60_000;
+
+/** The biggest payers with what each paid. Reads every payment ever made. */
+async function topTotals(limit: number) {
 	const payments = await DonationModel.find(
 		{ amountCents: { $gt: 0 } },
 		{ amountCents: 1, createdAt: 1, currency: 1, date: 1, userId: 1 }
@@ -194,10 +198,24 @@ export async function topSubscribers(limit = 10) {
 		const id = String(row.userId);
 		totals.set(id, (totals.get(id) ?? 0) + paymentCents(row, rates));
 	}
-	const rows = [...totals]
+	return [...totals]
 		.map(([id, total]) => ({ id, total }))
 		.sort((a, b) => b.total - a.total || (a.id < b.id ? -1 : 1))
 		.slice(0, limit);
+}
+
+/**
+ * Who paid the most for Titan+, in US cents whatever they paid in. The totals
+ * are kept for a moment, because every visit to the Titan+ page asks for them.
+ * Names and pictures are read each time.
+ */
+export async function topSubscribers(limit = 10) {
+	const rows = await cached(
+		`plus:top-totals:${limit}`,
+		TOP_TOTALS_MS,
+		() => topTotals(limit),
+		BRIEF_STALE_MS
+	);
 	const profiles = await ProfileModel.find(
 		{ userId: { $in: rows.map((r) => r.id) } },
 		"userId steamId name avatar nameColor"

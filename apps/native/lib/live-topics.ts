@@ -63,7 +63,14 @@ export const liveTopics: LiveTopicTable<LiveTarget> = {
 	"live-trades": null,
 	// The round, and the viewer's numbers in it, a path below it.
 	lottery: { targets: () => [below(paths.lottery)] },
-	me: { targets: () => [exact(paths.me), exact(paths.notifications)] },
+	// The daily tasks too: one done on the forum or in a game ends its "Go".
+	me: {
+		targets: () => [
+			exact(paths.me),
+			exact(paths.notifications),
+			exact(paths.dailies),
+		],
+	},
 	messages: null,
 	news: null,
 	orders: null,

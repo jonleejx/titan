@@ -19,9 +19,10 @@ route. Players are not asked.
   `apps/server/src/lib/critical-actions.ts`; a new staff route counts as
   critical until it is listed as routine.
 - It covers the website, the launcher and the API. The launcher opens the page
-  in the browser and goes on after it. Rights inside the game follow the Steam
-  account itself. If somebody's Steam account is taken over, remove their role
-  on the Team page first: that takes their game rights away too.
+  in a window of its own (on Linux in the browser). Rights inside the game
+  follow the Steam account itself. If somebody's Steam account is taken over,
+  remove their role on the Team page first: that takes their game rights away
+  too.
 - Automated jobs use their own keys (`JOBS_SECRET`, game server tokens, the
   trade bot's signature) and are never asked.
 
@@ -47,6 +48,21 @@ staff log. Adding or removing a method later needs one that is set up already.
 3. An owner lost everything: use the server step below. The site cannot reset
    an owner, so one stolen owner session cannot lock out another owner. That
    stays so for 7 days after somebody stops being an owner.
+
+## Lost email before the first setup
+
+The first setup asks for a code from the account's confirmed email. Somebody
+who cannot open that inbox any more cannot change the address either: with the
+rule on, that needs a second step. The Team page has no reset for them, because
+nothing is set up yet. Use the server step below, after checking that it is
+really them. It works for every staff account, also one with nothing set up:
+
+```sh
+two_step --reset <SteamID64> --reason "lost email"
+two_step --reset <SteamID64> --reason "lost email" --write
+```
+
+They then have 24 hours to set it up without the code.
 
 ## The server step (works for the only owner)
 
@@ -89,6 +105,10 @@ two_step --on
 two_step --on --write
 ```
 
-It works at once, and staff without a second step get a message. Nobody has to
-prepare anything: they set it up the next time they open a staff page. The
+Before that, ask everybody on staff to look at the email in their settings and
+change it if they cannot open that inbox any more. While the rule is off they
+can do that alone; after it they need "Lost email before the first setup".
+
+It works at once, and staff without a second step get a message. They set it up
+the next time they open a staff page. The
 status also counts owner roles that end on a date: the only owner's must not.

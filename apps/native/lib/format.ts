@@ -1,3 +1,4 @@
+import { plainPlayerName } from "@hype/contracts/colour-codes";
 import { dollarsToCents } from "@hype/contracts/money";
 import {
 	compactCents,
@@ -16,6 +17,14 @@ export const formatNumber = (value: number): string => compactNumber(value);
 /** The exact count ("234,645,000"), for accessibility labels. */
 export const formatNumberFull = (value: number): string => fullNumber(value);
 export const formatCompact = (value: number): string => compactNumber(value);
+
+/**
+ * A player's name as the website shows it: without the chat colour tags that
+ * some players keep in their Steam name (`<#ef8141>`). A name of tags alone
+ * stays as written.
+ */
+export const playerName = (name: string): string =>
+	plainPlayerName(name) || name;
 
 const UNITS: [string, number][] = [
 	["y", 31_536_000],

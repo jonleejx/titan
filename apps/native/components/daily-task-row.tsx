@@ -8,12 +8,11 @@ import { useApi } from "@/hooks/use-api";
 import {
 	dailyRewardLabel,
 	dailyTaskAction,
-	doneOnWebsite,
 	STEAM_GROUP_URL,
 	steamGroupBlock,
 } from "@/lib/dailies";
 import { formatCountdown } from "@/lib/format";
-import { openLink, openTarget } from "@/lib/navigate";
+import { openLink } from "@/lib/navigate";
 import { paths } from "@/lib/query-keys";
 
 /** Back from Steam, the group is asked again when the answer is this old. */
@@ -58,11 +57,7 @@ function DailyTaskAction({
 			<Button
 				accessibilityHint="The reward is collected automatically once the task is done"
 				accessibilityLabel={`Go to ${task.title} (${dailyRewardLabel(task.gems)})`}
-				onPress={() =>
-					doneOnWebsite(task)
-						? openTarget({ path: task.href, type: "web" })
-						: openLink(task.href)
-				}
+				onPress={() => openLink(task.href)}
 				size="sm"
 				variant="secondary"
 			>

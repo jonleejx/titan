@@ -31,13 +31,34 @@ import {
 } from "./lottery";
 import type { ObjectId } from "./types";
 
+/** The last answer of `lowestGap`: every number up to `sold` is sold. */
+let known = { lotteryId: "", sold: 0 };
+
+/**
+ * The number before the first free one. The lottery page asks every 5 seconds
+ * for each visitor. Tickets of an open lottery are never taken back, so each
+ * call only reads the tickets after the last answer, not all sold ones.
+ */
 export async function lowestGap(lotteryId: ObjectId): Promise<number> {
-	const result = await LotteryTicketModel.aggregate<{ gap: number }>([
-		{ $match: { lotteryId } },
+	const id = String(lotteryId);
+	const from = known.lotteryId === id ? known.sold : 0;
+	// Read before the gaps: a ticket sold in between must not count as the end
+	// of an unbroken row.
+	const highest = await LotteryTicketModel.findOne({ lotteryId }, { ticket: 1 })
+		.sort({ ticket: -1 })
+		.lean();
+	const last = highest?.ticket ?? 0;
+	if (last <= from) {
+		return last;
+	}
+	const [first] = await LotteryTicketModel.aggregate<{ gap: number }>([
+		{ $match: { lotteryId, ticket: { $gt: from, $lte: last } } },
 		{ $sort: { ticket: 1 } },
 		{
 			$setWindowFields: {
-				output: { prev: { $shift: { by: -1, default: 0, output: "$ticket" } } },
+				output: {
+					prev: { $shift: { by: -1, default: from, output: "$ticket" } },
+				},
 				sortBy: { ticket: 1 },
 			},
 		},
@@ -45,14 +66,12 @@ export async function lowestGap(lotteryId: ObjectId): Promise<number> {
 		{ $limit: 1 },
 		{ $project: { _id: 0, gap: "$prev" } },
 	]);
-	const [first] = result;
-	if (first) {
-		return first.gap;
+	const sold = first?.gap ?? last;
+	// A slower call that began earlier must not take the answer back.
+	if (known.lotteryId !== id || sold > known.sold) {
+		known = { lotteryId: id, sold };
 	}
-	const max = await LotteryTicketModel.findOne({ lotteryId }, { ticket: 1 })
-		.sort({ ticket: -1 })
-		.lean();
-	return max?.ticket ?? 0;
+	return sold;
 }
 
 /** Taken numbers within [from, to] with ownership flag (get_ticket_status.php). */

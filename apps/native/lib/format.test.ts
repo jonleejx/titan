@@ -10,11 +10,18 @@ import {
 	htmlToText,
 	inQuietWindow,
 	parseDollars,
+	playerName,
 	plural,
 	progressRatio,
 	stepMinuteOfDay,
 	timeAgo,
 } from "./format";
+
+test("a player's name is shown without its chat colour tags (#6970)", () => {
+	expect(playerName("<#ef8141>Ember")).toBe("Ember");
+	expect(playerName("Ember #1")).toBe("Ember #1");
+	expect(playerName("<#ef8141>")).toBe("<#ef8141>");
+});
 
 test("midnight is 00:00, not 24:00", () => {
 	const now = new Date(2026, 11, 30).getTime();

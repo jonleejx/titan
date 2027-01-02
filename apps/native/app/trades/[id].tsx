@@ -21,7 +21,7 @@ import { useUserId } from "@/hooks/use-me";
 import { useNow } from "@/hooks/use-now";
 import { useTradeAction } from "@/hooks/use-trade-action";
 import { showAlert } from "@/lib/dialog";
-import { formatCountdown, formatDateTime, htmlToText } from "@/lib/format";
+import { formatCountdown, formatDateTime, playerName } from "@/lib/format";
 import { copyMarks, copyName } from "@/lib/item-copy";
 import { paths } from "@/lib/query-keys";
 import {
@@ -159,7 +159,7 @@ export default function TradeScreen() {
 		const body: Record<TradeAction, string> = {
 			accept: acceptQuestion(data),
 			cancel: "Withdraw this offer?",
-			decline: `Decline ${theirs.user.name}'s offer?`,
+			decline: `Decline ${playerName(theirs.user.name)}'s offer?`,
 		};
 		showAlert(LABELS[kind], body[kind], [
 			{ style: "cancel", text: "Back" },
@@ -192,7 +192,7 @@ export default function TradeScreen() {
 				<Avatar size={44} uri={theirs.user.avatar} />
 				<View className="flex-1">
 					<Text className="font-semibold text-foreground text-lg">
-						{theirs.user.name}
+						{playerName(theirs.user.name)}
 					</Text>
 					<Text className="text-muted text-xs">
 						{data.role === "sender" ? "You sent this offer" : "Sent to you"} ·{" "}
@@ -210,9 +210,8 @@ export default function TradeScreen() {
 			) : null}
 			{data.message ? (
 				<View className="mx-4 mt-4 rounded-lg border border-border bg-surface p-3">
-					<Text className="text-foreground text-sm">
-						{htmlToText(data.message)}
-					</Text>
+					{/* Plain text, as the website shows it. */}
+					<Text className="text-foreground text-sm">{data.message}</Text>
 				</View>
 			) : null}
 			<SideList

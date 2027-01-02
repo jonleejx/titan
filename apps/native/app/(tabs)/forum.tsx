@@ -6,7 +6,7 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import { Avatar, LoadMore, Refresh, StateView } from "@/components/ui";
 import { useApi, useInfiniteApi } from "@/hooks/use-api";
 import { useNow } from "@/hooks/use-now";
-import { formatCompact, plural, timeAgo } from "@/lib/format";
+import { formatCompact, playerName, plural, timeAgo } from "@/lib/format";
 import { pinnedFirst } from "@/lib/forum";
 import { openScreen } from "@/lib/navigate";
 import { paths } from "@/lib/query-keys";
@@ -22,7 +22,7 @@ function threadRowLabel(thread: ThreadListItem, now: number): string {
 		thread.pinned ? "Pinned" : null,
 		thread.locked ? "Locked" : null,
 		thread.title,
-		`by ${thread.author.name}`,
+		`by ${playerName(thread.author.name)}`,
 		timeAgo(thread.lastActivityAt, now),
 		plural(thread.comments, "comment"),
 	]
@@ -65,7 +65,8 @@ function ThreadRow({ thread }: { thread: ThreadListItem }) {
 			<View className="flex-row items-center gap-2">
 				<Avatar size={16} uri={thread.author.avatar} />
 				<Text className="flex-1 text-muted text-xs" numberOfLines={1}>
-					{thread.author.name} · {timeAgo(thread.lastActivityAt, now)}
+					{playerName(thread.author.name)} ·{" "}
+					{timeAgo(thread.lastActivityAt, now)}
 				</Text>
 				<Ionicons color={muted} name="chatbubble-outline" size={12} />
 				<Text className="text-muted text-xs tabular-nums">

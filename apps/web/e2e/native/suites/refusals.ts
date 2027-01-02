@@ -1,13 +1,14 @@
 // What a screen says when the server's answer is not the usual one: a rejected
 // event, an item that is gone, a loadout that did not load, a ban, a session
-// that ended elsewhere, a long notice. Each one changes a real answer or refuses it.
+// that ended elsewhere, a long notice, a name with colour tags. Each one changes a real answer or refuses it.
 import { expect, type Page, type Route, test } from "@playwright/test";
 
 import { openEvent, seen, visit } from "../support/screen";
 import { API } from "../support/session";
 
 const EVENT = /\/api\/events\/[a-f0-9]{24}$/;
-const ITEM = /\/api\/inventory\/items\/[^/?]+$/;
+// Its id, so that the report "seen" (/items/seen) keeps its own answer.
+const ITEM = /\/api\/inventory\/items\/[a-f0-9]{24}$/;
 const LOADOUT = `${API}/api/inventory/loadout`;
 const REJECTED = "This event has been deleted or rejected";
 
@@ -184,6 +185,38 @@ export function refusals() {
 		await page.goBack();
 		await expect(seen(page, /Sign in with Steam/)).toBeVisible();
 		await expect(page.getByText(/^Sign out$/)).toHaveCount(0);
+	});
+
+	test("a player's name is shown without its colour tags (#6970)", async ({
+		page,
+	}) => {
+		await page.route(
+			/\/api\/stats\/leaderboards\/overall(?:\?.*)?$/,
+			answerWith<{ items: { player: Json }[] }>(({ items }) => {
+				if (items[0]) {
+					items[0].player.name = "<#ef8141>Ember Fox";
+				}
+			})
+		);
+		await visit(page, "/leaderboards");
+		await expect(seen(page, /^Ember Fox$/)).toBeVisible();
+	});
+
+	test("the daily reaction opens the forum of the app (#6971)", async ({
+		page,
+	}) => {
+		// u06 did every task in the seed.
+		await page.route(
+			/\/api\/progression\/dailies$/,
+			answerWith<{ tasks: Json[] }>((state) => {
+				state.tasks = state.tasks
+					.filter((task) => task.key === "forumReact")
+					.map((task) => ({ ...task, available: true, resetsAt: null }));
+			})
+		);
+		await visit(page, "/progress");
+		await page.getByRole("button", { name: /^Go to React to / }).click();
+		await expect(page).toHaveURL(/\/forum$/);
 	});
 
 	test("a long notice shows all of its text (#2801)", async ({ page }) => {

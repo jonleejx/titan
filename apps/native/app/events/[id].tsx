@@ -32,7 +32,12 @@ import {
 	RSVP_LABEL,
 	shownTags,
 } from "@/lib/events";
-import { formatCountdown, formatDateTime, plural } from "@/lib/format";
+import {
+	formatCountdown,
+	formatDateTime,
+	playerName,
+	plural,
+} from "@/lib/format";
 import {
 	cancelEventReminder,
 	followEvent,
@@ -266,7 +271,7 @@ function EventHeader({
 					<View className="flex-row items-center gap-2">
 						<Avatar size={20} uri={event.host.avatar} />
 						<Text className="flex-1 text-muted text-sm">
-							Hosted by {event.host.name}
+							Hosted by {playerName(event.host.name)}
 						</Text>
 					</View>
 				) : null}

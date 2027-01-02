@@ -6,6 +6,7 @@ import { useApi, usePullToRefresh } from "@/hooks/use-api";
 import { useLiveRefresh } from "@/hooks/use-live";
 import { useNow } from "@/hooks/use-now";
 import {
+	eventAnswers,
 	eventPhase,
 	eventWhen,
 	mergeUpcoming,
@@ -21,10 +22,13 @@ export { ErrorFallback as ErrorBoundary } from "@/components/error-fallback";
 function EventRow({ event }: { event: EventItem }) {
 	const now = useNow();
 	const when = eventWhen(event, now);
+	const answers = eventAnswers(event);
+	const mine = answers && event.myRsvp ? RSVP_LABEL[event.myRsvp] : null;
+	const facts = [event.guild ? "Guild only" : null, answers].filter(Boolean);
 	return (
 		<Pressable
 			accessibilityHint="Opens the event"
-			accessibilityLabel={`${event.title}${event.guild ? ", guild only" : ""}. ${when}. ${event.counts.yes} going${event.myRsvp ? `. You: ${RSVP_LABEL[event.myRsvp]}` : ""}`}
+			accessibilityLabel={`${event.title}${event.guild ? ", guild only" : ""}. ${when}${answers ? `. ${event.counts.yes} going` : ""}${mine ? `. You: ${mine}` : ""}`}
 			accessibilityRole="button"
 			className="flex-row items-center gap-3 border-border border-b px-4 py-3 active:opacity-60"
 			onPress={() =>
@@ -38,13 +42,12 @@ function EventRow({ event }: { event: EventItem }) {
 				<Text className="text-muted text-xs" numberOfLines={1}>
 					{when}
 				</Text>
-				<Text className="text-muted text-xs">
-					{event.guild ? "Guild only · " : ""}
-					{event.counts.yes} going · {event.counts.maybe} maybe
-				</Text>
+				{facts.length > 0 ? (
+					<Text className="text-muted text-xs">{facts.join(" · ")}</Text>
+				) : null}
 			</View>
 			{eventPhase(event, now) === "live" ? <Pill inverted>Live</Pill> : null}
-			{event.myRsvp ? <Pill>{RSVP_LABEL[event.myRsvp]}</Pill> : null}
+			{mine ? <Pill>{mine}</Pill> : null}
 		</Pressable>
 	);
 }

@@ -17,6 +17,7 @@ import {
 } from "@hype/db";
 
 import { logStaffAction, type StaffActor } from "../admin/logs";
+import { readTimeCursor } from "../core/time-cursor";
 import { loadProfileCards, type ProfileCard } from "../core/user-cards";
 import {
 	type SubmissionRow,
@@ -118,14 +119,6 @@ export async function toAdminRows(
 const encodeCursor = (row: SubmissionRow) =>
 	`${row.createdAt.getTime().toString(36)}_${row._id.toString()}`;
 
-function decodeCursor(cursor: string | undefined) {
-	const [time, id] = cursor?.split("_") ?? [];
-	const ms = time ? Number.parseInt(time, 36) : Number.NaN;
-	return id && mongoose.Types.ObjectId.isValid(id) && Number.isFinite(ms)
-		? { at: new Date(ms), id: new mongoose.Types.ObjectId(id) }
-		: null;
-}
-
 /**
  * The staff queue: pending oldest first (first come, first served),
  * decided newest first. `userId` narrows it to one player's history.
@@ -141,7 +134,7 @@ export async function listSubmissionsForStaff(
 	if (query.userId) {
 		filter.userId = new mongoose.Types.ObjectId(query.userId);
 	}
-	const after = decodeCursor(query.cursor);
+	const after = readTimeCursor(query.cursor, 36);
 	if (after) {
 		const op = oldestFirst ? "$gt" : "$lt";
 		filter.$or = [

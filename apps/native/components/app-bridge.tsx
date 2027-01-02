@@ -1,6 +1,10 @@
 import type { EventDetail } from "@hype/contracts/events";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { type QueryClient, useQueryClient } from "@tanstack/react-query";
+import {
+	onlineManager,
+	type QueryClient,
+	useQueryClient,
+} from "@tanstack/react-query";
 import * as Notifications from "expo-notifications";
 import { useToast } from "heroui-native/toast";
 import { useEffect, useRef, useState } from "react";
@@ -32,7 +36,11 @@ import {
 	syncPushRegistration,
 } from "@/lib/push";
 import { closeReadPushes } from "@/lib/push-read";
-import { createPendingReads, keysForPush } from "@/lib/push-state";
+import {
+	createPendingReads,
+	keysForPush,
+	sendPendingReads,
+} from "@/lib/push-state";
 import { clearQueryCache } from "@/lib/query-client";
 import { keys, paths } from "@/lib/query-keys";
 import { claimCacheOwner } from "@/lib/session-gate";
@@ -170,6 +178,24 @@ function usePushRegistration(userId: string | null, queryClient: QueryClient) {
 	}, [queryClient, userId]);
 }
 
+/** Signs that the API may be in reach again: back in the app, back online. */
+const IN_REACH_AGAIN = [
+	(again: () => void) => {
+		const sub = AppState.addEventListener("change", (status) => {
+			if (status === "active") {
+				again();
+			}
+		});
+		return () => sub.remove();
+	},
+	(again: () => void) =>
+		onlineManager.subscribe((online) => {
+			if (online) {
+				again();
+			}
+		}),
+];
+
 /**
  * Tapping a push (cold start or running) opens its screen right away and
  * marks it read once a user is signed in — on a cold start the session is
@@ -214,24 +240,21 @@ function useNotificationRouting(
 		if (!userId || queued === 0) {
 			return;
 		}
-		pendingReads.current
-			.flush(async (ids) => {
+		return sendPendingReads({
+			onSent: () => {
+				for (const queryKey of [keys.notifications(), keys.me()]) {
+					queryClient.invalidateQueries({ queryKey }).catch(() => undefined);
+				}
+			},
+			reads: pendingReads.current,
+			retryOn: IN_REACH_AGAIN,
+			send: async (ids) => {
 				await apiFetch(paths.notificationsRead, {
 					body: { ids },
 					method: "POST",
 				});
-			})
-			.then((sent) =>
-				sent > 0
-					? Promise.all([
-							queryClient.invalidateQueries({
-								queryKey: keys.notifications(),
-							}),
-							queryClient.invalidateQueries({ queryKey: keys.me() }),
-						])
-					: undefined
-			)
-			.catch(() => undefined);
+			},
+		});
 	}, [queryClient, userId, queued]);
 }
 

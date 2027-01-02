@@ -12,13 +12,18 @@ import type { CursorPage } from "@hype/contracts/pagination";
 import { ItemHistoryModel, mongoose } from "@hype/db";
 import { cursorFilter, cursorPage } from "@hype/db/lib/pagination";
 
-import { loadHistoryItems, UNKNOWN_ITEM } from "../inventory/history-items";
+import {
+	historyCopy,
+	loadHistoryItems,
+	UNKNOWN_ITEM,
+} from "../inventory/history-items";
 import {
 	type HistoryViewer,
 	isHistoryStaff,
 	loadHistoryPlayers,
 } from "../inventory/history-players";
 import { type Entry, historyEventOf } from "../inventory/history-views";
+import { unopenedPresents } from "../inventory/unopened-presents";
 import {
 	itemGroupFilter,
 	itemLedgerDirection,
@@ -39,7 +44,8 @@ export interface ItemLedgerQuery {
  * a cursor copied from another player pages this player's entries only.
  * Players are shown as `viewer` may see them (a private counterpart stays
  * "A private player" for the player themself); staff (mod and up) also get
- * the reference ids and the trade id of every move.
+ * the reference ids and the trade id of every move. The player themself gets a
+ * present that somebody else wrapped (#1351) as the present until it is open.
  */
 export async function listItemLedger(
 	userId: string,
@@ -73,12 +79,16 @@ export async function listItemLedger(
 		.maxTimeMS(LEDGER_MAX_TIME_MS)
 		.lean<Entry[]>();
 	const page = cursorPage(docs, query.limit, (d) => ({ id: d._id, v: d.at }));
-	const [players, items] = await Promise.all([
+	const [players, items, presents] = await Promise.all([
 		loadHistoryPlayers(
 			page.items.flatMap((d) => [d.fromUserId, d.toUserId, d.actorId]),
 			viewer
 		),
 		loadHistoryItems(page.items.flatMap((d) => [d.itemId, d.sourceItemId])),
+		unopenedPresents(
+			viewer.id === userId ? page.items.map((d) => d.serial) : [],
+			userId
+		),
 	]);
 	const staff = isHistoryStaff(viewer);
 	return {
@@ -86,11 +96,13 @@ export async function listItemLedger(
 			const { description: _description, ...item } =
 				items.get(String(d.itemId)) ??
 				({ ...UNKNOWN_ITEM(d.itemId), description: "" } as const);
+			const present = presents.get(d.serial);
 			return {
 				...historyEventOf(d, players, items, staff),
+				...(present && { source: null }),
 				direction: itemLedgerDirection(d, userId),
 				group: itemLedgerGroup(d),
-				item,
+				item: historyCopy(item, present),
 				serial: d.serial,
 				tradeId: d.refType === "TradeOffer" && d.refId ? d.refId : null,
 			};

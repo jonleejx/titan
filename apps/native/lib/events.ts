@@ -26,6 +26,16 @@ export function eventEnd(event: EventTimes): number {
 	return event.endAt ? new Date(event.endAt).getTime() : start;
 }
 
+/**
+ * How many answered, for a list. Null for an event without sign-up: nobody
+ * can answer it, so "0 going" would be wrong.
+ */
+export const eventAnswers = ({
+	canRegister,
+	counts,
+}: Pick<EventItem, "canRegister" | "counts">): string | null =>
+	canRegister ? `${counts.yes} going · ${counts.maybe} maybe` : null;
+
 export type EventPhase = "ended" | "live" | "upcoming";
 
 /**

@@ -17,6 +17,7 @@ import {
 import { Hono } from "hono";
 import { z } from "zod";
 
+import { readForm } from "../../lib/bad-input";
 import {
 	type AppEnv,
 	objectId,
@@ -108,6 +109,7 @@ export const sponsoredPluginRoutes = new Hono<AppEnv>()
 				SPONSORED_PLUGINS_FULL,
 			],
 			request: uploadForm,
+			requestType: "multipart/form-data",
 			response: pluginResponse,
 			status: 201,
 			summary: "Upload a plugin for my sponsored server",
@@ -123,7 +125,7 @@ export const sponsoredPluginRoutes = new Hono<AppEnv>()
 		idempotent(),
 		async (c) => {
 			const { access, log } = await manage(c, c.req.valid("query").serverId);
-			const files = await filesOf(await c.req.parseBody({ all: true }));
+			const files = await filesOf(await readForm(c));
 			return c.json(
 				await createSponsoredPlugin(access, files, staffActorOf(c), log),
 				201

@@ -33,6 +33,7 @@ import {
 	formatCredits,
 	formatCreditsFull,
 	htmlToText,
+	playerName,
 	timeAgo,
 } from "@/lib/format";
 import { copyMarks, copyName } from "@/lib/item-copy";
@@ -168,7 +169,7 @@ export default function ItemListingsScreen() {
 		}
 		showAlert(
 			"Buy item",
-			`Buy ${name} from ${listing.seller.name} for ${formatCreditsFull(listing.price)} credits?${
+			`Buy ${name} from ${playerName(listing.seller.name)} for ${formatCreditsFull(listing.price)} credits?${
 				balance === undefined
 					? ""
 					: `\n\nBalance after: ${formatCreditsFull(balance - listing.price)} credits`
@@ -269,7 +270,7 @@ export default function ItemListingsScreen() {
 						<Avatar size={32} uri={listing.seller.avatar} />
 						<View className="flex-1">
 							<Text className="text-foreground text-sm" numberOfLines={1}>
-								{listing.seller.name}
+								{playerName(listing.seller.name)}
 								{own ? " (you)" : ""}
 							</Text>
 							<Text className="text-muted text-xs">
@@ -290,7 +291,7 @@ export default function ItemListingsScreen() {
 						)}
 						{me.signedIn && !own && !listing.stopped ? (
 							<Button
-								accessibilityLabel={`Buy for ${formatCredits(listing.price)} credits from ${listing.seller.name}`}
+								accessibilityLabel={`Buy for ${formatCredits(listing.price)} credits from ${playerName(listing.seller.name)}`}
 								isDisabled={buy.isPending}
 								onPress={() => confirmBuy(listing)}
 								size="sm"

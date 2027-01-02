@@ -10,6 +10,7 @@ import {
 	readPushes,
 	reminderChange,
 	reminderFailureCopy,
+	sendPendingReads,
 	shouldRegisterOnReturn,
 	shouldRegisterPush,
 	shouldSoftAsk,
@@ -92,6 +93,53 @@ describe("pending reads (push tapped before the session loaded)", () => {
 			reads.flush(() => Promise.reject(new Error("offline")))
 		).rejects.toThrow("offline");
 		expect(reads.size).toBe(1);
+	});
+
+	test("a failed send is made again when the API is in reach, until it worked", async () => {
+		const reads = createPendingReads();
+		reads.add("n1");
+		const answers = [false, false, true];
+		const sent: string[][] = [];
+		let refreshed = 0;
+		let again: () => void = () => undefined;
+		let listening = true;
+		const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+		const stop = sendPendingReads({
+			onSent: () => {
+				refreshed += 1;
+			},
+			reads,
+			retryOn: [
+				(run) => {
+					again = run;
+					return () => {
+						listening = false;
+					};
+				},
+			],
+			send: (ids) => {
+				sent.push(ids);
+				return answers.shift()
+					? Promise.resolve()
+					: Promise.reject(new Error("offline"));
+			},
+		});
+		await settle();
+		expect(sent).toEqual([["n1"]]);
+		again();
+		await settle();
+		expect(refreshed).toBe(0);
+		again();
+		await settle();
+		expect(sent).toEqual([["n1"], ["n1"], ["n1"]]);
+		expect(refreshed).toBe(1);
+		// Nothing is left: no more requests.
+		again();
+		await settle();
+		expect(sent).toHaveLength(3);
+		expect(refreshed).toBe(1);
+		stop();
+		expect(listening).toBe(false);
 	});
 });
 

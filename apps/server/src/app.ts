@@ -57,6 +57,7 @@ import { ENV } from "./env.server";
 import { ageGate } from "./lib/age-gate";
 import { withRetryAfter } from "./lib/auth-rate-limit";
 import { authRefusal } from "./lib/auth-refusal";
+import { refuseZeroByte } from "./lib/bad-input";
 import { banGate } from "./lib/ban-gate";
 import { connectErrorPage } from "./lib/connect-error";
 import { type DeployEnv, productionConfigErrors } from "./lib/deploy-config";
@@ -320,6 +321,7 @@ export function createApp() {
 		})
 	);
 	app.use("/api/*", bodyLimits);
+	app.use("/api/*", refuseZeroByte);
 
 	// The admin plugin's own HTTP routes skip the app's role hierarchy; the
 	// server calls them via auth.api.* only (also blocked by a before-hook).

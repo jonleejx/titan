@@ -89,6 +89,9 @@ describe("native live topic table", () => {
 	test("own topics refresh the viewer's data, including infinite lists", () => {
 		expect(topicsReaching(keys.me())).toEqual(["me"]);
 		expect(topicsReaching(keys.notifications())).toEqual(["me"]);
+		expect(topicsReaching(keys.dailies())).toEqual(["me"]);
+		// Steam is asked about the group only by the row that shows it.
+		expect(topicsReaching(keys.steamGroup())).toEqual([]);
 		expect(topicsReaching(keys.trades("inbox"))).toEqual(["trades"]);
 		expect(topicsReaching(keys.tradeCounts())).toEqual(["trades"]);
 		expect(topicsReaching(apiKey(paths.contractsMine))).toEqual(["contracts"]);
@@ -98,6 +101,7 @@ describe("native live topic table", () => {
 		const own = [
 			keys.me(),
 			keys.notifications(),
+			keys.dailies(),
 			keys.inventory(),
 			keys.tradeCounts(),
 			infiniteKey(paths.trades, { box: "inbox" }),

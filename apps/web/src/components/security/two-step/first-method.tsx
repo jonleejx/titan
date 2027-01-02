@@ -120,6 +120,19 @@ function SendAgain({
 	);
 }
 
+/**
+ * The way on for somebody whose inbox is gone: the address cannot be changed
+ * before a second step is set up, so only an owner can help, on the server.
+ */
+function LostInbox() {
+	return (
+		<p className="text-muted-foreground text-sm">
+			Can't open this inbox any more? Ask an owner for help. They can let you
+			set this up without the code.
+		</p>
+	);
+}
+
 /** The one-time code from the account's own email. */
 function EmailStage({
 	back,
@@ -166,6 +179,7 @@ function EmailStage({
 					{send.isPending ? "Sending…" : "Send the code"}
 				</Button>
 				{failed}
+				<LostInbox />
 			</Stage>
 		);
 	}
@@ -197,6 +211,7 @@ function EmailStage({
 				pending={send.isPending}
 			/>
 			{failed}
+			<LostInbox />
 		</Stage>
 	);
 }

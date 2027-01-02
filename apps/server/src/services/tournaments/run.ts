@@ -6,16 +6,11 @@
 import { TournamentModel, TournamentPlayerModel } from "@hype/db";
 
 import { Failures } from "../../lib/failures";
+import { SETTLE_AFTER_UP_MS } from "../../lib/up-time";
 import { currentRoundOf, type TournamentDoc, tournamentOf } from "./common";
 import { cutRound, isCountable } from "./cut";
 import { fillRound, isDue, openRound } from "./open";
 import { payTournament, releasePlayers } from "./payout";
-
-/**
- * After an outage the game servers send what they kept, a minute apart at
- * most. No round is counted before the API was up this long (#4608).
- */
-const COUNT_AFTER_UP_MS = 5 * 60_000;
 
 interface RunOptions {
 	signal?: AbortSignal;
@@ -45,7 +40,7 @@ async function step(
 	start: TournamentDoc,
 	now: Date,
 	result: TournamentRunResult,
-	{ signal, upMs = COUNT_AFTER_UP_MS }: RunOptions
+	{ signal, upMs = SETTLE_AFTER_UP_MS }: RunOptions
 ): Promise<void> {
 	let tournament = start;
 	// After a long stop several rounds can be due: one after the other.
@@ -67,7 +62,8 @@ async function step(
 		const filled = await fillRound(tournament, i, now, signal);
 		result.entered += filled.entered;
 		result.rows += filled.rows;
-		if (upMs < COUNT_AFTER_UP_MS || !isCountable(tournament, i, now)) {
+		// Points kept during an outage are still to come (#4608).
+		if (upMs < SETTLE_AFTER_UP_MS || !isCountable(tournament, i, now)) {
 			return;
 		}
 		const cut = await cutRound(tournament, i, now, signal);

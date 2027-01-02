@@ -1,13 +1,15 @@
 // Top subscribers of the Titan+ page: a name can start with a colour code
 // ("<#ef8141>Name"), which the page showed as text, and payments in Singapore
 // dollars were added up as US dollars.
-import { expect, test } from "bun:test";
-import { DonationModel, FxRateModel } from "@hype/db";
+import { beforeEach, expect, spyOn, test } from "bun:test";
+import { DonationModel, FxRateModel, ProfileModel } from "@hype/db";
 
+import { clearCache } from "../stats/cache";
 import { topSubscribers } from "./plus";
 import { makeUser, setupTestDb } from "./test-helpers";
 
 setupTestDb("plus_top_subscribers");
+beforeEach(() => clearCache("plus:"));
 
 async function subscriber(name: string, amountCents: number) {
 	const userId = await makeUser({}, { name });
@@ -48,4 +50,23 @@ test("Singapore dollars count at their worth in US dollars", async () => {
 		["Old Site", 80_000],
 		["Both", 41_000],
 	]);
+});
+
+test("the next visit does not read every payment again, but shows a new name", async () => {
+	const userId = await makeUser({}, { name: "First Name" });
+	await DonationModel.create({ amountCents: 500_000, currency: "USD", userId });
+	expect((await topSubscribers(1)).map((row) => row.name)).toEqual([
+		"First Name",
+	]);
+	await ProfileModel.updateOne({ userId }, { $set: { name: "New Name" } });
+	const read = spyOn(DonationModel, "find");
+	try {
+		const rows = await topSubscribers(1);
+		expect(rows.map((row) => [row.name, row.totalCents])).toEqual([
+			["New Name", 500_000],
+		]);
+		expect(read).not.toHaveBeenCalled();
+	} finally {
+		read.mockRestore();
+	}
 });

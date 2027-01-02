@@ -3,7 +3,12 @@ import { FlatList, Text, View } from "react-native";
 import { NewHere } from "@/components/new-mark";
 import { Avatar, LinkRow, Refresh, StateView } from "@/components/ui";
 import { useApi } from "@/hooks/use-api";
-import { formatNumber, formatNumberFull, plural } from "@/lib/format";
+import {
+	formatNumber,
+	formatNumberFull,
+	playerName,
+	plural,
+} from "@/lib/format";
 import { openTarget } from "@/lib/navigate";
 
 // A crash in this screen keeps the header / tab bar and offers "Go home".
@@ -18,7 +23,7 @@ function Row({ row }: { row: OverallRow }) {
 			<Avatar size={32} uri={row.player.avatar} />
 			<View className="flex-1">
 				<Text className="font-medium text-foreground text-sm" numberOfLines={1}>
-					{row.player.name}
+					{playerName(row.player.name)}
 				</Text>
 				<Text className="text-muted text-xs">
 					{/* A level counts from the last rebirth: without them the order looks wrong. */}

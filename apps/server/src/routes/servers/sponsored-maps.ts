@@ -153,6 +153,7 @@ export const sponsoredMapRoutes = new Hono<AppEnv>()
 			description:
 				"The body is the part itself: 8 MiB, only the last one is smaller. Sent again, a part replaces itself.",
 			errors: [SPONSORED_MAP_SENT, UPLOADS_CLOSED],
+			requestType: "application/octet-stream",
 			response: z.object({ got: z.array(z.number().int()) }),
 			summary: "Send one part of a map file for my sponsored server",
 		}),

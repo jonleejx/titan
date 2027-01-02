@@ -45,6 +45,7 @@ import {
 import { withTransaction } from "@hype/db/lib/tx";
 import { credit } from "@hype/db/lib/wallet";
 
+import { SETTLE_AFTER_UP_MS } from "../../lib/up-time";
 import { earnColouredGems } from "../coloured-gems/earn";
 import {
 	pendingCommunityPoints,
@@ -65,12 +66,6 @@ type Id = mongoose.Types.ObjectId;
 
 /** How long after a week's end its places wait for points sent late. */
 export const COMMUNITY_PAYOUT_GRACE_MS = 10 * 60_000;
-/**
- * After an outage the game servers send what they kept, a minute apart at
- * most. No week is settled before the API was up this long: the points that
- * are still to come can meet the goal or change the places (#5003).
- */
-const SETTLE_AFTER_UP_MS = 5 * 60_000;
 
 interface PayoutWeek {
 	_id: Id;
@@ -398,7 +393,8 @@ async function settleWeek(
 }
 
 /**
- * Pay every finished week that is rewarded by place and not settled yet. Safe
+ * Pay every finished week that is rewarded by place and not settled yet, once
+ * the API was up long enough for points that come late (#5003). Safe
  * to run twice, also at the same time. Throws after the last week when a
  * reward could not be paid, so the job alerts and the next run tries again.
  */

@@ -8,7 +8,7 @@ import { Avatar, Refresh, SectionTitle, StateView } from "@/components/ui";
 import { UpdateNotice } from "@/components/update-notice";
 import { useApi } from "@/hooks/use-api";
 import { useNow } from "@/hooks/use-now";
-import { formatCompact, formatNumber, timeAgo } from "@/lib/format";
+import { formatCompact, formatNumber, playerName, timeAgo } from "@/lib/format";
 import { paths } from "@/lib/query-keys";
 import type { ActivityItem, HomeResponse, PlayerCount } from "@/lib/types";
 
@@ -26,7 +26,7 @@ function ActivityRow({ item, text }: { item: ActivityItem; text: string }) {
 						className="font-medium text-foreground text-sm"
 						numberOfLines={1}
 					>
-						{item.actor.name}
+						{playerName(item.actor.name)}
 					</Text>
 				) : null}
 				<Text className="text-muted text-sm" numberOfLines={2}>

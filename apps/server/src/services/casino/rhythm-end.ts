@@ -1,6 +1,7 @@
 // How a round of Hold the Beat (#210) ends: with the key presses of the player,
-// as a loss when none came in time, or with the coins given back at the weekly
-// Lucky Coins reset. Each way changes the open round first, in the transaction
+// as a loss when none came in time, or with the coins given back: at the weekly
+// Lucky Coins reset, or when the server was away while it could take the result
+// (#6980). Each way changes the open round first, in the transaction
 // that pays, so whatever comes second finds no open round and pays nothing.
 import type { FinishRhythmInput } from "@hype/contracts/rhythm";
 import {
@@ -14,6 +15,7 @@ import { mongoose, NotificationModel, RhythmRoundModel } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { Failures } from "../../lib/failures";
+import { BOOTED_AT } from "../../lib/up-time";
 import { awardCoins, returnCoins } from "../coinflip/escrow";
 import { CasinoError } from "./errors";
 import { type RhythmRow, rhythmRef } from "./rhythm";
@@ -88,13 +90,15 @@ async function settle(
 
 /**
  * Take the key presses of a round once and pay it. The clock is the server's:
- * before the last note is over it is too early, after `closesAt` it is lost.
+ * before the last note is over it is too early, after `closesAt` it is lost,
+ * or given back when the server was away.
  */
 export async function finishRhythm(
 	userId: string,
 	roundId: string,
 	input: FinishRhythmInput,
-	now = new Date()
+	now = new Date(),
+	bootedAt = BOOTED_AT
 ): Promise<void> {
 	const round = await RhythmRoundModel.findOne({
 		_id: new mongoose.Types.ObjectId(roundId),
@@ -114,11 +118,13 @@ export async function finishRhythm(
 		);
 	}
 	if (now > round.closesAt) {
-		await loseRound(round, now);
+		await endLate(round, now, bootedAt);
 		throw new CasinoError(
 			409,
 			"TOO_LATE",
-			"The result came too late, so this round is lost."
+			wasCutOff(round, bootedAt)
+				? CUT_OFF
+				: "The result came too late, so this round is lost."
 		);
 	}
 	await withTransaction((session) => settle(round, input, now, session));
@@ -126,7 +132,23 @@ export async function finishRhythm(
 
 /* ----------------------------------- lost --------------------------------- */
 
-type OpenRound = Pick<RhythmRow, "_id" | "notes">;
+type OpenRound = Pick<
+	RhythmRow,
+	"_id" | "closesAt" | "coins" | "notes" | "userId"
+>;
+const OPEN_FIELDS = "closesAt coins notes userId";
+
+/** The time a page needs to send its result after the server is back. */
+const BACK_IN_MS = 5000;
+
+/** The server came back too late to take the result of this round. */
+const wasCutOff = (
+	{ closesAt }: Pick<RhythmRow, "closesAt">,
+	bootedAt: Date
+): boolean => closesAt.getTime() < bootedAt.getTime() + BACK_IN_MS;
+
+const CUT_OFF =
+	"The server was away when this round ended, so it could not take your result. Your Lucky Coins are back.";
 
 /** End a round without a result; nothing is paid. False when it was over. */
 async function loseRound(
@@ -147,20 +169,31 @@ async function loseRound(
 	return ended.modifiedCount === 1;
 }
 
+/** End a round whose time is over; false when it was over already. */
+const endLate = (
+	round: OpenRound,
+	now: Date,
+	bootedAt: Date
+): Promise<boolean> =>
+	wasCutOff(round, bootedAt)
+		? withTransaction((session) => refund(round, now, CUT_OFF, session))
+		: loseRound(round, now);
+
 /** Before a new round: end an old one of the player that nobody finished. */
 export async function endOverdueRhythm(
 	userId: string,
-	now = new Date()
+	now = new Date(),
+	bootedAt = BOOTED_AT
 ): Promise<void> {
 	const round = await RhythmRoundModel.findOne({
 		closesAt: { $lt: now },
 		status: "open",
 		userId: new mongoose.Types.ObjectId(userId),
 	})
-		.select("notes")
+		.select(OPEN_FIELDS)
 		.lean<OpenRound>();
 	if (round) {
-		await loseRound(round, now);
+		await endLate(round, now, bootedAt);
 	}
 }
 
@@ -173,20 +206,23 @@ export interface DueRhythm {
 }
 
 /** End every round whose time is over. */
-export async function endDueRhythm(now = new Date()): Promise<DueRhythm> {
+export async function endDueRhythm(
+	now = new Date(),
+	bootedAt = BOOTED_AT
+): Promise<DueRhythm> {
 	const due = await RhythmRoundModel.find({
 		closesAt: { $lt: now },
 		status: "open",
 	})
 		.sort({ closesAt: 1 })
 		.limit(DUE_LIMIT)
-		.select("notes")
+		.select(OPEN_FIELDS)
 		.lean<OpenRound[]>();
 	const done: DueRhythm = { ended: 0, failed: [] };
 	for (const round of due) {
 		try {
-			// biome-ignore lint/performance/noAwaitInLoops: one small write at a time
-			done.ended += (await loseRound(round, now)) ? 1 : 0;
+			// biome-ignore lint/performance/noAwaitInLoops: one round at a time
+			done.ended += (await endLate(round, now, bootedAt)) ? 1 : 0;
 		} catch {
 			done.failed.push(String(round._id));
 		}

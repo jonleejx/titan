@@ -1,10 +1,10 @@
 // Work package: events — extra scheduled jobs owned by this package (append here).
-import { DAILY_RAID_GAMEMODES } from "@hype/db";
 import {
 	addChristmasEvent,
 	dressChristmasEvent,
 } from "../services/events/christmas-event";
 import { fixLegacyEventsOnce } from "../services/events/legacy-fix";
+import { liveRaidPool } from "../services/events/raid-pool";
 import { reportStartingSoon, startDailyRaid } from "../services/events/reports";
 import {
 	addNewYearEventOnce,
@@ -16,8 +16,6 @@ import {
 	openSmissmasCampaignOnce,
 	seedSeasonalEventsOnce,
 } from "../services/events/seasonal-seed";
-import { raidMatches } from "../services/game/economy/boosts";
-import { liveRows } from "../services/servers/live-state/read";
 import { familyPhotoJob } from "./family-photo";
 import { huntJob } from "./hunt";
 import { adventJobs } from "./pkg-advent";
@@ -26,19 +24,6 @@ import { stormsJob } from "./storms";
 import { tournamentsJob } from "./tournaments";
 import { tugOfWarJob } from "./tug-of-war";
 import { defineJob, type Job } from "./types";
-
-/**
- * Raid modes a server that is up runs (its hostname names the mode, as the
- * raid boost matches it), so a mode no server runs is never picked (#1300).
- * All modes when no server is up, so a poller outage never empties the pool.
- */
-async function liveRaidPool(now: Date): Promise<readonly string[]> {
-	const hosts = (await liveRows(now)).map((r) => r.hostname);
-	const live = DAILY_RAID_GAMEMODES.filter((g) =>
-		hosts.some((h) => raidMatches(g, h))
-	);
-	return live.length > 0 ? live : DAILY_RAID_GAMEMODES;
-}
 
 /** Legacy dailyraid.php: pick a new 2x gems/XP gamemode every day. */
 const dailyRaid = defineJob({

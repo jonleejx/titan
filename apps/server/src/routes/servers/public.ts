@@ -57,11 +57,7 @@ import {
 } from "../../services/servers/format";
 import { getGameVersion } from "../../services/servers/game";
 import { joinPageUrl } from "../../services/servers/join-page";
-import {
-	getPlayerCount,
-	getServerViews,
-	getTopServers,
-} from "../../services/servers/live";
+import { getServerViews, getTopServers } from "../../services/servers/live";
 import { mapPeaks } from "../../services/servers/map-peaks";
 import {
 	alertMapRequest,
@@ -72,6 +68,7 @@ import {
 	mapRequestThreads,
 } from "../../services/servers/map-request-thread";
 import { SERVERS_NOW_TTL_MS, serversNow } from "../../services/servers/now";
+import { getPlayerCount } from "../../services/servers/player-count";
 import { loadRotations } from "../../services/servers/rotations";
 import {
 	serverList,
@@ -130,7 +127,7 @@ export const publicRoutes = new Hono<AppEnv>()
 		cacheFor(c, 5, { staleWhileRevalidate: 10 });
 		return c.json(await getTopServers());
 	})
-	/** GET /api/servers/playercount — web (30 min) + in-game players. */
+	/** GET /api/servers/playercount — web (30 min) + in-game players, each once. */
 	.get("/playercount", async (c) => {
 		cacheFor(c, 10, { staleWhileRevalidate: 20 });
 		return c.json(await getPlayerCount());

@@ -74,6 +74,40 @@ export function createPendingReads() {
 	};
 }
 
+export type PendingReads = ReturnType<typeof createPendingReads>;
+
+/**
+ * Send the queued reads now, and again on every sign that the API may be in
+ * reach once more (back in the app, back online) while some are left: without
+ * it a read that failed once stayed unread, and so did the count on the icon.
+ * Returns how to stop.
+ */
+export function sendPendingReads(deps: {
+	onSent: () => void;
+	/** Each calls `again` on its sign, and returns how to stop. */
+	retryOn: ((again: () => void) => () => void)[];
+	reads: PendingReads;
+	send: (ids: string[]) => Promise<void>;
+}): () => void {
+	const run = () => {
+		deps.reads
+			.flush(deps.send)
+			.then((sent) => {
+				if (sent > 0) {
+					deps.onSent();
+				}
+			})
+			.catch(() => undefined);
+	};
+	const stops = deps.retryOn.map((listen) => listen(run));
+	run();
+	return () => {
+		for (const stop of stops) {
+			stop();
+		}
+	};
+}
+
 /**
  * Reads a push received while the app is open makes stale: the inbox and the
  * unread count always, trades or events for their pushes

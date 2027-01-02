@@ -2626,7 +2626,7 @@
 				"tags": ["admin"],
 				"summary": "Store a news bot picture",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"file":{"type":"string","description":"PNG, JPEG or WebP, up to 200 KB"}},"required":["file"]}}},"required":true},
+				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"file":{"type":"string","format":"binary","contentEncoding":"binary","description":"PNG, JPEG or WebP, up to 200 KB"}},"required":["file"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -2676,7 +2676,12 @@
 									"properties": {
 										"items": {
 											"type": "array",
-											"items": {"type":"object","properties":{"default":{"type":"boolean"},"description":{"type":"string"},"enabled":{"type":"boolean"},"key":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","rewardedAds","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","serverDemos","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam","steamGroupInvites"]},"updatedAt":{"type":["string","null"]},"updatedBy":{"type":["string","null"]}},"required":["default","description","enabled","key","updatedAt","updatedBy"],"additionalProperties":false}
+											"items": {
+												"type": "object",
+												"properties": {"default":{"type":"boolean"},"description":{"type":"string"},"enabled":{"type":"boolean"},"key":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","rewardedAds","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","serverDemos","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam","steamGroupInvites"]},"updatedAt":{"type":["string","null"]},"updatedBy":{"type":["string","null"]}},
+												"required": ["default","description","enabled","key","updatedAt","updatedBy"],
+												"additionalProperties": false
+											}
 										}
 									},
 									"required": ["items"],
@@ -2701,7 +2706,12 @@
 					"200": {
 						"content": {
 							"application/json": {
-								"schema": {"type":"object","properties":{"default":{"type":"boolean"},"description":{"type":"string"},"enabled":{"type":"boolean"},"key":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","rewardedAds","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","serverDemos","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam","steamGroupInvites"]},"updatedAt":{"type":["string","null"]},"updatedBy":{"type":["string","null"]}},"required":["default","description","enabled","key","updatedAt","updatedBy"],"additionalProperties":false}
+								"schema": {
+									"type": "object",
+									"properties": {"default":{"type":"boolean"},"description":{"type":"string"},"enabled":{"type":"boolean"},"key":{"type":"string","enum":["challengeNow","crossServerChat","botOrders","botFarmOrders","botWithdrawals","wearLoadouts","mine","fishing","auctions","houseAuctions","liveTrades","rewardedAds","bingo","roulette","blackjack","poker","crash","rhythm","mines","plinko","slide","serverDemos","mentionSoundSkype","mentionSoundTeams","mentionSoundDiscord","mentionSoundWhatsapp","mentionSoundTelegram","mentionSoundSlack","mentionSoundMsn","mentionSoundIcq","mentionSoundSteam","steamGroupInvites"]},"updatedAt":{"type":["string","null"]},"updatedBy":{"type":["string","null"]}},
+									"required": ["default","description","enabled","key","updatedAt","updatedBy"],
+									"additionalProperties": false
+								}
 							}
 						},
 						"description": "Success"
@@ -16783,7 +16793,16 @@
 		},
 		"/api/content/packs/{key}": {"delete":{"operationId":"delete_api_content_packs_key","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["content"],"parameters":[{"in":"path","name":"key","required":true,"schema":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,47}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],"security":[{"session":[]}],"x-required-role":"admin"}},
 		"/api/content/packs/{key}/manifest": {"get":{"operationId":"get_api_content_packs_key_manifest","responses":{"200":{"content":{"application/json":{"schema":{}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["content"],"parameters":[{"in":"path","name":"key","required":true,"schema":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,47}$"}}]}},
-		"/api/content/upload-test": {"post":{"operationId":"post_api_content_upload_test","responses":{"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"bytes":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["bytes"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},"tags":["content"],"summary":"Upload speed test: counts the bytes it was sent","description":"Titan Desktop sends 4 MB in pieces of 256 KiB, only when the player clicks Test upload, and times them. Nothing is stored."}},
+		"/api/content/upload-test": {
+			"post": {
+				"operationId": "post_api_content_upload_test",
+				"responses": {"200":{"content":{"application/json":{"schema":{"type":"object","properties":{"bytes":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["bytes"],"additionalProperties":false}}},"description":"Success"},"default":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"description":"Error (`{ error: { code, message, details? } }`)"}},
+				"tags": ["content"],
+				"summary": "Upload speed test: counts the bytes it was sent",
+				"description": "Titan Desktop sends 4 MB in pieces of 256 KiB, only when the player clicks Test upload, and times them. Nothing is stored.",
+				"requestBody": {"content":{"application/octet-stream":{"schema":{"contentEncoding":"binary","format":"binary","type":"string"}}},"required":true}
+			}
+		},
 		"/api/contests": {
 			"get": {
 				"operationId": "get_api_contests",
@@ -25385,7 +25404,7 @@
 				"summary": "Send a TF2 screenshot in for the We Are Titan wall or a map's gallery",
 				"description": "Multipart: \"file\" (JPG, PNG or still WebP, read by its bytes, at most 8 MB, 1280×720 to 7680 pixels a side), \"year\" (the one year it was taken, 2007 to now), \"caption\" and \"map\" (optional), \"place\"=map for the gallery of that map instead of the wall (then \"map\" is needed and has to be a map we know), \"own\"=true, \"showName\"=false to stay unnamed. Kept privately as WebP without metadata until staff decide. 5 a day (UTC).",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"caption":{"type":"string","maxLength":400},"file":{},"map":{"type":"string","maxLength":100},"own":{"type":"string","enum":["true","on"]},"place":{"default":"wall","type":"string","enum":["wall","map"]},"showName":{"type":"string","enum":["true","false"]},"year":{"type":"string","pattern":"^\\d{4}$"}},"required":["file","own","year"]}}},"required":true},
+				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"caption":{"type":"string","maxLength":400},"file":{"contentEncoding":"binary","format":"binary","type":"string"},"map":{"type":"string","maxLength":100},"own":{"type":"string","enum":["true","on"]},"place":{"default":"wall","type":"string","enum":["wall","map"]},"showName":{"type":"string","enum":["true","false"]},"year":{"type":"string","pattern":"^\\d{4}$"}},"required":["file","own","year"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -25909,7 +25928,7 @@
 				"summary": "Finish a video and send it to staff for review",
 				"description": "Once every part is here. Multipart: \"upload\" (the id), \"file\" (a still of the video, with the checks of a screenshot), \"year\", \"caption\" and \"map\" (optional), \"own\"=true, \"showName\"=false to stay unnamed. The stored file is measured and read: an mp4 with a video track. It waits privately until staff decide, and counts toward the same daily limit as screenshots. Asked again, it answers the same submission.",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"caption":{"type":"string","maxLength":400},"file":{},"map":{"type":"string","maxLength":100},"own":{"type":"string","enum":["true","on"]},"showName":{"type":"string","enum":["true","false"]},"year":{"type":"string","pattern":"^\\d{4}$"},"upload":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"required":["file","own","year","upload"]}}},"required":true},
+				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"caption":{"type":"string","maxLength":400},"file":{"contentEncoding":"binary","format":"binary","type":"string"},"map":{"type":"string","maxLength":100},"own":{"type":"string","enum":["true","on"]},"showName":{"type":"string","enum":["true","false"]},"year":{"type":"string","pattern":"^\\d{4}$"},"upload":{"type":"string","pattern":"^[a-f0-9]{24}$"}},"required":["file","own","year","upload"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -25929,6 +25948,7 @@
 				"summary": "Send one part of a video",
 				"description": "The body is the part itself: 5 MiB, only the last one is smaller. Parts count from 1 and go in any order. Sent again, a part replaces itself.",
 				"parameters": [{"in":"query","name":"part","required":true,"schema":{"type":"integer","minimum":1,"maximum":205}},{"in":"query","name":"upload","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],
+				"requestBody": {"content":{"application/octet-stream":{"schema":{"contentEncoding":"binary","format":"binary","type":"string"}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -45580,7 +45600,7 @@
 				"summary": "Upload a picture",
 				"description": "Multipart with the file field \"file\": PNG, JPEG, WebP or GIF, read by its bytes. A still picture is at most 8 MB and is stored as WebP at most 4096 pixels a side, without metadata. An animated GIF or WebP is at most 5 MB and is kept as sent, less its metadata. The same \"attempt\" again within a day gives the picture that try stored, for when the answer got lost. Each account may store 30 pictures an hour and 100 a day. All pictures together have a limit too: at it the answer is MEDIA_STORAGE_FULL until pictures are removed or the limit is raised.",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"attempt":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"file":{}},"required":["file"]}}},"required":true},
+				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"attempt":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"file":{"contentEncoding":"binary","format":"binary","type":"string"}},"required":["file"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -45823,7 +45843,7 @@
 				"summary": "Set the signed-in player's page background",
 				"description": "Multipart with one file field \"picture\": PNG, JPEG or still WebP, read by its bytes, at most 1536 KiB and 8192 pixels a side. Stored as WebP at most 2560 pixels a side, without metadata; replaces the account's picture.",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"picture":{}},"required":["picture"]}}},"required":true},
+				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"picture":{"contentEncoding":"binary","format":"binary","type":"string"}},"required":["picture"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -45856,6 +45876,7 @@
 				"tags": ["partner"],
 				"summary": "Partner server XP report",
 				"description": "Called by the titan-partner SourceMod plugin only. Headers: `Authorization: Bearer tpk_<partner id>`, `x-titan-timestamp` (unix seconds, within 5 minutes) and `x-titan-signature`, the hex HMAC-SHA256 of `titan-partner-v1\\n<partner id>\\n<timestamp>\\n<sha256 hex of payload>` keyed with the sha256 hex of the key's secret part. The body is `{ payload }`, the report as a JSON string. A report id is paid once: a retry answers the stored result with `duplicate: true`. A paused server is answered 403 (keep the report and retry later), an unknown or revoked key or a bad signature 401.",
+				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"payload":{"type":"string","minLength":2,"maxLength":48000}},"required":["payload"]}}},"required":true},
 				"security": [{"partner":[]}],
 				"x-required-role": "partner-server"
 			}
@@ -55105,7 +55126,7 @@
 				"tags": ["servers"],
 				"summary": "Upload files to a folder of a server. Names that are already there need `replace=1`.",
 				"parameters": [{"in":"path","name":"id","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"in":"query","name":"path","required":false,"schema":{"default":"","type":"string","maxLength":400}},{"in":"query","name":"replace","required":false,"schema":{"type":"string","const":"1"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"files":{"type":"string","description":"One or more files (form field \"files\"), up to 8 MB together"}},"required":["files"]}}},"required":true},
+				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"files":{"type":"array","items":{"type":"string","format":"binary","contentEncoding":"binary"},"description":"One or more files (form field \"files\"), up to 8 MB together"}},"required":["files"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -55792,6 +55813,7 @@
 				"summary": "Send one part of a map file",
 				"description": "The body is the part itself: 8 MiB, only the last one is smaller. Sent again, a part replaces itself.",
 				"parameters": [{"in":"query","name":"addId","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"in":"query","name":"file","required":true,"schema":{"type":"string","minLength":1,"maxLength":200}},{"in":"query","name":"part","required":true,"schema":{"type":"integer","minimum":0,"maximum":9007199254740991}}],
+				"requestBody": {"content":{"application/octet-stream":{"schema":{"contentEncoding":"binary","format":"binary","type":"string"}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -56720,7 +56742,7 @@
 				"tags": ["servers"],
 				"summary": "Save an uploaded plugin, or its next version (loads at the next map change)",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"files":{"type":"string","description":"The files (multipart/form-data, one part per file)"},"keep":{"description":"`0` drops the current version's other files; else the new version keeps them","type":"string"},"paths":{"description":"JSON list with one path per file, in order (`set/gamedata/rocket.txt`); without it the file names count","type":"string"},"seen":{"description":"JSON `{id, revision}` of the upload this is a new version of, from the check; left out for a new plugin","type":"string"},"targets":{"type":"string","description":"JSON `{serverIds, templateIds, packIds}`"}},"required":["files","targets"]}}},"required":true},
+				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"files":{"type":"array","items":{"type":"string","format":"binary","contentEncoding":"binary"},"description":"The files, one part per file"},"keep":{"description":"`0` drops the current version's other files; else the new version keeps them","type":"string"},"paths":{"description":"JSON list with one path per file, in order (`set/gamedata/rocket.txt`); without it the file names count","type":"string"},"seen":{"description":"JSON `{id, revision}` of the upload this is a new version of, from the check; left out for a new plugin","type":"string"},"targets":{"type":"string","description":"JSON `{serverIds, templateIds, packIds}`"}},"required":["files","targets"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -57018,7 +57040,7 @@
 				},
 				"tags": ["servers"],
 				"summary": "Check the files of a plugin upload: name, version, what it replaces, what is missing (stores nothing)",
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"files":{"type":"string","description":"The files (multipart/form-data, one part per file)"},"keep":{"description":"`0` drops the current version's other files; else the new version keeps them","type":"string"},"paths":{"description":"JSON list with one path per file, in order (`set/gamedata/rocket.txt`); without it the file names count","type":"string"}},"required":["files"]}}},"required":true},
+				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"files":{"type":"array","items":{"type":"string","format":"binary","contentEncoding":"binary"},"description":"The files, one part per file"},"keep":{"description":"`0` drops the current version's other files; else the new version keeps them","type":"string"},"paths":{"description":"JSON list with one path per file, in order (`set/gamedata/rocket.txt`); without it the file names count","type":"string"}},"required":["files"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "admin"
 			}
@@ -61220,6 +61242,7 @@
 				"summary": "Send one part of a map file for my sponsored server",
 				"description": "The body is the part itself: 8 MiB, only the last one is smaller. Sent again, a part replaces itself.",
 				"parameters": [{"in":"query","name":"file","required":true,"schema":{"type":"string","minLength":1,"maxLength":200}},{"in":"query","name":"part","required":true,"schema":{"type":"integer","minimum":0,"maximum":9007199254740991}},{"in":"query","name":"serverId","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"in":"query","name":"uploadId","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}}],
+				"requestBody": {"content":{"application/octet-stream":{"schema":{"contentEncoding":"binary","format":"binary","type":"string"}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -61274,7 +61297,7 @@
 				"summary": "Upload a plugin for my sponsored server",
 				"description": "One plugin with its source, at most 8 MB together. It is checked and then waits for staff.",
 				"parameters": [{"in":"query","name":"serverId","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{24}$"}},{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"files":{"type":"array","items":{"type":"string","format":"binary","contentEncoding":"binary"},"description":"Each .smx with its .sp source, and the files they need"},"paths":{"description":"JSON list with one path per file, for files in folders","type":"string"}},"required":["files"]}}},"required":true},
+				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"files":{"type":"array","items":{"type":"string","format":"binary","contentEncoding":"binary"},"description":"Each .smx with its .sp source, and the files they need"},"paths":{"description":"JSON list with one path per file, for files in folders","type":"string"}},"required":["files"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -67956,6 +67979,130 @@
 				"tags": ["support"],
 				"summary": "Preview a staff application without submitting it (staff)",
 				"parameters": [{"in":"path","name":"position","required":true,"schema":{"type":"string","enum":["moderator","admin","hero","card-designer"]}},{"in":"query","name":"view","required":false,"schema":{"type":"string","enum":["eligible","ineligible"]}}],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"anyOf": [
+									{
+										"type": "object",
+										"properties": {
+											"nickname": {"type":"string"},
+											"steamProfile": {"type":"string","maxLength":300,"format":"uri"},
+											"secondaryAccounts": {"type":"string","maxLength":4000},
+											"discordTag": {"type":"string"},
+											"email": {"type":"string","maxLength":200,"format":"email","pattern":"^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"},
+											"dob": {"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},
+											"country": {"type":"string"},
+											"frequentServers": {"type":"string"},
+											"preferredRegion": {"type":"string"},
+											"latency": {"type":"string"},
+											"why": {"type":"string","maxLength":16000},
+											"reason": {"type":"string","maxLength":16000},
+											"priorExperience": {"type":"string"},
+											"commands": {"type":"string"},
+											"ban": {"type":"string"},
+											"moderatingHours": {"type":"string"},
+											"anger": {"type":"string","maxLength":16000},
+											"stress": {"type":"string","maxLength":16000},
+											"contributeServer": {"type":"string","maxLength":16000},
+											"threat": {"type":"string","maxLength":16000},
+											"exploit": {"type":"string","maxLength":16000},
+											"offensive": {"type":"string","maxLength":16000},
+											"advertise": {"type":"string","maxLength":16000},
+											"newPlayer": {"type":"string","maxLength":16000},
+											"abuse": {"type":"string","maxLength":16000},
+											"confidence": {"type":"string","maxLength":16000},
+											"contributeEvents": {"type":"string","maxLength":16000},
+											"additional": {"type":"string","maxLength":20000},
+											"listed": {"default":false,"type":"boolean"},
+											"pitch": {"type":"string","maxLength":1200},
+											"requirements": {"type":"object","properties":{"joined":{"type":"boolean","const":true},"reputation":{"type":"boolean","const":true},"active":{"type":"boolean","const":true},"existing":{"type":"boolean","const":true}},"required":["joined","reputation","active","existing"]},
+											"english": {"type":"integer","minimum":0,"maximum":100},
+											"stopWeekdays": {"type":"string"},
+											"stopWeekends": {"type":"string"},
+											"weekdays": {"type":"string"},
+											"weekends": {"type":"string"}
+										},
+										"required": ["nickname","steamProfile","discordTag","email","dob","country","frequentServers","preferredRegion","latency","why","reason","priorExperience","commands","ban","moderatingHours","anger","stress","contributeServer","threat","exploit","offensive","advertise","newPlayer","abuse","confidence","contributeEvents","requirements","english","stopWeekdays","stopWeekends","weekdays","weekends"]
+									},
+									{
+										"type": "object",
+										"properties": {
+											"nickname": {"type":"string"},
+											"steamProfile": {"type":"string","maxLength":300,"format":"uri"},
+											"secondaryAccounts": {"type":"string","maxLength":4000},
+											"discordTag": {"type":"string"},
+											"email": {"type":"string","maxLength":200,"format":"email","pattern":"^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"},
+											"dob": {"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},
+											"country": {"type":"string"},
+											"frequentServers": {"type":"string"},
+											"preferredRegion": {"type":"string"},
+											"latency": {"type":"string"},
+											"why": {"type":"string","maxLength":16000},
+											"reason": {"type":"string","maxLength":16000},
+											"modSince": {"type":"string"},
+											"whyAdmin": {"type":"string","maxLength":16000},
+											"rcon": {"type":"string"},
+											"crash": {"type":"string","maxLength":16000},
+											"orders": {"type":"string","maxLength":16000},
+											"alerts": {"type":"string","maxLength":16000},
+											"moderatingHours": {"type":"string"},
+											"anger": {"type":"string","maxLength":16000},
+											"stress": {"type":"string","maxLength":16000},
+											"contributeServer": {"type":"string","maxLength":16000},
+											"threat": {"type":"string","maxLength":16000},
+											"exploit": {"type":"string","maxLength":16000},
+											"offensive": {"type":"string","maxLength":16000},
+											"advertise": {"type":"string","maxLength":16000},
+											"newPlayer": {"type":"string","maxLength":16000},
+											"abuse": {"type":"string","maxLength":16000},
+											"confidence": {"type":"string","maxLength":16000},
+											"contributeEvents": {"type":"string","maxLength":16000},
+											"additional": {"type":"string","maxLength":20000},
+											"listed": {"default":false,"type":"boolean"},
+											"pitch": {"type":"string","maxLength":1200},
+											"requirements": {"type":"object","properties":{"moderator":{"type":"boolean","const":true},"tools":{"type":"boolean","const":true},"logged":{"type":"boolean","const":true},"existing":{"type":"boolean","const":true}},"required":["moderator","tools","logged","existing"]},
+											"english": {"type":"integer","minimum":0,"maximum":100},
+											"stopWeekdays": {"type":"string"},
+											"stopWeekends": {"type":"string"},
+											"weekdays": {"type":"string"},
+											"weekends": {"type":"string"}
+										},
+										"required": ["nickname","steamProfile","discordTag","email","dob","country","frequentServers","preferredRegion","latency","why","reason","modSince","whyAdmin","rcon","crash","orders","alerts","moderatingHours","anger","stress","contributeServer","threat","exploit","offensive","advertise","newPlayer","abuse","confidence","contributeEvents","requirements","english","stopWeekdays","stopWeekends","weekdays","weekends"]
+									},
+									{
+										"type": "object",
+										"properties": {
+											"nickname": {"type":"string"},
+											"steamProfile": {"type":"string","maxLength":300,"format":"uri"},
+											"secondaryAccounts": {"type":"string","maxLength":4000},
+											"discordTag": {"type":"string"},
+											"email": {"type":"string","maxLength":200,"format":"email","pattern":"^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"},
+											"dob": {"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},
+											"country": {"type":"string"},
+											"frequentServers": {"type":"string"},
+											"preferredRegion": {"type":"string"},
+											"latency": {"type":"string"},
+											"why": {"type":"string","maxLength":16000},
+											"reason": {"type":"string","maxLength":16000},
+											"reporting": {"type":"string","maxLength":16000},
+											"ideas": {"type":"string","maxLength":16000},
+											"contributeEvents": {"type":"string","maxLength":16000},
+											"additional": {"type":"string","maxLength":20000},
+											"listed": {"default":false,"type":"boolean"},
+											"pitch": {"type":"string","maxLength":1200},
+											"requirements": {"type":"object","properties":{"reports":{"type":"boolean","const":true}},"required":["reports"]}
+										},
+										"required": ["nickname","steamProfile","discordTag","email","dob","country","frequentServers","preferredRegion","latency","why","reason","reporting","ideas","contributeEvents","requirements"]
+									},
+									{"type":"object","properties":{"nickname":{"type":"string"},"portfolio":{"type":"string","maxLength":300,"format":"uri"},"concept":{"type":"string","maxLength":4000},"listed":{"default":false,"type":"boolean"},"pitch":{"type":"string","maxLength":1200},"requirements":{"type":"object","properties":{"artTerms":{"type":"boolean","const":true}},"required":["artTerms"]}},"required":["nickname","portfolio","concept","requirements"]}
+								]
+							}
+						}
+					},
+					"required": true
+				},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}
@@ -68581,6 +68728,7 @@
 				"summary": "Store one item picture",
 				"description": "Called by the item data workflow only. The body is the picture itself, a still WebP or PNG of at most 512 KB; its path has up to nine folders and ends in .webp or .png. A picture that is there already is replaced.",
 				"parameters": [{"in":"path","name":"path","required":true,"schema":{"type":"string","maxLength":180,"pattern":"^(?:[A-Za-z0-9_-]{1,100}\\/){0,9}[A-Za-z0-9_-]{1,100}\\.(?:webp|png)$"}}],
+				"requestBody": {"content":{"image/*":{"schema":{"contentEncoding":"binary","format":"binary","type":"string"}}},"required":true},
 				"security": [{"bearer":[]}],
 				"x-required-role": "tf2-data-job"
 			}
@@ -79298,7 +79446,7 @@
 				"tags": ["workshop"],
 				"summary": "Upload a sound cut in the Item Designer (mono 16 bit PCM WAV, 44.1 or 22.05 kHz)",
 				"parameters": [{"description":"UUID identifying one logical attempt; replays return the stored response.","in":"header","name":"Idempotency-Key","required":true,"schema":{"format":"uuid","type":"string"}}],
-				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"file":{},"kind":{"type":"string","enum":["name-tag","name-dye","chat-dye","prefix-divider","hud-title","join-message","leave-message","join-team-message","death-card","spectator-tag","dead-tag","chat-bubble","gravestone-message","title","building-title","paint-can","death-ragdoll","battle-call","death-cry","medic-cry","mention-sound","taunt-reaction","ubercharge-reaction","charge-reaction","rem","dispenser-theme","spawn-music","upgrade-music","nameplate","avatar-frame","name-style","trail","emote","badge"]}},"required":["file","kind"]}}},"required":true},
+				"requestBody": {"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"file":{"contentEncoding":"binary","format":"binary","type":"string"},"kind":{"type":"string","enum":["name-tag","name-dye","chat-dye","prefix-divider","hud-title","join-message","leave-message","join-team-message","death-card","spectator-tag","dead-tag","chat-bubble","gravestone-message","title","building-title","paint-can","death-ragdoll","battle-call","death-cry","medic-cry","mention-sound","taunt-reaction","ubercharge-reaction","charge-reaction","rem","dispenser-theme","spawn-music","upgrade-music","nameplate","avatar-frame","name-style","trail","emote","badge"]}},"required":["file","kind"]}}},"required":true},
 				"security": [{"session":[]}],
 				"x-required-role": "user"
 			}

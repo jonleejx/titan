@@ -185,6 +185,7 @@ export const mapAddRoutes = new Hono<AppEnv>()
 			description:
 				"The body is the part itself: 8 MiB, only the last one is smaller. Sent again, a part replaces itself.",
 			errors: [MAP_ADD_STARTED, UPLOADS_CLOSED],
+			requestType: "application/octet-stream",
 			response: partResponse,
 			summary: "Send one part of a map file",
 		}),

@@ -140,6 +140,18 @@ describe("the queue", () => {
 	});
 });
 
+describe("the queue's pages", () => {
+	test("a cursor with a time outside the calendar is a 400, not a 500 (#6978)", async () => {
+		const mod = await makeUser("mod");
+		const cursor = `zzzzzzzzzzzz_${mod.id}`;
+		await expectError(
+			await call("GET", `/admin?cursor=${cursor}`, mod),
+			400,
+			"INVALID_CURSOR"
+		);
+	});
+});
+
 describe("accept", () => {
 	test("puts it on the wall with the player's name and tells them", async () => {
 		const [owner, mod] = await Promise.all([makeUser(), makeUser("mod")]);

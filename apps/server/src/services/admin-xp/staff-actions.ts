@@ -13,8 +13,8 @@ import {
 } from "@hype/contracts/staff-profile";
 import { AdminXpEventModel, mongoose, ProfileModel } from "@hype/db";
 
+import { readTimeCursor } from "../core/time-cursor";
 import { STAFF_ACTION_SOURCES } from "./staff-profile";
-import { parseCursor } from "./summary";
 
 type ObjectId = mongoose.Types.ObjectId;
 
@@ -115,7 +115,7 @@ export async function staffActionsOf(
 ): Promise<StaffActionPage> {
 	const sources =
 		type === "all" ? STAFF_ACTION_SOURCES : STAFF_ACTION_FILTER_SOURCES[type];
-	const after = parseCursor(cursor);
+	const after = readTimeCursor(cursor, 10);
 	const page = after
 		? {
 				$or: [

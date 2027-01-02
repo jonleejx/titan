@@ -14,7 +14,6 @@ import {
 	type TradePostWantKind,
 } from "@hype/contracts/trade-posts";
 import {
-	BankItemModel,
 	InventoryItemModel,
 	TradeOfferModel,
 	TradePostModel,
@@ -24,7 +23,7 @@ import { createdIsoOf } from "@hype/db/lib/created-at";
 
 import { loadUserCards, type UserCard } from "../core/user-cards";
 import { brokenAmong } from "../inventory/broken";
-import { heldCopies, inventoryCopies } from "../inventory/item-copies";
+import { inventoryCopies } from "../inventory/item-copies";
 import { hidesItem } from "../inventory/present-view";
 import {
 	asCopy,
@@ -36,6 +35,7 @@ import {
 } from "./common";
 import { marketPrices } from "./item-prices";
 import { loadMoveRefusals, stoppedPostItem } from "./item-refusals";
+import { awayPresents } from "./trade-post-presents";
 
 export const BUMP_COOLDOWN_MS = TRADE_POST_BUMP_MINUTES * 60_000;
 
@@ -124,41 +124,9 @@ export async function goneItems(posts: PostLean[]): Promise<Set<string>> {
 }
 
 /**
- * The presents (#1351) of `has` that a game or a giveaway holds, by inventory
- * id. Their inventory row is gone, but the held row is still wrapped: without
- * it a post would tell what is inside (#6864).
- */
-export async function heldPresents(
-	has: PostLean["has"],
-	viewerId: Id | null
-): Promise<Map<string, ItemCopyView>> {
-	if (has.length === 0) {
-		return new Map();
-	}
-	const rows = await BankItemModel.find(
-		{
-			deleted: false,
-			itemId: { $in: has.map((h) => h.itemId) },
-			sourceInventoryItemId: { $in: has.map((h) => h.inventoryItemId) },
-			wrap: { $ne: null },
-		},
-		{ sourceInventoryItemId: 1 }
-	).lean();
-	const copies = await heldCopies(
-		rows.map((row) => row._id),
-		viewerId
-	);
-	return new Map(
-		rows.map((row) => [
-			String(row.sourceInventoryItemId),
-			copies.get(String(row._id)) ?? {},
-		])
-	);
-}
-
-/**
  * Each copy on a post or in a trade offer as `viewerId` sees it, by inventory
- * id; one that is gone is absent, unless it is a present that is only held.
+ * id; one that is gone is absent, unless it left as a present
+ * (./trade-post-presents.ts).
  */
 export async function copiesOnTrade(
 	has: PostLean["has"],
@@ -169,7 +137,7 @@ export async function copiesOnTrade(
 		viewerId
 	);
 	const away = has.filter((h) => !copies.has(String(h.inventoryItemId)));
-	return new Map([...copies, ...(await heldPresents(away, viewerId))]);
+	return new Map([...copies, ...(await awayPresents(away, viewerId))]);
 }
 
 /** Pending offers per post, for the posts the viewer owns. */

@@ -21,7 +21,7 @@ import { LoadMore, Refresh, StateView, ToggleRow } from "@/components/ui";
 import { useApi, useInfiniteApi } from "@/hooks/use-api";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { useForumReactions } from "@/hooks/use-forum-reactions";
-import { plural } from "@/lib/format";
+import { playerName, plural } from "@/lib/format";
 import {
 	deletedThreadNote,
 	type ForumRow,
@@ -335,7 +335,7 @@ function OpenThread() {
 						onReply={
 							canReply
 								? ({ author, id: commentId }) =>
-										setReplyTo({ id: commentId, name: author.name })
+										setReplyTo({ id: commentId, name: playerName(author.name) })
 								: undefined
 						}
 						row={item}

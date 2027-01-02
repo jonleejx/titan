@@ -10,6 +10,7 @@
 // rest once a day (services/farm/raids.ts).
 
 import { Failures } from "../lib/failures";
+import { SETTLE_AFTER_UP_MS } from "../lib/up-time";
 import { runGuildLandUpkeep } from "../services/farm/guild-plots";
 import { runFarmRaids } from "../services/farm/raids";
 import { closeEndedGuildContractWeeks } from "../services/guilds/contract-weeks";
@@ -39,13 +40,24 @@ const guildStats = defineJob({
  * week stays open that long for late points (GUILD_WEEK_GRACE_MS). Then score the closed weeks that have
  * no score yet and give each guild its place once all are in. Once last
  * week is final, settle its rivalries and pair this week's rivals. A guild
- * whose week cannot be closed does not stop the others.
+ * whose week cannot be closed does not stop the others. Right after an outage
+ * it waits for the points the game servers kept (#6981).
  */
 const guildContractWeeks = defineJob({
 	name: "guild-contract-weeks",
 	partFailed:
 		"The week of some guilds could not be closed, so their results and Rival Cups wait. The site tries again every 10 minutes.",
 	async run(ctx) {
+		if (process.uptime() * 1000 < SETTLE_AFTER_UP_MS) {
+			return {
+				closed: 0,
+				failed: 0,
+				matched: 0,
+				placed: 0,
+				scored: 0,
+				settled: 0,
+			};
+		}
 		const now = Date.now();
 		const { closed, failed } = await closeEndedGuildContractWeeks(
 			now,
