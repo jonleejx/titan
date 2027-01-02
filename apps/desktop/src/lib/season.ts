@@ -1,7 +1,9 @@
 // The seasons of the title bar's falling particles (components/
 // season-particles.tsx): the same dates as Backstage's title bar. Dates are
 // the player's own calendar day. The first season that matches wins, so a
-// one-day holiday listed early beats a longer season around it.
+// one-day holiday listed early beats a longer season around it. Christmas and
+// New Year end when Christmas ends on the site (2 January 16:00 UTC, #6997).
+import { christmasAt } from "@hype/contracts/christmas-season";
 
 export type SeasonId =
 	| "new_year"
@@ -39,7 +41,7 @@ export const SEASONS: readonly Season[] = [
 		id: "new_year",
 		isActive: (d) =>
 			(d.getMonth() === DECEMBER && d.getDate() === 31) ||
-			(d.getMonth() === JANUARY && d.getDate() <= 2),
+			(d.getMonth() === JANUARY && christmasAt(d.getTime())),
 		label: "New Year's",
 		particles: ["🥳", "🍾", "🎉", "🎊", "🪅"],
 	},
@@ -85,7 +87,7 @@ export const SEASONS: readonly Season[] = [
 	},
 	{
 		id: "christmas",
-		isActive: (d) => d.getMonth() === DECEMBER,
+		isActive: (d) => christmasAt(d.getTime()),
 		label: "Christmas",
 		maxSize: 6,
 		minSize: 2,

@@ -25,7 +25,7 @@ describe("schedule", () => {
 		expect(s.signupOpensAt).toBe("2026-12-01T00:00:00.000Z");
 		expect(s.signupClosesAt).toBe("2026-12-24T23:00:00.000Z");
 		expect(s.opensAt).toBe("2026-12-25T00:00:00.000Z");
-		expect(s.deliverAt).toBe("2027-01-24T00:00:00.000Z");
+		expect(s.deliverAt).toBe("2027-01-02T16:00:00.000Z");
 		const times = SANTA_SCHEDULE_KEYS.map((k) => Date.parse(s[k]));
 		expect([...times].sort((a, b) => a - b)).toEqual(times);
 	});

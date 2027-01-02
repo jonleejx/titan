@@ -1,5 +1,9 @@
 // Work package: events — extra scheduled jobs owned by this package (append here).
 import {
+	endChristmas2026Once,
+	syncChristmas,
+} from "../services/events/christmas-end";
+import {
 	addChristmasEvent,
 	dressChristmasEvent,
 } from "../services/events/christmas-event";
@@ -9,7 +13,6 @@ import { reportStartingSoon, startDailyRaid } from "../services/events/reports";
 import {
 	addNewYearEventOnce,
 	addPetWeekEventOnce,
-	dateSmissmasSnowOnce,
 	drawNewYearOnce,
 	dropClosedSmissmasRewardsOnce,
 	linkSmissmasCampaignOnce,
@@ -93,15 +96,35 @@ const seedSeasonalEvents = defineJob({
 			await addNewYearEventOnce(),
 			await drawNewYearOnce(),
 			await addPetWeekEventOnce(),
-			await dateSmissmasSnowOnce(),
 			await dropClosedSmissmasRewardsOnce(),
 			await openSmissmasCampaignOnce(),
+			await endChristmas2026Once(ctx.startedAt),
 		];
 		const changed = steps.reduce((sum, step) => sum + (step?.changed ?? 0), 0);
 		return { changed: (result?.changed ?? 0) + changed };
 	},
 	runOnStart: true,
 	schedule: "11 * * * *",
+	timeoutMs: 60_000,
+});
+
+/**
+ * Christmas ends by itself on 2 January 16:00 UTC and starts again on
+ * 1 December (#6997): the campaign and the contracts that have no end of their
+ * own follow the season. Two small reads when there is nothing to do.
+ */
+const christmasSeasonJob = defineJob({
+	name: "christmas-season",
+	onTheMinute: true,
+	async run(ctx) {
+		const result = await syncChristmas(ctx.startedAt);
+		if (result.reopened || result.offers > 0 || result.runs > 0) {
+			ctx.log("christmas followed its dates", { ...result });
+		}
+		return result;
+	},
+	runOnStart: true,
+	schedule: "*/5 * * * *",
 	timeoutMs: 60_000,
 });
 
@@ -149,6 +172,7 @@ export const eventsJobs: Job[] = [
 	eventReportHalfHour,
 	eventReportFiveMinutes,
 	seedSeasonalEvents,
+	christmasSeasonJob,
 	christmasEvent,
 	fixLegacyEvents,
 	familyPhotoJob,

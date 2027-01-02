@@ -21,7 +21,6 @@ export const SMISSMAS_CAMPAIGN_MIGRATION_ID = "seasonal-smissmas-campaign-1892";
 export const NEW_YEAR_MIGRATION_ID = "seasonal-new-year-2027";
 export const NEW_YEAR_PICTURE_MIGRATION_ID = "seasonal-new-year-picture";
 export const PET_WEEK_MIGRATION_ID = "seasonal-pet-week-2027-01";
-export const SMISSMAS_SNOW_MIGRATION_ID = "seasonal-smissmas-snow";
 export const SMISSMAS_CLOSED_MIGRATION_ID = "seasonal-smissmas-closed-rewards";
 export const SMISSMAS_OPEN_MIGRATION_ID = "seasonal-smissmas-campaign-by-id";
 
@@ -50,7 +49,7 @@ export const SEASONAL_SEED: readonly SeasonalEventValues[] = [
 		rewards: ["1 year of Titan+ for finishing all five Smissmas goals."],
 		startsAt: new Date(CHRISTMAS_2026.from),
 		summary:
-			"Snow on the site until 15 January, an Advent calendar, a gift exchange and five Smissmas goals to finish on our servers.",
+			"Snow on the site, an Advent calendar, a gift exchange and five Smissmas goals to finish on our servers.",
 		title: "Smissmas 2026",
 	},
 	{
@@ -239,7 +238,7 @@ export async function linkSmissmasCampaignOnce(): Promise<{
 }
 
 /** Runs a data step once, ever. Null when it ran before. */
-async function once(
+export async function once(
 	_id: string,
 	step: () => Promise<number>
 ): Promise<{ changed: number } | null> {
@@ -297,39 +296,8 @@ export const addNewYearEventOnce = () =>
 export const addPetWeekEventOnce = () =>
 	addOnce(PET_WEEK_MIGRATION_ID, PET_WEEK_EVENT);
 
-const UNDATED_SNOW = /^Snow on the site, /;
-
 /**
- * Smissmas runs to the end of February, but its snow stops on 15 January
- * (site/lib/seasonal-theme.ts): the saved text says so, once. The rest of what
- * staff wrote stays.
- */
-export const dateSmissmasSnowOnce = () =>
-	once(SMISSMAS_SNOW_MIGRATION_ID, async () => {
-		const event = await SeasonalEventModel.findOne(
-			{
-				startsAt: new Date(CHRISTMAS_2026.from),
-				summary: UNDATED_SNOW,
-			},
-			{ summary: 1 }
-		).lean();
-		if (!event) {
-			return 0;
-		}
-		const summary = event.summary.replace(
-			UNDATED_SNOW,
-			"Snow on the site until 15 January, "
-		);
-		const { modifiedCount } = await SeasonalEventModel.updateOne(
-			{ _id: event._id, summary: event.summary },
-			{ $set: { summary } }
-		);
-		return modifiedCount;
-	});
-
-/**
- * Smissmas runs to the end of February, but the Advent doors and Secret Santa
- * closed at Christmas: the event stops offering them, once (#4050). The rest
+ * The Advent doors and Secret Santa closed at Christmas: the event stops offering them, once (#4050). The rest
  * of what staff wrote stays.
  */
 export const dropClosedSmissmasRewardsOnce = () =>

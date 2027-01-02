@@ -16,7 +16,6 @@ import {
 
 export {
 	defaultSantaSchedule,
-	SANTA_OPEN_DAYS,
 	type SantaSchedule,
 } from "./secret-santa-schedule";
 

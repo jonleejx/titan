@@ -11,20 +11,30 @@
  * unit tests can use it.
  */
 
+import {
+	CHRISTMAS_END,
+	CHRISTMAS_START,
+	type YearMoment,
+} from "@hype/contracts/christmas-season";
+
 export const SEASON_IDS = ["christmas"] as const;
 export type Season = (typeof SEASON_IDS)[number];
 
 interface SeasonWindow {
 	/** First moment after the season, UTC. May be in the next year. */
-	end: readonly [number, number];
+	end: YearMoment;
 	label: string;
-	/** First moment of the season, UTC, as [month (0 = January), day]. */
-	start: readonly [number, number];
+	/** First moment of the season, UTC. */
+	start: YearMoment;
 }
 
 export const SEASONS: Record<Season, SeasonWindow> = {
-	// 1 Dec 00:00 UTC up to (not including) 16 Jan 00:00 UTC: through 15 January.
-	christmas: { end: [0, 16], label: "Christmas", start: [11, 1] },
+	// 1 Dec 00:00 UTC up to (not including) 2 Jan 16:00 UTC, with New Year.
+	christmas: {
+		end: CHRISTMAS_END,
+		label: "Christmas",
+		start: CHRISTMAS_START,
+	},
 };
 
 /** `?season=christmas` previews a season, `?season=off` hides it. */
@@ -54,14 +64,11 @@ export const SNOW = {
 function inWindow(span: SeasonWindow, now: Date): boolean {
 	const t = now.getTime();
 	const year = now.getUTCFullYear();
-	const [startMonth, startDay] = span.start;
-	const [endMonth, endDay] = span.end;
-	const wraps =
-		endMonth < startMonth || (endMonth === startMonth && endDay <= startDay);
+	const wraps = Date.UTC(year, ...span.end) <= Date.UTC(year, ...span.start);
 	// A window that runs into the next year can be open from last year's start.
 	for (const startYear of wraps ? [year - 1, year] : [year]) {
-		const start = Date.UTC(startYear, startMonth, startDay);
-		const end = Date.UTC(startYear + (wraps ? 1 : 0), endMonth, endDay);
+		const start = Date.UTC(startYear, ...span.start);
+		const end = Date.UTC(startYear + (wraps ? 1 : 0), ...span.end);
 		if (t >= start && t < end) {
 			return true;
 		}
@@ -79,9 +86,9 @@ export function seasonWait(now: Date = new Date()): number {
 	const t = now.getTime();
 	const year = now.getUTCFullYear();
 	const turns = SEASON_IDS.flatMap((id) => [SEASONS[id].start, SEASONS[id].end])
-		.flatMap(([month, day]) => [
-			Date.UTC(year, month, day),
-			Date.UTC(year + 1, month, day),
+		.flatMap((moment) => [
+			Date.UTC(year, ...moment),
+			Date.UTC(year + 1, ...moment),
 		])
 		.filter((turn) => turn > t);
 	return Math.min(...turns) - t;

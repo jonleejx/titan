@@ -1,6 +1,5 @@
 import {
 	SANTA_GIFT_MAX_ITEMS,
-	SANTA_OPEN_DAYS,
 	type SantaEventView,
 	type SantaStage,
 } from "@hype/contracts/secret-santa";
@@ -138,8 +137,8 @@ export function HowItWorks({ event }: { event: SantaEventView }) {
 						sent it.
 					</p>
 					<p>
-						A parcel nobody opens is delivered to its recipient after{" "}
-						{SANTA_OPEN_DAYS} days.
+						A parcel nobody opens is delivered to its recipient on{" "}
+						{stampText(s.deliverAt, zone)}.
 					</p>
 				</Part>
 			</ol>

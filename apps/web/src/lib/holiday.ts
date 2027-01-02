@@ -8,6 +8,8 @@
  * before 1 December. Pure apart from the optional storage you pass in.
  */
 
+import { christmasAt } from "@hype/contracts/christmas-season";
+
 /** The value of `data-season` on <html> while the Christmas look is on. */
 export const HOLIDAY_SEASON = "christmas";
 /** Alias attribute some styles also accept: `data-holiday="xmas"`. */
@@ -15,16 +17,8 @@ export const HOLIDAY_ALIAS = "xmas";
 /** sessionStorage key that keeps a preview override for the rest of the visit. */
 export const HOLIDAY_OVERRIDE_KEY = "hype:holiday-preview";
 
-/** 1 December to 6 January (Twelfth Night), UTC, both days included. */
-export function holidayActive(now: Date): boolean {
-	const time = now.getTime();
-	if (Number.isNaN(time)) {
-		return false;
-	}
-	const month = now.getUTCMonth();
-	const day = now.getUTCDate();
-	return month === 11 || (month === 0 && day <= 6);
-}
+/** Whether it is Christmas: the dates are @hype/contracts/christmas-season. */
+export const holidayActive = (now: Date): boolean => christmasAt(now.getTime());
 
 const ON = new Set(["1", "true", "on", "yes", "xmas", "christmas"]);
 const OFF = new Set(["0", "false", "off", "no"]);

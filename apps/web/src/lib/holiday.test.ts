@@ -40,9 +40,9 @@ describe("holidayActive", () => {
 		expect(holidayActive(utc(2027, 1, 1))).toBe(true);
 	});
 
-	test("on to the end of 6 January UTC, off on the 7th", () => {
-		expect(holidayActive(utc(2027, 1, 6, 23, 59, 59, 999))).toBe(true);
-		expect(holidayActive(utc(2027, 1, 7))).toBe(false);
+	test("on until 2 January 16:00 UTC", () => {
+		expect(holidayActive(utc(2027, 1, 2, 15, 59, 59, 999))).toBe(true);
+		expect(holidayActive(utc(2027, 1, 2, 16))).toBe(false);
 	});
 
 	test("off the rest of the year", () => {

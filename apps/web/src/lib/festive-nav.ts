@@ -6,7 +6,7 @@ import type { Route } from "next";
  * (#1334). They come back by themselves every year, from the date alone:
  *
  * - Secret Santa: from the day joining opens (1 Dec) until unopened gifts
- *   are delivered (late January), so players can still open their parcel.
+ *   are delivered (2 Jan 16:00 UTC, the end of Christmas).
  * - Advent calendar: 1 to 31 December, UTC (25 doors, then a week to look
  *   back at the keepsakes).
  */

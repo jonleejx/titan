@@ -101,7 +101,7 @@ describe("opening day", () => {
 		await finalMatch(event._id, dec(24, 23));
 		const [first] = players as [SantaActor];
 		await openParcel(first, dec(25));
-		const before = new Date(Date.UTC(2027, 0, 23, 23, 59));
+		const before = new Date(Date.UTC(2027, 0, 2, 15, 59));
 		expect(await autoDeliver(event._id, before)).toEqual({
 			delivered: 0,
 			failed: 0,

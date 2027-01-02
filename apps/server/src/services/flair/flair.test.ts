@@ -40,7 +40,7 @@ async function player(owned: string[] = []) {
 	return { steamId, userId };
 }
 
-/** Dates around the Christmas 2026 season (1 Dec 2026 to 16 Jan 2027, UTC). */
+/** Dates around the Christmas 2026 season (1 Dec 2026 to 2 Jan 2027 16:00, UTC). */
 const BEFORE = new Date(CHRISTMAS_2026.from - 1);
 const FIRST = new Date(CHRISTMAS_2026.from);
 const DURING = new Date(Date.UTC(2026, 11, 25, 12));

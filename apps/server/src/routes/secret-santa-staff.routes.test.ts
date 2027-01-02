@@ -15,7 +15,6 @@ import { join } from "node:path";
 import {
 	SANTA_CARD_MAX,
 	SANTA_GIFT_MAX_ITEMS,
-	SANTA_OPEN_DAYS,
 } from "@hype/contracts/secret-santa";
 
 import { clearTestDatabase, SERVER_TEST_DB_URL } from "../testing/db";
@@ -239,7 +238,8 @@ describe("player docs", () => {
 		for (const fact of [
 			`up to ${SANTA_GIFT_MAX_ITEMS} items`,
 			`${SANTA_CARD_MAX} characters`,
-			`${SANTA_OPEN_DAYS} days`,
+			"2 January",
+			"16:00 UTC",
 			"1 December",
 			"24 December",
 			"23:00 UTC",

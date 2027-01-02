@@ -10,7 +10,7 @@ import {
 	ADVENT_KEEPSAKE_DAYS,
 	ADVENT_REWARD_CAPS,
 } from "@hype/contracts/advent-rules";
-import { CHRISTMAS_2026 } from "@hype/contracts/flair-catalog";
+import { christmasSeason } from "@hype/contracts/christmas-season";
 import { AdventCalendarModel, type mongoose } from "@hype/db";
 import { isDuplicateKeyError } from "@hype/db/lib/errors";
 
@@ -22,16 +22,15 @@ export type CalendarDoc = CalendarLike & {
 	reminderSentAt?: Date | null;
 };
 
+/** The first year the default calendar is made for. */
+export const ADVENT_DEFAULT_YEAR = 2026;
 /**
- * The season the default calendar belongs to: the one season source on main
- * (1 Dec 2026 00:00 UTC up to 28 Feb 2027 15:59 UTC since #872). Door 1 is the season's
- * first day and the keepsake wall comes down when the season ends.
+ * Door 1 of the default calendar: the first day of Christmas. A later year
+ * starts on the same day, and the keepsake wall comes down when Christmas ends.
  */
-const SEASON = CHRISTMAS_2026;
-/** The year the default calendar is made for. */
-export const ADVENT_DEFAULT_YEAR = new Date(SEASON.from).getUTCFullYear();
-/** Door 1 of the default calendar; a later year starts on the same day. */
-export const ADVENT_DEFAULT_FIRST_DATE = utcDayKey(new Date(SEASON.from));
+export const ADVENT_DEFAULT_FIRST_DATE = utcDayKey(
+	new Date(christmasSeason(ADVENT_DEFAULT_YEAR).from)
+);
 /** How long before door 1 the calendar is made: time for staff to edit it. */
 const MADE_AHEAD_DAYS = 30;
 
@@ -60,9 +59,8 @@ export async function calendarOfYear(
 
 /**
  * The stored fields of a calendar whose door 1 is on `firstDate`. The
- * keepsake wall stays up `ADVENT_KEEPSAKE_DAYS` after the last door, which for
- * a 1 December calendar is the season's end; the default calendar takes the
- * season's end itself.
+ * keepsake wall stays up `ADVENT_KEEPSAKE_DAYS` after the last door; the
+ * default calendar takes the end of Christmas instead.
  */
 export function calendarFields(input: {
 	firstDate: string;
@@ -135,10 +133,7 @@ export async function ensureDefaultCalendar(
 				plan,
 				year,
 			}),
-			// Only the 2026 season has its own end; later ones use the usual days.
-			...(year === ADVENT_DEFAULT_YEAR
-				? { closesAt: new Date(SEASON.until) }
-				: {}),
+			closesAt: new Date(christmasSeason(year).until),
 			plusBonusAt: now,
 		});
 	} catch (error) {

@@ -25,6 +25,14 @@ describe("seasonOn (Backstage's dates)", () => {
 		expect(seasonAt(1, 3)).toBeNull();
 	});
 
+	test("New Year's ends with Christmas on the site, 2 January 16:00 UTC", () => {
+		for (const year of [2027, 2028]) {
+			const end = Date.UTC(year, 0, 2, 16);
+			expect(seasonOn(new Date(end - 1))?.id).toBe("new_year");
+			expect(seasonOn(new Date(end))).toBeNull();
+		}
+	});
+
 	test("Chinese New Year runs from 20 January to 18 February", () => {
 		expect(seasonAt(1, 19)).toBeNull();
 		expect(seasonAt(1, 20)).toBe("cny");

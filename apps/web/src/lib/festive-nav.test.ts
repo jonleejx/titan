@@ -20,9 +20,8 @@ describe("festiveNavAt (#1334)", () => {
 
 	test("January: only Secret Santa, until gifts are delivered", () => {
 		expect(festiveNavAt(at("2027-01-01T00:00:00Z"))).toEqual(SANTA);
-		// 25 Dec + 30 days = 24 Jan 00:00 UTC.
-		expect(festiveNavAt(at("2027-01-23T23:59:59Z"))).toEqual(SANTA);
-		expect(festiveNavAt(at("2027-01-24T00:00:00Z"))).toEqual([]);
+		expect(festiveNavAt(at("2027-01-02T15:59:59Z"))).toEqual(SANTA);
+		expect(festiveNavAt(at("2027-01-02T16:00:00Z"))).toEqual([]);
 	});
 
 	test("comes back every year", () => {

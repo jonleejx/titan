@@ -2,6 +2,7 @@
 // gives every item its source: a season item is a season reward, a medal is a
 // legacy medal, an id in the earned table is earned, anything else is sold at
 // its quality's price.
+import { christmasSeason } from "./christmas-season";
 import type { FlairDrawing } from "./flair-drawing";
 import type { FlairPiece } from "./flair-piece";
 import {
@@ -182,15 +183,14 @@ export const drawnFlair = (
 	}));
 
 /**
- * Christmas 2026: 1 Dec 2026 00:00 UTC up to (not including) 28 Feb 2027
- * 23:59 SGT (15:59 UTC). It ran to 16 Jan 2027 until Jia Wei extended every
- * running event to the end of February (#872). The stored copies (the
- * Smissmas pack's `expiresAt`, the advent calendar's `closesAt`) are moved
- * on /admin/event-dates; this one is the catalogue's own window.
+ * Christmas 2026, on the dates of every Christmas (./christmas-season.ts,
+ * #6997). The stored copies (the Smissmas pack's `expiresAt`, the advent
+ * calendar's `closesAt`) moved with it
+ * (apps/server/src/services/events/christmas-end.ts).
  */
 export const CHRISTMAS_2026: FlairSeason = {
-	from: Date.UTC(2026, 11, 1),
+	from: christmasSeason(2026).from,
 	id: "christmas-2026",
 	label: "Christmas 2026",
-	until: Date.UTC(2027, 1, 28, 15, 59),
+	until: christmasSeason(2026).until,
 };

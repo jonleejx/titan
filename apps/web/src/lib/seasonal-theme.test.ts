@@ -11,7 +11,7 @@ import {
 
 const utc = (iso: string) => new Date(`${iso}Z`);
 
-describe("seasonAt: christmas runs 1 Dec 00:00 UTC to 16 Jan 00:00 UTC", () => {
+describe("seasonAt: christmas runs 1 Dec 00:00 UTC to 2 Jan 16:00 UTC", () => {
 	test("30 Nov 23:59 UTC is off", () => {
 		expect(seasonAt(utc("2026-11-30T23:59:59.999"))).toBeNull();
 		expect(seasonAt(utc("2026-11-30T23:59:00"))).toBeNull();
@@ -30,18 +30,18 @@ describe("seasonAt: christmas runs 1 Dec 00:00 UTC to 16 Jan 00:00 UTC", () => {
 		expect(seasonAt(utc("2026-12-31T23:59:59.999"))).toBe("christmas");
 	});
 
-	test("New Year and the first half of January are on", () => {
+	test("New Year is on, to the last moment of 2 Jan 15:59 UTC", () => {
 		expect(seasonAt(utc("2027-01-01T00:00:00"))).toBe("christmas");
-		expect(seasonAt(utc("2027-01-15T23:59:59.999"))).toBe("christmas");
+		expect(seasonAt(utc("2027-01-02T15:59:59.999"))).toBe("christmas");
 	});
 
-	test("16 Jan 00:00 UTC is off", () => {
-		expect(seasonAt(utc("2027-01-16T00:00:00"))).toBeNull();
+	test("2 Jan 16:00 UTC is off", () => {
+		expect(seasonAt(utc("2027-01-02T16:00:00"))).toBeNull();
 	});
 
 	test("the rest of the year is off", () => {
 		for (const iso of [
-			"2026-01-16T00:00:00",
+			"2026-01-02T16:00:00",
 			"2026-06-01T00:00:00",
 			"2026-10-31T23:00:00",
 		]) {
@@ -53,18 +53,20 @@ describe("seasonAt: christmas runs 1 Dec 00:00 UTC to 16 Jan 00:00 UTC", () => {
 		// 1 Dec 07:59 in Singapore is still 30 Nov in UTC.
 		expect(seasonAt(new Date("2026-12-01T07:59:00+08:00"))).toBeNull();
 		expect(seasonAt(new Date("2026-12-01T08:00:00+08:00"))).toBe("christmas");
-		// 15 Jan 19:00 in New York is already 16 Jan in UTC.
-		expect(seasonAt(new Date("2027-01-15T19:00:00-05:00"))).toBeNull();
+		// It ends at midnight in Singapore, 11:00 in New York.
+		expect(seasonAt(new Date("2027-01-02T23:59:00+08:00"))).toBe("christmas");
+		expect(seasonAt(new Date("2027-01-03T00:00:00+08:00"))).toBeNull();
+		expect(seasonAt(new Date("2027-01-02T11:00:00-05:00"))).toBeNull();
 	});
 
 	test("every year, not only 2026", () => {
 		expect(seasonAt(utc("2030-12-01T00:00:00"))).toBe("christmas");
-		expect(seasonAt(utc("2031-01-16T00:00:00"))).toBeNull();
+		expect(seasonAt(utc("2031-01-02T16:00:00"))).toBeNull();
 	});
 
 	test("one window, in one place", () => {
-		expect(SEASONS.christmas.start).toEqual([11, 1]);
-		expect(SEASONS.christmas.end).toEqual([0, 16]);
+		expect(SEASONS.christmas.start).toEqual([11, 1, 0]);
+		expect(SEASONS.christmas.end).toEqual([0, 2, 16]);
 	});
 });
 
@@ -72,8 +74,8 @@ describe("seasonWait: how long a tab left open waits for the next change", () =>
 	const HOUR = 3_600_000;
 
 	test("to the end of the season, across New Year", () => {
-		expect(seasonWait(utc("2027-01-15T23:00:00"))).toBe(HOUR);
-		expect(seasonWait(utc("2026-12-31T00:00:00"))).toBe(16 * 24 * HOUR);
+		expect(seasonWait(utc("2027-01-02T15:00:00"))).toBe(HOUR);
+		expect(seasonWait(utc("2026-12-31T00:00:00"))).toBe(64 * HOUR);
 	});
 
 	test("to the start of the season", () => {
@@ -81,11 +83,11 @@ describe("seasonWait: how long a tab left open waits for the next change", () =>
 	});
 
 	test("at a change it waits for the next one, never 0", () => {
-		expect(seasonWait(utc("2027-01-16T00:00:00"))).toBe(
+		expect(seasonWait(utc("2027-01-02T16:00:00"))).toBe(
 			utc("2027-12-01T00:00:00").getTime() -
-				utc("2027-01-16T00:00:00").getTime()
+				utc("2027-01-02T16:00:00").getTime()
 		);
-		expect(seasonWait(utc("2026-12-01T00:00:00"))).toBe(46 * 24 * HOUR);
+		expect(seasonWait(utc("2026-12-01T00:00:00"))).toBe((32 * 24 + 16) * HOUR);
 	});
 
 	test("the season is another one after the wait", () => {

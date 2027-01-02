@@ -40,7 +40,6 @@ import {
 	addNewYearEventOnce,
 	addPetWeekEventOnce,
 	CLOSED_SMISSMAS_REWARDS,
-	dateSmissmasSnowOnce,
 	drawNewYearOnce,
 	dropClosedSmissmasRewardsOnce,
 	FIRST_NEW_YEAR_PICTURE,
@@ -55,7 +54,6 @@ import {
 	SEASONAL_SEED_MIGRATION_ID,
 	SMISSMAS_CAMPAIGN_MIGRATION_ID,
 	SMISSMAS_OPEN_MIGRATION_ID,
-	SMISSMAS_SNOW_MIGRATION_ID,
 	seedSeasonalEventsOnce,
 } from "./seasonal-seed";
 
@@ -88,7 +86,6 @@ const forgetSeed = () =>
 					SEASONAL_SEED_MIGRATION_ID,
 					SMISSMAS_CAMPAIGN_MIGRATION_ID,
 					SMISSMAS_OPEN_MIGRATION_ID,
-					SMISSMAS_SNOW_MIGRATION_ID,
 				],
 			},
 		});
@@ -329,20 +326,6 @@ describe("the seed", () => {
 		await SeasonalEventModel.deleteMany({});
 		expect(await addPetWeekEventOnce()).toBeNull();
 		expect(await SeasonalEventModel.countDocuments({})).toBe(0);
-	});
-
-	test("Smissmas says when its snow stops and keeps staff's words", async () => {
-		await seedSeasonalEventsOnce();
-		const saved = { kind: "smissmas" } as const;
-		await SeasonalEventModel.updateOne(saved, {
-			$set: { summary: "Snow on the site, a calendar and five challenges." },
-		});
-		expect(await dateSmissmasSnowOnce()).toEqual({ changed: 1 });
-		const event = await SeasonalEventModel.findOne(saved).lean();
-		expect(event?.summary).toBe(
-			"Snow on the site until 15 January, a calendar and five challenges."
-		);
-		expect(await dateSmissmasSnowOnce()).toBeNull();
 	});
 
 	test("Smissmas stops offering what closed at Christmas and keeps staff's words", async () => {

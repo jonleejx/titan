@@ -49,17 +49,21 @@ export type Holiday = (typeof HOLIDAYS)[number];
 /**
  * Legacy holiday calendar (titan/stock/event.sp g_bIsEventActive) for a UTC
  * date. The legacy forced-holiday override (`sm_fh`) stays plugin-local.
+ * Christmas is the one of the whole site: 1 December 00:00 to 2 January 16:00
+ * UTC (titantf/titan#6997, `@hype/contracts/christmas-season`; a server test
+ * compares them).
  */
 export function activeHolidays(date: Date): Record<Holiday, boolean> {
 	const m = date.getUTCMonth() + 1;
 	const d = date.getUTCDate();
+	const newYear = m === 1 && (d === 1 || (d === 2 && date.getUTCHours() < 16));
 	return {
 		aprilFools: m === 4 && d <= 8,
 		aprilFoolsPhase1: m === 4 && d === 1,
 		birthday: m === 8,
-		christmas: (m === 11 && d >= 25) || m === 12 || (m === 1 && d <= 5),
+		christmas: m === 12 || newYear,
 		christmasPhase1: m === 12 && d >= 1 && d <= 9,
-		christmasPhase2: (m === 12 && d >= 10) || (m === 1 && d <= 5),
+		christmasPhase2: (m === 12 && d >= 10) || newYear,
 		halloween: m === 10 || (m === 11 && d <= 7),
 		halloweenPhase1: m === 10 && d <= 3,
 		lunar: (m === 1 && d >= 21) || m === 2,
@@ -116,7 +120,7 @@ export type SeasonalServerSection = z.infer<typeof SeasonalServerSectionSchema>;
 
 export const seasonalServerSection = defineServerSection({
 	description:
-		"Holiday calendar in force (UTC day): which seasonal events are active, the boss of the running season, and the boss XP shown in game.",
+		"Holiday calendar in force (UTC): which seasonal events are active, the boss of the running season, and the boss XP shown in game.",
 	domain: "presentation-gamemodes",
 	name: "seasonal",
 	schema: SeasonalServerSectionSchema,

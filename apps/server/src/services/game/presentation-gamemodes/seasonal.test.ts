@@ -7,6 +7,7 @@ import {
 	setDefaultTimeout,
 	test,
 } from "bun:test";
+import { christmasAt, christmasSeason } from "@hype/contracts/christmas-season";
 import { GameSeasonalDailyModel, ProfileModel } from "@hype/db";
 import {
 	activeHolidays,
@@ -132,6 +133,22 @@ describe("seasonal", () => {
 		);
 	});
 
+	test("the servers have the site's Christmas, two years in a row (#6997)", () => {
+		const HOUR = 3_600_000;
+		for (const year of [2026, 2027]) {
+			const { from, until } = christmasSeason(year);
+			for (const edge of [from, until]) {
+				for (const time of [edge - 24 * HOUR, edge - 1, edge, edge + HOUR]) {
+					expect(activeHolidays(new Date(time)).christmas).toBe(
+						christmasAt(time)
+					);
+				}
+			}
+			expect(activeHolidays(new Date(until - 1)).christmasPhase2).toBe(true);
+			expect(activeHolidays(new Date(until)).christmasPhase2).toBe(false);
+		}
+	});
+
 	test("holiday calendar and the seasonal server section", async () => {
 		expect(activeHolidays(new Date("2026-10-02T00:00:00Z"))).toMatchObject({
 			christmas: false,
@@ -144,8 +161,8 @@ describe("seasonal", () => {
 			christmasPhase2: true,
 		});
 		expect(activeHolidays(new Date("2027-01-03T00:00:00Z"))).toMatchObject({
-			christmas: true,
-			christmasPhase2: true,
+			christmas: false,
+			christmasPhase2: false,
 			lunar: false,
 		});
 		expect(activeHolidays(new Date("2026-04-08T00:00:00Z"))).toMatchObject({
