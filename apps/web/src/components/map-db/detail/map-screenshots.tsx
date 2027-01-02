@@ -77,7 +77,13 @@ function Screenshots({
 		<QueryError
 			className="bg-muted/60"
 			error={error}
-			onRetry={pictures.refetch}
+			onRetry={() => {
+				pictures.refetch();
+				// Without it the panel would go: nobody could send one.
+				if (!status.data) {
+					status.refetch();
+				}
+			}}
 			title="Couldn't load the screenshots"
 		/>
 	) : null;

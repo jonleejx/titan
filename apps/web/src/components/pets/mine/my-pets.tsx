@@ -42,7 +42,7 @@ import { DEX_RARITIES } from "../petdex/dex-list";
 import { useFavouritePets, useFeedPets } from "./mine-api";
 import {
 	everyPet,
-	isMineFiltered,
+	listTitle,
 	MINE_SEARCH_MAX,
 	MINE_SORTS,
 	type MineFilters,
@@ -204,6 +204,7 @@ function PetList({
 	note,
 	onRetry,
 	pets,
+	whole,
 }: {
 	foods: readonly PetFoodStock[];
 	minor: boolean;
@@ -212,6 +213,8 @@ function PetList({
 	/** Reads those pets again; only when that failed. */
 	onRetry?: () => void;
 	pets: readonly MyPet[];
+	/** Every pet of the player is in `pets`. */
+	whole: boolean;
 }) {
 	const router = useRouter();
 	const now = new Date(useServerNow(60_000));
@@ -315,10 +318,11 @@ function PetList({
 							className="font-display font-extrabold text-lg uppercase leading-none sm:text-xl"
 							id="my-pets-title"
 						>
-							{isMineFiltered(filters) ? "Results" : "All your pets"}
+							{listTitle(filters, whole)}
 						</h2>
 						<p className="mr-auto text-muted-foreground text-sm" role="status">
 							{countLabel(shown.length, "pet")}
+							{whole ? "" : " in this list"}
 						</p>
 						{pickable.length > 0 ? (
 							<Button
@@ -418,6 +422,7 @@ function Loaded({
 			note={note}
 			onRetry={onRetry}
 			pets={pets}
+			whole={awayRead && note === null}
 		/>
 	);
 }

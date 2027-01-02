@@ -130,6 +130,14 @@ export const mineHref = (filters: MineFilters): string =>
 export const isMineFiltered = (filters: MineFilters): boolean =>
 	mineHref({ ...filters, sort: NO_MINE_FILTERS.sort }) !== MY_PETS_PATH;
 
+/** The list's title. It says "all" only when every pet is in it. */
+export function listTitle(filters: MineFilters, whole: boolean): string {
+	if (isMineFiltered(filters)) {
+		return "Results";
+	}
+	return whole ? "All your pets" : "Your pets";
+}
+
 /**
  * The pets in the bag and the ones away, each once. The two are read apart, so
  * a pet that left between them is in both: then it is away.

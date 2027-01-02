@@ -7,6 +7,7 @@ import type { AwayPet } from "@hype/contracts/pets/mine";
 import {
 	everyPet,
 	isMineFiltered,
+	listTitle,
 	type MineFilters,
 	mineHref,
 	minePetsFor,
@@ -97,6 +98,12 @@ test("the address says what is chosen, and only that", () => {
 	expect(parseMineFilters(Object.fromEntries(searchParams))).toEqual(filters);
 	expect(isMineFiltered(filters)).toBe(true);
 	expect(isMineFiltered({ ...NO_MINE_FILTERS, sort: "name" })).toBe(false);
+});
+
+test("the title says all only when every pet is in the list", () => {
+	expect(listTitle(NO_MINE_FILTERS, true)).toBe("All your pets");
+	expect(listTitle(NO_MINE_FILTERS, false)).toBe("Your pets");
+	expect(listTitle({ ...NO_MINE_FILTERS, shiny: true }, false)).toBe("Results");
 });
 
 test("unknown words in the address are left out", () => {
