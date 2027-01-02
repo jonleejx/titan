@@ -6,13 +6,15 @@ import {
 import { PET_MOOD_NAMES } from "@hype/contracts/pets/words";
 import { cn } from "@hype/ui/lib/utils";
 
+import { MapPicture } from "@/components/servers/map-picture";
+
 const LEVEL_LOOK = {
 	easy: "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300",
 	hard: "bg-red-500/15 text-red-800 dark:text-red-300",
 	medium: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
 } as const;
 
-/** The maps, each with how hard it is and which pets do well there. */
+/** The maps with their pictures, each with how hard it is and which pets do well there. */
 export function MapPicker({
 	onPick,
 	picked,
@@ -27,7 +29,7 @@ export function MapPicker({
 				{EXPEDITION_PLACES.map(({ key, level, moods, name }) => (
 					<label
 						className={cn(
-							"flex cursor-pointer flex-col gap-1.5 rounded-xl bg-tint p-3 text-sm ring-2 ring-transparent hover:bg-tint-strong has-focus-visible:ring-ring",
+							"flex cursor-pointer flex-col overflow-hidden rounded-xl bg-tint text-sm ring-2 ring-transparent hover:bg-tint-strong has-focus-visible:ring-ring",
 							picked === key && "ring-brand-text"
 						)}
 						key={key}
@@ -40,17 +42,20 @@ export function MapPicker({
 							type="radio"
 							value={key}
 						/>
-						<span className="font-semibold leading-tight">{name}</span>
-						<span
-							className={cn(
-								"w-fit rounded-md px-1.5 py-0.5 font-medium text-xs",
-								LEVEL_LOOK[level]
-							)}
-						>
-							{EXPEDITION_LEVEL_RULES[level].name}
-						</span>
-						<span className="text-muted-foreground text-xs">
-							Suits {moods.map((mood) => PET_MOOD_NAMES[mood]).join(" and ")}
+						<MapPicture className="aspect-video w-full" map={key} />
+						<span className="flex flex-col gap-1.5 p-3">
+							<span className="font-semibold leading-tight">{name}</span>
+							<span
+								className={cn(
+									"w-fit rounded-md px-1.5 py-0.5 font-medium text-xs",
+									LEVEL_LOOK[level]
+								)}
+							>
+								{EXPEDITION_LEVEL_RULES[level].name}
+							</span>
+							<span className="text-muted-foreground text-xs">
+								Suits {moods.map((mood) => PET_MOOD_NAMES[mood]).join(" and ")}
+							</span>
 						</span>
 					</label>
 				))}

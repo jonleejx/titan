@@ -8,10 +8,11 @@ import type {
 } from "@hype/contracts/pets/expeditions-api";
 import { petPicture } from "@hype/contracts/pets/picture";
 import { Button } from "@hype/ui/components/button";
-import { HouseIcon, PackageOpenIcon } from "lucide-react";
+import { ChevronDownIcon, HouseIcon, PackageOpenIcon } from "lucide-react";
 import { useState } from "react";
 
 import { ItemTile } from "@/components/items/item-tile";
+import { MapPicture } from "@/components/servers/map-picture";
 import { TimeLeft } from "@/components/supply/time-left";
 import { formatCreditsFull } from "@/lib/format";
 
@@ -120,38 +121,45 @@ export function TripCard({
 	const { name } = expeditionPlace(trip.place);
 	const { result } = trip;
 	return (
-		<section className="space-y-4 rounded-3xl bg-card p-3 sm:p-6">
-			<div className="space-y-1">
-				<h2 className="font-semibold text-xl">
-					{result ? `Back from ${name}` : `On the way: ${name}`}
-				</h2>
-				<p className="text-muted-foreground text-sm">
-					{result ? (
-						`${result.success ? "It went well" : "It did not go well"}. The chance was ${trip.chancePct}%.`
-					) : (
-						<>
-							<TimeLeft onDone={onBack} serverNow={now} to={trip.returnsAt} />{" "}
-							left of {hoursText(trip.hours)}, {trip.chancePct}% chance
-						</>
-					)}
-				</p>
+		<section className="overflow-hidden rounded-3xl bg-card">
+			<MapPicture
+				className="aspect-video max-h-64 w-full"
+				map={trip.place}
+				px={1200}
+			/>
+			<div className="space-y-4 p-3 sm:p-6">
+				<div className="space-y-1">
+					<h2 className="font-semibold text-xl">
+						{result ? `Back from ${name}` : `On the way: ${name}`}
+					</h2>
+					<p className="text-muted-foreground text-sm">
+						{result ? (
+							`${result.success ? "It went well" : "It did not go well"}. The chance was ${trip.chancePct}%.`
+						) : (
+							<>
+								<TimeLeft onDone={onBack} serverNow={now} to={trip.returnsAt} />{" "}
+								left of {hoursText(trip.hours)}, {trip.chancePct}% chance
+							</>
+						)}
+					</p>
+				</div>
+				<Travellers pets={trip.pets} />
+				{result ? (
+					<>
+						<TripResult result={result} />
+						<Button
+							busy={collect.isPending || collect.isSuccess}
+							className="max-sm:w-full"
+							onClick={() => collect.mutate({ tripId: trip.id })}
+						>
+							<PackageOpenIcon />
+							Collect
+						</Button>
+					</>
+				) : (
+					<CallBack tripId={trip.id} />
+				)}
 			</div>
-			<Travellers pets={trip.pets} />
-			{result ? (
-				<>
-					<TripResult result={result} />
-					<Button
-						busy={collect.isPending || collect.isSuccess}
-						className="max-sm:w-full"
-						onClick={() => collect.mutate({ tripId: trip.id })}
-					>
-						<PackageOpenIcon />
-						Collect
-					</Button>
-				</>
-			) : (
-				<CallBack tripId={trip.id} />
-			)}
 		</section>
 	);
 }
@@ -159,10 +167,18 @@ export function TripCard({
 /** One of the last trips, folded up. */
 export function PastTrip({ trip }: { trip: Expedition }) {
 	return trip.result ? (
-		<details className="rounded-xl bg-card p-3 text-sm">
-			<summary className="cursor-pointer font-medium">
-				{expeditionPlace(trip.place).name}, {hoursText(trip.hours)}:{" "}
-				{formatCreditsFull(trip.result.credits)}
+		<details className="group rounded-xl bg-card p-3 text-sm">
+			<summary className="flex cursor-pointer items-center gap-3 font-medium">
+				<MapPicture
+					className="aspect-video w-20 shrink-0 rounded-lg"
+					map={trip.place}
+					px={80}
+				/>
+				<span className="min-w-0">
+					{expeditionPlace(trip.place).name}, {hoursText(trip.hours)}:{" "}
+					{formatCreditsFull(trip.result.credits)}
+				</span>
+				<ChevronDownIcon className="ml-auto size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
 			</summary>
 			<div className="pt-3">
 				<TripResult result={trip.result} />

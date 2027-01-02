@@ -2,7 +2,10 @@
 // Pet expeditions (#3612): what a trip can bring before it leaves, who stays
 // home, and what the page shows of a trip that is out or back.
 import { describe, expect, test } from "bun:test";
-import { expeditionPlace } from "@hype/contracts/pets/expeditions";
+import {
+	EXPEDITION_PLACES,
+	expeditionPlace,
+} from "@hype/contracts/pets/expeditions";
 import type { Expedition } from "@hype/contracts/pets/expeditions-api";
 
 import {
@@ -18,7 +21,7 @@ import {
 	tripPlan,
 } from "./expedition-words";
 import { MapPicker } from "./map-picker";
-import { TripCard, TripResult } from "./trip-card";
+import { PastTrip, TripCard, TripResult } from "./trip-card";
 import { TripOutlook } from "./trip-outlook";
 
 const HARVEST = expeditionPlace("koth_harvest_final");
@@ -52,6 +55,9 @@ const TRIP: Expedition = {
 	result: null,
 	returnsAt: "2026-12-28T16:00:00.000Z",
 };
+
+/** A map picture waits for the covers in markup from the server. */
+const MAP_PICTURES = /data-map-picture=/g;
 
 const html = (node: Parameters<typeof renderWithSwitches>[0]) =>
 	renderWithSwitches(node, allSwitches(true));
@@ -117,6 +123,7 @@ describe("before a trip", () => {
 		expect(page).toContain("2Fort");
 		expect(page).toContain("Mannhattan");
 		expect(page).toContain("Suits");
+		expect(page.match(MAP_PICTURES)).toHaveLength(EXPEDITION_PLACES.length);
 	});
 });
 
@@ -133,6 +140,14 @@ describe("a trip", () => {
 		expect(page).toContain("Rex");
 		expect(page).toContain("Call them back");
 		expect(page).not.toContain("Collect");
+		expect(page.match(MAP_PICTURES)).toHaveLength(1);
+	});
+
+	test("one of the last trips keeps the picture of its map", () => {
+		const result = { credits: 60, items: [], log: [], success: true, xp: 40 };
+		const page = html(<PastTrip trip={{ ...TRIP, result }} />);
+		expect(page).toContain("2Fort, 4 hours");
+		expect(page.match(MAP_PICTURES)).toHaveLength(1);
 	});
 
 	test("that is back shows the log and what they found", () => {
