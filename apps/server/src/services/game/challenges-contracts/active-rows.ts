@@ -16,7 +16,11 @@ import type {
 } from "../core/registry";
 import { type ActiveRow, ROW_FIELDS } from "./active-row";
 import { isObjectId } from "./caps";
-import { campaignDefinitions } from "./definitions";
+import {
+	campaignDefinitions,
+	type Definitions,
+	definitionsFor,
+} from "./definitions";
 import { type GameServerAt, isStepOnHold, keepForServer } from "./game-fit";
 import { modesOnMap } from "./map-modes";
 import { counterMap } from "./session-map";
@@ -42,6 +46,8 @@ export interface ActiveRows {
 interface RowsAsked {
 	/** Rows to have too when the game's list has no place for them. */
 	also?: readonly string[];
+	/** Where the definitions come from. */
+	definitions?: () => Promise<Definitions>;
 	/** Only these rows. */
 	only?: readonly string[];
 	session?: mongoose.ClientSession;
@@ -66,7 +72,13 @@ export async function activeRows(
 	userId: Id,
 	now: Date,
 	server: GameServerAt & { id: unknown },
-	{ also = [], only, session, since = now }: RowsAsked = {}
+	{
+		also = [],
+		definitions = campaignDefinitions,
+		only,
+		session,
+		since = now,
+	}: RowsAsked = {}
 ): Promise<ActiveRows> {
 	const opts = session ? { session } : {};
 	const rows = await UserChallengeModel.find(
@@ -78,7 +90,7 @@ export async function activeRows(
 		return { edges: [], listed: 0, modules: new Map(), rows: [] };
 	}
 	// The same for the list and the counters, and for every player (#4613).
-	const { challenges, modules, places, sets } = await campaignDefinitions();
+	const { challenges, modules, places, sets } = await definitions();
 	const out: ActiveRow[] = [];
 	const dated = new Set<{ expiresAt?: Date | null; unlockAt?: Date | null }>();
 	for (const row of rows) {
@@ -171,6 +183,7 @@ export async function counterRows(
 		{ id: ctx.server._id, map, tags: ctx.server.tags },
 		{
 			also: named,
+			definitions: () => definitionsFor(ctx),
 			session: ctx.session,
 			...(ctx.origin === "site" && { only: named }),
 			...(!window.verified && { since: window.from }),

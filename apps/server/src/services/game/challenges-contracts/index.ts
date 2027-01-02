@@ -27,6 +27,7 @@ import {
 	trackingSet,
 } from "@hype/game-contract";
 
+import { registerEarlyRead } from "../core/early-reads";
 import {
 	registerCounterPrefix,
 	registerEvent,
@@ -50,6 +51,7 @@ import { applyContractCounters } from "./contract-counters";
 import { addContractPlaytime } from "./contract-playtime";
 import { loadContractsSection } from "./contract-section";
 import { applyAbandon, applyAccept, applyTurnIn } from "./contracts";
+import { earlyDefinitions } from "./definitions";
 import {
 	loadTrackingSection,
 	setTracked,
@@ -91,6 +93,7 @@ export function register(): void {
 	);
 
 	registerCounterPrefix("challenge", applyChallengeCounters);
+	registerEarlyRead(earlyDefinitions);
 	registerCounterPrefix("community", applyCommunityCounters);
 	registerCounterPrefix("contract", applyContractCounters);
 	// AFK seconds count too (#799).

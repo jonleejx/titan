@@ -9,6 +9,7 @@ import type { App } from "../../../app";
 import { registerTestEvents } from "../testing/fixtures";
 import { clearGameDb, setupGameTests } from "../testing/setup";
 import { createSimServer, type SimServer } from "../testing/sim";
+import { allStepsDuring } from "../testing/steps";
 import { sweepPresence } from "./presence";
 import { A, credits } from "./protocol.fixtures";
 
@@ -103,6 +104,20 @@ describe("a session swept while the player stayed", () => {
 		expect((await old.revs([A])).revs).toEqual({});
 	});
 
+	// The session is read next to the clock's reads, and judged after them.
+	test("an event the clock refuses does not open it (#1459)", async () => {
+		const sim = await createSimServer(app);
+		const sessionId = await sweptPlayer(sim);
+		const row = grant(sim, -3600);
+		const { results } = await sim.flush();
+		expect(results.get(sim.eventId(row.seq))).toMatchObject({
+			code: "CLOCK_SKEW",
+			status: "retry",
+		});
+		expect(await credits(A)).toBe(0);
+		expect((await sessionOf(sessionId))?.endedBy).toBe("sweep");
+	});
+
 	test("a leave ends it for good", async () => {
 		const sim = await createSimServer(app);
 		const sessionId = await sweptPlayer(sim);
@@ -113,4 +128,20 @@ describe("a session swept while the player stayed", () => {
 			""
 		);
 	});
+});
+
+test("the player is looked up while the clock is checked (#1459)", async () => {
+	const sim = await createSimServer(app);
+	sim.connect(A, "Alice", sim.now() - 500);
+	await sim.flush();
+	grant(sim, 0);
+	const steps = await allStepsDuring(() => sim.flush());
+	expect(await credits(A)).toBe(2);
+	// The clock looks at the events next to this one.
+	const clock = steps.lastIndexOf("game_events.findOne");
+	for (const read of ["game_presences.findOne", "profiles.findOne"]) {
+		const at = steps.indexOf(read);
+		expect(at).toBeGreaterThan(-1);
+		expect(at).toBeLessThan(clock);
+	}
 });

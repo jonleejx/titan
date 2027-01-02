@@ -6,6 +6,7 @@ import {
 	typeFilterName,
 } from "@hype/contracts/item-type-filter";
 import { PET_EGG_ITEM_TYPE, PET_ITEM_TYPE } from "@hype/contracts/pets";
+import { hashKey } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { usePathname, useSearchParams } from "next/navigation";
 import { type ReactNode, useState } from "react";
@@ -320,6 +321,17 @@ function ItemsView({
 				/>
 				{news}
 			</div>
+			{/* Not in the QueryState, which would remove thousands of tiles in one go
+			    for the grey ones of the next list (#1459). Shows nothing without items. */}
+			<InventoryTiles
+				grouped={grouped}
+				leaving={leaving}
+				list={hashKey([view])}
+				onPick={pick}
+				owner={owner}
+				pages={pages}
+				shownId={shownId}
+			/>
 			<QueryState
 				empty={
 					<NoItems
@@ -338,14 +350,7 @@ function ItemsView({
 				onRetry={() => query.refetch()}
 				skeleton={<ItemGridSkeleton fill />}
 			>
-				<InventoryTiles
-					grouped={grouped}
-					items={items}
-					leaving={leaving}
-					onPick={pick}
-					owner={owner}
-					shownId={shownId}
-				/>
+				{null}
 			</QueryState>
 			{/* Endless scroll: the next page loads as the grid's end comes near. */}
 			<LoadMoreItems query={query} />

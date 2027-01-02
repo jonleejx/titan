@@ -24,7 +24,7 @@ import type { BatchState } from "./batch-state";
 import type { EventParts } from "./batch-times";
 import { currentUsage } from "./budgets";
 import { readEarly } from "./early-reads";
-import { resolveActor } from "./event-actor";
+import { readActor, resolveActor } from "./event-actor";
 import { firstSeen } from "./event-attempts";
 import {
 	checkChain,
@@ -77,10 +77,12 @@ export async function applyEvent(
 		}
 		const d = def as GameEventDef;
 		const payload = checkEnvelope(b, env, d);
-		// The budget use of this hour is read next to the clock's reads: neither
-		// needs the other's answer (#1459).
-		const [usage] = await Promise.all([
+		// The budget use of this hour and the acting player are read next to the
+		// clock's reads: none needs another's answer (#1459). The player is judged
+		// below, once clock and chain let the event through.
+		const [usage, actor] = await Promise.all([
 			currentUsage(b.server._id, b.receivedAt),
+			readActor(b, env),
 			checkClock(b, env, d),
 		]);
 		gapSkipped = await checkChain(b, env);
@@ -90,7 +92,11 @@ export async function applyEvent(
 			env.type === "session.start" || d.referencedPlayers
 				? await firstSeen(b, env)
 				: b.receivedAt;
-		const profile = await resolveActor(b, env, payload, occurredAt, seenAt);
+		const profile = await resolveActor(b, env, actor, {
+			occurredAt,
+			payload,
+			seenAt,
+		});
 		userId = (profile?.userId as ObjectId | undefined) ?? null;
 		const [serverKey, early] = await Promise.all([
 			checkLimits(b, env, d, payload, occurredAt, seenAt),

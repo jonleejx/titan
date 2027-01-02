@@ -1,4 +1,4 @@
-// What a report of play time looks up that need not be part of its transaction
+// What a report of counters looks up that need not be part of its transaction
 // (#1459). Inside a transaction the reads wait for each other, one after
 // another. Here they run side by side, just before it starts, like the profile
 // of the event.
@@ -23,37 +23,45 @@ interface EarlyAt {
 /** One read; the object is also the key of its answer. */
 export interface EarlyRead<T> {
 	load: (at: EarlyAt) => Promise<T>;
+	/** The counters that use it; play time when it names none. */
+	prefix?: string;
 }
 
 export type EarlyAnswers = ReadonlyMap<EarlyRead<unknown>, unknown>;
 
 const reads = new Set<EarlyRead<unknown>>();
 
-/** Run `read` before the transaction of every report with play time. */
+/** Run `read` before the transaction of every report with its counters. */
 export function registerEarlyRead(read: EarlyRead<unknown>): void {
 	reads.add(read);
 }
 
-const PLAY_PREFIX = "playtime:";
+const PLAY_PREFIX = "playtime";
 
-const bringsPlay = (payload: unknown): boolean =>
-	(payload as { counters: { key: string }[] }).counters.some(({ key }) =>
-		key.startsWith(PLAY_PREFIX)
-	);
+/** The reads that the counters of this report use. */
+function readsFor(payload: unknown): EarlyRead<unknown>[] {
+	const { counters } = payload as { counters: { key: string }[] };
+	const brought = new Set(counters.map(({ key }) => key.split(":", 1)[0]));
+	return [...reads].filter(({ prefix = PLAY_PREFIX }) => brought.has(prefix));
+}
 
-/** The early answers for this event; undefined when it is no report of play time. */
+/** The early answers for this event; undefined when it uses none. */
 export async function readEarly(
 	type: string,
 	payload: unknown,
 	at: Omit<EarlyAt, "steamId"> & { steamId: string | null }
 ): Promise<EarlyAnswers | undefined> {
 	const { steamId } = at;
-	if (!(steamId && type === countersDelta.type && bringsPlay(payload))) {
+	if (!(steamId && type === countersDelta.type)) {
+		return;
+	}
+	const wanted = readsFor(payload);
+	if (wanted.length === 0) {
 		return;
 	}
 	return new Map(
 		await Promise.all(
-			[...reads].map(
+			wanted.map(
 				async (read) => [read, await read.load({ ...at, steamId })] as const
 			)
 		)

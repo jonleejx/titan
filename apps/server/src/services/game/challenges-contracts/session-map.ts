@@ -9,6 +9,7 @@ import { sameMap } from "@hype/contracts/server-rotation";
 import { GamePresenceModel, type mongoose, ServerLiveModel } from "@hype/db";
 
 import type { EventCtx } from "../core/registry";
+import { sessionRowOf } from "../core/session-row";
 
 interface Joined {
 	map?: string | null;
@@ -24,45 +25,67 @@ export interface ListMap {
 
 const NO_MAP: ListMap = { changedAt: null, map: "" };
 
-const joinedOf = (
-	where: {
-		endedAt?: null;
-		installId?: string;
-		serverId?: mongoose.Types.ObjectId;
-		sessionId?: string;
-		steamId?: string;
-	},
-	session?: mongoose.ClientSession
-) =>
-	GamePresenceModel.findOne(
-		where,
-		{ map: 1, serverId: 1, startedAt: 1 },
-		session ? { session } : {}
-	)
+const joinedOf = (where: {
+	endedAt: null;
+	serverId: mongoose.Types.ObjectId;
+	steamId: string;
+}) =>
+	GamePresenceModel.findOne(where, { map: 1, serverId: 1, startedAt: 1 })
 		.sort({ startedAt: -1 })
 		.lean<Joined>();
 
-const sessionOf = (ctx: EventCtx) =>
-	ctx.sessionId
-		? joinedOf(
-				{ installId: ctx.install.installId, sessionId: ctx.sessionId },
-				ctx.session
-			)
-		: Promise.resolve(null);
+/** The map a server plays now, and since when. */
+interface Running {
+	map?: string;
+	mapSince?: Date | null;
+}
+
+const runningOn = async (
+	serverId: mongoose.Types.ObjectId
+): Promise<Running | null> =>
+	await ServerLiveModel.findOne(
+		{ serverId },
+		{ map: 1, mapSince: 1 }
+	).lean<Running>();
+
+interface Kept {
+	running: Running | null;
+	serverId: string;
+}
+
+/** By the context of one run of the transaction, as in core/session-row.ts. */
+const kept = new WeakMap<EventCtx, Kept>();
+
+/**
+ * `runningOn` for an event: each kind of task in a report asks for it, and one
+ * transaction gets the same answer every time (#1459).
+ */
+async function runningFor(
+	ctx: EventCtx,
+	serverId: mongoose.Types.ObjectId
+): Promise<Running | null> {
+	const before = kept.get(ctx);
+	if (before?.serverId === String(serverId)) {
+		return before.running;
+	}
+	const running = await runningOn(serverId);
+	kept.set(ctx, { running, serverId: String(serverId) });
+	return running;
+}
 
 /**
  * The map the server plays now for who joined with `joined`: its own when that
  * one began after they joined. Before the server told of a new map, whoever
  * joined on it knows better.
  */
-async function mapNow(joined: Joined | null): Promise<ListMap> {
+async function mapNow(
+	joined: Joined | null,
+	running = runningOn
+): Promise<ListMap> {
 	if (!joined) {
 		return NO_MAP;
 	}
-	const live = await ServerLiveModel.findOne(
-		{ serverId: joined.serverId },
-		{ map: 1, mapSince: 1 }
-	).lean<{ map?: string; mapSince?: Date | null }>();
+	const live = await running(joined.serverId);
 	if (live?.map && live.mapSince && live.mapSince > joined.startedAt) {
 		return { changedAt: live.mapSince, map: live.map };
 	}
@@ -78,7 +101,7 @@ export const snapshotMap = async (
 
 /** The map of the list a counter event is read with. */
 export const counterMap = async (ctx: EventCtx): Promise<ListMap> =>
-	mapNow(await sessionOf(ctx));
+	mapNow(await sessionRowOf(ctx), (serverId) => runningFor(ctx, serverId));
 
 /**
  * The map a server played at `at`, for a player who joined on `joined`. ""
@@ -88,12 +111,10 @@ export const counterMap = async (ctx: EventCtx): Promise<ListMap> =>
 export async function mapAt(
 	serverId: mongoose.Types.ObjectId,
 	joined: string,
-	at: Date
+	at: Date,
+	running = runningOn
 ): Promise<string> {
-	const live = await ServerLiveModel.findOne(
-		{ serverId },
-		{ map: 1, mapSince: 1 }
-	).lean<{ map?: string; mapSince?: Date | null }>();
+	const live = await running(serverId);
 	if (!live?.map || joined === "" || sameMap(live.map, joined)) {
 		return joined;
 	}
@@ -104,4 +125,9 @@ export async function mapAt(
 
 /** The map a counter event was earned on. */
 export const playedMap = async (ctx: EventCtx): Promise<string> =>
-	mapAt(ctx.server._id, (await sessionOf(ctx))?.map ?? "", ctx.occurredAt);
+	mapAt(
+		ctx.server._id,
+		(await sessionRowOf(ctx))?.map ?? "",
+		ctx.occurredAt,
+		(serverId) => runningFor(ctx, serverId)
+	);

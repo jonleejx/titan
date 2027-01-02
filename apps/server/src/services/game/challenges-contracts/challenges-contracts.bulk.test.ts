@@ -79,6 +79,17 @@ describe("challenge progress writes", () => {
 		expect(profile?.gems ?? 0).toBe(0);
 	});
 
+	test("the session and the running map are read once for a report (#1459)", async () => {
+		const userId = await join(A);
+		const { u1, u2 } = await seedChallenges(userId, A);
+		counters(A, { [`challenge:${u1}`]: 3, [`challenge:${u2}`]: 400 });
+		const steps = await stepsDuring(() => suite.sim.flush());
+		expect(timesOf(steps, "game_presences.findOne")).toBe(1);
+		expect(timesOf(steps, "server_live.findOne")).toBe(1);
+		expect((await UserChallengeModel.findById(u1).lean())?.progress).toBe(3);
+		expect((await UserChallengeModel.findById(u2).lean())?.progress).toBe(400);
+	});
+
 	test("both challenges done in one report pay the pack's bonus once (#4611)", async () => {
 		const userId = await join(A);
 		const { u1, u2 } = await seedChallenges(userId, A);

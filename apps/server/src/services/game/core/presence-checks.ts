@@ -63,14 +63,23 @@ async function reopenOrExtend(
 	return false;
 }
 
+/** The session an event names; null while it is not known. */
+export const findPresence = async (install: InstallCtx, sessionId: string) =>
+	await GamePresenceModel.findOne({
+		installId: install.installId,
+		sessionId,
+	}).lean();
+
+export type PresenceRow = Awaited<ReturnType<typeof findPresence>>;
+
 /**
- * Validate the acting player's session for an event (not `session.start`).
+ * Validate the acting player's session `p` for an event (not `session.start`).
  * Throws `GameRejection`/`GameRetry NOT_PRESENT`; extends provisional
  * sessions, or opens a swept one again when the event is fresh (best effort,
  * outside the event transaction). Returns whether it opened the session again.
  */
 export async function checkPresence(
-	install: InstallCtx,
+	p: PresenceRow,
 	steamId: string,
 	sessionId: string | null,
 	occurredAt: Date,
@@ -81,10 +90,6 @@ export async function checkPresence(
 	if (!sessionId) {
 		throw notPresent("Player event without a session");
 	}
-	const p = await GamePresenceModel.findOne({
-		installId: install.installId,
-		sessionId,
-	}).lean();
 	if (!p) {
 		if (fresh) {
 			throw new GameRetry("NOT_PRESENT", 2000, "Session not known yet");

@@ -1,8 +1,9 @@
 // The `game_presences` row of the session an event names, read in the event's
 // transaction. `counters.delta` reads it for its credit window, and the XP
-// boosts of the same report ask for it again (#4610): they get the row that
-// was read, because nothing in that event changes the fields they use.
-import { GamePresenceModel } from "@hype/db";
+// boosts (#4610) and the map of the same report (#1459) ask for it again: they
+// get the row that was read, because nothing in that event changes the fields
+// they use.
+import { GamePresenceModel, type mongoose } from "@hype/db";
 
 import type { EventCtx } from "./registry";
 
@@ -12,6 +13,9 @@ export interface SessionRow {
 	carriedSeconds?: number | null;
 	credited?: Record<string, number> | null;
 	creditedTo?: number | null;
+	/** The map the player joined on. */
+	map?: string | null;
+	serverId: mongoose.Types.ObjectId;
 	startedAt: Date;
 }
 
@@ -24,7 +28,14 @@ async function read(ctx: EventCtx): Promise<SessionRow | null> {
 	}
 	return await GamePresenceModel.findOne(
 		{ installId: ctx.install.installId, sessionId: ctx.sessionId },
-		{ carriedSeconds: 1, credited: 1, creditedTo: 1, startedAt: 1 },
+		{
+			carriedSeconds: 1,
+			credited: 1,
+			creditedTo: 1,
+			map: 1,
+			serverId: 1,
+			startedAt: 1,
+		},
 		{ session: ctx.session }
 	).lean<SessionRow>();
 }

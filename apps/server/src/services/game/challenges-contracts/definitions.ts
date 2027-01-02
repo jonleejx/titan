@@ -14,6 +14,8 @@ import {
 } from "@hype/db";
 import { outsideTransaction } from "@hype/db/lib/tx";
 
+import { type EarlyRead, earlyAnswer } from "../core/early-reads";
+import type { EventCtx } from "../core/registry";
 import { type ActiveRow, CHALLENGE_FIELDS, SET_FIELDS } from "./active-row";
 
 type Challenge = ActiveRow["challenge"];
@@ -141,4 +143,29 @@ export function campaignDefinitions(): Promise<Definitions> {
 			return campaignDefinitions();
 		});
 	return next;
+}
+
+/**
+ * Asked for before the transaction of a report with points for challenges, and
+ * not waited for: the transaction begins meanwhile, and is not held open for
+ * the whole check (#1459).
+ */
+export const earlyDefinitions: EarlyRead<{
+	asked: Promise<Definitions | null> | null;
+}> = {
+	// One that fails is asked for again by `definitionsFor`.
+	load: () =>
+		Promise.resolve({ asked: campaignDefinitions().catch(() => null) }),
+	prefix: "challenge",
+};
+
+/** The definitions for the points of an event. */
+export async function definitionsFor(ctx: EventCtx): Promise<Definitions> {
+	const early = earlyAnswer(ctx, earlyDefinitions);
+	const asked = early?.asked;
+	if (early) {
+		// Once: a transaction that runs again asks for them as they are then.
+		early.asked = null;
+	}
+	return (await asked) ?? (await campaignDefinitions());
 }

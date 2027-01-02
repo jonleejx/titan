@@ -7,9 +7,11 @@ import {
 	ChallengeSetModel,
 	LawModuleModel,
 	mongoose,
+	UserChallengeModel,
 } from "@hype/db";
 import { ChallengesSectionSchema } from "@hype/game-contract";
 
+import { allStepsDuring, timesOf } from "../testing/steps";
 import {
 	A,
 	counters,
@@ -64,6 +66,33 @@ test("points right after a change count: an event's transaction reads them", asy
 	const { results } = await suite.sim.flush();
 	const statuses = [...results.values()].map((one) => one.status);
 	expect(statuses).toEqual(["applied"]);
+});
+
+test("a report asks for them once, before its transaction begins (#1459)", async () => {
+	const { u1 } = await seedChallenges(await join(A), A);
+	await campaignDefinitions();
+	counters(A, { [`challenge:${u1}`]: 3 });
+	const steps = await allStepsDuring(() => suite.sim.flush());
+	expect(timesOf(steps, "challenges.aggregate")).toBe(1);
+	expect(steps.indexOf("challenges.aggregate")).toBeLessThan(
+		steps.indexOf("game_events.insertOne")
+	);
+	expect((await UserChallengeModel.findById(u1).lean())?.progress).toBe(3);
+});
+
+test("a report whose early look fails asks again (#1459)", async () => {
+	const { u1 } = await seedChallenges(await join(A), A);
+	const look = spyOn(ChallengeModel, "aggregate");
+	look.mockImplementationOnce((() =>
+		Promise.reject(new Error("no answer"))) as never);
+	try {
+		const points = await result(counters(A, { [`challenge:${u1}`]: 3 }));
+		expect(points?.status).toBe("applied");
+		expect(look).toHaveBeenCalledTimes(2);
+	} finally {
+		look.mockRestore();
+	}
+	expect((await UserChallengeModel.findById(u1).lean())?.progress).toBe(3);
 });
 
 test("a change shows at once, also one written past the models", async () => {

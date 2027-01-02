@@ -94,7 +94,7 @@ const countTiles = (page) =>
 	page.evaluate((tiles) => document.querySelectorAll(tiles).length, TILES);
 
 /** Does `act`, waits for `done` and says how long it took and what it blocked. */
-async function timed(page, act, done, arg) {
+async function timed(page, act, done, arg, settle = 1500) {
 	await page.evaluate(() => {
 		Object.assign(window.__backpack, { blocked: 0, longest: 0, press: 0 });
 	});
@@ -106,7 +106,7 @@ async function timed(page, act, done, arg) {
 	});
 	const time = performance.now() - start;
 	// The observers hear of a long task and of a tap a moment later.
-	await page.waitForTimeout(1500);
+	await page.waitForTimeout(settle);
 	const { blocked, longest, press } = await page.evaluate(
 		() => window.__backpack
 	);
@@ -190,15 +190,8 @@ const toTop = async (page) => {
 	await page.waitForTimeout(1500);
 };
 
-/** The search and the type filter, each on and off again, from the top. */
-async function narrow(page, type) {
-	await toTop(page);
-	const field = page.locator('main input[type="search"]').first();
-	const search = await otherList(page, () =>
-		field.pressSequentially(SEARCH, { delay: 120 })
-	);
-	const cleared = await otherList(page, () => field.fill(""));
-	const filter = await otherList(page, () =>
+const chooseType = (page, type) =>
+	otherList(page, () =>
 		page.evaluate((name) => {
 			window.history.replaceState(
 				null,
@@ -207,6 +200,20 @@ async function narrow(page, type) {
 			);
 		}, type)
 	);
+
+/**
+ * The search and the type filter, each on and off again, from the top. Only the
+ * search starts with all items read so far: the list it leaves keeps its first
+ * page, which the steps after it come back to.
+ */
+async function narrow(page, type) {
+	await toTop(page);
+	const field = page.locator('main input[type="search"]').first();
+	const search = await otherList(page, () =>
+		field.pressSequentially(SEARCH, { delay: 120 })
+	);
+	const cleared = await otherList(page, () => field.fill(""));
+	const filter = await chooseType(page, type);
 	const unfiltered = await otherList(page, () =>
 		page.evaluate(() => {
 			window.history.replaceState(null, "", window.location.pathname);
@@ -246,7 +253,7 @@ const showEnd = ({ button, tiles }) => {
  * column can be the longer one, so the bottom of the page is not its end. On a
  * phone that column is below the list, which then only grows by its button.
  */
-async function scrollDown(page, device) {
+async function scrollDown(page, device, settle) {
 	const end = { button: "Load more items", tiles: TILES };
 	const pages = [];
 	let tiles = await countTiles(page);
@@ -267,7 +274,8 @@ async function scrollDown(page, device) {
 					at ? page.touchscreen.tap(at.x, at.y) : page.evaluate(showEnd, end),
 				({ before, selector }) =>
 					document.querySelectorAll(selector).length > before,
-				{ before: tiles, selector: TILES }
+				{ before: tiles, selector: TILES },
+				settle
 			)
 		);
 		tiles = await countTiles(page);
@@ -341,6 +349,11 @@ async function visit(browser, device, mode, { id, type }) {
 		);
 		step = "search and filter far down";
 		const many = await narrow(page, type);
+		step = "scrolling down again";
+		await scrollDown(page, device, 500);
+		await toTop(page);
+		step = "a type filter far down";
+		const typeDeep = await chooseType(page, type);
 		return {
 			elements,
 			few,
@@ -353,6 +366,7 @@ async function visit(browser, device, mode, { id, type }) {
 			scrollFew,
 			scrollMany,
 			tab,
+			typeDeep,
 		};
 	} catch (error) {
 		throw new Error(`${step}: ${error}`, { cause: error });
@@ -409,8 +423,13 @@ function rowsOf(results) {
 			stepOf(results, ({ openDeep }) => openDeep),
 		],
 		[`First Tab at ${DEPTH} items`, stepOf(results, ({ tab }) => tab)],
+		[
+			`Type chosen at ${DEPTH} items`,
+			stepOf(results, ({ typeDeep }) => typeDeep),
+		],
 		...LISTS.map(([title, key]) => [
-			`${title} at ${DEPTH} items`,
+			// After the search the list is back at its first page (narrow).
+			`${title} ${key === "search" ? "at" : "after a search at"} ${DEPTH} items`,
 			stepOf(results, ({ many }) => many[key]),
 		]),
 		[
