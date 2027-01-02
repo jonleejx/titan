@@ -35,6 +35,7 @@ const CURL_PIPE_TAR = /curl[^\n]*\|\s*tar/;
 const USES_LINE = /uses:\s*([^\s#]+)(.*)$/gm;
 const SHA_REF = /@[0-9a-f]{40}$/;
 const TAG_COMMENT = /#\s*\S+/;
+const SAVED_TYPES = /^(?!\s*#).*(?:tsbuildinfo|--incremental(?! false))/im;
 const WORKSPACE_MANIFEST = /^(apps|packages)\/[^/]+\/package\.json$/;
 const GAME_TEST_CODE = /^scripts\/game\/[^/]+\.ts$/;
 const OUTSIDE_IMPORT = /from "\.\.\/\.\.\/((?:apps|packages)\/[^"]+)"/g;
@@ -291,6 +292,16 @@ describe("CI workflows", () => {
 				| undefined;
 			expect(pr?.paths, file).toBeUndefined();
 		}
+	});
+
+	test("no type check starts from what tsc saved of an earlier run", () => {
+		// It leaves out files that use a changed one: green with type errors (#6989).
+		for (const { file, text } of workflows) {
+			expect(SAVED_TYPES.test(text), file).toBe(false);
+		}
+		expect(SAVED_TYPES.test(read("scripts/ci/check-types.sh"))).toBe(false);
+		const web = JSON.parse(read("apps/web/package.json"));
+		expect(web.scripts["check-types"]).toContain("--incremental false");
 	});
 
 	test("CI OK needs every other ci.yml job and runs always", () => {

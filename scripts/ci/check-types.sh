@@ -4,9 +4,10 @@
 #   server    apps/server alone, 3 to 4 minutes: after the packages it uses (45 seconds)
 #             it was often the last job a release waited for (#991). Not through turbo:
 #             without the packages before it, turbo's cache would not see a change in them.
-#             tsc saves what it knows (tsconfig.tsbuildinfo) and next time checks only
-#             what a change can touch, as for web.
 #   web       apps/web and the packages it uses
+# Web and server are checked from nothing each time. With what tsc had saved of the run
+# before (tsconfig.tsbuildinfo) it was faster, but it left out files that use a changed
+# one, so main was green with type errors in it (#6989).
 # A check the runner cut off (out of time or memory) says nothing about the
 # code, so it runs once more, one package at a time. Cut off again, it prints
 # TYPECHECK CUT OFF: the release gate then reruns the job instead of calling
@@ -31,7 +32,7 @@ measure=()
 
 for concurrency in 4 1; do
   if [ "$1" = server ]; then
-    check=(bun run --cwd apps/server check-types --incremental --tsBuildInfoFile tsconfig.tsbuildinfo)
+    check=(bun run --cwd apps/server check-types)
   else
     check=(bunx turbo run check-types --continue --concurrency="$concurrency" "${filters[@]}")
   fi

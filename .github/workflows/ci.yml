@@ -88,17 +88,19 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .node-version, package-manager-cache: false }
       - run: bun install --frozen-lockfile
-      # turbo's cache and what tsc knows of web or server (it then checks only what a change can touch, #966), saved
-      # right after the check: actions/cache alone saves only on a green job.
+      # turbo's cache, saved right after the check: actions/cache alone saves only on a green job. Never what tsc
+      # knows of the run before (tsconfig.tsbuildinfo): with it the check left files out (#6989). The server's
+      # check does not go through turbo.
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ matrix.part != 'server' }}
         continue-on-error: true
-        with: { path: ".turbo/cache\napps/${{ matrix.part == 'server' && 'server' || 'web' }}/tsconfig.tsbuildinfo", key: "turbo-types-${{ runner.os }}-${{ matrix.part }}-${{ github.sha }}", restore-keys: "turbo-types-${{ runner.os }}-${{ matrix.part }}-" }
+        with: { path: .turbo/cache, key: "turbo-types-${{ runner.os }}-${{ matrix.part }}-${{ github.sha }}", restore-keys: "turbo-types-${{ runner.os }}-${{ matrix.part }}-" }
       - name: Type check
         run: bash scripts/ci/check-types.sh ${{ matrix.part }}
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part != 'server' }}
         continue-on-error: true
-        with: { path: ".turbo/cache\napps/${{ matrix.part == 'server' && 'server' || 'web' }}/tsconfig.tsbuildinfo", key: "turbo-types-${{ runner.os }}-${{ matrix.part }}-${{ github.sha }}" }
+        with: { path: .turbo/cache, key: "turbo-types-${{ runner.os }}-${{ matrix.part }}-${{ github.sha }}" }
 
   # No release waits for this job. On a push it starts when the build is done, so that the
   # last test groups do not wait for its machine (#991).

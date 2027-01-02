@@ -130,16 +130,12 @@ jobs:
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && contains(inputs.parts, 'types') }}
         continue-on-error: true
-        # The paths must be those of ci.yml, or its caches are never found.
-        with: { path: ".turbo/cache\napps/web/tsconfig.tsbuildinfo", key: "turbo-types-${{ runner.os }}-packages-try", restore-keys: "turbo-types-${{ runner.os }}-packages-" }
+        # The path must be that of ci.yml, or its caches are never found.
+        with: { path: .turbo/cache, key: "turbo-types-${{ runner.os }}-packages-try", restore-keys: "turbo-types-${{ runner.os }}-packages-" }
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && contains(inputs.parts, 'types') }}
         continue-on-error: true
-        with: { path: ".turbo/cache\napps/web/tsconfig.tsbuildinfo", key: "turbo-types-${{ runner.os }}-web-try", restore-keys: "turbo-types-${{ runner.os }}-web-" }
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: ${{ !cancelled() && contains(inputs.parts, 'types') }}
-        continue-on-error: true
-        with: { path: ".turbo/cache\napps/server/tsconfig.tsbuildinfo", key: "turbo-types-${{ runner.os }}-server-try", restore-keys: "turbo-types-${{ runner.os }}-server-" }
+        with: { path: .turbo/cache, key: "turbo-types-${{ runner.os }}-web-try", restore-keys: "turbo-types-${{ runner.os }}-web-" }
       - name: Type check (packages)
         if: ${{ !cancelled() && contains(inputs.parts, 'types') }}
         run: bash scripts/ci/check-types.sh packages
