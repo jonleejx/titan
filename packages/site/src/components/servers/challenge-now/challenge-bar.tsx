@@ -12,6 +12,7 @@ import { toast } from "@/lib/toast";
 
 import { useParty } from "../party/use-party";
 import { BottomBar, ConnectBar, LeaveButton } from "../queue/connect-bar";
+import { useTellsPlace } from "../queue/queue-bar";
 import { isQueued } from "../queue/queue-model";
 import { rememberChallenge, wasChallenging } from "../queue/queue-storage";
 import { useServerQueue } from "../queue/use-queue";
@@ -118,6 +119,7 @@ export function ChallengeBar() {
 	const { data: queue } = useServerQueue({ ask: false });
 	const leave = useLeaveChallenge();
 	const { close, ended } = useChallengeNews(state);
+	useTellsPlace(isAsked(state));
 	if (isQueued(queue)) {
 		return null;
 	}

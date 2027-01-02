@@ -34,6 +34,8 @@ function start({
 	userAgent = "Windows NT 10.0",
 } = {}) {
 	let connected = online;
+	let readElsewhere: string[] | null = [];
+	const asked: string[] = [];
 	const kept = new Map<string, Map<string, unknown>>([
 		["titan-offline-0", new Map()],
 		["other", new Map()],
@@ -73,6 +75,7 @@ function start({
 		},
 	};
 	runInNewContext(SOURCE, {
+		AbortSignal,
 		caches: {
 			delete: (name: string) => Promise.resolve(kept.delete(name)),
 			keys: () => Promise.resolve([...kept.keys()]),
@@ -92,10 +95,20 @@ function start({
 				});
 			},
 		},
-		fetch: (path: string | { mode: string }, init: { body: string }) => {
+		fetch: (path: string | { mode: string }, init: { body?: string }) => {
 			if (typeof path !== "string") {
 				return connected
 					? Promise.resolve("the page")
+					: Promise.reject(new TypeError("Failed to fetch"));
+			}
+			if (init.body === undefined) {
+				asked.push(path);
+				const read = readElsewhere;
+				return connected
+					? Promise.resolve({
+							json: () => Promise.resolve({ read }),
+							ok: read !== null,
+						})
 					: Promise.reject(new TypeError("Failed to fetch"));
 			}
 			posts.push({ body: JSON.parse(init.body), path });
@@ -119,6 +132,7 @@ function start({
 		await Promise.all(work);
 	};
 	return {
+		asked,
 		click: (notification: Shown | undefined) =>
 			fire("notificationclick", { notification }),
 		focused,
@@ -138,6 +152,10 @@ function start({
 			return await answer;
 		},
 		posts,
+		/** What the server says is read; null: it does not know the player. */
+		setRead: (ids: string[] | null) => {
+			readElsewhere = ids;
+		},
 		setOnline: (next: boolean) => {
 			connected = next;
 		},
@@ -261,6 +279,45 @@ describe("read somewhere else", () => {
 		// The open page asks the same.
 		await worker.message({ ids: ["b", "c"], kind: "clear" });
 		expect(worker.shown()).toEqual([]);
+	});
+
+	const sale: WebPushMessage = {
+		group: "market",
+		groupLabel: "Market",
+		ids: ["m"],
+		kind: "show",
+		single: { body: "It sold.", title: "Listing sold", url: "/market" },
+	};
+
+	test("the next push does not count it again, nor keeps another kind", async () => {
+		const worker = start();
+		await worker.push(offer("a"));
+		expect(worker.asked).toEqual([]);
+		await worker.push(sale);
+		worker.setRead(["a", "m"]);
+		await worker.push(offer("b"));
+		expect(worker.asked.at(-1)).toBe(
+			"/api/core/notifications/read-state?ids=a,m"
+		);
+		const [one, ...rest] = worker.shown();
+		expect(rest).toEqual([]);
+		expect(one?.title).toBe("Trade offer");
+		expect(one?.data.ids).toEqual(["b"]);
+		expect(one?.silent).toBe(false);
+	});
+
+	test("without an answer everything stays", async () => {
+		const worker = start();
+		await worker.push(offer("a"));
+		await worker.push(sale);
+		worker.setRead(null);
+		await worker.push(offer("b"));
+		worker.setOnline(false);
+		await worker.push(offer("c"));
+		expect(worker.shown().map((n) => n.title)).toEqual([
+			"3 new Trading notifications",
+			"Listing sold",
+		]);
 	});
 });
 

@@ -294,6 +294,17 @@ describe("notification → push dispatcher", () => {
 		expect(titleOf("casino", "casino.other")).toBe("Arcade update");
 	});
 
+	test("a party invite and a ready server say what they are", () => {
+		const titles = [
+			"party.accept",
+			"party.invite",
+			"party.request",
+			"servers.challenge",
+		].map((type) => pushTextFor({ category: "activity", type }).title);
+		expect(new Set(titles).size).toBe(4);
+		expect(titles).not.toContain("New activity");
+	});
+
 	test("a burst becomes one summary push; the hourly budget caps the rest", async () => {
 		const user = await makeUser();
 		await addDevice(user);

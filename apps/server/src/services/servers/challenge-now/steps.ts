@@ -11,6 +11,8 @@ import { queueRconCommand } from "../game";
 import { ownSteamIds } from "../live-state/read";
 import { loadLive } from "../live-state/store";
 import { tellReady } from "../party/ready-notice";
+import { loadPlaying } from "../party/store";
+import { placeOver, tellPlace } from "../place-notice";
 import { bringParty } from "./party";
 import {
 	dropCommand,
@@ -151,6 +153,35 @@ async function partyFollows(
 	}
 }
 
+/**
+ * The website, the bell and push, for who waited: a server that is ready at
+ * the press itself is the answer to it. Who plays on a server of ours is told
+ * there.
+ */
+async function tellChallenger(
+	row: Row,
+	server: WorldServer,
+	until: Date,
+	now: Date
+): Promise<void> {
+	if (row.joinedAt.getTime() >= now.getTime()) {
+		return;
+	}
+	if ((await loadPlaying(now)).has(row.steamId)) {
+		return;
+	}
+	await tellPlace(
+		{
+			matchId: row.matchId ?? "",
+			recipientId: row.userId,
+			server,
+			title: row.title,
+			until,
+		},
+		now
+	);
+}
+
 /** The server is ready: the player connects, the party hears of it. */
 async function ready(
 	row: Row,
@@ -173,6 +204,10 @@ async function ready(
 			[next],
 			until,
 			now
+		);
+		// Not told is no reason to stop: the server is theirs anyway.
+		await tellChallenger(next, server, until, now).catch((error: unknown) =>
+			logEvent("warn", { action: "servers.challenge.notice_failed" }, error)
 		);
 		await seatParty(next, server, until, now);
 	}
@@ -258,6 +293,7 @@ export async function finish(
 ): Promise<ChallengeState> {
 	await ChallengeNowModel.deleteOne({ _id: row._id });
 	await dropCommand(row);
+	await placeOver(row.matchId, [row.userId]);
 	logStep(row, state, {
 		seconds: Math.round((now.getTime() - row.joinedAt.getTime()) / 1000),
 	});
@@ -359,6 +395,7 @@ export async function advance(
 		}
 		if (next === "lost") {
 			logStep(row, "lost");
+			await placeOver(row.matchId, [row.userId]);
 			row = await step(row, WAITING);
 		}
 	}

@@ -75,6 +75,9 @@ const TEMPLATES: Record<string, PushText> = {
 	"market.mysterybox.paused": { body: OPEN, title: "Your bundle is paused" },
 	"market.mysterybox.sold": { body: OPEN, title: "Your bundle sold" },
 	"medal.earned": { body: OPEN, title: "You earned a medal" },
+	"party.accept": { body: OPEN, title: "You joined the party" },
+	"party.invite": { body: OPEN, title: "New party invite" },
+	"party.request": { body: OPEN, title: "Somebody wants to join your party" },
 	"pets.eggReady": { body: OPEN, title: "Your egg is ready" },
 	"poker.": { body: OPEN, title: "Update from your poker table" },
 	"progression.weeklyReady": {
@@ -82,6 +85,7 @@ const TEMPLATES: Record<string, PushText> = {
 		title: "Your weekly reward is ready",
 	},
 	"roulette.": { body: OPEN, title: "Your roulette round ended" },
+	"servers.challenge": { body: OPEN, title: "Your server is ready" },
 	"social.": { body: OPEN, title: "New activity on your profile" },
 	"social.award": { body: OPEN, title: "Your post got an award" },
 	"social.friend_accept": {

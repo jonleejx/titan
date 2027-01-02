@@ -388,7 +388,7 @@ describe("the leader picks something else while the party waits", () => {
 	});
 });
 
-describe("a member with no page open (#4953)", () => {
+describe("everybody is told (#4953, #1532)", () => {
 	/** Three wait, the friend's page is closed, and now it can start. */
 	async function closedPage() {
 		const id = await makeServer(strangers(1));
@@ -399,14 +399,22 @@ describe("a member with no page open (#4953)", () => {
 		return id;
 	}
 
-	test("is told that the server is ready, the others see it", async () => {
+	test("with the page closed or in a tab nobody looks at", async () => {
 		const id = await closedPage();
 		expect((await check(leader)).state).toBe("matched");
 		expect(await serverOf(friend)).toBe(String(id));
 		const told = await NotificationModel.find({
 			type: "servers.challenge",
 		}).lean();
-		expect(told.map((one) => String(one.recipientId))).toEqual([friend.id]);
+		expect(
+			told.map(({ recipientId, title }) => [String(recipientId), title]).sort()
+		).toEqual(
+			[
+				[friend.id, "Your party's server is ready"],
+				[leader.id, "Your server is ready"],
+				[other.id, "Your party's server is ready"],
+			].sort()
+		);
 	});
 
 	test("a notice that fails takes nobody's place away", async () => {

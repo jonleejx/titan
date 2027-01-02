@@ -1,14 +1,16 @@
 "use client";
 
 import type { ServerQueueState } from "@hype/contracts/server-queue";
+import { PLACE_NOTICE } from "@hype/contracts/server-queue-limits";
 import { useEffect, useRef, useState } from "react";
 
 import { useServerNow } from "@/hooks/use-server-now";
 import { toast } from "@/lib/toast";
+import { tellHere } from "@/lib/told-here";
 
 import { useParty } from "../party/use-party";
 import { BottomBar, ConnectBar, LeaveButton } from "./connect-bar";
-import { clock, queueNews, waitingLine } from "./queue-model";
+import { clock, isQueued, queueNews, waitingLine } from "./queue-model";
 import { rememberQueue, wasQueued } from "./queue-storage";
 import { useLeaveQueue, useServerQueue } from "./use-queue";
 
@@ -45,6 +47,11 @@ function useQueueNews(state: ServerQueueState | undefined) {
 	}, [state]);
 }
 
+/** While a bar tells of the kept place, no corner notice says it again (#1532). */
+export function useTellsPlace(on: boolean) {
+	useEffect(() => (on ? tellHere([PLACE_NOTICE]) : undefined), [on]);
+}
+
 /**
  * The player's place in the server queue on every page (#510): what they wait
  * for, then the server they go to. After a refresh it comes back by itself.
@@ -57,6 +64,7 @@ export function QueueBar() {
 	const { data: state } = useServerQueue({ ask, poll: true });
 	const leave = useLeaveQueue();
 	useQueueNews(state);
+	useTellsPlace(isQueued(state));
 	if (state?.state === "matched" && state.match) {
 		return (
 			<ConnectBar

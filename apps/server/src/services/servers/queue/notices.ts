@@ -1,67 +1,88 @@
 // Tells players of the server queue (#510) that a server has a place for them.
 // The open page shows it by itself: this is for who plays on another server of
-// ours, and for a party's members with no page open, whose place would lapse.
+// ours, and for everybody else who waits without looking at the page.
 import { PartyModel } from "@hype/db";
 
 import { logEvent } from "../../../lib/request-log";
-import { notify } from "../../core/notifications";
-import { CHALLENGE_NOTICE_TYPE } from "../challenge-now/party";
 import { tellReady } from "../party/ready-notice";
-import { isAway, type PartyRow } from "../party/rules";
+import type { PartyRow } from "../party/rules";
 import { loadPlaying } from "../party/store";
+import { tellPlace } from "../place-notice";
 import type { QueueRow, QueueServer } from "./rules";
 
 type Servers = ReadonlyMap<string, QueueServer>;
-type Rows = readonly (QueueRow & { title: string })[];
+type Rows = readonly (QueueRow & {
+	title: string;
+	userId: PartyRow["leaderId"];
+})[];
 
 interface Made {
+	matchId: string;
 	serverId: string;
 	steamIds: readonly string[];
 }
 
-/** The website, the bell and push, for the members who are away. */
-async function tellAway(
+/** The leaders' accounts of the parties these players go with, by party. */
+async function leadersOf(
+	rows: Rows
+): Promise<ReadonlyMap<string, PartyRow["leaderId"]>> {
+	const ids = new Set(rows.flatMap((row) => row.partyId ?? []));
+	if (ids.size === 0) {
+		return new Map();
+	}
+	const parties = await PartyModel.find({ _id: { $in: [...ids] } })
+		.select("leaderId")
+		.lean<Pick<PartyRow, "_id" | "leaderId">[]>();
+	return new Map(parties.map(({ _id, leaderId }) => [String(_id), leaderId]));
+}
+
+/**
+ * The website, the bell and push, for everybody who waited. Not for who plays
+ * on a server of ours, and not for `pressedBy`: they get the answer to their
+ * own press.
+ */
+async function tellWaiting(
 	servers: Servers,
 	rows: Rows,
 	made: readonly Made[],
+	pressedBy: string | null,
+	until: Date,
 	now: Date
 ): Promise<void> {
 	const goesTo = new Map(
-		made.flatMap(({ serverId, steamIds }) =>
-			steamIds.map((steamId) => [steamId, servers.get(serverId)] as const)
+		made.flatMap((match) =>
+			match.steamIds.map((steamId) => [steamId, match] as const)
 		)
 	);
-	const theirs = new Map(
-		rows
-			.filter((row) => row.partyId && goesTo.has(row.steamId))
-			.map((row) => [row.steamId, row] as const)
+	const going = rows.filter(
+		({ steamId }) => goesTo.has(steamId) && steamId !== pressedBy
 	);
-	if (theirs.size === 0) {
+	if (going.length === 0) {
 		return;
 	}
-	const ids = new Set([...theirs.values()].flatMap((row) => row.partyId ?? []));
-	const [parties, playing] = await Promise.all([
-		PartyModel.find({ _id: { $in: [...ids] } }).lean<PartyRow[]>(),
+	const [leaders, playing] = await Promise.all([
+		leadersOf(going),
 		loadPlaying(now),
 	]);
 	await Promise.all(
-		parties.flatMap(({ leaderId, members }) =>
-			members.map(async (member) => {
-				const row = theirs.get(member.steamId);
-				const server = goesTo.get(member.steamId);
-				if (row && server && isAway(member, playing, now)) {
-					await notify({
-						category: "activity",
-						href: `/servers/${server.id}`,
-						message: `${row.title} is on at ${server.name}. Join your party there.`,
-						recipientId: member.userId,
-						senderId: leaderId,
-						title: "Your party's server is ready",
-						type: CHALLENGE_NOTICE_TYPE,
-					});
-				}
-			})
-		)
+		going.map(async ({ partyId, partyLeader, steamId, title, userId }) => {
+			const match = goesTo.get(steamId);
+			const server = servers.get(match?.serverId ?? "");
+			if (match && server && !playing.has(steamId)) {
+				await tellPlace(
+					{
+						matchId: match.matchId,
+						partyLeaderId:
+							partyLeader === steamId ? undefined : leaders.get(partyId ?? ""),
+						recipientId: userId,
+						server,
+						title,
+						until,
+					},
+					now
+				);
+			}
+		})
 	);
 }
 
@@ -70,6 +91,7 @@ export async function tellMatched(
 	servers: Servers,
 	rows: Rows,
 	made: readonly Made[],
+	pressedBy: string | null,
 	until: Date,
 	now: Date
 ): Promise<void> {
@@ -87,7 +109,8 @@ export async function tellMatched(
 		})
 	);
 	// Not told is no reason to stop: the place is theirs anyway.
-	await tellAway(servers, rows, made, now).catch((error: unknown) =>
-		logEvent("warn", { action: "servers.queue.notice_failed" }, error)
+	await tellWaiting(servers, rows, made, pressedBy, until, now).catch(
+		(error: unknown) =>
+			logEvent("warn", { action: "servers.queue.notice_failed" }, error)
 	);
 }

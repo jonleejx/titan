@@ -20,6 +20,7 @@ const {
 	GameServerModel,
 	MapPoolModel,
 	MapPoolServerModel,
+	NotificationModel,
 	RconCommandModel,
 	ServerLiveModel,
 	ServerQueueModel,
@@ -64,6 +65,7 @@ beforeEach(async () => {
 		GameServerModel.deleteMany({}),
 		MapPoolModel.deleteMany({}),
 		MapPoolServerModel.deleteMany({}),
+		NotificationModel.deleteMany({}),
 		RconCommandModel.deleteMany({}),
 		ServerLiveModel.deleteMany({}),
 		ServerQueueModel.deleteMany({}),
@@ -248,6 +250,8 @@ describe("from the press to the game", () => {
 		expect(state.state).toBe("ready");
 		expect(state.match?.connectUrl).toContain(server?.address ?? "missing");
 		expect(await told()).toEqual([]);
+		// The answer to the press itself needs no notice.
+		expect(await NotificationModel.countDocuments()).toBe(0);
 	});
 
 	test("the last seat: kept while they load in, given up when it is taken (#4040)", async () => {
@@ -287,6 +291,29 @@ describe("one server for one player", () => {
 		const servers = await told();
 		expect(servers).toHaveLength(2);
 		expect(new Set(servers).size).toBe(2);
+	});
+
+	test("who waited is told, until they are there (#1532)", async () => {
+		const id = await makeServer();
+		const [user] = users as [TestUser];
+		await start(user);
+		await gameAnswers(id, "changing");
+		const notices = async () =>
+			(await NotificationModel.find({ type: "servers.challenge" }).lean()).map(
+				({ read: seen, recipientId, title }) => [
+					String(recipientId),
+					title,
+					seen,
+				]
+			);
+		expect(await notices()).toEqual([]);
+		await live(id, LOADED);
+		expect((await check(user)).state).toBe("ready");
+		await check(user);
+		expect(await notices()).toEqual([[user.id, "Your server is ready", false]]);
+		await live(id, { ...LOADED, steamIds: [user.steamId] });
+		expect((await check(user)).state).toBe("arrived");
+		expect(await notices()).toEqual([[user.id, "Your server is ready", true]]);
 	});
 
 	test("one server: the second waits in line and gets it next", async () => {

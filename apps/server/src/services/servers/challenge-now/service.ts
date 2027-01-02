@@ -30,6 +30,7 @@ import { tellAfter } from "../interested/fill";
 import { findPlace } from "../interested/places";
 import { missionNow } from "../map-pools/renames";
 import { partyMembers, partyPlays, partyToPlay } from "../party/play";
+import { placeOver } from "../place-notice";
 import {
 	dropCommand,
 	IDLE,
@@ -114,6 +115,7 @@ export async function leaveChallenge({ userId }: Challenger): Promise<void> {
 	}).lean<Row | null>();
 	if (row) {
 		await dropCommand(row);
+		await placeOver(row.matchId, [row.userId]);
 		logStep(row, "left");
 	}
 }

@@ -7,6 +7,8 @@
 
 const PAGE = "/notifications";
 const MAX_IDS = 50;
+/** A new message is not kept waiting longer than this. */
+const ASK_MS = 3000;
 const OFFLINE = "/offline.html";
 /** Raise the number when offline.html changes: browsers then fetch it again. */
 const CACHE = "titan-offline-1";
@@ -39,13 +41,40 @@ function display({ group, groupLabel, ids, single }, quiet) {
 	});
 }
 
-/** A new message joins the notification of its group that is still open. */
+/**
+ * Which of these were read somewhere else. The server can't always tell a
+ * closed browser: a push that shows nothing is allowed only now and then. No
+ * answer counts as not read.
+ */
+async function readOf(ids) {
+	if (ids.length === 0) {
+		return new Set();
+	}
+	try {
+		const answer = await fetch(
+			`/api/core/notifications/read-state?ids=${ids.slice(0, MAX_IDS).join(",")}`,
+			{ credentials: "include", signal: AbortSignal.timeout(ASK_MS) }
+		);
+		return new Set(answer.ok ? (await answer.json()).read : []);
+	} catch {
+		return new Set();
+	}
+}
+
+/**
+ * A new message joins the notification of its group that is still open. What
+ * was read since is not counted again, and the other groups drop theirs.
+ */
 async function show(message) {
-	const open = await self.registration.getNotifications({
-		tag: `titan-${message.group}`,
-	});
-	const ids = [...new Set([...open.flatMap(idsOf), ...message.ids])];
+	const tag = `titan-${message.group}`;
+	const open = await self.registration.getNotifications();
+	const same = open.filter((shown) => shown.tag === tag);
+	const others = open.filter((shown) => shown.tag !== tag);
+	const read = await readOf([...same, ...others].flatMap(idsOf));
+	const before = same.flatMap(idsOf).filter((id) => !read.has(id));
+	const ids = [...new Set([...before, ...message.ids])];
 	await display({ ...message, ids: ids.slice(-MAX_IDS) }, false);
+	await Promise.all(others.map((shown) => dropRead(shown, read)));
 }
 
 async function dropRead(notification, read) {

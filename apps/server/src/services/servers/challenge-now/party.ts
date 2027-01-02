@@ -6,18 +6,15 @@ import { playedMapName } from "@hype/contracts/map-names";
 import { type mongoose, ServerQueueModel } from "@hype/db";
 import { withTransaction } from "@hype/db/lib/tx";
 
-import { notify } from "../../core/notifications";
 import { askReadyAgain, partyMembers } from "../party/play";
 import { writePlaces } from "../party/queue-rows";
 import { tellReady } from "../party/ready-notice";
 import type { PartyPlayer } from "../party/rules";
+import { tellPlace } from "../place-notice";
 import { mostSeats } from "../queue/world";
 import type { WorldServer } from "./world";
 
 type ObjectId = mongoose.Types.ObjectId;
-
-/** Website, bell and push: with the party invites' switch (push/prefs.ts). */
-export const CHALLENGE_NOTICE_TYPE = "servers.challenge";
 
 interface Going {
 	matchId: string;
@@ -105,15 +102,17 @@ export async function bringParty(
 	);
 	await Promise.all(
 		members.map((member) =>
-			notify({
-				category: "activity",
-				href: `/servers/${server.id}`,
-				message: `${title} is on at ${server.name}. Join your party there.`,
-				recipientId: member.userId,
-				senderId: userId,
-				title: "Your party's server is ready",
-				type: CHALLENGE_NOTICE_TYPE,
-			})
+			tellPlace(
+				{
+					matchId,
+					partyLeaderId: userId,
+					recipientId: member.userId,
+					server,
+					title,
+					until: reservedUntil,
+				},
+				now
+			)
 		)
 	);
 }

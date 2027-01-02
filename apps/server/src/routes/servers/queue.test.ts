@@ -14,6 +14,7 @@ import {
 
 const {
 	GameServerModel,
+	NotificationModel,
 	PartyModel,
 	ProfileModel,
 	ServerLiveModel,
@@ -37,6 +38,7 @@ beforeEach(async () => {
 	clearCache();
 	await Promise.all([
 		GameServerModel.deleteMany({}),
+		NotificationModel.deleteMany({}),
 		PartyModel.deleteMany({}),
 		ServerLiveModel.deleteMany({}),
 		ServerQueueModel.deleteMany({}),
@@ -254,6 +256,84 @@ describe("connecting", () => {
 		expect(await join(two, id)).toMatchObject({ needed: 1, state: "waiting" });
 		// They open the site again: that completes the game.
 		expect((await check(one)).state).toBe("matched");
+	});
+});
+
+describe("the notice of a match (#1532)", () => {
+	const notices = () =>
+		NotificationModel.find({ type: "servers.challenge" }).lean();
+	const told = async () =>
+		(await notices()).map((one) => String(one.recipientId)).sort();
+
+	test("who waited is told, not the one whose press made the match", async () => {
+		const id = await makeServer(strangers(2));
+		const [one, two, three] = users as [TestUser, TestUser, TestUser];
+		await joinAll([one, two], id);
+		expect(await told()).toEqual([]);
+		expect((await join(three, id)).state).toBe("matched");
+		expect(await told()).toEqual([one.id, two.id].sort());
+		const [notice] = await notices();
+		expect(notice?.message).toStartWith("Dustbowl is on at ");
+		expect(notice).toMatchObject({
+			message: expect.stringContaining("kept for 4 minutes"),
+			payload: { href: `/servers/${id}` },
+			read: false,
+			title: "Your server is ready",
+		});
+	});
+
+	test("a seat got by the page's own question is told too", async () => {
+		const id = await makeServer(strangers(6), 6);
+		const [one] = users as [TestUser];
+		expect((await join(one, id)).state).toBe("waiting");
+		await live(id, strangers(5), 6);
+		expect((await check(one)).state).toBe("matched");
+		await check(one);
+		expect(await told()).toEqual([one.id]);
+	});
+
+	test("who plays on another server of ours is told there", async () => {
+		const id = await makeServer(strangers(6), 6);
+		const [one] = users as [TestUser];
+		await makeServer([one.steamId]);
+		await join(one, id);
+		await live(id, strangers(5), 6);
+		expect((await check(one)).state).toBe("matched");
+		expect(await told()).toEqual([]);
+	});
+
+	test("goes away once the place is used, given back or lost", async () => {
+		const id = await makeServer(strangers(2));
+		const [one, two, three, four] = users as [
+			TestUser,
+			TestUser,
+			TestUser,
+			TestUser,
+		];
+		await joinAll([one, two, three, four], id);
+		const unread = async () =>
+			(await notices())
+				.filter((notice) => !notice.read)
+				.map((notice) => String(notice.recipientId))
+				.sort();
+		expect(await unread()).toEqual([one.id, two.id].sort());
+		await live(id, [...strangers(2), one.steamId]);
+		expect((await check(one)).state).toBe("arrived");
+		expect(await unread()).toEqual([two.id]);
+		await leave(two);
+		expect(await unread()).toEqual([]);
+	});
+
+	test("the server went down: the notice of it goes away", async () => {
+		const id = await makeServer(strangers(6), 6);
+		const [one] = users as [TestUser];
+		await join(one, id);
+		await live(id, strangers(5), 6);
+		await check(one);
+		await ServerLiveModel.deleteMany({});
+		clearCache();
+		expect((await check(one)).state).toBe("waiting");
+		expect((await notices()).map((notice) => notice.read)).toEqual([true]);
 	});
 });
 

@@ -25,6 +25,7 @@ import { tellAfter } from "../interested/fill";
 import { findPlace } from "../interested/places";
 import { askReadyAgain, partyPlays, partyToPlay } from "../party/play";
 import { dropOldPlaces, WAITING, writePlaces } from "../party/queue-rows";
+import { placeOver } from "../place-notice";
 import { tellMatched } from "./notices";
 import {
 	alreadyPlaying,
@@ -52,6 +53,7 @@ export interface QueuePlayer {
 
 interface StoredRow extends QueueRow {
 	title: string;
+	userId: ObjectId;
 }
 
 const IDLE: ServerQueueState = {
@@ -106,6 +108,7 @@ async function loadRows(
 		serverIds: row.serverIds.map(String),
 		steamId: row.steamId,
 		title: row.title,
+		userId: row.userId,
 	}));
 }
 
@@ -124,8 +127,13 @@ async function ensureLock(): Promise<void> {
 	}
 }
 
-/** Gives everybody who can go a place on a server. One matching at a time. */
-async function matchWaiting(servers: Servers, now: Date): Promise<void> {
+// Gives everybody who can go a place on a server. One matching at a time.
+// `pressedBy` joined with this very request and needs no notice.
+async function matchWaiting(
+	servers: Servers,
+	pressedBy: string | null,
+	now: Date
+): Promise<void> {
 	// Most checks match nobody: they read once and take no lock.
 	const before = await loadRows();
 	if (planMatches(servers, before, now).length === 0) {
@@ -179,7 +187,7 @@ async function matchWaiting(servers: Servers, now: Date): Promise<void> {
 			),
 		]);
 		const until = new Date(now.getTime() + QUEUE_RESERVE_MS);
-		await tellMatched(servers, before, made, until, now);
+		await tellMatched(servers, before, made, pressedBy, until, now);
 		logEvent("info", {
 			action: "servers.queue.match",
 			matches: made.map(({ matchId, serverId, steamIds }) => ({
@@ -264,6 +272,7 @@ async function finish(
 		matchId: row.matchId,
 		userId: player.userId,
 	});
+	await placeOver(row.matchId, [player.userId]);
 	logEvent("info", {
 		action: `servers.queue.${state}`,
 		matchId: row.matchId,
@@ -282,13 +291,16 @@ async function requeue(
 	row: StoredRow,
 	server: QueueServer | undefined
 ): Promise<void> {
-	await ServerQueueModel.updateMany(
-		{
-			matchId: row.matchId,
-			steamId: { $nin: [...(server?.playing ?? [])] },
-			...(row.partyId ? { partyId: row.partyId } : { userId: player.userId }),
-		},
-		{ $set: WAITING }
+	const theirs = {
+		matchId: row.matchId,
+		steamId: { $nin: [...(server?.playing ?? [])] },
+		...(row.partyId ? { partyId: row.partyId } : { userId: player.userId }),
+	};
+	const back = await ServerQueueModel.find(theirs).select("userId").lean();
+	await ServerQueueModel.updateMany(theirs, { $set: WAITING });
+	await placeOver(
+		row.matchId,
+		back.map(({ userId }) => userId)
 	);
 	logEvent("info", {
 		// The same request may match them again and take over `action`.
@@ -322,10 +334,11 @@ async function endOfPlace(
 	return null;
 }
 
-/** The open page's question: keeps the place, matches, answers. */
+/** The page asks: keeps the place, matches, answers. `pressed`: has just joined. */
 export async function checkQueue(
 	player: QueuePlayer,
-	now = new Date()
+	now = new Date(),
+	pressed = false
 ): Promise<ServerQueueState> {
 	const { steamId, userId } = player;
 	const seen = await ServerQueueModel.updateOne(
@@ -356,7 +369,7 @@ export async function checkQueue(
 	if (ended) {
 		return ended;
 	}
-	await matchWaiting(servers, now);
+	await matchWaiting(servers, pressed ? steamId : null, now);
 	const after = await loadRows();
 	// The party got its places here: they wait for nobody any more.
 	if (joined && !after.some((one) => one.steamId === steamId)) {
@@ -439,7 +452,7 @@ export async function joinQueue(
 	);
 	await partyPlays(party, key, now);
 	await tellAfter(key, now);
-	return await checkQueue(player, now);
+	return await checkQueue(player, now, true);
 }
 
 /**
@@ -473,6 +486,7 @@ export async function leaveQueue(
 		await ServerQueueModel.deleteMany({ matchId: null, partyId: own.partyId });
 	}
 	if (row) {
+		await placeOver(row.matchId, [userId]);
 		logEvent("info", {
 			action: "servers.queue.leave",
 			matchId: row.matchId ?? null,
