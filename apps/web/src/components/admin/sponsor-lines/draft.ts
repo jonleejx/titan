@@ -32,6 +32,9 @@ export interface SponsorDraft {
 
 export const SURFACE_LABELS: Record<SponsorSurface, string> = {
 	game: "In-game chat",
+	home: "Home page",
+	play: "Server list",
+	sidebar: "Sidebar",
 	site: "Chat page",
 };
 

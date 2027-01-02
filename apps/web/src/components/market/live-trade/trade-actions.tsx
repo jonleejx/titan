@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/core/confirm-button";
 import { SideWords } from "@/components/market/side-words";
 import { measureBottomBar } from "@/components/site/bottom-bar";
+import { isStillAsked } from "./table-press";
 import { statusLine } from "./table-view";
 import { UrgentNotices, urgentKey } from "./trade-notices";
 import type { Swap } from "./trade-safety";
@@ -86,7 +87,8 @@ export function TradeActions({
 	trade: TradeState;
 }) {
 	const [emptyError, setEmptyError] = useState(false);
-	const [askSwap, setAskSwap] = useState(false);
+	// The table version the swap question was asked about.
+	const [asked, setAsked] = useState<number | null>(null);
 	const [folded, setFolded] = useState<string | null>(null);
 	const notice = urgentKey(trade, session);
 	const { you } = session;
@@ -96,6 +98,7 @@ export function TradeActions({
 	const can = allowed(trade, you, now);
 	const review = trade.phase === "review";
 	const showError = emptyError && isEmptyTrade(trade);
+	const askSwap = isStillAsked(asked, trade.version);
 
 	// Ready turns into "Not ready", then into Confirm: when the button that
 	// had focus is replaced, the new main button takes it (not <body>).
@@ -121,7 +124,7 @@ export function TradeActions({
 		}
 		setEmptyError(false);
 		if (swaps.length > 0) {
-			setAskSwap(true);
+			setAsked(trade.version);
 			return;
 		}
 		onAction({ type: "ready" });
@@ -223,8 +226,13 @@ export function TradeActions({
 				confirmLabel="Ready anyway"
 				description={`${partner} replaced an item with one that looks like it after you pressed Ready. Read the swap notice first. Press Ready only if you want the new item.`}
 				destructive
-				onConfirm={() => onAction({ type: "ready" })}
-				onOpenChange={setAskSwap}
+				onConfirm={() => {
+					// A press while the window closes is for the old table.
+					if (askSwap) {
+						onAction({ type: "ready" });
+					}
+				}}
+				onOpenChange={(open) => setAsked(open ? trade.version : null)}
 				open={askSwap}
 				title="Ready with the swapped item?"
 			/>

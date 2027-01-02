@@ -4,6 +4,7 @@ import { describe, expect, test } from "bun:test";
 import { createAttemptKeys } from "@/lib/attempt-keys";
 
 import {
+	isStillAsked,
 	type Press,
 	pressAnswered,
 	pressFailed,
@@ -17,6 +18,14 @@ const takeOff: Press = {
 };
 const line: Press = { body: { text: "hi" }, key: "line-1", to: "messages" };
 const LOST = new TypeError("Failed to fetch");
+
+describe("a question about the table", () => {
+	test("closes once the table changes", () => {
+		expect(isStillAsked(null, 4)).toBe(false);
+		expect(isStillAsked(4, 4)).toBe(true);
+		expect(isStillAsked(4, 5)).toBe(false);
+	});
+});
 
 describe("a press at the trade table", () => {
 	test("goes out with the same key after a lost answer", () => {

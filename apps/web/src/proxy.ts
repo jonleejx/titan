@@ -59,6 +59,9 @@ const HAS_HTTPS = ENV.NEXT_PUBLIC_APP_URL.startsWith("https:");
 /** The page the game servers open when a player joins (app/(ingame)/welcome). */
 const JOIN_PAGE = "/welcome";
 
+/** The page that plays an ad for gems (#678): its policy lets ad hosts in. */
+const ADS_PAGE = "/bank/ads";
+
 /**
  * The request id for this hop: the client's `X-Request-Id` only when it is a
  * short opaque token (else a fresh one). Pages forward it to the API from
@@ -405,6 +408,7 @@ export async function proxy(request: NextRequest) {
 	const plainHtml = !isDev && ingame && pathname === JOIN_PAGE;
 	const nonce = btoa(crypto.randomUUID());
 	const csp = buildCsp(nonce, {
+		ads: pathname === ADS_PAGE,
 		dev: isDev,
 		https: HAS_HTTPS,
 		ownScripts: !plainHtml,

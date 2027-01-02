@@ -21,6 +21,8 @@ export interface FigureDraft {
 	opened: string;
 	payer: string;
 	place: string;
+	/** How often the network was asked for an ad. */
+	requests: string;
 	shown: string;
 	source: AdFigureSource;
 }
@@ -77,6 +79,7 @@ export function figureDraftOf(
 			opened: "",
 			payer: "",
 			place: "web",
+			requests: "",
 			shown: "",
 			source: "slot",
 		};
@@ -88,14 +91,18 @@ export function figureDraftOf(
 		opened: typedCount(figure.opened),
 		payer: figure.payer,
 		place: figure.place,
+		requests: typedCount(figure.requests),
 		shown: typedCount(figure.shown),
 		source: figure.source,
 	};
 }
 
 const HOME: Record<AdFigureSource, string> = {
+	home: "web",
 	line: "game",
 	message: "web",
+	play: "web",
+	sidebar: "web",
 	slot: "web",
 };
 
@@ -110,7 +117,7 @@ export const withSource = (
 });
 
 export type FigureErrors = Partial<
-	Record<"day" | "money" | "opened" | "payer" | "shown", string>
+	Record<"day" | "money" | "opened" | "payer" | "requests" | "shown", string>
 >;
 
 const BAD_COUNT = "Use a whole number, such as 1234.";
@@ -133,7 +140,7 @@ function moneyError(draft: FigureDraft): string | undefined {
 	if (draft.source !== "slot") {
 		return "Fill in what was earned.";
 	}
-	return draft.shown.trim() || draft.opened.trim()
+	return [draft.opened, draft.requests, draft.shown].some((text) => text.trim())
 		? undefined
 		: "Fill in at least one number.";
 }
@@ -151,6 +158,7 @@ export function figureErrors(
 		money: moneyError(draft),
 		opened: countError(draft.opened),
 		payer: draft.payer.trim() ? undefined : "Fill in who paid.",
+		requests: countError(draft.requests),
 		shown: countError(draft.shown),
 	};
 }
@@ -166,6 +174,7 @@ export function figureInputOf(draft: FigureDraft): AdFigureInput | null {
 		opened: slot ? parseCount(draft.opened) : null,
 		payer: draft.payer,
 		place: draft.place,
+		requests: slot ? parseCount(draft.requests) : null,
 		shown: slot ? parseCount(draft.shown) : null,
 		source: draft.source,
 	});

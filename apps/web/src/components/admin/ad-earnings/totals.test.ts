@@ -10,6 +10,7 @@ const row = (patch: Partial<AdEarningsRow>): AdEarningsRow => ({
 	opened: null,
 	payer: null,
 	place: "web",
+	requests: null,
 	shown: null,
 	source: "slot",
 	...patch,
@@ -20,6 +21,7 @@ describe("totalsOf", () => {
 		expect(totalsOf([])).toEqual({
 			earned: { missing: 0, value: null },
 			opened: { missing: 0, value: null },
+			requests: { missing: 0, value: null },
 			shown: { missing: 0, value: null },
 		});
 	});
@@ -93,5 +95,7 @@ test("missingText says why a number is not there", () => {
 	expect(missingText("line", "opened")).toBe("Cannot be counted");
 	expect(missingText("server", "shown")).toBe("Does not apply");
 	expect(missingText("slot", "shown")).toBe("Not known");
+	expect(missingText("slot", "requests")).toBe("Not known");
+	expect(missingText("home", "requests")).toBe("Does not apply");
 	expect(missingText("message", "earned")).toBe("Not known");
 });

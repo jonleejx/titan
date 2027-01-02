@@ -267,6 +267,7 @@ export const NAV_MESSAGES: readonly string[] = [
 	"Updates",
 	"Version {version}",
 	"Votes",
+	"Watch an ad",
 	"We are Titan",
 	"Weapon balance votes",
 	"Weapon votes",

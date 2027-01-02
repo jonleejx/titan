@@ -3,6 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import type {
 	SponsorSlot,
+	SponsorSlots,
 	StaffSponsorLine,
 } from "@hype/contracts/sponsor-lines";
 import { ProfileModel, UserModel } from "@hype/db";
@@ -20,7 +21,7 @@ const booking = () => ({
 	price: "Example price",
 	sponsor: "Example",
 	startsAt: new Date(Date.now() - DAY_MS).toISOString(),
-	surfaces: ["site"],
+	surfaces: ["site", "home"],
 	text: "Example text.",
 });
 
@@ -60,6 +61,14 @@ describe("sponsor lines", () => {
 			{ steamId: player.steamId },
 			{ plusUntil: null }
 		);
+
+		// The page places answer everyone the same, signed in or not.
+		const res = await call("GET", "/api/chat/sponsor/slots");
+		expect(res.headers.get("cache-control")).toContain("public");
+		expect(await res.json()).toMatchObject({
+			home: { id },
+			play: null,
+		} satisfies { home: Partial<SponsorSlots["home"]>; play: null });
 
 		const removed = await call("POST", `${PATH}/${id}/remove`, {
 			body: { reason: "Breaks the rules" },

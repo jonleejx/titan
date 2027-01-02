@@ -4,6 +4,7 @@ import {
 	BadgePercentIcon,
 	BriefcaseBusinessIcon,
 	CalendarCheckIcon,
+	CirclePlayIcon,
 	CirclePlusIcon,
 	CrosshairIcon,
 	CrownIcon,
@@ -283,6 +284,15 @@ export const economyNavGroup: NavGroup = {
 					href: "/bank/coloured-gems",
 					icon: GemIcon,
 					title: "Coloured gems",
+				},
+				{
+					// Ads for gems (#678): off until the switch and its settings are on.
+					adultOnly: true,
+					auth: true,
+					flag: "rewardedAds",
+					href: "/bank/ads",
+					icon: CirclePlayIcon,
+					title: "Watch an ad",
 				},
 				{
 					auth: true,

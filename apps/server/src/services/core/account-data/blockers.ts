@@ -35,6 +35,12 @@ import {
 
 import { CHARGING_SUBSCRIPTION } from "../../commerce/staff-perk";
 
+/** Also a paused one: it charges again when it resumes, even by itself. */
+const CHARGES_LATER = {
+	...CHARGING_SUBSCRIPTION,
+	status: { $in: [...CHARGING_SUBSCRIPTION.status.$in, "paused"] },
+};
+
 export interface BlockerSubject {
 	role: string | null | undefined;
 	userId: string;
@@ -84,7 +90,7 @@ export async function getBlockers(
 		}),
 		MarketBuyOrderModel.countDocuments({ status: "open", userId }),
 		// Also one whose last payment was refused: the card is tried again.
-		PlusSubscriptionModel.countDocuments({ ...CHARGING_SUBSCRIPTION, userId }),
+		PlusSubscriptionModel.countDocuments({ ...CHARGES_LATER, userId }),
 		GuildModel.countDocuments({ ownerId: userId }),
 		FactionModel.countDocuments({ ownerId: userId }),
 		CoinflipModel.countDocuments({ ended: false, hostId: userId }),

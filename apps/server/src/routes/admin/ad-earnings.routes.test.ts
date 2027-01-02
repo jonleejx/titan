@@ -22,6 +22,7 @@ const figure = (): AdFigureInput => ({
 	opened: 4,
 	payer: "Example network",
 	place: "launcher",
+	requests: 1000,
 	shown: 900,
 	source: "slot",
 });
@@ -33,7 +34,7 @@ const read = async () => {
 };
 
 describe("ad earnings", () => {
-	test("the chat page's counts reach the page", async () => {
+	test("a page's counts reach the page", async () => {
 		const player = await makeUser("user");
 		await UserModel.updateOne({ _id: player.id }, { ageBracket: "18plus" });
 		const line = await SponsorLineModel.create({
@@ -45,11 +46,14 @@ describe("ad earnings", () => {
 			sponsor: "Example",
 			startsAt: new Date(Date.now() - DAY_MS),
 			status: "approved",
-			surfaces: ["site"],
+			surfaces: ["site", "home"],
 			text: "Example text.",
 		});
-		const count = async (kind: string, user?: typeof player) =>
-			await call("POST", COUNT, { body: { id: String(line._id), kind }, user });
+		const count = async (kind: string, user?: typeof player, where = {}) =>
+			await call("POST", COUNT, {
+				body: { id: String(line._id), kind, ...where },
+				user,
+			});
 
 		expect((await count("shown")).status).toBe(401);
 		expect((await count("bought", player)).status).toBe(400);
@@ -60,13 +64,21 @@ describe("ad earnings", () => {
 			expect(await res.json()).toEqual({ counted: true });
 		}
 
+		const home = { place: "launcher", surface: "home" };
+		const counted = await count("shown", player, home);
+		expect(await counted.json()).toEqual({ counted: true });
+		const elsewhere = await count("shown", player, { surface: "play" });
+		expect(await elsewhere.json()).toEqual({ counted: false });
+		const odd = await count("shown", player, { surface: "game" });
+		expect(odd.status).toBe(400);
+
 		const { bookings, rows } = await read();
 		const sums = rows.filter((row) => row.source === "message");
 		expect(sums.reduce((sum, row) => sum + (row.shown ?? 0), 0)).toBe(1);
 		expect(sums.reduce((sum, row) => sum + (row.opened ?? 0), 0)).toBe(1);
 		expect(bookings[0]).toMatchObject({
-			shown: { game: null, site: 1 },
-			siteOpened: 1,
+			opened: { home: 0, site: 1 },
+			shown: { game: null, home: 1, play: null, site: 1 },
 		});
 	});
 

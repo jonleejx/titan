@@ -79,6 +79,22 @@ describe("the page policy", () => {
 		]);
 	});
 
+	// #678: an ad brings hosts nobody can list, on its own page only.
+	test("opens up for ads on their page only, and never for scripts", () => {
+		const opened = ["connect-src", "font-src", "frame-src", "style-src"];
+		for (const directive of opened) {
+			expect(sources(buildCsp("nonce"), directive)).not.toContain("https:");
+			expect(sources(buildCsp("nonce", { ads: true }), directive)).toContain(
+				"https:"
+			);
+		}
+		for (const directive of ["script-src", "default-src", "form-action"]) {
+			expect(sources(buildCsp("nonce", { ads: true }), directive)).toEqual(
+				sources(buildCsp("nonce"), directive)
+			);
+		}
+	});
+
 	test("keeps blob: out of scripts and frames", () => {
 		const policy = buildCsp("nonce");
 		expect(sources(policy, "script-src")).not.toContain("blob:");

@@ -347,6 +347,11 @@ const SECTIONS: LegalDocSection[] = [
 							"When you view a page with a video or image that a user or staff member embedded, it loads from that provider's own site, which receives your IP address and browser string.",
 							"Showing embedded videos and images",
 						],
+						[
+							"ayeT-Studios, its consent banner and its advertisers",
+							"Only when you press Watch an ad in the Bank: your IP address, your browser string, your Titan account number, a number for that ad and your answer to the consent banner. They tell us when you finished the ad.",
+							"Ads you choose to watch for gems",
+						],
 					]}
 				/>
 			</>
@@ -401,8 +406,10 @@ const SECTIONS: LegalDocSection[] = [
 				<p>
 					The Plausible analytics script sets no cookies and writes nothing to
 					your browser's storage. It only reads one local storage flag,
-					plausible_ignore, which turns it off when set to true. We use no
-					advertising cookies.
+					plausible_ignore, which turns it off when set to true. We set no
+					advertising cookies. When you press Watch an ad in the Bank, a banner
+					asks for your choices first, and the ad companies may then set their
+					own cookies.
 				</p>
 				<p>
 					A video embedded in a post loads from the provider's own site

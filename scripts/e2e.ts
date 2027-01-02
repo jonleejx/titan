@@ -141,10 +141,12 @@ const env: Record<string, string> = {
 				USESEND_URL: "http://127.0.0.1:9",
 			}
 		: {}),
-	// The card walk (#1566) reads the receipt: polar.spec.ts listens there.
+	// The card walk (#1566) reads the receipt: polar.spec.ts listens there. It
+	// stays on Polar's sandbox, whatever the caller's own setting is.
 	...(process.env.E2E_POLAR === "1"
 		? {
 				EMAIL_FROM: "Titan <no-reply@mail.example>",
+				POLAR_SERVER: "sandbox",
 				USESEND_API_KEY: mailKey,
 				USESEND_URL: "http://127.0.0.1:3199",
 			}

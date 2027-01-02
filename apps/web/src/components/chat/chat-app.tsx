@@ -4,12 +4,13 @@ import { GLOBAL_CHANNEL } from "@hype/contracts/chat-limits";
 import type { SponsorLine } from "@hype/contracts/sponsor-lines";
 import { Button } from "@hype/ui/components/button";
 
+import { SponsorCard } from "@/components/sponsor/sponsor-card";
+import { useSponsorLine } from "@/components/sponsor/use-sponsor-line";
+
 import { ChannelView } from "./channel-view";
 import { ChatPrompt } from "./chat-prompt";
 import { openChannel, useOpenChannel } from "./open-channel";
-import { SponsorSlot } from "./sponsor-line";
 import { findChannel, useChatChannels } from "./use-chat-channels";
-import { useSponsorLine } from "./use-sponsor-line";
 
 /**
  * The chat page beside the list (chat-shell.tsx): the open channel, or the
@@ -23,7 +24,10 @@ export function ChatApp({
 }) {
 	const activeId = useOpenChannel();
 	const channels = useChatChannels();
-	const sponsor = useSponsorLine(initialSponsor);
+	const sponsor = useSponsorLine({
+		initial: initialSponsor,
+		surface: "site",
+	});
 
 	if (!activeId) {
 		return (
@@ -44,8 +48,9 @@ export function ChatApp({
 	return (
 		<ChannelView
 			aboveComposer={
-				<SponsorSlot
+				<SponsorCard
 					line={sponsor.line}
+					look="chat"
 					onClose={sponsor.close}
 					onCount={sponsor.count}
 				/>

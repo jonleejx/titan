@@ -1,5 +1,6 @@
 // Public feature flag reads. Admins switch the registry flags with the admin
-// routes; the factions switch changes only with the server's environment,
+// routes, and `rewardedAds` reads as on only with the ad settings in place; the
+// factions switch changes only with the server's environment,
 // `hud` with TF2's HUD files on this server, `servers` with the game server
 // registry, `sleigh` with the calendar and `withdraw` with the trade bot's
 // settings.
@@ -16,6 +17,7 @@ import { featureOn } from "../../lib/feature-gate";
 import { type AppEnv, cacheFor } from "../../lib/http";
 import { describe } from "../../lib/route-meta";
 import { getFlags } from "../../services/core/flags";
+import { withRewardedAds } from "../../services/rewarded-ads/settings";
 import { serversLive } from "../../services/servers/servers-live";
 import { serverHudBase } from "../../services/tf2/hud/base";
 import { liveTradebotConfig } from "../../services/tradebot/config";
@@ -34,7 +36,7 @@ export const flagsRoutes = new Hono<AppEnv>()
 		}),
 		async (c) => {
 			cacheFor(c, 30);
-			return c.json(await getFlags());
+			return c.json(withRewardedAds(await getFlags()));
 		}
 	)
 	/**

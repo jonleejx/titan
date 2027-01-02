@@ -76,6 +76,10 @@ export function SwapRow({
 }) {
 	const was = items[swap.removed];
 	const now = items[swap.added];
+	const unproven =
+		now?.valueSource === "listing"
+			? " The price of the new one is only what a seller asks."
+			: " The new one has no market price.";
 	return (
 		<li className="flex flex-wrap items-center gap-x-3 gap-y-1">
 			<span className="flex items-center gap-2">
@@ -95,7 +99,7 @@ export function SwapRow({
 			<span className="basis-full text-muted-foreground text-xs">
 				{SWAP_TEXT[swap.reason]}
 				{swap.drop === null ? (
-					" The new one has no market price."
+					unproven
 				) : (
 					<>
 						{" "}

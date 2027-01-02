@@ -42,6 +42,7 @@ const figure: AdFigureInput = {
 	opened: null,
 	payer: "Example network",
 	place: "web",
+	requests: 1000,
 	shown: 900,
 	source: "slot",
 };
@@ -121,7 +122,7 @@ describe("adEarnings", () => {
 			sponsor: "Example",
 			startsAt: daysOn(-1),
 			status: "approved",
-			surfaces: ["game", "site"],
+			surfaces: ["game", "site", "home"],
 			text: "Example text.",
 		});
 		const lineId = String(line._id);
@@ -139,6 +140,7 @@ describe("adEarnings", () => {
 				opened: null,
 				payer: null,
 				place,
+				requests: null,
 				shown: 2,
 				source: "line",
 			},
@@ -146,10 +148,21 @@ describe("adEarnings", () => {
 		expect(page.bookings).toHaveLength(1);
 		expect(page.bookings[0]).toMatchObject({
 			id: lineId,
+			opened: { home: null, play: null, sidebar: null, site: null },
 			price: "20 a week",
-			shown: { game: 2, site: null },
-			siteOpened: null,
+			shown: { game: 2, home: null, play: null, sidebar: null, site: null },
 			state: "live",
+		});
+
+		// A page place counts on the website and in the launcher, one sum a line.
+		const home = { lineId, source: "home" } as const;
+		await countAd({ ...home, kind: "shown", place: "web" }, NOW);
+		await countAd({ ...home, kind: "shown", place: "launcher" }, NOW);
+		await countAd({ ...home, kind: "opened", place: "launcher" }, NOW);
+		const [booking] = (await adEarnings(7, NOW)).bookings;
+		expect(booking).toMatchObject({
+			opened: { home: 1, play: null },
+			shown: { game: 2, home: 2, play: null },
 		});
 	});
 

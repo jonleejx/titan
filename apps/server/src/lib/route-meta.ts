@@ -51,11 +51,17 @@ export interface RouteDescription {
  * `session` (Better Auth cookie), `bearer` (a machine token: jobs secret, CI /
  * Discord / RSS tokens, trade bot), `gameServer` (a game server's API token,
  * `routes/game/auth.ts`), `app` (a registered app's own token, /api/v1),
- * `partner` (a partner server's signed request) or `github` (GitHub's webhook
- * signature).
+ * `partner` (a partner server's signed request), `github` (GitHub's webhook
+ * signature) or `adNetwork` (the signature of a finished rewarded ad).
  */
 export type SecurityScheme =
-	"app" | "bearer" | "gameServer" | "github" | "partner" | "session";
+	| "adNetwork"
+	| "app"
+	| "bearer"
+	| "gameServer"
+	| "github"
+	| "partner"
+	| "session";
 
 /** Never empty: an empty `security` list tells a reader "no sign-in needed". */
 export type SecuritySchemes = [SecurityScheme, ...SecurityScheme[]];

@@ -192,6 +192,18 @@ export function lookAlike(a: TradeItem, b: TradeItem): SwapReason | null {
 }
 
 /**
+ * How much less the new item is worth, or null when nobody can tell. A higher
+ * asking price counts as unknown: anybody can ask anything.
+ */
+function provenDrop(removed: TradeItem, added: TradeItem): number | null {
+	if (removed.value === null || added.value === null) {
+		return null;
+	}
+	const drop = removed.value - added.value;
+	return drop <= 0 && added.valueSource === "listing" ? null : drop;
+}
+
+/**
  * Items that left the table since `before` and were replaced by a
  * look-alike that is not clearly worth more: the classic quick-switch.
  * A swap for a pricier look-alike is not reported.
@@ -215,10 +227,7 @@ export function findSwaps(
 			if (!(added && reason)) {
 				continue;
 			}
-			const drop =
-				removed.value === null || added.value === null
-					? null
-					: removed.value - added.value;
+			const drop = provenDrop(removed, added);
 			if (drop !== null && drop <= 0) {
 				continue;
 			}

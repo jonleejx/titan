@@ -53,6 +53,10 @@ const ITEMS: Record<string, TradeItem> = Object.fromEntries(
 			...item("asked", "Plain Hat", "Common", 90_000),
 			valueSource: "listing" as const,
 		},
+		{
+			...item("show-asked", "Showstopper", "Common", 90_000, "show.png"),
+			valueSource: "listing" as const,
+		},
 	].map((entry) => [entry.inventoryItemId, entry])
 );
 
@@ -203,6 +207,13 @@ describe("look-alike swaps", () => {
 		const swaps = findSwaps(offer(["show"]), offer(["twin"]), ITEMS);
 		expect(swaps).toEqual([
 			{ added: "twin", drop: null, reason: "same_picture", removed: "show" },
+		]);
+	});
+
+	test("a high asking price does not hide a look-alike swap", () => {
+		const swaps = findSwaps(offer(["show"]), offer(["show-asked"]), ITEMS);
+		expect(swaps).toEqual([
+			{ added: "show-asked", drop: null, reason: "same_name", removed: "show" },
 		]);
 	});
 

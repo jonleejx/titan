@@ -32,6 +32,7 @@ const orderPayload = z.object({
 		})
 		.nullish(),
 	subscription_id: maybeText,
+	subtotal_amount: z.number().nullish(),
 	total_amount: z.number(),
 });
 
@@ -74,6 +75,8 @@ export function toPolarOrder(data: unknown) {
 				}
 			: null,
 		subscriptionId: order.subscription_id ?? null,
+		/** The price before discounts, with the tax in it where the price holds it. */
+		subtotalAmount: order.subtotal_amount ?? null,
 		totalAmount: order.total_amount,
 	};
 }

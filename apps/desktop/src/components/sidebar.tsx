@@ -12,6 +12,7 @@ import { PlayButton } from "./play-button";
 import { SidebarAccount } from "./sidebar-account";
 import { SidebarNav } from "./sidebar-nav";
 import { SidebarResizeHandle } from "./sidebar-resize-handle";
+import { SponsorSlotLazy } from "./sponsor-lazy";
 
 /** The launcher's own pages; the sidebar's list is lib/sidebar-items.ts. */
 export const PAGES = [
@@ -44,8 +45,8 @@ const SIDEBAR_TOP: Record<CaptionMode, string> = {
 };
 
 /**
- * The left rail: brand, navigation, what downloads now (#1928), PLAY with its
- * menu (#1505) and the account.
+ * The left rail: brand, navigation, what downloads now (#1928), a sponsor's
+ * line when one is booked (#953), PLAY with its menu (#1505) and the account.
  * Resizable by its right edge; under 14.5rem (232 px, its narrow end) the
  * play block tightens so every label still fits on one line. In a window
  * under 768 px it is a rail of icons with their names as tooltips (#736),
@@ -104,6 +105,7 @@ export function Sidebar({
 				className={cn("space-y-3 p-4", rail ? "px-3" : "@max-[14.5rem]:px-3")}
 			>
 				<SidebarDownload onOpen={() => onNavigate("downloads")} rail={rail} />
+				{rail ? null : <SponsorSlotLazy surface="sidebar" />}
 				<PlayButton
 					onServers={() => onNavigate(SERVERS_PLACE)}
 					rail={rail}

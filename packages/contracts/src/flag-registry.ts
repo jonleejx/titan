@@ -112,6 +112,12 @@ export const FEATURE_FLAGS = {
 			"Live trading on /trading/live: two players sit at one table, put items, credits and gems on it, talk, and swap after both pressed Ready and Confirm. Off hides the pages and invites and refuses new presses; nothing on a table is held, so open tables just end.",
 		name: "Live trading",
 	},
+	rewardedAds: {
+		default: FEATURE_FLAG_DEFAULTS.rewardedAds,
+		description:
+			"Rewarded ads on /bank/ads (18+): a player watches an ad and gets 10 gems, at most 10 times a day and never while on a server. Shows only once all REWARDED_ADS_* settings are set, whatever this switch says.",
+		name: "Rewarded ads",
+	},
 	bingo: {
 		default: FEATURE_FLAG_DEFAULTS.bingo,
 		description:

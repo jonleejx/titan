@@ -21,6 +21,8 @@ const SERVER_DIR = join(WEB_DIR, "..", "server");
 const SHOTS = join(SCREENSHOT_DIR, "polar");
 const RUN = Date.now().toString(36);
 const ANSWER = /^answer=(.*)$/m;
+/** Nothing sold by card is a gift: no such word where a player pays. */
+export const DONATION = /\bdonat|\bsupporter/i;
 const PAID = /\/success\?/;
 const PORTAL = /sandbox\.polar\.sh\/.*portal/;
 const STRIPE = 'iframe[title="Secure payment input frame"]';
@@ -100,7 +102,8 @@ const READ_PAYMENTS = `
 	say({ payments, receipts, subscription });
 `;
 
-function inDatabase<T>(
+/** Runs `code` on the demo database; what it passes to `say` comes back. */
+export function inDatabase<T>(
 	key: string,
 	code: string,
 	extra: Record<string, string> = {}
@@ -209,10 +212,7 @@ interface Delivery {
 }
 
 /** The times Polar sent us `type` about `id`, newest first. */
-export async function deliveries(
-	type: string,
-	id: string
-): Promise<Delivery[]> {
+async function deliveries(type: string, id: string): Promise<Delivery[]> {
 	const { items } = await polar<{ items: Delivery[] }>(
 		"GET",
 		`/webhooks/deliveries?endpoint_id=${process.env.POLAR_E2E_ENDPOINT}&limit=100`
@@ -222,6 +222,39 @@ export async function deliveries(
 			item.webhook_event.type === type &&
 			item.webhook_event.payload?.includes(id)
 	);
+}
+
+/** Every message of Polar about `id` got a good answer, at the first try. */
+export async function expectAnswered(types: readonly string[], id: string) {
+	const sent = await Promise.all(types.map((type) => deliveries(type, id)));
+	for (const [index, tries] of sent.entries()) {
+		expect(tries.length, types[index]).toBeGreaterThan(0);
+		expect(
+			tries.map(({ http_code, succeeded }) => ({ http_code, succeeded })),
+			types[index]
+		).toEqual(
+			tries.map(() => ({ http_code: expect.any(Number), succeeded: true }))
+		);
+	}
+}
+
+/**
+ * Polar sends its last `type` message about `id` once more. Done when that one
+ * got its answer, so what it did can be read.
+ */
+export async function redeliver(type: string, id: string) {
+	const answered = async () =>
+		(await deliveries(type, id)).filter(({ succeeded }) => succeeded);
+	const count = async () => (await answered()).length;
+	// Polar lists a message a moment after our answer to it.
+	await expect.poll(count, SOON).toBeGreaterThan(0);
+	const before = await answered();
+	const [last] = before;
+	if (!last) {
+		throw new Error(`Polar has no ${type} for ${id}`);
+	}
+	await polar("POST", `/webhooks/events/${last.webhook_event.id}/redeliver`);
+	await expect.poll(count, SOON).toBeGreaterThan(before.length);
 }
 
 /** Ends the running period in a moment, so that Polar renews. */
@@ -238,14 +271,14 @@ async function fillCard(frame: FrameLocator, number: string) {
 	await frame.getByLabel("Security code").fill("123");
 }
 
-/** /plus → Subscribe with card → Polar's payment page, not paid yet. */
-export async function openCheckout(player: Player) {
-	const { page } = player;
-	await page.goto("/plus");
-	const button = page.getByRole("button", {
-		exact: true,
-		name: "Subscribe with card",
-	});
+/** `name` on `path` → Polar's payment page, not paid yet. */
+export async function openCheckout(
+	{ page }: Player,
+	path: string,
+	name: string
+) {
+	await page.goto(path);
+	const button = page.getByRole("button", { exact: true, name });
 	// A press before the page has woken up does nothing: press until it asks.
 	await expect(async () => {
 		const asked = page.waitForRequest(/\/api\/commerce\/checkout$/, {
@@ -258,11 +291,13 @@ export async function openCheckout(player: Player) {
 	await expect(email).toBeVisible({ timeout: 60_000 });
 }
 
-/** Subscribes with a test card, and waits until Titan+ is on. */
-export async function subscribe(player: Player, country: string) {
-	const { page } = player;
-	await openCheckout(player);
-	await page.getByRole("textbox", { name: "Email" }).fill(player.email);
+/** Pays on the open payment page with a test card, back to /success. */
+export async function payByCard(
+	{ email, page }: Player,
+	country: string,
+	button: RegExp | string
+) {
+	await page.getByRole("textbox", { name: "Email" }).fill(email);
 	await page
 		.locator('select[autocomplete="billing country"]')
 		.selectOption(country);
@@ -270,10 +305,20 @@ export async function subscribe(player: Player, country: string) {
 	await page
 		.getByRole("textbox", { name: "Cardholder name" })
 		.fill("Test Player");
-	const pay = page.getByRole("button", { name: "Subscribe now" });
+	const pay = page.getByRole("button", { name: button });
 	await expect(pay).toBeEnabled({ timeout: 30_000 });
 	await pay.click();
 	await page.waitForURL(PAID, { timeout: 120_000 });
+}
+
+/** /plus → subscribes with a test card, and waits until Titan+ is on. */
+export async function subscribe(player: Player, country: string) {
+	await openCheckout(player, "/plus", "Subscribe with card");
+	// What the player reads on the payment page (#1566, step 3).
+	const body = player.page.locator("body");
+	await expect(body).toContainText("Titan+");
+	expect(await body.innerText()).not.toMatch(DONATION);
+	await payByCard(player, country, "Subscribe now");
 	await expect.poll(() => plusUntil(player), SOON).toBeGreaterThan(Date.now());
 }
 

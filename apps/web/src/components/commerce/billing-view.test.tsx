@@ -81,6 +81,29 @@ describe("the gem orders in Billing", () => {
 	});
 });
 
+describe("gems bought by card in Billing", () => {
+	test("Gems does not say that none were bought (#501)", () => {
+		const html = page({
+			payments: [
+				{
+					amountCents: 499,
+					createdAt: "2026-12-01T12:00:00.000Z",
+					currency: "USD",
+					id: "payment-1",
+					productName: "500 gems",
+					slug: "gem-pack",
+					status: "fulfilled",
+				},
+			],
+		});
+		expect(html).toContain("500 gems");
+		expect(html).toContain("$4.99");
+		expect(html).not.toContain("bought any gems yet");
+		expect(html).toContain("under Card payments");
+		expect(page({})).toContain("bought any gems yet");
+	});
+});
+
 describe("Titan+ in Billing", () => {
 	test("a free gift from staff is not a payment (#5952)", () => {
 		const row = rows();

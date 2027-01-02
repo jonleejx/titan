@@ -1,6 +1,10 @@
 "use client";
 
 import type { AdBooking, AdFigure } from "@hype/contracts/ad-earnings";
+import {
+	SPONSOR_SURFACES,
+	type SponsorSurface,
+} from "@hype/contracts/sponsor-lines";
 import { Button } from "@hype/ui/components/button";
 import { MegaphoneIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
@@ -13,20 +17,38 @@ import { formatUtcDate, formatViewerDateTime } from "@/lib/utc";
 import { StatusPill } from "../kit/status-pill";
 import { EmptyState } from "../kit/surface";
 import { Section } from "../shared";
+import { SURFACE_LABELS } from "../sponsor-lines/draft";
 import { SPONSOR_STATES } from "../sponsor-lines/states";
 import { SOURCE_LABELS } from "./totals";
 
 const PAGE = 20;
 
-function Count({ label, value }: { label: string; value: number | null }) {
+function PlaceCounts({
+	booking,
+	surface,
+}: {
+	booking: AdBooking;
+	surface: SponsorSurface;
+}) {
+	const shown = booking.shown[surface];
+	const opened = surface === "game" ? null : booking.opened[surface];
 	return (
 		<div>
-			<dt className="text-muted-foreground text-xs">{label}</dt>
+			<dt className="text-muted-foreground text-xs">
+				{SURFACE_LABELS[surface]}
+			</dt>
 			<dd className="tabular-nums">
-				{value === null ? (
+				{shown === null ? (
 					<span className="text-muted-foreground">None recorded</span>
 				) : (
-					<Num value={value} />
+					<>
+						Shown <Num value={shown} />
+					</>
+				)}
+				{opened === null ? null : (
+					<span className="block">
+						Opened <Num value={opened} />
+					</span>
 				)}
 			</dd>
 		</div>
@@ -52,10 +74,14 @@ export function Bookings({ bookings }: { bookings: readonly AdBooking[] }) {
 							</p>
 							<p>Agreed price: {booking.price}</p>
 						</div>
-						<dl className="grid grid-cols-3 gap-2 text-sm">
-							<Count label="Shown in game" value={booking.shown.game} />
-							<Count label="Shown on the site" value={booking.shown.site} />
-							<Count label="Opened on the site" value={booking.siteOpened} />
+						<dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-5">
+							{SPONSOR_SURFACES.map((surface) => (
+								<PlaceCounts
+									booking={booking}
+									key={surface}
+									surface={surface}
+								/>
+							))}
 						</dl>
 					</li>
 				);
@@ -72,6 +98,11 @@ function FigureNumbers({ figure }: { figure: AdFigure }) {
 					? "Earned not known"
 					: `Earned ${formatMoney(figure.cents / 100, figure.currency)}`}
 			</span>
+			{figure.requests === null ? null : (
+				<span>
+					Asked for <Num value={figure.requests} />
+				</span>
+			)}
 			{figure.shown === null ? null : (
 				<span>
 					Shown <Num value={figure.shown} />

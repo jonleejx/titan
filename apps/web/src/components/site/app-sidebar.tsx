@@ -1,15 +1,17 @@
 "use client";
 
+import type { SponsorLine } from "@hype/contracts/sponsor-lines";
 import { Button } from "@hype/ui/components/button";
 import { Sidebar } from "@hype/ui/components/sidebar/panel";
 import { useSidebar } from "@hype/ui/components/sidebar/provider";
 import { RotateCwIcon, XIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { Logo, LogoMark } from "@/components/site/logo";
 import { LoadingPart, SKULLET_BLOCK } from "@/components/site/skullet";
+import { SponsorSpotLazy } from "@/components/sponsor/sponsor-lazy";
 import { useMe } from "@/hooks/use-me";
 import { useCustomising } from "@/hooks/use-nav-layout";
 import { useRailKeptOpen } from "@/hooks/use-rail-kept-open";
@@ -100,6 +102,9 @@ function RailFooter({ onNavigate }: { onNavigate?: () => void }) {
 	return <SignedOutFooter onNavigate={onNavigate} />;
 }
 
+/** The sponsor line fades in with the last rows of the menu. */
+const LATE = { "--i": 6 } as CSSProperties;
+
 /**
  * Site navigation. From `md` up it is the rail: an icon column fixed to the
  * left edge that widens and fades its labels in on hover or keyboard focus.
@@ -109,7 +114,14 @@ function RailFooter({ onNavigate }: { onNavigate?: () => void }) {
  * Below `md` the same links, wallet and account open as a drawer from the
  * last button of the bottom bar (bottom-tabs.tsx), on that button's side.
  */
-export function AppSidebar({ keptOpen = false }: { keptOpen?: boolean }) {
+export function AppSidebar({
+	keptOpen = false,
+	sponsor = null,
+}: {
+	keptOpen?: boolean;
+	/** The sidebar's sponsor line of this visit (#953). */
+	sponsor?: SponsorLine | null;
+}) {
 	const t = useT();
 	const { isMobile, setOpenMobile } = useSidebar();
 	// "Keep sidebar open" is a switch in the account and help menus now (#1218):
@@ -177,7 +189,10 @@ export function AppSidebar({ keptOpen = false }: { keptOpen?: boolean }) {
 						data-testid="mobile-nav-scroll"
 					>
 						<NavList mode="drawer" onNavigate={() => setOpenMobile(false)} />
-						<div className="px-1 pt-3 [--rail-open:1]">
+						<div className="space-y-3 px-1 pt-3 [--rail-open:1]">
+							{sponsor ? (
+								<SponsorSpotLazy initial={sponsor} surface="sidebar" />
+							) : null}
 							<RailFooter onNavigate={() => setOpenMobile(false)} />
 						</div>
 					</div>
@@ -239,7 +254,17 @@ export function AppSidebar({ keptOpen = false }: { keptOpen?: boolean }) {
 								/>
 							</div>
 						</div>
-						<div className="shrink-0 py-3">
+						<div className="shrink-0 space-y-2 py-3">
+							{sponsor ? (
+								// As wide as the open rail, which the closed one cuts off. Gone
+								// with its line, so no gap stays.
+								<div
+									className="rail-label rail-sponsor w-[calc(var(--rail-open-width)-1rem)] whitespace-normal empty:hidden"
+									style={LATE}
+								>
+									<SponsorSpotLazy initial={sponsor} surface="sidebar" />
+								</div>
+							) : null}
 							<RailFooter />
 						</div>
 					</>

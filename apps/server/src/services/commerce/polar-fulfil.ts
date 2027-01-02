@@ -46,12 +46,25 @@ function findIntent(
 }
 
 /**
+ * What the buyer paid towards a price the server set, in cents. In many
+ * countries the price holds the tax: the buyer pays all of it, but Polar's net
+ * amount is lower by the tax. The subtotal is the price either way. Orders with
+ * a discount never get this far.
+ */
+const paidTowardsPrice = (
+	order: Pick<PolarOrder, "netAmount" | "subtotalAmount">
+): number => order.subtotalAmount ?? order.netAmount;
+
+/**
  * Why an order must not be fulfilled at face value, or null. No discount is
  * honoured (server checkouts disable codes), $0 orders (trials, 100% codes)
  * grant nothing, and server-priced orders must be paid in full.
  */
 export function amountProblem(
-	order: Pick<PolarOrder, "discountAmount" | "discountId" | "netAmount">,
+	order: Pick<
+		PolarOrder,
+		"discountAmount" | "discountId" | "netAmount" | "subtotalAmount"
+	>,
 	expectedCents?: number | null
 ): string | null {
 	if ((order.discountAmount ?? 0) > 0 || order.discountId) {
@@ -60,7 +73,10 @@ export function amountProblem(
 	if (!(order.netAmount > 0)) {
 		return "amount mismatch: nothing paid";
 	}
-	if (typeof expectedCents === "number" && order.netAmount < expectedCents) {
+	if (
+		typeof expectedCents === "number" &&
+		paidTowardsPrice(order) < expectedCents
+	) {
 		return "amount mismatch: paid below price";
 	}
 	return null;
@@ -97,7 +113,7 @@ async function fulfilGiftCard(
 	const perUnit = metaNumber(order.product?.metadata, "credits");
 	const creditsCents = perUnit
 		? Math.round(perUnit * 100)
-		: order.netAmount * GIFTCARD_CREDIT_CENTS_PER_USD_CENT;
+		: paidTowardsPrice(order) * GIFTCARD_CREDIT_CENTS_PER_USD_CENT;
 	const code = generateGiftCode();
 	const coupon = await createCoupon(
 		{
@@ -251,7 +267,7 @@ export async function fulfilOrder(
 			const result = await markTf2OrderPaid(
 				exchangeOrderId,
 				userId,
-				order.netAmount,
+				paidTowardsPrice(order),
 				paymentId,
 				session
 			);

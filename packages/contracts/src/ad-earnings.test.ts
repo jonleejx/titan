@@ -15,6 +15,7 @@ const figure: AdFigureInput = {
 	opened: 4,
 	payer: "Example network",
 	place: "web",
+	requests: 600,
 	shown: 500,
 	source: "slot",
 };
@@ -33,19 +34,26 @@ describe("a figure staff type in", () => {
 	test("may leave a number unknown, but not all of them", () => {
 		expect(accepts({})).toBe(true);
 		expect(accepts({ cents: null })).toBe(true);
-		expect(accepts({ cents: 0, opened: null, shown: null })).toBe(true);
-		expect(accepts({ cents: null, opened: null, shown: null })).toBe(false);
+		const none = { cents: null, opened: null, requests: null, shown: null };
+		expect(accepts({ ...none, cents: 0 })).toBe(true);
+		expect(accepts({ ...none, requests: 0 })).toBe(true);
+		expect(accepts(none)).toBe(false);
 		expect(accepts({ cents: 1.5 })).toBe(false);
 		expect(accepts({ payer: " " })).toBe(false);
 	});
 
 	test("holds only the money of a line we count ourselves", () => {
-		const line = { place: SERVER, source: "line" } as const;
-		expect(accepts({ ...line, opened: null, shown: null })).toBe(true);
-		expect(accepts({ ...line, opened: null })).toBe(false);
-		expect(accepts({ ...line, cents: null, opened: null, shown: null })).toBe(
-			false
-		);
+		const line = {
+			opened: null,
+			place: SERVER,
+			requests: null,
+			shown: null,
+			source: "line",
+		} as const;
+		expect(accepts(line)).toBe(true);
+		expect(accepts({ ...line, shown: 500 })).toBe(false);
+		expect(accepts({ ...line, requests: 600 })).toBe(false);
+		expect(accepts({ ...line, cents: null })).toBe(false);
 	});
 
 	test("names a place where the source runs", () => {
@@ -54,7 +62,11 @@ describe("a figure staff type in", () => {
 		expect(adPlaceFits("slot", "elsewhere")).toBe(false);
 		expect(adPlaceFits("line", "game")).toBe(true);
 		expect(adPlaceFits("line", "web")).toBe(false);
-		expect(adPlaceFits("message", "web")).toBe(true);
-		expect(adPlaceFits("message", SERVER)).toBe(false);
+		for (const page of ["message", "home", "play", "sidebar"] as const) {
+			expect(adPlaceFits(page, "web")).toBe(true);
+			expect(adPlaceFits(page, "launcher")).toBe(true);
+			expect(adPlaceFits(page, "game")).toBe(false);
+			expect(adPlaceFits(page, SERVER)).toBe(false);
+		}
 	});
 });

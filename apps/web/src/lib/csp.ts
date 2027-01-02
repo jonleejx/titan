@@ -38,6 +38,11 @@ export const PING_CONNECT_SOURCES = [
 export const GIF_CONNECT_SOURCE = "https://api.klipy.com";
 
 /**
+ * `ads: true` is for the one page that plays an ad for gems (/bank/ads, #678):
+ * the ad and its consent banner load frames, styles, fonts and requests from
+ * hosts that change with every advertiser, so those may come from any https
+ * host there. A script still needs the nonce, or one that has it.
+ *
  * `https: false` is for a site served without it (a test run): the browser
  * would follow every redirect of the site to an https address that is not there.
  *
@@ -50,8 +55,9 @@ export const GIF_CONNECT_SOURCE = "https://api.klipy.com";
  */
 export function buildCsp(
 	nonce: string,
-	{ dev = false, https = true, ownScripts = true } = {}
+	{ ads = false, dev = false, https = true, ownScripts = true } = {}
 ): string {
+	const adHosts = ads ? ["https:"] : [];
 	const directives: Record<string, string[]> = {
 		"base-uri": ["'self'"],
 		"connect-src": [
@@ -65,14 +71,15 @@ export function buildCsp(
 			// Self-hosted Plausible analytics (script and event endpoint).
 			"https://data.amajor.ai",
 			...(dev ? ["ws:", "wss:"] : []),
+			...adHosts,
 		],
 		"default-src": ["'self'"],
 		// Steam OpenID / Discord / Polar flows are top-level navigations started
 		// from same-origin /api/auth endpoints.
 		"form-action": ["'self'", "https://steamcommunity.com"],
-		"font-src": ["'self'", "data:"],
+		"font-src": ["'self'", "data:", ...adHosts],
 		"frame-ancestors": ["'none'"],
-		"frame-src": EMBED_FRAME_HOSTS,
+		"frame-src": [...EMBED_FRAME_HOSTS, ...adHosts],
 		"img-src": ["'self'", "data:", "blob:", "https:"],
 		// blob: plays a video the player picked, before anything is uploaded
 		// (the Workshop studio, #468). It is media only, never a script.
@@ -93,7 +100,7 @@ export function buildCsp(
 			: ["'none'"],
 		...(ownScripts ? {} : { "script-src-elem": [`'nonce-${nonce}'`] }),
 		// Inline style attributes (Radix/Base UI positioning, charts) need this.
-		"style-src": ["'self'", "'unsafe-inline'"],
+		"style-src": ["'self'", "'unsafe-inline'", ...adHosts],
 		"worker-src": ["'self'", "blob:"],
 	};
 	const policy = Object.entries(directives).map(

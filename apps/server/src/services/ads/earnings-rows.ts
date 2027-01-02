@@ -2,7 +2,9 @@
 // place, built from three records: our own counts, the figures staff typed in
 // and the paid invoices of sponsored servers. A number nobody has stays null.
 import {
+	AD_NUMBERS,
 	AD_SOURCES,
+	type AdCountedSource,
 	type AdEarningsRow,
 	type AdFigure,
 	type AdMoney,
@@ -14,7 +16,7 @@ export interface CountBucket {
 	opened: number;
 	place: string;
 	shown: number;
-	source: "line" | "message";
+	source: AdCountedSource;
 }
 
 /** Paid invoices of one day and sponsored server, in US cents. */
@@ -35,8 +37,9 @@ export function addMoney(list: AdMoney[] | null, money: AdMoney): AdMoney[] {
 }
 
 /** Two networks on the same place and day stay two rows (#953 compares them). */
-const keyOf = (row: Omit<AdEarningsRow, "earned" | "opened" | "shown">) =>
-	[row.day, row.source, row.place, row.payer ?? ""].join("|");
+const keyOf = (
+	row: Pick<AdEarningsRow, "day" | "payer" | "place" | "source">
+) => [row.day, row.source, row.place, row.payer ?? ""].join("|");
 
 const byDaySourcePlace = (a: AdEarningsRow, b: AdEarningsRow) =>
 	b.day.localeCompare(a.day) ||
@@ -59,6 +62,7 @@ export function earningsRows(
 			...at,
 			earned: null,
 			opened: null,
+			requests: null,
 			shown: null,
 		};
 		rows.set(key, row);
@@ -69,7 +73,10 @@ export function earningsRows(
 		const row = rowOf({ day, payer: null, place, source });
 		row.shown = (row.shown ?? 0) + shown;
 		// The game chat cannot tell who opens the address.
-		row.opened = source === "message" ? (row.opened ?? 0) + opened : null;
+		row.opened =
+			AD_NUMBERS[source].opened === "counted"
+				? (row.opened ?? 0) + opened
+				: null;
 	}
 	for (const figure of figures) {
 		const { cents, currency, day, place, source } = figure;
@@ -81,6 +88,7 @@ export function earningsRows(
 			source,
 		});
 		if (slot) {
+			row.requests = figure.requests;
 			row.shown = figure.shown;
 			row.opened = figure.opened;
 		}

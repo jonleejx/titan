@@ -57,6 +57,7 @@ const KEYWORDS: Record<string, string[]> = {
 		"money",
 		"balance",
 	],
+	"/bank/ads": ["ads", "video", "rewarded", "free gems"],
 	"/bank/exchange": [
 		"convert gems",
 		"buy gems",

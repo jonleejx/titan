@@ -1,12 +1,24 @@
 // Sponsor lines (titantf/titan#99, #953): one labelled ad line of a real
-// sponsor, in the game chat and on the website's chat page. Staff book a line
-// in the admin panel (/admin/sponsor-lines) and an admin approves it before
-// anyone sees it. With no approved line running, nothing shows.
+// sponsor, in the game chat and on the website: the chat page, the home page,
+// the server list and the sidebar. Staff book a line in the admin panel
+// (/admin/sponsor-lines) and an admin approves it before anyone sees it. With
+// no approved line running, nothing shows.
 import { z } from "zod";
 
 import { isoDateTimeSchema } from "./dates";
 
-export const SPONSOR_SURFACES = ["game", "site"] as const;
+/** The website's places besides the chat page, all in one read. */
+export const PAGE_SPONSOR_SURFACES = ["home", "play", "sidebar"] as const;
+export type PageSponsorSurface = (typeof PAGE_SPONSOR_SURFACES)[number];
+
+/** `site`: the chat page, the first of the website's places. */
+export const SITE_SPONSOR_SURFACES = [
+	"site",
+	...PAGE_SPONSOR_SURFACES,
+] as const;
+export type SiteSponsorSurface = (typeof SITE_SPONSOR_SURFACES)[number];
+
+export const SPONSOR_SURFACES = ["game", ...SITE_SPONSOR_SURFACES] as const;
 export type SponsorSurface = (typeof SPONSOR_SURFACES)[number];
 
 /** What is stored; `live`, `scheduled` and `ended` follow from the dates. */
@@ -67,6 +79,14 @@ export const sponsorSlotSchema = z.object({
 	line: sponsorLineSchema.nullable(),
 });
 export type SponsorSlot = z.infer<typeof sponsorSlotSchema>;
+
+/** `GET /api/chat/sponsor/slots`: the line of every page place, for anyone. */
+export const sponsorSlotsSchema = z.object({
+	home: sponsorLineSchema.nullable(),
+	play: sponsorLineSchema.nullable(),
+	sidebar: sponsorLineSchema.nullable(),
+});
+export type SponsorSlots = z.infer<typeof sponsorSlotsSchema>;
 
 export const staffSponsorLineSchema = sponsorLineSchema.extend({
 	/** The first moment after the booking (ISO, UTC). */

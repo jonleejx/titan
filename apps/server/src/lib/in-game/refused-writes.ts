@@ -90,6 +90,7 @@ export const WRITES_NEED_STEAM: readonly string[] = [
 	"POST /api/pets/mine/sell-jobs",
 	"POST /api/player-contracts",
 	"POST /api/player-contracts/:id/cancel",
+	"POST /api/rewarded-ads/views",
 	"DELETE /api/secret-santa/gift",
 	"PUT /api/secret-santa/gift",
 	// The launcher asks these; in game the server does it with its own routes (#1691).

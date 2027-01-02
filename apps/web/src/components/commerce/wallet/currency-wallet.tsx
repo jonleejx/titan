@@ -1,6 +1,6 @@
 "use client";
 
-import { REWARD_TICKET_DEFAULTS } from "@hype/contracts/reward-ticket-limits";
+import type { RewardTicketSettings } from "@hype/contracts/reward-tickets";
 import { cn } from "@hype/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import type { Route } from "next";
@@ -14,6 +14,7 @@ import { QueryView } from "@/components/site/query-state";
 import { useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api-client";
 import {
+	countLabel,
 	formatCredits,
 	formatCreditsFull,
 	formatNumber,
@@ -28,6 +29,7 @@ import type {
 	WalletsOverview,
 	WalletView,
 } from "../exchange/types";
+import { useTicketSummary } from "../tickets/use-ticket-summary";
 import { useExtraCards } from "./extra-cards";
 import { LEATHERS, type PocketCard, PocketWallet } from "./pocket-wallet";
 import { PocketWalletBlock } from "./pocket-wallet-block";
@@ -86,7 +88,8 @@ const KINDS: Record<
 		format: formatNumber,
 		full: formatNumberFull,
 		name: "Lucky coins",
-		note: "Resets Saturday 16:00 UTC",
+		// After the weekly lottery draw (nextSunday in services/casino).
+		note: "Resets Sunday 00:00 UTC",
 	},
 	tickets: {
 		actions: [
@@ -97,7 +100,6 @@ const KINDS: Record<
 		format: formatNumber,
 		full: formatNumberFull,
 		name: "Reward tickets",
-		note: `${REWARD_TICKET_DEFAULTS.redeemCost} tickets = ${REWARD_TICKET_DEFAULTS.redeemDays} days of Titan+`,
 	},
 };
 
@@ -120,9 +122,19 @@ const sign = (n: number): -1 | 0 | 1 => {
 	return n > 0 ? 1 : -1;
 };
 
-function card(
+/**
+ * What tickets buy now: staff set the price. None until it is known: no price
+ * is better than a wrong one.
+ */
+const ticketNote = (price: RewardTicketSettings | undefined) =>
+	price &&
+	`${countLabel(price.redeemCost, "ticket")} = ${countLabel(price.redeemDays, "day")} of Titan+`;
+
+/** One currency's card. `price`: what reward tickets buy, once known. */
+export function walletCard(
 	wallet: WalletView,
 	days: number,
+	price: RewardTicketSettings | undefined,
 	onNavigate?: () => void
 ): PocketCard {
 	const kind = KINDS[wallet.currency];
@@ -143,7 +155,7 @@ function card(
 					ratio: high > 0 ? balance / high : 0,
 					series: wallet.series,
 				}}
-				note={kind.note}
+				note={wallet.currency === "tickets" ? ticketNote(price) : kind.note}
 				onNavigate={onNavigate}
 			/>
 		),
@@ -231,6 +243,7 @@ export function CurrencyWallet({
 		queryFn: () => api.get<WalletsOverview>("/api/commerce/wallets"),
 		queryKey: ["commerce", "wallets"],
 	});
+	const tickets = useTicketSummary(signedIn);
 	const settings = usePlayerSettings({ enabled: signedIn });
 	const extra = useExtraCards(me, onNavigate);
 	const pick = Number(settings.data?.values.walletLeather ?? 0);
@@ -256,7 +269,12 @@ export function CurrencyWallet({
 						<PocketWallet
 							cards={[
 								...ordered(overview).map((wallet) =>
-									card(wallet, overview.days, onNavigate)
+									walletCard(
+										wallet,
+										overview.days,
+										signedIn ? tickets.data?.settings : undefined,
+										onNavigate
+									)
 								),
 								...extra,
 							]}

@@ -11,7 +11,7 @@ import {
 } from "@hype/ui/components/empty";
 import { Skeleton } from "@hype/ui/components/skeleton";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef } from "react";
+import { type ReactNode, useEffect, useMemo, useRef } from "react";
 
 import { LiveStatus } from "@/components/live/live-status";
 import { announceJoin } from "@/components/servers/announce-join";
@@ -46,6 +46,7 @@ export function ServerLobby({
 	live,
 	live3d,
 	menu,
+	sponsor,
 	stockClass,
 }: {
 	initial: BrowserResponse | null;
@@ -57,6 +58,8 @@ export function ServerLobby({
 	live3d: boolean;
 	/** The menu background of this visit (lobby/menu-backdrops.ts). */
 	menu: MenuBackdrop;
+	/** The sponsor line of this page, drawn by the server (#953). */
+	sponsor?: ReactNode;
 	/** The figure's class for a first visit or a signed-out visitor. */
 	stockClass: TfClass;
 }) {
@@ -143,6 +146,7 @@ export function ServerLobby({
 				rows={rows}
 				sections={browser.data.sections}
 				servers={browser.data.servers}
+				sponsor={sponsor}
 				statusKnown={browser.data.statusKnown !== false}
 				stockClass={stockClass}
 			/>

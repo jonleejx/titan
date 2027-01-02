@@ -26,6 +26,7 @@ import {
 	listSponsorLines,
 	removeSponsorLine,
 	sponsorLineFor,
+	sponsorSlots,
 	updateSponsorLine,
 } from "./sponsor-lines";
 
@@ -89,6 +90,22 @@ describe("sponsor lines", () => {
 		expect(await sponsorLineFor("game", adult, NOW)).not.toBeNull();
 		expect(await sponsorLineFor("game", adult, daysOn(-2))).toBeNull();
 		expect(await sponsorLineFor("game", adult, booking.endsAt)).toBeNull();
+	});
+
+	test("each page place has its own line, and none when nothing is booked", async () => {
+		const empty = { home: null, play: null, sidebar: null };
+		expect(await sponsorSlots(NOW)).toEqual(empty);
+		await bookLive();
+		expect(await sponsorSlots(NOW)).toEqual(empty);
+		const both = await bookLive({ surfaces: ["home", "sidebar"] });
+		await createSponsorLine(actor, { ...booking, surfaces: ["play"] });
+		const slots = await sponsorSlots(NOW);
+		expect([slots.home?.id, slots.play, slots.sidebar?.id]).toEqual([
+			both.id,
+			null,
+			both.id,
+		]);
+		expect(await sponsorSlots(booking.endsAt)).toEqual(empty);
 	});
 
 	test("Titan+ members and players under 18 get none", async () => {

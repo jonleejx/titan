@@ -97,7 +97,12 @@ describe("the launcher's view of packages/site", () => {
 			new URL(`../../../../packages/site/src/${path}`, import.meta.url),
 			"utf8"
 		);
-	const declared = ["chat-modules", "party-modules", "site-modules"]
+	const declared = [
+		"chat-modules",
+		"party-modules",
+		"site-modules",
+		"sponsor-modules",
+	]
 		.map((name) =>
 			readFileSync(new URL(`./${name}.d.ts`, import.meta.url), "utf8")
 		)
@@ -310,6 +315,15 @@ describe("the launcher's view of packages/site", () => {
 			expect(source).toContain(`export const ${look} =`);
 			expect(declared).toContain(`export const ${look}: string;`);
 		}
+	});
+
+	test("the sponsor line's props are the ones declared (#953)", () => {
+		const real = membersOf(
+			site("components/sponsor/sponsor-spot.tsx"),
+			"SpotProps"
+		);
+		expect(real).toContain("surface");
+		expect(membersOf(declared, "SpotProps")).toEqual(real);
 	});
 
 	test("the name marks' props are the ones declared (#766)", () => {

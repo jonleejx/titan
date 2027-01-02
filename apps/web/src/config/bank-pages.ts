@@ -5,6 +5,11 @@
  * from lib/addresses/account.ts.
  */
 export const BANK_PAGES = {
+	ads: {
+		description: "Watch an ad and get 10 gems, up to 10 times a day.",
+		path: "/bank/ads",
+		title: "Watch an ad",
+	},
 	colouredGems: {
 		description:
 			"Earn red, blue, green and yellow gems by playing, then spend them on looks for your profile.",

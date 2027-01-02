@@ -4,7 +4,7 @@
 
 /**
  * Account data, sessions, linked accounts, contact email, payment details,
- * secrets and other devices: these need the normal Steam sign-in.
+ * secrets, other devices and ads (none in the game, #678): these need the normal Steam sign-in.
  */
 export const READS_NEED_STEAM: readonly string[] = [
 	"GET /api/commerce/billing",
@@ -24,6 +24,8 @@ export const READS_NEED_STEAM: readonly string[] = [
 	"GET /api/oauth-apps",
 	"GET /api/oauth-apps/:clientId/consent",
 	"GET /api/oauth-apps/connected",
+	"GET /api/rewarded-ads",
+	"GET /api/rewarded-ads/views/:id",
 	"GET /api/servers/sponsor/templates",
 	"GET /api/servers/sponsored/:id",
 	"GET /api/servers/sponsored/:id/machine",

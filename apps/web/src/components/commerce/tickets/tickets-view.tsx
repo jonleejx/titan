@@ -1,28 +1,22 @@
 "use client";
 
-import type { RewardTicketSummary } from "@hype/contracts/reward-tickets";
 import { Skeleton } from "@hype/ui/components/skeleton";
 import { cn } from "@hype/ui/lib/utils";
-import { useQuery } from "@tanstack/react-query";
 
 import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { QueryError } from "@/components/site/query-state";
 import { SignInRequired } from "@/components/site/sign-in-required";
 import { useMe } from "@/hooks/use-me";
-import { api } from "@/lib/api-client";
 
-import { SUMMARY_KEY } from "./query-keys";
 import { TicketBalance } from "./ticket-balance";
 import { TicketEarn } from "./ticket-earn";
 import { TicketLatest } from "./ticket-latest";
 import { TicketPending } from "./ticket-pending";
 import { TicketRedeem } from "./ticket-redeem";
+import { useTicketSummary } from "./use-ticket-summary";
 
 function TicketsBody() {
-	const { data, error, isPending, refetch } = useQuery({
-		queryFn: () => api.get<RewardTicketSummary>("/api/commerce/tickets"),
-		queryKey: SUMMARY_KEY,
-	});
+	const { data, error, isPending, refetch } = useTicketSummary();
 	if (error && !data) {
 		return (
 			<QueryError

@@ -37,9 +37,8 @@ import { findNavLink } from "./site-links";
 const deep = (children: readonly NavChild[] = []): NavChild[] =>
 	children.flatMap((child) => [child, ...deep(child.pages)]);
 
-// Pages with a place of their own outside the rail and the account menu: the
-// logo (Home), the search field, the Play button, the bell (Notifications),
-// Dailies and Rebirth (reached from their cards and the command palette).
+// Pages outside the rail and the account menu: the logo (Home), the search field,
+// Play, the bell, and Dailies and Rebirth (from their cards and the palette).
 const OWN_PLACE = new Set([
 	"/",
 	"/search",
@@ -115,6 +114,7 @@ describe("site navigation", () => {
 			["Exchange", "/bank/exchange"],
 			["Withdraw items", "/bank/withdraw"],
 			["Coloured gems", "/bank/coloured-gems"],
+			["Watch an ad", "/bank/ads"],
 			["Orders", "/orders"],
 			["Ledger", "/bank/history"],
 		]);
@@ -169,6 +169,7 @@ describe("site navigation", () => {
 			"bank.exchange",
 			"bank.withdraw",
 			"bank.coloured-gems",
+			"bank.ads",
 			"orders",
 			"bank.history",
 		]);

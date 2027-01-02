@@ -12,6 +12,7 @@ import { Num } from "@/components/core/num";
 import { formatUtcDate } from "@/lib/utc";
 
 import { EmptyState, StatTile } from "../kit/surface";
+import { SourceComparison } from "./comparison-table";
 import { Amount, EarningsTable, Money } from "./table";
 import { earningsLines, filterRows, SOURCE_LABELS, totalsOf } from "./totals";
 
@@ -110,12 +111,15 @@ export function EarningsSummary({
 				))}
 			</div>
 			{rows.length > 0 ? (
-				<EarningsTable
-					key={`${data.from} ${place} ${source} ${whole}`}
-					lines={earningsLines(rows, whole)}
-					placeName={placeName}
-					whole={whole}
-				/>
+				<>
+					<EarningsTable
+						key={`${data.from} ${place} ${source} ${whole}`}
+						lines={earningsLines(rows, whole)}
+						placeName={placeName}
+						whole={whole}
+					/>
+					<SourceComparison placeName={placeName} rows={rows} />
+				</>
 			) : (
 				<EmptyState
 					hint="Days show up once a sponsor line was shown, a sponsored server was paid or a report was typed in."

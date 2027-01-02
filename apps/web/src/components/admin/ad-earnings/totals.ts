@@ -19,6 +19,7 @@ export interface Total<T> {
 export interface Totals {
 	earned: Total<AdMoney[]>;
 	opened: Total<number>;
+	requests: Total<number>;
 	shown: Total<number>;
 }
 
@@ -32,20 +33,24 @@ export interface EarningsLine extends Totals {
 }
 
 export const SOURCE_LABELS: Record<AdSource, string> = {
+	home: "Sponsor line on the home page",
 	line: "Sponsor line in game",
 	message: "Sponsor line on the chat page",
+	play: "Sponsor line on the server list",
 	server: "Sponsored servers",
+	sidebar: "Sponsor line in the sidebar",
 	slot: "Ad slots",
 };
 
-type Field = "earned" | "opened" | "shown";
+type CountField = "opened" | "requests" | "shown";
+type Field = "earned" | CountField;
 
 const missingDays = (rows: readonly AdEarningsRow[], field: Field) =>
 	new Set(rows.filter((row) => row[field] === null).map((row) => row.day)).size;
 
 function countTotal(
 	rows: readonly AdEarningsRow[],
-	field: "opened" | "shown"
+	field: CountField
 ): Total<number> {
 	let value: number | null = null;
 	for (const row of rows) {
@@ -78,6 +83,7 @@ function moneyTotal(rows: readonly AdEarningsRow[]): Total<AdMoney[]> {
 export const totalsOf = (rows: readonly AdEarningsRow[]): Totals => ({
 	earned: moneyTotal(rows),
 	opened: countTotal(rows, "opened"),
+	requests: countTotal(rows, "requests"),
 	shown: countTotal(rows, "shown"),
 });
 
@@ -92,11 +98,11 @@ export const filterRows = <T extends { place: string; source: AdSource }>(
 			(source === "all" || row.source === source)
 	);
 
-/** A line per day, or with `whole` one per source, place and network. */
-export function earningsLines(
+/** Rows of one source, place and network; apart per day unless `whole`. */
+export function groupRows(
 	rows: readonly AdEarningsRow[],
 	whole: boolean
-): EarningsLine[] {
+): { first: AdEarningsRow; key: string; rows: AdEarningsRow[] }[] {
 	const groups = new Map<string, AdEarningsRow[]>();
 	for (const row of rows) {
 		const key = JSON.stringify([
@@ -112,32 +118,41 @@ export function earningsLines(
 			groups.set(key, [row]);
 		}
 	}
-	const lines = [...groups].flatMap(([key, group]): EarningsLine[] => {
+	const found = [...groups].flatMap(([key, group]) => {
 		const [first] = group;
-		return first
-			? [
-					{
-						...totalsOf(group),
-						day: whole ? null : first.day,
-						key,
-						payer: first.payer,
-						place: first.place,
-						source: first.source,
-					},
-				]
-			: [];
+		return first ? [{ first, key, rows: group }] : [];
 	});
 	return whole
-		? lines.sort(
-				(a, b) => AD_SOURCES.indexOf(a.source) - AD_SOURCES.indexOf(b.source)
+		? found.sort(
+				(a, b) =>
+					AD_SOURCES.indexOf(a.first.source) -
+					AD_SOURCES.indexOf(b.first.source)
 			)
-		: lines;
+		: found;
 }
+
+/** A line per day, or with `whole` one per source, place and network. */
+export const earningsLines = (
+	rows: readonly AdEarningsRow[],
+	whole: boolean
+): EarningsLine[] =>
+	groupRows(rows, whole).map(({ first, key, rows: group }) => ({
+		...totalsOf(group),
+		day: whole ? null : first.day,
+		key,
+		payer: first.payer,
+		place: first.place,
+		source: first.source,
+	}));
 
 /** What stands in place of a number that is not there. */
 export function missingText(source: AdSource, field: Field): string {
 	if (field === "earned") {
 		return "Not known";
+	}
+	if (field === "requests") {
+		// Nobody is asked for a line of our own.
+		return source === "slot" ? "Not known" : "Does not apply";
 	}
 	const origin = AD_NUMBERS[source][field];
 	if (origin === "none") {

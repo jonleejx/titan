@@ -8,6 +8,7 @@ import {
 	sentBackdrop,
 } from "@/components/servers/lobby/menu-backdrops";
 import { PageContainer } from "@/components/site/page-header";
+import { PageSponsor } from "@/components/sponsor/page-sponsor";
 import { ENV } from "@/env";
 import { apiGet, apiGetPublic } from "@/lib/api";
 import { TF_CLASSES, type TfClass } from "@/lib/class-avatar";
@@ -69,6 +70,7 @@ export async function ServersPage({
 				live3d={Boolean(ENV.TF2_ASSETS_DIR)}
 				menu={menu}
 				region={region}
+				sponsor={<PageSponsor surface="play" />}
 				stockClass={stockClass()}
 			/>
 		</PageContainer>

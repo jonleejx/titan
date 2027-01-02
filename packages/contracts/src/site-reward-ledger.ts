@@ -3,6 +3,8 @@
 // spread into LEDGER_REASONS (./ledger.ts). No imports: client components read
 // them from there.
 export const SITE_REWARD_LEDGER_REASONS = {
+	// A finished ad on /bank/ads (#678), paid by services/rewarded-ads.
+	"ads.rewarded": { group: "rewards", text: "Watched an ad" },
 	"game:challenges.setCompleted": {
 		group: "rewards",
 		text: "Campaign completed",

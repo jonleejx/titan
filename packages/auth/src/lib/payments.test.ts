@@ -106,7 +106,8 @@ describe("Polar API version pin", () => {
 		});
 		expect(answer).toEqual({ id: "re_1" });
 		expect(sent).toHaveLength(1);
-		expect(new URL(sent[0]?.url ?? "").pathname).toBe("/v1/refunds/");
+		// Always the sandbox, never the live API: there a live token is refused.
+		expect(sent[0]?.url).toBe("https://sandbox-api.polar.sh/v1/refunds/");
 		expect(sent[0]?.headers.get("Polar-Version")).toBe(POLAR_API_VERSION);
 		expect(sent[0]?.headers.get("authorization")).toBe("Bearer test-only");
 		expect(await sent[0]?.json()).toEqual({ amount: 1 });

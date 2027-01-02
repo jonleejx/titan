@@ -193,7 +193,7 @@ export function SponsorLinesManager() {
 			<QueryState
 				empty={
 					<EmptyState
-						hint="Nothing shows in chat until a sponsor orders a line."
+						hint="Nothing shows anywhere until a sponsor orders a line."
 						icon={BadgeDollarSignIcon}
 						title="No sponsor lines"
 					/>

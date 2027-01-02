@@ -21,6 +21,7 @@ const FIGURE: AdFigure = {
 	opened: null,
 	payer: "Example network",
 	place: "launcher",
+	requests: 1200,
 	shown: 0,
 	source: "slot",
 };
@@ -55,7 +56,12 @@ describe("the form", () => {
 	test("starts on yesterday's UTC day with every number unknown", () => {
 		const draft = figureDraftOf(undefined, NOW);
 		expect(draft.day).toBe("2026-12-23");
-		expect([draft.money, draft.opened, draft.shown]).toEqual(["", "", ""]);
+		expect([draft.money, draft.opened, draft.requests, draft.shown]).toEqual([
+			"",
+			"",
+			"",
+			"",
+		]);
 		expect(problems(draft)).toEqual(["money", "payer"]);
 		expect(figureInputOf(draft)).toBeNull();
 	});
@@ -65,6 +71,7 @@ describe("the form", () => {
 		const draft = figureDraftOf(FIGURE, NOW);
 		expect(draft.money).toBe("12.05");
 		expect(draft.shown).toBe("0");
+		expect(draft.requests).toBe("1200");
 		expect(problems(draft)).toEqual([]);
 		expect(figureInputOf(draft)).toEqual({ ...values, currency: "EUR" });
 	});
@@ -85,6 +92,7 @@ describe("the form", () => {
 		expect(figureInputOf({ ...draft, money: "5" })).toMatchObject({
 			cents: 500,
 			opened: null,
+			requests: null,
 			shown: null,
 		});
 	});
@@ -101,4 +109,7 @@ test("another source keeps a server that fits", () => {
 	const draft = { ...figureDraftOf(undefined, NOW), place: server };
 	expect(withSource(draft, "line").place).toBe(server);
 	expect(withSource(draft, "message").place).toBe("web");
+	expect(withSource({ ...draft, place: "launcher" }, "home").place).toBe(
+		"launcher"
+	);
 });

@@ -181,6 +181,9 @@ export function SponsorLineForm({
 					/>
 					<fieldset className="grid gap-1" id={ids.surfaces} tabIndex={-1}>
 						<legend className="mb-2 font-medium text-sm">Where it shows</legend>
+						<p className="text-muted-foreground text-sm">
+							The home page and the sidebar are also in the launcher.
+						</p>
 						{SPONSOR_SURFACES.map((surface) => (
 							<div className="flex min-h-10 items-center gap-3" key={surface}>
 								<Checkbox

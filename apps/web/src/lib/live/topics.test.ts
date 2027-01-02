@@ -108,7 +108,7 @@ const OWN_KEYS = new Set([
 	// Chat has its own stream (irc-chat branch): these run beside it.
 	"components/chat/use-channel-feed.ts",
 	"components/chat/use-chat-channels.ts",
-	"components/chat/use-sponsor-line.ts",
+	"components/sponsor/use-sponsor-line.ts",
 	"components/commerce/auto-exchange/use-auto-exchange.ts",
 	"components/commerce/admin-metal-orders.tsx",
 	"components/commerce/daily-deals/use-daily-deals.ts",
@@ -135,6 +135,7 @@ const OWN_KEYS = new Set([
 	"components/pets/incubator/incubator-api.ts",
 	"components/pets/stadiums/stadiums-api.ts",
 	"components/progression/dailies.tsx",
+	"components/rewarded-ads/use-rewarded-ad.ts",
 	"components/secret-santa/use-santa.ts",
 	"components/security/two-step/use-two-step.ts",
 	"components/servers/challenge-now/use-challenge.ts",

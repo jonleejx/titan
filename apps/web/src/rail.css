@@ -162,6 +162,14 @@
 		transition-delay: calc(var(--rail-open) * (var(--i, 0) * 18ms + 50ms));
 	}
 
+	/* The sponsor line (#953) cannot be pressed while it cannot be seen: a
+	   touch on the closed rail would open an ad. */
+	@container style(--rail-open: 0) {
+		.rail-sponsor {
+			pointer-events: none;
+		}
+	}
+
 	/* What the closed rail shows in a label's place; gone when it opens. */
 	.rail-closed-only {
 		opacity: calc(1 - var(--rail-open));

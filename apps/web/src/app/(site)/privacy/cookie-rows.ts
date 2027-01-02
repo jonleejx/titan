@@ -53,11 +53,7 @@ export const COOKIE_ROWS: string[][] = [
 		"Remembers how wide you made the channel list on the chat page",
 		"1 year",
 	],
-	[
-		"titan-chat-sponsor",
-		"Remembers which sponsor lines you closed on the chat page",
-		"1 year",
-	],
+	["titan-chat-sponsor", "Remembers which sponsor lines you closed", "1 year"],
 	[
 		"titan-menu",
 		"Remembers which menu picture the Play page shows you next",

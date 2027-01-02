@@ -72,6 +72,9 @@ export function subscriptionText(
 	if (sub.status === "past_due" || sub.status === "unpaid") {
 		return "The last payment did not go through. Update your card under Manage or cancel to keep Titan+.";
 	}
+	if (sub.status === "paused") {
+		return "Titan+ is paused: your card is not charged until it starts again. To end it, use Manage or cancel.";
+	}
 	return `Titan+ renews ${end ? `on ${end}` : "every month"}. Cancel any time: you keep Titan+ until the end of the month you paid for.`;
 }
 

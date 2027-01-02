@@ -4,6 +4,7 @@
  * components/ads/ad-slot.tsx and /ads.txt is lib/ads-txt.ts.
  */
 
+import { seesAds } from "@/lib/sees-ads";
 import type { Me } from "@/lib/types";
 
 import { containerEnv, type RuntimeEnv, readRuntimeEnv } from "./runtime-env";
@@ -85,9 +86,7 @@ export interface AdRequest {
 }
 
 /**
- * The ad this request gets, or null for no trace of one. Everything unknown
- * is a no: a visitor who is signed out has no age or Titan+ status, and an
- * older API sends no `showAds`.
+ * The ad this request gets, or null for no trace of one.
  */
 export function adFor({
 	ingame,
@@ -96,10 +95,7 @@ export function adFor({
 	requestPath,
 	viewer,
 }: AdRequest): { id: string; network: AdNetwork } | null {
-	if (!network || ingame || launcher) {
-		return null;
-	}
-	if (viewer?.showAds !== true || viewer.ban) {
+	if (!network || ingame || launcher || !seesAds(viewer)) {
 		return null;
 	}
 	const id = adPlaceOf(requestPath);

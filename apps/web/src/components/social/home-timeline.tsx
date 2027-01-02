@@ -1,5 +1,6 @@
 import { RedPacketSlot } from "@/components/lunar-new-year/red-packet-slot";
 import type { FeedTab } from "@/components/social/feed-tabs";
+import { PageSponsor } from "@/components/sponsor/page-sponsor";
 import { TitanBirthdaySlot } from "@/components/titan-birthday/titan-birthday-slot";
 import type { PageQuery } from "@/lib/feed-query";
 
@@ -20,6 +21,7 @@ export function HomeTimeline({
 		<>
 			<TitanBirthdaySlot now={now} signedIn />
 			<RedPacketSlot now={now} signedIn />
+			<PageSponsor surface="home" />
 			<Timeline Feed={TimelineFeed} query={query} tab={tab} variant="home" />
 		</>
 	);

@@ -3,8 +3,13 @@
 // about the player is stored.
 //
 // The game chat's line counts when the API hands it to a game server, which
-// prints it at once. The chat page's line counts when the page says so.
-import type { AdCountKind, SponsorCount } from "@hype/contracts/ad-earnings";
+// prints it at once. A website page's line counts when the page says so.
+import {
+	type AdCountedSource,
+	type AdCountKind,
+	SITE_SPONSOR_SOURCES,
+	type SponsorCount,
+} from "@hype/contracts/ad-earnings";
 import { AdDayModel, SponsorLineModel } from "@hype/db";
 import { log } from "evlog";
 
@@ -12,15 +17,15 @@ import { type SponsorViewer, seesSponsorLines } from "../chat/sponsor-lines";
 import { dayOf } from "../commerce/fx-rates";
 import { retryOnDuplicate } from "../workshop/social-tx";
 
-/** An open chat page may still show a line that ended this long ago. */
+/** An open page may still show a line that ended this long ago. */
 const LATE_MS = 10 * 60_000;
 
 interface AdCount {
 	kind: AdCountKind;
 	lineId: string;
-	/** "web" or a game server's id. */
+	/** "web", "launcher" or a game server's id. */
 	place: string;
-	source: "line" | "message";
+	source: AdCountedSource;
 }
 
 /** Add one. Two first counts of a day may both insert: the loser adds again. */
@@ -58,13 +63,13 @@ export async function countGameSponsorLine(
 }
 
 /**
- * The chat page showed this line, or the viewer opened it. Only an approved
- * line of the page counts, and only for a viewer who gets one: false when it
+ * A page showed this line, or the viewer opened it. Only an approved line of
+ * that place counts, and only for a viewer who gets one: false when it
  * did not count.
  */
 export async function countSiteSponsorLine(
 	viewer: SponsorViewer,
-	{ id, kind }: SponsorCount,
+	{ id, kind, place, surface }: SponsorCount,
 	now = new Date()
 ): Promise<boolean> {
 	if (!seesSponsorLines(viewer, now)) {
@@ -75,11 +80,14 @@ export async function countSiteSponsorLine(
 		endsAt: { $gt: new Date(now.getTime() - LATE_MS) },
 		startsAt: { $lte: now },
 		status: "approved",
-		surfaces: "site",
+		surfaces: surface,
 	});
 	if (!line) {
 		return false;
 	}
-	await countAd({ kind, lineId: id, place: "web", source: "message" }, now);
+	await countAd(
+		{ kind, lineId: id, place, source: SITE_SPONSOR_SOURCES[surface] },
+		now
+	);
 	return true;
 }

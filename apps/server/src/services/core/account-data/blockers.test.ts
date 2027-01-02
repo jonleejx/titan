@@ -124,6 +124,10 @@ test("a Titan+ subscription that can charge again must be cancelled first", asyn
 		{ status: "unpaid" },
 	]);
 	expect(await blockersOf(user.id)).toEqual([{ code: "titan-plus", count: 3 }]);
+
+	// A paused one charges again when it resumes.
+	await subscriptions([{ status: "paused" }]);
+	expect(await blockersOf(user.id)).toEqual([{ code: "titan-plus", count: 4 }]);
 });
 
 test("open orders at the Bank and with the trade bot must be over first", async () => {

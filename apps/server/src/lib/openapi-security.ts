@@ -12,6 +12,13 @@ const http = (scheme: "basic" | "bearer", description: string) => ({
  * `player`) are named in ./openapi-auth.ts.
  */
 export const SECURITY_SCHEMES = {
+	adNetwork: {
+		description:
+			"ayeT-Studios' signature of a finished ad: the HMAC-SHA256 of the sorted query parameters with the publisher API key.",
+		in: "header",
+		name: "X-Ayetstudios-Security-Hash",
+		type: "apiKey",
+	},
 	app: http(
 		"bearer",
 		"A registered app's own token (`Authorization: Bearer titan_token_…`), from `POST /api/auth/oauth2/token` with `grant_type=client_credentials`."

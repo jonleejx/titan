@@ -8,7 +8,7 @@ import { ChatApp } from "@/components/chat/chat-app";
 import { PageContainer } from "@/components/site/page-header";
 import { SignInRequired } from "@/components/site/sign-in-required";
 import { apiGet } from "@/lib/api";
-import { CHAT_SPONSOR_COOKIE, openSponsorLine } from "@/lib/chat-sponsor";
+import { CLOSED_SPONSORS_COOKIE, openSponsorLine } from "@/lib/closed-sponsors";
 import { NOINDEX, pageMetadata } from "@/lib/seo";
 import { getMe } from "@/lib/session";
 
@@ -54,7 +54,7 @@ export default async function ChatPage({ searchParams }: Props) {
 		<ChatApp
 			initialSponsor={openSponsorLine(
 				sponsor?.line,
-				cookieStore.get(CHAT_SPONSOR_COOKIE)?.value
+				cookieStore.get(CLOSED_SPONSORS_COOKIE)?.value
 			)}
 		/>
 	);

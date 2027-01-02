@@ -90,6 +90,11 @@ describe("sponsor line form", () => {
 	test("the places keep their order and the end follows the start", () => {
 		expect(withSurface(["site"], "game", true)).toEqual(["game", "site"]);
 		expect(withSurface(["game", "site"], "game", false)).toEqual(["site"]);
+		expect(withSurface(["sidebar", "site"], "home", true)).toEqual([
+			"site",
+			"home",
+			"sidebar",
+		]);
 		expect(daysAfter("2027-01-01T10:00", 7)).toBe("2027-01-08T10:00");
 	});
 });

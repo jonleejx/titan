@@ -5,6 +5,7 @@
 //   - ad_figures: one day of a network's own report, typed in by staff.
 // Invoices of sponsored servers stay in startup_invoices.
 import {
+	AD_COUNTED_SOURCES,
 	AD_CURRENCIES,
 	AD_FIGURE_LIMITS,
 	AD_FIGURE_SOURCES,
@@ -22,10 +23,10 @@ const adDaySchema = new Schema(
 		day: { required: true, type: String },
 		lineId: { ref: "SponsorLine", required: true, type: ObjectId },
 		opened: { default: 0, type: Number },
-		/** "web", or the id of the game server that showed it. */
+		/** "web", "launcher", or the id of the game server that showed it. */
 		place: { required: true, type: String },
 		shown: { default: 0, type: Number },
-		source: { enum: ["line", "message"], required: true, type: String },
+		source: { enum: AD_COUNTED_SOURCES, required: true, type: String },
 	},
 	{ collection: "ad_days", timestamps: true }
 );
@@ -56,6 +57,8 @@ const adFigureSchema = new Schema(
 		payerKey: { required: true, type: String },
 		/** "web", "launcher", "game" or a game server's id. */
 		place: { required: true, type: String },
+		/** How often the network was asked for an ad, filled or not. */
+		requests: known,
 		shown: known,
 		source: { enum: AD_FIGURE_SOURCES, required: true, type: String },
 	},

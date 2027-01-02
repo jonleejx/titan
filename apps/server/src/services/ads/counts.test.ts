@@ -82,7 +82,11 @@ describe("sponsor line counts", () => {
 
 	test("the page counts only a line it can show, for a viewer who gets one", async () => {
 		const count = (id: string, viewer: SponsorViewer = adult) =>
-			countSiteSponsorLine(viewer, { id, kind: "shown" }, NOW);
+			countSiteSponsorLine(
+				viewer,
+				{ id, kind: "shown", place: "web", surface: "site" },
+				NOW
+			);
 		expect(await count(await book())).toBe(true);
 		// The page may still be open just after the end.
 		expect(await count(await book({ endsAt: at(-5) }))).toBe(true);
@@ -97,5 +101,24 @@ describe("sponsor line counts", () => {
 		expect(await count(line, { ...adult, ageBracket: "under18" })).toBe(false);
 		expect(await count(line, { ...adult, plusUntil: at(60) })).toBe(false);
 		expect(await AdDayModel.countDocuments({})).toBe(2);
+	});
+
+	test("each page place counts as its own source, apart in the launcher", async () => {
+		const id = await book({ surfaces: ["home", "sidebar"] });
+		const count = (
+			surface: "home" | "play" | "sidebar",
+			place: "launcher" | "web" = "web"
+		) =>
+			countSiteSponsorLine(adult, { id, kind: "opened", place, surface }, NOW);
+		expect(await count("home")).toBe(true);
+		expect(await count("home", "launcher")).toBe(true);
+		expect(await count("sidebar")).toBe(true);
+		expect(await count("play")).toBe(false);
+		const rows = await AdDayModel.find({}).sort({ source: 1, place: 1 }).lean();
+		expect(rows.map((r) => [r.source, r.place, r.opened])).toEqual([
+			["home", "launcher", 1],
+			["home", "web", 1],
+			["sidebar", "web", 1],
+		]);
 	});
 });

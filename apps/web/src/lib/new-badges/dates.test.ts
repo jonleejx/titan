@@ -57,7 +57,7 @@ const PAGES_FROM_BEFORE = words(`
 `);
 
 /** In the menus behind a switch that is still off. On: they get their date. */
-const NOT_LIVE_YET = words("/arcade/mine /trading/live");
+const NOT_LIVE_YET = words("/arcade/mine /bank/ads /trading/live");
 
 /** The settings rows from before dates began. Closed, like the pages. */
 const ROWS_FROM_BEFORE = new Set([

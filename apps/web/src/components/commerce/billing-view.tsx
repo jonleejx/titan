@@ -56,6 +56,12 @@ async function openPortal() {
 	}
 }
 
+/** Gems bought by card (#501) are a card payment, not an exchange order. */
+const noGemOrders = ({ payments }: BillingHistory): string =>
+	payments.some(({ slug }) => slug === "gem-pack")
+		? "The gems you bought with card are under Card payments."
+		: "You haven't bought any gems yet.";
+
 /** external/accounts payments.php: payment history across all sources. */
 export function BillingView({ initial }: { initial: BillingHistory | null }) {
 	const { data, error, refetch } = useQuery({
@@ -165,10 +171,7 @@ export function BillingView({ initial }: { initial: BillingHistory | null }) {
 								</Table>
 							) : null}
 						</BillingSection>
-						<BillingSection
-							empty="You haven't bought any gems yet."
-							title="Gems"
-						>
+						<BillingSection empty={noGemOrders(billing)} title="Gems">
 							{billing.gems.length ? (
 								<Table>
 									<TableHeader>

@@ -221,15 +221,17 @@ test.describe("pages scroll under a header veil", () => {
 			await saveTheme(page, theme);
 			await open(page, "settings", ["no-auto-update", "caption-custom"]);
 			const header = "header.ln-header";
-			const headerBottom = await bottom(page, header);
-			const veilBox = await veil(page).boundingBox();
-			expect(veilBox).not.toBeNull();
-			if (!veilBox) {
-				return;
-			}
-			// 1.6rem taller than the header, over the top of the page body.
-			expect(veilBox.y + veilBox.height - headerBottom).toBeCloseTo(25.6, 0);
-			expect(veilBox.y).toBeCloseTo(await top(page, header), 0);
+			// The two are measured one after the other, so they are asked again until
+			// the page has settled: a header that still grows gives a wrong answer.
+			let headerBottom = 0;
+			let veilBox = { height: 0, y: 0 };
+			await expect(async () => {
+				headerBottom = await bottom(page, header);
+				veilBox = await boxOf(page, "[data-slot='page-veil']:visible");
+				// 1.6rem taller than the header, over the top of the page body.
+				expect(veilBox.y + veilBox.height - headerBottom).toBeCloseTo(25.6, 0);
+				expect(veilBox.y).toBeCloseTo(await top(page, header), 0);
+			}).toPass({ timeout: 10_000 });
 			const blurs = await veil(page).evaluate((el) => [
 				getComputedStyle(el, "::before").backdropFilter,
 				getComputedStyle(el, "::after").backdropFilter,

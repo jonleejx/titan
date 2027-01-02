@@ -103,6 +103,7 @@ describe("polar hooks", () => {
 					refunded_tax_amount: 9,
 					subscription: null,
 					subscription_id: null,
+					subtotal_amount: 260,
 				})
 			)
 		);
@@ -125,6 +126,7 @@ describe("polar hooks", () => {
 				refundedTaxAmount: 0,
 				subscription: { recurringInterval: "month", recurringIntervalCount: 1 },
 				subscriptionId: "sub_1",
+				subtotalAmount: null,
 				totalAmount: 260,
 			},
 			expect.objectContaining({
@@ -136,6 +138,7 @@ describe("polar hooks", () => {
 				refundedTaxAmount: 9,
 				subscription: null,
 				subscriptionId: null,
+				subtotalAmount: 260,
 			}),
 		]);
 	});

@@ -110,6 +110,18 @@ describe("subscriptionText", () => {
 		);
 	});
 
+	test("a paused Titan+ does not say that it renews", () => {
+		expect(subscriptionText({ ...sub, status: "paused" }, "UTC")).toBe(
+			"Titan+ is paused: your card is not charged until it starts again. To end it, use Manage or cancel."
+		);
+		expect(
+			subscriptionText(
+				{ ...sub, cancelAtPeriodEnd: true, status: "paused" },
+				"UTC"
+			)
+		).toStartWith("Cancelled: your card is not charged again.");
+	});
+
 	test("the day is the one in the zone the page shows (#5955)", () => {
 		const newYear = { ...sub, currentPeriodEnd: "2026-12-31T22:00:00.000Z" };
 		expect(subscriptionText(newYear, "UTC")).toContain("on Dec 31, 2026.");

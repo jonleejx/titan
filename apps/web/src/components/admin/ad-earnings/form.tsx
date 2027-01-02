@@ -51,7 +51,10 @@ const SOURCES = AD_FIGURE_SOURCES.map((value) => ({
 const CURRENCIES = AD_CURRENCIES.map((value) => ({ label: value, value }));
 
 /** The box a mistake belongs to, by field of the draft. */
-type Ids = Record<"day" | "money" | "opened" | "payer" | "shown", string>;
+type Ids = Record<
+	"day" | "money" | "opened" | "payer" | "requests" | "shown",
+	string
+>;
 
 interface PartProps {
 	draft: FigureDraft;
@@ -69,7 +72,7 @@ function NumberField({
 	label,
 	set,
 }: PartProps & {
-	field: "money" | "opened" | "shown";
+	field: "money" | "opened" | "requests" | "shown";
 	hint?: string;
 	label: string;
 }) {
@@ -194,6 +197,7 @@ export function AdFigureForm({
 		money: `${id}-money`,
 		opened: `${id}-opened`,
 		payer: `${id}-payer`,
+		requests: `${id}-requests`,
 		shown: `${id}-shown`,
 	};
 	const [draft, setDraft] = useState(() => figureDraftOf(figure));
@@ -211,6 +215,7 @@ export function AdFigureForm({
 			[ids.money]: errors.money,
 			[ids.opened]: errors.opened,
 			[ids.payer]: errors.payer,
+			[ids.requests]: errors.requests,
 			[ids.shown]: errors.shown,
 		};
 	};
@@ -263,6 +268,12 @@ export function AdFigureForm({
 						</Field>
 						{draft.source === "slot" ? (
 							<>
+								<NumberField
+									{...part}
+									field="requests"
+									hint="How often the network was asked for an ad, also when it had none."
+									label="Times asked for"
+								/>
 								<NumberField {...part} field="shown" label="Times shown" />
 								<NumberField {...part} field="opened" label="Times opened" />
 							</>

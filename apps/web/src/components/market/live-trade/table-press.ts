@@ -7,6 +7,13 @@ export type Press =
 	| { body: { text: string }; key: string; to: "messages" }
 	| { body: ViewerAction & { version?: number }; to: "actions" };
 
+/**
+ * A question about the table stands only while the table is as it was asked:
+ * a yes must never count for items the player has not seen.
+ */
+export const isStillAsked = (asked: number | null, version: number): boolean =>
+	asked === version;
+
 const scopeOf = ({ body }: Press) => JSON.stringify(body);
 
 /** The key of this press: the same press after a lost answer sends it again. */

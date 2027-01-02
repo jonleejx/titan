@@ -5,7 +5,7 @@ import { Skeleton } from "@hype/ui/components/skeleton";
 import { ArrowUpRightIcon, ChevronDownIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import type { MenuBackdrop } from "@/components/servers/lobby/menu-backdrops";
 import { ServersStorm } from "@/components/storms/storms-lazy";
 import { prefersReducedMotion } from "@/lib/a11y";
@@ -205,6 +205,8 @@ export interface PlayViewProps {
 	sections: readonly BrowserSection[];
 	/** The raw servers, to find where the player is in game. */
 	servers: readonly ServerView[];
+	/** The sponsor line over the server list (#953). */
+	sponsor?: ReactNode;
 	/** False: the status check stopped, so nobody knows who is up. */
 	statusKnown: boolean;
 	/** The figure's class for a first visit or a signed-out visitor. */
@@ -233,6 +235,7 @@ export function PlayView({
 	menu,
 	live,
 	live3d,
+	sponsor,
 	statusKnown,
 	stockClass,
 }: PlayViewProps) {
@@ -344,6 +347,7 @@ export function PlayView({
 			<WantList />
 			<LiveNow rows={scoped} seed={live ?? null} signedIn={me !== null} />
 			<ServersStorm connectUrl={quick?.server.connectUrl ?? null} />
+			{sponsor}
 			<section aria-labelledby="servers-title" className="space-y-3">
 				<div className="flex flex-wrap items-baseline justify-between gap-x-4">
 					<h2

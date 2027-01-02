@@ -90,6 +90,7 @@ const OWN_PAGES: Record<string, string> = {
 	PetStadiumDay: "/pets/stadiums",
 	Plinko: "/arcade/plinko/history",
 	PolarOrder: "/billing",
+	RewardedAdView: "/bank/ads",
 	Rhythm: "/arcade/rhythm/history",
 	Roulette: "/arcade/roulette/history",
 	Safe: "/arcade/breakthesafe/history",

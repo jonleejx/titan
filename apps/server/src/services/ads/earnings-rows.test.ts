@@ -14,6 +14,7 @@ const figure = (patch: Partial<AdFigure> = {}): AdFigure => ({
 	opened: 4,
 	payer: "Example network",
 	place: "web",
+	requests: 1000,
 	shown: 900,
 	source: "slot",
 	...patch,
@@ -53,6 +54,7 @@ describe("earningsRows", () => {
 				opened: null,
 				payer: null,
 				place: SERVER,
+				requests: null,
 				shown: 12,
 				source: "line",
 			},
@@ -62,6 +64,7 @@ describe("earningsRows", () => {
 				opened: 3,
 				payer: null,
 				place: "web",
+				requests: null,
 				shown: 12,
 				source: "message",
 			},
@@ -69,7 +72,12 @@ describe("earningsRows", () => {
 	});
 
 	test("money typed in for a line joins its counts", () => {
-		const paid = { opened: null, shown: null, source: "message" } as const;
+		const paid = {
+			opened: null,
+			requests: null,
+			shown: null,
+			source: "message",
+		} as const;
 		const rows = earningsRows(
 			[{ day: DAY, opened: 1, place: "web", shown: 5, source: "message" }],
 			[
@@ -92,13 +100,20 @@ describe("earningsRows", () => {
 			[],
 			[
 				figure({ payer: "B network" }),
-				figure({ cents: null, opened: null, payer: "A network" }),
+				figure({
+					cents: null,
+					opened: null,
+					payer: "A network",
+					requests: null,
+				}),
 			],
 			[]
 		);
-		expect(rows.map((r) => [r.payer, r.earned, r.opened, r.shown])).toEqual([
-			["A network", null, null, 900],
-			["B network", [{ cents: 1250, currency: "USD" }], 4, 900],
+		expect(
+			rows.map((r) => [r.payer, r.earned, r.opened, r.requests, r.shown])
+		).toEqual([
+			["A network", null, null, null, 900],
+			["B network", [{ cents: 1250, currency: "USD" }], 4, 1000, 900],
 		]);
 	});
 

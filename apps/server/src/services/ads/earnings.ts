@@ -6,13 +6,17 @@
 import {
 	AD_PLACES,
 	type AdBooking,
+	type AdCountKind,
 	type AdEarnings,
 	type AdFigure,
 	type AdFigureInput,
 	type AdFigureSource,
 	type AdPlace,
+	SITE_SPONSOR_SOURCES,
 } from "@hype/contracts/ad-earnings";
 import {
+	SITE_SPONSOR_SURFACES,
+	type SiteSponsorSurface,
 	type SponsorLineStatus,
 	type SponsorSurface,
 	sponsorLineState,
@@ -65,6 +69,7 @@ interface FigureDoc {
 	opened: number | null;
 	payer: string;
 	place: string;
+	requests?: number | null;
 	shown: number | null;
 	source: AdFigureSource;
 }
@@ -77,15 +82,15 @@ const toFigure = (doc: FigureDoc): AdFigure => ({
 	opened: doc.opened ?? null,
 	payer: doc.payer,
 	place: doc.place,
+	requests: doc.requests ?? null,
 	shown: doc.shown ?? null,
 	source: doc.source,
 });
 
-interface LineCount {
-	game: number | null;
-	opened: number;
-	site: number | null;
-}
+/** One line's counts by source; a source without a count has no entry. */
+type LineCount = Partial<
+	Record<CountBucket["source"], { opened: number; shown: number }>
+>;
 
 /** The counts of the period: a day and place for the rows, a line for the bookings. */
 async function readCounts(from: string, to: string) {
@@ -116,13 +121,12 @@ async function readCounts(from: string, to: string) {
 	const byLine = new Map<string, LineCount>();
 	for (const { _id, opened, shown } of buckets) {
 		const id = String(_id.lineId);
-		const line = byLine.get(id) ?? { game: null, opened: 0, site: null };
-		if (_id.source === "line") {
-			line.game = (line.game ?? 0) + shown;
-		} else {
-			line.site = (line.site ?? 0) + shown;
-			line.opened += opened;
-		}
+		const line = byLine.get(id) ?? {};
+		const sum = line[_id.source];
+		line[_id.source] = {
+			opened: (sum?.opened ?? 0) + opened,
+			shown: (sum?.shown ?? 0) + shown,
+		};
 		byLine.set(id, line);
 	}
 	const counts = buckets.map(
@@ -204,6 +208,15 @@ async function readInvoices(from: Date, to: Date) {
 	return { invoices, names };
 }
 
+/** One number of a line in each of the website's places, null without one. */
+const ofSitePlaces = (count: LineCount | undefined, number: AdCountKind) =>
+	Object.fromEntries(
+		SITE_SPONSOR_SURFACES.map((surface) => [
+			surface,
+			count?.[SITE_SPONSOR_SOURCES[surface]]?.[number] ?? null,
+		])
+	) as Record<SiteSponsorSurface, number | null>;
+
 /** Approved lines of the period, and any other line that was shown in it. */
 async function readBookings(
 	from: Date,
@@ -242,9 +255,12 @@ async function readBookings(
 		return {
 			endsAt: doc.endsAt.toISOString(),
 			id: String(doc._id),
+			opened: ofSitePlaces(count, "opened"),
 			price: doc.price,
-			shown: { game: count?.game ?? null, site: count?.site ?? null },
-			siteOpened: count && count.site !== null ? count.opened : null,
+			shown: {
+				...ofSitePlaces(count, "shown"),
+				game: count?.line?.shown ?? null,
+			},
 			sponsor: doc.sponsor,
 			startsAt: doc.startsAt.toISOString(),
 			state: sponsorLineState(doc, now),
@@ -314,11 +330,12 @@ export async function adEarnings(
 
 /** A figure for the staff log, so a replaced or removed one can be put back. */
 function figureText(figure: Omit<AdFigure, "id">): string {
-	const { cents, currency, opened, shown } = figure;
+	const { cents, currency, opened, requests, shown } = figure;
 	const numbers = [
 		cents === null
 			? "earned not known"
 			: `earned ${(cents / 100).toFixed(2)} ${currency}`,
+		requests === null ? "" : `asked for ${requests}`,
 		shown === null ? "" : `shown ${shown}`,
 		opened === null ? "" : `opened ${opened}`,
 	];

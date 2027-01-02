@@ -1,12 +1,15 @@
 // Sponsor lines (titantf/titan#99, #953): what staff book in
 // /admin/sponsor-lines and which line a player gets in the game chat or on
-// the chat page. Titan+ members and players under 18 get none, and with no
+// a page of the website. Titan+ members and players under 18 get none, and with no
 // approved line running nobody does. Every change is in the staff log.
 import { isMinor } from "@hype/contracts/age";
 import {
+	PAGE_SPONSOR_SURFACES,
+	type PageSponsorSurface,
 	type SponsorLine,
 	type SponsorLineStatus,
 	type SponsorLineValues,
+	type SponsorSlots,
 	type SponsorSurface,
 	type StaffSponsorLine,
 	sponsorLineState,
@@ -201,27 +204,51 @@ export interface SponsorViewer {
 export const seesSponsorLines = (viewer: SponsorViewer, now: Date): boolean =>
 	!(isPlusActive(viewer.plusUntil, now) || isMinor(viewer.ageBracket));
 
+/** The approved lines that run now in one of these places, oldest first. */
+const runningLines = (
+	surfaces: SponsorSurface | { $in: readonly SponsorSurface[] },
+	now: Date
+) =>
+	SponsorLineModel.find({
+		endsAt: { $gt: now },
+		startsAt: { $lte: now },
+		status: "approved",
+		surfaces,
+	})
+		.sort({ _id: 1 })
+		.limit(MAX_LISTED)
+		.lean<SponsorLineDoc[]>();
+
+/** The one line that has the slot now, null without any. */
+function inTurn(docs: SponsorLineDoc[], now: Date): SponsorLine | null {
+	const turn = Math.floor(now.getTime() / TURN_MS) % Math.max(docs.length, 1);
+	const doc = docs[turn];
+	return doc ? toLine(doc) : null;
+}
+
 /** The line this viewer gets on `surface` now, or null. */
 export async function sponsorLineFor(
 	surface: SponsorSurface,
 	viewer: SponsorViewer,
 	now = new Date()
 ): Promise<SponsorLine | null> {
-	if (!seesSponsorLines(viewer, now)) {
-		return null;
-	}
-	const docs = await SponsorLineModel.find({
-		endsAt: { $gt: now },
-		startsAt: { $lte: now },
-		status: "approved",
-		surfaces: surface,
-	})
-		.sort({ _id: 1 })
-		.limit(MAX_LISTED)
-		.lean<SponsorLineDoc[]>();
-	const turn = Math.floor(now.getTime() / TURN_MS) % Math.max(docs.length, 1);
-	const doc = docs[turn];
-	return doc ? toLine(doc) : null;
+	return seesSponsorLines(viewer, now)
+		? inTurn(await runningLines(surface, now), now)
+		: null;
+}
+
+/**
+ * The line of every page place now. The same for everyone: the page decides
+ * with the viewer's `showAds` whether it shows one at all.
+ */
+export async function sponsorSlots(now = new Date()): Promise<SponsorSlots> {
+	const docs = await runningLines({ $in: PAGE_SPONSOR_SURFACES }, now);
+	const on = (surface: PageSponsorSurface) =>
+		inTurn(
+			docs.filter((doc) => doc.surfaces.includes(surface)),
+			now
+		);
+	return { home: on("home"), play: on("play"), sidebar: on("sidebar") };
 }
 
 /** The game chat's line for a player, by the account behind their SteamID. */

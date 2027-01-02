@@ -1,6 +1,6 @@
 // Sponsor lines (titantf/titan#99, #953): the labelled ad line in the game
-// chat and on the website's chat page. Nothing is deleted: a line staff take
-// down stays here with who did it and why.
+// chat and on the website's pages. Nothing is deleted: a line staff take down
+// stays here with who did it and why.
 import {
 	SPONSOR_LINE_LIMITS,
 	SPONSOR_LINE_STATUSES,

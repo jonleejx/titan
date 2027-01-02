@@ -52,7 +52,8 @@ export function notePath(path: string): void {
 	}
 }
 
-function shell(): "game" | "launcher" | null {
+/** The program around the page; null in a browser. */
+export function shell(): "game" | "launcher" | null {
 	if (document.documentElement.hasAttribute("data-ingame")) {
 		return "game";
 	}

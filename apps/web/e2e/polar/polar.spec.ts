@@ -15,7 +15,8 @@ import {
 	CARD,
 	cancelInPortal,
 	cardState,
-	deliveries,
+	DONATION,
+	expectAnswered,
 	MONTH_MS,
 	newPlayer,
 	openPortal,
@@ -24,6 +25,7 @@ import {
 	plusUntil,
 	polar,
 	RENEWAL,
+	redeliver,
 	renewNow,
 	SOON,
 	shoot,
@@ -34,6 +36,8 @@ const DAY_MS = MONTH_MS / 30;
 /** Where the API sends its mail in this suite (scripts/e2e.ts). */
 const MAIL_PORT = 3199;
 const PRICE = "$2.39 per month";
+const UNTIL_CANCELLED = /^It renews every month until you cancel\./;
+const HOW_TO_CANCEL = /^Cancel any time in Billing with Manage or cancel\./;
 const RENEWS = /^Titan\+ renews on /;
 const CANCELLED =
 	/^Cancelled: your card is not charged again\. Your paid month runs until /;
@@ -104,20 +108,6 @@ async function expectBilling({ page }: Player, text: RegExp) {
 	await expect(page.getByText(text)).toBeVisible();
 }
 
-/** Every message of Polar about `id` got a good answer, at the first try. */
-async function expectAnswered(types: readonly string[], id: string) {
-	const sent = await Promise.all(types.map((type) => deliveries(type, id)));
-	for (const [index, tries] of sent.entries()) {
-		expect(tries.length, types[index]).toBeGreaterThan(0);
-		expect(
-			tries.map(({ http_code, succeeded }) => ({ http_code, succeeded })),
-			types[index]
-		).toEqual(
-			tries.map(() => ({ http_code: expect.any(Number), succeeded: true }))
-		);
-	}
-}
-
 test("a player under 18 can not pay by card", async ({ browser }) => {
 	const player = await newPlayer(browser, "u09", "under18");
 	const { page } = player;
@@ -143,6 +133,11 @@ test("pay, receipt, the same webhook twice, cancel", async ({ browser }) => {
 	const visitor = await newPlayer(browser, "u10");
 	await visitor.page.goto("/plus");
 	await expect(visitor.page.getByText(PRICE)).toBeVisible();
+	// How it renews and how to cancel, before anything is paid.
+	const offer = visitor.page.getByRole("tabpanel", { name: "Subscribe" });
+	await expect(offer.getByText(UNTIL_CANCELLED)).toBeVisible();
+	await expect(offer.getByText(HOW_TO_CANCEL)).toBeVisible();
+	expect(await offer.innerText()).not.toMatch(DONATION);
 	await visitor.page.getByText(PRICE).scrollIntoViewIfNeeded();
 	await shoot(visitor.page, "02-plus-card");
 	await visitor.context.close();
@@ -162,18 +157,11 @@ test("pay, receipt, the same webhook twice, cancel", async ({ browser }) => {
 	await expect.poll(() => receipts().length, SOON).toBeGreaterThan(0);
 	const total = (payment.amountCents / 100).toFixed(2);
 	expect(receipts().some(({ text }) => text.includes(total))).toBe(true);
-
-	const [paid] = await deliveries("order.paid", payment.polarOrderId);
-	if (!paid) {
-		throw new Error("Polar has no order.paid for this order");
+	for (const { subject, text } of receipts()) {
+		expect(`${subject}\n${text}`).not.toMatch(DONATION);
 	}
-	await polar("POST", `/webhooks/events/${paid.webhook_event.id}/redeliver`);
-	await expect
-		.poll(
-			async () => (await deliveries("order.paid", payment.polarOrderId)).length,
-			SOON
-		)
-		.toBeGreaterThan(1);
+
+	await redeliver("order.paid", payment.polarOrderId);
 	expect(await plusUntil(player)).toBe(until);
 	expect(cardState("u10")).toMatchObject({
 		payments: [{ status: "fulfilled" }],

@@ -84,6 +84,7 @@ import { playRoutes } from "./play";
 import { playerContractsRoutes } from "./player-contracts";
 import { progressionRoutes } from "./progression";
 import { publicApiV1Routes } from "./public-api";
+import { rewardedAdsRoutes } from "./rewarded-ads";
 import { secretSantaRoutes } from "./secret-santa";
 import { seoRoutes } from "./seo";
 import { serversRoutes } from "./servers";
@@ -217,6 +218,7 @@ export const apiRoutes = new Hono<AppEnv>()
 	// Defeat the 7 Legends. /legends/admin/* is root only.
 	.route("/legends", legendsRoutes)
 	.route("/advent", adventRoutes)
+	.route("/rewarded-ads", rewardedAdsRoutes)
 	.route("/secret-santa", secretSantaRoutes)
 	.route("/tug-of-war", tugOfWarRoutes)
 	.route("/tf2/creations", tf2CreationsRoutes)

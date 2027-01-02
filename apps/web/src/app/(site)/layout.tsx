@@ -38,6 +38,7 @@ import { getT } from "@/i18n/server";
 import { apiGetPublicOrNull } from "@/lib/api";
 import { inLauncher } from "@/lib/launcher-shell";
 import { NAV_COOKIE, parseNav, RAIL_OPEN_COOKIE } from "@/lib/nav-layout";
+import { pageSponsor } from "@/lib/page-sponsor";
 import { RAIL_WIDTH_COOKIE, railWidth } from "@/lib/rail-width";
 
 /** Public site alerts for the first HTML (no post-hydration layout shift). */
@@ -98,8 +99,9 @@ export default async function SiteLayout({
 	/** The @modal slot: a page opened over this one (@modal/default.tsx). */
 	modal: ReactNode;
 }) {
-	const [alerts, cookieStore, headerStore, t] = await Promise.all([
+	const [alerts, sponsor, cookieStore, headerStore, t] = await Promise.all([
 		loadAlerts(),
+		pageSponsor("sidebar"),
 		cookies(),
 		headers(),
 		getT(),
@@ -136,7 +138,7 @@ export default async function SiteLayout({
 					<PageBackgroundLayer />
 					{launcher ? null : (
 						<>
-							<AppSidebar keptOpen={railKeptOpen} />
+							<AppSidebar keptOpen={railKeptOpen} sponsor={sponsor} />
 							<RailBalance />
 						</>
 					)}

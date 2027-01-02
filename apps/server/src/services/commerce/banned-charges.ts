@@ -7,6 +7,8 @@
 // and set to renew, this records it once in BannedCharge, logs a warning and
 // tells every admin: refund the order, cancel the subscription. It runs after
 // the normal fulfilment and never calls Polar; staff act in Polar themselves.
+// Polar can send an event again long after it happened, so what was paid before
+// the ban, is refunded or ends already is left alone.
 // A failure here fails the webhook, so Polar redelivers and the (idempotent)
 // fulfilment and this check run again.
 import { adminRoleQuery } from "@hype/auth";
@@ -15,12 +17,22 @@ import type {
 	PolarOrder,
 	PolarSubscription,
 } from "@hype/auth/lib/polar-hooks";
-import { BannedChargeModel, UserModel } from "@hype/db";
+import {
+	BanModel,
+	BannedChargeModel,
+	PaymentOrderModel,
+	PlusSubscriptionModel,
+	RenewalStopModel,
+	UserModel,
+} from "@hype/db";
+import { activeBanFilter } from "@hype/db/lib/bans";
 import { isDuplicateKeyError } from "@hype/db/lib/errors";
 import { withTransaction } from "@hype/db/lib/tx";
 
 import { logEvent } from "../../lib/request-log";
 import { type PolarProductIds, slugFor, userIdOf } from "./polar";
+import { polarModifiedAtOf } from "./polar-subscription";
+import { banOutlasts, type RenewalStopOutcome } from "./renewal-stops";
 import type { ClientSession, ObjectId } from "./types";
 import { notify } from "./users";
 
@@ -164,14 +176,66 @@ export async function flagBannedCharge(
 	return created;
 }
 
+/**
+ * Whether the player was free to pay at `paidAt`: they have a ban now, and none
+ * that ran then. False when only the user says "banned", which has no start.
+ */
+async function bannedLater(
+	userId: string,
+	paidAt: Date,
+	now: Date
+): Promise<boolean> {
+	const user = await UserModel.findById(userId, { steamId: 1 }).lean<{
+		steamId?: string | null;
+	}>();
+	if (!user?.steamId) {
+		return false;
+	}
+	const [current, earlier] = await Promise.all([
+		BanModel.exists(activeBanFilter(user.steamId, now)),
+		BanModel.exists({
+			...activeBanFilter(user.steamId, paidAt),
+			createdAt: { $lte: paidAt },
+		}),
+	]);
+	return current !== null && earlier === null;
+}
+
+/** An order that needs no refund: refunded already, or paid before the ban. */
+async function nothingToRefund(
+	orderId: string,
+	userId: string,
+	now: Date
+): Promise<boolean> {
+	const payment = await PaymentOrderModel.findOne(
+		{ polarOrderId: orderId },
+		{ fulfilledAt: 1, status: 1 }
+	).lean<{ fulfilledAt?: Date | null; status: string }>();
+	if (payment?.status === "refunded") {
+		return true;
+	}
+	return payment?.fulfilledAt
+		? await bannedLater(userId, payment.fulfilledAt, now)
+		: false;
+}
+
 /** order.paid: any paid order of a banned player is refunded; a renewal is also cancelled. */
-export function checkOrder(order: PolarOrder, now = new Date()) {
+export async function checkOrder(
+	order: PolarOrder,
+	now = new Date()
+): Promise<boolean> {
 	const userId = userIdOf(order);
 	if (!userId || order.totalAmount <= 0) {
-		return Promise.resolve(false);
+		return false;
+	}
+	if (
+		(await banInForce(userId, now)) === undefined ||
+		(await nothingToRefund(order.id, userId, now))
+	) {
+		return false;
 	}
 	const subscriptionId = order.subscriptionId ?? undefined;
-	return flagBannedCharge(
+	return await flagBannedCharge(
 		{
 			actions: subscriptionId ? ["refund", "cancel"] : ["refund"],
 			amountCents: order.totalAmount,
@@ -187,30 +251,89 @@ export function checkOrder(order: PolarOrder, now = new Date()) {
 	);
 }
 
-/** subscription.active: a banned player's Titan+ that is still set to renew is cancelled. */
-export function checkSubscription(
+/** Set to end or over on record, so this is an old event sent again. */
+async function endsOnRecord(subscriptionId: string): Promise<boolean> {
+	const row = await PlusSubscriptionModel.exists({
+		$or: [{ cancelAtPeriodEnd: true }, { revokedAt: { $ne: null } }],
+		polarSubscriptionId: subscriptionId,
+	});
+	return row !== null;
+}
+
+/** After these a stop has left the subscription set to end. */
+const SET_TO_END: RenewalStopOutcome[] = ["already_ending", "set_to_end"];
+
+/**
+ * Whether a subscription the ban had set to end renews again, while the ban
+ * still runs at the period's end: Polar lets its customers undo a cancellation
+ * without the site. A stop that still waits looks at the subscription itself.
+ */
+async function renewsAgain(
 	sub: PolarSubscription,
+	userId: string,
+	now: Date
+): Promise<boolean> {
+	const changedAt = polarModifiedAtOf(sub);
+	if (sub.status !== "active" || !changedAt) {
+		return false;
+	}
+	const banEndsAt = await banInForce(userId, now);
+	if (
+		banEndsAt === undefined ||
+		!banOutlasts(banEndsAt, sub.currentPeriodEnd)
+	) {
+		return false;
+	}
+	const stop = await RenewalStopModel.exists({
+		doneAt: { $lt: changedAt },
+		status: "done",
+		subscriptions: {
+			$elemMatch: {
+				outcome: { $in: SET_TO_END },
+				polarSubscriptionId: sub.id,
+			},
+		},
+		userId,
+	});
+	return stop !== null;
+}
+
+/**
+ * A banned player's Titan+ that is set to renew is cancelled. "active" says so
+ * by itself; "updated" comes with every change, so it counts only when the
+ * renewal was stopped before.
+ */
+export async function checkSubscription(
+	sub: PolarSubscription,
+	event: "active" | "updated",
 	ids: PolarProductIds,
 	now = new Date()
-) {
+): Promise<boolean> {
 	const userId = userIdOf(sub);
 	if (
 		!userId ||
 		sub.cancelAtPeriodEnd ||
 		slugFor(sub.productId, ids) !== "titan-plus"
 	) {
-		return Promise.resolve(false);
+		return false;
+	}
+	const again = event === "updated";
+	if (
+		(await endsOnRecord(sub.id)) ||
+		(again && !(await renewsAgain(sub, userId, now)))
+	) {
+		return false;
 	}
 	const periodEnd = sub.currentPeriodEnd
 		? new Date(sub.currentPeriodEnd).toISOString()
 		: "none";
-	return flagBannedCharge(
+	return await flagBannedCharge(
 		{
 			actions: ["cancel"],
 			amountCents: 0,
 			billingReason: "",
 			currency: "",
-			key: `subscription:${sub.id}:${periodEnd}`,
+			key: `subscription:${sub.id}:${periodEnd}${again ? ":again" : ""}`,
 			polarSubscriptionId: sub.id,
 			source: "subscription",
 			userId,
@@ -235,8 +358,8 @@ export function withBannedChargeBackstop(
 		},
 		subscriptionChanged: async (sub, event) => {
 			await inner.subscriptionChanged(sub, event);
-			if (event === "active") {
-				await checkSubscription(sub, ids);
+			if (event === "active" || event === "updated") {
+				await checkSubscription(sub, event, ids);
 			}
 		},
 	};

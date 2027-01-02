@@ -3,16 +3,51 @@
 // and place. `null` always means "not known" and is never sent as 0.
 import { z } from "zod";
 
-import { SPONSOR_LINE_STATES } from "./sponsor-lines";
+import {
+	SITE_SPONSOR_SURFACES,
+	type SiteSponsorSurface,
+	SPONSOR_LINE_STATES,
+} from "./sponsor-lines";
 
 /**
  * - `slot`:    an ad of a network, on a page or in the in-game ad window.
  * - `line`:    a sponsor's line in the game chat (#99).
  * - `message`: a sponsor's line on the website's chat page (#99).
+ * - `home`:    a sponsor's line on the home page.
+ * - `play`:    a sponsor's line above the server list.
+ * - `sidebar`: a sponsor's line in the sidebar.
  * - `server`:  a sponsored server, paid by invoice (#672).
  */
-export const AD_SOURCES = ["slot", "line", "message", "server"] as const;
+export const AD_SOURCES = [
+	"slot",
+	"line",
+	"message",
+	"home",
+	"play",
+	"sidebar",
+	"server",
+] as const;
 export type AdSource = (typeof AD_SOURCES)[number];
+
+/** The source each of the website's sponsor places counts as. */
+export const SITE_SPONSOR_SOURCES = {
+	home: "home",
+	play: "play",
+	sidebar: "sidebar",
+	site: "message",
+} as const satisfies Record<SiteSponsorSurface, AdSource>;
+export type SiteSponsorSource =
+	(typeof SITE_SPONSOR_SOURCES)[SiteSponsorSurface];
+
+/** Every source whose shown lines we count ourselves (ad_days). */
+export const AD_COUNTED_SOURCES = [
+	"line",
+	"message",
+	"home",
+	"play",
+	"sidebar",
+] as const satisfies readonly AdSource[];
+export type AdCountedSource = (typeof AD_COUNTED_SOURCES)[number];
 
 /**
  * Who knows a number: we count it ourselves (`counted`), the network reports
@@ -24,10 +59,13 @@ export const AD_NUMBERS: Record<
 	AdSource,
 	{ opened: AdNumberOrigin; shown: AdNumberOrigin }
 > = {
+	home: { opened: "counted", shown: "counted" },
 	// The game chat prints the address as text: nobody can see who opens it.
 	line: { opened: "uncounted", shown: "counted" },
 	message: { opened: "counted", shown: "counted" },
+	play: { opened: "counted", shown: "counted" },
 	server: { opened: "none", shown: "none" },
+	sidebar: { opened: "counted", shown: "counted" },
 	slot: { opened: "reported", shown: "reported" },
 };
 
@@ -39,22 +77,29 @@ export type AdCountKind = (typeof AD_COUNT_KINDS)[number];
 export const AD_PLACES = ["web", "launcher", "game"] as const;
 export type AdPlace = (typeof AD_PLACES)[number];
 
+/** Where a page with a sponsor's line was open: a browser or the launcher. */
+export const AD_PAGE_PLACES = [
+	"web",
+	"launcher",
+] as const satisfies readonly AdPlace[];
+export type AdPagePlace = (typeof AD_PAGE_PLACES)[number];
+
 const SERVER_ID = /^[a-f0-9]{24}$/;
 const isAdPlace = (place: string): place is AdPlace =>
 	(AD_PLACES as readonly string[]).includes(place);
 
 /** A sponsored server's money comes from its invoices, so nobody types it. */
-export const AD_FIGURE_SOURCES = ["slot", "line", "message"] as const;
+export const AD_FIGURE_SOURCES = ["slot", ...AD_COUNTED_SOURCES] as const;
 export type AdFigureSource = (typeof AD_FIGURE_SOURCES)[number];
 
-/** Where a source can run: the chat page's line is only on the website. */
+/** Where a source can run: a page's line is on the website or the launcher. */
 export function adPlaceFits(source: AdFigureSource, place: string): boolean {
 	if (source === "slot") {
 		return isAdPlace(place) || SERVER_ID.test(place);
 	}
-	return source === "message"
-		? place === "web"
-		: place === "game" || SERVER_ID.test(place);
+	return source === "line"
+		? place === "game" || SERVER_ID.test(place)
+		: (AD_PAGE_PLACES as readonly string[]).includes(place);
 }
 
 export const AD_EARNINGS_DAYS = [7, 30, 90] as const;
@@ -109,6 +154,8 @@ export const adFigureInputSchema = z
 		payer: z.string().trim().min(1).max(AD_FIGURE_LIMITS.payer),
 		/** One of AD_PLACES or a game server's id. */
 		place: z.string().max(24),
+		/** How often the network was asked for an ad, filled or not. */
+		requests: count.default(null),
 		shown: count,
 		source: z.enum(AD_FIGURE_SOURCES),
 	})
@@ -124,7 +171,8 @@ export const adFigureInputSchema = z
 			if (
 				figure.cents === null &&
 				figure.shown === null &&
-				figure.opened === null
+				figure.opened === null &&
+				figure.requests === null
 			) {
 				ctx.addIssue({
 					code: "custom",
@@ -141,7 +189,11 @@ export const adFigureInputSchema = z
 				path: ["cents"],
 			});
 		}
-		if (figure.shown !== null || figure.opened !== null) {
+		if (
+			figure.shown !== null ||
+			figure.opened !== null ||
+			figure.requests !== null
+		) {
 			ctx.addIssue({
 				code: "custom",
 				message: "We count this ourselves",
@@ -160,6 +212,7 @@ export const adFigureSchema = z.object({
 	opened: z.number().nullable(),
 	payer: z.string(),
 	place: z.string(),
+	requests: z.number().nullable(),
 	shown: z.number().nullable(),
 	source: z.enum(AD_FIGURE_SOURCES),
 });
@@ -180,24 +233,37 @@ export const adEarningsRowSchema = z.object({
 	/** The network of an ad slot; null for the other sources. */
 	payer: z.string().nullable(),
 	place: z.string(),
+	/** How often a network was asked; null for the lines we show ourselves. */
+	requests: z.number().nullable(),
 	shown: z.number().nullable(),
 	source: z.enum(AD_SOURCES),
 });
 export type AdEarningsRow = z.infer<typeof adEarningsRowSchema>;
+
+/** Null where a line was not booked, or while no count exists. */
+const placeCount = z.number().nullable();
 
 /** An approved sponsor line that ran in the period, with its own counts. */
 export const adBookingSchema = z.object({
 	/** The first moment after the booking (ISO, UTC). */
 	endsAt: z.string(),
 	id: z.string(),
+	/** The game chat is not here: nobody can count who opens an address there. */
+	opened: z.object({
+		home: placeCount,
+		play: placeCount,
+		sidebar: placeCount,
+		site: placeCount,
+	}),
 	/** What was agreed, as staff wrote it: text, so it is in no total. */
 	price: z.string(),
-	/** Null where it was not booked, or while no count exists. */
 	shown: z.object({
-		game: z.number().nullable(),
-		site: z.number().nullable(),
+		game: placeCount,
+		home: placeCount,
+		play: placeCount,
+		sidebar: placeCount,
+		site: placeCount,
 	}),
-	siteOpened: z.number().nullable(),
 	sponsor: z.string(),
 	startsAt: z.string(),
 	state: z.enum(SPONSOR_LINE_STATES),
@@ -224,5 +290,10 @@ export type AdEarnings = z.infer<typeof adEarningsSchema>;
 export const sponsorCountSchema = z.object({
 	id: z.string().regex(SERVER_ID, "Invalid id"),
 	kind: z.enum(AD_COUNT_KINDS),
+	place: z.enum(AD_PAGE_PLACES).default("web"),
+	surface: z.enum(SITE_SPONSOR_SURFACES).default("site"),
 });
-export type SponsorCount = z.infer<typeof sponsorCountSchema>;
+/** The JSON body. */
+export type SponsorCountInput = z.input<typeof sponsorCountSchema>;
+/** The body after validation. */
+export type SponsorCount = z.output<typeof sponsorCountSchema>;

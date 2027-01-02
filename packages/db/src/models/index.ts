@@ -202,6 +202,8 @@ export * from "./random-weapon-settings";
 export * from "./rebirths";
 export * from "./revisions";
 export * from "./reward-tickets";
+// Ads players watch for gems on /bank/ads (#678).
+export * from "./rewarded-ads";
 // The rounds of Hold the Beat (#210).
 export * from "./rhythm-rounds";
 // Role levels staff set by hand (#1431).

@@ -6,7 +6,8 @@
 // `?mock=storm` has an Overcharge Storm on, `?mock=storm-next` one in 2 hours;
 // `?mock=news` has something new on titan.tf for the sidebar's counters;
 // `?mock=messages` has private chats (mock-messages.ts); mock-party.ts has the
-// parties and who wants to play, mock-seen.ts the settings that are new.
+// parties and who wants to play, mock-seen.ts the settings that are new,
+// mock-sponsor.ts the sponsor lines.
 import {
 	cleanFeedChoice,
 	type FeedChoice,
@@ -43,6 +44,7 @@ import HUD_DEFAULTS from "./mock-hud-defaults.txt?raw";
 import { mockChats, unreadChats } from "./mock-messages";
 import { mockParty } from "./mock-party";
 import { mockSeen, seenBadges } from "./mock-seen";
+import { mockSponsor } from "./mock-sponsor";
 
 const LIKE_ROUTE = /^\/api\/social\/posts\/(\w+)\/like$/u;
 const COMMENTS_ROUTE = /^\/api\/social\/posts\/(\w+)\/comments$/u;
@@ -217,6 +219,7 @@ function viewer() {
 			username: null,
 		},
 		seenBadges: seenBadges(),
+		showAds: mocked("sponsor") && !mocked("no-ads"),
 		unreadNotifications: 0,
 		unviewedNotifications: 0,
 		user: {
@@ -462,6 +465,7 @@ export function mockSiteApi(request: SiteCall): Promise<SiteAnswer> {
 		mockChats(request, url) ??
 		mockParty(request, url) ??
 		mockSeen(request, url) ??
+		mockSponsor(request, url) ??
 		(request.method === "GET"
 			? read(url.pathname, url.searchParams)
 			: write(request, url.pathname));

@@ -35,6 +35,12 @@ export const PUBLIC_READS: readonly PublicRead[] = [
 		revalidate: 30,
 		sample: "/api/core/flags/switches",
 	},
+	// The sponsor lines of the home page, the server list and the sidebar (#953).
+	{
+		path: "/api/chat/sponsor/slots",
+		revalidate: 60,
+		sample: "/api/chat/sponsor/slots",
+	},
 	// The shop's bundles (#314, #1850).
 	{
 		path: "/api/commerce/shop/bundles",
