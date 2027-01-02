@@ -297,6 +297,21 @@ describe("friendRow", () => {
 		const row = friendRow(friend({ eligibleAt: "2026-12-09T12:00:00.000Z" }));
 		expect(row.lockedLabel).toBe("From Dec 9, 2026");
 	});
+
+	test("a friend with only ripe crops has nothing to water", () => {
+		const row = friendRow(
+			friend({
+				crop: {
+					id: "cabbage",
+					name: "Med Cabbage",
+					progress: 1,
+					stage: 3,
+					stageName: "Harvest",
+				},
+			})
+		);
+		expect(row.lockedLabel).toBe("Nothing to water");
+	});
 });
 
 describe("a visit", () => {

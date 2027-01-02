@@ -173,6 +173,7 @@ export function OverPanel({
 	mode,
 	onLook,
 	onStart,
+	record,
 	save,
 	starting,
 }: {
@@ -186,14 +187,12 @@ export function OverPanel({
 	/** Who climbs the next run: the class and team can change between runs. */
 	onLook: (change: Partial<ClimbLook>) => void;
 	onStart: (mode: Mode) => void;
+	/** Whether this climb beat the best from before it. */
+	record: boolean;
 	save: SaveStatus | null;
 	starting: Mode | null;
 }) {
 	const [copied, setCopied] = useState(false);
-	const record =
-		mode === "daily"
-			? hud.floor >= best.today && hud.floor > 0
-			: hud.floor >= best.all && hud.floor > 0;
 	// A free climb has one best; only the daily tower also has a best of the day.
 	const numbers: [label: string, value: number][] =
 		mode === "daily"

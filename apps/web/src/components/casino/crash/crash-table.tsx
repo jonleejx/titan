@@ -19,7 +19,7 @@ import { formatNumber } from "@/lib/format";
 import { playSfx } from "@/lib/sfx";
 import { TableBar } from "../tables/slip-bar";
 import { useTimeUp } from "../tables/use-round-clock";
-import { BetForm, MyBet, SignInBar } from "./bet-bar";
+import { BetForm, MyBet, SignInBar, useBetTexts } from "./bet-bar";
 import { Climb } from "./climb";
 import { CrashMark } from "./crash-mark";
 import { RoundPanel } from "./round-panel";
@@ -103,6 +103,7 @@ export function CrashTableView({
 	const flying = useTimeUp(round.startsAt, clockOffset);
 	const ms = useFlight(round.startsAt, clockOffset, flying);
 	const justOpened = useJustOpened(round.number);
+	const bet = useBetTexts(table);
 	const place = usePlaceBet(() => playSfx("coin"));
 	const cashOut = useCashOut((after) => {
 		const out = after.mine ?? after.mineLast;
@@ -159,10 +160,11 @@ export function CrashTableView({
 						) : (
 							<BetForm
 								balance={me.data.balances.luckycoins}
+								bet={bet}
 								busy={place.isPending}
 								flying={flying}
 								locked={flying || justOpened || place.isPending}
-								onPlace={(bet) => place.mutate({ ...bet, ...target })}
+								onPlace={(placed) => place.mutate({ ...placed, ...target })}
 								table={table}
 							/>
 						)}

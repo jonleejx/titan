@@ -19,7 +19,7 @@ export interface FarmFriendRow {
 	/** How many crops grow on their farm. */
 	growing: number;
 	id: string;
-	/** Set while the friendship is too new to water: the button says when it opens. */
+	/** Set while their crops cannot be watered: what the button says instead. */
 	lockedLabel?: string;
 	/** Plain name, used in button labels for screen readers. */
 	name: string;

@@ -8,7 +8,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@hype/ui/components/card";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { RollingNumber } from "@/components/core/micro/rolling-number";
 import { Credits } from "@/components/core/num";
 import { ViewerDate } from "@/components/core/viewer-date";
@@ -46,6 +46,8 @@ function EntrantsCard({
 	entryCount: number;
 }) {
 	const entries = useQuery({
+		// Somebody joined: the list stays while the new one loads.
+		placeholderData: keepPreviousData,
 		queryFn: () =>
 			api.get<{ items: GiveawayEntry[] }>(
 				`/api/casino/giveaways/${giveawayId}/entries`
@@ -85,6 +87,11 @@ function EntrantsCard({
 									</span>
 								</div>
 							))}
+							{list.length < entryCount && !entries.isPlaceholderData ? (
+								<p className="pt-1 text-muted-foreground text-xs">
+									Showing the latest {list.length} entrants.
+								</p>
+							) : null}
 						</div>
 					)}
 				</QueryView>

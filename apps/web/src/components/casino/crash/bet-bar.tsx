@@ -21,9 +21,22 @@ import { parseMultiplier, readBet } from "./crash-state";
 const LIMIT_TOAST = "crash-limit";
 const LINE = "px-1.5 py-2 text-muted-foreground text-sm";
 
+/**
+ * What is typed for a bet. Called by the table and not by the form, which goes
+ * away while the bet runs: the next round starts with the same bet.
+ */
+export function useBetTexts(table: CrashTable) {
+	// The same tables and limits as roulette, so the same chips.
+	const chips = ROULETTE_CHIPS[table];
+	const [coinsText, setCoinsText] = useState(String(chips[1] ?? 1));
+	const [autoText, setAutoText] = useState("");
+	return { autoText, chips, coinsText, setAutoText, setCoinsText };
+}
+
 /** How many coins, and where to get out by itself. */
 export function BetForm({
 	balance,
+	bet: { autoText, chips, coinsText, setAutoText, setCoinsText },
 	busy,
 	flying,
 	locked,
@@ -31,23 +44,20 @@ export function BetForm({
 	table,
 }: {
 	balance: number | null;
+	bet: ReturnType<typeof useBetTexts>;
 	busy: boolean;
 	flying: boolean;
 	locked: boolean;
 	onPlace: (bet: { auto: number | null; coins: number }) => void;
 	table: CrashTable;
 }) {
-	// The same tables and limits as roulette, so the same chips.
-	const chips = ROULETTE_CHIPS[table];
-	const [coinsText, setCoinsText] = useState(String(chips[1] ?? 1));
-	const [autoText, setAutoText] = useState("");
 	const submit = (event: FormEvent) => {
 		event.preventDefault();
-		const bet = readBet({ autoText, balance, coinsText, table });
-		if (bet.error === null) {
-			onPlace({ auto: bet.auto, coins: bet.coins });
+		const read = readBet({ autoText, balance, coinsText, table });
+		if (read.error === null) {
+			onPlace({ auto: read.auto, coins: read.coins });
 		} else {
-			toast.error(bet.error, { id: LIMIT_TOAST });
+			toast.error(read.error, { id: LIMIT_TOAST });
 		}
 	};
 	return (

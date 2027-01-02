@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { livePoll } from "@/lib/query-policy";
 
 import { CLIMB_BOARD_KEY, fetchBoard } from "./climb-api";
+import type { Mode } from "./use-climb";
 
 /** The Climb leaderboard, read once a minute while the page is open. */
 export function useClimbBoard() {
@@ -21,6 +22,10 @@ export interface Bests {
 	all: number;
 	today: number;
 }
+
+/** Whether a climb to `floor` beats the bests from before it. A tie does not. */
+export const isNewBest = (mode: Mode, floor: number, before: Bests): boolean =>
+	floor > (mode === "daily" ? before.today : before.all);
 
 /**
  * The player's bests: this browser's, raised to the account's saved ones

@@ -7,7 +7,11 @@ import {
 	FARM_BUILDINGS,
 	type FarmBuilding,
 } from "@hype/contracts/farm-buildings";
-import { FARM_CROPS, type FarmStage } from "@hype/contracts/farm-catalog";
+import {
+	FARM_CROPS,
+	FARM_STAGE_AT,
+	type FarmStage,
+} from "@hype/contracts/farm-catalog";
 import {
 	FARM_IDLE_BOOST,
 	FARM_IDLE_BOOSTERS,
@@ -229,15 +233,26 @@ export function soilRows(farm: FarmState): FarmSoilRow[] {
 	});
 }
 
-/** A friend whose follow is too new can be watered from `eligibleAt` on. */
+/** The stage of a crop that has all its water. */
+const RIPE_STAGE = FARM_STAGE_AT.length - 1;
+
+/**
+ * Why a friend cannot be watered now: the follow is too new (until
+ * `eligibleAt`), or the crop a watering goes to first is ripe, so all are.
+ */
+function friendLock({ crop, eligibleAt }: FarmFriend): string | undefined {
+	if (eligibleAt) {
+		return `From ${formatDate(eligibleAt)}`;
+	}
+	return crop?.stage === RIPE_STAGE ? "Nothing to water" : undefined;
+}
+
 export function friendRow(friend: FarmFriend): FarmFriendRow {
 	return {
 		crop: friend.crop ? { id: friend.crop.id, name: friend.crop.name } : null,
 		growing: friend.growing,
 		id: friend.steamId,
-		lockedLabel: friend.eligibleAt
-			? `From ${formatDate(friend.eligibleAt)}`
-			: undefined,
+		lockedLabel: friendLock(friend),
 		name: friend.name,
 		stageName: friend.crop?.stageName,
 		watered: friend.wateredToday,

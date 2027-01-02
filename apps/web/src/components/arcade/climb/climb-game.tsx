@@ -23,7 +23,7 @@ import {
 	type Stage,
 	useClimb,
 } from "./use-climb";
-import { useClimbBests } from "./use-climb-board";
+import { isNewBest, useClimbBests } from "./use-climb-board";
 import { useClimbLook } from "./use-climb-look";
 import { useClimbSave } from "./use-climb-save";
 
@@ -64,7 +64,12 @@ export function ClimbGame() {
 	);
 	const [localBest, setBest] = useState({ all: 0, today: 0 });
 	const best = useClimbBests(localBest, day);
+	/** The bests as they are now: a climb that ends is held against them. */
+	const bestRef = useRef(best);
+	bestRef.current = best;
 	const [last, setLast] = useState<Hud | null>(null);
+	/** Whether the climb in `last` beat the bests from before it. */
+	const [record, setRecord] = useState(false);
 	const modeRef = useRef(mode);
 	modeRef.current = mode;
 	/** The class of the climb on now and the tower it climbs, for its save. */
@@ -78,6 +83,7 @@ export function ClimbGame() {
 	const onOver = useCallback(
 		({ hud: result, steps }: Finished) => {
 			setLast(result);
+			setRecord(isNewBest(modeRef.current, result.floor, bestRef.current));
 			const { cls, seed } = climbing.current;
 			close(cls, seed, { hud: result, steps }).catch(() => undefined);
 			setBest((prev) => {
@@ -310,6 +316,7 @@ export function ClimbGame() {
 					mode={mode}
 					onLook={pick}
 					onStart={begin}
+					record={record}
 					save={save.status}
 					starting={starting}
 				/>

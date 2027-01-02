@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { classTitle } from "@/components/tf2/classes";
 import { OverPanel, ReadyPanel } from "./panels";
+import { isNewBest } from "./use-climb-board";
 
 const ALL = climbClassSchema.options;
 const LOOK = { cls: "pyro", team: "blu" } as const;
@@ -26,7 +27,7 @@ const start = renderToStaticMarkup(
 		starting={null}
 	/>
 );
-const over = (mode: "daily" | "free") =>
+const over = (mode: "daily" | "free", record = false) =>
 	renderToStaticMarkup(
 		<OverPanel
 			best={{ all: 12, today: 12 }}
@@ -37,6 +38,7 @@ const over = (mode: "daily" | "free") =>
 			mode={mode}
 			onLook={nothing}
 			onStart={nothing}
+			record={record}
 			save={null}
 			starting={null}
 		/>
@@ -93,6 +95,7 @@ describe("the loading line of the 3D stage (#5074)", () => {
 				mode="daily"
 				onLook={nothing}
 				onStart={nothing}
+				record={false}
 				save={null}
 				starting={null}
 			/>
@@ -130,5 +133,30 @@ describe("the numbers of a result", () => {
 
 	test("a free climb shows its one best once", () => {
 		expect(labels(over("free"))).toEqual(["Coins", "Best"]);
+	});
+});
+
+describe("a new best", () => {
+	const before = { all: 20, today: 12 };
+
+	test("a daily climb is held against the best of the day", () => {
+		expect(isNewBest("daily", 13, before)).toBe(true);
+		expect(isNewBest("daily", 11, before)).toBe(false);
+	});
+
+	test("a free climb is held against the best of all time", () => {
+		expect(isNewBest("free", 13, before)).toBe(false);
+		expect(isNewBest("free", 21, before)).toBe(true);
+	});
+
+	test("the same floor again is no new best, and floor 0 never is", () => {
+		expect(isNewBest("daily", 12, before)).toBe(false);
+		expect(isNewBest("free", 20, before)).toBe(false);
+		expect(isNewBest("free", 0, { all: 0, today: 0 })).toBe(false);
+	});
+
+	test("the result says it only then", () => {
+		expect(over("daily", true)).toContain("new best");
+		expect(over("daily")).not.toContain("new best");
 	});
 });
