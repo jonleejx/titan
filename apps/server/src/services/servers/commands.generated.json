@@ -188,18 +188,6 @@
 	{
 		"alias": "",
 		"category": "Profile, settings and stats",
-		"command": "!credits",
-		"description": "Show who helped build Titan, and your credits"
-	},
-	{
-		"alias": "",
-		"category": "Profile, settings and stats",
-		"command": "!contributors",
-		"description": "Show who helped build Titan"
-	},
-	{
-		"alias": "",
-		"category": "Profile, settings and stats",
 		"command": "!worldmap",
 		"description": "See where our players come from."
 	},
@@ -516,7 +504,7 @@
 		"description": "Rebirth: start your level over for a permanent career XP boost"
 	},
 	{
-		"alias": "!bal, !cash, !money",
+		"alias": "!bal, !cash, !credits, !money",
 		"category": "Credits, gems and boosts",
 		"command": "!balance",
 		"description": "Show your wallet balance"

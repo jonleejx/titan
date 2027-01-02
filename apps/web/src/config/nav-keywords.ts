@@ -91,7 +91,7 @@ const KEYWORDS: Record<string, string[]> = {
 	"/contracts/market": ["contract market", "jobs", "job market", "bounties"],
 	"/contracts/side": ["side hustle", "side contracts", "favours", "quick"],
 	"/contracts/team": ["team contracts", "red vs blu", "running now"],
-	"/contributors": ["credits", "thanks", "github", "who made titan"],
+	"/contributors": ["credits", "thanks", "github", "who made this"],
 	"/dailies": ["daily", "rewards"],
 	"/deathrun": ["deathrun", "fastest runners", "run times", "free runs"],
 	"/downloads": ["launcher", "app", "desktop app"],

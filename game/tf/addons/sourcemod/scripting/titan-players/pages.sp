@@ -82,7 +82,6 @@ static SitePage g_SitePages[] =
 	{ "", "/rules", "Rules", "", PageGroup_Help, 0, 0 },
 	{ "", "/commands", "Commands", "", PageGroup_Help, 0, 0 },
 	{ "", "/support", "Support", "", PageGroup_Help, 0, 0 },
-	{ "", "/contributors", "Contributors", "", PageGroup_Help, 0, 0 },
 	{ "sm_downloads sm_dl sm_download sm_launcher sm_pu sm_premium", "/downloads", "Downloads", "Open the downloads: Titan Launcher and more.", PageGroup_Help, 0, 0 },
 	{ "sm_website sm_web", "/", "Home page", "Open the website.", PageGroup_Help, 0, 0 }
 };

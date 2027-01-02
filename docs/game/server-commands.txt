@@ -25,8 +25,6 @@
 !today|!td|Open the today menu|Profile, settings and stats
 !help [words]|!h, !helpmenu|Open the help menu, or look up a command: sm_help [words]|Profile, settings and stats
 !exchange|!ex, !exc, !free, !freehat, !freehats, !freeitem, !freeitems, !freeunu, !freeunusual, !freeunusuals, !ge, !gem, !gems, !gemsexchange, !givemeall|Gems and exchange information|Profile, settings and stats
-!credits||Show who helped build Titan, and your credits|Profile, settings and stats
-!contributors||Show who helped build Titan|Profile, settings and stats
 !worldmap||See where our players come from.|Profile, settings and stats
 !guilds||Open the guilds: find one or see yours.|Profile, settings and stats
 !forum|!forums|Open the forum.|Profile, settings and stats
@@ -77,7 +75,7 @@
 !throwback||Show everyone a random old message from the global chat|Chat
 !boosts|!boost|Show the XP boosts in force for you|Credits, gems and boosts
 !rebirth||Rebirth: start your level over for a permanent career XP boost|Credits, gems and boosts
-!balance|!bal, !cash, !money|Show your wallet balance|Credits, gems and boosts
+!balance|!bal, !cash, !credits, !money|Show your wallet balance|Credits, gems and boosts
 !networth|!nw|Announce your net worth|Credits, gems and boosts
 !economy|!econ|Announce the value of the whole economy|Credits, gems and boosts
 !misc|!miscellaneous|Backpack items of one type: Miscellaneous|Backpack and loadout

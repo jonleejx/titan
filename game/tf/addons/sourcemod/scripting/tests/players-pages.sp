@@ -3,13 +3,11 @@
 
 #include "../titan-players/pages_pure.sp"
 #include "players-events.sp"
-#include "players-credits.sp"
 
 void Pages_RunTests()
 {
 	Tests_Run("Pages_InSeason", Test_PagesInSeason);
 	Events_RunTests();
-	Credits_RunTests();
 }
 
 void Test_PagesInSeason()

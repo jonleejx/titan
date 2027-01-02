@@ -138,9 +138,6 @@
 #include "titan-players/help_guide.sp"
 #include "titan-players/help_actions.sp"
 #include "titan-players/help.sp"
-#include "titan-players/credits_data.sp"
-#include "titan-players/credits_pure.sp"
-#include "titan-players/credits.sp"
 #include "titan-players/pages_pure.sp"
 #include "titan-players/pages.sp"
 #include "titan-players/player_menus.sp"
@@ -206,7 +203,6 @@ public void OnPluginStart()
 	Today_Init();
 	Help_Init();
 	HelpGuide_Init();
-	Credits_Init();
 	Pages_Init();
 	PlayerMenus_Init();
 	Ads_Init();

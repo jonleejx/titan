@@ -15,6 +15,7 @@ void Wallet_Init()
 	RegConsoleCmd("sm_bal", Command_Balance, "Show your wallet balance");
 	RegConsoleCmd("sm_balance", Command_Balance, "Show your wallet balance");
 	RegConsoleCmd("sm_cash", Command_Balance, "Show your wallet balance");
+	RegConsoleCmd("sm_credits", Command_Balance, "Show your wallet balance");
 	RegConsoleCmd("sm_money", Command_Balance, "Show your wallet balance");
 	RegConsoleCmd("sm_nw", Command_NetWorth, "Announce your net worth");
 	RegConsoleCmd("sm_networth", Command_NetWorth, "Announce your net worth");

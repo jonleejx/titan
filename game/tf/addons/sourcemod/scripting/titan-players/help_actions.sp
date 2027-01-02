@@ -82,6 +82,14 @@ void HelpGuide_Run(int client, const char[] action, int page)
 	{
 		Titan_CloseMOTD(client);
 	}
+	else if (StrEqual(action, "credit"))
+	{
+		char mod[HELP_MOD_LEN], line[HELP_CREDIT_LEN];
+		if (Help_ActiveMod(mod, sizeof(mod)) && Help_ModCredit(mod, line, sizeof(line)))
+		{
+			PrintToChat(client, "\x01%s%s", C_WHITE, line);
+		}
+	}
 	HelpGuide_Page(client, page);
 }
 
