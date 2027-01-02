@@ -36,6 +36,7 @@ import {
 	type SendStats,
 	sendPushes,
 } from "./sender";
+import { summaryPush } from "./summary";
 import {
 	audibleBrowsers,
 	buildWebMessages,
@@ -174,15 +175,7 @@ function buildUserPushes(
 	steamId: string | null
 ): OutgoingPush[] {
 	if (rows.length > SUMMARY_THRESHOLD) {
-		return [
-			{
-				body: "Open titan.tf to see what's new.",
-				collapseId: "summary",
-				data: { type: "summary", url: "/notifications" },
-				title: `You have ${rows.length} new notifications`,
-				tokens,
-			},
-		];
+		return [{ ...summaryPush(rows.map((n) => String(n._id))), tokens }];
 	}
 	return rows.map((n) => ({
 		// Fixed per-type text: never the message itself (user-written text,

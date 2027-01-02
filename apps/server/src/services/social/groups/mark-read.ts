@@ -109,7 +109,8 @@ async function sendersToTell(
 export async function markChatRead(
 	viewerId: ObjectId,
 	ref: string,
-	seq: number
+	seq: number,
+	sessionId?: string | null
 ): Promise<void> {
 	const chat = await openChat(viewerId, ref);
 	const to = Math.min(seq, chat.seq);
@@ -158,7 +159,7 @@ export async function markChatRead(
 		me: { ...chat.me, readSeq: Math.max(to, chat.me.readSeq) },
 	};
 	if ((await unreadIn(now, viewerId, await blockedIdsOf(viewerId))) === 0) {
-		await clearChatBells(chat, viewerId);
+		await clearChatBells(chat, viewerId, sessionId);
 	}
 }
 

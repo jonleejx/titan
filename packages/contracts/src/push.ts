@@ -348,6 +348,8 @@ export interface PushData {
 	category?: PushCategory;
 	/** In-app notification this push mirrors (mark it read on open). */
 	notificationId?: string;
+	/** Those a summary push stands for, the newest `MAX_SHOWN_IDS`. */
+	notificationIds?: string[];
 	/** Machine type, e.g. `trade.received`, `server.seeding`, `summary`. */
 	type: string;
 	url: string;

@@ -6,7 +6,7 @@ import { errorMessage } from "../../lib/errors";
 import { logEvent } from "../../lib/request-log";
 import { clearReadInBrowsers } from "../push/web-dispatch";
 
-/** Who reads. `sessionId`: the browser it happens in (null: in the game). */
+/** Who reads. `sessionId`: the browser it happens in (null: in the game, or not known). */
 export interface NotificationReader {
 	sessionId: string | null;
 	userId: string;
@@ -104,10 +104,12 @@ export async function markNotifications(
 /**
  * Marks the unread rows of `recipientId` that match as read: what they tell
  * was seen elsewhere on the site, such as the chat of a message (#4369).
+ * `sessionId`: the browser it was seen in, which closes its own notification.
  */
 export async function markSeenElsewhere(
 	recipientId: mongoose.Types.ObjectId,
-	filter: Record<string, unknown>
+	filter: Record<string, unknown>,
+	sessionId: string | null = null
 ): Promise<void> {
 	const rows = await NotificationModel.find(
 		{ ...filter, read: false, recipientId },
@@ -115,7 +117,7 @@ export async function markSeenElsewhere(
 	).lean<{ _id: mongoose.Types.ObjectId }[]>();
 	if (rows.length > 0) {
 		await markNotifications(
-			{ sessionId: null, userId: String(recipientId) },
+			{ sessionId, userId: String(recipientId) },
 			rows.map((row) => String(row._id))
 		);
 	}

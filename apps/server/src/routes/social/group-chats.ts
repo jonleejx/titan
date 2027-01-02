@@ -141,7 +141,8 @@ export const groupChatRoutes = new Hono<AppEnv>()
 				await readChat(
 					viewerId(c),
 					c.req.valid("param").chat,
-					c.req.valid("query")
+					c.req.valid("query"),
+					c.get("session")?.id
 				)
 			)
 	)
@@ -251,7 +252,8 @@ export const groupChatRoutes = new Hono<AppEnv>()
 			await markChatRead(
 				viewerId(c),
 				c.req.valid("param").chat,
-				c.req.valid("json").seq
+				c.req.valid("json").seq,
+				c.get("session")?.id
 			);
 			return c.json(DONE);
 		}

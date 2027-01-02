@@ -5,7 +5,9 @@ import {
 	badgeCount,
 	becameGranted,
 	createPendingReads,
+	idsOfShown,
 	keysForPush,
+	readPushes,
 	reminderChange,
 	reminderFailureCopy,
 	shouldRegisterOnReturn,
@@ -160,6 +162,28 @@ describe("an event reminder follows its event (#2471)", () => {
 		expect(reminderChange(entry, event(after(60), true), now)).toBe("remove");
 		expect(reminderChange(entry, event(after(-1)), now)).toBe("remove");
 		expect(reminderChange(entry, event(after(0.5)), now)).toBe("remove");
+	});
+});
+
+describe("read or taken back elsewhere", () => {
+	const [a, b] = ["a".repeat(24), "b".repeat(24)];
+	const shown = [
+		{ data: { notificationId: a, type: "trade.received" }, identifier: "1" },
+		{ data: { notificationIds: [a, b], type: "summary" }, identifier: "2" },
+		{ data: { type: "event.reminder.local" }, identifier: "3" },
+		// Sent by a server that did not name them yet.
+		{ data: { type: "summary" }, identifier: "4" },
+	];
+
+	test("asks about each notification once", () => {
+		expect(idsOfShown(shown)).toEqual([a, b]);
+		expect(idsOfShown([])).toEqual([]);
+	});
+
+	test("goes once all it is about is read; a reminder stays", () => {
+		expect(readPushes(shown, new Set())).toEqual([]);
+		expect(readPushes(shown, new Set([a]))).toEqual(["1"]);
+		expect(readPushes(shown, new Set([a, b]))).toEqual(["1", "2"]);
 	});
 });
 

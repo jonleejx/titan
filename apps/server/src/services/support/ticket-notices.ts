@@ -13,10 +13,15 @@ const TICKET_NOTICES = ["support.ticket.closed", "support.ticket.reply"];
 export const readTicketNotices = (
 	userId: string,
 	number: number,
-	at: Date
+	at: Date,
+	sessionId: string | null = null
 ): Promise<void> =>
-	markSeenElsewhere(new mongoose.Types.ObjectId(userId), {
-		createdAt: { $lte: at },
-		"payload.ref": number,
-		type: { $in: TICKET_NOTICES },
-	});
+	markSeenElsewhere(
+		new mongoose.Types.ObjectId(userId),
+		{
+			createdAt: { $lte: at },
+			"payload.ref": number,
+			type: { $in: TICKET_NOTICES },
+		},
+		sessionId
+	);

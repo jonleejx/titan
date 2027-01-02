@@ -4,6 +4,7 @@ import type { PushCategory, WebPushMessage } from "@hype/contracts/push";
 import {
 	LauncherPresenceModel,
 	mongoose,
+	NotificationModel,
 	WEB_PUSH_SHOWN_MAX,
 	WebPushSubscriptionModel,
 } from "@hype/db";
@@ -176,6 +177,50 @@ const showsSilently = (endpoint: string): boolean => {
 	);
 };
 
+interface ShowingBrowser extends WebPushRow {
+	shown: ObjectId[];
+}
+
+interface ClearOptions {
+	now?: Date;
+	send?: WebPushFetch;
+}
+
+/**
+ * Close `ids` in one browser; true when it was told to. One that closes them
+ * itself, or may get no silent push now, only forgets them.
+ */
+async function closeIn(
+	browser: ShowingBrowser,
+	ids: string[],
+	keys: VapidKeys,
+	closesItself: boolean,
+	{ now = new Date(), send }: ClearOptions
+): Promise<boolean> {
+	const silent =
+		closesItself ||
+		!showsSilently(browser.endpoint) ||
+		(await takeBudget(
+			`webpush:clear:${String(browser._id)}`,
+			1,
+			{ limit: CLEARS_PER_DAY, windowMs: DAY_MS },
+			now
+		)) === 0;
+	if (silent) {
+		await WebPushSubscriptionModel.updateOne(
+			{ _id: browser._id },
+			{ $pull: { shown: { $in: ids } } }
+		);
+		return false;
+	}
+	await sendWebPushes(
+		[{ browsers: [browser], message: { ids, kind: "clear" } }],
+		keys,
+		send
+	);
+	return true;
+}
+
 /**
  * Notifications were read (`"all"`: every one): close them in the account's
  * other browsers. The browser that read them closes its own.
@@ -183,7 +228,7 @@ const showsSilently = (endpoint: string): boolean => {
 export async function clearReadInBrowsers(
 	reader: { sessionId: string | null; userId: string },
 	read: readonly string[] | "all",
-	{ now = new Date(), send }: { now?: Date; send?: WebPushFetch } = {}
+	options: ClearOptions = {}
 ): Promise<void> {
 	const keys = vapidKeys();
 	if (!keys) {
@@ -194,33 +239,79 @@ export async function clearReadInBrowsers(
 		...(read === "all"
 			? { "shown.0": { $exists: true } }
 			: { shown: { $in: read.map((id) => new mongoose.Types.ObjectId(id)) } }),
-	}).lean<(WebPushRow & { shown: ObjectId[] })[]>();
+	}).lean<ShowingBrowser[]>();
 	const readIds = read === "all" ? null : new Set(read);
 	for (const browser of browsers) {
 		const ids = browser.shown
 			.map(String)
 			.filter((id) => readIds === null || readIds.has(id));
-		const silent =
-			String(browser.sessionId) === reader.sessionId ||
-			!showsSilently(browser.endpoint) ||
-			// biome-ignore lint/performance/noAwaitInLoops: at most 10 browsers
-			(await takeBudget(
-				`webpush:clear:${String(browser._id)}`,
-				1,
-				{ limit: CLEARS_PER_DAY, windowMs: DAY_MS },
-				now
-			)) === 0;
-		if (silent) {
-			await WebPushSubscriptionModel.updateOne(
-				{ _id: browser._id },
-				{ $pull: { shown: { $in: ids } } }
-			);
-		} else {
-			await sendWebPushes(
-				[{ browsers: [browser], message: { ids, kind: "clear" } }],
-				keys,
-				send
-			);
+		// biome-ignore lint/performance/noAwaitInLoops: at most 10 browsers
+		await closeIn(
+			browser,
+			ids,
+			keys,
+			String(browser.sessionId) === reader.sessionId,
+			options
+		);
+	}
+}
+
+/** Browsers compared with the bell at once. */
+const COMPARE_BATCH = 200;
+
+/** Close in these browsers what is no longer in any bell. */
+async function closeGone(
+	browsers: ShowingBrowser[],
+	keys: VapidKeys,
+	options: ClearOptions
+): Promise<number> {
+	const kept = await NotificationModel.find(
+		{ _id: { $in: browsers.flatMap((browser) => browser.shown) } },
+		{ _id: 1 }
+	).lean<{ _id: ObjectId }[]>();
+	const there = new Set(kept.map((row) => String(row._id)));
+	let told = 0;
+	await inBatches(browsers, async (browser) => {
+		const gone = browser.shown.map(String).filter((id) => !there.has(id));
+		if (
+			gone.length > 0 &&
+			(await closeIn(browser, gone, keys, false, options))
+		) {
+			told += 1;
+		}
+	});
+	return told;
+}
+
+/**
+ * Notifications that were taken back (a deleted message, post or giveaway)
+ * close in every browser that still shows them (#6966). Many services delete
+ * them, inside their own transactions, so this looks for what is gone.
+ */
+export async function clearTakenBack({
+	signal,
+	...options
+}: ClearOptions & { signal?: AbortSignal } = {}): Promise<{ told: number }> {
+	const stats = { told: 0 };
+	const keys = vapidKeys();
+	if (!keys) {
+		return stats;
+	}
+	let after: ObjectId | null = null;
+	while (!signal?.aborted) {
+		// biome-ignore lint/performance/noAwaitInLoops: pages, one after another
+		const browsers: ShowingBrowser[] = await WebPushSubscriptionModel.find({
+			...(after ? { _id: { $gt: after } } : {}),
+			"shown.0": { $exists: true },
+		})
+			.sort({ _id: 1 })
+			.limit(COMPARE_BATCH)
+			.lean<ShowingBrowser[]>();
+		stats.told += await closeGone(browsers, keys, options);
+		after = browsers.at(-1)?._id ?? null;
+		if (browsers.length < COMPARE_BATCH) {
+			break;
 		}
 	}
+	return stats;
 }

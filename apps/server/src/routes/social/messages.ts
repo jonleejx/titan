@@ -167,7 +167,8 @@ export const messageRoutes = new Hono<AppEnv>()
 				await markConversationRead(
 					viewerId(c),
 					c.req.valid("param").steamId,
-					c.req.valid("json").seq
+					c.req.valid("json").seq,
+					c.get("session")?.id
 				)
 			)
 	);

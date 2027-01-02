@@ -203,7 +203,8 @@ export async function readConversation(
 export async function markConversationRead(
 	viewerId: ObjectId,
 	steamId: string,
-	seq: number
+	seq: number,
+	sessionId: string | null = null
 ): Promise<PrivateMessagesRead> {
 	const partner = await partnerBySteamId(viewerId, steamId);
 	const mine = { partnerId: partner.userId, userId: viewerId };
@@ -253,10 +254,11 @@ export async function markConversationRead(
 		return left;
 	});
 	if (unread === 0) {
-		await markSeenElsewhere(viewerId, {
-			senderId: partner.userId,
-			type: MESSAGE_NOTICE,
-		});
+		await markSeenElsewhere(
+			viewerId,
+			{ senderId: partner.userId, type: MESSAGE_NOTICE },
+			sessionId
+		);
 	}
 	return { unread };
 }

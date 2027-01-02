@@ -2,6 +2,7 @@
 import { runEventReminders, runSeedingAlerts } from "../services/push/alerts";
 import { dispatchPendingPushes } from "../services/push/dispatch";
 import { checkReceipts } from "../services/push/sender";
+import { clearTakenBack } from "../services/push/web-dispatch";
 import { runPostBells } from "../services/social/post-bells/run";
 import { runVoteNotices } from "../services/vote-notices/run";
 import { runWishNotices } from "../services/wishlist/notices";
@@ -38,6 +39,20 @@ export const pushReceipts = defineJob({
 	},
 	schedule: "*/15 * * * *",
 	timeoutMs: 5 * 60_000,
+});
+
+/** Close notifications in browsers when they were taken back (#6966). */
+export const pushTakenBack = defineJob({
+	name: "push-taken-back",
+	async run(ctx) {
+		const stats = await clearTakenBack({ signal: ctx.signal });
+		if (stats.told > 0) {
+			ctx.log("taken back", { ...stats });
+		}
+		return stats;
+	},
+	schedule: "*/5 * * * *",
+	timeoutMs: 2 * 60_000,
 });
 
 /**
@@ -138,6 +153,7 @@ export const wishNotices = defineJob({
 export const pushJobs: Job[] = [
 	pushDispatch,
 	pushReceipts,
+	pushTakenBack,
 	pushEventReminders,
 	pushSeedingAlerts,
 	postBells,

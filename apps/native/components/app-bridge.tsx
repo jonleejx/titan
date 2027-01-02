@@ -31,6 +31,7 @@ import {
 	syncIfPermissionGranted,
 	syncPushRegistration,
 } from "@/lib/push";
+import { closeReadPushes } from "@/lib/push-read";
 import { createPendingReads, keysForPush } from "@/lib/push-state";
 import { clearQueryCache } from "@/lib/query-client";
 import { keys, paths } from "@/lib/query-keys";
@@ -310,6 +311,32 @@ function useBadge(userId: string | null) {
 }
 
 /**
+ * Notifications that were read or taken back on another device leave this
+ * phone (#6966): at start, on return to the app, and while it is open when the
+ * unread count changes.
+ */
+function useReadPushes(userId: string | null) {
+	const me = useApi<Me>(userId ? paths.me : null);
+	const unread = me.data?.unreadNotifications;
+	useEffect(() => {
+		// undefined: not known yet; the count itself does not matter.
+		if (!userId || unread === undefined || Platform.OS === "web") {
+			return;
+		}
+		const close = () => {
+			closeReadPushes().catch(() => undefined);
+		};
+		close();
+		const sub = AppState.addEventListener("change", (status) => {
+			if (status === "active") {
+				close();
+			}
+		});
+		return () => sub.remove();
+	}, [unread, userId]);
+}
+
+/**
  * Offer push once after sign-in (trades, seeding, event reminders) while the
  * OS prompt can still be shown — before, it was only reachable from
  * Me → Push notification settings.
@@ -400,6 +427,7 @@ export function AppBridge() {
 	useReminderSync(queryClient);
 	useLiveStream(gate.verifiedUserId);
 	useBadge(userId);
+	useReadPushes(userId);
 	usePushSoftAsk(userId, queryClient);
 	useIncomingWebLinks();
 	useReplayToasts();

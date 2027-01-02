@@ -148,7 +148,8 @@ export const ticketRoutes = new Hono<AppEnv>()
 			await readTicketNotices(
 				actorOf(c).userId,
 				c.req.valid("param").number,
-				new Date(c.req.valid("json").at)
+				new Date(c.req.valid("json").at),
+				c.get("session")?.id
 			);
 			return c.json({ ok: true } as const);
 		}

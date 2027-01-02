@@ -145,7 +145,8 @@ export async function listChats(
 export async function readChat(
 	viewerId: ObjectId,
 	ref: string,
-	page: { before?: number; limit: number }
+	page: { before?: number; limit: number },
+	sessionId?: string | null
 ): Promise<GroupChat<AuthorSummary>> {
 	const chat = await openChat(viewerId, ref);
 	const [blocked, ticks] = await Promise.all([
@@ -166,7 +167,7 @@ export async function readChat(
 		// The message a bell was about may be removed, or its writer blocked
 		// since. The page then has nothing to mark read, and a bell that waits
 		// would keep the next message from ringing.
-		await clearChatBells(chat, viewerId);
+		await clearChatBells(chat, viewerId, sessionId);
 	}
 	const rows = docs.slice(0, page.limit);
 	const items = await shownMessages(chat, viewerId, rows, ticks);

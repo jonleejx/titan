@@ -1,4 +1,5 @@
 // Push decisions that do not need the device. Platform-free (bun-tested).
+import { notificationIdOf } from "./deep-links";
 import { keys } from "./query-keys";
 
 /** OS permission as the app models it (see lib/push.ts). */
@@ -92,6 +93,48 @@ export function keysForPush(data: unknown): (readonly unknown[])[] {
 	}
 	return out;
 }
+
+/** A notification the phone shows now. */
+export interface ShownPush {
+	data: unknown;
+	/** What the phone calls it. */
+	identifier: string;
+}
+
+/** What a push is about: one notification, or those of a summary. */
+function notificationIdsOf(data: unknown): string[] {
+	const one = notificationIdOf(data);
+	if (one) {
+		return [one];
+	}
+	const many =
+		data && typeof data === "object" && "notificationIds" in data
+			? (data as { notificationIds?: unknown }).notificationIds
+			: null;
+	return Array.isArray(many)
+		? many.filter((id): id is string => typeof id === "string")
+		: [];
+}
+
+/** Every notification the phone shows, each once. */
+export const idsOfShown = (shown: readonly ShownPush[]): string[] => [
+	...new Set(shown.flatMap((push) => notificationIdsOf(push.data))),
+];
+
+/**
+ * Those to take away (#6966): everything they are about was read or is gone.
+ * A reminder set on this phone is about no notification and stays.
+ */
+export const readPushes = (
+	shown: readonly ShownPush[],
+	read: ReadonlySet<string>
+): string[] =>
+	shown.flatMap(({ data, identifier }) => {
+		const ids = notificationIdsOf(data);
+		return ids.length > 0 && ids.every((id) => read.has(id))
+			? [identifier]
+			: [];
+	});
 
 /** App icon badge for the unread count (0 clears it). */
 export const badgeCount = (unread: number | null | undefined): number =>

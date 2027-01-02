@@ -214,14 +214,21 @@ export const ringForInvites = (
 		);
 	});
 
-const markSeen = (recipientId: ObjectId, filter: Record<string, unknown>) =>
-	bestEffort(() => markSeenElsewhere(recipientId, filter));
+const markSeen = (
+	recipientId: ObjectId,
+	filter: Record<string, unknown>,
+	sessionId?: string | null
+) => bestEffort(() => markSeenElsewhere(recipientId, filter, sessionId));
 
-/** The player read the chat to its end, or is no longer in it. */
+/**
+ * The player read the chat to its end, or is no longer in it. `sessionId`: the
+ * browser they read it in.
+ */
 export const clearChatBells = (
 	chat: Pick<OpenChat, "_id" | "kind">,
-	recipientId: ObjectId
-) => markSeen(recipientId, chatBells(chat));
+	recipientId: ObjectId,
+	sessionId?: string | null
+) => markSeen(recipientId, chatBells(chat), sessionId);
 
 /** The invite was answered. */
 export const clearInviteBell = (chatId: ObjectId, recipientId: ObjectId) =>

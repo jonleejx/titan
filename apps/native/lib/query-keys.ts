@@ -95,6 +95,8 @@ export const paths = {
 	notificationPrefs: "/api/core/settings/notifications",
 	notifications: "/api/core/notifications",
 	notificationsRead: "/api/core/notifications/read",
+	/** Which of `?ids=` were read or are gone. */
+	notificationsReadState: "/api/core/notifications/read-state",
 	playerCount: "/api/servers/playercount",
 	pushToken: (tokenOrId: string) => `/api/core/push-tokens/${enc(tokenOrId)}`,
 	pushTokens: "/api/core/push-tokens",
